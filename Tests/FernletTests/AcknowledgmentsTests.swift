@@ -144,6 +144,23 @@ struct AcknowledgmentsTests {
     /// the screen credits "© OpenStreetMap contributors" and names the licence, the map's own credit links
     /// OpenStreetMap's copyright page, and NOTICE, the pack's licence file and the website carry the same
     /// credit, so no one of them can drop it on its own.
+    /// The map's own credit line (owner's option 4, 2026-11-19): the notices are as their sources word them and never
+    /// localized, each name keeps its own link, and on Home the line sits in the strip under the item bar, so it never
+    /// shares a place with Apple's "Maps Legal" above the bar.
+    @Test func theMapCreditLineKeepsItsNoticesAndItsStrip() throws {
+        #expect(WorldOpenStreetMapCredit.notice == "© OpenStreetMap")
+        #expect(LiveAircraftCopy.credit == "© adsb.lol contributors")
+        #expect(LiveAircraftCopy.creditAfterOpenStreetMap == "adsb.lol")
+        #expect(LiveAircraftCredit.licenceURL?.absoluteString == "https://www.adsb.lol/docs/privacy-license")
+        #expect(WorldMapHome.ownCreditInset > 0 && WorldMapHome.ownCreditInset < WorldItemBar.bottomGap)
+        #expect(WorldMapHome.ownCreditInset < WorldMapHome.creditInset)
+        let line = try RepoRoot.source("App/Fernlet/World/Map/WorldMapCredits.swift")
+        #expect(line.contains("WorldOpenStreetMapCredit()") && line.contains("LiveAircraftCredit("),
+                "the credit line lost one of its links")
+        #expect(!line.contains("String(localized") && !line.contains("LocalizedStringKey"),
+                "a credit notice must stay as written in every language")
+    }
+
     @Test func theMapDataSectionCreditsOpenStreetMapUnderTheODbL() throws {
         let screen = try RepoRoot.source("App/Fernlet/AcknowledgmentsView.swift")
         let map = try #require(screen.range(of: "private var mapDataSection"))

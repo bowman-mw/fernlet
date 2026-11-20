@@ -68,7 +68,7 @@ struct WorldAtlasMapView: View {
                     mapLayers(camera, size: size)
                     controls(camera)
                     if model.drawsOpenStreetMapData {
-                        WorldOpenStreetMapCredit()
+                        WorldMapCredits(openStreetMap: true, livePlanes: false)
                             .padding(.leading, chromeInsets.leading)
                             .padding(.bottom, 12)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)

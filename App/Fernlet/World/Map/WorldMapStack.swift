@@ -27,8 +27,11 @@ struct WorldMapStack<Overlay: View>: View {
     /// Whether the map is the front page (Home with nothing over it); behind, the fog gives back the tiles only a
     /// zoom or a pan would use. True for the maps that are only ever in front.
     var isFrontmost = true
-    /// Whether live planes are on (owner 2026-11-19): the map carries "© adsb.lol contributors" beside OpenStreetMap's.
+    /// Whether live planes are on (owner 2026-11-19): the map's credit line adds "adsb.lol" after OpenStreetMap's.
     var livePlanesCredit = false
+    /// How far up from the physical bottom Fernlet's own credits sit (``WorldMapCredits``), bottom right. Home puts them
+    /// in the strip under the item bar (owner's option 4, 2026-11-19), apart from Apple's credit above the bar.
+    var ownCreditInset: CGFloat = 12
     /// Drawn over the map in the same coordinate space; receives the current viewport.
     @ViewBuilder let overlay: (MapViewport, CGSize) -> Overlay
     /// Where the caller reads the last viewport back without redrawing (Home: whether Sprout left the
@@ -65,15 +68,15 @@ struct WorldMapStack<Overlay: View>: View {
                     overlay(viewport, proxy.size)
                 }
                 if terrain?.shore != nil || livePlanesCredit {
-                    // Above Apple's credit, on the same edge: the fog here draws OpenStreetMap's land and water, and the
-                    // live planes come from adsb.lol (both ODbL, whose credit sits on the map).
-                    VStack(alignment: .leading, spacing: 4) {
-                        if livePlanesCredit { LiveAircraftCredit() }
-                        if terrain?.shore != nil { WorldOpenStreetMapCredit() }
-                    }
-                        .padding(.leading, 12)
-                        .padding(.bottom, creditInset + WorldMapCreditClearance.creditHeight + 2)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    // Bottom right, apart from Apple's credit: the fog here draws OpenStreetMap's land and water, and the
+                    // live planes come from adsb.lol (both ODbL, whose credit sits on the map). Capped at the default
+                    // text size so the line keeps to its strip; the large content viewer shows it bigger.
+                    WorldMapCredits(openStreetMap: terrain?.shore != nil, livePlanes: livePlanesCredit)
+                        .dynamicTypeSize(...DynamicTypeSize.large)
+                        .accessibilityShowsLargeContentViewer()
+                        .padding(.trailing, WorldMapCredits.trailingInset)
+                        .padding(.bottom, ownCreditInset)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
         }

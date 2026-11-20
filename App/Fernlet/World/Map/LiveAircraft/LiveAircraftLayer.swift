@@ -307,23 +307,24 @@ final class LiveAircraftImageMemo {
     }
 }
 
-/// The small "© adsb.lol contributors" the map shows while live planes are on (ODbL attribution, beside the map where
-/// nobody has to interact to see it). A tap hands adsb.lol's licence page to Safari; the app sends it nothing and holds
-/// no client for it (a "not fetched" row of `NoTrackingBoundaryTests.permittedDestinations`). The notice stays as
-/// written in every language; VoiceOver's label is translated.
+/// The small adsb.lol credit shown while live planes are on (ODbL attribution, on the map where nobody has to interact to
+/// see it): "adsb.lol" after "© OpenStreetMap ·" in ``WorldMapCredits``, or "© adsb.lol contributors" on its own and in
+/// Acknowledgments. Plain small text with no chip (owner's option 4, 2026-11-19). A tap hands adsb.lol's licence page to
+/// Safari; the app sends it nothing and holds no client for it (a "not fetched" row of
+/// `NoTrackingBoundaryTests.permittedDestinations`). The notice stays as written in every language; VoiceOver's label is
+/// translated.
 struct LiveAircraftCredit: View {
     /// adsb.lol's privacy and licence page. A constant, checked by the host wall.
     static let licenceURL = URL(string: "https://www.adsb.lol/docs/privacy-license")
+    /// The notice drawn: ``LiveAircraftCopy/credit`` or ``LiveAircraftCopy/creditAfterOpenStreetMap``.
+    var notice = LiveAircraftCopy.credit
 
     var body: some View {
         if let url = Self.licenceURL {
             Link(destination: url) {
-                Text(verbatim: LiveAircraftCopy.credit)
+                Text(verbatim: notice)
                     .font(.fernlet(.labelSmall))
                     .foregroundStyle(WorldPalette.dim)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(WorldPalette.paper, in: Rectangle())
             }
             .accessibilityLabel(Text(LiveAircraftCopy.creditSpoken))
             .accessibilityInputLabels([Text(verbatim: "adsb.lol")])

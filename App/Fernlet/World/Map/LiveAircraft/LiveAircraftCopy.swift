@@ -28,6 +28,8 @@ nonisolated enum LiveAircraftCopy {
                                                  comment: "Settings, under the live planes switch: today's 400 lookups are used up")
     /// The map's credit, a notice kept as written in every language.
     static let credit = "© adsb.lol contributors"
+    /// The same credit after "© OpenStreetMap ·" on the map's one line (owner's option 4, 2026-11-19). Never localized.
+    static let creditAfterOpenStreetMap = "adsb.lol"
     /// The credit's VoiceOver label.
     static let creditSpoken = LocalizedStringResource("livePlanes.credit.spoken", defaultValue: "Live plane data from adsb.lol contributors",
                                                       comment: "VoiceOver label of the small map credit for live planes; it opens adsb.lol's licence page")
