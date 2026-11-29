@@ -199,12 +199,20 @@
      not before. A new use of an existing destination behind the existing switches, like the subway hops of
      2026-11-20, so the effective date stays November 21, 2026; nothing goes to the developer and no promise is
      weakened under §13.
+     And 2026-11-29 (the quiet-place card, #225; the owner approved both sentences word for word on 2026-11-29):
+     §6's Places you return to adds "A small summary on this iPhone, never synced or backed up, keeps each place's
+     kind or your own name for it, the day you were last there and a recent visit count, so Home can gently suggest
+     a place you haven't visited in a while", and the widget sentence becomes "the history of where you've been
+     stays sealed in Private, apart from that small summary for Home". The summary is written when Private folds
+     visits, under the device's buffer key, never in a decoy, and is deleted with the map history; it holds no
+     Apple name, point or reference. Something new is kept outside Private, so the effective date moves to
+     November 29, 2026; nothing leaves the iPhone and no promise is weakened under §13.
      Before submission: (1) host this text at a public URL and enter that URL in App Store Connect, and
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
      the effective date in all three. -->
 
-**Effective date:** November 21, 2026
+**Effective date:** November 29, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -555,6 +563,7 @@ us.
 With Where you've been in Private, Fernlet also keeps a rolling 30-day timeline of the places you
 stopped at, collected while Fernlet is open and, if you turn on background mapping, through the day.
 It also keeps a list of Places you return to, which holds only a visit count, never dates.
+A small summary on this iPhone, never synced or backed up, keeps each place's kind or your own name for it, the day you were last there and a recent visit count, so Home can gently suggest a place you haven't visited in a while.
 By itself, Fernlet keeps only everyday places: food and drink, gyms, parks, beaches and campgrounds.
 Any other place is kept only if you add it yourself, and places like doctors' offices, lawyers or
 therapists are never named for you.
@@ -567,8 +576,7 @@ You can delete a day, a photo, or all of it, at any time.
 If you mark a place as your home (up to two) or as a hotel you stay at, Fernlet keeps it,
 encrypted on this iPhone only and never in a backup, to uncover the map around it and to welcome
 you back when you return; it stays until you remove it in Settings › Home map.
-If you add the map widget, Fernlet gives it a picture of the map around you, with your marked places, saved trails, and the paths and roads you use most, on this iPhone only and never in a backup; your visit counts and the history of
-where you've been stay sealed in Private, and the widget's copy is deleted whenever you delete your map history.
+If you add the map widget, Fernlet gives it a picture of the map around you, with your marked places, saved trails, and the paths and roads you use most, on this iPhone only and never in a backup; the history of where you've been stays sealed in Private, apart from that small summary for Home, and the widget's copy is deleted whenever you delete your map history.
 
 To name a place you stop at, or to offer a meal or a workout where you've stopped, or to check where
 a photo you take on your own was taken, Fernlet asks Apple Maps what is near you, only while Fernlet is open. For a place you return to, Fernlet
