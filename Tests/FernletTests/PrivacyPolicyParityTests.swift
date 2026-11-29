@@ -105,6 +105,8 @@ struct PrivacyPolicyParityTests {
     /// - `it never receives your map history or your walks` — Apple Maps gets the area on screen, nothing kept;
     /// - `keeps a rolling 30-day timeline of the places` — Where you've been;
     /// - `which holds only a visit count, never dates` — Places you return to;
+    /// - `so Home can gently suggest a place you haven't visited in a while`, `apart from that small summary for Home`
+    ///   — the quiet-place card's on-device summary (#225, 2026-11-29);
     /// - `therapists are never named for you` — the allowlist's refusal (reworded in round 7, below);
     /// - `so the photo can sit on your map` — a solo photo's place, never at a refused place.
     ///
@@ -205,6 +207,8 @@ struct PrivacyPolicyParityTests {
         "it never receives your map history or your walks",
         "keeps a rolling 30-day timeline of the places",
         "which holds only a visit count, never dates",
+        "so Home can gently suggest a place you haven't visited in a while",
+        "apart from that small summary for Home",
         "therapists are never named for you",
         "so the photo can sit on your map",
         "anywhere else, it keeps no place",
