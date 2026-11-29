@@ -38,6 +38,11 @@ import WorldMapStore
 /// - **Arrival offers** (owner's pick N1-B, 2026-11-27): when that same lookup decides the person has stopped at a
 ///   food-and-drink place or a gym, the place's kind and Apple's name go to ``onArrival`` (the store's gate, then the
 ///   blue button), in memory only; no new lookup runs for it (``offerArrival(_:at:now:)``).
+/// - **Arrival offers at a known place** (owner, 2026-11-29): a stop at a place already known gets the offer too,
+///   at most once a stop and never while one is held (``holdsArrival``). A place the person keeps with a
+///   restaurant's or gym's icon is offered from that icon with no request at all; any other known place is asked
+///   about by Apple's reference (the name refresh's `placeName(for:)`, under the lookup spacing), in the one ask
+///   that also names the remember spot and tells a place to eat (``KnownPlaceAsk``). Its visit counts as before.
 ///
 /// With "Remember places I stop at" off (Settings › Home map, ``WorldMapPreferences/remembersPlaces(in:)``)
 /// nothing new is noted in Where you've been; with "Remember places I eat out" off no meal is noted. A lookup
@@ -75,6 +80,10 @@ final class WorldPlacesKeeper {
     @ObservationIgnored let remembersEatingOut: () -> Bool
     @ObservationIgnored private var lastLookup: (point: GeoPoint, at: Date)?
     @ObservationIgnored private var isLookingUp = false
+    /// How many times what is held in memory was forgotten (``forget()``), so an answer asked for before is dropped.
+    @ObservationIgnored private var memoryEpoch = 0
+    /// The known place and the stay an arrival offer was last decided for (once a stop); in memory only.
+    @ObservationIgnored var arrivalStop: (place: UUID, since: Date)?
     /// Whether the person has stopped (W-13); in memory only.
     @ObservationIgnored private(set) var stopWatch = WorldStopWatch()
     /// The check that runs once the person may have stayed long enough, with no new reading to say so (the
@@ -86,6 +95,9 @@ final class WorldPlacesKeeper {
     /// Hands an arrival offer to the store (a restaurant or gym the stop lookup decided on), or nil when what is held
     /// in memory is forgotten (the wipes, a decoy), so the offers held elsewhere go too. Nil (a test) hands nothing.
     @ObservationIgnored var onArrival: ((WorldArrivalOffer?) -> Void)?
+    /// Whether the store holds an arrival offer now (a stop at a known place then decides none). None until the
+    /// store sets it.
+    @ObservationIgnored var holdsArrival: () -> Bool = { false }
     /// Whether each place's reference read as food and drink when asked this session (in memory only).
     @ObservationIgnored var eatsAt: [String: Bool] = [:]
     /// Whether a decoy session is showing.
@@ -149,7 +161,7 @@ final class WorldPlacesKeeper {
             return false
         }
         guard !isLookingUp, homes.base(near: point) == nil else { return false }
-        if let noted = noteKnownVisit(at: point, now: now) { return noted }
+        if let noted = await stopAtKnownPlace(point, now: now) { return noted }
         guard lookupIsDue(at: point, now: now) else { return false }
         isLookingUp = true
         let nearby = await lookup.nearbyPlaces(around: point)
@@ -187,7 +199,11 @@ final class WorldPlacesKeeper {
         // Round 7 (`ref-tag-how`, background mapping on): still there, the stay counts from the arrival.
         if visit.departed == nil, visit.accuracy <= Self.maxHomeAccuracy { stopWatch.seed(visit.point, since: visit.arrived) }
         guard remembersPlaces(), homes.base(near: visit.point) == nil else { return false }
-        return noteKnownVisit(at: visit.point, now: visit.arrived) ?? false
+        guard let known = noteKnownVisit(at: visit.point, now: visit.arrived, offersArrival: false) else { return false }
+        if known.ask.isNeeded {
+            Task { [weak self] in await self?.askKnownName(known.place, known.ask, at: visit.point, now: visit.arrived) }
+        }
+        return known.noted
     }
 
     /// A walk or run recorded on the map, or a bike ride Fernlet logged (Refinements group 19), joins the
@@ -232,6 +248,8 @@ final class WorldPlacesKeeper {
     /// decoy).
     func forget() {
         lastLookup = nil
+        memoryEpoch += 1
+        arrivalStop = nil
         stopWatch = WorldStopWatch()
         stopCheck?.cancel()
         stopCheck = nil
@@ -249,7 +267,8 @@ final class WorldPlacesKeeper {
 
     /// Hands the store an arrival offer when the stop lookup decided on a named food-and-drink place or gym
     /// (`spot`) and its switch is on: "Remember places I eat out" for a restaurant, "Remember places I stop at" for a
-    /// gym (owner's pick N5-B). Nothing in a decoy.
+    /// gym (owner's pick N5-B). At a known place that isn't kept, `spot` is Apple's answer by the place's reference
+    /// (``askKnownName(_:_:at:now:)``). Nothing in a decoy.
     func offerArrival(_ spot: WorldRememberSpot.Kind, at point: GeoPoint, now: Date) {
         guard !isDecoy, let onArrival, case .named(_, let name?, let category?) = spot,
               let kind = WorldArrivalKind(category),
@@ -264,10 +283,24 @@ final class WorldPlacesKeeper {
         return await lookup.placeName(for: placeID)
     }
 
-    /// A visit at the known place within 75 m of `point`, if there is one: true when it was noted, false
-    /// when it counts as the visit already noted (or "Remember places I stop at" is off), nil when no known
-    /// place is that near (or none can be read).
-    private func noteKnownVisit(at point: GeoPoint, now: Date) -> Bool? {
+    /// A stop the map saw at the known place within 75 m of `point`: its visit, offers and one name ask
+    /// (``noteKnownVisit(at:now:offersArrival:)``), with no other lookup while the ask is out. Whether the visit
+    /// was noted, or nil when no known place is that near.
+    private func stopAtKnownPlace(_ point: GeoPoint, now: Date) async -> Bool? {
+        guard let known = noteKnownVisit(at: point, now: now, offersArrival: true) else { return nil }
+        guard known.ask.isNeeded else { return known.noted }
+        isLookingUp = true
+        await askKnownName(known.place, known.ask, at: point, now: now)
+        isLookingUp = false
+        return known.noted
+    }
+
+    /// A visit at the known place within 75 m of `point`, if there is one: `noted` true when it was noted, false
+    /// when it counts as the visit already noted (or "Remember places I stop at" is off); nil when no known
+    /// place is that near (or none can be read). The remember spot and the place-to-eat check are decided there,
+    /// and with `offersArrival` (the map open) the arrival offer; `ask` says what waits on Apple's name.
+    private func noteKnownVisit(at point: GeoPoint, now: Date,
+                                offersArrival: Bool) -> (noted: Bool, place: KnownPlace, ask: KnownPlaceAsk)? {
         let state: PlaceDeviceState
         do {
             state = try store.deviceState()
@@ -275,13 +308,32 @@ final class WorldPlacesKeeper {
             return nil
         }
         guard let place = state.knownPlace(near: point) else { return nil }
+        let arrival = offersArrival && knownArrivalNeedsName(place, at: point, now: now, due: lookupIsDue(at: point, now: now))
         lastLookup = (point, now)
-        offerKnownSpot(place, at: point, now: now)
-        knownPlaceVisited(place, at: point, now: now)
-        guard remembersPlaces() else { return false }
+        let ask = KnownPlaceAsk(spot: offerKnownSpot(place, at: point, now: now),
+                                eats: knownPlaceVisited(place, at: point, now: now), arrival: arrival)
+        guard remembersPlaces() else { return (false, place, ask) }
         let next = state.recordingVisit(to: place.id, at: now)
-        guard next != state else { return false }
-        return save(next)
+        guard next != state else { return (false, place, ask) }
+        return (save(next), place, ask)
+    }
+
+    /// Asks Apple Maps once, by the known `place`'s reference, for its name and kind when this stop needs them
+    /// (`ask`), and hands the answer to each part that does: the remember spot's sheet, the place-to-eat check and
+    /// the arrival offer. In memory only; an answer that comes back after a decoy opened (or a wipe) is dropped.
+    private func askKnownName(_ place: KnownPlace, _ ask: KnownPlaceAsk, at point: GeoPoint, now: Date) async {
+        guard ask.isNeeded, !isDecoy, let placeID = place.placeID else { return }
+        let epoch = memoryEpoch
+        let named = await lookup.placeName(for: placeID)
+        guard !isDecoy, epoch == memoryEpoch else { return }
+        let kind = WorldRememberSpot.Kind.named(placeID: placeID, name: named?.name, category: named?.category)
+        if let spot = ask.spot, rememberSpot?.id == spot { rememberSpot?.kind = kind }
+        if ask.eats {
+            let eats = named?.category == .foodAndDrink
+            eatsAt[placeID] = eats
+            if eats { startEatingVisit(placeID, at: point, now: now) }
+        }
+        if ask.arrival { offerArrival(kind, at: point, now: now) }
     }
 
     /// Asks again once the person will have stayed at `fix` long enough to count as stopped, in case no

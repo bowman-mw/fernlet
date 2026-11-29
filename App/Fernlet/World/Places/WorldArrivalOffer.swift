@@ -28,6 +28,14 @@ nonisolated enum WorldArrivalKind: String, CaseIterable, Sendable {
         case .park, .beach, .campground: return nil
         }
     }
+
+    /// The arrival kind of a place the person keeps, by the icon its kind earned when they remembered it.
+    init(_ icon: WorldKeptPlace.Icon) {
+        switch icon {
+        case .eat: self = .restaurant
+        case .gym: self = .gym
+        }
+    }
 }
 
 /// An arrival offer: the restaurant or gym the person arrived at, by Apple's name, where it is, where the person was

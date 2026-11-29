@@ -9,7 +9,9 @@ import WorldMapStore
 /// - **A drive's end**, through the hotel check-in's one lookup (``worldDriveEndCategories(defaults:)``: restaurants
 ///   with "Remember places I eat out" on, gyms with "Remember places I stop at" on).
 /// - **A stop while the map is open**, through the places' own foreground stop lookup, which the device already
-///   decides food-and-drink places and gyms with (``WorldPlacesKeeper/offerArrival(_:at:now:)``).
+///   decides food-and-drink places and gyms with (``WorldPlacesKeeper/offerArrival(_:at:now:)``); at a place already
+///   known, from a kept place's icon with no request, else by Apple's reference once a stop
+///   (``WorldPlacesKeeper/knownArrivalNeedsName(_:at:now:due:)``).
 ///
 /// The gate (``worldArrivalFound(_:)``, ``worldArrivalOffer``) is the hotel offer's (no decoy, precise location, not
 /// at a home or the current hotel) with the kind's own switch. The offer is held in memory only, in the location
@@ -49,9 +51,11 @@ extension FernletStore {
     }
 
     /// "Find the menu" at a restaurant: Log meal's start worded so the food lookup searches the web by the place's
-    /// name, as at a favourite place to eat; nil with no restaurant offered. Never the person's location.
+    /// name, as at a favourite place to eat; nil with no restaurant offered. Never the person's location. A kept
+    /// restaurant offered with no name in memory (no request is made for it) opens Log meal's plain start.
     func worldArrivalMenuSeed() -> MealSheetSeed? {
         guard let offer = worldArrivalOffer, offer.kind == .restaurant else { return nil }
+        guard !offer.name.isEmpty else { return worldArrivalMealSeed() }
         return MealSheetSeed(description: "from \(offer.name)")
     }
 

@@ -54,21 +54,17 @@ extension WorldPlacesKeeper {
         rememberSpot = WorldRememberSpot(point: point, since: stopWatch.stayStart ?? now, kind: kind)
     }
 
-    /// Offers a known place the person stopped at again: by Apple's reference, its name asked for again
+    /// Offers a known place the person stopped at again: by Apple's reference, its name to be asked for again
     /// (held in memory only, the MapKit terms) so the sheet can fill it in. A known place with no reference
-    /// is one the person added themselves, so it is kept already and nothing is offered.
-    func offerKnownSpot(_ place: KnownPlace, at point: GeoPoint, now: Date) {
-        guard let placeID = place.placeID else { return }
+    /// is one the person added themselves, so it is kept already and nothing is offered. The spot's id when it
+    /// was offered just now (every reading at a known place comes this way), so its name is asked for once
+    /// (``KnownPlaceAsk``); nil otherwise.
+    func offerKnownSpot(_ place: KnownPlace, at point: GeoPoint, now: Date) -> UUID? {
+        guard let placeID = place.placeID else { return nil }
         let before = rememberSpot?.id
         offerSpot(.named(placeID: placeID, name: nil, category: nil), at: point, now: now)
-        // Asked once, when the spot is first offered (every reading at a known place comes this way).
-        guard let offered = rememberSpot, offered.id != before, offered.placeID == placeID else { return }
-        let lookup = lookup
-        Task { [weak self] in
-            let named = await lookup.placeName(for: placeID)
-            guard let self, !self.isDecoy, self.rememberSpot?.id == offered.id else { return }
-            self.rememberSpot?.kind = .named(placeID: placeID, name: named?.name, category: named?.category)
-        }
+        guard let offered = rememberSpot, offered.id != before, offered.placeID == placeID else { return nil }
+        return offered.id
     }
 
     /// "Not here" (✕) on the offered spot: it goes, and at a spot Fernlet could name a quiet "don't ask

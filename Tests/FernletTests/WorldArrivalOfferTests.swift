@@ -106,6 +106,123 @@ struct WorldArrivalOfferTests {
         #expect(handed.count == 2 && handed.last == .some(nil), "a wipe forgets the offers held elsewhere too")
     }
 
+    // MARK: A known place (owner, 2026-11-29)
+
+    /// A known gym that isn't kept is told by Apple's reference (no points-of-interest lookup) and gives a gym's
+    /// offer with "Remember places I stop at" on; with it off, none.
+    @Test func aKnownUnkeptGymGivesTheOfferUnderItsSwitch() async throws {
+        let on = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false)
+        _ = await on.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(on.handed.offers.map(\.kind) == [.gym] && on.handed.offers.first?.name == "Iron Works")
+        #expect(on.handed.offers.first?.point == Self.end && on.lookup.nearbyCalls == 0 && on.lookup.nameCalls == 1)
+
+        let off = try Self.known(names: ["I-iron": Self.ironWorks], places: false, eatsOut: true)
+        _ = await off.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(off.handed.offers.isEmpty, "a gym rides Remember places I stop at, which is off")
+        #expect(off.lookup.nearbyCalls == 0 && off.lookup.nameCalls == 1, "the place-to-eat check's own ask, shared")
+    }
+
+    /// A known restaurant that isn't kept gives a restaurant's offer only with "Remember places I eat out" on.
+    @Test func aKnownUnkeptRestaurantGivesTheOfferOnlyWithEatingOutOn() async throws {
+        let on = try Self.known(placeID: "I-hoshi", names: ["I-hoshi": Self.hoshi], places: false, eatsOut: true)
+        _ = await on.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(on.handed.offers.map(\.kind) == [.restaurant] && on.handed.offers.first?.name == "Hoshi")
+        #expect(on.keeper.eatingVisit?.placeID == "I-hoshi", "the place-to-eat check took the same answer")
+
+        let off = try Self.known(placeID: "I-hoshi", names: ["I-hoshi": Self.hoshi], places: true, eatsOut: false)
+        _ = await off.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(off.handed.offers.isEmpty)
+    }
+
+    /// A kept gym or restaurant is offered from the icon it keeps, with no request at all and no name of Apple's.
+    @Test func aKeptGymOrRestaurantIsOfferedWithNoRequest() async throws {
+        let gym = try Self.known(places: true, eatsOut: true, kept: .gym)
+        _ = await gym.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(gym.handed.offers.map(\.kind) == [.gym] && gym.handed.offers.first?.name == "")
+        #expect(gym.lookup.nearbyCalls == 0 && gym.lookup.nameCalls == 0, "no request: the icon tells the kind")
+        #expect(gym.keeper.eatingVisit == nil, "a kept gym is no place to eat")
+
+        let eat = try Self.known(placeID: "I-hoshi", places: false, eatsOut: true, kept: .eat)
+        _ = await eat.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(eat.handed.offers.map(\.kind) == [.restaurant] && eat.lookup.nameCalls == 0 && eat.lookup.nearbyCalls == 0)
+        #expect(eat.keeper.eatingVisit?.placeID == "I-hoshi", "the icon told the place-to-eat check too")
+
+        let quiet = try Self.known(places: true, eatsOut: false, kept: .eat)
+        _ = await quiet.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(quiet.handed.offers.isEmpty && quiet.lookup.nameCalls == 0, "a kept restaurant with eating out off")
+    }
+
+    /// One stop asks for the name at most once, even with the remember spot and the place-to-eat check also
+    /// needing it; later readings in the stop ask nothing, and an offer already held skips the ask.
+    @Test func oneStopAsksForTheNameAtMostOnce() async throws {
+        let both = try Self.known(placeID: "I-hoshi", names: ["I-hoshi": Self.hoshi], places: true, eatsOut: true)
+        _ = await both.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(both.lookup.nameCalls == 1 && both.handed.offers.count == 1)
+        #expect(both.keeper.rememberSpot?.appleName == "Hoshi", "the remember spot took the same answer")
+        for minute in 1...3 {
+            let at = Self.now.addingTimeInterval(Double(minute) * 60)
+            _ = await both.keeper.handleForeground(WorldFix(point: Self.end, accuracy: 10, at: at, isPrecise: true), now: at)
+        }
+        #expect(both.lookup.nameCalls == 1 && both.handed.offers.count == 1, "once a stop")
+
+        // A quiet "don't ask here" mark: no remember spot, yet the arrival still asks, unless an offer is held.
+        let held = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false, quiet: true)
+        held.keeper.holdsArrival = { true }
+        _ = await held.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(held.keeper.rememberSpot == nil && held.lookup.nameCalls == 0 && held.handed.offers.isEmpty)
+        let free = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false, quiet: true)
+        _ = await free.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(free.keeper.rememberSpot == nil && free.lookup.nameCalls == 1 && free.handed.offers.map(\.kind) == [.gym])
+    }
+
+    /// Nothing in a decoy, and an answer that comes back after a decoy opened, even one closed again, is dropped.
+    @Test func aDecoyGivesNothingAndALateAnswerIsDropped() async throws {
+        let decoy = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: true)
+        decoy.keeper.setDecoy(true)
+        _ = await decoy.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(decoy.handed.offers.isEmpty && decoy.lookup.nameCalls == 0)
+
+        let late = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false)
+        late.lookup.whileAsking = { [weak keeper = late.keeper] in keeper?.setDecoy(true) }
+        _ = await late.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(late.lookup.nameCalls == 1 && late.handed.offers.isEmpty && late.handed.forgets == 1)
+
+        let reopened = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false)
+        reopened.lookup.whileAsking = { [weak keeper = reopened.keeper] in
+            keeper?.setDecoy(true)
+            keeper?.setDecoy(false)
+        }
+        _ = await reopened.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(reopened.lookup.nameCalls == 1 && reopened.handed.offers.isEmpty, "asked before the decoy: dropped")
+    }
+
+    /// The visit at a known place counts as it did before the offer: once, whether or not an offer is handed.
+    @Test func theVisitCountIsUnchanged() async throws {
+        let offered = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false)
+        let plain = try Self.known(names: ["I-iron": Self.ironWorks], places: true, eatsOut: false)
+        plain.keeper.onArrival = nil
+        for keeper in [offered.keeper, plain.keeper] {
+            #expect(await keeper.stayed(at: Self.endFix, until: Self.now), "the stop's visit is noted")
+            let later = Self.now.addingTimeInterval(10 * 60)
+            #expect(!(await keeper.handleForeground(WorldFix(point: Self.end, accuracy: 10, at: later, isPrecise: true), now: later)))
+        }
+        let counts = try [offered, plain].map { known in
+            try known.keeper.store.deviceState().pending.filter { $0.kind == .visit && $0.placeID == known.placeID }.count
+        }
+        #expect(counts == [2, 2], "the learning visit and this stop's, no double visit")
+        #expect(offered.handed.offers.count == 1)
+    }
+
+    /// A favourite place to eat still leads with the usual over a restaurant's arrival offer.
+    @Test func aFavouriteEatingPlaceStillLeadsWithTheUsual() throws {
+        var context = WorldQuickStartContext()
+        context.canWalk = true
+        context.arrival = .restaurant
+        context.eatingPlace = WorldQuickStartContext.EatingOut(id: UUID(), name: "Hoshi", meals: 4, usual: "Ramen")
+        let card = try #require(WorldQuickStart.card(for: context))
+        #expect(card.heading == .eatingPlace("Hoshi") && card.options.first == .logUsual(meal: "Ramen", meals: 4))
+    }
+
     // MARK: The rule order (N2-A, N3-A)
 
     /// A hotel's check-in outranks a restaurant or gym, a home outranks all of them, and a favourite place to eat
@@ -210,6 +327,75 @@ struct WorldArrivalOfferTests {
     private static func offer(_ kind: WorldArrivalKind) -> WorldArrivalOffer {
         WorldArrivalOffer(kind: kind, name: "Somewhere", point: end, anchor: end, since: now)
     }
+
+    private static let endFix = WorldFix(point: end, accuracy: 10, at: now, isPrecise: true)
+    private static let ironWorks = WorldPlaceName(name: "Iron Works", category: .gym)
+    private static let hoshi = WorldPlaceName(name: "Hoshi", category: .foodAndDrink)
+
+    /// A keeper that already knows the place at ``end`` (Apple's reference `placeID`, learned a day before), kept with
+    /// `kept`'s icon or marked quiet when asked, under the switches given; with what it hands on collected.
+    private static func known(placeID: String = "I-iron", names: [String: WorldPlaceName] = [:], places: Bool, eatsOut: Bool,
+                              kept: WorldKeptPlace.Icon? = nil, quiet: Bool = false) throws -> KnownStop {
+        let lookup = KnownPlaceLookup(names: names)
+        let keeper = WorldPlacesKeeper(vault: WorldMapVault.ephemeral(), lookup: lookup, remembersPlaces: { places },
+                                       remembersEatingOut: { eatsOut })
+        let record = PlaceRecord(placeID: placeID, point: end)
+        #expect(keeper.update { $0.learning(record, at: now.addingTimeInterval(-86_400)) })
+        if let kept {
+            let place = WorldKeptPlace(id: record.id, point: end, placeID: placeID, icon: kept, label: nil)
+            #expect(keeper.marks.save(WorldPlaceMarks.empty.keeping(place)))
+        }
+        if quiet { #expect(keeper.marks.save(WorldPlaceMarks.empty.addingQuiet(end))) }
+        let handed = HandedOffers()
+        keeper.onArrival = { offer in
+            if let offer { handed.offers.append(offer) } else { handed.forgets += 1 }
+        }
+        return KnownStop(keeper: keeper, lookup: lookup, handed: handed, placeID: record.id)
+    }
+}
+
+/// A keeper over a known place, its lookup, what it handed on, and the known place's id.
+@MainActor
+private struct KnownStop {
+    let keeper: WorldPlacesKeeper
+    let lookup: KnownPlaceLookup
+    let handed: HandedOffers
+    let placeID: UUID
+}
+
+/// The arrival offers a keeper handed on, and how many times it handed the forgetting on.
+@MainActor
+private final class HandedOffers {
+    var offers: [WorldArrivalOffer] = []
+    var forgets = 0
+}
+
+/// A lookup that names places by reference from a fixed table, counting both kinds of request, and can act while a
+/// name is being asked for (a decoy opening).
+@MainActor
+private final class KnownPlaceLookup: WorldPlaceLooking {
+    let names: [String: WorldPlaceName]
+    private(set) var nearbyCalls = 0
+    private(set) var nameCalls = 0
+    /// Runs while a name is asked for, before the answer comes back.
+    var whileAsking: (() -> Void)?
+
+    init(names: [String: WorldPlaceName]) {
+        self.names = names
+    }
+
+    func nearbyPlaces(around point: GeoPoint) async -> [NearbyPlace]? {
+        nearbyCalls += 1
+        return []
+    }
+
+    func placeName(for placeID: String) async -> WorldPlaceName? {
+        nameCalls += 1
+        whileAsking?()
+        return names[placeID]
+    }
+
+    func forgetNames() {}
 }
 
 /// Apple Maps' drive-end answer as a test sets it, with what each lookup asked for.
