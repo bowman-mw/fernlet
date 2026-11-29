@@ -220,3 +220,88 @@ struct CatalogAdditions20261113Tests {
         }
     }
 }
+
+/// The owner's additions of 2026-11-29: the Rotary torso machine (a seated oblique machine, with the
+/// machine as gear of its own) and Squish the bug (a one-sided cable glute move: hinge over the front
+/// leg while the back foot pivots, then turn back to stand), both variations logged set by set, and
+/// the names the owner picked for search.
+@MainActor
+struct CatalogAdditions20261129Tests {
+
+    static let added = ["Rotary torso machine", "Squish the bug"]
+
+    @Test func everyAdditionIsAVariationLiftWithItsHowToAndAnimation() throws {
+        for name in Self.added {
+            let row = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == name }, "\(name) is not bundled")
+            #expect(row.variation, "\(name) would compete with the staples")
+            #expect(row.modality == .strength && row.inputKind == .strength, "\(name) is not logged set by set")
+            #expect(ExerciseHowToCatalog.entry(for: name) != nil, "\(name) has no how-to page")
+            #expect(ExerciseAnimationCatalog.entry(forExerciseName: name) != nil, "\(name) has no animation")
+        }
+        let rows = Dictionary(WorkoutExerciseCatalog.baseExercises.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        let torso = try #require(rows["Rotary torso machine"])
+        #expect(torso.equipment == .machine && torso.requiredGear == [.rotaryTorso])
+        #expect(torso.primaryMuscles == [.obliques])
+        let bug = try #require(rows["Squish the bug"])
+        #expect(bug.equipment == .cable && bug.requiredGear.isEmpty && bug.unilateral)
+        #expect(bug.primaryMuscles == [.glutes])
+    }
+
+    /// The machine is gear only a full gym ticks, and only it unlocks the exercise.
+    @Test func theRotaryTorsoMachineIsGearOfItsOwn() throws {
+        #expect(GymEquipment.rotaryTorso.category == .machines && GymEquipment.rotaryTorso.capability == .machine)
+        #expect(GymEquipment.rotaryTorso.displayName == "Rotary torso")
+        let torso = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == "Rotary torso machine" })
+        #expect(WorkoutSafetyFilter.hasEquipment(for: torso, at: .fullGym))
+        #expect(!WorkoutSafetyFilter.hasEquipment(for: torso, at: WorkoutLocation(name: "Machines", ownedEquipment: [.chestPress, .legPress, .cableMachine])))
+        #expect(LocationTemplate.all.filter { $0.equipment.contains(.rotaryTorso) }.map(\.id) == ["full-gym"])
+    }
+
+    /// Without an injury the additions never move a plan that had no gap, and a full gym's plans never
+    /// change (see the 2026-11-13 suite).
+    @Test func withoutAnInjuryTheAdditionsOnlyFillDroppedSlots() {
+        let all = WorkoutExerciseCatalog.allExercises
+        let before = all.filter { !Self.added.contains($0.name) }
+        let locations = LocationTemplate.all.map { $0.makeLocation() } + [
+            WorkoutLocation(name: "Park", ownedEquipment: []),
+            WorkoutLocation(name: "Cable", ownedEquipment: [.cableMachine]),
+            WorkoutLocation(name: "Torso", ownedEquipment: [.rotaryTorso, .cableMachine]),
+        ]
+        for split in WorkoutSplitCatalog.all {
+            for location in locations {
+                for experience in ExperienceLevel.allCases {
+                    for rotation in 0..<max(split.days.count, 1) {
+                        let profile = WorkoutProfile(trainingDaysPerWeek: 4, experience: experience)
+                        let plans = [before, all].map { catalog in
+                            WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
+                                                   context: "", split: split, rotationIndex: rotation, catalog: catalog)
+                        }
+                        let old = plans[0].sessions.flatMap(\.exercises).map(\.name)
+                        let new = plans[1].sessions.flatMap(\.exercises).map(\.name)
+                        guard old != new else { continue }
+                        let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
+                        #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
+                        #expect(plans[1].droppedSlots.count < plans[0].droppedSlots.count, "\(what): \(old) became \(new)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Each exercise is found by its own name and by every name the owner picked for it, in any case.
+    @Test func eachNameTheOwnerPickedFindsItsExercise() {
+        let meant = [
+            "rotary torso machine": "Rotary torso machine", "rotary torso": "Rotary torso machine",
+            "torso rotation": "Rotary torso machine", "oblique machine": "Rotary torso machine",
+            "squish the bug": "Squish the bug", "bug squish": "Squish the bug", "squash the bug": "Squish the bug",
+        ]
+        for (query, name) in meant {
+            #expect(WorkoutExerciseCatalog.search(query).map(\.name).contains(name), "\"\(query)\" does not find \(name)")
+            #expect(WorkoutExerciseCatalog.search(" \(query.uppercased()) ").map(\.name).contains(name),
+                    "\"\(query)\" in capitals does not find \(name)")
+        }
+        // Squish the bug is not the Dead bug: neither name finds the other.
+        #expect(!WorkoutExerciseCatalog.search("dead bug").map(\.name).contains("Squish the bug"))
+        #expect(!WorkoutExerciseCatalog.search("squish").map(\.name).contains("Dead bug"))
+    }
+}

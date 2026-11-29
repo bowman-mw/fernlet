@@ -43,6 +43,7 @@ extension ExerciseHowToCatalog {
             hollowRock,
             plankShoulderTap,
             cableWoodchopper,
+            rotaryTorsoMachine,
         ]
     }
 
@@ -749,6 +750,30 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Cable woodchopper: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.cableWoodchopper.easier", defaultValue: "Use a lighter weight and make the movement smaller.",
                            bundle: .module, comment: "Cable woodchopper: an easier version, as a short instruction")
+        )
+    }
+
+    static var rotaryTorsoMachine: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Rotary torso machine", keyStem: "rotaryTorsoMachine",
+            displayName: String(localized: "exercise.rotaryTorsoMachine.name", defaultValue: "Rotary torso machine",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.rotaryTorsoMachine.cue1", defaultValue: "Set the start lever so you begin turned to one side.",
+                       bundle: .module, comment: "Rotary torso machine: how-to cue 1 of 5, a short imperative step"),
+                String(localized: "exercise.rotaryTorsoMachine.cue2", defaultValue: "Sit tall with your chest against the pad and hold the handles.",
+                       bundle: .module, comment: "Rotary torso machine: how-to cue 2 of 5, a short imperative step"),
+                String(localized: "exercise.rotaryTorsoMachine.cue3", defaultValue: "Turn to the other side with your obliques, not your arms.",
+                       bundle: .module, comment: "Rotary torso machine: how-to cue 3 of 5, a short imperative step"),
+                String(localized: "exercise.rotaryTorsoMachine.cue4", defaultValue: "Pause, then return slowly to the start.",
+                       bundle: .module, comment: "Rotary torso machine: how-to cue 4 of 5, a short imperative step"),
+                String(localized: "exercise.rotaryTorsoMachine.cue5", defaultValue: "Finish the set, then reset the machine to work the other side.",
+                       bundle: .module, comment: "Rotary torso machine: how-to cue 5 of 5, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.rotaryTorsoMachine.mistake", defaultValue: "Swinging round with momentum, or turning further than feels comfortable.",
+                            bundle: .module, comment: "Rotary torso machine: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.rotaryTorsoMachine.easier", defaultValue: "Use a lighter weight and a smaller turn.",
+                           bundle: .module, comment: "Rotary torso machine: an easier version, as a short instruction")
         )
     }
 }

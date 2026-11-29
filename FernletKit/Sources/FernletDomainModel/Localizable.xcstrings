@@ -48432,6 +48432,294 @@
         }
       }
     },
+    "exercise.rotaryTorsoMachine.cue1" : {
+      "comment" : "Rotary torso machine: how-to cue 1 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Starthebel so ein, dass du zu einer Seite gedreht beginnst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the start lever so you begin turned to one side."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta la palanca de inicio para empezar con el tronco girado hacia un lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta la palanca de inicio para empezar con el tronco girado hacia un lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le levier de départ pour commencer avec le buste tourné d'un côté."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.cue2" : {
+      "comment" : "Rotary torso machine: how-to cue 2 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setz dich aufrecht hin, die Brust am Polster, und greif die Griffe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sit tall with your chest against the pad and hold the handles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siéntate con la espalda recta, el pecho contra el apoyo, y agarra las asas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siéntate con la espalda recta, el pecho contra el apoyo, y agarra las asas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Assieds-toi le dos droit, la poitrine contre l'appui, et saisis les poignées."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.cue3" : {
+      "comment" : "Rotary torso machine: how-to cue 3 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dreh dich mit den seitlichen Bauchmuskeln zur anderen Seite, nicht mit den Armen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn to the other side with your obliques, not your arms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gira hacia el otro lado con los oblicuos, no con los brazos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gira hacia el otro lado con los oblicuos, no con los brazos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tourne vers l'autre côté avec les obliques, pas avec les bras."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.cue4" : {
+      "comment" : "Rotary torso machine: how-to cue 4 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halte kurz inne und kehr langsam zum Start zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pause, then return slowly to the start."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haz una pausa y vuelve despacio al inicio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haz una pausa y vuelve despacio al inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marque une pause, puis reviens lentement au départ."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.cue5" : {
+      "comment" : "Rotary torso machine: how-to cue 5 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beende den Satz und stell das Gerät für die andere Seite um."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish the set, then reset the machine to work the other side."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina la serie y ajusta la máquina para trabajar el otro lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina la serie y ajusta la máquina para trabajar el otro lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termine la série, puis règle l'appareil pour travailler l'autre côté."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.easier" : {
+      "comment" : "Rotary torso machine: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht und dreh weniger weit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight and a smaller turn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso y un giro más corto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso y un giro más corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère et tourne moins loin."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.mistake" : {
+      "comment" : "Rotary torso machine: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit Schwung drehen oder weiter, als es sich angenehm anfühlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Swinging round with momentum, or turning further than feels comfortable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Girar con impulso o más allá de lo que resulta cómodo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Girar con impulso o más allá de lo que resulta cómodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tourner avec de l'élan, ou plus loin que ce qui reste confortable."
+          }
+        }
+      }
+    },
+    "exercise.rotaryTorsoMachine.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rumpfrotation an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rotary torso machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rotación de tronco en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rotación de tronco en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rotation du buste à la machine"
+          }
+        }
+      }
+    },
     "exercise.rowingMachine.cue1" : {
       "comment" : "Rowing machine: how-to cue 1 of 5, a short imperative step",
       "extractionState" : "extracted_with_value",
@@ -54692,6 +54980,294 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Squat sauté"
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.cue1" : {
+      "comment" : "Squish the bug: how-to cue 1 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell dich seitlich zum Kabelzug und halte den Griff in einer Hand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stand side-on to a cable and hold the handle in one hand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de lado a una polea y agarra el asa con una mano."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de lado a una polea y agarra el asa con una mano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Place-toi de profil par rapport à une poulie et tiens la poignée d'une main."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.cue2" : {
+      "comment" : "Squish the bug: how-to cue 2 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setz den anderen Fuß fest nach vorn und heb die hintere Ferse an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Plant the opposite foot forward and lift your back heel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya bien el pie contrario delante y levanta el talón de atrás."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya bien el pie contrario adelante y levanta el talón de atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ancre le pied opposé devant toi et lève le talon arrière."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.cue3" : {
+      "comment" : "Squish the bug: how-to cue 3 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beug dich über das vordere Bein, während der hintere Fuß nach innen dreht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hinge over the front leg as the back foot pivots inward."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inclínate sobre la pierna de delante mientras el pie de atrás pivota hacia dentro."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inclínate sobre la pierna de adelante mientras el pie de atrás pivota hacia adentro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Penche-toi au-dessus de la jambe avant pendant que le pied arrière pivote vers l'intérieur."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.cue4" : {
+      "comment" : "Squish the bug: how-to cue 4 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück dich mit dem vorderen Gesäß zurück in den Stand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Drive through the front glute to turn back and stand tall."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja con el glúteo de delante para volver a girar y subir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja con el glúteo de adelante para volver a girar y subir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pousse avec le fessier avant pour revenir en tournant et te redresser."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.cue5" : {
+      "comment" : "Squish the bug: how-to cue 5 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beende den Satz und wechsle die Seite."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish the set, then switch sides."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina la serie y cambia de lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina la serie y cambia de lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termine la série, puis change de côté."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.easier" : {
+      "comment" : "Squish the bug: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht und beug dich weniger tief."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight and a shallower hinge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso e inclínate menos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso e inclínate menos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère et penche-toi moins."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.mistake" : {
+      "comment" : "Squish the bug: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit dem Arm ziehen oder den unteren Rücken verdrehen, statt aus der vorderen Hüfte zu drehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pulling with the arm or twisting the lower back instead of turning from the front hip."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tirar con el brazo o girar la zona lumbar en vez de girar desde la cadera de delante."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jalar con el brazo o girar la zona lumbar en vez de girar desde la cadera de adelante."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tirer avec le bras ou tordre le bas du dos au lieu de tourner depuis la hanche avant."
+          }
+        }
+      }
+    },
+    "exercise.squishTheBug.name" : {
+      "comment" : "Exercise name shown on screen (cable machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Käfer zertreten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Squish the bug"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplasta el bicho"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplasta el bicho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Écrase l'insecte"
           }
         }
       }
@@ -64460,6 +65036,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bandas elásticas"
+          }
+        }
+      }
+    },
+    "gymEquipment.rotaryTorso" : {
+      "comment" : "Gym equipment: a seated machine you turn your trunk against, side to side, to work the obliques",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rumpfrotationsmaschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rotary torso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de rotación de tronco"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de rotación de tronco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine de rotation du buste"
           }
         }
       }

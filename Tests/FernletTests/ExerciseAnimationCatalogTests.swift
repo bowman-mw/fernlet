@@ -10,8 +10,9 @@ import FernletDomainModel
 /// 2026-10-29).
 ///
 /// Pinned here: every bundled catalog exercise has exactly one animation, keyed by its normalized
-/// name, and a custom name has none; the 208 IDs are `exercise-001` through `exercise-208`
-/// (200-208 are the 2026-11-13 additions, each reusing an approved motion; owner review owed); the
+/// name, and a custom name has none; the 210 IDs are `exercise-001` through `exercise-210`
+/// (200-208 are the 2026-11-13 additions and 209-210 the 2026-11-29 ones, each reusing an approved
+/// motion; owner review owed); the
 /// committed rows carry the app catalog's exact names and equipment and the bundled engine's own
 /// loop lengths and holds; the character follows the profile's Sex; both stills of every exercise
 /// are in the built app at 640 × 480; and every approved file in the repository and in the built app
@@ -23,7 +24,7 @@ struct ExerciseAnimationCatalogTests {
     static let enginePath = "App/Fernlet/ExerciseAnimations.bundle"
     static let stillsPath = "App/Fernlet/ExerciseAnimationStills.bundle"
     static let manifestPath = "Tests/ExerciseAnimationReference/manifest.json"
-    static let expectedIDs = (1...208).map { String(format: "exercise-%03d", $0) }
+    static let expectedIDs = (1...210).map { String(format: "exercise-%03d", $0) }
 
     /// The committed rows, decoded the way the app decodes them.
     static func committedRows() throws -> [ExerciseAnimationCatalogRow] {
@@ -50,15 +51,15 @@ struct ExerciseAnimationCatalogTests {
 
     @Test func everyBundledExerciseHasAnAnimation() throws {
         let bundled = WorkoutExerciseCatalog.baseExercises
-        #expect(bundled.count == 208, "the hosted app's catalog has \(bundled.count) exercises")
-        #expect(ExerciseAnimationCatalog.entries.count == 208)
+        #expect(bundled.count == 210, "the hosted app's catalog has \(bundled.count) exercises")
+        #expect(ExerciseAnimationCatalog.entries.count == 210)
         var ids = Set<String>()
         for exercise in bundled {
             let entry = ExerciseAnimationCatalog.entry(forExerciseName: exercise.name)
             #expect(entry != nil, "\(exercise.name) has no animation")
             if let entry { ids.insert(entry.id) }
         }
-        #expect(ids == Set(Self.expectedIDs), "the bundled exercises do not map one-to-one onto the 208 IDs")
+        #expect(ids == Set(Self.expectedIDs), "the bundled exercises do not map one-to-one onto the 210 IDs")
     }
 
     @Test func lookupIgnoresCaseAndSpacingLikeTheCatalog() throws {
@@ -83,10 +84,10 @@ struct ExerciseAnimationCatalogTests {
 
     // MARK: - The committed rows
 
-    @Test func theIDsAreTheNumbered208() throws {
+    @Test func theIDsAreTheNumbered210() throws {
         let ids = try Self.committedRows().map(\.id)
         #expect(ids == Self.expectedIDs)
-        #expect(Set(ids).count == 208)
+        #expect(Set(ids).count == 210)
     }
 
     @Test func rowsCarryTheAppCatalogsExactNamesAndEquipment() throws {
@@ -152,7 +153,7 @@ struct ExerciseAnimationCatalogTests {
     @Test func theApprovedFilesInTheRepositoryMatchTheManifest() throws {
         let manifest = try Self.manifestHashes()
         let files = Self.approvedFiles()
-        #expect(files.count == 3 + 416)
+        #expect(files.count == 3 + 420)
         for (packaged, repoPath) in files {
             let expected = try #require(manifest[packaged], "the manifest does not list \(packaged)")
             #expect(try Self.sha256(RepoRoot.url(repoPath)) == expected, "\(repoPath) differs from the approved \(packaged)")
@@ -168,7 +169,7 @@ struct ExerciseAnimationCatalogTests {
             #expect(try Self.sha256(inApp) == manifest[packaged], "the built app's \(inApp.lastPathComponent) differs from \(packaged)")
             checked += 1
         }
-        #expect(checked == 2 + 416)
+        #expect(checked == 2 + 420)
     }
 
     @Test func noExcludedPackageMaterialIsInTheRepositoryCopies() throws {

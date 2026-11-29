@@ -11,7 +11,9 @@
 //  398 stills byte for byte, one folder per character, because the file names repeat across the two.
 //  The nine 2026-11-13 additions (exercise-200…208) were appended here, not by the package: each reuses
 //  an approved motion, its 18 stills drawn by the reference renderer (see the test manifest's
-//  `localAdditions`). They await the owner's look.
+//  `localAdditions`). They await the owner's look. Two more joined on 2026-11-29 the same way
+//  (exercise-209 Rotary torso machine on Russian twist's motion, exercise-210 Squish the bug on Cable
+//  pull-through's); their stills are byte copies of the source's, which a borrowed motion draws exactly.
 //
 
 import Foundation
@@ -36,8 +38,8 @@ nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
 /// (`exercise-NNN`), the loop length in seconds, whether it is a held pose, and the loop progress
 /// its generated still shows.
 nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
-    /// The package's stable ID, `exercise-001` through `exercise-208` (200-208: the 2026-11-13
-    /// additions, each an approved motion reused).
+    /// The package's stable ID, `exercise-001` through `exercise-210` (200-208: the 2026-11-13
+    /// additions, 209-210 the 2026-11-29 ones, each an approved motion reused).
     let id: String
     /// The demonstration loop's length in seconds (not a workout prescription).
     let duration: Double

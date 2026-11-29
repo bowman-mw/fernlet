@@ -5947,5 +5947,65 @@
       "hip": "hips rotate through their range",
       "knee": "knees bent and turned to the side"
     }
+  },
+  {
+    "name": "Rotary torso machine",
+    "primaryMuscles": [
+      "obliques"
+    ],
+    "secondaryMuscles": [
+      "abs"
+    ],
+    "equipment": "machine",
+    "movementPattern": "twist",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "rotaryTorso"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "shoulder": "light",
+      "wristHand": "light",
+      "upperBack": "light",
+      "lowerBack": "light"
+    },
+    "areaLoadNotes": {
+      "shoulder": "arms hold the pads as the trunk turns",
+      "wristHand": "machine handles gripped",
+      "upperBack": "upper back turns against the pads",
+      "lowerBack": "loaded twist on a guided machine"
+    }
+  },
+  {
+    "name": "Squish the bug",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "cable",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "unilateral": true,
+    "variation": true,
+    "areaLoads": {
+      "shoulder": "light",
+      "wristHand": "light",
+      "lowerBack": "light",
+      "hip": "light",
+      "knee": "light",
+      "ankleFoot": "light"
+    },
+    "areaLoadNotes": {
+      "shoulder": "one arm holds the cable",
+      "wristHand": "cable handle gripped",
+      "lowerBack": "bent over against a one-sided cable",
+      "hip": "front hip hinges and turns under load",
+      "knee": "front knee holds a soft bend",
+      "ankleFoot": "back foot pivots on its ball"
+    }
   }
 ]

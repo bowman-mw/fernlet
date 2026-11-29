@@ -436,6 +436,11 @@ marked `needs_review`. `exercise.calfRaise.name` now reads "Calf raise (body wei
 reads apart from the machine's Standing calf raise; the frozen name stays "Calf raise", and its four
 translations went back to `needs_review` with the new wording.
 
+**Addendum (2026-11-29, two more).** The catalog grows from 208 to 210 (Rotary torso machine, and Squish the
+bug, a one-sided cable glute move), with one gear name (`gymEquipment.rotaryTorso`). Every new key carries
+es, es-MX, fr and de drafts marked `needs_review`; es-MX says "de adelante" and "jalar" where Spain's es says
+"de delante" and "tirar". The new search aliases ("torso rotation", "bug squish"…) stay English, like the rest.
+
 ---
 
 ## 4. Phase 2 — Translation pass (es / fr / de)
