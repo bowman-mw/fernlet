@@ -48583,31 +48583,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Komm durch die Mitte zurück und dreh zur anderen Seite."
+            "value" : "Kehr zur Mitte zurück, beende den Satz und trainiere dann die andere Seite."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Come back through the middle and turn to the other side."
+            "value" : "Return to the middle, finish the set, then work the other side."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vuelve por el centro y gira hacia el otro lado."
+            "value" : "Vuelve al centro, termina la serie y luego trabaja el otro lado."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vuelve por el centro y gira hacia el otro lado."
+            "value" : "Vuelve al centro, termina la serie y luego trabaja el otro lado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Reviens par le centre et tourne de l'autre côté."
+            "value" : "Reviens au centre, termine la série, puis travaille l'autre côté."
           }
         }
       }

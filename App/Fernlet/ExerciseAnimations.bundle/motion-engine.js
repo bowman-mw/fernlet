@@ -986,10 +986,10 @@ for(const key of Object.keys(MOTIONS)){const previous=MOTIONS[key];MOTIONS[key]=
 
 // Round 13 (Fernlet, 2026-11-29): motions of their own for two catalog additions, each modelled on the owner's
 // reference video. 209 Rotary torso machine: kneeling on a pad that swivels under the hips while the chest stays
-// square to two tall handles. 210 Squish the bug: one hand holds a cable across the body; the hips turn toward
+// square to two tall handles, turning one way from facing forward and back. 210 Squish the bug: one hand holds a cable across the body; the hips turn toward
 // the cable and hinge over the front leg as the back foot pivots on its ball, then drive round to stand.
 function r13Torso(e,t){
- const a=-38*Math.cos(2*Math.PI*t)*RAD,turn=v=>rotZ(v,a),axis=[0,-4,0],at=(v)=>V.add(axis,turn(v));
+ const a=-40*rep(t)*RAD,turn=v=>rotZ(v,a),axis=[0,-4,0],at=(v)=>V.add(axis,turn(v));
  const p=model([0,-4,80]);p.view=70;p.hipRight=turn([1,0,0]);
  const basis={right:turn([1,0,0]),forward:turn([0,1,0]),up:[0,0,1]};
  // frame on the floor, the post the knee pad turns on, the pad and its two thigh pads
@@ -1011,10 +1011,10 @@ function r13Squish(e,t){
  leg(p,1,[9,13,4.3],[.1,1,0],0,true,[.12,1,0]);
  const pitch=.55+.15*q,heading=rotZ([0,1,0],-62*q*RAD),ball=[-9,-19,0],f=[heading[0]*Math.cos(pitch),heading[1]*Math.cos(pitch),-Math.sin(pitch)],u=[heading[0]*Math.sin(pitch),heading[1]*Math.sin(pitch),Math.cos(pitch)];
  leg(p,-1,V.add(ball,V.add(V.mul(f,-9),V.mul(u,4))),V.add(heading,[0,0,.2]),pitch,true,heading);
- const shoulder=socket(p,-1),hang=V.add(shoulder,[0,0,-40]);
- const hand=V.mix([-14,15,73],V.add(hang,[14,4,0]),ease(q));arm(p,-1,hand,V.add(side,[0,0,-1]));
- arm(p,1,V.add(socket(p,1),V.add([0,0,-38],V.mul(front,6))),V.add(side,[0,0,-1]));
- const origin=[66,12,52],rest=V.add(hang,[14,4,0]);r7DTower(p,origin,p.j.lh,Math.max(0,V.len(V.sub(p.j.lh,origin))-V.len(V.sub(rest,origin))));
+ const shoulder=socket(p,-1),hang=V.add(shoulder,[0,0,-40]),rest=V.add(hang,[14,6,0]);
+ const hand=V.mix([-15,24,72],V.add(hang,[14,6,0]),ease(q));arm(p,-1,hand,V.add(side,[-.3,0,-1]));
+ arm(p,1,V.add(socket(p,1),V.add([0,0,-38],V.add(V.mul(side,3),V.mul(face,-7)))),V.add(side,[0,0,-1]));
+ const origin=[100,12,52];r7DTower(p,origin,p.j.lh,Math.max(0,V.len(V.sub(p.j.lh,origin))-V.len(V.sub(rest,origin))));
  shape(p,'handle',{center:p.j.lh});return p;
 }
 R7D_MODELS[209]=r13Torso;R7D_MODELS[210]=r13Squish;

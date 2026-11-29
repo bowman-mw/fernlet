@@ -767,7 +767,7 @@ extension ExerciseHowToCatalog {
                        bundle: .module, comment: "Rotary torso machine: how-to cue 3 of 5, a short imperative step"),
                 String(localized: "exercise.rotaryTorsoMachine.cue4", defaultValue: "Keep your chest facing the handles as the pad swivels.",
                        bundle: .module, comment: "Rotary torso machine: how-to cue 4 of 5, a short imperative step"),
-                String(localized: "exercise.rotaryTorsoMachine.cue5", defaultValue: "Come back through the middle and turn to the other side.",
+                String(localized: "exercise.rotaryTorsoMachine.cue5", defaultValue: "Return to the middle, finish the set, then work the other side.",
                        bundle: .module, comment: "Rotary torso machine: how-to cue 5 of 5, a short imperative step"),
             ],
             mistake: String(localized: "exercise.rotaryTorsoMachine.mistake", defaultValue: "Turning the shoulders with the hips, or swinging the pad with momentum.",
