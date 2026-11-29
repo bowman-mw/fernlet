@@ -5967,14 +5967,16 @@
     "areaLoads": {
       "shoulder": "light",
       "wristHand": "light",
-      "upperBack": "light",
-      "lowerBack": "light"
+      "lowerBack": "light",
+      "hip": "light",
+      "knee": "light"
     },
     "areaLoadNotes": {
-      "shoulder": "arms hold the pads as the trunk turns",
+      "shoulder": "arms hold the handles still",
       "wristHand": "machine handles gripped",
-      "upperBack": "upper back turns against the pads",
-      "lowerBack": "loaded twist on a guided machine"
+      "lowerBack": "loaded twist below a still chest",
+      "hip": "hips turn the pad under load",
+      "knee": "kneeling on the swivelling pad"
     }
   },
   {

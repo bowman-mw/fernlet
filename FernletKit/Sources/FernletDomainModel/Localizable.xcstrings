@@ -48439,31 +48439,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell den Starthebel so ein, dass du zu einer Seite gedreht beginnst."
+            "value" : "Knie dich auf das Polster, Blick zu den Griffen, Oberschenkel zwischen den Seitenpolstern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Set the start lever so you begin turned to one side."
+            "value" : "Kneel on the pad facing the handles, thighs between the side pads."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajusta la palanca de inicio para empezar con el tronco girado hacia un lado."
+            "value" : "Arrodíllate en el cojín de cara a las asas, con los muslos entre los apoyos laterales."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ajusta la palanca de inicio para empezar con el tronco girado hacia un lado."
+            "value" : "Arrodíllate en el cojín de cara a las asas, con los muslos entre los apoyos laterales."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Règle le levier de départ pour commencer avec le buste tourné d'un côté."
+            "value" : "Mets-toi à genoux sur le coussin face aux poignées, cuisses entre les appuis latéraux."
           }
         }
       }
@@ -48475,31 +48475,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz dich aufrecht hin, die Brust am Polster, und greif die Griffe."
+            "value" : "Halte beide Griffe, Brust aufrecht, Schultern gerade."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Sit tall with your chest against the pad and hold the handles."
+            "value" : "Hold both handles with your chest tall and shoulders square."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Siéntate con la espalda recta, el pecho contra el apoyo, y agarra las asas."
+            "value" : "Agarra las dos asas con el pecho alto y los hombros rectos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Siéntate con la espalda recta, el pecho contra el apoyo, y agarra las asas."
+            "value" : "Agarra las dos asas con el pecho alto y los hombros rectos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Assieds-toi le dos droit, la poitrine contre l'appui, et saisis les poignées."
+            "value" : "Tiens les deux poignées, poitrine haute et épaules de face."
           }
         }
       }
@@ -48511,31 +48511,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dreh dich mit den seitlichen Bauchmuskeln zur anderen Seite, nicht mit den Armen."
+            "value" : "Dreh Hüfte und Knie mit den seitlichen Bauchmuskeln zu einer Seite."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Turn to the other side with your obliques, not your arms."
+            "value" : "Turn your hips and knees to one side with your obliques."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gira hacia el otro lado con los oblicuos, no con los brazos."
+            "value" : "Gira la cadera y las rodillas hacia un lado con los oblicuos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gira hacia el otro lado con los oblicuos, no con los brazos."
+            "value" : "Gira la cadera y las rodillas hacia un lado con los oblicuos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tourne vers l'autre côté avec les obliques, pas avec les bras."
+            "value" : "Tourne les hanches et les genoux d'un côté avec les obliques."
           }
         }
       }
@@ -48547,31 +48547,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Halte kurz inne und kehr langsam zum Start zurück."
+            "value" : "Lass die Brust zu den Griffen zeigen, während das Polster dreht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Pause, then return slowly to the start."
+            "value" : "Keep your chest facing the handles as the pad swivels."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haz una pausa y vuelve despacio al inicio."
+            "value" : "Mantén el pecho de cara a las asas mientras el cojín gira."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Haz una pausa y vuelve despacio al inicio."
+            "value" : "Mantén el pecho de cara a las asas mientras el cojín gira."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Marque une pause, puis reviens lentement au départ."
+            "value" : "Garde la poitrine face aux poignées pendant que le coussin pivote."
           }
         }
       }
@@ -48583,31 +48583,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beende den Satz und stell das Gerät für die andere Seite um."
+            "value" : "Komm durch die Mitte zurück und dreh zur anderen Seite."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Finish the set, then reset the machine to work the other side."
+            "value" : "Come back through the middle and turn to the other side."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termina la serie y ajusta la máquina para trabajar el otro lado."
+            "value" : "Vuelve por el centro y gira hacia el otro lado."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termina la serie y ajusta la máquina para trabajar el otro lado."
+            "value" : "Vuelve por el centro y gira hacia el otro lado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Termine la série, puis règle l'appareil pour travailler l'autre côté."
+            "value" : "Reviens par le centre et tourne de l'autre côté."
           }
         }
       }
@@ -48655,31 +48655,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mit Schwung drehen oder weiter, als es sich angenehm anfühlt."
+            "value" : "Die Schultern mit der Hüfte mitdrehen oder das Polster mit Schwung bewegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Swinging round with momentum, or turning further than feels comfortable."
+            "value" : "Turning the shoulders with the hips, or swinging the pad with momentum."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Girar con impulso o más allá de lo que resulta cómodo."
+            "value" : "Girar los hombros con la cadera o mover el cojín con impulso."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Girar con impulso o más allá de lo que resulta cómodo."
+            "value" : "Girar los hombros con la cadera o mover el cojín con impulso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tourner avec de l'élan, ou plus loin que ce qui reste confortable."
+            "value" : "Tourner les épaules avec les hanches, ou lancer le coussin avec de l'élan."
           }
         }
       }
@@ -65041,7 +65041,7 @@
       }
     },
     "gymEquipment.rotaryTorso" : {
-      "comment" : "Gym equipment: a seated machine you turn your trunk against, side to side, to work the obliques",
+      "comment" : "Gym equipment: a machine you kneel on, its pad swivelling as you turn your hips side to side, to work the obliques",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {

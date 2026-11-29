@@ -99,5 +99,5 @@ add the entry to `ExerciseDemonstrations.json`, and remove the name from
 | Sled push | a sled or prowler push |
 | Sled pull | a backward sled drag, or a sled pull |
 | 90/90 hip switch | a seated 90/90 hip switch or 90/90 stretch |
-| Rotary torso machine | a seated rotary torso (torso rotation) machine (added 2026-11-29) |
+| Rotary torso machine | a kneeling rotary torso machine: the knee pad swivels while the chest stays square to two tall handles (added 2026-11-29) |
 | Squish the bug | a standing one-arm cable glute move, hinging over the front leg as the back foot pivots (added 2026-11-29) |

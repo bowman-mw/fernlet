@@ -371,7 +371,7 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         case .abWheel: String(localized: "gymEquipment.abWheel", defaultValue: "Ab wheel", bundle: .module, comment: "Gym equipment: an ab roller wheel")
         case .trapBar: String(localized: "gymEquipment.trapBar", defaultValue: "Trap bar", bundle: .module, comment: "Gym equipment: a hexagonal trap bar (hex bar) you stand inside to deadlift")
         case .sled: String(localized: "gymEquipment.sled", defaultValue: "Sled", bundle: .module, comment: "Gym equipment: a weighted sled pushed or pulled along the floor")
-        case .rotaryTorso: String(localized: "gymEquipment.rotaryTorso", defaultValue: "Rotary torso", bundle: .module, comment: "Gym equipment: a seated machine you turn your trunk against, side to side, to work the obliques")
+        case .rotaryTorso: String(localized: "gymEquipment.rotaryTorso", defaultValue: "Rotary torso", bundle: .module, comment: "Gym equipment: a machine you kneel on, its pad swivelling as you turn your hips side to side, to work the obliques")
         default: rawValue
         }
     }

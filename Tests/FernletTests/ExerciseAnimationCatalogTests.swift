@@ -11,8 +11,8 @@ import FernletDomainModel
 ///
 /// Pinned here: every bundled catalog exercise has exactly one animation, keyed by its normalized
 /// name, and a custom name has none; the 210 IDs are `exercise-001` through `exercise-210`
-/// (200-208 are the 2026-11-13 additions and 209-210 the 2026-11-29 ones, each reusing an approved
-/// motion; owner review owed); the
+/// (200-208 are the 2026-11-13 additions, each reusing an approved motion, and 209-210 the 2026-11-29
+/// ones, with motions of their own in motion-engine.js's Round 13; owner review owed); the
 /// committed rows carry the app catalog's exact names and equipment and the bundled engine's own
 /// loop lengths and holds; the character follows the profile's Sex; both stills of every exercise
 /// are in the built app at 640 × 480; and every approved file in the repository and in the built app
