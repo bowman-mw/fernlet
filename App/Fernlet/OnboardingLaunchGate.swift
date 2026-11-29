@@ -16,6 +16,13 @@ import Foundation
 /// witness. Either witness saying "finished" shows the app; neither saying so while the phone is
 /// still locked waits rather than guessing.
 ///
+/// **A third witness (owner, 2026-11-29: the screen still showed up "randomly throughout").** Both
+/// of those can still read "not finished" for someone who finished: the defaults domain can stay
+/// empty for a process's life, and the settings are only as good as the store that loaded. So
+/// ``OnboardingCompletionMarker``, a file whose existence reads true even before the first unlock,
+/// is written at every finish and healed from the other two, and any one of the three saying
+/// "finished" shows the app. Onboarding is shown only when all three agree it never finished.
+///
 /// **A decision, once made from a real read, holds** (``settle(current:next:)``): an iCloud pull
 /// that lands while a genuinely new person is mid-onboarding must not yank them into the app, and a
 /// person in the app must never be dropped into onboarding by a later read.
@@ -44,16 +51,25 @@ nonisolated struct OnboardingLaunchGate {
         var protectedDataAvailable: Bool
         /// Whether a Fernlet passcode exists, read after `refreshStateFromKeychain()`.
         var passcodeConfigured: Bool
+        /// Whether ``OnboardingCompletionMarker`` exists — readable even while the phone is locked.
+        var markerSaysFinished = false
+
+        /// Whether any witness says onboarding finished.
+        var anySaysFinished: Bool { defaultsSayFinished || settingsSayFinished || markerSaysFinished }
+
+        /// Whether a witness only this device writes says so — the bit or the marker, never the
+        /// settings an iCloud pull can bring.
+        var deviceSaysFinished: Bool { defaultsSayFinished || markerSaysFinished }
     }
 
     /// The pure decision table.
     ///
     /// - Parameter evidence: What this edge read.
-    /// - Returns: `.app` when either witness says finished; `.waitForUnlock` when neither does and
+    /// - Returns: `.app` when any witness says finished; `.waitForUnlock` when none does and
     ///   protected data is unavailable; otherwise `.onboarding`, marked as an existing setup when a
     ///   passcode exists.
     static func decide(_ evidence: Evidence) -> Decision {
-        if evidence.defaultsSayFinished || evidence.settingsSayFinished { return .app }
+        if evidence.anySaysFinished { return .app }
         guard evidence.protectedDataAvailable else { return .waitForUnlock }
         return .onboarding(existingSetup: evidence.passcodeConfigured)
     }
@@ -63,7 +79,7 @@ nonisolated struct OnboardingLaunchGate {
     /// No decision yet, or a wait: the fresh one takes over. `.app` holds against anything — only
     /// an explicit reset (``FernletApp``'s completion-flag drop, the Review demo's "Leave") starts
     /// over, and it passes `current: nil`. `.onboarding` gives way to `.app` alone, and only when
-    /// the device's own completion bit says so — which onboarding's own finish writes — never to an
+    /// the device's own bit or marker says so — which onboarding's own finish writes — never to an
     /// iCloud settings pull arriving mid-flow.
     ///
     /// - Parameters:
@@ -78,17 +94,37 @@ nonisolated struct OnboardingLaunchGate {
         case .app?:
             return .app
         case .onboarding(let existingSetup)?:
-            return evidence.defaultsSayFinished ? .app : .onboarding(existingSetup: existingSetup)
+            return evidence.deviceSaysFinished ? .app : .onboarding(existingSetup: existingSetup)
         }
     }
 
-    /// Whether this edge should rewrite the device's completion bit: the store says onboarding
-    /// finished, the bit read `false`, and the phone is unlocked so the write can land. Heals a
-    /// domain a locked launch saw as empty, so the next cold launch decides on its first witness.
+    /// Whether this edge should rewrite the device's completion bit: another witness says
+    /// onboarding finished, the bit read `false`, the phone is unlocked so the write can land, and
+    /// the app is what is showing. Heals a domain a locked launch saw as empty, so the next cold
+    /// launch decides on its first witness.
     ///
-    /// - Parameter evidence: What this edge read.
+    /// Never while onboarding shows: a settings pull mid-flow must not turn into a device witness,
+    /// which would then end a new person's onboarding at the next edge (``settle(current:next:evidence:)``).
+    ///
+    /// - Parameters:
+    ///   - evidence: What this edge read.
+    ///   - settled: The decision this edge settled on.
     /// - Returns: `true` when the bit should be set.
-    static func shouldHealDefaults(_ evidence: Evidence) -> Bool {
-        evidence.settingsSayFinished && !evidence.defaultsSayFinished && evidence.protectedDataAvailable
+    static func shouldHealDefaults(_ evidence: Evidence, settled: Decision) -> Bool {
+        settled == .app && evidence.anySaysFinished && !evidence.defaultsSayFinished
+            && evidence.protectedDataAvailable
+    }
+
+    /// Whether this edge should write the marker: the app is showing because another witness says
+    /// onboarding finished, and the marker is missing — an install from before the marker existed,
+    /// or a write that failed. On the same terms as ``shouldHealDefaults(_:settled:)``.
+    ///
+    /// - Parameters:
+    ///   - evidence: What this edge read.
+    ///   - settled: The decision this edge settled on.
+    /// - Returns: `true` when the marker should be written.
+    static func shouldHealMarker(_ evidence: Evidence, settled: Decision) -> Bool {
+        settled == .app && evidence.anySaysFinished && !evidence.markerSaysFinished
+            && evidence.protectedDataAvailable
     }
 }
