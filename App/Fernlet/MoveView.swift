@@ -3314,8 +3314,12 @@ struct EditWorkoutSheet: View {
     @State private var settledWeights: Set<String> = []
     @State private var showHealthRefusalAlert = false
     @State private var showDiscardConfirm = false
-    /// The sheet's stack: the lift whose sets are open on their own page (`b3-workout-edit` draft 2).
-    @State private var liftPath: [UUID] = []
+    /// The sheet's stack: the lift whose sets are open on their own page (`b3-workout-edit` draft 2),
+    /// or the "Add exercise" page.
+    @State private var liftPath: [EditWorkoutRoute] = []
+    /// Exercises added on this visit that carry no sets (a treadmill walk, a timed row): their
+    /// readable lines, appended to the log on save. Added lifts join ``setDrafts`` instead.
+    @State private var addedLines: [String] = []
     @Environment(\.fernletFramedLook) private var look
 
     init(store: FernletStore, workout: Workout, date: String, onSaved: @escaping () -> Void = {}) {
@@ -3350,6 +3354,7 @@ struct EditWorkoutSheet: View {
         // The set drafts first, so this body always reads them: the lift pages pushed from it draw them,
         // and a page re-renders only when state this view read changes.
         setDrafts != originalSetDrafts
+            || !addedLines.isEmpty
             || name != workout.displayedName
             || intensity != workout.intensity
             || duration != (workout.duration.map(String.init) ?? "")
@@ -3417,26 +3422,81 @@ struct EditWorkoutSheet: View {
         }
     }
 
+    /// Whether this row offers "Add exercise" (``WorkoutSetEditing/canAddExercises(to:)``).
+    private var canAddExercises: Bool { WorkoutSetEditing.canAddExercises(to: workout) }
+
     /// Each editable lift — a guided lift, one logged set by set, or a hand-written line that reads
     /// as sets × reps — as one row; tapping one opens its sets on their own page (`b3-workout-edit`
-    /// draft 2). Absent for a row with none (an activity, or a guided log from before load tracking,
-    /// whose lines are the plan rather than a record).
+    /// draft 2). Then anything added on this visit, and "Add exercise", so a workout can be logged as
+    /// it goes. Absent for a row with neither (an activity, a Health import).
     private var setsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Exercises").padding(.horizontal, 4)
-            Text("Tap one to fix any set that went differently. Fernlet plans your next weights from these.")
-                .font(FernletFramedFont.body)
-                .foregroundStyle(look?.dim ?? Color.slate)
-                .fernletWrappingText()
-                .padding(.horizontal, 4)
-            FernletFramedSection {
-                ForEach(setDrafts) { draft in
-                    MoveLiftListRow(name: ExerciseHowToCatalog.displayName(for: draft.name),
-                                    detail: WorkoutSetSummary.line(for: draft),
-                                    color: WorkoutExerciseCatalog.exercise(named: draft.name)?.category.color ?? Color.moss,
-                                    identifier: "workout.edit.lift") { liftPath = [draft.id] }
+            if !setDrafts.isEmpty {
+                Text("Tap one to fix any set that went differently. Fernlet plans your next weights from these.")
+                    .font(FernletFramedFont.body)
+                    .foregroundStyle(look?.dim ?? Color.slate)
+                    .fernletWrappingText()
+                    .padding(.horizontal, 4)
+            }
+            if !setDrafts.isEmpty || !addedLines.isEmpty {
+                FernletFramedSection {
+                    ForEach(setDrafts) { draft in
+                        MoveLiftListRow(name: ExerciseHowToCatalog.displayName(for: draft.name),
+                                        detail: WorkoutSetSummary.line(for: draft),
+                                        color: WorkoutExerciseCatalog.exercise(named: draft.name)?.category.color ?? Color.moss,
+                                        identifier: "workout.edit.lift",
+                                        onRemove: removeAction(for: draft)) { liftPath = [.lift(draft.id)] }
+                    }
+                    ForEach(Array(addedLines.enumerated()), id: \.offset) { index, line in
+                        WorkoutExerciseRow(exercise: line)
+                            .accessibilityIdentifier("workout.edit.addedLine")
+                            .accessibilityAction(named: Text("Remove")) { removeAddedLine(at: index) }
+                            .contextMenu { Button("Remove", role: .destructive) { removeAddedLine(at: index) } }
+                    }
                 }
             }
+            if canAddExercises {
+                Button { liftPath = [.addExercise] } label: { Text("Add exercise").frame(maxWidth: .infinity) }
+                    .buttonStyle(ActionPillButtonStyle(.secondary))
+                    .accessibilityIdentifier("workout.edit.addExercise")
+            }
+        }
+    }
+
+    /// Remove, for a lift added on this visit only: a lift already in the log is corrected, not
+    /// dropped, here (Remove on the workout's own row drops the whole workout).
+    private func removeAction(for draft: ExerciseSetsDraft) -> (() -> Void)? {
+        guard draft.origin == .new else { return nil }
+        return { setDrafts.removeAll { $0.id == draft.id } }
+    }
+
+    /// Drops an exercise line added on this visit.
+    private func removeAddedLine(at index: Int) {
+        guard addedLines.indices.contains(index) else { return }
+        addedLines.remove(at: index)
+    }
+
+    /// The "Add exercise" page's hand-back: the addition joins the list, and the stack returns to it.
+    private func add(_ addition: EditWorkoutAddition) {
+        switch addition {
+        case .sets(let draft):
+            guard setDrafts.count < Workout.maxExerciseResults else { break }
+            setDrafts.append(draft)
+        case .line(let line):
+            guard addedLines.count < Workout.maxExerciseResults else { break }
+            addedLines.append(line)
+        }
+        liftPath = []
+    }
+
+    /// A pushed page: one lift's sets, or "Add exercise".
+    @ViewBuilder private func page(for route: EditWorkoutRoute) -> some View {
+        switch route {
+        case .lift(let id):
+            liftPage(id)
+        case .addExercise:
+            EditWorkoutAddExercisePage(store: store, back: Text("Edit workout"), onAdd: add)
         }
     }
 
@@ -3480,6 +3540,8 @@ struct EditWorkoutSheet: View {
         guard !trimmedName.isEmpty else { return }
         // Corrected sets first: each changed lift's record and its line, rewritten together.
         var updated = WorkoutSetEditing.applying(setDrafts, original: originalSetDrafts, to: workout)
+        // Then exercises added without sets, after every lift, in the order they were added.
+        updated = WorkoutSetEditing.appending(lines: addedLines, to: updated)
         updated.name = workout.savedName(editing: trimmedName)
         // A walk switched to a run (or back) takes the new activity's default name, unless renamed.
         updated.name = Self.savedName(updated.name, from: workout.activityType, to: activity)
@@ -3503,7 +3565,7 @@ struct EditWorkoutSheet: View {
             listPage
                 .navigationTitle(Text("Edit workout"))
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: UUID.self) { liftPage($0) }
+                .navigationDestination(for: EditWorkoutRoute.self) { page(for: $0) }
         }
         .keyboardDoneToolbar()
         .interactiveDismissDisabled(isDirty)
@@ -3542,7 +3604,7 @@ struct EditWorkoutSheet: View {
                         }
                     }
 
-                    if !setDrafts.isEmpty {
+                    if !setDrafts.isEmpty || canAddExercises {
                         setsSection
                     }
 
