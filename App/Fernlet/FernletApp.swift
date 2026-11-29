@@ -126,9 +126,11 @@ struct FernletApp: App {
         if ProcessInfo.processInfo.arguments.contains("-resetOnboarding") {
             UserDefaults.standard.removeObject(forKey: OnboardingDefaults.hasCompletedOnboardingKey)
             UserDefaults.standard.removeObject(forKey: OnboardingDefaults.lockSetupDeferredKey)
+            OnboardingCompletionMarker.standard.remove()
         }
         if ProcessInfo.processInfo.arguments.contains("-completeOnboarding") {
             UserDefaults.standard.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
+            OnboardingCompletionMarker.standard.write()
         }
         #endif
         // Carry the pre-three-way "Dark mode" Bool into the System/Light/Dark choice before the
@@ -709,21 +711,30 @@ struct FernletApp: App {
         // A process that booted blind failed closed to `.locked`; re-derive before asking whether a
         // passcode exists. A no-op while an unlock holds.
         if protectedData { lockService.refreshStateFromKeychain() }
+        let marker = OnboardingCompletionMarker.standard
         let evidence = OnboardingLaunchGate.Evidence(
             // A fresh read, not the `@AppStorage` copy, so a domain that has become readable counts.
             defaultsSayFinished: UserDefaults.standard.bool(forKey: OnboardingDefaults.hasCompletedOnboardingKey),
             settingsSayFinished: store.settings.hasCompletedOnboarding,
             protectedDataAvailable: protectedData,
-            passcodeConfigured: lockService.isLockConfigured
+            passcodeConfigured: lockService.isLockConfigured,
+            markerSaysFinished: marker.isPresent
         )
-        if OnboardingLaunchGate.shouldHealDefaults(evidence) {
+        let next = OnboardingLaunchGate.decide(evidence)
+        let settled = OnboardingLaunchGate.settle(
+            current: startingOver ? nil : onboardingDecision, next: next, evidence: evidence
+        )
+        onboardingDecision = settled
+        // Each witness one said finished while the others read empty is rewritten, so the next cold
+        // launch has all three again. Only once the app shows, never mid-onboarding.
+        if OnboardingLaunchGate.shouldHealDefaults(evidence, settled: settled) {
             UserDefaults.standard.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
             FernletAuditLog.log("onboarding.completionBitHealed")
         }
-        let next = OnboardingLaunchGate.decide(evidence)
-        onboardingDecision = OnboardingLaunchGate.settle(
-            current: startingOver ? nil : onboardingDecision, next: next, evidence: evidence
-        )
+        if OnboardingLaunchGate.shouldHealMarker(evidence, settled: settled) {
+            marker.write()
+            FernletAuditLog.log("onboarding.markerHealed")
+        }
     }
 
     /// Defers CloudKit-sync activation ~5 s past first render so launch never blocks on iCloud.

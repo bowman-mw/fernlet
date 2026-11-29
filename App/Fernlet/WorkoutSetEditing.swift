@@ -48,7 +48,7 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
         case result(Int)
         /// A hand-written line, verbatim, that parsed into sets × reps.
         case line(String)
-        /// A lift entered set by set in the Log sheet.
+        /// A lift entered set by set: in the Log sheet, or added to a logged workout in the Edit sheet.
         case new
     }
 
@@ -203,11 +203,34 @@ enum WorkoutSetEditing {
                 updated.replaceExerciseLine(text, with: new.loggedLine)
                 results.append(new)
             case .new:
-                continue
+                // A lift added in the Edit sheet (logging as you go): its record joins the others and
+                // its line is appended to the log (`replaceExerciseLine` appends when nothing matches).
+                guard results.count < Workout.maxExerciseResults, let new = draft.handLoggedResult() else { continue }
+                updated.replaceExerciseLine("", with: new.loggedLine)
+                results.append(new)
             }
         }
         updated.exerciseResults = results.isEmpty ? workout.exerciseResults : results
         return updated
+    }
+
+    /// `workout` with `lines` (exercises added in the Edit sheet that carry no sets, such as a
+    /// treadmill walk or a timed row) appended to its log, blank lines skipped, in order.
+    static func appending(lines: [String], to workout: Workout) -> Workout {
+        guard !workout.isHealthImported else { return workout }
+        var updated = workout
+        for line in lines.prefix(Workout.maxExerciseResults) {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            updated.replaceExerciseLine("", with: trimmed)
+        }
+        return updated
+    }
+
+    /// Whether the Edit sheet offers "Add exercise" for `workout`: a strength row Fernlet owns.
+    /// An activity (a walk, a ride) has no exercise list, and a Health import is never editable.
+    static func canAddExercises(to workout: Workout) -> Bool {
+        workout.mode == .strengthTraining && !workout.isHealthImported
     }
 }
 

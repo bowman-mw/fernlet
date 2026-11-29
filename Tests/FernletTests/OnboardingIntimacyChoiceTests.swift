@@ -70,10 +70,17 @@ struct OnboardingIntimacyChoiceTests {
         UserDefaults(suiteName: "fernlet.tests.onboardingIntimacy.\(UUID().uuidString)") ?? .standard
     }
 
+    /// A completion marker in a directory of its own, so `complete()` never writes the app's real one.
+    private func isolatedMarker() -> OnboardingCompletionMarker {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fernlet.tests.onboardingIntimacy.\(UUID().uuidString)", isDirectory: true)
+        return OnboardingCompletionMarker(url: directory.appendingPathComponent(OnboardingCompletionMarker.fileName))
+    }
+
     /// An onboarding model standing on the personal-details step — the step that runs the age check.
     /// Walked there with the real `advance()`, bounded by the step count.
     private func modelAtPersonalDetails(_ store: FernletStore) -> OnboardingCoordinatorModel {
-        let model = OnboardingCoordinatorModel(store: store, defaults: isolatedDefaults(), onComplete: {})
+        let model = OnboardingCoordinatorModel(store: store, defaults: isolatedDefaults(), marker: isolatedMarker(), onComplete: {})
         for _ in OnboardingCoordinatorModel.Step.allCases where model.step != .personalDetails {
             model.advance()
         }
@@ -149,7 +156,7 @@ struct OnboardingIntimacyChoiceTests {
 
         let untouched = makeTestStore()
         seedSixteenPlus(untouched)
-        OnboardingCoordinatorModel(store: untouched, defaults: isolatedDefaults(), onComplete: {}).complete()
+        OnboardingCoordinatorModel(store: untouched, defaults: isolatedDefaults(), marker: isolatedMarker(), onComplete: {}).complete()
         #expect(untouched.settings.intimacyTrackingVisible, "completing without the choice changed the default")
         #expect(untouched.isIntimacyTrackingVisible)
     }

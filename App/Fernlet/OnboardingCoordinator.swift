@@ -233,6 +233,8 @@ final class OnboardingCoordinatorModel {
     @ObservationIgnored private let onComplete: () -> Void
     /// Where the lock step's deferral and the completion bit land (``OnboardingDefaults``).
     @ObservationIgnored private let defaults: UserDefaults
+    /// The completion marker file (``OnboardingCompletionMarker``), written beside the bit.
+    @ObservationIgnored private let marker: OnboardingCompletionMarker
     /// Whether this phone already holds a Fernlet passcode though nothing said onboarding finished
     /// (``OnboardingLaunchGate``). Fixed for the flow's life.
     @ObservationIgnored let existingSetup: Bool
@@ -251,10 +253,13 @@ final class OnboardingCoordinatorModel {
     /// - Parameter onComplete: Called once onboarding finishes.
     /// - Parameter existingSetup: A Fernlet passcode already exists on this phone
     ///   (``OnboardingLaunchGate``): the flow offers "Continue to Fernlet" and skips its lock step.
+    /// - Parameter marker: The completion marker file. Production uses ``OnboardingCompletionMarker/standard``,
+    ///   which `FernletApp` reads; tests pass one in a throwaway directory.
     init(store: FernletStore, defaults: UserDefaults = .standard, existingSetup: Bool = false,
-         onComplete: @escaping () -> Void) {
+         marker: OnboardingCompletionMarker = .standard, onComplete: @escaping () -> Void) {
         self.store = store
         self.defaults = defaults
+        self.marker = marker
         self.existingSetup = existingSetup
         self.onComplete = onComplete
         self.goal = store.settings.selectedGoal
@@ -305,8 +310,14 @@ final class OnboardingCoordinatorModel {
     /// the hand-back. Shared by ``continueWithExistingSetup()`` and ``complete()``'s guard.
     private func finishKeepingExistingSetup() {
         store.markOnboardingFinished()
-        defaults.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
+        markFinishedOnDevice()
         onComplete()
+    }
+
+    /// The device's two witnesses (``OnboardingLaunchGate``): the defaults bit and the marker file.
+    private func markFinishedOnDevice() {
+        defaults.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
+        marker.write()
     }
 
     /// Records that lock setup was deferred ("Face ID later" or "Skip for now"), audits it, and advances.
@@ -424,7 +435,7 @@ final class OnboardingCoordinatorModel {
         var appearance = store.settings.companionAppearance
         appearance.bodyColor = starterColor
         store.setCompanionAppearance(appearance)
-        defaults.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
+        markFinishedOnDevice()
         // A14: setup's one completion moment, once ever — felt as "Start Fernlet" lands, and said
         // once the swap to the app has settled (the onboarding view is the one going away, so an
         // unstructured task, not its `.task`).
@@ -1043,7 +1054,7 @@ extension OnboardingCoordinatorModel {
         store.setProximityDisplayName(ReviewDemo.personaName)
         store.setCompanionName(starterName)
         await ReviewDemo.seed(store: store, lockService: lockService, key: key)
-        defaults.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
+        markFinishedOnDevice()
         FernletFeedback.system.play(.done)
         onComplete()
         return true

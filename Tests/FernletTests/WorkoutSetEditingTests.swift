@@ -508,4 +508,60 @@ extension WorkoutSetEditingTests {
         let tie = nextBench(after: [handWorkout("Bench press 3x8 @ 100 lb\nBench press 3x8 @ 110 lb")])
         #expect(tie.previousWeight == 110, "a tie keeps the heavier")
     }
+
+    // MARK: - Adding to a logged workout (owner, 2026-11-29: log as you go)
+
+    /// A lift added in the Edit sheet joins the log: its record after the others, its line appended,
+    /// every existing line and record untouched.
+    @Test func aLiftAddedInTheEditSheetJoinsTheLog() throws {
+        let workout = guidedWorkout(guidedBench())
+        let original = WorkoutSetEditing.drafts(for: workout, defaultUnit: .lb)
+        var added = ExerciseSetsDraft.blank(name: "Barbell row", unit: .lb, equipment: .barbell)
+        added.rows = rows([(10, "95"), (10, ""), (8, "")])
+        let saved = WorkoutSetEditing.applying(original + [added], original: original, to: workout)
+
+        let results = try #require(saved.exerciseResults)
+        #expect(results.count == 2)
+        #expect(results[0] == guidedBench(), "the logged lift changed")
+        #expect(results[1].name == "Barbell row")
+        #expect(results[1].actualReps == [10, 10, 8])
+        #expect(Array(saved.exerciseLines.prefix(3)) == workout.exerciseLines)
+        #expect(saved.exerciseLines.last == results[1].loggedLine)
+
+        // Reopened, the added lift is one of the editable lifts, once.
+        let reopened = WorkoutSetEditing.drafts(for: saved, defaultUnit: .lb)
+        #expect(reopened.map(\.name) == ["Bench press", "Barbell row"])
+    }
+
+    /// Adding to a hand-logged row with nothing parseable keeps its lines and appends the new one.
+    @Test func addingToAnEmptyHandLogAppendsTheLift() throws {
+        let workout = handWorkout("Plank hold")
+        var added = ExerciseSetsDraft.blank(name: "Goblet squat", unit: .lb, equipment: nil)
+        added.rows = rows([(12, "40")])
+        let saved = WorkoutSetEditing.applying([added], original: [], to: workout)
+        #expect(saved.exerciseLines.first == "Plank hold")
+        #expect(saved.exerciseLines.count == 2)
+        #expect(saved.exerciseResults?.count == 1)
+    }
+
+    /// An exercise without sets is appended as its line, in order, blanks skipped.
+    @Test func linesAddedWithoutSetsAreAppendedInOrder() {
+        let workout = handWorkout("Squat 5x5 @225lb")
+        let saved = WorkoutSetEditing.appending(lines: ["Treadmill 3 mph", "  ", "Rowing machine - 10 min"], to: workout)
+        #expect(saved.exerciseLines == ["Squat 5x5 @225lb", "Treadmill 3 mph", "Rowing machine - 10 min"])
+        #expect(WorkoutSetEditing.appending(lines: [], to: workout) == workout)
+    }
+
+    /// "Add exercise" is offered on Fernlet's own strength rows, never on an activity or a Health import.
+    @Test func addingIsOfferedOnlyOnStrengthRowsFernletOwns() {
+        #expect(WorkoutSetEditing.canAddExercises(to: handWorkout("Squat 5x5")))
+        #expect(WorkoutSetEditing.canAddExercises(to: guidedWorkout(guidedBench())))
+        var walk = handWorkout("")
+        walk.mode = .activity
+        #expect(!WorkoutSetEditing.canAddExercises(to: walk))
+        var imported = handWorkout("Squat 5x5")
+        imported.healthKitUUID = UUID()
+        #expect(!WorkoutSetEditing.canAddExercises(to: imported))
+        #expect(WorkoutSetEditing.appending(lines: ["Squat 3x5"], to: imported) == imported)
+    }
 }

@@ -113,6 +113,8 @@ enum ReviewDemo {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: isActiveKey)
         defaults.removeObject(forKey: OnboardingDefaults.lockSetupDeferredKey)
+        // The marker first, so the swap the key's removal starts finds no witness left on the device.
+        OnboardingCompletionMarker.standard.remove()
         // Last: `FernletApp` swaps back to onboarding on this key.
         defaults.removeObject(forKey: OnboardingDefaults.hasCompletedOnboardingKey)
         FernletAuditLog.log("reviewDemo.left")
