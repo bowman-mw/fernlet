@@ -21,6 +21,7 @@ extension FernletStore {
         worldLocation.hotelOffers.mayLook = { [weak self] point in self?.worldHotelLookupAllowed(at: point) ?? false }
         worldLocation.hotelOffers.categories = { [weak self] in self?.worldDriveEndCategories() ?? [] }
         worldPlaces.onArrival = { [weak self] offer in self?.worldArrivalFound(offer) }
+        worldPlaces.holdsArrival = { [weak self] in self?.worldLocation.hotelOffers.arrival != nil }
     }
 
     /// Whether a drive ending at `point` may ask Apple Maps what is round it: never in a decoy, without precise

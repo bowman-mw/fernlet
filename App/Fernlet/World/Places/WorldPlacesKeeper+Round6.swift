@@ -136,22 +136,15 @@ extension WorldPlacesKeeper {
         eatingVisit = visit
     }
 
-    /// A visit at a known place: when its reference is a place to eat (asked by reference once a session,
-    /// held in memory only), it begins a visit there.
-    func knownPlaceVisited(_ place: KnownPlace, at point: GeoPoint, now: Date) {
-        guard remembersEatingOut(), !isDecoy, let placeID = place.placeID else { return }
-        if let eats = eatsAt[placeID] {
-            if eats { startEatingVisit(placeID, at: point, now: now) }
-            return
-        }
-        let lookup = lookup
-        Task { [weak self] in
-            let name = await lookup.placeName(for: placeID)
-            guard let self, !self.isDecoy else { return }
-            let eats = name?.category == .foodAndDrink
-            self.eatsAt[placeID] = eats
-            if eats { self.startEatingVisit(placeID, at: point, now: now) }
-        }
+    /// A visit at a known place: when its reference is a place to eat (told by reference once a session,
+    /// held in memory only; a place the person keeps with an icon is told by that icon, with no request), it
+    /// begins a visit there. Whether its kind is still to be told (``KnownPlaceAsk``).
+    func knownPlaceVisited(_ place: KnownPlace, at point: GeoPoint, now: Date) -> Bool {
+        guard remembersEatingOut(), !isDecoy, let placeID = place.placeID else { return false }
+        if eatsAt[placeID] == nil, let icon = keptPlace(for: place, near: point)?.icon { eatsAt[placeID] = icon == .eat }
+        guard let eats = eatsAt[placeID] else { return true }
+        if eats { startEatingVisit(placeID, at: point, now: now) }
+        return false
     }
 
     /// Notes the meals among `meals` logged during the visit to a place to eat now under way (or just
