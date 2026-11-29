@@ -318,7 +318,7 @@ struct WorldMapHome: View {
             WorldMapStack(kind: hasPlace ? .appleMuted : .plain, camera: $camera, ground: ground, phase: phase(at: date),
                           darkMode: colorScheme == .dark, creditInset: Self.creditInset,
                           veiled: isOffline, terrain: terrain, isFrontmost: isMapFrontPage,
-                          livePlanesCredit: livePlanesOn && !store.duressSessionActive, overlay: { viewport, size in
+                          livePlanesCredit: livePlanesOn && !store.duressSessionActive, ownCreditInset: Self.ownCreditInset, overlay: { viewport, size in
                 onMap(viewport: viewport, size: size, line: line, pastBedtime: pastBedtime)
             }, geometry: geometry, followGlide: glide)
             // Simultaneous, so Apple's pans, pinches and double-tap zoom keep working (``tappedMap(at:)``).
@@ -527,6 +527,10 @@ struct WorldMapHome: View {
     /// Where Apple's "Maps" credit sits: just above the item bar, as the approved Home draws it, below
     /// the blue button and the session button's bottom edge, so neither covers it (MapKit terms).
     static let creditInset = WorldItemBar.height + WorldItemBar.bottomGap + 2
+
+    /// Where Fernlet's own credits sit (owner's option 4, 2026-11-19): in the strip under the item bar, bottom right,
+    /// above the home indicator's line and below the bar.
+    static let ownCreditInset: CGFloat = 12
 
     // MARK: State read from the store
 

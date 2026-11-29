@@ -44,6 +44,9 @@ nonisolated enum WorldPalette {
     })
     /// Secondary text on paper.
     static let dim = adaptive(light: 0x6B5C4A, dark: 0xC9BFAE, lightHC: 0x4E4030, darkHC: 0xE2D8C6)
+    /// The feathered wash under the map's own credits (``WorldMapCreditWash``), in the base map's tone rather than a chip's:
+    /// ``dim`` on it is 5.9:1 light, 8.6:1 dark, 9.1:1 and 11.0:1 under Increase Contrast.
+    static let mapWash = adaptive(light: 0xF7F4EC, dark: 0x1C2433)
     /// The moss of section squares and switches.
     static let moss = adaptive(light: 0x5E844D, dark: 0x7FB069)
     /// Primary buttons and selected chips, in the accent App colors chose (``WorldAppColors``; the
