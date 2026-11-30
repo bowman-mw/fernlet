@@ -293,20 +293,31 @@ struct ProximityRecipeShareReviewSheet: View {
     /// The shared recipe's macros as the World build's coloured tags draw them (`b3-recipe-incoming`),
     /// every figure clamped; nil when the share carries none.
     private var sharedMacros: MacroTotals? {
-        let macros: MacroTotals
-        switch share.payload.recipe.kind {
-        case .local:
-            guard let ingredients = share.payload.recipe.local?.ingredients else { return nil }
-            macros = MacroTotals(protein: Self.boundedMacroSum(ingredients, \.protein),
-                                 carbs: Self.boundedMacroSum(ingredients, \.carbs),
-                                 fat: Self.boundedMacroSum(ingredients, \.fat))
-        case .saved:
-            guard let saved = share.payload.recipe.saved else { return nil }
-            macros = MacroTotals(protein: Self.boundedMacro(saved.protein), carbs: Self.boundedMacro(saved.carbs),
-                                 fat: Self.boundedMacro(saved.fat))
-        }
-        guard macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 else { return nil }
+        guard let macros = Self.sharedMacroTotals(of: share.payload.recipe),
+              macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 else { return nil }
         return macros
+    }
+
+    /// A shared recipe's totals, every figure clamped: a local recipe's summed over its lines, a
+    /// saved web recipe's as stated; nil when the payload has no recipe of its kind.
+    ///
+    /// The total carries the share's alcohol with the three grams, so any calorie figure read from it
+    /// (`MacroTotals.calories`, 7 kcal per gram through `Macros.kcalPerGramAlcohol`) is the one the
+    /// imported recipe will show. Alcohol is never drawn as a number of its own: the tags show
+    /// protein, carbs and fat only.
+    static func sharedMacroTotals(of recipe: ProximitySharedRecipe) -> MacroTotals? {
+        switch recipe.kind {
+        case .local:
+            guard let ingredients = recipe.local?.ingredients else { return nil }
+            return MacroTotals(protein: boundedMacroSum(ingredients, \.protein),
+                               carbs: boundedMacroSum(ingredients, \.carbs),
+                               fat: boundedMacroSum(ingredients, \.fat),
+                               alcohol: boundedMacroSum(ingredients, { $0.alcohol ?? 0 }))
+        case .saved:
+            guard let saved = recipe.saved else { return nil }
+            return MacroTotals(protein: boundedMacro(saved.protein), carbs: boundedMacro(saved.carbs),
+                               fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0))
+        }
     }
 
     /// Sums a peer's per-ingredient macros without trusting them: every term is clamped into

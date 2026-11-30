@@ -72,7 +72,9 @@ struct RecipeShareCodec {
 
     /// Builds the over-the-wire proximity payload for any recipe. Web-imported recipes (those with a
     /// `webImport`) are sent as the `.saved` kind — preserving free-text ingredients + precomputed
-    /// nutrition + source URL, and keeping wire compatibility with peers running older builds.
+    /// nutrition + source URL, and keeping wire compatibility with peers running older builds. That
+    /// nutrition includes the serving's grams of alcohol when it has any (an optional key an older
+    /// peer ignores), so a friend's copy of a recipe made with wine counts the same calories.
     /// User-built recipes are sent as the `.local` kind, resolved against `foodItems`.
     ///
     /// `recipes` (recipes as building blocks): every recipe this one may use. When it uses any, they
@@ -96,7 +98,9 @@ struct RecipeShareCodec {
                         carbs: webImport.macros.carbs,
                         fat: webImport.macros.fat,
                         micronutrients: webImport.micronutrients,
-                        steps: recipe.steps
+                        steps: recipe.steps,
+                        // Only when the recipe has some: a recipe without alcohol sends no key.
+                        alcohol: webImport.macros.alcohol > 0 ? webImport.macros.alcohol : nil
                     )
                 )
             )

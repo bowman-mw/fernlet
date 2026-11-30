@@ -30,6 +30,14 @@ with Fernlet's Messages extension enabled; do not substitute the simulator for t
   the saved copy keeps both parts, their names, and every ingredient and step. Then export the same
   recipe as a `.fernletrecipe` file and import it on a 2026-09-23 build: that build must refuse it as a
   format it does not know (packet version 2), not as damaged.
+- [ ] A recipe made with wine, beer or a spirit (2026-11-30): its card and its `.fernletrecipe` file
+  are packet version 3, which carries each such ingredient's grams of alcohol so the saved copy counts
+  the sender's calories. With calories shown on both phones, send one in one part and one in parts,
+  **Review in Fernlet**, save, and confirm the saved recipe's calories equal the sender's and that no
+  screen on either phone shows alcohol as a number or a line of its own. Then open the same card on a
+  build from before 2026-11-30: it must say "This Fernlet item can't be opened" (a format it does not
+  know), not "damaged", and a recipe with no alcohol sent from the new build must still open there
+  (it is still packet version 1 or 2, byte for byte).
 - [ ] Sender and receiver both have the shipping Fernlet version: send and review one recipe and
   one planned-workout card.
 - [ ] **Send in Messages from the app** (2026-09-30): open a recipe's Share screen (Food › recipe row

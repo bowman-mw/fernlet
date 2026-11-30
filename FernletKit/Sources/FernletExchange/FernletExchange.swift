@@ -63,6 +63,11 @@ public nonisolated enum ExchangeLimits {
 /// An ingredient whose food carries fractional grams (`FoodItem/preciseMacros`) also carries them as
 /// `SharedRecipeIngredient/preciseMacros` in ``componentPayload(for:foodItems:)`` — another key an
 /// older paste/mesh reader ignores. The old-reader form and the hash-covered packet strip it.
+///
+/// An ingredient with alcohol in it (wine, a spirit; `Macros/alcohol`) carries those whole grams as
+/// `SharedRecipeIngredient/alcohol` in every form (2026-11-30), so the friend's copy counts the same
+/// calories. The key is absent from a line with none, which leaves every recipe without alcohol
+/// byte for byte as it was; ``RecipeExchangePacket`` gives a recipe that has some a version of its own.
 public nonisolated enum ExchangeRecipePayloadBuilder {
     public static func payload(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> SharedRecipePayload {
         componentPayload(for: recipe, foodItems: foodItems).droppingComponents().droppingPreciseMacros()
@@ -136,7 +141,8 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
             return SharedRecipeIngredient(name: foodItem.name, quantity: ingredient.quantity, unit: ingredient.unit,
                                           protein: macros.protein, carbs: macros.carbs, fat: macros.fat,
                                           preciseMacros: wirePreciseMacros(for: foodItem, conversion: conversion),
-                                          subRecipeIndex: subRecipeIndex[ingredient.foodItemId])
+                                          subRecipeIndex: subRecipeIndex[ingredient.foodItemId],
+                                          alcohol: macros.alcohol > 0 ? macros.alcohol : nil)
         }
     }
 
@@ -144,11 +150,16 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
     /// and the scaled value still has one there, so a whole-gram ingredient's bytes are identical to
     /// earlier builds. Its rounding is the ingredient's whole-gram fields by construction (both come
     /// from ``RecipeServingConversion/scaledPreciseMacros(for:)``).
+    ///
+    /// The alcohol that rides the scaled value in memory is set down here: these grams never encode
+    /// it (`PreciseMacros/alcohol` is not a wire key), the line states it itself
+    /// (`SharedRecipeIngredient/alcohol`), and without it the payload built here equals the payload a
+    /// friend decodes.
     private static func wirePreciseMacros(for foodItem: FoodItem, conversion: RecipeServingConversion) -> PreciseMacros? {
         guard foodItem.hasFractionalMacros else { return nil }
         let precise = conversion.scaledPreciseMacros(for: foodItem)
         guard precise.hasFractionalPart, precise.isValid else { return nil }
-        return precise
+        return precise.carrying(alcohol: 0)
     }
 }
 
@@ -183,6 +194,7 @@ public nonisolated enum ExchangeRecipePayloadValidator {
         ingredients.allSatisfy { ingredient in
             ingredient.quantity.isFinite && ingredient.quantity > 0 && ingredient.quantity <= 10_000
                 && ingredient.protein >= 0 && ingredient.carbs >= 0 && ingredient.fat >= 0
+                && (ingredient.alcohol ?? 0) >= 0
                 && ingredient.preciseMacrosAgreeWithWholeGrams
         }
     }
@@ -222,7 +234,7 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
 /// Messages card. Its wire keys and canonical hash intentionally remain unchanged from the app-target
 /// implementation so existing `.fernletrecipe` files stay compatible.
 ///
-/// **Two format versions (2026-09-24).** A one-part recipe is version 1: byte-for-byte what every
+/// **Three format versions.** A one-part recipe is version 1 (2026-09-24): byte-for-byte what every
 /// earlier build wrote, hashed exactly as they hash it. A recipe made in parts — a salad and its
 /// homemade dressing — is version 2: its payload carries the `components` partition. A version-1
 /// reader could not keep that (it re-hashes the payload it decoded, without the unknown key, and would
@@ -230,23 +242,38 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
 /// format it does not know instead. The paste text and the mesh carry the same partition as an
 /// ignorable key; they have no hash to break.
 ///
-/// **The content-hash scheme is versioned with the format.** Both versions hash one way — SHA-256
-/// over `ExchangeCoder`'s canonical JSON of `RecipeHashInput` — and the pre-image carries the packet's
-/// version, so a digest under one scheme can never verify a packet of the other. Each version may carry
-/// only its own shape: scheme 1's pre-image never holds `components`, scheme 2's always does, and
-/// ``decode(_:)`` refuses the two crossed even when the hash verifies.
+/// **Version 3 carries alcohol (2026-11-30).** A recipe made with wine, beer or a spirit states each
+/// such line's grams of alcohol (`SharedRecipeIngredient/alcohol`) so the friend's copy counts the
+/// same calories. Inside a hash that key has the partition's problem — a version-1 or version-2
+/// reader would re-hash without it and call an honest file corrupt — so it has the partition's
+/// answer: a recipe with any alcohol is version 3, in one part or in several (`components` is
+/// optional under 3), and a build that predates it refuses the file as a format it does not know
+/// ("This Fernlet item can't be opened"; the owner accepted that, 2026-11-30). Every recipe without
+/// alcohol still goes out as version 1 or 2, byte for byte as before.
 ///
-/// **No fractional grams (2026-09-29).** Neither version carries `SharedRecipeIngredient/preciseMacros`:
-/// an older reader of either scheme would re-hash without that key and call an honest file corrupt. The
-/// initializer strips it before hashing, and ``decode(_:)`` refuses a packet that carries it. A file,
-/// Shortcut or Messages card therefore rounds a 3.4 g ingredient to 3 g; the paste text and the mesh
-/// keep the fraction.
+/// **The content-hash scheme is versioned with the format.** All three versions hash one way —
+/// SHA-256 over `ExchangeCoder`'s canonical JSON of `RecipeHashInput` — and the pre-image carries the
+/// packet's version, so a digest under one scheme can never verify a packet of another. Each version
+/// may carry only its own shape: scheme 1's pre-image never holds `components` or alcohol, scheme 2's
+/// always holds `components` and never alcohol, scheme 3's always holds alcohol, and ``decode(_:)``
+/// refuses them crossed even when the hash verifies. So a recipe has exactly one valid version.
+///
+/// **No fractional grams (2026-09-29).** No version carries `SharedRecipeIngredient/preciseMacros`:
+/// an older reader of scheme 1 or 2 would re-hash without that key and call an honest file corrupt,
+/// and scheme 3 keeps the same rule rather than making a recipe's precision depend on whether it has
+/// wine in it. The initializer strips it before hashing, and ``decode(_:)`` refuses a packet that
+/// carries it. A file, Shortcut or Messages card therefore rounds a 3.4 g ingredient to 3 g; the paste
+/// text and the mesh keep the fraction. Sub-recipes are stripped and refused the same way in every
+/// version.
 public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.recipe"
     /// A one-part recipe: every packet written before 2026-09-24, and every one-part recipe since.
     public static let formatVersion = 1
     /// A recipe made in parts: the payload carries its `components` partition, hashed under scheme 2.
     public static let multipartFormatVersion = 2
+    /// A recipe with alcohol in it, in one part or several: its lines carry their grams of alcohol,
+    /// hashed under scheme 3. Used for no other recipe, so every packet without alcohol is unchanged.
+    public static let alcoholFormatVersion = 3
 
     public var format: String
     public var formatVersion: Int
@@ -263,7 +290,7 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
             .droppingPreciseMacros().droppingSubRecipes()
         if !includesNotes { payload.notes = "" }
         format = Self.format
-        formatVersion = payload.components == nil ? Self.formatVersion : Self.multipartFormatVersion
+        formatVersion = Self.version(carrying: payload)
         packetID = definition.id
         originContentID = definition.id
         self.includesNotes = includesNotes && !payload.notes.isEmpty
@@ -282,8 +309,7 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public static func decode(_ data: Data) throws -> RecipeExchangePacket {
         guard data.count <= ExchangeLimits.maxRecipePacketBytes else { throw ExchangePacketError.tooLarge }
         let packet = try ExchangeCoder.decode(RecipeExchangePacket.self, from: data)
-        guard packet.format == format,
-              packet.formatVersion == formatVersion || packet.formatVersion == multipartFormatVersion else {
+        guard packet.format == format, Self.knownFormatVersions.contains(packet.formatVersion) else {
             throw ExchangePacketError.unsupportedFormat
         }
         let expected = try hash(format: packet.format, version: packet.formatVersion, packetID: packet.packetID,
@@ -297,11 +323,26 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
         return packet
     }
 
-    /// Parts exactly when the version says so: a version-1 packet carrying a partition would slip it
-    /// past an older reader's gate, and a version-2 packet without one is a one-part recipe in the
-    /// wrong format — neither is something an honest sender writes.
+    /// Every version ``decode(_:)`` reads; anything else is a format this build does not know.
+    private static let knownFormatVersions: Set<Int> = [
+        RecipeExchangePacket.formatVersion, RecipeExchangePacket.multipartFormatVersion,
+        RecipeExchangePacket.alcoholFormatVersion
+    ]
+
+    /// The one version `payload` travels under: 3 when any line carries alcohol, else 2 when it is in
+    /// parts, else 1. The initializer stamps it and ``decode(_:)`` holds a received packet to it.
+    private static func version(carrying payload: SharedRecipePayload) -> Int {
+        if payload.carriesAlcohol { return Self.alcoholFormatVersion }
+        return payload.components == nil ? Self.formatVersion : Self.multipartFormatVersion
+    }
+
+    /// The packet's version is the one its recipe calls for. A version-1 packet carrying a partition,
+    /// or a version-1 or version-2 packet carrying alcohol, would slip a key past an older reader's
+    /// gate (it would then fail that reader's hash); a version-2 packet without parts, or a version-3
+    /// packet without alcohol, is a recipe in the wrong format. None is something an honest sender
+    /// writes, and refusing them leaves each recipe one valid encoding.
     private var carriesItsVersionsShape: Bool {
-        (formatVersion == Self.multipartFormatVersion) == (recipe.components != nil)
+        formatVersion == Self.version(carrying: recipe)
     }
 
     private static func hash(
@@ -712,7 +753,7 @@ private nonisolated enum ExchangeHasher {
     }
 }
 
-/// The frozen pre-image of ``RecipeExchangePacket/contentHash``, under both content-hash schemes.
+/// The frozen pre-image of ``RecipeExchangePacket/contentHash``, under all three content-hash schemes.
 ///
 /// A separate type from the packet purely so the hash covers every field *except* the hash itself.
 /// Its field set, names, and types are **frozen**: they are encoded by `ExchangeCoder` and
@@ -724,8 +765,12 @@ private nonisolated enum ExchangeHasher {
 /// **Scheme 1** (`version: 1`, a one-part recipe) is exactly what every earlier build computes: the
 /// `recipe` then has no `components`, so it encodes byte-for-byte as it always has — pinned by
 /// literal pre-images in `ExchangeMessageEnvelopeV2Tests`. **Scheme 2** (`version: 2`, 2026-09-24) is
-/// the same construction with the recipe's `components` partition inside it. The version in the
-/// pre-image is what keeps either scheme from verifying the other's packets.
+/// the same construction with the recipe's `components` partition inside it. **Scheme 3**
+/// (`version: 3`, 2026-11-30) is the same construction again for a recipe with alcohol: each such
+/// line's `alcohol` is inside it, and `components` when the recipe is in parts. The version in the
+/// pre-image is what keeps any scheme from verifying another's packets. Nothing was added to this
+/// type for scheme 3: the key lives on `SharedRecipeIngredient`, absent from every line without
+/// alcohol, so schemes 1 and 2 encode exactly the bytes they always did.
 private nonisolated struct RecipeHashInput: Codable {
     var format: String
     var version: Int

@@ -224,7 +224,16 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     /// `Codable` ignores the extra key, so a steps-carrying saved recipe still decodes minus steps on old
     /// builds (`ProximityRecipeSharePayload.version` stays 1). See the note on `SharedRecipePayload.steps`.
     public var steps: [RecipeStep]?
+    /// Whole grams of alcohol in one serving, beside `protein`, `carbs` and `fat`, or `nil` when the
+    /// recipe has none (2026-11-30): what a page's recipe made with wine counts toward calories
+    /// (`Macros.alcohol`, 7 kcal per gram), so the friend's copy shows the calories the sender's does.
+    /// Optional key, no version bump, the same rule as ``steps``: sent only when above zero, so every
+    /// recipe without alcohol encodes as before, and an older peer ignores it and counts three grams.
+    /// Never 0 from the initializer or from decoded bytes. It feeds the calorie sum only; no screen
+    /// shows it.
+    public var alcohol: Int?
 
+    /// `alcohol` is kept only when it is above zero; anything else is stored as `nil` (no key).
     public init(
         name: String,
         sourceURLString: String,
@@ -235,7 +244,8 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
         carbs: Int,
         fat: Int,
         micronutrients: Micronutrients,
-        steps: [RecipeStep]? = nil
+        steps: [RecipeStep]? = nil,
+        alcohol: Int? = nil
     ) {
         self.name = name
         self.sourceURLString = sourceURLString
@@ -247,6 +257,7 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
         self.fat = fat
         self.micronutrients = micronutrients
         self.steps = steps
+        self.alcohol = (alcohol ?? 0) > 0 ? alcohol : nil
     }
 
     /// Bounded decode (R3/R5), mirroring `SharedRecipePayload.init(from:)` on the local arm. This
@@ -259,7 +270,8 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     ///
     /// WIRE CONTRACT UNCHANGED: every key except `steps` stays REQUIRED and `steps` stays optional,
     /// exactly as the synthesized decode had it — an older peer that sends no `steps` key must
-    /// still round-trip (see the note on ``steps``).
+    /// still round-trip (see the note on ``steps``). `alcohol` is optional the same way: absent from
+    /// every older peer, bounded like the other grams when present, and a stated 0 reads as none.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try Self.bounded(c.decode(String.self, forKey: .name),
@@ -285,6 +297,11 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
             throw RecipeImportError.invalidPayload
         }
         steps = decodedSteps
+        if let statedAlcohol = try c.decodeIfPresent(Int.self, forKey: .alcohol), statedAlcohol != 0 {
+            alcohol = try Self.boundedMacro(statedAlcohol)
+        } else {
+            alcohol = nil
+        }
     }
 
     /// Rejects an over-long free-text field rather than silently truncating it — a truncated recipe
@@ -306,7 +323,7 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     /// Wire JSON keys for a shared saved (web-imported) recipe payload.
     private enum CodingKeys: String, CodingKey {
         case name, sourceURLString, ingredients, summary, servings, protein, carbs, fat
-        case micronutrients, steps
+        case micronutrients, steps, alcohol
     }
 }
 
