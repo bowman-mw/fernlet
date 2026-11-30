@@ -141,6 +141,11 @@ final class WorldRideKeeper {
         watch.hint(until: date)
     }
 
+    /// End ride on the blue button (owner, 2026-11-30): the drive ends at `date`, whatever the readings say.
+    func endByHand(at date: Date) {
+        apply(watch.endByHand(at: date))
+    }
+
     /// Driving Focus turned off, or the End a drive action ran, at `date`: a quiet drive ends there.
     func endHint(at date: Date) {
         apply(watch.endHint(at: date))

@@ -151,6 +151,7 @@ extension FernletStore {
     /// What is under way: a walk recording, or a guided workout working or resting.
     private var quickStartActivity: WorldQuickStartContext.Activity {
         if worldLocation.isWalking { return worldWalk.kind == .run ? .running : .walking }
+        if worldLocation.rides.isDriving { return .driving }
         if let run = guidedRunState, run.isWorking || run.isResting {
             return .workout(title: WorkoutSessionNames.drawn(run.title))
         }

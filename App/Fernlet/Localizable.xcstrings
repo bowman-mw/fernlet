@@ -103222,6 +103222,30 @@
         }
       }
     },
+    "worldNotice.ridingAlong.car.detail" : {
+      "comment" : "World Home notice under 'Riding along' in a car or bus: banners wait until the person walks again; the blue quick-start button offers End ride (Spanish: Los avisos esperan a que vayas a pie. El botón azul puede terminar el viaje.)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Banners wait until you're on foot. The blue button can end the ride."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los avisos esperan a que vayas a pie. El botón azul puede terminar el trayecto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los avisos esperan hasta que camines. El botón azul puede terminar el trayecto."
+          }
+        }
+      }
+    },
     "worldNotice.ridingAlong.detail" : {
       "comment" : "World Home notice under 'Riding along': the blue button and banners wait until the person is walking again",
       "extractionState" : "extracted_with_value",
@@ -104069,6 +104093,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De tu recetario"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.endRide" : {
+      "comment" : "World Home quick start while riding along in a car: ends the drive now (Spanish: Terminar el viaje)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "End ride"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar el trayecto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar el trayecto"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.endRide.detail" : {
+      "comment" : "World Home quick start: under 'End ride'; the drive stops being mapped as a drive (Spanish: Termina ahora este trayecto en el mapa)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ends this drive on the map now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina ahora este trayecto en el mapa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina ahora este trayecto en el mapa"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.heading" : {
+      "comment" : "World Home quick-start card heading while the person rides along in a car (Spanish: En la carretera)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On the road"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En la carretera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En camino"
           }
         }
       }

@@ -37,8 +37,10 @@ struct WorldRideHomeTests {
     @Test func ridingAlongHasItsIdentifierAndAnnouncement() {
         #expect(WorldMapNotice.identifier(.ridingAlong) == "ridingAlong")
         let spoken = WorldMapNotice.announcement(.ridingAlong)
-        #expect(spoken == "\(String(localized: WorldNoticeCopy.ridingAlong)). \(String(localized: WorldNoticeCopy.ridingAlongDetail))")
+        #expect(spoken == "\(String(localized: WorldNoticeCopy.ridingAlong)). \(String(localized: WorldNoticeCopy.ridingAlongCarDetail))")
         #expect(String(localized: WorldNoticeCopy.ridingAlong) == "Riding along")
+        // The blue button is back on a drive (owner, 2026-11-30), so the car's line no longer says quick starts pause.
+        #expect(String(localized: WorldNoticeCopy.ridingAlongCarDetail) == "Banners wait until you're on foot. The blue button can end the ride.")
         #expect(String(localized: WorldNoticeCopy.ridingAlongDetail) == "Quick starts and banners pause until you're on foot.")
     }
 

@@ -386,7 +386,7 @@ final class WorldLocationSource: NSObject {
             return
         }
         switch rides.lastDriveEnd {
-        case .onFoot, .parked: hotelOffers.driveEnded(at: latest?.point)
+        case .onFoot, .parked, .byHand: hotelOffers.driveEnded(at: latest?.point)
         case .cycling, .flight, nil: hotelOffers.clear()
         }
     }
@@ -409,6 +409,12 @@ final class WorldLocationSource: NSObject {
     private func carLinkChanged(_ linked: Bool) {
         rides.carLinked = linked
         if linked { startListening(because: .carLinked) }
+    }
+
+    /// End ride on the blue button (owner, 2026-11-30): the drive ends now, with no hold, so a car still moving starts
+    /// a new one after the usual ``WorldRideWatch/carHold``.
+    func endDriveByHand(now: Date = Date()) {
+        rides.endByHand(at: now)
     }
 
     /// Driving Focus turned on or off, or the Start a drive or End a drive action ran (owner 2026-11-09, car signals).

@@ -49,6 +49,7 @@ nonisolated enum WorldQuickStartCopy {
             return name
         case .arrivedToEat: return WorldArrivalCopy.eatingOut
         case .arrivedAtGym: return WorldArrivalCopy.atTheGym
+        case .driving: return WorldDriveCopy.onTheRoad
         }
     }
 
@@ -159,6 +160,7 @@ nonisolated enum WorldQuickStartCopy {
         case .checkIn(let hotel):
             return checkIn(at: hotel)
         case .arrival(let choice): return WorldArrivalCopy.title(choice)
+        case .endRide: return WorldDriveCopy.title(option)
         }
     }
 
@@ -195,8 +197,7 @@ nonisolated enum WorldQuickStartCopy {
                           comment: "World Home quick start during a guided workout: under 'Back to …'")
         case .takeATrip(let companion): return WorldTripCopy.takeATripDetail(companion: companion)
         case .endTrip: return String(localized: WorldTripCopy.endTripDetail)
-        case .startSession:
-            return FriendsNearbyCopy.sessionDetail
+        case .startSession: return FriendsNearbyCopy.sessionDetail
         case .startActivity:
             return String(localized: "worldQuickStart.startActivity.detail", defaultValue: "A walk, coffee or meal that friends nearby can join",
                           comment: "World Home quick start: under 'Start an activity'")
@@ -223,6 +224,7 @@ nonisolated enum WorldQuickStartCopy {
                          comment: "World Home quick start at a hotel: under 'Suggest a room workout'; the workout needs no equipment and no workout space")
         case .checkIn: return checkInDetail
         case .arrival(let choice): return WorldArrivalCopy.detail(choice)
+        case .endRide: return WorldDriveCopy.detail(option)
         }
     }
 

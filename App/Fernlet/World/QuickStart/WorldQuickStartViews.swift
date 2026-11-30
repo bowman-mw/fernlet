@@ -82,6 +82,7 @@ struct WorldQuickStartButton: View {
         case .run: WorldSprites.runner
         case .friends: WorldSprites.pair
         case .eat: WorldSprites.bowl
+        case .car: WorldDriveSprites.car
         }
     }
 }
@@ -197,6 +198,7 @@ struct WorldQuickStartOptionRow: View {
         case .roomWorkout: WorldPlaceSprites.suitcase
         case .checkIn: WorldPlaceSprites.hotel
         case .arrival(let choice): Self.sprite(for: choice)
+        case .endRide: WorldDriveSprites.car
         }
     }
 
@@ -236,6 +238,7 @@ struct WorldQuickStartOptionRow: View {
         case .arrival(.startPlan): "arrival.startPlan"
         case .arrival(.logWorkout): "arrival.logWorkout"
         case .arrival(.suggestWorkout): "arrival.suggestWorkout"
+        case .endRide: "endRide"
         }
     }
 }

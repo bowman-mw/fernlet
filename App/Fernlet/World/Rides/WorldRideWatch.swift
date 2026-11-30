@@ -359,6 +359,13 @@ nonisolated struct WorldRideWatch: Equatable, Sendable {
         endQuietDrive(at: date)
     }
 
+    /// End ride on the blue button (owner, 2026-11-30): the drive ends at `date`, whatever the readings say; what
+    /// changed. No hold: a car still moving starts a new drive after the usual ``carHold``.
+    mutating func endByHand(at date: Date) -> [WorldRideEvent] {
+        hintUntil = nil
+        return endDrive(at: date, because: .byHand)
+    }
+
     /// Ends the drive at `date`, parked, when its readings have been quiet ``unlinkQuiet``.
     private mutating func endQuietDrive(at date: Date) -> [WorldRideEvent] {
         guard isDriving, let movingAt, date.timeIntervalSince(movingAt) >= Self.unlinkQuiet else { return [] }
