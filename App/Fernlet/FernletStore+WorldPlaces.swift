@@ -71,9 +71,11 @@ extension FernletStore {
     /// The map's location while Fernlet is open (W-09 (i)), from the app's own edges (the launch screen
     /// lifting, the app back in front), so it runs even when Home isn't drawn (a launch straight into a
     /// panel). A no-op without permission or when already running. Each edge also looks for bike rides the
-    /// motion history holds from while the app was closed (round 7).
+    /// motion history holds from while the app was closed (round 7), and logs a walk Fernlet closed on.
     func startWorldMapLocation() {
         wireWorldRides()
+        // A walk Fernlet closed on is logged now, ending at its last saved reading (owner 2026-11-30).
+        restoreWorldWalkCheckpoint()
         Task { await catchUpWorldBikeRides() }
         worldFog.load()
         worldLocation.startForeground()

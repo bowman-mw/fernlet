@@ -110206,6 +110206,54 @@
         }
       }
     },
+    "worldWalk.saved" : {
+      "comment" : "World Home: the note after Fernlet reopens on a walk it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your walk was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu paseo se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu caminata se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
+    "worldWalk.saved.run" : {
+      "comment" : "World Home: the note after Fernlet reopens on a run it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
     "worldWalk.spoken" : {
       "comment" : "World Home walk bar, VoiceOver: the walk so far, e.g. 'Walking together, 0.6 kilometres'",
       "extractionState" : "extracted_with_value",

@@ -263,6 +263,7 @@ final class FernletStore {
             if worldWalk.isRecording {
                 worldWalk.cancel()
                 worldLocation.stopWalk()
+                removeWorldWalkCheckpoint()
             }
         }
     }
@@ -851,12 +852,15 @@ final class FernletStore {
         }
         source.onFix = { [weak self] fix in
             self?.liftWorldFog(fix)
-            self?.worldWalk.record(fix)
+            self?.recordWorldWalk(fix)
             self?.noteWorldPlace(from: fix)
         }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
         }
+        // A walk the person started that ends by itself (owner 2026-11-30): logged as far as it went on foot.
+        source.onWalkEnded = { [weak self] end, notAfter in self?.endWorldWalkBySelf(end, notAfter: notAfter) }
+        source.walkIsStill = { [weak self] now in self?.worldWalk.isStill(at: now) ?? false }
         // A subway hop the source inferred (owner 2026-11-21): the fog keeper keeps it, never in a decoy.
         source.onSubwayHop = { [weak self] hop in self?.worldFog.keepSubwayHop(hop) }
         // The tracker diary (owner 2026-11-21): sealed in the map's vault, nothing in a decoy, gone with every wipe.
@@ -888,6 +892,9 @@ final class FernletStore {
     @ObservationIgnored private(set) lazy var worldRoutes = WorldRouteStore(vault: worldMapVault)
     /// The walk recording now, if any (`WorldWalkRecorder`; `FernletStore+WorldWalk`).
     @ObservationIgnored let worldWalk = WorldWalkRecorder()
+    /// A walk logged without the walk bar's End (owner 2026-11-30): it ended by itself, or an earlier launch saved it.
+    /// Home takes it for its note and sets it back to nil. Memory only.
+    var worldWalkEndedBySelf: WorldLoggedWalk?
     /// Where the person's workout spaces are (`SpacePinStore`; `FernletStore+WorldPins`), in the same
     /// vault as the fog and cleared with it.
     @ObservationIgnored private(set) lazy var worldSpacePins = SpacePinStore(vault: worldMapVault)
