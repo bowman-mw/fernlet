@@ -206,6 +206,15 @@ public nonisolated enum FoodPlainness {
     /// 15.3 g alcohol and 11.67 g carbohydrate per 100 g.
     static let dryDessertWineID = "00000000-0000-5000-8000-000000175112"
 
+    /// "Brandy" (FNDDS, FDC 2710699).
+    static let brandyID = "00000000-0000-5000-8000-000002710699"
+    /// "Liqueur" (FNDDS, FDC 2710623).
+    static let liqueurID = "00000000-0000-5000-8000-000002710623"
+    /// "Liqueur, cream" (FNDDS, FDC 2710624).
+    static let creamLiqueurID = "00000000-0000-5000-8000-000002710624"
+    /// "Liqueur, coffee flavored" (FNDDS, FDC 2710625).
+    static let coffeeLiqueurID = "00000000-0000-5000-8000-000002710625"
+
     /// Drinks no catalog row is named for, each answered by the USDA row that covers it (the owner,
     /// 2026-11-30). Before, a recipe's "bourbon" bound "Bourbon, Cookie", "champagne" a Champagne
     /// mango, "port" a Port Salut cheese and "sherry" a sherry vinegar, which converts a cup, so
@@ -217,7 +226,13 @@ public nonisolated enum FoodPlainness {
     /// `food_attribute.csv`, attribute type 1001, in the archive `Scripts/food-catalog` pins):
     /// - "Whiskey" lists bourbon;
     /// - "Wine, sparkling" lists champagne and prosecco;
-    /// - "Wine, dessert, sweet" lists port and sherry.
+    /// - "Wine, dessert, sweet" lists port and sherry;
+    /// - "Whiskey" also lists rye, which is entered as "rye whiskey" because "rye" alone is the grain,
+    ///   and "whisky" is the same drink spelled the Scottish and Canadian way;
+    /// - "Brandy" lists cognac; "Liqueur" lists triple sec, amaretto and cointreau; "Liqueur, coffee
+    ///   flavored" lists Kahlua; "Liqueur, cream" lists Bailey's Irish Cream. "bailey" is the word a
+    ///   typed "Bailey's" and "Baileys" both read as. Before, "cognac" bound chocolate truffles,
+    ///   "amaretto" an almond butter, "irish cream" a coffee creamer and "whisky" a toddy mix.
     ///
     /// USDA names neither vermouth nor marsala. Both are fortified wines of the same strength (US 27
     /// CFR 4.21: sherry at least 17 % alcohol by volume, port 18 %, vermouth an aperitif wine of at
@@ -245,7 +260,17 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "dry sherry", targetID: dryDessertWineID, saidAs: "dessert"),
         NamedDefault(word: "dry vermouth", targetID: dryDessertWineID, saidAs: "dessert"),
         NamedDefault(word: "dry marsala", targetID: dryDessertWineID, saidAs: "dessert"),
-        NamedDefault(word: "dry marsala wine", targetID: dryDessertWineID, saidAs: "dessert")
+        NamedDefault(word: "dry marsala wine", targetID: dryDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "rye whiskey", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "whisky", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "cognac", targetID: brandyID, saidAs: "brandy"),
+        NamedDefault(word: "triple sec", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "amaretto", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "cointreau", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "kahlua", targetID: coffeeLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "irish cream", targetID: creamLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "bailey", targetID: creamLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "bailey irish cream", targetID: creamLiqueurID, saidAs: "liqueur")
     ]
 
     /// The hand-picked row a query names whose own name never says the typed word, with the word it
