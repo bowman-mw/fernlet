@@ -783,17 +783,25 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
-        self.alcohol = max(alcohol, 0)
+        self.alcohol = Self.boundedAlcohol(alcohol)
     }
 
-    /// Reads the three grams as every build has, and ``alcohol`` when it is there (absent means 0; a
-    /// negative value from foreign bytes counts as 0, so it can never subtract calories).
+    /// Alcohol grams as stored: never negative (it can never subtract calories) and never past the
+    /// range every other macro conversion clamps to, so ``calories`` cannot trap on it.
+    private static func boundedAlcohol(_ grams: Int) -> Int {
+        min(max(grams, 0), Int(Int32.max))
+    }
+
+    /// Reads the three grams as every build has, and ``alcohol`` when it is there. Absent means 0,
+    /// and so does a value this build cannot read as whole grams (a later build's, or foreign bytes):
+    /// the meal or food still loads, at the figure it had before the field existed.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         protein = try container.decode(Int.self, forKey: .protein)
         carbs = try container.decode(Int.self, forKey: .carbs)
         fat = try container.decode(Int.self, forKey: .fat)
-        alcohol = max(try container.decodeIfPresent(Int.self, forKey: .alcohol) ?? 0, 0)
+        let stored = (try? container.decodeIfPresent(Int.self, forKey: .alcohol)) ?? nil
+        alcohol = Self.boundedAlcohol(stored ?? 0)
     }
 
     /// Writes the three grams, and ``alcohol`` only when it is not zero (see the type's "Storage").
@@ -3116,7 +3124,7 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     public var preciseMacrosAgreeWithWholeGrams: Bool {
         guard let preciseMacros else { return true }
         return preciseMacros.isValid
-            && preciseMacros.roundedToTenths.rounded == Macros(protein: protein, carbs: carbs, fat: fat)
+            && preciseMacros.roundedToTenths.rounded.hasSameGrams(as: Macros(protein: protein, carbs: carbs, fat: fat))
     }
 
     /// Wire JSON keys. Frozen tokens: every build reads the first six, and `preciseMacros` is read by

@@ -131,7 +131,8 @@ enum RecipeShareText {
                    locale: style.locale,
                    comment: "Second line of a recipe shared as text from the recipe's Share screen, e.g. 'Servings: 4'. A label and a number, so no plural form is needed.")
         ]
-        guard perServing.protein > 0 || perServing.carbs > 0 || perServing.fat > 0 else { return lines }
+        // A recipe of spirits alone has calories and none of the three grams; it still gets its line.
+        guard perServing.protein > 0 || perServing.carbs > 0 || perServing.fat > 0 || perServing.alcohol > 0 else { return lines }
         lines.append(perServingLine(perServing, style: style))
         if let uncountedLines, uncountedLines > 0 {
             let note = AttributedString(

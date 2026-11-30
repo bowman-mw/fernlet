@@ -46,8 +46,9 @@ public nonisolated enum BundledAlcohol {
         var restored: [FoodItem] = []
     }
 
-    /// This module's own file, read once: what ``applied(to:)`` looks rows up in.
-    private static let module = contents(bundle: nil)
+    /// This module's own file, read once: what ``applied(to:)`` looks rows up in, and what every
+    /// call that names no bundle answers from.
+    private static let module = load(from: .module)
 
     /// Grams of alcohol in the stored serving of the bundled row `id`; 0 for a row with no entry.
     public static func grams(for id: UUID) -> Int {
@@ -57,7 +58,11 @@ public nonisolated enum BundledAlcohol {
     /// `item` carrying its table grams as ``Macros/alcohol``. A row with no entry, or one that already
     /// carries alcohol (a restored row), is returned unchanged.
     static func applied(to item: FoodItem) -> FoodItem {
-        guard item.macros.alcohol == 0, let grams = module.gramsByID[item.id], grams > 0 else { return item }
+        // The figures are per 100 g, the serving every table row is stored on; a row on any other
+        // serving is left as it is rather than given grams that are not its own.
+        guard item.macros.alcohol == 0, let grams = module.gramsByID[item.id], grams > 0,
+              item.servingSize == Double(maximumGramsPerServing),
+              RecipeUnit.normalized(item.servingUnit) == .gram else { return item }
         var carrying = item
         carrying.macros.alcohol = grams
         return carrying
@@ -74,10 +79,14 @@ public nonisolated enum BundledAlcohol {
         contents(bundle: bundle).restored.filter { $0.dataType == .supplementalReference && $0.source == source }
     }
 
-    /// The file in `bundle` (`nil` resolves to `.module`), or empty contents when it is absent,
-    /// unreadable, malformed or over a bound (each case logged).
+    /// The file in `bundle`, or this module's own (read once) when `bundle` is nil.
     static func contents(bundle: Bundle?) -> Contents {
-        let bundle = bundle ?? .module
+        bundle.map(load(from:)) ?? module
+    }
+
+    /// Reads the file in `bundle`: empty contents when it is absent, unreadable, malformed or over a
+    /// bound (each case logged).
+    private static func load(from bundle: Bundle) -> Contents {
         guard let url = bundle.url(forResource: resourceName, withExtension: "json") else {
             FernletAuditLog.log("foodCatalog.alcohol.missing")
             return Contents()
