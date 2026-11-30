@@ -219,7 +219,7 @@ extension FernletStore {
         await sillyStats.refresh(store: self, now: now)
         // A journal entry today already gives the Home bubble its line (`ambientThought` reads it
         // first), so the mention waits for another day rather than being used up unseen.
-        let quiet = SillyStatsService.isQuietDay(signals: derivedSignals) || !day.journals.isEmpty
+        let quiet = SillyStatsService.isQuietDay(signals: derivedSignals) || !todayJournals.isEmpty
         sillyStats.prepareCompanionLine(todayKey: FernletDate.dayKey(for: now), isQuietDay: quiet)
     }
 }

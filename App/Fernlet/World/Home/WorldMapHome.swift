@@ -580,7 +580,7 @@ struct WorldMapHome: View {
     /// The map's own line for the companion, if it has one.
     private var mapLine: String? {
         var facts = WorldMapLine.Facts()
-        facts.stampWaiting = store.sillyStats.stampLine(todayKey: store.todayKey, latestJournal: store.day.journals.last?.date) != nil
+        facts.stampWaiting = store.sillyStats.stampLine(todayKey: store.todayKey, latestJournal: store.todayJournals.last?.date) != nil
         facts.friendName = nearbyFriends.first?.firstName
         facts.isUnwell = store.isSick(on: store.todayKey)
         facts.sky = sky
