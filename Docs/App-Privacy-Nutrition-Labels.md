@@ -62,7 +62,9 @@ bundle that carries it. Declared reasons, per bundle (re-read from the files 202
 - **Widgets** (`App/FernletWidgets/PrivacyInfo.xcprivacy`): `NSPrivacyAccessedAPICategoryUserDefaults`
   — **1C8F.1** (App Group). Verify on a Release archive before relying on it: a Debug widget build
   references no `NSUserDefaults`, so the declaration may be broader than the binary needs.
-- **Share extension** (`App/FernletShareExtension/PrivacyInfo.xcprivacy`): none.
+- **Share extension** (`App/FernletShareExtension/PrivacyInfo.xcprivacy`):
+  `NSPrivacyAccessedAPICategoryFileTimestamp` — **C617.1** (since 2026-11-30: it reads the modification
+  dates of its own App Group inbox files to drop the oldest share past twenty).
 - **Messages extension** (`App/FernletMessagesExtension/PrivacyInfo.xcprivacy`): none — true since
   2026-09-23, when its one `UserDefaults` write was removed, and enforced by
   `MessagesExtensionBoundaryTests.theExtensionManifestDeclaresExactlyTheRequiredReasonAPIsItsBinaryUses`
