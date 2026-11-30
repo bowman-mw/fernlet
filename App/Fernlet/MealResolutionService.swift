@@ -484,7 +484,14 @@ final class MealResolutionService {
     /// hamburger/bun entries lack, so the token gate excludes them. Only a STANDALONE "burger" (never
     /// "hamburger"/"cheeseburger") directly before "patty/patties" is rewritten, and non-beef patties
     /// (turkey/veggie/…) are left untouched. Internal/static so `MealBuilderTests` can exercise it.
+    ///
+    /// Then a plain "toast" becomes toasted white bread (``canonicalizedToast(_:)``).
     static func canonicalizedQuery(_ description: String) -> String {
+        canonicalizedToast(canonicalizedBurgerPatty(description))
+    }
+
+    /// The "burger patty" → "beef patty" half of ``canonicalizedQuery(_:)``.
+    private static func canonicalizedBurgerPatty(_ description: String) -> String {
         let lower = description.lowercased()
         guard lower.range(of: #"\bburger\s+patt(?:y|ies)\b"#, options: .regularExpression) != nil else {
             return description
@@ -497,6 +504,51 @@ final class MealResolutionService {
             with: "beef$1",
             options: [.regularExpression, .caseInsensitive]
         )
+    }
+
+    /// The words that may sit just before a plain "toast": none (it opens the text or follows a comma),
+    /// a joiner ("eggs and toast"), or a word that says how much ("a toast", "slice of toast").
+    private static let toastJoiners: Set<String> = ["and", "with", "plus"]
+    private static let toastSingles: Set<String> = ["a", "an", "one", "1"]
+    private static let toastAmounts: Set<String> = ["of", "slice", "slices", "piece", "pieces"]
+
+    /// A plain "toast" read as toasted white bread, one slice unless an amount is given (owner,
+    /// 2026-11-29: "2 eggs and toast" logged French toast sticks).
+    ///
+    /// The catalog has no row named "toast": its survey layer, sorted above every other, carries "toast"
+    /// only in French toast, and the plain "Bread, white, commercially prepared, toasted" scores far below
+    /// it for the bare word. "toasted white bread" binds that row with a confident score, and the order
+    /// matters: "white bread toasted" put "eggs white" side by side and bound the eggs to egg whites.
+    /// A word before "toast" that names another food or a kind ("French", "Texas", "avocado", "rye",
+    /// "buttered") leaves it alone; only no word, a joiner, a single, a number or an amount word rewrites.
+    static func canonicalizedToast(_ description: String) -> String {
+        var result = ""
+        var rest = Substring(description)
+        // R2: each pass consumes one "toast"; a meal typed in one field names a few at most.
+        for _ in 0..<8 {
+            guard let match = rest.range(of: #"\btoasts?\b"#, options: [.regularExpression, .caseInsensitive]) else {
+                break
+            }
+            result += toastRewrite(before: rest[..<match.lowerBound], toast: rest[match])
+            rest = rest[match.upperBound...]
+        }
+        return result + rest
+    }
+
+    /// The text before one "toast" plus that "toast", rewritten by ``canonicalizedToast(_:)``'s rule. A
+    /// comma or "&" just before it reads like no word at all: the pattern wants a word then only spaces.
+    private static func toastRewrite(before: Substring, toast: Substring) -> String {
+        let plain = "toasted white bread"
+        guard let previous = before.range(of: #"[A-Za-z0-9]+\s*$"#, options: .regularExpression) else {
+            return String(before) + "1 slice " + plain
+        }
+        let word = before[previous].trimmingCharacters(in: .whitespaces).lowercased()
+        let head = before[..<previous.lowerBound]
+        if toastJoiners.contains(word) { return String(before) + "1 slice " + plain }
+        if toastSingles.contains(word) { return String(head) + "1 slice " + plain }
+        if let count = Int(word), count > 1 { return String(head) + "\(count) slices " + plain }
+        if toastAmounts.contains(word) { return String(before) + plain }
+        return String(before) + String(toast)
     }
 
     /// Belt-and-suspenders plausibility gate applied to every high-confidence resolution before it can

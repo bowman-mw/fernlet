@@ -854,6 +854,34 @@ struct MealBuilderTests {
         #expect(MealResolutionService.canonicalizedQuery("grilled chicken and rice") == "grilled chicken and rice")
     }
 
+    @Test(arguments: [
+        ("2 eggs and toast", "2 eggs and 1 slice toasted white bread"),
+        ("toast", "1 slice toasted white bread"),
+        ("eggs, toast", "eggs, 1 slice toasted white bread"),
+        ("coffee with toast", "coffee with 1 slice toasted white bread"),
+        ("a toast", "1 slice toasted white bread"),
+        ("3 toasts", "3 slices toasted white bread"),
+        ("2 slices of toast", "2 slices of toasted white bread"),
+        ("Toast and jam", "1 slice toasted white bread and jam")
+    ])
+    func plainToastReadsAsToastedWhiteBread(_ typed: String, _ expected: String) {
+        // Owner, 2026-11-29: "2 eggs and toast" logged French toast sticks.
+        #expect(MealResolutionService.canonicalizedQuery(typed) == expected)
+    }
+
+    @Test(arguments: ["french toast", "Texas toast", "avocado toast", "rye toast", "buttered toast",
+                      "Cinnamon Toast Crunch", "toasted almonds", "toaster pastry", "melba toast"])
+    func toastThatNamesAnotherFoodIsLeftAlone(_ typed: String) {
+        #expect(MealResolutionService.canonicalizedQuery(typed) == typed)
+    }
+
+    @Test func aModelToastComponentQueriesToastedWhiteBread() {
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "toast", preparation: "") == "toasted white bread")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "bread", preparation: "toasted") == "toasted white bread")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "egg", preparation: "scrambled") == "scrambled egg")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "rice", preparation: "none") == "rice")
+    }
+
     @Test func preparedDishHeuristicDemotesAssembledDishesForIngredientQueries() {
         let sandwich = foodItem(name: "Chicken sandwich", source: .usda, macros: Macros(protein: 20, carbs: 30, fat: 12))
         let onBun = foodItem(name: "Double hamburger, on wheat bun, 2 large patties", source: .usda, macros: Macros(protein: 60, carbs: 27, fat: 52))

@@ -3519,7 +3519,7 @@ struct MealSheet: View {
             // bottom-right moss pill is retired for it (2a annotation 4 / correction #4).
             if !didLogMeal {
                 SheetSaveBar(
-                    label: isResolvingMeal ? "Matching" : "Save",
+                    label: saveLabel,
                     disabled: !canSaveTypedMeal
                 ) {
                     saveTapped()
@@ -3581,7 +3581,8 @@ struct MealSheet: View {
 
     /// Transient search content between the field and the meal-type dropdown (`b3-meal`): the matches
     /// as rows split by dotted rules, the chosen one with Change selection, or "No catalog matches."
-    /// (`b3-meal-macros`), whose way on is the By hand helper below.
+    /// (`b3-meal-macros`), whose way on is the By hand helper below. A meal described in words
+    /// (``describesMeal``) shows one line instead of rows: Save builds it.
     @ViewBuilder private var mealCatalogSearchState: some View {
         if let selectedCatalogFood {
             VStack(spacing: 2) {
@@ -3597,6 +3598,10 @@ struct MealSheet: View {
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("mealComposer.changeCatalogSelection")
             }
+        } else if describesMeal {
+            // A described meal shows no rows (owner, 2026-11-29): Save builds it from the words.
+            FernletNotice("Fernlet will work out each food and how much.") { FernletIcon(.search, scale: 2) }
+                .accessibilityIdentifier("mealComposer.buildsMeal")
         } else if !visibleMealCatalogMatches.isEmpty {
             VStack(spacing: 0) {
                 ForEach(visibleMealCatalogMatches) { foodItem in
@@ -3623,6 +3628,19 @@ struct MealSheet: View {
         catalogResults.isSettled(for: description) && visibleMealCatalogMatches.isEmpty
     }
 
+    /// The field holds a meal described in words ("2 eggs and toast", ``MealSentence``) and no row is
+    /// picked: the catalog rows hide, and Save builds the meal from the words.
+    private var describesMeal: Bool {
+        selectedCatalogFood == nil && MealSentence.describesMeal(description)
+    }
+
+    /// Save's word: "Build my meal" when Save will put a described meal together (not when by-hand
+    /// macros are the meal), "Matching" while it does, else "Save".
+    private var saveLabel: LocalizedStringKey {
+        if isResolvingMeal { return "Matching" }
+        return describesMeal && handEnteredMacros == nil ? "Build my meal" : "Save"
+    }
+
     private var visibleMealCatalogMatches: [FoodItem] {
         catalogResults.visibleMatches(for: description)
     }
@@ -3645,7 +3663,8 @@ struct MealSheet: View {
 
     private func refreshMealCatalogMatches() async {
         let query = trimmedDescription
-        guard selectedCatalogFood == nil, !query.isEmpty else {
+        // A described meal searches nothing here: its rows are hidden, and Save resolves each food.
+        guard selectedCatalogFood == nil, !query.isEmpty, !describesMeal else {
             catalogResults.clear()
             return
         }

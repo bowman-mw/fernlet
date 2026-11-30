@@ -11103,6 +11103,22 @@
         }
       }
     },
+    "Build my meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear mi comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armar mi comida"
+          }
+        }
+      }
+    },
     "Building your workout…" : {
       "localizations" : {
         "es" : {
@@ -21360,6 +21376,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet dejará de poner primero los alimentos que elegiste en esas búsquedas. Tus comidas, tus recetas y todo lo demás se quedan exactamente como están."
+          }
+        }
+      }
+    },
+    "Fernlet will work out each food and how much." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet calculará cada alimento y su cantidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet calculará cada alimento y su cantidad."
           }
         }
       }

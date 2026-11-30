@@ -221,6 +221,19 @@ enum MealDecompositionResolver {
         var weak = 0
     }
 
+    /// A model component that is plain toast: its catalog query is toasted white bread, because the bare
+    /// words bind French toast or egg bread (``MealResolutionService/canonicalizedToast(_:)``, owner
+    /// 2026-11-29). The component's grams come from the model, so no amount rides along.
+    private static let plainToastQueries: Set<String> = ["toast", "toasts", "toasted bread", "bread toasted"]
+
+    /// The catalog query for one model component: its preparation before its ingredient, with plain
+    /// toast read as toasted white bread (``plainToastQueries``).
+    static func componentQuery(ingredient: String, preparation: String) -> String {
+        let hasPreparation = !preparation.isEmpty && preparation.caseInsensitiveCompare("none") != .orderedSame
+        let query = hasPreparation ? "\(preparation) \(ingredient)" : ingredient
+        return plainToastQueries.contains(query.lowercased()) ? "toasted white bread" : query
+    }
+
     /// Binds each model-emitted component to its best catalog hit (dropping junk matches) and clamps
     /// its grams into the dish-template bounds, then 1–1500 g. Capped at ``maxModelComponents``.
     @available(iOS 26.0, *)
@@ -234,9 +247,7 @@ enum MealDecompositionResolver {
             let ing = component.ingredient.trimmingCharacters(in: .whitespaces)
             guard !ing.isEmpty else { continue }
             let prep = component.preparation.trimmingCharacters(in: .whitespaces)
-            let query = (prep.isEmpty || prep.caseInsensitiveCompare("none") == .orderedSame)
-                ? ing
-                : "\(prep) \(ing)"
+            let query = componentQuery(ingredient: ing, preparation: prep)
             // Bind to the best catalog hit, but drop the component when even the top match is junk
             // (matched only via category/tags with no real name signal).
             guard let match = catalog.scoredResults(for: query, limit: 1).first,
