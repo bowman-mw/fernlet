@@ -4916,42 +4916,51 @@ struct MealCorrectionSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                // b3-meal-adjust draft 2: name, the one meal-type dropdown (as on Log meal and
-                // Check this meal), then the macros or the matched items.
-                VStack(alignment: .leading, spacing: 18) {
-                    FoodSheetField("Meal name") {
-                        TextField("Meal", text: $name, prompt: .fieldPrompt("Meal"))
-                            .sheetTextInput()
-                    }
-
-                    FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
-                        Text(verbatim: $0.displayName)
-                    }
-
-                    if store.isBathroomTileAvailable {
-                        FreeMealTagRow(isFreeMeal: $isFreeMeal)
-                    }
-
-                    if components.isEmpty {
-                        FoodSheetField("Macros") {
-                            MealMacroEditorRows(protein: $protein, carbs: $carbs, fat: $fat)
+            // The reader lets "+ Add an item" bring its search field up from under the pinned
+            // Save bar (see `MealCorrectionItemsEditor.onAddItemRevealed`).
+            ScrollViewReader { proxy in
+                ScrollView {
+                    // b3-meal-adjust draft 2: name, the one meal-type dropdown (as on Log meal and
+                    // Check this meal), then the macros or the matched items.
+                    VStack(alignment: .leading, spacing: 18) {
+                        FoodSheetField("Meal name") {
+                            TextField("Meal", text: $name, prompt: .fieldPrompt("Meal"))
+                                .sheetTextInput()
                         }
-                    } else {
-                        FoodSheetField("Matched items") {
-                            MealCorrectionItemsEditor(
-                                components: $components,
-                                correctionDraft: $correctionDraft,
-                                lowConfidenceComponentIDs: lowConfidenceComponentIDs,
-                                catalog: store.foodCatalog,
-                                onSaveCustomIngredient: { store.saveCustomIngredient($0) }
-                            )
+
+                        FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
+                            Text(verbatim: $0.displayName)
+                        }
+
+                        if store.isBathroomTileAvailable {
+                            FreeMealTagRow(isFreeMeal: $isFreeMeal)
+                        }
+
+                        if components.isEmpty {
+                            FoodSheetField("Macros") {
+                                MealMacroEditorRows(protein: $protein, carbs: $carbs, fat: $fat)
+                            }
+                        } else {
+                            FoodSheetField("Matched items") {
+                                MealCorrectionItemsEditor(
+                                    components: $components,
+                                    correctionDraft: $correctionDraft,
+                                    lowConfidenceComponentIDs: lowConfidenceComponentIDs,
+                                    catalog: store.foodCatalog,
+                                    onSaveCustomIngredient: { store.saveCustomIngredient($0) },
+                                    // No animation: the file has no Reduce Motion scroll pattern,
+                                    // and a plain jump is right for everyone.
+                                    onAddItemRevealed: {
+                                        proxy.scrollTo(MealCorrectionItemsEditor.addItemSearchAnchor, anchor: .bottom)
+                                    }
+                                )
+                            }
                         }
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 6)
+                    .padding(.bottom, 10)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 6)
-                .padding(.bottom, 10)
             }
 
             SheetSaveBar(label: "Save", disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
@@ -5034,6 +5043,11 @@ private struct MealCorrectionItemsEditor: View {
     var catalog: FoodCatalog
     /// Persists a custom food through the store's one de-duplicating upsert seam.
     var onSaveCustomIngredient: (ManualRecipeIngredientInput) -> FoodItem?
+    /// Fires once the "Add an item" search field is on the page, so the owning sheet can scroll it
+    /// up from under its pinned Save bar (the field carries ``addItemSearchAnchor``).
+    var onAddItemRevealed: () -> Void = {}
+    /// The scroll id of the "Add an item" search field, for the owning sheet's `ScrollViewReader`.
+    static let addItemSearchAnchor = "mealCorrection.addItemSearch"
     /// True while the "Add an item" typeahead is revealed (mutually exclusive with Replace).
     @State private var isAddingItem = false
     /// The component whose Replace typeahead is open, if any.
@@ -5049,6 +5063,10 @@ private struct MealCorrectionItemsEditor: View {
             }
             addItemSection
             FoodMacroTotalRow(title: "New total", macros: newTotal)
+        }
+        // After the update that put the field on the page, so its scroll id resolves.
+        .onChange(of: isAddingItem) { _, isAdding in
+            if isAdding { onAddItemRevealed() }
         }
     }
 
@@ -5156,6 +5174,7 @@ private struct MealCorrectionItemsEditor: View {
                     isAddingItem = false
                 }
             }
+            .id(Self.addItemSearchAnchor)
         }
     }
 }
