@@ -1328,6 +1328,13 @@ public nonisolated enum FoodItemSearch {
     /// always ≥ 3 characters.
     nonisolated private static let minimumStemTokenLength = 4
 
+    /// A food word as USDA's names spell it, and the other spelling a few product labels use (food
+    /// search review 2026-11-29, F9). A typed "yoghurt" is searched as "yogurt"
+    /// (``FoodShortQuery/spellings``), so without this the handful of products named "Yoghurt" could no
+    /// longer be found by their own word. FROZEN ENGLISH MATCHING INPUT (localization wall): compared
+    /// with normalized typed tokens, never displayed.
+    nonisolated static let labelSpellings: [String: String] = ["yogurt": "yoghurt", "yogurts": "yoghurts"]
+
     /// The acceptable match forms for a single query token, used by BOTH the in-memory scorer gate
     /// (above) and the SQLite FTS5 candidate query (`BundledFoodStore.candidates`). Returns the token
     /// itself plus, when it looks like a regular English plural, its singular stems — so a plural query
@@ -1340,11 +1347,15 @@ public nonisolated enum FoodItemSearch {
     /// A consonant-"y" singular adds its "-ies" plural (`iesPlural(of:)`: "strawberry" →
     /// "strawberries"), the one regular plural its own `form*` prefix does not reach.
     ///
+    /// A word some labels spell another way adds that spelling (``labelSpellings``: "yogurt" →
+    /// "yoghurt"), so the word reaches rows of either spelling.
+    ///
     /// In an active ``LanguagePack``'s language its plural rules add their singulars too (Spanish
     /// "limones" → "limon", "nueces" → "nuez"), so a Spanish plural the alias table does not know
     /// still reaches a singular catalog name. English alone returns exactly what it always did.
     nonisolated public static func matchVariants(for token: String) -> [String] {
         var forms = [token]
+        if let label = labelSpellings[token] { forms.append(label) }
         for stem in singularStems(token) where stem != token && !forms.contains(stem) { forms.append(stem) }
         if let plural = iesPlural(of: token) { forms.append(plural) }
         // R2: bounded by the active packs and their few rules.

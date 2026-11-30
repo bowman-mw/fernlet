@@ -30,9 +30,28 @@ public nonisolated enum FoodShortQuery {
     /// Two-character foods searched as typed, below the length floor.
     nonisolated static let shortWords: Set<String> = ["v8"]
 
-    /// The text a typed query searches: the words a short abbreviation stands for, else the query.
+    /// A typed spelling of a food word and the spelling the catalog's names use (food search review
+    /// 2026-11-29, F9): "yoghurt" found six of one maker's products and none of the generic yogurt
+    /// rows. The few labels that do say "Yoghurt" stay reachable (`FoodItemSearch.labelSpellings`).
+    nonisolated static let spellings: [String: String] = ["yoghurt": "yogurt", "yoghurts": "yogurts"]
+
+    /// The text a typed query searches: the words a short abbreviation stands for, else the query
+    /// with each word the catalog spells another way respelled (``spellings``).
     public static func expanded(_ query: String) -> String {
-        expansions[FoodItemSearch.normalized(query)] ?? query
+        expansions[FoodItemSearch.normalized(query)] ?? respelled(query)
+    }
+
+    /// `text` with each word of ``spellings`` written the catalog's way: "Greek yoghurt" → "Greek
+    /// yogurt". Unchanged, to the character, when it holds none. The meal resolver applies it to a
+    /// typed meal before any tier reads it (`MealAmountText.canonicalized(_:)`).
+    /// R2: one pass over the text's words.
+    public static func respelled(_ text: String) -> String {
+        guard spellings.keys.contains(where: { text.localizedCaseInsensitiveContains($0) }) else { return text }
+        return text.split(separator: " ", omittingEmptySubsequences: false).map { word -> String in
+            let core = word.trimmingCharacters(in: .punctuationCharacters)
+            guard let catalog = spellings[core.lowercased()] else { return String(word) }
+            return word.replacingOccurrences(of: core, with: catalog)
+        }.joined(separator: " ")
     }
 
     /// Whether `normalizedQuery` is a short food word allowed under the length floor.
@@ -52,4 +71,6 @@ public nonisolated enum FoodShortQuery {
     public static var expansionsForTesting: [String: String] { expansions }
     /// See ``expansionsForTesting``.
     public static var shortWordsForTesting: Set<String> { shortWords }
+    /// See ``expansionsForTesting``.
+    public static var spellingsForTesting: [String: String] { spellings }
 }
