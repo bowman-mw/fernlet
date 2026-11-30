@@ -6,6 +6,7 @@ import FernletFoundation
 import FernletScoring
 import FoodCatalog
 import HealthKitGateway
+import StoreCore
 
 /// Read-side context the meal resolver needs from the app store.
 ///
@@ -16,6 +17,9 @@ import HealthKitGateway
 protocol MealResolutionContext: AnyObject {
     var settings: FernletSettings { get }
     var recipes: [RecipeDefinition] { get }
+    /// The recipes saved from a web page or received from a friend (the recipe book's other half).
+    /// Log meal reads them by full name too, and logs one the way the recipe book's Log does.
+    var savedRecipes: [RecipeDefinition] { get }
     var foodCatalog: FoodCatalog { get }
     var todayKey: String { get }
     /// Routes the on-device meal-resolution model calls through the provider ladder (capability cap +
@@ -104,58 +108,156 @@ final class MealResolutionService {
         // patties", which the FNDDS "hamburger, on wheat bun" entries can't match).
         let description = Self.canonicalizedQuery(rawDescription)
 
+        // The person's saved recipes are read first, by FULL name (review finding F15): all of the
+        // text before anything splits it, so "chicken and waffles" is one serving of that recipe and
+        // not one for each word. The name is read as typed first, then with its amount rewritten
+        // ("two toast" is "2 toast"), then as fully rewritten above, so a recipe called "Toast" is
+        // not lost to the toast rewrite.
+        let recipes = namedRecipes
+        let spellings = recipes.isEmpty ? [] : [rawDescription, MealAmountText.canonicalized(rawDescription), description]
+        if let whole = spellings.lazy.compactMap({ SavedRecipeMatch.pick(for: $0, in: recipes) }).first,
+           let resolution = savedRecipeResolution([whole], rest: nil, description: description, type: type) {
+            return resolution
+        }
+
         // Whole-description short-circuit (research §26 item 1.12): this must run before either AI
         // or deterministic decomposition so a catalog row that confidently represents the typed
         // food and household portion is not split into fabricated ingredients.
         if let resolution = wholeDescriptionResolution(description, type: type) { return resolution }
 
-        if host.settings.aiStatus != .off {
-            // The two on-device meal-resolution model calls both route through the store's AI gate
-            // (`standard` tier, user-invoked): the gate applies the sleepy/resting budget and charges
-            // one call per model dispatch. The outer `.off` short-circuit is kept so an off user builds
-            // no AI candidates at all — the gate would also fall back, but this avoids the work.
-            let gate = host.aiGate
-            // Primary (M1): model decomposes the dish from world knowledge, catalog supplies macros.
-            do {
-                if let resolved = try await FoundationDishDecompositionModel.decompose(
-                    MealDecompositionPayload(mealDescription: description, fallbackMealType: type, promptLanguage: .forApp()),
-                    catalog: host.foodCatalog,
-                    gate: gate
-                ) {
-                    return Self.plausibilityGated(MealResolution(meals: [resolved.meal], createdRecipes: [], confidence: resolved.confidence, isFallback: false, suggestedRecipe: resolved.suggestedRecipe))
-                }
-            } catch {
-                // Recovery: the cascade continues to the next tier; name the fall-through so a model
-                // failure is not indistinguishable from "the tier had nothing to say".
-                FernletAuditLog.log(
-                    "mealResolution.decomposeTier.failed",
-                    context: ["error": error.localizedDescription]
-                )
-            }
-
-            // Secondary AI: candidate-constrained selection (catalog-grounded, high confidence).
-            let candidates = host.foodCatalog.candidates(for: description)
-            do {
-                if let plan = try await FoundationFoodSelectionModel.resolve(
-                    FoodSelectionPayload(mealDescription: description, candidates: candidates, fallbackMealType: type, promptLanguage: .forApp()),
-                    gate: gate
-                ), let resolution = builtResolution(
-                    from: plan,
-                    candidates: candidates,
-                    confidence: Self.retrievalGatedConfidence(.high, for: plan, candidates: candidates)
-                ) {
-                    return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
-                }
-            } catch {
-                // Recovery: fall through to the deterministic tiers below.
-                FernletAuditLog.log(
-                    "mealResolution.selectionTier.failed",
-                    context: ["error": error.localizedDescription]
-                )
-            }
+        // Then the parts: a split part, or a run of neighbouring parts, that is a saved recipe's full
+        // name logs that recipe ("chili and a salad", "chicken and waffles and a coffee"), and only
+        // the rest goes on to the catalog. One word out of a longer recipe name reads nothing, so
+        // "chicken and rice" is chicken and rice. A text the catalog reads as ONE dish stays whole.
+        if let reading = SavedRecipeMatch.reading(of: description, in: recipes),
+           !isOneCatalogDish(description),
+           let resolution = await savedRecipeResolution(reading, description: description, type: type) {
+            return resolution
         }
+        return await catalogResolution(description, type: type)
+    }
 
-        // Deterministic tier 1 (M2): dish template lexicon — handles composite dishes when AI is off.
+    /// The saved recipes ``SavedRecipeMatch`` read out of `description`, with what is left of the
+    /// text resolved by the catalog cascade (its probe included, so "chili and 1 cup rice" reads the
+    /// cup). Nil when a recipe cannot be built, and the text then resolves as if none were named.
+    private func savedRecipeResolution(
+        _ reading: SavedRecipeMatch.Reading, description: String, type: MealType?
+    ) async -> MealResolution? {
+        guard let remainder = reading.remainder else {
+            return savedRecipeResolution(reading.picks, rest: nil, description: description, type: type)
+        }
+        // Built once before the cascade runs, so a recipe that cannot be built costs no model call.
+        guard savedRecipeResolution(reading.picks, rest: nil, description: description, type: type) != nil else {
+            return nil
+        }
+        let probed = wholeDescriptionResolution(remainder, type: type)
+        let rest: MealResolution
+        if let probed { rest = probed } else { rest = await catalogResolution(remainder, type: type) }
+        return savedRecipeResolution(reading.picks, rest: rest, description: description, type: type)
+    }
+
+    /// Every recipe Log meal reads by name: the book's own and shared ones, and the ones saved from
+    /// a web page that carry nutrition (the owner, 2026-11-30: "yes read web-imported recipes too").
+    /// A web recipe with no nutrition is left out: by name it would log a meal of zero calories,
+    /// where the catalog can answer the same words with real numbers.
+    private var namedRecipes: [RecipeDefinition] {
+        host.recipes + host.savedRecipes.filter(SavedRecipeService.hasMacros)
+    }
+
+    /// One meal from the saved recipes `picks`, each at its typed servings, followed by `rest` (what
+    /// the cascade made of the remaining text). The confidence is the rest's, or high for recipes
+    /// alone: a recipe named in full is the person's own answer. A tie between recipes is carried in
+    /// `tiedRecipeNames`, which opens the review. Nil when any recipe cannot be built.
+    ///
+    /// A recipe from the web half logs as the recipe book logs it (`SavedRecipeService.makeMeal`:
+    /// the page's nutrition for a serving, no foods of its own). Beside other foods in one meal it
+    /// carries itself as one row, "<name> × servings", so the merged meal's rows add up to its total
+    /// and the review can change its amount.
+    private func savedRecipeResolution(
+        _ picks: [SavedRecipeMatch.Pick], rest: MealResolution?, description: String, type: MealType?
+    ) -> MealResolution? {
+        let foodItems = host.foodCatalog.items(forRecipes: host.recipes)
+        let webHalf = Set(host.savedRecipes.map(\.id))
+        let mealType = type ?? MealParser.classifyMealType(description)
+        let sharesTheMeal = picks.count > 1 || rest != nil
+        var meals: [Meal] = []
+        for pick in picks {
+            if webHalf.contains(pick.recipe.id) {
+                var meal = SavedRecipeService.makeMeal(from: pick.recipe, mealType: mealType, servings: pick.servings)
+                if sharesTheMeal {
+                    meal.componentSnapshots = [MealComponentSnapshot(
+                        name: pick.recipe.name, quantity: pick.servings, unit: RecipeUnit.serving.rawValue,
+                        macros: meal.macros, micronutrients: meal.micronutrientSnapshot
+                    )]
+                }
+                meals.append(meal)
+                continue
+            }
+            guard let meal = MealBuilder.mealFromRecipe(
+                pick.recipe, mealType: mealType, foodItems: foodItems, servings: pick.servings
+            ) else { return nil }
+            meals.append(meal)
+        }
+        guard !meals.isEmpty else { return nil }
+        let resolution = MealResolution(
+            meals: meals + (rest?.meals ?? []),
+            createdRecipes: [],
+            confidence: rest?.confidence ?? .high,
+            isFallback: rest?.isFallback ?? false,
+            suggestedRecipe: rest?.suggestedRecipe,
+            unmatchedItems: rest?.unmatchedItems ?? [],
+            offeredRecipes: rest?.offeredRecipes ?? [],
+            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? [])
+        )
+        return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+    }
+
+    /// The cascade below the saved recipes and the whole-description probe: the normal path, then
+    /// the models for what it did not settle, then the keyword fallback.
+    private func catalogResolution(_ description: String, type: MealType?) async -> MealResolution {
+        // The normal path answers first (the owner, 2026-11-30: "If it can be logged on the normal
+        // path do that, if it needs more, like a from scratch recipe, then use the ai. Don't default
+        // to the ai just because it's available"). It can log a description when a dish template
+        // covers it, or when every typed item bound a food the catalog is sure of
+        // (``foodBindsAreSettled(in:candidates:leader:)``); then no model is called, whether the
+        // result commits or pauses for review. A model runs only for what is left: an item nothing
+        // settled on, a dish with no template, the keyword fallback.
+        // A text that is ONE catalog dish is read whole, joiners and all (review finding F3): "peanut
+        // butter and jelly sandwich" used to split into peanut butter plus a jelly sandwich.
+        let resolving = isOneCatalogDish(description) ? MealItemSplitter.markedWhole(description) : description
+        let candidates = host.foodCatalog.candidates(for: resolving)
+        let normal = normalPathAnswer(resolving, naming: description, type: type, candidates: candidates)
+        if let normal, normal.isSettled { return normal.resolution }
+        if host.settings.aiStatus != .off,
+           let modelled = await budgetedModelResolution(description, type: type, candidates: candidates) {
+            return modelled
+        }
+        if let normal { return normal.resolution }
+
+        // Keyword-heuristic fallback: fabricated macros, no catalog grounding — always reviewed.
+        // Still try to ground its micronutrients in the catalog so the snapshot isn't fully empty.
+        let fallback = enrichingFallbackMicronutrients(MealParser.parse(description, fallbackType: type), description: description)
+        return MealResolution(meals: [fallback], createdRecipes: [], confidence: .low, isFallback: true)
+    }
+
+    /// What the tiers that call no model made of a description, and whether that settles it.
+    private struct NormalPathAnswer {
+        /// The template or plan tier's resolution, already merged and plausibility-gated.
+        let resolution: MealResolution
+        /// Whether every typed item is accounted for by a catalog food that says what was typed, so
+        /// no model is needed: the answer logs or opens the review sheet on its own confidence. An
+        /// answer that is not settled still stands when the models are off, fail or run out of time.
+        let isSettled: Bool
+    }
+
+    /// The deterministic tiers, in order: the dish template lexicon, then the candidate-constrained
+    /// plan. Nil when neither builds a meal.
+    /// `description` is the text the tiers split (possibly marked whole); `naming` the text as typed,
+    /// which names the merged meal.
+    private func normalPathAnswer(
+        _ description: String, naming: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) -> NormalPathAnswer? {
+        // Deterministic tier 1 (M2): dish template lexicon — handles composite dishes.
         // The confidence comes from how well the template's components actually bound to catalog rows
         // (research §26 fixes 1.1/1.2): this tier used to assert `.high` unconditionally, which is how
         // a three-ingredient pizza decomposition — one component bound at score 58 against a floor of
@@ -171,7 +273,10 @@ final class MealResolutionService {
                 isFallback: false,
                 unmatchedItems: lexicon.unmatchedItems
             )
-            return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+            return NormalPathAnswer(
+                resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: naming)),
+                isSettled: lexicon.unmatchedItems.isEmpty
+            )
         }
 
         // Deterministic tier 2: candidate-constrained plan. Its confidence is DERIVED from the binds
@@ -180,16 +285,171 @@ final class MealResolutionService {
         // closed one rung down — "burger and fries" answered with a Burger King burger plus chili
         // fries at `.high` and `unmatchedItems == []`, more confident and less disclosed than the
         // partial the template tier would have produced.
-        let candidates = host.foodCatalog.candidates(for: description)
-        if let plan = FoundationFoodSelectionModel.deterministicPlan(description: description, candidates: candidates, fallbackType: type, personalization: host.foodCatalog.recentIngredientPersonalization()),
-           let resolution = builtResolution(from: plan, candidates: candidates, confidence: Self.bindConfidence(for: plan, candidates: candidates)) {
-            return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+        let catalog = host.foodCatalog
+        let leader: (String) -> UUID? = { catalog.scoredResults(for: $0, limit: 1).first?.item.id }
+        guard let plan = FoundationFoodSelectionModel.deterministicPlan(
+                description: description, candidates: candidates, fallbackType: type,
+                personalization: host.foodCatalog.recentIngredientPersonalization()),
+              let resolution = builtResolution(
+                from: plan, candidates: candidates,
+                confidence: Self.bindConfidence(for: plan, candidates: candidates, leader: leader)) else { return nil }
+        return NormalPathAnswer(
+            resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: naming)),
+            // No `leader` here: a bind that says the typed words at a confident score names the
+            // food, even when the catalog would lead with another variety of it. That doubt is the
+            // review sheet's to settle; a model picking from this same pool knows no better, and for
+            // "a big mac" it replaced the McDonald's row with a from-scratch burger.
+            isSettled: Self.foodBindsAreSettled(in: plan, candidates: candidates, leader: nil)
+        )
+    }
+
+    /// Whether the whole text names one catalog dish although it holds a joiner: the row a search for
+    /// all of it leads with is the plain answer for all of it (`FoodPlainness.isPlainAnswer`) — a bare
+    /// row such as "Peanut butter and jelly sandwich, NFS" or "Biscuit with gravy", or a hand-picked
+    /// dish ("macaroni and cheese"). False for a text with one item, which needs no mark.
+    private func isOneCatalogDish(_ description: String) -> Bool {
+        guard MealItemSplitter.items(from: description).count > 1,
+              let leader = host.foodCatalog.scoredResults(for: description, limit: 1).first else { return false }
+        return FoodPlainness.isPlainAnswer(leader.item, for: description)
+    }
+
+    /// ``modelResolution(_:type:candidates:)`` inside ``modelBudget``.
+    private func budgetedModelResolution(
+        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) async -> MealResolution? {
+        await Self.withinBudget(Self.modelBudget) { [self] in
+            await modelResolution(description, type: type, candidates: candidates)
+        }
+    }
+
+    /// The two on-device model tiers, tried only when the normal path did not settle the description
+    /// (see `resolveMeals`). Both route through the store's AI gate (`standard` tier, user-invoked):
+    /// the gate applies the sleepy/resting budget and charges one call per model dispatch. Nil when
+    /// neither produced a meal; a failure is logged and the caller falls back to the normal answer.
+    private func modelResolution(
+        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) async -> MealResolution? {
+        let gate = host.aiGate
+        // Primary (M1): model decomposes the dish from world knowledge, catalog supplies macros.
+        do {
+            if let resolved = try await FoundationDishDecompositionModel.decompose(
+                MealDecompositionPayload(mealDescription: description, fallbackMealType: type, promptLanguage: .forApp()),
+                catalog: host.foodCatalog,
+                gate: gate
+            ) {
+                return Self.plausibilityGated(MealResolution(meals: [resolved.meal], createdRecipes: [], confidence: resolved.confidence, isFallback: false, suggestedRecipe: resolved.suggestedRecipe))
+            }
+        } catch {
+            // Recovery: the cascade continues to the next tier; name the fall-through so a model
+            // failure is not indistinguishable from "the tier had nothing to say".
+            FernletAuditLog.log(
+                "mealResolution.decomposeTier.failed",
+                context: ["error": error.localizedDescription]
+            )
         }
 
-        // Keyword-heuristic fallback: fabricated macros, no catalog grounding — always reviewed.
-        // Still try to ground its micronutrients in the catalog so the snapshot isn't fully empty.
-        let fallback = enrichingFallbackMicronutrients(MealParser.parse(description, fallbackType: type), description: description)
-        return MealResolution(meals: [fallback], createdRecipes: [], confidence: .low, isFallback: true)
+        // Secondary AI: candidate-constrained selection (catalog-grounded, high confidence).
+        do {
+            if let plan = try await FoundationFoodSelectionModel.resolve(
+                FoodSelectionPayload(mealDescription: description, candidates: candidates, fallbackMealType: type, promptLanguage: .forApp()),
+                gate: gate
+            ), let resolution = selectionResolution(plan, description: description, candidates: candidates) {
+                return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+            }
+        } catch {
+            // Recovery: the caller falls back to the normal path's answer.
+            FernletAuditLog.log(
+                "mealResolution.selectionTier.failed",
+                context: ["error": error.localizedDescription]
+            )
+        }
+        return nil
+    }
+
+    /// The model's selection plan as a resolution, one catalog food kept for each typed food
+    /// (`OnePickPerItem`, food search review 2026-11-29, F5). A plan that lost a pick, or still holds
+    /// more foods than the text names, is `.low`, so the review sheet opens; any other keeps the
+    /// retrieval-gated `.high` the tier always claimed.
+    private func selectionResolution(
+        _ plan: FoodSelectionPlan, description: String, candidates: [FoodSelectionCandidate]
+    ) -> MealResolution? {
+        let checked = Self.onePickPerItem(plan, description: description, candidates: candidates)
+        return builtResolution(
+            from: checked.plan,
+            candidates: candidates,
+            confidence: checked.needsReview ? .low : Self.retrievalGatedConfidence(.high, for: checked.plan, candidates: candidates)
+        )
+    }
+
+    /// `plan` with one pick kept for each typed food, and whether the person should review it.
+    /// Static/pure so a test can hand it a plan no model wrote. A pick bound to no candidate is left
+    /// for `builtResolution` to drop. R2: bounded by the plan's items × their ingredients.
+    static func onePickPerItem(
+        _ plan: FoodSelectionPlan, description: String, candidates: [FoodSelectionCandidate]
+    ) -> (plan: FoodSelectionPlan, needsReview: Bool) {
+        var slots: [(item: Int, ingredient: Int)] = []
+        var picks: [FoodItem] = []
+        for (itemIndex, item) in plan.items.enumerated() {
+            for (ingredientIndex, ingredient) in item.ingredients.enumerated() {
+                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }) else { continue }
+                slots.append((itemIndex, ingredientIndex))
+                picks.append(bound.foodItem)
+            }
+        }
+        let outcome = OnePickPerItem.outcome(for: picks, description: description)
+        guard outcome.isChanged else { return (plan, outcome.needsReview) }
+        let kept = Set(outcome.keptIndexes)
+        var dropped: [Int: Set<Int>] = [:]
+        for (index, slot) in slots.enumerated() where !kept.contains(index) {
+            dropped[slot.item, default: []].insert(slot.ingredient)
+        }
+        var trimmed = plan
+        trimmed.items = plan.items.enumerated().compactMap { itemIndex, item in
+            var item = item
+            item.ingredients = item.ingredients.enumerated()
+                .filter { dropped[itemIndex]?.contains($0.offset) != true }
+                .map(\.element)
+            return item.ingredients.isEmpty ? nil : item
+        }
+        return (trimmed, true)
+    }
+
+    /// How long Save waits for the on-device model before it uses the normal path's answer (food
+    /// search review 2026-11-29, F6, the owner's call of 2026-11-30). Save sat on "Matching" for
+    /// about 70 s on "a coffee and a muffin" while a generation ran to the end of the context window.
+    static let modelBudget: Duration = .seconds(15)
+
+    /// `operation`'s answer, or nil once `budget` has passed. The late operation is cancelled and its
+    /// answer, if one ever comes, is discarded; the caller does not wait for it. Everything here runs
+    /// on the main actor, so the answer never crosses an isolation boundary.
+    static func withinBudget<Answer>(
+        _ budget: Duration, _ operation: @escaping @MainActor () async -> Answer?
+    ) async -> Answer? {
+        let race = BudgetRace<Answer>()
+        let (signals, signal) = AsyncStream<Void>.makeStream()
+        let work = Task { @MainActor in
+            let answer = await operation()
+            race.finish(answer)
+            signal.yield()
+        }
+        let timer = Task { @MainActor in
+            do {
+                try await Task.sleep(for: budget)
+            } catch {
+                return  // Cancelled: the work answered first, and has already signalled.
+            }
+            signal.yield()
+        }
+        // R2: the first signal ends the wait; one always comes, from the work or from the timer.
+        for await _ in signals { break }
+        timer.cancel()
+        guard race.isFinished else {
+            race.isAbandoned = true
+            work.cancel()
+            FernletAuditLog.log("mealResolution.modelTier.timedOut", context: ["seconds": "\(budget.components.seconds)"])
+            return nil
+        }
+        return race.answer
     }
 
     private func wholeDescriptionResolution(_ description: String, type: MealType?) -> MealResolution? {
@@ -273,7 +533,8 @@ final class MealResolutionService {
             confidence: confidence,
             isFallback: false,
             unmatchedItems: unmatchedItems,
-            offeredRecipes: result.offeredRecipes
+            offeredRecipes: result.offeredRecipes,
+            tiedRecipeNames: result.tiedRecipeNames
         )
     }
 
@@ -309,11 +570,10 @@ final class MealResolutionService {
     /// for (a single stated volume measure, a named item within 350 g and 500 kcal); when it is not,
     /// the plan pauses for review with the bind in place (fix round 1, findings u2-C-U2-1, u2-L-M3).
     ///
-    /// **What this does NOT catch, measured:** a bind that states every word and is still the wrong
-    /// VARIETY — the category `DishTemplateBindAuditTests`' header already names and `verdict` has no
-    /// word for. `burger and fries` binds *Potato, french fries, with chili*, which says "fries" whole;
-    /// that plan is reviewed today on its burger bind's score, and
-    /// `planTierRoutesBurgerAndFriesToReviewWithoutUnsafeConversion` pins it.
+    /// **The wrong VARIETY**, a bind that states every word and is still not the food
+    /// (`burger and fries` once bound *Potato, french fries, with chili*), is caught by the leader
+    /// check in ``foodBindsAreSettled(in:candidates:leader:)`` since the fix round's F2 (2026-11-30);
+    /// `DishTemplateBindAuditTests.planTierLogsBurgerAndFriesFromPlainRows` pins the plain binds.
     ///
     /// Caps a tier's claimed confidence at `.low` when the plan bound a food that never earned its
     /// place in the candidate pool by RETRIEVAL — the correction-memory gate on the AI-selection tier
@@ -361,27 +621,80 @@ final class MealResolutionService {
     }
 
     /// Static/pure so `DishTemplateBindAuditTests` can exercise it without a host.
-    static func bindConfidence(for plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate]) -> MealResolutionConfidence {
-        guard plan.items.isEmpty == false, plan.unmatchedItems.isEmpty else { return .low }
-        let foodItems = candidates.map(\.foodItem)
-        let index = FoodItemSearch.Index(foodItems: foodItems)
+    ///
+    /// `.high` needs two things: every food bind settled (``foodBindsAreSettled(in:candidates:leader:)``)
+    /// and every amount the person's own or one serving the data vouches for.
+    static func bindConfidence(
+        for plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate], leader: ((String) -> UUID?)? = nil
+    ) -> MealResolutionConfidence {
+        guard foodBindsAreSettled(in: plan, candidates: candidates, leader: leader) else { return .low }
         // R2: bounded by the split items, each bound to at most one food by `deterministicIngredients`.
         for item in plan.items {
-            guard item.ingredients.isEmpty == false else { return .low }
-            let scores = Dictionary(
-                FoodItemSearch.scoredResults(for: item.name, in: index, limit: foodItems.count)
-                    .map { ($0.item.id, $0.score) },
-                uniquingKeysWith: max
-            )
             for ingredient in item.ingredients {
                 guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }),
-                      let score = scores[bound.foodItem.id],
-                      score >= FoodItemSearch.confidentBindScore,
-                      FoodItemSearch.nameStatesQueryAsWords(bound.foodItem.name, query: item.name),
+                      !isUnnamedProduct(bound.foodItem, typed: item.name),
                       guessedAmountIsOneServing(ingredient, of: bound.foodItem, itemName: item.name) else { return .low }
             }
         }
         return .high
+    }
+
+    /// Whether `foodItem` is one company's product that the typed text did not name: a branded or
+    /// restaurant row none of whose brand words was typed. Such a row never logs on its own (food
+    /// search review 2026-11-29, F2): "low fat greek yogurt" led with a maker's "Low-Fat Greek Yogurt,
+    /// Guacamole", which says every typed word at 989 and is a dip. It opens the review sheet instead.
+    /// R2: bounded by the brand's words × the typed words.
+    static func isUnnamedProduct(_ foodItem: FoodItem, typed: String) -> Bool {
+        guard foodItem.dataType == .branded || foodItem.dataType == .restaurant else { return false }
+        let typedWords = Set(FoodItemSearch.searchTokens(in: typed))
+        let brandWords = FoodItemSearch.normalized(foodItem.brandSource ?? "").split(separator: " ").map(String.init)
+        return !brandWords.contains { $0.count >= 3 && typedWords.contains($0) }
+            && !FoodBrandLexicon.queryContainsBrandToken(FoodItemSearch.normalized(typed))
+    }
+
+    /// Whether every typed item of `plan` bound a food the catalog is sure of — the FOOD half of
+    /// ``bindConfidence(for:candidates:leader:)``, and what decides whether a model is needed at all.
+    ///
+    /// A bind is settled one of two ways (food search review 2026-11-29, F2, the owner's call of
+    /// 2026-11-30):
+    /// - **It is the plain food for the item** (`FoodPlainness.bareFloor`): the hand-picked default
+    ///   or a bare row — "Milk, NFS" for "milk", white toast for "toast". Its score does not matter:
+    ///   a bare row's name is short and USDA-shaped, so "Milk, whole" scores 120 for "whole milk" and
+    ///   is still exactly what was typed.
+    /// - **Or it clears the confident score, states every typed word, and is the row the catalog
+    ///   ranks first for the item** (`leader`). The last condition is the variety check the score
+    ///   could never make: "Rice, fried, meatless" states "rice" at 809, and is not what a search for
+    ///   "rice" leads with. `leader` is nil in pure tests, which then check the first two alone.
+    ///
+    /// Static/pure so the audit suites can exercise it without a host.
+    static func foodBindsAreSettled(
+        in plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate], leader: ((String) -> UUID?)? = nil
+    ) -> Bool {
+        guard plan.items.isEmpty == false, plan.unmatchedItems.isEmpty else { return false }
+        let foodItems = candidates.map(\.foodItem)
+        let index = FoodItemSearch.Index(foodItems: foodItems)
+        // R2: bounded by the split items, each bound to at most one food by `deterministicIngredients`.
+        for item in plan.items {
+            guard item.ingredients.isEmpty == false else { return false }
+            // The food the item names, its amount set aside (`MealAmountText.foodText`): "2 eggs" is
+            // judged as "eggs". The scorer measures a phrase with its count still in it, which scored
+            // a perfectly bound "2 eggs" at 58.
+            let food = MealAmountText.foodText(of: item.name)
+            let scores = Dictionary(
+                FoodItemSearch.scoredResults(for: food, in: index, limit: foodItems.count)
+                    .map { ($0.item.id, $0.score) },
+                uniquingKeysWith: max
+            )
+            for ingredient in item.ingredients {
+                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }) else { return false }
+                if FoodPlainness.isPlainAnswer(bound.foodItem, for: food) { continue }
+                guard let score = scores[bound.foodItem.id],
+                      score >= FoodItemSearch.confidentBindScore,
+                      FoodItemSearch.nameStatesQueryAsWords(bound.foodItem.name, query: food),
+                      bound.isRemembered || leader.map({ $0(food) == bound.foodItem.id }) ?? true else { return false }
+            }
+        }
+        return true
     }
 
     /// Whether a bind's AMOUNT is the person's or one serving the data vouches for: the item spelled
@@ -389,8 +702,10 @@ final class MealResolutionService {
     private static func guessedAmountIsOneServing(
         _ ingredient: FoodSelectionIngredient, of foodItem: FoodItem, itemName: String
     ) -> Bool {
-        guard !FoundationFoodSelectionModel.statesUnit(in: itemName),
-              let unit = RecipeUnit.normalized(ingredient.unit) else { return true }
+        guard let unit = RecipeUnit.normalized(ingredient.unit) else { return true }
+        // A typed unit is the person's amount — unless the plan could not convert it on this food and
+        // bound the food's own default instead (review finding F7): then the amount is a guess again.
+        if let stated = FoundationFoodSelectionModel.statedUnit(in: itemName) { return stated == unit }
         return foodItem.guessedUnitIsOneServing(unit)
     }
 
@@ -405,11 +720,7 @@ final class MealResolutionService {
         guard resolution.meals.count > 1 else { return resolution }
         let parts = resolution.meals
         let components = parts.flatMap { $0.componentSnapshots }
-        let macros = parts.reduce(Macros(protein: 0, carbs: 0, fat: 0)) { sum, meal in
-            Macros(protein: sum.protein + meal.macros.protein,
-                   carbs: sum.carbs + meal.macros.carbs,
-                   fat: sum.fat + meal.macros.fat)
-        }
+        let macros = parts.reduce(Macros.zero) { $0.adding($1.macros) }
         var micronutrients = Micronutrients()
         for meal in parts { micronutrients.add(meal.micronutrientSnapshot) }
         // Name from the food components when we have them (accurate), else from the raw description.
@@ -437,7 +748,8 @@ final class MealResolutionService {
             isFallback: resolution.isFallback,
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
-            offeredRecipes: resolution.offeredRecipes
+            offeredRecipes: resolution.offeredRecipes,
+            tiedRecipeNames: resolution.tiedRecipeNames
         )
     }
 
@@ -484,7 +796,18 @@ final class MealResolutionService {
     /// hamburger/bun entries lack, so the token gate excludes them. Only a STANDALONE "burger" (never
     /// "hamburger"/"cheeseburger") directly before "patty/patties" is rewritten, and non-beef patties
     /// (turkey/veggie/…) are left untouched. Internal/static so `MealBuilderTests` can exercise it.
+    ///
+    /// Then a plain "toast" becomes toasted white bread (``canonicalizedToast(_:)``).
+    ///
+    /// First of all, amounts and everyday short forms are rewritten into the spelling the tiers read
+    /// (`MealAmountText`, review findings F7 and F8): "half a banana" is "0.5 banana", "two eggs" "2
+    /// eggs", "200g" "200 g", "oj" "orange juice".
     static func canonicalizedQuery(_ description: String) -> String {
+        canonicalizedToast(canonicalizedBurgerPatty(MealAmountText.canonicalized(description)))
+    }
+
+    /// The "burger patty" → "beef patty" half of ``canonicalizedQuery(_:)``.
+    private static func canonicalizedBurgerPatty(_ description: String) -> String {
         let lower = description.lowercased()
         guard lower.range(of: #"\bburger\s+patt(?:y|ies)\b"#, options: .regularExpression) != nil else {
             return description
@@ -497,6 +820,51 @@ final class MealResolutionService {
             with: "beef$1",
             options: [.regularExpression, .caseInsensitive]
         )
+    }
+
+    /// The words that may sit just before a plain "toast": none (it opens the text or follows a comma),
+    /// a joiner ("eggs and toast"), or a word that says how much ("a toast", "slice of toast").
+    private static let toastJoiners: Set<String> = ["and", "with", "plus"]
+    private static let toastSingles: Set<String> = ["a", "an", "one", "1"]
+    private static let toastAmounts: Set<String> = ["of", "slice", "slices", "piece", "pieces"]
+
+    /// A plain "toast" read as toasted white bread, one slice unless an amount is given (owner,
+    /// 2026-11-29: "2 eggs and toast" logged French toast sticks).
+    ///
+    /// The catalog has no row named "toast": its survey layer, sorted above every other, carries "toast"
+    /// only in French toast, and the plain "Bread, white, commercially prepared, toasted" scores far below
+    /// it for the bare word. "toasted white bread" binds that row with a confident score, and the order
+    /// matters: "white bread toasted" put "eggs white" side by side and bound the eggs to egg whites.
+    /// A word before "toast" that names another food or a kind ("French", "Texas", "avocado", "rye",
+    /// "buttered") leaves it alone; only no word, a joiner, a single, a number or an amount word rewrites.
+    static func canonicalizedToast(_ description: String) -> String {
+        var result = ""
+        var rest = Substring(description)
+        // R2: each pass consumes one "toast"; a meal typed in one field names a few at most.
+        for _ in 0..<8 {
+            guard let match = rest.range(of: #"\btoasts?\b"#, options: [.regularExpression, .caseInsensitive]) else {
+                break
+            }
+            result += toastRewrite(before: rest[..<match.lowerBound], toast: rest[match])
+            rest = rest[match.upperBound...]
+        }
+        return result + rest
+    }
+
+    /// The text before one "toast" plus that "toast", rewritten by ``canonicalizedToast(_:)``'s rule. A
+    /// comma or "&" just before it reads like no word at all: the pattern wants a word then only spaces.
+    private static func toastRewrite(before: Substring, toast: Substring) -> String {
+        let plain = "toasted white bread"
+        guard let previous = before.range(of: #"[A-Za-z0-9]+\s*$"#, options: .regularExpression) else {
+            return String(before) + "1 slice " + plain
+        }
+        let word = before[previous].trimmingCharacters(in: .whitespaces).lowercased()
+        let head = before[..<previous.lowerBound]
+        if toastJoiners.contains(word) { return String(before) + "1 slice " + plain }
+        if toastSingles.contains(word) { return String(head) + "1 slice " + plain }
+        if let count = Int(word), count > 1 { return String(head) + "\(count) slices " + plain }
+        if toastAmounts.contains(word) { return String(before) + plain }
+        return String(before) + String(toast)
     }
 
     /// Belt-and-suspenders plausibility gate applied to every high-confidence resolution before it can
@@ -518,7 +886,23 @@ final class MealResolutionService {
             isFallback: resolution.isFallback,
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
-            offeredRecipes: resolution.offeredRecipes
+            offeredRecipes: resolution.offeredRecipes,
+            tiedRecipeNames: resolution.tiedRecipeNames
         )
+    }
+}
+
+/// The state of one ``MealResolutionService/withinBudget(_:_:)`` race: the operation's answer once it
+/// has one, unless the wait was already abandoned.
+@MainActor
+private final class BudgetRace<Answer> {
+    private(set) var answer: Answer?
+    private(set) var isFinished = false
+    var isAbandoned = false
+
+    func finish(_ answer: Answer?) {
+        guard !isAbandoned else { return }
+        self.answer = answer
+        isFinished = true
     }
 }

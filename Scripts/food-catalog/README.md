@@ -170,6 +170,24 @@ policy), measured compact storage budget, refresh cadence, and deprecation behav
 leave the 50,000-GTIN allowlist, one-to-one shipping UUID map, the listed legacy exception, and raw
 record history unchanged; it is a projection decision, not a source rewrite.
 
+## Alcohol figures (beside the catalogs, not this pipeline)
+
+`alcohol_figures.py` writes `FernletKit/Sources/FoodCatalog/Resources/FoodCatalogAlcohol.json`, which the
+app's `BundledAlcohol` reads: the alcohol grams (per 100 g, whole grams) of every shipped generic row
+whose source states at least half a gram, and the zero-macro drinks the other generators left out
+(vodka, gin, ...), rebuilt in the shape their own files would have stored. It reads the manifest-pinned
+FDC CSV archive and the CNF archive (byte size and SHA-256 checked, streamed, never extracted) and the
+committed catalog files, and performs no network access:
+
+```sh
+python3 Scripts/food-catalog/alcohol_figures.py \
+  --fdc "$FERNLET_FOOD_RAW_DIR/FoodData_Central_csv_2026-04-30.zip" \
+  --cnf "$FERNLET_FOOD_RAW_DIR/cnf_fcen_all-files-data_2026.zip"
+```
+
+Add `--check` to compare the committed file with what the sources generate (about a minute; the FDC
+nutrient member has 27 million records). Re-run it after either layer or the supplement is regenerated.
+
 ## Tests and corrective workflow
 
 Run the fast source-contract suite and validator first:

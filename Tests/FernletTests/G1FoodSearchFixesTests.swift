@@ -233,16 +233,25 @@ struct G1FoodSearchFixesTests {
 
     // MARK: - Generic layers answer typed searches only
 
-    /// The FNDDS / CNF layer rows reach a typed list, never a machine-generated pool (quick-log, the
-    /// resolver, the importer's bind): with them in the machine pools "cup of coffee" bound confidently
-    /// to coffee creamer (measured 2026-11-13).
+    /// The FNDDS / CNF layer rows reach a typed list, and a machine-generated pool (quick-log, the
+    /// resolver, the importer's bind) only as the BARE row for its query: with whole layers in the
+    /// machine pools "cup of coffee" bound confidently to coffee creamer (measured 2026-11-13).
+    ///
+    /// F1 (food search review 2026-11-29, the owner's call): a machine search reads the bare row —
+    /// "Tamale, pork" for "tamale pork", which the base has no row for — and no other layer row.
     @Test func layerRowsAnswerTypedSearchesOnly() {
         let catalog = FoodCatalog.bundled()
         // "Tamale, pork" is an FNDDS layer row; the base has no row of that name.
         let typed = catalog.results(for: "tamale pork", limit: 6, context: .userTyped)
         let machine = catalog.results(for: "tamale pork", limit: 6, context: .machineGenerated)
         #expect(typed.contains { $0.dataType == .supplementalReference })
-        #expect(!machine.contains { $0.dataType == .supplementalReference })
+        #expect(machine.filter { $0.dataType == .supplementalReference }.map(\.name) == ["Tamale, pork"],
+                "only the bare row for the query")
+        // "tamale" alone: every layer row is a variety ("Tamale, sweet", "Tamale, beef"), so none is bare.
+        let typedTamale = catalog.results(for: "tamale", limit: 60, context: .userTyped)
+        let machineTamale = catalog.results(for: "tamale", limit: 60, context: .machineGenerated)
+        #expect(typedTamale.filter { $0.dataType == .supplementalReference }.count > 1)
+        #expect(!machineTamale.contains { $0.dataType == .supplementalReference })
     }
 
     /// Among rows that are the typed ingredient, a base reference row leads a layer row: "salmon" on

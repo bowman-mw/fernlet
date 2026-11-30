@@ -64,7 +64,7 @@ struct FoodRootRecipeCard: View {
     let onShare: () -> Void
 
     var body: some View {
-        RecipeBookCard(macros: perServing.map { MacroTotals(protein: $0.protein, carbs: $0.carbs, fat: $0.fat) },
+        RecipeBookCard(macros: perServing.map(MacroTotals.init),
                        showsCalories: calories != nil,
                        estimateNote: linesWithoutNutrition > 0
                            ? WebImportEstimateNote(linesWithoutNutrition: linesWithoutNutrition) : nil,

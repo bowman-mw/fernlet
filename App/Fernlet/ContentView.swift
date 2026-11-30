@@ -2358,9 +2358,7 @@ struct MealLogNotification: Identifiable, Equatable {
     /// The summed macros across every logged meal, for the toast's detail line.
     var macros: MacroTotals {
         meals.reduce(into: MacroTotals()) { totals, meal in
-            totals.protein += meal.macros.protein
-            totals.carbs += meal.macros.carbs
-            totals.fat += meal.macros.fat
+            totals.add(meal.macros)
         }
     }
 }

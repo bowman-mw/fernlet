@@ -140,22 +140,31 @@ public final class SavedRecipeService {
         buffer.flush()
     }
 
+    /// Whether a saved recipe carries nutrition to log: any protein, carbs or fat from its web page
+    /// or the importer's estimate. One without it logs as "Macros not available".
+    public static func hasMacros(_ recipe: RecipeDefinition) -> Bool {
+        guard let macros = recipe.webImport?.macros else { return false }
+        return macros.protein > 0 || macros.carbs > 0 || macros.fat > 0
+    }
+
     /// Builds a loggable `Meal` from a saved recipe, snapshotting its macros/micronutrients and
-    /// classifying the meal type from the recipe name when the caller passes none.
-    public static func makeMeal(from recipe: RecipeDefinition, mealType: MealType?) -> Meal {
-        let macros = recipe.webImport?.macros ?? Macros(protein: 0, carbs: 0, fat: 0)
-        let hasMacros = macros.protein > 0 || macros.carbs > 0 || macros.fat > 0
+    /// classifying the meal type from the recipe name when the caller passes none. `servings` scales
+    /// the snapshot: one from the recipe book's Log, the typed count from Log meal ("2 lasagna").
+    public static func makeMeal(from recipe: RecipeDefinition, mealType: MealType?, servings: Double = 1) -> Meal {
+        let scale = servings.isFinite && servings > 0 ? servings : 1
+        let logsMacros = hasMacros(recipe)
+        let macros = (recipe.webImport?.macros ?? Macros(protein: 0, carbs: 0, fat: 0)).scaled(by: scale)
         return Meal(
             name: recipe.name,
             mealType: mealType ?? MealParser.classifyMealType(recipe.name),
             macros: macros,
             macroSnapshot: macros,
-            micronutrientSnapshot: recipe.webImport?.micronutrients ?? Micronutrients(),
+            micronutrientSnapshot: (recipe.webImport?.micronutrients ?? Micronutrients()).scaled(by: scale),
             mealSource: .recipe,
             isAIFallback: false,
             quality: macros.protein >= Macros.goodProteinThreshold ? .good : .ok,
-            confidence: hasMacros ? MealConfidence.recipe.token : MealConfidence.recipeNoMacros.token,
-            note: hasMacros ? "Logged from URL recipe." : "Logged from URL recipe. Macros not available.",
+            confidence: logsMacros ? MealConfidence.recipe.token : MealConfidence.recipeNoMacros.token,
+            note: logsMacros ? "Logged from URL recipe." : "Logged from URL recipe. Macros not available.",
             source: MealLogSource.webImport
         )
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The pixel icons the Food screens draw that the World's shared table (`WorldSprites`) doesn't hold:
-/// the capture camera, Recent's clock, Import's link, the ⓘ, the macro tiles' drumstick, wheat and drop,
+/// the capture camera, the capture button's scan mark, Recent's clock, Import's link, the ⓘ, the macro tiles' drumstick, wheat and drop,
 /// the label document, the camera-off sign, share, the open-page globe and the flash bolt.
 ///
 /// Copied key for key from the approved kit's sprite table (World Review Batch 3, `kit.js` `SPR`), so the
@@ -20,6 +20,12 @@ nonisolated enum FoodSprites {
     static let camera = WorldSprite(
         rows: ["..kkk.....", "kkkkkkkkkk", "kwwwwwwwwk", "kwwkkkwwwk", "kwkbbbkwwk", "kwwkkkwwwk", "kwwwwwwwwk", "kkkkkkkkkk"],
         palette: ["k": WorldSprite.ink, "w": 0xFFF6E2, "b": 0x6F98B6])
+    /// The scan mark on the moss capture button: corner brackets round barcode bars, so the button reads
+    /// as a scanner (the paper camera read as a folder, owner 2026-11-29). Not from the approved kit.
+    static let scan = mono([
+        "kkk.....kkk", "k.........k", "..k.kk.kk..", "..k.kk.kk..", "..k.kk.kk..",
+        "..k.kk.kk..", "..k.kk.kk..", "k.........k", "kkk.....kkk"
+    ])
     static let clock = mono([".kkkkk.", "k..k..k", "k..k..k", "k..kk.k", "k.....k", "k.....k", ".kkkkk."])
     static let link = mono(["....kkk", "...k..k", "..k.k.k", ".k.k.k.", "k.k.k..", "k..k...", "kkk...."])
     static let info = mono([".kkkkk.", "k..k..k", "k.....k", "k..k..k", "k..k..k", "k..k..k", ".kkkkk."])

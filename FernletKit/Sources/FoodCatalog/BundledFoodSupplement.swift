@@ -12,8 +12,9 @@ import FernletDomainModel
 /// file (CC0) into this small JSON in the compact source schema, and ``items(bundle:)`` decodes it
 /// through ``FoodDataCatalog/foodItems(from:)`` — the same record decoder every other SR row went
 /// through, so ids (`00000000-0000-5000-8000-<fdcId>`), provenance and data type match the catalog's.
-/// Only the 26 with zero ENERGY are restored: the six distilled spirits carry 231–295 kcal per 100 g
-/// from alcohol, which Fernlet's `Macros` cannot express, so a 0/0/0 row would claim vodka is free.
+/// Only the 26 with zero ENERGY are restored here. The six distilled spirits carry 231–295 kcal per
+/// 100 g from alcohol; they are restored with their alcohol grams by ``BundledAlcohol`` and served
+/// beside these rows (2026-11-30, when ``Macros`` gained its alcohol term).
 ///
 /// Bounded: a file with more than ``maximumRows`` rows is refused, not truncated.
 public nonisolated enum BundledFoodSupplement {

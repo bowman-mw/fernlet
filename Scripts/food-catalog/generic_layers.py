@@ -19,8 +19,10 @@ THE FNDDS LAYER, by rule:
     `source_manifest` row, checked below, pins that archive's SHA-256), EXCEPT
   * the foods whose id the base catalog already serves (the 202 curated survey rows), AND
   * the alcoholic drinks whose protein, carbohydrate and fat are all 0 while energy is not
-    (vodka, gin, ...): Fernlet's `Macros` has no alcohol term, so a 0/0/0 row would claim the drink
-    is free — the same rule `sr_zero_energy_supplement.py` applies to the SR spirits.
+    (vodka, gin, ...): a 0/0/0 row in the layer file would claim the drink is free — the same rule
+    `sr_zero_energy_supplement.py` applies to the SR spirits. They are not lost: `alcohol_figures.py`
+    restores each beside its layer with its alcohol grams (2026-11-30), checked against the names
+    this script records in the manifest's `droppedZeroMacroAlcohol`.
   Ids are the base's own FDC rule (`USDAFoodItemRecord.stableUSDAID` in FoodDataCatalog.swift):
   `00000000-0000-5000-8000-<12-digit FDC id>`, so a saved recipe line resolves the same row whichever
   file serves it, and a base row is never duplicated. Rows mirror the base's 202 curated survey rows:
@@ -37,7 +39,7 @@ THE CNF LAYER, by rule (5,993 foods in the 2026 file):
     Fernlet already ships from SR Legacy, or older USDA rows it chose not to ship;
   * left out: `Food_Source_Code` 12, "information from USDA survey files", whose `USDA_NDB_Code`
     names an SR Legacy or FNDDS food Fernlet ships — USDA's numbers with no Canadian change;
-  * left out: zero-macro alcoholic drinks, as above;
+  * left out of the file: zero-macro alcoholic drinks, as above (restored by `alcohol_figures.py`);
   * kept: everything else — USDA-derived foods whose nutrients Canada changed, analysed, calculated
     or took from Canadian manufacturers (codes 1, 3, 4, 6, 10), foods USDA has since deleted (11),
     and the Canadian foods (20-37: SNAP-CAN analyses, CNF recipes, traditional foods, ...).

@@ -53,9 +53,6 @@ enum WholeDescriptionFoodProbe {
         case match(Match)
     }
 
-    /// Same bounded ranking window used by the searcher's prepared-dish pass. This probe never walks
-    /// the 118k-row catalog itself; SQLite/`FoodItemSearch` return at most this many scored candidates.
-    private static let candidateLimit = 60
     private static let maximumTokens = 60
     private static let maximumDescriptionCharacters = 512
     private static let maximumPortionsPerFood = 60
@@ -66,6 +63,10 @@ enum WholeDescriptionFoodProbe {
     /// resolver bank contain portion-compatible wrong answers at 308–309 (`piece of chicken`, `slice
     /// of toast`, `cup of coffee`). The prescribed pizza target's first compatible row also scores
     /// 368, so this accepts the target while excluding all three measured wrong portions.
+    /// (Those three were measured while the probe walked down the list to the first compatible row.
+    /// Since the fix round's F2, 2026-11-30, it takes the leading row or nothing, and the floor guards
+    /// a leader that is not the plain food for the words;
+    /// `WholeDescriptionFoodProbeTests.theProbeTakesTheLeadingRowOrNothing` holds the current rows.)
     static let acceptanceScore = 368
 
     /// Count words are frozen English matching inputs, not display text. Numeric counts use the
@@ -126,18 +127,24 @@ enum WholeDescriptionFoodProbe {
         minimumScore: Int
     ) -> CandidateOutcome {
         guard !query.isEmpty else { return .noCompatibleCandidate }
-        let rows = catalog.scoredResults(for: query, limit: candidateLimit)
-        for row in rows {
-            guard row.score >= minimumScore,
-                  let portion = matchingPortion(in: row.item, unit: parsed.unit) else { continue }
-            // A compatible row whose food basis cannot be represented safely terminates the probe:
-            // choosing a later row would mask the unsafe top answer rather than fail closed.
-            guard let match = safeMatch(
-                item: row.item, score: row.score, portion: portion, quantity: parsed.quantity
-            ) else { return .unsafeBasis }
-            return .match(match)
+        // The LEADING row or nothing (food search review 2026-11-29, F2, the owner's call of
+        // 2026-11-30). This used to walk the ranked rows and take the first one that cleared the floor
+        // AND stated the unit, which let a lower-ranked look-alike answer for the row the search led
+        // with: "slice of toast" passed white toast for French toast, "1 cup rice" passed plain rice
+        // for fried. The leader answers when it is the plain food for the text or clears the floor,
+        // and states the typed unit; otherwise the later tiers take the description.
+        guard let row = catalog.scoredResults(for: query, limit: 1).first,
+              row.score >= minimumScore || FoodPlainness.isPlainAnswer(row.item, for: query) else { return .noCompatibleCandidate }
+        let portions = matchingPortions(in: row.item, unit: parsed.unit)
+        guard !portions.isEmpty else { return .noCompatibleCandidate }
+        // A compatible row whose food basis cannot be represented safely terminates the probe:
+        // choosing a later row would mask the unsafe top answer rather than fail closed.
+        for portion in portions {
+            if let match = safeMatch(item: row.item, score: row.score, portion: portion, quantity: parsed.quantity) {
+                return .match(match)
+            }
         }
-        return .noCompatibleCandidate
+        return .unsafeBasis
     }
 
     static func safeMatch(
@@ -224,16 +231,31 @@ enum WholeDescriptionFoodProbe {
         countWords[FoodItemSearch.normalized(token)] ?? LocaleTolerantNumber.double(from: token)
     }
 
-    /// The first portion stated EXACTLY in the typed unit. Exact on purpose (ingredient-search round,
-    /// F4a): the tolerant reader also reads "cup, chopped" as a cup, but this probe short-circuits
-    /// every later tier on the row it finds and fails closed when that row's conversion picks a
-    /// different portion, so a qualified portion must not become "compatible" here.
-    private static func matchingPortion(in item: FoodItem, unit: String) -> FoodPortion? {
-        guard let target = RecipeUnit.normalized(unit) else { return nil }
-        for portion in item.portions.prefix(maximumPortionsPerFood) {
-            if portion.exactRecipeUnit == target { return portion }
+    /// The portions that state the typed unit, best first: one stated EXACTLY (ingredient-search
+    /// round, F4a), then those the tolerant reader reads as that unit ("cup (8 fl oz)", "cup,
+    /// cooked"), then — for a typed slice or piece — those stated as the other ("piece, NFS" for a slice
+    /// of pizza; food search review 2026-11-29, F2). A tolerant pick is safe because `servingBasis`
+    /// still fails closed unless the food's own conversion lands on that very portion; the caller
+    /// takes the first one it does. R2: bounded by `maximumPortionsPerFood`.
+    private static func matchingPortions(in item: FoodItem, unit: String) -> [FoodPortion] {
+        guard let target = RecipeUnit.normalized(unit) else { return [] }
+        let portions = Array(item.portions.prefix(maximumPortionsPerFood))
+        var found = portions.filter { $0.exactRecipeUnit == target }
+        found += portions.filter { $0.exactRecipeUnit != target && $0.recipeUnit == target }
+        if let twin = sliceOrPieceTwin(of: target) {
+            found += portions.filter { $0.exactRecipeUnit == twin }
+            found += portions.filter { $0.exactRecipeUnit != twin && $0.recipeUnit == twin }
         }
-        return nil
+        return found
+    }
+
+    /// A slice of something is a piece of it, and the reverse: USDA states pizza in pieces.
+    private static func sliceOrPieceTwin(of unit: RecipeUnit) -> RecipeUnit? {
+        switch unit {
+        case .slice: .piece
+        case .piece: .slice
+        default: nil
+        }
     }
 
     private static func brandStrippedQuery(_ query: String, chips: [String]) -> String {

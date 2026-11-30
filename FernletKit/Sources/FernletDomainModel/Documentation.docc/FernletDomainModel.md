@@ -350,8 +350,23 @@ variant word ("Salsa, Mild", "Chocolate Chips, Semi-sweet") is a flavor list, so
 is not a lemon; a person's own food is read by its first segment ("Chicken breast, grilled"). Every
 entry point defaults to ``FoodSearchRanking/standard``, and
 ``FoodItemSearch/scoredResults(for:in:limit:stripsStopwords:)`` passes it explicitly, so quick-log, the
-meal composer, Adjust meal, the resolver and every confidence gate rank exactly as before. The key is
+meal composer, Adjust meal, the resolver and every confidence gate never read the identity key. The key is
 off, and the order standard, while the head noun is still being typed.
+
+The standard order puts the plain food first for a typed food word (2026-11-29, food search review
+finding F1). Data type used to sort above the score, and the base catalog's survey rows are almost all
+mixed dishes, so "rice" led with fried rice, "egg" with an egg burrito, "beer" with Beerwurst and
+"milk" with a cereal bar and sheep's milk. ``FoodPlainness`` now gives each row a level, read after
+history and source and before the data type: the hand-picked default for a word USDA writes another
+way ("toast" is "Bread, white, commercially prepared, toasted"); the bare row, whose name is only the
+typed words plus USDA's "not further specified" marks or a default-state word ("Milk, NFS", "Beer",
+"Apple, raw", "Rice, cooked, NFS"); a row that is the food by its head noun; a dish of it; a row that
+says the words whole; and last a row that only holds a typed word inside a longer one, or is a named
+product the query did not name ("PAPA JOHN'S 14\" Pepperoni Pizza"). At equal levels survey rows rank
+with SR Legacy's, so the score orders them. The score itself is unchanged, so
+``FoodItemSearch/confidentBindScore`` and every confidence gate mean what they did. The key is off
+for a brand query, for ``FoodSearchRanking/ingredientIdentity`` and while the last word is still being
+typed, where the order is the one before F1.
 
 A typed query that names a brand ranks that brand's rows first (2026-10-29, the targeted brand
 fixes). The top key of the comparator is ``FoodBrandAgreement``, above history, so a bar the person
@@ -394,6 +409,10 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``FoodSearchTerm``
 - ``FoodSearchRanking``
 - ``FoodIngredientIdentity``
+- ``FoodPlainness``
+- ``MealAmountText``
+- ``OnePickPerItem``
+- ``SavedRecipeMatch``
 - ``FoodSearchHistory``
 - ``FoodBrandLexicon``
 - ``CustomIngredientUpsert``

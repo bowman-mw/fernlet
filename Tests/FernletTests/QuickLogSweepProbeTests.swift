@@ -43,6 +43,10 @@ struct QuickLogSweepComponent: Codable, Equatable {
     let carbs: Int
     /// Fat grams for that amount.
     let fat: Int
+    /// Alcohol grams for that amount (`Macros.alcohol`, 2026-11-30); 0 for everything but a drink. An
+    /// output written before the field existed has no such key, so read a missing one as 0 when
+    /// diffing against it.
+    let alcohol: Int
     /// The persisted bind score, when the tier recorded one.
     let bindScore: Int?
 }
@@ -106,7 +110,7 @@ struct QuickLogSweepProbeTests {
             QuickLogSweepComponent(
                 name: component.name, quantity: component.quantity, unit: component.unit,
                 protein: component.macros.protein, carbs: component.macros.carbs, fat: component.macros.fat,
-                bindScore: component.bindScore
+                alcohol: component.macros.alcohol, bindScore: component.bindScore
             )
         }
         return QuickLogSweepEntry(
