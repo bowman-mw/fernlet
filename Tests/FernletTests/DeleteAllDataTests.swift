@@ -799,8 +799,20 @@ struct DeleteAllDataTests {
         #expect(outcome.incompleteStores.filter { $0 == "your cycle history" }.count == 1)
     }
 
+    /// The store names whose English display wording was changed on purpose after the name was frozen,
+    /// keyed by the frozen name, with the wording the owner approved.
+    ///
+    /// "Session" became "hangout" in everything a person reads (2026-11-27), and the frozen names
+    /// stayed as they were. A name belongs here only when its wording was changed deliberately: every
+    /// other name must still draw exactly as the funnel spells it.
+    private static let rewordedStoreNames: [String: String] = [
+        "session photos you hadn't chosen yet": "hangout photos you hadn't chosen yet",
+        "your nearby-friends session state": "your nearby-friends hangout state",
+    ]
+
     /// Every store name the wipe funnel writes draws through `DeleteAllStoreNames`, and in English
-    /// draws exactly as the funnel spells it (Spanish round, 2026-10-20).
+    /// draws exactly as the funnel spells it (Spanish round, 2026-10-20), apart from the names in
+    /// `rewordedStoreNames`, which draw exactly the wording pinned there.
     ///
     /// The names are frozen tokens — the funnel compares and dedupes them and the tests above assert
     /// them by spelling — so the failure alert maps each one to a catalog key at draw time. A name the
@@ -816,8 +828,16 @@ struct DeleteAllDataTests {
         for (token, resource) in DeleteAllStoreNames.names {
             #expect(written.contains(token), "DeleteAllStoreNames lists '\(token)', which the funnel no longer writes")
             #expect(resource.key.hasPrefix("deleteAll.store."), "'\(token)' draws through '\(resource.key)'")
-            #expect(String(localized: resource) == token, "'\(token)' no longer draws its own English")
+            let english = String(localized: resource)
+            if let reworded = Self.rewordedStoreNames[token] {
+                #expect(english == reworded, "'\(token)' draws '\(english)', not its approved wording '\(reworded)'")
+                #expect(reworded != token, "'\(token)' is listed as reworded but its wording is the name itself")
+            } else {
+                #expect(english == token, "'\(token)' no longer draws its own English")
+            }
         }
+        let staleRewordings = Set(Self.rewordedStoreNames.keys).subtracting(DeleteAllStoreNames.names.keys)
+        #expect(staleRewordings.isEmpty, "reworded names with no display entry: \(staleRewordings.sorted())")
     }
 
     /// The guided-workout runner (new on this branch: it backs the interactive Live Activity) mirrors an

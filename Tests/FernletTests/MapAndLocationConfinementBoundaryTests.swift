@@ -15,6 +15,8 @@ import Testing
 ///   plain `GeoPoint`s.
 /// - **CoreMotion** only in `WorldMotionSource.swift` (round 7, car and bike detection), read only while "Log
 ///   my bike rides" or background mapping is on; its activity leaves the file as plain `WorldMotionSample`s and is never kept.
+///   The same file holds the step cadence for Sprout's hops (2026-11-30): counted only while Home's map is in front
+///   and the person is on foot, with Motion already allowed; only the latest cadence, in memory.
 ///
 /// The watch build's planned MapKit route card (`WorkoutRouteMapView.swift`) and GPS recorder join these
 /// lists when main is merged into `world-ui`. A stale entry (a listed file that no longer imports the

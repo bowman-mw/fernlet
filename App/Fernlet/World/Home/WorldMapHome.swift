@@ -115,6 +115,8 @@ struct WorldMapHome: View {
     @State private var geometry = WorldMapGeometry()
     /// Where Sprout stands between readings, which the following camera tracks frame by frame (follow smoothing).
     @State private var glide = WorldFollowGlide()
+    /// Sprout's hops along a walk or a run, over the glide's place (owner's picks 2026-11-30).
+    @State private var hopper = WorldFootHopper()
     /// The land under the fog (round 7, World-Exploration-Spec §1), once the bundled atlas is open; nil: nature fog.
     @State private var terrain: NatureFogTerrain?
     /// Cities and landmarks (round 7, World-Exploration-Spec §2): the open cards, the viewport's memo, the art.
@@ -226,7 +228,7 @@ struct WorldMapHome: View {
         // the foreground stops it (`updateLocation()`, and the app's own background edge).
         .onAppear { updateLocation() }
         .onChange(of: isFrontmost) { _, front in frontmostChanged(front) }
-        .onChange(of: passport?.isPresented == true) { store.worldLocation.setMapOnScreen(isMapFrontPage) }
+        .onChange(of: passport?.isPresented == true) { store.worldLocation.setMapOnScreen(isMapFrontPage); stopHopsOffFront() }
         .onChange(of: isLaunched) { updateLocation() }
         .onChange(of: scenePhase) { updateLocation() }
         .onChange(of: store.worldLocation.latest) { old, fix in moved(from: old, to: fix) }
@@ -367,14 +369,29 @@ struct WorldMapHome: View {
                     .fixedSize()
                     .position(viewport.screenPoint(for: place.point, in: size))
             }
+            // Live planes nearby (owner 2026-11-19): over the markers, under Sprout; fetched only while this map is in front.
+            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isLivePlanesFront, home: livePlanes)
+            // Sprout and what stands with it also move on the glide's own frames, when the camera doesn't carry it.
+            // On foot it hops (owner's picks 2026-11-30), on its own clock while a hop may be under way.
+            WorldGlideFrameReader(frames: glide.frames) { _ in
+                TimelineView(WorldHopSchedule(until: hopper.activeUntil)) { _ in
+                    let hop = hopper.frame(at: CACurrentMediaTime())
+                    withCompanion(at: hop.map { viewport.screenPoint(for: $0.point, in: size) } ?? companionPoint(viewport: viewport, size: size),
+                                  hop: hop?.pose ?? .rest, size: size, line: line, pastBedtime: pastBedtime)
+                }
+            }
+        }
+    }
+
+    /// Sprout at `point` (its body in `hop`'s pose) with its friends beside it, its extras and its travel look.
+    private func withCompanion(at point: CGPoint, hop: WorldHopPose, size: CGSize, line: String?, pastBedtime: Bool) -> some View {
+        ZStack(alignment: .topLeading) {
             ForEach(Array(nearbyFriends.enumerated()), id: \.element.id) { index, friend in
                 WorldNearbyFriendView(friend: friend)
                     .fixedSize()
                     .position(x: point.x + (index == 0 ? 92 : -92), y: point.y + 40)
             }
-            // Live planes nearby (owner 2026-11-19): over the markers, under Sprout; fetched only while this map is in front.
-            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isLivePlanesFront, home: livePlanes)
-            companion(at: point, size: size, line: line)
+            companion(at: point, hop: hop, size: size, line: line)
             WorldCompanionExtras(store: store, point: point, isPastBedtime: pastBedtime)
             WorldTravelLook(store: store, point: point)
         }
@@ -387,10 +404,10 @@ struct WorldMapHome: View {
     }
 
     /// The companion with its bubble saying `line` (``mapLine``), its feet on `point`.
-    private func companion(at point: CGPoint, size: CGSize, line: String?) -> some View {
+    private func companion(at point: CGPoint, hop: WorldHopPose, size: CGSize, line: String?) -> some View {
         WorldMapCompanion(store: store, bodySignal: bodySignal, isActive: isCompanionActive, mapLine: line,
                           isQuiet: isBubbleQuiet, isNight: phase(at: Date()) == .night, hint: isHintShowing, ride: rideVehicle,
-                          isOnScreen: Self.isOnScreen(point, in: size), onHintEnded: endHint, onOpenPassport: openPassport)
+                          isOnScreen: Self.isOnScreen(point, in: size), hop: hop, onHintEnded: endHint, onOpenPassport: openPassport)
         // Rebuilt every map frame only to move it: its body runs when its inputs change (perf 2026-10-31).
         .equatable()
         // A hex tap can't be reached with VoiceOver: the worn ways near the person, from Sprout's actions.
@@ -946,6 +963,7 @@ extension WorldMapHome {
     /// the space markers each time the map comes to the front; the lifted cells are saved whenever the map is
     /// covered.
     private func updateLocation() {
+        stopHopsOffFront()
         let location = store.worldLocation
         location.setMapOnScreen(isMapFrontPage)
         if !isFrontmost || scenePhase != .active {
@@ -1042,12 +1060,15 @@ extension WorldMapHome {
     }
 
     /// Moves Sprout and, while it follows the person, the camera to a new reading: a glide on the map in front
-    /// (``WorldFollowGlide``), a jump for the first reading, behind a panel, off following and with Reduce
-    /// Motion. With approximate location the camera stands back to show the area, never a street.
+    /// (``WorldFollowGlide``), followed by the camera or not, and a jump for the first reading, behind a panel and
+    /// with Reduce Motion. With approximate location the camera stands back to show the area, never a street.
     private func follow(_ fix: WorldFix?) {
         if homeGreeting == nil, isFrontmost, let greeting = store.takeWorldHomeGreeting() { homeGreeting = greeting }
         guard let fix else { return }
-        glide.track(fix, smooth: hasPlace && camera.follows && isMapFrontPage && !reduceMotion)
+        let glides = WorldFollowGlide.glides(hasPlace: hasPlace, isMapFront: isMapFrontPage, reduceMotion: reduceMotion)
+        glide.track(fix, smooth: glides)
+        hopper.track(fix, onFoot: WorldFootHopper.isOnFoot(glides: glides, riding: isRiding, fix: fix),
+                     readsMotion: store.worldRidesReadMotion())
         guard camera.follows else { return }
         let distance = presence == .approximate ? max(camera.distance, Self.areaDistance) : camera.distance
         if !hasPlace || distance != camera.distance {
@@ -1058,6 +1079,11 @@ extension WorldMapHome {
             return
         }
         camera.move(to: Self.lookAt(fix.point, distance: camera.distance))
+    }
+
+    /// Lets the step counter go once Sprout can't hop on the map in front (covered, the app inactive or away).
+    private func stopHopsOffFront() {
+        if !isMapFrontPage || scenePhase != .active { hopper.stop() }
     }
 
     /// Where the camera looks so the person stands a little below the middle, as the approved Home
@@ -1410,3 +1436,4 @@ extension WorldMapHome {
         }
     }
 }
+

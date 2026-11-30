@@ -206,6 +206,46 @@ struct WorldFollowGlideTests {
         #expect(!adopted, "so there is nothing to adopt")
     }
 
+    /// Moving the map on a drive (owner 2026-11-30: "it jitters around instead of moving smoothly"): a finger on a
+    /// following map, or a map that stopped following, holds only the camera; Sprout's glide runs on.
+    @Test func movingTheMapHoldsOnlyTheCamera() {
+        #expect(AppleMapFollowFrame.mode(follows: true, touched: false, personMoving: false) == .camera)
+        #expect(AppleMapFollowFrame.mode(follows: true, touched: true, personMoving: false) == .held)
+        #expect(AppleMapFollowFrame.mode(follows: true, touched: false, personMoving: true) == .held)
+        #expect(AppleMapFollowFrame.mode(follows: false, touched: false, personMoving: false) == .sprout)
+        #expect(AppleMapFollowFrame.mode(follows: false, touched: true, personMoving: true) == .sprout)
+        // Readings glide whether or not the camera follows; only a panel over the map and Reduce Motion jump.
+        #expect(WorldFollowGlide.glides(hasPlace: true, isMapFront: true, reduceMotion: false))
+        #expect(!WorldFollowGlide.glides(hasPlace: true, isMapFront: false, reduceMotion: false))
+        #expect(!WorldFollowGlide.glides(hasPlace: true, isMapFront: true, reduceMotion: true))
+        #expect(!WorldFollowGlide.glides(hasPlace: false, isMapFront: true, reduceMotion: false))
+    }
+
+    /// The jitter itself: at 25 m/s with a reading a second, a map that no longer follows used to stand Sprout on each
+    /// reading (a 25 m step every second, still between). Gliding, each reading wakes the frame driver, and Sprout
+    /// moves every frame by about the car's own step, never more than a quarter over it, never back.
+    @Test func aLetGoMapStillGlidesSproutFrameByFrame() {
+        let glide = WorldFollowGlide()
+        var wakes = 0
+        glide.wake = { wakes += 1 }
+        var all: [Double] = []
+        for second in 0..<10 {
+            let now = Double(second)
+            glide.track(Self.fix(north: 25 * now, second: now, speed: 25), smooth: true, now: now)
+            all += Self.norths(glide, from: now, to: now + 1)
+        }
+        #expect(wakes == 9, "every reading after the first glides and wakes the driver")
+        let steps = Self.steps(Array(all.dropFirst(300)))
+        #expect(steps.largest < 25 * Self.frame * 1.25)
+        #expect(steps.backwards < 0.01)
+        glide.track(Self.fix(north: 300, second: 11, speed: 25), smooth: false, now: 11)
+        #expect(wakes == 9, "a jump wakes nothing")
+        let frames = WorldGlideFrames()
+        frames.tick()
+        frames.tick()
+        #expect(frames.count == 2)
+    }
+
     /// The fog treats the following camera's slide as the map sitting still (the grass keeps swaying, a zoom's
     /// scale still settles); a fast slide or a change of zoom is the map moving.
     @Test func aFollowingCamerasSlideIsDriftNotAMove() {

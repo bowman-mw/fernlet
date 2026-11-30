@@ -324,7 +324,10 @@ enum DeleteAllDataConfirmation {
 /// exact match on each frozen name for its `deleteAll.store.*` catalog key (the house shape of
 /// `StoredWorkoutName`). A name this build does not know draws as itself, so a store added later
 /// still names itself rather than vanishing from the alert; `DeleteAllDataTests` pins that every name
-/// the funnel writes has an entry here. `nonisolated`: a pure lookup over `Sendable` resources.
+/// the funnel writes has an entry here. A display default normally repeats its frozen name; the two
+/// "session" names draw "hangout" (the wording a person reads changed on 2026-11-27, the names did
+/// not), and the same suite pins those two by their wording. `nonisolated`: a pure lookup over
+/// `Sendable` resources.
 nonisolated enum DeleteAllStoreNames {
     /// Every frozen store name the wipe funnel writes, keyed to its display resource.
     static let names: [String: LocalizedStringResource] = [
