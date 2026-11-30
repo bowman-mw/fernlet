@@ -1969,10 +1969,16 @@ struct DayEditSheet: View {
         return hours.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(hours)) : String(hours)
     }
 
-    /// Whether this catch-up sheet holds anything a swipe-down would throw away.
+    /// Whether this catch-up sheet holds anything a swipe-down would throw away (a chosen feeling
+    /// counts, words or not).
     private var isDirty: Bool {
+        journalTag != nil || savesSomething
+    }
+
+    /// Whether Save writes anything to the day: ``isDirty`` less a feeling with no words, which the
+    /// journal keeps no entry for. Save confirms only this.
+    private var savesSomething: Bool {
         !journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || journalTag != nil
             || bottleCount != initialDay.bottleCount
             || sleepQuality != initialDay.sleep?.quality
             || sleepHoursText != Self.hoursText(initialDay.sleep?.hours)
@@ -2151,7 +2157,9 @@ struct DayEditSheet: View {
                                      isAdded: addedWorkoutIDs.contains(workout.id)) { removeWorkout(workout) }
                 }
                 Button {
-                    workoutIDsBeforeLogging = Set(dayWorkouts.map(\.id))
+                    // Read fresh, not from the list: a Health import that landed since must not count
+                    // as one this sheet logged (it could not be removed here).
+                    workoutIDsBeforeLogging = Set(store.loadDay(for: dateKey).workouts.map(\.id))
                     openFlow = .workout
                 } label: {
                     Text("Add a workout").frame(maxWidth: .infinity)
@@ -2332,7 +2340,7 @@ struct DayEditSheet: View {
     /// silence. Only a save that changed something is felt (`done`) and spoken ("Day saved."); the meals
     /// and workouts logged from here confirmed themselves as they landed.
     private func saveTapped() {
-        let changed = isDirty
+        let changed = savesSomething
         saveAll()
         dismiss()
         guard changed else { return }

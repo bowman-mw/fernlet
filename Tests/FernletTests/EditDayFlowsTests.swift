@@ -59,7 +59,8 @@ import Testing
         #expect(sheet.contains("SheetSaveBar(label: \"Save\") { saveTapped() }"))
         let save = try #require(sheet.range(of: "private func saveTapped() {"))
         let body = String(sheet[save.lowerBound...].prefix(400))
-        #expect(body.contains("guard changed else { return }"), "an unchanged Save is confirmed too")
+        #expect(body.contains("let changed = savesSomething") && body.contains("guard changed else { return }"),
+                "a Save that writes nothing (a feeling with no words) is confirmed too")
         #expect(body.contains("FernletFeedback.system.play(.done)"))
         #expect(body.contains("TaskConfirmation.daySaved.announceAfterSheetCloses()"))
         #expect(TaskConfirmation.daySaved.sentence.key == "Day saved.")
