@@ -61,6 +61,16 @@
 // re-baseline a behaviour change, and a GREEN run of this suite is not evidence the pins were
 // re-measured, only that nothing moved since they were written.
 //
+// F1 OF THE 2026-11-29 FOOD SEARCH REVIEW (Docs/Handoff/Food-Search-Review-2026-11-29.md) is the
+// second change to move these numbers on purpose, and the largest: 6 / 23 / 28 became 6 / 4 / 47.
+// The standard order now reads `FoodPlainness` before the data type — the row that is just the typed
+// food leads ("Milk, NFS", "Apple, raw", "Olive oil"), then rows that are the food, dishes of it, rows
+// that say the words whole, and last look-alikes and products the query did not name — and a
+// machine-generated search (which `scoredResults` here is) may read a generic layer's BARE row for its
+// query. 19 of the 23 wrong top-1s became right; ten right ones moved to a plainer right answer; no
+// score changed for any row, so a moved score below is a different ROW, never a re-scored one. Each
+// flip is explained at its row or in its array's note.
+//
 // The fixes are recorded where they bite: `FoodItemSearch.searchTokens` (1.6, with the
 // leading/trailing POSITION rules that keep §29's hazard from firing, and `stripsStopwords` which
 // confines them to the typed-query surface), `PreparedDishHeuristic.demotingDishes(scored:forQuery:)`
@@ -323,7 +333,7 @@ struct FoodSearchCorpusTests {
     /// **The measured baseline** for the current tree (see the file header). Derived counts are
     /// asserted against this, and this is the only place the headline numbers appear. Flipping a
     /// verdict means updating exactly one tuple here plus that row.
-    static let measuredBaseline = (zeroResults: 6, wrongTopOne: 23, defensible: 28)
+    static let measuredBaseline = (zeroResults: 6, wrongTopOne: 4, defensible: 47)
 
     /// §34's 11 named zero-result queries, verbatim. Seven are natural-phrasing failures (there is no
     /// stopword list on the search path, so `of` is a hard AND term), three are brand-index failures
@@ -336,15 +346,23 @@ struct FoodSearchCorpusTests {
     /// the typo (`chiken`, → an edit-distance fallback, §30 row 16). The later typed-only partial
     /// fallback may offer a discovery row for two of these, but leaves this strict scorer baseline
     /// and every automatic consumer unchanged.
+    ///
+    /// **F1 (2026-11-29) made the three recovered-but-wrong ones right**, each by the plain-food key:
+    /// `glass of milk` led with *Milk and cereal bar* (shortest "Milk…" name) and now with FNDDS's bare
+    /// *Milk, NFS*; `piece of chicken` led with the survey dish *Chicken curry with rice* and now with
+    /// the hand-picked *Chicken breast, roasted*; `bowl of cereal` led with a branded-in-capitals SR row
+    /// (*UNCLE SAM CEREAL*, a product the query did not name) and now with the hand-picked *Cereal,
+    /// ready-to-eat, NFS*. `two scrambled eggs` moved from one right answer to a plainer one: SR's
+    /// *Egg, whole, cooked, scrambled* is the food by its head noun, the survey omelet row only says
+    /// the words.
     static let reportNamedZeroResultQueries: [FoodSearchCorpusCase] = [
         FoodSearchCorpusCase("bowl of oatmeal", .reportNamedZeroResult, .defensible, "Oatmeal, NFS", 810),
         FoodSearchCorpusCase("two scrambled eggs", .reportNamedZeroResult, .defensible,
-                             "Egg omelet or scrambled egg, NS as to fat", 58),
-        FoodSearchCorpusCase("glass of milk", .reportNamedZeroResult, .wrongTopOne, "Milk and cereal bar", 809),
+                             "Egg, whole, cooked, scrambled", 59),
+        FoodSearchCorpusCase("glass of milk", .reportNamedZeroResult, .defensible, "Milk, NFS", 810),
         FoodSearchCorpusCase("handful of almonds", .reportNamedZeroResult, .defensible, "Nuts, almonds", 310),
-        FoodSearchCorpusCase("piece of chicken", .reportNamedZeroResult, .wrongTopOne, "Chicken curry with rice", 808),
-        FoodSearchCorpusCase("bowl of cereal", .reportNamedZeroResult, .wrongTopOne,
-                             "Cereals ready-to-eat, UNCLE SAM CEREAL", 807),
+        FoodSearchCorpusCase("piece of chicken", .reportNamedZeroResult, .defensible, "Chicken breast, roasted", 809),
+        FoodSearchCorpusCase("bowl of cereal", .reportNamedZeroResult, .defensible, "Cereal, ready-to-eat, NFS", 808),
         FoodSearchCorpusCase("plate of pasta", .reportNamedZeroResult, .defensible, "Pasta, cooked", 810),
         FoodSearchCorpusCase("costco cheese pizza slice", .reportNamedZeroResult, .zeroResults),
         FoodSearchCorpusCase("kirkland protein bar", .reportNamedZeroResult, .zeroResults),
@@ -363,36 +381,55 @@ struct FoodSearchCorpusTests {
     /// category/tag hit, and removing them exposed the row that was there all along —
     /// `CAMPBELL'S, Chicken Noodle Soup, condensed` and `CHICK-FIL-A, chicken sandwich`.
     /// Four more moved without becoming right, and are judged at their rows below.
+    ///
+    /// **Eleven of the fifteen are right since F1 (2026-11-29)**, eight of them new. The bare row
+    /// leads `apple` (*Apple, raw*, not the survey *Apple salad with dressing*), `brown rice` (*Rice,
+    /// brown, cooked, NS as to fat*, not rice chips), `cup of coffee` (*Coffee, NS as to type*, not
+    /// *SILK Coffee, soymilk*, a product) and `tomatoes` (*Tomatoes, raw*, not *Pork with chili and
+    /// tomatoes*). A row that IS the food leads rows that only say the words: `cheddar cheese`
+    /// (*Cheese, cheddar*, not a smoked sausage "with cheddar cheese"), `potatoes` (*Potatoes, baked,
+    /// flesh, with salt*, not a beef stew) and `beef tacos` (SR's generic soft beef taco, not *TACO
+    /// BELL, BURRITO SUPREME*, a chain product the query did not name). `slice of toast` leads with the
+    /// hand-picked white toast. `cheese pizza` and `chicken noodle soup` were right and moved to
+    /// generic rows for the same reason `beef tacos` did: *PIZZA HUT 12" Cheese Pizza* and *CAMPBELL'S,
+    /// Chicken Noodle Soup* are products. Still wrong, and unmoved: `pho` (no pho row passes the gate),
+    /// `mac and cheese` (no generic row says "mac"), `low fat greek yogurt` and `chipotle chicken bowl`
+    /// (only branded rows carry every word).
     static let reportNamedWrongTopOneQueries: [FoodSearchCorpusCase] = [
         // Ingredient-search round F6 (2026-09-30): "Apple & Cheese Tray" was a packaged product the
-        // source filed as SR Legacy; retyped branded, it left the generic tier. Still wrong.
-        FoodSearchCorpusCase("apple", .reportNamedWrongTopOne, .wrongTopOne, "Apple salad with dressing", 808),
-        FoodSearchCorpusCase("brown rice", .reportNamedWrongTopOne, .wrongTopOne, "Snacks, brown rice chips", 369),
-        FoodSearchCorpusCase("cheddar cheese", .reportNamedWrongTopOne, .wrongTopOne,
-                             "Sausage, pork and beef, with cheddar cheese, smoked", 366),
+        // source filed as SR Legacy; retyped branded, it left the generic tier. Right since F1
+        // (2026-11-29): FNDDS's bare "Apple, raw" leads the survey salad and every APPLEBEE'S row.
+        FoodSearchCorpusCase("apple", .reportNamedWrongTopOne, .defensible, "Apple, raw", 810),
+        FoodSearchCorpusCase("brown rice", .reportNamedWrongTopOne, .defensible,
+                             "Rice, brown, cooked, NS as to fat", 118),
+        FoodSearchCorpusCase("cheddar cheese", .reportNamedWrongTopOne, .defensible, "Cheese, cheddar", 120),
         // The calzone is gone (its name carries no "pizza"), and what it was hiding is a genuine
         // cheese pizza — but a WHITE one, which is a different dish from what "cheese pizza" means,
         // and it wins on a score of −12 that is itself a `formSpecificityBias` false positive: "white"
         // is in `formQualifierTokens` for egg whites, and costs this row 130 points. The floors then
         // left Annie's pizza POPPERS on top, still wrong — until the ingredient-search round's F6
         // (2026-09-30) retyped that packaged product, which the source had filed as SR Legacy, as
-        // branded. What leads now is the first of the page of real chain cheese pizzas the ranked pin
-        // below records: a cheese pizza, so DEFENSIBLE (flipped deliberately).
-        FoodSearchCorpusCase("cheese pizza", .reportNamedWrongTopOne, .defensible, "PIZZA HUT 12\" Cheese Pizza, Pan Crust", 368),
-        FoodSearchCorpusCase("beef tacos", .reportNamedWrongTopOne, .wrongTopOne, "TACO BELL, BURRITO SUPREME with beef", 57),
+        // branded. What led then was the first of a page of real chain cheese pizzas: a cheese pizza,
+        // so DEFENSIBLE (flipped deliberately). Since F1 (2026-11-29) the chain rows are products the
+        // query did not name, and USDA's generic frozen cheese pizza leads (the ranked pin below).
+        FoodSearchCorpusCase("cheese pizza", .reportNamedWrongTopOne, .defensible,
+                             "Pizza, cheese topping, regular crust, frozen, cooked", 116),
+        FoodSearchCorpusCase("beef tacos", .reportNamedWrongTopOne, .defensible,
+                             "Fast foods, taco with beef, cheese and lettuce, soft", 56),
         FoodSearchCorpusCase("pho", .reportNamedWrongTopOne, .wrongTopOne,
                              "Gelatin desserts, dry mix, reduced calorie, with aspartame, added phosphorus, potassium, sodium, vitamin C", 238),
         FoodSearchCorpusCase("mac and cheese", .reportNamedWrongTopOne, .wrongTopOne, "Babyfood, macaroni and cheese, toddler", 58),
-        FoodSearchCorpusCase("chicken noodle soup", .reportNamedWrongTopOne, .defensible,
-                             "CAMPBELL'S, Chicken Noodle Soup, condensed", 428),
+        FoodSearchCorpusCase("chicken noodle soup", .reportNamedWrongTopOne, .defensible, "Soup, chicken noodle", 180),
         FoodSearchCorpusCase("low fat greek yogurt", .reportNamedWrongTopOne, .wrongTopOne, "Low-Fat Greek Yogurt, Guacamole", 989),
         FoodSearchCorpusCase("chick fil a sandwich", .reportNamedWrongTopOne, .defensible,
                              "CHICK-FIL-A, chicken sandwich", 179),
         FoodSearchCorpusCase("chipotle chicken bowl", .reportNamedWrongTopOne, .wrongTopOne, "Lean Chipotle Chicken Bowl, Spicy", 429),
-        FoodSearchCorpusCase("slice of toast", .reportNamedWrongTopOne, .wrongTopOne, "French toast sticks", 309),
-        FoodSearchCorpusCase("cup of coffee", .reportNamedWrongTopOne, .wrongTopOne, "SILK Coffee, soymilk", 309),
-        FoodSearchCorpusCase("tomatoes", .reportNamedWrongTopOne, .wrongTopOne, "Pork with chili and tomatoes", 308),
-        FoodSearchCorpusCase("potatoes", .reportNamedWrongTopOne, .wrongTopOne, "Beef stew with potatoes, Puerto Rican style", 306)
+        FoodSearchCorpusCase("slice of toast", .reportNamedWrongTopOne, .defensible,
+                             "Bread, white, commercially prepared, toasted", 116),
+        FoodSearchCorpusCase("cup of coffee", .reportNamedWrongTopOne, .defensible, "Coffee, NS as to type", 809),
+        FoodSearchCorpusCase("tomatoes", .reportNamedWrongTopOne, .defensible, "Tomatoes, raw", 810),
+        FoodSearchCorpusCase("potatoes", .reportNamedWrongTopOne, .defensible,
+                             "Potatoes, baked, flesh, with salt", 808)
     ]
 
     /// The 31 pre-registered queries — chosen by shape, then measured. Verdicts are whatever the
@@ -410,29 +447,42 @@ struct FoodSearchCorpusTests {
     /// the query in their name, so 1.8's floor does not either. They move only under fix 1.7 option
     /// (b) — score-first — which is not authorized here. Read them as the standing measurement of what
     /// option (a) cannot reach.
+    ///
+    /// **F1 (2026-11-29) reached them a third way** — a key ABOVE the data type, the score untouched —
+    /// and made every wrong top-1 in this table right, all eight. Bare rows: `salmon` (*Fish, salmon, NFS*,
+    /// not a can's "total can contents"), `chickpeas` (*Chickpeas, NFS*, not the dry row that
+    /// overstated a log 2.2×), `white rice`, `whole milk` (*Milk, whole*, not ricotta), `sweet potato`
+    /// (not its leaves) and `olive oil` (not a mayonnaise "with olive oil"). `spaghetti` leads with the
+    /// hand-picked cooked pasta, not spaghetti squash. `chobani greek yogurt` leads with Chobani's plain
+    /// row: the name is only the typed words and "whole, plain". Seven right answers moved to a plainer
+    /// row — `avocado`, `spinach`, `peanut butter`, `greek yogurt` (still plain: FNDDS's fruit-flavoured
+    /// "NS as to type of milk or flavor" row ranks last of the bare rows), `cottage cheese`, `whole
+    /// wheat toast` (toast is toasted bread) and `scrambled eggs`. The two that still fail return
+    /// nothing at all.
     static let preRegisteredQueries: [FoodSearchCorpusCase] = [
         // Shape A — single-token whole food (10). `oatmeal` and `almonds` are the bare forms of two
         // §26-1.6 predictions (`bowl of oatmeal`, `handful of almonds`), included for that mechanism.
         FoodSearchCorpusCase("banana", .singleTokenWholeFood, .defensible, "Bananas, raw", 750),
-        FoodSearchCorpusCase("salmon", .singleTokenWholeFood, .wrongTopOne, "Salmon, sockeye, canned, total can contents", 806),
+        FoodSearchCorpusCase("salmon", .singleTokenWholeFood, .defensible, "Fish, salmon, NFS", 309),
         FoodSearchCorpusCase("broccoli", .singleTokenWholeFood, .defensible, "Broccoli, raw", 810),
-        FoodSearchCorpusCase("avocado", .singleTokenWholeFood, .defensible, "Avocado, Hass, peeled, raw", 808),
-        FoodSearchCorpusCase("spinach", .singleTokenWholeFood, .defensible, "Spinach, baby", 810),
-        FoodSearchCorpusCase("spaghetti", .singleTokenWholeFood, .wrongTopOne, "Spaghetti squash, cooked", 809),
+        FoodSearchCorpusCase("avocado", .singleTokenWholeFood, .defensible, "Avocado, raw", 810),
+        FoodSearchCorpusCase("spinach", .singleTokenWholeFood, .defensible, "Spinach, raw", 810),
+        FoodSearchCorpusCase("spaghetti", .singleTokenWholeFood, .defensible,
+                             "Pasta (macaroni, spaghetti), enriched, cooked", 307),
         FoodSearchCorpusCase("quinoa", .singleTokenWholeFood, .defensible, "Quinoa, cooked", 810),
-        FoodSearchCorpusCase("chickpeas", .singleTokenWholeFood, .wrongTopOne, "Chickpeas, (garbanzo beans, bengal gram), dry", 807),
+        FoodSearchCorpusCase("chickpeas", .singleTokenWholeFood, .defensible, "Chickpeas, NFS", 810),
         FoodSearchCorpusCase("oatmeal", .singleTokenWholeFood, .defensible, "Oatmeal, NFS", 810),
         FoodSearchCorpusCase("almonds", .singleTokenWholeFood, .defensible, "Nuts, almonds", 310),
 
         // Shape B — modifier + generic food (8).
-        FoodSearchCorpusCase("white rice", .modifierPlusFood, .wrongTopOne,
-                             "Crackers, gluten-free, multigrain and vegetable, made with corn starch and white rice flour", 231),
-        FoodSearchCorpusCase("whole milk", .modifierPlusFood, .wrongTopOne, "Cheese, ricotta, whole milk", 369),
-        FoodSearchCorpusCase("peanut butter", .modifierPlusFood, .defensible, "Peanut butter, creamy", 870),
-        FoodSearchCorpusCase("sweet potato", .modifierPlusFood, .wrongTopOne, "Sweet potato leaves, raw", 869),
-        FoodSearchCorpusCase("olive oil", .modifierPlusFood, .wrongTopOne, "Mayonnaise, reduced fat, with olive oil", 367),
-        FoodSearchCorpusCase("greek yogurt", .modifierPlusFood, .defensible, "Yogurt, Greek, plain, lowfat", 119),
-        FoodSearchCorpusCase("cottage cheese", .modifierPlusFood, .defensible, "Cottage cheese, full fat, large or small curd", 867),
+        FoodSearchCorpusCase("white rice", .modifierPlusFood, .defensible, "Rice, white, cooked, NS as to fat", 118),
+        FoodSearchCorpusCase("whole milk", .modifierPlusFood, .defensible, "Milk, whole", 120),
+        FoodSearchCorpusCase("peanut butter", .modifierPlusFood, .defensible, "Peanut butter", 1870),
+        FoodSearchCorpusCase("sweet potato", .modifierPlusFood, .defensible, "Sweet potato, NFS", 870),
+        FoodSearchCorpusCase("olive oil", .modifierPlusFood, .defensible, "Olive oil", 1870),
+        FoodSearchCorpusCase("greek yogurt", .modifierPlusFood, .defensible,
+                             "Yogurt, Greek, NS as to type of milk, plain", 117),
+        FoodSearchCorpusCase("cottage cheese", .modifierPlusFood, .defensible, "Cheese, cottage, NFS", 120),
         FoodSearchCorpusCase("orange juice", .modifierPlusFood, .defensible, "Orange juice, canned, unsweetened", 868),
 
         // Shape C — prepared / composite dish (7). `grilled salmon fillet` was pre-registered blind and
@@ -443,11 +493,12 @@ struct FoodSearchCorpusTests {
         FoodSearchCorpusCase("turkey sandwich", .preparedDish, .defensible, "Turkey sandwich or sub, restaurant", 868),
         FoodSearchCorpusCase("chicken burrito bowl", .preparedDish, .defensible, "Burrito bowl, chicken", 180),
         FoodSearchCorpusCase("grilled salmon fillet", .preparedDish, .zeroResults),
-        FoodSearchCorpusCase("whole wheat toast", .preparedDish, .defensible, "Bread, whole-wheat, commercially prepared, toasted", 117),
+        FoodSearchCorpusCase("whole wheat toast", .preparedDish, .defensible, "Bread, whole wheat, toasted", 369),
 
         // Shape D — preparation-qualified (3).
         FoodSearchCorpusCase("hard boiled egg", .preparationQualified, .defensible, "Egg, whole, cooked, hard-boiled", 179),
-        FoodSearchCorpusCase("scrambled eggs", .preparationQualified, .defensible, "Egg omelet or scrambled egg, made with butter", 57),
+        FoodSearchCorpusCase("scrambled eggs", .preparationQualified, .defensible,
+                             "Egg, whole, cooked, scrambled", 59),
         FoodSearchCorpusCase("grilled chicken", .preparationQualified, .defensible,
                              "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 263),
 
@@ -455,7 +506,8 @@ struct FoodSearchCorpusTests {
         // plain Chobani rows exist at 3 g carbs — a silent flavour substitution, so: wrong.
         // `quest protein bar` is a FOURTEENTH zero-result query, the brand-index failure again.
         FoodSearchCorpusCase("string cheese", .brandedProduct, .defensible, "String Cheese", 1870),
-        FoodSearchCorpusCase("chobani greek yogurt", .brandedProduct, .wrongTopOne, "Yogurt, Greek, 2% fat, apricot, CHOBANI", 179),
+        FoodSearchCorpusCase("chobani greek yogurt", .brandedProduct, .defensible,
+                             "Yogurt, Greek, whole, plain, CHOBANI", 179),
         FoodSearchCorpusCase("quest protein bar", .brandedProduct, .zeroResults)
     ]
 
@@ -510,8 +562,8 @@ struct FoodSearchCorpusTests {
         #expect(Self.reportNamedWrongTopOneQueries.allSatisfy { $0.shape == .reportNamedWrongTopOne })
         #expect(Self.reportNamedZeroResultQueries.filter { $0.verdict == .zeroResults }.count == 4,
                 "4 of §34's 11 still return nothing — the three brand-index failures plus the typo")
-        #expect(Self.reportNamedWrongTopOneQueries.filter { $0.verdict == .defensible }.count == 3,
-                "3 of §8's 15 are now right: chicken noodle soup, chick fil a sandwich and (since F6) cheese pizza")
+        #expect(Self.reportNamedWrongTopOneQueries.filter { $0.verdict == .defensible }.count == 11,
+                "11 of §8's 15 are now right: 3 before F1 (chicken noodle soup, chick fil a sandwich, cheese pizza) and 8 since")
         #expect(Self.preRegisteredQueries.count == Self.corpus.count - 26)
 
         // Uniqueness on BOTH the raw text and the folded form the pipeline actually keys on: two rows
@@ -566,32 +618,32 @@ struct FoodSearchCorpusTests {
             FoodSearchRankedRow("Cheerios Cereal Bowlpak", 809, "branded"),
             FoodSearchRankedRow("Cheerios Breakfast Cereal Cup", 808, "branded")
         ]),
-        FoodSearchRankedPin("chili", "§9(b) baseline, post-1.7a AND post-negation: `Chili hot dog, no bun` is back at rank 2 — the carrier token `bun` appears in its name only to be DENIED, and `isPreparedDish` now reads the negation. The two chili-dog SANDWICH rows (real carriers) stay demoted, as does `Cheese dip with chili pepper`", [
+        FoodSearchRankedPin("chili", "§9(b) baseline, re-measured at F1 (2026-11-29). `Chili, NFS` still leads, now as the bare row. Its own category is a mixed dish, so the typed food is itself a dish and its dishes are the food: `Chili with chicken` and SR Legacy's canned chilis follow on the SCORE, survey and SR Legacy on one tier. Gone from the six: `Chili hot dog, no bun` (a hot dog), `Pork with chili and tomatoes` and `Potato, french fries, with chili`, which only say the word", [
             FoodSearchRankedRow("Chili, NFS", 810, "survey"),
-            FoodSearchRankedRow("Chili hot dog, no bun", 809, "survey"),
             FoodSearchRankedRow("Chili with chicken", 809, "survey"),
-            FoodSearchRankedRow("Chili with meat, from restaurant", 807, "survey"),
-            FoodSearchRankedRow("Pork with chili and tomatoes", 308, "survey"),
-            FoodSearchRankedRow("Potato, french fries, with chili", 307, "survey")
+            FoodSearchRankedRow("Chili with beans, canned", 808, "srLegacy"),
+            FoodSearchRankedRow("Chili, no beans, canned entree", 808, "srLegacy"),
+            FoodSearchRankedRow("Chili with beans, microwavable bowls", 807, "srLegacy"),
+            FoodSearchRankedRow("Chili with meat, from restaurant", 807, "survey")
         ]),
         FoodSearchRankedPin("chilis", "§9(b) flipped: one trailing `s` still makes it a brand query, and ONE row survives both floors. The five that used to fill ranks 2-6 (Beans & Franks, Beans & Wieners, Beef Goulash) are gone on carriage; the rows actually NAMED Chili carry the query but score 0 — the +60 coverage bonus needs `chilis` to EQUAL a name token and the token is `chili` — so the SCORE floor takes them too. A one-row page is the honest answer to a query the brand lexicon misread", [
             FoodSearchRankedRow("5 Chilis Salsa", 309, "branded")
         ]),
-        FoodSearchRankedPin("cheese pizza", "§9(c) CLOSED, and it took both floors. Carriage removed both calzones (neither name carries `pizza`); the score floor then removed the three White pizza rows, whose −12/−13 was `formSpecificityBias` reading `white` as an egg-white qualifier. What was hidden behind five wrong rows is a page of real chain cheese pizzas. Rank 1 was still not right — a pizza-flavoured SNACK won a name tie-break against PIZZA HUT at the same 368 — until the ingredient-search round's F6 retyped that snack (a packaged product filed as SR Legacy) as branded; the chain pizzas now lead, and nothing negative-scoring is presented", [
-            // F6 (2026-09-30): Annie's poppers, a misfiled packaged product, left the generic tier.
-            FoodSearchRankedRow("PIZZA HUT 12\" Cheese Pizza, Pan Crust", 368, "srLegacy"),
-            FoodSearchRankedRow("PIZZA HUT 14\" Cheese Pizza, Pan Crust", 368, "srLegacy"),
-            FoodSearchRankedRow("DOMINO'S 14\" Cheese Pizza, Crunchy Thin Crust", 367, "srLegacy"),
-            FoodSearchRankedRow("LITTLE CAESARS 14\" Cheese Pizza, Thin Crust", 367, "srLegacy"),
-            FoodSearchRankedRow("PAPA JOHN'S 14\" Cheese Pizza, Original Crust", 367, "srLegacy"),
-            FoodSearchRankedRow("PAPA JOHN'S 14\" Cheese Pizza, Thin Crust", 367, "srLegacy")
+        FoodSearchRankedPin("cheese pizza", "§9(c) CLOSED, and it took both floors. Carriage removed both calzones (neither name carries `pizza`); the score floor then removed the three White pizza rows, whose −12/−13 was `formSpecificityBias` reading `white` as an egg-white qualifier. F6 retyped a pizza-flavoured snack as branded, which left a page of chain cheese pizzas at 367-368. F1 (2026-11-29) ranks those beneath the generic rows: a chain's product, written in capitals, is not the plain food for a query that named no chain. USDA's frozen cheese pizzas lead as the food; its chain-average `Fast Food, Pizza Chain` rows follow, saying the words", [
+            // F1 (2026-11-29): PIZZA HUT, DOMINO'S, LITTLE CAESARS and PAPA JOHN'S left the six.
+            FoodSearchRankedRow("Pizza, cheese topping, regular crust, frozen, cooked", 116, "srLegacy"),
+            FoodSearchRankedRow("Pizza, cheese topping, rising crust, frozen, cooked", 116, "srLegacy"),
+            FoodSearchRankedRow("Pizza, cheese topping, thin crust, frozen, cooked", 116, "srLegacy"),
+            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, regular crust", 115, "srLegacy"),
+            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, stuffed crust", 115, "srLegacy"),
+            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, thick crust", 115, "srLegacy")
         ]),
         FoodSearchRankedPin("cheese pizza slice", "§29's ACCEPTANCE CASE. The defensible branded row is still rank 1 — leading-position stopwording never strips a trailing `slice`, so the survey tier never re-enters and the calzone never appears. Fix 1.8 then removed four of the six rows, including both at −82: none of their names carries `pizza`", [
             FoodSearchRankedRow("Sliced Pizza, Cheese", 120, "branded"),
             FoodSearchRankedRow("Pizza, Sliced Tomato & 5 Cheese", 119, "branded")
         ]),
-        FoodSearchRankedPin("mozzarella cheese", "§31's promise for this query is NOT delivered by option (a) — see `mozzarellaIsStillNotTheCheeseRow`. The survey `Mozzarella sticks` row is gone (its name carries no `cheese`), but what surfaces is another fried-stick row, and the branded `Mozzarella Cheese` row that scores 1870 is still unreachable behind two whole data-type tiers", [
-            FoodSearchRankedRow("DENNY'S, mozzarella cheese sticks", 369, "srLegacy"),
+        FoodSearchRankedPin("mozzarella cheese", "§31's promise for this query, DELIVERED at F1 (2026-11-29) — see `mozzarellaIsTheCheeseRow`. `DENNY'S, mozzarella cheese sticks` (369) led until then; it is a chain's product and now ranks beneath the generic rows. FNDDS's bare `Cheese, Mozzarella, NFS` leads, and every row under it is a mozzarella cheese", [
+            FoodSearchRankedRow("Cheese, Mozzarella, NFS", 120, "supplementalReference"),
             FoodSearchRankedRow("Cheese, mozzarella, nonfat", 120, "srLegacy"),
             FoodSearchRankedRow("Cheese, mozzarella, low sodium", 119, "srLegacy"),
             FoodSearchRankedRow("Cheese, mozzarella, part skim milk", 119, "srLegacy"),
@@ -664,8 +716,11 @@ struct FoodSearchCorpusTests {
         let chilis = try Self.rankedRows(for: "chilis")
         let chiliTiers = Set(chili.map(\.dataType))
         let chilisTiers = Set(chilis.map(\.dataType))
-        #expect(chiliTiers.count == 1 && chilisTiers.count == 1, "each result set should sit in one tier")
-        #expect(chiliTiers != chilisTiers, "the trailing `s` must flip the tier")
+        // F1 (2026-11-29): the plain query's six mix survey and SR Legacy rows — the two rank on one
+        // tier now — so the flip is stated as generic reference rows against the brand query's branded one.
+        #expect(chiliTiers.isSubset(of: ["survey", "srLegacy"]) && chilisTiers == ["branded"],
+                "the plain query sits in the generic tiers, the brand query in one commercial tier")
+        #expect(chiliTiers.isDisjoint(with: chilisTiers), "the trailing `s` must flip the tier")
         let chiliTop = try #require(chili.first?.score)
         let chilisTop = try #require(chilis.first?.score)
         #expect(chilisTop < chiliTop, "the brand flip also collapses the top score")
@@ -746,18 +801,23 @@ struct FoodSearchCorpusTests {
         // F3: canonical FNDDS rows a token-prefix-only carriage floor deleted. `Hamburger, NFS` does
         // not START with "burger"; carriage accepts the substring, which is what the scorer's own
         // +250 bonus has always done.
-        ("burger", "Hamburger (Burger King)"),
+        // F1 (2026-11-29): the generic row, not the chain's. A hamburger is a burger
+        // (`FoodPlainness.compoundSpellings`), "Hamburger, NFS" is its bare row, and "Hamburger (Burger
+        // King)" is a chain's product the query did not name.
+        ("burger", "Hamburger, NFS"),
         // F1: the row the score floor was supposed to cost and instead reveals. A synthetic 4-row
         // fixture said a score floor would delete the canonical egg; against 118,317 real rows it
         // surfaces it.
         ("eggs", "Eggs, Grade A, Large, egg whole"),
         // F4(a): `bun` inside "no bun" is a denial, not an assembly. This row is the LEAST assembled
         // hot dog in the catalog and the plain substring test ranked it as the most.
-        ("hot dog", "Chili hot dog, no bun"),
+        // F1 (2026-11-29): the bare "Hot dog, NFS" leads the chili dog, which stays second.
+        ("hot dog", "Hot dog, NFS"),
         // F4(b): the widened carrier list. `broccoli`, `salmon` and `grilled chicken` led with a
         // slaw-salad / nuggets / McDonald's-salad row and now lead with the food.
         ("broccoli", "Broccoli, raw"),
-        ("salmon", "Salmon, sockeye, canned, total can contents"),
+        // F1 (2026-11-29): `salmon` is the bare "Fish, salmon, NFS", no longer a can's total contents.
+        ("salmon", "Fish, salmon, NFS"),
         ("grilled chicken", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled"),
         // NOT FIXED, and pinned as not fixed. The carrier list now recognises both rows, but the
         // demotion guard refuses to sink a dish beneath a WORSE-scoring ingredient and these two
@@ -768,18 +828,21 @@ struct FoodSearchCorpusTests {
         // Legacy shrank the generic tier, so the 60-row demotion window now reaches the branded tier,
         // where a branded "Onion Rings" row (810, not a dish to the heuristic — no carrier word) sets
         // the guard's best-ingredient score above the breaded rings (805), and they sink.
-        ("beef", "Beef salad"),
+        // `beef` CLOSED at F1 (2026-11-29), with no margin: the plain-food key ranks the bare "Beef, NFS"
+        // first and "Beef salad" (it only says the word) beneath every row that is beef.
+        ("beef", "Beef, NFS"),
         ("onion", "Onions, raw"),
         // F4(b)'s counterweight: the margin must not demote a dish the query NAMED. `nuggets` is a
         // carrier now, and this row still wins because it beats every ingredient by far more than the
         // margin; `caesar salad` and `chicken noodle soup` never demote at all (head noun is a dish word).
         ("chicken nuggets", "Chicken nuggets, NFS"),
         ("caesar salad", "Caesar salad, with romaine, no dressing"),
-        ("chicken noodle soup", "CAMPBELL'S, Chicken Noodle Soup, condensed"),
-        // UNMOVED, and pinned so it is not mistaken for something this increment fixed: two survey
-        // HAMBURGER rows outrank every real ham despite scoring 60 points lower, because data type
-        // sorts above score. "hamburger" is not a carrier and never was. Option (b) territory.
-        ("ham", "Hamburger, NFS")
+        // F1 (2026-11-29): the bare "Soup, chicken noodle", not CAMPBELL'S — a product the query did not name.
+        ("chicken noodle soup", "Soup, chicken noodle"),
+        // CLOSED at F1 (2026-11-29). Two survey HAMBURGER rows outranked every real ham despite scoring
+        // 60 points lower, because data type sorted above score. A hamburger only holds "ham" inside a
+        // longer word, so it ranks beneath every row that says it; FNDDS's bare "Ham" leads.
+        ("ham", "Ham")
     ]
 
     /// Replays the review battery.
@@ -793,8 +856,12 @@ struct FoodSearchCorpusTests {
     }
 
     /// The predeclared cold calibration panel. The prior 250 floor labelled 38 results confident,
-    /// including 19 recorded wrong top rows. At 368, 29 clear and 12 are wrong (13 until F6 made
-    /// `cheese pizza`'s top a real cheese pizza); the ceiling is
+    /// including 19 recorded wrong top rows. At 368, 29 cleared and 12 were wrong (13 until F6 made
+    /// `cheese pizza`'s top a real cheese pizza). Since F1 (2026-11-29) 27 clear and 2 are wrong: ten
+    /// of the twelve confidently-wrong tops are now the right food (most of them bare rows at 809-870),
+    /// and two right answers that cleared the floor moved to plainer rows that do not (`cheese pizza`
+    /// to a generic row at 116, `chicken noodle soup` to one at 180), so they pause for review. The
+    /// floor itself and every score are unchanged. The ceiling is
     /// explicit rather than inferred from a passing count. This is a bounded-risk threshold, not an
     /// assurance that every accepted row is food-correct: the remaining category and form defects
     /// require later ranking work rather than an unmeasured lower score floor.
@@ -805,12 +872,9 @@ struct FoodSearchCorpusTests {
             (catalog.scoredResults(for: corpusCase.query, limit: 1).first?.score ?? 0) >= FoodItemSearch.confidentBindScore
         }
         let confidentlyWrong = Set(confident.filter { $0.verdict == .wrongTopOne }.map(\.query))
-        #expect(confident.count == 29, "confident top-1s: \(confident.count) of 57")
-        #expect(confidentlyWrong == Set([
-            "apple", "bowl of cereal", "brown rice", "chickpeas", "chipotle chicken bowl",
-            "glass of milk", "low fat greek yogurt", "piece of chicken", "salmon", "spaghetti", "sweet potato", "whole milk"
-        ]))
-        #expect(confidentlyWrong.count <= 12, "cold false-confident ceiling: \(confidentlyWrong.sorted())")
+        #expect(confident.count == 27, "confident top-1s: \(confident.count) of 57")
+        #expect(confidentlyWrong == Set(["chipotle chicken bowl", "low fat greek yogurt"]))
+        #expect(confidentlyWrong.count <= 2, "cold false-confident ceiling: \(confidentlyWrong.sorted())")
     }
 
     /// The three stopword sets are **frozen English matching inputs** and this is their freeze pin.
@@ -831,35 +895,35 @@ struct FoodSearchCorpusTests {
                 ["breakfast", "dinner", "lunch", "meal", "post", "pre", "snack", "workout"])
     }
 
-    /// §26 fix 1.2's headline number: the RAW `mozzarella cheese` query — the pizza template's search
-    /// string BEFORE fix 1.3 repaired it — binds far below `confidentBindScore` while an exact-name
-    /// `Mozzarella Cheese` row sits in the same file. Fix 1.3 moved the template off this string (its
-    /// cheese component now searches `low moisture part skim mozzarella cheese` and binds confidently,
-    /// per `DishTemplateBindAuditTests`); this test is kept as a scorer-invariance pin on the ORPHANED
-    /// string, not a claim about today's template.
-    @Test func mozzarellaIsStillNotTheCheeseRow() throws {
+    /// The RAW `mozzarella cheese` query — the pizza template's search string before fix 1.3 repaired
+    /// it — and §31's promise that it would answer with the cheese, delivered at F1 (2026-11-29).
+    ///
+    /// Until then the top-1 was a fried-stick row (*DENNY'S, mozzarella cheese sticks*, 369): §26 fix
+    /// 1.2's headline number, a wrong row that cleared `confidentBindScore`. Option (a) could not move
+    /// it and option (b), score first, was never taken. The plain-food key did: the stick row is a
+    /// chain's product the query did not name, FNDDS's bare *Cheese, Mozzarella, NFS* leads, and every
+    /// row on the page is a mozzarella cheese. The string is orphaned (fix 1.3 moved the pizza template
+    /// off it), so this is a pin on the mechanism, not a claim about today's template.
+    @Test func mozzarellaIsTheCheeseRow() throws {
         let ranked = try Self.rankedRows(for: "mozzarella cheese")
         let top = try #require(ranked.first)
-        #expect(top.name.contains("sticks"), "§31's promise is not delivered: the top-1 is still a fried-stick row")
-        #expect(ranked.dropFirst().allSatisfy { $0.name.hasPrefix("Cheese, mozzarella") },
-                "every row BELOW it is a real mozzarella cheese — the ordering is the whole defect")
+        #expect(top.name == "Cheese, Mozzarella, NFS")
+        #expect(ranked.allSatisfy { $0.name.lowercased().hasPrefix("cheese, mozzarella") },
+                "every row is a real mozzarella cheese: \(ranked.map(\.name))")
+        #expect(!ranked.contains { $0.name.contains("sticks") }, "the chain's fried sticks left the page")
 
-        // The right answer is present and reachable by exact name — §9's counterfactual target — and
-        // is still two whole data-type tiers below anything that survives the gate here. It scores
-        // 1870; nothing on this page scores over 400. Only option (b) moves it.
+        // The branded exact-name rows are still present and reachable by exact name, and still below
+        // every generic row: generic reference data leads commercial data for a plain query, as before.
         let source = try #require(SQLiteBundledFoodSource(), "shipped catalog must open")
         try #require(source.count == Self.shippedRowCount)
         #expect(source.exactMatch(normalizedName: "mozzarella cheese")?.name == "Mozzarella Cheese")
         #expect(source.exactMatch(normalizedName: "cheese pizza")?.name == "Cheese Pizza")
-        #expect(ranked.allSatisfy { $0.dataType != "branded" }, "the branded exact-name row cannot reach the page")
+        #expect(ranked.allSatisfy { $0.dataType != "branded" }, "the branded exact-name row is below the generic page")
 
-        // AND THE COST OF THE FLOOR, NAMED. Removing the sub-floor survey row that used to hold rank 1
-        // (score 58) promoted a HIGHER-scoring but equally wrong row, so this query now clears
-        // `confidentBindScore` — a bind on it would present as confident and be wrong, where before it
-        // would have been flagged weak. The string is orphaned (fix 1.3 moved the pizza template off
-        // it), so nothing ships through this path today; it is pinned because the mechanism is general.
-        #expect(top.score > FoodItemSearch.confidentBindScore,
-                "the floor raises top-1 scores, and confidence rides on the top-1 score")
+        // The confidence side: the right row scores 120, under `confidentBindScore`, where the wrong
+        // one scored 369. A bind on this string now pauses for review with the right food in place,
+        // instead of presenting a wrong food as confident. No score changed; a different row leads.
+        #expect(top.score < FoodItemSearch.confidentBindScore)
     }
 
     // MARK: - The three coupled fixes, as mechanisms
@@ -965,14 +1029,31 @@ struct FoodSearchCorpusTests {
     ///   `costco cheese pizza slice`, `quest protein bar`, `grilled salmon fillet` — and for
     ///   `grilled salmon fillet` the resolver's answer is the RIGHT food while search shows an empty
     ///   list. That gap is retrieval, and nothing in this increment could close it.
+    ///
+    /// **F1 (2026-11-29) moved fourteen of the thirty-two**, every one through `results(for:)`, which
+    /// `candidates` calls per sub-phrase with the standard order. The pool now reads the generic
+    /// layers' BARE rows too, which is where eight of the new tops come from: `apple` (*Apple, raw*;
+    /// it was *APPLEBEE'S, chili*), `brown rice`, `white rice`, `tomatoes`, `chickpeas`, `peanut
+    /// butter`, `chicken noodle soup` (*Soup, chicken noodle*) and `mozzarella cheese`, plus `whole
+    /// wheat toast` (*Bread, whole wheat, toasted*) and `grilled salmon fillet` (*Fish, salmon,
+    /// grilled*, the bare row for its sub-phrase "grilled salmon"; it was a branded *Grilled Salmon*).
+    /// Base rows that are the food lead rows that only say the words or are a chain's product: `cheese
+    /// pizza` and `beef tacos` (generic rows, not PIZZA HUT and TACO BELL), `two scrambled eggs` (*Egg,
+    /// whole, cooked, scrambled*) and `chiken breast` (*Chicken breast, roasted* leads the stewed
+    /// survey row now that the two tiers rank on the score). Four pool SIZES moved with them: a
+    /// sub-phrase's four rows now overlap another's less (`peanut butter` 9 → 12) or more
+    /// (`mozzarella cheese` 10 → 9, `two scrambled eggs` 12 → 11); `brown rice` gained one (11 → 12),
+    /// the hand-picked white rice its sub-phrase "rice" now leads with. The sub-phrase design is untouched:
+    /// `slice of toast`, `bowl of oatmeal`, `piece of chicken` and `two slices of pizza` still lead
+    /// with a branded row found by a two-word sub-phrase ("slice toast", "piece chicken").
     static let resolverBank: [FoodResolverCase] = [
         FoodResolverCase("protein bar", 12, "Formulated Bar, SOUTH BEACH protein bar"),
         FoodResolverCase("cheerios", 4, "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS"),
         FoodResolverCase("chili", 4, "Chili, NFS"),
         FoodResolverCase("chilis", 1, "5 Chilis Salsa"),
-        FoodResolverCase("cheese pizza", 12, "PIZZA HUT 12\" Cheese Pizza, Pan Crust"),
+        FoodResolverCase("cheese pizza", 12, "Pizza, cheese topping, regular crust, frozen, cooked"),
         FoodResolverCase("cheese pizza slice", 18, "Sliced Pizza, Cheese"),
-        FoodResolverCase("mozzarella cheese", 10, "DENNY'S, mozzarella cheese sticks"),
+        FoodResolverCase("mozzarella cheese", 9, "Cheese, Mozzarella, NFS"),
         FoodResolverCase("pizza dough crust", 18, "Pillsbury Pizza Dough Thin Crust"),
         FoodResolverCase("black coffee", 12, "Califia, Cold Brew All Black Coffee"),
         FoodResolverCase("costco cheese pizza slice", 18, "Sliced Pizza, Cheese"),
@@ -981,26 +1062,25 @@ struct FoodSearchCorpusTests {
         // before the increment. The SEARCH surface still answers `Oatmeal, NFS`.
         FoodResolverCase("bowl of oatmeal", 9,
                          "Organic Apples & Blueberries Oatmeal + Sprouted Quinoa Super Morning Bowl, Organic Apples & Blueberries"),
-        FoodResolverCase("two scrambled eggs", 12, "Egg omelet or scrambled egg, made with butter"),
-        FoodResolverCase("chiken breast", 6, "Chicken breast, stewed, skin eaten"),
-        FoodResolverCase("apple", 4, "APPLEBEE'S, chili"),
-        FoodResolverCase("brown rice", 11, "Snacks, brown rice chips"),
+        FoodResolverCase("two scrambled eggs", 11, "Egg, whole, cooked, scrambled"),
+        FoodResolverCase("chiken breast", 6, "Chicken breast, roasted"),
+        FoodResolverCase("apple", 4, "Apple, raw"),
+        FoodResolverCase("brown rice", 12, "Rice, brown, cooked, NS as to fat"),
         FoodResolverCase("mac and cheese", 10, "CRACKER BARREL, macaroni n' cheese"),
-        FoodResolverCase("chicken noodle soup", 18, "CAMPBELL'S, Chicken Noodle Soup, condensed"),
-        FoodResolverCase("beef tacos", 12, "TACO BELL, BURRITO SUPREME with beef"),
+        FoodResolverCase("chicken noodle soup", 18, "Soup, chicken noodle"),
+        FoodResolverCase("beef tacos", 12, "Fast foods, taco with beef, cheese and lettuce, soft"),
         FoodResolverCase("low fat greek yogurt", 18, "Yogurt, Greek, 2% fat, apricot, CHOBANI"),
         FoodResolverCase("chipotle chicken bowl", 18, "Lean Chipotle Chicken Bowl, Spicy"),
         FoodResolverCase("slice of toast", 12, "Thick Slice Swirl French Toast Bread, French Toast"),
-        FoodResolverCase("tomatoes", 4, "Pork with chili and tomatoes"),
-        FoodResolverCase("white rice", 12,
-                         "Crackers, gluten-free, multigrain and vegetable, made with corn starch and white rice flour"),
-        FoodResolverCase("peanut butter", 9, "Peanut butter, creamy"),
+        FoodResolverCase("tomatoes", 4, "Tomatoes, raw"),
+        FoodResolverCase("white rice", 12, "Rice, white, cooked, NS as to fat"),
+        FoodResolverCase("peanut butter", 12, "Peanut butter"),
         FoodResolverCase("grilled chicken", 12, "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled"),
         FoodResolverCase("chicken burrito bowl", 18, "Ramen bowl, NFS"),
-        FoodResolverCase("grilled salmon fillet", 18, "Grilled Salmon"),
-        FoodResolverCase("whole wheat toast", 18, "Bread, whole-wheat, commercially prepared, toasted"),
+        FoodResolverCase("grilled salmon fillet", 18, "Fish, salmon, grilled"),
+        FoodResolverCase("whole wheat toast", 18, "Bread, whole wheat, toasted"),
         FoodResolverCase("quest protein bar", 14, "Formulated Bar, SOUTH BEACH protein bar"),
-        FoodResolverCase("chickpeas", 4, "Chickpeas, (garbanzo beans, bengal gram), dry"),
+        FoodResolverCase("chickpeas", 4, "Chickpeas, NFS"),
         // Added 2026-08-23 by the adversarial review of fix 1.6: `searchPhrases` sub-slices BEFORE
         // the scorer sees a phrase, so a position-based stopword strip applied to a SUB-PHRASE
         // deletes the discriminating token rather than leading noise ("slices pizza" → "pizza").
@@ -1079,7 +1159,10 @@ struct FoodSearchCorpusTests {
         // 18 since the generic food layers (2026-11-13): they answer typed searches only, never the
         // resolver's pool, so two corpus queries now get a layer row from search while the resolver
         // keeps its base answer — the intended split (an automatic bind never picks a layer row).
-        #expect(stillDiverging.count == 18, "divergences: \(stillDiverging.map(\.query))")
+        // 17 since F1 (2026-11-29): the resolver's pool reads a layer's BARE row now, so the two
+        // surfaces agree again wherever that row leads both; they part where a typed list leads with a
+        // layer row that is not bare, which the pool still never reads.
+        #expect(stillDiverging.count == 17, "divergences: \(stillDiverging.map(\.query))")
     }
 
     // MARK: - Catalog composition (the vintage proxy)
@@ -1285,7 +1368,7 @@ struct FoodSearchCorpusTests {
     /// resolver bank in the same literal form. The assertions here make it a real test rather than a
     /// print statement: every corpus row must produce exactly one line, and every line must parse
     /// back to the row it came from — including a pinned name with a quote in it, which the dump
-    /// escapes (since the ingredient-search round's F6 made `PIZZA HUT 12" Cheese Pizza` a top-1).
+    /// escapes (the ingredient-search round's F6 made `PIZZA HUT 12" Cheese Pizza` a top-1 until F1).
     ///
     /// Print it with `TEST_RUNNER_FOOD_CORPUS_DUMP=1` (Xcode forwards the prefix; `FOOD_CORPUS_DUMP`
     /// also works):
@@ -1299,8 +1382,11 @@ struct FoodSearchCorpusTests {
             let parsed = Self.parse(line)
             #expect(parsed == Self.corpus[index], "line \(index + 1) did not round-trip: \(line)")
         }
-        #expect(Self.corpus.contains { ($0.expectedTopName ?? "").contains("\"") },
-                "the round trip above covers a pinned name with a quote in it (PIZZA HUT 12\")")
+        // A pinned name with a quote in it round-trips too. The corpus held one until F1 (2026-11-29)
+        // moved `cheese pizza` off PIZZA HUT's row, so the case is stated here.
+        let quoted = FoodSearchCorpusCase("cheese pizza", .reportNamedWrongTopOne, .defensible,
+                                          "PIZZA HUT 12\" Cheese Pizza, Pan Crust", 368)
+        #expect(Self.parse(Self.literal(for: quoted)) == quoted, "a name with a quote in it did not round-trip")
         Self.printDumpIfRequested(lines)
         Self.printLiveMeasurementIfRequested()
     }

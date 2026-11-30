@@ -216,16 +216,26 @@ struct DishTemplateBindAuditTests {
     /// the FOOD, made by reading each bound row against what the template asked for; the name and
     /// score beside it are machine-measured facts. Regenerate the facts with the dump below; the
     /// verdicts are re-decided by hand when fix 1.3 edits a search string.
+    ///
+    /// **F1 (food search review 2026-11-29) moved twelve binds, each to a plainer row of the same
+    /// food**, all still defensible. The plain-food order ranks the row that is just the searched
+    /// words first, and a template's bind may now read a generic layer's bare row: `raw fish raw` is
+    /// FNDDS's "Fish, raw" (it was bluefish), `raw tuna raw` "Fish, tuna, raw" (it was bluefin),
+    /// `avocado raw` "Avocado, raw" (Hass), `edamame` "Edamame, cooked" (frozen, prepared), `tortilla
+    /// corn` "Tortilla, corn" (the Hopi blue-corn row the review's F4 named), `egg whole raw` "Egg,
+    /// whole, raw" (SR's "…, fresh" twin), `romaine lettuce raw` "Romaine lettuce, raw", `pita bread`
+    /// "Bread, pita" (whole-wheat) and `milk whole` "Milk, whole". Four of them now clear the 368
+    /// floor because the bare row's name is the search string itself.
     static let pins: [DishTemplateBindPin] = [
-        DishTemplateBindPin("nigiri", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
+        DishTemplateBindPin("nigiri", "raw fish raw", "Fish, raw", 330, .defensible),
         DishTemplateBindPin("nigiri", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: plain long-grain stands in for short-grain SEASONED sushi rice (~140 kcal/100g vs. this row's 124) — no seasoned-sushi-rice row in the shipped catalog; item-13
-        DishTemplateBindPin("sashimi", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
-        DishTemplateBindPin("sushi roll", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
+        DishTemplateBindPin("sashimi", "raw fish raw", "Fish, raw", 330, .defensible),
+        DishTemplateBindPin("sushi roll", "raw fish raw", "Fish, raw", 330, .defensible),
         DishTemplateBindPin("sushi roll", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: same sushi-rice stand-in as nigiri's
-        DishTemplateBindPin("poke bowl", "raw tuna raw", "Fish, tuna, fresh, bluefin, raw", 329, .defensible),
+        DishTemplateBindPin("poke bowl", "raw tuna raw", "Fish, tuna, raw", 330, .defensible),
         DishTemplateBindPin("poke bowl", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: same sushi-rice stand-in as nigiri's
-        DishTemplateBindPin("poke bowl", "avocado raw", "Avocado, Hass, peeled, raw", 269, .defensible),
-        DishTemplateBindPin("poke bowl", "edamame", "Edamame, frozen, prepared", 808, .defensible),
+        DishTemplateBindPin("poke bowl", "avocado raw", "Avocado, raw", 2020, .defensible),
+        DishTemplateBindPin("poke bowl", "edamame", "Edamame, cooked", 810, .defensible),
         DishTemplateBindPin("grilled cheese", "bread white commercially prepared includes soft bread crumbs", "Bread, white, commercially prepared (includes soft bread crumbs)", 2230, .defensible),
         DishTemplateBindPin("grilled cheese", "cheese american restaurant", "Cheese, American, restaurant", 1930, .defensible),
         DishTemplateBindPin("grilled cheese", "butter salted", "Butter, salted", 1870, .defensible),
@@ -260,7 +270,7 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("burrito bowl", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
         DishTemplateBindPin("burrito bowl", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("taco", "cooked beef ground cooked", "Beef, ground, 93% lean meat / 7% fat, loaf, cooked, baked", 238, .defensible),
-        DishTemplateBindPin("taco", "tortilla corn", "Tortilla, blue corn, Sakwavikaviki (Hopi)", 117, .defensible),
+        DishTemplateBindPin("taco", "tortilla corn", "Tortilla, corn", 1870, .defensible),
         DishTemplateBindPin("taco", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("taco", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
         DishTemplateBindPin("quesadilla", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible), // N3: ties with the "...shelf stable" row at the same score; "refrigerated" wins alphabetically — calorically identical, so the tie is inert
@@ -272,7 +282,7 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("fried rice", "rice fried", "Rice, fried, NFS", 1020, .defensible),
         DishTemplateBindPin("vegetable fried rice", "rice fried meatless", "Rice, fried, meatless", 2080, .defensible), // N5: per-alias override REPLACES the generic component — chicken/shrimp variants have no catalog row and stay on "Rice, fried, NFS" (item-13 dependency)
         DishTemplateBindPin("pad thai", "rice noodle cooked", "Rice noodles, cooked", 120, .defensible),
-        DishTemplateBindPin("pad thai", "egg whole raw", "Egg, whole, raw, fresh", 1080, .defensible),
+        DishTemplateBindPin("pad thai", "egg whole raw", "Egg, whole, raw", 2080, .defensible),
         // Ingredient-search round F6: "Cooked Shrimp" was a packaged product filed as SR Legacy; retyped
         // branded, it yields the tier to USDA's own cooked shrimp at the same score.
         DishTemplateBindPin("pad thai", "cooked shrimp cooked", "Crustaceans, shrimp, cooked", 180, .defensible),
@@ -289,11 +299,11 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("ramen", "egg whole cooked hard boiled", "Egg, whole, cooked, hard-boiled", 2050, .defensible),
         DishTemplateBindPin("ramen", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
         DishTemplateBindPin("avocado toast", "bread whole grain", "Bread, multi-grain (includes whole-grain)", 178, .defensible),
-        DishTemplateBindPin("avocado toast", "avocado raw", "Avocado, Hass, peeled, raw", 269, .defensible),
+        DishTemplateBindPin("avocado toast", "avocado raw", "Avocado, raw", 2020, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "pasta cooked enriched", "Pasta, cooked, enriched, with added salt", 928, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "cooked beef ground cooked", "Beef, ground, 93% lean meat / 7% fat, loaf, cooked, baked", 238, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "tomato sauce", "Tomato sauce, canned, no salt added", 868, .defensible),
-        DishTemplateBindPin("caesar salad", "romaine lettuce raw", "Lettuce, cos or romaine, raw", 330, .defensible),
+        DishTemplateBindPin("caesar salad", "romaine lettuce raw", "Romaine lettuce, raw", 2080, .defensible),
         DishTemplateBindPin("caesar salad", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
         DishTemplateBindPin("caesar salad", "caesar dressing regular", "Salad dressing, caesar dressing, regular", 429, .defensible),
         DishTemplateBindPin("caesar salad", "cheese parmesan grated", "Cheese, parmesan, grated", 1930, .defensible),
@@ -301,7 +311,7 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("pizza", "low moisture part skim mozzarella cheese", "Cheese, mozzarella, low moisture, part-skim", 360, .defensible),
         DishTemplateBindPin("pizza", "tomato sauce", "Tomato sauce, canned, no salt added", 868, .defensible),
         DishTemplateBindPin("shawarma", "chicken thigh cooked roasted", "Chicken, broilers or fryers, thigh, meat only, cooked, roasted", 387, .defensible),
-        DishTemplateBindPin("shawarma", "pita bread", "Bread, pita, whole-wheat", 119, .defensible),
+        DishTemplateBindPin("shawarma", "pita bread", "Bread, pita", 120, .defensible),
         DishTemplateBindPin("shawarma", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
         DishTemplateBindPin("curry", "chicken breast cooked roasted", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", 387, .defensible),
         DishTemplateBindPin("curry", "coconut milk canned", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)", 574, .defensible),
@@ -321,7 +331,7 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("chicken noodle soup", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
         DishTemplateBindPin("oatmeal", "oatmeal", "Oatmeal, NFS", 810, .defensible),
         DishTemplateBindPin("smoothie", "banana", "Bananas, raw", 750, .defensible),
-        DishTemplateBindPin("smoothie", "milk whole", "Milk, whole, 3.25% milkfat, with added vitamin D", 866, .defensible),
+        DishTemplateBindPin("smoothie", "milk whole", "Milk, whole", 1870, .defensible),
         DishTemplateBindPin("smoothie", "protein powder whey", "Beverages, Protein powder whey based", 428, .defensible),
     ]
 
@@ -360,8 +370,8 @@ struct DishTemplateBindAuditTests {
     /// generic bind honestly (item-13 dependency), so they are not separately audited descriptions.
     ///
     /// Every remaining pin is a genuinely correct food that simply does not clear the 368 floor (a
-    /// generic SR-Legacy row like "Tortilla, blue corn, Sakwavikaviki (Hopi)" scores low on relevance
-    /// even though it is the right food) — see `bindFloorPopulationsAreMeasuredNotInherited`, where the
+    /// generic row like "Bread, pita" for `pita bread` scores low on relevance even though it is the
+    /// right food) — see `bindFloorPopulationsAreMeasuredNotInherited`, where the
     /// wrongFood/noCatalogRow verdict populations both fall to zero.
     static var confidentDescriptions: Set<String> {
         let unconfident = Set(pins.filter { !$0.isConfident }.map(\.description))
@@ -423,8 +433,10 @@ struct DishTemplateBindAuditTests {
     /// see the file header), over the 95 component binds of the 31 audited descriptions (94 after round
     /// one; 96 before round one dropped fried rice from 3 components to 1), and RE-measured after
     /// §26 fixes 1.6/1.7a/1.8 and their adversarial review: **zero match no catalog row, zero bind
-    /// below `minimumBindScore`, 27 bind weakly (1–367, but to the RIGHT food), and 68 bind
-    /// confidently (≥ 368)**. The calibrated floor deliberately adds the weaker correct binds to the
+    /// below `minimumBindScore`, 23 bind weakly (1–367, but to the RIGHT food), and 72 bind
+    /// confidently (≥ 368)** — 27 and 68 until F1 (food search review 2026-11-29), when four weak
+    /// binds moved to bare rows whose names are the search string (`avocado raw` twice, `tortilla
+    /// corn`, `romaine lettuce raw`). The calibrated floor deliberately adds the weaker correct binds to the
     /// review path rather than relying on a score shape that also confidently admits known wrong rows.
     /// Fix 1.8's floor exposed
     /// one latent data defect on the way (`chicken noodle soup`'s noodle component had been reaching
@@ -438,8 +450,8 @@ struct DishTemplateBindAuditTests {
         #expect(Self.pins.count == 95, "95 component binds across the 31 audited descriptions")
         #expect(noRow.count == 0, "search strings that match nothing: \(noRow.map(\.query))")
         #expect(dropped.count == 0, "binds below the drop floor: \(dropped.map(\.query))")
-        #expect(weak.count == 27)
-        #expect(confident.count == 68)
+        #expect(weak.count == 23)
+        #expect(confident.count == 72)
         #expect(noRow.count + dropped.count + weak.count + confident.count == Self.pins.count)
 
         // The verdicts, likewise derived. Fix 1.3's whole job was to repair every wrongFood/noCatalogRow
@@ -459,9 +471,9 @@ struct DishTemplateBindAuditTests {
         let confidentlyWrong = Self.pins.filter { $0.verdict == .wrongFood && $0.isConfident }
         #expect(confidentlyWrong.count == 0, "confident-but-wrong binds: \(confidentlyWrong.map(\.query))")
         #expect(Self.confidentDescriptions == [
-            "BLT", "burger", "cheeseburger", "curry", "fried rice", "grilled cheese", "oatmeal", "quesadilla",
-            "smoothie", "stir fry", "tomato soup", "tuna melt", "tuna sandwich", "vegetable fried rice"
-        ], "fourteen descriptions now bind cleanly enough to auto-commit")
+            "BLT", "burger", "caesar salad", "cheeseburger", "curry", "fried rice", "grilled cheese", "oatmeal",
+            "quesadilla", "smoothie", "stir fry", "tomato soup", "tuna melt", "tuna sandwich", "vegetable fried rice"
+        ], "fifteen descriptions now bind cleanly enough to auto-commit: `caesar salad` joined at F1 (2026-11-29), its romaine binding FNDDS's bare \"Romaine lettuce, raw\" at 2080 where SR's \"Lettuce, cos or romaine, raw\" scored 330")
     }
 
     /// The behavioural pin for fix 1.1: a description resolves `.high` if and only if every component
@@ -503,7 +515,8 @@ struct DishTemplateBindAuditTests {
     /// over-claimed fix 1.1's effect. This replays the PRE-fix path (hardcoded `.high` → merge → gate)
     /// for every safely buildable audited description and pins the split. `ramen` joined the
     /// comparison with the ingredient-search round's F1(a), once its `GRM`-served pork belly converted
-    /// (16 → 17 newly reviewed; it binds below `confidentBindScore`, so it reviews).
+    /// (16 → 17 newly reviewed; it binds below `confidentBindScore`, so it reviews). F1 (2026-11-29)
+    /// took `caesar salad` back out: every one of its components binds confidently now (17 → 16).
     @MainActor
     @Test func preFixReviewRoutingIsAttributedCorrectly() throws {
         let catalog = FoodCatalog.bundled()
@@ -525,8 +538,9 @@ struct DishTemplateBindAuditTests {
         }
         #expect(alreadyReviewed.isEmpty,
                 "no safely buildable description was already caught by the old calorie gate: \(alreadyReviewed.sorted())")
-        #expect(newlyReviewed.count == 17, "newly routed to review by the calibrated bind floor: \(newlyReviewed.sorted())")
-        #expect(Self.confidentDescriptions.count == 14)
+        // 17 → 16 and 14 → 15 at F1 (food search review 2026-11-29): `caesar salad` binds confidently now.
+        #expect(newlyReviewed.count == 16, "newly routed to review by the calibrated bind floor: \(newlyReviewed.sorted())")
+        #expect(Self.confidentDescriptions.count == 15)
         #expect(Self.fallThroughDescriptions.count == 0)
     }
 
@@ -774,10 +788,11 @@ struct DishTemplateBindAuditTests {
     /// "1 serving" of a unit it could not read, so the keyword fallback answered. "N servings" is now
     /// answered before the serving unit is read — one serving of a row that declares its serving as one
     /// hamburger is exactly source-backed — so the plan builds, derived-`.low` and reviewed. What
-    /// returns with it is the relevance defect this suite's header already names: *Potato, french
-    /// fries, with chili* is a confident-but-wrong-VARIETY bind for "fries", which needs a ranking fix
-    /// (§26 fix 1.7 option (b), or a `formSpecificityBias` that knows "with chili" is an extraneous
-    /// qualifier), not a unit one. Pinned as it stands so that fix flips it deliberately.
+    /// returned with it was the relevance defect this suite's header already names: *Potato, french
+    /// fries, with chili* was a confident-but-wrong-VARIETY bind for "fries", which needed a ranking
+    /// fix, not a unit one. F1 (food search review 2026-11-29) is that fix and flipped the pin
+    /// deliberately: "fries" binds the hand-picked *Potato, french fries, NFS* and "burger" the bare
+    /// *Hamburger, NFS* (it was Burger King's). The plan still reviews.
     @MainActor
     @Test func planTierRoutesBurgerAndFriesToReviewWithoutUnsafeConversion() async throws {
         let store = makeTestStore(foodCatalog: FoodCatalog.bundled())
@@ -791,8 +806,8 @@ struct DishTemplateBindAuditTests {
         #expect(resolved.needsReview)
         #expect(resolved.isFallback == false, "the plan tier answers now that 1 serving of the burger converts")
         let components = resolved.meals.first?.componentSnapshots ?? []
-        #expect(components.map(\.name) == ["Hamburger (Burger King)", "Potato, french fries, with chili"],
-                "the wrong-variety fries bind is back, at review — the relevance fix will flip this")
+        #expect(components.map(\.name) == ["Hamburger, NFS", "Potato, french fries, NFS"],
+                "the generic burger and plain fries, at review")
         #expect(components.map(\.unit) == ["serving", "cup"])
     }
 
@@ -802,10 +817,11 @@ struct DishTemplateBindAuditTests {
     /// The scorer's prefix and substring bonuses cannot tell "apple" from "APPLEBEE'S": *APPLEBEE'S,
     /// chili* scores 749 for `apple`, past `confidentBindScore`. Before the round's F6 retype the pool's
     /// generic tier led with the misfiled *Apple & Cheese Tray*; with it retyped `branded`, the
-    /// dish-demoted pool binds the chili, and quick-log "apple" (AI off) auto-committed a cup of it at
-    /// `.high`. The bind itself is a RANKING defect this pin leaves standing (the real apples score
-    /// below the brand on length) — what it pins is that the stamp now says so: the name must state
-    /// the typed word whole, or its plural, for `.high`.
+    /// dish-demoted pool bound the chili, and quick-log "apple" (AI off) auto-committed a cup of it at
+    /// `.high`. The stamp rule stands and is pinned on the unit level below: the name must state the
+    /// typed word whole, or its plural, for `.high`. The bind itself was a RANKING defect, closed by F1
+    /// (food search review 2026-11-29): quick-log "apple" now binds FNDDS's bare *Apple, raw*, a name
+    /// that states the word, and commits one apple.
     @MainActor
     @Test func planTierReviewsAWordTheNameOnlyCarriesInsideAnother() async throws {
         #expect(FoodItemSearch.nameStatesQueryAsWords("APPLEBEE'S, chili", query: "Apple") == false)
@@ -833,9 +849,10 @@ struct DishTemplateBindAuditTests {
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
         let resolved = await store.resolveMeals(from: "apple")
-        #expect(resolved.meals.first?.componentSnapshots.map(\.name) == ["APPLEBEE'S, chili"],
-                "the wrong bind stands — a ranking fix will flip this")
-        #expect(resolved.confidence == .low && resolved.needsReview, "and it opens the review sheet")
+        #expect(resolved.meals.first?.componentSnapshots.map(\.name) == ["Apple, raw"],
+                "the plain-food order binds the apple, no longer APPLEBEE'S chili")
+        #expect(resolved.confidence == .high && !resolved.needsReview, "the name states the word, so it commits")
+        #expect(resolved.meals.first?.componentSnapshots.first?.unit == "each", "one apple, not a cup")
     }
 
     /// Fix round 1 of the ingredient-search round (u2-C-U2-1, u2-L-M3): a GUESSED amount must be one

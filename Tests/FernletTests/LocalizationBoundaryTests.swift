@@ -1330,6 +1330,40 @@ struct LocalizationBoundaryTests {
             """)
     }
 
+    /// The plain-food key's word lists (food search review 2026-11-29, F1): matched against the
+    /// catalog's English names and categories after `FoodItemSearch.normalized` (the brand capitals
+    /// against the raw name), never displayed. The hand-picked defaults name rows by catalog id.
+    @Test func frozenPlainFoodWords() {
+        #expect(FoodPlainness.unspecifiedWord == "nfs")
+        #expect(FoodPlainness.unspecifiedClauseWords == ["ns", "as", "to"])
+        #expect(FoodPlainness.plainStateWords == ["raw", "whole", "plain", "regular", "fresh"])
+        #expect(FoodPlainness.cookedWord == "cooked")
+        #expect(FoodPlainness.groupLabels == [
+            "alcoholic beverage", "beverages", "crustaceans", "fish", "mollusks", "nuts", "seaweed", "seeds", "spices"
+        ], """
+            USDA's English group labels: "Fish, salmon, NFS" is the bare salmon row only while "fish" \
+            matches the name's first segment. Never add a class whose member is a part or a product \
+            ("egg" would make a turkey's egg turkey; "cheese" would make cream cheese cream).
+            """)
+        #expect(FoodPlainness.dishCategoryPhrases == [
+            "mixed dishes", "sandwiches", "burgers", "fried rice and lo chow mein", "egg rolls dumplings sushi",
+            "burritos and tacos", "nachos", "stir fry and soy based sauce mixtures",
+            "turnovers and other grain based items", "macaroni and cheese", "vegetable dishes",
+            "bean pea legume dishes", "pizza", "fast foods", "meals entrees and side dishes", "restaurant foods"
+        ], "USDA's English category names: fried rice sits beneath plain rice only while its category matches")
+        #expect(FoodPlainness.stateNamedFood.word == "toast" && FoodPlainness.stateNamedFood.food == "bread"
+                && FoodPlainness.stateNamedFood.state == "toasted" && FoodPlainness.stateNamedFood.otherFood == "french toast")
+        #expect(FoodPlainness.compoundSpellings == [
+            "burger": ["hamburger", "hamburgers", "cheeseburger", "cheeseburgers"]
+        ])
+        #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
+        #expect(FoodPlainness.namedDefaults.map(\.word) == ["rice", "toast", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza"], """
+            The hand-picked plain-food defaults changed. Each word is compared with the typed English \
+            query and names one catalog row; adding one moves what an automatic log binds for that \
+            word, so it is the owner's call (2026-11-29) and is measured, never translated.
+            """)
+    }
+
     /// The curated USDA typical sizes (ingredient-search round, F4b). A key and its excluded words are
     /// matched against the catalog's English names; a label is saved beside a recipe line's grams as
     /// its `householdMeasure` label and re-opened by matching it — so none of them is display text to

@@ -66,6 +66,9 @@ enum WholeDescriptionFoodProbe {
     /// resolver bank contain portion-compatible wrong answers at 308–309 (`piece of chicken`, `slice
     /// of toast`, `cup of coffee`). The prescribed pizza target's first compatible row also scores
     /// 368, so this accepts the target while excluding all three measured wrong portions.
+    /// (Those three were measured before the plain-food order of 2026-11-29, F1. Since then only
+    /// `slice of toast`'s frozen French toast, at 309, is a compatible wrong row under the floor;
+    /// `WholeDescriptionFoodProbeTests.floorExcludesMeasuredWrongPortionMatches` holds the current rows.)
     static let acceptanceScore = 368
 
     /// Count words are frozen English matching inputs, not display text. Numeric counts use the

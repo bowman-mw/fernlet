@@ -136,6 +136,20 @@ took 238 pinned answers from SR Legacy ingredients), and a Canadian Nutrient Fil
 tier, so the two are ordered by data type and score together. `includesLayers: false` is the
 catalog before the layers, which the search probes replay (`FERNLET_LAYERS_OFF`) to measure what they change.
 
+**Plain food first, and the one layer row an automatic search reads (2026-11-29, food search review
+F1).** The standard order ranks by `FoodPlainness` before data type: the row that is just the typed
+food leads, whatever its dataset. Most of those rows are FNDDS's "not further specified" rows — "Milk,
+NFS", "Rice, cooked, NFS", "Beer", "Water, NFS" — which live in the survey layer, while the base names
+its plain foods in long form ("Milk, whole, 3.25% milkfat, with added vitamin D"). So a typed "milk"
+leads with "Milk, NFS", and the layers' other rows still sit beneath every base row. The layers stay
+typed-only (the owner's 2026-11-13 decision: with whole layers in the machine pools "cup of coffee"
+bound to a coffee creamer) with one exception, the owner's call of 2026-11-29: a machine-generated
+candidate fetch — quick-log, the resolver's pool, the importer's bind — also reads each layer's BARE
+rows for its query (`FoodPlainness.bareFloor`, hand-picked defaults included), filtered in
+``LayeredBundledFoodSource``. Without them an automatic bind for "1 cup of milk" chose among sheep,
+buffalo and dry milk by name length; with them it binds "Milk, NFS", the row the typed list shows first.
+A bare row is the typed food and nothing else, so it cannot be the look-alike the 11-13 measurement found.
+
 **Curated aliases.** A typed search also answers a short, frozen-English table of phrases whose
 food's catalog NAME does not say them (the internal `CuratedSearchAlias`, ingredient-search round F7):
 "chocolate chip(s)", "choc chips" and "semi sweet chocolate chips" name USDA's "Candies, semisweet

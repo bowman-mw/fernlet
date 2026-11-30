@@ -27,8 +27,13 @@ struct WholeDescriptionFoodProbeTests {
             score: 368, grams: 100, unmatched: ["costco"]),
         Pin(query: "piece of chicken", name: "Chicken breast, roasted",
             score: 809, grams: 174, unmatched: []),
-        Pin(query: "two slices of pizza", name: "PIZZA HUT 12\" Cheese Pizza, Pan Crust",
-            score: 807, grams: 200, unmatched: [])
+        // F1 (food search review 2026-11-29): the first slice-stating row at the floor is USDA's
+        // generic frozen cheese pizza (a 69 g slice), no longer PIZZA HUT's 12" pan pizza (100 g). The
+        // plain order ranks a chain's product, which the query did not name, beneath the generic rows.
+        // The hand-picked "pizza" default leads the list and states pieces, not slices, so the probe
+        // walks past it.
+        Pin(query: "two slices of pizza", name: "Pizza, cheese topping, thin crust, frozen, cooked",
+            score: 805, grams: 138, unmatched: [])
     ]
 
     @Test func measuredHighFloorAndCompleteFiredPopulationArePinned() throws {
@@ -55,17 +60,23 @@ struct WholeDescriptionFoodProbeTests {
     @Test func floorExcludesMeasuredWrongPortionMatches() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount == FoodSearchCorpusTests.loadedRowCount)
+        // F1 (food search review 2026-11-29) moved two of the three rows a 250 floor would accept.
+        // "piece of chicken" no longer has one: its first compatible row is the right answer at 809
+        // (it was "Lasagna with chicken or turkey" at 308 while survey dishes led). "cup of coffee" is
+        // a brewed coffee at 306 (it was "SILK Coffee, soymilk" at 309, now a named product beneath the
+        // generic rows); the plain-order leader, "Coffee, NS as to type", states no cup. "slice of
+        // toast" is unchanged: the white toast that now leads scores 116, so the walk still reaches
+        // frozen French toast at 309. The 368 floor still refuses both.
         let unsafe = [
-            try measuredMatch("piece of chicken", floor: 250, catalog: catalog),
             try measuredMatch("slice of toast", floor: 250, catalog: catalog),
             try measuredMatch("cup of coffee", floor: 250, catalog: catalog)
         ]
-        #expect(unsafe.map(\.item.name) == [
-            "Lasagna with chicken or turkey", "French toast, frozen", "SILK Coffee, soymilk"
-        ])
-        #expect(unsafe.map(\.score) == [308, 309, 309])
-        #expect(unsafe.map(\.grams) == [206, 60, 243])
+        #expect(unsafe.map(\.item.name) == ["French toast, frozen", "Beverages, coffee, brewed, breakfast blend"])
+        #expect(unsafe.map(\.score) == [309, 306])
+        #expect(unsafe.map(\.grams) == [60, 248])
         #expect(unsafe.allSatisfy { $0.score < WholeDescriptionFoodProbe.acceptanceScore })
+        let chickenAtLowFloor = try measuredMatch("piece of chicken", floor: 250, catalog: catalog)
+        #expect(chickenAtLowFloor.item.name == "Chicken breast, roasted" && chickenAtLowFloor.score == 809)
 
         let chicken = try #require(WholeDescriptionFoodProbe.match(
             description: "piece of chicken", catalog: catalog
@@ -74,9 +85,9 @@ struct WholeDescriptionFoodProbeTests {
         #expect(chicken.score == 809)
         #expect(chicken.grams == 174)
         #expect(WholeDescriptionFoodProbe.match(description: "slice of toast", catalog: catalog) == nil,
-                "309-point frozen French toast is the corpus's wrong top one")
+                "309-point frozen French toast is the first slice-stating row, and the wrong food")
         #expect(WholeDescriptionFoodProbe.match(description: "cup of coffee", catalog: catalog) == nil,
-                "309-point SILK soymilk coffee is the corpus's wrong top one")
+                "the first cup-stating coffee scores 306, under the floor")
         #expect(WholeDescriptionFoodProbe.match(description: "cheese pizza", catalog: catalog) == nil,
                 "a typed compatible unit is mandatory")
         #expect(WholeDescriptionFoodProbe.match(description: "101 slices of pizza", catalog: catalog) == nil,
@@ -97,8 +108,9 @@ struct WholeDescriptionFoodProbeTests {
         let pizza = try #require(WholeDescriptionFoodProbe.match(
             description: "breakfast pizza piece", catalog: catalog
         ))
-        #expect(toast.item.name == "French toast, frozen")
-        #expect(toast.grams == 60)
+        // F1 (2026-11-29): the bare row, "French toast, NFS" (a 65 g slice), leads "French toast, frozen".
+        #expect(toast.item.name == "French toast, NFS")
+        #expect(toast.grams == 65)
         #expect(toast.ingredientQuantity == 1)
         #expect(toast.ingredientUnit == "slice")
         #expect(pizza.item.name == "Breakfast pizza with egg")
@@ -110,7 +122,7 @@ struct WholeDescriptionFoodProbeTests {
 
         try assertExactBasisMeal(toastMeal, item: toast.item, quantity: 1, unit: "slice")
         try assertExactBasisMeal(pizzaMeal, item: pizza.item, quantity: 1, unit: "piece")
-        #expect(toastMeal.componentSnapshots.first?.quantity != 60, "the 60 g mapping is not 60 servings")
+        #expect(toastMeal.componentSnapshots.first?.quantity != 65, "the 65 g mapping is not 65 servings")
         #expect(pizzaMeal.componentSnapshots.first?.quantity != 151, "the 151 g mapping is not 151 servings")
         #expect(toastMeal.calories == toast.item.calories)
         #expect(pizzaMeal.calories == pizza.item.calories)
@@ -234,13 +246,13 @@ struct WholeDescriptionFoodProbeTests {
         let counted = try #require(WholeDescriptionFoodProbe.match(
             description: "two slices of pizza", catalog: catalog
         ))
-        #expect(counted.grams == 200)
+        #expect(counted.grams == 138, "two 69 g slices of the generic frozen cheese pizza (F1, 2026-11-29)")
         #expect(counted.unmatchedItems.isEmpty)
 
         let fractional = try #require(WholeDescriptionFoodProbe.match(
             description: "1.5 slices of pizza", catalog: catalog
         ))
-        #expect(fractional.grams == 150)
+        #expect(fractional.grams == 103.5)
         #expect(fractional.ingredientQuantity == 1.5)
         #expect(fractional.ingredientUnit == RecipeUnit.slice.rawValue)
     }

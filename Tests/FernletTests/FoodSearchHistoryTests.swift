@@ -344,15 +344,15 @@ struct FoodSearchHistoryCatalogTests {
     /// below the fold.
     static let bank: [FoodSearchHistoryCase] = [
         FoodSearchHistoryCase(
-            "chicken breast", cold: "Chicken breast, stewed, skin eaten", logged: "Chicken, breast, boneless, skinless, raw",
-            "SAME data-type tier, cold rank 2. The corpus's own wrong-top-1: nobody typing this means stewed-with-skin, and the row a person who cooks chicken breast actually logs is one place below it. The cheapest possible win, and it needs no new data"
+            "chicken breast", cold: "Chicken breast, roasted", logged: "Chicken, breast, boneless, skinless, raw",
+            "SAME data-type tier, cold rank 2. The cold top was the survey row stewed-with-skin until F1 (2026-11-29) ranked survey rows with SR Legacy's, and the roasted breast leads on the score. The row a person who cooks chicken breast actually logs is still one place below it. The cheapest possible win, and it needs no new data"
         ),
         FoodSearchHistoryCase(
-            "mozzarella cheese", cold: "DENNY'S, mozzarella cheese sticks", logged: "Mozzarella Cheese",
-            "ACROSS tiers, cold rank ~9. §31 says fix 1.7a explicitly does NOT deliver this query (the branded row sits behind two data-type tiers) and §26 gives it to fix 1.10 — one CORRECTION. This is the same repair with no correction and no tap: the user simply ate mozzarella once"
+            "mozzarella cheese", cold: "Cheese, Mozzarella, NFS", logged: "Mozzarella Cheese",
+            "ACROSS tiers. The cold top was DENNY'S fried sticks until F1 (2026-11-29) put FNDDS's bare mozzarella row first; the branded row this person logs still sits behind every generic row, and §26 gives it to fix 1.10 — one CORRECTION. This is the same repair with no correction and no tap: the user simply ate mozzarella once"
         ),
         FoodSearchHistoryCase(
-            "greek yogurt", cold: "Yogurt, Greek, plain, lowfat", logged: "Greek Yogurt, Plain",
+            "greek yogurt", cold: "Yogurt, Greek, NS as to type of milk, plain", logged: "Greek Yogurt, Plain",
             "DEEP — cold rank 39, three tiers and six pages down, i.e. past the `limit: 6` every surface truncates at. §14's own example ('the same yogurt every morning'); a post-hoc reorder of the visible six could never reach it, which is why the tier is in the comparator and not applied afterwards"
         )
     ]
@@ -445,7 +445,7 @@ struct FoodSearchHistoryCatalogTests {
             for: "greek yogurt", limit: 1, stripsStopwords: true, context: .machineGenerated
         )
         #expect(typed.first?.id == logged.id, "typed search lost history when stopwords were retained")
-        #expect(machine.first?.name == "Yogurt, Greek, plain, lowfat",
+        #expect(machine.first?.name == "Yogurt, Greek, NS as to type of milk, plain",
                 "machine search inherited history merely because it stripped stopwords")
     }
 
@@ -529,7 +529,7 @@ struct FoodSearchHistoryCatalogTests {
 
         let fresh = FoodCatalog.bundled()
         try #require(fresh.bundledCount == Self.shippedRowCount)
-        #expect(fresh.results(for: "greek yogurt", limit: 1, context: .userTyped).first?.name == "Yogurt, Greek, plain, lowfat",
+        #expect(fresh.results(for: "greek yogurt", limit: 1, context: .userTyped).first?.name == "Yogurt, Greek, NS as to type of milk, plain",
                 "a history profile planted in one catalog leaked into another — the corpus is no longer deterministic")
     }
 }

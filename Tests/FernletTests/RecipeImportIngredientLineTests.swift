@@ -59,15 +59,17 @@ struct RecipeImportIngredientLineTests {
                 boundName: "Eggs, Grade A, Large, egg whole", countedUnit: "each"),
         LinePin(line: "100 grams flour", quantity: 100, unit: "g", name: "flour", reading: .stated,
                 boundName: "Flour, 00", countedUnit: "g"),
-        // The machine bind is lemongrass (report F5), which has no count portion; its serving is SR's
-        // 100 g reference amount, not one item, so the line is left out and counted (fix round 1,
-        // u3-L-U3-4) rather than adding 100 g of lemongrass.
+        // The machine bind was lemongrass (report F5) and the line was left out. F1 (food search
+        // review 2026-11-29): the bind is FNDDS's bare "Lemon, raw", which states one lemon, so the
+        // line counts.
         LinePin(line: "1 lemon", quantity: 1, unit: "serving", name: "lemon", reading: .bareCount,
-                boundName: "Lemon grass (citronella), raw", countedUnit: nil),
+                boundName: "Lemon, raw", countedUnit: "each"),
         LinePin(line: "2 garlic cloves", quantity: 2, unit: "serving", name: "garlic cloves", reading: .bareCount,
                 boundName: "Garlic Cloves With Fine Herbs", countedUnit: "each"),
+        // F1 (2026-11-29): FNDDS's bare "Chocolate chips", which states a cup. The bind was a
+        // marshmallow cookie that only says the words, and the line was left out.
         LinePin(line: "1 cup chocolate chips", quantity: 1, unit: "cup", name: "chocolate chips", reading: .stated,
-                boundName: "Cookies, marshmallow, with rice cereal and chocolate chips", countedUnit: nil),
+                boundName: "Chocolate chips", countedUnit: "cup"),
         // The machine bind lands on the RACC-only "Garlic, raw" twin (the typed list's one-row-per-name
         // collapse is typed-only), which has no clove of its own. F4b counts it by USDA's typical clove
         // (3 g, SR 169230) — 9 g, not a 100 g "serving"; before F4b it was left out and counted.
@@ -84,22 +86,27 @@ struct RecipeImportIngredientLineTests {
         LinePin(line: "1 cup semisweet chocolate chips", quantity: 1, unit: "cup", name: "semisweet chocolate chips",
                 reading: .stated, boundName: "Akoma Extra Semisweet Chocolate Chips, Akoma Extra Semisweet",
                 countedUnit: "cup", byTypicalSize: true),
-        // F4b: the Hass row states only its RACC; USDA's typical avocado (136 g, SR 171706) counts one.
+        // F4b counted the Hass row, which states only its RACC, by USDA's typical avocado. F1
+        // (2026-11-29): the bind is FNDDS's bare "Avocado, raw", which states one avocado itself.
         LinePin(line: "1 avocado", quantity: 1, unit: "serving", name: "avocado", reading: .bareCount,
-                boundName: "Avocado, Hass, peeled, raw", countedUnit: "each", byTypicalSize: true),
-        // F4b: the Foundation creamy row states no portion; USDA's tablespoon (16 g, SR 174265) counts it.
+                boundName: "Avocado, raw", countedUnit: "each"),
+        // F4b counted the Foundation creamy row, which states no portion, by USDA's tablespoon. F1
+        // (2026-11-29): the bind is FNDDS's bare "Peanut butter", which states a tablespoon itself.
         LinePin(line: "2 tbsp peanut butter", quantity: 2, unit: "tbsp", name: "peanut butter", reading: .stated,
-                boundName: "Peanut butter, creamy", countedUnit: "tbsp", byTypicalSize: true),
-        // The machine bind for "milk" is a cereal bar (its identity is "bar", not milk), so no typical size
-        // applies and the line stays left out — a typical size never weighs a row that is not the ingredient.
+                boundName: "Peanut butter", countedUnit: "tbsp"),
+        // The machine bind for "milk" was a cereal bar (its identity is "bar", not milk) and the line
+        // was left out. F1 (2026-11-29): the bind is FNDDS's bare "Milk, NFS", which states a cup.
         LinePin(line: "1 cup milk", quantity: 1, unit: "cup", name: "milk", reading: .stated,
-                boundName: "Milk and cereal bar", countedUnit: nil),
+                boundName: "Milk, NFS", countedUnit: "cup"),
         LinePin(line: "1 medium onion, diced", quantity: 1, unit: "each", name: "onion", reading: .countWord,
                 boundName: "Onions, raw", countedUnit: "each"),
+        // F1 (2026-11-29): butter, not an omelet made with it — FNDDS's bare "Butter, NFS".
         LinePin(line: "2 tbsp. butter", quantity: 2, unit: "tbsp", name: "butter", reading: .stated,
-                boundName: "Egg omelet or scrambled egg, made with butter", countedUnit: "tbsp"),
+                boundName: "Butter, NFS", countedUnit: "tbsp"),
+        // F1 (2026-11-29): FNDDS's "Milk, whole", which states a cup. The bind was ricotta cheese and
+        // the line was left out.
         LinePin(line: "1 1/2 cups whole milk", quantity: 1.5, unit: "cup", name: "whole milk", reading: .stated,
-                boundName: "Cheese, ricotta, whole milk", countedUnit: nil),
+                boundName: "Milk, whole", countedUnit: "cup"),
     ]
 
     @Test func everydayLinesParseToTheirPinnedAnswers() throws {
