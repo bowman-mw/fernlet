@@ -149,7 +149,8 @@ final class MealResolutionService {
     }
 
     /// The resolution for one saved recipe the person picked by name (Log meal's "Your recipe" row):
-    /// the same meal the whole-text rule logs, a tie included. Nil when the recipe cannot be built.
+    /// the same meal the whole-text rule logs, a tie and an unweighable line included. Nil only for
+    /// a recipe with no lines.
     func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType?) -> MealResolution? {
         savedRecipeResolution([pick], rest: nil, description: pick.recipe.name, type: type)
     }
@@ -184,7 +185,10 @@ final class MealResolutionService {
     /// One meal from the saved recipes `picks`, each at its typed servings, followed by `rest` (what
     /// the cascade made of the remaining text). The confidence is the rest's, or high for recipes
     /// alone: a recipe named in full is the person's own answer. A tie between recipes is carried in
-    /// `tiedRecipeNames`, which opens the review. Nil when any recipe cannot be built.
+    /// `tiedRecipeNames`, which opens the review. A recipe line that cannot be weighed is left out
+    /// and named in `unweighedRecipeLines`, which opens the review too (F15 re-run): the recipe used
+    /// to be dropped, and its name resolved by the catalog at high confidence. Nil only when a
+    /// recipe has no lines at all.
     ///
     /// A recipe from the web half logs as the recipe book logs it (`SavedRecipeService.makeMeal`:
     /// the page's nutrition for a serving, no foods of its own). Beside other foods in one meal it
@@ -198,6 +202,7 @@ final class MealResolutionService {
         let mealType = type ?? MealParser.classifyMealType(description)
         let sharesTheMeal = picks.count > 1 || rest != nil
         var meals: [Meal] = []
+        var unweighed: [String] = []
         for pick in picks {
             if webHalf.contains(pick.recipe.id) {
                 var meal = SavedRecipeService.makeMeal(from: pick.recipe, mealType: mealType, servings: pick.servings)
@@ -210,10 +215,11 @@ final class MealResolutionService {
                 meals.append(meal)
                 continue
             }
-            guard let meal = MealBuilder.mealFromRecipe(
+            guard let weighed = MealBuilder.weighedMealFromRecipe(
                 pick.recipe, mealType: mealType, foodItems: foodItems, servings: pick.servings
             ) else { return nil }
-            meals.append(meal)
+            meals.append(weighed.meal)
+            unweighed += weighed.unweighedLines
         }
         guard !meals.isEmpty else { return nil }
         let resolution = MealResolution(
@@ -224,7 +230,8 @@ final class MealResolutionService {
             suggestedRecipe: rest?.suggestedRecipe,
             unmatchedItems: rest?.unmatchedItems ?? [],
             offeredRecipes: rest?.offeredRecipes ?? [],
-            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? [])
+            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? []),
+            unweighedRecipeLines: unweighed + (rest?.unweighedRecipeLines ?? [])
         )
         return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
     }
@@ -766,7 +773,8 @@ final class MealResolutionService {
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
             offeredRecipes: resolution.offeredRecipes,
-            tiedRecipeNames: resolution.tiedRecipeNames
+            tiedRecipeNames: resolution.tiedRecipeNames,
+            unweighedRecipeLines: resolution.unweighedRecipeLines
         )
     }
 
@@ -904,7 +912,8 @@ final class MealResolutionService {
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
             offeredRecipes: resolution.offeredRecipes,
-            tiedRecipeNames: resolution.tiedRecipeNames
+            tiedRecipeNames: resolution.tiedRecipeNames,
+            unweighedRecipeLines: resolution.unweighedRecipeLines
         )
     }
 }

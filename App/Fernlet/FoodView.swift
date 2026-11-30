@@ -5723,6 +5723,9 @@ struct MealReviewSheet: View {
     /// The saved recipes taken although another fit the typed words equally well
     /// (`MealResolution.tiedRecipeNames`), named on screen so the pick is not silent.
     private let tiedRecipeNames: [String]
+    /// Saved-recipe lines Fernlet could not weigh, left out of the meal
+    /// (`MealResolution.unweighedRecipeLines`), named so the recipe is not silently short.
+    private let unweighedRecipeLines: [String]
     @State private var meals: [EditableReviewMeal]
     /// One-shot guard so a fast double-tap on "Log meal" can't fire onConfirm twice — which would
     /// append the same meal id twice and double its macros.
@@ -5744,6 +5747,7 @@ struct MealReviewSheet: View {
         self.confidence = resolution.confidence
         self.unmatchedItems = resolution.unmatchedItems
         self.tiedRecipeNames = resolution.tiedRecipeNames
+        self.unweighedRecipeLines = resolution.unweighedRecipeLines
         self.onConfirm = onConfirm
         self.onDiscard = onDiscard
         _meals = State(initialValue: resolution.meals.map(EditableReviewMeal.init(base:)))
@@ -5767,6 +5771,7 @@ struct MealReviewSheet: View {
                     noteLine
                     unmatchedItemsCard
                     tiedRecipesCard
+                    unweighedLinesCard
                     ForEach($meals) { $meal in
                         reviewedMealFields($meal)
                     }
@@ -5980,6 +5985,30 @@ struct MealReviewSheet: View {
             .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
             .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
             .accessibilityIdentifier("mealReview.tiedRecipes")
+        }
+    }
+
+    /// Names the lines of a saved recipe Fernlet could not weigh (F15 re-run, 2026-11-30): they are
+    /// not in the meal below, so the person can fix the recipe or set the numbers here. In the same
+    /// warning card as "Couldn't find".
+    @ViewBuilder private var unweighedLinesCard: some View {
+        if !unweighedRecipeLines.isEmpty {
+            let shape = RoundedRectangle(cornerRadius: 10)
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("Couldn't weigh")
+                ForEach(unweighedRecipeLines, id: \.self) { line in
+                    FernletTag(text: Text(verbatim: line), fill: Self.estimateGold)
+                }
+                Text("Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging.")
+                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
+                    .foregroundStyle(look?.text ?? Color.slate)
+                    .fernletWrappingText()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
+            .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
+            .accessibilityIdentifier("mealReview.unweighedLines")
         }
     }
 
