@@ -568,15 +568,24 @@ public enum MealParser {
         )
     }
 
-    /// Infers the meal slot from description keywords, falling back to the (injectable) hour of day.
+    /// Picks the meal slot: a slot word in the description wins, otherwise the (injectable) hour of day decides.
+    ///
+    /// Only the slot words override the clock: "breakfast", "lunch", "dinner" or "supper", "snack", and the
+    /// workout phrases ("pre-workout", "before gym", "before lift"; "post-workout", "after gym", "after lift").
+    /// They are checked in that order, so the first one found answers. Food and amount words decide nothing
+    /// (owner's decision, 2026-11-30, food search review finding F13): "oatmeal", "pancake" and "waffle" used to
+    /// file a meal as Breakfast at any hour, "sandwich" as Lunch and "handful" as a Snack, so a sandwich typed at
+    /// 10 pm landed under Lunch. With no slot word the hour table answers: before 10 breakfast, before 14 lunch,
+    /// before 17 snack, otherwise dinner. `hour` is 0 to 23 and defaults to the current hour on the device's
+    /// calendar; tests pass a fixed one.
     public static func classifyMealType(_ description: String, hour: Int = Calendar.current.component(.hour, from: .now)) -> MealType {
         let lower = description.lowercased()
-        if lower.contains("breakfast") || lower.contains("oatmeal") || lower.contains("pancake") || lower.contains("waffle") { return .breakfast }
-        if lower.contains("lunch") || lower.contains("sandwich") { return .lunch }
+        if lower.contains("breakfast") { return .breakfast }
+        if lower.contains("lunch") { return .lunch }
         if lower.contains("dinner") || lower.contains("supper") { return .dinner }
         if lower.contains("pre-workout") || lower.contains("before gym") || lower.contains("before lift") { return .preWorkout }
         if lower.contains("post-workout") || lower.contains("after gym") || lower.contains("after lift") { return .postWorkout }
-        if lower.contains("snack") || lower.contains("handful") { return .snack }
+        if lower.contains("snack") { return .snack }
         if hour < 10 { return .breakfast }
         if hour < 14 { return .lunch }
         if hour < 17 { return .snack }
