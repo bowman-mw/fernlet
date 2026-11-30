@@ -140,6 +140,15 @@ struct WorldDriveCardTests {
         #expect(other.sightings["stereo"]?.drives == 2, "said back to a car, the drive counts again")
     }
 
+    // MARK: Planes while riding
+
+    /// A tap on a live plane opens its card riding along too (owner, 2026-11-30); a worn way's sheet still waits until
+    /// the person is on foot.
+    @Test func planesOpenWhileRidingAndWaysWait() {
+        #expect(WorldMapTapRule.opensPlanes(isRiding: true) && WorldMapTapRule.opensPlanes(isRiding: false))
+        #expect(!WorldMapTapRule.opensWays(isRiding: true) && WorldMapTapRule.opensWays(isRiding: false))
+    }
+
     // MARK: End ride
 
     /// End ride ends the drive at once, even mid-motorway, and says why (no cool-down, no quick resume). With no hold

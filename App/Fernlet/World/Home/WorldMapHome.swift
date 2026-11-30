@@ -1348,10 +1348,12 @@ extension WorldMapHome {
             pendingWayTap = nil
             return
         }
-        guard isFrontmost, passport?.isPresented != true, cardContext == nil, !isRiding,
+        guard isFrontmost, passport?.isPresented != true, cardContext == nil,
               let viewport = geometry.viewport, viewport.isUsable else { return }
-        // Live planes (owner 2026-11-19): a tap on a plane opens its card instead of a worn way.
-        if livePlanesOn, livePlanes.open(at: location) { return }
+        // Live planes (owner 2026-11-19): a tap on a plane opens its card instead of a worn way, riding along too (owner
+        // 2026-11-30: "you should be able to click on a plane and see the information while driving").
+        if livePlanesOn, WorldMapTapRule.opensPlanes(isRiding: isRiding), livePlanes.open(at: location) { return }
+        guard WorldMapTapRule.opensWays(isRiding: isRiding) else { return }
         let size = geometry.size
         let tallies = store.wornYourWorldTallies()
         guard !tallies.isEmpty || !subwayHops.isEmpty else { return }
