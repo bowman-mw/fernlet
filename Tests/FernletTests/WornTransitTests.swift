@@ -10,7 +10,13 @@ import WorldMapStore
 @MainActor
 struct WornTransitTests {
     private nonisolated static let here = GeoPoint(45.5205, -122.6255)
-    private nonisolated static let now = Date(timeIntervalSince1970: 2_000_000_000)
+    /// 10:00 local on 2033-05-18 (no DST change near it), so rides a few hours apart stay on one ``WornDay`` in any time
+    /// zone: `WornDay` counts the person's own calendar days.
+    private nonisolated static let now: Date = {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: Date(timeIntervalSince1970: 2_000_000_000))
+        return calendar.date(byAdding: .hour, value: 10, to: day) ?? day.addingTimeInterval(36_000)
+    }()
 
     /// A ground made of straight east–west lines at fixed offsets north of ``here``, and water east of ``here`` in
     /// `waterEast`.
