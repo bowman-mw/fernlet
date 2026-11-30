@@ -10,7 +10,13 @@ import WorldMapStore
 @MainActor
 struct WornTransitTests {
     private nonisolated static let here = GeoPoint(45.5205, -122.6255)
-    private nonisolated static let now = Date(timeIntervalSince1970: 2_000_000_000)
+    /// 10:00 local on 2033-05-18 (no DST change near it), so rides a few hours apart stay on one ``WornDay`` in any time
+    /// zone: `WornDay` counts the person's own calendar days.
+    private nonisolated static let now: Date = {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: Date(timeIntervalSince1970: 2_000_000_000))
+        return calendar.date(byAdding: .hour, value: 10, to: day) ?? day.addingTimeInterval(36_000)
+    }()
 
     /// A ground made of straight east–west lines at fixed offsets north of ``here``, and water east of ``here`` in
     /// `waterEast`.
@@ -273,6 +279,22 @@ struct WornTransitTests {
         #expect(WornRideQueueCodec.decode(WornRideQueueCodec.encode(rides).dropLast(), limit: 5) == nil)
     }
 
+    /// A label said on the blue button (owner, 2026-11-30) rides in the flags byte's bits 1 and 2; an unknown bit is
+    /// refused, and a checkpoint without one reads as unsaid.
+    @Test func theCheckpointKeepsTheRideLabel() {
+        let samples = [WornRideSample(point: Self.here, at: Self.now, speed: 12.5, inCar: false)]
+        for label in WornRideLabel.allCases {
+            let ride = WornRideCheckpoint(samples: samples, sawDrive: true, label: label)
+            #expect(WornRideCheckpointCodec.decode(WornRideCheckpointCodec.encode(ride), limit: 5) == ride)
+        }
+        var data = WornRideCheckpointCodec.encode(WornRideCheckpoint(samples: samples, sawDrive: true))
+        #expect(data[1] == 1 && WornRideCheckpointCodec.decode(data, limit: 5)?.label == nil)
+        data[1] = 0b1001
+        #expect(WornRideCheckpointCodec.decode(data, limit: 5) == nil)
+        #expect(WornRideLabel.allCases.map(\.kind) == [.rail, .road, .ferry])
+        #expect(WornRideLabel.allCases.map(\.rawValue) == [1, 2, 3])
+    }
+
     /// Trips go in pieces of 200; a reopened store has them all; an emptied slot fills first; a delete and an update
     /// stick; the cell index finds the trips through a cell.
     @Test func theStoreKeepsTripsInPieces() throws {
@@ -353,12 +375,13 @@ struct WornTransitTests {
     /// Rides a train east along ``here``'s rail line for `metres` at 25 m/s, starting `minutes` after ``now``, then
     /// walks (the ride ends). `onDrive` is what the ride watch said.
     private static func rideTrain(_ keeper: WorldFogKeeper, minutes: Double = 0, metres: Double = 10_000,
-                                  onDrive: Bool = true) async {
+                                  onDrive: Bool = true, saidToBe label: WornRideLabel? = nil) async {
         let start = now.addingTimeInterval(minutes * 60)
         for (index, east) in stride(from: 0.0, through: metres, by: 50).enumerated() {
             keeper.handle(WorldFix(point: here.offset(east: east, north: 0), accuracy: 8, at: start.addingTimeInterval(Double(index) * 2),
                                    isPrecise: true, speed: 25), thinLine: onDrive)
         }
+        if let label { keeper.labelRide(label) }
         keeper.handle(WorldFix(point: here.offset(east: metres + 50, north: 0), accuracy: 8,
                                at: start.addingTimeInterval(metres / 25 + 60), isPrecise: true))
         await keeper.settleTrips()
@@ -552,5 +575,93 @@ struct WornTransitTests {
         #expect(keeper.wornTrips.map(\.kind) == [.road])
         let queued = try #require(try vault.read(.wornTripQueue))
         #expect(WornRideQueueCodec.decode(queued, limit: WornRideClassifier.maxSamples)?.count == WornRideQueueCodec.maxRides)
+    }
+
+    // MARK: Said on the blue button (owner, 2026-11-30)
+
+    /// A drive said to be a train is kept whole as rail, sure and marked Train (it teaches the rail lines), even with no
+    /// ground yet: nothing waits unsorted and nothing is asked. The next ride is guessed again.
+    @Test func aRideSaidToBeATrainIsKeptAsRail() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let keeper = try Self.keeper(vault, ground: nil)
+        await Self.rideTrain(keeper, saidToBe: .train)
+        let trip = try #require(keeper.wornTrips.first)
+        #expect(keeper.wornTrips.count == 1 && trip.kind == .rail && trip.confirmed && trip.markedTrain && !trip.unsure)
+        #expect(try vault.read(.wornTripQueue) == nil && keeper.transitQuestion == nil)
+        #expect(!keeper.wornWays.isEmpty && keeper.wornWays.keys.allSatisfy { $0.kind == .rail })
+        keeper.transitGeography = Self.railGround
+        await Self.rideTrain(keeper, minutes: 60)
+        let next = try #require(keeper.wornTrips.first { $0.id != trip.id })
+        #expect(next.kind == .rail && next.unsure && !next.confirmed, "the label went with the ride it was said for")
+    }
+
+    /// A bus beside rail is a sure road, never asked about; a boat over land is a sure ferry line; a ride said to be a
+    /// car again is guessed as before.
+    @Test func aBusIsARoadAndABoatAFerry() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let keeper = try Self.keeper(vault, ground: Self.railGround)
+        await Self.rideTrain(keeper, saidToBe: .bus)
+        #expect(keeper.wornTrips.map(\.kind) == [.road] && keeper.wornTrips.allSatisfy { $0.confirmed && !$0.markedTrain })
+        #expect(keeper.transitQuestion == nil)
+        await Self.rideTrain(keeper, minutes: 60, saidToBe: .boat)
+        #expect(keeper.wornTrips.filter { $0.kind == .ferry && $0.confirmed }.count == 1)
+    }
+
+    /// The label goes into the ride's checkpoint at once, so a keeper loaded later (the locked launch's hand-over)
+    /// keeps the ride as what the person said.
+    @Test func theLabelIsCheckpointedAtOnce() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let keeper = try Self.keeper(vault, ground: Self.railGround)
+        for (index, east) in stride(from: 0.0, through: 2_000, by: 50).enumerated() {
+            keeper.handle(WorldFix(point: Self.here.offset(east: east, north: 0), accuracy: 8,
+                                   at: Self.now.addingTimeInterval(Double(index) * 2), isPrecise: true, speed: 25), thinLine: true)
+        }
+        keeper.labelRide(.boat)
+        let data = try #require(try vault.read(.wornTripRide))
+        #expect(WornRideCheckpointCodec.decode(data, limit: 10_000)?.label == .boat)
+        keeper.labelRide(nil)
+        let cleared = try #require(try vault.read(.wornTripRide))
+        #expect(WornRideCheckpointCodec.decode(cleared, limit: 10_000)?.label == nil)
+    }
+
+    /// Each drive reading carries the drive's label, so a ride the keeper starts again mid-drive (a gap past the trip
+    /// gap, a tunnel) is the train too, never guessed or asked about (the review's split, 2026-11-30).
+    @Test func aLabelCarriedByTheReadingsSurvivesAGap() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let keeper = try Self.keeper(vault, ground: Self.railGround)
+        for (part, offset) in [(0, 0.0), (1, 1_800.0)] {
+            for (index, east) in stride(from: 0.0, through: 5_000, by: 50).enumerated() {
+                var fix = WorldFix(point: Self.here.offset(east: east + Double(part) * 5_050, north: 0), accuracy: 8,
+                                   at: Self.now.addingTimeInterval(offset + Double(index) * 2), isPrecise: true, speed: 25)
+                fix.rideLabel = .train
+                keeper.handle(fix, thinLine: true)
+            }
+        }
+        keeper.handle(WorldFix(point: Self.here.offset(east: 10_200, north: 0), accuracy: 8,
+                               at: Self.now.addingTimeInterval(4_000), isPrecise: true))
+        await keeper.settleTrips()
+        #expect(keeper.wornTrips.count == 2, "the half-hour gap split the ride in two")
+        #expect(keeper.wornTrips.allSatisfy { $0.kind == .rail && $0.confirmed && $0.markedTrain })
+        #expect(keeper.transitQuestion == nil)
+    }
+
+    /// A relaunch mid-ride: the new keeper resumes the checkpointed ride with its label even though the new launch's
+    /// readings carry none, and says it (``WorldFogKeeper/rideLabel``) for the drive to take back.
+    @Test func aRelaunchKeepsTheCheckpointedLabel() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let first = try Self.keeper(vault, ground: Self.railGround)
+        for (index, east) in stride(from: 0.0, through: 3_000, by: 50).enumerated() {
+            first.handle(WorldFix(point: Self.here.offset(east: east, north: 0), accuracy: 8,
+                                  at: Self.now.addingTimeInterval(Double(index) * 2), isPrecise: true, speed: 25), thinLine: true)
+        }
+        first.labelRide(.boat)
+        let second = try Self.keeper(vault, ground: Self.railGround, clock: Self.now.addingTimeInterval(200))
+        await Self.rideTrain(second, minutes: 2.5, metres: 6_000)
+        #expect(second.wornTrips.map(\.kind) == [.ferry] && second.wornTrips.allSatisfy(\.confirmed))
     }
 }

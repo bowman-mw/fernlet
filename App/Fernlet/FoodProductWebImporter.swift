@@ -557,7 +557,7 @@ enum FoodProductWebImporter {
             name: name,
             brand: brandName(from: dictionary["brand"]),
             servingSize: stringValue(nutrition["servingSize"]) ?? "1 serving",
-            calories: nutritionDoubleValue(nutrition["calories"]).flatMap { Int(exactly: $0.rounded()) },
+            calories: nutritionEnergyKcalValue(nutrition["calories"]).flatMap { Int(exactly: $0.rounded()) },
             protein: nutritionDoubleValue(nutrition["proteinContent"]),
             carbs: nutritionDoubleValue(nutrition["carbohydrateContent"]),
             fat: nutritionDoubleValue(nutrition["fatContent"]),
@@ -1125,6 +1125,41 @@ enum FoodProductWebImporter {
         return parsed
     }
 
+    /// Kilojoules in one kilocalorie, the factor `OpenFoodFactsNutrientReader` converts by too.
+    private static let kilojoulesPerKilocalorie = 4.184
+
+    /// A figure as a page writes it: digits with `.`/`,` separators, or thousands grouped by a
+    /// space, as French, German and Swedish pages print a four-digit kJ figure ("1 485 kJ").
+    private static let energyFigurePattern = #"(\d{1,3}(?:[ \u00A0\u202F]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*)"#
+    /// A figure followed by a kilocalorie unit ("150 kcal", "150 Cal", "150 calories").
+    private static let kilocalorieValuePattern = "(?i)" + energyFigurePattern + #"\s*(?:kcal|kilocalories?|calories?|cal)\b"#
+    /// A figure followed by a kilojoule unit ("628 kJ", "628kJ", "628 kilojoules").
+    private static let kilojouleValuePattern = "(?i)" + energyFigurePattern + #"\s*(?:kj|kilojoules?)\b"#
+
+    /// A declared energy value, in kcal.
+    ///
+    /// schema.org's `calories` is an `Energy`, "<number> <unit>", and a European page states it in
+    /// kilojoules ("628 kJ") or in both ("628 kJ / 150 kcal"). So the unit is read, not assumed: a
+    /// figure that names kcal wins wherever it stands in the value, a figure that names only kJ is
+    /// converted, and a value that names no unit is taken as kcal, which is what
+    /// ``nutritionDoubleValue(_:)`` alone did for every value before 2026-11-30 (when "628 kJ" was
+    /// stored as 628 kcal).
+    fileprivate static func nutritionEnergyKcalValue(_ value: Any?) -> Double? {
+        guard let string = stringValue(value) else { return nil }
+        if let kilocalories = firstCapture(in: string, pattern: kilocalorieValuePattern) {
+            return nutritionDoubleValue(ungroupedFigure(kilocalories))
+        }
+        if let kilojoules = firstCapture(in: string, pattern: kilojouleValuePattern) {
+            return nutritionDoubleValue(ungroupedFigure(kilojoules)).map { $0 / kilojoulesPerKilocalorie }
+        }
+        return nutritionDoubleValue(string)
+    }
+
+    /// `figure` without the spaces that group its thousands.
+    private static func ungroupedFigure(_ figure: String) -> String {
+        String(figure.unicodeScalars.filter { !CharacterSet.whitespaces.contains($0) })
+    }
+
     private static func normalizeDecimalSeparator(_ string: String) -> String {
         let commaCount = string.filter { $0 == "," }.count
         guard commaCount > 0 else { return string }
@@ -1201,7 +1236,7 @@ private struct ExtractedFoodProduct {
             name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? fallbackName : name,
             brand: brand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : brand,
             servingSize: servingSize.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "1 serving" : servingSize,
-            calories: FoodProductWebImporter.nutritionDoubleValue(calories).flatMap { Int(exactly: $0.rounded()) },
+            calories: FoodProductWebImporter.nutritionEnergyKcalValue(calories).flatMap { Int(exactly: $0.rounded()) },
             protein: FoodProductWebImporter.nutritionDoubleValue(protein),
             carbs: FoodProductWebImporter.nutritionDoubleValue(carbs),
             fat: FoodProductWebImporter.nutritionDoubleValue(fat),

@@ -57,6 +57,8 @@ A key that can't be read right now is an error, never a reason to mint a new one
 
 **Ferry and train paths** (2026-11-17, `Docs/World-Transit-Paths-Exploration-2026-11-15.md` §9): ``WornRideClassifier`` tells a ferry (1 km over water at 8–70 km/h, not along a major road) or a train (rail layer, learned rail cells, sustained speed; never with a car connected) from a drive when a drive-speed trip ends, over a ``WornTransitGeography`` the app supplies, and splits a drive with a crossing into ``WornRideSegment``s. ``WornTripStore`` keeps every such ride as a ``WornTrip`` (kind, day, start and end, the thinned line on 1/100,000-degree steps, ``WornTripCodec``) forever, until it is forgotten or the map is cleared, in pieces of 200 (`worn-trips-<piece>.bin`), with Home's question state in `worn-trip-meta.bin` and a ride in progress in `worn-trip-ride.bin` (``WornRideCheckpointCodec``). All three use the walk lines' purpose under the buffer key (a drive ends locked), bound to their own context. Bounded at 100,000 trips (refused and counted past it, never evicted); memory holds only ``WornTripSummary``s. Device-only like the rest of the vault: never synced, exported, given to the AI or sent to friends.
 
+**Said on the blue button** (owner, 2026-11-30): a drive the person says is really a train, a bus or a boat carries a ``WornRideLabel`` in its ``WornRideCheckpoint`` (bits 1 and 2 of the checkpoint's flags byte). When the ride ends it is kept whole as the label's kind (rail, road or ferry), confirmed and never asked about, a train marked Train so it teaches the person's rail lines; nothing is classified or queued for it.
+
 **Subway hops** (2026-11-20, owner's pick of 2026-11-21): ``WornWayKind/subway`` is a fourth kind, raw value 4. A hop is a ride with no GPS, kept in ``WornTripStore`` as a trip whose line is two points (the last good reading before it and the first after); the app target finds it from a gap in good readings and the motion history. ``WornWayStore`` never holds a subway key, so a hop wears no way; ``WornTripStore/trips(kind:limit:)`` reads the hops for the map, which draws each as a straight dotted line.
 
 **Wipes.** ``WorldMapVault/clearAll()`` removes the folder and both keys. Delete everything and the duress silent wipe reach it through `FernletStore.resetAll()`; the duress recovery lock through its own purge hook (design page answer 16). A decoy session never reads or writes it.
@@ -128,6 +130,8 @@ This module holds location history (the lifted fog cells, saved walk and run lin
 - ``WornTripSummary``
 - ``WornTrip``
 - ``WornRideCheckpointCodec``
+- ``WornRideCheckpoint``
+- ``WornRideLabel``
 - ``WornRideClassifier``
 - ``WornRideSegment``
 - ``WornRideSample``

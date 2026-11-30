@@ -874,10 +874,12 @@ public final class DiaryStore {
     ///     none — repeating a yogurt bowl at 7:35 PM must not inherit Breakfast from the meal it
     ///     copies. Deliberately NOT re-derived here when `nil`: a caller that already resolved the slot
     ///     would have it silently overwritten by a classification of the meal's NAME.
-    /// - Returns: The copy, already appended to today.
-    @discardableResult public func copyMeal(_ meal: Meal, mealType: MealType? = nil) -> Meal {
+    ///   - date: The day to file the repeat on (today when nil): Journal's Edit day repeats a meal
+    ///     onto the day it edits.
+    /// - Returns: The copy, already appended to `date`.
+    @discardableResult public func copyMeal(_ meal: Meal, mealType: MealType? = nil, date: String? = nil) -> Meal {
         let copiedMeal = meal.copyForToday(mealType: mealType)
-        appendMeal(copiedMeal, date: todayKey)
+        appendMeal(copiedMeal, date: date ?? todayKey)
         return copiedMeal
     }
 
@@ -889,12 +891,23 @@ public final class DiaryStore {
     // per the AIProviders Package.swift note). `appendMeal` is the diary's pure write seam the
     // facade calls after building the MealBuilder-derived meal.
 
-    /// Links a stored meal photo to today's meal with `mealID` (no-op if the meal is gone).
-    /// Only the photo id rides the synced blob — the bytes stay in the sealed media store.
-    public func attachMealPhoto(mealID: UUID, photoID: UUID) {
-        batchSnapshotPersistence {
-            if let index = day.meals.firstIndex(where: { $0.id == mealID }) {
-                day.meals[index].photoID = photoID
+    /// Links a stored meal photo to the meal with `mealID` on `date` (today when nil; no-op if the
+    /// meal is gone). Only the photo id rides the synced blob — the bytes stay in the sealed media store.
+    ///
+    /// - Returns: Whether the day was written. Today's always is; a past day's repository write can
+    ///   fail (R7), and then the photo is not linked.
+    @discardableResult public func attachMealPhoto(mealID: UUID, photoID: UUID, date: String? = nil) -> Bool {
+        guard let date, date != todayKey else {
+            batchSnapshotPersistence {
+                if let index = day.meals.firstIndex(where: { $0.id == mealID }) {
+                    day.meals[index].photoID = photoID
+                }
+            }
+            return true
+        }
+        return mutateDay(date: date) { pastDay in
+            if let index = pastDay.meals.firstIndex(where: { $0.id == mealID }) {
+                pastDay.meals[index].photoID = photoID
             }
         }
     }

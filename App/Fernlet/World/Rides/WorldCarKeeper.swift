@@ -130,7 +130,7 @@ final class WorldCarKeeper {
 
     /// A reading while the person moves as `mode` says: during a drive the connected Bluetooth devices count for it; on
     /// foot a long enough walk with one connected marks it as headphones. Nothing is learned in a decoy.
-    func noteReading(_ fix: WorldFix, mode: WorldRideMode) {
+    func noteReading(_ fix: WorldFix, mode: WorldRideMode, inTransit: Bool = false) {
         // A file that couldn't be read at a locked launch is read as soon as the phone allows, so a drive that
         // began before the first unlock links its car without waiting for the route to change.
         if !fileAnswered, protectedData() { reload() }
@@ -138,6 +138,8 @@ final class WorldCarKeeper {
         switch mode {
         case .driving(let since):
             walkFrom = nil
+            // A drive said to be a train, a bus or a boat (owner, 2026-11-30) teaches nothing about the person's car.
+            guard !inTransit else { return }
             var next = book
             for device in connected where device.tag != Self.untagged { next.sawDuringDrive(device, driveStart: since) }
             save(next)
@@ -146,6 +148,15 @@ final class WorldCarKeeper {
         case .onFoot:
             noteWalk(fix)
         }
+    }
+
+    /// The drive that started at `since` was said to be a train, a bus or a boat (owner, 2026-11-30): what it counted
+    /// towards a car is taken back. Nothing in a decoy.
+    func notADrive(since: Date) {
+        guard !isDecoy else { return }
+        var next = book
+        next.notADrive(driveStart: since)
+        save(next)
     }
 
     /// The person answered Home's question.

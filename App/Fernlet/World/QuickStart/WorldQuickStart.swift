@@ -69,6 +69,8 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
         case running
         /// A guided workout is under way; its title as drawn.
         case workout(title: String)
+        /// Riding along in a car (owner, 2026-11-30): the drive card, never the usual choices.
+        case driving
     }
 
     /// Whether Walk together can be offered: location is already allowed, and the walk can be precise
@@ -112,6 +114,10 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// The hotel a drive just ended at, by Apple's name, to offer a check-in (owner, 2026-11-15): nil at a home or the
     /// current hotel, once the person left, and in a decoy.
     var hotelOffer: String?
+    /// What the person said the drive under way really is (owner, 2026-11-30): a train, a bus or a boat; nil for a car.
+    var rideLabel: WornRideLabel?
+    /// The drive card opened at "Train, bus or boat?": its three choices instead of End ride.
+    var picksRideKind = false
     /// The restaurant or gym the person just arrived at (owner's picks, 2026-11-27; `FernletStore+WorldArrivalOffer`):
     /// its kind only, never its name (N4-B). Nil at a home or hotel, once used or left, with its switch off, and in
     /// a decoy.
@@ -191,6 +197,13 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     case checkIn(hotel: String)
     /// A choice at a restaurant or gym the person arrived at (owner's picks N2-A and N3-A, 2026-11-27).
     case arrival(WorldArrivalChoice)
+    /// "End ride" while riding along in a car (owner, 2026-11-30): ends the drive now, with no hold.
+    case endRide
+    /// "Train, bus or boat?" on the drive card (owner's pick, 2026-11-30: one row): opens the three choices; "On a train"
+    /// once one was said.
+    case rideKind(WornRideLabel?)
+    /// One of the three: says the drive is a train, a bus or a boat; the `chosen` one, tapped again, makes it a car.
+    case rideIs(WornRideLabel, chosen: Bool)
 }
 
 /// The choices the blue button offers at a restaurant or gym the person arrived at (owner's picks, 2026-11-27). No
@@ -248,6 +261,10 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case arrivedToEat
         /// "At the gym": a gym the person arrived at, unnamed (N4-B).
         case arrivedAtGym
+        /// "On the road" riding along in a car (owner, 2026-11-30), or "On a train" once the person said so.
+        case driving(WornRideLabel?)
+        /// "What are you on?": the drive card's three choices.
+        case rideKind
     }
 
     /// The line under the heading.
@@ -293,6 +310,10 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
     case friends
     /// A bowl: at a favourite place to eat (`b1-qs-food`, and with the camera too, `b3-qs-food-camera`).
     case eat
+    /// A car: riding along (owner, 2026-11-30).
+    case car
+    /// A train, a bus or a boat: riding along, said to be one (owner, 2026-11-30).
+    case transit(WornRideLabel)
 }
 
 /// The blue button's rules (World app plan step 6b), first match wins:
@@ -300,6 +321,9 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
 /// 1. **A decoy** offers only the walk (and nothing while it walks), so nothing hints at a decoy.
 /// 2. **During a walk or run** the camera, when there is one to offer (the walk bar holds End).
 /// 3. **During a guided workout** the camera, and the way back to the workout.
+/// 3d. **Riding along in a car** (owner, 2026-11-30; it was hidden since `b1-home-car`) End ride, "Train, bus or boat?"
+///    (one row opening the three, the owner's pick), then friends: a passenger isn't driving. A bike ride still hides
+///    the button.
 /// 4. **In a session** the session's camera, then Walk together.
 /// 5. **With a friend nearby** (`b4-mem-blue-friend`) "Sam is nearby": Start a hangout with Sam,
 ///    Start an activity, and the usual choices below so nothing is taken away.
@@ -346,6 +370,7 @@ nonisolated enum WorldQuickStart {
         // At a favourite place to eat the bowl stays, camera row or not (`b3-qs-food-camera`).
         if case .eatingPlace = card.heading { return .eat }
         if card.heading == .arrivedToEat { return .eat }
+        if case .driving(let label) = card.heading { return label.map { .transit($0) } ?? .car }
         if card.options.contains(where: \.isCamera) { return .camera }
         switch card.heading {
         case .space, .workout, .arrivedAtGym: return context.isResting ? .rest : .space
@@ -356,6 +381,7 @@ nonisolated enum WorldQuickStart {
         case .session, .walk, .walking, .running, .home, .hotel: return .walk
         case .friendNearby, .inPerson: return .friends
         case .eatingPlace, .arrivedToEat: return .eat
+        case .driving, .rideKind: return .car
         }
     }
 
@@ -373,9 +399,27 @@ nonisolated enum WorldQuickStart {
         case .workout(let title):
             return WorldQuickStartCard(heading: .workout(title), note: nil,
                                        options: (camera(context).map { [$0] } ?? []) + [.backToWorkout(title: title)])
+        case .driving:
+            return driving(context)
         case .none:
             return still(context)
         }
+    }
+
+    /// Riding along in a car (owner, 2026-11-30): End ride first, then friends as on foot, since a passenger isn't
+    /// driving: Start a hangout and Start an activity with a friend nearby, else Friends nearby. The walk, the camera
+    /// and the trip wait until the person is on foot.
+    private static func driving(_ context: WorldQuickStartContext) -> WorldQuickStartCard {
+        if context.picksRideKind {
+            return WorldQuickStartCard(heading: .rideKind, note: nil,
+                                       options: WornRideLabel.allCases.map { .rideIs($0, chosen: $0 == context.rideLabel) })
+        }
+        var friends: [WorldQuickStartOption] = []
+        if context.canMeetFriends {
+            friends = context.nearbyFriends.first.map { [.startSession(friend: $0), .startActivity] } ?? [.friendsNearby]
+        }
+        return WorldQuickStartCard(heading: .driving(context.rideLabel), note: nil,
+                                   options: [.endRide, .rideKind(context.rideLabel)] + friends)
     }
 
     /// The rules while nothing is under way: session, a friend nearby, then the usual ones with friends

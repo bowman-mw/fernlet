@@ -46,6 +46,9 @@ nonisolated enum WorldDriveEnd: Equatable, Sendable {
     case cycling
     /// The flight gate found a flight under way.
     case flight
+    /// The person tapped End ride on the blue button (owner, 2026-11-30): no hold, so a car still moving starts a new
+    /// drive after the usual ``WorldRideWatch/carHold``.
+    case byHand
 }
 
 /// A finished bike ride, ready to log as exercise.

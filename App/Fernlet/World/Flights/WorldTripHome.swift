@@ -98,7 +98,7 @@ final class WorldTripHomeState {
 /// Runs Home's Take a trip moments (§5, §7, §10.7): draws the ticket and the boarding pass over Home, reads today's
 /// calendar flight when the airport or the trip changes (Sprout's line once, through Home's greeting slot), takes the
 /// Home Screen quick action once Home is in front, and keeps that quick action installed while "Airports and
-/// flights" is on. Nothing in a decoy. DEBUG `FERNLET_UI_TEST_TRIP` stages screens 6, 16, 17 and 29.
+/// flights" is on and a trip is relevant (``WorldTripRelevance``). Nothing in a decoy. DEBUG `FERNLET_UI_TEST_TRIP` stages screens 6, 16, 17 and 29.
 struct WorldTripHomeDriver: ViewModifier {
     let store: FernletStore
     let trip: WorldTripHomeState
@@ -108,12 +108,18 @@ struct WorldTripHomeDriver: ViewModifier {
     let isFrontmost: Bool
     /// Opens the blue button's card (the DEBUG card scenes).
     let openCard: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
             .overlay { overlays }
-            .onChange(of: todaySource, initial: true) { readToday() }
+            .onChange(of: todaySource, initial: true) {
+                readToday()
+                installShortcut()
+            }
             .onChange(of: isFrontmost) { _, front in if front { takeShortcut() } }
+            // Back from the background: a flight may have come within a day, or gone (owner, 2026-11-30).
+            .onChange(of: scenePhase) { _, phase in if phase == .active { installShortcut() } }
             .onChange(of: store.duressSessionActive) { trip.closeAll() }
             .onReceive(NotificationCenter.default.publisher(for: WorldTripShortcutInbox.notification)) { _ in takeShortcut() }
             .onAppear(perform: appeared)
@@ -148,8 +154,16 @@ struct WorldTripHomeDriver: ViewModifier {
 
     /// Home appeared: the quick action's install, and any request that launched the app.
     private func appeared() {
-        if !store.duressSessionActive { WorldTripShortcut.install(enabled: store.keepsWorldAirportsAndFlights()) }
+        installShortcut()
         takeShortcut()
+    }
+
+    /// The Home Screen quick action follows the trip row (owner, 2026-11-30): there only near an airport, with a flight
+    /// within a day, or on a trip. Read again when the airport, the trip or the flights change, and whenever Home appears;
+    /// a decoy leaves it as it is.
+    private func installShortcut() {
+        guard !store.duressSessionActive else { return }
+        WorldTripShortcut.install(enabled: store.keepsWorldAirportsAndFlights() && store.worldOffersTrip())
     }
 
     /// Today's flight again; Sprout's line once, while the map is in front.
@@ -161,7 +175,9 @@ struct WorldTripHomeDriver: ViewModifier {
     /// The quick action's request, once Home is in front: the ticket (never in a decoy).
     private func takeShortcut() {
         guard isFrontmost, !store.duressSessionActive, WorldTripShortcutInbox.shared.take() else { return }
+        // The person chose it, so the ticket opens; a quick action left from before the rule changed then goes.
         trip.openTicket(store)
+        installShortcut()
     }
 
     /// DEBUG `FERNLET_UI_TEST_TRIP`: the card, the ticket with "Lon" typed, or the pass at the airport, a few seconds

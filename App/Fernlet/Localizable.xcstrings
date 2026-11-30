@@ -3497,6 +3497,22 @@
         }
       }
     },
+    "%lld meals added to this day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld comidas añadidas a este día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld comidas agregadas a este día."
+          }
+        }
+      }
+    },
     "%lld meals logged" : {
       "localizations" : {
         "es" : {
@@ -6949,6 +6965,22 @@
         }
       }
     },
+    "Add %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %@"
+          }
+        }
+      }
+    },
     "Add %@ to today" : {
       "localizations" : {
         "es" : {
@@ -7107,6 +7139,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar una serie descendente"
+          }
+        }
+      }
+    },
+    "Add a few words to save this feeling." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade unas palabras para guardar este ánimo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega unas palabras para guardar este ánimo."
           }
         }
       }
@@ -14472,6 +14520,22 @@
         }
       }
     },
+    "Couldn't remove this" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido quitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo quitar"
+          }
+        }
+      }
+    },
     "Couldn't save this code to iCloud, so it doesn't open your backups yet. Check that you're signed in and online, then tap Done again. If you made a code before, that one still works." : {
       "localizations" : {
         "es" : {
@@ -15605,6 +15669,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendario de días"
+          }
+        }
+      }
+    },
+    "Day saved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
           }
         }
       }
@@ -26841,6 +26921,22 @@
         }
       }
     },
+    "It's still on this day. Try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este día. Vuelve a intentarlo dentro de un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este día. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
     "Item color" : {
       "localizations" : {
         "es" : {
@@ -30455,6 +30551,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comida"
+          }
+        }
+      }
+    },
+    "Meal added to this day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida añadida a este día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida agregada a este día."
           }
         }
       }
@@ -37613,6 +37725,22 @@
         }
       }
     },
+    "Pick a meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una comida"
+          }
+        }
+      }
+    },
     "Pick a screenshot" : {
       "localizations" : {
         "es" : {
@@ -37738,6 +37866,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retoma tu última sesión"
+          }
+        }
+      }
+    },
+    "Pick which meal this was, so it's filed at the right time that day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué comida fue, para guardarla a la hora correcta de ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué comida fue, para guardarla a la hora correcta de ese día."
           }
         }
       }
@@ -57244,6 +57388,7 @@
       }
     },
     "Workout name (optional)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -57319,6 +57464,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importación de plan de entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout removed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha quitado el entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitó el entrenamiento."
           }
         }
       }
@@ -103618,6 +103779,30 @@
         }
       }
     },
+    "worldNotice.ridingAlong.car.detail" : {
+      "comment" : "World Home notice under 'Riding along' in a car or bus: banners wait until the person walks again; the blue quick-start button offers End ride (Spanish: Los avisos esperan a que vayas a pie. El botón azul puede terminar el viaje.)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Banners wait until you're on foot. The blue button can end the ride."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los avisos esperan a que vayas a pie. El botón azul puede terminar el trayecto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los avisos esperan hasta que camines. El botón azul puede terminar el trayecto."
+          }
+        }
+      }
+    },
     "worldNotice.ridingAlong.detail" : {
       "comment" : "World Home notice under 'Riding along': the blue button and banners wait until the person is walking again",
       "extractionState" : "extracted_with_value",
@@ -104465,6 +104650,414 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De tu recetario"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.boat" : {
+      "comment" : "World Home quick start while riding along: this drive is a boat or ferry (Spanish: Barco)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Boat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Barco"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Barco"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.boat.detail" : {
+      "comment" : "World Home quick start: under 'Boat'; the ride shows as a ferry line on the map (Spanish: Se dibuja como ruta de ferri)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Drawn as a ferry line"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se dibuja como ruta de ferri"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se dibuja como ruta de ferry"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.bus" : {
+      "comment" : "World Home quick start while riding along: this drive is a bus (Spanish: Autobús)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Autobús"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Camión"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.bus.detail" : {
+      "comment" : "World Home quick start: under 'Bus'; the ride shows as a road, and Fernlet never learns the bus as the person's car (Spanish: Se guarda como carretera, nunca como tu coche)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kept as a road, never as your car"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se guarda como carretera, nunca como tu coche"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se guarda como carretera, nunca como tu carro"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.endRide" : {
+      "comment" : "World Home quick start while riding along in a car: ends the drive now (Spanish: Terminar el viaje)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "End ride"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar el trayecto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar el trayecto"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.endRide.detail" : {
+      "comment" : "World Home quick start: under 'End ride'; the drive stops being mapped as a drive (Spanish: Termina ahora este trayecto en el mapa)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ends this drive on the map now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina ahora este trayecto en el mapa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina ahora este trayecto en el mapa"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.heading" : {
+      "comment" : "World Home quick-start card heading while the person rides along in a car (Spanish: En la carretera)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On the road"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En la carretera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En camino"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.onABoat" : {
+      "comment" : "World Home: the riding-along plate's title and the quick-start heading once the person said this drive is a boat or ferry (Spanish: En barco)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a boat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En barco"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En barco"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.onABus" : {
+      "comment" : "World Home: the riding-along plate's title and the quick-start heading once the person said this drive is a bus (Spanish: En autobús)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a bus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En autobús"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En camión"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.onATrain" : {
+      "comment" : "World Home: the riding-along plate's title and the quick-start heading once the person said this drive is a train (Spanish: En tren)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a train"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En tren"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En tren"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.rideIs.chosen" : {
+      "comment" : "World Home quick start: under the train, bus or boat the person already chose; tapping it again makes the drive a car (Spanish: Elegido · toca otra vez para coche)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Chosen · tap again for a car"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegido · toca otra vez para coche"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegido · toca otra vez para carro"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.rideKind" : {
+      "comment" : "World Home quick start while riding along: opens the choices Train, Bus and Boat, for a drive that isn't a car (Spanish: ¿Tren, autobús o barco?)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Train, bus or boat?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Tren, autobús o barco?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Tren, camión o barco?"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.rideKind.change" : {
+      "comment" : "World Home quick start: under 'On a train' (or bus, boat) once the person said what the drive is (Spanish: Toca para cambiarlo)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap to change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toca para cambiarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toca para cambiarlo"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.rideKind.detail" : {
+      "comment" : "World Home quick start: under 'Train, bus or boat?' (Spanish: ¿No vas en coche? Di en qué vas)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not driving? Say what you're on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No vas en coche? Di en qué vas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No vas en carro? Di en qué vas"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.rideKind.heading" : {
+      "comment" : "World Home quick-start card heading over the three choices Train, Bus and Boat, while riding along (Spanish: ¿En qué vas?)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What are you on?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿En qué vas?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿En qué vas?"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.train" : {
+      "comment" : "World Home quick start while riding along: this drive is a train (Spanish: Tren)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Train"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren"
+          }
+        }
+      }
+    },
+    "worldQuickStart.drive.train.detail" : {
+      "comment" : "World Home quick start: under 'Train'; the ride shows as a rail line on the map (Spanish: Se dibuja como vía de tren)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Drawn as a rail line"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se dibuja como vía de tren"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se dibuja como vía de tren"
           }
         }
       }

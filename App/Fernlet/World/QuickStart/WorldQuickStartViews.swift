@@ -1,5 +1,6 @@
 import FernletUI
 import SwiftUI
+import WorldMapStore
 
 /// The quick start's teal, the one colour the blue button and its leading choice wear (the design
 /// kit's `--g-teal` family). Dark mode deepens it, so the cream text on the leading choice clears AA
@@ -82,6 +83,8 @@ struct WorldQuickStartButton: View {
         case .run: WorldSprites.runner
         case .friends: WorldSprites.pair
         case .eat: WorldSprites.bowl
+        case .car: WorldDriveSprites.car
+        case .transit(let label): WorldDriveSprites.sprite(for: label)
         }
     }
 }
@@ -197,6 +200,9 @@ struct WorldQuickStartOptionRow: View {
         case .roomWorkout: WorldPlaceSprites.suitcase
         case .checkIn: WorldPlaceSprites.hotel
         case .arrival(let choice): Self.sprite(for: choice)
+        case .endRide, .rideKind(nil): WorldDriveSprites.car
+        case .rideKind(let label?): WorldDriveSprites.sprite(for: label)
+        case .rideIs(let label, _): WorldDriveSprites.sprite(for: label)
         }
     }
 
@@ -236,6 +242,9 @@ struct WorldQuickStartOptionRow: View {
         case .arrival(.startPlan): "arrival.startPlan"
         case .arrival(.logWorkout): "arrival.logWorkout"
         case .arrival(.suggestWorkout): "arrival.suggestWorkout"
+        case .endRide: "endRide"
+        case .rideKind: "rideKind"
+        case .rideIs(let label, _): "rideIs.\(label)"
         }
     }
 }
