@@ -134,6 +134,12 @@ struct FernletDataExport: Codable {
         var proteinGrams: Int
         var carbsGrams: Int
         var fatGrams: Int
+        /// Grams of alcohol in the meal, when it has any: the fourth number behind `calories`
+        /// (`Macros.alcohol`, 7 kcal a gram), stated so the person's own copy of their data adds up —
+        /// a glass of wine exports 121 kcal beside 4 g of carbohydrate, and this is the rest. Omitted
+        /// for a meal with none, so every other meal's JSON is byte for byte what it was. The app
+        /// itself never shows it; an export for a trainer does not carry it.
+        var alcoholGrams: Int?
         var note: String?
         var loggedAt: Date
         /// "Data from Open Food Facts (ODbL)" for a meal logged from an Open Food Facts import — the
@@ -519,6 +525,7 @@ extension FernletStore {
             return FernletDataExport.MealExport(
                 name: m.name, type: m.mealType.rawValue, calories: m.calories,
                 proteinGrams: m.macros.protein, carbsGrams: m.macros.carbs, fatGrams: m.macros.fat,
+                alcoholGrams: m.macros.alcohol > 0 ? m.macros.alcohol : nil,
                 note: m.note.isEmpty ? nil : m.note, loggedAt: m.loggedAt,
                 attribution: attribution.isEmpty ? nil : attribution.joined(separator: " · "))
         }

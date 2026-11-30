@@ -1,8 +1,8 @@
 // AlcoholHandMadeAndImportTests.swift
 // FernletTests
 //
-// Alcohol counts toward calories (`AlcoholCaloriesTests`, the owner's decision, 2026-11-30). Two
-// places still lost it, and neither shows it; each is held here.
+// Alcohol counts toward calories (`AlcoholCaloriesTests`, the owner's decision, 2026-11-30). Three
+// places still lost it, and none of them shows it; each is held here.
 //
 // A. A recipe line turned to "Manual". The row copied protein, carbohydrate and fat and nothing else,
 //    so 750 g of wine fell to the calories of its carbohydrate, and a saved recipe reopened its custom
@@ -12,6 +12,8 @@
 // B. A recipe read from a web page. The ingredient estimate summed three grams of each line's
 //    `Macros`; it sums the fourth too, and a page that states its own nutrition gets the lines'
 //    alcohol added under its stated calories as a ceiling.
+// E. The person's own data export. A meal states `alcoholGrams` when it has any, so the exported
+//    calories add up; a meal with none exports byte for byte as before.
 
 import Foundation
 import Testing
@@ -375,5 +377,35 @@ struct AlcoholHandMadeAndImportTests {
         let reloaded = try #require(repository.load().first)
         #expect(reloaded.webImport?.macros == Macros(protein: 30, carbs: 20, fat: 10, alcohol: 30))
         #expect(reloaded.webImport?.macros.calories == 500)
+    }
+
+    // MARK: - (E) The person's own data export
+
+    /// A meal with alcohol states its grams, so the export's calories add up; a meal with none has no
+    /// such key.
+    @MainActor @Test func theExportStatesAMealsAlcoholOnlyWhenItHasSome() throws {
+        let store = makeTestStore()
+        let wine = AlcoholCaloriesTests.wine()
+        let toast = FoodItem(name: "Toast", servingSize: 1, servingUnit: "slice", macros: Macros(protein: 3, carbs: 15, fat: 1),
+                             micronutrients: Micronutrients(), category: "Test", source: .manual, tags: [])
+        store.foodItems = [wine, toast]
+        let glass = store.logBarcodeScannedFoodItem(wine, mealType: .dinner, servings: 1.48)
+        let slice = store.logBarcodeScannedFoodItem(toast, mealType: .breakfast, servings: 1)
+        #expect(glass.macros == Macros(protein: 0, carbs: 4, fat: 0, alcohol: 15))
+
+        let export = store.buildDataExport()
+        let meals = try #require(export.days.first { $0.day == store.todayKey }?.meals)
+        let exportedGlass = try #require(meals.first { $0.name == glass.name })
+        let exportedSlice = try #require(meals.first { $0.name == slice.name })
+        #expect(exportedGlass.alcoholGrams == 15 && exportedGlass.calories == 121)
+        #expect(exportedGlass.calories == 4 * exportedGlass.proteinGrams + 4 * exportedGlass.carbsGrams
+                + 9 * exportedGlass.fatGrams + 7 * (exportedGlass.alcoholGrams ?? 0), "the exported numbers add up")
+        #expect(exportedSlice.alcoholGrams == nil)
+
+        let glassJSON = try AlcoholCaloriesTests.sortedJSON(exportedGlass)
+        #expect(glassJSON.contains(#""alcoholGrams":15"#))
+        #expect(!(try AlcoholCaloriesTests.sortedJSON(exportedSlice)).contains("alcohol"), "no key for a meal with none")
+        let decoded = try JSONDecoder().decode(FernletDataExport.MealExport.self, from: Data(glassJSON.utf8))
+        #expect(decoded.alcoholGrams == 15)
     }
 }
