@@ -55,7 +55,9 @@ struct PastedRecipeSeed {
         name = draft.name
         servings = draft.servings
         notes = Self.notes(draft.notes, keeping: shared?.url)
-        steps = draft.steps.map { RecipeStep(text: $0) }
+        // Each step's method, time and heat read from its words (2026-11-30), on pasted text and on a
+        // shared page, caption or photo alike; the words stay as written.
+        steps = RecipeStepReader.filled(draft.steps.map { RecipeStep(text: $0) })
         ingredients = rows.map(\.input)
         var notesByRow: [UUID: RowNote] = [:]
         for row in rows where row.match != .confident {

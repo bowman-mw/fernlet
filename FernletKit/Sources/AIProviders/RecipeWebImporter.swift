@@ -1438,12 +1438,18 @@ public enum RecipeWebImporter {
     /// - `HowToSection` dictionaries (those with `itemListElement`) → their sub-steps flattened in
     ///   place, so sections concatenate section-by-section in order;
     /// - a single string → one step.
-    /// Web JSON-LD steps rarely carry per-step timing, so `durationSeconds` stays nil here (manual
-    /// entry supplies timers). Blank steps are dropped. Purely shape-based.
+    /// Each step's method, time and heat (2026-11-30) are read from its words in code
+    /// (`RecipeStepReader.filled`), the words kept as written; the page's own JSON-LD timing is not
+    /// used. Blank steps are dropped. The walk is purely shape-based.
     /// The result is capped at ``maxImportedSteps`` and the walk at `maxInstructionNodeVisits`.
     /// Public so `RecipeStepsTests` can drive it directly (plain `import AIProviders`, matching the other
     /// importer tests) — it needs no network fetch or `FoodCatalog`, unlike the full import path.
     public nonisolated static func orderedSteps(from value: Any?) -> [RecipeStep] {
+        RecipeStepReader.filled(plainOrderedSteps(from: value))
+    }
+
+    /// The walk behind ``orderedSteps(from:)``: the steps in order, as text only, before any is read.
+    private nonisolated static func plainOrderedSteps(from value: Any?) -> [RecipeStep] {
         // A bounded pre-order worklist rather than recursion (R1) — the value is page-controlled, so
         // stack depth must not follow it — and capped at `maxImportedSteps` (R3).
         var out: [RecipeStep] = []

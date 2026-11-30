@@ -528,6 +528,9 @@ after an edit, and the making order of sub-recipe steps. The editor offers recip
 ``RecipeIngredientChoices``; a line can be typed in servings, batches or the recipe's own "Makes" amount
 (``RecipeAmountUnit``, ``RecipeYield``), and is saved in servings either way. Multipart recipes are
 converted once into separate recipes with derived ids (``RecipePartsMigration``), keeping their numbers.
+Recipes saved before step tags (a step's method, time range and heat) have their steps read once per
+device (``RecipeStepTagsMigration``); the hash-covered exchange packet sends steps without tags and the
+nearby `.local` share drops a timer an older build refuses (`RecipeStepTagsWire.swift`).
 
 - ``RecipeDefinition``
 - ``RecipeIngredient``
@@ -539,6 +542,7 @@ converted once into separate recipes with derived ids (``RecipePartsMigration``)
 - ``RecipeYield``
 - ``RecipeAmountUnit``
 - ``RecipePartsMigration``
+- ``RecipeStepTagsMigration``
 - ``RecipeStep``
 - ``RecipeStepSanitizer``
 - ``RecipeComponent``

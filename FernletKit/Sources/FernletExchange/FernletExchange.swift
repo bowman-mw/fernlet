@@ -265,6 +265,14 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
 /// carries it. A file, Shortcut or Messages card therefore rounds a 3.4 g ingredient to 3 g; the paste
 /// text and the mesh keep the fraction. Sub-recipes are stripped and refused the same way in every
 /// version.
+///
+/// **No step tags, for now (2026-11-30).** A step's method, time range and heat are optional keys an
+/// older reader's step does not know, so inside the hash they have the fractional grams' problem. The
+/// initializer sends every step as a build before tags does (`RecipeStep/strippedOfTags`: text and
+/// timer, a timer over the 240 minutes ``ExchangeRecipePayloadValidator`` accepts dropped), under every
+/// scheme, so each packet's bytes and hash are what they were before tags. The receiving app reads the
+/// tags again from the step's words (`RecipeStepReader`); only a person's own corrections stay home.
+/// A later change may carry them under scheme 3.
 public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.recipe"
     /// A one-part recipe: every packet written before 2026-09-24, and every one-part recipe since.
@@ -284,10 +292,10 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public var contentHash: String
 
     public init(recipe definition: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool) throws {
-        // Fractional grams are stripped BEFORE hashing: `RecipeHashInput` is frozen, and an older
-        // reader re-hashes the payload it decoded — without the key it does not know.
+        // Fractional grams and step tags are stripped BEFORE hashing: `RecipeHashInput` is frozen, and
+        // an older reader re-hashes the payload it decoded — without the keys it does not know.
         var payload = ExchangeRecipePayloadBuilder.componentPayload(for: definition, foodItems: foodItems)
-            .droppingPreciseMacros().droppingSubRecipes()
+            .droppingPreciseMacros().droppingSubRecipes().droppingStepTags()
         if !includesNotes { payload.notes = "" }
         format = Self.format
         formatVersion = Self.version(carrying: payload)
