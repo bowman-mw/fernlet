@@ -2977,8 +2977,10 @@ final class FernletStore {
     // use the app-target `MealBuilder`. (Classification had MealBuilder as portable/FoodCatalog; it is
     // not — its carve is future work.) The protein threshold itself is `Macros.goodProteinThreshold`.
 
-    /// Applies the Adjust-meal sheet's edits to the logged meal (today's diary row and its
-    /// `recentMeals` twin), recomputing totals from the corrected snapshots.
+    /// Applies the Adjust-meal sheet's edits to the logged meal (the diary row on `date`, today when
+    /// nil, and its `recentMeals` twin), recomputing totals from the corrected snapshots. Journal's
+    /// Edit day adjusts a past day's meals; one moved to another slot there is filed at that slot's
+    /// time (``PastDayMealFiling``).
     ///
     /// `componentSnapshots` distinguishes nil from empty: nil means the caller edited raw macros
     /// with no component information (existing snapshots are kept untouched); an EMPTY array is
@@ -2988,15 +2990,22 @@ final class FernletStore {
         name: String,
         mealType: MealType,
         macros: Macros,
-        componentSnapshots: [MealComponentSnapshot]? = nil
+        componentSnapshots: [MealComponentSnapshot]? = nil,
+        date: String? = nil
     ) {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let correction = Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots)
+        let targetDate = date ?? todayKey
+        let isOtherDay = targetDate != todayKey
         batchSnapshotPersistence {
             // R7: today's write cannot fail (`mutateDay` mutates the live day), but the seam is
             // shared with past-day writes that can — so the verdict is named, not dropped.
-            let written = diary.mutateDay(date: todayKey) { targetDay in
+            let written = diary.mutateDay(date: targetDate) { targetDay in
                 guard let index = targetDay.meals.firstIndex(where: { $0.id == mealID }) else { return }
+                if isOtherDay, targetDay.meals[index].mealType != mealType,
+                   let stamp = PastDayMealFiling.loggedAt(for: mealType, onDayKey: targetDate) {
+                    targetDay.meals[index].loggedAt = stamp
+                }
                 Self.applyMealCorrection(
                     to: &targetDay.meals[index],
                     trimmedName: trimmedName,
@@ -3007,7 +3016,7 @@ final class FernletStore {
                 )
             }
             if !written {
-                FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": todayKey])
+                FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": targetDate])
             }
             if let index = recentMeals.firstIndex(where: { $0.id == mealID }) {
                 Self.applyMealCorrection(
@@ -3019,7 +3028,7 @@ final class FernletStore {
                     componentSnapshots: correction.componentSnapshots
                 )
             }
-            diary.invalidateDaySummary(for: todayKey)
+            diary.invalidateDaySummary(for: targetDate)
         }
     }
 

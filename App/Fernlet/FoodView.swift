@@ -4136,6 +4136,27 @@ struct MealSheet: View {
     #endif
 }
 
+/// One logged meal on Journal's Edit day: the Food tab's own meal card (``MealRow``), so a meal
+/// there reads and acts as it does on Food. Tap opens Adjust; the ✕ asks before removing it.
+struct DayEditMealCard: View {
+    var store: FernletStore
+    var meal: Meal
+    var onDelete: () -> Void
+    var onCorrect: () -> Void
+
+    var body: some View {
+        MealRow(
+            meal: meal,
+            showCalories: store.settings.showCalories,
+            onDelete: onDelete,
+            onCorrect: onCorrect,
+            loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
+            hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
+            dataAttribution: store.dataAttribution(for: meal)
+        )
+    }
+}
+
 /// The dedicated Recent-meals surface (2026-08-21, FOOD-07/FOOD-06), replacing the bare Menu in
 /// the log-meal composer's capture row.
 ///
@@ -4969,8 +4990,10 @@ struct MealCorrectionSheet: View {
     @State private var carbs: Int
     @State private var fat: Int
     @State private var components: [MealComponentCorrectionInput]
-    /// The Bodybuilding goal's Free meal tag, read from today's sealed tallies at open.
+    /// The Bodybuilding goal's Free meal tag, read from the meal's day's sealed tallies at open.
     @State private var isFreeMeal: Bool
+    /// The day the meal is logged to: today, or the day Journal's Edit day is editing.
+    private let dayKey: String
     /// Research §26 fix 1.10: the search-text → chosen-food pairs this sheet's Replace picks have
     /// produced, held until Save. Held rather than written at the pick because a correction the user
     /// CANCELS out of must teach the app nothing — see ``FoodSearchCorrectionDraft``.
@@ -4979,16 +5002,17 @@ struct MealCorrectionSheet: View {
     /// matched items — never over items the user adds or swaps in here.
     private let lowConfidenceComponentIDs: Set<UUID>
 
-    init(store: FernletStore, meal: Meal) {
+    init(store: FernletStore, meal: Meal, dateKey: String? = nil) {
         self.store = store
         self.meal = meal
+        dayKey = dateKey ?? store.todayKey
         _name = State(initialValue: meal.name)
         _mealType = State(initialValue: meal.mealType)
         _protein = State(initialValue: meal.macros.protein)
         _carbs = State(initialValue: meal.macros.carbs)
         _fat = State(initialValue: meal.macros.fat)
         _components = State(initialValue: meal.componentSnapshots.map(MealComponentCorrectionInput.init(snapshot:)))
-        _isFreeMeal = State(initialValue: store.isFreeMeal(meal.id, on: store.todayKey))
+        _isFreeMeal = State(initialValue: store.isFreeMeal(meal.id, on: dateKey ?? store.todayKey))
         lowConfidenceComponentIDs = Self.lowConfidenceComponentIDs(for: meal)
     }
 
@@ -5051,14 +5075,15 @@ struct MealCorrectionSheet: View {
                     // component-backed meal always hands its current list through — including an
                     // EMPTY one, which means "the user removed every item": mapping empty to nil
                     // here made the store keep the old snapshots and resurrect the removals.
-                    componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot)
+                    componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot),
+                    date: dayKey
                 )
                 // Fix 1.10, after the correction is committed: the searches this save corrected are
                 // remembered on THIS device only, so the same search answers with the user's own pick
                 // first next time. A no-op when nothing was replaced.
                 store.rememberFoodSearchCorrections(correctionDraft.corrections)
-                if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: store.todayKey) {
-                    store.setFreeMeal(isFreeMeal, mealID: meal.id, on: store.todayKey)
+                if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) {
+                    store.setFreeMeal(isFreeMeal, mealID: meal.id, on: dayKey)
                 }
                 dismiss()
             }
@@ -5089,7 +5114,7 @@ struct MealCorrectionSheet: View {
     /// prompt in the template chrome.
     private var isDirty: Bool {
         if name != meal.name || mealType != meal.mealType { return true }
-        if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: store.todayKey) { return true }
+        if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) { return true }
         if components.isEmpty {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
             // even though the macro fields still hold the values they were seeded with at init.

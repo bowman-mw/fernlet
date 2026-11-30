@@ -270,7 +270,7 @@ split is by concern, not alphabetical.
 | `copyMeal(_:mealType:date:)` | Copies a meal and appends it to `date` (today when nil; Journal's Edit day passes its day). |
 | `deleteMeal(_:)` | Removes a current-day meal and deletes its photo if present. |
 | `deleteMeal(_:loggedTo:)` | The meal-logged toast's Undo: removes a meal from the day it was logged to. Today forwards to `deleteMeal(_:)`; any other day (a cook that began before midnight) goes through `mutateDay(date:_:)` with the same photo rule, scoped to that day, and clears the meal's AI retry. Returns whether the removal was written (R7, not discardable). |
-| `updateMealCorrection(...)` | Applies manual nutrition/name/type correction to current day and recent meal copies. |
+| `updateMealCorrection(...)` | Applies manual nutrition/name/type correction to the meal on `date` (today when nil; Journal's Edit day passes its day) and its recent copy. A past-day meal moved to another slot takes that slot's time (`PastDayMealFiling`). |
 | `correctedNutrition(macros:componentSnapshots:)` | Uses component totals when component snapshots exist; otherwise keeps manual macros. |
 | `applyMealCorrection(...)` | Updates meal nutrition, note, confidence, fallback flag, and quality. |
 | `attachMealPhoto(mealID:photoID:date:)`, `mealPhotoData(for:)`, `saveMealPhoto(_:)` | Bridge meal photo attachment and storage through `MealPhotoStore`. The link goes to the meal on `date` (today when nil) and returns whether it was written (a past day's write can fail). |

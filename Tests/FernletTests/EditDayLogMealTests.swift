@@ -128,6 +128,26 @@ import FernletFoundation
         #expect(store.day.meals.map(\.id) == [source.id])
     }
 
+    /// Adjust saves to the meal's own day; a meal moved to another slot there takes that slot's
+    /// time. Today is left alone.
+    @Test func adjustSavesToTheMealsDay() throws {
+        let store = makeTestStore(date: now)
+        let recipe = stewRecipe(in: store)
+        let past = try #require(store.logRecipe(recipe, mealType: .lunch, date: pastDay))
+        let todays = try #require(store.logRecipe(recipe, mealType: .lunch))
+
+        store.updateMealCorrection(mealID: past.id, name: "Beef stew", mealType: .dinner,
+                                   macros: Macros(protein: 30, carbs: 10, fat: 12), date: pastDay)
+
+        let adjusted = try #require(store.loadDay(for: pastDay).meals.first { $0.id == past.id })
+        #expect(adjusted.name == "Beef stew")
+        #expect(adjusted.mealType == .dinner)
+        #expect(clock(adjusted.loggedAt) == (18, 30))
+        #expect(FernletDate.dayKey(for: adjusted.loggedAt) == pastDay)
+        let today = try #require(store.day.meals.first { $0.id == todays.id })
+        #expect(today.name == todays.name && today.mealType == .lunch)
+    }
+
     /// Today's photo link is the path it always was.
     @Test func todaysPhotoLinkIsUnchanged() throws {
         let store = makeTestStore(date: now)
@@ -149,9 +169,11 @@ import FernletFoundation
     @Test func editDayOpensLogMealForItsDay() throws {
         let journal = try RepoRoot.source("App/Fernlet/JournalView.swift")
         let sheet = try #require(region(journal, from: "struct DayEditSheet: View {", to: "\nprivate enum DayEditFlow"))
-        #expect(sheet.contains("MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)"))
+        #expect(sheet.contains("MealSheet(store: store, onLogged: mealReporter,"))
+        #expect(sheet.contains("seed: MealSheetSeed(description: \"\", mealType: slot), dateKey: dateKey)"),
+                "a slot button no longer opens Log meal for this day with its slot picked")
         #expect(!sheet.contains("store.addMeal("), "Edit day saves a bare meal line again")
-        #expect(sheet.contains("store.deleteMeal(meal, loggedTo: dateKey)"), "Remove no longer undoes from the edited day")
+        #expect(sheet.contains("store.deleteMeal(meal, loggedTo: dateKey)"), "the ✕ no longer removes from the edited day")
     }
 
     /// Every log call in Log meal carries the sheet's day, and a typed meal on another day always

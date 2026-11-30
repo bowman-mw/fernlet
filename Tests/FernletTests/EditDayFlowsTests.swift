@@ -1,9 +1,9 @@
 // EditDayFlowsTests.swift
 // FernletTests
 //
-// Journal's Edit day beyond its meals (owner, 2026-11-30; meals are `EditDayLogMealTests`): its Workouts
-// section opens the full Log workout sheet for the day it edits and lists the day's workouts, the ones
-// it logged with a Remove. Source-pinned, as the meal side is: SwiftUI bodies are not inspectable here,
+// Journal's Edit day beyond logging meals (owner, 2026-11-30; Log meal's day is `EditDayLogMealTests`):
+// its Meals and Workouts sections are Food's and Move's own rows for the day it edits (Adjust and ✕,
+// Edit and Remove), with a Log meal button per slot and Log workout. Source-pinned, as the meal side is: SwiftUI bodies are not inspectable here,
 // and a sheet that goes back to a bare form compiles clean. Its inline sections match their own screens:
 // the Sleep sheet's quality line, the Water sheet's step haptics, the Home care card's check-off haptics,
 // and a feeling chosen with no words says it needs some. Save confirms a changed day. The store half (`WorkoutSheet` stamping a
@@ -27,15 +27,22 @@ import Testing
         let sheet = try dayEditSheet()
         #expect(sheet.contains("WorkoutSheet(store: store, dateKey: dateKey)"))
         #expect(!sheet.contains("store.addWorkout("), "Edit day saves a bare workout of its own again")
-        #expect(sheet.contains("store.removeWorkout(id: workout.id, date: dateKey)"),
-                "Remove no longer takes the workout off the edited day")
+        #expect(sheet.contains("WorkoutRow(store: store, workout: workout, date: dateKey, onChanged: reloadLogged)"),
+                "the day's workouts are no longer Move's rows (Edit, Remove) for the edited day")
     }
 
-    /// A Remove shows only beside what this sheet logged, never beside the day's earlier rows.
-    @Test func onlyWhatTheSheetLoggedCarriesARemove() throws {
+    /// Every meal on the day can be adjusted and removed there, as on Food (owner, 2026-11-30: "you
+    /// can't change already logged food"), and each slot has its own Log meal button.
+    @Test func everyMealCanBeAdjustedAndEachSlotLogged() throws {
         let sheet = try dayEditSheet()
-        #expect(sheet.contains("isAdded: addedMealIDs.contains(meal.id)"))
-        #expect(sheet.contains("isAdded: addedWorkoutIDs.contains(workout.id)"))
+        #expect(sheet.contains("DayEditMealCard(store: store, meal: meal,"))
+        #expect(sheet.contains("onCorrect: { openFlow = .adjustMeal(meal) }"))
+        #expect(sheet.contains("MealCorrectionSheet(store: store, meal: meal, dateKey: dateKey)"))
+        #expect(sheet.contains("pendingMealRemoval = DestructiveConfirmation("), "the ✕ no longer asks first")
+        #expect(sheet.contains("slotButtons: [MealType] = [.breakfast, .lunch, .dinner, .snack]"))
+        #expect(sheet.contains("Button { openFlow = .logMeal(slot) }"))
+        let food = try RepoRoot.source("App/Fernlet/FoodView.swift")
+        #expect(food.contains("date: dayKey\n"), "Adjust no longer saves to the meal's own day")
     }
 
     /// The inline sections feel and read as their own screens do.

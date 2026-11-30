@@ -1898,6 +1898,8 @@ struct DayEditSheet: View {
     @Environment(\.openURL) private var openURL
     /// The user's term of address, which the Quiet and Tired chips agree with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
+    /// Stacks the slot buttons in one column at accessibility sizes.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var store: FernletStore
     var dateKey: String
     let initialDay: FernletDay
@@ -1908,20 +1910,16 @@ struct DayEditSheet: View {
     @State private var journalTag: FeelingTag?
     @State private var promptedReasons: Set<JournalPromptReason> = []
     @State private var journalPromptNotification: JournalPromptNotification?
-    /// The day's meals as they stand now, reloaded when Log meal closes.
+    /// The day's meals as they stand now, reloaded when a sheet over this one closes.
     @State private var dayMeals: [Meal]
-    /// The meals Log meal logged from this sheet: each carries a Remove.
-    @State private var addedMealIDs: Set<UUID> = []
-    /// The day's workouts as they stand now, reloaded when Log workout closes.
+    /// The day's workouts as they stand now, reloaded when a sheet over this one closes or a row
+    /// edits or removes its workout.
     @State private var dayWorkouts: [Workout]
-    /// The workouts Log workout logged from this sheet: each carries a Remove.
-    @State private var addedWorkoutIDs: Set<UUID> = []
-    /// The workouts on the day when Log workout opened (nil while it isn't), so the ones it logged can
-    /// be told apart: it reports nothing of its own.
-    @State private var workoutIDsBeforeLogging: Set<UUID>?
-    /// The full logging sheet open over this one, if any.
+    /// The sheet open over this one (Log meal for a slot, Adjust meal, Log workout), if any.
     @State private var openFlow: DayEditFlow?
-    /// A Remove whose past-day write failed (R7): the meal is still there, and an alert says so.
+    /// The meal ✕'s confirmation, as on Food.
+    @State private var pendingMealRemoval: DestructiveConfirmation?
+    /// A remove whose past-day write failed (R7): the meal is still there, and an alert says so.
     @State private var removeFailed = false
     @State private var bottleCount: Int
     /// Nil when the day has no sleep entry and the user hasn't chosen one — an unselected row means
@@ -2007,16 +2005,9 @@ struct DayEditSheet: View {
         // preference of the page inside the stack.
         .interactiveDismissDisabled(isDirty)
         .sheet(item: $openFlow, onDismiss: reloadLogged) { flow in
-            switch flow {
-            case .meal:
-                MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)
-                    .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
-            case .workout:
-                // Log workout announces itself as it closes ("Workout logged.").
-                WorkoutSheet(store: store, dateKey: dateKey)
-                    .fernletSheetChrome(anchor: "sheet.workout", detents: [.large])
-            }
+            flowSheet(flow)
         }
+        .destructiveConfirmation($pendingMealRemoval)
         .alert("Couldn't remove this", isPresented: $removeFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -2090,33 +2081,69 @@ struct DayEditSheet: View {
         }
     }
 
-    /// The day's meals, then "Add a meal", which opens Log meal for this day. A meal it logged
-    /// carries a Remove; the rest are the day as it was (Day detail edits nothing either).
+    /// The sheet a flow opens over this one, for this day.
+    @ViewBuilder private func flowSheet(_ flow: DayEditFlow) -> some View {
+        switch flow {
+        case .logMeal(let slot):
+            MealSheet(store: store, onLogged: mealReporter,
+                      seed: MealSheetSeed(description: "", mealType: slot), dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+        case .adjustMeal(let meal):
+            MealCorrectionSheet(store: store, meal: meal, dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.mealCorrection", detents: [.large])
+        case .logWorkout:
+            // Log workout announces itself as it closes ("Workout logged.").
+            WorkoutSheet(store: store, dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.workout", detents: [.large])
+        }
+    }
+
+    /// The day's meals as Food draws them (``DayEditMealCard``: tap to Adjust, ✕ to remove), then one
+    /// button per slot, each opening Log meal for this day with that slot picked (owner, 2026-11-30:
+    /// a day's meals logged one quick log each, never all filed under one slot).
     private var mealsField: some View {
         SheetField("Meals") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(dayMeals.prefix(Self.maxListedRows)) { meal in
-                    DayEditLoggedRow(title: meal.name, tag: Text(verbatim: meal.mealType.displayName),
-                                     isAdded: addedMealIDs.contains(meal.id)) { removeMeal(meal) }
+                    DayEditMealCard(store: store, meal: meal,
+                                    onDelete: { confirmRemoveMeal(meal) },
+                                    onCorrect: { openFlow = .adjustMeal(meal) })
                 }
-                Button { openFlow = .meal } label: {
-                    Text("Add a meal").frame(maxWidth: .infinity)
+                Text("Add a meal")
+                    .font(FernletFramedFont.field)
+                    .foregroundStyle(WorldPalette.dim)
+                    .padding(.top, dayMeals.isEmpty ? 0 : 6)
+                LazyVGrid(columns: Self.slotColumns(for: dynamicTypeSize), spacing: 8) {
+                    ForEach(Self.slotButtons, id: \.self) { slot in
+                        Button { openFlow = .logMeal(slot) } label: {
+                            Text(verbatim: slot.displayName).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .accessibilityLabel(Text("Add \(slot.displayName)"))
+                        .accessibilityInputLabels([Text(verbatim: slot.displayName), Text("Add \(slot.displayName)")])
+                        .accessibilityIdentifier("dayEdit.addMeal.\(slot.rawValue)")
+                    }
                 }
-                .buttonStyle(ActionPillButtonStyle(.secondary))
-                .accessibilityIdentifier("dayEdit.addMeal")
             }
         }
+    }
+
+    /// The four slot buttons; Pre- and Post-workout stay on Log meal's own meal type menu.
+    private static let slotButtons: [MealType] = [.breakfast, .lunch, .dinner, .snack]
+
+    /// Two columns, or one at accessibility sizes so "Breakfast" never truncates.
+    private static func slotColumns(for size: DynamicTypeSize) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 1 : 2)
     }
 
     /// Bounds the listed rows (Power of 10 rule 2); a day holds far fewer meals or workouts.
     private static let maxListedRows = 40
 
-    /// Log meal's reporter here: the meals it logged gain a Remove, land with the toast's one
-    /// haptic (`caveat` when the photo couldn't be kept), and are spoken. The app's toast overlays
-    /// the tab pages, under this sheet, so its Undo would never be seen.
+    /// Log meal's reporter here: the meals it logged land with the toast's one haptic (`caveat` when
+    /// the photo couldn't be kept) and are spoken. The app's toast overlays the tab pages, under this
+    /// sheet, so its Undo would never be seen; the new meal's ✕ is right here instead.
     private var mealReporter: MealLogReporter {
         MealLogReporter { meals, _, landedWithCaveat in
-            addedMealIDs.formUnion(meals.prefix(Self.maxListedRows).map(\.id))
             FernletFeedback.system.play(landedWithCaveat ? .caveat : .done)
             Task { @MainActor in
                 await TaskConfirmation.mealAddedToDay(count: meals.count).announceAfterSheetCloses()
@@ -2124,61 +2151,49 @@ struct DayEditSheet: View {
         }
     }
 
-    /// Re-reads the day's meals and workouts once a logging sheet has closed. The workouts Log workout
-    /// logged are the ones the day didn't have when it opened.
+    /// Re-reads the day's meals and workouts.
     private func reloadLogged() {
         let day = store.loadDay(for: dateKey)
         dayMeals = day.meals
         dayWorkouts = day.workouts
-        if let before = workoutIDsBeforeLogging {
-            addedWorkoutIDs.formUnion(Set(day.workouts.prefix(Self.maxListedRows).map(\.id)).subtracting(before))
-            workoutIDsBeforeLogging = nil
-        }
     }
 
-    /// Takes a meal this sheet added back off the day, as the toast's Undo would.
+    /// The meal ✕: the same confirmation Food asks, then the removal from this day.
+    private func confirmRemoveMeal(_ meal: Meal) {
+        pendingMealRemoval = DestructiveConfirmation(
+            title: "Remove this meal?",
+            message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
+            confirmLabel: "Remove",
+            auditEvent: "meal.deleteConfirmed",
+            perform: { removeMeal(meal) }
+        )
+    }
+
+    /// Removes a meal from this day (Food's ✕ for today, the toast Undo's day-aware path otherwise).
     private func removeMeal(_ meal: Meal) {
         guard store.deleteMeal(meal, loggedTo: dateKey) else {
             removeFailed = true
             return
         }
-        addedMealIDs.remove(meal.id)
         reloadLogged()
         TaskConfirmation.mealUndone(count: 1).announce()
     }
 
-    /// The day's workouts, then "Add a workout", which opens Log workout for this day. A workout it
-    /// logged carries a Remove.
+    /// The day's workouts as Move's day page draws them (``WorkoutRow``: Edit, and Remove with its
+    /// confirmation), then "Add a workout", which opens Log workout for this day.
     private var workoutsField: some View {
         SheetField("Workouts") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(dayWorkouts.prefix(Self.maxListedRows)) { workout in
-                    DayEditLoggedRow(title: workout.displayedName, tag: Text(verbatim: workout.type.displayName),
-                                     isAdded: addedWorkoutIDs.contains(workout.id)) { removeWorkout(workout) }
+                    WorkoutRow(store: store, workout: workout, date: dateKey, onChanged: reloadLogged)
                 }
-                Button {
-                    // Read fresh, not from the list: a Health import that landed since must not count
-                    // as one this sheet logged (it could not be removed here).
-                    workoutIDsBeforeLogging = Set(store.loadDay(for: dateKey).workouts.map(\.id))
-                    openFlow = .workout
-                } label: {
+                Button { openFlow = .logWorkout } label: {
                     Text("Add a workout").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ActionPillButtonStyle(.secondary))
                 .accessibilityIdentifier("dayEdit.addWorkout")
             }
         }
-    }
-
-    /// Takes a workout this sheet added back off the day (Health tombstone and plan undo included).
-    private func removeWorkout(_ workout: Workout) {
-        guard store.removeWorkout(id: workout.id, date: dateKey) else {
-            removeFailed = true
-            return
-        }
-        addedWorkoutIDs.remove(workout.id)
-        reloadLogged()
-        TaskConfirmation.workoutRemoved.announce()
     }
 
     /// The water-bottle stepper (0…30). World (b3-day-edit): "Water" in a framed card, the bottles on
@@ -2368,40 +2383,20 @@ struct DayEditSheet: View {
     }
 }
 
-/// The full logging sheet ``DayEditSheet`` opens over itself for its day.
-private enum DayEditFlow: String, Identifiable {
-    /// Log meal (``MealSheet``).
-    case meal
+/// The sheet ``DayEditSheet`` opens over itself for its day.
+private enum DayEditFlow: Identifiable {
+    /// Log meal (``MealSheet``) with this slot already picked.
+    case logMeal(MealType)
+    /// Adjust meal (``MealCorrectionSheet``) for one of the day's meals.
+    case adjustMeal(Meal)
     /// Log workout (``WorkoutSheet``).
-    case workout
+    case logWorkout
 
-    var id: String { rawValue }
-}
-
-/// One meal or workout already on the day ``DayEditSheet`` edits: its name and a framed tag (the
-/// meal type, the workout type). A row the sheet itself just logged also carries a Remove, the
-/// sheet's stand-in for the toast's Undo, which can't show over a sheet.
-private struct DayEditLoggedRow: View {
-    /// The logged item's own name: user data, drawn verbatim.
-    let title: String
-    let tag: Text
-    let isAdded: Bool
-    let remove: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(verbatim: title)
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(WorldPalette.bark)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            FernletTag(text: tag, fill: WorldPalette.gameCream)
-            if isAdded {
-                Button("Remove", action: remove)
-                    .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-                    .accessibilityLabel(Text("Remove \(title)"))
-                    .accessibilityInputLabels([Text("Remove"), Text("Remove \(title)")])
-            }
+    var id: String {
+        switch self {
+        case .logMeal(let slot): "logMeal.\(slot.rawValue)"
+        case .adjustMeal(let meal): "adjustMeal.\(meal.id.uuidString)"
+        case .logWorkout: "logWorkout"
         }
-        .accessibilityElement(children: .contain)
     }
 }
