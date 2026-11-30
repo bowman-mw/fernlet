@@ -104,11 +104,87 @@ final class MealResolutionService {
         // patties", which the FNDDS "hamburger, on wheat bun" entries can't match).
         let description = Self.canonicalizedQuery(rawDescription)
 
+        // The person's saved recipes are read first, by FULL name (review finding F15): all of the
+        // text before anything splits it, so "chicken and waffles" is one serving of that recipe and
+        // not one for each word. The name is read as typed first, then with its amount rewritten
+        // ("two toast" is "2 toast"), then as fully rewritten above, so a recipe called "Toast" is
+        // not lost to the toast rewrite.
+        let recipes = host.recipes
+        let spellings = recipes.isEmpty ? [] : [rawDescription, MealAmountText.canonicalized(rawDescription), description]
+        if let whole = spellings.lazy.compactMap({ SavedRecipeMatch.pick(for: $0, in: recipes) }).first,
+           let resolution = savedRecipeResolution([whole], rest: nil, description: description, type: type) {
+            return resolution
+        }
+
         // Whole-description short-circuit (research §26 item 1.12): this must run before either AI
         // or deterministic decomposition so a catalog row that confidently represents the typed
         // food and household portion is not split into fabricated ingredients.
         if let resolution = wholeDescriptionResolution(description, type: type) { return resolution }
 
+        // Then the parts: a split part, or a run of neighbouring parts, that is a saved recipe's full
+        // name logs that recipe ("chili and a salad", "chicken and waffles and a coffee"), and only
+        // the rest goes on to the catalog. One word out of a longer recipe name reads nothing, so
+        // "chicken and rice" is chicken and rice. A text the catalog reads as ONE dish stays whole.
+        if let reading = SavedRecipeMatch.reading(of: description, in: recipes),
+           !isOneCatalogDish(description),
+           let resolution = await savedRecipeResolution(reading, description: description, type: type) {
+            return resolution
+        }
+        return await catalogResolution(description, type: type)
+    }
+
+    /// The saved recipes ``SavedRecipeMatch`` read out of `description`, with what is left of the
+    /// text resolved by the catalog cascade (its probe included, so "chili and 1 cup rice" reads the
+    /// cup). Nil when a recipe cannot be built, and the text then resolves as if none were named.
+    private func savedRecipeResolution(
+        _ reading: SavedRecipeMatch.Reading, description: String, type: MealType?
+    ) async -> MealResolution? {
+        guard let remainder = reading.remainder else {
+            return savedRecipeResolution(reading.picks, rest: nil, description: description, type: type)
+        }
+        // Built once before the cascade runs, so a recipe that cannot be built costs no model call.
+        guard savedRecipeResolution(reading.picks, rest: nil, description: description, type: type) != nil else {
+            return nil
+        }
+        let probed = wholeDescriptionResolution(remainder, type: type)
+        let rest: MealResolution
+        if let probed { rest = probed } else { rest = await catalogResolution(remainder, type: type) }
+        return savedRecipeResolution(reading.picks, rest: rest, description: description, type: type)
+    }
+
+    /// One meal from the saved recipes `picks`, each at its typed servings, followed by `rest` (what
+    /// the cascade made of the remaining text). The confidence is the rest's, or high for recipes
+    /// alone: a recipe named in full is the person's own answer. A tie between recipes is carried in
+    /// `tiedRecipeNames`, which opens the review. Nil when any recipe cannot be built.
+    private func savedRecipeResolution(
+        _ picks: [SavedRecipeMatch.Pick], rest: MealResolution?, description: String, type: MealType?
+    ) -> MealResolution? {
+        let foodItems = host.foodCatalog.items(forRecipes: host.recipes)
+        let mealType = type ?? MealParser.classifyMealType(description)
+        var meals: [Meal] = []
+        for pick in picks {
+            guard let meal = MealBuilder.mealFromRecipe(
+                pick.recipe, mealType: mealType, foodItems: foodItems, servings: pick.servings
+            ) else { return nil }
+            meals.append(meal)
+        }
+        guard !meals.isEmpty else { return nil }
+        let resolution = MealResolution(
+            meals: meals + (rest?.meals ?? []),
+            createdRecipes: [],
+            confidence: rest?.confidence ?? .high,
+            isFallback: rest?.isFallback ?? false,
+            suggestedRecipe: rest?.suggestedRecipe,
+            unmatchedItems: rest?.unmatchedItems ?? [],
+            offeredRecipes: rest?.offeredRecipes ?? [],
+            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? [])
+        )
+        return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+    }
+
+    /// The cascade below the saved recipes and the whole-description probe: the normal path, then
+    /// the models for what it did not settle, then the keyword fallback.
+    private func catalogResolution(_ description: String, type: MealType?) async -> MealResolution {
         // The normal path answers first (the owner, 2026-11-30: "If it can be logged on the normal
         // path do that, if it needs more, like a from scratch recipe, then use the ai. Don't default
         // to the ai just because it's available"). It can log a description when a dish template
@@ -427,7 +503,8 @@ final class MealResolutionService {
             confidence: confidence,
             isFallback: false,
             unmatchedItems: unmatchedItems,
-            offeredRecipes: result.offeredRecipes
+            offeredRecipes: result.offeredRecipes,
+            tiedRecipeNames: result.tiedRecipeNames
         )
     }
 
@@ -645,7 +722,8 @@ final class MealResolutionService {
             isFallback: resolution.isFallback,
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
-            offeredRecipes: resolution.offeredRecipes
+            offeredRecipes: resolution.offeredRecipes,
+            tiedRecipeNames: resolution.tiedRecipeNames
         )
     }
 
@@ -782,7 +860,8 @@ final class MealResolutionService {
             isFallback: resolution.isFallback,
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
-            offeredRecipes: resolution.offeredRecipes
+            offeredRecipes: resolution.offeredRecipes,
+            tiedRecipeNames: resolution.tiedRecipeNames
         )
     }
 }

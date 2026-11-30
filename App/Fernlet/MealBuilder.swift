@@ -24,10 +24,14 @@ struct MealBuilder {
     struct PlanResult {
         let meals: [Meal]
         let offeredRecipes: [RecipeDefinition]
+        /// The saved recipes an item was logged from while another fit its name equally well
+        /// (`SavedRecipeMatch.Pick.isTied`); the resolution names them in the review.
+        var tiedRecipeNames: [String] = []
     }
 
-    /// Builds meals from a candidate-constrained selection plan: each plan item logs via the best
-    /// matching SAVED recipe when one exists, otherwise from its resolved (and relevance-filtered)
+    /// Builds meals from a candidate-constrained selection plan: each plan item logs via the SAVED
+    /// recipe it names in full (`SavedRecipeMatch`: the full name, never one word of it; review
+    /// finding F15) when one exists, otherwise from its resolved (and relevance-filtered)
     /// ingredients as the matched foods they are — and when several ingredients back one item, the
     /// recipe they make is offered alongside, for the review to save or not.
     ///
@@ -42,28 +46,30 @@ struct MealBuilder {
         foodItems: [FoodItem]
     ) -> PlanResult? {
         var offeredRecipes: [RecipeDefinition] = []
+        var tiedRecipeNames: [String] = []
         var meals: [Meal] = []
         for item in plan.items {
+            if let pick = SavedRecipeMatch.pick(for: item.name, in: recipes),
+               let meal = mealFromRecipe(pick.recipe, mealType: plan.mealType, foodItems: foodItems, servings: pick.servings) {
+                meals.append(meal)
+                if pick.isTied { tiedRecipeNames.append(pick.recipe.name) }
+                continue
+            }
             guard let result = resolvedMeal(
-                for: item, savedRecipes: recipes, candidates: candidates, foodItems: foodItems,
-                mealType: plan.mealType
+                for: item, candidates: candidates, mealType: plan.mealType
             ) else { return nil }
             meals.append(result.meal)
             if let recipe = result.offeredRecipe { offeredRecipes.append(recipe) }
         }
-        return meals.isEmpty ? nil : PlanResult(meals: meals, offeredRecipes: offeredRecipes)
+        return meals.isEmpty
+            ? nil : PlanResult(meals: meals, offeredRecipes: offeredRecipes, tiedRecipeNames: tiedRecipeNames)
     }
 
-    /// One plan item's meal: one serving of the best-matching saved recipe, else its resolved foods —
-    /// plus, when several foods back it, the recipe they make, offered and not saved.
+    /// One plan item's meal from its resolved foods — plus, when several foods back it, the recipe
+    /// they make, offered and not saved.
     private static func resolvedMeal(
-        for item: FoodSelectionMealItem, savedRecipes: [RecipeDefinition], candidates: [FoodSelectionCandidate],
-        foodItems: [FoodItem], mealType: MealType
+        for item: FoodSelectionMealItem, candidates: [FoodSelectionCandidate], mealType: MealType
     ) -> (meal: Meal, offeredRecipe: RecipeDefinition?)? {
-        if let recipe = bestRecipeMatch(for: item.name, in: savedRecipes),
-           let meal = mealFromRecipe(recipe, mealType: mealType, foodItems: foodItems) {
-            return (meal, nil)
-        }
         let relevant = item.ingredients.filter { ingredient in
             guard let food = candidates.first(where: { $0.id == ingredient.candidateId })?.foodItem else { return false }
             return isRelevant(foodItem: food, to: item.name)
@@ -86,16 +92,18 @@ struct MealBuilder {
         return (meal, recipe)
     }
 
-    /// One logged serving of `recipe`: component snapshots scaled to 1/servings, with macro and
-    /// micronutrient totals summed from them and the log source derived truthfully from the recipe's
-    /// provenance.
+    /// `servings` logged servings of `recipe` (one unless the person typed a count): component
+    /// snapshots scaled to servings/yield, with macro and micronutrient totals summed from them and
+    /// the log source derived truthfully from the recipe's provenance.
     static func mealFromRecipe(
         _ recipe: RecipeDefinition,
         mealType: MealType,
-        foodItems: [FoodItem]
+        foodItems: [FoodItem],
+        servings: Double = 1
     ) -> Meal? {
         let divisor = max(recipe.servings, 1)
-        guard let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: divisor),
+        guard servings.isFinite, servings > 0,
+              let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: divisor, servings: servings),
               components.isEmpty == false else { return nil }
         let componentTotals = totals(for: components)
         let perServing = Macros(
@@ -260,18 +268,20 @@ struct MealBuilder {
         return snapshots
     }
 
-    /// Component snapshots for one serving of a recipe: each ingredient resolved against `foodItems`
-    /// and scaled down by `divisor` (the recipe yield). Any unresolvable ingredient rejects the meal.
+    /// Component snapshots for `servings` servings of a recipe: each ingredient resolved against
+    /// `foodItems` and scaled by `servings` over `divisor` (the recipe yield). Any unresolvable
+    /// ingredient rejects the meal.
     private static func componentSnapshots(
         for recipe: RecipeDefinition,
         foodItems: [FoodItem],
-        divisor: Int
+        divisor: Int,
+        servings: Double = 1
     ) -> [MealComponentSnapshot]? {
         var snapshots: [MealComponentSnapshot] = []
         for ingredient in recipe.ingredients {
             guard let foodItem = foodItems.first(where: { $0.id == ingredient.foodItemId }),
                   let conversion = ingredient.servingConversion(using: foodItem) else { return nil }
-            let scale = 1 / Double(max(divisor, 1))
+            let scale = servings / Double(max(divisor, 1))
             snapshots.append(MealComponentSnapshot(
                 foodItemId: foodItem.id,
                 name: foodItem.name,
@@ -298,42 +308,6 @@ struct MealBuilder {
             return Micronutrients()
         }
         return totals(for: components).micronutrients
-    }
-
-    /// The saved recipe that best matches a plan item's name, by exact normalized match (1000),
-    /// token-subset match (700), or near-total token overlap — most recently updated wins ties.
-    /// Returns `nil` for names too short or too dissimilar to bind safely.
-    private static func bestRecipeMatch(for itemName: String, in recipes: [RecipeDefinition]) -> RecipeDefinition? {
-        let normalizedItem = FoodItemSearch.normalized(itemName)
-        guard normalizedItem.count >= 3 else { return nil }
-        let itemTokens = meaningfulRecipeTokens(in: normalizedItem)
-        return recipes
-            .map { recipe -> (recipe: RecipeDefinition, score: Int)? in
-                let normalizedRecipe = FoodItemSearch.normalized(recipe.name)
-                if normalizedRecipe == normalizedItem { return (recipe, 1_000) }
-                let recipeTokens = meaningfulRecipeTokens(in: normalizedRecipe)
-                if !itemTokens.isEmpty, !recipeTokens.isEmpty,
-                    itemTokens.isSubset(of: recipeTokens) || recipeTokens.isSubset(of: itemTokens) {
-                    return (recipe, 700)
-                }
-                guard itemTokens.isEmpty == false, recipeTokens.isEmpty == false else { return nil }
-                let overlap = itemTokens.intersection(recipeTokens).count
-                guard overlap >= max(1, min(itemTokens.count, recipeTokens.count) - 1) else { return nil }
-                return (recipe, overlap * 100)
-            }
-            .compactMap { $0 }
-            .sorted { first, second in
-                if first.score != second.score { return first.score > second.score }
-                return first.recipe.updatedAt > second.recipe.updatedAt
-            }
-            .first?.recipe
-    }
-
-    /// Tokens worth matching on: length ≥ 3 and non-numeric, so "2" and "of" never drive a bind.
-    private static func meaningfulRecipeTokens(in normalizedText: String) -> Set<String> {
-        Set(normalizedText.split(separator: " ").map(String.init).filter {
-            $0.count >= 3 && Double($0) == nil
-        })
     }
 
     /// Whether a candidate food plausibly belongs to the named item — token overlap against the

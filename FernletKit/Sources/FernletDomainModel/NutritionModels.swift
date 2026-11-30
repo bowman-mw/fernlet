@@ -687,7 +687,8 @@ public nonisolated struct MealResolution {
         isFallback: Bool,
         suggestedRecipe: RecipeDefinition? = nil,
         unmatchedItems: [String] = [],
-        offeredRecipes: [RecipeDefinition] = []
+        offeredRecipes: [RecipeDefinition] = [],
+        tiedRecipeNames: [String] = []
     ) {
         self.meals = meals
         self.createdRecipes = createdRecipes
@@ -696,6 +697,7 @@ public nonisolated struct MealResolution {
         self.suggestedRecipe = suggestedRecipe
         self.unmatchedItems = unmatchedItems
         self.offeredRecipes = offeredRecipes
+        self.tiedRecipeNames = tiedRecipeNames
     }
     public var meals: [Meal]
     /// Recipes the person confirmed in the pre-log review, which `commitResolution` mints into the
@@ -716,13 +718,21 @@ public nonisolated struct MealResolution {
     /// pre-log review beside ``suggestedRecipe`` and never minted on their own: a resolution that
     /// auto-commits (no review) adds no recipe, and the meal is logged as the matched foods it is.
     public var offeredRecipes: [RecipeDefinition] = []
+    /// The saved recipes this meal was logged from although another recipe fit the typed words
+    /// equally well (`SavedRecipeMatch.Pick.isTied`): the most recently edited one was taken. Named
+    /// in the pre-log review, which a tie always opens (food search review 2026-11-29, F15).
+    public var tiedRecipeNames: [String] = []
 
     /// Whether the quick-log flow must pause on the "Check this meal" sheet instead of committing.
     ///
     /// Coverage counts as much as confidence: a plan that bound one of two typed items produces a
     /// meal that LOOKS certain (one real catalog match, `.high`) while silently dropping food, so
     /// any unmatched item forces the review — see ``unmatchedItems``.
-    public var needsReview: Bool { confidence.needsReview || isFallback || !unmatchedItems.isEmpty }
+    ///
+    /// So does a tie between saved recipes (``tiedRecipeNames``): the text did not choose one.
+    public var needsReview: Bool {
+        confidence.needsReview || isFallback || !unmatchedItems.isEmpty || !tiedRecipeNames.isEmpty
+    }
 }
 
 /// Protein/carb/fat grams; `calories` derives via the 4/4/9 kcal-per-gram rule.

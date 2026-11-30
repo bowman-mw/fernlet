@@ -1388,6 +1388,16 @@ struct LocalizationBoundaryTests {
         #expect(FoodPlainness.analogWords == ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"])
     }
 
+    /// The English words `SavedRecipeMatch` reads around a saved recipe's name (food search review
+    /// 2026-11-29, F15): the ones set aside when two names are compared, and the ones that mean a
+    /// serving. Typed-text matching inputs; the language packs add their own joiners.
+    @Test func frozenSavedRecipeWords() {
+        #expect(SavedRecipeMatch.ignoredWords == ["and", "with", "or", "plus", "a", "an", "the", "some", "of"])
+        #expect(SavedRecipeMatch.servingWords == [
+            "serving", "servings", "portion", "portions", "helping", "helpings", "bowl", "bowls", "plate", "plates"
+        ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")
+    }
+
     /// The one spelling pair food search bridges (food search review 2026-11-29, F9): a typed "yoghurt"
     /// searches the catalog's "yogurt", and "yogurt" still reaches the few labels that say "Yoghurt".
     @Test func frozenFoodSpellings() {

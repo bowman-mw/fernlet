@@ -54,6 +54,34 @@ struct MealBuilderTests {
         #expect(meal.source == MealLogSource.manual)
     }
 
+    /// A plan item reads a saved recipe by its FULL name only (review finding F15): one word of the
+    /// name ("turkey") logged the whole recipe, and a count in front was ignored.
+    @Test func planItemNeedsTheRecipesFullNameAndKeepsItsCount() throws {
+        let turkey = foodItem(name: "Turkey", source: .manual, macros: Macros(protein: 24, carbs: 0, fat: 2))
+        let bread = foodItem(name: "Bread", source: .manual, macros: Macros(protein: 4, carbs: 22, fat: 1))
+        let recipe = recipe(
+            name: "Turkey Sandwich",
+            ingredients: [
+                RecipeIngredient(foodItemId: turkey.id, quantity: 1, unit: RecipeUnit.serving.rawValue),
+                RecipeIngredient(foodItemId: bread.id, quantity: 1, unit: RecipeUnit.serving.rawValue)
+            ]
+        )
+        func meals(_ item: String) -> MealBuilder.PlanResult? {
+            MealBuilder.meals(
+                from: FoodSelectionPlan(
+                    mealName: "Lunch", mealType: .lunch, items: [FoodSelectionMealItem(name: item, ingredients: [])]
+                ),
+                candidates: [], recipes: [recipe], foodItems: [turkey, bread]
+            )
+        }
+        #expect(meals("turkey") == nil, "one word of the name is not the recipe; with no food bound, nothing is built")
+        #expect(meals("sandwich") == nil)
+        let two = try #require(meals("2 turkey sandwiches")?.meals.first)
+        #expect(two.mealSource == .recipe)
+        #expect(two.macros == Macros(protein: 56, carbs: 44, fat: 6))
+        #expect(two.componentSnapshots.map(\.quantity) == [2, 2])
+    }
+
     /// Several foods backing one item log as the matched foods they are and OFFER the recipe they make;
     /// nothing claims a recipe the person never saved (bug confirmation 2026-10-15, food-ai §4 — this
     /// cell pinned `.recipe` and a created recipe until 2026-10-16).

@@ -31273,6 +31273,22 @@
         }
       }
     },
+    "More than one recipe fits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de una receta coincide"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de una receta coincide"
+          }
+        }
+      }
+    },
     "Move" : {
       "localizations" : {
         "es" : {
@@ -52210,6 +52226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto ajusta las sugerencias sin atarte a reglas."
+          }
+        }
+      }
+    },
+    "This uses %@, the one you edited most recently. To log a different one, discard this and log it from your recipe book." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
           }
         }
       }

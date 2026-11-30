@@ -5568,6 +5568,9 @@ struct MealReviewSheet: View {
     /// Named on screen so a dropped ingredient is visible before the meal is logged, not discovered
     /// afterwards by reading the row.
     private let unmatchedItems: [String]
+    /// The saved recipes taken although another fit the typed words equally well
+    /// (`MealResolution.tiedRecipeNames`), named on screen so the pick is not silent.
+    private let tiedRecipeNames: [String]
     @State private var meals: [EditableReviewMeal]
     /// One-shot guard so a fast double-tap on "Log meal" can't fire onConfirm twice — which would
     /// append the same meal id twice and double its macros.
@@ -5588,6 +5591,7 @@ struct MealReviewSheet: View {
         self.store = store
         self.confidence = resolution.confidence
         self.unmatchedItems = resolution.unmatchedItems
+        self.tiedRecipeNames = resolution.tiedRecipeNames
         self.onConfirm = onConfirm
         self.onDiscard = onDiscard
         _meals = State(initialValue: resolution.meals.map(EditableReviewMeal.init(base:)))
@@ -5610,6 +5614,7 @@ struct MealReviewSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     noteLine
                     unmatchedItemsCard
+                    tiedRecipesCard
                     ForEach($meals) { $meal in
                         reviewedMealFields($meal)
                     }
@@ -5800,6 +5805,29 @@ struct MealReviewSheet: View {
             .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
             .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
             .accessibilityIdentifier("mealReview.unmatchedItems")
+        }
+    }
+
+    /// Says which saved recipe was taken when more than one fit what was typed (review finding F15):
+    /// the most recently edited one, named, so the person can discard and pick the other from the
+    /// recipe book. In the same warning card as "Couldn't find".
+    @ViewBuilder private var tiedRecipesCard: some View {
+        if !tiedRecipeNames.isEmpty {
+            let shape = RoundedRectangle(cornerRadius: 10)
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("More than one recipe fits")
+                ForEach(tiedRecipeNames, id: \.self) { name in
+                    Text("This uses \(name), the one you edited most recently. To log a different one, discard this and log it from your recipe book.")
+                        .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
+                        .foregroundStyle(look?.text ?? Color.slate)
+                        .fernletWrappingText()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
+            .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
+            .accessibilityIdentifier("mealReview.tiedRecipes")
         }
     }
 
