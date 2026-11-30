@@ -1,5 +1,6 @@
 import FernletUI
 import SwiftUI
+import WorldMapStore
 
 /// The plate that names the map's state, under the status plate (the design kit's `.ntc`: paper in a
 /// 3-pt ink frame, a small pixel sprite, a bold line and a line under it): first day, loading, offline,
@@ -10,6 +11,9 @@ import SwiftUI
 /// reading order after the status plate.
 struct WorldMapNotice: View {
     let kind: WorldMapNoticeKind
+    /// What the person said the drive is (owner, 2026-11-30): the car's plate then reads "On a train", "On a bus" or
+    /// "On a boat".
+    var rideLabel: WornRideLabel? = nil
     /// "Use precise" on the approximate plate.
     var onUsePrecise: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -92,7 +96,7 @@ struct WorldMapNotice: View {
 
     private var title: LocalizedStringResource {
         switch kind {
-        case .ridingAlong: WorldNoticeCopy.ridingAlong
+        case .ridingAlong: rideLabel.map(WorldDriveCopy.onA) ?? WorldNoticeCopy.ridingAlong
         case .ridingAlongBike: WorldNoticeCopy.ridingAlongBike
         case .offline: WorldNoticeCopy.offline
         case .approximate: WorldNoticeCopy.approximate
@@ -103,7 +107,8 @@ struct WorldMapNotice: View {
 
     private var detail: LocalizedStringResource? {
         switch kind {
-        case .ridingAlong, .ridingAlongBike: WorldNoticeCopy.ridingAlongDetail
+        case .ridingAlong: WorldNoticeCopy.ridingAlongCarDetail
+        case .ridingAlongBike: WorldNoticeCopy.ridingAlongDetail
         case .offline: WorldNoticeCopy.offlineDetail
         case .approximate: WorldNoticeCopy.approximateDetail
         case .loading: nil
@@ -220,6 +225,10 @@ nonisolated enum WorldNoticeCopy {
     static let ridingAlongDetail = LocalizedStringResource("worldNotice.ridingAlong.detail",
                                                            defaultValue: "Quick starts and banners pause until you're on foot.",
                                                            comment: "World Home notice under 'Riding along': the blue button and banners wait until the person is walking again")
+    /// The car's line since the blue button came back on a drive (owner, 2026-11-30); the bike keeps the line above.
+    static let ridingAlongCarDetail = LocalizedStringResource("worldNotice.ridingAlong.car.detail",
+                                                              defaultValue: "Banners wait until you're on foot. The blue button can end the ride.",
+                                                              comment: "World Home notice under 'Riding along' in a car or bus: banners wait until the person walks again; the blue quick-start button offers End ride (Spanish: Los avisos esperan a que vayas a pie. El botón azul puede terminar el viaje.)")
     static let ridingAlongBike = LocalizedStringResource("worldNotice.ridingAlong.bike", defaultValue: "Riding along",
                                                          comment: "World Home notice while Fernlet sees the person riding a bike (its own key: the Spanish names the bike where the car's names the car)")
     static let ridingAlongBikeSpoken = LocalizedStringResource("worldNotice.ridingAlong.bike.spoken", defaultValue: "Riding along on your bike",

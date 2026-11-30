@@ -40,8 +40,13 @@ extension FernletStore {
     /// A reading for the fog: lifted, and saved at once when it arrived while the app isn't active (W-09 B2).
     /// While driving the drive's lane lifts, 25 m either side of the road and joined (round 7, `nf-car`; owner 2026-10-30).
     func liftWorldFog(_ fix: WorldFix) {
-        worldFog.handle(fix, saveNow: UIApplication.shared.applicationState != .active,
-                        thinLine: worldLocation.rides.isDriving)
+        let rides = worldLocation.rides
+        worldFog.handle(fix, saveNow: UIApplication.shared.applicationState != .active, thinLine: rides.isDriving)
+        // A labelled ride an earlier launch checkpointed (owner, 2026-11-30): the drive under way takes its label back,
+        // so the plate and card say it and the car book still learns nothing from it.
+        if !duressSessionActive, rides.isDriving, rides.driveLabel == nil, let restored = worldFog.rideLabel {
+            rides.label(restored)
+        }
     }
 
     /// Arms background mapping when the person turned it on and Always is allowed, or turns it off; car and bike

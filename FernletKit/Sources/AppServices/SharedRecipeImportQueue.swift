@@ -6,21 +6,11 @@ import AIProviders
 /// One queued recipe-URL import: the shared URL plus its retry bookkeeping (attempt count, last
 /// error, budget-deferral day).
 ///
-/// Written to the App-Group JSON file by the `FernletShareExtension` (which only ever sets `id`,
-/// `urlString`, and `queuedAt`) and mutated by the app-side drain through ``SharedRecipeImportQueue``.
-/// All optional fields must stay optional so extension-written records keep decoding.
-///
-/// **DELIBERATE TWIN — keep in sync with `SharedRecipeImportRecord` in
-/// `FernletShareExtension/SharedRecipeImportQueueWriter.swift`.** The share extension links NO
-/// FernletKit products (that is what keeps a share-sheet launch cheap), so it cannot import this
-/// type and hand-copies it instead. The copy is not a read-only view of the schema: every enqueue
-/// decodes the whole queue file and rewrites it with the extension's type, so a field declared HERE
-/// and missing THERE is silently stripped from every already-queued record on the next share.
-/// `budgetDeferredDayKey` was exactly that bug — one share wiped the deferral stamps and the drain
-/// re-fetched budget-deferred pages the same day.
-///
-/// - Important: Add any new field to BOTH definitions in the same commit.
-///   `FernletTests/SharedRecipeImportQueueMirrorTests` reads both source files and fails on drift.
+/// Written by the app (a pasted link deferred to tomorrow, ``SharedRecipeImportQueue/enqueueBudgetDeferred(_:now:dayKey:)``)
+/// and, before 2026-11-30, by `FernletShareExtension`, which only ever set `id`, `urlString` and
+/// `queuedAt`. Since then the extension leaves its shares in ``SharedRecipeInbox`` instead and no
+/// longer touches this file, so this type has no hand-copied twin any more. All optional fields must
+/// stay optional so records an older extension build left behind keep decoding.
 public struct SharedRecipeImportRecord: Codable, Identifiable, Equatable {
     public var id: UUID
     public var urlString: String
@@ -58,13 +48,15 @@ public struct SharedRecipeImportRecord: Codable, Identifiable, Equatable {
     }
 }
 
-/// The App-Group file queue that carries recipe URLs from the share extension into the app.
+/// The App-Group file queue of recipe links waiting to be imported: a pasted link put off until
+/// tomorrow, and links an older build's share extension left behind.
 ///
 /// Persistence is a single JSON array of ``SharedRecipeImportRecord`` at
 /// `SharedRecipeImports/PendingRecipeURLs.json` inside the `group.MBO.Fernlet` container (falling
 /// back to Application Support, then tmp, when the group container is unavailable — e.g. unit
-/// tests). Every read and write goes through `NSFileCoordinator`, because two processes touch the
-/// file: `ShareViewController` appends via its own writer while the app may be draining. Writes are
+/// tests). Every read and write goes through `NSFileCoordinator`: until 2026-11-30 the share
+/// extension appended to this file from its own process while the app might be draining, and an
+/// older extension build can still be installed beside a newer app mid-update. Writes are
 /// atomic with `completeFileProtectionUntilFirstUserAuthentication` (ISO-8601 dates, sorted keys).
 ///
 /// The app-side consumer is `FernletStore.processSharedRecipeImportQueue()`, run on launch and on
@@ -79,15 +71,10 @@ public struct SharedRecipeImportRecord: Codable, Identifiable, Equatable {
 /// write, and a corrupt file silently aborts mutations (but not ``clear()``) to avoid destroying
 /// records it cannot parse.
 ///
-/// **DELIBERATE TWIN — keep in sync with `SharedRecipeImportQueueWriter` in
-/// `FernletShareExtension/SharedRecipeImportQueueWriter.swift`.** That type is the write half of
-/// the same file protocol, hand-copied because the extension links no FernletKit products. Four
-/// things must match on both sides or the hand-off breaks silently rather than loudly: the file
-/// path, the container fallback chain (App Group → Application Support → tmp — diverge and the two
-/// processes end up on different files), the JSON coder configuration, and the `NSFileCoordinator`
-/// coordination (without it a share racing a drain is last-writer-wins). The one intentional
-/// difference is the corrupt-file policy: this side aborts a mutation to preserve records it cannot
-/// parse; the extension replaces the file rather than failing the user's share.
+/// **No twin any more.** `FernletShareExtension` held a hand-copied write half of this file protocol
+/// (`SharedRecipeImportQueueWriter`) until 2026-11-30, when shares moved to ``SharedRecipeInbox``,
+/// one file per share, which is the pair that must now stay in step
+/// (`FernletTests/SharedRecipeInboxMirrorTests`).
 public struct SharedRecipeImportQueue {
     static let appGroupIdentifier = "group.MBO.Fernlet"
 
@@ -95,28 +82,16 @@ public struct SharedRecipeImportQueue {
     /// input enters (``records()`` and the read half of `modifyRecords`). The file is written by a
     /// SEPARATE process (the share extension) and can be refilled while the app is backgrounded, so
     /// without this the drain's work — one web fetch per record — is unbounded.
-    ///
-    /// **Twin note (byte format):** this must equal `SharedRecipeImportQueueWriter.maxQueuedRecords`
-    /// in `App/FernletShareExtension/SharedRecipeImportQueueWriter.swift`, and evict the same END.
-    /// The extension trims OLDEST-out so the share the user just made always survives; the app
-    /// reading a different number — or keeping the opposite end — would drop rows the extension kept
-    /// and drain rows the extension considered evicted. `SharedRecipeImportQueueMirrorTests` pins
-    /// both halves.
+    /// Oldest-out, so the newest link always survives.
     public static let maxQueuedImports = 100
 
     /// R3 (byte half): the largest `urlString` the drain will act on, in UTF-8 bytes. A record over
     /// this is dropped on the first drain, not retried — it can only come from a build that predates
     /// the extension-side guard, or from an app/extension version skew mid-update.
-    ///
-    /// **Twin note:** must equal `SharedRecipeImportQueueWriter.maxURLByteCount` in
-    /// `App/FernletShareExtension/SharedRecipeImportQueueWriter.swift` — a smaller value here
-    /// silently deletes rows the extension considers valid. `SharedRecipeImportQueueMirrorTests`
-    /// pins the two literals together.
     public static let maxURLByteCount = 2048
 
     /// R2: the named retry cap a record self-destructs at, so a permanently broken page cannot
-    /// retry forever. **Twin note:** the extension never writes `attemptCount`, so this constant is
-    /// app-side only.
+    /// retry forever.
     public static let maxImportAttempts = 5
 
     /// This module's unified-log sink. `AppServices` deliberately declares no `FernletFoundation`
@@ -133,6 +108,15 @@ public struct SharedRecipeImportQueue {
         self.fileURL = fileURL ?? Self.defaultFileURL(fileManager: fileManager)
         self.encoder = Self.makeEncoder()
         self.decoder = Self.makeDecoder()
+    }
+
+    /// The share-extension inbox that sits beside this queue's file (`…/SharedRecipeImports/Inbox`):
+    /// one record per thing shared to Fernlet, waiting for its recipe review. Derived from this
+    /// queue's own location so a store built on a test directory keeps its inbox there too.
+    public var sharedInbox: SharedRecipeInbox {
+        SharedRecipeInbox(
+            fileManager: fileManager,
+            directory: fileURL.deletingLastPathComponent().appendingPathComponent("Inbox", isDirectory: true))
     }
 
     /// The current queue contents under a coordinated read, capped at ``maxQueuedImports``

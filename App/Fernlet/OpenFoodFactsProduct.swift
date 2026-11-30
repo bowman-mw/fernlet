@@ -184,6 +184,11 @@ nonisolated struct OpenFoodFactsProduct: Equatable, Sendable {
     /// Carbohydrate grams on ``basis`` — OFF's `carbohydrates-total` (the US convention Fernlet's
     /// catalog follows) when present, else its `carbohydrates`.
     let carbs: Double?
+    /// Whether ``carbs`` came from OFF's plain `carbohydrates`, which is the label's own figure: a
+    /// European label's leaves fibre out, a US one's includes it, and the record does not say
+    /// which. The review gate then checks the record under both conventions
+    /// (`NutritionFacts.carbsMayExcludeFiber`). `false` when OFF supplied `carbohydrates-total`.
+    let carbsMayExcludeFiber: Bool
     /// Fat grams on ``basis``.
     let fat: Double?
     /// Trans fat grams — read only so the fat-fraction plausibility rule can see it (Fernlet's
@@ -320,6 +325,8 @@ nonisolated enum OpenFoodFactsProductParser {
         let hasNoNutrition = (product["no_nutrition_data"] as? String)?.lowercased() == "on"
         let basis = hasNoNutrition ? nil : self.basis(product: product, nutriments: nutriments)
         let reader = OpenFoodFactsNutrientReader(nutriments: nutriments, basis: basis)
+        let totalCarbs = reader.macro("carbohydrates-total", unknownServingCeiling: unknownServingCarbCeiling)
+        let labelCarbs = reader.macro("carbohydrates", unknownServingCeiling: unknownServingCarbCeiling)
         return OpenFoodFactsProduct(
             barcode: barcode,
             productName: cleanedText(product["product_name"], maxLength: maxNameLength),
@@ -327,8 +334,8 @@ nonisolated enum OpenFoodFactsProductParser {
             basis: reader.basis,
             calories: reader.calories,
             protein: reader.macro("proteins", unknownServingCeiling: unknownServingProteinCeiling),
-            carbs: reader.macro("carbohydrates-total", unknownServingCeiling: unknownServingCarbCeiling)
-                ?? reader.macro("carbohydrates", unknownServingCeiling: unknownServingCarbCeiling),
+            carbs: totalCarbs ?? labelCarbs,
+            carbsMayExcludeFiber: totalCarbs == nil && labelCarbs != nil,
             fat: reader.macro("fat", unknownServingCeiling: unknownServingFatCeiling),
             transFat: reader.grams("trans-fat"),
             micronutrients: reader.micronutrients
@@ -526,7 +533,8 @@ nonisolated extension OpenFoodFactsProduct {
             riboflavin: micros.riboflavin, niacin: micros.niacin, folate: micros.folate,
             calcium: micros.calcium, iron: micros.iron, magnesium: micros.magnesium,
             phosphorus: micros.phosphorus, potassium: micros.potassium, sodium: micros.sodium,
-            zinc: micros.zinc, omega3: micros.omega3
+            zinc: micros.zinc, omega3: micros.omega3,
+            carbsMayExcludeFiber: carbsMayExcludeFiber
         )
     }
 }

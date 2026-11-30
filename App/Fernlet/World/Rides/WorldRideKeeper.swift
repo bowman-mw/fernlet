@@ -27,6 +27,9 @@ final class WorldRideKeeper {
     private(set) var mode: WorldRideMode = .onFoot
     /// The bike ride just logged, for Home's note; nil once the note has gone.
     var loggedRide: WorldLoggedRide?
+    /// What the person said the drive under way really is on the blue button (owner, 2026-11-30): Home's plate and
+    /// card read it. Nil for a car, and cleared when a drive starts or ends.
+    private(set) var driveLabel: WornRideLabel?
 
     /// Whether the person is driving now (riding along).
     var isDriving: Bool {
@@ -141,6 +144,18 @@ final class WorldRideKeeper {
         watch.hint(until: date)
     }
 
+    /// "Train, bus or boat?" on the blue button (owner, 2026-11-30): what the drive under way really is, nil for a car
+    /// again. Nothing on foot or on a bike.
+    func label(_ label: WornRideLabel?) {
+        guard isDriving else { return }
+        driveLabel = label
+    }
+
+    /// End ride on the blue button (owner, 2026-11-30): the drive ends at `date`, whatever the readings say.
+    func endByHand(at date: Date) {
+        apply(watch.endByHand(at: date))
+    }
+
     /// Driving Focus turned off, or the End a drive action ran, at `date`: a quiet drive ends there.
     func endHint(at date: Date) {
         apply(watch.endHint(at: date))
@@ -185,8 +200,10 @@ final class WorldRideKeeper {
         for event in events.prefix(Self.maxEvents) {
             switch event {
             case .driveStarted:
+                driveLabel = nil
                 onDrivingChanged?(true)
             case .driveEnded:
+                driveLabel = nil
                 onDrivingChanged?(false)
             case .rideStarted:
                 break

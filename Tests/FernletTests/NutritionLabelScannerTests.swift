@@ -281,6 +281,45 @@ struct NutritionLabelScannerTests {
         #expect(perServing.calories == 110)
         #expect(asPrepared.calories == 190)
     }
+
+    /// A US panel prints "Sugar Alcohol" as its own row under Total Carbohydrate, after the sugars
+    /// rows. "sugar" is one edit from the `sugars` label, so the row used to overwrite the sugars
+    /// the panel really declared with its polyol grams.
+    @Test func sugarAlcoholRowsNeverLandInSugars() {
+        let panel = [
+            "Calories 100",
+            "Total Carbohydrate 20g",
+            "Dietary Fiber 3g",
+            "Total Sugars 2g",
+            "Includes 1g Added Sugars",
+            "Sugar Alcohol 5g",
+            "Protein 3g"
+        ]
+        let result = NutritionLabelScanner.parse(lines: panel)
+        #expect(result.sugar == 2.0, "the sugar alcohol row replaced the declared sugars")
+        #expect(result.addedSugar == 1.0)
+        #expect(result.carbs == 20)
+        #expect(result.protein == 3)
+
+        // OCR split the row from its value: the bare label used to blank the sugars already read.
+        let split = NutritionLabelScanner.parse(lines: ["Total Sugars 2g", "Sugar Alcohol", "5g"])
+        #expect(split.sugar == 2.0, "a bare sugar alcohol label cleared the declared sugars")
+
+        // Alone, the row is no sugars claim at all: absent stays absent.
+        for row in [
+            "Sugar Alcohol 5g", "Sugar Alcohols 18g", "Sugar Alc. 5g", "Sugar-Alcohol 5g",
+            "Sugar Aicohol 5g", "Sugar Alcohols / Polyalcools 5 g", "Includes 5g Sugar Alcohol"
+        ] {
+            #expect(NutritionLabelScanner.parse(lines: [row]).sugar == nil, "\(row) read as sugars")
+        }
+        // A European panel's polyol row never matched, and still does not.
+        #expect(NutritionLabelScanner.parse(lines: ["of which polyols 5 g"]).sugar == nil)
+
+        // The sugars rows themselves are untouched, including when OCR joins the two rows.
+        #expect(NutritionLabelScanner.parse(lines: ["Sugars 12g"]).sugar == 12.0)
+        #expect(NutritionLabelScanner.parse(lines: ["Sugar 12g"]).sugar == 12.0)
+        #expect(NutritionLabelScanner.parse(lines: ["Total Sugars 2g Sugar Alcohol 5g"]).sugar == 2.0)
+    }
 }
 
 /// The fix-1.14 gate as it sees an OCR result: absent stays absent all the way from the scanner's

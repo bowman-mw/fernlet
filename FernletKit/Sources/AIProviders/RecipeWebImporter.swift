@@ -337,7 +337,7 @@ public enum RecipeWebImporter {
     /// Everything *else* here is this importer's own policy and deliberately differs from the product
     /// importer's: an honest `Fernlet/1.0` User-Agent (not a Safari spoof), a `mimeType`-prefix content
     /// check (not a header-substring one), and truncation rather than failure at the size cap.
-    private static func fetchHTML(from url: URL) async throws -> String {
+    static func fetchHTML(from url: URL) async throws -> String {
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
         request.setValue("Fernlet/1.0", forHTTPHeaderField: "User-Agent")
@@ -950,7 +950,7 @@ public enum RecipeWebImporter {
         )
     }
 
-    nonisolated private static func nutritionDictionary(from value: Any?) -> [String: Any]? {
+    nonisolated static func nutritionDictionary(from value: Any?) -> [String: Any]? {
         if let dictionary = value as? [String: Any] { return dictionary }
         if let array = value as? [Any] {
             return array.compactMap { $0 as? [String: Any] }.first
@@ -972,7 +972,7 @@ public enum RecipeWebImporter {
     ///
     /// R5: a long digit run parses to `+infinity` and a 27-digit one to ~1e27; both would trap in
     /// `Int(_:)` one line later. One guard covers every branch, so no shape can slip past it.
-    nonisolated private static func nutritionDoubleValue(_ value: Any?) -> Double? {
+    nonisolated static func nutritionDoubleValue(_ value: Any?) -> Double? {
         guard let raw = rawNutritionDouble(value), raw.isFinite, raw >= 0 else { return nil }
         return raw
     }
@@ -1316,7 +1316,7 @@ public enum RecipeWebImporter {
         return prefix + "…"
     }
 
-    nonisolated private static func stringValue(_ value: Any?) -> String? {
+    nonisolated static func stringValue(_ value: Any?) -> String? {
         if let string = value as? String {
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : trimmed
@@ -1324,7 +1324,7 @@ public enum RecipeWebImporter {
         return nil
     }
 
-    private static func stringArrayValue(_ value: Any?) -> [String] {
+    nonisolated static func stringArrayValue(_ value: Any?) -> [String] {
         if let strings = value as? [String] {
             return strings
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -1462,7 +1462,7 @@ public enum RecipeWebImporter {
     /// blob looks like after decoding), so `WebScrapingKit` takes it as a required parameter rather
     /// than guessing. Kept as a one-line shim so this file states its policy in exactly one place.
     /// `nonisolated` (pure) so the nonisolated image-extraction helpers can apply the same policy.
-    nonisolated private static func htmlDecoded(_ text: String) -> String {
+    nonisolated static func htmlDecoded(_ text: String) -> String {
         HTMLScraper.htmlDecoded(text, decodingNumericEntities: true)
     }
 }

@@ -35,6 +35,10 @@ nonisolated struct WorldFix: Equatable, Sendable {
     /// Whether the reading is inside an airport's grounds, not flying (the flight gate's current airport): there only
     /// walking lifts the fog (owner 2026-11-02, decided 2026-11-13), so the plane train clears no concourse.
     var atAirport = false
+    /// What the person said the drive under way is on the blue button (owner, 2026-11-30); nil for a car, unsaid, or
+    /// on foot. Each drive reading carries it, so a ride the fog keeper starts again mid-drive (a long gap, an airport
+    /// station) keeps it.
+    var rideLabel: WornRideLabel? = nil
     /// The reading's altitude above sea level and its accuracy, in metres; nil when CoreLocation gave none (the
     /// flight gate tells a climb-out from a train leaving an airport's station by it).
     var altitude: Double? = nil
@@ -386,7 +390,7 @@ final class WorldLocationSource: NSObject {
             return
         }
         switch rides.lastDriveEnd {
-        case .onFoot, .parked: hotelOffers.driveEnded(at: latest?.point)
+        case .onFoot, .parked, .byHand: hotelOffers.driveEnded(at: latest?.point)
         case .cycling, .flight, nil: hotelOffers.clear()
         }
     }
@@ -409,6 +413,19 @@ final class WorldLocationSource: NSObject {
     private func carLinkChanged(_ linked: Bool) {
         rides.carLinked = linked
         if linked { startListening(because: .carLinked) }
+    }
+
+    /// "Train, bus or boat?" on the blue button (owner, 2026-11-30): what the drive under way really is, nil for a car
+    /// again; a train, bus or boat takes back what the drive counted towards learning a car.
+    func labelDrive(_ label: WornRideLabel?) {
+        rides.label(label)
+        if label != nil, case .driving(let since) = rides.mode { cars.notADrive(since: since) }
+    }
+
+    /// End ride on the blue button (owner, 2026-11-30): the drive ends now, with no hold, so a car still moving starts
+    /// a new one after the usual ``WorldRideWatch/carHold``.
+    func endDriveByHand(now: Date = Date()) {
+        rides.endByHand(at: now)
     }
 
     /// Driving Focus turned on or off, or the Start a drive or End a drive action ran (owner 2026-11-09, car signals).
@@ -1093,11 +1110,12 @@ final class WorldLocationSource: NSObject {
         stamped.carLinked = cars.isLinked
         stamped.atLandedAirport = flights.layoverAirport != nil
         stamped.atAirport = flights.currentAirport != nil
+        stamped.rideLabel = rides.driveLabel
         latest = stamped
         onFix?(stamped)
         lookForHop(stamped)
         hotelOffers.noteReading(stamped.point)
-        cars.noteReading(stamped, mode: rides.mode)
+        cars.noteReading(stamped, mode: rides.mode, inTransit: rides.driveLabel != nil)
         guard lowPower, trace == nil else { return }
         armFence(at: stamped)
         if Self.listens(afterLowPowerSpeed: stamped.speed) { startListening(because: .fastReading) }

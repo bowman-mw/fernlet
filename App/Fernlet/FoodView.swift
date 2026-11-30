@@ -3013,6 +3013,10 @@ struct MealSheet: View {
     var onLogged: MealLogReporter = .none
     /// A start handed in (the description, by-hand macros); nil opens the sheet empty.
     var seed: MealSheetSeed? = nil
+    /// The day this sheet logs to; nil is today. Journal's Edit day opens it for the day it edits
+    /// (owner, 2026-11-30). On another day a meal files at its slot's time there, Auto asks for a slot
+    /// it cannot read from the words, and a typed meal always opens Check this meal first.
+    var dateKey: String? = nil
     #if canImport(UIKit)
     /// One router owns the capture detectors, so the chooser branches reuse its injectable
     /// `barcodeDetector` seam (fakes reach every path) rather than newing up their own detector.
@@ -3130,8 +3134,42 @@ struct MealSheet: View {
     /// The host's reporter, sealing the Free meal tag first for exactly the meals logged when the chip
     /// is on and the Bodybuilding goal is chosen (`bb-free`), on the day they landed.
     private var logReporter: MealLogReporter {
-        guard isFreeMeal, store.isBathroomTileAvailable else { return onLogged }
-        return onLogged.first { [store] meals, dayKey in _ = store.tagFreeMeals(meals, loggedTo: dayKey) }
+        guard isFreeMeal, store.isBathroomTileAvailable else { return onDay(onLogged) }
+        return onDay(onLogged.first { [store] meals, dayKey in _ = store.tagFreeMeals(meals, loggedTo: dayKey) })
+    }
+
+    /// `reporter` with this sheet's day filled in: on another day each logged meal is filed at its
+    /// slot's time there first, and every report names that day (``MealLogReporter/loggedTo(_:)``).
+    private func onDay(_ reporter: MealLogReporter) -> MealLogReporter {
+        guard let otherDayKey else { return reporter }
+        return reporter
+            .first { [store] meals, dayKey in store.fileAtMealTimes(meals, on: dayKey ?? otherDayKey) }
+            .loggedTo(otherDayKey)
+    }
+
+    /// The day this sheet logs to when it is not today; nil for today.
+    private var otherDayKey: String? {
+        guard let dateKey, dateKey != store.todayKey else { return nil }
+        return dateKey
+    }
+
+    /// The slot a log files under: the one chosen; with Auto on another day, the slot a word in the
+    /// description names (``PastDayMealFiling/slotWordMealType(in:)``), or nil and the sheet asks.
+    private var filingMealType: MealType? {
+        guard mealType == nil, otherDayKey != nil else { return mealType }
+        return PastDayMealFiling.slotWordMealType(in: description)
+    }
+
+    /// Another day, Auto, and no slot word: nothing logs until a slot is picked.
+    private var needsMealTypePick: Bool {
+        otherDayKey != nil && filingMealType == nil
+    }
+
+    /// The slot a Recent repeat files under: the one chosen; with Auto, today's by-time rule, or on
+    /// another day the slot the repeated meal already had (nil keeps it): the clock says nothing there.
+    private func recentFilingType(for meal: Meal) -> MealType? {
+        if let mealType { return mealType }
+        return otherDayKey == nil ? MealParser.classifyMealType(meal.name) : nil
     }
 
     /// Opens with the seed's description, meal type and by-hand macros, once (a later appear keeps the edits).
@@ -3199,7 +3237,7 @@ struct MealSheet: View {
                     // Web lookup dead-end escape: pop back to the composer and log what the
                     // user originally typed through the normal resolve cascade.
                     if path.isEmpty == false { path.removeLast() }
-                    resolveTypedMeal(query, type: mealType)
+                    resolveTypedMeal(query, type: filingMealType)
                 }
             ) { product in
                 description = product.name
@@ -3307,7 +3345,7 @@ struct MealSheet: View {
         guard let query = pendingWebNutritionLookup else { return }
         pendingWebNutritionLookup = nil
         store.declineWebNutritionLookupConsent()
-        resolveTypedMeal(query, type: mealType)
+        resolveTypedMeal(query, type: filingMealType)
     }
 
     /// The dedicated Recent surface (FOOD-07), configured to file the repeat for NOW: the sheet's
@@ -3316,8 +3354,7 @@ struct MealSheet: View {
     /// and stamps the copy "Repeated"; see `FernletStore.copyMeal`).
     private var recentMealsSurface: some View {
         RecentMealsSheet(store: store) { meal in
-            let copiedMeal = store.copyMeal(
-                meal, mealType: mealType ?? MealParser.classifyMealType(meal.name))
+            let copiedMeal = store.copyMeal(meal, mealType: recentFilingType(for: meal), date: dateKey)
             logReporter([copiedMeal])
             didLogFromRecent = true
             showingRecentMeals = false
@@ -3357,7 +3394,8 @@ struct MealSheet: View {
                 createdRecipes: confirmedRecipes,
                 confidence: context.resolution.confidence,
                 isFallback: false
-            )
+            ),
+            date: dateKey
         )
         #if canImport(UIKit)
         let photoAttached = attachPhoto(context.photo, data: context.photoData, to: committed)
@@ -3457,9 +3495,9 @@ struct MealSheet: View {
         let meal: Meal
         switch pending.kind {
         case .barcode:
-            meal = store.logBarcodeScannedFoodItem(pending.item, mealType: mealType, servings: servings)
+            meal = store.logBarcodeScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, servings: servings)
         case .label:
-            meal = store.logLabelScannedFoodItem(pending.item, mealType: mealType, servings: servings)
+            meal = store.logLabelScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, servings: servings)
         }
         BarcodeServingMemory.setLastServings(servings, for: pending.item.barcode)
         logReporter([meal])
@@ -3489,6 +3527,9 @@ struct MealSheet: View {
                     }
 
                     FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+                    if needsMealTypePick {
+                        mealTypePickPrompt
+                    }
 
                     if store.isBathroomTileAvailable {
                         FreeMealTagRow(isFreeMeal: $isFreeMeal)
@@ -3552,7 +3593,7 @@ struct MealSheet: View {
     /// Whether Save (or a Return press) has something to log: the same condition the save bar's
     /// disabled state uses, so Return can never save a form the pill would refuse.
     private var canSaveTypedMeal: Bool {
-        !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isResolvingMeal
+        !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isResolvingMeal && !needsMealTypePick
     }
 
     /// The description field: a one-line log is the common case, so Return saves instead of inserting a
@@ -3694,7 +3735,7 @@ struct MealSheet: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ActionPillButtonStyle(.secondary))
-                .disabled(isIdentifyingPhoto)
+                .disabled(isIdentifyingPhoto || needsMealTypePick)
             }
         }
         #endif
@@ -3705,6 +3746,7 @@ struct MealSheet: View {
     @ViewBuilder private var captureCameraButton: some View {
         #if canImport(UIKit)
         FoodCaptureCameraButton { openCaptureCamera() }
+            .disabled(needsMealTypePick)
         #endif
     }
 
@@ -3762,9 +3804,20 @@ struct MealSheet: View {
 
     /// The slot the "Auto" rule would file this meal under right now — the same
     /// `MealParser.classifyMealType` keyword-then-hour inference the resolve path applies, shown
-    /// pre-save for the first time (FOOD-14).
-    private var inferredMealType: MealType {
-        MealParser.classifyMealType(description)
+    /// pre-save for the first time (FOOD-14). On another day only a slot word counts (nil: Auto asks).
+    private var inferredMealType: MealType? {
+        guard otherDayKey != nil else { return MealParser.classifyMealType(description) }
+        return PastDayMealFiling.slotWordMealType(in: description)
+    }
+
+    /// Under the meal type on another day with Auto and no slot word: the clock can't say which meal
+    /// it was there, so the sheet asks (owner, 2026-11-30). Save and the camera wait for the pick.
+    private var mealTypePickPrompt: some View {
+        Text("Pick which meal this was, so it's filed at the right time that day.")
+            .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+            .foregroundStyle(look?.dim ?? Color.slate)
+            .fernletWrappingText()
+            .accessibilityIdentifier("mealComposer.pickMealType")
     }
 
     /// The calm inline notice line (a product saved from the web, a photo not saved or not recognised).
@@ -3797,10 +3850,10 @@ struct MealSheet: View {
             return
         }
         let mealDescription = description
-        let selectedMealType = mealType
+        let selectedMealType = filingMealType
         if FoodProductWebSearch.shouldSearch(for: mealDescription, foodItems: store.foodItems) {
             if let cachedProduct = store.cachedWebImportedFoodProduct(for: mealDescription) {
-                let meal = store.logWebImportedFoodProduct(cachedProduct, mealType: selectedMealType)
+                let meal = store.logWebImportedFoodProduct(cachedProduct, mealType: selectedMealType, date: dateKey)
                 logReporter([meal])
                 dismiss()
                 return
@@ -3833,7 +3886,7 @@ struct MealSheet: View {
     /// the same disarm-on-photo-failure path the resolve commit uses, so a photo that fails to
     /// seal can never be answered with a second Save that logs the meal twice.
     private func logHandEnteredMeal(_ macros: Macros) {
-        let meal = store.logHandEnteredMacroMeal(description: description, mealType: mealType, macros: macros)
+        let meal = store.logHandEnteredMacroMeal(description: description, mealType: filingMealType, macros: macros, date: dateKey)
         #if canImport(UIKit)
         let photoAttached = attachPhoto(mealPhoto, data: mealPhotoData, to: [meal])
         #else
@@ -3846,7 +3899,7 @@ struct MealSheet: View {
     /// Logs the exact typeahead row the user picked, preserving its catalog identity and reference
     /// serving instead of feeding its display name back through the free-text resolver.
     private func logSelectedCatalogFood(_ foodItem: FoodItem) {
-        let meal = store.logCatalogFoodItem(foodItem, mealType: mealType)
+        let meal = store.logCatalogFoodItem(foodItem, mealType: filingMealType, date: dateKey)
         #if canImport(UIKit)
         let photoAttached = attachPhoto(mealPhoto, data: mealPhotoData, to: [meal])
         #else
@@ -3871,7 +3924,7 @@ struct MealSheet: View {
         #endif
         isResolvingMeal = true
         Task {
-            let resolution = await store.resolveMeals(from: mealDescription, type: type)
+            let resolution = await store.resolveMeals(from: mealDescription, type: type, date: dateKey)
             isResolvingMeal = false
             // The sheet was discarded while this resolve was still running: the user cancelled, so
             // nothing here commits.
@@ -3879,7 +3932,9 @@ struct MealSheet: View {
             // `needsReview` now covers coverage as well as confidence: a resolution that quietly
             // dropped part of what was typed ("2 eggs and toast" matching only the toast) pauses here
             // too, and the review sheet names the words that found nothing.
-            if resolution.needsReview {
+            // On another day a typed meal always pauses here (owner, 2026-11-30): the toast's Adjust
+            // is today-only, so this review is the one chance to correct the match.
+            if resolution.needsReview || otherDayKey != nil {
                 // Pause for a pre-log review instead of silently committing a partial guess.
                 #if canImport(UIKit)
                 reviewContext = MealReviewContext(resolution: resolution, photo: capturedPhoto, photoData: capturedPhotoData)
@@ -3888,7 +3943,7 @@ struct MealSheet: View {
                 #endif
                 return
             }
-            let meals = store.commitResolution(resolution)
+            let meals = store.commitResolution(resolution, date: dateKey)
             #if canImport(UIKit)
             let photoAttached = attachPhoto(capturedPhoto, data: capturedPhotoData, to: meals)
             #else
@@ -3955,10 +4010,12 @@ struct MealSheet: View {
             return true
         }
         guard let photoID else { return false }
+        var linked = true
         for meal in meals {
-            store.attachMealPhoto(mealID: meal.id, photoID: photoID)
+            // A past day's write can fail (R7): then the photo is not on the meal, and the sheet says so.
+            linked = store.attachMealPhoto(mealID: meal.id, photoID: photoID, date: dateKey) && linked
         }
-        return true
+        return linked
     }
 
     /// Library-pick sink for the meal photo (byte path). Holds the sealed-ready bytes for saving and a
@@ -3993,7 +4050,7 @@ struct MealSheet: View {
         isIdentifyingPhoto = true
         notice = nil
         Task {
-            let outcome = await MealPhotoRecognizer().identify(photo: photo, type: mealType, host: store)
+            let outcome = await MealPhotoRecognizer().identify(photo: photo, type: filingMealType, host: store)
             isIdentifyingPhoto = false
             // B15: the guess was waited for ("Identifying…"), so its arrival is felt — `done` as the
             // review sheet comes up with it, `caveat` beside the "couldn't quite tell" line.
@@ -4079,6 +4136,27 @@ struct MealSheet: View {
         }
     }
     #endif
+}
+
+/// One logged meal on Journal's Edit day: the Food tab's own meal card (``MealRow``), so a meal
+/// there reads and acts as it does on Food. Tap opens Adjust; the ✕ asks before removing it.
+struct DayEditMealCard: View {
+    var store: FernletStore
+    var meal: Meal
+    var onDelete: () -> Void
+    var onCorrect: () -> Void
+
+    var body: some View {
+        MealRow(
+            meal: meal,
+            showCalories: store.settings.showCalories,
+            onDelete: onDelete,
+            onCorrect: onCorrect,
+            loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
+            hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
+            dataAttribution: store.dataAttribution(for: meal)
+        )
+    }
 }
 
 /// The dedicated Recent-meals surface (2026-08-21, FOOD-07/FOOD-06), replacing the bare Menu in
@@ -4914,8 +4992,10 @@ struct MealCorrectionSheet: View {
     @State private var carbs: Int
     @State private var fat: Int
     @State private var components: [MealComponentCorrectionInput]
-    /// The Bodybuilding goal's Free meal tag, read from today's sealed tallies at open.
+    /// The Bodybuilding goal's Free meal tag, read from the meal's day's sealed tallies at open.
     @State private var isFreeMeal: Bool
+    /// The day the meal is logged to: today, or the day Journal's Edit day is editing.
+    private let dayKey: String
     /// Research §26 fix 1.10: the search-text → chosen-food pairs this sheet's Replace picks have
     /// produced, held until Save. Held rather than written at the pick because a correction the user
     /// CANCELS out of must teach the app nothing — see ``FoodSearchCorrectionDraft``.
@@ -4924,16 +5004,17 @@ struct MealCorrectionSheet: View {
     /// matched items — never over items the user adds or swaps in here.
     private let lowConfidenceComponentIDs: Set<UUID>
 
-    init(store: FernletStore, meal: Meal) {
+    init(store: FernletStore, meal: Meal, dateKey: String? = nil) {
         self.store = store
         self.meal = meal
+        dayKey = dateKey ?? store.todayKey
         _name = State(initialValue: meal.name)
         _mealType = State(initialValue: meal.mealType)
         _protein = State(initialValue: meal.macros.protein)
         _carbs = State(initialValue: meal.macros.carbs)
         _fat = State(initialValue: meal.macros.fat)
         _components = State(initialValue: meal.componentSnapshots.map(MealComponentCorrectionInput.init(snapshot:)))
-        _isFreeMeal = State(initialValue: store.isFreeMeal(meal.id, on: store.todayKey))
+        _isFreeMeal = State(initialValue: store.isFreeMeal(meal.id, on: dateKey ?? store.todayKey))
         lowConfidenceComponentIDs = Self.lowConfidenceComponentIDs(for: meal)
     }
 
@@ -4996,14 +5077,15 @@ struct MealCorrectionSheet: View {
                     // component-backed meal always hands its current list through — including an
                     // EMPTY one, which means "the user removed every item": mapping empty to nil
                     // here made the store keep the old snapshots and resurrect the removals.
-                    componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot)
+                    componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot),
+                    date: dayKey
                 )
                 // Fix 1.10, after the correction is committed: the searches this save corrected are
                 // remembered on THIS device only, so the same search answers with the user's own pick
                 // first next time. A no-op when nothing was replaced.
                 store.rememberFoodSearchCorrections(correctionDraft.corrections)
-                if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: store.todayKey) {
-                    store.setFreeMeal(isFreeMeal, mealID: meal.id, on: store.todayKey)
+                if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) {
+                    store.setFreeMeal(isFreeMeal, mealID: meal.id, on: dayKey)
                 }
                 dismiss()
             }
@@ -5034,7 +5116,7 @@ struct MealCorrectionSheet: View {
     /// prompt in the template chrome.
     private var isDirty: Bool {
         if name != meal.name || mealType != meal.mealType { return true }
-        if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: store.todayKey) { return true }
+        if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) { return true }
         if components.isEmpty {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
             // even though the macro fields still hold the values they were seeded with at init.

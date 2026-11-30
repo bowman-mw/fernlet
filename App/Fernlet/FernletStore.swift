@@ -2918,11 +2918,11 @@ final class FernletStore {
         return resolution.meals
     }
 
-    /// Re-logs a past meal on today, dropping the source note and stamping it "Repeated".
-    /// `mealType` files it in a specific slot (the log sheet's choice, or the by-time "Auto" rule a
-    /// typed log follows); `nil` keeps the slot the passed-in meal already carries.
-    @discardableResult func copyMeal(_ meal: Meal, mealType: MealType? = nil) -> Meal {
-        diary.copyMeal(meal, mealType: mealType)
+    /// Re-logs a past meal on `date` (today when nil), dropping the source note and stamping it
+    /// "Repeated". `mealType` files it in a specific slot (the log sheet's choice, or the by-time
+    /// "Auto" rule a typed log follows); `nil` keeps the slot the passed-in meal already carries.
+    @discardableResult func copyMeal(_ meal: Meal, mealType: MealType? = nil, date: String? = nil) -> Meal {
+        diary.copyMeal(meal, mealType: mealType, date: date)
     }
 
     func deleteMeal(_ meal: Meal) {
@@ -2977,8 +2977,10 @@ final class FernletStore {
     // use the app-target `MealBuilder`. (Classification had MealBuilder as portable/FoodCatalog; it is
     // not — its carve is future work.) The protein threshold itself is `Macros.goodProteinThreshold`.
 
-    /// Applies the Adjust-meal sheet's edits to the logged meal (today's diary row and its
-    /// `recentMeals` twin), recomputing totals from the corrected snapshots.
+    /// Applies the Adjust-meal sheet's edits to the logged meal (the diary row on `date`, today when
+    /// nil, and its `recentMeals` twin), recomputing totals from the corrected snapshots. Journal's
+    /// Edit day adjusts a past day's meals; one moved to another slot there is filed at that slot's
+    /// time (``PastDayMealFiling``).
     ///
     /// `componentSnapshots` distinguishes nil from empty: nil means the caller edited raw macros
     /// with no component information (existing snapshots are kept untouched); an EMPTY array is
@@ -2988,15 +2990,22 @@ final class FernletStore {
         name: String,
         mealType: MealType,
         macros: Macros,
-        componentSnapshots: [MealComponentSnapshot]? = nil
+        componentSnapshots: [MealComponentSnapshot]? = nil,
+        date: String? = nil
     ) {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let correction = Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots)
+        let targetDate = date ?? todayKey
+        let isOtherDay = targetDate != todayKey
         batchSnapshotPersistence {
             // R7: today's write cannot fail (`mutateDay` mutates the live day), but the seam is
             // shared with past-day writes that can — so the verdict is named, not dropped.
-            let written = diary.mutateDay(date: todayKey) { targetDay in
+            let written = diary.mutateDay(date: targetDate) { targetDay in
                 guard let index = targetDay.meals.firstIndex(where: { $0.id == mealID }) else { return }
+                if isOtherDay, targetDay.meals[index].mealType != mealType,
+                   let stamp = PastDayMealFiling.loggedAt(for: mealType, onDayKey: targetDate) {
+                    targetDay.meals[index].loggedAt = stamp
+                }
                 Self.applyMealCorrection(
                     to: &targetDay.meals[index],
                     trimmedName: trimmedName,
@@ -3007,7 +3016,7 @@ final class FernletStore {
                 )
             }
             if !written {
-                FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": todayKey])
+                FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": targetDate])
             }
             if let index = recentMeals.firstIndex(where: { $0.id == mealID }) {
                 Self.applyMealCorrection(
@@ -3019,7 +3028,7 @@ final class FernletStore {
                     componentSnapshots: correction.componentSnapshots
                 )
             }
-            diary.invalidateDaySummary(for: todayKey)
+            diary.invalidateDaySummary(for: targetDate)
         }
     }
 
@@ -3074,8 +3083,11 @@ final class FernletStore {
         meal.quality = macros.protein >= Macros.goodProteinThreshold ? .good : .ok
     }
 
-    func attachMealPhoto(mealID: UUID, photoID: UUID) {
-        diary.attachMealPhoto(mealID: mealID, photoID: photoID)
+    /// Links a sealed meal photo to the meal with `mealID` on `date` (today when nil).
+    ///
+    /// - Returns: Whether the link was written; a past day's write can fail (R7).
+    @discardableResult func attachMealPhoto(mealID: UUID, photoID: UUID, date: String? = nil) -> Bool {
+        diary.attachMealPhoto(mealID: mealID, photoID: photoID, date: date)
     }
 
     func mealPhotoData(for id: UUID) -> Data? {
@@ -7350,7 +7362,12 @@ final class FernletStore {
         // Fernlet before the wipe would otherwise import itself back into the emptied store — and the
         // extension can refill this file while the app is backgrounded, so the drain has to find it
         // empty rather than the app remembering not to drain.
-        if !sharedRecipeImportQueue.clear() {
+        // The same for shares waiting for their recipe review (2026-11-30): a page, caption or photo
+        // shared before the wipe must not open a review, or save a recipe, after it. Both halves are
+        // attempted, and either failing is reported under the one name the person is shown.
+        let queueCleared = sharedRecipeImportQueue.clear()
+        let reviewsCleared = sharedRecipeInbox.clear()
+        if !(queueCleared && reviewsCleared) {
             outcome.incompleteStores.append("shared recipe inbox")
         }
         // A Messages card only puts its validated packet in this separate App Group inbox until the

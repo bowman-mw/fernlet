@@ -1,74 +1,122 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "share.error.noURL" : {
-      "comment" : "Shown by the system share UI when Fernlet cancels a share that carried no usable recipe URL, in either the attachments or the plain text.",
+    "share.action.done" : {
+      "comment" : "Button on the share card that closes it once the share is saved or has failed.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Fernlet could not find a recipe URL in this share."
+            "value" : "Done"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet no ha encontrado la URL de una receta en lo que has compartido."
+            "value" : "OK"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet no encontró la URL de una receta en lo que compartiste."
+            "value" : "OK"
           }
         }
       }
     },
-    "shareQueue.error.invalidURL" : {
-      "comment" : "Shown by the system share UI when the shared item is not an http or https URL.",
+    "share.status.nothingUsable" : {
+      "comment" : "Status on the share card, and the error given to the share sheet, when the share held nothing Fernlet can read a recipe from.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Fernlet can only import web recipe URLs."
+            "value" : "Fernlet couldn't find a recipe link, text or photo in this share."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet solo puede importar URL de recetas web."
+            "value" : "Fernlet no ha encontrado ningún enlace, texto ni foto de receta en lo que has compartido."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet solo puede importar URL de recetas web."
+            "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
           }
         }
       }
     },
-    "shareQueue.error.urlTooLong" : {
-      "comment" : "Shown by the system share UI when the shared URL is longer than the import queue will persist.",
+    "share.status.saved" : {
+      "comment" : "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "That link is too long for Fernlet to import."
+            "value" : "Saved. Open Fernlet to check the recipe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ese enlace es demasiado largo para que Fernlet lo importe."
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ese enlace es demasiado largo para que Fernlet lo importe."
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        }
+      }
+    },
+    "share.status.saveFailed" : {
+      "comment" : "Status on the share card, and the error given to the share sheet, when the share could not be saved.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet couldn't save this share. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no ha podido guardar lo que has compartido. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "share.status.saving" : {
+      "comment" : "Status on the share card while what was shared is being saved for Fernlet.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saving to Fernlet…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando en Fernlet…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando en Fernlet…"
           }
         }
       }
