@@ -2918,11 +2918,11 @@ final class FernletStore {
         return resolution.meals
     }
 
-    /// Re-logs a past meal on today, dropping the source note and stamping it "Repeated".
-    /// `mealType` files it in a specific slot (the log sheet's choice, or the by-time "Auto" rule a
-    /// typed log follows); `nil` keeps the slot the passed-in meal already carries.
-    @discardableResult func copyMeal(_ meal: Meal, mealType: MealType? = nil) -> Meal {
-        diary.copyMeal(meal, mealType: mealType)
+    /// Re-logs a past meal on `date` (today when nil), dropping the source note and stamping it
+    /// "Repeated". `mealType` files it in a specific slot (the log sheet's choice, or the by-time
+    /// "Auto" rule a typed log follows); `nil` keeps the slot the passed-in meal already carries.
+    @discardableResult func copyMeal(_ meal: Meal, mealType: MealType? = nil, date: String? = nil) -> Meal {
+        diary.copyMeal(meal, mealType: mealType, date: date)
     }
 
     func deleteMeal(_ meal: Meal) {
@@ -3074,8 +3074,11 @@ final class FernletStore {
         meal.quality = macros.protein >= Macros.goodProteinThreshold ? .good : .ok
     }
 
-    func attachMealPhoto(mealID: UUID, photoID: UUID) {
-        diary.attachMealPhoto(mealID: mealID, photoID: photoID)
+    /// Links a sealed meal photo to the meal with `mealID` on `date` (today when nil).
+    ///
+    /// - Returns: Whether the link was written; a past day's write can fail (R7).
+    @discardableResult func attachMealPhoto(mealID: UUID, photoID: UUID, date: String? = nil) -> Bool {
+        diary.attachMealPhoto(mealID: mealID, photoID: photoID, date: date)
     }
 
     func mealPhotoData(for id: UUID) -> Data? {

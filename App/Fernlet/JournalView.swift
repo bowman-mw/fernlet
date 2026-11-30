@@ -1880,13 +1880,15 @@ struct DayMicronutrientRow: View {
 
 // MARK: - Day Edit Sheet
 
-/// The catch-up editor for a whole (usually past) day: add a journal entry, a meal, a workout,
+/// The catch-up editor for a whole (usually past) day: add a journal entry, meals, a workout,
 /// and set water, sleep, and personal-care completion in one pass.
 ///
-/// Opened from ``DayDetailView``'s "Edit day" button. Water and care are always written on save;
-/// sleep only when it existed or the user actually entered something; journal/meal/workout only
-/// when non-empty — all through the corresponding ``FernletStore`` dated mutation methods, so a
-/// past day's journal text still flows through the sealing path. Backfilled workouts are pinned to noon
+/// Opened from ``DayDetailView``'s "Edit day" button. Meals go through the full Log meal sheet
+/// (``MealSheet``) opened for this day (owner, 2026-11-30): typeahead, Check this meal, barcode and
+/// the rest, each logged on that sheet's own Save and listed here with a Remove. Water and care are
+/// always written on this sheet's Save; sleep only when it existed or the user actually entered
+/// something; journal/workout only when non-empty — all through the corresponding ``FernletStore``
+/// dated mutation methods, so a past day's journal text still flows through the sealing path. Backfilled workouts are pinned to noon
 /// of the target day. Shares the ``JournalContinuationDetector`` long-entry banner. Chrome is the
 /// 2026-08-21 template: the draft-guard header carries Cancel and the dated title; Save commits
 /// bottom-right.
@@ -1905,7 +1907,13 @@ struct DayEditSheet: View {
     @State private var journalTag: FeelingTag?
     @State private var promptedReasons: Set<JournalPromptReason> = []
     @State private var journalPromptNotification: JournalPromptNotification?
-    @State private var mealDescription = ""
+    /// The day's meals as they stand now, reloaded when Log meal closes.
+    @State private var dayMeals: [Meal]
+    /// The meals Log meal logged from this sheet: each carries a Remove.
+    @State private var addedMealIDs: Set<UUID> = []
+    @State private var showingMealSheet = false
+    /// A Remove whose past-day write failed (R7): the meal is still there, and an alert says so.
+    @State private var removeFailed = false
     @State private var workoutName = ""
     @State private var workoutType: WorkoutType = .mixed
     @State private var workoutIntensity: WorkoutIntensity = .moderate
@@ -1942,6 +1950,7 @@ struct DayEditSheet: View {
         self.store = store
         self.dateKey = dateKey
         self.initialDay = initialDay
+        _dayMeals = State(initialValue: initialDay.meals)
         _bottleCount = State(initialValue: initialDay.bottleCount)
         _sleepQuality = State(initialValue: initialDay.sleep?.quality)
         _sleepHoursText = State(initialValue: Self.hoursText(initialDay.sleep?.hours))
@@ -1960,7 +1969,6 @@ struct DayEditSheet: View {
     private var isDirty: Bool {
         !journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || journalTag != nil
-            || !mealDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || !workoutName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || workoutTouched
             || bottleCount != initialDay.bottleCount
@@ -1990,6 +1998,15 @@ struct DayEditSheet: View {
         // Also at the sheet root, as `RecipeSheet` does: the guard's swipe-dismiss block is a
         // preference of the page inside the stack.
         .interactiveDismissDisabled(isDirty)
+        .sheet(isPresented: $showingMealSheet, onDismiss: reloadLogged) {
+            MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+        }
+        .alert("Couldn't remove this", isPresented: $removeFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("It's still on this day. Try again in a moment.")
+        }
     }
 
     private var editorPage: some View {
@@ -1997,7 +2014,7 @@ struct DayEditSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     journalField
-                    mealField
+                    mealsField
                     workoutField
                     waterField
                     sleepField
@@ -2052,13 +2069,54 @@ struct DayEditSheet: View {
         }
     }
 
-    /// The single free-text meal line added to the edited day.
-    private var mealField: some View {
-        SheetField("Add a meal") {
-            TextField("What did you eat?", text: $mealDescription, prompt: .fieldPrompt("What did you eat?"))
-                .submitLabel(.done)
-                .sheetTextInput()
+    /// The day's meals, then "Add a meal", which opens Log meal for this day. A meal it logged
+    /// carries a Remove; the rest are the day as it was (Day detail edits nothing either).
+    private var mealsField: some View {
+        SheetField("Meals") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(dayMeals.prefix(Self.maxListedRows)) { meal in
+                    DayEditLoggedRow(title: meal.name, tag: Text(verbatim: meal.mealType.displayName),
+                                     isAdded: addedMealIDs.contains(meal.id)) { removeMeal(meal) }
+                }
+                Button { showingMealSheet = true } label: {
+                    Text("Add a meal").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionPillButtonStyle(.secondary))
+                .accessibilityIdentifier("dayEdit.addMeal")
+            }
         }
+    }
+
+    /// Bounds the listed rows (Power of 10 rule 2); a day holds far fewer meals or workouts.
+    private static let maxListedRows = 40
+
+    /// Log meal's reporter here: the meals it logged gain a Remove, land with the toast's one
+    /// haptic (`caveat` when the photo couldn't be kept), and are spoken. The app's toast overlays
+    /// the tab pages, under this sheet, so its Undo would never be seen.
+    private var mealReporter: MealLogReporter {
+        MealLogReporter { meals, _, landedWithCaveat in
+            addedMealIDs.formUnion(meals.prefix(Self.maxListedRows).map(\.id))
+            FernletFeedback.system.play(landedWithCaveat ? .caveat : .done)
+            Task { @MainActor in
+                await TaskConfirmation.mealAddedToDay(count: meals.count).announceAfterSheetCloses()
+            }
+        }
+    }
+
+    /// Re-reads the day's meals once Log meal has closed.
+    private func reloadLogged() {
+        dayMeals = store.loadDay(for: dateKey).meals
+    }
+
+    /// Takes a meal this sheet added back off the day, as the toast's Undo would.
+    private func removeMeal(_ meal: Meal) {
+        guard store.deleteMeal(meal, loggedTo: dateKey) else {
+            removeFailed = true
+            return
+        }
+        addedMealIDs.remove(meal.id)
+        reloadLogged()
+        TaskConfirmation.mealUndone(count: 1).announce()
     }
 
     /// Optional workout name plus the type and intensity menus.
@@ -2238,11 +2296,6 @@ struct DayEditSheet: View {
             store.addJournal(text: journalTrimmed, tag: journalTag ?? .neutral, date: dateKey)
         }
 
-        let mealTrimmed = mealDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !mealTrimmed.isEmpty {
-            store.addMeal(from: mealTrimmed, date: dateKey)
-        }
-
         // The name is genuinely optional: a touched type/intensity logs the workout under the
         // type's own label. Without this, choosing "Cardio · Hard" and tapping Save recorded
         // nothing at all.
@@ -2258,5 +2311,33 @@ struct DayEditSheet: View {
             workout.completedAt = noon
             store.addWorkout(workout, date: dateKey)
         }
+    }
+}
+
+/// One meal or workout already on the day ``DayEditSheet`` edits: its name and a framed tag (the
+/// meal type, the workout type). A row the sheet itself just logged also carries a Remove, the
+/// sheet's stand-in for the toast's Undo, which can't show over a sheet.
+private struct DayEditLoggedRow: View {
+    /// The logged item's own name: user data, drawn verbatim.
+    let title: String
+    let tag: Text
+    let isAdded: Bool
+    let remove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: title)
+                .font(FernletFramedFont.rowTitleBold)
+                .foregroundStyle(WorldPalette.bark)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            FernletTag(text: tag, fill: WorldPalette.gameCream)
+            if isAdded {
+                Button("Remove", action: remove)
+                    .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                    .accessibilityLabel(Text("Remove \(title)"))
+                    .accessibilityInputLabels([Text("Remove"), Text("Remove \(title)")])
+            }
+        }
+        .accessibilityElement(children: .contain)
     }
 }

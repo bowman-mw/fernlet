@@ -36,6 +36,9 @@ enum TaskConfirmation: Equatable {
     /// The toast's Undo removed the `count` meals it had just logged. The Undo button the cursor
     /// was on goes with the toast, so this is the only word that the undo happened.
     case mealUndone(count: Int)
+    /// Log meal, opened from Journal's Edit day, logged `count` meals to the day being edited. The
+    /// toast isn't over a sheet, so Edit day lists them, each with its Remove.
+    case mealAddedToDay(count: Int)
     /// A one-tap mood chip recorded or changed today's check-in.
     case moodLogged
     /// The workout sheet, "Already did this" or a planned row's check logged a workout.
@@ -62,6 +65,10 @@ enum TaskConfirmation: Equatable {
             "\(count) meals removed."
         case .mealUndone:
             "Meal removed."
+        case .mealAddedToDay(let count) where count > 1:
+            "\(count) meals added to this day."
+        case .mealAddedToDay:
+            "Meal added to this day."
         case .moodLogged:
             "Mood logged."
         case .workoutLogged:

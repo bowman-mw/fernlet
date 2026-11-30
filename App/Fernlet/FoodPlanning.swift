@@ -33,9 +33,10 @@ extension FernletStore {
     /// The slot is the sheet's explicit chip choice, or the same by-time "Auto" classification a
     /// typed log follows. Stamped `MealConfidence/logged` (entered directly by the user) with
     /// truthful manual provenance; there are no component snapshots and no micronutrients to
-    /// invent, so none are.
+    /// invent, so none are. `date` is the day it is filed on (today when nil): Journal's Edit day
+    /// logs to the day it edits.
     @discardableResult
-    func logHandEnteredMacroMeal(description: String, mealType: MealType?, macros: Macros) -> Meal {
+    func logHandEnteredMacroMeal(description: String, mealType: MealType?, macros: Macros, date: String? = nil) -> Meal {
         let meal = Meal(
             name: MealParser.mealName(from: description),
             mealType: mealType ?? MealParser.classifyMealType(description),
@@ -47,7 +48,7 @@ extension FernletStore {
             note: "Entered by hand.",
             source: MealLogSource.manual
         )
-        diary.appendMeal(meal, date: todayKey)
+        diary.appendMeal(meal, date: date ?? todayKey)
         return meal
     }
 
