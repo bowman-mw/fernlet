@@ -1632,6 +1632,7 @@ struct RecipeSheet: View {
         }
         ingredients[index].name = food.name
         ingredients[index].selectedFoodItemId = food.id
+        ingredients[index].alcohol = 0
         ingredients[index].quantity = Double(max(recipe.servings, 1))
         ingredients[index].unit = RecipeUnit.serving.rawValue
         ingredients[index].portion = nil
@@ -2148,6 +2149,8 @@ struct RecipeSheet: View {
         ingredient.protein = result.protein.map(Double.init) ?? ingredient.protein
         ingredient.carbs = result.carbs.map(Double.init) ?? ingredient.carbs
         ingredient.fat = result.fat.map(Double.init) ?? ingredient.fat
+        // The label's numbers replace the row's; a label states no alcohol, so none is carried over.
+        ingredient.alcohol = 0
         ingredient.scannedMicronutrients = result.micronutrients().hasAnyValue ? result.micronutrients() : ingredient.scannedMicronutrients
         ingredients[0] = ingredient
         expandedId = ingredient.id
@@ -2564,9 +2567,11 @@ struct RecipeIngredientEditor: View {
         }
         .padding(.vertical, 6)
         .modifier(RecipeFoodRefusalAlert(refused: $refusedRecipe, gap: recipeSource.gap))
-        .onChange(of: ingredient.name) { _, newValue in
+        .onChange(of: ingredient.name) { oldValue, newValue in
             typeaheadResults.clear()
             syncSelection(for: newValue)
+            // A retyped row is another food: it does not keep a drink's unseen alcohol.
+            ingredient.forgetAlcoholIfRenamed(from: oldValue)
         }
         // Recompute the typeahead once per settled keystroke, off the main actor.
         // Keying on the raw bound text means every edit re-runs this and cancels the prior
@@ -2857,7 +2862,8 @@ struct RecipeIngredientEditor: View {
         ingredient.portion = nil
         askingGramsFor = nil
         manualAmountUnweighed = false
-        seedManualGrams(foodItem.exactMacros)
+        // A bound row counts its food's own alcohol; the row's unseen passenger is for an unbound row.
+        ingredient.seedManualGrams(foodItem.exactMacros.carrying(alcohol: 0))
         isCreatingCustomIngredient = false
         // A saved recipe is used by the serving (recipes as building blocks): one to start.
         if foodItem.isRecipeFood {
@@ -2877,6 +2883,10 @@ struct RecipeIngredientEditor: View {
     /// food's own serving (per 100 g), which the line then read as the nutrition of 2 cups. Since roadmap
     /// G1 (owner decision 2026-11-13, "macros for the amount shown") those grams start empty, with a
     /// line asking for the amount on the row.
+    ///
+    /// The seed carries the amount's alcohol too, unseen (`ManualRecipeIngredientInput/alcohol`), so a
+    /// drink keeps the calories its locked panel counted: 750 g of red wine stays 673 kcal, where the
+    /// three grams alone made it 92.
     private func useManualNutrition(seededFrom foodItem: FoodItem) {
         let shown = ingredient.resolvedPreciseMacros(foodItems: [foodItem])
         ingredient = ingredient.droppingPortion()
@@ -2884,15 +2894,7 @@ struct RecipeIngredientEditor: View {
         ingredient.pickedForSearch = nil
         askingGramsFor = nil
         manualAmountUnweighed = shown == nil
-        seedManualGrams(shown ?? PreciseMacros(protein: 0, carbs: 0, fat: 0))
-    }
-
-    /// Seeds the row's editable grams with `grams` as given (a food's EXACT grams, or the amount shown at
-    /// tenths), so a 3.4 g custom food never becomes 3 on its way back into an editable row.
-    private func seedManualGrams(_ grams: PreciseMacros) {
-        ingredient.protein = grams.protein
-        ingredient.carbs = grams.carbs
-        ingredient.fat = grams.fat
+        ingredient.seedManualGrams(shown ?? PreciseMacros(protein: 0, carbs: 0, fat: 0))
     }
 
     private func syncSelection(for name: String) {

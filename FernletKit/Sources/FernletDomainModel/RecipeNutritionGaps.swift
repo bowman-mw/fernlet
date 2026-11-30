@@ -14,11 +14,12 @@ extension FoodItem {
     static let recipeLineCategories: Set<String> = ["custom ingredient", "recipe ingredient"]
 
     /// A recipe's own line saved with no protein, carbs or fat (its typed tenths of a gram, so a
-    /// 0.4 g line is not "none").
+    /// 0.4 g line is not "none"). A line that carries alcohol counts its calories, so it is not
+    /// "none" either: a spirit turned to manual nutrition is three zeros and its alcohol.
     public var isCustomIngredientWithoutNutrition: Bool {
         guard source == .manual, FoodItem.recipeLineCategories.contains(category) else { return false }
         let grams = exactMacros
-        return grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0
+        return grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0 && grams.alcohol <= 0
     }
 }
 
@@ -33,12 +34,13 @@ public nonisolated enum RecipeNutritionGaps {
         return recipe.ingredients.reduce(0) { count, line in count + (empty.contains(line.foodItemId) ? 1 : 0) }
     }
 
-    /// Recipe-editor rows that would save that way: named, bound to no food, no macros typed.
+    /// Recipe-editor rows that would save that way: named, bound to no food, no macros typed and no
+    /// alcohol carried (``ManualRecipeIngredientInput/alcohol``).
     public static func rowsWithoutNutrition(_ rows: [ManualRecipeIngredientInput]) -> Int {
         rows.reduce(0) { count, row in
             let grams = row.preciseMacros
             let empty = !row.trimmedName.isEmpty && row.selectedFoodItemId == nil
-                && grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0
+                && grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0 && grams.alcohol <= 0
             return count + (empty ? 1 : 0)
         }
     }

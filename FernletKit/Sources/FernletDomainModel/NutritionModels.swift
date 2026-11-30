@@ -3225,7 +3225,7 @@ public nonisolated enum RecipeImportError: Error, Equatable {
 /// typical size) — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
 public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
 
-    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil) {
+    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0) {
         self.id = id
         self.name = name
         self.selectedFoodItemId = selectedFoodItemId
@@ -3234,6 +3234,7 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = alcohol
         self.scannedMicronutrients = scannedMicronutrients
         self.barcode = barcode
         self.portion = portion
@@ -3246,6 +3247,21 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     public var protein: Double = 0
     public var carbs: Double = 0
     public var fat: Double = 0
+    /// Grams of alcohol in the row's amount: a hidden passenger beside the three typed grams, so a
+    /// drink keeps its calories once its line is no longer bound to the catalog food.
+    ///
+    /// Never shown and never typed: the row has no field for it (alcohol is not a line of its own
+    /// anywhere, ``Macros/alcohol``). Two things give a row any: the "Manual" escape on a catalog
+    /// drink (``seedManualGrams(_:)``), and a saved custom food reopening with the alcohol it was
+    /// saved with. It rides into ``preciseMacros`` and ``macros``, which is how
+    /// ``CustomIngredientUpsert`` stores it on the food the row mints. Without it 750 g of red wine
+    /// turned to "Manual" fell from 673 kcal to the 92 its carbohydrate alone counts, and every
+    /// re-save of the recipe lost it again.
+    ///
+    /// Read only while the row is unbound: a row bound to a catalog food counts that food's own
+    /// alcohol and carries 0 here. Because nobody can see or correct it, it does not outlive the name
+    /// it came with (``forgetAlcoholIfRenamed(from:)``).
+    public var alcohol: Double = 0
     public var scannedMicronutrients: Micronutrients?
     /// Product barcode to remember on the created/updated user food item (barcode-scan flow), so
     /// the next scan of the same code resolves instantly. Normalized at upsert time.
@@ -3271,9 +3287,32 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     }
 
     /// The typed grams at the tenths of a gram they are entered and stored at (sanitized: never
-    /// negative or non-finite).
+    /// negative or non-finite), carrying the row's hidden ``alcohol``.
     public var preciseMacros: PreciseMacros {
-        PreciseMacros(protein: protein, carbs: carbs, fat: fat).roundedToTenths
+        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol).roundedToTenths
+    }
+
+    /// Seeds the row's editable grams with `grams` as given (a food's EXACT grams, or the amount a
+    /// bound line showed, at tenths), so a 3.4 g custom food never becomes 3 on its way back into an
+    /// editable row — and takes the alcohol riding with them as the row's hidden ``alcohol``, so a
+    /// drink turned to "Manual" keeps its calories. Seeding zeros (an amount the food could not
+    /// weigh) seeds no alcohol.
+    public mutating func seedManualGrams(_ grams: PreciseMacros) {
+        protein = grams.protein
+        carbs = grams.carbs
+        fat = grams.fat
+        alcohol = grams.alcohol
+    }
+
+    /// The rename rule for the hidden ``alcohol``: call it after the row's name changed from
+    /// `previousName`. A name that is no longer the same food by ``FoodItemSearch/normalized(_:)``
+    /// drops the alcohol, so a row retyped from "red wine" to "chicken stock" cannot keep the wine's
+    /// calories under a number nobody can see or correct. A change of case, accents or punctuation
+    /// alone keeps it.
+    public mutating func forgetAlcoholIfRenamed(from previousName: String) {
+        guard alcohol != 0 else { return }
+        guard FoodItemSearch.normalized(previousName) != FoodItemSearch.normalized(name) else { return }
+        alcohol = 0
     }
 
     public var trimmedName: String {
