@@ -1,146 +1,141 @@
 import UIKit
-import UniformTypeIdentifiers
 
-/// The share-sheet entry point: pulls a web URL out of the shared payload and queues it for
-/// recipe import by the main app.
+/// The share-sheet entry point: saves what was shared into Fernlet's recipe inbox, then tries to
+/// open the app at the review screen for it.
 ///
-/// This is the extension's `NSExtensionPrincipalClass` (declared in `Info.plist`), instantiated by
-/// iOS whenever the user shares one web URL or plain text (the `NSExtensionActivationRule` accepts
-/// either) and picks Fernlet. It presents no UI of its own: on first appearance it extracts the URL,
-/// hands it to ``SharedRecipeImportQueueWriter`` — which appends it to the App-Group JSON queue the
-/// main app drains via `FernletStore.processSharedRecipeImportQueue()` on launch and foreground —
-/// and immediately completes the extension request. Any failure (no usable URL in the payload, a
-/// non-web URL, or a queue write error) cancels the request instead, which surfaces the error's
-/// `localizedDescription` in the system share UI.
+/// This is the extension's `NSExtensionPrincipalClass` (declared in `Info.plist`), created by iOS
+/// when someone shares a web page, a link, text or one image and picks Fernlet. On first appearance
+/// it:
 ///
-/// URL extraction is two-pass: attachments conforming to `UTType.url` are preferred, then
-/// plain-text attachments whose string parses as a `URL`. Scheme validation (http/https only)
-/// happens in the writer, not here. As a `UIViewController` subclass the class is main-actor
-/// isolated; the item-provider loads are bridged into async via checked continuations.
+/// 1. gathers the share's content (``SharePayloadReader``): the page Safari already loaded, a link,
+///    text, a reduced photo;
+/// 2. writes ONE record file for it into the App-Group inbox (``SharedRecipeInboxWriter``);
+/// 3. asks the system to open `fernlet://shared-recipe/<id>` (``ContainingAppOpener``), a link that
+///    carries only the record's id.
+///
+/// When the app opens, the request completes at once. Otherwise the card (``ShareStatusCard``) rests
+/// on one of three messages with a Done button (``ShareStatus``): saved but not opened, nothing
+/// usable in the share, or the save failed. Done completes the request in the first case and cancels
+/// it with a ``ShareExtensionError`` in the other two.
+///
+/// The extension makes no network request and never reads the pasteboard: a page's content is what
+/// Safari hands over, and the app does the reading later. Each status change is also posted as a
+/// VoiceOver announcement.
 final class ShareViewController: UIViewController {
-    /// Guards against a second enqueue if the system calls `viewDidAppear(_:)` more than once
-    /// for the same share request.
+    /// Guards against a second save if the system calls `viewDidAppear(_:)` more than once for the
+    /// same share.
     private var didStartImport = false
 
-    /// Kicks off the one-shot import: extract the shared URL, enqueue it, and finish the request.
+    /// What the card is showing; decides what Done does.
+    private var status = ShareStatus.working
+
+    /// The card, built on first use. Its Done button ends the request.
+    private lazy var card = ShareStatusCard { [weak self] in
+        self?.finish()
+    }
+
+    /// Puts the card on a dimmed background, in its working state.
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        card.install(in: view)
+        show(.working)
+    }
+
+    /// Starts the one-shot save the first time the view appears.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard !didStartImport else { return }
         didStartImport = true
-
         Task {
-            do {
-                let url = try await sharedURL()
-                try SharedRecipeImportQueueWriter().enqueue(url)
-                complete()
-            } catch {
-                cancel(error)
-            }
+            await importShare()
         }
     }
 
-    /// Finds the first usable URL in the share payload.
-    ///
-    /// Flattens every attachment across all input items, then makes two passes: URL-typed
-    /// providers first, plain-text providers (parsed with `URL(string:)`) second.
-    ///
-    /// - Returns: The first URL successfully loaded from an attachment.
-    /// - Throws: ``ShareExtensionError/noURL`` when no attachment yields a URL, or any error
-    ///   the item provider reports while loading.
-    private func sharedURL() async throws -> URL {
-        let providers = extensionContext?.inputItems
-            .compactMap { $0 as? NSExtensionItem }
-            .flatMap { $0.attachments ?? [] } ?? []
-
-        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
-            if let url = try await loadURL(from: provider) {
-                return url
-            }
+    /// Gathers the share, writes its record, and tries to open the app at it.
+    private func importShare() async {
+        let payload = await SharePayloadReader.read(from: extensionContext)
+        guard !payload.isEmpty else {
+            show(.nothingUsable)
+            return
         }
-
-        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
-            if let url = try await loadURLString(from: provider).flatMap(URL.init(string:)) {
-                return url
-            }
+        let id = UUID()
+        do {
+            try SharedRecipeInboxWriter().save(payload.record(id: id), photo: payload.photo)
+        } catch {
+            show(.saveFailed)
+            return
         }
-
-        throw ShareExtensionError.noURL
-    }
-
-    /// Bridges `NSItemProvider.loadItem` for the URL type into async.
-    ///
-    /// Some apps deliver URL-typed items as `String`, so a string payload is also accepted and
-    /// parsed — but only up to `SharedRecipeImportQueueWriter.maxURLByteCount` bytes (R3), so the
-    /// extension never holds an unbounded provider string for longer than one continuation. An item
-    /// of any other shape, or an oversize string, resolves to `nil` rather than throwing, letting
-    /// ``sharedURL()`` move on to the next provider.
-    private func loadURL(from provider: NSItemProvider) async throws -> URL? {
-        try await withCheckedThrowingContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { item, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-
-                if let url = item as? URL {
-                    continuation.resume(returning: url)
-                } else if let string = item as? String,
-                          string.utf8.count <= SharedRecipeImportQueueWriter.maxURLByteCount {
-                    continuation.resume(returning: URL(string: string))
-                } else {
-                    continuation.resume(returning: nil)
-                }
-            }
+        guard let link = URL(string: "fernlet://shared-recipe/\(id.uuidString)") else {
+            show(.saved)
+            return
         }
-    }
-
-    /// Bridges `NSItemProvider.loadItem` for the plain-text type into async, returning the raw
-    /// string for the caller to parse as a URL.
-    ///
-    /// Resolves to `nil` when the item is not a string, or is longer than
-    /// `SharedRecipeImportQueueWriter.maxURLByteCount` bytes (R3) — a shared block of text is not a
-    /// URL, and rejecting it here keeps the extension from holding it past this continuation.
-    /// `nil` (rather than a throw) is deliberate: ``sharedURL()`` moves on to the next provider and
-    /// only reports `ShareExtensionError.noURL` when nothing usable is found.
-    private func loadURLString(from provider: NSItemProvider) async throws -> String? {
-        try await withCheckedThrowingContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                guard let string = item as? String,
-                      string.utf8.count <= SharedRecipeImportQueueWriter.maxURLByteCount else {
-                    continuation.resume(returning: nil)
-                    return
-                }
-                continuation.resume(returning: string)
-            }
+        let opened = await ContainingAppOpener.open(link, from: self, context: extensionContext)
+        guard opened else {
+            show(.saved)
+            return
         }
-    }
-
-    /// Finishes the extension request successfully, dismissing the share sheet.
-    private func complete() {
         extensionContext?.completeRequest(returningItems: nil)
     }
 
-    /// Cancels the extension request, letting the system surface the error to the user.
-    private func cancel(_ error: Error) {
-        extensionContext?.cancelRequest(withError: error)
+    /// Shows `newStatus` on the card and speaks it.
+    private func show(_ newStatus: ShareStatus) {
+        status = newStatus
+        let text = newStatus.text
+        card.show(text, isWorking: newStatus == .working)
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    /// Ends the request from the Done button: completes it when the share was saved, cancels it with
+    /// the status's own sentence otherwise. Does nothing while still working (Done is hidden then).
+    private func finish() {
+        switch status {
+        case .working:
+            return
+        case .saved:
+            extensionContext?.completeRequest(returningItems: nil)
+        case .nothingUsable, .saveFailed:
+            extensionContext?.cancelRequest(withError: ShareExtensionError(status: status))
+        }
     }
 }
 
-/// Failure raised when the shared payload contains nothing usable as a recipe URL.
-///
-/// Thrown by ``ShareViewController`` after both extraction passes (URL attachments, then
-/// plain text) come up empty; its `errorDescription` is the user-facing copy the system share
-/// UI shows when the request is cancelled.
-private enum ShareExtensionError: LocalizedError {
-    case noURL
+/// What the share card is telling the person: working, or one of the three resting outcomes.
+enum ShareStatus: Equatable, Sendable {
+    /// The share is being read and saved.
+    case working
+    /// The record is in the inbox, but the app could not be opened from here.
+    case saved
+    /// The share held no link, text, page or photo to save.
+    case nothingUsable
+    /// The record could not be written.
+    case saveFailed
 
-    var errorDescription: String? {
-        String(localized: "share.error.noURL",
-               defaultValue: "Fernlet could not find a recipe URL in this share.",
-               comment: "Shown by the system share UI when Fernlet cancels a share that carried no usable recipe URL, in either the attachments or the plain text.")
+    /// The status line, in the person's language.
+    var text: String {
+        switch self {
+        case .working:
+            String(localized: "share.status.saving", defaultValue: "Saving to Fernlet…",
+                   comment: "Status on the share card while what was shared is being saved for Fernlet.")
+        case .saved:
+            String(localized: "share.status.saved", defaultValue: "Saved. Open Fernlet to check the recipe.",
+                   comment: "Status on the share card when the share was saved but Fernlet could not be opened from the share sheet.")
+        case .nothingUsable:
+            String(localized: "share.status.nothingUsable",
+                   defaultValue: "Fernlet couldn't find a recipe link, text or photo in this share.",
+                   comment: "Status on the share card, and the error given to the share sheet, when the share held nothing Fernlet can read a recipe from.")
+        case .saveFailed:
+            String(localized: "share.status.saveFailed", defaultValue: "Fernlet couldn't save this share. Try again.",
+                   comment: "Status on the share card, and the error given to the share sheet, when the share could not be saved.")
+        }
     }
+}
+
+/// The error a failed share is cancelled with; its description is the status line the card showed.
+struct ShareExtensionError: LocalizedError {
+    /// The resting status the share ended on.
+    let status: ShareStatus
+
+    /// The status line, so the share sheet and the card say the same thing.
+    var errorDescription: String? { status.text }
 }

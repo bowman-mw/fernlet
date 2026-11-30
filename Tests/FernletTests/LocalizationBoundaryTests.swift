@@ -5541,8 +5541,9 @@ struct LocalizationBoundaryTests {
 
     /// The only target in the repo whose views are UIKit rather than SwiftUI.
     ///
-    /// `FernletShareExtension` also has a `ShareViewController`, but it renders no copy of its own —
-    /// its three sentences are `LocalizedError` cases, which rule G already owns.
+    /// `FernletShareExtension` also has a `ShareViewController`. Since 2026-11-30 it draws a small
+    /// status card, but every sentence on it is a keyed `String(localized:)` in `ShareStatus` (and
+    /// the card's Done), in its own catalog with es and es-MX, so there is no bare literal to hold shut.
     static let uikitTargetRoot = "App/FernletMessagesExtension"
 
     /// Floor for the part-H2 scan: the target's five Swift files (two of them, the recipe card's

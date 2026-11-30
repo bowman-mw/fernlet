@@ -260,7 +260,9 @@ struct RecipeNotesCard: View {
                         .font(FernletFramedFont.body)
                         .foregroundStyle(look?.dim ?? Color.slate)
                 } else {
-                    Text(verbatim: notes)
+                    // A web address in the notes is a link: a recipe shared in from a page or a video
+                    // keeps its address here (2026-11-30), and a tap opens it again.
+                    Text(RecipeNotesLinks.linked(notes, linkColor: look?.link ?? Color.moss))
                         .font(FernletFramedFont.body)
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fixedSize(horizontal: false, vertical: true)
@@ -299,6 +301,47 @@ struct RecipeNotesCard: View {
                 .accessibilityIdentifier("recipeDetail.saveNotes")
             }
         }
+    }
+}
+
+/// Makes the web addresses in a recipe's notes tappable.
+///
+/// A recipe shared into Fernlet keeps the page's or video's address on a line of its notes (owner,
+/// 2026-11-30: "so they can open and reference it at a later date"); so can any address a person types
+/// there. Only `http` and `https` addresses become links, underlined and in the link colour, and a tap
+/// hands the address to the system, which opens it in the browser or in the app that owns it. Fernlet
+/// itself makes no request. The notes' text is never changed, only how it is drawn.
+enum RecipeNotesLinks {
+    /// Most addresses linked in one recipe's notes (R2/R3: the notes are free text).
+    static let maxLinks = 16
+
+    /// The web addresses in `notes`, with where each sits, in order, at most ``maxLinks``.
+    static func webLinks(in notes: String) -> [(range: Range<String.Index>, url: URL)] {
+        guard !notes.isEmpty,
+              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+            return []
+        }
+        var found: [(range: Range<String.Index>, url: URL)] = []
+        let matches = detector.matches(in: notes, options: [], range: NSRange(notes.startIndex..., in: notes))
+        for match in matches where found.count < maxLinks {
+            guard let url = match.url, let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+                  let range = Range(match.range, in: notes) else { continue }
+            found.append((range: range, url: url))
+        }
+        return found
+    }
+
+    /// `notes` as drawn text, each web address a link in `linkColor`.
+    static func linked(_ notes: String, linkColor: Color) -> AttributedString {
+        var text = AttributedString(notes)
+        for link in webLinks(in: notes) {
+            guard let lower = AttributedString.Index(link.range.lowerBound, within: text),
+                  let upper = AttributedString.Index(link.range.upperBound, within: text) else { continue }
+            text[lower..<upper].link = link.url
+            text[lower..<upper].underlineStyle = .single
+            text[lower..<upper].foregroundColor = linkColor
+        }
+        return text
     }
 }
 

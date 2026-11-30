@@ -12157,6 +12157,22 @@
         }
       }
     },
+    "Check this match. The recipe says “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta coincidencia. La receta dice “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta coincidencia. La receta dice “%@”."
+          }
+        }
+      }
+    },
     "Check this match. You pasted “%@”." : {
       "localizations" : {
         "es" : {
@@ -23162,6 +23178,22 @@
         }
       }
     },
+    "From %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@."
+          }
+        }
+      }
+    },
     "From Apple Health · %@" : {
       "localizations" : {
         "es" : {
@@ -25513,6 +25545,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hidratación"
+          }
+        }
+      }
+    },
+    "I couldn't find a recipe's ingredients on that page. Paste the recipe's text here, or pick a screenshot of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No he encontrado los ingredientes de una receta en esa página. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No encontré los ingredientes de una receta en esa página. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        }
+      }
+    },
+    "I couldn't find any ingredients in that. Put each ingredient on its own line, starting with its amount, like “2 cups flour”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No he encontrado ningún ingrediente ahí. Pon cada ingrediente en su propia línea, empezando por la cantidad, como “2 tazas de harina”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No encontré ningún ingrediente ahí. Pon cada ingrediente en su propia línea, empezando con la cantidad, como “2 tazas de harina”."
+          }
+        }
+      }
+    },
+    "I couldn't open that page. Paste the recipe's text here, or pick a screenshot of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No he podido abrir esa página. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pude abrir esa página. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        }
+      }
+    },
+    "I couldn't read any text in that photo. Try a sharper one, or paste the recipe's text here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No he podido leer ningún texto en esa foto. Prueba con una más nítida o pega aquí el texto de la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pude leer ningún texto en esa foto. Prueba con una más nítida o pega aquí el texto de la receta."
           }
         }
       }
@@ -36857,6 +36953,22 @@
         }
       }
     },
+    "Paste the caption or the recipe's text here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega aquí la descripción del vídeo o el texto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega aquí la descripción del video o el texto de la receta"
+          }
+        }
+      }
+    },
     "Paste the reply" : {
       "localizations" : {
         "es" : {
@@ -37625,6 +37737,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una comida"
+          }
+        }
+      }
+    },
+    "Pick a screenshot" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una captura de pantalla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una captura de pantalla"
           }
         }
       }
@@ -39545,6 +39673,22 @@
         }
       }
     },
+    "Read this text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer este texto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer este texto"
+          }
+        }
+      }
+    },
     "Readable text for Mail, Notes or any other app. It doesn't import into Fernlet." : {
       "localizations" : {
         "es" : {
@@ -39653,6 +39797,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo la receta"
+          }
+        }
+      }
+    },
+    "Reading the recipe…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la receta…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la receta…"
           }
         }
       }
@@ -45701,6 +45861,22 @@
         }
       }
     },
+    "Shared recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta compartida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta compartida"
+          }
+        }
+      }
+    },
     "Shared recipe text" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -50701,6 +50877,22 @@
         }
       }
     },
+    "The numbers below are worked out from the ingredients." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cifras de abajo se calculan a partir de los ingredientes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cifras de abajo se calculan a partir de los ingredientes."
+          }
+        }
+      }
+    },
     "The other phone is now showing a code of its own. Scan it." : {
       "localizations" : {
         "es" : {
@@ -50713,6 +50905,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El otro teléfono ahora muestra su propio código. Escanéalo."
+          }
+        }
+      }
+    },
+    "The page says %lld g protein a serving." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld g de proteína por ración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld g de proteína por porción."
+          }
+        }
+      }
+    },
+    "The page says %lld kcal a serving." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld kcal por ración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld kcal por porción."
+          }
+        }
+      }
+    },
+    "The page says %lld kcal and %lld g protein a serving." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The page says %1$lld kcal and %2$lld g protein a serving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld kcal y %lld g de proteína por ración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página indica %lld kcal y %lld g de proteína por porción."
           }
         }
       }
@@ -51071,6 +51317,60 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "El estante se va llenando"
+          }
+        }
+      }
+    },
+    "The text says %lld g protein." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld g de proteína."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld g de proteína."
+          }
+        }
+      }
+    },
+    "The text says %lld kcal and %lld g protein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The text says %1$lld kcal and %2$lld g protein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld kcal y %lld g de proteína."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld kcal y %lld g de proteína."
+          }
+        }
+      }
+    },
+    "The text says %lld kcal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld kcal."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto indica %lld kcal."
           }
         }
       }
@@ -52354,6 +52654,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto define cada cuánto Fernlet hace avanzar tus levantamientos. El registro de cada levantamiento lo afina."
+          }
+        }
+      }
+    },
+    "This share had only a link, and Fernlet doesn't open TikTok or Instagram pages itself. Paste the video's caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí solo venía un enlace, y Fernlet no abre por su cuenta las páginas de TikTok ni de Instagram. Pega aquí la descripción del vídeo, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí solo venía un enlace, y Fernlet no abre por su cuenta las páginas de TikTok ni de Instagram. Pega aquí la descripción del video, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         }
       }

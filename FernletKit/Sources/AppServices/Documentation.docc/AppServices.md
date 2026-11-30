@@ -41,6 +41,19 @@ The remaining services are independent of one another. ``NotificationService`` i
 - ``SharedRecipeImportQueue``
 - ``SharedRecipeImportRecord``
 
+### Shared recipe reviews
+
+Since 2026-11-30 the share extension no longer writes the queue above. It leaves one record per share
+(a page with what Safari loaded of it, a link, a caption's text, or a photo) in ``SharedRecipeInbox``,
+and the app opens each in the recipe editor for review. Every field is bounded where it is read,
+records expire after a week, and "delete everything" empties the inbox. The queue stays for links the
+app itself defers (a pasted link on a day the on-device model is resting) and for records an older
+build of the extension left behind.
+
+- ``SharedRecipeInbox``
+- ``SharedRecipeInboxRecord``
+- ``SharedRecipeLink``
+
 ## Localization
 
 The module owns a `Localizable.xcstrings` (added by the 2026-08-22 accessibility review, T2-19). It exists because two places in `AppServices` produce a sentence a **person** reads. ``NotificationService`` is the first, and a notification body is read in the hardest place to catch a mistake — on a Lock Screen, or spoken by Announce Notifications and a Braille display, with the app not even running. ``WeatherKitService/moodRecoveryPrompt()`` is the second: the gentler-day line the app draws on Home, a bare literal until 2026-10-25 that read English in every language. Their strings resolve through `String(localized:…, bundle: .module)`; without the `bundle:` the lookup goes to `Bundle.main` (the app's), misses this module's catalog, and returns English forever with a clean build and no failing test. `LocalizationBoundaryTests` enforces both halves — the `bundle:` rule and the catalog file's continued existence.

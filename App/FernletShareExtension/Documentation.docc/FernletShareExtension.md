@@ -1,24 +1,87 @@
 # ``FernletShareExtension``
 
-The share-sheet extension that sends a recipe web page from Safari (or any sharing app) into Fernlet's import queue.
+The share-sheet extension that hands a recipe page, link, caption or photo to Fernlet for review.
 
 ## Overview
 
-FernletShareExtension is a `com.apple.share-services` app extension. Its `NSExtensionActivationRule` accepts either shared plain text or a single web URL, so it appears in the share sheet for web pages and for copied links shared as text. The principal class, ``ShareViewController``, presents no interface of its own: on appearance it flattens the share payload's attachments, prefers `UTType.url` items and falls back to plain-text items that parse as URLs, then hands the result to ``SharedRecipeImportQueueWriter`` and completes the request. If no usable URL is found, or the URL is not `http`/`https`, the request is cancelled and the system share UI shows the error text.
+FernletShareExtension is a `com.apple.share-services` app extension. Its `NSExtensionActivationRule` accepts one web page, one web URL, plain text, or one image, so it appears in the share sheet for Safari pages, links and captions shared from other apps, and photos or screenshots of a recipe. The principal class, ``ShareViewController``, saves what was shared as one record in an App-Group inbox, then tries to open Fernlet at the review screen for that record.
 
-The hand-off to the main app is a file in the shared App Group `group.MBO.Fernlet`: a JSON array of ``SharedRecipeImportRecord`` values at `SharedRecipeImports/PendingRecipeURLs.json`, written atomically with file protection until first user authentication. The extension only ever appends fresh records (re-sharing a URL replaces its earlier record); the app side reads the same file through `SharedRecipeImportQueue` in the `AppServices` module of FernletKit, and `FernletStore.processSharedRecipeImportQueue()` drains it on launch and on each foreground — importing each URL, removing records that succeed, counting attempts against a five-try budget for records that fail, and deferring records that hit the daily AI budget.
+### What is read
 
-A deliberate constraint shapes this target: it links no FernletKit modules at all (its package-product dependency list is empty), keeping the extension's footprint minimal and keeping it structurally distant from the app's sealed stores. The cost is that ``SharedRecipeImportRecord`` is a hand-maintained mirror of the app-side record type — the JSON schema is shared by convention, not by a common source file, so field changes must be made on both sides or data is dropped when the extension rewrites the queue. The extension's file access is also uncoordinated (no `NSFileCoordinator`), relying on atomic writes alone, whereas the app side coordinates every read and write.
+``SharePayloadReader`` looks at every attachment of the share, at most 16, and takes the first of each kind into a ``SharedPayload``:
 
-Two private error types back the user-facing failure copy: `ShareExtensionError` (no URL found in the payload) and `QueueWriterError` (non-web URL rejected by the writer).
+- **A Safari page.** `SharedRecipePage.js` is the extension's `NSExtensionJavaScriptPreprocessingFile`: Safari runs it in the page being shared and passes its result along. It returns the page's address and title, the text of each `application/ld+json` script block, the page's visible text, and the address in its `og:image` tag. The script only reads the page Safari already loaded.
+- **A link.** A URL attachment, delivered as a `URL` or a `String`. Only `http` and `https` addresses count.
+- **Plain text.** Text that is nothing but one web address is treated as a link. Anything else is kept as text (``SharedText``), and its first web link, found with `NSDataDetector`, stands in when nothing else gave an address.
+- **A photo.** One image, reduced by ``SharedPhotoEncoder`` with ImageIO to a JPEG no larger than 2048 pixels on its longest side (1280 if that comes out over 4 MB). The original is never decoded at full size, and its metadata is not kept.
+
+The extension makes no network request and never reads the pasteboard. A page's picture address is stored, not fetched. Reading the recipe out of the page is the app's job, later.
+
+### The inbox hand-off
+
+``SharedRecipeInboxWriter`` writes one ``SharedRecipeInboxRecord`` per share as `SharedRecipeImports/Inbox/<id>.json` in the shared App Group `group.MBO.Fernlet` (falling back to Application Support, then tmp), with the photo beside it as `<id>.jpg`. Files are written atomically with protection until first user authentication, ISO-8601 dates and sorted keys. Each file is written once and never rewritten; the app only reads and deletes, through `SharedRecipeInbox` in the `AppServices` module, so the two processes never coordinate over the same bytes.
+
+Everything is bounded before it is written:
+
+| Limit | Value |
+| --- | --- |
+| Records kept (`maxRecords`) | 20; the oldest, by file modification date, are evicted with their photos |
+| Address (`maxURLByteCount`) | 2048 UTF-8 bytes, `http` or `https` only |
+| Title (`maxTitleCharacters`) | 300 characters |
+| JSON-LD (`maxJSONLDBlocks`, `maxJSONLDCharacters`) | 32 blocks, 512 KB of characters in all |
+| Page text (`maxPageTextCharacters`) | 60,000 characters |
+| Shared text (`maxTextCharacters`) | 8,000 characters |
+| Photo file (`maxPhotoFileBytes`) | 6 MB (the encoder aims for 4 MB) |
+
+The eviction reads file modification dates, which is why the target's privacy manifest declares `NSPrivacyAccessedAPICategoryFileTimestamp` with reason `C617.1` (files inside the app group container).
+
+### Opening the app, and the fallback card
+
+After the record is written, ``ContainingAppOpener`` asks the system to open `fernlet://shared-recipe/<id>`. The link carries only the record's opaque id; the shared content stays in the inbox file. iOS has no supported way for a share extension to open its containing app, so this uses the common responder-chain workaround, an undocumented route the owner chose knowingly on 2026-11-30, and then the public `NSExtensionContext.open`. Failure is expected on some systems and is handled: nothing is lost, because the record is already saved.
+
+The interface is one small card (``ShareStatusCard``) on a dimmed background, showing a ``ShareStatus``:
+
+- **Working**: "Saving to Fernlet…" with a spinner.
+- **Opened**: no resting state; the request completes at once.
+- **Saved, not opened**: "Saved. Open Fernlet to check the recipe." Done completes the request.
+- **Nothing usable**: "Fernlet couldn't find a recipe link, text or photo in this share." Done cancels the request with a ``ShareExtensionError``.
+- **Save failed**: "Fernlet couldn't save this share. Try again." Done cancels the request.
+
+The card uses Dynamic Type text styles and system semantic colours, scrolls when large text outgrows the screen, and each status change is posted as a VoiceOver announcement.
+
+Every wait on a system callback (an item provider handing over an item, the system answering an open request) goes through ``SingleAnswer``, which answers exactly once: by the callback, or by a fallback after a time limit. A callback that never fires cannot leave the card on "Saving".
+
+### The twin, and its mirror test
+
+A deliberate constraint shapes this target: it links no FernletKit modules at all (it imports only UIKit, Foundation, UniformTypeIdentifiers, ImageIO and CoreGraphics), which keeps a share-sheet launch cheap and keeps the extension away from the app's sealed stores. The cost is that ``SharedRecipeInboxRecord`` and the inbox's conventions are a hand-maintained twin of `SharedRecipeInboxRecord` and `SharedRecipeInbox` in `FernletKit/Sources/AppServices/SharedRecipeInbox.swift`. The JSON shape is shared by convention, not by a common source file.
+
+`FernletTests/SharedRecipeInboxMirrorTests` holds the two together. It reads both source files and fails when the record's stored properties or any limit literal differ, when the directory, fallback chain or coder settings differ, or when the page script's limits leave the inbox's. It also writes a record shaped like the extension's and reads it back through the app-side inbox.
+
+The extension no longer writes the recipe-URL import queue (`SharedRecipeImports/PendingRecipeURLs.json`); the app still uses that queue for its own deferred imports.
 
 ## Topics
 
 ### Share-sheet entry point
 
 - ``ShareViewController``
+- ``ShareStatus``
+- ``ShareExtensionError``
+- ``ShareStatusCard``
 
-### Import-queue hand-off
+### Reading the share
 
-- ``SharedRecipeImportQueueWriter``
-- ``SharedRecipeImportRecord``
+- ``SharePayloadReader``
+- ``SharedPayload``
+- ``SharedText``
+- ``SharedPhotoEncoder``
+
+### Inbox hand-off
+
+- ``SharedRecipeInboxWriter``
+- ``SharedRecipeInboxRecord``
+- ``SharedRecipeInboxWriterError``
+
+### Opening the app
+
+- ``ContainingAppOpener``
+- ``SingleAnswer``

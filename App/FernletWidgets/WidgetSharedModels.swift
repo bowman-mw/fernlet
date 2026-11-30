@@ -4,11 +4,11 @@
 // DELIBERATE DUPLICATION (S3 wall): the widget extension is STANDALONE — it must NOT link the
 // FernletKit umbrella product, because that single product also carries the sealed Private* stores,
 // AIProviders, and CloudKitSync (an S3-wall regression vector and a WidgetKit memory hazard). The
-// FernletShareExtension set this precedent (see SharedRecipeImportQueueWriter.swift). The handful of
+// FernletShareExtension set this precedent (today in SharedRecipeInboxWriter.swift). The handful of
 // types below therefore mirror their app-side twins byte-for-byte:
 //
 //   - `fernletAppGroupIdentifier`  mirrors SharedRecipeImportQueue.appGroupIdentifier /
-//                                  SharedRecipeImportQueueWriter.appGroupIdentifier (documented dup #3)
+//                                  SharedRecipeInboxWriter.appGroupIdentifier (documented dup #3)
 //   - `WidgetCompanionState`       mirrors CompanionState raw values (FernletDomainModel/CompanionModels.swift)
 //   - `WidgetCompanionEmotion`     mirrors the WIDGET-PUBLISHABLE CompanionEmotion raw values
 //                                  (FernletDomainModel/CompanionEmotion.swift, `isWidgetPublishable`)
@@ -469,8 +469,8 @@ struct WidgetSnapshotStore {
     }
 }
 
-/// Widget-side appender for the pending-action queue (mirrors SharedRecipeImportQueueWriter's
-/// coordinated read-modify-write; idempotent by row id).
+/// Widget-side appender for the pending-action queue (the coordinated read-modify-write the share
+/// extension's queue writer used until 2026-11-30; idempotent by row id).
 ///
 /// The write half of the inbound bridge: ``WaterPlusOneIntent`` appends here, and the app drains the
 /// same `PendingWidgetActions.json` via `FernletStore.processPendingWidgetActions()`. The
