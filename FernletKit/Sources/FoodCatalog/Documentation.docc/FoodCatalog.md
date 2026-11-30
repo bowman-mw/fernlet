@@ -267,6 +267,13 @@ Health Canada archives (`--check` compares the committed file with what they gen
 never shown as a line of their own and nothing speaks about them; they exist so the calorie figure is
 right. Branded rows carry none: USDA's branded records state no alcohol figure.
 
+A glass of table wine is five fluid ounces where the source states no glass (the owner's decision,
+2026-11-30). USDA's 33 SR Legacy table wines state a fluid ounce and a "serving (5 fl oz)" but no
+glass, so "a glass of wine" was converted through the app's 12 fl oz drinking glass; the load-time
+row corrections give each of them one "glass" portion of five of its own fluid ounces. A glass the
+source states (FNDDS's 6 fl oz on its wines, USDA's 3.5 fl oz on a dessert wine) is left as it is,
+and a glass of any other drink is still 12 fl oz.
+
 ## Topics
 
 ### The catalog

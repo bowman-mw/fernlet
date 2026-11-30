@@ -1208,6 +1208,21 @@ struct LocalizationBoundaryTests {
         )
     }
 
+    /// USDA's SR Legacy table wines, which state no glass and get a five fluid ounce one (2026-11-30):
+    /// matched against the English names the catalog file stores.
+    @Test func frozenTableWineNames() {
+        #expect(
+            BundledRowCorrection.srLegacyTableWineNames.prefix == "alcoholic beverage wine table"
+                && BundledRowCorrection.srLegacyTableWineNames.whole.sorted()
+                    == ["alcoholic beverage wine light", "alcoholic beverages wine rose"],
+            """
+            The table-wine names changed. They are matching inputs: USDA's own English names as the \
+            catalog file stores them. A translated or re-spelled one stops matching, and a glass of \
+            that wine goes back to the 12 fl oz drinking glass.
+            """
+        )
+    }
+
     /// SR Legacy's food-group names (ingredient-search round, F6): matched against the English
     /// category each catalog row stores, to tell an SR food from a branded product filed as one.
     @Test func frozenSRLegacyFoodGroups() {

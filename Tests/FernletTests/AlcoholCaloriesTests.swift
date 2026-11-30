@@ -69,6 +69,10 @@ struct AlcoholCaloriesTests {
         #expect(try decoder.decode(Macros.self, from: JSONEncoder().encode(wine)) == wine)
         let foreign = try decoder.decode(Macros.self, from: Data(#"{"protein":1,"carbs":1,"fat":1,"alcohol":-40}"#.utf8))
         #expect(foreign.alcohol == 0, "foreign bytes can never subtract calories")
+        // A figure this build cannot read as whole grams loads as none; the meal is not lost with it.
+        let later = try decoder.decode(Macros.self, from: Data(#"{"protein":0,"carbs":3,"fat":0,"alcohol":9.5}"#.utf8))
+        #expect(later == Macros(protein: 0, carbs: 3, fat: 0))
+        #expect(Macros(protein: 0, carbs: 0, fat: 0, alcohol: .max).calories > 0, "no figure can trap the sum")
     }
 
     @Test func aMealKeepsItsAlcoholThroughStorage() throws {
@@ -180,6 +184,86 @@ struct AlcoholCaloriesTests {
         let serving = try #require(MealBuilder.mealFromRecipe(recipe, mealType: .dinner, foodItems: [wine]))
         #expect(serving.macros == Macros(protein: 0, carbs: 3, fat: 0, alcohol: 10))
         #expect(RecipeScaling.scaledTotals(totals, baseServings: 4, targetYield: 8).alcohol == 80)
+    }
+
+    /// A recipe sent to a friend carries protein, carbs and fat only (the packet is hash-covered and
+    /// alcohol is not in it yet). A line whose food has both fractional grams and alcohol must still
+    /// pass the packet's own agreement check, which speaks for the three grams.
+    @Test func aSharedLineWithFractionalGramsAndAlcoholStillAgrees() {
+        let precise = PreciseMacros(protein: 0.2, carbs: 9.4, fat: 0, alcohol: 6)
+        let line = SharedRecipeIngredient(name: "House punch", quantity: 100, unit: "g", protein: 0, carbs: 9, fat: 0,
+                                          preciseMacros: precise)
+        #expect(line.preciseMacrosAgreeWithWholeGrams)
+    }
+
+    /// What Save logs for a typed drink, end to end on the bundled catalog with the model off
+    /// (`FernletStore.resolveMeals`), with the calories the diary shows. Photographs, measured
+    /// 2026-11-30: the food and the amount are the food search round's answers and are not this
+    /// change's to move; the calories are what this change makes of them. A bare drink logs 100 g, so
+    /// a line here changes with a reason beside it when that default does. A glass of a table wine
+    /// that states no glass is five fluid ounces (the owner's decision, 2026-11-30;
+    /// `BundledRowCorrection`); a glass the source states stays.
+    @MainActor @Test(arguments: [
+        ("wine", "logged: Alcoholic beverage, wine, table, all × 100 g = 82 kcal"),             // was 12
+        ("glass of wine", "logged: Alcoholic beverage, wine, table, all × 1 glass = 121 kcal"),  // 5 fl oz; was 44 for 12
+        ("glass of red wine", "logged: Wine, red × 1 glass = 160 kcal"),                         // FNDDS's own 6 fl oz glass
+        ("beer", "logged: Beer × 100 g = 44 kcal"),                                              // was 16
+        ("vodka", "logged: Vodka × 100 g = 231 kcal"),                                           // was a 0 kcal row
+        ("whiskey", "logged: Whiskey × 100 g = 231 kcal"),
+        ("margarita", "logged: Margarita × 100 g = 120 kcal"),                                   // was 64
+        ("gin and tonic", "logged: Gin and tonic × 100 g = 91 kcal")                             // was 28
+    ])
+    func aTypedDrinkLogsWithItsAlcoholCounted(typed: String, logged: String) async throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount == FoodSearchCorpusTests.loadedRowCount)
+        let store = makeTestStore(foodCatalog: catalog)
+        store.settings.aiStatus = .off
+        let resolution = await store.resolveMeals(from: typed)
+        let foods = resolution.meals.flatMap(\.componentSnapshots).map {
+            "\($0.name) × \(String(format: "%g", $0.quantity)) \($0.unit) = \($0.macros.calories) kcal"
+        }
+        let outcome = resolution.isFallback ? "fallback" : resolution.needsReview ? "review" : "logged"
+        #expect("\(outcome): \(foods.joined(separator: " + "))" == logged)
+        #expect(resolution.meals.map(\.calories) == resolution.meals.map { $0.componentSnapshots.reduce(0) { $0 + $1.macros.calories } },
+                "the meal's own figure is its components'")
+    }
+
+    /// A glass of an SR Legacy table wine, which states none, is five of the row's own fluid ounces;
+    /// a glass the source states is left alone, and the row's tap default does not move.
+    @Test func aGlassOfTableWineIsFiveFluidOuncesWhereTheSourceStatesNone() throws {
+        let catalog = try CatalogHygieneTests.shippedCatalog()
+        var seen = Set<UUID>()
+        var wines: [FoodItem] = []
+        for query in ["alcoholic beverage wine table", "wine table red", "wine table white", "wine rose", "wine light"] {
+            for row in catalog.results(for: query, limit: 60, context: .userTyped) where seen.insert(row.id).inserted {
+                if BundledRowCorrection.isTableWine(row) { wines.append(row) }
+            }
+        }
+        #expect(wines.count >= 20, "the typed lists must reach the table wines: \(wines.count)")
+        for wine in wines {
+            let glasses = wine.portions.filter { $0.exactRecipeUnit == .glass }
+            let ounce = try #require(wine.portions.first { $0.exactRecipeUnit == .fluidOunce }, "\(wine.name)")
+            #expect(glasses.count == 1 && abs((glasses.first?.gramWeight ?? 0) - 5 * ounce.gramWeight) < 0.06, "\(wine.name): \(glasses)")
+            let conversion = try #require(RecipeIngredient(foodItemId: wine.id, quantity: 1, unit: "glass").servingConversion(using: wine))
+            let kcal = conversion.scaledMacros(for: wine).calories
+            // From a light wine (USDA 49 kcal per 100 g, 73 a glass) to a late-harvest white (112 per
+            // 100 g, 178 a glass in whole grams).
+            #expect((60...180).contains(kcal), "\(wine.name): a glass is \(kcal) kcal")
+            #expect(wine.preferredRecipeUnit == .gram, "\(wine.name): the recipe editor's tap default stays grams")
+        }
+        let table = try CatalogHygieneTests.shipped(catalog, Self.tableWineID)
+        #expect(table.portions.first { $0.exactRecipeUnit == .glass }?.gramWeight == 147.5)
+        #expect(table.portions.contains { $0.gramWeight == 148 }, "USDA's own 5 fl oz serving is still stated")
+        // A glass the source states stays: FNDDS's 6 fl oz, USDA's 3.5 fl oz dessert glass, a sangria.
+        let red = try #require(catalog.results(for: "wine red", limit: 12, context: .userTyped).first { $0.name == "Wine, red" })
+        #expect(!BundledRowCorrection.isTableWine(red) && red.portions.filter { $0.exactRecipeUnit == .glass }.map(\.gramWeight) == [180])
+        let dessert = try #require(catalog.results(for: "wine dessert sweet", limit: 12, context: .userTyped)
+            .first { $0.name == "Alcoholic beverage, wine, dessert, sweet" })
+        #expect(!BundledRowCorrection.isTableWine(dessert) && dessert.portions.contains { $0.gramWeight == 103 })
+        // Any other drink's glass is still the 12 fl oz default.
+        let beer = try CatalogHygieneTests.shipped(catalog, Self.beerID)
+        let beerGlass = try #require(RecipeIngredient(foodItemId: beer.id, quantity: 1, unit: "glass").servingConversion(using: beer))
+        #expect(abs((beerGlass.grams ?? 0) - 360) < 1, "a glass of beer is 12 fl oz: \(String(describing: beerGlass.grams))")
     }
 
     // MARK: - (4) The shipped catalog

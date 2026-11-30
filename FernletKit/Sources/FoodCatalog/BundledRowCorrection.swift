@@ -41,6 +41,13 @@ import FernletDomainModel
 /// `MC` and the survey units ("sandwich") name no mass or volume and are left as they are; the
 /// converter now lets them resolve "1 serving" (`RecipeServingConversion`).
 ///
+/// **A glass of table wine (2026-11-30).** The owner's decision: a glass of wine is five fluid ounces
+/// where the source states no glass. USDA's SR Legacy table wines state a "serving (5 fl oz)" and a
+/// fluid ounce but no glass, so "a glass of wine" was converted through the app's 12 fl oz drinking
+/// glass. ``pouringTableWineByTheGlass(_:)`` gives each of those 33 rows one "glass" portion of five of
+/// its own fluid ounces, which the converter reads as a stated portion. A glass the source states
+/// (FNDDS's 6 fl oz on its wines, USDA's 3.5 fl oz on a dessert wine) is left as it is.
+///
 /// **Branded products filed as SR Legacy (F6).** 763 compact-source rows are typed `srLegacy` though
 /// they are packaged products the source file carried without a brand owner — "Annies Hmgrwn Org
 /// Cookie Bites Choc Chip", 718 of them with carbohydrate 0 — so they sat in the generic tier above
@@ -98,11 +105,58 @@ nonisolated enum BundledRowCorrection {
         610498, 610514, 759352, 769386, 770136, 770372, 770410, 770436, 770678, 770888
     ]
 
-    /// Every load-time correction, in order, applied to one hydrated row. The last gives a drink the
-    /// alcohol grams no catalog file keeps (``BundledAlcohol``): one dictionary read by id, so it
-    /// too is O(1) per row and changes only what a retrieved row says.
+    /// Every load-time correction, in order, applied to one hydrated row. The last two are the
+    /// drinks': a drink gets the alcohol grams no catalog file keeps (``BundledAlcohol``: one
+    /// dictionary read by id, so it too is O(1) per row and changes only what a retrieved row says),
+    /// and a table wine that states no glass gets a five fluid ounce one (``pouringTableWineByTheGlass(_:)``).
     static func corrected(_ item: FoodItem) -> FoodItem {
-        BundledAlcohol.applied(to: rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item))))
+        let fixed = rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item)))
+        return pouringTableWineByTheGlass(BundledAlcohol.applied(to: fixed))
+    }
+
+    /// US fluid ounces in a glass of table wine: the standard pour, and USDA's own stated serving on
+    /// its SR Legacy table wines ("serving (5 fl oz)"). The owner's decision, 2026-11-30.
+    static let wineGlassFluidOunces: Double = 5
+
+    /// How an SR Legacy table wine's normalized name begins ("Alcoholic beverage, wine, table, red,
+    /// Merlot"), or reads whole for the two USDA files without "table" (light and rosé). FROZEN
+    /// matching inputs (localization wall): compared with the English names the catalog files store.
+    /// Dessert wines state USDA's own 3.5 fl oz glass, and cooking wine is not poured by the glass.
+    static let srLegacyTableWineNames: (prefix: String, whole: Set<String>) = (
+        "alcoholic beverage wine table", ["alcoholic beverage wine light", "alcoholic beverages wine rose"]
+    )
+
+    /// Whether `item` is one of USDA's SR Legacy table wines (``srLegacyTableWineNames``).
+    static func isTableWine(_ item: FoodItem) -> Bool {
+        guard item.dataType == .srLegacy, item.category == "Beverages" else { return false }
+        let name = FoodItemSearch.normalized(item.name)
+        return name.hasPrefix(srLegacyTableWineNames.prefix) || srLegacyTableWineNames.whole.contains(name)
+    }
+
+    /// A glass of table wine is ``wineGlassFluidOunces`` fluid ounces where the row states no glass of
+    /// its own (the owner's decision, 2026-11-30). USDA's SR Legacy table wines state a fluid ounce
+    /// and a "serving (5 fl oz)" but no glass, so "a glass of wine" was read through the app's 12 fl
+    /// oz drinking glass: 289 kcal where a pour is about 121. Such a row gets one portion stated
+    /// exactly as a glass, weighing five of its own stated fluid ounces, which the converter then
+    /// reads like any portion the source states.
+    ///
+    /// A glass the source states is never replaced (the owner's decision too): FNDDS's "Wine, red",
+    /// "Wine, white", "Wine, rose" and "Wine, sparkling" keep their 6 fl oz glass, and a dessert wine
+    /// its 3.5 fl oz one. Every other row, and a wine that states no fluid ounce, is returned
+    /// unchanged; a glass of any other drink stays the 12 fl oz default. R2: passes over the row's
+    /// own portions.
+    static func pouringTableWineByTheGlass(_ item: FoodItem) -> FoodItem {
+        guard isTableWine(item), !item.portions.contains(where: { $0.exactRecipeUnit == .glass }),
+              let fluidOunce = item.portions.first(where: { $0.exactRecipeUnit == .fluidOunce && $0.amount > 0 && $0.gramWeight > 0 })
+        else { return item }
+        let grams = fluidOunce.gramWeight / fluidOunce.amount * wineGlassFluidOunces
+        guard grams.isFinite, grams > 0 else { return item }
+        var poured = item
+        poured.portions.append(FoodPortion(
+            amount: 1, unit: RecipeUnit.glass.rawValue, gramWeight: (grams * 10).rounded() / 10,
+            description: "glass (\(String(format: "%g", wineGlassFluidOunces)) fl oz)"
+        ))
+        return poured
     }
 
     /// F6: types a compact-source `srLegacy` row `branded` when its category is not an SR Legacy food
