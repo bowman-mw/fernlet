@@ -1786,6 +1786,20 @@ public nonisolated enum MealItemSplitter {
     /// turns back into one. A private-use scalar: nothing a person types contains it.
     private static let protectedSpace = "\u{E000}"
 
+    /// `description` marked to be read as ONE item, however many joiners it holds (food search review
+    /// 2026-11-29, F3): the resolver marks a text that is one catalog dish ("peanut butter and jelly
+    /// sandwich"), and every consumer of ``items(from:languages:)`` then keeps it whole. The mark is
+    /// the same protected space the language packs' dish names use; ``unmarked(_:)`` removes it.
+    public static func markedWhole(_ description: String) -> String {
+        description.trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(whereSeparator: \.isWhitespace).joined(separator: protectedSpace)
+    }
+
+    /// `text` with ``markedWhole(_:)``'s marks turned back into spaces.
+    public static func unmarked(_ text: String) -> String {
+        text.replacingOccurrences(of: protectedSpace, with: " ")
+    }
+
     public static func items(from description: String, languages: InputLanguages = .current) -> [String] {
         let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty == false else { return [] }
@@ -1810,7 +1824,7 @@ public nonisolated enum MealItemSplitter {
                     .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             }
             .filter { $0.count >= 3 }
-        return pieces.isEmpty ? [trimmed] : pieces
+        return pieces.isEmpty ? [unmarked(trimmed)] : pieces
     }
 
     /// `text` with each word gap inside the packs' ``LanguagePack/joinedDishNames`` replaced by

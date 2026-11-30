@@ -160,6 +160,10 @@ public nonisolated enum FoodPlainness {
     /// - cereal: "Cereal, ready-to-eat, NFS" (FNDDS, FDC 2708445), not the cooked-cereal row.
     /// - fries: "Potato, french fries, NFS" (FNDDS, FDC 2709456).
     /// - pizza: "Pizza, cheese, from restaurant or fast food, NS as to type of crust" (FNDDS, FDC 2708614).
+    /// - macaroni cheese (typed "macaroni and cheese", "mac and cheese"): "Macaroni or noodles with
+    ///   cheese" (FNDDS, FDC 2708811); peanut butter jelly ("pb and j"): "Peanut butter and jelly
+    ///   sandwich, NFS" (FNDDS, FDC 2707554). Dishes whose name joins two foods: with a default the
+    ///   resolver reads the text as one dish instead of splitting it at "and" (review finding F3).
     /// - wine: "Alcoholic beverage, wine, table, all" (SR Legacy, FDC 173185), a drinking wine; the food
     ///   rows led with cooking wine (the owner, 2026-11-29).
     /// - soda: "Beverages, carbonated, cola, regular" (SR Legacy, FDC 174852), a cola (the owner,
@@ -178,7 +182,9 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "fries", targetID: "00000000-0000-5000-8000-000002709456"),
         NamedDefault(word: "pizza", targetID: "00000000-0000-5000-8000-000002708614"),
         NamedDefault(word: "wine", targetID: "00000000-0000-5000-8000-000000173185"),
-        NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola")
+        NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola"),
+        NamedDefault(word: "macaroni cheese", targetID: "00000000-0000-5000-8000-000002708811"),
+        NamedDefault(word: "peanut butter jelly", targetID: "00000000-0000-5000-8000-000002707554")
     ]
 
     /// The hand-picked row a query names whose own name never says the typed word, with the word it
@@ -334,7 +340,8 @@ public nonisolated enum FoodPlainness {
                         plain = true
                     } else if word == FoodPlainness.cookedWord {
                         cooked = true
-                    } else if word != FoodPlainness.unspecifiedWord, !typedWords.contains(word) {
+                    } else if word != FoodPlainness.unspecifiedWord, !typedWords.contains(word),
+                              !FoodPlainness.joinerWords.contains(word) {
                         return 0
                     }
                 }
@@ -364,8 +371,17 @@ public nonisolated enum FoodPlainness {
         return dishCategoryPhrases.contains(where: category.contains)
     }
 
+    /// Words that make a row a stand-in for the food, not the food: USDA's "Meatballs, meatless",
+    /// "Bacon, meatless", "Cheese, imitation". Such a row is not the typed food unless the word was
+    /// typed; "spaghetti and meatballs" auto-logged meatless meatballs because it was the only generic
+    /// meatballs row a search led with.
+    static let analogWords: Set<String> = ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"]
+
+    /// Words that only join the typed words of a dish: "Biscuit with gravy" is "biscuits and gravy".
+    static let joinerWords: Set<String> = ["and", "with", "or"]
+
     /// The words a bare name may hold beside the typed ones.
-    static let bareMarkWords: Set<String> = plainStateWords.union([unspecifiedWord, cookedWord])
+    static let bareMarkWords: Set<String> = plainStateWords.union([unspecifiedWord, cookedWord]).union(joinerWords)
 
     /// The bare level for what a name said beside the typed words, or 0 when it never said the food.
     static func bareLevel(saidFood: Bool, plain: Bool, cooked: Bool, clause: Bool) -> Int {

@@ -116,8 +116,11 @@ final class MealResolutionService {
         // (``foodBindsAreSettled(in:candidates:leader:)``); then no model is called, whether the
         // result commits or pauses for review. A model runs only for what is left: an item nothing
         // settled on, a dish with no template, the keyword fallback.
-        let candidates = host.foodCatalog.candidates(for: description)
-        let normal = normalPathAnswer(description, type: type, candidates: candidates)
+        // A text that is ONE catalog dish is read whole, joiners and all (review finding F3): "peanut
+        // butter and jelly sandwich" used to split into peanut butter plus a jelly sandwich.
+        let resolving = isOneCatalogDish(description) ? MealItemSplitter.markedWhole(description) : description
+        let candidates = host.foodCatalog.candidates(for: resolving)
+        let normal = normalPathAnswer(resolving, naming: description, type: type, candidates: candidates)
         if let normal, normal.isSettled { return normal.resolution }
         if host.settings.aiStatus != .off,
            let modelled = await modelResolution(description, type: type, candidates: candidates) {
@@ -188,6 +191,25 @@ final class MealResolutionService {
             resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description)),
             isSettled: Self.foodBindsAreSettled(in: plan, candidates: candidates, leader: leader)
         )
+    }
+
+    /// Whether the whole text names one catalog dish although it holds a joiner: the row a search for
+    /// all of it leads with is the plain answer for all of it (`FoodPlainness.isPlainAnswer`) — a bare
+    /// row such as "Peanut butter and jelly sandwich, NFS" or "Biscuit with gravy", or a hand-picked
+    /// dish ("macaroni and cheese"). False for a text with one item, which needs no mark.
+    private func isOneCatalogDish(_ description: String) -> Bool {
+        guard MealItemSplitter.items(from: description).count > 1,
+              let leader = host.foodCatalog.scoredResults(for: description, limit: 1).first else { return false }
+        return FoodPlainness.isPlainAnswer(leader.item, for: description)
+    }
+
+    /// ``modelResolution(_:type:candidates:)`` inside ``modelBudget``.
+    private func budgetedModelResolution(
+        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) async -> MealResolution? {
+        await Self.withinBudget(Self.modelBudget) { [self] in
+            await modelResolution(description, type: type, candidates: candidates)
+        }
     }
 
     /// The two on-device model tiers, tried only when the normal path did not settle the description

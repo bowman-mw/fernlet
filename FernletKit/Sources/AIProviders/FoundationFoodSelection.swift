@@ -140,8 +140,8 @@ public enum FoundationFoodSelectionModel {
         }
         guard items.isEmpty == false else { return nil }
         return FoodSelectionPlan(
-            mealName: MealParser.mealName(from: description),
-            mealType: fallbackType ?? MealParser.classifyMealType(description),
+            mealName: MealParser.mealName(from: MealItemSplitter.unmarked(description)),
+            mealType: fallbackType ?? MealParser.classifyMealType(MealItemSplitter.unmarked(description)),
             items: items,
             unmatchedItems: unmatched
         )

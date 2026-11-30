@@ -1359,13 +1359,40 @@ struct LocalizationBoundaryTests {
         #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
         #expect(FoodPlainness.namedDefaults.map(\.word) == [
             "rice", "toast", "white toast", "toasted white bread", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza",
-            "wine", "soda"
+            "cheese pizza", "wine", "soda", "macaroni cheese", "peanut butter jelly"
         ], """
             The hand-picked plain-food defaults changed. Each word is compared with the typed English \
             query and names one catalog row; adding one moves what an automatic log binds for that \
             word, so it is the owner's call (2026-11-29) and is measured, never translated.
             """)
         #expect(FoodPlainness.namedDefaults.compactMap(\.saidAs) == ["cola"], "the word a default's own name uses: soda's row says cola")
+    }
+
+    /// The typed-meal amount and short-form rewrite's word lists (food search review 2026-11-29, F7 and
+    /// F8): matched against the English a person types into Log meal, never displayed.
+    @Test func frozenMealAmountWords() {
+        #expect(MealAmountText.gluedUnits == ["tbsp", "tsp", "cups", "cup", "lbs", "lb", "kg", "ml", "oz", "g", "l"])
+        #expect(MealAmountText.countWords.keys.sorted() == [
+            "eight", "eleven", "five", "four", "nine", "one", "seven", "six", "ten", "three", "twelve", "two"
+        ])
+        #expect(MealAmountText.nameWordsAfterACount == [
+            "bean", "cheese", "spice", "up", "layer", "pot", "grain", "berry", "bite", "alarm", "star", "meat", "pepper"
+        ], "a count word before one of these is part of a food's name: \"three bean salad\" is not three salads")
+        #expect(MealAmountText.itemStarters == ["and", "with", "plus"])
+        #expect(MealAmountText.leadingArticles == ["a", "an", "the", "some"])
+        #expect(MealAmountText.shortForms.map(\.food) == [
+            "peanut butter and jelly sandwich", "peanut butter and jelly sandwich", "macaroni and cheese",
+            "orange juice", "peanut butter"
+        ], "each short form is typed English and names a food the catalog's English names say")
+        #expect(FoodPlainness.joinerWords == ["and", "with", "or"])
+        #expect(FoodPlainness.analogWords == ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"])
+    }
+
+    /// The one spelling pair food search bridges (food search review 2026-11-29, F9): a typed "yoghurt"
+    /// searches the catalog's "yogurt", and "yogurt" still reaches the few labels that say "Yoghurt".
+    @Test func frozenFoodSpellings() {
+        #expect(FoodShortQuery.spellingsForTesting == ["yoghurt": "yogurt", "yoghurts": "yogurts"])
+        #expect(FoodItemSearch.labelSpellings == ["yogurt": "yoghurt", "yogurts": "yoghurts"])
     }
 
     /// The curated USDA typical sizes (ingredient-search round, F4b). A key and its excluded words are

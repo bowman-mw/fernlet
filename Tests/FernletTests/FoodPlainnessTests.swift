@@ -243,7 +243,9 @@ struct FoodPlainnessTests {
         "fries": "Potato, french fries, NFS",
         "pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
         "wine": "Alcoholic beverage, wine, table, all",
-        "soda": "Beverages, carbonated, cola, regular"
+        "soda": "Beverages, carbonated, cola, regular",
+        "macaroni cheese": "Macaroni or noodles with cheese",
+        "peanut butter jelly": "Peanut butter and jelly sandwich, NFS"
     ]
 
     /// Each default is the row it claims, generic reference data, and a row its own word retrieves:
