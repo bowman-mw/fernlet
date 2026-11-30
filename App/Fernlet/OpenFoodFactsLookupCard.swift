@@ -83,9 +83,21 @@ extension FernletStore {
     /// of the same code resolves locally with no network at all. Logs nothing: the caller hands the
     /// returned food to the serving step, where the user confirms before a meal exists.
     ///
+    /// The food carries the drink's alcohol in its calories (never shown): what the record's stated
+    /// strength gives, unless `confirmedAlcoholGrams` is passed. That is the naming screen's
+    /// "Yes, count the alcohol" for a record that states no strength, and it replaces the record's
+    /// own figure (`OpenFoodFactsProduct.foodItem(named:verifiedAt:confirmedAlcoholGrams:)`). `nil`,
+    /// the default, keeps the record's, so every other caller saves exactly as before.
+    ///
     /// - Returns: The stored food, or `nil` for a blank name or a product without usable nutrition.
-    func saveOpenFoodFactsFood(_ product: OpenFoodFactsProduct, named name: String) -> FoodItem? {
-        guard let item = product.foodItem(named: name, verifiedAt: Date()) else { return nil }
+    func saveOpenFoodFactsFood(
+        _ product: OpenFoodFactsProduct,
+        named name: String,
+        confirmedAlcoholGrams: Int? = nil
+    ) -> FoodItem? {
+        guard let item = product.foodItem(
+            named: name, verifiedAt: Date(), confirmedAlcoholGrams: confirmedAlcoholGrams
+        ) else { return nil }
         var items = foodItems
         let stored = OpenFoodFactsImport.upsert(item, into: &items)
         foodItems = items
