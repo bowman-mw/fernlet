@@ -48,6 +48,12 @@ public struct NutritionLabelResult: Equatable, Hashable {
     public var zinc: Double?
     public var omega3: Double?
 
+    /// Whether ``carbs`` may leave fibre out, as a European declaration does. Always `false` for a
+    /// label this scanner read (it reads US wording only); set by a product record whose source
+    /// does not say which convention it follows, and carried into
+    /// ``nutritionFacts`` so the plausibility gate checks such a record under both conventions.
+    public var carbsMayExcludeFiber: Bool
+
     public init(
         servingSize: String? = nil,
         servingsPerContainer: Int? = nil,
@@ -77,7 +83,8 @@ public struct NutritionLabelResult: Equatable, Hashable {
         potassium: Double? = nil,
         sodium: Double? = nil,
         zinc: Double? = nil,
-        omega3: Double? = nil
+        omega3: Double? = nil,
+        carbsMayExcludeFiber: Bool = false
     ) {
         self.servingSize = servingSize
         self.servingsPerContainer = servingsPerContainer
@@ -108,6 +115,7 @@ public struct NutritionLabelResult: Equatable, Hashable {
         self.sodium = sodium
         self.zinc = zinc
         self.omega3 = omega3
+        self.carbsMayExcludeFiber = carbsMayExcludeFiber
     }
 
     /// The single source of truth for "how many fields did the scan actually read" — the signal both
@@ -200,7 +208,8 @@ public struct NutritionLabelResult: Equatable, Hashable {
             sugar: sugar,
             sodium: sodium,
             cholesterol: cholesterol,
-            hasServingSize: servingSize?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            hasServingSize: servingSize?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
+            carbsMayExcludeFiber: carbsMayExcludeFiber
         )
     }
 

@@ -352,6 +352,72 @@ struct OpenFoodFactsLookupTests {
 
     // MARK: - The review gate
 
+    /// Three real European high-fibre records, captured from Open Food Facts on 2026-11-30 (the
+    /// energy and macro keys only). Each declares 4P + 4C + 9F + 2 × fibre, with carbohydrate
+    /// excluding fibre (Regulation (EU) No 1169/2011, Annexes I and XIV), and none carries
+    /// `carbohydrates-total`.
+    static let europeanHighFibreRecords: [(name: String, json: String)] = [
+        ("Markal Son de Blé 3329482642001", #"""
+        {"status":"success","product":{"brands":"Markal","product_name":"Son de Blé","serving_size":"100g","serving_quantity":100,
+         "nutriments":{"carbohydrates_100g":27,"carbohydrates_serving":27,"energy-kcal_100g":298,"energy-kcal_serving":298,
+          "energy-kj_100g":1237.5,"energy-kj_serving":1240,"fat_100g":5.5,"fat_serving":5.5,"fiber_100g":40,"fiber_serving":40,
+          "proteins_100g":15,"proteins_serving":15,"salt_100g":0.01,"salt_serving":0.01,"saturated-fat_100g":0.8,
+          "saturated-fat_serving":0.8,"sodium_100g":0.004,"sodium_serving":0.004,"sugars_100g":6.5,"sugars_serving":6.5}}}
+        """#),
+        ("Wasa Fibres 7300400481526", #"""
+        {"status":"success","product":{"product_name":"Wasa fibres","serving_size":"100.0g","serving_quantity":100,
+         "nutriments":{"carbohydrates_100g":46,"carbohydrates_serving":46,"energy-kcal_100g":333,"energy-kcal_serving":333,
+          "energy-kj_100g":1396,"energy-kj_serving":1400,"fat_100g":5,"fat_serving":5,"fiber_100g":26,"fiber_serving":26,
+          "proteins_100g":13,"proteins_serving":13,"saturated-fat_100g":4,"saturated-fat_serving":4,"sugars_100g":2,
+          "sugars_serving":2}}}
+        """#),
+        ("Kellogg's All-Bran Fibre Plus 5050083233630", #"""
+        {"status":"success","product":{"brands":"All-Bran, Kellogg's","product_name":"All-bran fibre plus","serving_size":"40 g",
+         "serving_quantity":40,
+         "nutriments":{"carbohydrates_100g":48,"carbohydrates_serving":19.2,"energy-kcal_100g":333.5,"energy-kcal_serving":133,
+          "energy-kj_100g":1400,"energy-kj_serving":560,"fat_100g":3.5,"fat_serving":1.4,"fiber_100g":27,"fiber_serving":10.8,
+          "proteins_100g":14,"proteins_serving":5.6,"salt_100g":0.95,"salt_serving":0.38,"saturated-fat_100g":0.7,
+          "saturated-fat_serving":0.28,"sodium_100g":0.38,"sodium_serving":0.152,"sugars_100g":18,"sugars_serving":7.2}}}
+        """#)
+    ]
+
+    /// Before 2026-11-30 the gate modelled US panels only, and each of these drew "These numbers
+    /// don't add up" (the bran also "Fiber and sugars add up to more than the total carbs").
+    @MainActor
+    @Test func europeanHighFibreRecordsPassTheNamingScreensGate() throws {
+        for record in Self.europeanHighFibreRecords {
+            let product = try Self.product(record.json, code: Self.nutellaCode)
+            #expect(product.carbsMayExcludeFiber, "\(record.name) has no carbohydrates-total")
+            let scan = try #require(product.labelResult())
+            #expect(scan.carbsMayExcludeFiber)
+            let report = BarcodeNotFoundView.plausibility(ofScan: scan)
+            #expect(report.contradictions.isEmpty, "\(record.name): \(report.contradictions)")
+
+            // The same numbers off a scanned US panel are still a contradiction: the allowance
+            // belongs to the record that may be European, not to the numbers.
+            var asScannedPanel = scan
+            asScannedPanel.carbsMayExcludeFiber = false
+            #expect(!BarcodeNotFoundView.plausibility(ofScan: asScannedPanel).contradictions.isEmpty)
+        }
+    }
+
+    /// A record that supplies `carbohydrates-total` has said its carbohydrate includes fibre, so it
+    /// is held to the US calculation alone.
+    @MainActor
+    @Test func aRecordWithTotalCarbohydrateIsNotReadAsPossiblyEuropean() throws {
+        let clif = try Self.product(Self.clifJSON, code: Self.clifCode)
+        #expect(!clif.carbsMayExcludeFiber)
+        #expect(try #require(clif.labelResult()).carbsMayExcludeFiber == false)
+        let nutella = try Self.product(Self.nutellaJSON, code: Self.nutellaCode)
+        #expect(nutella.carbsMayExcludeFiber)
+
+        // No carbohydrate figure at all is no claim about either convention.
+        let noCarbs = #"""
+        {"status":"success","product":{"product_name":"Oil","nutriments":{"energy-kcal_100g":900,"fat_100g":100}}}
+        """#
+        #expect(try Self.product(noCarbs, code: Self.clifCode).carbsMayExcludeFiber == false)
+    }
+
     @MainActor
     @Test func openFoodFactsValuesRunThroughTheNamingScreensPlausibilityGate() throws {
         let clif = try Self.product(Self.clifJSON, code: Self.clifCode)
