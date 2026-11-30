@@ -317,12 +317,49 @@ public nonisolated enum FoodItemSearch {
             // plain-food key and ranks survey rows with SR Legacy's. The recipe order, a brand query and
             // a word still being typed do not.
             let plain = FoodItemSearch.markingPlainness(identified, query: query, ranking: ranking, isBrandQuery: isBrandQuery)
-            let ranked = (plain ?? identified)
+            let rows = (plain ?? identified)
                 .sorted { first, second in
                     FoodItemSearch.ranksAhead(first, second, isBrandQuery: isBrandQuery, plainOrder: plain != nil)
                 }
-                .map { (foodItem: $0.foodItem, score: $0.score) }
+            let ranked = leadingWithTheSingularsPlainRow(
+                rows.map { (foodItem: $0.foodItem, score: $0.score) },
+                leaderIsThePersonsOwn: rows.first.map {
+                    $0.history > 0 || FoodItemSearch.sourcePriority($0.foodItem.source) > FoodItemSearch.sourcePriority(.usda)
+                } ?? false,
+                query: query, standardOrder: ranking == .standard && !isBrandQuery
+            )
             return FoodItemSearch.demotingWindow(of: ranked, limit: limit, query: query.normalized)
+        }
+
+        /// A typed plural that does not reach its food is answered by the plain food of its singular
+        /// (the owner, 2026-11-30): "beers" leads with "Beer", "tacos" with "Taco, NFS", "margaritas"
+        /// with "Margarita". A plain row is named in the singular, and a plural's phrase score has no
+        /// singular reading, so the row scored under the floor: "2 beers" bound a root-beer candy,
+        /// "2 tacos" a bag of tortilla chips, and "margaritas" found nothing.
+        ///
+        /// Narrow on purpose. It reads the standard order of a query that names no brand, whether or
+        /// not the plural reads as a finished word: no catalog name says "margaritas", so that word
+        /// looked half typed and the plain order was off for it. It does nothing when the plural already leads with its food or a
+        /// variety of it (`FoodPlainness.isTheFood`: "eggs" keeps "Eggs, Grade A, Large", "bagels"
+        /// its egg bagel, "potatoes" its baked potato; which variety should lead a plural is not this
+        /// rule's question), or with the person's own or logged food. And it takes the singular's
+        /// LEADING row only when that row is the plain answer for the singular
+        /// (`FoodPlainness.isPlainAnswer`). The row comes first with the score its singular reading
+        /// earned; the rest of the list is unchanged.
+        /// R2: at most ``SearchQuery/maximumSingularReadings`` more scoring passes over this index.
+        private func leadingWithTheSingularsPlainRow(
+            _ ranked: [(foodItem: FoodItem, score: Int)], leaderIsThePersonsOwn: Bool, query: SearchQuery, standardOrder: Bool
+        ) -> [(foodItem: FoodItem, score: Int)] {
+            guard standardOrder, !leaderIsThePersonsOwn, !query.singularReadings.isEmpty else { return ranked }
+            if let leader = ranked.first, FoodPlainness.isTheFood(leader.foodItem, for: query.effective) { return ranked }
+            for reading in query.singularReadings {
+                let lead = scoredMatches(
+                    reading, limit: 1, history: .empty, now: Date(timeIntervalSince1970: 0), ranking: .standard, brandAware: false
+                ).first
+                guard let lead, FoodPlainness.isPlainAnswer(lead.foodItem, for: reading.effective) else { continue }
+                return [lead] + ranked.filter { $0.foodItem.id != lead.foodItem.id }
+            }
+            return ranked
         }
 
         public func exactNameMatch(for normalizedName: String) -> FoodItem? {
@@ -548,18 +585,36 @@ public nonisolated enum FoodItemSearch {
     ///   "strawberries", so without this spelling *Strawberries, raw* scored 0 and the score floor
     ///   refused it. Scored beside the other two phrasings, best wins; never used for the +60
     ///   token-equality bonus, so a plural row earns exactly what *Eggs, raw* earns for `egg`.
+    /// * `singularReadings` — the query with each regular plural read in the singular ("beers" as
+    ///   "beer", "sandwiches" as "sandwich"), at most ``maximumSingularReadings`` of them because a
+    ///   plural can have two stems ("cookies": "cooky", "cookie"). Empty when no word is a plural,
+    ///   and on a reading itself. Used by one rule only: `Index.leadingWithTheSingularsPlainRow`.
     fileprivate struct SearchQuery {
         let tokens: [String]
         let effective: String
         let normalized: String
         let iesPhrase: String?
+        let singularReadings: [SearchQuery]
 
-        init(tokens: [String], effective: String, normalized: String) {
+        /// The most singular readings one query has: a plural's nearest stem, then its other one.
+        static let maximumSingularReadings = 2
+
+        init(tokens: [String], effective: String, normalized: String, readsSingular: Bool = true) {
             self.tokens = tokens
             self.effective = effective
             self.normalized = normalized
             let plurals = tokens.map { FoodItemSearch.iesPlural(of: $0) ?? $0 }
             self.iesPhrase = plurals == tokens ? nil : plurals.joined(separator: " ")
+            let stems = readsSingular ? tokens.map(FoodItemSearch.singularStems) : []
+            var readings: [SearchQuery] = []
+            // R2: bounded by `maximumSingularReadings`.
+            for choice in 0..<Self.maximumSingularReadings where stems.contains(where: { !$0.isEmpty }) {
+                let singular = zip(tokens, stems).map { token, forms in forms.isEmpty ? token : forms[min(choice, forms.count - 1)] }
+                guard !readings.contains(where: { $0.tokens == singular }) else { continue }
+                let phrase = singular.joined(separator: " ")
+                readings.append(SearchQuery(tokens: singular, effective: phrase, normalized: phrase, readsSingular: false))
+            }
+            self.singularReadings = readings
         }
     }
 
