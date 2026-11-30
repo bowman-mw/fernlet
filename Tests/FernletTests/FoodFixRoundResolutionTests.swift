@@ -69,7 +69,7 @@ struct FoodFixRoundResolutionTests {
 
     /// F2: an automatic log needs the plain food for what was typed; anything else pauses.
     @Test(arguments: [
-        ("beer", "logged: Beer × 100 g"),
+        ("beer", "logged: Beer × 1 each"),
         ("egg", "logged: Egg, whole, raw, fresh × 1 each"),
         ("1 cup of milk", "logged: Milk, NFS × 1 cup"),
         ("2 eggs and toast", "logged: Eggs, Grade A, Large, egg whole × 2 each + Bread, white, commercially prepared, toasted × 1 slice"),

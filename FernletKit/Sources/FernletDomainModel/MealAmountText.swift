@@ -73,7 +73,7 @@ public nonisolated enum MealAmountText {
         result = separatingGluedUnits(in: result)
         result = decimalFractions(in: result)
         result = halves(in: result)
-        return countWordsAsDigits(in: result)
+        return shotsAsCounts(in: countWordsAsDigits(in: result))
     }
 
     /// The first number an item states ("2 eggs" → 2, "0.5 cup oatmeal" → 0.5, "1.5 cups" → 1.5), read
@@ -181,6 +181,27 @@ public nonisolated enum MealAmountText {
             options: [.regularExpression, .caseInsensitive]
         )
     }
+
+    /// "a shot of vodka" → "1 vodka", "2 shots of tequila" → "2 tequila": a shot is a count of the
+    /// drink, and the drink's own row says what one is (a spirit's "shot", 42 g). Read only where a
+    /// meal item starts: after a number, or as "shot of" / "a shot of" at the start of the text or
+    /// after "and", "with", "plus" or a comma. "ginger shot" and "a double shot of espresso" name a
+    /// food and are left alone. FROZEN English matching input
+    /// (`LocalizationBoundaryTests.frozenMealAmountWords`).
+    static func shotsAsCounts(in text: String) -> String {
+        text.replacingOccurrences(
+            of: countedShotsPattern, with: "$1 ", options: [.regularExpression, .caseInsensitive]
+        ).replacingOccurrences(
+            // "$1" then a literal "1": the pattern has one group, so "$11" cannot mean an eleventh.
+            of: oneShotPattern, with: "$11 ", options: [.regularExpression, .caseInsensitive]
+        )
+    }
+
+    /// A number, then "shot of" or "shots of", then a word: group 1 is the number.
+    static let countedShotsPattern = #"(?<![\w.])(\d+(?:\.\d+)?)\s+shots?\s+of\s+(?=[A-Za-z])"#
+
+    /// "shot of" or "a shot of" where an item starts, then a word: group 1 is what came before it.
+    static let oneShotPattern = #"(^\s*|\b(?:and|with|plus)\s+|,\s*)(?:an?\s+)?shot\s+of\s+(?=[A-Za-z])"#
 
     /// Count words to digits where a meal item starts. R2: one pass over the words.
     static func countWordsAsDigits(in text: String) -> String {

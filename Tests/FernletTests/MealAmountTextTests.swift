@@ -25,6 +25,22 @@ struct MealAmountTextTests {
         #expect(MealAmountText.canonicalized(typed) == read)
     }
 
+    /// A shot is a count of the drink: the drink's own row says what one is.
+    @Test(arguments: [
+        ("a shot of vodka", "1 vodka"), ("shot of whiskey", "1 whiskey"), ("2 shots of tequila", "2 tequila"),
+        ("two shots of tequila", "2 tequila"), ("1.5 shots of rum", "1.5 rum"),
+        ("a beer and a shot of whiskey", "a beer and 1 whiskey"), ("vodka, a shot of lime juice", "vodka, 1 lime juice")
+    ])
+    func aShotIsACountOfTheDrink(typed: String, read: String) {
+        #expect(MealAmountText.canonicalized(typed) == read)
+    }
+
+    /// "shot" in a food's name, or mid-item, is left alone.
+    @Test(arguments: ["ginger shot", "tequila shot", "a double shot of espresso", "espresso double shot", "wheatgrass shots"])
+    func aShotInAFoodsNameIsLeftAlone(typed: String) {
+        #expect(MealAmountText.canonicalized(typed) == typed)
+    }
+
     /// A number word inside a food's name, a date-like text and a word that only looks glued stay as typed.
     @Test(arguments: [
         "three bean salad", "four cheese pizza", "five spice chicken", "seven up", "one pot pasta",
