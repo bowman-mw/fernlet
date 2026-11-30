@@ -278,9 +278,15 @@ public nonisolated enum FoodPlainness {
     /// cannot retrieve such a row, so `FoodCatalog` fetches it by id and `FoodItemSearch` scores it for
     /// `saidAs`: a real score for the row's own word, never one made up for the typed one, and under
     /// the confident floor for a name that only contains it.
-    public static func reachedByID(for searchTokens: [String]) -> (id: UUID, saidAs: String)? {
+    ///
+    /// `recipeOrder` asks for the recipe surfaces (the recipe editor's ingredient search and the
+    /// pasted-recipe reader, `FoodSearchRanking.ingredientIdentity`). Only ``drinkNames`` answer
+    /// there: a recipe's "bourbon" is the drink, while its "soda" is as likely baking soda, so the
+    /// other defaults stay out of a recipe as they always have.
+    public static func reachedByID(for searchTokens: [String], recipeOrder: Bool = false) -> (id: UUID, saidAs: String)? {
+        let table = recipeOrder ? drinkNames : namedDefaults
         guard !searchTokens.isEmpty, searchTokens.count <= maxQueryWords,
-              let entry = namedDefaults.first(where: { $0.saidAs != nil && $0.names(searchTokens) }),
+              let entry = table.first(where: { $0.saidAs != nil && $0.names(searchTokens) }),
               let saidAs = entry.saidAs, let id = UUID(uuidString: entry.targetID) else { return nil }
         return (id, saidAs)
     }
