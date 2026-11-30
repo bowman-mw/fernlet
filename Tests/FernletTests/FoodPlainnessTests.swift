@@ -234,12 +234,16 @@ struct FoodPlainnessTests {
     static let expectedDefaults: [String: String] = [
         "rice": "Rice, white, long-grain, regular, enriched, cooked",
         "toast": "Bread, white, commercially prepared, toasted",
+        "white toast": "Bread, white, commercially prepared, toasted",
+        "toasted white bread": "Bread, white, commercially prepared, toasted",
         "chicken": "Chicken breast, roasted",
         "tea": "Beverages, tea, black, brewed, prepared with tap water",
         "spaghetti": "Pasta (macaroni, spaghetti), enriched, cooked",
         "cereal": "Cereal, ready-to-eat, NFS",
         "fries": "Potato, french fries, NFS",
-        "pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust"
+        "pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+        "wine": "Alcoholic beverage, wine, table, all",
+        "soda": "Beverages, carbonated, cola, regular"
     ]
 
     /// Each default is the row it claims, generic reference data, and a row its own word retrieves:
@@ -253,7 +257,10 @@ struct FoodPlainnessTests {
             let row = try #require(catalog.item(id: id), "\(entry.word)'s row is missing from the shipped catalog")
             #expect(row.name == Self.expectedDefaults[entry.word])
             #expect(FoodIngredientIdentity.followsReferenceNaming(of: row), "\(row.name) must be generic reference data")
-            #expect(FoodItemSearch.nameCarriesQuery(row.name, query: entry.word), "\(row.name) must say \"\(entry.word)\"")
+            let said = entry.saidAs ?? entry.word
+            #expect(FoodItemSearch.nameCarriesQuery(row.name, query: said), "\(row.name) must say \"\(said)\"")
+            #expect(entry.saidAs == nil || !FoodItemSearch.nameCarriesQuery(row.name, query: entry.word),
+                    "\(entry.word) names a second word only when the row never says the first")
             #expect(FoodItemSearch.normalized(entry.word) == entry.word, "\(entry.word) is not in normalized form")
         }
     }
@@ -277,7 +284,11 @@ struct FoodPlainnessTests {
         ("bacon", "Bacon, NS as to type of meat, cooked"), ("beans", "Beans, NFS"),
         ("cereal", "Cereal, ready-to-eat, NFS"), ("hot dog", "Hot dog, NFS"), ("oatmeal", "Oatmeal, NFS"),
         ("burger", "Hamburger, NFS"), ("turkey", "Turkey, NFS"), ("yogurt", "Yogurt, NFS"),
-        ("quinoa", "Quinoa, cooked"), ("greek yogurt", "Yogurt, Greek, NS as to type of milk, plain")
+        ("quinoa", "Quinoa, cooked"), ("greek yogurt", "Yogurt, Greek, NS as to type of milk, plain"),
+        ("wine", "Alcoholic beverage, wine, table, all"), ("glass of wine", "Alcoholic beverage, wine, table, all"),
+        ("soda", "Beverages, carbonated, cola, regular"),
+        ("white toast", "Bread, white, commercially prepared, toasted"),
+        ("toasted white bread", "Bread, white, commercially prepared, toasted")
     ]
 
     /// The typed list and the automatic bind lead with the same plain food, on the shipped catalog.
@@ -290,6 +301,38 @@ struct FoodPlainnessTests {
             #expect(typed == answer.top, "typed \"\(answer.query)\" leads with \(typed ?? "nothing")")
             #expect(bound == answer.top, "an automatic bind for \"\(answer.query)\" picks \(bound ?? "nothing")")
         }
+    }
+
+    /// The resolver's toast rewrite ("1 slice toasted white bread") pools the row a typed "toast" leads
+    /// with, and a longer or different phrase names no default.
+    @Test func theToastPhraseAnswersTheToastRow() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount)
+        let toast = "Bread, white, commercially prepared, toasted"
+        #expect(catalog.candidates(for: "1 slice toasted white bread").first?.foodItem.name == toast)
+        #expect(catalog.candidates(for: "2 eggs and 1 slice toasted white bread").contains { $0.foodItem.name == toast })
+        let entry = try #require(FoodPlainness.namedDefaults.first { $0.word == "toasted white bread" })
+        #expect(entry.names(["toasted", "white", "bread"]) && entry.names(["white", "bread", "toasted"]))
+        #expect(!entry.names(["toasted", "white"]) && !entry.names(["toasted", "wheat", "bread"]))
+        #expect(!entry.names(["toasted", "white", "bread", "crumbs"]))
+        #expect(catalog.results(for: "whole wheat toast", limit: 1, context: .userTyped).first?.name == "Bread, whole wheat, toasted")
+    }
+
+    /// "soda" names a cola row whose name never says "soda": it leads, the rows that do say soda
+    /// follow, and its score is the row's own for "cola", under the confident floor.
+    @Test func sodaLeadsWithACola() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount)
+        let typed = catalog.results(for: "soda", limit: 6, context: .userTyped).map(\.name)
+        #expect(typed.first == "Beverages, carbonated, cola, regular")
+        #expect(typed.dropFirst().allSatisfy { FoodItemSearch.nameCarriesQuery($0, query: "soda") }, "the rest say soda: \(typed)")
+        let bound = try #require(catalog.scoredResults(for: "soda", limit: 1).first)
+        #expect(bound.item.name == "Beverages, carbonated, cola, regular")
+        #expect(bound.score == catalog.scoredResults(for: "cola", limit: 60).first { $0.item.id == bound.item.id }?.score)
+        #expect(bound.score < FoodItemSearch.confidentBindScore, "a bind on it pauses for review")
+        #expect(catalog.results(for: "baking soda", limit: 1, context: .userTyped).first?.name.lowercased().contains("baking soda") == true)
+        #expect(catalog.results(for: "soda", limit: 6, context: .userTyped, ranking: .ingredientIdentity).first?.name
+                != "Beverages, carbonated, cola, regular", "the recipe order is untouched")
     }
 
     /// A word still being typed lists what it listed before F1.

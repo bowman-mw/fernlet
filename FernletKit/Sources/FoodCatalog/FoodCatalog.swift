@@ -728,7 +728,18 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         guard !TypedSearchScope.isSuperseded else { return .empty }
         let candidates = base + (branded?.candidates(forQuery: query, stripsStopwords: stripsStopwords) ?? [])
         guard !TypedSearchScope.isSuperseded else { return .empty }
-        return FoodItemSearch.Index(foodItems: candidates + userItems)
+        return FoodItemSearch.Index(foodItems: candidates + defaultReachedByID(for: query, stripsStopwords: stripsStopwords, among: candidates) + userItems)
+    }
+
+    /// The hand-picked default a query names that the gate cannot retrieve, because its name never
+    /// says the typed word ("soda" names "Beverages, carbonated, cola, regular"): fetched by id so the
+    /// scorer can rank it (`FoodPlainness.reachedByID(for:)`, food search review 2026-11-29, F1). Empty
+    /// for every other query, and when the fetch already holds the row.
+    private func defaultReachedByID(for query: String, stripsStopwords: Bool, among candidates: [FoodItem]) -> [FoodItem] {
+        let tokens = FoodItemSearch.searchTokens(in: query, stripsStopwords: stripsStopwords)
+        guard let reached = FoodPlainness.reachedByID(for: tokens), !candidates.contains(where: { $0.id == reached.id }),
+              let row = source.item(id: reached.id) else { return [] }
+        return [row]
     }
 
     /// Whether the leave-one-out fallback is allowed to run for `query` — it is, only when every

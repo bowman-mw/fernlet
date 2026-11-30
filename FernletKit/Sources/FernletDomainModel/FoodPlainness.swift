@@ -122,40 +122,76 @@ public nonisolated enum FoodPlainness {
         "burger": ["hamburger", "hamburgers", "cheeseburger", "cheeseburgers"]
     ]
 
-    /// One hand-picked default: a typed word (in `FoodItemSearch.normalized` form, singular or as
-    /// commonly typed) and the catalog row id it names.
+    /// One hand-picked default: a typed word or short phrase (in `FoodItemSearch.normalized` form,
+    /// singular or as commonly typed) and the catalog row id it names.
     struct NamedDefault: Sendable, Equatable {
-        /// The typed word — a frozen matching input.
+        /// The typed word or phrase — a frozen matching input.
         let word: String
         /// The target row's catalog id, as the committed SQLite `food.id` column stores it.
         let targetID: String
+        /// The word the row's own name uses when it never says `word` ("cola" for "soda"), or nil when
+        /// the name says the word and the ordinary gate retrieves the row. A frozen matching input.
+        var saidAs: String?
+
+        /// Whether `searchTokens` are exactly this entry's words, in any order, a regular plural apart.
+        func names(_ searchTokens: [String]) -> Bool {
+            let words = word.split(separator: " ").map(String.init)
+            guard words.count == searchTokens.count else { return false }
+            let typed = searchTokens.map(FoodIngredientIdentity.forms(of:))
+            return words.allSatisfy { word in typed.contains { $0.contains(word) } }
+        }
     }
 
     /// Words whose plain food USDA names another way, or whose unspecified row is not what the word
-    /// means or cannot be measured as typed (the owner approved the list on 2026-11-29; "rice" and the
-    /// chicken row were settled while building it, from the review's own named answers). Each row's own name says the word, so the ordinary gate
-    /// retrieves it; the list only ranks it first.
+    /// means or cannot be measured as typed (the owner approved the list on 2026-11-29; "rice" was
+    /// added while building it, from the review's own named answer). Each row's own name says the word,
+    /// so the ordinary gate retrieves it; the list only ranks it first.
     ///
     /// - rice: "Rice, white, long-grain, regular, enriched, cooked" (SR Legacy, FDC 168878), the review's
     ///   own named answer. FNDDS's bare "Rice, cooked, NFS" states its cup as "cup, cooked", which the
     ///   whole-description probe does not read as a cup, so "1 cup rice" walked past it to brown rice.
-    /// - toast: "Bread, white, commercially prepared, toasted" (SR Legacy, FDC 174925).
+    /// - toast, and its spelled-out forms "white toast" and "toasted white bread": "Bread, white,
+    ///   commercially prepared, toasted" (SR Legacy, FDC 174925). The resolver rewrites a typed "toast" to
+    ///   "1 slice toasted white bread" (`MealResolutionService.canonicalizedToast`), so the phrase must
+    ///   answer the row the word does; without it FNDDS's bare "Bread, white, toasted" led the phrase.
     /// - chicken: "Chicken breast, roasted" (FDC 331960), the review's own named answer.
     /// - tea: "Beverages, tea, black, brewed, prepared with tap water" (SR Legacy, FDC 173227).
     /// - spaghetti: "Pasta (macaroni, spaghetti), enriched, cooked" (Canadian Nutrient File 4464).
     /// - cereal: "Cereal, ready-to-eat, NFS" (FNDDS, FDC 2708445), not the cooked-cereal row.
     /// - fries: "Potato, french fries, NFS" (FNDDS, FDC 2709456).
     /// - pizza: "Pizza, cheese, from restaurant or fast food, NS as to type of crust" (FNDDS, FDC 2708614).
+    /// - wine: "Alcoholic beverage, wine, table, all" (SR Legacy, FDC 173185), a drinking wine; the food
+    ///   rows led with cooking wine (the owner, 2026-11-29).
+    /// - soda: "Beverages, carbonated, cola, regular" (SR Legacy, FDC 174852), a cola (the owner,
+    ///   2026-11-29). No reference row both is a cola and says "soda", so this entry names the word
+    ///   the row uses (`saidAs`), the catalog fetches the row by id (``reachedByID(for:)``) and the
+    ///   scorer scores it for that word; the other soda rows follow it.
     static let namedDefaults: [NamedDefault] = [
         NamedDefault(word: "rice", targetID: "00000000-0000-5000-8000-000000168878"),
         NamedDefault(word: "toast", targetID: "00000000-0000-5000-8000-000000174925"),
+        NamedDefault(word: "white toast", targetID: "00000000-0000-5000-8000-000000174925"),
+        NamedDefault(word: "toasted white bread", targetID: "00000000-0000-5000-8000-000000174925"),
         NamedDefault(word: "chicken", targetID: "00000000-0000-5000-8001-000000331960"),
         NamedDefault(word: "tea", targetID: "00000000-0000-5000-8000-000000173227"),
         NamedDefault(word: "spaghetti", targetID: "00000000-0000-5000-8002-000000004464"),
         NamedDefault(word: "cereal", targetID: "00000000-0000-5000-8000-000002708445"),
         NamedDefault(word: "fries", targetID: "00000000-0000-5000-8000-000002709456"),
-        NamedDefault(word: "pizza", targetID: "00000000-0000-5000-8000-000002708614")
+        NamedDefault(word: "pizza", targetID: "00000000-0000-5000-8000-000002708614"),
+        NamedDefault(word: "wine", targetID: "00000000-0000-5000-8000-000000173185"),
+        NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola")
     ]
+
+    /// The hand-picked row a query names whose own name never says the typed word, with the word it
+    /// does say — "soda" names a cola row. `searchTokens` are `FoodItemSearch.searchTokens`. The gate
+    /// cannot retrieve such a row, so `FoodCatalog` fetches it by id and `FoodItemSearch` scores it for
+    /// `saidAs`: a real score for the row's own word, never one made up for the typed one, and under
+    /// the confident floor for a name that only contains it.
+    public static func reachedByID(for searchTokens: [String]) -> (id: UUID, saidAs: String)? {
+        guard !searchTokens.isEmpty, searchTokens.count <= maxQueryWords,
+              let entry = namedDefaults.first(where: { $0.saidAs != nil && $0.names(searchTokens) }),
+              let saidAs = entry.saidAs, let id = UUID(uuidString: entry.targetID) else { return nil }
+        return (id, saidAs)
+    }
 
     /// The most comma segments of a name the bare reading takes; a longer name is not bare.
     static let maxSegments = 8
@@ -175,7 +211,7 @@ public nonisolated enum FoodPlainness {
         private let head: FoodIngredientIdentity.QueryHead
         /// Whether the query asks for an assembled dish by name, which lifts the dish cap.
         private let wantsDish: Bool
-        /// The hand-picked row for this query, when it is exactly one listed word.
+        /// The hand-picked row for this query, when it is exactly one listed word or phrase.
         private let namedID: UUID?
         /// Whether a typed word is the state-named one ("toast").
         private let saysStateNamedWord: Bool
@@ -207,14 +243,10 @@ public nonisolated enum FoodPlainness {
             wantsDish = PreparedDishHeuristic.queryWantsDish(normalizedQuery)
             saysStateNamedWord = searchTokens.contains { FoodIngredientIdentity.forms(of: $0).contains(stateNamed.word) }
             wantsOtherFood = stateNamed.otherFood.split(separator: " ").first.map { every.contains(String($0)) } ?? false
-            namedID = searchTokens.count == 1
-                ? FoodPlainness.namedDefaults
-                    .first { FoodIngredientIdentity.forms(of: last).contains($0.word) }
-                    .flatMap { UUID(uuidString: $0.targetID) }
-                : nil
+            namedID = FoodPlainness.namedDefaults.first { $0.names(searchTokens) }.flatMap { UUID(uuidString: $0.targetID) }
         }
 
-        /// Whether the query is exactly one hand-picked word, which is a finished word by definition.
+        /// Whether the query is exactly one hand-picked entry, which is finished by definition.
         public var namesDefault: Bool { namedID != nil }
 
         /// Whether the last typed word is finished for this ranked set — at least one row in

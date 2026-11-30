@@ -1357,11 +1357,15 @@ struct LocalizationBoundaryTests {
             "burger": ["hamburger", "hamburgers", "cheeseburger", "cheeseburgers"]
         ])
         #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
-        #expect(FoodPlainness.namedDefaults.map(\.word) == ["rice", "toast", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza"], """
+        #expect(FoodPlainness.namedDefaults.map(\.word) == [
+            "rice", "toast", "white toast", "toasted white bread", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza",
+            "wine", "soda"
+        ], """
             The hand-picked plain-food defaults changed. Each word is compared with the typed English \
             query and names one catalog row; adding one moves what an automatic log binds for that \
             word, so it is the owner's call (2026-11-29) and is measured, never translated.
             """)
+        #expect(FoodPlainness.namedDefaults.compactMap(\.saidAs) == ["cola"], "the word a default's own name uses: soda's row says cola")
     }
 
     /// The curated USDA typical sizes (ingredient-search round, F4b). A key and its excluded words are

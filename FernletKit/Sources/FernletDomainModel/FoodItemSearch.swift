@@ -184,7 +184,10 @@ public nonisolated enum FoodBrandLexicon {
 ///    are the food, dishes of it, rows that say the words whole, and last rows that only hold a typed
 ///    word inside a longer one (Beerwurst for "beer") or are a product the query did not name. With
 ///    the key on, survey rows share SR Legacy's tier, so the score orders them. It re-ranks rows the
-///    floors already admitted and changes no score, so every confidence gate keeps its meaning;
+///    floors already admitted and changes no score, so every confidence gate keeps its meaning. One
+///    exception to "already admitted": a hand-picked default whose name never says the typed word
+///    ("soda" names a cola row) is fetched by id and scored for the word its name does use
+///    (``FoodPlainness/reachedByID(for:)``), so its score stays a real one, under the confident floor;
 /// 3. the relevance score (exact/prefix/substring name hits, per-token coverage, length penalty,
 ///    preparation and form-specificity biases), then the name as a final tie-break;
 /// 4. **the search floor** — a row whose NAME does not carry every search token is dropped rather
@@ -294,7 +297,13 @@ public nonisolated enum FoodItemSearch {
             // run O(n log n) times — a six-figure count of dictionary probes on a per-keystroke path —
             // to answer a question with only n distinct answers. F5's identity key is resolved the
             // same way, once per row, by `markingIdentity` — and only on the recipe surfaces.
+            // F1 (2026-11-29): one hand-picked default never says the typed word ("soda" names a cola
+            // row). The catalog fetched it by id; it is scored for the word its own name uses.
+            let reached = ranking == .standard && !isBrandQuery ? FoodPlainness.reachedByID(for: query.tokens) : nil
             let scored = entries.compactMap { entry -> RankedRow? in
+                if let reached, entry.foodItem.id == reached.id {
+                    return FoodItemSearch.rowReachedByID(entry, saidAs: reached.saidAs, history: history, now: now)
+                }
                 guard FoodItemSearch.carries(query.tokens, nameTokens: entry.nameTokens, name: entry.normalizedName),
                       let score = FoodItemSearch.score(entry, query: query),
                       score >= FoodItemSearch.minimumBindScore else { return nil }
@@ -478,6 +487,15 @@ public nonisolated enum FoodItemSearch {
             marked.identity = head.level(of: row.foodItem, brandQuery: isBrandQuery)
             return marked
         }
+    }
+
+    /// A hand-picked default fetched by id (``FoodPlainness/reachedByID(for:)``) as a ranked row,
+    /// scored against the word its own name uses; nil when even that word does not pass the floors.
+    fileprivate static func rowReachedByID(_ entry: Index.Entry, saidAs: String, history: FoodSearchHistory, now: Date) -> RankedRow? {
+        let said = SearchQuery(tokens: [saidAs], effective: saidAs, normalized: saidAs)
+        guard carries(said.tokens, nameTokens: entry.nameTokens, name: entry.normalizedName),
+              let score = score(entry, query: said), score >= minimumBindScore else { return nil }
+        return RankedRow(entry: entry, score: score, history: history.weight(for: entry.foodItem.id, now: now))
     }
 
     /// Resolves the plain-food key once per row (``FoodPlainness``, food search review 2026-11-29, F1),
