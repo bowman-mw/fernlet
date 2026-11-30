@@ -532,6 +532,14 @@ Recipes saved before step tags (a step's method, time range and heat) have their
 device (``RecipeStepTagsMigration``); the hash-covered exchange packet sends steps without tags and the
 nearby `.local` share drops a timer an older build refuses (`RecipeStepTagsWire.swift`).
 
+A step's method, time and heat (owner 2026-11-30) are read from its own words, English and Spanish,
+in code by ``RecipeStepReader``: ``RecipeStepReader/read(_:carriedOven:)`` for one step,
+``RecipeStepReader/filled(_:)`` for a recipe's steps (a "Preheat" temperature carried to a later bake,
+only missing tags filled), ``RecipeStepReader/reread(_:previousText:preceding:)`` after the person
+retypes a step (a tag they changed is kept), and ``RecipeStepReader/mention(of:in:)`` for what a step
+does to an ingredient it names (off the heat, flamed, sealed, heated time) — the cooked-alcohol rule's
+input. The words are never changed.
+
 - ``RecipeDefinition``
 - ``RecipeIngredient``
 - ``RecipeFood``
@@ -545,6 +553,7 @@ nearby `.local` share drops a timer an older build refuses (`RecipeStepTagsWire.
 - ``RecipeStepTagsMigration``
 - ``RecipeStep``
 - ``RecipeStepSanitizer``
+- ``RecipeStepReader``
 - ``RecipeComponent``
 - ``ResolvedRecipeComponent``
 - ``RecipeComponentLimits``
