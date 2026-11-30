@@ -242,6 +242,7 @@ struct FoodPlainnessTests {
         "cereal": "Cereal, ready-to-eat, NFS",
         "fries": "Potato, french fries, NFS",
         "pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+        "cheese pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
         "wine": "Alcoholic beverage, wine, table, all",
         "soda": "Beverages, carbonated, cola, regular",
         "macaroni cheese": "Macaroni or noodles with cheese",

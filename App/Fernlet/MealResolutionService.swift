@@ -188,8 +188,12 @@ final class MealResolutionService {
                 from: plan, candidates: candidates,
                 confidence: Self.bindConfidence(for: plan, candidates: candidates, leader: leader)) else { return nil }
         return NormalPathAnswer(
-            resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description)),
-            isSettled: Self.foodBindsAreSettled(in: plan, candidates: candidates, leader: leader)
+            resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: naming)),
+            // No `leader` here: a bind that says the typed words at a confident score names the
+            // food, even when the catalog would lead with another variety of it. That doubt is the
+            // review sheet's to settle; a model picking from this same pool knows no better, and for
+            // "a big mac" it replaced the McDonald's row with a from-scratch burger.
+            isSettled: Self.foodBindsAreSettled(in: plan, candidates: candidates, leader: nil)
         )
     }
 
@@ -377,11 +381,10 @@ final class MealResolutionService {
     /// for (a single stated volume measure, a named item within 350 g and 500 kcal); when it is not,
     /// the plan pauses for review with the bind in place (fix round 1, findings u2-C-U2-1, u2-L-M3).
     ///
-    /// **What this does NOT catch, measured:** a bind that states every word and is still the wrong
-    /// VARIETY — the category `DishTemplateBindAuditTests`' header already names and `verdict` has no
-    /// word for. `burger and fries` binds *Potato, french fries, with chili*, which says "fries" whole;
-    /// that plan is reviewed today on its burger bind's score, and
-    /// `planTierRoutesBurgerAndFriesToReviewWithoutUnsafeConversion` pins it.
+    /// **The wrong VARIETY**, a bind that states every word and is still not the food
+    /// (`burger and fries` once bound *Potato, french fries, with chili*), is caught by the leader
+    /// check in ``foodBindsAreSettled(in:candidates:leader:)`` since the fix round's F2 (2026-11-30);
+    /// `DishTemplateBindAuditTests.planTierLogsBurgerAndFriesFromPlainRows` pins the plain binds.
     ///
     /// Caps a tier's claimed confidence at `.low` when the plan bound a food that never earned its
     /// place in the candidate pool by RETRIEVAL — the correction-memory gate on the AI-selection tier
@@ -440,10 +443,24 @@ final class MealResolutionService {
         for item in plan.items {
             for ingredient in item.ingredients {
                 guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }),
+                      !isUnnamedProduct(bound.foodItem, typed: item.name),
                       guessedAmountIsOneServing(ingredient, of: bound.foodItem, itemName: item.name) else { return .low }
             }
         }
         return .high
+    }
+
+    /// Whether `foodItem` is one company's product that the typed text did not name: a branded or
+    /// restaurant row none of whose brand words was typed. Such a row never logs on its own (food
+    /// search review 2026-11-29, F2): "low fat greek yogurt" led with a maker's "Low-Fat Greek Yogurt,
+    /// Guacamole", which says every typed word at 989 and is a dip. It opens the review sheet instead.
+    /// R2: bounded by the brand's words × the typed words.
+    static func isUnnamedProduct(_ foodItem: FoodItem, typed: String) -> Bool {
+        guard foodItem.dataType == .branded || foodItem.dataType == .restaurant else { return false }
+        let typedWords = Set(FoodItemSearch.searchTokens(in: typed))
+        let brandWords = FoodItemSearch.normalized(foodItem.brandSource ?? "").split(separator: " ").map(String.init)
+        return !brandWords.contains { $0.count >= 3 && typedWords.contains($0) }
+            && !FoodBrandLexicon.queryContainsBrandToken(FoodItemSearch.normalized(typed))
     }
 
     /// Whether every typed item of `plan` bound a food the catalog is sure of — the FOOD half of

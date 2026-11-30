@@ -411,7 +411,9 @@ struct FoodSearchCorpusTests {
         // (2026-09-30) retyped that packaged product, which the source had filed as SR Legacy, as
         // branded. What led then was the first of a page of real chain cheese pizzas: a cheese pizza,
         // so DEFENSIBLE (flipped deliberately). Since F1 (2026-11-29) the chain rows are products the
-        // query did not name, and USDA's generic frozen cheese pizza leads (the ranked pin below).
+        // query did not name, and USDA's generic frozen cheese pizza led. Since the fix round's F2
+        // (2026-11-30) "cheese pizza" is a hand-picked default beside "pizza": the same restaurant
+        // cheese pizza, whose "piece, NFS" is the slice a typed slice logs (the ranked pin below).
         FoodSearchCorpusCase("cheese pizza", .reportNamedWrongTopOne, .defensible,
                              "Pizza, cheese, from restaurant or fast food, NS as to type of crust", 114),
         FoodSearchCorpusCase("beef tacos", .reportNamedWrongTopOne, .defensible,
@@ -631,6 +633,8 @@ struct FoodSearchCorpusTests {
         ]),
         FoodSearchRankedPin("cheese pizza", "§9(c) CLOSED, and it took both floors. Carriage removed both calzones (neither name carries `pizza`); the score floor then removed the three White pizza rows, whose −12/−13 was `formSpecificityBias` reading `white` as an egg-white qualifier. F6 retyped a pizza-flavoured snack as branded, which left a page of chain cheese pizzas at 367-368. F1 (2026-11-29) ranks those beneath the generic rows: a chain's product, written in capitals, is not the plain food for a query that named no chain. USDA's frozen cheese pizzas lead as the food; its chain-average `Fast Food, Pizza Chain` rows follow, saying the words", [
             // F1 (2026-11-29): PIZZA HUT, DOMINO'S, LITTLE CAESARS and PAPA JOHN'S left the six.
+            // Fix round F2 (2026-11-30): the hand-picked "cheese pizza" default leads them.
+            FoodSearchRankedRow("Pizza, cheese, from restaurant or fast food, NS as to type of crust", 114, "supplementalReference"),
             FoodSearchRankedRow("Pizza, cheese topping, regular crust, frozen, cooked", 116, "srLegacy"),
             FoodSearchRankedRow("Pizza, cheese topping, rising crust, frozen, cooked", 116, "srLegacy"),
             FoodSearchRankedRow("Pizza, cheese topping, thin crust, frozen, cooked", 116, "srLegacy"),
@@ -1045,12 +1049,22 @@ struct FoodSearchCorpusTests {
     /// the hand-picked white rice its sub-phrase "rice" now leads with. The sub-phrase design is untouched:
     /// `slice of toast`, `bowl of oatmeal`, `piece of chicken` and `two slices of pizza` still led
     /// with a branded row found by a two-word sub-phrase ("slice toast", "piece chicken").
+    ///
+    /// **The fix round's F7 (2026-11-30) moved seven more.** The pool is built per typed food now
+    /// (`MealItemSplitter`'s items): each food's own search leader comes first, then its sub-phrases.
+    /// A phrase can no longer straddle two foods, which is how "toasted white bread with butter" bound
+    /// *Pickles, cucumber, sweet (includes bread and butter pickles)*. So those four lead with what a
+    /// search for them leads with; `mac and cheese` is read as "macaroni and cheese" before the pool
+    /// is built (10 → 8 rows, *Macaroni and Cheese, canned entree*); `cheese pizza` leads with its
+    /// hand-picked default (12 → 11); and `low fat greek yogurt` leads with *Low-Fat Greek Yogurt,
+    /// Guacamole*, the wrong row a typed search for it already led with (a corpus `wrongTopOne`): the
+    /// two surfaces now share that defect instead of hiding it from each other.
     static let resolverBank: [FoodResolverCase] = [
         FoodResolverCase("protein bar", 12, "Formulated Bar, SOUTH BEACH protein bar"),
         FoodResolverCase("cheerios", 4, "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS"),
         FoodResolverCase("chili", 4, "Chili, NFS"),
         FoodResolverCase("chilis", 1, "5 Chilis Salsa"),
-        FoodResolverCase("cheese pizza", 12, "Pizza, cheese topping, regular crust, frozen, cooked"),
+        FoodResolverCase("cheese pizza", 11, "Pizza, cheese, from restaurant or fast food, NS as to type of crust"),
         FoodResolverCase("cheese pizza slice", 18, "Sliced Pizza, Cheese"),
         FoodResolverCase("mozzarella cheese", 9, "Cheese, Mozzarella, NFS"),
         FoodResolverCase("pizza dough crust", 18, "Pillsbury Pizza Dough Thin Crust"),

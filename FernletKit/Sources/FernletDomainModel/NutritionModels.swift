@@ -3433,9 +3433,15 @@ extension FoodItem {
     }
 
     /// Exactly one portion the tolerant reader reads as `unit` (``FoodPortion/recipeUnit``), or nil.
+    ///
+    /// Among several, the one USDA states as "not further specified" is its own default and answers
+    /// (food search review 2026-11-29, F2): pizza states "piece, NFS" (119 g) beside "piece, small
+    /// pizza", "piece, medium pizza" and two more, and a piece of pizza refused as ambiguous.
     fileprivate func uniquePortion(matching unit: RecipeUnit) -> FoodPortion? {
         let matches = portions.filter { $0.recipeUnit == unit && $0.hasValidGramMeasure }
-        return matches.count == 1 ? matches[0] : nil
+        if matches.count == 1 { return matches[0] }
+        let unspecified = matches.filter(\.isStatedUnspecified)
+        return unspecified.count == 1 ? unspecified[0] : nil
     }
 
     /// Exactly one portion stating `unit` exactly (``FoodPortion/exactRecipeUnit``), or nil.
@@ -3517,6 +3523,12 @@ extension FoodPortion {
               let amount = LocaleTolerantNumber.double(from: words[0]), amount.isFinite, amount > 0,
               let derived = RecipeUnit.normalized(words[1]), derived.isCount else { return nil }
         return derived
+    }
+
+    /// Whether this is USDA's default size of its unit: two words, the second "NFS" ("piece, NFS").
+    var isStatedUnspecified: Bool {
+        let words = FoodItemSearch.normalized(description ?? unit).split(separator: " ")
+        return words.count == 2 && words[1] == "nfs"
     }
 
     public var hasValidGramMeasure: Bool {

@@ -181,6 +181,7 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "cereal", targetID: "00000000-0000-5000-8000-000002708445"),
         NamedDefault(word: "fries", targetID: "00000000-0000-5000-8000-000002709456"),
         NamedDefault(word: "pizza", targetID: "00000000-0000-5000-8000-000002708614"),
+        NamedDefault(word: "cheese pizza", targetID: "00000000-0000-5000-8000-000002708614"),
         NamedDefault(word: "wine", targetID: "00000000-0000-5000-8000-000000173185"),
         NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola"),
         NamedDefault(word: "macaroni cheese", targetID: "00000000-0000-5000-8000-000002708811"),
@@ -225,6 +226,8 @@ public nonisolated enum FoodPlainness {
         private let wantsOtherFood: Bool
         /// The closed compounds that are the typed head's food ("hamburger" for "burger").
         private let headCompounds: Set<String>
+        /// The analog words the query did not type (``FoodPlainness/analogWords``).
+        private let untypedAnalogWords: Set<String>
 
         /// Prepares `searchTokens` (`FoodItemSearch.searchTokens`); nil when there is no finished head
         /// word to read (no token, more than `FoodPlainness/maxQueryWords`, or the typed text ends
@@ -245,7 +248,9 @@ public nonisolated enum FoodPlainness {
             let every = perWord.reduce(into: Set<String>()) { $0.formUnion($1) }
             wordForms = perWord
             allForms = every
-            typedWords = Set(normalizedQuery.split(separator: " ").map(String.init))
+            let typed = Set(normalizedQuery.split(separator: " ").map(String.init))
+            typedWords = typed
+            untypedAnalogWords = FoodPlainness.analogWords.subtracting(typed)
             wantsDish = PreparedDishHeuristic.queryWantsDish(normalizedQuery)
             saysStateNamedWord = searchTokens.contains { FoodIngredientIdentity.forms(of: $0).contains(stateNamed.word) }
             wantsOtherFood = stateNamed.otherFood.split(separator: " ").first.map { every.contains(String($0)) } ?? false
@@ -273,7 +278,9 @@ public nonisolated enum FoodPlainness {
             let bare = bareLevel(of: foodItem.name, nameTokens: nameTokens, normalizedName: normalizedName, toastedBread: toastedBread)
             guard bare == 0 else { return bare }
             guard !isUnnamedProduct(foodItem.name, normalizedName) else { return 0 }
-            guard toastedBread || isTheFood(foodItem) else { return FoodPlainness.saysWords }
+            guard toastedBread || isTheFood(foodItem), nameTokens.isDisjoint(with: untypedAnalogWords) else {
+                return FoodPlainness.saysWords
+            }
             return !wantsDish && FoodPlainness.isDish(foodItem) ? FoodPlainness.dishOfFood : FoodPlainness.food
         }
 

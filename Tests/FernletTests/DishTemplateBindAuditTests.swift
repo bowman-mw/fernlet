@@ -958,9 +958,11 @@ struct DishTemplateBindAuditTests {
     /// fries, with chili* was a confident-but-wrong-VARIETY bind for "fries", which needed a ranking
     /// fix, not a unit one. F1 (food search review 2026-11-29) is that fix and flipped the pin
     /// deliberately: "fries" binds the hand-picked *Potato, french fries, NFS* and "burger" the bare
-    /// *Hamburger, NFS* (it was Burger King's). The plan still reviews.
+    /// *Hamburger, NFS* (it was Burger King's). The plan reviewed until the fix round's F2
+    /// (2026-11-30, the owner's call): both binds are the plain food for what was typed, the burger
+    /// is one of USDA's own servings and the fries its one cup, so it logs.
     @MainActor
-    @Test func planTierRoutesBurgerAndFriesToReviewWithoutUnsafeConversion() async throws {
+    @Test func planTierLogsBurgerAndFriesFromPlainRows() async throws {
         let store = makeTestStore(foodCatalog: FoodCatalog.bundled())
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
@@ -1100,7 +1102,9 @@ struct DishTemplateBindAuditTests {
         #expect(tester.unmatchedItems == ["costco"], "verbatim as typed (review finding F3) — not sentence-cased")
         #expect(tester.needsReview == true)
         #expect(tester.meals.first?.componentSnapshots.count == 1, "the portion-bearing row preempts decomposition")
-        #expect(tester.meals.first?.componentSnapshots.first?.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
+        // Fix round F2 (2026-11-30): the generic restaurant cheese pizza by its default piece; it was
+        // PIZZA HUT's pan pizza, the first slice-stating row the probe's old walk reached.
+        #expect(tester.meals.first?.componentSnapshots.first?.name == "Pizza, cheese, from restaurant or fast food, NS as to type of crust")
         #expect(tester.meals.first?.componentSnapshots.first?.quantity == 1)
         #expect(tester.meals.first?.componentSnapshots.first?.unit == RecipeUnit.piece.rawValue)
         #expect(tester.meals.first?.confidence == MealConfidence.roughEstimate.token,

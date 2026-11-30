@@ -63,9 +63,10 @@ enum WholeDescriptionFoodProbe {
     /// resolver bank contain portion-compatible wrong answers at 308–309 (`piece of chicken`, `slice
     /// of toast`, `cup of coffee`). The prescribed pizza target's first compatible row also scores
     /// 368, so this accepts the target while excluding all three measured wrong portions.
-    /// (Those three were measured before the plain-food order of 2026-11-29, F1. Since then only
-    /// `slice of toast`'s frozen French toast, at 309, is a compatible wrong row under the floor;
-    /// `WholeDescriptionFoodProbeTests.floorExcludesMeasuredWrongPortionMatches` holds the current rows.)
+    /// (Those three were measured while the probe walked down the list to the first compatible row.
+    /// Since the fix round's F2, 2026-11-30, it takes the leading row or nothing, and the floor guards
+    /// a leader that is not the plain food for the words;
+    /// `WholeDescriptionFoodProbeTests.theProbeTakesTheLeadingRowOrNothing` holds the current rows.)
     static let acceptanceScore = 368
 
     /// Count words are frozen English matching inputs, not display text. Numeric counts use the
@@ -133,14 +134,17 @@ enum WholeDescriptionFoodProbe {
         // for fried. The leader answers when it is the plain food for the text or clears the floor,
         // and states the typed unit; otherwise the later tiers take the description.
         guard let row = catalog.scoredResults(for: query, limit: 1).first,
-              row.score >= minimumScore || FoodPlainness.isPlainAnswer(row.item, for: query),
-              let portion = matchingPortion(in: row.item, unit: parsed.unit) else { return .noCompatibleCandidate }
+              row.score >= minimumScore || FoodPlainness.isPlainAnswer(row.item, for: query) else { return .noCompatibleCandidate }
+        let portions = matchingPortions(in: row.item, unit: parsed.unit)
+        guard !portions.isEmpty else { return .noCompatibleCandidate }
         // A compatible row whose food basis cannot be represented safely terminates the probe:
         // choosing a later row would mask the unsafe top answer rather than fail closed.
-        guard let match = safeMatch(
-            item: row.item, score: row.score, portion: portion, quantity: parsed.quantity
-        ) else { return .unsafeBasis }
-        return .match(match)
+        for portion in portions {
+            if let match = safeMatch(item: row.item, score: row.score, portion: portion, quantity: parsed.quantity) {
+                return .match(match)
+            }
+        }
+        return .unsafeBasis
     }
 
     static func safeMatch(
@@ -227,18 +231,22 @@ enum WholeDescriptionFoodProbe {
         countWords[FoodItemSearch.normalized(token)] ?? LocaleTolerantNumber.double(from: token)
     }
 
-    /// The portion that states the typed unit: one stated EXACTLY first (ingredient-search round,
-    /// F4a), then one the tolerant reader reads as that unit ("cup (8 fl oz)", "cup, cooked"), then —
-    /// for a typed slice or piece — one stated as the other ("piece, NFS" for a slice of pizza; food
-    /// search review 2026-11-29, F2). A tolerant pick is safe because `servingBasis` still fails
-    /// closed unless the food's own conversion lands on that very portion.
-    private static func matchingPortion(in item: FoodItem, unit: String) -> FoodPortion? {
-        guard let target = RecipeUnit.normalized(unit) else { return nil }
-        let portions = item.portions.prefix(maximumPortionsPerFood)
-        if let exact = portions.first(where: { $0.exactRecipeUnit == target }) { return exact }
-        if let read = portions.first(where: { $0.recipeUnit == target }) { return read }
-        guard let twin = sliceOrPieceTwin(of: target) else { return nil }
-        return portions.first { $0.exactRecipeUnit == twin } ?? portions.first { $0.recipeUnit == twin }
+    /// The portions that state the typed unit, best first: one stated EXACTLY (ingredient-search
+    /// round, F4a), then those the tolerant reader reads as that unit ("cup (8 fl oz)", "cup,
+    /// cooked"), then — for a typed slice or piece — those stated as the other ("piece, NFS" for a slice
+    /// of pizza; food search review 2026-11-29, F2). A tolerant pick is safe because `servingBasis`
+    /// still fails closed unless the food's own conversion lands on that very portion; the caller
+    /// takes the first one it does. R2: bounded by `maximumPortionsPerFood`.
+    private static func matchingPortions(in item: FoodItem, unit: String) -> [FoodPortion] {
+        guard let target = RecipeUnit.normalized(unit) else { return [] }
+        let portions = Array(item.portions.prefix(maximumPortionsPerFood))
+        var found = portions.filter { $0.exactRecipeUnit == target }
+        found += portions.filter { $0.exactRecipeUnit != target && $0.recipeUnit == target }
+        if let twin = sliceOrPieceTwin(of: target) {
+            found += portions.filter { $0.exactRecipeUnit == twin }
+            found += portions.filter { $0.exactRecipeUnit != twin && $0.recipeUnit == twin }
+        }
+        return found
     }
 
     /// A slice of something is a piece of it, and the reverse: USDA states pizza in pieces.

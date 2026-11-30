@@ -20,20 +20,24 @@ struct WholeDescriptionFoodProbeTests {
         let unmatched: [String]
     }
 
+    /// Fix round F2 (food search review 2026-11-29, built 2026-11-30): the probe takes the row a search
+    /// for the food LEADS with, or nothing. It used to walk down the list to the first row that stated
+    /// the typed unit at the floor, which is how "two slices of pizza" logged a frozen thin-crust pizza
+    /// and "a slice of pizza" a chain's pan pizza. The leading row is accepted at the 368 floor, or
+    /// beneath it when it is the plain food for the words (`FoodPlainness.isPlainAnswer`): the
+    /// hand-picked cheese pizza scores 114 for "cheese pizza" and white toast 116 for "toast". A typed
+    /// slice reads USDA's "piece, NFS" (119 g) on a food that states pieces.
     private static let populationPins = [
-        Pin(query: "cheese pizza slice", name: "PIZZA HUT 12\" Cheese Pizza, Pan Crust",
-            score: 368, grams: 100, unmatched: []),
-        Pin(query: "costco cheese pizza slice", name: "PIZZA HUT 12\" Cheese Pizza, Pan Crust",
-            score: 368, grams: 100, unmatched: ["costco"]),
+        Pin(query: "cheese pizza slice", name: "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+            score: 114, grams: 119, unmatched: []),
+        Pin(query: "costco cheese pizza slice", name: "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+            score: 114, grams: 119, unmatched: ["costco"]),
+        Pin(query: "cup of coffee", name: "Coffee, NS as to type", score: 809, grams: 240, unmatched: []),
         Pin(query: "piece of chicken", name: "Chicken breast, roasted",
             score: 809, grams: 174, unmatched: []),
-        // F1 (food search review 2026-11-29): the first slice-stating row at the floor is USDA's
-        // generic frozen cheese pizza (a 69 g slice), no longer PIZZA HUT's 12" pan pizza (100 g). The
-        // plain order ranks a chain's product, which the query did not name, beneath the generic rows.
-        // The hand-picked "pizza" default leads the list and states pieces, not slices, so the probe
-        // walks past it.
-        Pin(query: "two slices of pizza", name: "Pizza, cheese topping, thin crust, frozen, cooked",
-            score: 805, grams: 138, unmatched: [])
+        Pin(query: "slice of toast", name: "Bread, white, commercially prepared, toasted", score: 116, grams: 22, unmatched: []),
+        Pin(query: "two slices of pizza", name: "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+            score: 803, grams: 238, unmatched: [])
     ]
 
     @Test func measuredHighFloorAndCompleteFiredPopulationArePinned() throws {
@@ -57,46 +61,34 @@ struct WholeDescriptionFoodProbeTests {
         #expect(fired == Self.populationPins)
     }
 
-    @Test func floorExcludesMeasuredWrongPortionMatches() throws {
+    /// The leading row or nothing (fix round F2, 2026-11-30). This test used to measure which wrong
+    /// rows a 250 floor would let the probe WALK to ("slice of toast" reached frozen French toast at
+    /// 309, "cup of coffee" a breakfast blend at 306). The walk is gone, so the same three queries now
+    /// answer with the row a search leads with, and the floor only guards a leader that is not the
+    /// plain food.
+    @Test func theProbeTakesTheLeadingRowOrNothing() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount == FoodSearchCorpusTests.loadedRowCount)
-        // F1 (food search review 2026-11-29) moved two of the three rows a 250 floor would accept.
-        // "piece of chicken" no longer has one: its first compatible row is the right answer at 809
-        // (it was "Lasagna with chicken or turkey" at 308 while survey dishes led). "cup of coffee" is
-        // a brewed coffee at 306 (it was "SILK Coffee, soymilk" at 309, now a named product beneath the
-        // generic rows); the plain-order leader, "Coffee, NS as to type", states no cup. "slice of
-        // toast" is unchanged: the white toast that now leads scores 116, so the walk still reaches
-        // frozen French toast at 309. The 368 floor still refuses both.
-        let unsafe = [
-            try measuredMatch("slice of toast", floor: 250, catalog: catalog),
-            try measuredMatch("cup of coffee", floor: 250, catalog: catalog)
-        ]
-        #expect(unsafe.map(\.item.name) == ["French toast, frozen", "Beverages, coffee, brewed, breakfast blend"])
-        #expect(unsafe.map(\.score) == [309, 306])
-        #expect(unsafe.map(\.grams) == [60, 248])
-        #expect(unsafe.allSatisfy { $0.score < WholeDescriptionFoodProbe.acceptanceScore })
-        let chickenAtLowFloor = try measuredMatch("piece of chicken", floor: 250, catalog: catalog)
-        #expect(chickenAtLowFloor.item.name == "Chicken breast, roasted" && chickenAtLowFloor.score == 809)
-
-        let chicken = try #require(WholeDescriptionFoodProbe.match(
-            description: "piece of chicken", catalog: catalog
-        ))
+        let toast = try #require(WholeDescriptionFoodProbe.match(description: "slice of toast", catalog: catalog))
+        #expect(toast.item.name == "Bread, white, commercially prepared, toasted")
+        #expect(toast.score == 116 && toast.grams == 22, "the plain answer stands beneath the 368 floor")
+        let coffee = try #require(WholeDescriptionFoodProbe.match(description: "cup of coffee", catalog: catalog))
+        #expect(coffee.item.name == "Coffee, NS as to type")
+        #expect(coffee.score == 809 && coffee.grams == 240)
+        let chicken = try #require(WholeDescriptionFoodProbe.match(description: "piece of chicken", catalog: catalog))
         #expect(chicken.item.name == "Chicken breast, roasted")
         #expect(chicken.score == 809)
         #expect(chicken.grams == 174)
-        #expect(WholeDescriptionFoodProbe.match(description: "slice of toast", catalog: catalog) == nil,
-                "309-point frozen French toast is the first slice-stating row, and the wrong food")
-        #expect(WholeDescriptionFoodProbe.match(description: "cup of coffee", catalog: catalog) == nil,
-                "the first cup-stating coffee scores 306, under the floor")
         #expect(WholeDescriptionFoodProbe.match(description: "cheese pizza", catalog: catalog) == nil,
                 "a typed compatible unit is mandatory")
         #expect(WholeDescriptionFoodProbe.match(description: "101 slices of pizza", catalog: catalog) == nil,
                 "quantity growth is bounded")
-        let equality = try measuredMatch(
+        let pizza = try measuredMatch(
             "cheese pizza slice", floor: WholeDescriptionFoodProbe.acceptanceScore, catalog: catalog
         )
-        #expect(equality.score == WholeDescriptionFoodProbe.acceptanceScore)
-        #expect(equality.item.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
+        #expect(pizza.score == 114, "under the floor, and accepted as the hand-picked cheese pizza")
+        #expect(pizza.item.name == "Pizza, cheese, from restaurant or fast food, NS as to type of crust")
+        #expect(pizza.portion.unit == "piece, NFS", "a typed slice reads USDA's default piece")
     }
 
     @Test func realSliceAndPieceServingBasesNeverTreatGramsAsServings() throws {
@@ -238,23 +230,25 @@ struct WholeDescriptionFoodProbeTests {
         let branded = try #require(WholeDescriptionFoodProbe.match(
             description: "CostCo cheese pizza slice", catalog: catalog
         ))
-        #expect(branded.item.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
-        #expect(branded.portion.unit == "slice")
-        #expect(branded.grams == 100)
+        // Fix round F2 (2026-11-30): the generic restaurant cheese pizza, one 119 g piece. It was
+        // PIZZA HUT's pan pizza (a 100 g slice), the first slice-stating row the old walk reached.
+        #expect(branded.item.name == "Pizza, cheese, from restaurant or fast food, NS as to type of crust")
+        #expect(branded.portion.unit == "piece, NFS")
+        #expect(branded.grams == 119)
         #expect(branded.unmatchedItems == ["CostCo"], "surface the user's bytes, not lexicon casing")
 
         let counted = try #require(WholeDescriptionFoodProbe.match(
             description: "two slices of pizza", catalog: catalog
         ))
-        #expect(counted.grams == 138, "two 69 g slices of the generic frozen cheese pizza (F1, 2026-11-29)")
+        #expect(counted.grams == 238, "two 119 g pieces of the restaurant cheese pizza (fix round F2)")
         #expect(counted.unmatchedItems.isEmpty)
 
         let fractional = try #require(WholeDescriptionFoodProbe.match(
             description: "1.5 slices of pizza", catalog: catalog
         ))
-        #expect(fractional.grams == 103.5)
+        #expect(fractional.grams == 178.5)
         #expect(fractional.ingredientQuantity == 1.5)
-        #expect(fractional.ingredientUnit == RecipeUnit.slice.rawValue)
+        #expect(fractional.ingredientUnit == RecipeUnit.piece.rawValue, "the food's own basis is a piece")
     }
 
     @Test func realQuickLogPathShortCircuitsToOnePortionBeforeDecomposition() async throws {
@@ -280,18 +274,20 @@ struct WholeDescriptionFoodProbeTests {
         #expect(meal.source == MealLogSource.manual)
         #expect(meal.quality == .ok)
         #expect(meal.confidence == MealConfidence.roughEstimate.token)
-        #expect(meal.note == "Matched locally from food selection: 1 slice PIZZA HUT 12\" Cheese Pizza, Pan Crust.")
-        #expect(meal.macros == Macros(protein: 12, carbs: 30, fat: 13))
+        // Fix round F2 (2026-11-30): one 119 g piece of the restaurant cheese pizza, 316 kcal (it was
+        // PIZZA HUT's 100 g pan slice, 285). The row's nutrients are per 100 g, so the meal's are scaled.
+        #expect(meal.note == "Matched locally from food selection: 1 piece Pizza, cheese, from restaurant or fast food, NS as to type of crust.")
+        #expect(meal.macros == Macros(protein: 13, carbs: 39, fat: 12))
         #expect(meal.macroSnapshot == meal.macros)
-        #expect(meal.calorieSnapshot == 285)
-        #expect(meal.calories == 285)
-        #expect(meal.micronutrientSnapshot == match.item.micronutrients)
+        #expect(meal.calorieSnapshot == 316)
+        #expect(meal.calories == 316)
+        #expect(abs((meal.micronutrientSnapshot.fiber ?? 0) - (match.item.micronutrients.fiber ?? 0) * 1.19) < 0.01)
         try #require(meal.componentSnapshots.count == 1)
         let component = try #require(meal.componentSnapshots.first)
         #expect(component.foodItemId == match.item.id)
-        #expect(component.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
+        #expect(component.name == "Pizza, cheese, from restaurant or fast food, NS as to type of crust")
         #expect(component.quantity == 1)
-        #expect(component.unit == RecipeUnit.slice.rawValue)
+        #expect(component.unit == RecipeUnit.piece.rawValue)
         #expect(component.macros == meal.macros)
         #expect(component.micronutrients == meal.micronutrientSnapshot)
 
