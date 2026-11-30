@@ -188,6 +188,48 @@ struct RecipeImportIngredientLineTests {
         }
     }
 
+    /// A wine's leading "dry" is dropped, so "dry white wine" names white wine (2026-11-30): recipes
+    /// ask for a dry wine by default, no catalog row says so, and the search needs every word. Only
+    /// before a table wine: "dry" is the food itself in dry milk, dry mustard and dry rice, and a
+    /// fortified wine keeps it because the catalog has no plain row its bare name could bind.
+    @Test func dryIsDroppedOnlyBeforeATableWine() throws {
+        let cases: [(line: String, name: String)] = [
+            ("2 cups dry white wine", "white wine"), ("1 cup dry red wine, such as Cabernet", "red wine"),
+            ("1 cup Dry White Wine", "White Wine"), ("1/2 cup dry rosé wine", "rosé wine"),
+            ("1 cup dry rose wine", "rose wine"), ("1 cup dry sparkling wine", "sparkling wine"),
+            ("1 cup dry wine", "wine"), ("1 cup dry  white wine (optional)", "white wine"),
+            ("1 cup dry white wine vinegar", "white wine vinegar"),
+            // Not a table wine: the name stays whole.
+            ("1 cup dry milk", "dry milk"), ("1 tsp dry mustard", "dry mustard"), ("1 cup dry rice", "dry rice"),
+            ("1 cup dry white beans", "dry white beans"), ("1/2 cup dry vermouth", "dry vermouth"),
+            ("1 cup dry marsala wine", "dry marsala wine"), ("1/4 cup dry sherry", "dry sherry"),
+            ("1 cup dry dessert wine", "dry dessert wine"), ("1 cup extra dry white wine", "extra dry white wine"),
+            ("1 cup drywall wine", "drywall wine"), ("1 cup white wine", "white wine"), ("2 tbsp dry", "dry"),
+        ]
+        for (line, name) in cases {
+            let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
+            #expect(parsed.name == name, "\(line): name is now \(parsed.name)")
+        }
+        #expect(RecipeWebImporter.droppingDryBeforeWine("dry") == "dry" && RecipeWebImporter.droppingDryBeforeWine("") == "")
+        #expect(RecipeWebImporter.droppingDryBeforeWine("dry white") == "dry white")
+        // The pasted-recipe and shared-page readers split a line with the same parser.
+        #expect(SharedRecipePageReader.ingredientLine("• 2 cups dry white wine").food == "white wine")
+        // On the shipped catalog the name binds the wine and the line's cup converts there.
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        for (line, row) in [("2 cups dry white wine", "Wine, white"), ("1 cup dry red wine", "Wine, red")] {
+            let parsed = try #require(RecipeWebImporter.parseIngredientLine(line))
+            let bound = try #require(catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first, "\(line)")
+            #expect(bound.name == row, "\(line) binds \(bound.name)")
+            #expect(RecipeWebImporter.estimatedMacros(for: parsed, catalog: catalog)?.alcohol ?? 0 > 0, "\(line)")
+        }
+        // A pasted recipe's line binds a wine and keeps its cups (its own ranking picks USDA's table white).
+        let pasted = PastedRecipeReader.bind(
+            PastedIngredientLine(original: "2 cups dry white wine", quantity: 2, unit: "cup", food: "dry white wine"), catalog: catalog)
+        #expect(pasted.match != .noMatch && pasted.input.quantity == 2 && pasted.input.unit == "cup", "\(pasted.input)")
+        #expect(pasted.input.name == "Alcoholic beverage, wine, table, white")
+    }
+
     /// A size word binds "each" only on a row with a count portion: on one without, the line is left
     /// out — it is never read as a 100 g serving, and it never voids the rest of the page.
     @Test func aSizeWordCountsOnlyWhereTheRowHasACount() {

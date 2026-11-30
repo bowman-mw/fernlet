@@ -331,9 +331,16 @@ struct AlcoholHandMadeAndImportTests {
     /// alcohol, and an everyday list with no drink carries none. Which lines it can count is the
     /// ingredient reader's and the catalog's answer, not this change's: wine counts by the fluid
     /// ounce, the glass and the gram, and a spirit or a beer by the cup too.
+    ///
+    /// Second row, the wordings a recipe most often writes, counted since the same day: a cup, a
+    /// spoon, a millilitre or a litre of wine is weighed by the row's own fluid ounce (its glass is a
+    /// vessel and no longer voids the density, `HouseholdPortionConversionTests`), and "dry white
+    /// wine" names white wine (`RecipeWebImporter.droppingDryBeforeWine`). Each was left out before.
     @Test(arguments: [
         ("5 fl oz red wine", 17), ("8 fl oz white wine", 24), ("1 glass red wine", 20), ("750 g red wine", 83),
-        ("1/4 cup vodka", 18), ("2 tbsp brandy", 9), ("1 cup beer", 10)
+        ("1/4 cup vodka", 18), ("2 tbsp brandy", 9), ("1 cup beer", 10),
+        ("1 cup red wine", 26), ("250 ml white wine", 25), ("2 cups dry white wine", 48), ("1 cup dry red wine", 26),
+        ("2 tbsp white wine", 3), ("1 cup wine", 24), ("1 cup dry wine", 24)
     ])
     func aDrinkLineCountsItsAlcoholOnTheShippedCatalog(line: String, alcohol: Int) throws {
         let catalog = FoodCatalog.bundled()
@@ -342,15 +349,15 @@ struct AlcoholHandMadeAndImportTests {
         #expect(estimate.alcohol == alcohol && estimate.uncountedLines == 0, "\(line): \(estimate)")
     }
 
-    /// The lines a recipe most often writes are NOT counted yet, and so add no alcohol: "dry white
-    /// wine" binds no row, and a cup or a millilitre of wine does not convert on the wine rows (their
-    /// portions are the fluid ounce, the glass and the bottle). Each is left out and counted as left
-    /// out, as before this change, so the recipe says its estimate is partial. Pinned so the gap is in
-    /// sight: when the reader or the catalog learns one of these, its line moves to the test above.
+    /// The wine lines still NOT counted, which add no alcohol: a fortified wine has no plain catalog
+    /// row, so "dry vermouth", "dry marsala wine" and "bourbon" bind nothing or a branded food that
+    /// cannot weigh the amount. Each is left out and counted as left out, so the recipe says its
+    /// estimate is partial. Pinned so the gap is in sight: when the catalog learns one of these, its
+    /// line moves to the test above.
     @Test func aWineLineTheImporterCannotCountIsLeftOutAndSaidSo() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
-        for line in ["2 cups dry white wine", "1 cup red wine", "250 ml white wine"] {
+        for line in ["1/2 cup dry vermouth", "1 cup dry marsala wine", "2 tbsp bourbon"] {
             let estimate = try #require(RecipeWebImporter.ingredientEstimate([line, "5 fl oz red wine"], servings: 1, catalog: catalog))
             #expect(estimate.alcohol == 17 && estimate.uncountedLines == 1, "\(line): \(estimate)")
         }

@@ -266,6 +266,10 @@ stated in the requested unit when there is exactly one, and otherwise the food's
 agreed density: ``FoodPortion/densityAgreement(among:)`` answers with the median-density portion
 only when every portion's g/ml lies within ``FoodPortion/densityAgreementTolerance`` (15%) of it, so
 butter's cup and tablespoon convert a teaspoon while a banana's sliced and mashed cups refuse. A
+GLASS is a vessel, not a measure (2026-11-30): the source sizes it by its own weight (a 180 g pour of
+wine) while the unit reads as twelve fluid ounces, so it answers "1 glass" and stays out of the
+density another volume unit converts through whenever the food states another volume measure — a cup
+or a millilitre of wine is weighed by the row's fluid ounce. A
 COUNT stays strict — exactly one portion of that count unit. The amount a tap binds,
 ``FoodItem/preferredRecipeUnit`` × ``FoodItem/defaultRecipeQuantity(for:)``, carries an invariant
 (F1(c)): it converts. The unit the data suggests is kept only when ``FoodItem/tapDefaultConverts(_:)``

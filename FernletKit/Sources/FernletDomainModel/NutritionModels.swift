@@ -3649,12 +3649,28 @@ extension FoodItem {
     /// exactly in the unit, then one read tolerantly as it ("cup, sliced"), then the exactly stated
     /// volume portions' agreement (one of them is enough — the rule every earlier build had), and
     /// only then the agreement of every volume portion the tolerant reader finds.
+    ///
+    /// A GLASS is a vessel, not a measure (2026-11-30): the source sizes it by its own weight (FNDDS's
+    /// "Wine, red" pours 180 g, six fluid ounces; a dessert wine 103 g), while this converter reads the
+    /// unit as twelve. Pooled with the row's fluid ounce it stated half that ounce's density, the
+    /// agreement failed, and a cup, a spoon, a millilitre and a litre of wine all refused — on the 12
+    /// FNDDS drinks stating both, and on the 33 SR Legacy table wines once
+    /// `BundledRowCorrection.pouringTableWineByTheGlass` gave them a glass. So a glass answers "1 glass"
+    /// (the stated layer above) and stays out of the density every OTHER volume unit converts through
+    /// whenever the row states another volume measure. A row stating only a glass still converts
+    /// through it, as before, and an amount asked in glasses is read exactly as before. R2: passes
+    /// over the food's own portions.
     fileprivate func volumePortion(for unit: RecipeUnit) -> FoodPortion? {
         guard unit.isVolume else { return nil }
         if let stated = exactPortion(matching: unit) ?? uniquePortion(matching: unit) { return stated }
         let exactVolumes = portions.filter { $0.exactRecipeUnit?.isVolume == true && $0.hasValidGramMeasure }
-        if let agreed = FoodPortion.densityAgreement(among: exactVolumes) { return agreed }
         let volumes = portions.filter { $0.recipeUnit?.isVolume == true && $0.hasValidGramMeasure }
+        let measures = volumes.filter { $0.recipeUnit != .glass }
+        if unit != .glass, !measures.isEmpty {
+            let exactMeasures = exactVolumes.filter { $0.exactRecipeUnit != .glass }
+            return FoodPortion.densityAgreement(among: exactMeasures) ?? FoodPortion.densityAgreement(among: measures)
+        }
+        if let agreed = FoodPortion.densityAgreement(among: exactVolumes) { return agreed }
         return FoodPortion.densityAgreement(among: volumes)
     }
 }

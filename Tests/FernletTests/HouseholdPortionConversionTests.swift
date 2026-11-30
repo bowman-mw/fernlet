@@ -129,6 +129,59 @@ struct HouseholdPortionConversionTests {
         #expect(Self.grams(banana, 1, "cup") == nil)
     }
 
+    // MARK: - A glass is a vessel, not a measure (2026-11-30)
+
+    /// A glass is sized by the source's own weight (FNDDS's "Wine, red": 180 g, six fluid ounces) while
+    /// the converter reads the unit as twelve, so pooled with the row's fluid ounce it stated half the
+    /// density and every other volume unit refused. It answers "1 glass" and stays out of the pool.
+    @Test func aGlassStaysOutOfTheDensityAnotherVolumeUnitConvertsThrough() {
+        let wine = Self.food("Wine, red", portions: [
+            FoodPortion(amount: 1, unit: "fl oz", gramWeight: 30),
+            FoodPortion(amount: 1, unit: "glass", gramWeight: 180),
+            FoodPortion(amount: 0.5, unit: "bottle", gramWeight: 375)
+        ])
+        #expect(Self.grams(wine, 1, "glass") == 180, "the stated glass")
+        #expect(Self.grams(wine, 5, "fl oz") == 150, "the stated fluid ounce")
+        #expect(Self.near(Self.grams(wine, 1, "cup"), 240, within: 0.001))
+        #expect(Self.near(Self.grams(wine, 250, "ml"), 250 / 29.5735 * 30, within: 0.001))
+        #expect(Self.near(Self.grams(wine, 2, "tbsp"), 2 * 14.7868 / 29.5735 * 30, within: 0.001))
+        #expect(Self.near(Self.grams(wine, 1, "tsp"), 4.92892 / 29.5735 * 30, within: 0.001))
+        #expect(Self.near(Self.grams(wine, 1, "l"), 1_000 / 29.5735 * 30, within: 0.001))
+        // A glass the tolerant reader finds ("glass (3.5 fl oz)", USDA's dessert wine) is one as well.
+        let dessert = Self.food("Dessert wine", portions: [
+            FoodPortion(amount: 1, unit: "glass (3.5 fl oz)", gramWeight: 103),
+            FoodPortion(amount: 1, unit: "fl oz", gramWeight: 29.5)
+        ])
+        #expect(Self.grams(dessert, 1, "glass") == 103)
+        #expect(Self.near(Self.grams(dessert, 1, "cup"), 236, within: 0.001))
+        // The measures that remain must still agree among themselves.
+        let twoCups = Self.food("Punch", portions: [
+            FoodPortion(amount: 1, unit: "cup", gramWeight: 150),
+            FoodPortion(amount: 1, unit: "cup", gramWeight: 225),
+            FoodPortion(amount: 1, unit: "glass", gramWeight: 180)
+        ])
+        #expect(Self.grams(twoCups, 1, "tbsp") == nil && Self.grams(twoCups, 1, "glass") == 180)
+    }
+
+    /// What does not move: a row stating ONLY a glass still converts through it (twelve fluid ounces,
+    /// the one measure it has), an amount asked in glasses is read as before — two glasses of two
+    /// sizes stay ambiguous, and a row with no glass takes the twelve fluid ounce default through its
+    /// own measure — and a count is untouched.
+    @Test func aGlassIsStillReadWhereItIsAllTheRowStatesOrWhatWasAsked() {
+        let onlyGlass = Self.food("Lemonade", portions: [FoodPortion(amount: 1, unit: "glass", gramWeight: 360)])
+        #expect(Self.grams(onlyGlass, 1, "glass") == 360)
+        #expect(Self.near(Self.grams(onlyGlass, 1, "cup"), 236.588 / 354.882 * 360, within: 0.001))
+        let twoGlasses = Self.food("Cider", portions: [
+            FoodPortion(amount: 1, unit: "fl oz", gramWeight: 30),
+            FoodPortion(amount: 1, unit: "glass", gramWeight: 180),
+            FoodPortion(amount: 1, unit: "glass", gramWeight: 240)
+        ])
+        #expect(Self.grams(twoGlasses, 1, "glass") == nil, "which glass is not in the data")
+        #expect(Self.near(Self.grams(twoGlasses, 1, "cup"), 240, within: 0.001), "the fluid ounce still weighs a cup")
+        let beer = Self.food("Beer", portions: [FoodPortion(amount: 1, unit: "fl oz", gramWeight: 30)])
+        #expect(Self.near(Self.grams(beer, 1, "glass"), 360, within: 0.01), "no glass stated: the 12 fl oz default")
+    }
+
     // MARK: - F1(c): the tap default converts
 
     static func tapConverts(_ item: FoodItem) -> Bool {

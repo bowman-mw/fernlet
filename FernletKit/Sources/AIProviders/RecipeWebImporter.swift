@@ -1282,7 +1282,8 @@ public enum RecipeWebImporter {
 
     /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
     /// after a comma, and no leading preparation word or connector — English "of", and each active
-    /// pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina").
+    /// pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A wine's
+    /// leading "dry" goes too (``droppingDryBeforeWine(_:)``).
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
         var s = text
         // Strip parenthetical notes: "(optional)", "(about 2 cups)"
@@ -1297,7 +1298,29 @@ public enum RecipeWebImporter {
         for prefix in prefixes where s.lowercased().hasPrefix(prefix) {
             s = String(s.dropFirst(prefix.count))
         }
-        return s.trimmingCharacters(in: .whitespacesAndNewlines)
+        return droppingDryBeforeWine(s.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// The words a table wine may carry between "dry" and "wine" ("dry white wine"). FROZEN English
+    /// matching inputs, compared lowercased; "rosé" is written both ways.
+    nonisolated static let wineStyleWords: Set<String> = ["red", "white", "rose", "rosé", "sparkling"]
+
+    /// `name` without a leading "dry" when it names a table wine: "dry wine", or "dry" then one of
+    /// ``wineStyleWords`` then "wine" ("dry white wine" names "white wine", 2026-11-30). Recipes ask
+    /// for a dry wine by default and no catalog row says so, and the catalog's search needs every
+    /// word, so the commonest wording of all bound nothing — and a bare "dry wine" bound a dessert
+    /// wine, the one row with both words.
+    ///
+    /// Nowhere else: "dry" is the food itself in "dry milk", "dry mustard" and "dry rice". A fortified
+    /// wine keeps it too ("dry marsala wine", "dry vermouth", "dry sherry"): the catalog has no plain
+    /// row for those, and without "dry" each binds a branded food that merely contains it. R2: reads
+    /// the name's first three words.
+    nonisolated static func droppingDryBeforeWine(_ name: String) -> String {
+        let words = name.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true).map { $0.lowercased() }
+        guard words.count >= 2, words[0] == "dry" else { return name }
+        let namesWine = words[1] == "wine" || (words.count >= 3 && wineStyleWords.contains(words[1]) && words[2] == "wine")
+        guard namesWine, let space = name.firstIndex(of: " ") else { return name }
+        return String(name[name.index(after: space)...]).trimmingCharacters(in: .whitespaces)
     }
 
     // MARK: - Shared text helpers
