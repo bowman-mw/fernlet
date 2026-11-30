@@ -706,6 +706,22 @@
         }
       }
     },
+    "%@ servings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ raciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ porciones"
+          }
+        }
+      }
+    },
     "%@ total" : {
       "localizations" : {
         "es" : {
@@ -14682,6 +14698,22 @@
         }
       }
     },
+    "Couldn't weigh" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
+          }
+        }
+      }
+    },
     "Counted as %@ %@%@ (%@ g)" : {
       "localizations" : {
         "en" : {
@@ -20269,6 +20301,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no puede deshacer esto."
+          }
+        }
+      }
+    },
+    "Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
           }
         }
       }
@@ -60679,6 +60727,22 @@
         }
       }
     },
+    "Your recipe: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
+          }
+        }
+      }
+    },
     "Your recipes" : {
       "comment" : "Heading over the person's own saved recipes offered as an ingredient while typing in a recipe's ingredient search",
       "localizations" : {
@@ -79196,6 +79260,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se guardó %@. Revisa la descripción de la comida y luego guárdala."
+          }
+        }
+      }
+    },
+    "mealReview.unweighed.missingFood" : {
+      "comment" : "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a food that is no longer saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
           }
         }
       }

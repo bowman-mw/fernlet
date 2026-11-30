@@ -1413,8 +1413,14 @@ struct LocalizationBoundaryTests {
     /// The English words `SavedRecipeMatch` reads around a saved recipe's name (food search review
     /// 2026-11-29, F15): the ones set aside when two names are compared, and the ones that mean a
     /// serving. Typed-text matching inputs; the language packs add their own joiners.
+    /// The words that make a row a meat-free stand-in in the recipe order (F15 re-run, 2026-11-30):
+    /// compared with USDA's English names, never displayed.
+    @Test func frozenMeatFreeWords() {
+        #expect(FoodIngredientIdentity.meatFreeWords == ["meatless", "vegetarian", "vegan", "veggie"])
+    }
+
     @Test func frozenSavedRecipeWords() {
-        #expect(SavedRecipeMatch.ignoredWords == ["and", "with", "or", "plus", "a", "an", "the", "some", "of"])
+        #expect(SavedRecipeMatch.ignoredWords == ["and", "n", "with", "or", "plus", "a", "an", "the", "some", "of"])
         #expect(SavedRecipeMatch.servingWords == [
             "serving", "servings", "portion", "portions", "helping", "helpings", "bowl", "bowls", "plate", "plates"
         ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")

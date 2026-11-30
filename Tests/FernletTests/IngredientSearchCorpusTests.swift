@@ -267,8 +267,10 @@ struct IngredientSearchCorpusTests {
     /// honey 3 → 4 and marshmallows 4 → 5, as flavor-last products left the six. 463 with the rest of
     /// G1: extra virgin olive oil 1 → 4 (the typed collapse reads 180 rows, so the run of 60 identical
     /// rows no longer fills the six), and lemon 1 → 2, lime 1 → 2, parsley 2 → 3, feta 3 → 4 as FNDDS /
-    /// CNF layer rows filled places flavor-last products had held.
-    static let plainRowsInSixBaseline = 463
+    /// CNF layer rows filled places flavor-last products had held. 464 with the F15 re-run's meat-free
+    /// rule (2026-11-30): a row saying "meatless", "vegetarian", "vegan" or "veggie" is no longer the
+    /// ingredient unless one is typed, so bacon 5 → 4 and rice 6 → 5 with a second plain row in the six.
+    static let plainRowsInSixBaseline = 464
 
     /// The description `BundledRowCorrection.rebasingBrandedNutrients` gives a branded label serving
     /// it keeps as the row's count portion — a serving, not an item.
@@ -607,14 +609,14 @@ struct IngredientSearchCorpusTests {
         .init("chicken thighs", 2, 2, plain: 3, each: false, count: true),
         .init("ground beef", 1, 1, plain: 6),
         .init("ground turkey", 1, 1, plain: 6),
-        .init("bacon", 5, 5, plain: 1),
+        .init("bacon", 4, 4, plain: 1),
         .init("salmon", 4, 4, plain: 3),
         .init("shrimp", 1, 1, plain: 5),
         .init("tofu", 2, 2, plain: 3),
         .init("black beans", 1, 1, plain: 3),
         .init("chickpeas", 1, 1, plain: 6),
         .init("lentils", 1, 1, plain: 4),
-        .init("rice", 6, 6, plain: 1),
+        .init("rice", 5, 5, plain: 2),
         .init("white rice", 1, 1, plain: 6),
         .init("brown rice", 1, 1, plain: 6),
         .init("pasta", 1, 1, plain: 3),
