@@ -188,10 +188,11 @@ struct RecipeImportIngredientLineTests {
         }
     }
 
-    /// A wine's leading "dry" is dropped, so "dry white wine" names white wine (2026-11-30): recipes
-    /// ask for a dry wine by default, no catalog row says so, and the search needs every word. Only
-    /// before a table wine: "dry" is the food itself in dry milk, dry mustard and dry rice, and a
-    /// fortified wine keeps it because the catalog has no plain row its bare name could bind.
+    /// A wine's leading "dry" or "extra dry" is dropped, so "dry white wine" names white wine
+    /// (2026-11-30): recipes ask for a dry wine by default, no catalog row says so, and the search
+    /// needs every word. Only before a table wine: "dry" is the food itself in dry milk, dry mustard
+    /// and dry rice, and a fortified wine keeps it because there it chooses USDA's dry dessert wine
+    /// over its sweet one (`FoodPlainness.drinkNames`).
     @Test func dryIsDroppedOnlyBeforeATableWine() throws {
         let cases: [(line: String, name: String)] = [
             ("2 cups dry white wine", "white wine"), ("1 cup dry red wine, such as Cabernet", "red wine"),
@@ -203,8 +204,12 @@ struct RecipeImportIngredientLineTests {
             ("1 cup dry milk", "dry milk"), ("1 tsp dry mustard", "dry mustard"), ("1 cup dry rice", "dry rice"),
             ("1 cup dry white beans", "dry white beans"), ("1/2 cup dry vermouth", "dry vermouth"),
             ("1 cup dry marsala wine", "dry marsala wine"), ("1/4 cup dry sherry", "dry sherry"),
-            ("1 cup dry dessert wine", "dry dessert wine"), ("1 cup extra dry white wine", "extra dry white wine"),
+            ("1 cup dry dessert wine", "dry dessert wine"),
             ("1 cup drywall wine", "drywall wine"), ("1 cup white wine", "white wine"), ("2 tbsp dry", "dry"),
+            // "extra dry" goes as "dry" does, and only there.
+            ("1 cup extra dry white wine", "white wine"), ("1 cup Extra Dry  White Wine", "White Wine"),
+            ("1 cup extra dry wine", "wine"), ("1/2 cup extra dry vermouth", "extra dry vermouth"),
+            ("1 cup extra white wine", "extra white wine"), ("2 tbsp extra dry", "extra dry"),
         ]
         for (line, name) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
@@ -228,6 +233,91 @@ struct RecipeImportIngredientLineTests {
             PastedIngredientLine(original: "2 cups dry white wine", quantity: 2, unit: "cup", food: "dry white wine"), catalog: catalog)
         #expect(pasted.match != .noMatch && pasted.input.quantity == 2 && pasted.input.unit == "cup", "\(pasted.input)")
         #expect(pasted.input.name == "Alcoholic beverage, wine, table, white")
+        // A fortified wine's "dry" binds USDA's dry dessert wine, and its cup converts there.
+        for line in ["1/4 cup dry sherry", "1/2 cup dry vermouth", "1 cup dry marsala wine"] {
+            let parsed = try #require(RecipeWebImporter.parseIngredientLine(line))
+            let bound = try #require(catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first, "\(line)")
+            #expect(bound.name == "Alcoholic beverage, wine, dessert, dry", "\(line) binds \(bound.name)")
+            #expect(RecipeWebImporter.estimatedMacros(for: parsed, catalog: catalog)?.alcohol ?? 0 > 0, "\(line)")
+        }
+    }
+
+    /// A bottle is read: by the size the line itself states, else by the bottle the bound row states,
+    /// and the line is left out on a row that states none. Before, "bottle" was no unit, the name
+    /// searched was "bottle red wine", and the line bound nothing.
+    @Test func aBottleIsReadByItsOwnSizeOrTheRowsBottle() throws {
+        typealias Reading = ParsedIngredientLine.UnitReading
+        let cases: [(line: String, quantity: Double, unit: String, name: String, reading: Reading)] = [
+            ("1 bottle red wine", 1, "bottle", "red wine", .bottle),
+            ("2 bottles of beer", 2, "bottle", "beer", .bottle),
+            ("1/2 Bottle dry white wine", 0.5, "bottle", "white wine", .bottle),
+            ("1 bottle (optional) rosé wine", 1, "bottle", "rosé wine", .bottle),
+            // The line's own size wins, before or after the word.
+            ("1 (750 ml) bottle dry red wine", 750, "ml", "red wine", .stated),
+            ("1 (750-ml) bottle dry red wine, such as Merlot", 750, "ml", "red wine", .stated),
+            ("2 (12-ounce) bottles beer", 24, "fl oz", "beer", .stated),
+            ("2 (12 oz) bottles of lager beer", 24, "fl oz", "lager beer", .stated),
+            ("1 bottle (375 ml) dessert wine", 375, "ml", "dessert wine", .stated),
+            ("1 (1 liter) bottle sparkling wine", 1, "l", "sparkling wine", .stated),
+            // A food named "bottle …" is that food, and a can is still not read.
+            ("1 bottle gourd", 1, "serving", "bottle gourd", .bareCount),
+            ("1 (14 oz) can tomatoes", 1, "serving", "can tomatoes", .bareCount),
+            ("3 bottlebrush flowers", 3, "serving", "bottlebrush flowers", .bareCount),
+        ]
+        for (line, quantity, unit, name, reading) in cases {
+            let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
+            #expect(parsed.quantity == quantity && parsed.unit == unit && parsed.name == name && parsed.unitReading == reading,
+                    "\(line): \(parsed)")
+        }
+        // A line recomposed from its parts reads the same (the pasted reader does this).
+        #expect(RecipeWebImporter.parseIngredientLine("1 bottle red wine")
+                == RecipeWebImporter.parseIngredientLine("1 \(RecipeWebImporter.bottleUnit) red wine"))
+        #expect(SharedRecipePageReader.ingredientLine("• 1 bottle red wine").unit == "bottle")
+
+        // Made-up rows: the row's own bottle weighs the line, and a row with none leaves it out.
+        func drink(_ name: String, portions: [FoodPortion]) -> FoodItem {
+            FoodItem(name: name, servingSize: 100, servingUnit: "g", macros: Macros(protein: 0, carbs: 4, fat: 0, alcohol: 10),
+                     micronutrients: Micronutrients(), category: "Fixtures", source: .usda, tags: [], portions: portions)
+        }
+        let wine = drink("Wine, red", portions: [
+            FoodPortion(amount: 1, unit: "fl oz", gramWeight: 30), FoodPortion(amount: 0.5, unit: "bottle", gramWeight: 375)
+        ])
+        let juice = drink("Grape juice", portions: [FoodPortion(amount: 1, unit: "fl oz", gramWeight: 31)])
+        let fixtures = FoodCatalog(source: InMemoryBundledFoodSource([wine, juice]))
+        let bottle = try #require(RecipeWebImporter.ingredientEstimate(["1 bottle red wine"], servings: 1, catalog: fixtures))
+        #expect(bottle.alcohol == 75 && bottle.carbs == 30 && bottle.uncountedLines == 0, "750 g of the row: \(bottle)")
+        let two = try #require(RecipeWebImporter.ingredientEstimate(["2 bottles red wine"], servings: 1, catalog: fixtures))
+        #expect(two.alcohol == 150, "\(two)")
+        let none = try #require(RecipeWebImporter.ingredientEstimate(["1 bottle grape juice", "30 g red wine"], servings: 1, catalog: fixtures))
+        #expect(none.alcohol == 3 && none.uncountedLines == 1, "a row that states no bottle leaves the line out: \(none)")
+        // A pasted line is entered in grams by the row's bottle, to check; with no bottle it keeps its count.
+        let pasted = PastedRecipeReader.bind(
+            PastedIngredientLine(original: "1 bottle red wine", quantity: 1, unit: "bottle", food: "red wine"), catalog: fixtures)
+        #expect(pasted.match == .check && pasted.input.quantity == 750 && pasted.input.unit == "g" && pasted.input.name == "Wine, red",
+                "\(pasted.input)")
+        let unweighed = PastedRecipeReader.bind(
+            PastedIngredientLine(original: "1 bottle grape juice", quantity: 1, unit: "bottle", food: "grape juice"), catalog: fixtures)
+        #expect(unweighed.match == .check && unweighed.input.quantity == 1 && unweighed.input.unit == "each", "\(unweighed.input)")
+
+        // On the shipped catalog: a bottle of wine is the 750 g USDA's wine row states, a sized
+        // bottle its own volume, a bottle of beer the row's 12 fl oz.
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        func alcohol(_ line: String) throws -> Int {
+            let estimate = try #require(RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog), "\(line)")
+            #expect(estimate.uncountedLines == 0, "\(line): \(estimate)")
+            return estimate.alcohol
+        }
+        for (line, same) in [
+            ("1 bottle red wine", "750 g red wine"), ("1 bottle dry white wine", "750 g white wine"),
+            ("1 (750 ml) bottle dry red wine", "750 ml red wine"), ("2 bottles beer", "720 g beer"),
+            ("2 (12-ounce) bottles beer", "24 fl oz beer"), ("1 bottle champagne", "750 g sparkling wine"),
+        ] {
+            let read = try alcohol(line)
+            #expect(read > 0 && read == (try alcohol(same)), "\(line) should count as \(same): \(read)")
+        }
+        let sherry = try #require(RecipeWebImporter.ingredientEstimate(["1 bottle sherry", "5 fl oz red wine"], servings: 1, catalog: catalog))
+        #expect(sherry.alcohol == 17 && sherry.uncountedLines == 1, "USDA's dessert wine states no bottle: \(sherry)")
     }
 
     /// A size word binds "each" only on a row with a count portion: on one without, the line is left

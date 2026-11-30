@@ -247,7 +247,39 @@ struct FoodPlainnessTests {
         "gin": "Gin",
         "soda": "Beverages, carbonated, cola, regular",
         "macaroni cheese": "Macaroni or noodles with cheese",
-        "peanut butter jelly": "Peanut butter and jelly sandwich, NFS"
+        "peanut butter jelly": "Peanut butter and jelly sandwich, NFS",
+        // The drinks no row is named for (`FoodPlainness.drinkNames`).
+        "bourbon": "Whiskey",
+        "bourbon whiskey": "Whiskey",
+        "champagne": "Wine, sparkling",
+        "prosecco": "Wine, sparkling",
+        "port": "Wine, dessert, sweet",
+        "port wine": "Wine, dessert, sweet",
+        "ruby port": "Wine, dessert, sweet",
+        "tawny port": "Wine, dessert, sweet",
+        "sherry": "Wine, dessert, sweet",
+        "cream sherry": "Wine, dessert, sweet",
+        "sweet sherry": "Wine, dessert, sweet",
+        "vermouth": "Wine, dessert, sweet",
+        "sweet vermouth": "Wine, dessert, sweet",
+        "marsala": "Wine, dessert, sweet",
+        "marsala wine": "Wine, dessert, sweet",
+        "sweet marsala": "Wine, dessert, sweet",
+        "sweet marsala wine": "Wine, dessert, sweet",
+        "dry sherry": "Alcoholic beverage, wine, dessert, dry",
+        "dry vermouth": "Alcoholic beverage, wine, dessert, dry",
+        "dry marsala": "Alcoholic beverage, wine, dessert, dry",
+        "dry marsala wine": "Alcoholic beverage, wine, dessert, dry",
+        "rye whiskey": "Whiskey",
+        "whisky": "Whiskey",
+        "cognac": "Brandy",
+        "triple sec": "Liqueur",
+        "amaretto": "Liqueur",
+        "cointreau": "Liqueur",
+        "kahlua": "Liqueur, coffee flavored",
+        "irish cream": "Liqueur, cream",
+        "bailey": "Liqueur, cream",
+        "bailey irish cream": "Liqueur, cream"
     ]
 
     /// Each default is the row it claims, generic reference data, and a row its own word retrieves:
@@ -337,6 +369,65 @@ struct FoodPlainnessTests {
         #expect(catalog.results(for: "baking soda", limit: 1, context: .userTyped).first?.name.lowercased().contains("baking soda") == true)
         #expect(catalog.results(for: "soda", limit: 6, context: .userTyped, ranking: .ingredientIdentity).first?.name
                 != "Beverages, carbonated, cola, regular", "the recipe order is untouched")
+    }
+
+    /// A drink no row is named for leads with the USDA row that covers it, in the typed list, the
+    /// automatic bind and the recipe order alike; its score is the row's own for the word its name
+    /// says, so a row that opens with that word ("Whiskey", "Liqueur, cream") binds without a review
+    /// and a wine, whose name only holds it, pauses for one as "soda" does.
+    @Test(arguments: [
+        ("bourbon", "Whiskey"), ("bourbon whiskey", "Whiskey"), ("rye whiskey", "Whiskey"), ("whisky", "Whiskey"),
+        ("champagne", "Wine, sparkling"), ("prosecco", "Wine, sparkling"),
+        ("port", "Wine, dessert, sweet"), ("port wine", "Wine, dessert, sweet"), ("tawny port", "Wine, dessert, sweet"),
+        ("sherry", "Wine, dessert, sweet"), ("cream sherry", "Wine, dessert, sweet"),
+        ("vermouth", "Wine, dessert, sweet"), ("sweet vermouth", "Wine, dessert, sweet"),
+        ("marsala", "Wine, dessert, sweet"), ("marsala wine", "Wine, dessert, sweet"),
+        ("dry sherry", "Alcoholic beverage, wine, dessert, dry"), ("dry vermouth", "Alcoholic beverage, wine, dessert, dry"),
+        ("dry marsala wine", "Alcoholic beverage, wine, dessert, dry"),
+        ("cognac", "Brandy"), ("triple sec", "Liqueur"), ("amaretto", "Liqueur"), ("cointreau", "Liqueur"),
+        ("kahlua", "Liqueur, coffee flavored"), ("irish cream", "Liqueur, cream"), ("baileys", "Liqueur, cream"),
+        ("bailey's irish cream", "Liqueur, cream")
+    ])
+    func aDrinkNoRowIsNamedForLeadsWithUSDAsRow(word: String, row: String) throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        #expect(catalog.results(for: word, limit: 6, context: .userTyped).first?.name == row, "typed \(word)")
+        #expect(catalog.results(for: word, limit: 1, context: .machineGenerated).first?.name == row, "a recipe line's \(word)")
+        #expect(catalog.results(for: word, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first?.name == row,
+                "the recipe order's \(word)")
+        let bound = try #require(catalog.scoredResults(for: word, limit: 1).first, "\(word) binds nothing")
+        #expect(bound.item.name == row, "an automatic bind for \(word) picks \(bound.item.name)")
+        #expect(bound.item.macros.alcohol > 0, "\(row) carries its alcohol")
+        #expect((bound.score >= FoodItemSearch.confidentBindScore) == !row.lowercased().contains("wine"), "\(word): \(bound.score)")
+    }
+
+    /// The drink names move no neighbour: a food that says the word keeps its own row, a longer
+    /// phrase names no drink, and the other defaults stay out of the recipe order.
+    @Test func theDrinkNamesMoveNoNeighbour() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        let kept: [(query: String, says: String)] = [
+            ("port salut", "port"), ("sherry vinegar", "vinegar"), ("champagne vinegar", "vinegar"),
+            ("bourbon chicken", "chicken"), ("chicken marsala", "chicken"), ("portobello", "portobello"),
+            ("rye bread", "bread"), ("rye", "rye"), ("extra dry vermouth", "ginger")
+        ]
+        for (query, says) in kept {
+            let lead = catalog.results(for: query, limit: 1, context: .userTyped).first?.name ?? ""
+            #expect(FoodItemSearch.normalized(lead).contains(says), "\(query) leads with \(lead)")
+        }
+        for word in ["whiskey", "brandy", "liqueur", "gin", "rum", "vodka", "tequila", "scotch"] {
+            #expect(catalog.results(for: word, limit: 1, context: .userTyped).first?.name.lowercased() == word, word)
+        }
+        // A typed "port" still lists the cheese and the mushrooms under the wine.
+        let port = catalog.results(for: "port", limit: 4, context: .userTyped).map(\.name)
+        #expect(port.dropFirst().contains("Cheese, port de salut"), "\(port)")
+        // The recipe order answers the drinks only: "soda" there is still not a cola, and no other
+        // hand-picked default is reached by id.
+        #expect(FoodPlainness.reachedByID(for: ["soda"], recipeOrder: true) == nil)
+        #expect(FoodPlainness.reachedByID(for: ["soda"])?.saidAs == "cola")
+        #expect(FoodPlainness.reachedByID(for: ["bourbon"], recipeOrder: true)?.saidAs == "whiskey")
+        #expect(FoodPlainness.reachedByID(for: ["sherries"], recipeOrder: true)?.saidAs == "dessert", "a regular plural names it too")
+        #expect(FoodPlainness.reachedByID(for: ["bourbon", "chicken"]) == nil && FoodPlainness.reachedByID(for: ["rye"]) == nil)
     }
 
     /// A word still being typed lists what it listed before F1.
