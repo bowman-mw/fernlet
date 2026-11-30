@@ -312,13 +312,19 @@ struct FoodSearchCorpusTests {
     /// teas — ingredient-search round F6).
     static let supplementRowCount = 26
 
-    /// The file's rows plus its supplement's: the catalog before the generic layers
-    /// (`FoodCatalog.bundled(includesLayers: false)`).
-    static let baseLoadedRowCount = shippedRowCount + supplementRowCount
+    /// The SR Legacy spirits `FoodCatalog.bundled()` serves beside the file with the supplement: the
+    /// six zero-macro drinks the catalog build dropped, restored with their alcohol by `BundledAlcohol`
+    /// (2026-11-30).
+    static let restoredSpiritRowCount = 6
+
+    /// The file's rows plus its supplement's and its restored spirits': the catalog before the generic
+    /// layers (`FoodCatalog.bundled(includesLayers: false)`).
+    static let baseLoadedRowCount = shippedRowCount + supplementRowCount + restoredSpiritRowCount
 
     /// Rows of the generic layers `FoodCatalog.bundled()` unions in (2026-11-13): FNDDS's survey foods
     /// the base lacks and the Canadian Nutrient File's (``BundledFoodLayersTests``).
-    static let layerRowCount = BundledFoodLayersTests.surveyRowCount + BundledFoodLayersTests.canadianNutrientFileRowCount
+    /// Each layer is served with the drinks its build left out (``BundledFoodLayersTests``).
+    static let layerRowCount = BundledFoodLayersTests.surveyServedRowCount + BundledFoodLayersTests.canadianNutrientFileServedRowCount
 
     /// What `FoodCatalog.probeBundled().bundledCount` reports: the base and supplement, plus the layers
     /// unless the run measures the catalog without them (`FERNLET_LAYERS_OFF`).

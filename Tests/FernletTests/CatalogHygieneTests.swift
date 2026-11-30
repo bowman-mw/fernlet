@@ -67,7 +67,7 @@ struct CatalogHygieneTests {
         #expect(rows.allSatisfy { $0.dataType == .srLegacy && $0.macros == Macros(protein: 0, carbs: 0, fat: 0) })
         #expect(rows.allSatisfy { $0.brandSource?.hasPrefix("USDA FDC ") == true }, "provenance like every SR row")
         #expect(!rows.contains { $0.name.localizedCaseInsensitiveContains("distilled") },
-                "the spirits stay out: their energy is alcohol, which Macros cannot carry")
+                "the spirits are not zero-energy foods: BundledAlcohol restores them with their alcohol")
     }
 
     /// Salt, baking soda and tap water resolve by id through the shipped catalog, with USDA's own
