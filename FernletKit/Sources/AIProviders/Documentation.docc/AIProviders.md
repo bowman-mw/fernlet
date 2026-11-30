@@ -162,6 +162,9 @@ show beside the totals Fernlet works out; it never replaces them. A page shared 
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
 the guarded fetch for a bare link from another app.
 
+A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
+it" opens with that amount as the new recipe's Makes.
+
 - ``PastedRecipeReader``
 - ``PastedRecipeDraft``
 - ``PastedIngredientLine``
@@ -170,6 +173,68 @@ the guarded fetch for a bare link from another app.
 - ``SharedRecipePageReader``
 - ``SharedPageRecipe``
 - ``SharedPageLabel``
+
+### A recipe in several pictures, as linked recipes
+
+A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
+plate), and a caption can do the same with part headings ("For the sauce:"). Owner picks 2026-11-30:
+each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
+(`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group is pure, device-free
+code that works with the model off; the app owns Vision, the parts screen and saving.
+
+1. ``PictureRecipeText`` turns the positioned lines read from ONE picture (``RecognizedTextLine``:
+   text plus a normalized box, origin top-left) into that picture's recipe lines
+   (``PictureRecipeLines``): screenshot clutter dropped (text much smaller than the main text, the
+   clock, a "3/9" counter, like / comment / follow furniture, a bare @handle), fragments on one row
+   joined, and a wrapped line joined to the line it continues. A line wrapped when the next line's
+   first word would not have fit after it, measured against a right edge that two lines reach or that
+   mirrors the left margin; an ingredient line only takes a lower-case continuation; prose with no
+   full stop also takes one. A title never joins an ingredient, and two list items never merge.
+2. ``RecipePartsReader`` reads ``RecipeTextBlock``s (one per picture, or one per headed group from
+   ``RecipePartsReader/blocks(fromText:languages:)``, which returns nil unless a text has two headed
+   parts that each hold an ingredient line) into a ``RecipePartsReading``. Each block with ingredients
+   goes through ``PastedRecipeReader`` on its own (the model when AI is on, else line by line; the
+   4,000-character cut is per block). A part's title is its heading, else its first short line with
+   no amount; "Makes about 1 litre" is read as the part's Makes and never as servings; a block with
+   steps but no ingredients joins the part before it; a picture with no recipe text is a candidate
+   for the dish's photo. No ingredient line is parsed here: the pasted reader and the web importer's
+   line parser do that.
+3. Links are FUZZY by the owner's rule ("herb oil and dill oil are named differently, but mean the
+   same thing"): a line in a later part is compared with each earlier part's title words and its
+   ingredients' food words, plurals folded. "90 ml dill oil" links to "Herb oil" when that part
+   uses dill (shared head noun plus one of its ingredients); "prepared buttermilk sauce" links to a
+   part whose title ends in "buttermilk" (a word that points back plus the title's head noun). A
+   generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
+   own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
+   are still proposed for the person to confirm.
+4. A ``RecipePartsReading`` is plain value types the parts screen edits through its own mutating
+   functions: rename a part, join it with the part above, leave it out, switch it between the dish
+   and its own recipe, turn a link off or point it at another part. A ``RecipePart``'s role follows
+   its links (used by a line: its own recipe; else the dish) until the person chooses one.
+5. ``RecipeLinkPlan`` is the recipes a reading makes, in saving order: sub-recipes first (one that
+   another uses before its user), the dish last, every dish part merged in picture order. Each
+   sub-recipe carries a proposed Makes (`RecipeYield`, mass or volume): what the part states, else
+   the sum of its ingredients of the using line's kind in that line's unit; a user that takes 90 %
+   or more takes the whole batch. ``PlannedRecipeUse`` marks each row that is another planned recipe
+   and how much of it the row uses. The plan is valid after ANY edit: an off link, a link to a part
+   left out or switched to the dish, a loop, or a chain deeper than `RecipeNestingLimits.maxDepth`
+   is passed over and its line stays an ordinary line; a sub-recipe nothing uses gets a whole-batch
+   row in the dish; when every part is its own recipe the last is the dish.
+
+This group adds no display text: a part with no title has a nil title, and the app names it.
+
+- ``PictureRecipeText``
+- ``RecognizedTextLine``
+- ``PictureRecipeLines``
+- ``RecipePartsReader``
+- ``RecipeTextBlock``
+- ``RecipePartsReading``
+- ``RecipePart``
+- ``RecipePartLine``
+- ``RecipePartLink``
+- ``RecipeLinkPlan``
+- ``PlannedRecipe``
+- ``PlannedRecipeUse``
 
 ### Device capability
 
