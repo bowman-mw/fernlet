@@ -5,7 +5,8 @@
 // then caption text, a photo, and last a fetched link, with TikTok and Instagram links never fetched),
 // what the editor's opening note says, how a kept link is cleaned, and the inbox's bounds (a share's
 // several pictures in order, an older single-picture record, forged names, eviction and purge). The page
-// fetch and the photo reading are injected, so nothing here touches a network or Vision; AI is off.
+// fetch and the photo reading are injected (the photo's text as lines stacked top to bottom,
+// `RecognizedLinesFixture`), so nothing here touches a network or Vision; AI is off.
 
 import Foundation
 import SwiftUI
@@ -47,7 +48,7 @@ struct SharedRecipeReviewTests {
                 guard let html else { throw RecipeWebImportError.fetchFailed }
                 return html
             },
-            recognizeText: { _ in photoText })
+            recognizeLines: { _ in RecognizedLinesFixture.stacked(photoText) })
     }
 
     private static let recipeJSONLD = """
@@ -74,7 +75,7 @@ struct SharedRecipeReviewTests {
         let record = SharedRecipeInboxRecord(
             urlString: "https://noodles.example.com/ramen?utm_source=share", jsonLD: [Self.recipeJSONLD],
             pageText: "ignored", pageImageURLString: "https://noodles.example.com/ramen.jpg")
-        let seed = try #require(Self.seed(await Self.reader(log: log).read(record, photo: nil)))
+        let seed = try #require(Self.seed(await Self.reader(log: log).read(record, photos: [])))
         #expect(log.urls.isEmpty)
         #expect(seed.name == "Garlic Ramen")
         #expect(seed.servings == 2)
@@ -90,7 +91,7 @@ struct SharedRecipeReviewTests {
 
     @Test func aSafariPageWithNoRecipeAsksForItsText() async {
         let record = SharedRecipeInboxRecord(urlString: "https://news.example.com/a", pageText: "A story about soup.")
-        #expect(Self.gap(await Self.reader().read(record, photo: nil)) == .noRecipeOnPage)
+        #expect(Self.gap(await Self.reader().read(record, photos: [])) == .noRecipeOnPage)
     }
 
     @Test func aCaptionSharedAsTextIsReadAndKeepsItsLinkAndNumbers() async throws {
@@ -98,7 +99,7 @@ struct SharedRecipeReviewTests {
         let caption = "Garlic Ramen\n420 Calories 30gP\nIngredients:\n200 g ramen\n2 cloves garlic\n1. Boil."
         let record = SharedRecipeInboxRecord(
             urlString: "https://www.tiktok.com/@cook/video/123?_r=1&_t=abc", text: caption)
-        let seed = try #require(Self.seed(await Self.reader(log: log).read(record, photo: nil)))
+        let seed = try #require(Self.seed(await Self.reader(log: log).read(record, photos: [])))
         #expect(log.urls.isEmpty)
         #expect(seed.name == "Garlic Ramen")
         #expect(seed.shared?.url?.absoluteString == "https://www.tiktok.com/@cook/video/123")
@@ -112,7 +113,7 @@ struct SharedRecipeReviewTests {
         for link in ["https://www.tiktok.com/t/ZTabc/", "https://vm.tiktok.com/ZMabc/",
                      "https://www.instagram.com/reel/Cabc/?igsh=xyz", "https://instagram.com/p/Cabc/"] {
             let reading = await Self.reader(html: "<html></html>", log: log).read(
-                SharedRecipeInboxRecord(urlString: link), photo: nil)
+                SharedRecipeInboxRecord(urlString: link), photos: [])
             #expect(Self.gap(reading) == .videoLink, "\(link)")
         }
         #expect(log.urls.isEmpty)
@@ -122,31 +123,31 @@ struct SharedRecipeReviewTests {
     @Test func aCommentAroundAVideoLinkStillAsksForTheCaption() async {
         let record = SharedRecipeInboxRecord(
             urlString: "https://www.instagram.com/reel/Cabc/", text: "look at this https://www.instagram.com/reel/Cabc/")
-        #expect(Self.gap(await Self.reader().read(record, photo: nil)) == .videoLink)
+        #expect(Self.gap(await Self.reader().read(record, photos: [])) == .videoLink)
     }
 
     @Test func aBareLinkIsFetchedAndRead() async throws {
         let log = FetchLog()
         let html = "<html><head><script type=\"application/ld+json\">\(Self.recipeJSONLD)</script></head><body>x</body></html>"
         let record = SharedRecipeInboxRecord(urlString: "https://noodles.example.com/ramen#comments")
-        let seed = try #require(Self.seed(await Self.reader(html: html, log: log).read(record, photo: nil)))
+        let seed = try #require(Self.seed(await Self.reader(html: html, log: log).read(record, photos: [])))
         #expect(log.urls.map(\.absoluteString) == ["https://noodles.example.com/ramen"])
         #expect(seed.name == "Garlic Ramen")
     }
 
     @Test func aLinkThatCannotBeFetchedSaysSo() async {
         let record = SharedRecipeInboxRecord(urlString: "https://noodles.example.com/ramen")
-        #expect(Self.gap(await Self.reader(html: nil).read(record, photo: nil)) == .pageUnreadable)
+        #expect(Self.gap(await Self.reader(html: nil).read(record, photos: [])) == .pageUnreadable)
     }
 
     @Test func aPhotoIsReadFromItsText() async throws {
         let record = SharedRecipeInboxRecord(photoFileName: "x.jpg")
         let text = "Garlic Ramen\nIngredients\n200 g ramen\nMethod\n1. Boil."
-        let seed = try #require(Self.seed(await Self.reader(photoText: text).read(record, photo: Data([1]))))
+        let seed = try #require(Self.seed(await Self.reader(photoText: text).read(record, photos: [Data([1])])))
         #expect(seed.name == "Garlic Ramen")
         #expect(seed.shared?.url == nil)
-        #expect(Self.gap(await Self.reader(photoText: "  ").read(record, photo: Data([1]))) == .noTextInPhoto)
-        #expect(Self.gap(await Self.reader(photoText: "Just a nice bowl").read(record, photo: Data([1]))) == .noIngredients)
+        #expect(Self.gap(await Self.reader(photoText: "  ").read(record, photos: [Data([1])])) == .noTextInPhoto)
+        #expect(Self.gap(await Self.reader(photoText: "Just a nice bowl").read(record, photos: [Data([1])])) == .noIngredients)
     }
 
     @Test func aPastedCaptionKeepsTheGapsLink() async throws {

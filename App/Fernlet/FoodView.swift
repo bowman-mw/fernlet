@@ -1509,6 +1509,9 @@ struct RecipeSheet: View {
     /// whole recipe makes, so another recipe can use it by the cup or gram.
     @State private var makesQuantity: Double?
     @State private var makesUnit = RecipeUnit.cup.rawValue
+    /// The Makes amount Fernlet filled in for a recipe read in several parts (owner pick 5A); its
+    /// Check note shows while the field still holds it. Nil for every other editor.
+    @State private var proposedMakes: RecipeYield?
     /// "From your recipes": the list of saved recipes this one may use (owner pick P10a).
     @State private var showingRecipeChoices = false
     /// The row "Make a recipe for it" opened a new recipe for (owner picks P11a, P12a); its save binds it.
@@ -1539,6 +1542,10 @@ struct RecipeSheet: View {
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
         self.onMealsLogged = onMealsLogged
+        let openingMakes = Self.openingMakes(recipe: recipe, pasted: pasted, newRecipe: newRecipe)
+        _makesQuantity = State(initialValue: openingMakes?.quantity)
+        _makesUnit = State(initialValue: openingMakes?.unit ?? RecipeUnit.cup.rawValue)
+        _proposedMakes = State(initialValue: pasted?.makesIsProposed == true ? openingMakes : nil)
         if let recipe {
             let recipeFoods = store.foodCatalog.items(forRecipe: recipe)
             let loadedParts = RecipePartsDraft.parts(for: recipe, foodItems: recipeFoods)
@@ -1554,8 +1561,6 @@ struct RecipeSheet: View {
             _ingredients = State(initialValue: loadedIngredients)
             _steps = State(initialValue: loadedSteps)
             _partsDraft = State(initialValue: RecipePartsDraft(parts: loadedParts))
-            _makesQuantity = State(initialValue: recipe.makes?.validated?.quantity)
-            _makesUnit = State(initialValue: recipe.makes?.validated?.unit ?? RecipeUnit.cup.rawValue)
             // Editing opens on the WHOLE recipe: expanding the first ingredient's search editor pushed
             // the list, servings and steps below the fold, so the user had to tap Done before they
             // could see what they came to change. Blank rows still auto-expand (see `ingredientsSection`).
@@ -1589,8 +1594,6 @@ struct RecipeSheet: View {
             // "Make a recipe for it" (recipes as building blocks, pick P12a): named after the line, and
             // making the line's amount. Opened as unsaved edits, so backing out asks first.
             _name = State(initialValue: newRecipe?.name ?? "")
-            _makesQuantity = State(initialValue: newRecipe?.makes?.quantity)
-            _makesUnit = State(initialValue: newRecipe?.makes?.unit ?? RecipeUnit.cup.rawValue)
             _ingredients = State(initialValue: [first])
             _expandedId = State(initialValue: first.id)
             _originalDraft = State(initialValue: RecipeDraftSnapshot(
@@ -1602,6 +1605,17 @@ struct RecipeSheet: View {
                 parts: []
             ))
         }
+    }
+
+    /// The Makes amount the editor opens with: the saved recipe's own, a pasted or shared recipe's
+    /// (filled in by Fernlet for a recipe read in several parts), or the amount of the line "Make a
+    /// recipe for it" was tapped on (pick P12a).
+    private static func openingMakes(
+        recipe: RecipeDefinition?, pasted: PastedRecipeSeed?, newRecipe: NewRecipeSeed?
+    ) -> RecipeYield? {
+        if let recipe { return recipe.makes?.validated }
+        if let pasted { return pasted.makes?.validated }
+        return newRecipe?.makes
     }
 
     /// Whether the editor holds edits a swipe-away would silently throw out.
@@ -1616,6 +1630,9 @@ struct RecipeSheet: View {
     /// "Used in" note (owner picks P02a, P05a).
     @ViewBuilder private var buildingBlockFields: some View {
         RecipeMakesField(quantity: $makesQuantity, unit: $makesUnit)
+        if let proposedMakes, draftMakes == proposedMakes {
+            PastedMakesNoteView()
+        }
         if let editingRecipe {
             RecipeUsedInNote(users: store.recipesUsing(editingRecipe))
         }

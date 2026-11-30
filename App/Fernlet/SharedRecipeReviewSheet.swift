@@ -122,13 +122,23 @@ struct SharedRecipeReviewSheet: View {
     private func readShare() async {
         guard !didStartReading else { return }
         didStartReading = true
-        let photo = inbox.photoData(for: record)
-        show(await store.sharedRecipeReader().read(record, photo: photo))
+        let photos = inbox.photos(for: record)
+        show(await store.sharedRecipeReader().read(record, photos: photos))
     }
 
     private func show(_ reading: SharedRecipeReading) {
         switch reading {
         case .recipe(let seed): phase = .editor(seed)
+        case .parts(let parts):
+            // INTERIM (build spec lane 3a, 2026-11-30): a recipe read as several parts opens the one
+            // editor on every part merged into a single flat recipe, nothing linked and no picture
+            // offered as its photo. Lane 3b replaces this case with the parts screen and one editor
+            // per linked recipe (`LinkedRecipeSave`, `FernletStore.recipeSeed(for:in:)`).
+            if let seed = store.flatRecipeSeed(for: parts) {
+                phase = .editor(seed)
+            } else {
+                phase = .gap(.noIngredients, parts.source ?? SharedRecipeSource())
+            }
         case .gap(let gap, let source): phase = .gap(gap, source)
         }
     }
@@ -218,7 +228,7 @@ struct SharedRecipeReviewSheet: View {
                 phase = .gap(.noTextInPhoto, source)
                 return
             }
-            show(await store.sharedRecipeReader().read(photo: data, source: source))
+            show(await store.sharedRecipeReader().read(photos: [data], source: source))
         }
     }
 

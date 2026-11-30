@@ -29,8 +29,17 @@ struct PastedRecipeSeed {
         /// from text the person pasted, which decides how the note names it.
         var isShared = false
 
+        /// The name of the person's own recipe the row was bound to, for a line that uses another part
+        /// of the same reading ("90 ml dill oil" bound to "Herb oil"); nil for every other row. A link
+        /// Fernlet is unsure of carries `match == .check` (``isLinkToCheck``). `original` is empty for
+        /// the whole-batch row of a part no line names. See `FernletStore+RecipeParts.swift`.
+        var linkedRecipeName: String?
+
         /// Nothing matched the line: the row waits for a food.
         var isUnmatched: Bool { match == .noMatch }
+
+        /// The row is bound to one of the person's own recipes by a link they should look at.
+        var isLinkToCheck: Bool { linkedRecipeName != nil && match == .check }
 
         func applies(to row: ManualRecipeIngredientInput) -> Bool {
             row.selectedFoodItemId == seededFoodItemId
@@ -41,15 +50,23 @@ struct PastedRecipeSeed {
     let servings: Int
     let notes: String
     let steps: [RecipeStep]
-    let ingredients: [ManualRecipeIngredientInput]
-    /// Keyed by the row's id; confident rows carry none.
-    let rowNotes: [UUID: RowNote]
+    /// The editor's rows. A `var` so the linked save can bind a row to a recipe saved a moment ago
+    /// (`FernletStore+RecipeParts.swift`); a row keeps its id when it is re-bound.
+    var ingredients: [ManualRecipeIngredientInput]
+    /// Keyed by the row's id; confident rows carry none (a row linked to another recipe always does).
+    var rowNotes: [UUID: RowNote]
     /// The text was read line by line (AI off, resting or failed).
     let readLineByLine: Bool
     /// The text was longer than the reader takes and was cut.
     let wasShortened: Bool
     /// Where a shared recipe came from (``SharedRecipeSource``); nil for pasted text.
     let shared: SharedRecipeSource?
+    /// The "Makes" amount the editor's field opens with, or nil to leave it empty: set for a recipe
+    /// that another recipe of the same reading uses by the millilitre or gram.
+    var makes: RecipeYield?
+    /// Whether ``makes`` was filled in by Fernlet from the reading (owner pick 5A), so the editor
+    /// shows a Check note beside the field while it still holds that amount.
+    var makesIsProposed = false
 
     init(draft: PastedRecipeDraft, rows: [PastedIngredientRow], shared: SharedRecipeSource? = nil) {
         name = draft.name
@@ -91,6 +108,25 @@ extension FernletStore {
         ) else { return nil }
         return PastedRecipeSeed(draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: foodCatalog))
     }
+
+    /// Reads pasted recipe text as ``pastedRecipeSeed(from:)`` does, except that text with part
+    /// headings ("For the sauce:") that reads as two or more parts comes back as the parts screen's
+    /// seed (owner pick 7B, 2026-11-30). Nil when no ingredient line was found.
+    func pastedRecipeReading(from text: String) async -> PastedRecipeReading? {
+        if let reading = await sharedRecipeReader().partsReading(inText: text) {
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: nil))
+        }
+        return await pastedRecipeSeed(from: text).map(PastedRecipeReading.recipe)
+    }
+}
+
+/// What text pasted into Import recipe reads as: one recipe for the editor, or two or more parts for
+/// the parts screen.
+enum PastedRecipeReading {
+    /// One recipe: the editor's seed.
+    case recipe(PastedRecipeSeed)
+    /// Text with part headings: the parts screen's seed (no pictures, no source).
+    case parts(SharedRecipePartsSeed)
 }
 
 /// The line a pasted or shared recipe's editor opens with when the reading needs a word: where a shared
@@ -170,25 +206,65 @@ struct PastedRowNoteView: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
                 .accessibilityHidden(true)
-            Group {
-                switch note.match {
-                case .noMatch:
-                    Text("Pick a food for “\(note.original)”.")
-                default:
-                    if note.isShared {
-                        Text("Check this match. The recipe says “\(note.original)”.")
-                    } else {
-                        Text("Check this match. You pasted “\(note.original)”.")
-                    }
-                }
-            }
-            .font(FernletFramedFont.note)
-            .foregroundStyle(WorldPalette.dim)
-            .fernletWrappingText()
+            Self.text(for: note)
+                .font(FernletFramedFont.note)
+                .foregroundStyle(WorldPalette.dim)
+                .fernletWrappingText()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("recipeEditor.pastedRowNote")
+        .accessibilityIdentifier(note.linkedRecipeName == nil ? "recipeEditor.pastedRowNote" : "recipeEditor.linkedRowNote")
+    }
+
+    /// What the note says: pick a food, check a match, or which of the person's recipes the row uses.
+    static func text(for note: PastedRecipeSeed.RowNote) -> Text {
+        if let recipe = note.linkedRecipeName { return linkedText(for: note, recipe: recipe) }
+        switch (note.match, note.isShared) {
+        case (.noMatch, _):
+            return Text("Pick a food for “\(note.original)”.")
+        case (_, true):
+            return Text("Check this match. The recipe says “\(note.original)”.")
+        case (_, false):
+            return Text("Check this match. You pasted “\(note.original)”.")
+        }
+    }
+
+    /// The note on a row bound to one of the person's own recipes (a recipe in several parts): the
+    /// recipe's name, the line it came from, and "Check" first when Fernlet is unsure of the link.
+    static func linkedText(for note: PastedRecipeSeed.RowNote, recipe: String) -> Text {
+        let original = note.original
+        guard !original.isEmpty else {
+            return Text("This uses all of your recipe “\(recipe)”.")
+        }
+        switch (note.isLinkToCheck, note.isShared) {
+        case (true, true):
+            return Text("Check this link to your recipe “\(recipe)”. The recipe says “\(original)”.")
+        case (true, false):
+            return Text("Check this link to your recipe “\(recipe)”. You pasted “\(original)”.")
+        case (false, true):
+            return Text("Linked to your recipe “\(recipe)”. The recipe says “\(original)”.")
+        case (false, false):
+            return Text("Linked to your recipe “\(recipe)”. You pasted “\(original)”.")
+        }
+    }
+}
+
+/// The note beside the editor's Makes field while it still holds the amount Fernlet filled in from a
+/// recipe read in several parts (owner pick 5A): the person checks it before saving.
+struct PastedMakesNoteView: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+                .accessibilityHidden(true)
+            Text("Check this amount. I filled it in from the recipe.")
+                .font(FernletFramedFont.note)
+                .foregroundStyle(WorldPalette.dim)
+                .fernletWrappingText()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recipeEditor.makesCheckNote")
     }
 }

@@ -1205,14 +1205,17 @@ public enum RecipeWebImporter {
     }
 
     /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
-    /// after a comma, and no leading preparation word or connector — English "of", and each active
-    /// pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina").
+    /// after the comma that ends the food (``foodSegment(of:)``), no note on what it is suitable for
+    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each active pack's ``LanguagePack/quantityConnectors``
+    /// ("2 tazas de harina" names "harina").
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
         var s = text
         // Strip parenthetical notes: "(optional)", "(about 2 cups)"
         s = s.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
         // Cut at comma: "chicken, boneless skinless" → "chicken"
-        if let comma = s.range(of: ",") { s = String(s[s.startIndex..<comma.lowerBound]) }
+        s = foodSegment(of: s)
+        // What the food is suitable for is no part of its name: "trout fillet suitable for eating raw".
+        if let tail = s.range(of: suitabilityTail, options: .caseInsensitive) { s = String(s[s.startIndex..<tail.lowerBound]) }
         // Remove common prep descriptors that reduce search accuracy
         let prefixes = ["fresh ", "frozen ", "chopped ", "diced ", "sliced ", "minced ",
                         "grated ", "shredded ", "cooked ", "uncooked ", "raw ",
@@ -1222,6 +1225,56 @@ public enum RecipeWebImporter {
             s = String(s.dropFirst(prefix.count))
         }
         return s.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Where a food's name ends and a note on what it suits begins. A FROZEN matching input.
+    nonisolated static let suitabilityTail = " suitable for "
+
+    /// Most comma segments of one line looked at for its food (R2).
+    nonisolated static let maxFoodSegments = 8
+
+    /// The comma segment of `text` that names the food. That is the first one ("chicken, boneless
+    /// skinless" names "chicken"), unless the line opens with a list of descriptors: a leading segment
+    /// that holds only words for how a food is cut, kept or sized (`RecipePartLinker.preparationWords`:
+    /// never a food, unlike the catalog-name list ``PastedRecipeReader/preparationWords``, which also
+    /// holds "chicken", "egg" and "salt") is passed over, and the descriptors that carry on into the
+    /// next segment are dropped with it. So "skinless, boneless trout fillet" names "trout fillet",
+    /// where the first comma alone made the food "skinless". When every segment is descriptors, the
+    /// first one is kept, as before.
+    nonisolated static func foodSegment(of text: String) -> String {
+        guard let comma = text.range(of: ",") else { return text }
+        let first = String(text[text.startIndex..<comma.lowerBound])
+        guard holdsOnlyDescriptors(first) else { return first }
+        let later = text[comma.upperBound...].split(separator: ",", omittingEmptySubsequences: false)
+            .prefix(maxFoodSegments).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let food = later.first(where: { !holdsOnlyDescriptors($0) }) else { return first }
+        return droppingLeadingDescriptors(food)
+    }
+
+    /// `segment` as lower-case words, letters only.
+    nonisolated private static func descriptorWords(_ segment: String) -> [String] {
+        LanguagePack.folded(segment).split { !$0.isLetter }.map(String.init)
+    }
+
+    /// Whether `segment` has words and every one is a descriptor.
+    nonisolated static func holdsOnlyDescriptors(_ segment: String) -> Bool {
+        let words = descriptorWords(segment)
+        return !words.isEmpty && words.allSatisfy { RecipePartLinker.preparationWords.contains($0) }
+    }
+
+    /// `segment` without the descriptor words it opens with ("boneless trout fillet" reads "trout
+    /// fillet"). The caller has checked that a word that is not a descriptor follows.
+    nonisolated static func droppingLeadingDescriptors(_ segment: String) -> String {
+        var rest = Substring(segment)
+        // R2: a line holds a handful of descriptors at most.
+        for _ in 0..<maxFoodSegments {
+            let word = rest.prefix { $0.isLetter }
+            let after = rest.dropFirst(word.count)
+            guard !word.isEmpty, after.first == " ",
+                  RecipePartLinker.preparationWords.contains(LanguagePack.folded(String(word))) else { break }
+            rest = after.drop { $0 == " " }
+        }
+        return String(rest)
     }
 
     // MARK: - Shared text helpers

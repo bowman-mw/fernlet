@@ -165,6 +165,12 @@ the guarded fetch for a bare link from another app.
 A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
 it" opens with that amount as the new recipe's Makes.
 
+The importer's line parser, which every reader here uses, names a line's food by its first comma
+segment ("chicken, boneless skinless" names "chicken"). A line that OPENS with a list of descriptors
+is the exception: "600 g skinless, boneless trout fillet suitable for eating raw" names the trout
+fillet, not "skinless" (`RecipeWebImporter.foodSegment(of:)`), and what a food is "suitable for" is
+left out of its name.
+
 - ``PastedRecipeReader``
 - ``PastedRecipeDraft``
 - ``PastedIngredientLine``
