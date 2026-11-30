@@ -1,19 +1,25 @@
 // AlcoholHandMadeAndImportTests.swift
 // FernletTests
 //
-// Alcohol counts toward calories (`AlcoholCaloriesTests`, the owner's decision, 2026-11-30). A recipe
-// line turned to "Manual" still lost it, and nothing shows it; that is held here.
+// Alcohol counts toward calories (`AlcoholCaloriesTests`, the owner's decision, 2026-11-30). Two
+// places still lost it, and neither shows it; each is held here.
 //
 // A. A recipe line turned to "Manual". The row copied protein, carbohydrate and fat and nothing else,
 //    so 750 g of wine fell to the calories of its carbohydrate, and a saved recipe reopened its custom
 //    foods as three numbers and saved them back that way. `ManualRecipeIngredientInput.alcohol` is an
 //    unseen passenger: seeded with the three grams, stored on the food the row mints, carried back
 //    when the recipe reopens, and dropped when the row is retyped into another food.
+// B. A recipe read from a web page. The ingredient estimate summed three grams of each line's
+//    `Macros`; it sums the fourth too, and a page that states its own nutrition gets the lines'
+//    alcohol added under its stated calories as a ceiling.
 
 import Foundation
 import Testing
 import FernletDomainModel
 import FoodCatalog
+import AppServices
+import CloudKitSync
+@testable import AIProviders
 @testable import Fernlet
 
 struct AlcoholHandMadeAndImportTests {
@@ -214,5 +220,160 @@ struct AlcoholHandMadeAndImportTests {
         var foods: [FoodItem] = []
         let food = CustomIngredientUpsert.resolve(ingredient: manual, in: &foods, verifiedAt: Self.savedAt)
         #expect(!food.isCustomIngredientWithoutNutrition && food.calories == 98)
+    }
+
+    // MARK: - (B) A recipe read from a web page
+
+    /// A small catalog with one drink: the fixture foods of the importer's own tests (5 g protein,
+    /// 10 g carbohydrate and 2 g fat per 100 g) and a wine at 3 g carbohydrate and 10 g alcohol.
+    static func catalogWithWine() -> FoodCatalog {
+        var wine = FoodSearchHistoryRankingTests.food("Wine")
+        wine.macros = Macros(protein: 0, carbs: 3, fat: 0, alcohol: 10)
+        return FoodCatalog(source: InMemoryBundledFoodSource([wine, FoodSearchHistoryRankingTests.food("Flour")]))
+    }
+
+    static let pageURL = URL(string: "https://example.com/braise")
+
+    /// A schema.org `Recipe` with a bottle's worth of wine over two servings, and `nutrition` when given.
+    static func page(nutrition: [String: Any]?) -> [String: Any] {
+        var recipe: [String: Any] = ["name": "Braise", "recipeIngredient": ["600 g wine", "100 g flour"], "recipeYield": 2]
+        recipe["nutrition"] = nutrition
+        return recipe
+    }
+
+    @Test func theIngredientEstimateCountsAlcohol() throws {
+        let catalog = Self.catalogWithWine()
+        let estimate = try #require(RecipeWebImporter.ingredientEstimate(["600 g wine", "100 g flour"], servings: 2, catalog: catalog))
+        #expect(estimate == IngredientMacroEstimate(protein: 3, carbs: 14, fat: 1, alcohol: 30, uncountedLines: 0))
+
+        // A list with no drink estimates the three grams it always did, and no alcohol.
+        let plain = try #require(RecipeWebImporter.ingredientEstimate(["100 g flour"], servings: 1, catalog: catalog))
+        #expect(plain == IngredientMacroEstimate(protein: 5, carbs: 10, fat: 2, uncountedLines: 0) && plain.alcohol == 0)
+    }
+
+    /// A page with no nutrition of its own: the estimate's alcohol rides into the saved recipe's
+    /// macros, so its calories count it.
+    @MainActor @Test func anEstimatedImportCountsTheWineInItsCalories() throws {
+        let url = try #require(Self.pageURL)
+        let imported = try #require(RecipeWebImporter.importedRecipe(
+            from: Self.page(nutrition: nil), sourceURL: url, catalog: Self.catalogWithWine()))
+        #expect((imported.protein, imported.carbs, imported.fat, imported.alcohol) == (3, 14, 1, 30))
+        let macros = try #require(RecipeDefinition(importedRecipe: imported, now: Self.savedAt).webImport?.macros)
+        #expect(macros == Macros(protein: 3, carbs: 14, fat: 1, alcohol: 30))
+        #expect(macros.calories == 12 + 56 + 9 + 210)
+
+        var plainPage = Self.page(nutrition: nil)
+        plainPage["recipeIngredient"] = ["100 g flour"]
+        let plain = try #require(RecipeWebImporter.importedRecipe(from: plainPage, sourceURL: url, catalog: Self.catalogWithWine()))
+        #expect(plain.alcohol == 0)
+        let stored = try #require(RecipeDefinition(importedRecipe: plain, now: Self.savedAt).webImport)
+        #expect(stored.macros == Macros(protein: 3, carbs: 5, fat: 1))
+        #expect(!(try AlcoholCaloriesTests.sortedJSON(stored)).contains("alcohol"), "no key for a recipe with none")
+    }
+
+    /// A page that states its own nutrition keeps its three grams, and gets the lines' alcohol beside
+    /// them, under what its stated calories can hold.
+    @MainActor @Test func aPageStatedImportAddsTheLinesAlcoholUnderThePagesCalories() throws {
+        let url = try #require(Self.pageURL)
+        let catalog = Self.catalogWithWine()
+        func imported(calories: Any?) throws -> ImportedRecipe {
+            var nutrition: [String: Any] = ["proteinContent": "30 g", "carbohydrateContent": "20 g", "fatContent": "10 g"]
+            nutrition["calories"] = calories
+            return try #require(RecipeWebImporter.importedRecipe(from: Self.page(nutrition: nutrition), sourceURL: url, catalog: catalog))
+        }
+        // The three grams are 290 kcal. A page stating 500 leaves 210 and a tenth (50): room for 37 g.
+        let roomy = try imported(calories: "500 kcal")
+        #expect((roomy.protein, roomy.carbs, roomy.fat, roomy.alcohol) == (30, 20, 10, 30))
+        #expect(roomy.uncountedIngredientCount == 0 && roomy.estimatedIngredientCount == 0, "the label's counts are not the estimate's")
+        #expect(RecipeDefinition(importedRecipe: roomy, now: Self.savedAt).webImport?.macros.calories == 500)
+        // A page stating 300 leaves 10 and a tenth (30): 40 kcal holds 5 g.
+        #expect(try imported(calories: "300 calories").alcohol == 5)
+        #expect(try imported(calories: 300).alcohol == 5)
+        // Kilojoules are another unit, and a page that states no calories gives no ceiling.
+        #expect(try imported(calories: "1255 kJ").alcohol == 30)
+        #expect(try imported(calories: nil).alcohol == 30)
+    }
+
+    @Test func thePagesOwnCaloriesAreTheCeilingForAddedAlcohol() {
+        func alcohol(_ estimate: Int, stated: Double?, _ protein: Int = 30, _ carbs: Int = 20, _ fat: Int = 10) -> Int {
+            RecipeWebImporter.alcoholWithinStatedCalories(estimate: estimate, statedCalories: stated, protein: protein, carbs: carbs, fat: fat)
+        }
+        #expect(alcohol(30, stated: 500) == 30, "under the ceiling passes whole")
+        #expect(alcohol(37, stated: 500) == 37 && alcohol(38, stated: 500) == 37, "260 kcal holds 37 g")
+        #expect(alcohol(30, stated: 300) == 5, "above it is cut")
+        #expect(alcohol(30, stated: 290) == 4 && alcohol(30, stated: 100) == 1, "the slack alone: a tenth, or 13 kcal")
+        #expect(alcohol(30, stated: 0) == 1)
+        #expect(alcohol(30, stated: nil) == 30, "no stated calories: the estimate as it is")
+        #expect(alcohol(0, stated: 500) == 0 && alcohol(-4, stated: 500) == 0 && alcohol(-4, stated: nil) == 0)
+        // Page-controlled figures of any size never trap.
+        #expect(alcohol(30, stated: 1e300) == 30 && alcohol(30, stated: .infinity) == 30 && alcohol(30, stated: .nan) == 30)
+        #expect(alcohol(30, stated: -5) == 30, "a figure this code would not read as calories is no ceiling")
+        #expect(alcohol(.max, stated: 500, .max, .max, .max) == 7)
+    }
+
+    @Test func statedCaloriesReadKilocaloriesAndIgnoreKilojoules() {
+        func stated(_ calories: Any?) -> Double? {
+            var nutrition: [String: Any] = ["proteinContent": "30 g"]
+            nutrition["calories"] = calories
+            return RecipeWebImporter.statedCalories(from: ["nutrition": nutrition])
+        }
+        #expect(stated("270 calories") == 270 && stated("270 kcal") == 270 && stated("270") == 270)
+        #expect(stated(270) == 270 && stated(270.4) == 270.4)
+        #expect(stated("1130 kJ") == nil && stated("1130kj") == nil && stated("270 kcal (1130 KJ)") == nil)
+        #expect(stated("1130 kilojoules") == nil)
+        #expect(stated(nil) == nil && stated("about right") == nil && stated(-3) == nil)
+        #expect(RecipeWebImporter.statedCalories(from: [:]) == nil)
+    }
+
+    /// Against the shipped catalog, measured 2026-11-30: a drink line the importer can count carries its
+    /// alcohol, and an everyday list with no drink carries none. Which lines it can count is the
+    /// ingredient reader's and the catalog's answer, not this change's: wine counts by the fluid
+    /// ounce, the glass and the gram, and a spirit or a beer by the cup too.
+    @Test(arguments: [
+        ("5 fl oz red wine", 17), ("8 fl oz white wine", 24), ("1 glass red wine", 20), ("750 g red wine", 83),
+        ("1/4 cup vodka", 18), ("2 tbsp brandy", 9), ("1 cup beer", 10)
+    ])
+    func aDrinkLineCountsItsAlcoholOnTheShippedCatalog(line: String, alcohol: Int) throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        let estimate = try #require(RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog), "\(line)")
+        #expect(estimate.alcohol == alcohol && estimate.uncountedLines == 0, "\(line): \(estimate)")
+    }
+
+    /// The lines a recipe most often writes are NOT counted yet, and so add no alcohol: "dry white
+    /// wine" binds no row, and a cup or a millilitre of wine does not convert on the wine rows (their
+    /// portions are the fluid ounce, the glass and the bottle). Each is left out and counted as left
+    /// out, as before this change, so the recipe says its estimate is partial. Pinned so the gap is in
+    /// sight: when the reader or the catalog learns one of these, its line moves to the test above.
+    @Test func aWineLineTheImporterCannotCountIsLeftOutAndSaidSo() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        for line in ["2 cups dry white wine", "1 cup red wine", "250 ml white wine"] {
+            let estimate = try #require(RecipeWebImporter.ingredientEstimate([line, "5 fl oz red wine"], servings: 1, catalog: catalog))
+            #expect(estimate.alcohol == 17 && estimate.uncountedLines == 1, "\(line): \(estimate)")
+        }
+        let plain = try #require(RecipeWebImporter.ingredientEstimate(
+            ["3 cloves garlic, minced", "2 cups all-purpose flour", "2 large eggs"], servings: 1, catalog: catalog))
+        #expect(plain.alcohol == 0 && plain.uncountedLines == 0, "\(plain)")
+    }
+
+    /// The saved-recipe store keeps a web recipe's alcohol: its legacy columns hold three grams, and
+    /// the row still reads back whole.
+    @MainActor @Test func aSavedWebRecipeKeepsItsAlcoholThroughStorage() throws {
+        let url = try #require(Self.pageURL)
+        let imported = ImportedRecipe(sourceURL: url, name: "Braise", ingredients: ["600 g wine"], summary: "Simmer.",
+                                      servings: 2, protein: 30, carbs: 20, fat: 10, alcohol: 30)
+        #expect(ImportedRecipe(sourceURL: url, name: "Braise", ingredients: [], summary: "", servings: 1,
+                               protein: 1, carbs: 1, fat: 1, alcohol: -3).alcohol == 0)
+        let recipe = RecipeDefinition(importedRecipe: imported, now: Self.savedAt)
+        let repository = SavedRecipeRepository(
+            controller: PersistenceController(inMemory: true),
+            legacyRepository: LegacySavedRecipeJSONRepository(
+                fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("alcohol-\(UUID().uuidString).json")),
+            defaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        #expect(repository.upsert([recipe]))
+        let reloaded = try #require(repository.load().first)
+        #expect(reloaded.webImport?.macros == Macros(protein: 30, carbs: 20, fat: 10, alcohol: 30))
+        #expect(reloaded.webImport?.macros.calories == 500)
     }
 }
