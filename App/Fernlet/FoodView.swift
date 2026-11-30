@@ -2074,7 +2074,7 @@ struct RecipeSheet: View {
                 ForEach($steps) { $step in
                     let index = steps.firstIndex(where: { $0.id == step.id }) ?? 0
                     RecipeStepEditorCard(
-                        step: $step, index: index, count: steps.count,
+                        step: $step, index: index, count: steps.count, preceding: Array(steps.prefix(index)),
                         accessibilityIdentifier: "recipeEditor.step.\(index)",
                         onMove: { moveStep(step.id, by: $0) },
                         onRemove: { removeStep(step.id) }

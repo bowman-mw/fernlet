@@ -58,6 +58,35 @@ enum RecipeIngredientLine {
     }
 }
 
+/// The steps cooking mode walks, with their tags (owner 2026-11-30).
+///
+/// A run carries its steps as text and timer only (`CookingRunState.Step`, a persisted type the Live
+/// Activity shares), so the walker looks each step's method, time range and heat up from the recipe
+/// it already has, by position in making order. A step is matched only while its words are still the
+/// recipe's words at that position: a recipe edited after the run began shows the run's step without
+/// tags rather than another step's. The run's own timer is kept, so the countdown is the one the run
+/// froze (the short end of a range).
+enum CookingStepTags {
+    /// `runSteps` as recipe steps, each carrying the tags of `recipeSteps` at the same position when
+    /// the words match.
+    static func steps(_ runSteps: [CookingRunState.Step], recipeSteps: [RecipeStep]) -> [RecipeStep] {
+        runSteps.enumerated().map { index, runStep in
+            tagged(runStep, from: recipeSteps.indices.contains(index) ? recipeSteps[index] : nil)
+        }
+    }
+
+    /// `runStep` as a recipe step with `recipeStep`'s tags when its words are the same.
+    static func tagged(_ runStep: CookingRunState.Step, from recipeStep: RecipeStep?) -> RecipeStep {
+        guard let recipeStep, recipeStep.text == runStep.text else {
+            return RecipeStep(text: runStep.text, durationSeconds: runStep.durationSeconds)
+        }
+        // Rebuilt through the initializer so a long end the run's timer no longer sits under is dropped.
+        return RecipeStep(id: recipeStep.id, text: runStep.text, durationSeconds: runStep.durationSeconds,
+                          durationUpToSeconds: recipeStep.durationUpToSeconds,
+                          method: recipeStep.method, heat: recipeStep.heat)
+    }
+}
+
 #if canImport(UIKit)
 
 // MARK: - Keep-screen-awake modifier (first use of isIdleTimerDisabled in the app)
@@ -95,44 +124,144 @@ extension View {
 
 // MARK: - Per-step timer editor control (recipe editor)
 
-/// Compact optional-timer control for the recipe editor's Step rows. Edits `durationSeconds` in whole
-/// minutes; "no timer" is represented as `nil` (a passive countdown needs a positive window).
+/// The minute ladder the recipe editor's timer steps along (owner 2026-11-30: a step can run to 48
+/// hours): one minute at a time under an hour, then 5 minutes to 3 hours, 15 minutes to 12 hours and
+/// whole hours to ``maxMinutes``. Every step lands on its band's grid, so 62 goes up to 65, not 67.
+nonisolated enum StepTimerMath {
+    /// The longest time, in minutes (``RecipeStep/maxDurationSeconds``).
+    static let maxMinutes = RecipeStep.maxDurationSeconds / 60
+
+    /// The stride used at and above `minutes`.
+    static func stride(at minutes: Int) -> Int {
+        if minutes < 60 { return 1 }
+        if minutes < 180 { return 5 }
+        if minutes < 720 { return 15 }
+        return 60
+    }
+
+    /// One step up from `minutes`, on the grid, at most ``maxMinutes``.
+    static func up(from minutes: Int) -> Int {
+        guard minutes < maxMinutes else { return maxMinutes }
+        let step = stride(at: max(minutes, 1))
+        return min((max(minutes, 0) / step + 1) * step, maxMinutes)
+    }
+
+    /// One step down from `minutes`, on the grid below it, at least 1.
+    static func down(from minutes: Int) -> Int {
+        guard minutes > 1 else { return 1 }
+        let step = stride(at: minutes - 1)
+        return max(((minutes - 1) / step) * step, 1)
+    }
+}
+
+/// Compact optional-timer control for the recipe editor's Step rows. Edits `durationSeconds` (the
+/// short end, the countdown) and, for a range, `durationUpToSeconds` (the long end, "to 60 min"), in
+/// whole minutes along ``StepTimerMath``'s ladder up to 48 hours; "no timer" is `nil` (a passive
+/// countdown needs a positive window). The long end always stays above the short end.
 struct StepTimerControl: View {
     @Binding var durationSeconds: Int?
+    @Binding var durationUpToSeconds: Int?
 
     private var minutes: Int { max((durationSeconds ?? 0) / 60, 1) }
 
-    /// World build (`b3-recipe-new`): the pixel clock, then "Add timer", or the minutes on the framed
-    /// stepper with a pixel ✕ to take the timer off.
+    /// World build (`b3-recipe-new`): the pixel clock, then "Add timer", or the time on the framed
+    /// stepper with a pixel ✕ to take the timer off; under it the range's long end, or "Make it a range".
     var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 10) {
+                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                if durationSeconds == nil {
+                    Button("Add timer") { durationSeconds = 60 }
+                        .font(FernletFramedFont.rowDetailBold)
+                        .foregroundStyle(WorldPalette.mossInk)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("recipeEditor.step.addTimer")
+                    Spacer(minLength: 0)
+                } else {
+                    shortEnd
+                }
+            }
+            if durationSeconds != nil { longEnd }
+        }
+    }
+
+    /// The timer's time, its stepper and its ✕ (which takes the range's long end off with it).
+    @ViewBuilder private var shortEnd: some View {
+        timeText(minutes * 60)
+        Spacer(minLength: 4)
+        FernletStepper("Timer", value: spokenTime(minutes * 60), canDecrement: minutes > 1,
+                       canIncrement: minutes < StepTimerMath.maxMinutes,
+                       onDecrement: { setShortEnd(StepTimerMath.down(from: minutes)) },
+                       onIncrement: { setShortEnd(StepTimerMath.up(from: minutes)) })
+        removeButton("Remove timer") {
+            durationSeconds = nil
+            durationUpToSeconds = nil
+        }
+    }
+
+    /// "to 60 min" with its own stepper and ✕, or the button that adds it.
+    @ViewBuilder private var longEnd: some View {
         HStack(spacing: 10) {
-            WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
-            if durationSeconds == nil {
-                Button("Add timer") { durationSeconds = 60 }
-                    .font(FernletFramedFont.rowDetailBold)
-                    .foregroundStyle(WorldPalette.mossInk)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("recipeEditor.step.addTimer")
-                Spacer(minLength: 0)
-            } else {
-                Text("\(minutes) min timer")
+            if let upTo = durationUpToSeconds {
+                let upToMinutes = max(upTo / 60, 1)
+                Text("to \(RecipeStepTagText.durationText(upToMinutes * 60, width: .abbreviated, locale: .current))",
+                     comment: "The long end of a recipe step's time range in the editor: 'to 60 min'. Argument: the time.")
                     .font(FernletFramedFont.rowDetail)
                     .foregroundStyle(WorldPalette.bark)
+                    .padding(.leading, 26)
                     .accessibilityHidden(true)
                 Spacer(minLength: 4)
-                FernletStepper("\(minutes) min timer",
-                               value: Binding(get: { minutes }, set: { durationSeconds = max($0, 1) * 60 }),
-                               in: 1...240, step: 1)
-                Button { durationSeconds = nil } label: {
-                    FernletIcon(.close, scale: 2)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                FernletStepper("Longest time", value: spokenTime(upToMinutes * 60),
+                               canDecrement: StepTimerMath.down(from: upToMinutes) > minutes,
+                               canIncrement: upToMinutes < StepTimerMath.maxMinutes,
+                               onDecrement: { durationUpToSeconds = StepTimerMath.down(from: upToMinutes) * 60 },
+                               onIncrement: { durationUpToSeconds = StepTimerMath.up(from: upToMinutes) * 60 })
+                removeButton("Remove longest time") { durationUpToSeconds = nil }
+            } else if minutes < StepTimerMath.maxMinutes {
+                Button { durationUpToSeconds = StepTimerMath.up(from: minutes) * 60 } label: {
+                    Text("Make it a range", comment: "Recipe editor: adds a long end to a step's time, '50 min' becoming '50–60 min'.")
                 }
+                .font(FernletFramedFont.rowDetailBold)
+                .foregroundStyle(WorldPalette.mossInk)
                 .buttonStyle(.plain)
-                .fernletIconButton("Remove timer")
+                .frame(minHeight: 44)
+                .padding(.leading, 26)
+                .accessibilityIdentifier("recipeEditor.step.addTimeRange")
+                Spacer(minLength: 0)
             }
         }
+    }
+
+    /// Sets the short end to `newMinutes`, pushing the long end up so it stays above it.
+    private func setShortEnd(_ newMinutes: Int) {
+        durationSeconds = newMinutes * 60
+        guard let upTo = durationUpToSeconds, upTo <= newMinutes * 60 else { return }
+        durationUpToSeconds = newMinutes < StepTimerMath.maxMinutes ? StepTimerMath.up(from: newMinutes) * 60 : nil
+    }
+
+    /// `seconds` as the tag line writes it, "50 min", "1 hr, 30 min".
+    private func timeText(_ seconds: Int) -> some View {
+        Text(verbatim: RecipeStepTagText.durationText(seconds, width: .abbreviated, locale: .current))
+            .font(FernletFramedFont.rowDetail)
+            .foregroundStyle(WorldPalette.bark)
+            .accessibilityHidden(true)
+    }
+
+    /// `seconds` in full words, the stepper's spoken value: "1 hour, 30 minutes".
+    private func spokenTime(_ seconds: Int) -> Text {
+        Text(verbatim: RecipeStepTagText.durationText(seconds, width: .wide, locale: .current))
+    }
+
+    /// The pixel ✕ that takes a time off, 44 pt square.
+    private func removeButton(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            FernletIcon(.close, scale: 2)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fernletIconButton(label)
     }
 }
 
@@ -202,6 +331,9 @@ struct CookingModeView: View {
     /// and a wet-handed cook has to swipe past the footer, the progress row and the timer card after
     /// every single Next — on the screen the app designates as the hands-busy one.
     @AccessibilityFocusState private var isStepFocused: Bool
+    /// The recipe's steps in making order, read once when the cover opens: where a running walk looks
+    /// each step's tags up by position (`CookingStepTags`), so a render never rebuilds the nesting graph.
+    @State private var recipeStepsForTags: [RecipeStep]
 
     init(store: FernletStore, recipe: RecipeDefinition, resuming: Bool = false, initialYield: Int? = nil, onLogToDay: @escaping (MealType, String) -> Void) {
         self.store = store
@@ -212,6 +344,7 @@ struct CookingModeView: View {
         // to the scaler's range, and fall back to the recipe's base yield when none was passed (or resume).
         _cookYield = State(initialValue: RecipeScaling.clampedYield(initialYield ?? max(recipe.servings, 1)))
         _stage = State(initialValue: resuming ? .cooking : .mise)
+        _recipeStepsForTags = State(initialValue: store.cookingSteps(for: recipe).map(\.step))
     }
 
     /// The steps the walker renders. While a run is active (including a resume), the AUTHORITATIVE walk is
@@ -222,10 +355,12 @@ struct CookingModeView: View {
     /// Before a run exists (the mise screen) there is nothing frozen yet, so fall back to the recipe.
     private var steps: [RecipeStep] {
         if let runSteps = store.cookingRunState?.steps {
-            return runSteps.map { RecipeStep(text: $0.text, durationSeconds: $0.durationSeconds) }
+            // The run's frozen words and timers, with each step's tags looked up from the recipe by
+            // position (`CookingStepTags`): the persisted run carries text and timer only.
+            return CookingStepTags.steps(runSteps, recipeSteps: recipeStepsForTags)
         }
         // Making order (a multipart recipe's first part, then the next), exactly what a run will walk.
-        return store.cookingSteps(for: recipe).map(\.step)
+        return recipeStepsForTags
     }
 
     /// A multipart recipe's parts with the ingredients as mise en place shows them (scaled or not);
@@ -481,6 +616,14 @@ struct CookingModeView: View {
                         .transition(.opacity)
                         .id(stepIndex)
 
+                    // The step's tags under its words (owner 2026-11-30), spoken in the label above.
+                    if let tags = RecipeStepTagText.line(for: step) {
+                        RecipeStepTagLine(text: tags, showsClock: RecipeStepTagText.hasTime(step),
+                                          font: FernletFramedFont.bodyBold)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("cookingMode.stepTags")
+                    }
+
                     if store.cookingRunState?.canSkipPart == true {
                         // A sub-recipe made earlier (yesterday's sauce) is not cooked twice.
                         Button("Already made? Skip") { store.cookingSkipPart() }
@@ -521,12 +664,14 @@ struct CookingModeView: View {
     }
 
     /// The step's VoiceOver label: its position, and for a multipart recipe its part first, because focus
-    /// lands on the step text on every advance and would otherwise skip the part banner above it.
+    /// lands on the step text on every advance and would otherwise skip the part banner above it. The
+    /// step's tags follow its words ("…. Bake, 50 to 60 minutes, 350 degrees Fahrenheit").
     private func stepAccessibilityLabel(_ step: RecipeStep) -> Text {
+        let words = RecipeStepTagText.spokenStep(step)
         guard let part = store.cookingRunState?.currentPart else {
-            return Text("Step \(stepIndex + 1) of \(steps.count). \(step.text)")
+            return Text("Step \(stepIndex + 1) of \(steps.count). \(words)")
         }
-        return Text("\(part.name), part \(part.position) of \(part.count). Step \(stepIndex + 1) of \(steps.count). \(step.text)")
+        return Text("\(part.name), part \(part.position) of \(part.count). Step \(stepIndex + 1) of \(steps.count). \(words)")
     }
 
     /// The step's timer in a framed card (`b3-cook-step`): the big Fraunces time, Start (or Reset once
@@ -865,10 +1010,10 @@ struct CookingModeView: View {
         GuidedRunCuePlan.isOnTime(end, now: now)
     }
 
-    /// The longest passive countdown this view will wait out — the same 240-minute ceiling the
-    /// recipe editor's ``StepTimerControl`` stepper enforces, applied again to the app-group run
-    /// state so an absurd `timerEndsAt` can't schedule an unbounded sleep.
-    private static let maxTimerWindowSeconds: TimeInterval = 240 * 60
+    /// The longest passive countdown this view will wait out — the same 48-hour ceiling the recipe
+    /// editor's ``StepTimerControl`` enforces (``RecipeStep/maxDurationSeconds``), applied again to the
+    /// app-group run state so an absurd `timerEndsAt` can't schedule an unbounded sleep.
+    private static let maxTimerWindowSeconds = TimeInterval(RecipeStep.maxDurationSeconds)
 
     /// The timer's expiry, in the channels a cook with their hands in a bowl can receive: the "time's
     /// up" haptic, the quiet chime when "Timer sound" is on, and one spoken sentence — with Next
@@ -890,10 +1035,14 @@ struct CookingModeView: View {
         )
     }
 
+    /// The timer's length as a clock reads it: "25:00", or "8:00:00" from an hour up (a step can now
+    /// run to 48 hours, which "480:00" would hide).
     private func formattedDuration(_ seconds: Int) -> String {
-        let minutes = seconds / 60
+        let hours = seconds / 3600
+        let minutes = (seconds % 3600) / 60
         let secs = seconds % 60
-        return String(format: "%d:%02d", minutes, secs)
+        guard hours > 0 else { return String(format: "%d:%02d", minutes, secs) }
+        return String(format: "%d:%02d:%02d", hours, minutes, secs)
     }
 }
 
