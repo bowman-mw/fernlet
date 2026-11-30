@@ -531,6 +531,10 @@ public final class NutritionLabelScanner {
         matchIndex: Int,
         into result: inout NutritionLabelResult
     ) -> Bool {
+        // A "Sugar Alcohol 5g" row is claimed and read into nothing. It must be claimed first:
+        // "sugar" is one edit from the `sugars` label below, which wrote the polyol grams over the
+        // sugars the panel declared.
+        if isSugarAlcoholLine(lower) { return true }
         if matchesLabel(lower, "total fat") {
             result.fat = extractGrams(from: lower, matchIndex: matchIndex)
                 ?? extractFromDailyValue(from: lower, dvReference: FDADailyValues.totalFatGrams, matchIndex: matchIndex).flatMap { clampedInt($0) }
@@ -676,6 +680,36 @@ public final class NutritionLabelScanner {
         }
 
         return false
+    }
+
+    /// Whether `lower` is a sugar alcohol (polyol) row and no sugars row: "Sugar Alcohol 5g",
+    /// "Sugar Alcohols 18g", "Sugar Alc. 5g", or an OCR slip of either word.
+    ///
+    /// Sugar alcohols are not sugars (21 CFR 101.9(c)(6)(iv) declares them on a row of their own),
+    /// and `NutritionLabelResult` has no field for them, so the row is read into nothing. A line
+    /// where OCR joined that row to a real sugars row ("Total Sugars 2g Sugar Alcohol 5g") is not
+    /// one: the words left once the sugar alcohol pair is taken out still name sugars, and the
+    /// sugars branch reads it as it always did.
+    private static func isSugarAlcoholLine(_ lower: String) -> Bool {
+        var words = normalizedLabelText(lower).split(separator: " ").map(String.init)
+        guard words.count >= 2,
+              let index = words.indices.dropLast().first(where: { index in
+                  isOneEditFrom(words[index], anyOf: ["sugar", "sugars"])
+                      && isSugarAlcoholSecondWord(words[index + 1])
+              }) else { return false }
+        words.removeSubrange(index...(index + 1))
+        let remainder = words.joined(separator: " ")
+        return !(matchesLabel(remainder, "total sugars") || matchesLabel(remainder, "sugars"))
+    }
+
+    /// "alcohol", "alcohols", an abbreviation of them ("alc"), or either within two OCR edits.
+    private static func isSugarAlcoholSecondWord(_ word: String) -> Bool {
+        word.hasPrefix("alc")
+            || ["alcohol", "alcohols"].contains { levenshteinDistance(word, $0, maximumDistance: 2) <= 2 }
+    }
+
+    private static func isOneEditFrom(_ word: String, anyOf labels: [String]) -> Bool {
+        labels.contains { levenshteinDistance(word, $0, maximumDistance: 1) <= 1 }
     }
 
     private static func recoverSplitLineValues(from lines: [String], into result: inout NutritionLabelResult) {
