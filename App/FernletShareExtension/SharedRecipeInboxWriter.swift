@@ -1,7 +1,7 @@
 import Foundation
 
 /// One thing shared to Fernlet from the share sheet, waiting for its recipe review: a web page (with
-/// what Safari already loaded of it), a link, a caption's text, or a photo.
+/// what Safari already loaded of it), a link, a caption's text, or up to 20 pictures.
 ///
 /// Written once by ``SharedRecipeInboxWriter`` as `<id>.json` in the App-Group inbox; read, and
 /// removed once reviewed or discarded, by the app. Every field but `id` and `createdAt` is optional.
@@ -32,14 +32,18 @@ struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendable {
     var pageImageURLString: String?
     /// Shared plain text that is more than a link: a video's caption, or a recipe someone selected.
     var text: String?
-    /// The file name, beside the record, of a shared photo or screenshot (`<id>.jpg`).
+    /// The file name, beside the record, of the first shared photo or screenshot (`<id>.jpg`). Still
+    /// written beside `photoFileNames`, so a build from before several pictures finds the first one.
     var photoFileName: String?
+    /// The file names, beside the record, of every shared picture in share order: `<id>.jpg`, then
+    /// `<id>-02.jpg` up to `<id>-20.jpg`. Nil for a share with no picture.
+    var photoFileNames: [String]?
 
     /// Creates a record; everything but the identity and the time defaults to absent.
     init(
         id: UUID = UUID(), createdAt: Date = Date(), urlString: String? = nil, title: String? = nil,
         jsonLD: [String]? = nil, pageText: String? = nil, pageImageURLString: String? = nil,
-        text: String? = nil, photoFileName: String? = nil
+        text: String? = nil, photoFileName: String? = nil, photoFileNames: [String]? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -50,24 +54,28 @@ struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendable {
         self.pageImageURLString = pageImageURLString
         self.text = text
         self.photoFileName = photoFileName
+        self.photoFileNames = photoFileNames
     }
 
     /// Whether the record carries nothing a recipe could be read from: no address, no text, no page
-    /// content and no photo. A title or a picture address alone is not enough.
+    /// content and no picture. A title or a picture address alone is not enough.
     var isEmpty: Bool {
-        urlString == nil && text == nil && pageText == nil && jsonLD == nil && photoFileName == nil
+        urlString == nil && text == nil && pageText == nil && jsonLD == nil
+            && photoFileName == nil && (photoFileNames ?? []).isEmpty
     }
 }
 
 /// Leaves one shared recipe in the App-Group inbox for the app to review: one file per share.
 ///
-/// `SharedRecipeImports/Inbox/<id>.json` (and `<id>.jpg` for a photo) inside `group.MBO.Fernlet`,
-/// falling back to Application Support, then tmp, when the group container is unavailable. Each file
-/// is written once, atomically, with protection until first unlock, and never rewritten: the app
-/// only reads and deletes, so the two processes never coordinate over the same bytes.
+/// `SharedRecipeImports/Inbox/<id>.json` inside `group.MBO.Fernlet`, with the share's pictures beside
+/// it (`<id>.jpg`, then `<id>-02.jpg` up to `<id>-20.jpg`), falling back to Application Support, then
+/// tmp, when the group container is unavailable. Each file is written once, atomically, with
+/// protection until first unlock, and never rewritten: the app only reads and deletes, so the two
+/// processes never coordinate over the same bytes.
 ///
-/// Everything is bounded where it enters (R3). ``save(_:photo:)`` cuts every field to its limit
-/// before writing, and then removes the OLDEST records (by file modification date) so that at most
+/// Everything is bounded where it enters (R3). ``save(_:photos:)`` cuts every field to its limit and
+/// the pictures to ``maxPhotos`` and ``maxPhotoBytesPerShare`` before writing, and then removes the
+/// OLDEST records (by file modification date), each with every picture of it, so that at most
 /// ``maxRecords`` stay: a share is a repeated action whose point is that the app may stay closed, so
 /// nothing else bounds this directory.
 ///
@@ -96,9 +104,14 @@ struct SharedRecipeInboxWriter {
     static let maxTextCharacters = 8_000
     /// Largest photo file the app reads, in bytes; a larger one is not written.
     static let maxPhotoFileBytes = 6 * 1024 * 1024
-    /// Most directory entries looked at when evicting (R2): far more than ``maxRecords`` files and
-    /// their photos, so a directory this writer keeps trimmed is always seen whole.
-    static let maxListedFiles = 320
+    /// Most pictures one share carries; later ones are not written.
+    static let maxPhotos = 20
+    /// Most picture bytes the app reads for one share, across its pictures; a picture that would pass
+    /// it is not written.
+    static let maxPhotoBytesPerShare = 32 * 1024 * 1024
+    /// Most directory entries looked at when evicting (R2): more than ``maxRecords`` records with
+    /// ``maxPhotos`` pictures each, so a directory this writer keeps trimmed is always seen whole.
+    static let maxListedFiles = 1024
 
     private let fileManager: FileManager
     private let directory: URL
@@ -113,18 +126,21 @@ struct SharedRecipeInboxWriter {
         self.directory = directory ?? Self.defaultDirectory(fileManager: fileManager)
     }
 
-    /// Writes `record` (and `photo`, as `<id>.jpg`) to the inbox, then evicts the oldest records.
+    /// Writes `record` and its pictures to the inbox, then evicts the oldest records.
     ///
-    /// The record is cut to the limits first (``bounded(_:)``), and its `photoFileName` is set here
-    /// from whether a photo within ``maxPhotoFileBytes`` is written, so the name always matches the
-    /// file. The photo goes first: a record never names a photo that is not there.
+    /// The record is cut to the limits first (``bounded(_:)``). `photos` are the share's pictures in
+    /// share order, already reduced; ``keptPhotos(_:)`` cuts them to the limits, and the record's
+    /// `photoFileNames` (and `photoFileName`, the first) are set here from the ones written, so a name
+    /// always matches a file. The pictures go first: a record never names a picture that is not there.
     ///
     /// - Throws: ``SharedRecipeInboxWriterError/emptyRecord`` when nothing usable is left after the
     ///   limits, or the file system's error when the directory or a file cannot be written.
-    func save(_ record: SharedRecipeInboxRecord, photo: Data? = nil) throws {
-        let keptPhoto = photo.flatMap { $0.isEmpty || $0.count > Self.maxPhotoFileBytes ? nil : $0 }
+    func save(_ record: SharedRecipeInboxRecord, photos: [Data] = []) throws {
+        let kept = Self.keptPhotos(photos)
+        let names = Array(Self.allPhotoFileNames(record.id).prefix(kept.count))
         var bounded = Self.bounded(record)
-        bounded.photoFileName = keptPhoto == nil ? nil : Self.photoFileName(record.id)
+        bounded.photoFileName = names.first
+        bounded.photoFileNames = names.isEmpty ? nil : names
         guard !bounded.isEmpty else { throw SharedRecipeInboxWriterError.emptyRecord }
 
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -133,14 +149,13 @@ struct SharedRecipeInboxWriter {
         encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(bounded)
         let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-        let photoURL = directory.appendingPathComponent(Self.photoFileName(record.id))
-        if let keptPhoto {
-            try keptPhoto.write(to: photoURL, options: options)
-        }
         do {
+            for (name, photo) in zip(names, kept) {
+                try photo.write(to: directory.appendingPathComponent(name), options: options)
+            }
             try data.write(to: directory.appendingPathComponent(Self.recordFileName(record.id)), options: options)
         } catch {
-            remove(photoURL)   // no record names it, so it must not stay behind
+            removePhotos(of: record.id)   // no record names them, so none may stay behind
             throw error
         }
         evictOldest(keeping: record.id)
@@ -159,7 +174,24 @@ struct SharedRecipeInboxWriter {
         bounded.pageText = trimmed(record.pageText, limit: maxPageTextCharacters)
         bounded.text = trimmed(record.text, limit: maxTextCharacters)
         bounded.jsonLD = boundedBlocks(record.jsonLD)
+        if let names = record.photoFileNames {
+            bounded.photoFileNames = names.isEmpty ? nil : Array(names.prefix(maxPhotos))
+        }
         return bounded
+    }
+
+    /// The pictures of `photos` that are written, in order: the first ``maxPhotos``, skipping an empty
+    /// one, one over ``maxPhotoFileBytes``, and one that would take the total past
+    /// ``maxPhotoBytesPerShare``. The app applies the same limits when it reads.
+    static func keptPhotos(_ photos: [Data]) -> [Data] {
+        var kept: [Data] = []
+        var totalBytes = 0
+        for photo in photos.prefix(maxPhotos)
+        where !photo.isEmpty && photo.count <= maxPhotoFileBytes && totalBytes + photo.count <= maxPhotoBytesPerShare {
+            kept.append(photo)
+            totalBytes += photo.count
+        }
+        return kept
     }
 
     /// `string` when it is an http or https address within ``maxURLByteCount``, else nil.
@@ -194,7 +226,7 @@ struct SharedRecipeInboxWriter {
     // MARK: - Eviction
 
     /// Removes the oldest records, by file modification date, until at most ``maxRecords`` remain,
-    /// never the one just written. Each evicted record's photo goes with it.
+    /// never the one just written. Every picture of an evicted record goes with it.
     ///
     /// Best effort: a share that was saved is not failed because an older one could not be removed.
     /// The app lists at most its own `maxRecords` and removes what has aged out.
@@ -213,7 +245,16 @@ struct SharedRecipeInboxWriter {
         guard excess > 0 else { return }
         for entry in others.sorted(by: { $0.modified < $1.modified }).prefix(excess) {
             remove(entry.url)
-            remove(entry.url.deletingPathExtension().appendingPathExtension("jpg"))
+            guard let id = UUID(uuidString: entry.url.deletingPathExtension().lastPathComponent) else { continue }
+            removePhotos(of: id)
+        }
+    }
+
+    /// Removes every picture file record `id` can own: all ``maxPhotos`` names, whatever the record
+    /// listed, so a record that could not be read leaves none behind either.
+    private func removePhotos(of id: UUID) {
+        for name in Self.allPhotoFileNames(id) {
+            remove(directory.appendingPathComponent(name))
         }
     }
 
@@ -230,8 +271,17 @@ struct SharedRecipeInboxWriter {
 
     // MARK: - Paths
 
-    /// The photo's file name for record `id`; the app accepts no other name for it.
-    static func photoFileName(_ id: UUID) -> String { id.uuidString + ".jpg" }
+    /// The file name of record `id`'s picture `number` (1 = first): `<id>.jpg`, then `<id>-02.jpg`
+    /// up to `<id>-20.jpg`. The app accepts no other name for it, and only at that place in the list.
+    static func photoFileName(_ id: UUID, number: Int = 1) -> String {
+        guard number > 1 else { return id.uuidString + ".jpg" }
+        return id.uuidString + (number < 10 ? "-0" : "-") + String(number) + ".jpg"
+    }
+
+    /// Every picture file name record `id` can own, in order: ``maxPhotos`` names.
+    static func allPhotoFileNames(_ id: UUID) -> [String] {
+        (1...maxPhotos).map { photoFileName(id, number: $0) }
+    }
 
     /// The record's file name for `id`.
     static func recordFileName(_ id: UUID) -> String { id.uuidString + ".json" }
@@ -248,7 +298,7 @@ struct SharedRecipeInboxWriter {
     }
 }
 
-/// Why ``SharedRecipeInboxWriter/save(_:photo:)`` wrote nothing, apart from a file-system error.
+/// Why ``SharedRecipeInboxWriter/save(_:photos:)`` wrote nothing, apart from a file-system error.
 enum SharedRecipeInboxWriterError: Error {
     /// Nothing usable was left in the record once the limits were applied.
     case emptyRecord

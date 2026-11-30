@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// One thing shared to Fernlet from the share sheet, waiting for its recipe review: a web page (with
-/// what Safari already loaded of it), a link, a caption's text, or a photo.
+/// what Safari already loaded of it), a link, a caption's text, or up to 20 pictures.
 ///
 /// Written by `FernletShareExtension` as `<id>.json` in the App-Group inbox
 /// (``SharedRecipeInbox``); read, and removed once reviewed or discarded, by the app. Every field
@@ -28,13 +28,18 @@ public struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendabl
     public var pageImageURLString: String?
     /// Shared plain text that is more than a link: a video's caption, or a recipe someone selected.
     public var text: String?
-    /// The file name, beside the record, of a shared photo or screenshot (`<id>.jpg`).
+    /// The file name, beside the record, of the first shared photo or screenshot (`<id>.jpg`). The
+    /// only photo field a record written before several pictures were supported carries.
     public var photoFileName: String?
+    /// The file names, beside the record, of every shared picture in share order: `<id>.jpg`, then
+    /// `<id>-02.jpg` up to `<id>-20.jpg`. Nil in a record with no picture and in an older record,
+    /// whose one picture is ``photoFileName``. Never opened on trust: see ``SharedRecipeInbox/photos(for:)``.
+    public var photoFileNames: [String]?
 
     public init(
         id: UUID = UUID(), createdAt: Date = Date(), urlString: String? = nil, title: String? = nil,
         jsonLD: [String]? = nil, pageText: String? = nil, pageImageURLString: String? = nil,
-        text: String? = nil, photoFileName: String? = nil
+        text: String? = nil, photoFileName: String? = nil, photoFileNames: [String]? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -45,6 +50,7 @@ public struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendabl
         self.pageImageURLString = pageImageURLString
         self.text = text
         self.photoFileName = photoFileName
+        self.photoFileNames = photoFileNames
     }
 
     /// The shared address, when it is a web address within the size limit.
@@ -58,14 +64,21 @@ public struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendabl
 
 /// The App-Group inbox the share extension leaves shared recipes in, one file per share.
 ///
-/// `SharedRecipeImports/Inbox/<id>.json` (and `<id>.jpg` for a photo) inside `group.MBO.Fernlet`,
-/// falling back to Application Support, then tmp, when the group container is unavailable (unit
-/// tests). Each file is written once, atomically, by the extension and only read or deleted here,
-/// so there is no shared file to coordinate: the two processes never rewrite the same bytes.
+/// `SharedRecipeImports/Inbox/<id>.json` inside `group.MBO.Fernlet`, with the share's pictures beside
+/// it (`<id>.jpg`, then `<id>-02.jpg` up to `<id>-20.jpg`), falling back to Application Support, then
+/// tmp, when the group container is unavailable (unit tests). Each file is written once, atomically,
+/// by the extension and only read or deleted here, so there is no shared file to coordinate: the two
+/// processes never rewrite the same bytes.
 ///
 /// Everything read is bounded where it enters (R3): the number of files listed, each file's size,
-/// and each field's length, because another process fills this directory while the app is closed.
-/// A record older than ``maxAge`` is removed unread. ``clear()`` is the Delete Everything hook.
+/// each field's length, and the number and total size of a record's pictures, because another
+/// process fills this directory while the app is closed. A record older than ``maxAge`` is removed
+/// unread. ``clear()`` is the Delete Everything hook.
+///
+/// A picture is opened only under a name this type would generate for the record's id at that place
+/// in the list (``photos(for:)``): a name in the JSON is compared, never used as a path. Everything
+/// that deletes a record (``remove(_:)``, ``purgeExpired(now:)``, ``clear()`` and the eviction in
+/// ``save(_:photos:)``) deletes every picture file the record could own.
 ///
 /// **DELIBERATE TWIN — keep in sync with `SharedRecipeInboxWriter` in
 /// `App/FernletShareExtension/SharedRecipeInboxWriter.swift`**: the directory, the fallback chain,
@@ -92,6 +105,13 @@ public struct SharedRecipeInbox {
     public static let maxRecordFileBytes = 4 * 1024 * 1024
     /// Largest photo file read, in bytes.
     public static let maxPhotoFileBytes = 6 * 1024 * 1024
+    /// Most pictures one share carries; names past this are cut and never opened.
+    public static let maxPhotos = 20
+    /// Most picture bytes read for one share, across its pictures; one that would pass it is skipped.
+    public static let maxPhotoBytesPerShare = 32 * 1024 * 1024
+    /// Most directory entries looked at in one pass (R2): more than ``maxRecords`` records with
+    /// ``maxPhotos`` pictures each, so a directory the extension keeps trimmed is always seen whole.
+    public static let maxListedFiles = 1024
     /// How long an unreviewed share is kept.
     public static let maxAge: TimeInterval = 7 * 24 * 3600
 
@@ -109,8 +129,10 @@ public struct SharedRecipeInbox {
     public func records() -> [SharedRecipeInboxRecord] {
         let names = (try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? []
         var result: [SharedRecipeInboxRecord] = []
-        // R2: a directory another process fills is listed up to a fixed multiple of the cap.
-        for name in names.sorted().prefix(Self.maxRecords * 4) where name.hasSuffix(".json") {
+        // R2: a directory another process fills is listed up to a fixed bound, and its records up to a
+        // fixed multiple of the cap. Pictures are set aside first, so they cannot crowd records out.
+        let recordNames = names.prefix(Self.maxListedFiles).filter { $0.hasSuffix(".json") }
+        for name in recordNames.sorted().prefix(Self.maxRecords * 4) {
             guard let id = UUID(uuidString: String(name.dropLast(5))), let record = record(id: id) else { continue }
             result.append(record)
         }
@@ -135,36 +157,70 @@ public struct SharedRecipeInbox {
         }
     }
 
-    /// The shared photo's bytes for `record`, or nil when it has none, the name is not its own, or the
-    /// file is too large.
+    /// The record's shared pictures in share order, at most ``maxPhotos``.
+    ///
+    /// The names come from `photoFileNames`, or from `photoFileName` alone for a record written before
+    /// several pictures were supported. A name is honoured only when it is exactly the one this type
+    /// generates for the record's id at that place in the list, so nothing in the JSON can point the
+    /// app at another file. A forged name, a missing file, one over ``maxPhotoFileBytes`` and one that
+    /// would take the total past ``maxPhotoBytesPerShare`` are skipped; the rest keep their order.
+    public func photos(for record: SharedRecipeInboxRecord) -> [Data] {
+        var photos: [Data] = []
+        var totalBytes = 0
+        for name in Self.ownPhotoFileNames(of: record) {
+            guard let photo = photoData(named: name, within: Self.maxPhotoBytesPerShare - totalBytes) else { continue }
+            photos.append(photo)
+            totalBytes += photo.count
+        }
+        return photos
+    }
+
+    /// The record's first shared picture, or nil when it has none: what ``photos(for:)`` would give
+    /// first, without reading the others.
     public func photoData(for record: SharedRecipeInboxRecord) -> Data? {
-        guard record.photoFileName == Self.photoFileName(record.id) else { return nil }
-        let url = directory.appendingPathComponent(Self.photoFileName(record.id))
-        guard let size = fileSize(url), size <= Self.maxPhotoFileBytes else { return nil }
+        for name in Self.ownPhotoFileNames(of: record) {
+            if let photo = photoData(named: name, within: Self.maxPhotoBytesPerShare) { return photo }
+        }
+        return nil
+    }
+
+    /// The bytes of the inbox file `name`, or nil when it is missing, empty, over ``maxPhotoFileBytes``
+    /// or over `budget`. `name` is always one this type generated.
+    private func photoData(named name: String, within budget: Int) -> Data? {
+        let url = directory.appendingPathComponent(name)
+        guard let size = fileSize(url), size > 0, size <= Self.maxPhotoFileBytes, size <= budget else { return nil }
         return try? Data(contentsOf: url)
     }
 
-    /// Removes one record and its photo. True when no file of it remains.
+    /// Removes one record and every picture of it. True when no file of it remains.
     @discardableResult public func remove(_ id: UUID) -> Bool {
         var removedAll = true
-        for url in [recordURL(id), directory.appendingPathComponent(Self.photoFileName(id))]
-        where fileManager.fileExists(atPath: url.path) {
+        for name in [Self.recordFileName(id)] + Self.allPhotoFileNames(id) {
+            let url = directory.appendingPathComponent(name)
+            guard fileManager.fileExists(atPath: url.path) else { continue }
             do { try fileManager.removeItem(at: url) } catch { removedAll = false }
         }
         return removedAll
     }
 
-    /// Removes records older than ``maxAge`` and files that are not a readable record's.
+    /// Removes records older than ``maxAge`` with their pictures, and files that are not a readable
+    /// record's. Each record is read once, however many pictures stand beside it.
     public func purgeExpired(now: Date = Date()) {
         let names = (try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? []
-        for name in names.prefix(Self.maxRecords * 8) {
+        var isKeptByStem: [String: Bool] = [:]
+        for name in names.prefix(Self.maxListedFiles) {
             let stem = String(name.prefix(36))
-            guard let id = UUID(uuidString: stem), let record = record(id: id),
-                  now.timeIntervalSince(record.createdAt) <= Self.maxAge else {
-                removeStray(named: name)
-                continue
-            }
+            let isKept = isKeptByStem[stem] ?? isLiveRecord(stem: stem, now: now)
+            isKeptByStem[stem] = isKept
+            if !isKept { removeStray(named: name) }
         }
+    }
+
+    /// Whether `stem` (a file name's first 36 characters) is the id of a readable record no older than
+    /// ``maxAge``.
+    private func isLiveRecord(stem: String, now: Date) -> Bool {
+        guard let id = UUID(uuidString: stem), let record = record(id: id) else { return false }
+        return now.timeIntervalSince(record.createdAt) <= Self.maxAge
     }
 
     /// Removes one expired or unreadable file, logging a failure: the file then waits for the next purge.
@@ -176,7 +232,8 @@ public struct SharedRecipeInbox {
         }
     }
 
-    /// Empties the inbox (Delete Everything). True when the directory is gone or empty afterwards.
+    /// Empties the inbox, records and pictures alike (Delete Everything). True when the directory is
+    /// gone or empty afterwards.
     @discardableResult public func clear() -> Bool {
         guard fileManager.fileExists(atPath: directory.path) else { return true }
         do {
@@ -188,18 +245,71 @@ public struct SharedRecipeInbox {
         }
     }
 
-    /// Writes `record` (and `photo`) the way the extension does. For the app's tests and for a page the
-    /// app itself puts back to retry; the extension has its own writer.
+    // MARK: - Writing (the extension's twin)
+
+    /// Writes `record` with one picture, or none. See ``save(_:photos:)``.
     public func save(_ record: SharedRecipeInboxRecord, photo: Data? = nil) throws {
+        try save(record, photos: photo.map { [$0] } ?? [])
+    }
+
+    /// Writes `record` and `photos` the way the extension does, then evicts the oldest records past
+    /// ``maxRecords``. For the app's tests and for a page the app itself puts back to retry; the
+    /// extension has its own writer.
+    ///
+    /// When pictures are given, the record's `photoFileName` and `photoFileNames` are set from the
+    /// ones written (at most ``maxPhotos``, each non-empty and within ``maxPhotoFileBytes``), so a name
+    /// always matches a file. With no pictures the record is written as it is. The pictures go first:
+    /// a record never names a picture that is not there.
+    ///
+    /// - Returns: The record as written.
+    @discardableResult
+    public func save(_ record: SharedRecipeInboxRecord, photos: [Data]) throws -> SharedRecipeInboxRecord {
+        let kept = photos.prefix(Self.maxPhotos).filter { !$0.isEmpty && $0.count <= Self.maxPhotoFileBytes }
+        var written = record
+        if !kept.isEmpty {
+            let names = Array(Self.allPhotoFileNames(record.id).prefix(kept.count))
+            written.photoFileName = names.first
+            written.photoFileNames = names
+        }
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-        if let photo {
-            try photo.write(to: directory.appendingPathComponent(Self.photoFileName(record.id)), options: options)
+        let data = try encoder.encode(written)
+        do {
+            for (name, photo) in zip(Self.allPhotoFileNames(record.id), kept) {
+                try photo.write(to: directory.appendingPathComponent(name), options: options)
+            }
+            try data.write(to: recordURL(record.id), options: options)
+        } catch {
+            if !kept.isEmpty { remove(record.id) }   // no record names these pictures, so none may stay
+            throw error
         }
-        try encoder.encode(record).write(to: recordURL(record.id), options: options)
+        evictOldest(keeping: record.id)
+        return written
+    }
+
+    /// Removes the oldest records, by file modification date, until at most ``maxRecords`` remain,
+    /// never the one just written. Each evicted record's pictures go with it. Best effort, as in the
+    /// extension: a record that was saved is not failed because an older one could not be removed.
+    private func evictOldest(keeping keptID: UUID) {
+        let dateKey = URLResourceKey.contentModificationDateKey
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [dateKey], options: [.skipsHiddenFiles]
+        ) else { return }
+        var others: [(id: UUID, modified: Date)] = []
+        for url in urls.prefix(Self.maxListedFiles) where url.pathExtension == "json" {
+            guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent), id != keptID else { continue }
+            let modified = (try? url.resourceValues(forKeys: [dateKey]))?.contentModificationDate
+            others.append((id, modified ?? .distantPast))   // an unreadable date goes first
+        }
+        let excess = others.count - (Self.maxRecords - 1)
+        guard excess > 0 else { return }
+        for entry in others.sorted(by: { $0.modified < $1.modified }).prefix(excess) {
+            guard !remove(entry.id) else { continue }
+            Self.logger.error("shared recipe inbox eviction left a file behind")
+        }
     }
 
     // MARK: - Helpers
@@ -221,7 +331,25 @@ public struct SharedRecipeInbox {
             }
             bounded.jsonLD = kept.isEmpty ? nil : kept
         }
+        if let names = record.photoFileNames {
+            bounded.photoFileNames = names.isEmpty ? nil : Array(names.prefix(maxPhotos))
+        }
         return bounded
+    }
+
+    /// The picture file names `record` may open, in share order: its `photoFileNames` (or its lone
+    /// `photoFileName`, for a record written before several pictures were supported), cut to
+    /// ``maxPhotos``, keeping only a name that is exactly the one generated for the record's id at
+    /// that place in the list. Anything else in the JSON (a path, another record's picture, the same
+    /// name twice) is dropped here and so never reaches the file system.
+    static func ownPhotoFileNames(of record: SharedRecipeInboxRecord) -> [String] {
+        var claimed = record.photoFileNames ?? []
+        if claimed.isEmpty, let single = record.photoFileName { claimed = [single] }
+        var own: [String] = []
+        for (claimedName, generatedName) in zip(claimed, allPhotoFileNames(record.id)) where claimedName == generatedName {
+            own.append(claimedName)
+        }
+        return own
     }
 
     private static func trimmed(_ text: String?, limit: Int) -> String? {
@@ -230,9 +358,22 @@ public struct SharedRecipeInbox {
         return cut.isEmpty ? nil : cut
     }
 
-    static func photoFileName(_ id: UUID) -> String { id.uuidString + ".jpg" }
+    /// The file name of record `id`'s picture `number` (1 = first): `<id>.jpg`, then `<id>-02.jpg`
+    /// up to `<id>-20.jpg`. The first keeps the name it had when a share carried one picture.
+    static func photoFileName(_ id: UUID, number: Int = 1) -> String {
+        guard number > 1 else { return id.uuidString + ".jpg" }
+        return id.uuidString + (number < 10 ? "-0" : "-") + String(number) + ".jpg"
+    }
 
-    private func recordURL(_ id: UUID) -> URL { directory.appendingPathComponent(id.uuidString + ".json") }
+    /// Every picture file name record `id` can own, in order: ``maxPhotos`` names.
+    static func allPhotoFileNames(_ id: UUID) -> [String] {
+        (1...maxPhotos).map { photoFileName(id, number: $0) }
+    }
+
+    /// The record's file name for `id`.
+    static func recordFileName(_ id: UUID) -> String { id.uuidString + ".json" }
+
+    private func recordURL(_ id: UUID) -> URL { directory.appendingPathComponent(Self.recordFileName(id)) }
 
     private func fileSize(_ url: URL) -> Int? {
         (try? fileManager.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.intValue

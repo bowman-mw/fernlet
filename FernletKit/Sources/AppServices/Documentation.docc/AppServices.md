@@ -44,11 +44,18 @@ The remaining services are independent of one another. ``NotificationService`` i
 ### Shared recipe reviews
 
 Since 2026-11-30 the share extension no longer writes the queue above. It leaves one record per share
-(a page with what Safari loaded of it, a link, a caption's text, or a photo) in ``SharedRecipeInbox``,
-and the app opens each in the recipe editor for review. Every field is bounded where it is read,
-records expire after a week, and "delete everything" empties the inbox. The queue stays for links the
-app itself defers (a pasted link on a day the on-device model is resting) and for records an older
-build of the extension left behind.
+(a page with what Safari loaded of it, a link, a caption's text, or up to 20 pictures) in
+``SharedRecipeInbox``, and the app opens each in the recipe editor for review. Every field is bounded
+where it is read, records expire after a week, and "delete everything" empties the inbox. The queue
+stays for links the app itself defers (a pasted link on a day the on-device model is resting) and for
+records an older build of the extension left behind.
+
+A share's pictures are files beside its record (`<id>.jpg`, then `<id>-02.jpg` up to `<id>-20.jpg`),
+listed in share order in `photoFileNames`; a record written before several pictures were supported has
+only `photoFileName`, and still reads. ``SharedRecipeInbox/photos(for:)`` opens a picture only under
+the name it would generate itself for that record at that place in the list, so no path from the JSON
+is ever followed, and reads at most 20 pictures and 32 MB for one share. Removing, evicting, purging
+and clearing a record all delete every picture file it could own.
 
 - ``SharedRecipeInbox``
 - ``SharedRecipeInboxRecord``

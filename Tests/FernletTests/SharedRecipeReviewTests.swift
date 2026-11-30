@@ -3,7 +3,8 @@
 //
 // Share a recipe into Fernlet (owner picks 2026-11-30): what a share reads as (the Safari page first,
 // then caption text, a photo, and last a fetched link, with TikTok and Instagram links never fetched),
-// what the editor's opening note says, how a kept link is cleaned, and the inbox's bounds. The page
+// what the editor's opening note says, how a kept link is cleaned, and the inbox's bounds (a share's
+// several pictures in order, an older single-picture record, forged names, eviction and purge). The page
 // fetch and the photo reading are injected, so nothing here touches a network or Vision; AI is off.
 
 import Foundation
@@ -212,19 +213,140 @@ struct SharedRecipeReviewTests {
         try inbox.save(newer, photo: Data([0xFF, 0xD8]))
         #expect(inbox.records().map(\.id) == [older.id, newer.id])
         #expect(inbox.photoData(for: newer) == Data([0xFF, 0xD8]))
+        #expect(inbox.photos(for: newer) == [Data([0xFF, 0xD8])])
         #expect(inbox.photoData(for: older) == nil)
+        #expect(inbox.photos(for: older).isEmpty)
         #expect(inbox.remove(newer.id))
         #expect(inbox.records().map(\.id) == [older.id])
         #expect((try FileManager.default.contentsOfDirectory(atPath: directory.path)).count == 1)
     }
 
-    @Test func aPhotoNameThatIsNotTheRecordsOwnIsNeverRead() throws {
+    /// The names of the files in `directory`, sorted.
+    private static func fileNames(in directory: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+    }
+
+    /// `count` small, distinct stand-ins for reduced pictures.
+    private static func pictures(_ count: Int) -> [Data] {
+        (0..<count).map { Data([0xFF, 0xD8, UInt8($0)]) }
+    }
+
+    @Test func severalPicturesComeBackInShareOrderAndLeaveWithTheirRecord() throws {
         let (inbox, directory) = Self.temporaryInbox()
         defer { try? FileManager.default.removeItem(at: directory) }
+        let record = SharedRecipeInboxRecord(urlString: "https://a.example.com/1")
+        let photos = Self.pictures(9)
+        let saved = try inbox.save(record, photos: photos)
+        let id = record.id.uuidString
+        #expect(saved.photoFileName == id + ".jpg")
+        #expect(saved.photoFileNames?.count == 9)
+        #expect(Array((saved.photoFileNames ?? []).prefix(3)) == [id + ".jpg", id + "-02.jpg", id + "-03.jpg"])
+
+        let read = try #require(inbox.record(id: record.id))
+        #expect(read.photoFileNames == saved.photoFileNames)
+        #expect(inbox.photos(for: read) == photos)
+        #expect(inbox.photoData(for: read) == photos.first, "the single-picture call gives the first")
+        #expect(try Self.fileNames(in: directory).count == 10)
+        #expect(inbox.remove(record.id))
+        #expect(try Self.fileNames(in: directory).isEmpty, "a removed record leaves no picture behind")
+    }
+
+    @Test func aRecordFromBeforeSeveralPicturesStillReadsItsPicture() throws {
+        let (inbox, directory) = Self.temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let id = UUID()
+        // The JSON an earlier build of the extension wrote: one photo name and no list of names.
+        let json = """
+        {"createdAt":"2027-01-15T08:00:00Z","id":"\(id.uuidString)","photoFileName":"\(id.uuidString).jpg","text":"caption"}
+        """
+        try Data(json.utf8).write(to: directory.appendingPathComponent(id.uuidString + ".json"))
+        try Data([0xFF, 0xD8, 0x01]).write(to: directory.appendingPathComponent(id.uuidString + ".jpg"))
+
+        let read = try #require(inbox.record(id: id))
+        #expect(read.photoFileNames == nil)
+        #expect(inbox.photos(for: read) == [Data([0xFF, 0xD8, 0x01])])
+        #expect(inbox.photoData(for: read) == Data([0xFF, 0xD8, 0x01]))
+        #expect(inbox.remove(id))
+        #expect(try Self.fileNames(in: directory).isEmpty)
+    }
+
+    @Test func aPhotoNameThatIsNotTheRecordsOwnIsNeverRead() throws {
+        let parent = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SharedRecipeReviewTests-\(UUID().uuidString)", isDirectory: true)
+        let directory = parent.appendingPathComponent("Inbox", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let inbox = SharedRecipeInbox(directory: directory)
+        let other = try inbox.save(SharedRecipeInboxRecord(text: "someone else's"), photos: Self.pictures(1))
+        try Data("secret".utf8).write(to: parent.appendingPathComponent("secrets.jpg"))
+
+        // The old single name, forged: a path out of the inbox.
         var record = SharedRecipeInboxRecord()
-        record.photoFileName = "../../secrets.jpg"
+        record.photoFileName = "../secrets.jpg"
         try inbox.save(record)
-        #expect(inbox.photoData(for: record) == nil)
+        let read = try #require(inbox.record(id: record.id))
+        #expect(read.photoFileName == "../secrets.jpg", "precondition: the forged name reached the file")
+        #expect(inbox.photoData(for: read) == nil)
+        #expect(inbox.photos(for: read).isEmpty)
+
+        // The list of names, forged among genuine ones: a path, another record's picture, a name
+        // from the wrong place in the list. Only the genuine first and fourth are opened.
+        var listed = SharedRecipeInboxRecord(text: "caption")
+        let id = listed.id.uuidString
+        _ = try inbox.save(listed, photos: Self.pictures(4))
+        listed.photoFileName = "../secrets.jpg"
+        listed.photoFileNames = [id + ".jpg", "../secrets.jpg", other.photoFileName ?? "", id + "-04.jpg", id + "-02.jpg"]
+        try inbox.save(listed)   // no pictures given: the record is written as it is, over the first
+        let listedRead = try #require(inbox.record(id: listed.id))
+        #expect(listedRead.photoFileNames?.count == 5, "precondition: the forged names reached the file")
+        #expect(inbox.photos(for: listedRead) == [Self.pictures(4)[0], Self.pictures(4)[3]])
+    }
+
+    @Test func morePicturesThanTheLimitAreCut() throws {
+        let (inbox, directory) = Self.temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let limit = SharedRecipeInbox.maxPhotos
+        #expect(limit == 20)
+        let record = SharedRecipeInboxRecord()
+        let saved = try inbox.save(record, photos: Self.pictures(limit + 5))
+        #expect(saved.photoFileNames?.count == limit)
+        #expect(try Self.fileNames(in: directory).count == limit + 1)
+
+        // A record that claims more names than the limit is cut when read, and opens no more.
+        var greedy = saved
+        greedy.photoFileNames = (saved.photoFileNames ?? []) + [record.id.uuidString + "-21.jpg"]
+        try Data([0xFF]).write(to: directory.appendingPathComponent(record.id.uuidString + "-21.jpg"))
+        try inbox.save(greedy)
+        let read = try #require(inbox.record(id: record.id))
+        #expect(read.photoFileNames?.count == limit)
+        #expect(inbox.photos(for: read) == Array(Self.pictures(limit + 5).prefix(limit)))
+        #expect(inbox.photos(for: greedy).count == limit, "even a record that was never cut opens no more")
+    }
+
+    @Test func theOldestRecordIsEvictedWithEveryPicture() throws {
+        let (inbox, directory) = Self.temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cap = SharedRecipeInbox.maxRecords
+        var ids: [UUID] = []
+        for index in 0..<cap {
+            let record = SharedRecipeInboxRecord(createdAt: Date(timeIntervalSince1970: 1_800_000_000 + Double(index)))
+            try inbox.save(record, photos: Self.pictures(3))
+            // Eviction goes by the record file's modification date, as in the extension.
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date(timeIntervalSince1970: 1_800_000_000 + Double(index))],
+                ofItemAtPath: directory.appendingPathComponent(record.id.uuidString + ".json").path)
+            ids.append(record.id)
+        }
+        #expect(try Self.fileNames(in: directory).count == cap * 4)
+
+        let newest = SharedRecipeInboxRecord(createdAt: Date(timeIntervalSince1970: 1_800_001_000))
+        try inbox.save(newest, photos: Self.pictures(2))
+        let names = try Self.fileNames(in: directory)
+        let evicted = ids[0].uuidString
+        let leftBehind = names.filter { $0.hasPrefix(evicted) }
+        #expect(leftBehind.isEmpty, "the evicted record left \(leftBehind) behind")
+        #expect(names.count == (cap - 1) * 4 + 3)
+        #expect(inbox.records().map(\.id) == Array(ids.dropFirst()) + [newest.id])
     }
 
     @Test func oldSharesAndStrayFilesArePurgedAndClearEmptiesTheInbox() throws {
@@ -232,14 +354,22 @@ struct SharedRecipeReviewTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let stale = SharedRecipeInboxRecord(createdAt: Date(timeIntervalSinceNow: -8 * 24 * 3600), text: "old")
         let fresh = SharedRecipeInboxRecord(text: "new")
-        try inbox.save(stale)
-        try inbox.save(fresh)
+        try inbox.save(stale, photos: Self.pictures(6))
+        try inbox.save(fresh, photos: Self.pictures(4))
         try Data("junk".utf8).write(to: directory.appendingPathComponent("notes.txt"))
+        // A picture whose record is gone: what a failed removal would leave.
+        try Data([0xFF]).write(to: directory.appendingPathComponent(UUID().uuidString + "-03.jpg"))
+        #expect(try Self.fileNames(in: directory).count == 7 + 5 + 2)
         inbox.purgeExpired()
         #expect(inbox.records().map(\.id) == [fresh.id])
-        #expect((try FileManager.default.contentsOfDirectory(atPath: directory.path)).count == 1)
+        let kept = try Self.fileNames(in: directory)
+        let allAreTheFreshRecords = kept.filter { !$0.hasPrefix(fresh.id.uuidString) }.isEmpty
+        #expect(kept.count == 5 && allAreTheFreshRecords, "the purge left \(kept)")
+        let freshRead = try #require(inbox.record(id: fresh.id))
+        #expect(inbox.photos(for: freshRead) == Self.pictures(4))
         #expect(inbox.clear())
         #expect(inbox.records().isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: directory.path), "clear takes every picture with the inbox")
     }
 
     @Test func aRecordsAddressMustBeAWebAddress() {
