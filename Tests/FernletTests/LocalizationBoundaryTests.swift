@@ -1275,6 +1275,10 @@ struct LocalizationBoundaryTests {
             ],
             "matched against USDA's portion text (\"small box (1.5 oz)\"); a translated word lets a box count as one"
         )
+        #expect(FoodPortionReader.oneDrinkWords == ["shot", "jigger", "glass", "drink", "cocktail"],
+                "matched, in this order, against the portion a drink's source row states for one drink")
+        #expect(FoodPortionReader.oneDrinkContainer == "12 fl oz",
+                "matched against USDA's \"can or bottle (12 fl oz)\"; a 16 fl oz can is not one drink")
         #expect(FoodPortionReader.yieldWords == ["yield", "yields"],
                 "matched against USDA's \"(yield from 1 lb raw meat)\"; a translated word reads a pound's yield as one piece")
         let measure = RecipeHouseholdMeasure(label: "medium", gramsPerUnit: 118)
@@ -1395,6 +1399,9 @@ struct LocalizationBoundaryTests {
         ], "a count word before one of these is part of a food's name: \"three bean salad\" is not three salads")
         #expect(MealAmountText.itemStarters == ["and", "with", "plus"])
         #expect(MealAmountText.leadingArticles == ["a", "an", "the", "some"])
+        #expect(MealAmountText.countedShotsPattern == #"(?<![\w.])(\d+(?:\.\d+)?)\s+shots?\s+of\s+(?=[A-Za-z])"#)
+        #expect(MealAmountText.oneShotPattern == #"(^\s*|\b(?:and|with|plus)\s+|,\s*)(?:an?\s+)?shot\s+of\s+(?=[A-Za-z])"#,
+                "typed English: \"a shot of vodka\" is one vodka")
         #expect(MealAmountText.shortForms.map(\.food) == [
             "peanut butter and jelly sandwich", "peanut butter and jelly sandwich", "macaroni and cheese",
             "orange juice", "peanut butter"

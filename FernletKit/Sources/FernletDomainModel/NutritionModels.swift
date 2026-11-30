@@ -3492,6 +3492,10 @@ extension FoodItem {
             return uniquePortion(in: .volume) != nil
                 && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
         }
+        // One drink is weighed by its calories alone: a can of beer is 360 g, mostly water.
+        if unit == .each, portion == oneDrinkPortion {
+            return conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
+        }
         guard unit == .each, portion.exactRecipeUnit != .each else { return true }
         return (conversion.grams ?? .infinity) <= Self.guessedItemMaxGrams
             && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
@@ -3508,7 +3512,9 @@ extension FoodItem {
         if nameText.contains("flour") {
             return .gram
         }
-        if countPortion(for: .each) != nil {
+        // A drink's one-drink portion does not make "each" the tap default: wine and beer in a
+        // recipe are still measured, so the editor keeps the default it had.
+        if countPortion(for: .each, readingADrink: false) != nil {
             return .each
         }
         if exactPortion(matching: .cup) != nil {
@@ -3582,16 +3588,35 @@ extension FoodItem {
     /// (``FoodPortionReader/eachPortion(in:)``: one medium banana, one clove of garlic, one egg), else
     /// the single portion read as an item ("item 7.6 oz"), and "slice" or "piece" takes the single
     /// portion the tolerant reader reads as it ("slice, thin").
-    fileprivate func countPortion(for unit: RecipeUnit) -> FoodPortion? {
+    ///
+    /// Last, "each" of an alcoholic drink is one drink as its source states it (``oneDrinkPortion``),
+    /// so "2 beers" is two cans. `readingADrink` is false only for the recipe editor's tap default.
+    fileprivate func countPortion(for unit: RecipeUnit, readingADrink: Bool = true) -> FoodPortion? {
         guard unit.isCount else { return nil }
         let stated = portions.filter { $0.exactRecipeUnit == unit && $0.hasValidGramMeasure }
         guard stated.isEmpty else { return stated.count == 1 ? stated[0] : nil }
         // "each" with no named count falls back to the one portion read as an item: McDonald's Big Mac
         // states "item 7.6 oz" (219 g), which is one of it (food search review 2026-11-29, F8; a guessed
         // Big Mac was 100 g).
-        return unit == .each
-            ? FoodPortionReader.eachPortion(in: portions) ?? uniquePortion(matching: unit)
-            : uniquePortion(matching: unit)
+        guard unit == .each else { return uniquePortion(matching: unit) }
+        return FoodPortionReader.eachPortion(in: portions) ?? uniquePortion(matching: unit)
+            ?? (readingADrink ? oneDrinkPortion : nil)
+    }
+
+    /// One drink of this food, as "1 each" of it: the 12 fl oz can a beer states, a spirit's 1.5 fl oz
+    /// shot, a wine's glass, a mixed drink's "drink" (``FoodPortionReader/oneDrinkPortion(in:)``), for
+    /// a food that carries alcohol. Nil for every other food, and for a drink whose source states no
+    /// such portion: no size is invented. The owner's decision of 2026-11-30: a bare "beer" or "vodka"
+    /// logged 100 g, which is neither a can nor a shot.
+    ///
+    /// Stated here as one `each`, weighing what the source portion weighs, so the converter reads it
+    /// like any counted portion; `description` keeps the source's own words ("can or bottle (12 fl oz)").
+    public var oneDrinkPortion: FoodPortion? {
+        guard macros.alcohol > 0, let stated = FoodPortionReader.oneDrinkPortion(in: portions) else { return nil }
+        return FoodPortion(
+            amount: 1, unit: RecipeUnit.each.rawValue, gramWeight: stated.gramWeight,
+            description: stated.description ?? stated.unit
+        )
     }
 
     /// The portion a VOLUME amount converts through (ingredient-search round, F1(b)): the one portion
