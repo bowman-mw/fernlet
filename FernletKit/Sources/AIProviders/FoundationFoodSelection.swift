@@ -72,6 +72,10 @@ public enum FoundationFoodSelectionModel {
         let candidates = payload.candidates
         let fallbackType = payload.fallbackMealType
         guard candidates.isEmpty == false else { return nil }
+        // The longest answer the model may write (food search review 2026-11-29, F6). The schema allows
+        // six items of five picks, about 500 tokens; a generation that ran on to the end of the context
+        // window held Save for 70 s. Past this the call throws and the caller's cascade continues.
+        let maximumResponseTokens = 600
 
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
@@ -87,7 +91,10 @@ public enum FoundationFoodSelectionModel {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: FoundationMealSelection.self)
+                let response = try await session.respond(
+                    to: prompt, generating: FoundationMealSelection.self,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                )
                 let plan = response.content.plan(fallbackDescription: description, fallbackType: fallbackType, candidates: candidates)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -379,6 +386,7 @@ public enum FoundationFoodSelectionModel {
 private struct FoundationMealSelection {
     var mealName: String
     var mealType: String
+    @Guide(description: "One entry for each food the person named", .maximumCount(6))
     var items: [FoundationMealItem]
 
     /// Binds the raw response to real catalog foods: unknown candidate numbers are dropped, units
@@ -443,6 +451,7 @@ private struct FoundationMealSelection {
 @Generable
 private struct FoundationMealItem {
     var name: String
+    @Guide(description: "The candidate foods this item is made of, each candidate at most once", .maximumCount(5))
     var ingredients: [FoundationMealIngredient]
 }
 

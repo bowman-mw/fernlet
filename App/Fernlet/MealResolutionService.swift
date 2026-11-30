@@ -123,7 +123,7 @@ final class MealResolutionService {
         let normal = normalPathAnswer(resolving, naming: description, type: type, candidates: candidates)
         if let normal, normal.isSettled { return normal.resolution }
         if host.settings.aiStatus != .off,
-           let modelled = await modelResolution(description, type: type, candidates: candidates) {
+           let modelled = await budgetedModelResolution(description, type: type, candidates: candidates) {
             return modelled
         }
         if let normal { return normal.resolution }
@@ -247,11 +247,7 @@ final class MealResolutionService {
             if let plan = try await FoundationFoodSelectionModel.resolve(
                 FoodSelectionPayload(mealDescription: description, candidates: candidates, fallbackMealType: type, promptLanguage: .forApp()),
                 gate: gate
-            ), let resolution = builtResolution(
-                from: plan,
-                candidates: candidates,
-                confidence: Self.retrievalGatedConfidence(.high, for: plan, candidates: candidates)
-            ) {
+            ), let resolution = selectionResolution(plan, description: description, candidates: candidates) {
                 return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
             }
         } catch {
@@ -262,6 +258,92 @@ final class MealResolutionService {
             )
         }
         return nil
+    }
+
+    /// The model's selection plan as a resolution, one catalog food kept for each typed food
+    /// (`OnePickPerItem`, food search review 2026-11-29, F5). A plan that lost a pick, or still holds
+    /// more foods than the text names, is `.low`, so the review sheet opens; any other keeps the
+    /// retrieval-gated `.high` the tier always claimed.
+    private func selectionResolution(
+        _ plan: FoodSelectionPlan, description: String, candidates: [FoodSelectionCandidate]
+    ) -> MealResolution? {
+        let checked = Self.onePickPerItem(plan, description: description, candidates: candidates)
+        return builtResolution(
+            from: checked.plan,
+            candidates: candidates,
+            confidence: checked.needsReview ? .low : Self.retrievalGatedConfidence(.high, for: checked.plan, candidates: candidates)
+        )
+    }
+
+    /// `plan` with one pick kept for each typed food, and whether the person should review it.
+    /// Static/pure so a test can hand it a plan no model wrote. A pick bound to no candidate is left
+    /// for `builtResolution` to drop. R2: bounded by the plan's items × their ingredients.
+    static func onePickPerItem(
+        _ plan: FoodSelectionPlan, description: String, candidates: [FoodSelectionCandidate]
+    ) -> (plan: FoodSelectionPlan, needsReview: Bool) {
+        var slots: [(item: Int, ingredient: Int)] = []
+        var picks: [FoodItem] = []
+        for (itemIndex, item) in plan.items.enumerated() {
+            for (ingredientIndex, ingredient) in item.ingredients.enumerated() {
+                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }) else { continue }
+                slots.append((itemIndex, ingredientIndex))
+                picks.append(bound.foodItem)
+            }
+        }
+        let outcome = OnePickPerItem.outcome(for: picks, description: description)
+        guard outcome.isChanged else { return (plan, outcome.needsReview) }
+        let kept = Set(outcome.keptIndexes)
+        var dropped: [Int: Set<Int>] = [:]
+        for (index, slot) in slots.enumerated() where !kept.contains(index) {
+            dropped[slot.item, default: []].insert(slot.ingredient)
+        }
+        var trimmed = plan
+        trimmed.items = plan.items.enumerated().compactMap { itemIndex, item in
+            var item = item
+            item.ingredients = item.ingredients.enumerated()
+                .filter { dropped[itemIndex]?.contains($0.offset) != true }
+                .map(\.element)
+            return item.ingredients.isEmpty ? nil : item
+        }
+        return (trimmed, true)
+    }
+
+    /// How long Save waits for the on-device model before it uses the normal path's answer (food
+    /// search review 2026-11-29, F6, the owner's call of 2026-11-30). Save sat on "Matching" for
+    /// about 70 s on "a coffee and a muffin" while a generation ran to the end of the context window.
+    static let modelBudget: Duration = .seconds(15)
+
+    /// `operation`'s answer, or nil once `budget` has passed. The late operation is cancelled and its
+    /// answer, if one ever comes, is discarded; the caller does not wait for it. Everything here runs
+    /// on the main actor, so the answer never crosses an isolation boundary.
+    static func withinBudget<Answer>(
+        _ budget: Duration, _ operation: @escaping @MainActor () async -> Answer?
+    ) async -> Answer? {
+        let race = BudgetRace<Answer>()
+        let (signals, signal) = AsyncStream<Void>.makeStream()
+        let work = Task { @MainActor in
+            let answer = await operation()
+            race.finish(answer)
+            signal.yield()
+        }
+        let timer = Task { @MainActor in
+            do {
+                try await Task.sleep(for: budget)
+            } catch {
+                return  // Cancelled: the work answered first, and has already signalled.
+            }
+            signal.yield()
+        }
+        // R2: the first signal ends the wait; one always comes, from the work or from the timer.
+        for await _ in signals { break }
+        timer.cancel()
+        guard race.isFinished else {
+            race.isAbandoned = true
+            work.cancel()
+            FernletAuditLog.log("mealResolution.modelTier.timedOut", context: ["seconds": "\(budget.components.seconds)"])
+            return nil
+        }
+        return race.answer
     }
 
     private func wholeDescriptionResolution(_ description: String, type: MealType?) -> MealResolution? {
@@ -702,5 +784,20 @@ final class MealResolutionService {
             unmatchedItems: resolution.unmatchedItems,
             offeredRecipes: resolution.offeredRecipes
         )
+    }
+}
+
+/// The state of one ``MealResolutionService/withinBudget(_:_:)`` race: the operation's answer once it
+/// has one, unless the wait was already abandoned.
+@MainActor
+private final class BudgetRace<Answer> {
+    private(set) var answer: Answer?
+    private(set) var isFinished = false
+    var isAbandoned = false
+
+    func finish(_ answer: Answer?) {
+        guard !isAbandoned else { return }
+        self.answer = answer
+        isFinished = true
     }
 }

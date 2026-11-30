@@ -453,6 +453,21 @@ public nonisolated enum FoodPlainness {
         return reading.level(of: foodItem, nameTokens: tokens, normalizedName: name) >= bareFloor
     }
 
+    /// Whether `name` says every word of the typed food `item` whole, a closed compound counting as
+    /// its word (``compoundSpellings``: a "Cheeseburger" says "burger"). What ``OnePickPerItem`` asks
+    /// to tell two versions of one typed food from two different foods. Stop words in `item` ("a big
+    /// mac") are not asked for. False for an item with no searchable word.
+    /// R2: bounded by the item's words × the name's.
+    public static func saysItem(_ name: String, item: String) -> Bool {
+        let words = FoodItemSearch.searchTokens(in: item)
+        guard !words.isEmpty else { return false }
+        let nameTokens = Set(FoodItemSearch.normalized(name).split(separator: " ").map(String.init))
+        return words.allSatisfy { word in
+            if FoodItemSearch.nameStatesQueryAsWords(name, query: word, stripsStopwords: false) { return true }
+            return FoodItemSearch.matchVariants(for: word).contains { !(compoundSpellings[$0] ?? []).isDisjoint(with: nameTokens) }
+        }
+    }
+
     /// A row's level once its score is known: for a query of two or more words, a row that is the food
     /// (``food``) and matches as a confident phrase (`score` at or above `confidentScore`) ranks with
     /// the NS-clause rows, the weakest of the bare ones, where the base leads the layers. "Broccoli,

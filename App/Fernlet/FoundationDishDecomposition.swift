@@ -62,6 +62,10 @@ enum FoundationDishDecompositionModel {
     /// budget + one-call charge. `nil` (resting / incapable / off) falls through to the cascade's
     /// deterministic tiers, exactly as the old availability guard did.
     static func decompose(_ payload: MealDecompositionPayload, catalog: FoodCatalog, gate: FernletAIGate) async throws -> ResolvedMeal? {
+        // The longest answer the model may write (food search review 2026-11-29, F6): eight components
+        // are about 350 tokens. A generation that ran on to the end of the context window held Save
+        // for 70 s; past this the call throws and the cascade continues.
+        let maximumResponseTokens = 600
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
@@ -74,7 +78,10 @@ enum FoundationDishDecompositionModel {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: FoundationDishDecomposition.self)
+                let response = try await session.respond(
+                    to: prompt, generating: FoundationDishDecomposition.self,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                )
                 let resolved = MealDecompositionResolver.resolve(from: response.content, payload: payload, catalog: catalog)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -115,6 +122,7 @@ struct FoundationDishDecomposition {
     var name: String
     @Guide(description: "Meal type if clear from context, else 'Auto'")
     var mealType: String
+    @Guide(description: "The 2 to 6 primary components", .maximumCount(8))
     var components: [FoundationDishComponent]
     @Guide(description: "Overall confidence the breakdown matches what was eaten: high, medium, or low")
     var overallConfidence: String
@@ -170,11 +178,15 @@ enum MealDecompositionResolver {
 
         // Collapse components that bound to the same catalog item (defends against the model
         // emitting e.g. yolk + white + whole that all resolve to one egg row).
-        let deduped = dedupedByFoodItem(binding.pairs)
+        let bound = dedupedByFoodItem(binding.pairs)
+        // One catalog food per typed food (food search review 2026-11-29, F5): two chains' fries for
+        // "burger with fries" keep the better one, and the meal pauses for review.
+        let single = OnePickPerItem.outcome(for: bound.map(\.1), description: payload.mealDescription)
+        let deduped = single.keptIndexes.map { bound[$0] }
         guard !deduped.isEmpty else { return nil }
         guard passesTotalPlausibility(deduped) else { return nil }
 
-        let confidence = resolutionConfidence(
+        let confidence = single.isChanged ? MealResolutionConfidence.low : resolutionConfidence(
             model: decomposition.overallConfidence,
             minBindScore: binding.minBindScore == Int.max ? 0 : binding.minBindScore,
             droppedComponents: binding.dropped,

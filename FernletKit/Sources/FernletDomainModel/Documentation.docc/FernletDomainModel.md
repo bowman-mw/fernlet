@@ -410,6 +410,8 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``FoodSearchRanking``
 - ``FoodIngredientIdentity``
 - ``FoodPlainness``
+- ``MealAmountText``
+- ``OnePickPerItem``
 - ``FoodSearchHistory``
 - ``FoodBrandLexicon``
 - ``CustomIngredientUpsert``
