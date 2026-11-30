@@ -367,7 +367,8 @@ struct FoodView: View {
             loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
             hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
             showsMealTypeBadge: false,
-            dataAttribution: store.dataAttribution(for: meal)
+            dataAttribution: store.dataAttribution(for: meal),
+            matchedFromOwnFoods: meal.isMatchedFromOwnFoods(store.foodItems)
         )
     }
 
@@ -4573,6 +4574,27 @@ struct FoodProductReviewSheet: View {
     }
 }
 
+nonisolated extension Meal {
+    /// Whether every matched food behind this meal is one of the person's own, which decides the
+    /// meal row's note: "Matched from your foods." or "Matched from the food catalog."
+    ///
+    /// Decided in memory, with no database read per row. A component counts as the person's own
+    /// when its `foodItemId` is among `ownFoods` (the store's food items: typed, scanned, imported,
+    /// AI-resolved or a recipe's food) and that food is not bundled reference data (USDA or the
+    /// Canadian Nutrient File, which the store does not keep). A component with no `foodItemId`
+    /// says nothing either way, so a meal with none reads as the person's own, as it always did.
+    /// One whose food is not in `ownFoods` is a catalog match (or a food deleted since, which
+    /// cannot be told apart here).
+    ///
+    /// - Parameter ownFoods: The person's saved foods, as `FernletStore.foodItems` holds them.
+    func isMatchedFromOwnFoods(_ ownFoods: [FoodItem]) -> Bool {
+        componentSnapshots.allSatisfy { component in
+            guard let foodID = component.foodItemId else { return true }
+            return ownFoods.contains { $0.id == foodID && !$0.source.isBundledReference }
+        }
+    }
+}
+
 /// One logged meal's card on Food (`b1-frame-root`, `b2-food-rest`): the photo thumb in an ink frame,
 /// the name in Fraunces, the note or component breakdown, the macros as coloured tags with a quiet
 /// provenance tag, and the pixel ✕ top right.
@@ -4602,6 +4624,10 @@ private struct MealRow: View {
     /// The licence notice for the foods this meal was logged from ("Data from Open Food Facts (ODbL)"),
     /// already localized by the domain model; nil when none carries one (tracker §2.6).
     var dataAttribution: String? = nil
+    /// Whether every matched food behind this meal is one of the person's own
+    /// (`Meal.isMatchedFromOwnFoods`). False turns the note under the name into "Matched from the
+    /// food catalog."; the default keeps "Matched from your foods."
+    var matchedFromOwnFoods: Bool = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.fernletFramedLook) private var look
 
@@ -4758,8 +4784,10 @@ private struct MealRow: View {
 
     /// The line under the meal name. A component breakdown says where the numbers came from — but
     /// only the food-matching path matched "local foods"; a recipe log and a cooking-mode log both
-    /// carry components too and used to claim the same thing. Without one, the stored note is drawn,
-    /// a note Fernlet wrote in the person's language (``StoredFoodNote``).
+    /// carry components too and used to claim the same thing. A match is "your foods" only when
+    /// every matched food is the person's own (``matchedFromOwnFoods``); one from the bundled
+    /// catalog, never saved, reads "the food catalog". Without a breakdown, the stored note is
+    /// drawn, a note Fernlet wrote in the person's language (``StoredFoodNote``).
     private var displayNote: Text {
         guard breakdownText != nil else {
             return Text(verbatim: StoredFoodNote.displayedMealNote(meal.note))
@@ -4768,6 +4796,9 @@ private struct MealRow: View {
         case .recipe, .mealDefinition:
             return Text("From your recipe.")
         case .manual:
+            guard matchedFromOwnFoods else {
+                return Text("Matched from the food catalog.")
+            }
             return Text("Matched from your foods.")
         }
     }

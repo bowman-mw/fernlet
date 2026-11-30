@@ -30221,6 +30221,22 @@
         }
       }
     },
+    "Matched from the food catalog." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con el catálogo de alimentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con el catálogo de alimentos."
+          }
+        }
+      }
+    },
     "Matched from your foods." : {
       "localizations" : {
         "es" : {

@@ -365,7 +365,8 @@ struct MealBuilder {
 /// `FernletStore` and the demo seed in the app, and `DiaryStore`, `SavedRecipeService` and
 /// `MealParser` in FernletKit. The two notes that carry a component list ("Matched locally from food
 /// selection: …", "Corrected components: …") are never drawn as stored: a row with components draws
-/// its breakdown and a "From your recipe" / "Matched from your foods" line instead.
+/// its breakdown and a "From your recipe" / "Matched from your foods" / "Matched from the food
+/// catalog" line instead.
 ///
 /// Display only: what this returns is never persisted, exported, matched or put in a prompt. Pinned
 /// by `LocalizationBoundaryTests.frozenStoredFoodNotes`.

@@ -55,6 +55,24 @@ struct MealDataAttributionTests {
         #expect(unattributed.attributionLines { sources[$0] }.isEmpty)
     }
 
+    // MARK: - Whose foods a meal was matched from
+
+    /// The meal row's note reads "Matched from your foods." only when every matched food is one of
+    /// the person's own; one catalog food (not among theirs, or bundled reference data) makes it
+    /// "Matched from the food catalog.". A component with no food says nothing either way.
+    @Test func aMealIsMatchedFromOwnFoodsOnlyWhenEveryMatchedFoodIsThePersons() {
+        let mine = Self.food("Granola", source: .manual)
+        let scanned = Self.food("Clif", source: .openFoodFacts)
+        let catalog = Self.food("USDA", source: .usda)
+        let own = [mine, scanned]
+
+        #expect(Self.meal(componentFoodIDs: [mine.id, scanned.id, nil]).isMatchedFromOwnFoods(own))
+        #expect(Self.meal(componentFoodIDs: [nil]).isMatchedFromOwnFoods(own))
+        #expect(!Self.meal(componentFoodIDs: [mine.id, catalog.id]).isMatchedFromOwnFoods(own))
+        // A bundled reference row never counts as the person's own, even held among their foods.
+        #expect(!Self.meal(componentFoodIDs: [catalog.id]).isMatchedFromOwnFoods(own + [catalog]))
+    }
+
     // MARK: - The store
 
     /// A meal logged from a scanned Open Food Facts product resolves to the line through the store;
@@ -98,6 +116,8 @@ struct MealDataAttributionTests {
         #expect(food.contains("dataAttribution: store.dataAttribution(for: meal)"),
                 "FoodView's MealRow no longer receives the meal's licence attribution")
         #expect(food.contains("Text(verbatim: dataAttribution)"), "MealRow no longer draws its attribution")
+        #expect(food.contains("matchedFromOwnFoods: meal.isMatchedFromOwnFoods(store.foodItems)"),
+                "FoodView's MealRow no longer learns whether the meal's matched foods are the person's own")
         let journal = try RepoRoot.source("App/Fernlet/JournalView.swift")
         #expect(journal.contains("if let attribution = store.dataAttribution(for: meal)"),
                 "the day detail's meal list no longer draws the meal's licence attribution")
