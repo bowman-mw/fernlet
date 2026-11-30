@@ -36757,6 +36757,23 @@
         }
       }
     },
+    "Passcode set" : {
+      "comment" : "Onboarding lock step: the first card once a passcode exists (the person set one and came Back).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        }
+      }
+    },
     "Passport" : {
       "comment" : "Sprout's passport: Back on a page pushed from page 1",
       "localizations" : {
@@ -60274,6 +60291,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servidor de tu propio proveedor"
+          }
+        }
+      }
+    },
+    "Your passcode is ready. You can change it any time in Settings." : {
+      "comment" : "Onboarding lock step: subtitle of the Passcode set card.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Configuración."
           }
         }
       }

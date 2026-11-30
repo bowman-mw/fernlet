@@ -795,6 +795,19 @@ private struct DuressPINEntrySheet: View {
         }
         .tint(Color.moss)
         .fernletSheet()
+        .onChange(of: lockService.isUnlocked(for: .appLockSettings)) { _, unlocked in
+            if !unlocked { restartAtVerify() }
+        }
+    }
+
+    /// Back to the passcode step with every secret cleared, when Settings → App lock is no longer
+    /// unlocked (``AppLockSheetPolicy/mayCommit(pageUnlocked:)``). A no-op on that first step, where
+    /// a mistype re-locks the page and its own error must stay on screen.
+    private func restartAtVerify() {
+        guard step != .verify else { return }
+        clearSecrets()
+        errorMessage = nil
+        step = .verify
     }
 
     /// The heading for the step in progress.
@@ -948,6 +961,10 @@ private struct DuressPINEntrySheet: View {
         // R3 (bounded task fan-out): one commit in flight at a time. A second Continue before the
         // first `await` returns would call `configureDuress` — and `onFinish`/`dismiss` — twice.
         guard !isSubmitting else { return }
+        guard AppLockSheetPolicy.mayCommit(pageUnlocked: lockService.isUnlocked(for: .appLockSettings)) else {
+            restartAtVerify()
+            return
+        }
         isSubmitting = true
         let pin = entry
         let passcode = current

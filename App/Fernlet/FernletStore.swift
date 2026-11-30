@@ -250,6 +250,15 @@ final class FernletStore {
             soloCamera.setDecoy(duressSessionActive)
             // Road trip photos (PR 3): a decoy reads, writes and shows none.
             roadTripPhotos.setDecoy(duressSessionActive)
+            // Journal, Worry box and progress photos (state-map gaps 1-3, 2026-11-30): the decoy's
+            // own entries live in memory and go when it ends; neither side keeps the other's. Only on
+            // a real edge: the flag is re-mirrored on every lock-state change, and a re-lock inside
+            // one decoy must not drop what that decoy wrote.
+            if oldValue != duressSessionActive {
+                decoyJournal = DecoyJournal()
+                decoyProgressPhotos = DecoyProgressPhotos()
+            }
+            worryBoxDecoyHook?(duressSessionActive)
             // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
             if worldWalk.isRecording {
                 worldWalk.cancel()
@@ -257,6 +266,14 @@ final class FernletStore {
             }
         }
     }
+    /// The duress decoy's journal: entries written while ``duressSessionActive`` is set, in memory
+    /// only, emptied on both edges of the decoy. Written only through `FernletStore+DecoyJournal`;
+    /// surfaces read it through ``visibleJournals(of:)`` and its siblings, never directly.
+    var decoyJournal = DecoyJournal()
+    /// The duress decoy's progress photos, in memory only and emptied on both edges of the decoy,
+    /// like ``decoyJournal``. Written only through ``addProgressPhoto(data:capturedAt:)`` and its
+    /// siblings while ``duressSessionActive`` is set.
+    var decoyProgressPhotos = DecoyProgressPhotos()
     /// One-shot request to show the "Turn on Nearby Friends?" prompt (set when the user keeps
     /// their FIRST friend and presence was never offered before). Observable, memory-only —
     /// the persistent never-re-prompt marker is `settings.hasPromptedForPresence`.
@@ -950,6 +967,9 @@ final class FernletStore {
     /// promises "Worry Box notes" are gone.
     @ObservationIgnored var worriesLetGoProvider: (() -> Int)?
     @ObservationIgnored var worryBoxResetHook: (() -> Bool)?
+    /// Tells the Worry box (`WorryBoxService.setDecoy(_:)`) when a duress decoy opens or closes;
+    /// called from ``duressSessionActive``'s `didSet`. Wired in `ContentView` beside the reset hook.
+    @ObservationIgnored var worryBoxDecoyHook: ((Bool) -> Void)?
 
     /// Scrub seam for the cycle-visibility gate. Same shape as `worryBoxResetHook`: the
     /// `PeriodTrackerStore` is `ContentView` state, not owned here, but hiding must drop its resident
@@ -1260,8 +1280,9 @@ final class FernletStore {
         let body = day.healthContext?.body
         let activity = day.healthContext?.activity
         return FernletScoring.compute(
-            journalTag: day.journals.last?.tag,
-            journalIsCheckInOnly: FernletScoring.isCheckInOnly(day.journals),
+            // The seam, not `day.journals`: in a duress decoy the score reads the decoy's own mood.
+            journalTag: todayJournals.last?.tag,
+            journalIsCheckInOnly: FernletScoring.isCheckInOnly(todayJournals),
             mealCount: day.meals.count,
             workoutCount: day.workouts.count,
             sleepQuality: day.sleep?.quality,
@@ -3124,6 +3145,8 @@ final class FernletStore {
     /// the result in view state and refreshes after a mutation, like `loadDays`), so there is no observed
     /// copy of these body-photo records held in app state.
     ///
+    /// In a duress decoy, the decoy's own photos (``decoyProgressPhotos``), in memory only.
+    ///
     /// **The decoy's photo half.** Progress photos are sealed under `PrivateMediaKeyStore`'s OWN key,
     /// not the lock's content key, so the keyless decoy does not hide them by construction the way it
     /// hides journal and Worry Box rows — and a duress unlock entered on the photo strip's own gate
@@ -3133,26 +3156,26 @@ final class FernletStore {
     /// Read-only and in-memory: not one byte is deleted or re-sealed, so the real passcode brings the
     /// whole strip straight back.
     func progressPhotoRecords() -> [ProgressPhotoRecord] {
-        guard !duressSessionActive else { return [] }
+        guard !duressSessionActive else { return decoyProgressPhotos.records }
         return progressPhotoStore.records()
     }
 
     /// The sealed bytes for one progress photo — the decrypt seam, so it carries the same duress gate
     /// as `progressPhotoRecords()` rather than trusting every caller to have filtered first.
     func progressPhotoData(for id: UUID) -> Data? {
-        guard !duressSessionActive else { return nil }
+        guard !duressSessionActive else { return decoyProgressPhotos.imageData(for: id) }
         return progressPhotoStore.imageData(for: id)
     }
 
     func updateProgressPhotoCaption(id: UUID, caption: String?) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.updateCaption(id: id, caption: caption) }
         progressPhotoStore.updateCaption(id: id, caption: caption)
     }
 
     /// Edits a progress photo's capture date (the manual editor in the detail view). Backs onto the same
     /// fail-closed sealed-index rewrite as the caption edit.
     func updateProgressPhotoCapturedAt(id: UUID, date: Date) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.updateCapturedAt(id: id, date: date) }
         progressPhotoStore.updateCapturedAt(id: id, date: date)
     }
 
@@ -3161,15 +3184,19 @@ final class FernletStore {
     /// forces. A 48 MP pick would otherwise materialise a ~190 MB bitmap and risk jetsam on the iPhone-11
     /// floor. `capturedAt` carries the photo's real (best-effort recovered) date so imports aren't pinned
     /// to "now". Returns the stored record, or nil when the bytes can't be sealed (fail-closed).
+    ///
+    /// In a duress decoy the photo joins the decoy's own strip in memory and nothing reaches disk
+    /// (state-map gap 3, owner's pick 2026-11-30).
     func addProgressPhoto(data: Data, capturedAt: Date) -> ProgressPhotoRecord? {
-        progressPhotoStore.add(data, capturedAt: capturedAt)
+        guard !duressSessionActive else { return decoyProgressPhotos.add(data, capturedAt: capturedAt) }
+        return progressPhotoStore.add(data, capturedAt: capturedAt)
     }
 
     /// Deletes one progress photo. Inert during a duress session for the decoy's reversibility
     /// invariant: the strip renders empty there, so any delete reaching this far is somebody acting
     /// on photos they cannot see — and the decoy must destroy nothing.
     func deleteProgressPhoto(id: UUID) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.delete(id: id) }
         progressPhotoStore.delete(id: id)
     }
 
@@ -3178,6 +3205,10 @@ final class FernletStore {
     /// encoded/sealed). JPEG-encodes at source quality; the store downscales + re-encodes on the way in.
     func addProgressPhoto(_ image: UIImage, caption: String? = nil) -> ProgressPhotoRecord? {
         guard let data = image.jpegData(compressionQuality: 0.9) else { return nil }
+        // The decoy keeps its shot in memory only, as the data path above does.
+        guard !duressSessionActive else {
+            return decoyProgressPhotos.add(data, caption: caption, capturedAt: Date())
+        }
         return progressPhotoStore.add(data, caption: caption, capturedAt: Date())
     }
     #endif
@@ -3778,6 +3809,8 @@ final class FernletStore {
     /// Empty-text entries are never sealed (see `JournalSealingCoordinator.seal`), so a check-in
     /// works even while the private lock is closed.
     func logQuickMood(_ tag: FeelingTag) {
+        // The decoy persists nothing (state-map gap 1): its check-in lives in the decoy journal.
+        guard !duressSessionActive else { return logDecoyQuickMood(tag) }
         if let last = day.journals.last, last.isQuickMood, last.text.isEmpty {
             guard last.tag != tag else { return }
             var updated = last
@@ -3858,8 +3891,11 @@ final class FernletStore {
         diary.loadDay(for: dateKey)
     }
 
+    /// The day for `dateKey` with its sealed journal text opened where the journal is open. In a
+    /// duress decoy the journals are the decoy's own (``journalMasked(_:)``) and nothing is opened.
     func loadDayWithDecryptedJournals(for dateKey: String) -> FernletDay {
-        journalSealingCoordinator.hydratingDecryptedJournals(into: loadDay(for: dateKey), dateKey: dateKey)
+        guard !duressSessionActive else { return journalMasked(loadDay(for: dateKey)) }
+        return journalSealingCoordinator.hydratingDecryptedJournals(into: loadDay(for: dateKey), dateKey: dateKey)
     }
 
     /// Whether the given day (by `yyyy-MM-dd` key) is flagged sick.
@@ -4698,6 +4734,8 @@ final class FernletStore {
     /// characters, so a tag-only mood check-in never mints a memory even though it flows through here.
     private func appendJournalEntry(_ entry: JournalEntry, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // The decoy persists nothing (state-map gap 1): no seal, no day row, no memory.
+        guard !duressSessionActive else { return appendDecoyJournalEntry(entry, date: date) }
         journalSealingCoordinator.seal(entry, dayKey: date)
         // R7: the narrative is already sealed above. If the past-day row write fails, the sealed
         // text exists with no journal skeleton pointing at it — log rather than lose it silently.
@@ -4777,6 +4815,8 @@ final class FernletStore {
 
     func updateJournal(_ entry: JournalEntry, text: String, tag: FeelingTag, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // A decoy edit reaches only the decoy's own entries — never a re-seal over the real one.
+        guard !duressSessionActive else { return updateDecoyJournal(entry, text: text, tag: tag, date: date) }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         var updatedEntry = entry
@@ -4814,6 +4854,8 @@ final class FernletStore {
 
     func deleteJournal(_ entry: JournalEntry, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // A decoy delete reaches only the decoy's own entries; the decoy deletes nothing real.
+        guard !duressSessionActive else { return deleteDecoyJournal(entry, date: date) }
         journalSealingCoordinator.deleteSealed(id: entry.id)
         batchSnapshotPersistence {
             if !diary.mutateDay(date: date, { $0.journals.removeAll { $0.id == entry.id } }) {
