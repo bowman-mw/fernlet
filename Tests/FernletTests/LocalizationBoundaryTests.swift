@@ -1414,7 +1414,7 @@ struct LocalizationBoundaryTests {
     /// 2026-11-29, F15): the ones set aside when two names are compared, and the ones that mean a
     /// serving. Typed-text matching inputs; the language packs add their own joiners.
     @Test func frozenSavedRecipeWords() {
-        #expect(SavedRecipeMatch.ignoredWords == ["and", "with", "or", "plus", "a", "an", "the", "some", "of"])
+        #expect(SavedRecipeMatch.ignoredWords == ["and", "n", "with", "or", "plus", "a", "an", "the", "some", "of"])
         #expect(SavedRecipeMatch.servingWords == [
             "serving", "servings", "portion", "portions", "helping", "helpings", "bowl", "bowls", "plate", "plates"
         ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")
