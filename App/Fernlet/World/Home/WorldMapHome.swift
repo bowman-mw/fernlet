@@ -436,7 +436,9 @@ struct WorldMapHome: View {
                 WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, onEnd: endWalk)
             }
             if let notice {
-                WorldMapNotice(kind: notice, rideLabel: store.worldLocation.rides.driveLabel, onUsePrecise: openSettings)
+                // A decoy never shows the real session's label (owner, 2026-11-30).
+                WorldMapNotice(kind: notice, rideLabel: store.duressSessionActive ? nil : store.worldLocation.rides.driveLabel,
+                               onUsePrecise: openSettings)
                     .frame(maxWidth: .infinity)
             }
             // The airport banner sits over this column's top: the layover plate waits until it has gone.

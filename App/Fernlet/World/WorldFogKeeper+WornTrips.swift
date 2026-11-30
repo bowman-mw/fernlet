@@ -145,6 +145,9 @@ extension WorldFogKeeper {
         }
         if !rideRestored { restoreRide() }
         if onDrive { rideSawDrive = true }
+        // The drive's label (owner, 2026-11-30) holds for the ride once said; only the person's own tap takes it back
+        // (``labelRide(_:)``), so a ride restored after a relaunch keeps its label while the new launch's drive has none.
+        if onDrive, let label = fix.rideLabel { rideLabel = label }
         noteRide(fix)
     }
 

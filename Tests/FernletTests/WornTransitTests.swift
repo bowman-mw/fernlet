@@ -620,4 +620,42 @@ struct WornTransitTests {
         let cleared = try #require(try vault.read(.wornTripRide))
         #expect(WornRideCheckpointCodec.decode(cleared, limit: 10_000)?.label == nil)
     }
+
+    /// Each drive reading carries the drive's label, so a ride the keeper starts again mid-drive (a gap past the trip
+    /// gap, a tunnel) is the train too, never guessed or asked about (the review's split, 2026-11-30).
+    @Test func aLabelCarriedByTheReadingsSurvivesAGap() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let keeper = try Self.keeper(vault, ground: Self.railGround)
+        for (part, offset) in [(0, 0.0), (1, 1_800.0)] {
+            for (index, east) in stride(from: 0.0, through: 5_000, by: 50).enumerated() {
+                var fix = WorldFix(point: Self.here.offset(east: east + Double(part) * 5_050, north: 0), accuracy: 8,
+                                   at: Self.now.addingTimeInterval(offset + Double(index) * 2), isPrecise: true, speed: 25)
+                fix.rideLabel = .train
+                keeper.handle(fix, thinLine: true)
+            }
+        }
+        keeper.handle(WorldFix(point: Self.here.offset(east: 10_200, north: 0), accuracy: 8,
+                               at: Self.now.addingTimeInterval(4_000), isPrecise: true))
+        await keeper.settleTrips()
+        #expect(keeper.wornTrips.count == 2, "the half-hour gap split the ride in two")
+        #expect(keeper.wornTrips.allSatisfy { $0.kind == .rail && $0.confirmed && $0.markedTrain })
+        #expect(keeper.transitQuestion == nil)
+    }
+
+    /// A relaunch mid-ride: the new keeper resumes the checkpointed ride with its label even though the new launch's
+    /// readings carry none, and says it (``WorldFogKeeper/rideLabel``) for the drive to take back.
+    @Test func aRelaunchKeepsTheCheckpointedLabel() async throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let first = try Self.keeper(vault, ground: Self.railGround)
+        for (index, east) in stride(from: 0.0, through: 3_000, by: 50).enumerated() {
+            first.handle(WorldFix(point: Self.here.offset(east: east, north: 0), accuracy: 8,
+                                  at: Self.now.addingTimeInterval(Double(index) * 2), isPrecise: true, speed: 25), thinLine: true)
+        }
+        first.labelRide(.boat)
+        let second = try Self.keeper(vault, ground: Self.railGround, clock: Self.now.addingTimeInterval(200))
+        await Self.rideTrain(second, minutes: 2.5, metres: 6_000)
+        #expect(second.wornTrips.map(\.kind) == [.ferry] && second.wornTrips.allSatisfy(\.confirmed))
+    }
 }

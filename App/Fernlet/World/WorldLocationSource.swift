@@ -35,6 +35,10 @@ nonisolated struct WorldFix: Equatable, Sendable {
     /// Whether the reading is inside an airport's grounds, not flying (the flight gate's current airport): there only
     /// walking lifts the fog (owner 2026-11-02, decided 2026-11-13), so the plane train clears no concourse.
     var atAirport = false
+    /// What the person said the drive under way is on the blue button (owner, 2026-11-30); nil for a car, unsaid, or
+    /// on foot. Each drive reading carries it, so a ride the fog keeper starts again mid-drive (a long gap, an airport
+    /// station) keeps it.
+    var rideLabel: WornRideLabel? = nil
     /// The reading's altitude above sea level and its accuracy, in metres; nil when CoreLocation gave none (the
     /// flight gate tells a climb-out from a train leaving an airport's station by it).
     var altitude: Double? = nil
@@ -1106,6 +1110,7 @@ final class WorldLocationSource: NSObject {
         stamped.carLinked = cars.isLinked
         stamped.atLandedAirport = flights.layoverAirport != nil
         stamped.atAirport = flights.currentAirport != nil
+        stamped.rideLabel = rides.driveLabel
         latest = stamped
         onFix?(stamped)
         lookForHop(stamped)
