@@ -7012,7 +7012,7 @@ struct RecipeBookSheet: View {
             if !allProducts.isEmpty {
                 importedProductsCard(allProducts)
             }
-            if allManual.isEmpty && allSaved.isEmpty && allProducts.isEmpty && !searchText.isEmpty {
+            if allManual.isEmpty && allSaved.isEmpty && allProducts.isEmpty && !searchQuery.isEmpty {
                 emptySearchState
             }
         }
@@ -7275,24 +7275,34 @@ struct RecipeBookSheet: View {
             .frame(maxWidth: .infinity)
     }
 
+    /// What the search field holds with the spaces around it dropped: the keyboard adds a space
+    /// after an autocompleted word, and "vegetables " must still find "Roasted vegetables". The
+    /// three filters below and the "nothing matches" check all read this one query.
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var filteredManualRecipes: [RecipeDefinition] {
         let sorted = store.recipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     private var filteredSavedRecipes: [RecipeDefinition] {
         let sorted = store.savedRecipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     private var filteredWebImportedProducts: [FoodItem] {
         let sorted = store.webImportedFoodItems.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
         return sorted.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText)
-                || $0.brandSource?.localizedCaseInsensitiveContains(searchText) == true
+            $0.name.localizedCaseInsensitiveContains(query)
+                || $0.brandSource?.localizedCaseInsensitiveContains(query) == true
         }
     }
 }
