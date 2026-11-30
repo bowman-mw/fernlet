@@ -67,6 +67,7 @@ extension ExerciseHowToCatalog {
             hamstringSliderCurl,
             singleLegHipThrust,
             tibialisRaise,
+            squishTheBug,
         ]
     }
 
@@ -1341,6 +1342,30 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Tibialis raise: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.tibialisRaise.easier", defaultValue: "Stand with your heels closer to the wall.",
                            bundle: .module, comment: "Tibialis raise: an easier version, as a short instruction")
+        )
+    }
+
+    static var squishTheBug: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Squish the bug", keyStem: "squishTheBug",
+            displayName: String(localized: "exercise.squishTheBug.name", defaultValue: "Squish the bug",
+                                bundle: .module, comment: "Exercise name shown on screen (cable machine exercise)"),
+            cues: [
+                String(localized: "exercise.squishTheBug.cue1", defaultValue: "Set the cable low, stand side-on, and hold it in one hand.",
+                       bundle: .module, comment: "Squish the bug: how-to cue 1 of 5, a short imperative step"),
+                String(localized: "exercise.squishTheBug.cue2", defaultValue: "Take a long stride: opposite foot forward, back heel up.",
+                       bundle: .module, comment: "Squish the bug: how-to cue 2 of 5, a short imperative step"),
+                String(localized: "exercise.squishTheBug.cue3", defaultValue: "Hinge over the front leg as the back foot pivots inward.",
+                       bundle: .module, comment: "Squish the bug: how-to cue 3 of 5, a short imperative step"),
+                String(localized: "exercise.squishTheBug.cue4", defaultValue: "Drive through the front glute to turn back and stand tall.",
+                       bundle: .module, comment: "Squish the bug: how-to cue 4 of 5, a short imperative step"),
+                String(localized: "exercise.squishTheBug.cue5", defaultValue: "Finish the set, then switch sides.",
+                       bundle: .module, comment: "Squish the bug: how-to cue 5 of 5, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.squishTheBug.mistake", defaultValue: "Pulling with the arm or twisting the lower back instead of turning from the front hip.",
+                            bundle: .module, comment: "Squish the bug: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.squishTheBug.easier", defaultValue: "Use a lighter weight and a shallower hinge.",
+                           bundle: .module, comment: "Squish the bug: an easier version, as a short instruction")
         )
     }
 }

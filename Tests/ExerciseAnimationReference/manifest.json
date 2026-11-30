@@ -12,8 +12,8 @@
     "ASSET_PROVENANCE.md": "af9b992048e534bd665561536456b791b9a024a475bbb719d844f82e84a46d90",
     "CLAUDE_HANDOFF.md": "53e182ce803ac685265b261c778176e888e1c27389c2634ca5cc5c67dc0f954e",
     "README.md": "d5dfc77649455c7dbdfa4078468a66e2e9930eb1b9825474aa6438c4cb015c40",
-    "Resources/FernletAnimations/motion-engine.js": "4ec2b740d1c7e45caa495323de74aea61b9a81ee029bbc7cdf27b868854536a0",
-    "Resources/FernletAnimations/movements.js": "b2fd1d6b79653cf796d6640751f94f8b9b78b148d26060ddeb53f77824761279",
+    "Resources/FernletAnimations/motion-engine.js": "e9d9b70edff45a689c14b95cee7c9e437afc4156eadbf8ae949423fd9dfee113",
+    "Resources/FernletAnimations/movements.js": "1e104d71da93b4865839042c61d7de61a1baac6e035086deb046e01fafabdd6d",
     "Resources/FernletAnimations/movements.json": "7aeb15bed63f5fbe5bdee1ae3cbddfd64ecd5d4e4664da56b3394259345f1619",
     "Resources/FernletAnimations/player.css": "3a5b23031e05c29fe14be22798627270ca394bb1c9f436cda9b1d57155c5be28",
     "Resources/FernletAnimations/player.html": "5f7692568af0e4b3d4ce54d3fa5f4f24fe2f3c80ba3643741b7167921f59a72f",
@@ -228,6 +228,8 @@
     "Stills/female/exercise-206.png": "800ca5281557fcfd9093a45838f02eb1d9a7a5887d1e47910cba678faf58d736",
     "Stills/female/exercise-207.png": "e984d1a50e9c3bc4323cb816a999501aaa4c06a688281933c1476a6a2ae5fee7",
     "Stills/female/exercise-208.png": "1089e6397776f065dede282a3996514e7c41b2000b37ff9588f0cd9c686cad67",
+    "Stills/female/exercise-209.png": "31aa13b6dac4ef9f2c8b1f188bbc0bed6a3b4c0d9386c7797ef39fa487435445",
+    "Stills/female/exercise-210.png": "5d289499aa4c85454e2d4b2c1dd18853c3c87f0b00f500c2d605cb3b78383648",
     "Stills/index.json": "eaacaf2420d9e9b8b947577421d2cca3462b4d4f51a615947eb1bb8de100092c",
     "Stills/male/exercise-001.png": "d95c2ef81f58c73a19c6cd46d009e96583e958d04017e7b2436ecf7028b31a1a",
     "Stills/male/exercise-002.png": "d82f4445f411870e3524373934489a23de88f6d30d21be4db758dd4654645cf7",
@@ -437,6 +439,8 @@
     "Stills/male/exercise-206.png": "b4aed849393a60ad7bf5aff7d94fb587a5773ac7c04467de404f5f9cab9b4cb5",
     "Stills/male/exercise-207.png": "e53571c1d65b05edd84c8a1af0cf90b578dab549cdef2f34451ca40af45a5a98",
     "Stills/male/exercise-208.png": "ba3d455aa354afa3eb56360f017dd7b0665ddecb99ce71ed2aa13899a0d14d61",
+    "Stills/male/exercise-209.png": "ea6ec2716f7d2b9e5adb62a5711ee294d6162138fb1cf57d10e4dc8b4f7aa422",
+    "Stills/male/exercise-210.png": "d5f1a889ff389b73a0b6cdb13ec2a73f617709e8c9937e9a31fba3245c11f0ea",
     "Swift/ExerciseAnimationExample.swift": "096b917e2d45f98e7d55b31a06368b20f0d0942fcd9d5c88ad003f59e119dffc",
     "Swift/FernletAnimationView.swift": "4c033bd3f1df1368d011b515396defb1fbebdccd477646d3b55b26b5c6574d7a",
     "approval-status.json": "68886015cdc56ef5a7d66e5f15fa53b6f5078e134ad8c0de7fb86792d107b5fd",
@@ -453,9 +457,9 @@
   },
   "localAdditions": {
     "date": "2026-11-13",
-    "ids": "exercise-200 to exercise-208",
+    "ids": "exercise-200 to exercise-210",
     "approved": false,
-    "note": "Nine catalog additions appended to movements.js, each reusing an approved motion and borrowing its source exercise's number (the engine picks a pose variant by number); stills rendered by renderer.js and PNG-encoded in this repository, not by the package tools. movements.js and the new stills are hashed here; everything else is the r12 package. Owner review owed.",
+    "note": "Nine catalog additions appended to movements.js, each reusing an approved motion and borrowing its source exercise's number (the engine picks a pose variant by number); stills rendered by renderer.js and PNG-encoded in this repository, not by the package tools. movements.js and the new stills are hashed here; everything else is the r12 package. Owner review owed. 2026-11-29: two more with motions of their own, not borrowed: exercise-209 Rotary torso machine and exercise-210 Squish the bug, drawn by a Round 13 block appended to motion-engine.js (registered in R7D_MODELS under their own numbers) from the owner's reference videos; their stills rendered by renderer.js at progress 0.5. motion-engine.js is hashed here for that. Owner review owed.",
     "borrowed": {
       "Trap-bar deadlift": "Deadlift",
       "Sumo deadlift": "Deadlift",
@@ -466,6 +470,10 @@
       "Sled push": "Wall push-up",
       "Sled pull": "Easy walk",
       "90/90 hip switch": "Pigeon stretch"
+    },
+    "ownMotions": {
+      "Rotary torso machine": "r13Torso",
+      "Squish the bug": "r13Squish"
     }
   }
 }

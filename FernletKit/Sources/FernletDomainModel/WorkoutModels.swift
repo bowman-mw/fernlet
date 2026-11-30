@@ -1645,6 +1645,9 @@ public nonisolated enum WorkoutExerciseCatalog {
         "Knee push-up": ["modified push-up"],
         "Dumbbell overhead triceps extension": ["overhead dumbbell triceps extension"],
         "Trap-bar deadlift": ["hex bar deadlift", "hex-bar deadlift", "trap bar deadlift"],
+        // 2026-11-29, the owner's picks.
+        "Rotary torso machine": ["rotary torso", "torso rotation", "oblique machine"],
+        "Squish the bug": ["bug squish", "squash the bug"],
     ]
 
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the

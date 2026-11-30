@@ -80,9 +80,9 @@ and skip or swap any that would teach the wrong form (with its paired illustrati
 
 A swapped item needs its new ID in `ExerciseDemonstrations.json` too.
 
-## IDs still owed (2026-11-13 additions)
+## IDs still owed (2026-11-13 and 2026-11-29 additions)
 
-These nine exercises joined the catalog on 2026-11-13 without Gym Visual IDs: gymvisual.com refused
+These exercises joined the catalog on 2026-11-13 and 2026-11-29 without Gym Visual IDs: gymvisual.com refused
 automated reads, and no ID was guessed. They draw the placeholder until mapped. To map one, open
 its item on gymvisual.com, read the "Reference" ID of the male and female GIFs and illustrations,
 add the entry to `ExerciseDemonstrations.json`, and remove the name from
@@ -99,3 +99,5 @@ add the entry to `ExerciseDemonstrations.json`, and remove the name from
 | Sled push | a sled or prowler push |
 | Sled pull | a backward sled drag, or a sled pull |
 | 90/90 hip switch | a seated 90/90 hip switch or 90/90 stretch |
+| Rotary torso machine | a kneeling rotary torso machine: the knee pad swivels while the chest stays square to two tall handles (added 2026-11-29) |
+| Squish the bug | a standing one-arm cable glute move, hinging over the front leg as the back foot pivots (added 2026-11-29) |

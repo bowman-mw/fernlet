@@ -62,6 +62,7 @@ struct WorkoutLocationGearTests {
         "Pec deck": .pecDeck, "Reverse pec deck": .pecDeck, "Seated row machine": .seatedRowMachine,
         "Smith machine squat": .smithMachine,
         "Hip abduction machine": .hipAbductionAdduction, "Hip adduction machine": .hipAbductionAdduction,
+        "Rotary torso machine": .rotaryTorso,
     ]
 
     // MARK: - The catalog names each exercise's gear
@@ -115,6 +116,8 @@ struct WorkoutLocationGearTests {
         // still needs the plates and a barbell space), and with them only the trap-bar deadlift.
         #expect(Self.added(by: [.sled]) == ["Sled push", "Sled pull"])
         #expect(Self.added(by: [.trapBar]).isEmpty)
+        // The 2026-11-29 piece adds its one exercise.
+        #expect(Self.added(by: [.rotaryTorso]) == ["Rotary torso machine"])
         #expect(Self.added(by: [.barbell, .weightPlates, .trapBar]).subtracting(Self.added(by: [.barbell, .weightPlates])) == ["Trap-bar deadlift"])
     }
 
