@@ -529,6 +529,14 @@ after an edit, and the making order of sub-recipe steps. The editor offers recip
 (``RecipeAmountUnit``, ``RecipeYield``), and is saved in servings either way. Multipart recipes are
 converted once into separate recipes with derived ids (``RecipePartsMigration``), keeping their numbers.
 
+A step's method, time and heat (owner 2026-11-30) are read from its own words, English and Spanish,
+in code by ``RecipeStepReader``: ``RecipeStepReader/read(_:carriedOven:)`` for one step,
+``RecipeStepReader/filled(_:)`` for a recipe's steps (a "Preheat" temperature carried to a later bake,
+only missing tags filled), ``RecipeStepReader/reread(_:previousText:preceding:)`` after the person
+retypes a step (a tag they changed is kept), and ``RecipeStepReader/mention(of:in:)`` for what a step
+does to an ingredient it names (off the heat, flamed, sealed, heated time) — the cooked-alcohol rule's
+input. The words are never changed.
+
 - ``RecipeDefinition``
 - ``RecipeIngredient``
 - ``RecipeFood``
@@ -541,6 +549,7 @@ converted once into separate recipes with derived ids (``RecipePartsMigration``)
 - ``RecipePartsMigration``
 - ``RecipeStep``
 - ``RecipeStepSanitizer``
+- ``RecipeStepReader``
 - ``RecipeComponent``
 - ``ResolvedRecipeComponent``
 - ``RecipeComponentLimits``
