@@ -141,12 +141,17 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// is one item (``servingIsAnItem(_:)``) — never USDA's 100 g reference amount (fix round 1,
         /// u3-L-U3-4: "1 bay leaf" counted 100 g of the spice, 404 kcal, and "6 strawberries" 600 g).
         case bareCount
+        /// A bottle ("1 bottle red wine", "2 bottles of beer"): weighed only by the bottle the bound
+        /// row itself states (`FoodPortionReader.bottleGrams(in:)`), and left out on a row that
+        /// states none. No `RecipeUnit` is tried: a bottle is not one.
+        case bottle
     }
 
     /// The leading amount.
     let quantity: Double
     /// The `RecipeUnit` token the unit binds: its own for a stated unit, "each" for a count word,
-    /// "serving" for a bare count.
+    /// "serving" for a bare count. A bottle's is ``RecipeWebImporter/bottleUnit``, which is no
+    /// `RecipeUnit`.
     let unit: String
     /// The cleaned food name the catalog is searched for.
     let name: String
@@ -161,6 +166,7 @@ nonisolated struct ParsedIngredientLine: Equatable {
         case .countWord: [RecipeUnit.each.rawValue]
         case .bareCount: Self.servingIsAnItem(row)
             ? [RecipeUnit.each.rawValue, RecipeUnit.serving.rawValue] : [RecipeUnit.each.rawValue]
+        case .bottle: []
         }
     }
 
@@ -1116,6 +1122,13 @@ public enum RecipeWebImporter {
         guard let match = catalog.results(for: line.name, limit: 1, context: .machineGenerated).first else {
             return nil
         }
+        if line.unitReading == .bottle {
+            // The row's own bottle, in grams; a row that states none leaves the line out.
+            guard let grams = bottleGrams(of: line, on: match),
+                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
+                    .servingConversion(using: match) else { return nil }
+            return (conversion.scaledMacros(for: match), false)
+        }
         let units = line.candidateUnits(on: match)
         for unit in units {
             let ingredient = RecipeIngredient(foodItemId: match.id, quantity: line.quantity, unit: unit)
@@ -1131,6 +1144,15 @@ public enum RecipeWebImporter {
             return (conversion.scaledMacros(for: match), true)
         }
         return nil
+    }
+
+    /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when
+    /// the row states none (`FoodPortionReader.bottleGrams(in:)`) or the product is not a usable
+    /// amount.
+    nonisolated static func bottleGrams(of line: ParsedIngredientLine, on row: FoodItem) -> Double? {
+        guard line.unitReading == .bottle, let perBottle = FoodPortionReader.bottleGrams(in: row.portions) else { return nil }
+        let grams = line.quantity * perBottle
+        return grams.isFinite && grams > 0 ? grams : nil
     }
 
     // MARK: - Ingredient parsing
@@ -1151,6 +1173,7 @@ public enum RecipeWebImporter {
     nonisolated static func unitAlternatives(languages: InputLanguages = .current) -> [String] {
         let words = Set(RecipeUnit.spellings(languages: languages).keys)
             .union(countWords)
+            .union(bottleWords)
             .union(languages.packs.flatMap(\.countWords))
         return words
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
@@ -1175,6 +1198,15 @@ public enum RecipeWebImporter {
         "clove", "cloves", "extra large", "extra small", "large", "medium", "small", "whole"
     ]
 
+    /// The words that read a line's amount as bottles ("1 bottle red wine", "2 bottles beer"). FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleWords: Set<String> = ["bottle", "bottles"]
+
+    /// The unit token a bottle line carries (``ParsedIngredientLine/unit``): a word the line parser
+    /// reads back as a bottle, so a line recomposed from its parts ("1 bottle red wine") reads the
+    /// same. Not a `RecipeUnit`.
+    nonisolated static let bottleUnit = "bottle"
+
     /// Parses "2 cups all-purpose flour" → (quantity: 2.0, unit: "cup", name: "all-purpose flour").
     /// Internal (not private) only so `RecipeImportIngredientLineTests` can pin its answers; the
     /// estimator reads ``parseIngredientLine(_:)``, which also says how the unit was read.
@@ -1186,12 +1218,14 @@ public enum RecipeWebImporter {
     /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first), an optional unit from
     /// ``unitAlternatives`` that must END there (whitespace, a comma, the line's end, or a period then
     /// one of those — "2 tbsp. butter"), then the food name, cleaned. nil when there is no leading
-    /// amount, no name, or a unit word the reader matched but cannot use.
+    /// amount, no name, or a unit word the reader matched but cannot use. A bottle that states its
+    /// size is read first, as that volume (``sizedBottleLine(_:languages:)``).
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
         let s = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
         let units = unitAlternatives(languages: languages).joined(separator: "|")
+        if let sized = sizedBottleLine(s, languages: languages) { return sized }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
@@ -1212,7 +1246,54 @@ public enum RecipeWebImporter {
         guard name.count >= 3 else { return nil }
 
         guard let (unit, reading) = resolveUnit(unitStr, languages: languages) else { return nil }
+        if reading == .bottle, let first = name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
+            // "1 bottle gourd" is one gourd, not a bottle of anything.
+            return ParsedIngredientLine(
+                quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + name, unitReading: .bareCount)
+        }
         return ParsedIngredientLine(quantity: quantity, unit: unit, name: name, unitReading: reading)
+    }
+
+    /// Foods whose own name opens with "bottle": the word before one is part of the name. FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleNamedFoods: Set<String> = ["gourd", "gourds"]
+
+    /// The volume a bottle's size note may state, and the unit it means there: "1 (750 ml) bottle red
+    /// wine", "2 (12-ounce) bottles beer". An ounce on a bottle is a fluid ounce. FROZEN English
+    /// matching inputs, compared lowercased.
+    nonisolated static let bottleSizeUnits: [String: RecipeUnit] = [
+        "ml": .milliliter, "milliliter": .milliliter, "milliliters": .milliliter,
+        "l": .liter, "liter": .liter, "liters": .liter,
+        "oz": .fluidOunce, "ounce": .fluidOunce, "ounces": .fluidOunce, "fl oz": .fluidOunce
+    ]
+
+    /// A bottle line that states its own size, read as that volume: "1 (750 ml) bottle dry red wine"
+    /// is 750 ml of red wine and "2 bottles (12 oz) beer" 24 fl oz of beer, as a stated unit. The
+    /// line's own size is used before any bottle a catalog row states, so a half bottle is not
+    /// counted as a whole one. Nil for every other line, a bottle with no size note included. `s` is
+    /// the line with its fractions folded. R2: one anchored match over a line the caller capped.
+    nonisolated static func sizedBottleLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        let sizeUnits = bottleSizeUnits.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+            .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
+            .joined(separator: "|")
+        let note = #"\(\s*(\d+(?:\.\d+)?)\s*-?\s*("# + sizeUnits + #")\.?\s*\)"#
+        let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:"# + note + #"\s*bottles?|bottles?\s*"# + note
+            + #")(?=[\s,]|$)[\s,]*(.+)$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
+              match.numberOfRanges >= 7 else { return nil }
+        let text = { (group: Int) -> String? in
+            match.range(at: group).location == NSNotFound ? nil : Range(match.range(at: group), in: s).map { String(s[$0]) }
+        }
+        guard let count = text(1).flatMap(parseQuantity),
+              let size = (text(2) ?? text(4)).flatMap(Double.init),
+              let word = text(3) ?? text(5),
+              let unit = bottleSizeUnits[word.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")],
+              let rest = text(6) else { return nil }
+        let name = cleanFoodName(rest, languages: languages)
+        let quantity = count * size
+        guard name.count >= 3, quantity.isFinite, quantity > 0 else { return nil }
+        return ParsedIngredientLine(quantity: quantity, unit: unit.rawValue, name: name, unitReading: .stated)
     }
 
     /// `text` with each ``vulgarFractions`` character folded to ASCII — "1½" and "1 ½" both read
@@ -1264,8 +1345,8 @@ public enum RecipeWebImporter {
 
     /// The unit token a parsed unit word binds, and how it was read: a `RecipeUnit` spelling in
     /// `languages` (after collapsing inner whitespace) is stated; a count word (``countWords`` or an
-    /// active pack's) binds "each" as a count; no word at all is a bare count ("1 lemon"), tried as
-    /// "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
+    /// active pack's) binds "each" as a count; a bottle (``bottleWords``) is a bottle; no word at all
+    /// is a bare count ("1 lemon"), tried as "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
     /// — such a line is left out and counted, never read as a bare count (fix round 1, u3-L-U3-3).
     nonisolated private static func resolveUnit(
         _ unitString: String, languages: InputLanguages
@@ -1277,6 +1358,7 @@ public enum RecipeWebImporter {
         if countWords.contains(word) || languages.packs.contains(where: { $0.countWords.contains(folded) }) {
             return (RecipeUnit.each.rawValue, .countWord)
         }
+        if bottleWords.contains(word) { return (bottleUnit, .bottle) }
         return nil
     }
 
