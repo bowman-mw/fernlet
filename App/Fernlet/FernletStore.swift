@@ -7350,13 +7350,13 @@ final class FernletStore {
         // Fernlet before the wipe would otherwise import itself back into the emptied store — and the
         // extension can refill this file while the app is backgrounded, so the drain has to find it
         // empty rather than the app remembering not to drain.
-        if !sharedRecipeImportQueue.clear() {
-            outcome.incompleteStores.append("shared recipe inbox")
-        }
         // The same for shares waiting for their recipe review (2026-11-30): a page, caption or photo
-        // shared before the wipe must not open a review, or save a recipe, after it.
-        if !sharedRecipeInbox.clear() {
-            outcome.incompleteStores.append("shared recipe reviews")
+        // shared before the wipe must not open a review, or save a recipe, after it. Both halves are
+        // attempted, and either failing is reported under the one name the person is shown.
+        let queueCleared = sharedRecipeImportQueue.clear()
+        let reviewsCleared = sharedRecipeInbox.clear()
+        if !(queueCleared && reviewsCleared) {
+            outcome.incompleteStores.append("shared recipe inbox")
         }
         // A Messages card only puts its validated packet in this separate App Group inbox until the
         // containing app presents its review. Leaving either queue behind would resurrect a recipe

@@ -7,6 +7,7 @@
 // fetch and the photo reading are injected, so nothing here touches a network or Vision; AI is off.
 
 import Foundation
+import SwiftUI
 import Testing
 import AIContext
 import AppServices
@@ -161,6 +162,17 @@ struct SharedRecipeReviewTests {
         #expect(cleaned("https://www.instagram.com/reel/Cabc/?igsh=MWx5") == "https://www.instagram.com/reel/Cabc/")
         #expect(cleaned("https://a.example.com/r?id=7&utm_medium=social&fbclid=x") == "https://a.example.com/r?id=7")
         #expect(cleaned("https://a.example.com/r?page=2#top") == "https://a.example.com/r?page=2")
+    }
+
+    @Test func theKeptLinkIsATappableLinkInTheRecipesNotes() throws {
+        let notes = "Great with lemon.\nhttps://www.tiktok.com/@cook/video/123\nMail me at cook@example.com"
+        let links = RecipeNotesLinks.webLinks(in: notes)
+        #expect(links.map(\.url.absoluteString) == ["https://www.tiktok.com/@cook/video/123"])
+        let drawn = RecipeNotesLinks.linked(notes, linkColor: .green)
+        #expect(String(drawn.characters) == notes, "the notes' text is unchanged")
+        let linkedRuns = drawn.runs.filter { $0.link != nil }
+        #expect(linkedRuns.count == 1)
+        #expect(RecipeNotesLinks.webLinks(in: "No address here.").isEmpty)
     }
 
     // MARK: - The editor's opening note
