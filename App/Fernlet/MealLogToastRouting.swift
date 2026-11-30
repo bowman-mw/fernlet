@@ -91,6 +91,18 @@ struct MealLogReporter {
             report(meals, dayKey, landedWithCaveat)
         }
     }
+
+    /// This reporter, with a report for "today" (`nil`) passed on as a report for `dayKey`.
+    ///
+    /// Log meal opened for another day (Journal's Edit day) logs every meal to that day while its own
+    /// reporting calls still say "today"; this names the real day once, outermost, so every `first`
+    /// beneath it, and the host, hear where the meals went. A `nil` `dayKey` is this reporter as it is.
+    func loggedTo(_ dayKey: String?) -> MealLogReporter {
+        guard let dayKey else { return self }
+        return MealLogReporter { meals, reportedDay, landedWithCaveat in
+            report(meals, reportedDay ?? dayKey, landedWithCaveat)
+        }
+    }
 }
 
 /// The meal a cooking cover logged, held until the cover has finished leaving.

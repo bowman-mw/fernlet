@@ -324,7 +324,9 @@ private final class PlayedLog {
         // Round 7 (bodybuilding `bb-free`): the sheet reports through `logReporter`, which is its
         // `onLogged` with the Free meal tag sealed first (`onLogged.first { … }`), or `onLogged` itself.
         let reporter = try #require(region(food, from: "private var logReporter: MealLogReporter {", to: "\n    }\n"))
-        #expect(reporter.contains("else { return onLogged }") && reporter.contains("return onLogged.first {"),
+        // Log meal for another day (Journal's Edit day) wraps either one in `onDay(…)`, which names the
+        // day and files the meals at their slots' times there; for today it hands the reporter back.
+        #expect(reporter.contains("else { return onDay(onLogged) }") && reporter.contains("return onDay(onLogged.first {"),
                 "the meal sheet's logReporter no longer hands every log to onLogged")
         for index in closes where index > 0 {
             let reported = lines[index - 1].contains("onLogged(") || lines[index - 1].contains("logReporter(")
@@ -345,12 +347,10 @@ private final class PlayedLog {
 
     /// Logging calls that deliberately raise no meal toast, each with the reason. Adding to this list
     /// is a product decision, not a way to make the census pass.
-    private static let exemptions: [String: String] = [
-        // The day editor (DayDetailView's "Edit day") saves a whole day at once: a journal entry, a
-        // meal, a workout, water, sleep and care, usually for a past day, on one Save. None of those
-        // fields confirms itself today; a confirmation for the whole save is a separate design.
-        "JournalView.swift": "store.addMeal(from: mealTrimmed, date: dateKey)"
-    ]
+    ///
+    /// Empty since 2026-11-30: Journal's Edit day used to save a typed meal line with the rest of the
+    /// day and was exempt; it now opens Log meal for the day, which reports like every other path.
+    private static let exemptions: [String: String] = [:]
 
     /// Every meal-logging call in the app hands what it logged to the toast within a few lines, or
     /// returns it from a recipe detail's `onCookLog` (whose cover hands it on; pinned above). A

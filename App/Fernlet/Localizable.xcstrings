@@ -3497,6 +3497,22 @@
         }
       }
     },
+    "%lld meals added to this day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld comidas añadidas a este día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld comidas agregadas a este día."
+          }
+        }
+      }
+    },
     "%lld meals logged" : {
       "localizations" : {
         "es" : {
@@ -6949,6 +6965,22 @@
         }
       }
     },
+    "Add %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %@"
+          }
+        }
+      }
+    },
     "Add %@ to today" : {
       "localizations" : {
         "es" : {
@@ -7107,6 +7139,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar una serie descendente"
+          }
+        }
+      }
+    },
+    "Add a few words to save this feeling." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade unas palabras para guardar este ánimo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega unas palabras para guardar este ánimo."
           }
         }
       }
@@ -14456,6 +14504,22 @@
         }
       }
     },
+    "Couldn't remove this" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido quitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo quitar"
+          }
+        }
+      }
+    },
     "Couldn't save this code to iCloud, so it doesn't open your backups yet. Check that you're signed in and online, then tap Done again. If you made a code before, that one still works." : {
       "localizations" : {
         "es" : {
@@ -15589,6 +15653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendario de días"
+          }
+        }
+      }
+    },
+    "Day saved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
           }
         }
       }
@@ -26745,6 +26825,22 @@
         }
       }
     },
+    "It's still on this day. Try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este día. Vuelve a intentarlo dentro de un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este día. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
     "Item color" : {
       "localizations" : {
         "es" : {
@@ -30359,6 +30455,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comida"
+          }
+        }
+      }
+    },
+    "Meal added to this day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida añadida a este día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida agregada a este día."
           }
         }
       }
@@ -37501,6 +37613,22 @@
         }
       }
     },
+    "Pick a meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una comida"
+          }
+        }
+      }
+    },
     "Pick a starter name and color. You can change these later." : {
       "localizations" : {
         "es" : {
@@ -37610,6 +37738,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retoma tu última sesión"
+          }
+        }
+      }
+    },
+    "Pick which meal this was, so it's filed at the right time that day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué comida fue, para guardarla a la hora correcta de ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué comida fue, para guardarla a la hora correcta de ese día."
           }
         }
       }
@@ -56928,6 +57072,7 @@
       }
     },
     "Workout name (optional)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -57003,6 +57148,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importación de plan de entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout removed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha quitado el entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitó el entrenamiento."
           }
         }
       }

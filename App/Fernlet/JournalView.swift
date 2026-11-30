@@ -1880,14 +1880,17 @@ struct DayMicronutrientRow: View {
 
 // MARK: - Day Edit Sheet
 
-/// The catch-up editor for a whole (usually past) day: add a journal entry, a meal, a workout,
+/// The catch-up editor for a whole (usually past) day: add a journal entry, meals and workouts,
 /// and set water, sleep, and personal-care completion in one pass.
 ///
-/// Opened from ``DayDetailView``'s "Edit day" button. Water and care are always written on save;
-/// sleep only when it existed or the user actually entered something; journal/meal/workout only
-/// when non-empty — all through the corresponding ``FernletStore`` dated mutation methods, so a
-/// past day's journal text still flows through the sealing path. Backfilled workouts are pinned to noon
-/// of the target day. Shares the ``JournalContinuationDetector`` long-entry banner. Chrome is the
+/// Opened from ``DayDetailView``'s "Edit day" button. Meals and workouts go through the full Log meal
+/// and Log workout sheets (``MealSheet``, ``WorkoutSheet``) opened for this day (owner, 2026-11-30):
+/// Check this meal, barcode, exercises set by set and the rest, each logged on that sheet's own Save
+/// and listed here with a Remove (a workout for a past day is stamped noon there, as Log workout does).
+/// Water and care are always written on this sheet's Save; sleep only when it existed or the user
+/// actually entered something; a journal entry only when non-empty — all through the corresponding
+/// ``FernletStore`` dated mutation methods, so a past day's journal text still flows through the
+/// sealing path. Shares the ``JournalContinuationDetector`` long-entry banner. Chrome is the
 /// 2026-08-21 template: the draft-guard header carries Cancel and the dated title; Save commits
 /// bottom-right.
 struct DayEditSheet: View {
@@ -1895,6 +1898,8 @@ struct DayEditSheet: View {
     @Environment(\.openURL) private var openURL
     /// The user's term of address, which the Quiet and Tired chips agree with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
+    /// Stacks the slot buttons in one column at accessibility sizes.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var store: FernletStore
     var dateKey: String
     let initialDay: FernletDay
@@ -1905,13 +1910,17 @@ struct DayEditSheet: View {
     @State private var journalTag: FeelingTag?
     @State private var promptedReasons: Set<JournalPromptReason> = []
     @State private var journalPromptNotification: JournalPromptNotification?
-    @State private var mealDescription = ""
-    @State private var workoutName = ""
-    @State private var workoutType: WorkoutType = .mixed
-    @State private var workoutIntensity: WorkoutIntensity = .moderate
-    /// Whether the user actually picked a workout type or intensity. The name field is optional, so
-    /// this is what tells a deliberate "I did a mixed workout" apart from an untouched section.
-    @State private var workoutTouched = false
+    /// The day's meals as they stand now, reloaded when a sheet over this one closes.
+    @State private var dayMeals: [Meal]
+    /// The day's workouts as they stand now, reloaded when a sheet over this one closes or a row
+    /// edits or removes its workout.
+    @State private var dayWorkouts: [Workout]
+    /// The sheet open over this one (Log meal for a slot, Adjust meal, Log workout), if any.
+    @State private var openFlow: DayEditFlow?
+    /// The meal ✕'s confirmation, as on Food.
+    @State private var pendingMealRemoval: DestructiveConfirmation?
+    /// A remove whose past-day write failed (R7): the meal is still there, and an alert says so.
+    @State private var removeFailed = false
     @State private var bottleCount: Int
     /// Nil when the day has no sleep entry and the user hasn't chosen one — an unselected row means
     /// "no change", never "Ok".
@@ -1942,6 +1951,8 @@ struct DayEditSheet: View {
         self.store = store
         self.dateKey = dateKey
         self.initialDay = initialDay
+        _dayMeals = State(initialValue: initialDay.meals)
+        _dayWorkouts = State(initialValue: initialDay.workouts)
         _bottleCount = State(initialValue: initialDay.bottleCount)
         _sleepQuality = State(initialValue: initialDay.sleep?.quality)
         _sleepHoursText = State(initialValue: Self.hoursText(initialDay.sleep?.hours))
@@ -1956,13 +1967,16 @@ struct DayEditSheet: View {
         return hours.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(hours)) : String(hours)
     }
 
-    /// Whether this catch-up sheet holds anything a swipe-down would throw away.
+    /// Whether this catch-up sheet holds anything a swipe-down would throw away (a chosen feeling
+    /// counts, words or not).
     private var isDirty: Bool {
+        journalTag != nil || savesSomething
+    }
+
+    /// Whether Save writes anything to the day: ``isDirty`` less a feeling with no words, which the
+    /// journal keeps no entry for. Save confirms only this.
+    private var savesSomething: Bool {
         !journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || journalTag != nil
-            || !mealDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || !workoutName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || workoutTouched
             || bottleCount != initialDay.bottleCount
             || sleepQuality != initialDay.sleep?.quality
             || sleepHoursText != Self.hoursText(initialDay.sleep?.hours)
@@ -1990,6 +2004,15 @@ struct DayEditSheet: View {
         // Also at the sheet root, as `RecipeSheet` does: the guard's swipe-dismiss block is a
         // preference of the page inside the stack.
         .interactiveDismissDisabled(isDirty)
+        .sheet(item: $openFlow, onDismiss: reloadLogged) { flow in
+            flowSheet(flow)
+        }
+        .destructiveConfirmation($pendingMealRemoval)
+        .alert("Couldn't remove this", isPresented: $removeFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("It's still on this day. Try again in a moment.")
+        }
     }
 
     private var editorPage: some View {
@@ -1997,8 +2020,8 @@ struct DayEditSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     journalField
-                    mealField
-                    workoutField
+                    mealsField
+                    workoutsField
                     waterField
                     sleepField
                     personalCareField
@@ -2007,10 +2030,7 @@ struct DayEditSheet: View {
                 .padding(.bottom, 10)
             }
 
-            SheetSaveBar(label: "Save") {
-                saveAll()
-                dismiss()
-            }
+            SheetSaveBar(label: "Save") { saveTapped() }
         }
         .fernletSheetStyle()
         .overlay(alignment: .top) {
@@ -2044,6 +2064,15 @@ struct DayEditSheet: View {
                     }
                 }
                 SheetTextEditor(text: limitedJournalText, placeholder: "Add a note about this day…", minHeight: 100)
+                // A feeling alone saved nothing, silently (the journal keeps no entry without words, as
+                // the Journal sheet's disabled Save says). Now it says so where the words go.
+                if journalTag != nil, journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text("Add a few words to save this feeling.")
+                        .font(FernletFramedFont.field)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                        .accessibilityIdentifier("dayEdit.feelingNeedsWords")
+                }
                 Text("\(journalText.count)/800")
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.dim)
@@ -2052,40 +2081,119 @@ struct DayEditSheet: View {
         }
     }
 
-    /// The single free-text meal line added to the edited day.
-    private var mealField: some View {
-        SheetField("Add a meal") {
-            TextField("What did you eat?", text: $mealDescription, prompt: .fieldPrompt("What did you eat?"))
-                .submitLabel(.done)
-                .sheetTextInput()
+    /// The sheet a flow opens over this one, for this day.
+    @ViewBuilder private func flowSheet(_ flow: DayEditFlow) -> some View {
+        switch flow {
+        case .logMeal(let slot):
+            MealSheet(store: store, onLogged: mealReporter,
+                      seed: MealSheetSeed(description: "", mealType: slot), dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+        case .adjustMeal(let meal):
+            MealCorrectionSheet(store: store, meal: meal, dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.mealCorrection", detents: [.large])
+        case .logWorkout:
+            // Log workout announces itself as it closes ("Workout logged.").
+            WorkoutSheet(store: store, dateKey: dateKey)
+                .fernletSheetChrome(anchor: "sheet.workout", detents: [.large])
         }
     }
 
-    /// Optional workout name plus the type and intensity menus.
-    ///
-    /// The name really is optional now: picking a type or intensity is enough to log the workout,
-    /// and the type's own label stands in for the name.
-    private var workoutField: some View {
-        SheetField("Add a workout") {
-            VStack(spacing: 8) {
-                TextField("Workout name (optional)", text: $workoutName, prompt: .fieldPrompt("Workout name (optional)"))
-                    .submitLabel(.done)
-                    .sheetTextInput()
-                // World (b3-day-edit): the type and intensity as framed dropdowns.
-                HStack(spacing: 8) {
-                    FernletDropdown("Workout type", selection: touchedBinding($workoutType), options: WorkoutType.allCases,
-                                    showsLabel: false, fullWidth: true) { Text(verbatim: $0.displayName) }
-                    FernletDropdown("Intensity", selection: touchedBinding($workoutIntensity), options: WorkoutIntensity.allCases,
-                                    showsLabel: false, fullWidth: true) { Text(verbatim: $0.displayWord.localizedCapitalized) }
+    /// The day's meals as Food draws them (``DayEditMealCard``: tap to Adjust, ✕ to remove), then one
+    /// button per slot, each opening Log meal for this day with that slot picked (owner, 2026-11-30:
+    /// a day's meals logged one quick log each, never all filed under one slot).
+    private var mealsField: some View {
+        SheetField("Meals") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(dayMeals.prefix(Self.maxListedRows)) { meal in
+                    DayEditMealCard(store: store, meal: meal,
+                                    onDelete: { confirmRemoveMeal(meal) },
+                                    onCorrect: { openFlow = .adjustMeal(meal) })
+                }
+                Text("Add a meal")
+                    .font(FernletFramedFont.field)
+                    .foregroundStyle(WorldPalette.dim)
+                    .padding(.top, dayMeals.isEmpty ? 0 : 6)
+                LazyVGrid(columns: Self.slotColumns(for: dynamicTypeSize), spacing: 8) {
+                    ForEach(Self.slotButtons, id: \.self) { slot in
+                        Button { openFlow = .logMeal(slot) } label: {
+                            Text(verbatim: slot.displayName).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .accessibilityLabel(Text("Add \(slot.displayName)"))
+                        .accessibilityInputLabels([Text(verbatim: slot.displayName), Text("Add \(slot.displayName)")])
+                        .accessibilityIdentifier("dayEdit.addMeal.\(slot.rawValue)")
+                    }
                 }
             }
         }
     }
 
-    /// A dropdown's binding that also marks the workout as touched, so choosing a type or intensity
-    /// alone still logs the workout (what the two menus did).
-    private func touchedBinding<Value>(_ binding: Binding<Value>) -> Binding<Value> {
-        Binding(get: { binding.wrappedValue }, set: { binding.wrappedValue = $0; workoutTouched = true })
+    /// The four slot buttons; Pre- and Post-workout stay on Log meal's own meal type menu.
+    private static let slotButtons: [MealType] = [.breakfast, .lunch, .dinner, .snack]
+
+    /// Two columns, or one at accessibility sizes so "Breakfast" never truncates.
+    private static func slotColumns(for size: DynamicTypeSize) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 1 : 2)
+    }
+
+    /// Bounds the listed rows (Power of 10 rule 2); a day holds far fewer meals or workouts.
+    private static let maxListedRows = 40
+
+    /// Log meal's reporter here: the meals it logged land with the toast's one haptic (`caveat` when
+    /// the photo couldn't be kept) and are spoken. The app's toast overlays the tab pages, under this
+    /// sheet, so its Undo would never be seen; the new meal's ✕ is right here instead.
+    private var mealReporter: MealLogReporter {
+        MealLogReporter { meals, _, landedWithCaveat in
+            FernletFeedback.system.play(landedWithCaveat ? .caveat : .done)
+            Task { @MainActor in
+                await TaskConfirmation.mealAddedToDay(count: meals.count).announceAfterSheetCloses()
+            }
+        }
+    }
+
+    /// Re-reads the day's meals and workouts.
+    private func reloadLogged() {
+        let day = store.loadDay(for: dateKey)
+        dayMeals = day.meals
+        dayWorkouts = day.workouts
+    }
+
+    /// The meal ✕: the same confirmation Food asks, then the removal from this day.
+    private func confirmRemoveMeal(_ meal: Meal) {
+        pendingMealRemoval = DestructiveConfirmation(
+            title: "Remove this meal?",
+            message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
+            confirmLabel: "Remove",
+            auditEvent: "meal.deleteConfirmed",
+            perform: { removeMeal(meal) }
+        )
+    }
+
+    /// Removes a meal from this day (Food's ✕ for today, the toast Undo's day-aware path otherwise).
+    private func removeMeal(_ meal: Meal) {
+        guard store.deleteMeal(meal, loggedTo: dateKey) else {
+            removeFailed = true
+            return
+        }
+        reloadLogged()
+        TaskConfirmation.mealUndone(count: 1).announce()
+    }
+
+    /// The day's workouts as Move's day page draws them (``WorkoutRow``: Edit, and Remove with its
+    /// confirmation), then "Add a workout", which opens Log workout for this day.
+    private var workoutsField: some View {
+        SheetField("Workouts") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(dayWorkouts.prefix(Self.maxListedRows)) { workout in
+                    WorkoutRow(store: store, workout: workout, date: dateKey, onChanged: reloadLogged)
+                }
+                Button { openFlow = .logWorkout } label: {
+                    Text("Add a workout").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionPillButtonStyle(.secondary))
+                .accessibilityIdentifier("dayEdit.addWorkout")
+            }
+        }
     }
 
     /// The water-bottle stepper (0…30). World (b3-day-edit): "Water" in a framed card, the bottles on
@@ -2097,10 +2205,21 @@ struct DayEditSheet: View {
                     .font(FernletFramedFont.rowTitleBold)
                     .foregroundStyle(WorldPalette.bark)
                 Spacer(minLength: 8)
-                FernletStepper("Bottles: \(bottleCount)", value: $bottleCount, in: 0...30, step: 1,
+                FernletStepper("Bottles: \(bottleCount)", value: steppedBottleCount, in: 0...WaterSheet.maximumBottles, step: 1,
                                display: Text("Bottles: \(bottleCount)"))
             }
         }
+    }
+
+    /// The bottle count, felt as the Water sheet's steps are: a `tick` per bottle, `limit` at 0 or the cap.
+    private var steppedBottleCount: Binding<Int> {
+        Binding(
+            get: { bottleCount },
+            set: { newCount in
+                bottleCount = newCount
+                FernletFeedback.system.play(WaterSheet.stepEvent(after: newCount))
+            }
+        )
     }
 
     /// Sleep quality chips, the hours field, and the optional sleep note.
@@ -2112,6 +2231,14 @@ struct DayEditSheet: View {
                         Button(option.label) { FernletFeedback.system.select(option, in: &sleepQuality) }
                             .buttonStyle(ChipButtonStyle(selected: sleepQuality == option))
                     }
+                }
+                // The chosen quality's line, as the Sleep sheet shows it (none until one is chosen).
+                if let sleepQuality {
+                    Text(sleepQuality.description)
+                        .font(FernletFramedFont.field)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 HStack(spacing: 12) {
                     TextField("Hours (e.g. 7.5)", text: $sleepHoursText, prompt: .fieldPrompt("Hours (e.g. 7.5)"))
@@ -2148,11 +2275,15 @@ struct DayEditSheet: View {
         }
     }
 
+    /// Checks a care task off or back on, felt as the Home care card's are (B11): `logged` for a
+    /// check-off, `tick` for taking one back.
     private func togglePersonalCareTask(_ task: PersonalCareTask) {
         if completedPersonalCareTaskIDs.contains(task.id) {
             completedPersonalCareTaskIDs.remove(task.id)
+            FernletFeedback.system.play(.tick)
         } else {
             completedPersonalCareTaskIDs.insert(task.id)
+            FernletFeedback.system.play(.logged)
         }
     }
 
@@ -2220,6 +2351,18 @@ struct DayEditSheet: View {
         return parsed
     }
 
+    /// Save: writes the day, closes, and confirms it (owner, 2026-11-30). The Save used to close in
+    /// silence. Only a save that changed something is felt (`done`) and spoken ("Day saved."); the meals
+    /// and workouts logged from here confirmed themselves as they landed.
+    private func saveTapped() {
+        let changed = savesSomething
+        saveAll()
+        dismiss()
+        guard changed else { return }
+        FernletFeedback.system.play(.done)
+        Task { @MainActor in await TaskConfirmation.daySaved.announceAfterSheetCloses() }
+    }
+
     private func saveAll() {
         store.setBottleCount(bottleCount, date: dateKey)
         store.setPersonalCareTaskIDs(completedPersonalCareTaskIDs, date: dateKey)
@@ -2237,26 +2380,23 @@ struct DayEditSheet: View {
         if !journalTrimmed.isEmpty {
             store.addJournal(text: journalTrimmed, tag: journalTag ?? .neutral, date: dateKey)
         }
+    }
+}
 
-        let mealTrimmed = mealDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !mealTrimmed.isEmpty {
-            store.addMeal(from: mealTrimmed, date: dateKey)
-        }
+/// The sheet ``DayEditSheet`` opens over itself for its day.
+private enum DayEditFlow: Identifiable {
+    /// Log meal (``MealSheet``) with this slot already picked.
+    case logMeal(MealType)
+    /// Adjust meal (``MealCorrectionSheet``) for one of the day's meals.
+    case adjustMeal(Meal)
+    /// Log workout (``WorkoutSheet``).
+    case logWorkout
 
-        // The name is genuinely optional: a touched type/intensity logs the workout under the
-        // type's own label. Without this, choosing "Cardio · Hard" and tapping Save recorded
-        // nothing at all.
-        let workoutTrimmed = workoutName.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !workoutTrimmed.isEmpty || workoutTouched {
-            let workoutDate = FernletDate.date(fromDayKey: dateKey) ?? .now
-            let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: workoutDate) ?? workoutDate
-            var workout = Workout(
-                name: workoutTrimmed.isEmpty ? workoutType.rawValue : workoutTrimmed,
-                type: workoutType, exercises: "",
-                rpe: nil, notes: "", duration: nil, intensity: workoutIntensity
-            )
-            workout.completedAt = noon
-            store.addWorkout(workout, date: dateKey)
+    var id: String {
+        switch self {
+        case .logMeal(let slot): "logMeal.\(slot.rawValue)"
+        case .adjustMeal(let meal): "adjustMeal.\(meal.id.uuidString)"
+        case .logWorkout: "logWorkout"
         }
     }
 }

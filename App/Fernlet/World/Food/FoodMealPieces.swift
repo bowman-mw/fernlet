@@ -8,15 +8,18 @@ import SwiftUI
 /// Auto. It replaced the seven chips on Log meal.
 struct FoodMealTypeDropdown: View {
     @Binding var selection: MealType?
-    /// The slot Auto would file the meal under now (`MealParser.classifyMealType`).
-    let inferred: MealType
+    /// The slot Auto would file the meal under now (`MealParser.classifyMealType`). Nil when Auto
+    /// can't tell (Log meal for another day with no slot word typed): the Auto row then asks for a pick.
+    let inferred: MealType?
 
     var body: some View {
         FernletDropdown("Meal type", selection: $selection, options: Self.options) { option in
             if let option {
                 Text(verbatim: option.displayName)
-            } else {
+            } else if let inferred {
                 Text("Auto \u{00B7} \(inferred.displayName)")
+            } else {
+                Text("Pick a meal")
             }
         }
         .accessibilityIdentifier("mealComposer.mealType")
