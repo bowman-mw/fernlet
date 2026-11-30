@@ -7353,6 +7353,11 @@ final class FernletStore {
         if !sharedRecipeImportQueue.clear() {
             outcome.incompleteStores.append("shared recipe inbox")
         }
+        // The same for shares waiting for their recipe review (2026-11-30): a page, caption or photo
+        // shared before the wipe must not open a review, or save a recipe, after it.
+        if !sharedRecipeInbox.clear() {
+            outcome.incompleteStores.append("shared recipe reviews")
+        }
         // A Messages card only puts its validated packet in this separate App Group inbox until the
         // containing app presents its review. Leaving either queue behind would resurrect a recipe
         // or workout plan after the canonical store has been wiped.

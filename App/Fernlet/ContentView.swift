@@ -22,6 +22,7 @@ import PrivateStoreCore
 import PeriodContextBridge
 import HealthKitGateway
 import FernletUI
+import AppServices
 
 /// The post-onboarding root shell: the five-tab pager, the single-active-sheet router, and the
 /// app's runtime wiring hub.
@@ -122,6 +123,12 @@ struct ContentView: View {
     @State private var messagesRecipeImport: FernletMessagesInboxRecord?
     @State private var messagesWorkoutPlanImport: FernletMessagesWorkoutInboxRecord?
     @State private var messagesRecipeImportError: String?
+    /// Something shared to Fernlet from the share sheet, open in its recipe review (owner picks
+    /// 2026-11-30). The review ends when the sheet closes, saved or not.
+    @State private var sharedRecipeReview: SharedRecipeInboxRecord?
+    /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
+    /// dismiss handler knows which share to remove from the inbox.
+    @State private var reviewedSharedRecipeID: UUID?
     private let messagesRecipeInbox = FernletMessagesRecipeInboxCoordinator()
     /// Set by the stress explainer's First Aid link; consumed by `handleActiveSheetDismiss`
     /// (the same dismiss-then-represent chaining the recipe editors use).
@@ -325,6 +332,9 @@ struct ContentView: View {
                 }
                 .fernletSheetChrome(anchor: "sheet.messagesRecipeImport", detents: [.medium, .large])
             }
+            .sharedRecipeReview(
+                $sharedRecipeReview, store: store, onMealsLogged: mealLogReporter,
+                onRequest: presentWaitingSharedRecipe, onDismiss: handleSharedRecipeReviewDismiss)
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
                 MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesRecipeInbox) {
                     messagesWorkoutPlanImport = nil
@@ -457,6 +467,7 @@ struct ContentView: View {
                 Task { await store.refreshSillyStats() }
             }
             Task { await store.processSharedRecipeImportQueue() }
+            presentWaitingSharedRecipe()
             // Apply widget "+1 water" taps that arrived while backgrounded (also refreshes
             // the mirrored snapshot across day rollovers).
             store.processPendingWidgetActions()
@@ -757,6 +768,7 @@ struct ContentView: View {
         _ = messagesRecipeInbox.purgeExpired()
         consumePendingMessagesRecipeImport()
         await store.processSharedRecipeImportQueue()
+        presentWaitingSharedRecipe()
         await stressService.refreshIfNeeded()
         configureHealthChangeObservation()
     }
@@ -983,6 +995,7 @@ struct ContentView: View {
             || adjustingLoggedMeal != nil
             || messagesRecipeImport != nil
             || messagesWorkoutPlanImport != nil
+            || sharedRecipeReview != nil
     }
 
     private var tabPages: some View {
@@ -2152,6 +2165,32 @@ struct ContentView: View {
         messagesWorkoutPlanImport = nil
         consumePendingNotificationSheet()
         consumePendingMessagesRecipeImport()
+        presentWaitingSharedRecipe()
+    }
+
+    /// Opens the review for the newest thing shared to Fernlet, if one is waiting and nothing else is
+    /// in front. Never in a decoy session, which must show and change nothing of the real one's.
+    private func presentWaitingSharedRecipe() {
+        guard launcher.isDone, !rootSheetIsCoveringTabs, sharedRecipeReview == nil,
+              !store.duressSessionActive else { return }
+        let inbox = store.sharedRecipeInbox
+        inbox.purgeExpired()
+        guard let waiting = inbox.records().last else { return }
+        reviewedSharedRecipeID = waiting.id
+        sharedRecipeReview = waiting
+    }
+
+    /// The review closed, saved or cancelled: its share leaves the inbox, and the next one opens.
+    private func handleSharedRecipeReviewDismiss() {
+        if let finished = reviewedSharedRecipeID {
+            if !store.sharedRecipeInbox.remove(finished) {
+                FernletAuditLog.log("recipe.sharedReview.notCleared", context: [:])
+            }
+            reviewedSharedRecipeID = nil
+        }
+        consumePendingNotificationSheet()
+        consumePendingMessagesRecipeImport()
+        presentWaitingSharedRecipe()
     }
 
     /// Hands this view's edges — a tab change, a lock-state change, the presence opt-in moving, the
