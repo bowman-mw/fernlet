@@ -150,6 +150,27 @@ their helpers are extracted.
 - ``ImportedRecipe``
 - ``RecipeWebImportError``
 
+### Pasted and shared recipes
+
+Recipe text a person pastes, and a page, caption or photo shared to Fernlet from the share sheet
+(owner picks 2026-11-30), both open the manual recipe editor pre-filled and unsaved.
+``PastedRecipeReader`` reads text (the on-device model, else line by line) and binds each line to a
+catalog food in code. ``SharedRecipePageReader`` turns a shared page into the same draft: the page's
+own schema.org recipe data when it has some (no model call), else its visible text cut to the part
+around its ingredients. A page's or caption's own nutrition comes back as a ``SharedPageLabel`` to
+show beside the totals Fernlet works out; it never replaces them. A page shared from Safari is read
+from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
+the guarded fetch for a bare link from another app.
+
+- ``PastedRecipeReader``
+- ``PastedRecipeDraft``
+- ``PastedIngredientLine``
+- ``PastedIngredientRow``
+- ``PastedIngredientMatch``
+- ``SharedRecipePageReader``
+- ``SharedPageRecipe``
+- ``SharedPageLabel``
+
 ### Device capability
 
 - ``SystemLanguageModelCapabilityProvider``

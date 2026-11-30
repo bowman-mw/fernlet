@@ -1,0 +1,234 @@
+// SharedRecipePageReader.swift
+// AIProviders
+//
+// Share a recipe into Fernlet (owner picks 2026-11-30, page 3kerpkvoRf3afc3JduyaU8): a page shared
+// from Safari or another app opens the recipe editor pre-filled, the way pasted recipe text does
+// (``PastedRecipeReader``), instead of saving straight into the book. This reader turns what the
+// share carried into the same ``PastedRecipeDraft``:
+//
+// 1. The page's own recipe data (schema.org JSON-LD) when it has some: name, servings, ingredient
+//    lines and steps exactly as the page states them, read in code with no model call. Each line is
+//    split into amount, unit and food by the web importer's own line parser, so it binds to a catalog
+//    food just as a pasted line does, and the person can fix every row (owner pick 2).
+// 2. Otherwise the page's visible text, cut to the part around its ingredients heading, through the
+//    pasted-recipe reader (the on-device model when AI is on, else line by line).
+//
+// The page's own per-serving nutrition, when it states some, comes back as a ``SharedPageLabel`` to
+// show BESIDE Fernlet's totals; it never replaces them (owner pick 3). A video caption that states
+// its creator's numbers ("688 calories … 63g P") is read the same way by ``statedLabel(in:)``.
+
+import Foundation
+import AIContext
+import FernletDomainModel
+import FoodCatalog
+import WebScrapingKit
+
+/// The nutrition a shared page or caption states for itself, as whole numbers, shown beside the totals
+/// Fernlet works out from the matched ingredients (owner pick 3). Never used as the recipe's nutrition.
+public nonisolated struct SharedPageLabel: Equatable, Sendable {
+    /// Where the figures came from, which decides how the review words them.
+    public enum Origin: Equatable, Sendable {
+        /// A page's schema.org `nutrition` block: per serving by definition.
+        case page
+        /// Numbers found in a caption's text: the caption may or may not say per what.
+        case caption
+    }
+
+    /// Calories, or nil when not stated.
+    public var calories: Int?
+    /// Grams of protein, or nil when not stated.
+    public var protein: Int?
+    /// Where the figures came from.
+    public var origin: Origin
+
+    public init(calories: Int?, protein: Int?, origin: Origin) {
+        self.calories = calories
+        self.protein = protein
+        self.origin = origin
+    }
+
+    /// Whether neither figure is stated.
+    public var isEmpty: Bool { calories == nil && protein == nil }
+}
+
+/// What a shared page reads as: the editor draft, the page's own nutrition if it states some, and its
+/// main picture's address (never fetched here).
+public nonisolated struct SharedPageRecipe: Equatable, Sendable {
+    /// The draft the editor opens with.
+    public var draft: PastedRecipeDraft
+    /// The page's own nutrition, shown beside Fernlet's totals; nil when the page states none.
+    public var label: SharedPageLabel?
+    /// The page's main food picture (JSON-LD `image`, else `og:image`), or nil.
+    public var imageURL: URL?
+
+    public init(draft: PastedRecipeDraft, label: SharedPageLabel?, imageURL: URL?) {
+        self.draft = draft
+        self.label = label
+        self.imageURL = imageURL
+    }
+}
+
+/// Reads a shared page into an editor draft. See the file header.
+public enum SharedRecipePageReader {
+    /// Most JSON-LD blocks examined on one page (R2/R3: page-controlled input).
+    nonisolated public static let maxScripts = 32
+    /// Most characters of one JSON-LD block parsed (R3): a recipe's block is a few KB.
+    nonisolated public static let maxScriptCharacters = 512 * 1024
+    /// Most "ingredient" headings looked at while finding the recipe in a long page's text (R2).
+    nonisolated static let maxHeadingHits = 64
+    /// How much text before the ingredients heading the window keeps, for the recipe's name and servings.
+    nonisolated static let windowLeadCharacters = 400
+    /// How far after a heading an amount must appear for the heading to count as the recipe's.
+    nonisolated static let headingAmountReach = 300
+    /// Largest stated calories or protein kept (R5): anything above is not a serving's figure.
+    nonisolated static let maxStatedFigure = 20_000
+
+    // MARK: - The page's own recipe data
+
+    /// The first schema.org `Recipe` among `scripts` (JSON-LD blocks) as an editor draft, or nil when
+    /// none has an ingredient line. No model call and no catalog search.
+    nonisolated public static func structuredRecipe(fromJSONLD scripts: [String], sourceURL: URL?) -> SharedPageRecipe? {
+        for raw in scripts.prefix(maxScripts) where raw.utf8.count <= maxScriptCharacters {
+            guard let data = RecipeWebImporter.htmlDecoded(raw).data(using: .utf8),
+                  let object = try? JSONSerialization.jsonObject(with: data),
+                  let recipe = JSONLDScraper.object(ofType: "Recipe", in: object),
+                  let read = structuredRecipe(from: recipe, sourceURL: sourceURL) else { continue }
+            return read
+        }
+        return nil
+    }
+
+    /// One `Recipe` object as a draft: its lines parsed in code, its steps in order, its servings from
+    /// `recipeYield`, its nutrition block as the label. Nil without an ingredient line.
+    nonisolated static func structuredRecipe(from recipe: [String: Any], sourceURL: URL?) -> SharedPageRecipe? {
+        let lines = RecipeWebImporter.stringArrayValue(recipe["recipeIngredient"])
+            .prefix(RecipeWebImporter.maxImportedIngredients)
+            .map { ingredientLine($0) }
+        guard !lines.isEmpty else { return nil }
+        let name = RecipeWebImporter.stringValue(recipe["name"])
+            .map { String($0.prefix(RecipeWebImporter.maxImportedNameCharacters)) } ?? ""
+        let steps = RecipeWebImporter.orderedSteps(from: recipe["recipeInstructions"])
+            .prefix(RecipeWebImporter.maxImportedSteps)
+            .map(\.text)
+        let draft = PastedRecipeDraft(
+            name: name, servings: RecipeWebImporter.parseServings(from: recipe["recipeYield"]),
+            ingredients: Array(lines), steps: Array(steps), reader: .pageData)
+        let image = sourceURL.flatMap { RecipeWebImporter.imageURLValue(recipe["image"], relativeTo: $0) }
+        return SharedPageRecipe(draft: draft, label: pageLabel(from: recipe), imageURL: image)
+    }
+
+    /// One page ingredient line split into amount, unit and food by the web importer's parser; a line
+    /// with no amount ("salt to taste") keeps its food words and binds nothing until a food is picked.
+    nonisolated static func ingredientLine(_ text: String, languages: InputLanguages = .current) -> PastedIngredientLine {
+        let line = String(PastedRecipeReader.strippedBullet(text)
+            .prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
+        if let parsed = RecipeWebImporter.parseIngredientLine(line, languages: languages) {
+            return PastedIngredientLine(original: line, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
+        }
+        return PastedIngredientLine(original: line, quantity: nil, unit: nil, food: PastedRecipeReader.unamountedFood(line))
+    }
+
+    /// The `nutrition` block's calories and protein, or nil when it states neither.
+    nonisolated static func pageLabel(from recipe: [String: Any]) -> SharedPageLabel? {
+        guard let nutrition = RecipeWebImporter.nutritionDictionary(from: recipe["nutrition"]) else { return nil }
+        let label = SharedPageLabel(
+            calories: statedFigure(nutrition["calories"]),
+            protein: statedFigure(nutrition["proteinContent"]),
+            origin: .page)
+        return label.isEmpty ? nil : label
+    }
+
+    /// A page figure ("420 kcal", 31, "31 g") as a whole number, or nil when absent or implausible.
+    nonisolated static func statedFigure(_ value: Any?) -> Int? {
+        guard let number = RecipeWebImporter.nutritionDoubleValue(value),
+              number <= Double(maxStatedFigure) else { return nil }
+        return Int(exactly: number.rounded())
+    }
+
+    // MARK: - Page text
+
+    /// The part of a long page's text most likely to hold the recipe, at most `limit` characters: from a
+    /// little before the last "ingredient…" heading that an amount follows, else the text's start.
+    ///
+    /// Recipe pages often put a long story before the recipe card, and the pasted-recipe reader reads only
+    /// ``PastedRecipeReader/maxPastedCharacters``, so reading from the top would miss the recipe.
+    nonisolated public static func recipeWindow(of text: String, limit: Int = PastedRecipeReader.maxPastedCharacters) -> String {
+        guard text.count > limit else { return text }
+        var anchor: String.Index?
+        var searchRange = text.startIndex..<text.endIndex
+        for _ in 0..<maxHeadingHits {
+            guard let hit = text.range(of: "ingredient", options: .caseInsensitive, range: searchRange) else { break }
+            if amountFollows(in: text, from: hit.upperBound) { anchor = hit.lowerBound }
+            searchRange = hit.upperBound..<text.endIndex
+        }
+        guard let anchor else { return String(text.prefix(limit)) }
+        let start = text.index(anchor, offsetBy: -windowLeadCharacters, limitedBy: text.startIndex) ?? text.startIndex
+        return String(text[start...].prefix(limit))
+    }
+
+    /// Whether a digit or a fraction character appears within ``headingAmountReach`` characters of `index`.
+    nonisolated static func amountFollows(in text: String, from index: String.Index) -> Bool {
+        text[index...].prefix(headingAmountReach).contains { $0.isNumber }
+    }
+
+    // MARK: - A caption's own numbers
+
+    /// Calories and protein a caption states for itself ("688 Calories", "63gP", "45 g protein"), or nil
+    /// when it states neither. The first figure of each kind wins.
+    nonisolated public static func statedLabel(in text: String) -> SharedPageLabel? {
+        let calories = firstNumber(in: text, matching: #"(\d{2,5})\s*(?:kcal|calories|cals?)\b"#)
+        let protein = firstNumber(in: text, matching: #"(\d{1,4})\s*g\s*(?:of\s+)?(?:protein\b|p\b)"#)
+        let label = SharedPageLabel(calories: calories, protein: protein, origin: .caption)
+        return label.isEmpty ? nil : label
+    }
+
+    /// The first capture of `pattern` (case-insensitive) in `text` as a plausible whole number.
+    nonisolated static func firstNumber(in text: String, matching pattern: String) -> Int? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return nil }
+        let bounded = String(text.prefix(PastedRecipeReader.maxPastedCharacters))
+        guard let match = regex.firstMatch(in: bounded, range: NSRange(bounded.startIndex..<bounded.endIndex, in: bounded)),
+              let range = Range(match.range(at: 1), in: bounded),
+              let number = Int(bounded[range]), number <= maxStatedFigure else { return nil }
+        return number
+    }
+
+    // MARK: - Reading
+
+    /// Reads what Safari handed over: the page's JSON-LD blocks first, else its visible text through the
+    /// pasted-recipe reader. Nil when neither yields an ingredient line.
+    public static func read(
+        jsonLD: [String], pageText: String, sourceURL: URL?, aiEnabled: Bool, gate: FernletAIGate,
+        promptLanguage: AIPromptLanguage = .english
+    ) async -> SharedPageRecipe? {
+        if let structured = structuredRecipe(fromJSONLD: jsonLD, sourceURL: sourceURL) { return structured }
+        let window = recipeWindow(of: pageText)
+        guard let draft = await PastedRecipeReader.read(
+            window, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage) else { return nil }
+        return SharedPageRecipe(draft: draft, label: nil, imageURL: nil)
+    }
+
+    /// Reads a page Fernlet fetched itself (a link shared from an app other than Safari). The JSON-LD
+    /// scan and text cleaning run off the main actor (M10: up to 3 MB of page-controlled markup).
+    public static func read(
+        fetchedHTML html: String, sourceURL: URL, aiEnabled: Bool, gate: FernletAIGate,
+        promptLanguage: AIPromptLanguage = .english
+    ) async -> SharedPageRecipe? {
+        let scripts = await Task.detached(priority: .userInitiated) { JSONLDScraper.scriptContents(from: html) }.value
+        let text = await Task.detached(priority: .userInitiated) {
+            HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, characterLimit: 60_000)
+        }.value ?? ""
+        guard var read = await read(
+            jsonLD: scripts, pageText: text, sourceURL: sourceURL, aiEnabled: aiEnabled, gate: gate,
+            promptLanguage: promptLanguage) else { return nil }
+        if read.imageURL == nil { read.imageURL = RecipeWebImporter.extractedImageURL(from: html, sourceURL: sourceURL) }
+        return read
+    }
+
+    /// Fetches a shared link's page under the web importer's guards: public HTTPS only (SSRF check on the
+    /// link and every redirect), HTML only, 3 MB cap, over `EphemeralWebSession` (no cookies, cache or
+    /// credentials; Docs/No-Tracking-Wall.md §2a).
+    public static func fetchPage(_ url: URL) async throws -> String {
+        guard RecipeWebImporter.isSafePublicHTTPSURL(url) else { throw RecipeWebImportError.invalidURL }
+        return try await RecipeWebImporter.fetchHTML(from: url)
+    }
+}

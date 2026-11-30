@@ -48,6 +48,9 @@ public nonisolated struct PastedRecipeDraft: Equatable, Sendable {
         case model
         /// The line-by-line reader: AI is off, resting or failed, so the name and steps may need fixing.
         case lineByLine
+        /// A shared web page's own recipe data (schema.org JSON-LD): name, servings, lines and steps
+        /// as the page states them, read in code (``SharedRecipePageReader``).
+        case pageData
     }
 
     public var name: String
@@ -220,7 +223,7 @@ public enum PastedRecipeReader {
         var notes: [String] = []
         let lines = text.split(whereSeparator: \.isNewline).prefix(maxLinesRead)
         for raw in lines {
-            let line = strippedBullet(String(raw))
+            let line = amountFirst(strippedBullet(String(raw)), languages: languages)
             guard !line.isEmpty else { continue }
             let folded = LanguagePack.folded(line.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
             if ingredientHeadings.contains(folded) { section = .ingredients; continue }
@@ -271,6 +274,22 @@ public enum PastedRecipeReader {
             reader: .lineByLine,
             notes: String(notes.joined(separator: "\n").prefix(maxNoteCharacters))
         )
+    }
+
+    /// A line that states its amount last, in parentheses, rewritten amount first: "Flour (250g)" reads
+    /// "250g Flour" and "Eggs (2 medium)" reads "2 medium Eggs", the way video captions often list
+    /// ingredients. Any other line comes back unchanged: one that already opens with an amount, one
+    /// whose parenthetical does not open with a digit ("Nutmeg (a dusting)"), a food longer than six
+    /// words (a sentence), or a rewrite the ingredient parser still cannot read.
+    nonisolated static func amountFirst(_ line: String, languages: InputLanguages) -> String {
+        guard !RecipeWebImporter.startsWithAmount(line),
+              let tail = line.range(of: #"\s*\((\d[^()]*)\)\s*$"#, options: .regularExpression) else { return line }
+        let food = line[line.startIndex..<tail.lowerBound].trimmingCharacters(in: .whitespaces)
+        let amount = line[tail].trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespaces))
+        let reordered = amount + " " + food
+        guard !food.isEmpty, food.split(separator: " ").count <= 6,
+              RecipeWebImporter.parseIngredientLine(reordered, languages: languages) != nil else { return line }
+        return reordered
     }
 
     /// `line` trimmed, without a leading bullet ("-", "•", "*", "▢", "□", "·").
