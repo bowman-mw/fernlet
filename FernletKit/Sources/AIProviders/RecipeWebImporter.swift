@@ -34,6 +34,14 @@ public nonisolated struct ImportedRecipe: Equatable {
     public var carbs: Int
     /// Per-serving grams of fat.
     public var fat: Int
+    /// Per-serving grams of alcohol the ingredient lines carry (a braise's wine, a sauce's brandy),
+    /// counted from the catalog drinks the lines bind (`Macros.alcohol`); 0 for a recipe made with
+    /// none. It rides into the recipe's `RecipeWebImport.macros` so the calories count it, and is
+    /// never shown as a number of its own. The whole amount counts: nothing is taken off for cooking
+    /// (the owner's decision, 2026-11-30). When the page states its own nutrition, the lines' alcohol
+    /// is added under the page's calories as a ceiling
+    /// (`RecipeWebImporter.alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)`).
+    public var alcohol: Int
     /// Per-serving micronutrient detail from the site's own nutrition label; empty when macros were
     /// estimated from ingredients.
     public var micronutrients: Micronutrients
@@ -68,6 +76,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         protein: Int,
         carbs: Int,
         fat: Int,
+        alcohol: Int = 0,
         micronutrients: Micronutrients = Micronutrients(),
         steps: [RecipeStep]? = nil,
         imageURL: URL? = nil,
@@ -82,6 +91,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = max(alcohol, 0)
         self.micronutrients = micronutrients
         self.steps = steps
         self.imageURL = imageURL
@@ -100,6 +110,9 @@ nonisolated struct IngredientMacroEstimate: Equatable {
     let carbs: Int
     /// Per-serving grams of fat.
     let fat: Int
+    /// Per-serving grams of alcohol from the lines that bound a catalog drink (`Macros.alcohol`); 0
+    /// when none did. Summed and divided exactly as the three grams are.
+    var alcohol: Int = 0
     /// Lines with an amount that contributed nothing: the line could not be read past its amount (a
     /// unit word the reader cannot use, no food name), no catalog row matched its name, or its amount
     /// does not convert on the row it bound.
@@ -808,7 +821,10 @@ public enum RecipeWebImporter {
     // a page whose `@graph` held no recipe never reached `itemListElement`. The shared version falls
     // through, which can only find MORE recipes, never a different kind of object.
 
-    private static func importedRecipe(from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog) -> ImportedRecipe? {
+    /// One schema.org `Recipe` object as an ``ImportedRecipe``, or nil when it has no name, no
+    /// ingredient lines, or neither its own nutrition nor a line the catalog can count. Internal
+    /// rather than private so a test can hand it a literal object with a small catalog.
+    static func importedRecipe(from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog) -> ImportedRecipe? {
         let name = stringValue(dictionary["name"]).map { String($0.prefix(maxImportedNameCharacters)) }
         // R3: `recipeIngredient` is page-controlled and otherwise bounded only by the 3 MB HTML cap;
         // every kept line costs one main-actor catalog search in ingredientEstimate.
@@ -828,6 +844,7 @@ public enum RecipeWebImporter {
         let carbs: Int
         let fat: Int
         let micronutrients: Micronutrients
+        let alcohol: Int
         var uncounted = 0
         var estimated = 0
         if let siteNutrition = nutritionMacros(from: dictionary) {
@@ -835,11 +852,18 @@ public enum RecipeWebImporter {
             carbs = siteNutrition.carbs
             fat = siteNutrition.fat
             micronutrients = siteNutrition.micronutrients
+            // A page states protein, carbohydrate and fat and no alcohol, so the wine in its lines
+            // is counted from the lines, under the page's own calories as a ceiling.
+            alcohol = alcoholWithinStatedCalories(
+                estimate: ingredientEstimate(ingredients, servings: servings, catalog: catalog)?.alcohol ?? 0,
+                statedCalories: statedCalories(from: dictionary),
+                protein: protein, carbs: carbs, fat: fat)
         } else {
             guard let estimate = ingredientEstimate(ingredients, servings: servings, catalog: catalog) else {
                 return nil
             }
             (protein, carbs, fat) = (estimate.protein, estimate.carbs, estimate.fat)
+            alcohol = estimate.alcohol
             uncounted = estimate.uncountedLines
             estimated = estimate.estimatedLines
             micronutrients = Micronutrients()
@@ -854,6 +878,7 @@ public enum RecipeWebImporter {
             protein: protein,
             carbs: carbs,
             fat: fat,
+            alcohol: alcohol,
             micronutrients: micronutrients,
             steps: steps.isEmpty ? nil : steps,
             uncountedIngredientCount: uncounted,
@@ -992,7 +1017,7 @@ public enum RecipeWebImporter {
     ///   ``maxImportedIngredients`` where the page's list enters (R3); do not hand it an uncapped
     ///   page-controlled array.
     nonisolated static func ingredientEstimate(_ ingredients: [String], servings: Int, catalog: FoodCatalog) -> IngredientMacroEstimate? {
-        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0
+        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0, totalAlcohol = 0.0
         var counted = 0
         var uncounted = 0
         var estimated = 0
@@ -1010,6 +1035,7 @@ public enum RecipeWebImporter {
             totalProtein += Double(macros.protein)
             totalCarbs += Double(macros.carbs)
             totalFat += Double(macros.fat)
+            totalAlcohol += Double(macros.alcohol)
         }
         guard counted > 0 else { return nil }
         let d = max(Double(servings), 1.0)
@@ -1017,9 +1043,59 @@ public enum RecipeWebImporter {
             protein: Macros.clampedInt(totalProtein / d),
             carbs: Macros.clampedInt(totalCarbs / d),
             fat: Macros.clampedInt(totalFat / d),
+            alcohol: Macros.clampedInt(totalAlcohol / d),
             uncountedLines: uncounted,
             estimatedLines: estimated
         )
+    }
+
+    /// Kilocalories of slack the page's calories always leave for alcohol: the floor under the
+    /// tenth of the stated figure, about the widest gap label rounding alone explains on an ordinary
+    /// serving (`NutritionPlausibility.declarationRoundingSlackKcal`, 13.5 kcal).
+    nonisolated static let statedCalorieSlackFloorKcal = 13.0
+
+    /// The calories a page's own nutrition states for a serving (schema.org `calories`: "270
+    /// calories", "270 kcal", a bare number), or nil when it states none this code can use as
+    /// kilocalories: the field is absent or unreadable, or its text names kilojoules ("1130 kJ"),
+    /// which is another unit and is not converted.
+    nonisolated static func statedCalories(from dictionary: [String: Any]) -> Double? {
+        guard let nutrition = nutritionDictionary(from: dictionary["nutrition"]) else { return nil }
+        let raw = nutrition["calories"]
+        if let text = stringValue(raw), text.range(of: "kj", options: .caseInsensitive) != nil
+            || text.range(of: "kilojoule", options: .caseInsensitive) != nil {
+            return nil
+        }
+        return nutritionDoubleValue(raw)
+    }
+
+    /// The per-serving alcohol to add beside a page's own protein, carbohydrate and fat: the
+    /// ingredient lines' `estimate`, held under what the page's stated calories can hold.
+    ///
+    /// A page that states its nutrition states three grams and no alcohol, so a braise made with a
+    /// bottle of wine read as its meat and vegetables alone. The lines say how much alcohol went in,
+    /// but a line is bound by a search, and a line bound to the wrong row (a vinegar or a stock
+    /// landing on a wine) must not add more calories than the page itself counts. So the page's own figure is the
+    /// ceiling: with stated calories `C` and stated grams P, Cb and F, alcohol may fill the calories
+    /// the three grams leave unexplained, `max(0, C − (4P + 4Cb + 9F))`, plus the label check's
+    /// tolerance, `max(0.10 × C, 13)` (`NutritionPlausibility.energyToleranceFraction` and
+    /// ``statedCalorieSlackFloorKcal``), at `Macros.kcalPerGramAlcohol` a gram, rounded down. A page
+    /// that states no calories (``statedCalories(from:)``) has no ceiling to give, and the estimate
+    /// is used as it is.
+    ///
+    /// - Returns: `estimate`, or the ceiling when that is lower; never negative.
+    nonisolated static func alcoholWithinStatedCalories(
+        estimate: Int, statedCalories: Double?, protein: Int, carbs: Int, fat: Int
+    ) -> Int {
+        let estimate = max(estimate, 0)
+        guard let stated = statedCalories, stated.isFinite, stated >= 0 else { return estimate }
+        // R5: the grams are page-controlled whole numbers of any size, so the sum is taken in Double.
+        let fromGrams = 4 * Double(protein) + 4 * Double(carbs) + 9 * Double(fat)
+        let allowedKcal = max(0, stated - fromGrams)
+            + max(NutritionPlausibility.energyToleranceFraction * stated, statedCalorieSlackFloorKcal)
+        let ceiling = (allowedKcal / Double(Macros.kcalPerGramAlcohol)).rounded(.down)
+        // Converted only when it is under `estimate`, so no page figure can trap the conversion.
+        guard ceiling < Double(estimate) else { return estimate }
+        return Int(ceiling)
     }
 
     /// One parsed line's macros on the row its name binds, or nil when the line is not counted: its
@@ -1435,6 +1511,7 @@ struct ExtractedRecipe {
             protein: estimate.protein,
             carbs: estimate.carbs,
             fat: estimate.fat,
+            alcohol: estimate.alcohol,
             uncountedIngredientCount: estimate.uncountedLines,
             estimatedIngredientCount: estimate.estimatedLines
         )
