@@ -6,9 +6,10 @@
 //
 // A. A recipe line turned to "Manual". The row copied protein, carbohydrate and fat and nothing else,
 //    so 750 g of wine fell to the calories of its carbohydrate, and a saved recipe reopened its custom
-//    foods as three numbers and saved them back that way. `ManualRecipeIngredientInput.alcohol` is an
-//    unseen passenger: seeded with the three grams, stored on the food the row mints, carried back
-//    when the recipe reopens, and dropped when the row is retyped into another food.
+//    foods as three numbers and saved them back that way. `ManualRecipeIngredientInput.alcohol` is a
+//    passenger whose grams are never drawn: seeded with the three grams, stored on the food the row
+//    mints and carried back when the recipe reopens. The row says "Alcohol counted" and offers
+//    "Remove" (`AlcoholStrengthTests`), so a rename no longer clears it.
 // B. A recipe read from a web page. The ingredient estimate summed three grams of each line's
 //    `Macros`; it sums the fourth too, and a page that states its own nutrition gets the lines'
 //    alcohol added under its stated calories as a ceiling.
@@ -172,28 +173,9 @@ struct AlcoholHandMadeAndImportTests {
         #expect(totals.dividedPerServing(by: 4).calories == 157, "6 g of carbohydrate and 19 g of alcohol a serving")
     }
 
-    /// Nobody can see the passenger, so it does not outlive its name: a row retyped into another food
-    /// loses it, and a change of case or punctuation alone does not.
-    @Test func aRetypedRowDoesNotKeepTheWinesAlcohol() {
-        var row = Self.manualWineLine()
-        let original = row.name
-        row.name = "alcoholic beverage wine table ALL"
-        row.forgetAlcoholIfRenamed(from: original)
-        #expect(row.alcohol == 75, "the same food by its normalized name")
-
-        let before = row.name
-        row.name = "Chicken stock"
-        row.forgetAlcoholIfRenamed(from: before)
-        #expect(row.alcohol == 0 && row.carbs == 23, "the shown grams are the person's to correct; the unseen one goes")
-        #expect(row.macros.calories == 92)
-
-        // One more letter is another name too.
-        var longer = Self.manualWineLine()
-        longer.name = original + "s"
-        longer.forgetAlcoholIfRenamed(from: original)
-        #expect(longer.alcohol == 0)
-
-        // Binding a row seeds the food's three grams and none of its alcohol (the editor's `select`).
+    /// Binding a row seeds the food's three grams and none of its alcohol (the editor's `select`): a
+    /// bound row reads its food.
+    @Test func bindingARowSeedsNoneOfTheFoodsAlcohol() {
         var bound = Self.manualWineLine()
         bound.seedManualGrams(AlcoholCaloriesTests.wine().exactMacros.carrying(alcohol: 0))
         #expect(bound.alcohol == 0 && bound.carbs == 3)

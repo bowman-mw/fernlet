@@ -7321,6 +7321,23 @@
         }
       }
     },
+    "Add alcohol %" : {
+      "comment" : "Small link under the protein, carbs and fat fields of a hand-typed recipe ingredient or custom food. Opens a field for the drink's strength in percent by volume, as printed on the bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir % de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar % de alcohol"
+          }
+        }
+      }
+    },
     "Add alongside" : {
       "localizations" : {
         "es" : {
@@ -8783,6 +8800,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pestaña Álbum"
+          }
+        }
+      }
+    },
+    "Alcohol" : {
+      "comment" : "Label before the field for a drink's strength in percent by volume; the field and a % sign follow it: Alcohol [5] %",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        }
+      }
+    },
+    "Alcohol counted" : {
+      "comment" : "Shown on a hand-typed recipe ingredient that already carries alcohol in its calories, in place of the percent field. Followed by the buttons Change and Remove. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        }
+      }
+    },
+    "Alcohol percent" : {
+      "comment" : "Accessibility label of the field for a drink's strength in percent by volume. Spoken by VoiceOver and Voice Control, never drawn.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
           }
         }
       }
@@ -11861,6 +11929,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar"
+          }
+        }
+      }
+    },
+    "Change alcohol percent" : {
+      "comment" : "Accessibility label of the Change button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Change.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
           }
         }
       }
@@ -17350,6 +17435,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cine de sueños"
+          }
+        }
+      }
+    },
+    "Drink size" : {
+      "comment" : "Label and accessibility label of the field for how big a drink is, in the custom food editor; a number and a unit (ml or fl oz) follow it: Drink size [330] ml",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
           }
         }
       }
@@ -26727,6 +26829,23 @@
         }
       }
     },
+    "Is this an alcoholic drink?" : {
+      "comment" : "Title of the question asked on the barcode naming screen when a scanned food's calories are well above what its protein, carbs and fat add up to. Shown in place of 'These numbers don't add up'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        }
+      }
+    },
     "It came from Health, so manage it in the Health app." : {
       "localizations" : {
         "es" : {
@@ -26949,6 +27068,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Color del objeto"
+          }
+        }
+      }
+    },
+    "Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference." : {
+      "comment" : "Message under the question 'Is this an alcoholic drink?' on the barcode naming screen. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
           }
         }
       }
@@ -33673,6 +33809,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No, no he comido"
+          }
+        }
+      }
+    },
+    "No, rescan the nutrition label" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with no: opens the nutrition label scanner again, like 'Rescan the nutrition label'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
           }
         }
       }
@@ -40971,6 +41124,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar una botella"
+          }
+        }
+      }
+    },
+    "Remove alcohol" : {
+      "comment" : "Accessibility label of the Remove button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Remove.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
           }
         }
       }
@@ -51321,6 +51491,23 @@
         }
       }
     },
+    "The strength printed on the bottle or can. It adds to this food's calories and isn't shown anywhere else." : {
+      "comment" : "Line under the alcohol percent field of a hand-typed recipe ingredient or custom food, and the field's VoiceOver hint. 'Strength' is the percent alcohol by volume printed on the label.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La graduación que figura en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro sitio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El porcentaje de alcohol impreso en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro lugar."
+          }
+        }
+      }
+    },
     "The text says %lld g protein." : {
       "localizations" : {
         "es" : {
@@ -57854,6 +58041,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sí, ya comí"
+          }
+        }
+      }
+    },
+    "Yes, count the alcohol" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with yes: the food is saved with the alcohol counted in its calories. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
           }
         }
       }
@@ -70428,6 +70632,23 @@
         }
       }
     },
+    "fl oz" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: US fluid ounces, abbreviated as on a can.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        }
+      }
+    },
     "flights" : {
       "comment" : "Airports: the import summary tile under the number of flights",
       "localizations" : {
@@ -80727,6 +80948,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mín. %@"
+          }
+        }
+      }
+    },
+    "ml" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: millilitres, abbreviated as on a bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
           }
         }
       }

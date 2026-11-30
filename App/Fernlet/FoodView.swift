@@ -2567,11 +2567,9 @@ struct RecipeIngredientEditor: View {
         }
         .padding(.vertical, 6)
         .modifier(RecipeFoodRefusalAlert(refused: $refusedRecipe, gap: recipeSource.gap))
-        .onChange(of: ingredient.name) { oldValue, newValue in
+        .onChange(of: ingredient.name) { _, newValue in
             typeaheadResults.clear()
             syncSelection(for: newValue)
-            // A retyped row is another food: it does not keep a drink's unseen alcohol.
-            ingredient.forgetAlcoholIfRenamed(from: oldValue)
         }
         // Recompute the typeahead once per settled keystroke, off the main actor.
         // Keying on the raw bound text means every edit re-runs this and cancels the prior
@@ -2764,7 +2762,8 @@ struct RecipeIngredientEditor: View {
     }
 
     /// Locked catalog macros (with the "Manual" escape hatch) when the ingredient is bound to a food
-    /// item; the three editable macro rows when it isn't.
+    /// item; the three editable macro rows when it isn't, with the alcohol line under them
+    /// (``RecipeManualNutritionFields``: "Add alcohol %", the percent field, or "Alcohol counted").
     @ViewBuilder private var macroSection: some View {
         if let selectedFoodItem {
             if let grams = ingredient.resolvedPreciseMacros(foodItems: catalog.resolved(for: ingredient)) {
@@ -2781,9 +2780,13 @@ struct RecipeIngredientEditor: View {
                     .foregroundStyle(Color.slate)
                     .fernletWrappingText()
             }
-            MacroInputRow(label: "Protein", unit: "g", value: $ingredient.protein, range: 0.0...250.0)
-            MacroInputRow(label: "Carbs", unit: "g", value: $ingredient.carbs, range: 0.0...300.0)
-            MacroInputRow(label: "Fat", unit: "g", value: $ingredient.fat, range: 0.0...200.0)
+            RecipeManualNutritionFields(ingredient: $ingredient) {
+                MacroInputRow(label: "Protein", unit: "g", value: $ingredient.protein, range: 0.0...250.0)
+                MacroInputRow(label: "Carbs", unit: "g", value: $ingredient.carbs, range: 0.0...300.0)
+                MacroInputRow(label: "Fat", unit: "g", value: $ingredient.fat, range: 0.0...200.0)
+            }
+            // A typed percent belongs to the row it was typed on.
+            .id(ingredient.id)
         }
     }
 
@@ -2836,9 +2839,11 @@ struct RecipeIngredientEditor: View {
         ingredient.selectedFoodItem(in: catalog.resolved(for: ingredient))
     }
 
+    /// A named, unbound row with something to save: any of the three grams, or alcohol alone (a
+    /// spirit is 0 g of protein, carbs and fat, and its alcohol still counts).
     private var canSaveCustomIngredient: Bool {
         guard selectedFoodItem == nil, !ingredient.trimmedName.isEmpty else { return false }
-        return ingredient.protein > 0 || ingredient.carbs > 0 || ingredient.fat > 0
+        return ingredient.protein > 0 || ingredient.carbs > 0 || ingredient.fat > 0 || ingredient.carriesAlcohol
     }
 
     /// A tap on a suggestion: binds the food and, when the pick should teach search (F9b,
@@ -2884,9 +2889,10 @@ struct RecipeIngredientEditor: View {
     /// G1 (owner decision 2026-11-13, "macros for the amount shown") those grams start empty, with a
     /// line asking for the amount on the row.
     ///
-    /// The seed carries the amount's alcohol too, unseen (`ManualRecipeIngredientInput/alcohol`), so a
-    /// drink keeps the calories its locked panel counted: 750 g of red wine stays 673 kcal, where the
-    /// three grams alone made it 92.
+    /// The seed carries the amount's alcohol too (`ManualRecipeIngredientInput/alcohol`), so a drink
+    /// keeps the calories its locked panel counted: 750 g of red wine stays 673 kcal, where the three
+    /// grams alone made it 92. Its grams are never drawn; the row then reads "Alcohol counted", with
+    /// "Change" and "Remove" (``RecipeManualNutritionFields``).
     private func useManualNutrition(seededFrom foodItem: FoodItem) {
         let shown = ingredient.resolvedPreciseMacros(foodItems: [foodItem])
         ingredient = ingredient.droppingPortion()
@@ -5422,7 +5428,9 @@ nonisolated enum CatalogCustomFoodSaveGate {
 /// Inline custom-food editor shown only after an Adjust-meal catalog miss.
 ///
 /// It captures the three values the existing custom-ingredient model can represent and persists
-/// through the injected store seam. Growth is fixed: three bounded fields and one save action.
+/// through the injected store seam. Growth is fixed: three bounded fields, the optional alcohol
+/// entry behind its "Add alcohol %" link (``CustomFoodAlcoholFields``: a strength and a drink size,
+/// since this food is fixed at one serving), and one save action.
 private struct CatalogCustomFoodEditor: View {
     var name: String
     var onSave: (ManualRecipeIngredientInput) -> FoodItem?
@@ -5431,6 +5439,8 @@ private struct CatalogCustomFoodEditor: View {
     @State private var protein = 0.0
     @State private var carbs = 0.0
     @State private var fat = 0.0
+    /// The typed strength and drink size, when the person adds alcohol; the food stores its grams.
+    @State private var alcohol = CustomFoodAlcoholEntry()
     @State private var showingPlausibilityReview = false
     @State private var pendingReviewInput: ManualRecipeIngredientInput?
     @State private var reviewReport = NutritionPlausibilityReport.clean
@@ -5445,6 +5455,7 @@ private struct CatalogCustomFoodEditor: View {
                 MacroInputRow(label: "Protein", unit: "g", value: $protein, range: 0.0...300.0)
                 MacroInputRow(label: "Carbs", unit: "g", value: $carbs, range: 0.0...500.0)
                 MacroInputRow(label: "Fat", unit: "g", value: $fat, range: 0.0...300.0)
+                CustomFoodAlcoholFields(entry: $alcohol)
                 Button("Save custom food", action: attemptSave)
                     .buttonStyle(ActionPillButtonStyle(.primary, size: .small))
                     .disabled(!canSave)
@@ -5463,8 +5474,11 @@ private struct CatalogCustomFoodEditor: View {
         }
     }
 
+    /// Something to save: any of the three grams, or alcohol alone (a spirit is 0 g of each). Held
+    /// while the alcohol entry is half filled in, so a typed strength is never dropped without a word.
     private var canSave: Bool {
-        !name.isEmpty && (protein > 0 || carbs > 0 || fat > 0)
+        guard !name.isEmpty, !alcohol.isIncomplete else { return false }
+        return protein > 0 || carbs > 0 || fat > 0 || alcohol.grams > 0
     }
 
     private func attemptSave() {
@@ -5487,7 +5501,8 @@ private struct CatalogCustomFoodEditor: View {
             unit: RecipeUnit.serving.rawValue,
             protein: protein,
             carbs: carbs,
-            fat: fat
+            fat: fat,
+            alcohol: alcohol.grams
         )
     }
 
