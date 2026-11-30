@@ -52,6 +52,43 @@ struct FoodProductWebImportTests {
         #expect(product.micronutrients.sodium == 640)
     }
 
+    /// schema.org's `calories` is an `Energy`, "<number> <unit>", and a European shop's page states
+    /// it in kilojoules. A value that names kJ is converted (÷ 4.184), never taken as kcal: read as
+    /// written, "628 kJ" logs a 150 kcal food at 628.
+    @MainActor
+    @Test func structuredProductNeverTakesKilojoulesAsCalories() throws {
+        let sourceURL = try #require(URL(string: "https://example.com/skyr"))
+        func calories(_ jsonValue: String) -> Int? {
+            let html = """
+            <script type="application/ld+json">
+              { "@type": "Product", "name": "Skyr",
+                "nutrition": { "@type": "NutritionInformation", "calories": \(jsonValue),
+                  "proteinContent": "17 g", "carbohydrateContent": "9 g", "fatContent": "5 g" } }
+            </script>
+            """
+            return FoodProductWebImporter.structuredProduct(from: html, sourceURL: sourceURL)?.calories
+        }
+
+        // kJ alone: converted.
+        #expect(calories(#""628 kJ""#) == 150)
+        #expect(calories(#""628kJ""#) == 150)
+        #expect(calories(#""628 kilojoules""#) == 150)
+        #expect(calories(#""1,046 kJ""#) == 250)
+        #expect(calories(#""0 kJ""#) == 0)
+        // A four-digit figure grouped by a space, as French and German pages print it.
+        #expect(calories(#""1 485 kJ""#) == 355)
+        // Both stated, in either order: the kcal figure is the one read.
+        #expect(calories(#""628 kJ / 150 kcal""#) == 150)
+        #expect(calories(#""150 kcal (628 kJ)""#) == 150)
+        #expect(calories(#""1 255 kJ (300 kcal)""#) == 300)
+        // What already worked keeps working: kcal wording, a bare string, a bare number.
+        #expect(calories(#""150 calories""#) == 150)
+        #expect(calories(#""150 kcal""#) == 150)
+        #expect(calories(#""150 Cal""#) == 150)
+        #expect(calories(#""150""#) == 150)
+        #expect(calories("150") == 150)
+    }
+
     @Test func candidateImageURLsIgnoreUnmarkedNonProductImages() throws {
         let sourceURL = try #require(URL(string: "https://example.com/products/chicken-melt"))
         let html = """

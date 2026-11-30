@@ -153,6 +153,17 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
     /// Whether the record says what one serving actually is. A number with no serving attached is
     /// not a completeness gap in a nutrient — it is a gap in what the nutrients describe.
     public var hasServingSize: Bool
+    /// Whether ``carbs`` may be a European declaration, which leaves fibre OUT of the carbohydrate
+    /// figure and counts it at 2 kcal per gram on top (Regulation (EU) No 1169/2011, Annexes I and
+    /// XIV), where the US panel includes it.
+    ///
+    /// `false` everywhere a US panel is the only possible source: a scanned label (the scanner
+    /// reads US wording only) and a hand-typed row. `true` only for a product record whose source
+    /// does not say which convention it follows, which today is an Open Food Facts record with no
+    /// `carbohydrates-total`. Such a record is checked under BOTH conventions and warned about only
+    /// when it fails under each: see ``NutritionPlausibility/energyTargets(for:)`` and
+    /// ``NutritionPlausibility/checkCarbsCoverTheirComponents(_:)``.
+    public var carbsMayExcludeFiber: Bool
 
     public init(
         calories: Double? = nil,
@@ -167,7 +178,8 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
         sugar: Double? = nil,
         sodium: Double? = nil,
         cholesterol: Double? = nil,
-        hasServingSize: Bool = false
+        hasServingSize: Bool = false,
+        carbsMayExcludeFiber: Bool = false
     ) {
         self.calories = calories
         self.protein = protein
@@ -182,6 +194,7 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
         self.sodium = sodium
         self.cholesterol = cholesterol
         self.hasServingSize = hasServingSize
+        self.carbsMayExcludeFiber = carbsMayExcludeFiber
     }
 
     /// Every field that carries a value, paired with its frozen token. Absent fields are simply not
@@ -417,6 +430,12 @@ public nonisolated enum NutritionPlausibility {
     /// ``checkEnergyMatchesMacros(_:)`` for the bounded false positive the choice leaves behind.
     public static let kcalPerGramSugarAlcohol = 2.0
 
+    /// kcal per gram of fibre that sits OUTSIDE the carbohydrate figure, as a European label
+    /// declares it: Regulation (EU) No 1169/2011, Annex XIV, gives fibre 2 kcal/g (8 kJ/g), and
+    /// Annex I defines carbohydrate as excluding it. Read only for a record whose
+    /// ``NutritionFacts/carbsMayExcludeFiber`` is set.
+    public static let kcalPerGramFiberOutsideCarbs = 2.0
+
     /// Relative width of the energy window, as a fraction of the declared calories. A window rather
     /// than an equality is the standard treatment of a computed summation (Greenfield & Southgate
     /// 2003). Floored by ``declarationRoundingSlackKcal(declaredCalories:protein:carbs:fat:)``.
@@ -618,6 +637,15 @@ public nonisolated enum NutritionPlausibility {
     /// When nothing is reported below the carbohydrate line the two targets separate the most,
     /// because the whole carbohydrate figure falls into the low-energy bucket; when fibre is zero and
     /// sugars account for all of the carbohydrate they coincide.
+    ///
+    /// * **A third target, only for a record that may be European**
+    ///   (``NutritionFacts/carbsMayExcludeFiber``) **and declares fibre above zero.** The general
+    ///   factors plus ``kcalPerGramFiberOutsideCarbs`` for each gram of fibre: 4P + 4C + 9F + 2·fibre,
+    ///   which is how Regulation (EU) No 1169/2011 computes energy when carbohydrate excludes fibre.
+    ///   It is always the highest of the three, so it sits ABOVE the two US targets and never between
+    ///   them: the gap ``checkEnergyMatchesMacros(_:)`` keeps open stays open. Without it every real
+    ///   high-fibre European record measured on 2026-11-30 (wheat bran, a fibre crispbread, a bran
+    ///   cereal) drew a false warning, each declaring this figure to within 3 kcal.
     public static func energyTargets(for facts: NutritionFacts) -> [Double] {
         guard let protein = facts.protein, let carbs = facts.carbs, let fat = facts.fat else { return [] }
         let fixed = kcalPerGramProtein * protein + kcalPerGramFat * fat
@@ -626,13 +654,18 @@ public nonisolated enum NutritionPlausibility {
         let lowEnergyCarb = max(carbs - (facts.fiber ?? 0) - sugars, 0) + (facts.fiber ?? 0)
         let availableCarb = max(carbs - lowEnergyCarb, 0)
         let lowEnergy = fixed + kcalPerGramCarb * availableCarb + kcalPerGramSugarAlcohol * lowEnergyCarb
-        return [min(general, lowEnergy), max(general, lowEnergy)]
+        var targets = [min(general, lowEnergy), max(general, lowEnergy)]
+        if facts.carbsMayExcludeFiber, let fiber = facts.fiber, fiber > 0 {
+            targets.append(general + kcalPerGramFiberOutsideCarbs * fiber)
+        }
+        return targets
     }
 
     /// Declared energy must land within tolerance of ONE of the permitted calculation methods.
     ///
     /// - Important: the targets are checked as separate narrow windows, never as one interval
-    ///   spanning both. Treating them as the ends of a single band is the failure this design exists
+    ///   spanning them (two for a US panel; a third above both for a record that may be European,
+    ///   see ``energyTargets(for:)``). Treating them as the ends of a single band is the failure this design exists
     ///   to avoid: for a food whose two methods are far apart (a fibre supplement, a sugar-free
     ///   sweet) the hull swallows everything between them, and a calorie figure mistyped by a factor
     ///   of ten lands inside it and passes clean. Two windows with a gap between them keep the check
@@ -701,16 +734,28 @@ public nonisolated enum NutritionPlausibility {
     /// The total and both sub-components are declared "to the nearest gram" under (c)(6), with no
     /// small-amount tier, so every term here takes the flat ±0.5 g regime — unlike the fat
     /// inequality above.
+    ///
+    /// A record that may be European (``NutritionFacts/carbsMayExcludeFiber``) is held to the rule
+    /// under each convention and reported only when it breaks both. Under the European one fibre is
+    /// not a part of carbohydrate at all, so the total need only cover sugars: wheat bran honestly
+    /// declares 27 g of carbohydrate beside 40 g of fibre. Sugars above the carbohydrate figure are
+    /// a contradiction under either convention and still fire.
     public static func checkCarbsCoverTheirComponents(_ facts: NutritionFacts) -> [NutritionPlausibilityFinding] {
         guard let carbs = facts.carbs else { return [] }
         let components = facts.reportedCarbComponents
         guard !components.isEmpty else { return [] }
-        let sum = components.reduce(0.0) { $0 + $1.value }
         let regime = RoundingRegime.nearestGram
-        let slack = components.reduce(declarationSlackGrams(forGrams: carbs, regime: regime)) {
-            $0 + declarationSlackGrams(forGrams: $1.value, regime: regime)
+        func exceedsCarbs(_ parts: [(field: NutrientField, value: Double)]) -> Bool {
+            let slack = parts.reduce(declarationSlackGrams(forGrams: carbs, regime: regime)) {
+                $0 + declarationSlackGrams(forGrams: $1.value, regime: regime)
+            }
+            return parts.reduce(0.0) { $0 + $1.value } > carbs + slack
         }
-        guard sum > carbs + slack else { return [] }
+        guard exceedsCarbs(components) else { return [] }
+        if facts.carbsMayExcludeFiber, !exceedsCarbs(components.filter { $0.field != .fiber }) {
+            return []
+        }
+        let sum = components.reduce(0.0) { $0 + $1.value }
         return [.carbsBelowReportedComponents(totalCarbs: carbs, componentSum: sum)]
     }
 

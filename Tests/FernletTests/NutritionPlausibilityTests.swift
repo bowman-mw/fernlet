@@ -271,6 +271,89 @@ struct NutritionPlausibilityTests {
         #expect(NutritionPlausibility.checkEnergyMatchesMacros(facts).count == 1)
     }
 
+    // MARK: - A record that may be European — Regulation (EU) No 1169/2011, Annexes I and XIV
+
+    /// Real Open Food Facts records (captured 2026-11-30), as the barcode path hands them to the
+    /// gate: kcal and the three macros rounded to whole numbers, fibre and sugars as declared.
+    static func europeanHighFibreRecords(mayExcludeFiber: Bool) -> [(name: String, facts: NutritionFacts)] {
+        [
+            ("Markal Son de Blé, per 100 g", NutritionFacts(
+                calories: 298, protein: 15, carbs: 27, fat: 6, fiber: 40, sugar: 6.5,
+                carbsMayExcludeFiber: mayExcludeFiber)),
+            ("Wasa Fibres, per 100 g", NutritionFacts(
+                calories: 333, protein: 13, carbs: 46, fat: 5, fiber: 26, sugar: 2,
+                carbsMayExcludeFiber: mayExcludeFiber)),
+            ("Kellogg's All-Bran Fibre Plus, per 40 g", NutritionFacts(
+                calories: 133, protein: 6, carbs: 19, fat: 1, fiber: 10.8, sugar: 7.2,
+                carbsMayExcludeFiber: mayExcludeFiber)),
+        ]
+    }
+
+    @Test func europeanHighFibreRecordsPassOnlyWhereFibreMaySitOutsideCarbohydrate() {
+        // Each declares 4P + 4C + 9F + 2·fibre: 302, 333 and 130.6 kcal against 298, 333 and 133.
+        for record in Self.europeanHighFibreRecords(mayExcludeFiber: true) {
+            #expect(NutritionPlausibility.checkEnergyMatchesMacros(record.facts).isEmpty, "\(record.name)")
+            #expect(NutritionPlausibility.checkCarbsCoverTheirComponents(record.facts).isEmpty, "\(record.name)")
+        }
+        #expect(NutritionPlausibility.energyTargets(
+            for: Self.europeanHighFibreRecords(mayExcludeFiber: true)[1].facts) == [193, 281, 333])
+        // The same numbers off a US panel match neither US calculation, exactly as before.
+        for record in Self.europeanHighFibreRecords(mayExcludeFiber: false) {
+            #expect(NutritionPlausibility.checkEnergyMatchesMacros(record.facts).count == 1, "\(record.name)")
+            #expect(NutritionPlausibility.energyTargets(for: record.facts).count == 2)
+        }
+    }
+
+    @Test func theEuropeanTargetIsAThirdWindowAboveBothAndLeavesTheGapOpen() {
+        // The hull case again (40 g carbohydrate, 30 g fibre), now on a record that may be European:
+        // the third target is 160 + 2·30 = 220, above both, and each target keeps its own window.
+        var facts = NutritionFacts(
+            calories: 220, protein: 0, carbs: 40, fat: 0, fiber: 30, carbsMayExcludeFiber: true)
+        #expect(NutritionPlausibility.energyTargets(for: facts) == [80, 160, 220])
+        for matching in [80.0, 160, 220] {
+            facts.calories = matching
+            #expect(NutritionPlausibility.checkEnergyMatchesMacros(facts).isEmpty, "\(matching)")
+        }
+        // Between the two US targets, and between the US and European ones: neither calculation.
+        for between in [120.0, 190] {
+            facts.calories = between
+            #expect(NutritionPlausibility.checkEnergyMatchesMacros(facts).count == 1, "\(between)")
+        }
+
+        // A calorie figure that lost or gained a decimal place still fires on the real bran record.
+        var bran = Self.europeanHighFibreRecords(mayExcludeFiber: true)[0].facts
+        for slipped in [30.0, 2980] {
+            bran.calories = slipped
+            #expect(NutritionPlausibility.checkEnergyMatchesMacros(bran).count == 1, "\(slipped)")
+        }
+
+        // No fibre declared, or fibre declared as zero: nothing to add, so no third target.
+        let unreported = NutritionFacts(calories: 300, protein: 50, carbs: 50, fat: 20, carbsMayExcludeFiber: true)
+        #expect(NutritionPlausibility.energyTargets(for: unreported) == [480, 580])
+        #expect(NutritionPlausibility.checkEnergyMatchesMacros(unreported).count == 1)
+        let zeroFibre = NutritionFacts(
+            calories: 300, protein: 50, carbs: 50, fat: 20, fiber: 0, carbsMayExcludeFiber: true)
+        #expect(NutritionPlausibility.energyTargets(for: zeroFibre).count == 2)
+    }
+
+    @Test func carbohydrateBelowFibrePassesOnlyWhereFibreMaySitOutsideIt() {
+        // Wheat bran: 27 g carbohydrate beside 40 g fibre and 6.5 g sugars. Honest on a European
+        // label, impossible on a US one.
+        let bran = Self.europeanHighFibreRecords(mayExcludeFiber: true)[0].facts
+        #expect(NutritionPlausibility.checkCarbsCoverTheirComponents(bran).isEmpty)
+        let asUSPanel = Self.europeanHighFibreRecords(mayExcludeFiber: false)[0].facts
+        #expect(NutritionPlausibility.checkCarbsCoverTheirComponents(asUSPanel)
+            == [.carbsBelowReportedComponents(totalCarbs: 27, componentSum: 46.5)])
+
+        // Sugars above the carbohydrate figure contradict it under either convention.
+        let sugarsAbove = NutritionFacts(carbs: 10, fiber: 5, sugar: 20, carbsMayExcludeFiber: true)
+        #expect(NutritionPlausibility.checkCarbsCoverTheirComponents(sugarsAbove)
+            == [.carbsBelowReportedComponents(totalCarbs: 10, componentSum: 25)])
+        // Fibre alone above it is no contradiction where fibre may sit outside.
+        let fibreOnly = NutritionFacts(carbs: 2, fiber: 30, carbsMayExcludeFiber: true)
+        #expect(NutritionPlausibility.checkCarbsCoverTheirComponents(fibreOnly).isEmpty)
+    }
+
     // MARK: - (d) Total fat covers its reported fractions — FAO/INFOODS 2012, Haytowitz 2009 Tbl. 4
 
     @Test func fattyAcidFractionsExceedingTotalFatAreReported() {
