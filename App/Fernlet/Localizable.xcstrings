@@ -706,6 +706,22 @@
         }
       }
     },
+    "%@ servings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ raciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ porciones"
+          }
+        }
+      }
+    },
     "%@ total" : {
       "localizations" : {
         "es" : {
@@ -60675,6 +60691,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las partes de tus recetas ahora son recetas propias. Un aderezo que hiciste como parte es ahora una receta, y la receta que lo usaba lo tiene como ingrediente, con sus pasos primero."
+          }
+        }
+      }
+    },
+    "Your recipe: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
           }
         }
       }

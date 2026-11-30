@@ -2888,6 +2888,18 @@ final class FernletStore {
         await mealResolutionService.resolveMeals(from: description, type: type, date: date)
     }
 
+    /// The saved recipe all of `description` names in full (F15's whole-text rule), or nil: what
+    /// Log meal's "Your recipe" row offers, and what Save would read from the same words.
+    func namedRecipePick(for description: String) -> SavedRecipeMatch.Pick? {
+        mealResolutionService.namedRecipePick(for: description)
+    }
+
+    /// The unsaved resolution for a recipe picked from Log meal's "Your recipe" row; nil when the
+    /// recipe cannot be built. Committed or reviewed like any typed meal.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType? = nil) -> MealResolution? {
+        mealResolutionService.recipeResolution(for: pick, type: type)
+    }
+
     /// Commits a resolved meal set to the diary: mints the recipes the person confirmed in the pre-log
     /// review (`createdRecipes`, which only the review fills), appends each meal, and queues a background
     /// AI retry for fabricated fallback meals. A resolution's OFFERED recipes (`suggestedRecipe`,

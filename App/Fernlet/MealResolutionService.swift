@@ -114,8 +114,7 @@ final class MealResolutionService {
         // ("two toast" is "2 toast"), then as fully rewritten above, so a recipe called "Toast" is
         // not lost to the toast rewrite.
         let recipes = namedRecipes
-        let spellings = recipes.isEmpty ? [] : [rawDescription, MealAmountText.canonicalized(rawDescription), description]
-        if let whole = spellings.lazy.compactMap({ SavedRecipeMatch.pick(for: $0, in: recipes) }).first,
+        if let whole = namedRecipePick(for: rawDescription),
            let resolution = savedRecipeResolution([whole], rest: nil, description: description, type: type) {
             return resolution
         }
@@ -135,6 +134,24 @@ final class MealResolutionService {
             return resolution
         }
         return await catalogResolution(description, type: type)
+    }
+
+    /// The saved recipe all of `rawDescription` names (F15's whole-text rule), read as typed, then
+    /// with its amount rewritten, then fully rewritten (``canonicalizedQuery(_:)``). Nil when it names
+    /// none. Log meal's typeahead asks this too, so the "Your recipe" row it shows is the recipe Save
+    /// would read.
+    func namedRecipePick(for rawDescription: String) -> SavedRecipeMatch.Pick? {
+        let recipes = namedRecipes
+        guard !recipes.isEmpty,
+              !rawDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let spellings = [rawDescription, MealAmountText.canonicalized(rawDescription), Self.canonicalizedQuery(rawDescription)]
+        return spellings.lazy.compactMap { SavedRecipeMatch.pick(for: $0, in: recipes) }.first
+    }
+
+    /// The resolution for one saved recipe the person picked by name (Log meal's "Your recipe" row):
+    /// the same meal the whole-text rule logs, a tie included. Nil when the recipe cannot be built.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType?) -> MealResolution? {
+        savedRecipeResolution([pick], rest: nil, description: pick.recipe.name, type: type)
     }
 
     /// The saved recipes ``SavedRecipeMatch`` read out of `description`, with what is left of the
