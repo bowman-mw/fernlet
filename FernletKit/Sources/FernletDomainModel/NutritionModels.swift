@@ -1677,12 +1677,18 @@ public nonisolated struct FoodPortion: Codable, Equatable, Sendable {
 /// and code binds the number back to the ``FoodItem`` — the model never invents a food.
 public nonisolated struct FoodSelectionCandidate: Identifiable, Equatable, Sendable {
 
-    public init(id: Int, foodItem: FoodItem) {
+    public init(id: Int, foodItem: FoodItem, isRemembered: Bool = false) {
         self.id = id
         self.foodItem = foodItem
+        self.isRemembered = isRemembered
     }
     public var id: Int
     public var foodItem: FoodItem
+    /// Whether this row is the person's own remembered answer (a correction, or a recipe pick on the
+    /// recipe order) for one of the description's phrases. The plan tier binds it ahead of the row a
+    /// cold search leads with, and it needs no leader's agreement to log: the person already said
+    /// which food these words mean.
+    public var isRemembered: Bool
 
     public var promptLine: String {
         let brand = foodItem.brandSource.map { " \($0)" } ?? ""
@@ -3310,6 +3316,11 @@ extension FoodItem {
     /// (397 g) or a casaba melon (1,640 g) is not.
     public static let guessedItemMaxGrams: Double = 350
 
+    /// How energy-dense a food must be before a guessed amount of it is a spoonful, not a cup or 100 g:
+    /// butter is 717 kcal per 100 g, peanut butter 590, cream cheese 350, honey 304; cooked dishes,
+    /// meats, breads and fruit sit under it.
+    public static let denseCaloriesPer100Grams = 300.0
+
     /// Most calories one guessed item may carry and still commit without review — a stick of butter
     /// (113 g, 828 kcal) is not one serving.
     public static let guessedItemMaxCalories = 500
@@ -3330,13 +3341,27 @@ extension FoodItem {
     /// - `each` read from a named count (F4a): one item within ``guessedItemMaxGrams`` and
     ///   ``guessedItemMaxCalories``. A portion stated exactly `each` (a sandwich, a label serving) is
     ///   the food's own one and always is;
-    /// - anything else — grams, a serving, a physical conversion: the food's own serving, as before.
+    /// - a guessed WEIGHT (the 100 g a food with no stated measure falls back to) of a food under
+    ///   ``denseCaloriesPer100Grams``. Nobody eats 100 g of coconut oil (895 kcal), pecans, sugar or
+    ///   black pepper by default, and each auto-committed once its plain row could (food search
+    ///   review 2026-11-29, F8);
+    /// - anything else — a serving, a physical conversion: the food's own serving, as before.
     /// A unit that does not convert is not this question's (the meal builder refuses it): true.
     public func guessedUnitIsOneServing(_ unit: RecipeUnit) -> Bool {
         let one = RecipeIngredient(foodItemId: id, quantity: defaultRecipeQuantity(for: unit), unit: unit.rawValue)
+        if unit.dimension == .mass, let weighed = one.servingConversion(using: self), let grams = weighed.grams, grams > 0,
+           Double(weighed.scaledMacros(for: self).calories) / grams * 100 >= Self.denseCaloriesPer100Grams {
+            return false
+        }
         guard let conversion = one.servingConversion(using: self), conversion.provenance == .sourcePortion,
               let portion = conversion.sourcePortion else { return true }
-        if unit.isVolume { return uniquePortion(in: .volume) != nil }
+        // A guessed cup or spoon is one serving only within the calorie cap a guessed item has (food
+        // search review 2026-11-29, F8): a cup of chocolate chips is 1,224 kcal and a cup of butter
+        // 1,628, and each auto-committed because its row states a single volume measure.
+        if unit.isVolume {
+            return uniquePortion(in: .volume) != nil
+                && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
+        }
         guard unit == .each, portion.exactRecipeUnit != .each else { return true }
         return (conversion.grams ?? .infinity) <= Self.guessedItemMaxGrams
             && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
@@ -3418,13 +3443,19 @@ extension FoodItem {
     /// The portion a COUNT amount converts through (ingredient-search round, F4a). A portion stated
     /// exactly in the unit answers first and strictly — exactly one, so two identical "slice"
     /// portions stay ambiguous. With none, "each" is what the food's own named counts say one is
-    /// (``FoodPortionReader/eachPortion(in:)``: one medium banana, one clove of garlic, one egg), and
-    /// "slice" or "piece" takes the single portion the tolerant reader reads as it ("slice, thin").
+    /// (``FoodPortionReader/eachPortion(in:)``: one medium banana, one clove of garlic, one egg), else
+    /// the single portion read as an item ("item 7.6 oz"), and "slice" or "piece" takes the single
+    /// portion the tolerant reader reads as it ("slice, thin").
     fileprivate func countPortion(for unit: RecipeUnit) -> FoodPortion? {
         guard unit.isCount else { return nil }
         let stated = portions.filter { $0.exactRecipeUnit == unit && $0.hasValidGramMeasure }
         guard stated.isEmpty else { return stated.count == 1 ? stated[0] : nil }
-        return unit == .each ? FoodPortionReader.eachPortion(in: portions) : uniquePortion(matching: unit)
+        // "each" with no named count falls back to the one portion read as an item: McDonald's Big Mac
+        // states "item 7.6 oz" (219 g), which is one of it (food search review 2026-11-29, F8; a guessed
+        // Big Mac was 100 g).
+        return unit == .each
+            ? FoodPortionReader.eachPortion(in: portions) ?? uniquePortion(matching: unit)
+            : uniquePortion(matching: unit)
     }
 
     /// The portion a VOLUME amount converts through (ingredient-search round, F1(b)): the one portion

@@ -842,14 +842,16 @@ struct MealBuilderTests {
 
     @Test func burgerPattyCanonicalizesToBeefButLeavesDishesAndNonBeefAlone() {
         // "burger patties" is the meat — rewrite so it matches "beef patty", not FNDDS hamburger dishes.
-        #expect(MealResolutionService.canonicalizedQuery("two burger patties") == "two beef patties")
+        // The amount reader runs first (food search review 2026-11-29, F8), so a count word leaves as
+        // its digit: "two" is 2 for every tier.
+        #expect(MealResolutionService.canonicalizedQuery("two burger patties") == "2 beef patties")
         #expect(MealResolutionService.canonicalizedQuery("a burger patty") == "a beef patty")
         // Never touch the assembled-dish words themselves.
         #expect(MealResolutionService.canonicalizedQuery("hamburger") == "hamburger")
         #expect(MealResolutionService.canonicalizedQuery("cheeseburger with fries") == "cheeseburger with fries")
         // Leave non-beef patties alone.
         #expect(MealResolutionService.canonicalizedQuery("turkey burger patty") == "turkey burger patty")
-        #expect(MealResolutionService.canonicalizedQuery("two veggie burger patties") == "two veggie burger patties")
+        #expect(MealResolutionService.canonicalizedQuery("two veggie burger patties") == "2 veggie burger patties")
         // Unrelated text is unchanged.
         #expect(MealResolutionService.canonicalizedQuery("grilled chicken and rice") == "grilled chicken and rice")
     }

@@ -413,7 +413,7 @@ struct FoodSearchCorpusTests {
         // so DEFENSIBLE (flipped deliberately). Since F1 (2026-11-29) the chain rows are products the
         // query did not name, and USDA's generic frozen cheese pizza leads (the ranked pin below).
         FoodSearchCorpusCase("cheese pizza", .reportNamedWrongTopOne, .defensible,
-                             "Pizza, cheese topping, regular crust, frozen, cooked", 116),
+                             "Pizza, cheese, from restaurant or fast food, NS as to type of crust", 114),
         FoodSearchCorpusCase("beef tacos", .reportNamedWrongTopOne, .defensible,
                              "Fast foods, taco with beef, cheese and lettuce, soft", 56),
         FoodSearchCorpusCase("pho", .reportNamedWrongTopOne, .wrongTopOne,
@@ -635,8 +635,7 @@ struct FoodSearchCorpusTests {
             FoodSearchRankedRow("Pizza, cheese topping, rising crust, frozen, cooked", 116, "srLegacy"),
             FoodSearchRankedRow("Pizza, cheese topping, thin crust, frozen, cooked", 116, "srLegacy"),
             FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, regular crust", 115, "srLegacy"),
-            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, stuffed crust", 115, "srLegacy"),
-            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, thick crust", 115, "srLegacy")
+            FoodSearchRankedRow("Fast Food, Pizza Chain, 14\" pizza, cheese topping, stuffed crust", 115, "srLegacy")
         ]),
         FoodSearchRankedPin("cheese pizza slice", "§29's ACCEPTANCE CASE. The defensible branded row is still rank 1 — leading-position stopwording never strips a trailing `slice`, so the survey tier never re-enters and the calzone never appears. Fix 1.8 then removed four of the six rows, including both at −82: none of their names carries `pizza`", [
             FoodSearchRankedRow("Sliced Pizza, Cheese", 120, "branded"),
@@ -1044,7 +1043,7 @@ struct FoodSearchCorpusTests {
     /// sub-phrase's four rows now overlap another's less (`peanut butter` 9 → 12) or more
     /// (`mozzarella cheese` 10 → 9, `two scrambled eggs` 12 → 11); `brown rice` gained one (11 → 12),
     /// the hand-picked white rice its sub-phrase "rice" now leads with. The sub-phrase design is untouched:
-    /// `slice of toast`, `bowl of oatmeal`, `piece of chicken` and `two slices of pizza` still lead
+    /// `slice of toast`, `bowl of oatmeal`, `piece of chicken` and `two slices of pizza` still led
     /// with a branded row found by a two-word sub-phrase ("slice toast", "piece chicken").
     static let resolverBank: [FoodResolverCase] = [
         FoodResolverCase("protein bar", 12, "Formulated Bar, SOUTH BEACH protein bar"),
@@ -1057,21 +1056,20 @@ struct FoodSearchCorpusTests {
         FoodResolverCase("pizza dough crust", 18, "Pillsbury Pizza Dough Thin Crust"),
         FoodResolverCase("black coffee", 12, "Califia, Cold Brew All Black Coffee"),
         FoodResolverCase("costco cheese pizza slice", 18, "Sliced Pizza, Cheese"),
-        // Back to the branded breakfast bowl, and deliberately: fix 1.6's position strip no longer
-        // applies to `searchPhrases`' SUB-phrases (see F2 above), so this pool is exactly what it was
-        // before the increment. The SEARCH surface still answers `Oatmeal, NFS`.
-        FoodResolverCase("bowl of oatmeal", 9,
-                         "Organic Apples & Blueberries Oatmeal + Sprouted Quinoa Super Morning Bowl, Organic Apples & Blueberries"),
+        // The branded breakfast bowl led this pool until the fix round's F7 (2026-11-30): each typed
+        // food's own search leader is now the pool's first row, so the two surfaces agree on
+        // `Oatmeal, NFS` and "bowl oatmeal" no longer reaches a product with "Bowl" in its name first.
+        FoodResolverCase("bowl of oatmeal", 9, "Oatmeal, NFS"),
         FoodResolverCase("two scrambled eggs", 11, "Egg, whole, cooked, scrambled"),
         FoodResolverCase("chiken breast", 6, "Chicken breast, roasted"),
         FoodResolverCase("apple", 4, "Apple, raw"),
         FoodResolverCase("brown rice", 12, "Rice, brown, cooked, NS as to fat"),
-        FoodResolverCase("mac and cheese", 10, "CRACKER BARREL, macaroni n' cheese"),
+        FoodResolverCase("mac and cheese", 8, "Macaroni and Cheese, canned entree"),
         FoodResolverCase("chicken noodle soup", 18, "Soup, chicken noodle"),
         FoodResolverCase("beef tacos", 12, "Fast foods, taco with beef, cheese and lettuce, soft"),
-        FoodResolverCase("low fat greek yogurt", 18, "Yogurt, Greek, 2% fat, apricot, CHOBANI"),
+        FoodResolverCase("low fat greek yogurt", 18, "Low-Fat Greek Yogurt, Guacamole"),
         FoodResolverCase("chipotle chicken bowl", 18, "Lean Chipotle Chicken Bowl, Spicy"),
-        FoodResolverCase("slice of toast", 12, "Thick Slice Swirl French Toast Bread, French Toast"),
+        FoodResolverCase("slice of toast", 12, "Bread, white, commercially prepared, toasted"),
         FoodResolverCase("tomatoes", 4, "Tomatoes, raw"),
         FoodResolverCase("white rice", 12, "Rice, white, cooked, NS as to fat"),
         FoodResolverCase("peanut butter", 12, "Peanut butter"),
@@ -1087,8 +1085,10 @@ struct FoodSearchCorpusTests {
         // These two pools lost every sliced-pizza row and collapsed to bare `chicken` respectively.
         // The corpus proper cannot see this surface — it never calls `candidates` — so the guard
         // lives here.
-        FoodResolverCase("two slices of pizza", 17, "Amnon's Pizza, Large Pizza Slices"),
-        FoodResolverCase("piece of chicken", 12, "Tyson Pride Uncooked 8 Piece Chicken Cuts")
+        // Fix round F7 (2026-11-30): both pools keep their sliced-pizza and chicken-piece rows, and
+        // lead with the typed food's own search leader (the hand-picked pizza and chicken defaults).
+        FoodResolverCase("two slices of pizza", 17, "Pizza, cheese, from restaurant or fast food, NS as to type of crust"),
+        FoodResolverCase("piece of chicken", 12, "Chicken breast, roasted")
     ]
 
     /// Pins the resolver pool's size and top candidate for every bank entry.
@@ -1162,7 +1162,10 @@ struct FoodSearchCorpusTests {
         // 17 since F1 (2026-11-29): the resolver's pool reads a layer's BARE row now, so the two
         // surfaces agree again wherever that row leads both; they part where a typed list leads with a
         // layer row that is not bare, which the pool still never reads.
-        #expect(stillDiverging.count == 17, "divergences: \(stillDiverging.map(\.query))")
+        // 10 since the fix round's F7 (2026-11-30): the pool leads with each typed food's own search
+        // leader, so seven more queries agree. The ten left are the zero-result searches the pool
+        // still answers and the typed lists that lead with a layer row the pool never reads.
+        #expect(stillDiverging.count == 10, "divergences: \(stillDiverging.map(\.query))")
     }
 
     // MARK: - Catalog composition (the vintage proxy)

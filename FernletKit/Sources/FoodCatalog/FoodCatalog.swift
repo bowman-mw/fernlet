@@ -688,34 +688,77 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let budget = remembered == nil ? limit : limit - 1
         // A remembered answer that fills the whole limit leaves no budget; with none, the pool is the
         // resolver's exactly as before this fix, whatever the limit.
+        var rememberedIDs = Set(remembered.map { [$0.id] } ?? [])
         let selected = budget > 0 || remembered == nil
-            ? pooledSubPhraseRows(for: description, limit: budget, ranking: ranking, excluding: remembered?.id)
+            ? pooledSubPhraseRows(
+                for: description, limit: budget, ranking: ranking, excluding: remembered?.id, remembered: &rememberedIDs)
             : []
         // Prefer raw ingredients over assembled/prepared dishes for a bare-ingredient query (mirrors
         // FoodSelectionCandidateBuilder.candidates), so the candidate pool the resolver/AI draws from
         // isn't dominated by FNDDS "sandwich"/"on-bun" composites that outrank raw foods on data-type.
         let ordered = (remembered.map { [$0] } ?? []) + PreparedDishHeuristic.demotingDishes(selected, forQuery: description)
-        return ordered.enumerated().map { FoodSelectionCandidate(id: $0.offset + 1, foodItem: $0.element) }
+        return ordered.enumerated().map {
+            FoodSelectionCandidate(id: $0.offset + 1, foodItem: $0.element, isRemembered: rememberedIDs.contains($0.element.id))
+        }
     }
 
-    /// Up to `limit` rows for `description`, four from each of its sub-phrases in turn, de-duplicated
-    /// and never `excluded` (the remembered answer ``candidates(for:limit:ranking:)`` puts first).
+    /// Up to `limit` rows for `description`, de-duplicated and never `excluded` (the remembered answer
+    /// ``candidates(for:limit:ranking:)`` puts first).
+    ///
+    /// **The resolver's pool is built per typed item** (food search review 2026-11-29, F7): the
+    /// description is split the way the plan tier splits it (`MealItemSplitter`), each item's LEADING
+    /// row comes first — the row a typed search for that item shows first, measure words stripped, so
+    /// "a glass of wine" pools wine and not a branded "glass" — and then four rows from each of that
+    /// item's own sub-phrases. Phrases used to be windows over the whole description, so "toasted
+    /// white bread with butter" searched "bread butter" and pooled bread-and-butter pickles, while the
+    /// cap could leave no room for plain butter. The recipe swap sheet's pool
+    /// (`FoodSearchRanking.ingredientIdentity`) is one ingredient's name and keeps the old shape.
     private func pooledSubPhraseRows(
-        for description: String, limit: Int, ranking: FoodSearchRanking, excluding excluded: UUID?
+        for description: String, limit: Int, ranking: FoodSearchRanking, excluding excluded: UUID?,
+        remembered: inout Set<UUID>
     ) -> [FoodItem] {
         var selected: [FoodItem] = []
-        for phrase in FoodSelectionCandidateBuilder.searchPhrases(from: description) {
-            // These are synthesized SUB-PHRASES: keep quantity tokens and keep history cold.
-            for match in results(
-                for: phrase, limit: 4, stripsStopwords: false, context: .machineGenerated, ranking: ranking
-            ) where match.id != excluded && !selected.contains(where: { $0.id == match.id }) {
+        // Appends new rows up to `cap`; true once `selected` holds `cap`.
+        func add(_ rows: [FoodItem], cap: Int) -> Bool {
+            for match in rows where match.id != excluded && !selected.contains(where: { $0.id == match.id }) {
+                guard selected.count < cap else { return true }
                 selected.append(match)
-                if selected.count >= limit { break }
             }
-            if selected.count >= limit { break }
+            return selected.count >= cap
+        }
+        let perItem = ranking == .standard
+        let items = perItem ? Array(MealItemSplitter.items(from: description).prefix(Self.maximumPooledItems)) : [description]
+        if perItem {
+            // Each item's lead row: the person's own correction for one of the item's SUB-PHRASES when
+            // there is one (it reaches the pool by sub-phrase alone, as it always did, so the bind
+            // firewall measures the same thing), else the COLD scorer's leader for the item's food,
+            // which reads no correction, pick or history.
+            for item in items {
+                let own = FoodSelectionCandidateBuilder.searchPhrases(from: item).lazy
+                    .compactMap { self.rememberedAnswer(for: $0, ranking: ranking) }.first
+                if let own { remembered.insert(own.id) }
+                let lead = own.map { [$0] } ?? scoredResults(for: MealAmountText.foodText(of: item), limit: 1).map(\.item)
+                if add(lead, cap: limit) { return selected }
+            }
+        }
+        // Each item fills its share, then whatever room is left goes to the items in order.
+        let share = max(4, (limit - selected.count) / max(items.count, 1))
+        for pass in 0..<2 {
+            for item in items {
+                let cap = pass == 0 ? min(limit, selected.count + share) : limit
+                // These are synthesized SUB-PHRASES: keep quantity tokens and keep history cold.
+                for phrase in FoodSelectionCandidateBuilder.searchPhrases(from: item) where add(
+                    results(for: phrase, limit: 4, stripsStopwords: false, context: .machineGenerated, ranking: ranking), cap: cap
+                ) { break }
+                if selected.count >= limit { return selected }
+            }
         }
         return selected
     }
+
+    /// The most typed items a resolver pool is built from; a longer meal's later items share the room
+    /// the phrases of the first ones leave.
+    static let maximumPooledItems = 8
 
     /// `stripsStopwords` reaches the SOURCE, not just the scorer: retrieval and scoring must gate on
     /// the same token set or the fetch cap truncates a set the scorer never asked for.

@@ -191,17 +191,42 @@ public enum FoundationFoodSelectionModel {
         let preferredID = personalization.preferredFoodID(
             forCompletePhrase: itemName, among: cleared.map(\.foodItem)
         )
-        let localCandidate = cleared.first(where: { $0.foodItem.id == preferredID }) ?? cleared.first
-        guard let localCandidate,
-              let candidate = candidates.first(where: { $0.foodItem.id == localCandidate.foodItem.id }) else { return [] }
-        let unit = defaultUnit(for: candidate.foodItem, itemName: itemName)
-        let quantity = defaultQuantity(for: candidate.foodItem, itemName: itemName, unit: unit)
+        // The row a search for the item's food leads with comes before the sub-phrase order (food
+        // search review 2026-11-29, F7): "Butter, NFS" for "butter", orange juice for "a glass of orange
+        // juice", where the phrase "glass orange" used to bind a lemonade in a glass bottle. It is
+        // re-derived here over the pool's foods alone, alias-free like everything above, so a
+        // correction-promoted row that carries none of the typed words still cannot be bound.
+        let leader = FoodItemSearch.scoredResults(
+            for: MealAmountText.foodText(of: itemName), in: FoodItemSearch.Index(foodItems: foodItems), limit: 1
+        ).first?.item
+        // The person's own correction for these words, when it clears the floor, comes before that
+        // leader: they already said which food they mean.
+        let rememberedIDs = Set(candidates.filter(\.isRemembered).map(\.foodItem.id))
+        let remembered = cleared.first { rememberedIDs.contains($0.foodItem.id) }?.foodItem
+        let chosen = cleared.first(where: { $0.foodItem.id == preferredID })?.foodItem
+            ?? remembered ?? leader ?? cleared.first?.foodItem
+        guard let chosen, let candidate = candidates.first(where: { $0.foodItem.id == chosen.id }) else { return [] }
+        let amount = convertibleAmount(for: candidate.foodItem, itemName: itemName)
         // The persisted bind score rides along whichever row personalization settled on, so a
         // remembered pick is auditable at exactly the same confidence as a cold one.
         return [FoodSelectionIngredient(
-            candidateId: candidate.id, foodName: candidate.foodItem.name, quantity: quantity,
-            unit: unit.rawValue, bindScore: bestScores[localCandidate.foodItem.id]
+            candidateId: candidate.id, foodName: candidate.foodItem.name, quantity: amount.quantity,
+            unit: amount.unit.rawValue, bindScore: bestScores[chosen.id]
         )]
+    }
+
+    /// The unit and quantity a deterministic bind carries. When the unit the person typed does not
+    /// convert on the bound food ("a glass of wine" on a row that states fluid ounces), the food's
+    /// own default amount stands in (food search review 2026-11-29, F7): the whole plan used to fail
+    /// there and the keyword fallback answered with made-up macros. `MealResolutionService` sees that
+    /// the unit is not the typed one and pauses the meal for review.
+    private static func convertibleAmount(for foodItem: FoodItem, itemName: String) -> (unit: RecipeUnit, quantity: Double) {
+        let unit = defaultUnit(for: foodItem, itemName: itemName)
+        let quantity = defaultQuantity(for: foodItem, itemName: itemName, unit: unit)
+        let typed = RecipeIngredient(foodItemId: foodItem.id, quantity: quantity, unit: unit.rawValue)
+        guard explicitUnit(in: itemName) != nil, typed.servingConversion(using: foodItem) == nil else { return (unit, quantity) }
+        let fallback = foodItem.preferredRecipeUnit
+        return (fallback, foodItem.defaultRecipeQuantity(for: fallback))
     }
 
     /// Keeps only the candidates that clear `FoodItemSearch.minimumBindScore`, preserving the builder's
@@ -256,7 +281,31 @@ public enum FoundationFoodSelectionModel {
         if let explicitUnit = explicitUnit(in: itemName) {
             return explicitUnit
         }
-        return foodItem.preferredRecipeUnit
+        // A counted food with no unit means that many of it ("2 scrambled eggs" is two eggs, not two
+        // cups) whenever the food says what one is (food search review 2026-11-29, F8).
+        if explicitCount(in: itemName) != nil,
+           RecipeIngredient(foodItemId: foodItem.id, quantity: 1, unit: RecipeUnit.each.rawValue)
+            .servingConversion(using: foodItem) != nil {
+            return .each
+        }
+        return spoonInsteadOfAHeavyCup(foodItem.preferredRecipeUnit, of: foodItem)
+    }
+
+    /// A guessed cup of a dense food becomes a tablespoon when the food states one (food search review
+    /// 2026-11-29, F8): nobody typing "butter" means a cup of it (1,664 kcal), and cream cheese on a
+    /// bagel is a spoonful. Dense means the cup runs past a guessed item's calorie cap AND the food is
+    /// at least `FoodItem.denseCaloriesPer100Grams`, which fats, spreads, nut butters and syrups are and
+    /// a dish is not: a cup of macaroni and cheese (521 kcal, 208 per 100 g) stays a cup and pauses.
+    private static func spoonInsteadOfAHeavyCup(_ unit: RecipeUnit, of foodItem: FoodItem) -> RecipeUnit {
+        guard unit == .cup else { return unit }
+        let cup = RecipeIngredient(foodItemId: foodItem.id, quantity: foodItem.defaultRecipeQuantity(for: unit), unit: unit.rawValue)
+        guard let conversion = cup.servingConversion(using: foodItem), let grams = conversion.grams, grams > 0 else { return unit }
+        let calories = Double(conversion.scaledMacros(for: foodItem).calories)
+        guard calories > Double(FoodItem.guessedItemMaxCalories),
+              calories / grams * 100 >= FoodItem.denseCaloriesPer100Grams,
+              RecipeIngredient(foodItemId: foodItem.id, quantity: 1, unit: RecipeUnit.tablespoon.rawValue)
+                .servingConversion(using: foodItem) != nil else { return unit }
+        return .tablespoon
     }
 
     /// Derives the quantity for a deterministic bind, treating a bare count with a weight/volume unit
@@ -285,12 +334,11 @@ public enum FoundationFoodSelectionModel {
         return count * foodItem.defaultRecipeQuantity(for: unit)
     }
 
-    /// The first bare number in the item text ("2 eggs" → 2), or `nil` when the person gave no count.
+    /// The first bare number in the item text ("2 eggs" → 2, "0.5 cup oatmeal" → 0.5), or `nil` when
+    /// the person gave no count. Read from the text's own words (`MealAmountText.leadingCount`): the
+    /// folded text this used to read turns "1.5" into "1 5" and "1/2" into "1 2", which both read as 1.
     private static func explicitCount(in itemName: String) -> Double? {
-        FoodItemSearch.normalized(itemName)
-            .split(separator: " ")
-            .compactMap { LocaleTolerantNumber.double(from: String($0)) }
-            .first
+        MealAmountText.leadingCount(in: itemName)
     }
 
     /// Whether `itemName` spells out a measurement unit ("100 g", "2 cups", "3 slices"), so the unit a
@@ -298,6 +346,11 @@ public enum FoundationFoodSelectionModel {
     /// confidence stamp asks before it weighs a GUESSED amount (`FoodItem.guessedUnitIsOneServing`).
     nonisolated public static func statesUnit(in itemName: String) -> Bool {
         explicitUnit(in: itemName) != nil
+    }
+
+    /// The unit `itemName` spells out, or nil — what ``statesUnit(in:)`` asks, with the answer.
+    nonisolated public static func statedUnit(in itemName: String) -> RecipeUnit? {
+        explicitUnit(in: itemName)
     }
 
     /// The first measurement unit the person spelled out ("100 g", "2 cups", "3 slices"), mapped to a

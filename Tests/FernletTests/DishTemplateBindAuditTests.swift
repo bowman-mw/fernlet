@@ -968,12 +968,12 @@ struct DishTemplateBindAuditTests {
                      "the template tier still declines this description by design")
 
         let resolved = await store.resolveMeals(from: "burger and fries")
-        #expect(resolved.confidence == .low, "an unconvertible plan must not claim high confidence")
-        #expect(resolved.needsReview)
+        #expect(resolved.confidence == .high, "two plain foods at one stated serving each")
+        #expect(!resolved.needsReview)
         #expect(resolved.isFallback == false, "the plan tier answers now that 1 serving of the burger converts")
         let components = resolved.meals.first?.componentSnapshots ?? []
         #expect(components.map(\.name) == ["Hamburger, NFS", "Potato, french fries, NFS"],
-                "the generic burger and plain fries, at review")
+                "the generic burger and plain fries")
         #expect(components.map(\.unit) == ["serving", "cup"])
     }
 
@@ -1041,7 +1041,9 @@ struct DishTemplateBindAuditTests {
         #expect(try shipped(173_944).guessedUnitIsOneServing(.each), "Banana: one medium, 118 g")
         #expect(try shipped(168_409).guessedUnitIsOneServing(.each), "Cucumber: one, 301 g")
         #expect(try shipped(170_727).guessedUnitIsOneServing(.each), "Whopper: a stated item, 291 g")
-        #expect(try shipped(169_640).guessedUnitIsOneServing(.gram), "grams are the food's own serving")
+        #expect(try shipped(168_878).guessedUnitIsOneServing(.gram), "Rice, cooked: 100 g is a plain serving")
+        #expect(try shipped(169_640).guessedUnitIsOneServing(.gram) == false,
+                "Honey: 304 kcal per 100 g, too dense for a guessed 100 g (food search review 2026-11-29, F8)")
 
         let honey = FoodItem(name: "Honey", servingSize: 100, servingUnit: "g", macros: Macros(protein: 0, carbs: 82, fat: 0),
                              micronutrients: Micronutrients(), category: "Sweets", source: .usda, dataType: .srLegacy, tags: [],
@@ -1059,10 +1061,12 @@ struct DishTemplateBindAuditTests {
         let store = makeTestStore(foodCatalog: FoodCatalog.bundled())
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
-        for word in ["honey", "salt", "vegetable oil"] {
+        // A dense food's guessed cup is read as a spoonful (food search review 2026-11-29, F8): a cup of
+        // honey is 1,031 kcal and of oil 1,927. Salt has no calories to run past the cap and keeps its cup.
+        for (word, unit) in [("honey", "tbsp"), ("salt", "cup"), ("vegetable oil", "tbsp")] {
             let resolved = await store.resolveMeals(from: word)
             let component = resolved.meals.first?.componentSnapshots.first
-            #expect(component?.unit == "cup", "\(word): the cup bind stands (\(component?.name ?? "none"))")
+            #expect(component?.unit == unit, "\(word): the guessed amount (\(component?.name ?? "none"))")
             #expect(resolved.confidence == .low && resolved.needsReview, "\(word): a guessed cup opens the review sheet")
         }
         let banana = await store.resolveMeals(from: "banana")
@@ -1098,7 +1102,7 @@ struct DishTemplateBindAuditTests {
         #expect(tester.meals.first?.componentSnapshots.count == 1, "the portion-bearing row preempts decomposition")
         #expect(tester.meals.first?.componentSnapshots.first?.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
         #expect(tester.meals.first?.componentSnapshots.first?.quantity == 1)
-        #expect(tester.meals.first?.componentSnapshots.first?.unit == RecipeUnit.slice.rawValue)
+        #expect(tester.meals.first?.componentSnapshots.first?.unit == RecipeUnit.piece.rawValue)
         #expect(tester.meals.first?.confidence == MealConfidence.roughEstimate.token,
                 "review finding F6: the MEAL's own persisted stamp must also reflect the brand flag")
 

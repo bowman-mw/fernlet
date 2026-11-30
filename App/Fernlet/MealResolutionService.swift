@@ -135,15 +135,18 @@ final class MealResolutionService {
     private struct NormalPathAnswer {
         /// The template or plan tier's resolution, already merged and plausibility-gated.
         let resolution: MealResolution
-        /// Whether every typed item is accounted for by a food the catalog is sure of, so no model
-        /// is needed. An answer that is not settled still stands when the models are off or fail.
+        /// Whether every typed item is accounted for by a catalog food that says what was typed, so
+        /// no model is needed: the answer logs or opens the review sheet on its own confidence. An
+        /// answer that is not settled still stands when the models are off, fail or run out of time.
         let isSettled: Bool
     }
 
     /// The deterministic tiers, in order: the dish template lexicon, then the candidate-constrained
     /// plan. Nil when neither builds a meal.
+    /// `description` is the text the tiers split (possibly marked whole); `naming` the text as typed,
+    /// which names the merged meal.
     private func normalPathAnswer(
-        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+        _ description: String, naming: String, type: MealType?, candidates: [FoodSelectionCandidate]
     ) -> NormalPathAnswer? {
         // Deterministic tier 1 (M2): dish template lexicon — handles composite dishes.
         // The confidence comes from how well the template's components actually bound to catalog rows
@@ -162,7 +165,7 @@ final class MealResolutionService {
                 unmatchedItems: lexicon.unmatchedItems
             )
             return NormalPathAnswer(
-                resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description)),
+                resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: naming)),
                 isSettled: lexicon.unmatchedItems.isEmpty
             )
         }
@@ -445,18 +448,22 @@ final class MealResolutionService {
         // R2: bounded by the split items, each bound to at most one food by `deterministicIngredients`.
         for item in plan.items {
             guard item.ingredients.isEmpty == false else { return false }
+            // The food the item names, its amount set aside (`MealAmountText.foodText`): "2 eggs" is
+            // judged as "eggs". The scorer measures a phrase with its count still in it, which scored
+            // a perfectly bound "2 eggs" at 58.
+            let food = MealAmountText.foodText(of: item.name)
             let scores = Dictionary(
-                FoodItemSearch.scoredResults(for: item.name, in: index, limit: foodItems.count)
+                FoodItemSearch.scoredResults(for: food, in: index, limit: foodItems.count)
                     .map { ($0.item.id, $0.score) },
                 uniquingKeysWith: max
             )
             for ingredient in item.ingredients {
                 guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }) else { return false }
-                if FoodPlainness.isPlainAnswer(bound.foodItem, for: item.name) { continue }
+                if FoodPlainness.isPlainAnswer(bound.foodItem, for: food) { continue }
                 guard let score = scores[bound.foodItem.id],
                       score >= FoodItemSearch.confidentBindScore,
-                      FoodItemSearch.nameStatesQueryAsWords(bound.foodItem.name, query: item.name),
-                      leader.map({ $0(item.name) == bound.foodItem.id }) ?? true else { return false }
+                      FoodItemSearch.nameStatesQueryAsWords(bound.foodItem.name, query: food),
+                      bound.isRemembered || leader.map({ $0(food) == bound.foodItem.id }) ?? true else { return false }
             }
         }
         return true
@@ -467,8 +474,10 @@ final class MealResolutionService {
     private static func guessedAmountIsOneServing(
         _ ingredient: FoodSelectionIngredient, of foodItem: FoodItem, itemName: String
     ) -> Bool {
-        guard !FoundationFoodSelectionModel.statesUnit(in: itemName),
-              let unit = RecipeUnit.normalized(ingredient.unit) else { return true }
+        guard let unit = RecipeUnit.normalized(ingredient.unit) else { return true }
+        // A typed unit is the person's amount — unless the plan could not convert it on this food and
+        // bound the food's own default instead (review finding F7): then the amount is a guess again.
+        if let stated = FoundationFoodSelectionModel.statedUnit(in: itemName) { return stated == unit }
         return foodItem.guessedUnitIsOneServing(unit)
     }
 
@@ -564,8 +573,12 @@ final class MealResolutionService {
     /// (turkey/veggie/…) are left untouched. Internal/static so `MealBuilderTests` can exercise it.
     ///
     /// Then a plain "toast" becomes toasted white bread (``canonicalizedToast(_:)``).
+    ///
+    /// First of all, amounts and everyday short forms are rewritten into the spelling the tiers read
+    /// (`MealAmountText`, review findings F7 and F8): "half a banana" is "0.5 banana", "two eggs" "2
+    /// eggs", "200g" "200 g", "oj" "orange juice".
     static func canonicalizedQuery(_ description: String) -> String {
-        canonicalizedToast(canonicalizedBurgerPatty(description))
+        canonicalizedToast(canonicalizedBurgerPatty(MealAmountText.canonicalized(description)))
     }
 
     /// The "burger patty" → "beef patty" half of ``canonicalizedQuery(_:)``.
