@@ -2070,6 +2070,15 @@ struct DayEditSheet: View {
                     }
                 }
                 SheetTextEditor(text: limitedJournalText, placeholder: "Add a note about this day…", minHeight: 100)
+                // A feeling alone saved nothing, silently (the journal keeps no entry without words, as
+                // the Journal sheet's disabled Save says). Now it says so where the words go.
+                if journalTag != nil, journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text("Add a few words to save this feeling.")
+                        .font(FernletFramedFont.field)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                        .accessibilityIdentifier("dayEdit.feelingNeedsWords")
+                }
                 Text("\(journalText.count)/800")
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.dim)
@@ -2176,10 +2185,21 @@ struct DayEditSheet: View {
                     .font(FernletFramedFont.rowTitleBold)
                     .foregroundStyle(WorldPalette.bark)
                 Spacer(minLength: 8)
-                FernletStepper("Bottles: \(bottleCount)", value: $bottleCount, in: 0...30, step: 1,
+                FernletStepper("Bottles: \(bottleCount)", value: steppedBottleCount, in: 0...WaterSheet.maximumBottles, step: 1,
                                display: Text("Bottles: \(bottleCount)"))
             }
         }
+    }
+
+    /// The bottle count, felt as the Water sheet's steps are: a `tick` per bottle, `limit` at 0 or the cap.
+    private var steppedBottleCount: Binding<Int> {
+        Binding(
+            get: { bottleCount },
+            set: { newCount in
+                bottleCount = newCount
+                FernletFeedback.system.play(WaterSheet.stepEvent(after: newCount))
+            }
+        )
     }
 
     /// Sleep quality chips, the hours field, and the optional sleep note.
@@ -2191,6 +2211,14 @@ struct DayEditSheet: View {
                         Button(option.label) { FernletFeedback.system.select(option, in: &sleepQuality) }
                             .buttonStyle(ChipButtonStyle(selected: sleepQuality == option))
                     }
+                }
+                // The chosen quality's line, as the Sleep sheet shows it (none until one is chosen).
+                if let sleepQuality {
+                    Text(sleepQuality.description)
+                        .font(FernletFramedFont.field)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 HStack(spacing: 12) {
                     TextField("Hours (e.g. 7.5)", text: $sleepHoursText, prompt: .fieldPrompt("Hours (e.g. 7.5)"))
@@ -2227,11 +2255,15 @@ struct DayEditSheet: View {
         }
     }
 
+    /// Checks a care task off or back on, felt as the Home care card's are (B11): `logged` for a
+    /// check-off, `tick` for taking one back.
     private func togglePersonalCareTask(_ task: PersonalCareTask) {
         if completedPersonalCareTaskIDs.contains(task.id) {
             completedPersonalCareTaskIDs.remove(task.id)
+            FernletFeedback.system.play(.tick)
         } else {
             completedPersonalCareTaskIDs.insert(task.id)
+            FernletFeedback.system.play(.logged)
         }
     }
 

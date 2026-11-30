@@ -4,7 +4,9 @@
 // Journal's Edit day beyond its meals (owner, 2026-11-30; meals are `EditDayLogMealTests`): its Workouts
 // section opens the full Log workout sheet for the day it edits and lists the day's workouts, the ones
 // it logged with a Remove. Source-pinned, as the meal side is: SwiftUI bodies are not inspectable here,
-// and a sheet that goes back to a bare form compiles clean. The store half (`WorkoutSheet` stamping a
+// and a sheet that goes back to a bare form compiles clean. Its inline sections match their own screens:
+// the Sleep sheet's quality line, the Water sheet's step haptics, the Home care card's check-off haptics,
+// and a feeling chosen with no words says it needs some. The store half (`WorkoutSheet` stamping a
 // past day's workout at noon, `removeWorkout(id:date:)`) has its own suites.
 
 import Foundation
@@ -34,5 +36,19 @@ import Testing
         let sheet = try dayEditSheet()
         #expect(sheet.contains("isAdded: addedMealIDs.contains(meal.id)"))
         #expect(sheet.contains("isAdded: addedWorkoutIDs.contains(workout.id)"))
+    }
+
+    /// The inline sections feel and read as their own screens do.
+    @Test func inlineSectionsMatchTheirOwnScreens() throws {
+        let sheet = try dayEditSheet()
+        #expect(sheet.contains("Text(sleepQuality.description)"), "the chosen sleep quality's line is gone")
+        #expect(sheet.contains("FernletFeedback.system.play(WaterSheet.stepEvent(after: newCount))"),
+                "the water stepper no longer feels like the Water sheet's")
+        #expect(sheet.contains("value: steppedBottleCount"), "the stepper bypasses its haptics")
+        let toggle = try #require(sheet.range(of: "private func togglePersonalCareTask("))
+        let body = sheet[toggle.lowerBound...].prefix(600)
+        #expect(body.contains("play(.tick)") && body.contains("play(.logged)"), "care chips are silent again")
+        #expect(sheet.contains("Text(\"Add a few words to save this feeling.\")"),
+                "a feeling with no words is dropped without a word again")
     }
 }

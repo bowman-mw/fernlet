@@ -7127,6 +7127,22 @@
         }
       }
     },
+    "Add a few words to save this feeling." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade unas palabras para guardar este ánimo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega unas palabras para guardar este ánimo."
+          }
+        }
+      }
+    },
     "Add a food" : {
       "extractionState" : "stale",
       "localizations" : {
