@@ -275,16 +275,36 @@ public nonisolated struct WornRideCheckpoint: Sendable, Equatable {
     public let samples: [WornRideSample]
     /// Whether any of them came while the ride watch said driving.
     public let sawDrive: Bool
+    /// What the person said the ride really is on the blue button (owner, 2026-11-30); nil for a car, or unsaid.
+    public let label: WornRideLabel?
 
     /// A ride.
-    public init(samples: [WornRideSample], sawDrive: Bool) {
+    public init(samples: [WornRideSample], sawDrive: Bool, label: WornRideLabel? = nil) {
         self.samples = samples
         self.sawDrive = sawDrive
+        self.label = label
+    }
+}
+
+/// What a drive really is, said on the blue button while riding along (owner, 2026-11-30: "change the drive to a
+/// train, bus, or boat"). A frozen token: the raw value is two bits of the ride checkpoint's flags byte.
+public nonisolated enum WornRideLabel: UInt8, CaseIterable, Sendable {
+    case train = 1
+    case bus = 2
+    case boat = 3
+
+    /// The way the ride is kept as: a train a rail line, a boat a ferry line, a bus a road (there is no bus way).
+    public var kind: WornWayKind {
+        switch self {
+        case .train: .rail
+        case .bus: .road
+        case .boat: .ferry
+        }
     }
 }
 
 /// The ride in progress's bytes (``WorldMapVault/File/wornTripRide``): a version byte (2), a flags byte (bit 0: the
-/// ride watch called it a drive), the sample count as a little-endian `UInt32`, then 29 bytes a sample: latitude,
+/// ride watch called it a drive; bits 1 and 2: the ``WornRideLabel`` said for it, 0 for none), the sample count as a little-endian `UInt32`, then 29 bytes a sample: latitude,
 /// longitude and time (`Double` bit patterns), speed (`Float` bits, NaN for none) and the car (0 unknown, 1 no, 2 yes).
 /// Version 1 (no flags byte) still reads, as a ride that saw a drive.
 public nonisolated enum WornRideCheckpointCodec {
@@ -297,7 +317,8 @@ public nonisolated enum WornRideCheckpointCodec {
 
     /// The bytes for `ride`.
     public static func encode(_ ride: WornRideCheckpoint) -> Data {
-        var data = Data([version, ride.sawDrive ? 1 : 0])
+        let flags: UInt8 = (ride.sawDrive ? 1 : 0) | ((ride.label?.rawValue ?? 0) << 1)
+        var data = Data([version, flags])
         data.reserveCapacity(6 + ride.samples.count * sampleSize)
         append(UInt32(clamping: ride.samples.count), to: &data)
         // Bounded: the keeper holds at most WornRideClassifier.maxSamples.
@@ -318,7 +339,7 @@ public nonisolated enum WornRideCheckpointCodec {
         let header = first == version ? 6 : 5
         guard bytes.count >= header else { return nil }
         let flags: UInt8 = first == version ? bytes[1] : 1
-        guard flags & ~1 == 0 else { return nil }
+        guard flags & ~7 == 0 else { return nil }
         let count = Int(read(bytes, at: header - 4, size: 4))
         guard count <= limit, bytes.count == header + count * sampleSize else { return nil }
         var samples: [WornRideSample] = []
@@ -328,7 +349,7 @@ public nonisolated enum WornRideCheckpointCodec {
             guard let sample = sample(bytes, at: header + index * sampleSize) else { return nil }
             samples.append(sample)
         }
-        return WornRideCheckpoint(samples: samples, sawDrive: flags & 1 != 0)
+        return WornRideCheckpoint(samples: samples, sawDrive: flags & 1 != 0, label: WornRideLabel(rawValue: (flags >> 1) & 3))
     }
 
     /// The sample at `start` (the caller checks its bytes are there), or nil when it is off the globe or its car byte

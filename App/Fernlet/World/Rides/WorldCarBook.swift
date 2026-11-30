@@ -108,6 +108,21 @@ nonisolated struct WorldCarBook: Codable, Equatable, Sendable {
         if question == nil { question = Question(tag: device.tag, name: device.name) }
     }
 
+    /// The drive that started at `driveStart` was a train, a bus or a boat (owner, 2026-11-30): the devices it counted
+    /// count for it no more, and one first seen on it is no longer asked about. A device learned as a car on it stays
+    /// one (Settings can forget it).
+    mutating func notADrive(driveStart: Date) {
+        // Bounded: at most maxSightings devices are counted.
+        for (tag, sighting) in sightings where sighting.lastDrive == driveStart {
+            guard sighting.drives > 1 else {
+                sightings[tag] = nil
+                if question?.tag == tag { question = nil }
+                continue
+            }
+            sightings[tag] = Sighting(drives: sighting.drives - 1, lastDrive: .distantPast)
+        }
+    }
+
     /// The person walked a good way with `device` connected: it travels with them, so it is headphones from now on. A
     /// car the book learned by itself is unmarked; one the person confirmed stays.
     mutating func walkedWith(_ device: WorldAudioDevice) {

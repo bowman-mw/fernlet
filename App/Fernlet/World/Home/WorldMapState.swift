@@ -67,7 +67,8 @@ final class WorldTileStatus {
 /// The plate under the status plate that names the map's state (the design kit's `.ntc` notice), one at
 /// a time, most important first.
 nonisolated enum WorldMapNoticeKind: Equatable, Sendable {
-    /// "Riding along · Quick starts and banners pause until you're on foot." (`b1-home-car`, round 7), while
+    /// "Riding along · Banners wait until you're on foot. The blue button can end the ride." (`b1-home-car`, round 7;
+    /// the blue button back on a drive, owner 2026-11-30), while
     /// car detection says the person is driving. First of all: it is what explains Home's paused controls,
     /// offline's line is about walks (none record in a car) and approximate's Use precise is no control to
     /// reach for on the road, so the other plates wait until the person is on foot.

@@ -179,6 +179,8 @@ final class WorldFogKeeper {
     @ObservationIgnored var rideLast: WornRideSample?
     /// Whether the ride watch called this ride a drive at any reading (F13 2B).
     @ObservationIgnored var rideSawDrive = false
+    /// What the person said this ride really is on the blue button (owner, 2026-11-30); nil for a car, or unsaid.
+    @ObservationIgnored var rideLabel: WornRideLabel?
     /// The person's own rail cells, read from the Train-marked rides once until a trip changes (F13 3B).
     @ObservationIgnored var learnedRail: Set<HexCell>?
     /// The spacing the ride's readings are kept at now.

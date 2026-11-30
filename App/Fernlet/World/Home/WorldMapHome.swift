@@ -240,8 +240,9 @@ struct WorldMapHome: View {
         .task(id: camera) { await refollowWhenIdle() }
         .onChange(of: notice) { _, kind in announce(kind) }
         .onChange(of: holdsRootBanners, initial: true) { _, held in isCameraOpen.wrappedValue = held }
-        // Riding along (`b1-home-car`, `ref-ride-home`): an open quick-start card goes with the blue button.
-        .onChange(of: isRiding) { _, riding in if riding { cardContext = nil } }
+        // Riding along starts or ends: an open quick-start card goes, since its choices change (the drive card, owner
+        // 2026-11-30; on a bike the button waits, `ref-ride-home`).
+        .onChange(of: isRiding) { cardContext = nil }
         .onChange(of: loggedWalk?.id) { if isFrontmost { readSavedLines() } }
         .onChange(of: store.worldLocation.rides.loggedRide?.id) { if isFrontmost { readSavedLines() } }
         // A permission given (or taken back) in iOS's prompt or in Settings: start or stop following.
@@ -452,7 +453,9 @@ struct WorldMapHome: View {
                 WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, onEnd: endWalk)
             }
             if let notice {
-                WorldMapNotice(kind: notice, onUsePrecise: openSettings)
+                // A decoy never shows the real session's label (owner, 2026-11-30).
+                WorldMapNotice(kind: notice, rideLabel: store.duressSessionActive ? nil : store.worldLocation.rides.driveLabel,
+                               onUsePrecise: openSettings)
                     .frame(maxWidth: .infinity)
             }
             // The airport banner sits over this column's top: the layover plate waits until it has gone.
@@ -489,8 +492,9 @@ struct WorldMapHome: View {
                         WorldTagPlaceButton(onRemember: { placeSheet = .spot(spot) }, onNotHere: store.dismissWorldRememberSpot)
                             .zIndex(1)
                     }
-                    // Riding along (`b1-home-car`, `ref-ride-home`): quick starts pause until the person is on foot.
-                    if !isRiding, let glyph = WorldQuickStart.glyph(for: buttonContext) {
+                    // On a bike ride (`ref-ride-home`) quick starts pause until the person is on foot; in a car the
+                    // button is back with the drive card (owner, 2026-11-30): a passenger isn't driving.
+                    if !isCycling, let glyph = WorldQuickStart.glyph(for: buttonContext) {
                         let buttonCard = WorldQuickStart.card(for: buttonContext)
                         WorldQuickStartButton(glyph: glyph, spokenStatus: WorldQuickStartCopy.spokenStatus(buttonCard),
                                               tripLabel: trip.todayLabel,
@@ -753,6 +757,7 @@ struct WorldMapHome: View {
         context.loopMetres = context.base == nil ? nil : loopLine?.metres
         if testScenes.contains("loop"), context.base != nil { context.loopMetres = 2_100 }
         if testScenes.contains("friend"), context.canMeetFriends { context.nearbyFriends = nearbyFriends.map(\.firstName) }
+        if WorldRideTestScenes.drives, context.activity == .none { context.activity = .driving }
         if testScenes.contains("session"), !context.isDecoy {
             context.session = WorldQuickStartContext.Session(names: ["Sam", "Rae"], shotsLeft: 3)
         }
@@ -872,6 +877,15 @@ struct WorldMapHome: View {
             store.checkInAtWorldHotelOffer()
         case .arrival(let choice):
             chooseOnArrival(choice)
+        case .endRide:
+            store.worldLocation.endDriveByHand()
+        case .rideKind:
+            // One row opening the three (owner's pick, 2026-11-30): the card again, with Train, Bus and Boat.
+            var context = staged(store.worldQuickStartContext(spaceID: nil, includingPlans: false))
+            context.picksRideKind = true
+            cardContext = context
+        case .rideIs(let label, let chosen):
+            store.labelWorldRide(chosen ? nil : label)
         }
     }
 
@@ -1362,10 +1376,12 @@ extension WorldMapHome {
             pendingWayTap = nil
             return
         }
-        guard isFrontmost, passport?.isPresented != true, cardContext == nil, !isRiding,
+        guard isFrontmost, passport?.isPresented != true, cardContext == nil,
               let viewport = geometry.viewport, viewport.isUsable else { return }
-        // Live planes (owner 2026-11-19): a tap on a plane opens its card instead of a worn way.
-        if livePlanesOn, livePlanes.open(at: location) { return }
+        // Live planes (owner 2026-11-19): a tap on a plane opens its card instead of a worn way, riding along too (owner
+        // 2026-11-30: "you should be able to click on a plane and see the information while driving").
+        if livePlanesOn, WorldMapTapRule.opensPlanes(isRiding: isRiding), livePlanes.open(at: location) { return }
+        guard WorldMapTapRule.opensWays(isRiding: isRiding) else { return }
         let size = geometry.size
         let tallies = store.wornYourWorldTallies()
         guard !tallies.isEmpty || !subwayHops.isEmpty else { return }
