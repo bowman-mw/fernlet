@@ -23,12 +23,12 @@ struct WorldDriveCardTests {
 
     // MARK: The card
 
-    /// End ride leads, then Friends nearby; the walk, the camera and the trip wait until the person is on foot. The
-    /// button shows the car.
+    /// End ride leads, then "Train, bus or boat?", then Friends nearby; the walk, the camera and the trip wait until the
+    /// person is on foot. The button shows the car.
     @Test func theDriveCardLeadsWithEndRideThenFriends() throws {
         let card = try #require(WorldQuickStart.card(for: Self.driving()))
-        #expect(card.heading == .driving && card.note == nil)
-        #expect(card.options == [.endRide, .friendsNearby])
+        #expect(card.heading == .driving(nil) && card.note == nil)
+        #expect(card.options == [.endRide, .rideKind(nil), .friendsNearby])
         #expect(WorldQuickStart.glyph(for: Self.driving()) == .car)
     }
 
@@ -37,7 +37,7 @@ struct WorldDriveCardTests {
         var context = Self.driving()
         context.nearbyFriends = ["Sam"]
         let card = try #require(WorldQuickStart.card(for: context))
-        #expect(card.options == [.endRide, .startSession(friend: "Sam"), .startActivity])
+        #expect(card.options == [.endRide, .rideKind(nil), .startSession(friend: "Sam"), .startActivity])
     }
 
     /// Without friends (below the minimum age, Delete everything running) End ride stands alone; a decoy shows no
@@ -45,7 +45,7 @@ struct WorldDriveCardTests {
     @Test func withoutFriendsEndRideStandsAloneAndADecoyHasNoCard() throws {
         var context = Self.driving()
         context.canMeetFriends = false
-        #expect(try #require(WorldQuickStart.card(for: context)).options == [.endRide])
+        #expect(try #require(WorldQuickStart.card(for: context)).options == [.endRide, .rideKind(nil)])
         context.isDecoy = true
         #expect(WorldQuickStart.card(for: context) == nil)
         #expect(WorldQuickStart.glyph(for: context) == nil)
@@ -55,7 +55,7 @@ struct WorldDriveCardTests {
     @Test func endRidesWordsAndIdentifier() {
         #expect(WorldQuickStartCopy.title(.endRide) == "End ride")
         #expect(WorldQuickStartCopy.detail(.endRide) == "Ends this drive on the map now")
-        #expect(WorldQuickStartCopy.heading(.driving) == "On the road")
+        #expect(WorldQuickStartCopy.heading(.driving(nil)) == "On the road")
         #expect(WorldQuickStartOptionRow.identifier(for: .endRide) == "endRide")
         #expect(WorldQuickStartOptionRow.sprite(for: .endRide) == WorldDriveSprites.car)
         #expect(WorldQuickStartButton.sprite(for: .car) == WorldDriveSprites.car)
@@ -67,6 +67,77 @@ struct WorldDriveCardTests {
         let car = WorldDriveSprites.car
         #expect(car.palette == ["w": 0xFFFFFF])
         #expect(Set(car.rows.map(\.count)) == [car.width])
+    }
+
+    // MARK: Train, bus or boat?
+
+    /// One row opens the three (the owner's pick): "What are you on?" with Train, Bus and Boat, the one already said
+    /// ticked as chosen.
+    @Test func theRideKindRowOpensTheThree() throws {
+        var context = Self.driving()
+        context.picksRideKind = true
+        let card = try #require(WorldQuickStart.card(for: context))
+        #expect(card.heading == .rideKind && card.note == nil)
+        #expect(card.options == [.rideIs(.train, chosen: false), .rideIs(.bus, chosen: false), .rideIs(.boat, chosen: false)])
+        context.rideLabel = .bus
+        #expect(try #require(WorldQuickStart.card(for: context)).options[1] == .rideIs(.bus, chosen: true))
+    }
+
+    /// Once said, the card reads "On a train", its row "On a train · Tap to change", and the button shows the train.
+    @Test func aSaidRideNamesTheCardAndTheButton() throws {
+        var context = Self.driving()
+        context.rideLabel = .train
+        let card = try #require(WorldQuickStart.card(for: context))
+        #expect(card.heading == .driving(.train) && card.options.prefix(2) == [.endRide, .rideKind(.train)])
+        #expect(WorldQuickStart.glyph(for: context) == .transit(.train))
+        #expect(WorldQuickStartCopy.heading(card.heading) == "On a train")
+        #expect(WorldQuickStartCopy.title(.rideKind(.train)) == "On a train")
+        #expect(WorldQuickStartCopy.detail(.rideKind(.train)) == "Tap to change")
+        #expect(WorldQuickStartButton.sprite(for: .transit(.train)) == WorldDriveSprites.train)
+        #expect(WorldQuickStartLabel.label(for: .transit(.train)) == nil)
+    }
+
+    /// The words of the row, the three and the plate.
+    @Test func theRideKindWords() {
+        #expect(WorldQuickStartCopy.title(.rideKind(nil)) == "Train, bus or boat?")
+        #expect(WorldQuickStartCopy.detail(.rideKind(nil)) == "Not driving? Say what you're on")
+        #expect(WorldQuickStartCopy.heading(.rideKind) == "What are you on?")
+        #expect(WornRideLabel.allCases.map { WorldQuickStartCopy.title(.rideIs($0, chosen: false)) } == ["Train", "Bus", "Boat"])
+        #expect(WornRideLabel.allCases.map { WorldQuickStartCopy.detail(.rideIs($0, chosen: false)) }
+                == ["Drawn as a rail line", "Kept as a road, never as your car", "Drawn as a ferry line"])
+        #expect(WorldQuickStartCopy.detail(.rideIs(.boat, chosen: true)) == "Chosen · tap again for a car")
+        #expect(WornRideLabel.allCases.map { String(localized: WorldDriveCopy.onA($0)) } == ["On a train", "On a bus", "On a boat"])
+        #expect(WorldQuickStartOptionRow.identifier(for: .rideKind(.bus)) == "rideKind")
+        #expect(WorldQuickStartOptionRow.identifier(for: .rideIs(.boat, chosen: true)) == "rideIs.boat")
+    }
+
+    /// Every drive icon is one white colour in even rows.
+    @Test func theDriveIconsAreOneWhiteColour() {
+        for sprite in [WorldDriveSprites.car] + WornRideLabel.allCases.map(WorldDriveSprites.sprite(for:)) {
+            #expect(sprite.palette == ["w": 0xFFFFFF])
+            #expect(Set(sprite.rows.map(\.count)) == [sprite.width])
+        }
+    }
+
+    /// A drive said to be a bus takes back what it counted towards a car: a device first seen on it is no longer asked
+    /// about, and one seen on earlier drives counts one drive fewer.
+    @Test func aSaidRideTeachesNothingAboutTheCar() {
+        let start = Stream.start
+        let speaker = WorldAudioDevice(tag: "speaker", name: "Speaker", kind: .bluetooth)
+        let stereo = WorldAudioDevice(tag: "stereo", name: "Camry", kind: .bluetooth)
+        var book = WorldCarBook()
+        book.sawDuringDrive(speaker, driveStart: start)
+        #expect(book.question?.tag == "speaker")
+        book.notADrive(driveStart: start)
+        #expect(book.sightings["speaker"] == nil && book.question == nil)
+        var other = WorldCarBook()
+        other.sawDuringDrive(stereo, driveStart: start.addingTimeInterval(-86_400))
+        other.sawDuringDrive(stereo, driveStart: start)
+        #expect(other.sightings["stereo"]?.drives == 2)
+        other.notADrive(driveStart: start)
+        #expect(other.sightings["stereo"]?.drives == 1)
+        other.sawDuringDrive(stereo, driveStart: start)
+        #expect(other.sightings["stereo"]?.drives == 2, "said back to a car, the drive counts again")
     }
 
     // MARK: End ride

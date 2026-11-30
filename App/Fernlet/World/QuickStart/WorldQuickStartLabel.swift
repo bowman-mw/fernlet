@@ -17,7 +17,7 @@ nonisolated enum WorldQuickStartLabel: String, CaseIterable, Sendable {
         case .camera: .camera
         case .space: .workout
         case .run: .run
-        case .walk, .trail, .rest, .friends, .eat, .car, nil: nil
+        case .walk, .trail, .rest, .friends, .eat, .car, .transit, nil: nil
         }
     }
 

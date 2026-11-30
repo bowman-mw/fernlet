@@ -30,6 +30,7 @@ extension FernletStore {
         context.plannedSession = todaysPlannedGuidedSession?.displayedName
         context.session = quickStartSession
         context.activity = quickStartActivity
+        context.rideLabel = context.activity == .driving ? worldLocation.rides.driveLabel : nil
         // Take a trip (World-Airports-Spec §7): the airport's card, and the trip row (`FernletStore+WorldTrip`).
         context.airportName = worldQuickStartAirportName
         context.tripOption = worldQuickStartTripOption
@@ -50,6 +51,15 @@ extension FernletStore {
             context.homeSpace = worldHomeSpace(at: worldLocation.latest, standingAt: context.space?.id)
         }
         return context
+    }
+
+    /// "Train, bus or boat?" on the drive card (owner, 2026-11-30): the drive under way is `label`, nil for a car again.
+    /// The plate and card say it, a labelled drive teaches nothing about the person's car, and the ride is kept as that
+    /// kind. Nothing on foot or in a decoy.
+    func labelWorldRide(_ label: WornRideLabel?) {
+        guard !duressSessionActive, worldLocation.rides.isDriving else { return }
+        worldLocation.labelDrive(label)
+        worldFog.labelRide(label)
     }
 
     /// Whether friends in person are offered on Home at all (`b4-mem-blue-*`): never in a decoy, below

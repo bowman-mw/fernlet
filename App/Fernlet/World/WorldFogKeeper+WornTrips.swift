@@ -171,13 +171,23 @@ extension WorldFogKeeper {
         var samples = rideSamples
         if let last = rideLast, samples.last != last { samples.append(last) }
         let sawDrive = rideSawDrive
+        let label = rideLabel
         dropRide()
         guard !samples.isEmpty, !isDecoy else { return }
         guard countsRides() else {
             vault.remove(.wornTripRide)
             return
         }
-        keepRide(WornRideCheckpoint(samples: samples, sawDrive: sawDrive), classifyNow: classifyNow)
+        keepRide(WornRideCheckpoint(samples: samples, sawDrive: sawDrive, label: label), classifyNow: classifyNow)
+    }
+
+    /// The person said on the blue button what the ride in progress really is (owner, 2026-11-30): a train, a bus, a
+    /// boat, or nil for a car again. Kept with the ride (and its checkpoint), it replaces the classifier's guess when the
+    /// ride is kept. Nothing in a decoy.
+    func labelRide(_ label: WornRideLabel?) {
+        guard !isDecoy else { return }
+        rideLabel = label
+        if let last = rideLast { writeRideCheckpoint(at: last.at) }
     }
 
     /// Drops the ride in progress and its checkpoint without keeping it (background mapping turned off).
@@ -198,6 +208,7 @@ extension WorldFogKeeper {
     func dropRide() {
         rideSamples = []
         rideSawDrive = false
+        rideLabel = nil
         rideLast = nil
         rideSpacingNow = Self.rideSpacing
         rideCheckpointAt = nil
@@ -222,6 +233,11 @@ extension WorldFogKeeper {
             return
         }
         let sawDrive = ride.sawDrive
+        if let label = ride.label {
+            // Said on the blue button: the whole ride is that kind, sure, with nothing to classify or ask.
+            keep([WornRideSegment(range: 0..<thinned.count, verdict: .road)], of: thinned, label: label)
+            return
+        }
         guard let geography = transitGeography else {
             queueUnsorted(WornRideCheckpoint(samples: thinned, sawDrive: sawDrive))
             return
@@ -289,8 +305,9 @@ extension WorldFogKeeper {
     }
 
     /// Keeps each of `segments` of the ride `samples` as a trip and counts its cells under its kind; then saves,
-    /// shows, and maybe asks.
-    private func keep(_ segments: [WornRideSegment], of samples: [WornRideSample]) {
+    /// shows, and maybe asks. A ride `label`led on the blue button is kept as its kind, confirmed (never asked about),
+    /// and a train as marked Train, so it teaches the person's rail lines.
+    private func keep(_ segments: [WornRideSegment], of samples: [WornRideSample], label: WornRideLabel? = nil) {
         if !tripStore.isLoaded { loadTripStore() }
         let unlocked = isProtectedDataAvailable() && store.isLoaded && worn.isLoaded
         // Bounded: a ride has at most maxSamples samples, so at most that many segments.
@@ -298,10 +315,11 @@ extension WorldFogKeeper {
             // Each stretch starts at the last reading of the one before, so the ways join.
             let stretch = samples[max(0, segment.range.lowerBound - 1)..<segment.range.upperBound]
             guard let first = stretch.first, let last = stretch.last else { continue }
-            let trip = WornTrip(kind: segment.verdict.kind, confirmed: false, day: WornDay.number(for: first.at),
-                                start: first.at, end: last.at, line: WornTripCodec.quantized(Self.tripLine(stretch.map(\.point))))
+            let trip = WornTrip(kind: label?.kind ?? segment.verdict.kind, confirmed: label != nil, markedTrain: label == .train,
+                                day: WornDay.number(for: first.at), start: first.at, end: last.at,
+                                line: WornTripCodec.quantized(Self.tripLine(stretch.map(\.point))))
             do {
-                if !(try tripStore.append(trip, unsure: segment.verdict.confidence == .unsure)) {
+                if !(try tripStore.append(trip, unsure: label == nil && segment.verdict.confidence == .unsure)) {
                     FernletAuditLog.log("worldMap.trips.refused")
                 }
             } catch {
@@ -319,6 +337,7 @@ extension WorldFogKeeper {
             }
         }
         settleCheckpoint()
+        if label == .train { learnedRail = nil }
         wornTrips = tripStore.summaries
         refreshTransitQuestion()
         flush()
@@ -397,6 +416,7 @@ extension WorldFogKeeper {
         }
         rideSamples = Array(saved.samples.prefix(WornRideClassifier.maxSamples))
         rideSawDrive = saved.sawDrive
+        rideLabel = saved.label
         rideLast = savedLast
         lastDriveAt = savedLast.at
         rideCheckpointAt = savedLast.at
@@ -408,7 +428,7 @@ extension WorldFogKeeper {
         if let last = rideLast, samples.last != last { samples.append(last) }
         guard !samples.isEmpty else { return }
         do {
-            try vault.write(WornRideCheckpointCodec.encode(WornRideCheckpoint(samples: samples, sawDrive: rideSawDrive)),
+            try vault.write(WornRideCheckpointCodec.encode(WornRideCheckpoint(samples: samples, sawDrive: rideSawDrive, label: rideLabel)),
                            to: .wornTripRide)
             rideCheckpointAt = date
         } catch {

@@ -436,7 +436,7 @@ struct WorldMapHome: View {
                 WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, onEnd: endWalk)
             }
             if let notice {
-                WorldMapNotice(kind: notice, onUsePrecise: openSettings)
+                WorldMapNotice(kind: notice, rideLabel: store.worldLocation.rides.driveLabel, onUsePrecise: openSettings)
                     .frame(maxWidth: .infinity)
             }
             // The airport banner sits over this column's top: the layover plate waits until it has gone.
@@ -860,6 +860,13 @@ struct WorldMapHome: View {
             chooseOnArrival(choice)
         case .endRide:
             store.worldLocation.endDriveByHand()
+        case .rideKind:
+            // One row opening the three (owner's pick, 2026-11-30): the card again, with Train, Bus and Boat.
+            var context = staged(store.worldQuickStartContext(spaceID: nil, includingPlans: false))
+            context.picksRideKind = true
+            cardContext = context
+        case .rideIs(let label, let chosen):
+            store.labelWorldRide(chosen ? nil : label)
         }
     }
 

@@ -411,6 +411,13 @@ final class WorldLocationSource: NSObject {
         if linked { startListening(because: .carLinked) }
     }
 
+    /// "Train, bus or boat?" on the blue button (owner, 2026-11-30): what the drive under way really is, nil for a car
+    /// again; a train, bus or boat takes back what the drive counted towards learning a car.
+    func labelDrive(_ label: WornRideLabel?) {
+        rides.label(label)
+        if label != nil, case .driving(let since) = rides.mode { cars.notADrive(since: since) }
+    }
+
     /// End ride on the blue button (owner, 2026-11-30): the drive ends now, with no hold, so a car still moving starts
     /// a new one after the usual ``WorldRideWatch/carHold``.
     func endDriveByHand(now: Date = Date()) {
@@ -1103,7 +1110,7 @@ final class WorldLocationSource: NSObject {
         onFix?(stamped)
         lookForHop(stamped)
         hotelOffers.noteReading(stamped.point)
-        cars.noteReading(stamped, mode: rides.mode)
+        cars.noteReading(stamped, mode: rides.mode, inTransit: rides.driveLabel != nil)
         guard lowPower, trace == nil else { return }
         armFence(at: stamped)
         if Self.listens(afterLowPowerSpeed: stamped.speed) { startListening(because: .fastReading) }

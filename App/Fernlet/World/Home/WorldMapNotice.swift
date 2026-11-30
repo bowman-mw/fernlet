@@ -1,5 +1,6 @@
 import FernletUI
 import SwiftUI
+import WorldMapStore
 
 /// The plate that names the map's state, under the status plate (the design kit's `.ntc`: paper in a
 /// 3-pt ink frame, a small pixel sprite, a bold line and a line under it): first day, loading, offline,
@@ -10,6 +11,9 @@ import SwiftUI
 /// reading order after the status plate.
 struct WorldMapNotice: View {
     let kind: WorldMapNoticeKind
+    /// What the person said the drive is (owner, 2026-11-30): the car's plate then reads "On a train", "On a bus" or
+    /// "On a boat".
+    var rideLabel: WornRideLabel? = nil
     /// "Use precise" on the approximate plate.
     var onUsePrecise: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -92,7 +96,7 @@ struct WorldMapNotice: View {
 
     private var title: LocalizedStringResource {
         switch kind {
-        case .ridingAlong: WorldNoticeCopy.ridingAlong
+        case .ridingAlong: rideLabel.map(WorldDriveCopy.onA) ?? WorldNoticeCopy.ridingAlong
         case .ridingAlongBike: WorldNoticeCopy.ridingAlongBike
         case .offline: WorldNoticeCopy.offline
         case .approximate: WorldNoticeCopy.approximate
