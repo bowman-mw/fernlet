@@ -5,9 +5,10 @@ import FernletDomainModel
 /// the committed `FoodCatalog.sqlite` is fixed without regenerating (and re-committing) the binary.
 ///
 /// Docs/Ingredient-Search-Deep-Research-2026-09-29.md §3.4, §6.5 / §8 F1(a), F2. Each correction is a pure,
-/// per-row, O(1) function of the hydrated `FoodItem` — no lookups, no loops beyond a row's own
-/// portion list — so it costs nothing measurable on the ~9,000-row broad-prefix fetches and cannot
-/// change which rows a query retrieves, only what a retrieved row says.
+/// per-row, O(1) function of the hydrated `FoodItem` — no searches, no loops beyond a row's own
+/// portion list, and one read of ``BundledAlcohol``'s table by id — so it costs nothing measurable
+/// on the ~9,000-row broad-prefix fetches and cannot change which rows a query retrieves, only what a
+/// retrieved row says.
 ///
 /// **The branded per-100 g basis (F2).** The 59,227 rows that came from the repo's compact
 /// `FoodDataSource/USDAFoodItems.json` with a branded origin (ids `00000000-0000-5000-…`, data type
@@ -97,9 +98,11 @@ nonisolated enum BundledRowCorrection {
         610498, 610514, 759352, 769386, 770136, 770372, 770410, 770436, 770678, 770888
     ]
 
-    /// Every load-time correction, in order, applied to one hydrated row.
+    /// Every load-time correction, in order, applied to one hydrated row. The last gives a drink the
+    /// alcohol grams no catalog file keeps (``BundledAlcohol``): one dictionary read by id, so it
+    /// too is O(1) per row and changes only what a retrieved row says.
     static func corrected(_ item: FoodItem) -> FoodItem {
-        rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item)))
+        BundledAlcohol.applied(to: rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item))))
     }
 
     /// F6: types a compact-source `srLegacy` row `branded` when its category is not an SR Legacy food

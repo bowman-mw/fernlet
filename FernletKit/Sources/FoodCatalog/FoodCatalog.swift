@@ -92,7 +92,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     }
 
     /// Convenience for production: opens the bundled `FoodCatalog.sqlite` together with the rows that
-    /// ship beside it (``BundledFoodSupplement``, served through ``SupplementedBundledFoodSource``) and
+    /// ship beside it (``BundledFoodSupplement`` and ``BundledAlcohol``'s restored spirits, served
+    /// through ``SupplementedBundledFoodSource``) and
     /// the generic layers (``BundledFoodLayers``: FNDDS survey foods and the Canadian Nutrient File,
     /// unioned after the base through ``LayeredBundledFoodSource``), falling back to an empty catalog
     /// (user items only) if the base database is missing. `bundle` defaults to this module's resource
@@ -105,7 +106,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
             return FoodCatalog(source: InMemoryBundledFoodSource())
         }
         let supplemented = SupplementedBundledFoodSource(
-            primary: base, supplement: BundledFoodSupplement.items(bundle: bundle)
+            primary: base,
+            supplement: BundledFoodSupplement.items(bundle: bundle) + BundledAlcohol.restoredBaseItems(bundle: bundle)
         )
         let layers = includesLayers ? BundledFoodLayers.sources(bundle: bundle) : []
         guard !layers.isEmpty else { return FoodCatalog(source: supplemented) }
