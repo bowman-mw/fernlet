@@ -2433,6 +2433,7 @@ public nonisolated struct RecipeStepHeat: Codable, Equatable, Sendable {
             .flatMap(RecipeStepApplianceSetting.init(rawValue:))
     }
 
+    /// Persisted keys (2026-11-30, frozen). Synthesized encoding writes each only when present.
     private enum CodingKeys: String, CodingKey {
         case fahrenheit, celsius, hob, appliance
     }
