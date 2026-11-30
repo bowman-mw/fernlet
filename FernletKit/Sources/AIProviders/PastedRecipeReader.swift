@@ -328,11 +328,12 @@ public enum PastedRecipeReader {
         line.split(separator: " ").count <= 8 && !line.hasSuffix(".")
     }
 
-    /// The food an amount-less line names: no parenthetical, nothing after a comma, no "to taste".
+    /// The food an amount-less line names: no parenthetical, nothing after a comma, no "to taste",
+    /// "to serve" or "for frying".
     nonisolated static func unamountedFood(_ line: String) -> String {
         var s = line.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
         if let comma = s.range(of: ",") { s = String(s[s.startIndex..<comma.lowerBound]) }
-        for tail in [" to taste", " for serving", " as needed", " al gusto", " para servir"] where s.lowercased().hasSuffix(tail) {
+        for tail in [" to taste", " to serve", " for serving", " for frying", " as needed", " al gusto", " para servir"] where s.lowercased().hasSuffix(tail) {
             s = String(s.dropLast(tail.count))
         }
         return s.trimmingCharacters(in: .whitespaces)

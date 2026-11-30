@@ -49,6 +49,9 @@ struct SharedRecipePageReaderTests {
         #expect(read.draft.ingredients.map(\.original) == ["2 cups vegetable stock", "1 large head broccoli", "Olive oil, to taste"])
         #expect(read.draft.ingredients[0].quantity == 2 && read.draft.ingredients[0].unit == "cup")
         #expect(read.draft.ingredients[2].quantity == nil && read.draft.ingredients[2].food == "Olive oil")
+        // Seen on the first real page shared in the simulator (2026-11-30): "caster sugar to serve".
+        #expect(SharedRecipePageReader.ingredientLine("caster sugar to serve").food == "caster sugar")
+        #expect(SharedRecipePageReader.ingredientLine("sunflower oil for frying").food == "sunflower oil")
         #expect(read.draft.steps == ["Soften the shallots.", "Blend and serve."])
         #expect(read.imageURL?.absoluteString == "https://recipes.example.com/img/soup.jpg")
     }
