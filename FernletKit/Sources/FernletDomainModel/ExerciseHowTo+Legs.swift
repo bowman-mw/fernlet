@@ -1351,9 +1351,9 @@ extension ExerciseHowToCatalog {
             displayName: String(localized: "exercise.squishTheBug.name", defaultValue: "Squish the bug",
                                 bundle: .module, comment: "Exercise name shown on screen (cable machine exercise)"),
             cues: [
-                String(localized: "exercise.squishTheBug.cue1", defaultValue: "Stand side-on to a cable and hold the handle in one hand.",
+                String(localized: "exercise.squishTheBug.cue1", defaultValue: "Set the cable low, stand side-on, and hold it in one hand.",
                        bundle: .module, comment: "Squish the bug: how-to cue 1 of 5, a short imperative step"),
-                String(localized: "exercise.squishTheBug.cue2", defaultValue: "Plant the opposite foot forward and lift your back heel.",
+                String(localized: "exercise.squishTheBug.cue2", defaultValue: "Take a long stride: opposite foot forward, back heel up.",
                        bundle: .module, comment: "Squish the bug: how-to cue 2 of 5, a short imperative step"),
                 String(localized: "exercise.squishTheBug.cue3", defaultValue: "Hinge over the front leg as the back foot pivots inward.",
                        bundle: .module, comment: "Squish the bug: how-to cue 3 of 5, a short imperative step"),

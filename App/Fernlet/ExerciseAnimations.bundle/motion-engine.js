@@ -986,10 +986,10 @@ for(const key of Object.keys(MOTIONS)){const previous=MOTIONS[key];MOTIONS[key]=
 
 // Round 13 (Fernlet, 2026-11-29): motions of their own for two catalog additions, each modelled on the owner's
 // reference video. 209 Rotary torso machine: kneeling on a pad that swivels under the hips while the chest stays
-// square to two tall handles, turning one way from facing forward and back. 210 Squish the bug: one hand holds a cable across the body; the hips turn toward
-// the cable and hinge over the front leg as the back foot pivots on its ball, then drive round to stand.
+// square to two tall handles, turning one way from facing forward and back. 210 Squish the bug: from a long split stance, one hand holds a low cable across the
+// body; the hips turn toward it and hinge over the front leg as the back foot pivots, then drive round to stand.
 function r13Torso(e,t){
- const a=-40*rep(t)*RAD,turn=v=>rotZ(v,a),axis=[0,-4,0],at=(v)=>V.add(axis,turn(v));
+ const a=-60*rep(t)*RAD,turn=v=>rotZ(v,a),axis=[0,-4,0],at=(v)=>V.add(axis,turn(v));
  const p=model([0,-4,80]);p.view=70;p.hipRight=turn([1,0,0]);
  const basis={right:turn([1,0,0]),forward:turn([0,1,0]),up:[0,0,1]};
  // frame on the floor, the post the knee pad turns on, the pad and its two thigh pads
@@ -1003,18 +1003,20 @@ function r13Torso(e,t){
  return p;
 }
 function r13Squish(e,t){
- // cable on the right (front-leg) side; the left hand holds it across the body
- const q=rep(t),b=-55*q*RAD,h=58*q*RAD,face=rotZ([0,1,0],b),side=rotZ([1,0,0],b);
+ // a low cable on the right (front-leg) side; the left hand holds it across the body. A long split stance:
+ // the front leg bends like a lunge, the back leg reaches far behind, nearly straight, up on its ball.
+ const q=rep(t),b=-50*q*RAD,h=60*q*RAD,face=rotZ([0,1,0],b),side=rotZ([1,0,0],b);
  const up=V.add(V.mul([0,0,1],Math.cos(h)),V.mul(face,Math.sin(h))),front=V.add(V.mul(face,Math.cos(h)),V.mul([0,0,-1],Math.sin(h)));
- const p=model([1,-9*q,59-7*q],up,front,side);p.view=35;p.hipRight=side;
- // front (right) foot planted; back (left) foot up on its ball, pivoting as the hips turn
- leg(p,1,[9,13,4.3],[.1,1,0],0,true,[.12,1,0]);
- const pitch=.55+.15*q,heading=rotZ([0,1,0],-62*q*RAD),ball=[-9,-19,0],f=[heading[0]*Math.cos(pitch),heading[1]*Math.cos(pitch),-Math.sin(pitch)],u=[heading[0]*Math.sin(pitch),heading[1]*Math.sin(pitch),Math.cos(pitch)];
+ const p=model([2*q,-12*q,55-11*q],up,front,side);p.view=25;p.hipRight=side;
+ leg(p,1,[12,16,4.3],[.2,1,0],0,true,rotZ([0,1,0],-15*RAD));
+ const pitch=.6+.15*q,heading=rotZ([0,1,0],(-10-55*q)*RAD),ball=[-13,-28,0],f=[heading[0]*Math.cos(pitch),heading[1]*Math.cos(pitch),-Math.sin(pitch)],u=[heading[0]*Math.sin(pitch),heading[1]*Math.sin(pitch),Math.cos(pitch)];
  leg(p,-1,V.add(ball,V.add(V.mul(f,-9),V.mul(u,4))),V.add(heading,[0,0,.2]),pitch,true,heading);
- const shoulder=socket(p,-1),hang=V.add(shoulder,[0,0,-40]),rest=V.add(hang,[14,6,0]);
- const hand=V.mix([-15,24,72],V.add(hang,[14,6,0]),ease(q));arm(p,-1,hand,V.add(side,[-.3,0,-1]));
+ // the holding arm swings from across the front of the hips to straight at the pulley; the forearm always
+ // points along the cable, so elbow, hand and cable stay in one line
+ const origin=[95,14,8],shoulder=socket(p,-1),reach=V.unit(V.sub(origin,shoulder)),upper=V.unit(V.mix(V.unit([-.1,.7,-.7]),reach,ease(q)));
+ armFK(p,-1,upper,V.sub(origin,V.add(shoulder,V.mul(upper,24))));
  arm(p,1,V.add(socket(p,1),V.add([0,0,-38],V.add(V.mul(side,3),V.mul(face,-7)))),V.add(side,[0,0,-1]));
- const origin=[100,12,52];r7DTower(p,origin,p.j.lh,Math.max(0,V.len(V.sub(p.j.lh,origin))-V.len(V.sub(rest,origin))));
+ r7DTower(p,origin,p.j.lh,Math.max(0,V.len(V.sub(p.j.lh,origin))-47.5));
  shape(p,'handle',{center:p.j.lh});return p;
 }
 R7D_MODELS[209]=r13Torso;R7D_MODELS[210]=r13Squish;

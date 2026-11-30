@@ -54991,31 +54991,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Stell dich seitlich zum Kabelzug und halte den Griff in einer Hand."
+            "value" : "Stell den Kabelzug tief ein, stell dich seitlich und halte den Griff mit einer Hand."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Stand side-on to a cable and hold the handle in one hand."
+            "value" : "Set the cable low, stand side-on, and hold it in one hand."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ponte de lado a una polea y agarra el asa con una mano."
+            "value" : "Coloca la polea abajo, ponte de lado y agarra el asa con una mano."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ponte de lado a una polea y agarra el asa con una mano."
+            "value" : "Coloca la polea abajo, ponte de lado y agarra el asa con una mano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place-toi de profil par rapport à une poulie et tiens la poignée d'une main."
+            "value" : "Règle la poulie en bas, place-toi de profil et tiens la poignée d'une main."
           }
         }
       }
@@ -55027,31 +55027,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setz den anderen Fuß fest nach vorn und heb die hintere Ferse an."
+            "value" : "Mach einen langen Schritt: anderer Fuß nach vorn, hintere Ferse hoch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Plant the opposite foot forward and lift your back heel."
+            "value" : "Take a long stride: opposite foot forward, back heel up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apoya bien el pie contrario delante y levanta el talón de atrás."
+            "value" : "Da una zancada larga: el pie contrario delante y el talón de atrás levantado."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apoya bien el pie contrario adelante y levanta el talón de atrás."
+            "value" : "Da una zancada larga: el pie contrario adelante y el talón de atrás levantado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ancre le pied opposé devant toi et lève le talon arrière."
+            "value" : "Fais une grande foulée : pied opposé devant, talon arrière levé."
           }
         }
       }
