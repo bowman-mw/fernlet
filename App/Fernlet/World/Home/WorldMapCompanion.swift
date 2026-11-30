@@ -48,6 +48,8 @@ struct WorldMapCompanion: View, Equatable {
     /// Whether Sprout stands on the screen, or near enough to come on with the next move (``WorldMapHome``'s
     /// measure). Off it, the mood clock and the breath wait.
     var isOnScreen = true
+    /// Its hop along a walk or a run (``WorldFootHops``), on the body alone: the bubble stays put.
+    var hop = WorldHopPose.rest
     /// The hint ended: the first tap, or its 12 seconds on Home.
     var onHintEnded: () -> Void = {}
     /// Opens Sprout's passport, rising from the sprite's centre (global coordinates; nil: the screen's centre).
@@ -63,6 +65,7 @@ struct WorldMapCompanion: View, Equatable {
         lhs.store === rhs.store && lhs.bodySignal == rhs.bodySignal && lhs.isActive == rhs.isActive
             && lhs.mapLine == rhs.mapLine && lhs.pixelScale == rhs.pixelScale && lhs.isQuiet == rhs.isQuiet
             && lhs.isNight == rhs.isNight && lhs.hint == rhs.hint && lhs.ride == rhs.ride && lhs.isOnScreen == rhs.isOnScreen
+            && lhs.hop == rhs.hop
     }
 
     var body: some View {
@@ -121,7 +124,7 @@ struct WorldMapCompanion: View, Equatable {
             ZStack {
                 if hint { WorldHintRing() }
                 WorldCompanionSprite(now: now, settled: false, isActive: isActive && isOnScreen,
-                                     pixelScale: ride?.riderScale ?? pixelScale)
+                                     pixelScale: ride?.riderScale ?? pixelScale, hop: hop)
                     .modifier(WorldRideCar(isRiding: ride == .car))
                     .modifier(WorldRideBike(isRiding: ride == .bike))
             }

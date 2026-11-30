@@ -887,7 +887,7 @@ Permissions are requested at first use where practical:
 - Photo Library Add.
 - Notifications.
 - Location: when in use for WeatherKit and the World map; Always only as an opt-in (low-power visits, drives, road trips; Section 12b).
-- Motion & Fitness (car and bike detection).
+- Motion & Fitness (car and bike detection; with it read, the step cadence Sprout hops in step with on a walk or a run).
 - Calendars, only when "Flights from Calendar" is turned on (off by default).
 - Face ID for the app lock.
 - Background App Refresh.
@@ -1099,7 +1099,7 @@ Usage descriptions required:
 - `NSLocationWhenInUseUsageDescription`.
 - `NSLocalNetworkUsageDescription` + `NSBonjourServices` (the `_fernlet-*` service families).
 - `NSLocationAlwaysAndWhenInUseUsageDescription` and `NSLocationTemporaryUsageDescriptionDictionary` — the World map's opt-in Always mode, drives and road trips, and precise location for the fog (Section 12b). `UIBackgroundModes` declares `location`, `fetch` and `remote-notification`.
-- `NSMotionUsageDescription` — car and bike detection (Core Motion activity).
+- `NSMotionUsageDescription` — car and bike detection (Core Motion activity), and the step cadence for Sprout's hops on foot (`CMPedometer`, under the same rule: Motion allowed and "Log my bike rides" or background mapping on).
 - `NSCalendarsFullAccessUsageDescription` — "Flights from Calendar" (EventKit), read-only, off by default (Section 12b).
 - `NSFaceIDUsageDescription` — biometric app-lock unlock.
 - CarPlay is read only as a car-detection signal from the audio route; Fernlet has no CarPlay app or CarPlay entitlement.
