@@ -109,53 +109,43 @@ final class MealResolutionService {
         // food and household portion is not split into fabricated ingredients.
         if let resolution = wholeDescriptionResolution(description, type: type) { return resolution }
 
-        if host.settings.aiStatus != .off {
-            // The two on-device meal-resolution model calls both route through the store's AI gate
-            // (`standard` tier, user-invoked): the gate applies the sleepy/resting budget and charges
-            // one call per model dispatch. The outer `.off` short-circuit is kept so an off user builds
-            // no AI candidates at all — the gate would also fall back, but this avoids the work.
-            let gate = host.aiGate
-            // Primary (M1): model decomposes the dish from world knowledge, catalog supplies macros.
-            do {
-                if let resolved = try await FoundationDishDecompositionModel.decompose(
-                    MealDecompositionPayload(mealDescription: description, fallbackMealType: type, promptLanguage: .forApp()),
-                    catalog: host.foodCatalog,
-                    gate: gate
-                ) {
-                    return Self.plausibilityGated(MealResolution(meals: [resolved.meal], createdRecipes: [], confidence: resolved.confidence, isFallback: false, suggestedRecipe: resolved.suggestedRecipe))
-                }
-            } catch {
-                // Recovery: the cascade continues to the next tier; name the fall-through so a model
-                // failure is not indistinguishable from "the tier had nothing to say".
-                FernletAuditLog.log(
-                    "mealResolution.decomposeTier.failed",
-                    context: ["error": error.localizedDescription]
-                )
-            }
-
-            // Secondary AI: candidate-constrained selection (catalog-grounded, high confidence).
-            let candidates = host.foodCatalog.candidates(for: description)
-            do {
-                if let plan = try await FoundationFoodSelectionModel.resolve(
-                    FoodSelectionPayload(mealDescription: description, candidates: candidates, fallbackMealType: type, promptLanguage: .forApp()),
-                    gate: gate
-                ), let resolution = builtResolution(
-                    from: plan,
-                    candidates: candidates,
-                    confidence: Self.retrievalGatedConfidence(.high, for: plan, candidates: candidates)
-                ) {
-                    return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
-                }
-            } catch {
-                // Recovery: fall through to the deterministic tiers below.
-                FernletAuditLog.log(
-                    "mealResolution.selectionTier.failed",
-                    context: ["error": error.localizedDescription]
-                )
-            }
+        // The normal path answers first (the owner, 2026-11-30: "If it can be logged on the normal
+        // path do that, if it needs more, like a from scratch recipe, then use the ai. Don't default
+        // to the ai just because it's available"). It can log a description when a dish template
+        // covers it, or when every typed item bound a food the catalog is sure of
+        // (``foodBindsAreSettled(in:candidates:leader:)``); then no model is called, whether the
+        // result commits or pauses for review. A model runs only for what is left: an item nothing
+        // settled on, a dish with no template, the keyword fallback.
+        let candidates = host.foodCatalog.candidates(for: description)
+        let normal = normalPathAnswer(description, type: type, candidates: candidates)
+        if let normal, normal.isSettled { return normal.resolution }
+        if host.settings.aiStatus != .off,
+           let modelled = await modelResolution(description, type: type, candidates: candidates) {
+            return modelled
         }
+        if let normal { return normal.resolution }
 
-        // Deterministic tier 1 (M2): dish template lexicon — handles composite dishes when AI is off.
+        // Keyword-heuristic fallback: fabricated macros, no catalog grounding — always reviewed.
+        // Still try to ground its micronutrients in the catalog so the snapshot isn't fully empty.
+        let fallback = enrichingFallbackMicronutrients(MealParser.parse(description, fallbackType: type), description: description)
+        return MealResolution(meals: [fallback], createdRecipes: [], confidence: .low, isFallback: true)
+    }
+
+    /// What the tiers that call no model made of a description, and whether that settles it.
+    private struct NormalPathAnswer {
+        /// The template or plan tier's resolution, already merged and plausibility-gated.
+        let resolution: MealResolution
+        /// Whether every typed item is accounted for by a food the catalog is sure of, so no model
+        /// is needed. An answer that is not settled still stands when the models are off or fail.
+        let isSettled: Bool
+    }
+
+    /// The deterministic tiers, in order: the dish template lexicon, then the candidate-constrained
+    /// plan. Nil when neither builds a meal.
+    private func normalPathAnswer(
+        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) -> NormalPathAnswer? {
+        // Deterministic tier 1 (M2): dish template lexicon — handles composite dishes.
         // The confidence comes from how well the template's components actually bound to catalog rows
         // (research §26 fixes 1.1/1.2): this tier used to assert `.high` unconditionally, which is how
         // a three-ingredient pizza decomposition — one component bound at score 58 against a floor of
@@ -171,7 +161,10 @@ final class MealResolutionService {
                 isFallback: false,
                 unmatchedItems: lexicon.unmatchedItems
             )
-            return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+            return NormalPathAnswer(
+                resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description)),
+                isSettled: lexicon.unmatchedItems.isEmpty
+            )
         }
 
         // Deterministic tier 2: candidate-constrained plan. Its confidence is DERIVED from the binds
@@ -180,16 +173,66 @@ final class MealResolutionService {
         // closed one rung down — "burger and fries" answered with a Burger King burger plus chili
         // fries at `.high` and `unmatchedItems == []`, more confident and less disclosed than the
         // partial the template tier would have produced.
-        let candidates = host.foodCatalog.candidates(for: description)
-        if let plan = FoundationFoodSelectionModel.deterministicPlan(description: description, candidates: candidates, fallbackType: type, personalization: host.foodCatalog.recentIngredientPersonalization()),
-           let resolution = builtResolution(from: plan, candidates: candidates, confidence: Self.bindConfidence(for: plan, candidates: candidates)) {
-            return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+        let catalog = host.foodCatalog
+        let leader: (String) -> UUID? = { catalog.scoredResults(for: $0, limit: 1).first?.item.id }
+        guard let plan = FoundationFoodSelectionModel.deterministicPlan(
+                description: description, candidates: candidates, fallbackType: type,
+                personalization: host.foodCatalog.recentIngredientPersonalization()),
+              let resolution = builtResolution(
+                from: plan, candidates: candidates,
+                confidence: Self.bindConfidence(for: plan, candidates: candidates, leader: leader)) else { return nil }
+        return NormalPathAnswer(
+            resolution: Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description)),
+            isSettled: Self.foodBindsAreSettled(in: plan, candidates: candidates, leader: leader)
+        )
+    }
+
+    /// The two on-device model tiers, tried only when the normal path did not settle the description
+    /// (see `resolveMeals`). Both route through the store's AI gate (`standard` tier, user-invoked):
+    /// the gate applies the sleepy/resting budget and charges one call per model dispatch. Nil when
+    /// neither produced a meal; a failure is logged and the caller falls back to the normal answer.
+    private func modelResolution(
+        _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
+    ) async -> MealResolution? {
+        let gate = host.aiGate
+        // Primary (M1): model decomposes the dish from world knowledge, catalog supplies macros.
+        do {
+            if let resolved = try await FoundationDishDecompositionModel.decompose(
+                MealDecompositionPayload(mealDescription: description, fallbackMealType: type, promptLanguage: .forApp()),
+                catalog: host.foodCatalog,
+                gate: gate
+            ) {
+                return Self.plausibilityGated(MealResolution(meals: [resolved.meal], createdRecipes: [], confidence: resolved.confidence, isFallback: false, suggestedRecipe: resolved.suggestedRecipe))
+            }
+        } catch {
+            // Recovery: the cascade continues to the next tier; name the fall-through so a model
+            // failure is not indistinguishable from "the tier had nothing to say".
+            FernletAuditLog.log(
+                "mealResolution.decomposeTier.failed",
+                context: ["error": error.localizedDescription]
+            )
         }
 
-        // Keyword-heuristic fallback: fabricated macros, no catalog grounding — always reviewed.
-        // Still try to ground its micronutrients in the catalog so the snapshot isn't fully empty.
-        let fallback = enrichingFallbackMicronutrients(MealParser.parse(description, fallbackType: type), description: description)
-        return MealResolution(meals: [fallback], createdRecipes: [], confidence: .low, isFallback: true)
+        // Secondary AI: candidate-constrained selection (catalog-grounded, high confidence).
+        do {
+            if let plan = try await FoundationFoodSelectionModel.resolve(
+                FoodSelectionPayload(mealDescription: description, candidates: candidates, fallbackMealType: type, promptLanguage: .forApp()),
+                gate: gate
+            ), let resolution = builtResolution(
+                from: plan,
+                candidates: candidates,
+                confidence: Self.retrievalGatedConfidence(.high, for: plan, candidates: candidates)
+            ) {
+                return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
+            }
+        } catch {
+            // Recovery: the caller falls back to the normal path's answer.
+            FernletAuditLog.log(
+                "mealResolution.selectionTier.failed",
+                context: ["error": error.localizedDescription]
+            )
+        }
+        return nil
     }
 
     private func wholeDescriptionResolution(_ description: String, type: MealType?) -> MealResolution? {
@@ -361,27 +404,62 @@ final class MealResolutionService {
     }
 
     /// Static/pure so `DishTemplateBindAuditTests` can exercise it without a host.
-    static func bindConfidence(for plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate]) -> MealResolutionConfidence {
-        guard plan.items.isEmpty == false, plan.unmatchedItems.isEmpty else { return .low }
+    ///
+    /// `.high` needs two things: every food bind settled (``foodBindsAreSettled(in:candidates:leader:)``)
+    /// and every amount the person's own or one serving the data vouches for.
+    static func bindConfidence(
+        for plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate], leader: ((String) -> UUID?)? = nil
+    ) -> MealResolutionConfidence {
+        guard foodBindsAreSettled(in: plan, candidates: candidates, leader: leader) else { return .low }
+        // R2: bounded by the split items, each bound to at most one food by `deterministicIngredients`.
+        for item in plan.items {
+            for ingredient in item.ingredients {
+                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }),
+                      guessedAmountIsOneServing(ingredient, of: bound.foodItem, itemName: item.name) else { return .low }
+            }
+        }
+        return .high
+    }
+
+    /// Whether every typed item of `plan` bound a food the catalog is sure of — the FOOD half of
+    /// ``bindConfidence(for:candidates:leader:)``, and what decides whether a model is needed at all.
+    ///
+    /// A bind is settled one of two ways (food search review 2026-11-29, F2, the owner's call of
+    /// 2026-11-30):
+    /// - **It is the plain food for the item** (`FoodPlainness.bareFloor`): the hand-picked default
+    ///   or a bare row — "Milk, NFS" for "milk", white toast for "toast". Its score does not matter:
+    ///   a bare row's name is short and USDA-shaped, so "Milk, whole" scores 120 for "whole milk" and
+    ///   is still exactly what was typed.
+    /// - **Or it clears the confident score, states every typed word, and is the row the catalog
+    ///   ranks first for the item** (`leader`). The last condition is the variety check the score
+    ///   could never make: "Rice, fried, meatless" states "rice" at 809, and is not what a search for
+    ///   "rice" leads with. `leader` is nil in pure tests, which then check the first two alone.
+    ///
+    /// Static/pure so the audit suites can exercise it without a host.
+    static func foodBindsAreSettled(
+        in plan: FoodSelectionPlan, candidates: [FoodSelectionCandidate], leader: ((String) -> UUID?)? = nil
+    ) -> Bool {
+        guard plan.items.isEmpty == false, plan.unmatchedItems.isEmpty else { return false }
         let foodItems = candidates.map(\.foodItem)
         let index = FoodItemSearch.Index(foodItems: foodItems)
         // R2: bounded by the split items, each bound to at most one food by `deterministicIngredients`.
         for item in plan.items {
-            guard item.ingredients.isEmpty == false else { return .low }
+            guard item.ingredients.isEmpty == false else { return false }
             let scores = Dictionary(
                 FoodItemSearch.scoredResults(for: item.name, in: index, limit: foodItems.count)
                     .map { ($0.item.id, $0.score) },
                 uniquingKeysWith: max
             )
             for ingredient in item.ingredients {
-                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }),
-                      let score = scores[bound.foodItem.id],
+                guard let bound = candidates.first(where: { $0.id == ingredient.candidateId }) else { return false }
+                if FoodPlainness.isPlainAnswer(bound.foodItem, for: item.name) { continue }
+                guard let score = scores[bound.foodItem.id],
                       score >= FoodItemSearch.confidentBindScore,
                       FoodItemSearch.nameStatesQueryAsWords(bound.foodItem.name, query: item.name),
-                      guessedAmountIsOneServing(ingredient, of: bound.foodItem, itemName: item.name) else { return .low }
+                      leader.map({ $0(item.name) == bound.foodItem.id }) ?? true else { return false }
             }
         }
-        return .high
+        return true
     }
 
     /// Whether a bind's AMOUNT is the person's or one serving the data vouches for: the item spelled

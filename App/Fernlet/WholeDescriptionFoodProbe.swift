@@ -53,9 +53,6 @@ enum WholeDescriptionFoodProbe {
         case match(Match)
     }
 
-    /// Same bounded ranking window used by the searcher's prepared-dish pass. This probe never walks
-    /// the 118k-row catalog itself; SQLite/`FoodItemSearch` return at most this many scored candidates.
-    private static let candidateLimit = 60
     private static let maximumTokens = 60
     private static let maximumDescriptionCharacters = 512
     private static let maximumPortionsPerFood = 60
@@ -129,18 +126,21 @@ enum WholeDescriptionFoodProbe {
         minimumScore: Int
     ) -> CandidateOutcome {
         guard !query.isEmpty else { return .noCompatibleCandidate }
-        let rows = catalog.scoredResults(for: query, limit: candidateLimit)
-        for row in rows {
-            guard row.score >= minimumScore,
-                  let portion = matchingPortion(in: row.item, unit: parsed.unit) else { continue }
-            // A compatible row whose food basis cannot be represented safely terminates the probe:
-            // choosing a later row would mask the unsafe top answer rather than fail closed.
-            guard let match = safeMatch(
-                item: row.item, score: row.score, portion: portion, quantity: parsed.quantity
-            ) else { return .unsafeBasis }
-            return .match(match)
-        }
-        return .noCompatibleCandidate
+        // The LEADING row or nothing (food search review 2026-11-29, F2, the owner's call of
+        // 2026-11-30). This used to walk the ranked rows and take the first one that cleared the floor
+        // AND stated the unit, which let a lower-ranked look-alike answer for the row the search led
+        // with: "slice of toast" passed white toast for French toast, "1 cup rice" passed plain rice
+        // for fried. The leader answers when it is the plain food for the text or clears the floor,
+        // and states the typed unit; otherwise the later tiers take the description.
+        guard let row = catalog.scoredResults(for: query, limit: 1).first,
+              row.score >= minimumScore || FoodPlainness.isPlainAnswer(row.item, for: query),
+              let portion = matchingPortion(in: row.item, unit: parsed.unit) else { return .noCompatibleCandidate }
+        // A compatible row whose food basis cannot be represented safely terminates the probe:
+        // choosing a later row would mask the unsafe top answer rather than fail closed.
+        guard let match = safeMatch(
+            item: row.item, score: row.score, portion: portion, quantity: parsed.quantity
+        ) else { return .unsafeBasis }
+        return .match(match)
     }
 
     static func safeMatch(
@@ -227,16 +227,27 @@ enum WholeDescriptionFoodProbe {
         countWords[FoodItemSearch.normalized(token)] ?? LocaleTolerantNumber.double(from: token)
     }
 
-    /// The first portion stated EXACTLY in the typed unit. Exact on purpose (ingredient-search round,
-    /// F4a): the tolerant reader also reads "cup, chopped" as a cup, but this probe short-circuits
-    /// every later tier on the row it finds and fails closed when that row's conversion picks a
-    /// different portion, so a qualified portion must not become "compatible" here.
+    /// The portion that states the typed unit: one stated EXACTLY first (ingredient-search round,
+    /// F4a), then one the tolerant reader reads as that unit ("cup (8 fl oz)", "cup, cooked"), then —
+    /// for a typed slice or piece — one stated as the other ("piece, NFS" for a slice of pizza; food
+    /// search review 2026-11-29, F2). A tolerant pick is safe because `servingBasis` still fails
+    /// closed unless the food's own conversion lands on that very portion.
     private static func matchingPortion(in item: FoodItem, unit: String) -> FoodPortion? {
         guard let target = RecipeUnit.normalized(unit) else { return nil }
-        for portion in item.portions.prefix(maximumPortionsPerFood) {
-            if portion.exactRecipeUnit == target { return portion }
+        let portions = item.portions.prefix(maximumPortionsPerFood)
+        if let exact = portions.first(where: { $0.exactRecipeUnit == target }) { return exact }
+        if let read = portions.first(where: { $0.recipeUnit == target }) { return read }
+        guard let twin = sliceOrPieceTwin(of: target) else { return nil }
+        return portions.first { $0.exactRecipeUnit == twin } ?? portions.first { $0.recipeUnit == twin }
+    }
+
+    /// A slice of something is a piece of it, and the reverse: USDA states pizza in pieces.
+    private static func sliceOrPieceTwin(of unit: RecipeUnit) -> RecipeUnit? {
+        switch unit {
+        case .slice: .piece
+        case .piece: .slice
+        default: nil
         }
-        return nil
     }
 
     private static func brandStrippedQuery(_ query: String, chips: [String]) -> String {

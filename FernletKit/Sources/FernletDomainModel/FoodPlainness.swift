@@ -415,6 +415,21 @@ public nonisolated enum FoodPlainness {
         if !plainCapitals.contains(word) { runs.append(word) }
     }
 
+    /// Whether `foodItem` is the plain food for a typed item (`itemName`, amounts and all): the
+    /// hand-picked default or a bare row (``bareFloor``). The resolver's question — may this bind stand
+    /// without a model and without the confident score? "Milk, whole" scores 120 for "whole milk" and
+    /// is exactly what was typed. False for an item that names a restaurant chain, where the key is off.
+    public static func isPlainAnswer(_ foodItem: FoodItem, for itemName: String) -> Bool {
+        let normalizedItem = FoodItemSearch.normalized(itemName)
+        guard !FoodBrandLexicon.queryContainsBrandToken(normalizedItem),
+              let reading = Reading(searchTokens: FoodItemSearch.searchTokens(in: itemName), normalizedQuery: normalizedItem) else {
+            return false
+        }
+        let name = FoodItemSearch.normalized(foodItem.name)
+        let tokens = Set(name.split(separator: " ").map(String.init))
+        return reading.level(of: foodItem, nameTokens: tokens, normalizedName: name) >= bareFloor
+    }
+
     /// A row's level once its score is known: for a query of two or more words, a row that is the food
     /// (``food``) and matches as a confident phrase (`score` at or above `confidentScore`) ranks with
     /// the NS-clause rows, the weakest of the bare ones, where the base leads the layers. "Broccoli,
