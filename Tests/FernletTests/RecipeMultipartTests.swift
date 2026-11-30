@@ -242,7 +242,7 @@ struct RecipeMultipartTests {
         #expect(ingredients.last == "Salad: Olive oil (1 tbsp)")
         let steps = try #require(FernletStore.recipeStepLines(salad.recipe))
         #expect(steps.first == "Lemon-dijon dressing: Whisk the lemon juice, mustard and honey.")
-        #expect(steps[2] == "Salad: Toss the bread cubes with the olive oil and toast until golden. (8 min timer)")
+        #expect(steps[2] == "Salad: Toss the bread cubes with the olive oil and toast until golden. (8 min)")
 
         var onePart = salad.recipe
         onePart.components = nil
