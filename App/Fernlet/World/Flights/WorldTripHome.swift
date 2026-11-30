@@ -112,7 +112,10 @@ struct WorldTripHomeDriver: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay { overlays }
-            .onChange(of: todaySource, initial: true) { readToday() }
+            .onChange(of: todaySource, initial: true) {
+                readToday()
+                installShortcut()
+            }
             .onChange(of: isFrontmost) { _, front in if front { takeShortcut() } }
             .onChange(of: store.duressSessionActive) { trip.closeAll() }
             .onReceive(NotificationCenter.default.publisher(for: WorldTripShortcutInbox.notification)) { _ in takeShortcut() }
@@ -148,8 +151,16 @@ struct WorldTripHomeDriver: ViewModifier {
 
     /// Home appeared: the quick action's install, and any request that launched the app.
     private func appeared() {
-        if !store.duressSessionActive { WorldTripShortcut.install(enabled: store.keepsWorldAirportsAndFlights()) }
+        installShortcut()
         takeShortcut()
+    }
+
+    /// The Home Screen quick action follows the trip row (owner, 2026-11-30): there only near an airport, with a flight
+    /// within a day, or on a trip. Read again when the airport, the trip or the flights change, and whenever Home appears;
+    /// a decoy leaves it as it is.
+    private func installShortcut() {
+        guard !store.duressSessionActive else { return }
+        WorldTripShortcut.install(enabled: store.keepsWorldAirportsAndFlights() && store.worldOffersTrip())
     }
 
     /// Today's flight again; Sprout's line once, while the map is in front.

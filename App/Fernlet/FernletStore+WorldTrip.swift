@@ -24,12 +24,22 @@ extension FernletStore {
         return flights.airportsShelf.pack()?.airport(token: token)
     }
 
-    /// The trip row: "Take a trip", or "End trip · London" while one is on; nil where it isn't offered.
+    /// The trip row: "Take a trip" near an airport or with a flight within a day (``WorldTripRelevance``), or "End trip ·
+    /// London" while one is on; nil where it isn't offered.
     var worldQuickStartTripOption: WorldQuickStartOption? {
-        guard worldMayTakeTrip else { return nil }
+        guard worldMayTakeTrip, worldOffersTrip() else { return nil }
         let flights = worldLocation.flights
         guard flights.isOnTrip else { return .takeATrip(companion: WorldRecenterCopy.companionName(self)) }
         return .endTrip(city: flights.tripDestination.map(worldTripCity))
+    }
+
+    /// Whether Take a trip is relevant now (owner, 2026-11-30): inside an airport's grounds, a flight leaving within a
+    /// day (a calendar one only with "Flights from Calendar" on), or a trip on. Read in memory; no calendar read.
+    func worldOffersTrip(now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        let book = WorldExploreState.book(self)
+        return WorldTripRelevance.offersTrip(atAirport: worldCurrentAirport != nil, onTrip: worldLocation.flights.isOnTrip,
+                                             flights: book.flights, upcoming: book.upcomingFlights,
+                                             readsCalendar: WorldMapPreferences.readsCalendarFlights(in: defaults), now: now)
     }
 
     /// A destination's city in the app's language ("London"), or its code.
