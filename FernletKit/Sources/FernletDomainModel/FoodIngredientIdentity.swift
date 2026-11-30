@@ -165,6 +165,13 @@ public nonisolated enum FoodIngredientIdentity {
     /// The identity of a row that IS the typed ingredient (its head is the query's).
     public static let ingredientLevel = 1
 
+    /// Words that make a row a meat-free stand-in ("Chicken, meatless, breaded, fried", "Veggie
+    /// burger"). In the recipe order such a row is never the typed ingredient unless one of these
+    /// words was typed: "fried chicken" listed the meatless breaded row first (F15 re-run,
+    /// 2026-11-30; the owner: below meat rows unless "meatless", "vegan" or "veggie" is typed).
+    /// FROZEN ENGLISH MATCHING INPUT (`LocalizationBoundaryTests.frozenMeatFreeWords`).
+    public static let meatFreeWords: Set<String> = ["meatless", "vegetarian", "vegan", "veggie"]
+
     /// The identity of a USDA reference row that is the ingredient AND says a typed modifier as its
     /// kind ("Milk, whole" for "whole milk") — see the type's "Two levels". The recipe comparator reads
     /// it after history and source, so it never lifts a USDA row over a person's own or logged food.
