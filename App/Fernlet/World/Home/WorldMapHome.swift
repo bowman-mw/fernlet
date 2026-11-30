@@ -366,13 +366,23 @@ struct WorldMapHome: View {
                     .fixedSize()
                     .position(viewport.screenPoint(for: place.point, in: size))
             }
+            // Live planes nearby (owner 2026-11-19): over the markers, under Sprout; fetched only while this map is in front.
+            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isLivePlanesFront, home: livePlanes)
+            // Sprout and what stands with it also move on the glide's own frames, when the camera doesn't carry it.
+            WorldGlideFrameReader(frames: glide.frames) { _ in
+                withCompanion(at: companionPoint(viewport: viewport, size: size), size: size, line: line, pastBedtime: pastBedtime)
+            }
+        }
+    }
+
+    /// Sprout at `point` with its friends beside it, its extras and its travel look.
+    private func withCompanion(at point: CGPoint, size: CGSize, line: String?, pastBedtime: Bool) -> some View {
+        ZStack(alignment: .topLeading) {
             ForEach(Array(nearbyFriends.enumerated()), id: \.element.id) { index, friend in
                 WorldNearbyFriendView(friend: friend)
                     .fixedSize()
                     .position(x: point.x + (index == 0 ? 92 : -92), y: point.y + 40)
             }
-            // Live planes nearby (owner 2026-11-19): over the markers, under Sprout; fetched only while this map is in front.
-            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isLivePlanesFront, home: livePlanes)
             companion(at: point, size: size, line: line)
             WorldCompanionExtras(store: store, point: point, isPastBedtime: pastBedtime)
             WorldTravelLook(store: store, point: point)
@@ -1028,12 +1038,12 @@ extension WorldMapHome {
     }
 
     /// Moves Sprout and, while it follows the person, the camera to a new reading: a glide on the map in front
-    /// (``WorldFollowGlide``), a jump for the first reading, behind a panel, off following and with Reduce
-    /// Motion. With approximate location the camera stands back to show the area, never a street.
+    /// (``WorldFollowGlide``), followed by the camera or not, and a jump for the first reading, behind a panel and
+    /// with Reduce Motion. With approximate location the camera stands back to show the area, never a street.
     private func follow(_ fix: WorldFix?) {
         if homeGreeting == nil, isFrontmost, let greeting = store.takeWorldHomeGreeting() { homeGreeting = greeting }
         guard let fix else { return }
-        glide.track(fix, smooth: hasPlace && camera.follows && isMapFrontPage && !reduceMotion)
+        glide.track(fix, smooth: WorldFollowGlide.glides(hasPlace: hasPlace, isMapFront: isMapFrontPage, reduceMotion: reduceMotion))
         guard camera.follows else { return }
         let distance = presence == .approximate ? max(camera.distance, Self.areaDistance) : camera.distance
         if !hasPlace || distance != camera.distance {
@@ -1394,3 +1404,4 @@ extension WorldMapHome {
         }
     }
 }
+

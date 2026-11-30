@@ -224,8 +224,14 @@ nonisolated struct WorldGlidePath: Equatable, Sendable {
 /// under a Sprout that keeps its place on screen. Not observed: writing ``shown`` on every frame redraws nothing
 /// by itself; the map's own viewport report, a frame later, redraws the layers and Sprout together.
 ///
-/// Off following, behind a panel, and with Reduce Motion on, each reading is a jump (`smooth` false): Sprout
-/// stands on it at once and the camera, when it follows, jumps with it.
+/// When the camera lets go (a pan stops following, a finger holds the map, a corner or a city is shown) Sprout
+/// still glides (owner 2026-11-30: "When you're in a car and move the screen, it jitters around"): the frame
+/// driver keeps advancing it without moving the camera and counts each move on ``frames``, which only Sprout's
+/// own drawing observes, so Sprout moves along the road while the map stands or slides under the finger.
+/// Before, a held or let-go camera froze Sprout and it stepped a reading's worth (24 pt at 25 m/s) every second.
+///
+/// Behind a panel and with Reduce Motion on, each reading is a jump (`smooth` false): Sprout stands on it at
+/// once and the camera, when it follows, jumps with it.
 @MainActor
 final class WorldFollowGlide {
     /// Where Sprout stands now; nil before the first reading.
@@ -236,6 +242,10 @@ final class WorldFollowGlide {
     private(set) var path: WorldGlidePath?
     /// The last reading tracked.
     private var lastFix: WorldFix?
+    /// Sprout's own moves while the camera doesn't carry it, which Sprout's drawing observes.
+    let frames = WorldGlideFrames()
+    /// Told when a reading starts a glide: the base map's frame driver, which then runs until Sprout rests.
+    var wake: (() -> Void)?
 
     /// Further than this from Sprout, in metres, a reading is a jump (a teleport, a long gap): never a glide
     /// across a town.
@@ -266,6 +276,13 @@ final class WorldFollowGlide {
         self.path = .toward(fix.point, velocity: velocity, pace: fix.speed, course: fix.course, interval: interval,
                             shown: current, shownVelocity: path.speed(at: now), now: now)
         shown = current
+        wake?()
+    }
+
+    /// Whether a reading glides on Home's map: once Sprout stands on the map (`hasPlace`), while the map is in
+    /// front, without Reduce Motion. Following or not makes no difference: off following only the camera stands.
+    static func glides(hasPlace: Bool, isMapFront: Bool, reduceMotion: Bool) -> Bool {
+        hasPlace && isMapFront && !reduceMotion
     }
 
     /// Sprout's place at `now`, which it now stands on.
@@ -332,8 +349,36 @@ final class WorldFollowGlide {
     }
 }
 
+/// Counts Sprout's glide frames the camera doesn't carry (``WorldFollowGlide/frames``): off following the map stands
+/// still, so no viewport report redraws Sprout, and the view that draws it reads ``count`` to redraw on each one.
+/// Only that view observes it, so the map's other layers keep to the viewport's own redraws.
+@MainActor
+@Observable
+final class WorldGlideFrames {
+    /// How many such frames have moved Sprout (wrapping).
+    private(set) var count = 0
+
+    /// One more frame moved Sprout.
+    func tick() {
+        count &+= 1
+    }
+}
+
 extension EnvironmentValues {
     /// Sprout's glide on the World Home's map, which the base map's camera follows frame by frame; nil for
     /// the maps that never follow anyone.
     @Entry var worldFollowGlide: WorldFollowGlide? = nil
+}
+
+/// Redraws its content on each of Sprout's own glide frames (``WorldGlideFrames``) as well as with its parent: Home
+/// wraps Sprout and what stands with it, so Sprout moves along a drive while the map stands (off following) or a
+/// finger holds it, without redrawing the map's other layers.
+struct WorldGlideFrameReader<Content: View>: View {
+    let frames: WorldGlideFrames
+    /// The content for the frame count (read so the count is observed).
+    @ViewBuilder let content: (Int) -> Content
+
+    var body: some View {
+        content(frames.count)
+    }
 }
