@@ -6,6 +6,7 @@ import FernletFoundation
 import FernletScoring
 import FoodCatalog
 import HealthKitGateway
+import StoreCore
 
 /// Read-side context the meal resolver needs from the app store.
 ///
@@ -16,6 +17,9 @@ import HealthKitGateway
 protocol MealResolutionContext: AnyObject {
     var settings: FernletSettings { get }
     var recipes: [RecipeDefinition] { get }
+    /// The recipes saved from a web page or received from a friend (the recipe book's other half).
+    /// Log meal reads them by full name too, and logs one the way the recipe book's Log does.
+    var savedRecipes: [RecipeDefinition] { get }
     var foodCatalog: FoodCatalog { get }
     var todayKey: String { get }
     /// Routes the on-device meal-resolution model calls through the provider ladder (capability cap +
@@ -109,7 +113,7 @@ final class MealResolutionService {
         // not one for each word. The name is read as typed first, then with its amount rewritten
         // ("two toast" is "2 toast"), then as fully rewritten above, so a recipe called "Toast" is
         // not lost to the toast rewrite.
-        let recipes = host.recipes
+        let recipes = namedRecipes
         let spellings = recipes.isEmpty ? [] : [rawDescription, MealAmountText.canonicalized(rawDescription), description]
         if let whole = spellings.lazy.compactMap({ SavedRecipeMatch.pick(for: $0, in: recipes) }).first,
            let resolution = savedRecipeResolution([whole], rest: nil, description: description, type: type) {
@@ -152,17 +156,43 @@ final class MealResolutionService {
         return savedRecipeResolution(reading.picks, rest: rest, description: description, type: type)
     }
 
+    /// Every recipe Log meal reads by name: the book's own and shared ones, and the ones saved from
+    /// a web page that carry nutrition (the owner, 2026-11-30: "yes read web-imported recipes too").
+    /// A web recipe with no nutrition is left out: by name it would log a meal of zero calories,
+    /// where the catalog can answer the same words with real numbers.
+    private var namedRecipes: [RecipeDefinition] {
+        host.recipes + host.savedRecipes.filter(SavedRecipeService.hasMacros)
+    }
+
     /// One meal from the saved recipes `picks`, each at its typed servings, followed by `rest` (what
     /// the cascade made of the remaining text). The confidence is the rest's, or high for recipes
     /// alone: a recipe named in full is the person's own answer. A tie between recipes is carried in
     /// `tiedRecipeNames`, which opens the review. Nil when any recipe cannot be built.
+    ///
+    /// A recipe from the web half logs as the recipe book logs it (`SavedRecipeService.makeMeal`:
+    /// the page's nutrition for a serving, no foods of its own). Beside other foods in one meal it
+    /// carries itself as one row, "<name> × servings", so the merged meal's rows add up to its total
+    /// and the review can change its amount.
     private func savedRecipeResolution(
         _ picks: [SavedRecipeMatch.Pick], rest: MealResolution?, description: String, type: MealType?
     ) -> MealResolution? {
         let foodItems = host.foodCatalog.items(forRecipes: host.recipes)
+        let webHalf = Set(host.savedRecipes.map(\.id))
         let mealType = type ?? MealParser.classifyMealType(description)
+        let sharesTheMeal = picks.count > 1 || rest != nil
         var meals: [Meal] = []
         for pick in picks {
+            if webHalf.contains(pick.recipe.id) {
+                var meal = SavedRecipeService.makeMeal(from: pick.recipe, mealType: mealType, servings: pick.servings)
+                if sharesTheMeal {
+                    meal.componentSnapshots = [MealComponentSnapshot(
+                        name: pick.recipe.name, quantity: pick.servings, unit: RecipeUnit.serving.rawValue,
+                        macros: meal.macros, micronutrients: meal.micronutrientSnapshot
+                    )]
+                }
+                meals.append(meal)
+                continue
+            }
             guard let meal = MealBuilder.mealFromRecipe(
                 pick.recipe, mealType: mealType, foodItems: foodItems, servings: pick.servings
             ) else { return nil }

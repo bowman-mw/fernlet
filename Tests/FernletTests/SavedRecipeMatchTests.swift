@@ -3,7 +3,8 @@
 //
 // Food search review 2026-11-29, F15: a saved recipe is read out of a typed meal by its FULL name.
 // The matcher's rules without a store (`SavedRecipeMatch`), then what Save logs with a recipe in the
-// book (`FernletStore.resolveMeals`, bundled catalog, on-device model off).
+// book, the person's own or one saved from a web page (`FernletStore.resolveMeals`, bundled catalog,
+// on-device model off).
 
 import Foundation
 import Testing
@@ -175,6 +176,52 @@ struct SavedRecipeMatchTests {
         kitchen.store.recipes = []
         let without = await Self.answer(typed, store: kitchen.store)
         #expect(withRecipe == without, "\(typed) => \(withRecipe), and with no recipe saved => \(without)")
+    }
+
+    /// A recipe saved from a web page is read by its full name too (the owner, 2026-11-30), and logs
+    /// the way the recipe book's Log does: the page's nutrition for a serving, times a typed count.
+    /// Beside another food it is one row of the meal, so the rows add up to the total. One with no
+    /// nutrition is not read: the text resolves as if it were not saved.
+    @Test func aWebImportedRecipeIsReadByNameToo() async throws {
+        let kitchen = try Self.kitchen()
+        func webRecipe(_ name: String, macros: Macros) -> RecipeDefinition {
+            var recipe = Self.recipe(name, edited: 10)
+            recipe.webImport = RecipeWebImport(
+                sourceURLString: "https://example.com/\(name.count)", ingredientLines: ["1 lb noodles"], macros: macros
+            )
+            return recipe
+        }
+        let lasagna = Macros(protein: 30, carbs: 40, fat: 20)
+        kitchen.store.addSavedRecipe(webRecipe("Grandma's Lasagna", macros: lasagna))
+
+        let one = await kitchen.store.resolveMeals(from: "grandmas lasagna")
+        #expect(one.needsReview == false)
+        #expect(one.meals.first?.name == "Grandma's Lasagna")
+        #expect(one.meals.first?.mealSource == .recipe)
+        #expect(one.meals.first?.source == MealLogSource.webImport)
+        #expect(one.meals.first?.macros == lasagna)
+        #expect(one.meals.first?.note == "Logged from URL recipe.")
+        #expect(one.meals.first?.componentSnapshots.isEmpty == true, "alone, it logs exactly as the recipe book logs it")
+
+        let two = await kitchen.store.resolveMeals(from: "2 grandmas lasagna")
+        #expect(two.meals.first?.macros == Macros(protein: 60, carbs: 80, fat: 40))
+
+        let withRice = await kitchen.store.resolveMeals(from: "grandmas lasagna and 1 cup rice")
+        let rows = try #require(withRice.meals.first).componentSnapshots
+        #expect(withRice.meals.count == 1)
+        #expect(rows.map(\.name) == ["Grandma's Lasagna", "Rice, white, long-grain, regular, enriched, cooked"])
+        #expect(rows.first?.quantity == 1)
+        #expect(rows.first?.unit == RecipeUnit.serving.rawValue)
+        #expect(rows.first?.macros == lasagna)
+        let total = try #require(withRice.meals.first).macros
+        #expect(total.protein == rows.reduce(0) { $0 + $1.macros.protein })
+        #expect(total.calories == rows.reduce(0) { $0 + $1.macros.calories })
+
+        // A web recipe with no nutrition would log zero calories by name, so it is not read.
+        let typed = "chicken and waffles"
+        let before = await Self.answer(typed, store: kitchen.store)
+        kitchen.store.addSavedRecipe(webRecipe("Chicken and waffles", macros: Macros(protein: 0, carbs: 0, fat: 0)))
+        #expect(await Self.answer(typed, store: kitchen.store) == before)
     }
 
     /// Two recipes of one name: the most recently edited is used, and the review opens naming it. A
