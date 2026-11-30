@@ -1,6 +1,8 @@
 import CoreMotion
 import FernletFoundation
 import Foundation
+import os
+import QuartzCore
 
 /// The person's Motion & Fitness answer, as the World map reads it.
 nonisolated enum WorldMotionPermission: Equatable, Sendable {
@@ -25,8 +27,9 @@ protocol WorldMotionReading: AnyObject {
 }
 
 /// The motion coprocessor's activity for car and bike detection (round 7). **The only file in the app
-/// that imports CoreMotion** (`MapAndLocationConfinementBoundaryTests`). Asked only when "Log my bike
-/// rides" or background mapping is turned on; the samples are handed on as plain values and never kept.
+/// that imports CoreMotion** (`MapAndLocationConfinementBoundaryTests`), which also holds the step cadence for
+/// Sprout's hops (``WorldStepCadence``). Asked only when "Log my bike rides" or background mapping is turned on;
+/// the samples are handed on as plain values and never kept.
 @MainActor
 final class WorldMotionSource: WorldMotionReading {
     private let manager = CMMotionActivityManager()
@@ -93,5 +96,68 @@ final class WorldMotionSource: WorldMotionReading {
         case .authorized: .allowed
         default: .denied
         }
+    }
+}
+
+/// Where the step cadence for Sprout's hops comes from: the phone's step counter, a scripted one in tests.
+@MainActor
+protocol WorldStepCadenceReading: AnyObject {
+    /// Starts counting, if Motion & Fitness is already allowed (it never asks).
+    func start()
+    /// Stops counting and forgets the last count.
+    func stop()
+    /// Steps a second as of `now`: nil with Motion off or unavailable (Sprout leaps), zero without a fresh count.
+    func stepsPerSecond(at now: CFTimeInterval) -> Double?
+}
+
+/// The step counter's cadence while Sprout hops along a walk or a run on Home's map (owner 2026-11-30, picks B + C:
+/// "Use the step hops when motion is on"). Counted only while Home's map is in front and the person is on foot, and
+/// only with Motion & Fitness already allowed: it never asks. Only the latest cadence is held, in memory, for
+/// ``WorldFootHopper``; nothing is kept or sent.
+@MainActor
+final class WorldStepCadence: WorldStepCadenceReading {
+    /// How long a count stays fresh, in seconds (the counter reports every few seconds while the person moves).
+    static let freshSeconds = 6.0
+    private let pedometer = CMPedometer()
+    private var isCounting = false
+    /// The latest count: steps a second, and when it came (media time). Behind a lock, as the counter reports on
+    /// its own queue.
+    private let latest = OSAllocatedUnfairLock<CadenceCount?>(initialState: nil)
+
+    /// One count from the step counter.
+    struct CadenceCount: Sendable {
+        let stepsPerSecond: Double
+        let at: CFTimeInterval
+    }
+
+    /// Whether the step counter may be read: declared, available on this phone, and already allowed.
+    var isAllowed: Bool {
+        WorldLocationSource.declares(WorldMotionSource.usageKey) && CMPedometer.isCadenceAvailable()
+            && CMPedometer.authorizationStatus() == .authorized
+    }
+
+    func start() {
+        guard !isCounting, isAllowed else { return }
+        isCounting = true
+        let latest = latest
+        pedometer.startUpdates(from: Date()) { @Sendable data, error in
+            if error != nil { FernletAuditLog.log("worldMap.stepCadence.failed") }
+            guard let cadence = data?.currentCadence?.doubleValue, cadence.isFinite, cadence >= 0 else { return }
+            let count = CadenceCount(stepsPerSecond: cadence, at: CACurrentMediaTime())
+            latest.withLock { $0 = count }
+        }
+    }
+
+    func stop() {
+        guard isCounting else { return }
+        pedometer.stopUpdates()
+        isCounting = false
+        latest.withLock { $0 = nil }
+    }
+
+    func stepsPerSecond(at now: CFTimeInterval) -> Double? {
+        guard isAllowed else { return nil }
+        guard isCounting, let count = latest.withLock({ $0 }), now - count.at <= Self.freshSeconds else { return 0 }
+        return count.stepsPerSecond
     }
 }

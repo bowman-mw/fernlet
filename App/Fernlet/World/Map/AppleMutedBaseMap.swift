@@ -69,6 +69,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
         coordinator.revision = camera.revision
         coordinator.follow.camera = { [weak coordinator] in coordinator?.view?.camera }
         coordinator.follow.isPersonMoving = { [weak coordinator] in coordinator?.isPersonMoving ?? false }
+        coordinator.follow.attach(map)
         // W-15: MapKit reports this jump before `setCamera` returns; the gate holds it past SwiftUI's update.
         coordinator.gate.updating {
             map.delegate = coordinator
@@ -90,7 +91,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
     /// (a panel closing while the map follows) moves nothing. Following a gliding Sprout, the frame driver
     /// moves the camera (``AppleMapFollowDriver``, easing in from where the map stands: Back to Sprout, a zoom);
     /// following a jump (the first reading, a map behind a panel, Reduce Motion) the camera jumps; off following
-    /// (a corner, a city) MapKit glides there, or jumps with Reduce Motion.
+    /// (a corner, a city) MapKit glides there, or jumps with Reduce Motion, while Sprout's own glide runs on.
     private func apply(to map: MKMapView, coordinator: AppleMutedMapCoordinator) {
         let style: UIUserInterfaceStyle = darkStyle ? .dark : .light
         if map.overrideUserInterfaceStyle != style { map.overrideUserInterfaceStyle = style }
@@ -104,7 +105,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
             if requested { coordinator.follow.start(on: map) }
             return
         }
-        coordinator.follow.stop()
+        coordinator.follow.letGo()
         guard let move else { return }
         // Only Home's map follows a glide; a map with none (a place sheet's) glides to its own requests as ever.
         map.setCamera(move, animated: !reduceMotion && !(camera.follows && followGlide != nil))
@@ -374,6 +375,24 @@ nonisolated struct AppleMapPersonMove: Equatable, Sendable {
     }
 }
 
+/// What one frame of the follow driver moves (owner 2026-11-30: Sprout jittered on a drive when the map was moved).
+nonisolated enum AppleMapFollowFrame: Equatable, Sendable {
+    /// The camera follows Sprout, which keeps its spot as the map slides under it.
+    case camera
+    /// The map follows but the person holds it (a finger on it, a pan's or a pinch's glide): the camera stands
+    /// and Sprout moves on along its glide, then the camera eases back once the finger lifts.
+    case held
+    /// The map no longer follows (a pan): Sprout moves on along its glide over a map that stands.
+    case sprout
+
+    /// The frame for a map that `follows` or not, with a finger on it (`touched`) or a move of the person's
+    /// under way (`personMoving`).
+    static func mode(follows: Bool, touched: Bool, personMoving: Bool) -> AppleMapFollowFrame {
+        guard follows else { return .sprout }
+        return touched || personMoving ? .held : .camera
+    }
+}
+
 /// The map's delegate: the viewport on every move, the person's pans written back, and the tiles'
 /// progress. Main actor, as MapKit calls it there. Every report goes through ``gate`` (W-15), so one raised
 /// while SwiftUI makes or updates the map view waits for the next main-queue turn.
@@ -463,12 +482,21 @@ private final class AppleMutedMapCoordinator: NSObject, MKMapViewDelegate {
 /// - **Never fighting the person.** While a finger is on the map, and through the glide a pan or a pinch leaves
 ///   after it lifts, the camera holds still (a pan then stops following, a pinch keeps it); a resting finger that
 ///   moved nothing lets it ease back. Its own camera sets never count as the person's move, nor end one.
+/// - **Sprout never stops for the camera** (owner 2026-11-30). Held, or no longer following, the link runs on for
+///   Sprout alone (``AppleMapFollowFrame``): each frame advances the glide and, when Sprout moved ``stepPoints``,
+///   ticks ``WorldGlideFrames`` so Sprout's drawing moves over a map that stands. A glide's reading wakes the link
+///   (``wake()``), and it stops once Sprout rests.
 /// - **Cheap.** A frame whose move is under ``stepPoints`` of a point is skipped (a walker's Sprout moves about a
 ///   point a second at Home's zoom), and the link asks for no more than 60 frames a second.
 @MainActor
 private final class AppleMapFollowDriver {
-    /// The glide the camera follows, as the view last had it.
-    var glide: WorldFollowGlide?
+    /// The glide the camera follows, as the view last had it; its readings wake this driver.
+    var glide: WorldFollowGlide? {
+        didSet {
+            guard glide !== oldValue else { return }
+            glide?.wake = { [weak self] in self?.wake() }
+        }
+    }
     /// Fernlet's camera as the view now has it: whether it still follows, and how far up it stands.
     var camera: () -> WorldCamera? = { nil }
     /// Whether the person is moving the map (a finger on it, or a pan's or a pinch's glide after it lifts).
@@ -485,23 +513,48 @@ private final class AppleMapFollowDriver {
     private var heldByTouch = false
     /// The height the camera followed at last frame, to tell a zoom from the next reading.
     private var followedDistance: Double?
+    /// Whether the camera followed Sprout last frame (it eases onto Sprout when it starts again).
+    private var cameraFollowed = false
+    /// Where Sprout stood when its drawing last ticked, while the camera doesn't carry it.
+    private var tickedAt: GeoPoint?
 
     /// How long the camera takes to ease onto Sprout, in seconds.
     static let easeSeconds = 0.5
     /// The smallest move a frame makes, in points.
     static let stepPoints = 0.3
 
-    /// Starts following the glide on `map`, easing in; already following, the new reading just carries on.
-    func start(on map: MKMapView, now: CFTimeInterval = CACurrentMediaTime()) {
+    /// The map the driver moves (set when the map is made, so a glide off following can wake it).
+    func attach(_ map: MKMapView) {
+        self.map = map
+    }
+
+    /// Starts following the glide on `map`, easing in; already running, the new reading just carries on (and the
+    /// camera eases in on its first following frame).
+    func start(on map: MKMapView) {
         self.map = map
         guard link == nil else { return }
-        beginEase(from: map, now: now)
         let link = CADisplayLink(target: AppleMapFrameTarget(driver: self), selector: #selector(AppleMapFrameTarget.frame(_:)))
         let carPace = glide?.isCarPace ?? false
         link.preferredFrameRateRange = WorldFollowGlide.frameRate(carPace: carPace)
         link.add(to: .main, forMode: .common)
         self.link = link
         linkAtCarPace = carPace
+    }
+
+    /// A reading started a glide: runs the link, following or not, until Sprout rests.
+    func wake() {
+        guard let map, map.window != nil, glide?.isSmooth == true else { return }
+        start(on: map)
+    }
+
+    /// The map stopped following, or jumped: the camera is the map's own now. Sprout's glide keeps the link; a jump
+    /// stops it.
+    func letGo() {
+        guard glide?.isSmooth == true, link != nil else {
+            stop()
+            return
+        }
+        ease = nil
     }
 
     /// Moves the link to ``WorldFollowGlide/frameRate(carPace:)`` when the glide's pace crossed a car's speed since it was last set.
@@ -512,31 +565,39 @@ private final class AppleMapFollowDriver {
         linkAtCarPace = carPace
     }
 
-    /// Stops the display link (nothing left to move, or the map no longer follows).
+    /// Stops the display link (nothing left to move, or the glide jumped).
     func stop() {
         link?.invalidate()
         link = nil
         ease = nil
         heldByTouch = false
         followedDistance = nil
+        cameraFollowed = false
+        tickedAt = nil
     }
 
-    /// One display frame at `now`: Sprout's place, and the camera on it.
+    /// One display frame at `now`: Sprout's place, and the camera on it unless the person holds the map or it no
+    /// longer follows (``AppleMapFollowFrame``).
     func frame(at now: CFTimeInterval) {
-        guard let map, let glide, let camera = camera(), camera.follows, map.window != nil else {
+        guard let map, let glide, glide.isSmooth, map.window != nil else {
             stop()
             return
         }
-        guard !AppleMutedMapCoordinator.isTouched(map), !isPersonMoving() else {
-            heldByTouch = true
+        let camera = camera()
+        matchFrameRate(to: glide)
+        let mode = AppleMapFollowFrame.mode(follows: camera?.follows ?? false, touched: AppleMutedMapCoordinator.isTouched(map),
+                                            personMoving: isPersonMoving())
+        guard mode == .camera, let camera else {
+            moveSprout(glide, on: map, held: mode == .held, now: now)
             return
         }
         let zoomed = followedDistance.map { abs($0 - camera.distance) >= WorldCamera.stillMetres } ?? false
-        if heldByTouch || zoomed {
+        if heldByTouch || zoomed || !cameraFollowed {
             heldByTouch = false
             beginEase(from: map, now: now)
         }
-        matchFrameRate(to: glide)
+        cameraFollowed = true
+        tickedAt = nil
         glide.advance(to: now)
         guard let goal = glide.cameraCentre(distance: camera.distance) else {
             stop()
@@ -546,6 +607,25 @@ private final class AppleMapFollowDriver {
         place(map, centre: shot.centre, distance: shot.distance)
         followedDistance = camera.distance
         if ease == nil, glide.isSettled(at: now) { stop() }
+    }
+
+    /// A frame the camera doesn't carry Sprout: it moves on along its glide, its drawing ticked once it moved
+    /// ``stepPoints`` on screen. `held` (the map still follows under a finger) keeps the link for the camera's ease
+    /// back; let go, the link stops once Sprout rests.
+    private func moveSprout(_ glide: WorldFollowGlide, on map: MKMapView, held: Bool, now: CFTimeInterval) {
+        heldByTouch = held
+        if !held {
+            cameraFollowed = false
+            followedDistance = nil
+            ease = nil
+        }
+        guard let point = glide.advance(to: now) else { return }
+        let metresPerPoint = map.camera.centerCoordinateDistance * PlainBaseMap.heightPerDistance / Double(max(map.bounds.height, 1))
+        if tickedAt.map({ $0.distance(to: point) >= metresPerPoint * Self.stepPoints }) ?? true {
+            tickedAt = point
+            glide.frames.tick()
+        }
+        if !held, glide.isSettled(at: now) { stop() }
     }
 
     private func beginEase(from map: MKMapView, now: CFTimeInterval) {
