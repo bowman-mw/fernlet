@@ -148,7 +148,7 @@ import FernletFoundation
     /// Edit day opens Log meal for its day and no longer saves a typed meal line of its own.
     @Test func editDayOpensLogMealForItsDay() throws {
         let journal = try RepoRoot.source("App/Fernlet/JournalView.swift")
-        let sheet = try #require(region(journal, from: "struct DayEditSheet: View {", to: "\nprivate struct DayEditLoggedRow"))
+        let sheet = try #require(region(journal, from: "struct DayEditSheet: View {", to: "\nprivate enum DayEditFlow"))
         #expect(sheet.contains("MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)"))
         #expect(!sheet.contains("store.addMeal("), "Edit day saves a bare meal line again")
         #expect(sheet.contains("store.deleteMeal(meal, loggedTo: dateKey)"), "Remove no longer undoes from the edited day")

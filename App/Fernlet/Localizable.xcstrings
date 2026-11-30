@@ -57024,6 +57024,7 @@
       }
     },
     "Workout name (optional)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -57099,6 +57100,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importación de plan de entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout removed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha quitado el entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitó el entrenamiento."
           }
         }
       }

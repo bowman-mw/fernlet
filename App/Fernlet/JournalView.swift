@@ -1880,16 +1880,17 @@ struct DayMicronutrientRow: View {
 
 // MARK: - Day Edit Sheet
 
-/// The catch-up editor for a whole (usually past) day: add a journal entry, meals, a workout,
+/// The catch-up editor for a whole (usually past) day: add a journal entry, meals and workouts,
 /// and set water, sleep, and personal-care completion in one pass.
 ///
-/// Opened from ``DayDetailView``'s "Edit day" button. Meals go through the full Log meal sheet
-/// (``MealSheet``) opened for this day (owner, 2026-11-30): typeahead, Check this meal, barcode and
-/// the rest, each logged on that sheet's own Save and listed here with a Remove. Water and care are
-/// always written on this sheet's Save; sleep only when it existed or the user actually entered
-/// something; journal/workout only when non-empty — all through the corresponding ``FernletStore``
-/// dated mutation methods, so a past day's journal text still flows through the sealing path. Backfilled workouts are pinned to noon
-/// of the target day. Shares the ``JournalContinuationDetector`` long-entry banner. Chrome is the
+/// Opened from ``DayDetailView``'s "Edit day" button. Meals and workouts go through the full Log meal
+/// and Log workout sheets (``MealSheet``, ``WorkoutSheet``) opened for this day (owner, 2026-11-30):
+/// Check this meal, barcode, exercises set by set and the rest, each logged on that sheet's own Save
+/// and listed here with a Remove (a workout for a past day is stamped noon there, as Log workout does).
+/// Water and care are always written on this sheet's Save; sleep only when it existed or the user
+/// actually entered something; a journal entry only when non-empty — all through the corresponding
+/// ``FernletStore`` dated mutation methods, so a past day's journal text still flows through the
+/// sealing path. Shares the ``JournalContinuationDetector`` long-entry banner. Chrome is the
 /// 2026-08-21 template: the draft-guard header carries Cancel and the dated title; Save commits
 /// bottom-right.
 struct DayEditSheet: View {
@@ -1911,15 +1912,17 @@ struct DayEditSheet: View {
     @State private var dayMeals: [Meal]
     /// The meals Log meal logged from this sheet: each carries a Remove.
     @State private var addedMealIDs: Set<UUID> = []
-    @State private var showingMealSheet = false
+    /// The day's workouts as they stand now, reloaded when Log workout closes.
+    @State private var dayWorkouts: [Workout]
+    /// The workouts Log workout logged from this sheet: each carries a Remove.
+    @State private var addedWorkoutIDs: Set<UUID> = []
+    /// The workouts on the day when Log workout opened (nil while it isn't), so the ones it logged can
+    /// be told apart: it reports nothing of its own.
+    @State private var workoutIDsBeforeLogging: Set<UUID>?
+    /// The full logging sheet open over this one, if any.
+    @State private var openFlow: DayEditFlow?
     /// A Remove whose past-day write failed (R7): the meal is still there, and an alert says so.
     @State private var removeFailed = false
-    @State private var workoutName = ""
-    @State private var workoutType: WorkoutType = .mixed
-    @State private var workoutIntensity: WorkoutIntensity = .moderate
-    /// Whether the user actually picked a workout type or intensity. The name field is optional, so
-    /// this is what tells a deliberate "I did a mixed workout" apart from an untouched section.
-    @State private var workoutTouched = false
     @State private var bottleCount: Int
     /// Nil when the day has no sleep entry and the user hasn't chosen one — an unselected row means
     /// "no change", never "Ok".
@@ -1951,6 +1954,7 @@ struct DayEditSheet: View {
         self.dateKey = dateKey
         self.initialDay = initialDay
         _dayMeals = State(initialValue: initialDay.meals)
+        _dayWorkouts = State(initialValue: initialDay.workouts)
         _bottleCount = State(initialValue: initialDay.bottleCount)
         _sleepQuality = State(initialValue: initialDay.sleep?.quality)
         _sleepHoursText = State(initialValue: Self.hoursText(initialDay.sleep?.hours))
@@ -1969,8 +1973,6 @@ struct DayEditSheet: View {
     private var isDirty: Bool {
         !journalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || journalTag != nil
-            || !workoutName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || workoutTouched
             || bottleCount != initialDay.bottleCount
             || sleepQuality != initialDay.sleep?.quality
             || sleepHoursText != Self.hoursText(initialDay.sleep?.hours)
@@ -1998,9 +2000,16 @@ struct DayEditSheet: View {
         // Also at the sheet root, as `RecipeSheet` does: the guard's swipe-dismiss block is a
         // preference of the page inside the stack.
         .interactiveDismissDisabled(isDirty)
-        .sheet(isPresented: $showingMealSheet, onDismiss: reloadLogged) {
-            MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)
-                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+        .sheet(item: $openFlow, onDismiss: reloadLogged) { flow in
+            switch flow {
+            case .meal:
+                MealSheet(store: store, onLogged: mealReporter, dateKey: dateKey)
+                    .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+            case .workout:
+                // Log workout announces itself as it closes ("Workout logged.").
+                WorkoutSheet(store: store, dateKey: dateKey)
+                    .fernletSheetChrome(anchor: "sheet.workout", detents: [.large])
+            }
         }
         .alert("Couldn't remove this", isPresented: $removeFailed) {
             Button("OK", role: .cancel) {}
@@ -2015,7 +2024,7 @@ struct DayEditSheet: View {
                 VStack(alignment: .leading, spacing: 22) {
                     journalField
                     mealsField
-                    workoutField
+                    workoutsField
                     waterField
                     sleepField
                     personalCareField
@@ -2078,7 +2087,7 @@ struct DayEditSheet: View {
                     DayEditLoggedRow(title: meal.name, tag: Text(verbatim: meal.mealType.displayName),
                                      isAdded: addedMealIDs.contains(meal.id)) { removeMeal(meal) }
                 }
-                Button { showingMealSheet = true } label: {
+                Button { openFlow = .meal } label: {
                     Text("Add a meal").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ActionPillButtonStyle(.secondary))
@@ -2103,9 +2112,16 @@ struct DayEditSheet: View {
         }
     }
 
-    /// Re-reads the day's meals once Log meal has closed.
+    /// Re-reads the day's meals and workouts once a logging sheet has closed. The workouts Log workout
+    /// logged are the ones the day didn't have when it opened.
     private func reloadLogged() {
-        dayMeals = store.loadDay(for: dateKey).meals
+        let day = store.loadDay(for: dateKey)
+        dayMeals = day.meals
+        dayWorkouts = day.workouts
+        if let before = workoutIDsBeforeLogging {
+            addedWorkoutIDs.formUnion(Set(day.workouts.prefix(Self.maxListedRows).map(\.id)).subtracting(before))
+            workoutIDsBeforeLogging = nil
+        }
     }
 
     /// Takes a meal this sheet added back off the day, as the toast's Undo would.
@@ -2119,31 +2135,36 @@ struct DayEditSheet: View {
         TaskConfirmation.mealUndone(count: 1).announce()
     }
 
-    /// Optional workout name plus the type and intensity menus.
-    ///
-    /// The name really is optional now: picking a type or intensity is enough to log the workout,
-    /// and the type's own label stands in for the name.
-    private var workoutField: some View {
-        SheetField("Add a workout") {
-            VStack(spacing: 8) {
-                TextField("Workout name (optional)", text: $workoutName, prompt: .fieldPrompt("Workout name (optional)"))
-                    .submitLabel(.done)
-                    .sheetTextInput()
-                // World (b3-day-edit): the type and intensity as framed dropdowns.
-                HStack(spacing: 8) {
-                    FernletDropdown("Workout type", selection: touchedBinding($workoutType), options: WorkoutType.allCases,
-                                    showsLabel: false, fullWidth: true) { Text(verbatim: $0.displayName) }
-                    FernletDropdown("Intensity", selection: touchedBinding($workoutIntensity), options: WorkoutIntensity.allCases,
-                                    showsLabel: false, fullWidth: true) { Text(verbatim: $0.displayWord.localizedCapitalized) }
+    /// The day's workouts, then "Add a workout", which opens Log workout for this day. A workout it
+    /// logged carries a Remove.
+    private var workoutsField: some View {
+        SheetField("Workouts") {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(dayWorkouts.prefix(Self.maxListedRows)) { workout in
+                    DayEditLoggedRow(title: workout.displayedName, tag: Text(verbatim: workout.type.displayName),
+                                     isAdded: addedWorkoutIDs.contains(workout.id)) { removeWorkout(workout) }
                 }
+                Button {
+                    workoutIDsBeforeLogging = Set(dayWorkouts.map(\.id))
+                    openFlow = .workout
+                } label: {
+                    Text("Add a workout").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionPillButtonStyle(.secondary))
+                .accessibilityIdentifier("dayEdit.addWorkout")
             }
         }
     }
 
-    /// A dropdown's binding that also marks the workout as touched, so choosing a type or intensity
-    /// alone still logs the workout (what the two menus did).
-    private func touchedBinding<Value>(_ binding: Binding<Value>) -> Binding<Value> {
-        Binding(get: { binding.wrappedValue }, set: { binding.wrappedValue = $0; workoutTouched = true })
+    /// Takes a workout this sheet added back off the day (Health tombstone and plan undo included).
+    private func removeWorkout(_ workout: Workout) {
+        guard store.removeWorkout(id: workout.id, date: dateKey) else {
+            removeFailed = true
+            return
+        }
+        addedWorkoutIDs.remove(workout.id)
+        reloadLogged()
+        TaskConfirmation.workoutRemoved.announce()
     }
 
     /// The water-bottle stepper (0…30). World (b3-day-edit): "Water" in a framed card, the bottles on
@@ -2295,23 +2316,17 @@ struct DayEditSheet: View {
         if !journalTrimmed.isEmpty {
             store.addJournal(text: journalTrimmed, tag: journalTag ?? .neutral, date: dateKey)
         }
-
-        // The name is genuinely optional: a touched type/intensity logs the workout under the
-        // type's own label. Without this, choosing "Cardio · Hard" and tapping Save recorded
-        // nothing at all.
-        let workoutTrimmed = workoutName.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !workoutTrimmed.isEmpty || workoutTouched {
-            let workoutDate = FernletDate.date(fromDayKey: dateKey) ?? .now
-            let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: workoutDate) ?? workoutDate
-            var workout = Workout(
-                name: workoutTrimmed.isEmpty ? workoutType.rawValue : workoutTrimmed,
-                type: workoutType, exercises: "",
-                rpe: nil, notes: "", duration: nil, intensity: workoutIntensity
-            )
-            workout.completedAt = noon
-            store.addWorkout(workout, date: dateKey)
-        }
     }
+}
+
+/// The full logging sheet ``DayEditSheet`` opens over itself for its day.
+private enum DayEditFlow: String, Identifiable {
+    /// Log meal (``MealSheet``).
+    case meal
+    /// Log workout (``WorkoutSheet``).
+    case workout
+
+    var id: String { rawValue }
 }
 
 /// One meal or workout already on the day ``DayEditSheet`` edits: its name and a framed tag (the

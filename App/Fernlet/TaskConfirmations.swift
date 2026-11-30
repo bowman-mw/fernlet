@@ -43,6 +43,8 @@ enum TaskConfirmation: Equatable {
     case moodLogged
     /// The workout sheet, "Already did this" or a planned row's check logged a workout.
     case workoutLogged
+    /// Journal's Edit day took back a workout it had just logged to the day.
+    case workoutRemoved
     /// The journal sheet saved an entry.
     case journalSaved
     /// The recipe book's create branch saved a recipe and popped back to the book, whose "added"
@@ -73,6 +75,8 @@ enum TaskConfirmation: Equatable {
             "Mood logged."
         case .workoutLogged:
             "Workout logged."
+        case .workoutRemoved:
+            "Workout removed."
         case .journalSaved:
             "Journal entry saved."
         case .recipeAdded:
