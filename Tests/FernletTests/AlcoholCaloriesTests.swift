@@ -205,17 +205,19 @@ struct AlcoholCaloriesTests {
     /// `BundledRowCorrection`); a glass the source states stays. A cup or a millilitre of wine is
     /// weighed by the row's fluid ounce (the glass is a vessel, `aCupOfWineIsWeighedByItsFluidOunceBesideAStatedGlass`).
     @MainActor @Test(arguments: [
-        ("wine", "logged: Alcoholic beverage, wine, table, all × 100 g = 82 kcal"),             // was 12
+        // A drink named with no measure is ONE drink since the drink amounts change (2026-11-30): the
+        // can, shot, glass or "drink" its source row states. Each of these logged 100 g before.
+        ("wine", "logged: Alcoholic beverage, wine, table, all × 1 each = 121 kcal"),           // a 5 fl oz glass
         ("glass of wine", "logged: Alcoholic beverage, wine, table, all × 1 glass = 121 kcal"),  // 5 fl oz; was 44 for 12
         ("glass of red wine", "logged: Wine, red × 1 glass = 160 kcal"),                         // FNDDS's own 6 fl oz glass
         ("cup of red wine", "logged: Wine, red × 1 cup = 210 kcal"),                             // was a review at 100 g: a cup refused
         ("250 ml white wine", "logged: Wine, white × 250 ml = 207 kcal"),                        // the same
-        ("beer", "logged: Beer × 100 g = 44 kcal"),                                              // was 16
-        ("vodka", "logged: Vodka × 100 g = 231 kcal"),                                           // was a 0 kcal row
-        ("whiskey", "logged: Whiskey × 100 g = 231 kcal"),
-        ("margarita", "logged: Margarita × 100 g = 120 kcal"),                                   // was 64
-        ("gin and tonic", "logged: Gin and tonic × 100 g = 91 kcal"),                            // was 28
-        ("gin", "logged: Gin × 100 g = 231 kcal")                                                // was a review on a 0 kcal row
+        ("beer", "logged: Beer × 1 each = 154 kcal"),                                            // a 12 fl oz can
+        ("vodka", "logged: Vodka × 1 each = 98 kcal"),                                           // a 1.5 fl oz shot
+        ("whiskey", "logged: Whiskey × 1 each = 98 kcal"),
+        ("margarita", "logged: Margarita × 1 each = 270 kcal"),                                  // USDA's 225 g drink
+        ("gin and tonic", "logged: Gin and tonic × 1 each = 204 kcal"),
+        ("gin", "logged: Gin × 1 each = 98 kcal")
     ])
     func aTypedDrinkLogsWithItsAlcoholCounted(typed: String, logged: String) async throws {
         let catalog = FoodCatalog.bundled()

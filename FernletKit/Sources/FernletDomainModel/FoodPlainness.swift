@@ -459,6 +459,20 @@ public nonisolated enum FoodPlainness {
         return reading.level(of: foodItem, nameTokens: tokens, normalizedName: name) >= bareFloor
     }
 
+    /// Whether `foodItem` is the typed food `itemName` or a variety of it (level ``food`` and up:
+    /// "Eggs, Grade A, Large, egg whole" for "eggs", "Bagels, egg" for "bagels"), as opposed to a
+    /// row that only says the word ("Root Beers Barrels" candy for "beers"). False for a brand query.
+    public static func isTheFood(_ foodItem: FoodItem, for itemName: String) -> Bool {
+        let normalizedItem = FoodItemSearch.normalized(itemName)
+        guard !FoodBrandLexicon.queryContainsBrandToken(normalizedItem),
+              let reading = Reading(searchTokens: FoodItemSearch.searchTokens(in: itemName), normalizedQuery: normalizedItem) else {
+            return false
+        }
+        let name = FoodItemSearch.normalized(foodItem.name)
+        let tokens = Set(name.split(separator: " ").map(String.init))
+        return reading.level(of: foodItem, nameTokens: tokens, normalizedName: name) >= food
+    }
+
     /// Whether `name` says every word of the typed food `item` whole, a closed compound counting as
     /// its word (``compoundSpellings``: a "Cheeseburger" says "burger"). What ``OnePickPerItem`` asks
     /// to tell two versions of one typed food from two different foods. Stop words in `item` ("a big
