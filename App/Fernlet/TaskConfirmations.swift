@@ -47,6 +47,8 @@ enum TaskConfirmation: Equatable {
     case workoutRemoved
     /// The journal sheet saved an entry.
     case journalSaved
+    /// Journal's Edit day saved a change to the day it edits and closed.
+    case daySaved
     /// The recipe book's create branch saved a recipe and popped back to the book, whose "added"
     /// line is now up. The recipe could be typed by hand, pasted as Fernlet recipe data, or imported
     /// from a web page. The import screen's own "added" line hands off to this one rather than
@@ -79,6 +81,8 @@ enum TaskConfirmation: Equatable {
             "Workout removed."
         case .journalSaved:
             "Journal entry saved."
+        case .daySaved:
+            "Day saved."
         case .recipeAdded:
             "Recipe added to your recipe book."
         case .onboardingFinished:

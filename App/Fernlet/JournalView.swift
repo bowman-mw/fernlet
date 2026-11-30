@@ -2033,10 +2033,7 @@ struct DayEditSheet: View {
                 .padding(.bottom, 10)
             }
 
-            SheetSaveBar(label: "Save") {
-                saveAll()
-                dismiss()
-            }
+            SheetSaveBar(label: "Save") { saveTapped() }
         }
         .fernletSheetStyle()
         .overlay(alignment: .top) {
@@ -2329,6 +2326,18 @@ struct DayEditSheet: View {
         guard let parsed = LocaleTolerantNumber.double(from: sleepHoursText) else { return nil }
         guard parsed.isFinite, (0...24).contains(parsed) else { return nil }
         return parsed
+    }
+
+    /// Save: writes the day, closes, and confirms it (owner, 2026-11-30). The Save used to close in
+    /// silence. Only a save that changed something is felt (`done`) and spoken ("Day saved."); the meals
+    /// and workouts logged from here confirmed themselves as they landed.
+    private func saveTapped() {
+        let changed = isDirty
+        saveAll()
+        dismiss()
+        guard changed else { return }
+        FernletFeedback.system.play(.done)
+        Task { @MainActor in await TaskConfirmation.daySaved.announceAfterSheetCloses() }
     }
 
     private func saveAll() {

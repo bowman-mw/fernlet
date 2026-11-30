@@ -6,7 +6,7 @@
 // it logged with a Remove. Source-pinned, as the meal side is: SwiftUI bodies are not inspectable here,
 // and a sheet that goes back to a bare form compiles clean. Its inline sections match their own screens:
 // the Sleep sheet's quality line, the Water sheet's step haptics, the Home care card's check-off haptics,
-// and a feeling chosen with no words says it needs some. The store half (`WorkoutSheet` stamping a
+// and a feeling chosen with no words says it needs some. Save confirms a changed day. The store half (`WorkoutSheet` stamping a
 // past day's workout at noon, `removeWorkout(id:date:)`) has its own suites.
 
 import Foundation
@@ -50,5 +50,25 @@ import Testing
         #expect(body.contains("play(.tick)") && body.contains("play(.logged)"), "care chips are silent again")
         #expect(sheet.contains("Text(\"Add a few words to save this feeling.\")"),
                 "a feeling with no words is dropped without a word again")
+    }
+
+    /// Save confirms a save that changed something with one `done` and "Day saved.", after it closes;
+    /// a Save with nothing changed just closes.
+    @Test func saveConfirmsAChangedDay() throws {
+        let sheet = try dayEditSheet()
+        #expect(sheet.contains("SheetSaveBar(label: \"Save\") { saveTapped() }"))
+        let save = try #require(sheet.range(of: "private func saveTapped() {"))
+        let body = String(sheet[save.lowerBound...].prefix(400))
+        #expect(body.contains("guard changed else { return }"), "an unchanged Save is confirmed too")
+        #expect(body.contains("FernletFeedback.system.play(.done)"))
+        #expect(body.contains("TaskConfirmation.daySaved.announceAfterSheetCloses()"))
+        #expect(TaskConfirmation.daySaved.sentence.key == "Day saved.")
+    }
+
+    /// Edit day's own confirmations: what landed on the day, how many, and what was taken back.
+    @Test func editDaysConfirmationsSayWhatHappened() {
+        #expect(String(localized: TaskConfirmation.mealAddedToDay(count: 1).sentence) == "Meal added to this day.")
+        #expect(String(localized: TaskConfirmation.mealAddedToDay(count: 3).sentence).contains("3"))
+        #expect(String(localized: TaskConfirmation.workoutRemoved.sentence) == "Workout removed.")
     }
 }

@@ -15641,6 +15641,22 @@
         }
       }
     },
+    "Day saved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día guardado."
+          }
+        }
+      }
+    },
     "Day summary" : {
       "localizations" : {
         "es" : {
