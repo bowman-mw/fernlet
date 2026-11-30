@@ -1374,7 +1374,7 @@ struct LocalizationBoundaryTests {
         #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
         #expect(FoodPlainness.namedDefaults.map(\.word) == [
             "rice", "toast", "white toast", "toasted white bread", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza",
-            "cheese pizza", "wine", "soda", "macaroni cheese", "peanut butter jelly"
+            "cheese pizza", "wine", "gin", "soda", "macaroni cheese", "peanut butter jelly"
         ], """
             The hand-picked plain-food defaults changed. Each word is compared with the typed English \
             query and names one catalog row; adding one moves what an automatic log binds for that \

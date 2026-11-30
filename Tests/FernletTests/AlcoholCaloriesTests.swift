@@ -27,9 +27,9 @@ struct AlcoholCaloriesTests {
     static let beerID = UUID(uuidString: "00000000-0000-5000-8000-000002710616")
     /// FNDDS "Vodka" (FDC 2710704): left out of the survey layer by its build, restored here.
     static let vodkaID = UUID(uuidString: "00000000-0000-5000-8000-000002710704")
-    /// The plain spirits of FNDDS whose restored row leads when a person types the name. "Gin", the
-    /// seventh, is restored too but does not lead (``typedGinStillReadsAsTheStartOfGinger()``).
-    static let restoredSpiritNames = ["Brandy", "Rum", "Scotch", "Tequila", "Vodka", "Whiskey"]
+    /// The plain spirits of FNDDS, each a restored row that leads when a person types its name: six by
+    /// the ordinary order, "Gin" by a hand-picked default (``typedGinLeadsWithGinAndGingerWaitsForOneMoreLetter()``).
+    static let restoredSpiritNames = ["Brandy", "Gin", "Rum", "Scotch", "Tequila", "Vodka", "Whiskey"]
 
     /// Table wine as the catalog serves it: 3 g of carbohydrate and 10 g of alcohol per 100 g.
     static func wine(alcohol: Int = 10) -> FoodItem {
@@ -211,7 +211,8 @@ struct AlcoholCaloriesTests {
         ("vodka", "logged: Vodka × 100 g = 231 kcal"),                                           // was a 0 kcal row
         ("whiskey", "logged: Whiskey × 100 g = 231 kcal"),
         ("margarita", "logged: Margarita × 100 g = 120 kcal"),                                   // was 64
-        ("gin and tonic", "logged: Gin and tonic × 100 g = 91 kcal")                             // was 28
+        ("gin and tonic", "logged: Gin and tonic × 100 g = 91 kcal"),                            // was 28
+        ("gin", "logged: Gin × 100 g = 231 kcal")                                                // was a review on a 0 kcal row
     ])
     func aTypedDrinkLogsWithItsAlcoholCounted(typed: String, logged: String) async throws {
         let catalog = FoodCatalog.bundled()
@@ -327,18 +328,21 @@ struct AlcoholCaloriesTests {
         #expect(bound.map(\.name) == [name], "a quick log of \(name.lowercased()) binds the plain row")
     }
 
-    /// "gin" is the one spirit whose plain row does not lead (measured 2026-11-30). The food search
-    /// review's plain order (F1) is off while a typed word reads as unfinished, and "gin" is the start
-    /// of "ginger" on 989 base rows, so the list is the one it was before: ginger first. Gin is still
-    /// there to log at the right figure, through USDA's "distilled, all (gin, rum, vodka, whiskey)"
-    /// rows; making the plain row lead takes a hand-picked default, which is the owner's call.
-    @Test func typedGinStillReadsAsTheStartOfGinger() throws {
+    /// "gin" leads with plain Gin by a hand-picked default (the owner, 2026-11-30). The ordinary order
+    /// could not do it: "gin" is also how "ginger" starts on 989 base rows, so the word read as
+    /// unfinished and the list stayed ginger first, with the plain row 17th. The cost the owner
+    /// accepted is pinned too: ginger is not among the six at "gin", and is from "ging".
+    @Test func typedGinLeadsWithGinAndGingerWaitsForOneMoreLetter() throws {
         let catalog = try CatalogHygieneTests.shippedCatalog()
         let visible = catalog.results(for: "gin", context: .userTyped)
-        #expect(visible.first?.name == "Ginger root, raw", "\(visible.map(\.name))")
-        let distilled = visible.filter { $0.name.hasPrefix("Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey)") }
-        #expect(!distilled.isEmpty && distilled.allSatisfy { $0.macros.alcohol >= 33 && $0.calories >= 231 },
-                "gin can be logged with its calories: \(distilled.map { "\($0.name) \($0.calories)" })")
+        #expect(visible.first?.name == "Gin" && visible.first?.calories == 231, "\(visible.map(\.name))")
+        #expect(!visible.contains { $0.name.lowercased().contains("ginger") }, "\(visible.map(\.name))")
+        #expect(catalog.results(for: "gin", limit: 1, context: .machineGenerated).map(\.name) == ["Gin"],
+                "a quick log of gin binds the plain row")
+        let ginger = catalog.results(for: "ging", context: .userTyped)
+        #expect(ginger.first?.name == "Ginger root, raw", "\(ginger.map(\.name))")
+        #expect(catalog.results(for: "ginger", context: .userTyped).first?.name == "Ginger root, raw")
+        #expect(catalog.results(for: "gin and tonic", context: .userTyped).first?.name == "Gin and tonic")
     }
 
     /// No drink of the bundled generic catalogs is left at the old figure: every SR Legacy

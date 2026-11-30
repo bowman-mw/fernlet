@@ -244,6 +244,7 @@ struct FoodPlainnessTests {
         "pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
         "cheese pizza": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
         "wine": "Alcoholic beverage, wine, table, all",
+        "gin": "Gin",
         "soda": "Beverages, carbonated, cola, regular",
         "macaroni cheese": "Macaroni or noodles with cheese",
         "peanut butter jelly": "Peanut butter and jelly sandwich, NFS"

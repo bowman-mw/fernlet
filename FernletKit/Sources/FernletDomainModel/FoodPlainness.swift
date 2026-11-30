@@ -166,6 +166,11 @@ public nonisolated enum FoodPlainness {
     ///   resolver reads the text as one dish instead of splitting it at "and" (review finding F3).
     /// - wine: "Alcoholic beverage, wine, table, all" (SR Legacy, FDC 173185), a drinking wine; the food
     ///   rows led with cooking wine (the owner, 2026-11-29).
+    /// - gin: "Gin" (FNDDS, FDC 2710702; the owner, 2026-11-30). The other spirits lead with their
+    ///   plain row by the ordinary order; "gin" could not, because it is also how "ginger" starts on
+    ///   989 base rows, so the word read as unfinished and the list stayed ginger first with the plain
+    ///   row 17th. A default is finished by definition. The cost, which the owner accepted: ginger no
+    ///   longer shows at "gin"; it does from "ging".
     /// - soda: "Beverages, carbonated, cola, regular" (SR Legacy, FDC 174852), a cola (the owner,
     ///   2026-11-29). No reference row both is a cola and says "soda", so this entry names the word
     ///   the row uses (`saidAs`), the catalog fetches the row by id (``reachedByID(for:)``) and the
@@ -183,6 +188,7 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "pizza", targetID: "00000000-0000-5000-8000-000002708614"),
         NamedDefault(word: "cheese pizza", targetID: "00000000-0000-5000-8000-000002708614"),
         NamedDefault(word: "wine", targetID: "00000000-0000-5000-8000-000000173185"),
+        NamedDefault(word: "gin", targetID: "00000000-0000-5000-8000-000002710702"),
         NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola"),
         NamedDefault(word: "macaroni cheese", targetID: "00000000-0000-5000-8000-000002708811"),
         NamedDefault(word: "peanut butter jelly", targetID: "00000000-0000-5000-8000-000002707554")
