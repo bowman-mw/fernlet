@@ -51,8 +51,8 @@ struct FoodSheetField<Content: View>: View {
 }
 
 /// The moss camera at the end of "What did you eat?" (`b3-meal` draft 2): one tap opens the camera, which
-/// reads a barcode or a nutrition label by itself and otherwise takes a meal photo. 56 pt, the paper
-/// camera sprite on the accent in an ink frame.
+/// reads a barcode or a nutrition label by itself and otherwise takes a meal photo. 56 pt, the scan mark
+/// (``FoodSprites/scan``) on the accent in an ink frame: the paper camera it drew read as a folder.
 struct FoodCaptureCameraButton: View {
     let action: () -> Void
 
@@ -69,13 +69,13 @@ struct FoodCaptureCameraButton: View {
     }
 }
 
-/// What the capture camera button draws: the paper camera on the accent in an ink frame, 56 pt.
+/// What the capture camera button draws: the scan mark on the accent in an ink frame, 56 pt.
 struct FoodCaptureCameraFace: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 10)
-        WorldSpriteView(sprite: FoodSprites.camera, scale: 3)
+        WorldSpriteView(sprite: FoodSprites.scan, scale: 3)
             .frame(width: 56, height: 56)
             .background(look?.accent ?? Color.mossFill, in: shape)
             .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }

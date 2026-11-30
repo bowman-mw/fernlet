@@ -150,8 +150,9 @@ public nonisolated enum FoodBrandLexicon {
 /// candidate query stays in lockstep with this scorer's hard match gate.
 ///
 /// **Ranking, in the order the keys are applied.** Research §26's coupled increment (fixes
-/// 1.6/1.7a/1.8) changed steps 1 and 4 and added step 5; steps 2 and 3 are byte-unchanged, which is
-/// what keeps this option (a) — data type still outranks the score everywhere. Fix 1.9 then added
+/// 1.6/1.7a/1.8) changed steps 1 and 4 and added step 5 and left steps 2 and 3 as they were — option
+/// (a), data type above the score. F1 (2026-11-29) added step 2a above the data type for the standard
+/// order; where 2a is off, data type still outranks the score. Fix 1.9 then added
 /// step 1a ABOVE all of them, and only for callers that hand in a non-empty ``FoodSearchHistory``.
 /// 1. the hard match gate — every *search token* must equal-or-prefix some indexed token, where the
 ///    search tokens are stopword-filtered by position (fix 1.6, see ``searchTokens(in:stripsStopwords:)``);
@@ -176,6 +177,17 @@ public nonisolated enum FoodBrandLexicon {
 ///    ABOVE the score.
 ///    A plain ingredient query therefore keeps generic USDA rows above commercial titles whose
 ///    supplier is only stored in `brandSource`; an explicit recognized restaurant cue is the exception;
+/// 2a. **the plain-food key, standard order only** (food search review 2026-11-29, F1) — between
+///    step 2's two halves, for a finished query that names no brand: generic reference rows lead
+///    commercial ones, as before, and among each ``FoodPlainness`` decides before the data type does.
+///    The row that is just the typed food leads ("Milk, NFS", "Beer", "Apple, raw"), then rows that
+///    are the food, dishes of it, rows that say the words whole, and last rows that only hold a typed
+///    word inside a longer one (Beerwurst for "beer") or are a product the query did not name. With
+///    the key on, survey rows share SR Legacy's tier, so the score orders them. It re-ranks rows the
+///    floors already admitted and changes no score, so every confidence gate keeps its meaning. One
+///    exception to "already admitted": a hand-picked default whose name never says the typed word
+///    ("soda" names a cola row) is fetched by id and scored for the word its name does use
+///    (``FoodPlainness/reachedByID(for:)``), so its score stays a real one, under the confident floor;
 /// 3. the relevance score (exact/prefix/substring name hits, per-token coverage, length penalty,
 ///    preparation and form-specificity biases), then the name as a final tie-break;
 /// 4. **the search floor** — a row whose NAME does not carry every search token is dropped rather
@@ -285,7 +297,13 @@ public nonisolated enum FoodItemSearch {
             // run O(n log n) times — a six-figure count of dictionary probes on a per-keystroke path —
             // to answer a question with only n distinct answers. F5's identity key is resolved the
             // same way, once per row, by `markingIdentity` — and only on the recipe surfaces.
+            // F1 (2026-11-29): one hand-picked default never says the typed word ("soda" names a cola
+            // row). The catalog fetched it by id; it is scored for the word its own name uses.
+            let reached = ranking == .standard && !isBrandQuery ? FoodPlainness.reachedByID(for: query.tokens) : nil
             let scored = entries.compactMap { entry -> RankedRow? in
+                if let reached, entry.foodItem.id == reached.id {
+                    return FoodItemSearch.rowReachedByID(entry, saidAs: reached.saidAs, history: history, now: now)
+                }
                 guard FoodItemSearch.carries(query.tokens, nameTokens: entry.nameTokens, name: entry.normalizedName),
                       let score = FoodItemSearch.score(entry, query: query),
                       score >= FoodItemSearch.minimumBindScore else { return nil }
@@ -294,9 +312,14 @@ public nonisolated enum FoodItemSearch {
             let branded = brandAware
                 ? FoodItemSearch.markingTypedBrand(scored, query: query, pools: brandFieldPools, history: history, now: now)
                 : scored
-            let ranked = FoodItemSearch.markingIdentity(branded, query: query, ranking: ranking, isBrandQuery: isBrandQuery)
+            let identified = FoodItemSearch.markingIdentity(branded, query: query, ranking: ranking, isBrandQuery: isBrandQuery)
+            // F1 (2026-11-29): the standard order of a finished query that names no brand reads the
+            // plain-food key and ranks survey rows with SR Legacy's. The recipe order, a brand query and
+            // a word still being typed do not.
+            let plain = FoodItemSearch.markingPlainness(identified, query: query, ranking: ranking, isBrandQuery: isBrandQuery)
+            let ranked = (plain ?? identified)
                 .sorted { first, second in
-                    FoodItemSearch.ranksAhead(first, second, isBrandQuery: isBrandQuery)
+                    FoodItemSearch.ranksAhead(first, second, isBrandQuery: isBrandQuery, plainOrder: plain != nil)
                 }
                 .map { (foodItem: $0.foodItem, score: $0.score) }
             return FoodItemSearch.demotingWindow(of: ranked, limit: limit, query: query.normalized)
@@ -346,6 +369,9 @@ public nonisolated enum FoodItemSearch {
         /// Whether the row came from a ``BrandFieldPool``: its brand field says the typed brand and its
         /// name does not. False for every row the gate matched, which makes the key inert without pools.
         var viaBrandField = false
+        /// The row's plain-food key (``FoodPlainness/rank(level:dataType:)``) under the standard order;
+        /// 0 for every row when the plain order is off (`markingPlainness`).
+        var plainness = 0
         let normalizedName: String
 
         init(entry: Index.Entry, score: Int, history: Int) {
@@ -459,6 +485,40 @@ public nonisolated enum FoodItemSearch {
             guard head.isSaid(in: row.nameTokens) else { return row }
             var marked = row
             marked.identity = head.level(of: row.foodItem, brandQuery: isBrandQuery)
+            return marked
+        }
+    }
+
+    /// A hand-picked default fetched by id (``FoodPlainness/reachedByID(for:)``) as a ranked row,
+    /// scored against the word its own name uses; nil when even that word does not pass the floors.
+    fileprivate static func rowReachedByID(_ entry: Index.Entry, saidAs: String, history: FoodSearchHistory, now: Date) -> RankedRow? {
+        let said = SearchQuery(tokens: [saidAs], effective: saidAs, normalized: saidAs)
+        guard carries(said.tokens, nameTokens: entry.nameTokens, name: entry.normalizedName),
+              let score = score(entry, query: said), score >= minimumBindScore else { return nil }
+        return RankedRow(entry: entry, score: score, history: history.weight(for: entry.foodItem.id, now: now))
+    }
+
+    /// Resolves the plain-food key once per row (``FoodPlainness``, food search review 2026-11-29, F1),
+    /// or returns nil when the plain order is off and the list keeps the order it had before F1.
+    ///
+    /// Off for the recipe order, for a query that names a brand, for a query with no finished head
+    /// word, and when too few ranked rows say the last word whole for it to be finished
+    /// (``FoodPlainness/Reading/isFinishedWord(in:)``): "chee" lists what it did. A row that does not
+    /// say every typed word whole is never parsed. R2: bounded passes over `rows`.
+    fileprivate static func markingPlainness(
+        _ rows: [RankedRow], query: SearchQuery, ranking: FoodSearchRanking, isBrandQuery: Bool
+    ) -> [RankedRow]? {
+        guard ranking == .standard, !isBrandQuery, !rows.isEmpty,
+              let reading = FoodPlainness.Reading(searchTokens: query.tokens, normalizedQuery: query.normalized),
+              reading.isFinishedWord(in: rows.map(\.nameTokens)) else { return nil }
+        let read = rows.map { reading.level(of: $0.foodItem, nameTokens: $0.nameTokens, normalizedName: $0.normalizedName) }
+        let levels = FoodPlainness.liftingDishCap(read, of: rows.map(\.foodItem))
+        return zip(rows, levels).map { row, level in
+            let settled = FoodPlainness.settled(
+                level: level, score: row.score, wordCount: query.tokens.count, confidentScore: confidentBindScore
+            )
+            var marked = row
+            marked.plainness = FoodPlainness.rank(level: settled, dataType: row.foodItem.dataType)
             return marked
         }
     }
@@ -609,8 +669,10 @@ public nonisolated enum FoodItemSearch {
         let branded = brandAware
             ? markingTypedBrand(scored, query: prepared, pools: [], history: history, now: now)
             : scored
+        // A leave-one-out row is missing a typed word, so the plain-food key has nothing to read; the
+        // fallback keeps the order it had.
         let ranked = markingIdentity(branded, query: prepared, ranking: ranking, isBrandQuery: isBrandQuery)
-        .sorted { ranksAhead($0, $1, isBrandQuery: isBrandQuery) }
+        .sorted { ranksAhead($0, $1, isBrandQuery: isBrandQuery, plainOrder: false) }
         .map { (foodItem: $0.foodItem, score: $0.score) }
         return demotingWindow(of: ranked, limit: limit, query: prepared.normalized).map(\.foodItem)
     }
@@ -718,9 +780,9 @@ public nonisolated enum FoodItemSearch {
     /// The comparator: **history weight**, then source priority, then brand-aware data-type priority,
     /// then score, then name.
     ///
-    /// The four lower keys are byte-unchanged — data type still outranks the score, which is
-    /// research §26 fix 1.7 **option (b)**, NOT taken here. Fix 1.7a leaves that ordering alone and
-    /// reorders afterwards, so no search surface silently changes its provenance preference.
+    /// Data type still outranks the score — research §26 fix 1.7 **option (b)**, score first, was not
+    /// taken. Fix 1.7a leaves that ordering alone and reorders afterwards; F1's plain-food key (below)
+    /// sits above the data type instead of removing it.
     ///
     /// **Fix 1.9 added the top key**, and its position is §14's published hierarchy: "From History"
     /// is tier 1, above Custom and Common, because "most people frequently eat a lot of the same
@@ -753,7 +815,14 @@ public nonisolated enum FoodItemSearch {
     /// enough to fill the list. Only a `.usda` row can reach level 2, so the key never reorders two
     /// sources. Under ``FoodSearchRanking/standard`` every row carries 0, both identity comparisons are
     /// equal, and this function is the one it was before.
-    fileprivate static func ranksAhead(_ first: RankedRow, _ second: RankedRow, isBrandQuery: Bool) -> Bool {
+    ///
+    /// **F1 (2026-11-29) added the plain-food key, for the standard order of a finished query that
+    /// names no brand** (`plainOrder`, see `markingPlainness`). After history and source, generic reference rows lead commercial ones,
+    /// as the data-type key already ordered them; among each, ``FoodPlainness`` decides before the data
+    /// type does — the row that is just the typed food, then rows that are the food, then rows that
+    /// say the words whole, then rows that only hold them inside a longer word — and the data-type key
+    /// below ranks survey rows with SR Legacy's (`plainDataTypePriority`). The score is untouched.
+    fileprivate static func ranksAhead(_ first: RankedRow, _ second: RankedRow, isBrandQuery: Bool, plainOrder: Bool) -> Bool {
         if first.brandAgrees != second.brandAgrees { return first.brandAgrees }
         let firstIsIngredient = first.identity > 0, secondIsIngredient = second.identity > 0
         if firstIsIngredient != secondIsIngredient { return firstIsIngredient }
@@ -768,11 +837,36 @@ public nonisolated enum FoodItemSearch {
         }
         if let baseFirst = nonLayerLeadsLayer(first, second) { return baseFirst }
         if first.identity != second.identity { return first.identity > second.identity }
-        let firstType = dataTypePriority(first.foodItem.dataType, brandQuery: isBrandQuery)
-        let secondType = dataTypePriority(second.foodItem.dataType, brandQuery: isBrandQuery)
+        if plainOrder {
+            let firstGeneric = isGenericReference(first.foodItem.dataType)
+            if firstGeneric != isGenericReference(second.foodItem.dataType) { return firstGeneric }
+            if first.plainness != second.plainness { return first.plainness > second.plainness }
+        }
+        let firstType = plainOrder
+            ? plainDataTypePriority(first.foodItem.dataType)
+            : dataTypePriority(first.foodItem.dataType, brandQuery: isBrandQuery)
+        let secondType = plainOrder
+            ? plainDataTypePriority(second.foodItem.dataType)
+            : dataTypePriority(second.foodItem.dataType, brandQuery: isBrandQuery)
         if firstType != secondType { return firstType > secondType }
         if first.score != second.score { return first.score > second.score }
         return first.foodItem.name.localizedStandardCompare(second.foodItem.name) == .orderedAscending
+    }
+
+    /// Whether `dataType` is generic reference data (not a branded or restaurant product).
+    private static func isGenericReference(_ dataType: FoodDataType) -> Bool {
+        switch dataType {
+        case .foundation, .survey, .srLegacy, .supplementalReference: true
+        case .branded, .restaurant: false
+        }
+    }
+
+    /// The data-type key of the plain order (F1, 2026-11-29): ``dataTypePriority(_:brandQuery:)`` for a
+    /// plain query with `.survey` and `.srLegacy` on one tier, so the score orders them. The base
+    /// catalog's 202 survey rows are almost all assembled dishes, and a tier of their own put "Popcorn
+    /// cake" above every cake and a stewed chicken breast above the roasted one.
+    private static func plainDataTypePriority(_ dataType: FoodDataType) -> Int {
+        dataType == .survey ? dataTypePriority(.srLegacy, brandQuery: false) : dataTypePriority(dataType, brandQuery: false)
     }
 
     /// Among rows that ARE the typed ingredient (the identity order of the recipe surfaces), every
@@ -1234,6 +1328,13 @@ public nonisolated enum FoodItemSearch {
     /// always ≥ 3 characters.
     nonisolated private static let minimumStemTokenLength = 4
 
+    /// A food word as USDA's names spell it, and the other spelling a few product labels use (food
+    /// search review 2026-11-29, F9). A typed "yoghurt" is searched as "yogurt"
+    /// (``FoodShortQuery/spellings``), so without this the handful of products named "Yoghurt" could no
+    /// longer be found by their own word. FROZEN ENGLISH MATCHING INPUT (localization wall): compared
+    /// with normalized typed tokens, never displayed.
+    nonisolated static let labelSpellings: [String: String] = ["yogurt": "yoghurt", "yogurts": "yoghurts"]
+
     /// The acceptable match forms for a single query token, used by BOTH the in-memory scorer gate
     /// (above) and the SQLite FTS5 candidate query (`BundledFoodStore.candidates`). Returns the token
     /// itself plus, when it looks like a regular English plural, its singular stems — so a plural query
@@ -1246,11 +1347,15 @@ public nonisolated enum FoodItemSearch {
     /// A consonant-"y" singular adds its "-ies" plural (`iesPlural(of:)`: "strawberry" →
     /// "strawberries"), the one regular plural its own `form*` prefix does not reach.
     ///
+    /// A word some labels spell another way adds that spelling (``labelSpellings``: "yogurt" →
+    /// "yoghurt"), so the word reaches rows of either spelling.
+    ///
     /// In an active ``LanguagePack``'s language its plural rules add their singulars too (Spanish
     /// "limones" → "limon", "nueces" → "nuez"), so a Spanish plural the alias table does not know
     /// still reaches a singular catalog name. English alone returns exactly what it always did.
     nonisolated public static func matchVariants(for token: String) -> [String] {
         var forms = [token]
+        if let label = labelSpellings[token] { forms.append(label) }
         for stem in singularStems(token) where stem != token && !forms.contains(stem) { forms.append(stem) }
         if let plural = iesPlural(of: token) { forms.append(plural) }
         // R2: bounded by the active packs and their few rules.

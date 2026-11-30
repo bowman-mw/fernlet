@@ -99,13 +99,23 @@
     },
     {
       "name": "burger",
-      "aliases": ["hamburger", "beef burger", "chicken burger"],
+      "aliases": ["hamburger", "beef burger"],
       "aliasOverrides": [
         {
           "alias": "cheeseburger",
           "componentOverrides": [
             { "search": "cheese american restaurant", "gramsPerUnit": 21, "displayName": "American cheese" }
           ]
+        },
+        {
+          "alias": "chicken burger",
+          "componentOverrides": [
+            { "search": "chicken patty breaded", "gramsPerUnit": 113, "displayName": "Chicken patty" },
+            { "search": "rolls hamburger or hotdog plain", "gramsPerUnit": 50, "displayName": "Hamburger bun" },
+            { "search": "lettuce iceberg raw", "gramsPerUnit": 15, "displayName": "Lettuce" },
+            { "search": "tomatoes red ripe raw", "gramsPerUnit": 30, "displayName": "Tomato" }
+          ],
+          "replacesBaseComponents": true
         }
       ],
       "isComposite": true,
@@ -120,7 +130,42 @@
     },
     {
       "name": "burrito",
-      "aliases": ["chicken burrito", "beef burrito", "steak burrito", "pork burrito"],
+      "aliases": ["chicken burrito"],
+      "aliasOverrides": [
+        {
+          "alias": "beef burrito",
+          "componentOverrides": [
+            { "search": "tortillas ready to bake or fry flour", "gramsPerUnit": 72, "displayName": "Flour tortilla" },
+            { "search": "beef ground 80 lean meat 20 fat crumbles cooked pan browned", "gramsPerUnit": 120, "displayName": "Ground beef" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 100, "displayName": "White rice" },
+            { "search": "beans black cooked", "gramsPerUnit": 80, "displayName": "Black beans" },
+            { "search": "cheese cheddar", "gramsPerUnit": 28, "displayName": "Cheddar cheese" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "steak burrito",
+          "componentOverrides": [
+            { "search": "tortillas ready to bake or fry flour", "gramsPerUnit": 72, "displayName": "Flour tortilla" },
+            { "search": "beef steak nfs", "gramsPerUnit": 120, "displayName": "Steak" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 100, "displayName": "White rice" },
+            { "search": "beans black cooked", "gramsPerUnit": 80, "displayName": "Black beans" },
+            { "search": "cheese cheddar", "gramsPerUnit": 28, "displayName": "Cheddar cheese" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "pork burrito",
+          "componentOverrides": [
+            { "search": "tortillas ready to bake or fry flour", "gramsPerUnit": 72, "displayName": "Flour tortilla" },
+            { "search": "pork carnitas", "gramsPerUnit": 120, "displayName": "Pork carnitas" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 100, "displayName": "White rice" },
+            { "search": "beans black cooked", "gramsPerUnit": 80, "displayName": "Black beans" },
+            { "search": "cheese cheddar", "gramsPerUnit": 28, "displayName": "Cheddar cheese" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "burrito",
       "defaultCount": 1,
@@ -147,7 +192,29 @@
     },
     {
       "name": "taco",
-      "aliases": ["tacos", "chicken taco", "beef taco", "fish taco", "street taco"],
+      "aliases": ["tacos", "beef taco", "street taco"],
+      "aliasOverrides": [
+        {
+          "alias": "chicken taco",
+          "componentOverrides": [
+            { "search": "chicken breast grilled", "gramsPerUnit": 60, "preparation": "grilled", "displayName": "Grilled chicken" },
+            { "search": "tortilla corn", "gramsPerUnit": 26, "displayName": "Corn tortilla" },
+            { "search": "cheese cheddar", "gramsPerUnit": 14, "displayName": "Cheddar cheese" },
+            { "search": "lettuce iceberg raw", "gramsPerUnit": 10, "displayName": "Lettuce" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "fish taco",
+          "componentOverrides": [
+            { "search": "fish cod atlantic cooked dry heat", "gramsPerUnit": 60, "displayName": "White fish" },
+            { "search": "tortilla corn", "gramsPerUnit": 26, "displayName": "Corn tortilla" },
+            { "search": "cheese cheddar", "gramsPerUnit": 14, "displayName": "Cheddar cheese" },
+            { "search": "lettuce iceberg raw", "gramsPerUnit": 10, "displayName": "Lettuce" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "taco",
       "defaultCount": 2,
@@ -160,7 +227,17 @@
     },
     {
       "name": "quesadilla",
-      "aliases": ["chicken quesadilla", "cheese quesadilla"],
+      "aliases": ["chicken quesadilla"],
+      "aliasOverrides": [
+        {
+          "alias": "cheese quesadilla",
+          "componentOverrides": [
+            { "search": "tortillas ready to bake or fry flour", "gramsPerUnit": 60, "displayName": "Flour tortilla" },
+            { "search": "cheese cheddar", "gramsPerUnit": 60, "displayName": "Cheddar cheese" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "quesadilla",
       "defaultCount": 1,
@@ -172,7 +249,27 @@
     },
     {
       "name": "stir fry",
-      "aliases": ["stir-fry", "chicken stir fry", "beef stir fry", "vegetable stir fry"],
+      "aliases": ["stir-fry", "chicken stir fry"],
+      "aliasOverrides": [
+        {
+          "alias": "beef stir fry",
+          "componentOverrides": [
+            { "search": "beef steak nfs", "gramsPerUnit": 150, "displayName": "Beef steak" },
+            { "search": "broccoli cooked", "gramsPerUnit": 100, "displayName": "Broccoli" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 150, "displayName": "White rice" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "vegetable stir fry",
+          "componentOverrides": [
+            { "search": "vegetables mixed frozen cooked boiled drained with salt", "gramsPerUnit": 150, "displayName": "Mixed vegetables" },
+            { "search": "broccoli cooked", "gramsPerUnit": 100, "displayName": "Broccoli" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 150, "displayName": "White rice" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "serving",
       "defaultCount": 1,
@@ -229,7 +326,18 @@
     },
     {
       "name": "pho",
-      "aliases": ["pho soup", "beef pho", "chicken pho", "pho bo"],
+      "aliases": ["pho soup", "beef pho", "pho bo"],
+      "aliasOverrides": [
+        {
+          "alias": "chicken pho",
+          "componentOverrides": [
+            { "search": "rice noodle cooked", "gramsPerUnit": 150, "displayName": "Rice noodles" },
+            { "search": "chicken breast meat only cooked stewed", "gramsPerUnit": 100, "displayName": "Chicken" },
+            { "search": "broth chicken ready to serve", "gramsPerUnit": 300, "displayName": "Chicken broth" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "bowl",
       "defaultCount": 1,
@@ -241,7 +349,19 @@
     },
     {
       "name": "ramen",
-      "aliases": ["ramen bowl", "chicken ramen", "tonkotsu ramen"],
+      "aliases": ["ramen bowl", "tonkotsu ramen"],
+      "aliasOverrides": [
+        {
+          "alias": "chicken ramen",
+          "componentOverrides": [
+            { "search": "egg noodles cooked", "gramsPerUnit": 200, "displayName": "Egg noodles" },
+            { "search": "chicken breast cooked roasted", "gramsPerUnit": 80, "displayName": "Chicken breast" },
+            { "search": "egg whole cooked hard boiled", "gramsPerUnit": 50, "displayName": "Hard-boiled egg" },
+            { "search": "broth chicken ready to serve", "gramsPerUnit": 300, "displayName": "Chicken broth" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "bowl",
       "defaultCount": 1,
@@ -302,7 +422,27 @@
     },
     {
       "name": "shawarma",
-      "aliases": ["chicken shawarma", "beef shawarma", "lamb shawarma"],
+      "aliases": ["chicken shawarma"],
+      "aliasOverrides": [
+        {
+          "alias": "beef shawarma",
+          "componentOverrides": [
+            { "search": "beef roast", "gramsPerUnit": 150, "displayName": "Roast beef" },
+            { "search": "pita bread", "gramsPerUnit": 65, "displayName": "Pita bread" },
+            { "search": "tomatoes red ripe raw", "gramsPerUnit": 40, "displayName": "Tomato" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "lamb shawarma",
+          "componentOverrides": [
+            { "search": "lamb leg whole shank and sirloin separable lean and fat trimmed to 1 4 fat choice cooked roasted", "gramsPerUnit": 150, "displayName": "Roast lamb" },
+            { "search": "pita bread", "gramsPerUnit": 65, "displayName": "Pita bread" },
+            { "search": "tomatoes red ripe raw", "gramsPerUnit": 40, "displayName": "Tomato" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "wrap",
       "defaultCount": 1,
@@ -314,7 +454,27 @@
     },
     {
       "name": "curry",
-      "aliases": ["chicken curry", "beef curry", "vegetable curry", "thai curry", "indian curry"],
+      "aliases": ["chicken curry", "thai curry", "indian curry"],
+      "aliasOverrides": [
+        {
+          "alias": "beef curry",
+          "componentOverrides": [
+            { "search": "beef chuck for stew separable lean and fat all grades cooked braised", "gramsPerUnit": 150, "displayName": "Stewed beef" },
+            { "search": "coconut milk canned", "gramsPerUnit": 120, "displayName": "Coconut milk" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 150, "displayName": "White rice" }
+          ],
+          "replacesBaseComponents": true
+        },
+        {
+          "alias": "vegetable curry",
+          "componentOverrides": [
+            { "search": "vegetables mixed frozen cooked boiled drained with salt", "gramsPerUnit": 150, "displayName": "Mixed vegetables" },
+            { "search": "coconut milk canned", "gramsPerUnit": 120, "displayName": "Coconut milk" },
+            { "search": "rice white long grain regular enriched cooked", "gramsPerUnit": 150, "displayName": "White rice" }
+          ],
+          "replacesBaseComponents": true
+        }
+      ],
       "isComposite": true,
       "unit": "serving",
       "defaultCount": 1,

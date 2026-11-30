@@ -66,9 +66,11 @@ struct CatalogDefaultUnitSweepTests {
         let layerIDs = try (BundledFoodLayersTests.ids(inResource: BundledFoodLayers.surveyResourceName)
             + BundledFoodLayersTests.ids(inResource: BundledFoodLayers.canadianNutrientFileResourceName))
             .compactMap(UUID.init(uuidString:))
-        let ids = fileIDs + BundledFoodSupplement.items().map(\.id) + layerIDs
+        let restoredDrinks = BundledAlcohol.restoredBaseItems() + BundledAlcohol.restoredLayerItems(source: .usda)
+            + BundledAlcohol.restoredLayerItems(source: .canadianNutrientFile)
+        let ids = fileIDs + BundledFoodSupplement.items().map(\.id) + layerIDs + restoredDrinks.map(\.id)
         try #require(ids.count == FoodSearchCorpusTests.baseLoadedRowCount + FoodSearchCorpusTests.layerRowCount,
-                     "…and the rows served beside it: the supplement and the generic layers")
+                     "…and the rows served beside it: the supplement, the generic layers and the restored drinks")
         let catalog = FoodCatalog.bundled()
         var failures: [String: Int] = [:]
         var swept = 0

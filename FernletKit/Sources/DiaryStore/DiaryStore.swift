@@ -253,9 +253,7 @@ public final class DiaryStore {
     /// Today's protein/carbs/fat, summed over ``day``'s meals.
     public var macroTotals: MacroTotals {
         day.meals.reduce(into: MacroTotals()) { partial, meal in
-            partial.protein += meal.macros.protein
-            partial.carbs += meal.macros.carbs
-            partial.fat += meal.macros.fat
+            partial.add(meal.macros)
         }
     }
 

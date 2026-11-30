@@ -62,6 +62,10 @@ enum FoundationDishDecompositionModel {
     /// budget + one-call charge. `nil` (resting / incapable / off) falls through to the cascade's
     /// deterministic tiers, exactly as the old availability guard did.
     static func decompose(_ payload: MealDecompositionPayload, catalog: FoodCatalog, gate: FernletAIGate) async throws -> ResolvedMeal? {
+        // The longest answer the model may write (food search review 2026-11-29, F6): eight components
+        // are about 350 tokens. A generation that ran on to the end of the context window held Save
+        // for 70 s; past this the call throws and the cascade continues.
+        let maximumResponseTokens = 600
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
@@ -74,7 +78,10 @@ enum FoundationDishDecompositionModel {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: FoundationDishDecomposition.self)
+                let response = try await session.respond(
+                    to: prompt, generating: FoundationDishDecomposition.self,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                )
                 let resolved = MealDecompositionResolver.resolve(from: response.content, payload: payload, catalog: catalog)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -115,6 +122,7 @@ struct FoundationDishDecomposition {
     var name: String
     @Guide(description: "Meal type if clear from context, else 'Auto'")
     var mealType: String
+    @Guide(description: "The 2 to 6 primary components", .maximumCount(8))
     var components: [FoundationDishComponent]
     @Guide(description: "Overall confidence the breakdown matches what was eaten: high, medium, or low")
     var overallConfidence: String
@@ -170,11 +178,15 @@ enum MealDecompositionResolver {
 
         // Collapse components that bound to the same catalog item (defends against the model
         // emitting e.g. yolk + white + whole that all resolve to one egg row).
-        let deduped = dedupedByFoodItem(binding.pairs)
+        let bound = dedupedByFoodItem(binding.pairs)
+        // One catalog food per typed food (food search review 2026-11-29, F5): two chains' fries for
+        // "burger with fries" keep the better one, and the meal pauses for review.
+        let single = OnePickPerItem.outcome(for: bound.map(\.1), description: payload.mealDescription)
+        let deduped = single.keptIndexes.map { bound[$0] }
         guard !deduped.isEmpty else { return nil }
         guard passesTotalPlausibility(deduped) else { return nil }
 
-        let confidence = resolutionConfidence(
+        let confidence = single.isChanged ? MealResolutionConfidence.low : resolutionConfidence(
             model: decomposition.overallConfidence,
             minBindScore: binding.minBindScore == Int.max ? 0 : binding.minBindScore,
             droppedComponents: binding.dropped,
@@ -221,6 +233,19 @@ enum MealDecompositionResolver {
         var weak = 0
     }
 
+    /// A model component that is plain toast: its catalog query is toasted white bread, because the bare
+    /// words bind French toast or egg bread (``MealResolutionService/canonicalizedToast(_:)``, owner
+    /// 2026-11-29). The component's grams come from the model, so no amount rides along.
+    private static let plainToastQueries: Set<String> = ["toast", "toasts", "toasted bread", "bread toasted"]
+
+    /// The catalog query for one model component: its preparation before its ingredient, with plain
+    /// toast read as toasted white bread (``plainToastQueries``).
+    static func componentQuery(ingredient: String, preparation: String) -> String {
+        let hasPreparation = !preparation.isEmpty && preparation.caseInsensitiveCompare("none") != .orderedSame
+        let query = hasPreparation ? "\(preparation) \(ingredient)" : ingredient
+        return plainToastQueries.contains(query.lowercased()) ? "toasted white bread" : query
+    }
+
     /// Binds each model-emitted component to its best catalog hit (dropping junk matches) and clamps
     /// its grams into the dish-template bounds, then 1–1500 g. Capped at ``maxModelComponents``.
     @available(iOS 26.0, *)
@@ -234,9 +259,7 @@ enum MealDecompositionResolver {
             let ing = component.ingredient.trimmingCharacters(in: .whitespaces)
             guard !ing.isEmpty else { continue }
             let prep = component.preparation.trimmingCharacters(in: .whitespaces)
-            let query = (prep.isEmpty || prep.caseInsensitiveCompare("none") == .orderedSame)
-                ? ing
-                : "\(prep) \(ing)"
+            let query = componentQuery(ingredient: ing, preparation: prep)
             // Bind to the best catalog hit, but drop the component when even the top match is junk
             // (matched only via category/tags with no real name signal).
             guard let match = catalog.scoredResults(for: query, limit: 1).first,

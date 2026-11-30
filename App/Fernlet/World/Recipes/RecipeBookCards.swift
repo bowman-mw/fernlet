@@ -119,8 +119,7 @@ struct ImportedProductCard: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
-        RecipeBookCard(macros: MacroTotals(protein: product.macros.protein, carbs: product.macros.carbs,
-                                           fat: product.macros.fat),
+        RecipeBookCard(macros: MacroTotals(product.macros),
                        onLog: onLog) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: product.name)

@@ -37,15 +37,24 @@ public nonisolated enum BundledFoodLayers {
     /// Every layer, in the order ``LayeredBundledFoodSource`` consults them after the base.
     public static let resourceNames = [surveyResourceName, canadianNutrientFileResourceName]
 
+    /// Whose rows each layer file holds: what picks the layer a restored drink
+    /// (``BundledAlcohol/restoredLayerItems(source:bundle:)``) belongs to.
+    private static let rowSources: [String: FoodItemSource] = [
+        surveyResourceName: .usda, canadianNutrientFileResourceName: .canadianNutrientFile
+    ]
+
     /// The layers present in `bundle` (`nil` resolves to `.module`), each opened read-only; an absent or
-    /// unreadable layer is logged and left out.
+    /// unreadable layer is logged and left out. Each layer is served with the drinks its build left
+    /// out because their calories are all alcohol ("Vodka", "Gin": ``BundledAlcohol``), searched and
+    /// resolved exactly like rows of the file.
     public static func sources(bundle: Bundle? = nil) -> [BundledFoodSource] {
         resourceNames.compactMap { name -> BundledFoodSource? in
             guard let source = SQLiteBundledFoodSource(bundle: bundle, resourceName: name) else {
                 FernletAuditLog.log("foodCatalog.layer.missing", context: ["resource": name])
                 return nil
             }
-            return source
+            let restored = rowSources[name].map { BundledAlcohol.restoredLayerItems(source: $0, bundle: bundle) } ?? []
+            return restored.isEmpty ? source : SupplementedBundledFoodSource(primary: source, supplement: restored)
         }
     }
 }
@@ -61,14 +70,22 @@ public nonisolated enum BundledFoodLayers {
 /// first. `count` is the sum of the layers' counts (their ids are disjoint by construction), and the
 /// spelling vocabulary is every layer's words (``FoodSearchVocabulary`` sums a word's counts).
 ///
-/// **Typed searches only.** The layers answer a search only inside a typed search
-/// (``TypedSearchScope/isTyped``): candidate fetches, exact-name lookups, brand-field and initialism
-/// pools from a machine-generated search (quick-log, the resolver, the recipe importer's bind, the swap
+/// **Typed searches only, bare rows apart.** The layers answer a search only inside a typed search
+/// (``TypedSearchScope/isTyped``): exact-name lookups, brand-field and initialism pools and bounded
+/// fetches from a machine-generated search (quick-log, the resolver, the recipe importer's bind, the swap
 /// sheet's pool) read the base alone. Measured 2026-11-13: with the layers in the machine pools, "cup of
 /// coffee" bound CONFIDENTLY to "Coffee creamer, liquid" and "string cheese" / "sprinkles" fell from a
 /// confident bind to review. A person choosing from a typed list can weigh a layer row; an automatic
 /// bind cannot. Id lookups (`item(id:)`, `items(ids:)`) always answer from every layer, so a logged
 /// layer row still resolves.
+///
+/// One kind of layer row does reach a machine-generated candidate fetch (food search review
+/// 2026-11-29, F1, the owner's call): the BARE row for the query (`FoodPlainness.bareFloor`) — "Milk,
+/// NFS" for "milk", "Cheese, NFS" for "cheese", "Beer" for "beer", and a hand-picked default. The
+/// base names its plain foods in long form ("Milk, whole, 3.25% milkfat, with added vitamin D"), so
+/// without those rows an automatic bind for "1 cup of milk" chose among sheep, buffalo and dry milk by
+/// name length. A bare row is the food typed and nothing else, so it cannot be the look-alike the
+/// 11-13 measurement found ("Coffee creamer, liquid" is not bare for "coffee").
 ///
 /// Thread-safety: immutable after init; every layer is itself `Sendable`.
 public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unchecked Sendable {
@@ -92,7 +109,28 @@ public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unc
     public var count: Int { layers.reduce(0) { $0 + $1.count } }
 
     public func candidates(forQuery query: String, stripsStopwords: Bool) -> [FoodItem] {
-        Self.union(searchLayers.map { $0.candidates(forQuery: query, stripsStopwords: stripsStopwords) })
+        guard !TypedSearchScope.isTyped, layers.count > 1,
+              let reading = FoodPlainness.Reading(
+                searchTokens: FoodItemSearch.searchTokens(in: query, stripsStopwords: stripsStopwords),
+                normalizedQuery: FoodItemSearch.normalized(query)
+              ) else {
+            return Self.union(searchLayers.map { $0.candidates(forQuery: query, stripsStopwords: stripsStopwords) })
+        }
+        // A machine-generated search: the base, plus each layer's bare rows for the query (see the
+        // type's "Typed searches only"). R2: bounded by the layers and each one's capped fetch.
+        var lists = [layers[0].candidates(forQuery: query, stripsStopwords: stripsStopwords)]
+        for layer in layers.dropFirst() {
+            lists.append(layer.candidates(forQuery: query, stripsStopwords: stripsStopwords).filter { Self.isBare($0, for: reading) })
+        }
+        return Self.union(lists)
+    }
+
+    /// Whether a layer row answers `reading`'s query by itself (``FoodPlainness/bareFloor``): the one
+    /// kind of layer row a machine-generated search may read.
+    private static func isBare(_ item: FoodItem, for reading: FoodPlainness.Reading) -> Bool {
+        let name = FoodItemSearch.normalized(item.name)
+        let tokens = Set(name.split(separator: " ").map(String.init))
+        return reading.level(of: item, nameTokens: tokens, normalizedName: name) >= FoodPlainness.bareFloor
     }
 
     public func candidates(forQuery query: String, stripsStopwords: Bool, limit: Int) -> [FoodItem] {

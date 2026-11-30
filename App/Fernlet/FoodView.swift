@@ -367,7 +367,8 @@ struct FoodView: View {
             loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
             hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
             showsMealTypeBadge: false,
-            dataAttribution: store.dataAttribution(for: meal)
+            dataAttribution: store.dataAttribution(for: meal),
+            matchedFromOwnFoods: meal.isMatchedFromOwnFoods(store.foodItems)
         )
     }
 
@@ -432,10 +433,7 @@ struct FoodView: View {
     /// A manual recipe's per-serving macros: the resolved totals over its yield.
     private func recipePerServing(_ recipe: RecipeDefinition) -> Macros {
         let totals = store.macroTotals(for: recipe)
-        let divisor = Double(max(recipe.servings, 1))
-        return Macros(protein: Int((Double(totals.protein) / divisor).rounded()),
-                      carbs: Int((Double(totals.carbs) / divisor).rounded()),
-                      fat: Int((Double(totals.fat) / divisor).rounded()))
+        return totals.dividedPerServing(by: Double(recipe.servings)).macros
     }
 
     #if canImport(UIKit)
@@ -1255,7 +1253,7 @@ struct SavedRecipeNotesSheet: View {
             FernletCard {
                 VStack(alignment: .leading, spacing: 8) {
                     if recipe.servings > 1 { SectionLabel("Per serving") } else { SectionLabel("Macros") }
-                    RecipeMacroTags(macros: MacroTotals(protein: macros.protein, carbs: macros.carbs, fat: macros.fat))
+                    RecipeMacroTags(macros: MacroTotals(macros))
                     if recipe.servings > 1 {
                         Text("^[\(recipe.servings) serving](inflect: true)")
                             .font(FernletFramedFont.rowDetail)
@@ -2055,16 +2053,9 @@ struct RecipeSheet: View {
         let totals = rows.reduce(into: MacroTotals()) { partial, ingredient in
             guard !ingredient.trimmedName.isEmpty,
                   let macros = ingredient.resolvedMacros(foodItems: resolved) else { return }
-            partial.protein += macros.protein
-            partial.carbs += macros.carbs
-            partial.fat += macros.fat
+            partial.add(macros)
         }
-        let divisor = max(servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(servings))
     }
 
     /// F5 manual cooking-step editor: an ordered add / reorder (move up-down) / delete list plus an
@@ -3519,7 +3510,7 @@ struct MealSheet: View {
             // bottom-right moss pill is retired for it (2a annotation 4 / correction #4).
             if !didLogMeal {
                 SheetSaveBar(
-                    label: isResolvingMeal ? "Matching" : "Save",
+                    label: saveLabel,
                     disabled: !canSaveTypedMeal
                 ) {
                     saveTapped()
@@ -3581,7 +3572,8 @@ struct MealSheet: View {
 
     /// Transient search content between the field and the meal-type dropdown (`b3-meal`): the matches
     /// as rows split by dotted rules, the chosen one with Change selection, or "No catalog matches."
-    /// (`b3-meal-macros`), whose way on is the By hand helper below.
+    /// (`b3-meal-macros`), whose way on is the By hand helper below. A meal described in words
+    /// (``describesMeal``) shows one line instead of rows: Save builds it.
     @ViewBuilder private var mealCatalogSearchState: some View {
         if let selectedCatalogFood {
             VStack(spacing: 2) {
@@ -3597,6 +3589,10 @@ struct MealSheet: View {
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("mealComposer.changeCatalogSelection")
             }
+        } else if describesMeal {
+            // A described meal shows no rows (owner, 2026-11-29): Save builds it from the words.
+            FernletNotice("Fernlet will work out each food and how much.") { FernletIcon(.search, scale: 2) }
+                .accessibilityIdentifier("mealComposer.buildsMeal")
         } else if !visibleMealCatalogMatches.isEmpty {
             VStack(spacing: 0) {
                 ForEach(visibleMealCatalogMatches) { foodItem in
@@ -3623,6 +3619,19 @@ struct MealSheet: View {
         catalogResults.isSettled(for: description) && visibleMealCatalogMatches.isEmpty
     }
 
+    /// The field holds a meal described in words ("2 eggs and toast", ``MealSentence``) and no row is
+    /// picked: the catalog rows hide, and Save builds the meal from the words.
+    private var describesMeal: Bool {
+        selectedCatalogFood == nil && MealSentence.describesMeal(description)
+    }
+
+    /// Save's word: "Build my meal" when Save will put a described meal together (not when by-hand
+    /// macros are the meal), "Matching" while it does, else "Save".
+    private var saveLabel: LocalizedStringKey {
+        if isResolvingMeal { return "Matching" }
+        return describesMeal && handEnteredMacros == nil ? "Build my meal" : "Save"
+    }
+
     private var visibleMealCatalogMatches: [FoodItem] {
         catalogResults.visibleMatches(for: description)
     }
@@ -3645,7 +3654,8 @@ struct MealSheet: View {
 
     private func refreshMealCatalogMatches() async {
         let query = trimmedDescription
-        guard selectedCatalogFood == nil, !query.isEmpty else {
+        // A described meal searches nothing here: its rows are hidden, and Save resolves each food.
+        guard selectedCatalogFood == nil, !query.isEmpty, !describesMeal else {
             catalogResults.clear()
             return
         }
@@ -4554,6 +4564,27 @@ struct FoodProductReviewSheet: View {
     }
 }
 
+nonisolated extension Meal {
+    /// Whether every matched food behind this meal is one of the person's own, which decides the
+    /// meal row's note: "Matched from your foods." or "Matched from the food catalog."
+    ///
+    /// Decided in memory, with no database read per row. A component counts as the person's own
+    /// when its `foodItemId` is among `ownFoods` (the store's food items: typed, scanned, imported,
+    /// AI-resolved or a recipe's food) and that food is not bundled reference data (USDA or the
+    /// Canadian Nutrient File, which the store does not keep). A component with no `foodItemId`
+    /// says nothing either way, so a meal with none reads as the person's own, as it always did.
+    /// One whose food is not in `ownFoods` is a catalog match (or a food deleted since, which
+    /// cannot be told apart here).
+    ///
+    /// - Parameter ownFoods: The person's saved foods, as `FernletStore.foodItems` holds them.
+    func isMatchedFromOwnFoods(_ ownFoods: [FoodItem]) -> Bool {
+        componentSnapshots.allSatisfy { component in
+            guard let foodID = component.foodItemId else { return true }
+            return ownFoods.contains { $0.id == foodID && !$0.source.isBundledReference }
+        }
+    }
+}
+
 /// One logged meal's card on Food (`b1-frame-root`, `b2-food-rest`): the photo thumb in an ink frame,
 /// the name in Fraunces, the note or component breakdown, the macros as coloured tags with a quiet
 /// provenance tag, and the pixel ✕ top right.
@@ -4583,6 +4614,10 @@ private struct MealRow: View {
     /// The licence notice for the foods this meal was logged from ("Data from Open Food Facts (ODbL)"),
     /// already localized by the domain model; nil when none carries one (tracker §2.6).
     var dataAttribution: String? = nil
+    /// Whether every matched food behind this meal is one of the person's own
+    /// (`Meal.isMatchedFromOwnFoods`). False turns the note under the name into "Matched from the
+    /// food catalog."; the default keeps "Matched from your foods."
+    var matchedFromOwnFoods: Bool = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.fernletFramedLook) private var look
 
@@ -4739,8 +4774,10 @@ private struct MealRow: View {
 
     /// The line under the meal name. A component breakdown says where the numbers came from — but
     /// only the food-matching path matched "local foods"; a recipe log and a cooking-mode log both
-    /// carry components too and used to claim the same thing. Without one, the stored note is drawn,
-    /// a note Fernlet wrote in the person's language (``StoredFoodNote``).
+    /// carry components too and used to claim the same thing. A match is "your foods" only when
+    /// every matched food is the person's own (``matchedFromOwnFoods``); one from the bundled
+    /// catalog, never saved, reads "the food catalog". Without a breakdown, the stored note is
+    /// drawn, a note Fernlet wrote in the person's language (``StoredFoodNote``).
     private var displayNote: Text {
         guard breakdownText != nil else {
             return Text(verbatim: StoredFoodNote.displayedMealNote(meal.note))
@@ -4749,6 +4786,9 @@ private struct MealRow: View {
         case .recipe, .mealDefinition:
             return Text("From your recipe.")
         case .manual:
+            guard matchedFromOwnFoods else {
+                return Text("Matched from the food catalog.")
+            }
             return Text("Matched from your foods.")
         }
     }
@@ -4897,42 +4937,51 @@ struct MealCorrectionSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                // b3-meal-adjust draft 2: name, the one meal-type dropdown (as on Log meal and
-                // Check this meal), then the macros or the matched items.
-                VStack(alignment: .leading, spacing: 18) {
-                    FoodSheetField("Meal name") {
-                        TextField("Meal", text: $name, prompt: .fieldPrompt("Meal"))
-                            .sheetTextInput()
-                    }
-
-                    FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
-                        Text(verbatim: $0.displayName)
-                    }
-
-                    if store.isBathroomTileAvailable {
-                        FreeMealTagRow(isFreeMeal: $isFreeMeal)
-                    }
-
-                    if components.isEmpty {
-                        FoodSheetField("Macros") {
-                            MealMacroEditorRows(protein: $protein, carbs: $carbs, fat: $fat)
+            // The reader lets "+ Add an item" bring its search field up from under the pinned
+            // Save bar (see `MealCorrectionItemsEditor.onAddItemRevealed`).
+            ScrollViewReader { proxy in
+                ScrollView {
+                    // b3-meal-adjust draft 2: name, the one meal-type dropdown (as on Log meal and
+                    // Check this meal), then the macros or the matched items.
+                    VStack(alignment: .leading, spacing: 18) {
+                        FoodSheetField("Meal name") {
+                            TextField("Meal", text: $name, prompt: .fieldPrompt("Meal"))
+                                .sheetTextInput()
                         }
-                    } else {
-                        FoodSheetField("Matched items") {
-                            MealCorrectionItemsEditor(
-                                components: $components,
-                                correctionDraft: $correctionDraft,
-                                lowConfidenceComponentIDs: lowConfidenceComponentIDs,
-                                catalog: store.foodCatalog,
-                                onSaveCustomIngredient: { store.saveCustomIngredient($0) }
-                            )
+
+                        FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
+                            Text(verbatim: $0.displayName)
+                        }
+
+                        if store.isBathroomTileAvailable {
+                            FreeMealTagRow(isFreeMeal: $isFreeMeal)
+                        }
+
+                        if components.isEmpty {
+                            FoodSheetField("Macros") {
+                                MealMacroEditorRows(protein: $protein, carbs: $carbs, fat: $fat)
+                            }
+                        } else {
+                            FoodSheetField("Matched items") {
+                                MealCorrectionItemsEditor(
+                                    components: $components,
+                                    correctionDraft: $correctionDraft,
+                                    lowConfidenceComponentIDs: lowConfidenceComponentIDs,
+                                    catalog: store.foodCatalog,
+                                    onSaveCustomIngredient: { store.saveCustomIngredient($0) },
+                                    // No animation: the file has no Reduce Motion scroll pattern,
+                                    // and a plain jump is right for everyone.
+                                    onAddItemRevealed: {
+                                        proxy.scrollTo(MealCorrectionItemsEditor.addItemSearchAnchor, anchor: .bottom)
+                                    }
+                                )
+                            }
                         }
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 6)
+                    .padding(.bottom, 10)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 6)
-                .padding(.bottom, 10)
             }
 
             SheetSaveBar(label: "Save", disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
@@ -4940,7 +4989,7 @@ struct MealCorrectionSheet: View {
                     mealID: meal.id,
                     name: name,
                     mealType: mealType,
-                    macros: components.isEmpty ? Macros(protein: protein, carbs: carbs, fat: fat) : componentMacros,
+                    macros: components.isEmpty ? handTypedMacros : componentMacros,
                     // nil ONLY for a meal that never had matched items (a raw-macros edit). A
                     // component-backed meal always hands its current list through — including an
                     // EMPTY one, which means "the user removed every item": mapping empty to nil
@@ -4965,9 +5014,18 @@ struct MealCorrectionSheet: View {
         }
     }
 
+    /// The typed protein, carbohydrate and fat as the meal's macros. A meal that never had matched
+    /// items keeps the alcohol it was logged with (the sheet shows three fields and must not drop the
+    /// fourth by retyping them); one whose items were all removed has none left.
+    private var handTypedMacros: Macros {
+        meal.componentSnapshots.isEmpty
+            ? meal.macros.replacingGrams(protein: protein, carbs: carbs, fat: fat)
+            : Macros(protein: protein, carbs: carbs, fat: fat)
+    }
+
     private var componentMacros: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 
     /// Whether the sheet holds unsaved edits — drives the swipe-away block and Cancel's discard
@@ -4979,7 +5037,7 @@ struct MealCorrectionSheet: View {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
             // even though the macro fields still hold the values they were seeded with at init.
             if !meal.componentSnapshots.isEmpty { return true }
-            return Macros(protein: protein, carbs: carbs, fat: fat) != meal.macros
+            return !meal.macros.hasSameGrams(as: Macros(protein: protein, carbs: carbs, fat: fat))
         }
         return components.map(\.snapshot) != meal.componentSnapshots
     }
@@ -5015,6 +5073,11 @@ private struct MealCorrectionItemsEditor: View {
     var catalog: FoodCatalog
     /// Persists a custom food through the store's one de-duplicating upsert seam.
     var onSaveCustomIngredient: (ManualRecipeIngredientInput) -> FoodItem?
+    /// Fires once the "Add an item" search field is on the page, so the owning sheet can scroll it
+    /// up from under its pinned Save bar (the field carries ``addItemSearchAnchor``).
+    var onAddItemRevealed: () -> Void = {}
+    /// The scroll id of the "Add an item" search field, for the owning sheet's `ScrollViewReader`.
+    static let addItemSearchAnchor = "mealCorrection.addItemSearch"
     /// True while the "Add an item" typeahead is revealed (mutually exclusive with Replace).
     @State private var isAddingItem = false
     /// The component whose Replace typeahead is open, if any.
@@ -5030,6 +5093,10 @@ private struct MealCorrectionItemsEditor: View {
             }
             addItemSection
             FoodMacroTotalRow(title: "New total", macros: newTotal)
+        }
+        // After the update that put the field on the page, so its scroll id resolves.
+        .onChange(of: isAddingItem) { _, isAdding in
+            if isAdding { onAddItemRevealed() }
         }
     }
 
@@ -5053,7 +5120,7 @@ private struct MealCorrectionItemsEditor: View {
     /// The total the list adds up to, through `MealBuilder.totals`: always what Save would persist.
     private var newTotal: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 
     /// "Probably not what you meant" in words beside the Replace affordance — a bad match can be
@@ -5137,6 +5204,7 @@ private struct MealCorrectionItemsEditor: View {
                     isAddingItem = false
                 }
             }
+            .id(Self.addItemSearchAnchor)
         }
     }
 }
@@ -5408,7 +5476,7 @@ private struct MealComponentEditorRows: View {
 
     private var componentMacros: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 }
 
@@ -5447,22 +5515,23 @@ private nonisolated struct EditableReviewMeal: Identifiable {
         meal.name = trimmed.isEmpty ? base.name : trimmed
         meal.mealType = mealType
         if components.isEmpty {
-            let macros = Macros(protein: protein, carbs: carbs, fat: fat)
+            // A meal with no matched items keeps its alcohol through a retype of the three fields; one
+            // whose items were all removed has none left.
+            let macros = base.componentSnapshots.isEmpty
+                ? base.macros.replacingGrams(protein: protein, carbs: carbs, fat: fat)
+                : Macros(protein: protein, carbs: carbs, fat: fat)
             meal.macros = macros
             meal.macroSnapshot = macros
             meal.calorieSnapshot = macros.calories
             meal.micronutrientSnapshot = Micronutrients()
         } else {
             let snapshots = components.map(\.snapshot)
-            var totalProtein = 0, totalCarbs = 0, totalFat = 0
+            var macros = Macros.zero
             var micronutrients = Micronutrients()
             for snapshot in snapshots {
-                totalProtein += snapshot.macros.protein
-                totalCarbs += snapshot.macros.carbs
-                totalFat += snapshot.macros.fat
+                macros = macros.adding(snapshot.macros)
                 micronutrients.add(snapshot.micronutrients)
             }
-            let macros = Macros(protein: totalProtein, carbs: totalCarbs, fat: totalFat)
             meal.componentSnapshots = snapshots
             meal.macros = macros
             meal.macroSnapshot = macros
@@ -5499,6 +5568,9 @@ struct MealReviewSheet: View {
     /// Named on screen so a dropped ingredient is visible before the meal is logged, not discovered
     /// afterwards by reading the row.
     private let unmatchedItems: [String]
+    /// The saved recipes taken although another fit the typed words equally well
+    /// (`MealResolution.tiedRecipeNames`), named on screen so the pick is not silent.
+    private let tiedRecipeNames: [String]
     @State private var meals: [EditableReviewMeal]
     /// One-shot guard so a fast double-tap on "Log meal" can't fire onConfirm twice — which would
     /// append the same meal id twice and double its macros.
@@ -5519,6 +5591,7 @@ struct MealReviewSheet: View {
         self.store = store
         self.confidence = resolution.confidence
         self.unmatchedItems = resolution.unmatchedItems
+        self.tiedRecipeNames = resolution.tiedRecipeNames
         self.onConfirm = onConfirm
         self.onDiscard = onDiscard
         _meals = State(initialValue: resolution.meals.map(EditableReviewMeal.init(base:)))
@@ -5541,6 +5614,7 @@ struct MealReviewSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     noteLine
                     unmatchedItemsCard
+                    tiedRecipesCard
                     ForEach($meals) { $meal in
                         reviewedMealFields($meal)
                     }
@@ -5734,6 +5808,29 @@ struct MealReviewSheet: View {
         }
     }
 
+    /// Says which saved recipe was taken when more than one fit what was typed (review finding F15):
+    /// the most recently edited one, named, so the person can discard and pick the other from the
+    /// recipe book. In the same warning card as "Couldn't find".
+    @ViewBuilder private var tiedRecipesCard: some View {
+        if !tiedRecipeNames.isEmpty {
+            let shape = RoundedRectangle(cornerRadius: 10)
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("More than one recipe fits")
+                ForEach(tiedRecipeNames, id: \.self) { name in
+                    Text("This uses \(name), the one you edited most recently. To log a different one, discard this and log it from your recipe book.")
+                        .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
+                        .foregroundStyle(look?.text ?? Color.slate)
+                        .fernletWrappingText()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
+            .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
+            .accessibilityIdentifier("mealReview.tiedRecipes")
+        }
+    }
+
     /// The line under the title. `LocalizedStringKey`: as a `String` it was drawn verbatim.
     private var reviewMessage: LocalizedStringKey {
         switch confidence {
@@ -5883,11 +5980,7 @@ private struct RecipeRow: View {
 
     private var perServing: MacroTotals {
         let divisor = max(recipe.servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(divisor))
     }
 }
 
@@ -6040,7 +6133,8 @@ struct RecipeDetailView: View {
             return MacroTotals(
                 protein: webImport.macros.protein * servings,
                 carbs: webImport.macros.carbs * servings,
-                fat: webImport.macros.fat * servings
+                fat: webImport.macros.fat * servings,
+                alcohol: webImport.macros.alcohol * servings
             )
         }
         return store.macroTotals(for: recipe)
@@ -6050,18 +6144,10 @@ struct RecipeDetailView: View {
     /// resolved whole-recipe totals by servings.
     private var perServing: MacroTotals {
         if let webImport = recipe.webImport {
-            return MacroTotals(
-                protein: webImport.macros.protein,
-                carbs: webImport.macros.carbs,
-                fat: webImport.macros.fat
-            )
+            return MacroTotals(webImport.macros)
         }
         let divisor = max(recipe.servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(divisor))
     }
 
     var body: some View {
@@ -6993,7 +7079,7 @@ struct RecipeBookSheet: View {
             if !allProducts.isEmpty {
                 importedProductsCard(allProducts)
             }
-            if allManual.isEmpty && allSaved.isEmpty && allProducts.isEmpty && !searchText.isEmpty {
+            if allManual.isEmpty && allSaved.isEmpty && allProducts.isEmpty && !searchQuery.isEmpty {
                 emptySearchState
             }
         }
@@ -7186,13 +7272,11 @@ struct RecipeBookSheet: View {
     private func perServingMacros(_ recipe: RecipeDefinition) -> MacroTotals? {
         if let macros = recipe.webImport?.macros {
             guard macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 else { return nil }
-            return MacroTotals(protein: macros.protein, carbs: macros.carbs, fat: macros.fat)
+            return MacroTotals(macros)
         }
         let totals = store.macroTotals(for: recipe)
         let divisor = Double(max(recipe.servings, 1))
-        return MacroTotals(protein: Int((Double(totals.protein) / divisor).rounded()),
-                           carbs: Int((Double(totals.carbs) / divisor).rounded()),
-                           fat: Int((Double(totals.fat) / divisor).rounded()))
+        return totals.dividedPerServing(by: divisor)
     }
 
     #if canImport(UIKit)
@@ -7256,24 +7340,34 @@ struct RecipeBookSheet: View {
             .frame(maxWidth: .infinity)
     }
 
+    /// What the search field holds with the spaces around it dropped: the keyboard adds a space
+    /// after an autocompleted word, and "vegetables " must still find "Roasted vegetables". The
+    /// three filters below and the "nothing matches" check all read this one query.
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var filteredManualRecipes: [RecipeDefinition] {
         let sorted = store.recipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     private var filteredSavedRecipes: [RecipeDefinition] {
         let sorted = store.savedRecipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     private var filteredWebImportedProducts: [FoodItem] {
         let sorted = store.webImportedFoodItems.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        guard !searchText.isEmpty else { return sorted }
+        let query = searchQuery
+        guard !query.isEmpty else { return sorted }
         return sorted.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText)
-                || $0.brandSource?.localizedCaseInsensitiveContains(searchText) == true
+            $0.name.localizedCaseInsensitiveContains(query)
+                || $0.brandSource?.localizedCaseInsensitiveContains(query) == true
         }
     }
 }

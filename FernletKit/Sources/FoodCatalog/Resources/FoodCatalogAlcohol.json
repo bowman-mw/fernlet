@@ -1,0 +1,1275 @@
+{
+ "version": 1,
+ "generator": "Scripts/food-catalog/alcohol_figures.py",
+ "note": "Generated, never authored. alcoholGrams: catalog id -> whole grams of alcohol per the row's stored 100 g. restored: the zero-macro drinks the catalog builds left out, as their own files would have stored them.",
+ "sources": [
+  {
+   "filename": "FoodData_Central_csv_2026-04-30.zip",
+   "bytes": 481517495,
+   "sha256": "c33d91e5c44ddbcd71ed6038714fb648b26089b3f91fabfa3be63d96d5763a01",
+   "attribution": "USDA FoodData Central; citation requested but not required by CC0."
+  },
+  {
+   "filename": "cnf_fcen_all-files-data_2026.zip",
+   "bytes": 26656195,
+   "sha256": "f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd",
+   "attribution": "Contains information licensed under the Open Government Licence – Canada."
+  }
+ ],
+ "counts": {
+  "alcoholGrams": 154,
+  "restored": {
+   "srLegacy": 6,
+   "survey": 11,
+   "cnf": 2
+  }
+ },
+ "alcoholGrams": {
+  "00000000-0000-5000-8000-000000167723": 16,
+  "00000000-0000-5000-8000-000000168746": 4,
+  "00000000-0000-5000-8000-000000168747": 4,
+  "00000000-0000-5000-8000-000000168748": 3,
+  "00000000-0000-5000-8000-000000168749": 3,
+  "00000000-0000-5000-8000-000000168750": 9,
+  "00000000-0000-5000-8000-000000168752": 10,
+  "00000000-0000-5000-8000-000000168753": 9,
+  "00000000-0000-5000-8000-000000169070": 3,
+  "00000000-0000-5000-8000-000000169071": 6,
+  "00000000-0000-5000-8000-000000169572": 3,
+  "00000000-0000-5000-8000-000000169573": 10,
+  "00000000-0000-5000-8000-000000169574": 23,
+  "00000000-0000-5000-8000-000000169575": 3,
+  "00000000-0000-5000-8000-000000171872": 10,
+  "00000000-0000-5000-8000-000000171906": 8,
+  "00000000-0000-5000-8000-000000171907": 6,
+  "00000000-0000-5000-8000-000000171908": 10,
+  "00000000-0000-5000-8000-000000171919": 36,
+  "00000000-0000-5000-8000-000000171925": 11,
+  "00000000-0000-5000-8000-000000172235": 33,
+  "00000000-0000-5000-8000-000000173164": 15,
+  "00000000-0000-5000-8000-000000173168": 30,
+  "00000000-0000-5000-8000-000000173176": 15,
+  "00000000-0000-5000-8000-000000173185": 10,
+  "00000000-0000-5000-8000-000000173190": 11,
+  "00000000-0000-5000-8000-000000173191": 11,
+  "00000000-0000-5000-8000-000000173192": 11,
+  "00000000-0000-5000-8000-000000173193": 11,
+  "00000000-0000-5000-8000-000000173194": 10,
+  "00000000-0000-5000-8000-000000173195": 10,
+  "00000000-0000-5000-8000-000000173196": 11,
+  "00000000-0000-5000-8000-000000173198": 9,
+  "00000000-0000-5000-8000-000000173200": 10,
+  "00000000-0000-5000-8000-000000173201": 11,
+  "00000000-0000-5000-8000-000000173202": 9,
+  "00000000-0000-5000-8000-000000173208": 10,
+  "00000000-0000-5000-8000-000000173471": 34,
+  "00000000-0000-5000-8000-000000173662": 14,
+  "00000000-0000-5000-8000-000000173665": 26,
+  "00000000-0000-5000-8000-000000174109": 11,
+  "00000000-0000-5000-8000-000000174110": 11,
+  "00000000-0000-5000-8000-000000174141": 4,
+  "00000000-0000-5000-8000-000000174145": 6,
+  "00000000-0000-5000-8000-000000174146": 4,
+  "00000000-0000-5000-8000-000000174810": 10,
+  "00000000-0000-5000-8000-000000174812": 15,
+  "00000000-0000-5000-8000-000000174819": 36,
+  "00000000-0000-5000-8000-000000174833": 11,
+  "00000000-0000-5000-8000-000000174834": 11,
+  "00000000-0000-5000-8000-000000174835": 10,
+  "00000000-0000-5000-8000-000000174836": 11,
+  "00000000-0000-5000-8000-000000174837": 10,
+  "00000000-0000-5000-8000-000000174838": 10,
+  "00000000-0000-5000-8000-000000174839": 11,
+  "00000000-0000-5000-8000-000000174840": 9,
+  "00000000-0000-5000-8000-000000174841": 11,
+  "00000000-0000-5000-8000-000000174843": 10,
+  "00000000-0000-5000-8000-000000174844": 9,
+  "00000000-0000-5000-8000-000000174845": 10,
+  "00000000-0000-5000-8000-000000174848": 11,
+  "00000000-0000-5000-8000-000000174849": 9,
+  "00000000-0000-5000-8000-000000175097": 22,
+  "00000000-0000-5000-8000-000000175098": 14,
+  "00000000-0000-5000-8000-000000175112": 15,
+  "00000000-0000-5000-8000-000002710616": 4,
+  "00000000-0000-5000-8000-000002710617": 3,
+  "00000000-0000-5000-8000-000002710618": 8,
+  "00000000-0000-5000-8000-000002710619": 4,
+  "00000000-0000-5000-8000-000002710620": 8,
+  "00000000-0000-5000-8000-000002710621": 4,
+  "00000000-0000-5000-8000-000002710622": 3,
+  "00000000-0000-5000-8000-000002710623": 21,
+  "00000000-0000-5000-8000-000002710624": 20,
+  "00000000-0000-5000-8000-000002710625": 22,
+  "00000000-0000-5000-8000-000002710626": 8,
+  "00000000-0000-5000-8000-000002710627": 18,
+  "00000000-0000-5000-8000-000002710628": 8,
+  "00000000-0000-5000-8000-000002710629": 8,
+  "00000000-0000-5000-8000-000002710630": 8,
+  "00000000-0000-5000-8000-000002710631": 13,
+  "00000000-0000-5000-8000-000002710632": 25,
+  "00000000-0000-5000-8000-000002710633": 9,
+  "00000000-0000-5000-8000-000002710634": 8,
+  "00000000-0000-5000-8000-000002710635": 5,
+  "00000000-0000-5000-8000-000002710636": 23,
+  "00000000-0000-5000-8000-000002710637": 31,
+  "00000000-0000-5000-8000-000002710638": 8,
+  "00000000-0000-5000-8000-000002710639": 29,
+  "00000000-0000-5000-8000-000002710640": 24,
+  "00000000-0000-5000-8000-000002710641": 2,
+  "00000000-0000-5000-8000-000002710642": 5,
+  "00000000-0000-5000-8000-000002710643": 24,
+  "00000000-0000-5000-8000-000002710644": 8,
+  "00000000-0000-5000-8000-000002710645": 8,
+  "00000000-0000-5000-8000-000002710646": 20,
+  "00000000-0000-5000-8000-000002710647": 8,
+  "00000000-0000-5000-8000-000002710648": 29,
+  "00000000-0000-5000-8000-000002710649": 30,
+  "00000000-0000-5000-8000-000002710650": 8,
+  "00000000-0000-5000-8000-000002710651": 8,
+  "00000000-0000-5000-8000-000002710652": 8,
+  "00000000-0000-5000-8000-000002710653": 8,
+  "00000000-0000-5000-8000-000002710654": 8,
+  "00000000-0000-5000-8000-000002710657": 8,
+  "00000000-0000-5000-8000-000002710658": 9,
+  "00000000-0000-5000-8000-000002710659": 8,
+  "00000000-0000-5000-8000-000002710660": 8,
+  "00000000-0000-5000-8000-000002710661": 9,
+  "00000000-0000-5000-8000-000002710662": 8,
+  "00000000-0000-5000-8000-000002710663": 8,
+  "00000000-0000-5000-8000-000002710665": 9,
+  "00000000-0000-5000-8000-000002710666": 8,
+  "00000000-0000-5000-8000-000002710667": 9,
+  "00000000-0000-5000-8000-000002710668": 8,
+  "00000000-0000-5000-8000-000002710670": 9,
+  "00000000-0000-5000-8000-000002710671": 8,
+  "00000000-0000-5000-8000-000002710672": 28,
+  "00000000-0000-5000-8000-000002710673": 9,
+  "00000000-0000-5000-8000-000002710674": 8,
+  "00000000-0000-5000-8000-000002710675": 11,
+  "00000000-0000-5000-8000-000002710676": 9,
+  "00000000-0000-5000-8000-000002710677": 12,
+  "00000000-0000-5000-8000-000002710678": 8,
+  "00000000-0000-5000-8000-000002710679": 10,
+  "00000000-0000-5000-8000-000002710680": 6,
+  "00000000-0000-5000-8000-000002710681": 8,
+  "00000000-0000-5000-8000-000002710682": 8,
+  "00000000-0000-5000-8000-000002710683": 8,
+  "00000000-0000-5000-8000-000002710684": 6,
+  "00000000-0000-5000-8000-000002710685": 8,
+  "00000000-0000-5000-8000-000002710686": 15,
+  "00000000-0000-5000-8000-000002710687": 10,
+  "00000000-0000-5000-8000-000002710688": 11,
+  "00000000-0000-5000-8000-000002710689": 10,
+  "00000000-0000-5000-8000-000002710690": 10,
+  "00000000-0000-5000-8000-000002710691": 16,
+  "00000000-0000-5000-8000-000002710692": 15,
+  "00000000-0000-5000-8000-000002710693": 6,
+  "00000000-0000-5000-8000-000002710694": 4,
+  "00000000-0000-5000-8000-000002710695": 8,
+  "00000000-0000-5000-8000-000002710696": 8,
+  "00000000-0000-5000-8000-000002710697": 6,
+  "00000000-0000-5000-8000-000002710698": 10,
+  "00000000-0000-5000-8002-000000000100": 2,
+  "00000000-0000-5000-8002-000000002943": 4,
+  "00000000-0000-5000-8002-000000002948": 14,
+  "00000000-0000-5000-8002-000000002949": 13,
+  "00000000-0000-5000-8002-000000002977": 38,
+  "00000000-0000-5000-8002-000000002978": 4,
+  "00000000-0000-5000-8002-000000006705": 3,
+  "00000000-0000-5000-8002-000000006706": 25,
+  "00000000-0000-5000-8002-000000006707": 5,
+  "00000000-0000-5000-8002-000000007182": 5
+ },
+ "restored": [
+  {
+   "id": "00000000-0000-5000-8000-000000171920",
+   "name": "Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 90 proof",
+   "brandSource": "USDA FDC 171920",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 38,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "vitaminB6": 0.001,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "iron": 0.04,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1.5,
+     "description": "fl oz",
+     "gramWeight": 42,
+     "unit": "fl oz"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000000173663",
+   "name": "Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 94 proof",
+   "brandSource": "USDA FDC 173663",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 40,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "vitaminB6": 0.001,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "iron": 0.04,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1.5,
+     "description": "fl oz",
+     "gramWeight": 42,
+     "unit": "fl oz"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000000173664",
+   "name": "Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 100 proof",
+   "brandSource": "USDA FDC 173664",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 43,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "vitaminB6": 0.001,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "iron": 0.04,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1.5,
+     "description": "fl oz",
+     "gramWeight": 42,
+     "unit": "fl oz"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000000174815",
+   "name": "Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof",
+   "brandSource": "USDA FDC 174815",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "vitaminB6": 0.001,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "iron": 0.04,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1,
+     "description": "jigger (1.5 fl oz)",
+     "gramWeight": 42,
+     "unit": "jigger (1.5 fl oz)"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000000174817",
+   "name": "Alcoholic beverage, distilled, rum, 80 proof",
+   "brandSource": "USDA FDC 174817",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "thiamin": 0.008,
+    "iron": 0.12,
+    "phosphorus": 5,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.07
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1.5,
+     "description": "fl oz",
+     "gramWeight": 42,
+     "unit": "fl oz"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000000174818",
+   "name": "Alcoholic beverage, distilled, vodka, 80 proof",
+   "brandSource": "USDA FDC 174818",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Beverages",
+   "source": "usda",
+   "dataType": "srLegacy",
+   "micronutrients": {
+    "thiamin": 0.005,
+    "riboflavin": 0.007,
+    "iron": 0.01,
+    "phosphorus": 5,
+    "potassium": 1,
+    "sodium": 1
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 27.8,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1.5,
+     "description": "fl oz",
+     "gramWeight": 42,
+     "unit": "fl oz"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710655",
+   "name": "Whiskey and soda",
+   "brandSource": "USDA FDC 2710655",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 9,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0.002,
+    "riboflavin": 0.001,
+    "niacin": 0.003,
+    "folate": 0,
+    "calcium": 4,
+    "iron": 0.02,
+    "magnesium": 1,
+    "phosphorus": 1,
+    "potassium": 2,
+    "sodium": 16,
+    "zinc": 0.08,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 30,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 225,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710656",
+   "name": "Whiskey and water",
+   "brandSource": "USDA FDC 2710656",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 9,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0.002,
+    "riboflavin": 0.001,
+    "niacin": 0.003,
+    "folate": 0,
+    "calcium": 2,
+    "iron": 0.01,
+    "magnesium": 1,
+    "phosphorus": 1,
+    "potassium": 1,
+    "sodium": 3,
+    "zinc": 0.02,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 30,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 225,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710664",
+   "name": "Vodka and soda",
+   "brandSource": "USDA FDC 2710664",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 9,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0.002,
+    "riboflavin": 0.001,
+    "niacin": 0.003,
+    "folate": 0,
+    "calcium": 4,
+    "iron": 0.02,
+    "magnesium": 1,
+    "phosphorus": 1,
+    "potassium": 2,
+    "sodium": 16,
+    "zinc": 0.08,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 30,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 225,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710669",
+   "name": "Vodka and water",
+   "brandSource": "USDA FDC 2710669",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 9,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0.002,
+    "riboflavin": 0.001,
+    "niacin": 0.003,
+    "folate": 0,
+    "calcium": 2,
+    "iron": 0.01,
+    "magnesium": 1,
+    "phosphorus": 1,
+    "potassium": 1,
+    "sodium": 3,
+    "zinc": 0.02,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz",
+     "gramWeight": 30,
+     "unit": "fl oz"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 225,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710699",
+   "name": "Brandy",
+   "brandSource": "USDA FDC 2710699",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710700",
+   "name": "Whiskey",
+   "brandSource": "USDA FDC 2710700",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710701",
+   "name": "Scotch",
+   "brandSource": "USDA FDC 2710701",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710702",
+   "name": "Gin",
+   "brandSource": "USDA FDC 2710702",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710703",
+   "name": "Rum",
+   "brandSource": "USDA FDC 2710703",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710704",
+   "name": "Vodka",
+   "brandSource": "USDA FDC 2710704",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8000-000002710705",
+   "name": "Tequila",
+   "brandSource": "USDA FDC 2710705",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Survey (FNDDS) - Liquor and cocktails",
+   "source": "usda",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0.001,
+    "vitaminB12": 0,
+    "thiamin": 0.006,
+    "riboflavin": 0.004,
+    "niacin": 0.013,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0.04,
+    "magnesium": 0,
+    "phosphorus": 4,
+    "potassium": 2,
+    "sodium": 1,
+    "zinc": 0.04,
+    "omega3": 0
+   },
+   "tags": [
+    "usda",
+    "survey",
+    "fndds",
+    "liquor and cocktails"
+   ],
+   "portions": [
+    {
+     "amount": 1,
+     "description": "fl oz (no ice)",
+     "gramWeight": 28,
+     "unit": "fl oz (no ice)"
+    },
+    {
+     "amount": 1,
+     "description": "shot",
+     "gramWeight": 42,
+     "unit": "shot"
+    },
+    {
+     "amount": 1,
+     "description": "jigger",
+     "gramWeight": 42,
+     "unit": "jigger"
+    },
+    {
+     "amount": 1,
+     "description": "drink",
+     "gramWeight": 63,
+     "unit": "drink"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8002-000000002951",
+   "name": "Alcohol, cocktail, scotch and soda",
+   "brandSource": "CNF 2951",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 11,
+   "category": "Beverages",
+   "source": "canadianNutrientFile",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0.003,
+    "riboflavin": 0,
+    "niacin": 0.018,
+    "folate": 0,
+    "calcium": 3,
+    "iron": 0.02,
+    "magnesium": 1,
+    "phosphorus": 2,
+    "potassium": 2,
+    "sodium": 14,
+    "zinc": 0.08,
+    "omega3": 0
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 100,
+     "description": "ml",
+     "gramWeight": 98.072,
+     "unit": "ml"
+    },
+    {
+     "amount": 45,
+     "description": "ml",
+     "gramWeight": 44.132,
+     "unit": "ml"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-5000-8002-000000002952",
+   "name": "Alcohol, gin (40% alcohol by volume)",
+   "brandSource": "CNF 2952",
+   "servingSize": 100,
+   "servingUnit": "g",
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "alcohol": 33,
+   "category": "Beverages",
+   "source": "canadianNutrientFile",
+   "dataType": "supplementalReference",
+   "micronutrients": {
+    "fiber": 0,
+    "sugar": 0,
+    "saturatedFat": 0,
+    "cholesterol": 0,
+    "vitaminA": 0,
+    "vitaminC": 0,
+    "vitaminD": 0,
+    "vitaminE": 0,
+    "vitaminK": 0,
+    "vitaminB6": 0,
+    "vitaminB12": 0,
+    "thiamin": 0,
+    "riboflavin": 0,
+    "niacin": 0,
+    "folate": 0,
+    "calcium": 0,
+    "iron": 0,
+    "magnesium": 0,
+    "phosphorus": 0,
+    "potassium": 0,
+    "sodium": 2,
+    "zinc": 0,
+    "omega3": 0
+   },
+   "tags": [
+    "beverages"
+   ],
+   "portions": [
+    {
+     "amount": 100,
+     "description": "ml",
+     "gramWeight": 97.853,
+     "unit": "ml"
+    },
+    {
+     "amount": 45,
+     "description": "ml",
+     "gramWeight": 44.034,
+     "unit": "ml"
+    }
+   ]
+  }
+ ]
+}

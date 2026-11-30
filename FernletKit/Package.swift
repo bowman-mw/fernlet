@@ -187,6 +187,9 @@ let package = Package(
                 // baking soda, waters, teas), served beside it by BundledFoodSupplement.
                 // Regenerated only by Scripts/food-catalog/sr_zero_energy_supplement.py.
                 .copy("Resources/FoodCatalogSupplement.json"),
+                // The alcohol grams of the catalog's drinks and the 19 spirits its builds left out
+                // (BundledAlcohol). Regenerated only by Scripts/food-catalog/alcohol_figures.py.
+                .copy("Resources/FoodCatalogAlcohol.json"),
                 // The generic layers unioned in by FoodCatalog.bundled (BundledFoodLayers): FNDDS
                 // 2021-2023's survey foods the base lacks, and the Canadian Nutrient File 2026 foods.
                 // Regenerated only by Scripts/food-catalog/generic_layers.py.

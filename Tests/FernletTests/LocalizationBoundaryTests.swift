@@ -1208,6 +1208,21 @@ struct LocalizationBoundaryTests {
         )
     }
 
+    /// USDA's SR Legacy table wines, which state no glass and get a five fluid ounce one (2026-11-30):
+    /// matched against the English names the catalog file stores.
+    @Test func frozenTableWineNames() {
+        #expect(
+            BundledRowCorrection.srLegacyTableWineNames.prefix == "alcoholic beverage wine table"
+                && BundledRowCorrection.srLegacyTableWineNames.whole.sorted()
+                    == ["alcoholic beverage wine light", "alcoholic beverages wine rose"],
+            """
+            The table-wine names changed. They are matching inputs: USDA's own English names as the \
+            catalog file stores them. A translated or re-spelled one stops matching, and a glass of \
+            that wine goes back to the 12 fl oz drinking glass.
+            """
+        )
+    }
+
     /// SR Legacy's food-group names (ingredient-search round, F6): matched against the English
     /// category each catalog row stores, to tell an SR food from a branded product filed as one.
     @Test func frozenSRLegacyFoodGroups() {
@@ -1328,6 +1343,81 @@ struct LocalizationBoundaryTests {
             can turn a flavor-first name into the ingredient — re-measure the ingredient corpus and the \
             held-out dumps before adding one.
             """)
+    }
+
+    /// The plain-food key's word lists (food search review 2026-11-29, F1): matched against the
+    /// catalog's English names and categories after `FoodItemSearch.normalized` (the brand capitals
+    /// against the raw name), never displayed. The hand-picked defaults name rows by catalog id.
+    @Test func frozenPlainFoodWords() {
+        #expect(FoodPlainness.unspecifiedWord == "nfs")
+        #expect(FoodPlainness.unspecifiedClauseWords == ["ns", "as", "to"])
+        #expect(FoodPlainness.plainStateWords == ["raw", "whole", "plain", "regular", "fresh"])
+        #expect(FoodPlainness.cookedWord == "cooked")
+        #expect(FoodPlainness.groupLabels == [
+            "alcoholic beverage", "beverages", "crustaceans", "fish", "mollusks", "nuts", "seaweed", "seeds", "spices"
+        ], """
+            USDA's English group labels: "Fish, salmon, NFS" is the bare salmon row only while "fish" \
+            matches the name's first segment. Never add a class whose member is a part or a product \
+            ("egg" would make a turkey's egg turkey; "cheese" would make cream cheese cream).
+            """)
+        #expect(FoodPlainness.dishCategoryPhrases == [
+            "mixed dishes", "sandwiches", "burgers", "fried rice and lo chow mein", "egg rolls dumplings sushi",
+            "burritos and tacos", "nachos", "stir fry and soy based sauce mixtures",
+            "turnovers and other grain based items", "macaroni and cheese", "vegetable dishes",
+            "bean pea legume dishes", "pizza", "fast foods", "meals entrees and side dishes", "restaurant foods"
+        ], "USDA's English category names: fried rice sits beneath plain rice only while its category matches")
+        #expect(FoodPlainness.stateNamedFood.word == "toast" && FoodPlainness.stateNamedFood.food == "bread"
+                && FoodPlainness.stateNamedFood.state == "toasted" && FoodPlainness.stateNamedFood.otherFood == "french toast")
+        #expect(FoodPlainness.compoundSpellings == [
+            "burger": ["hamburger", "hamburgers", "cheeseburger", "cheeseburgers"]
+        ])
+        #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
+        #expect(FoodPlainness.namedDefaults.map(\.word) == [
+            "rice", "toast", "white toast", "toasted white bread", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza",
+            "cheese pizza", "wine", "gin", "soda", "macaroni cheese", "peanut butter jelly"
+        ], """
+            The hand-picked plain-food defaults changed. Each word is compared with the typed English \
+            query and names one catalog row; adding one moves what an automatic log binds for that \
+            word, so it is the owner's call (2026-11-29) and is measured, never translated.
+            """)
+        #expect(FoodPlainness.namedDefaults.compactMap(\.saidAs) == ["cola"], "the word a default's own name uses: soda's row says cola")
+    }
+
+    /// The typed-meal amount and short-form rewrite's word lists (food search review 2026-11-29, F7 and
+    /// F8): matched against the English a person types into Log meal, never displayed.
+    @Test func frozenMealAmountWords() {
+        #expect(MealAmountText.gluedUnits == ["tbsp", "tsp", "cups", "cup", "lbs", "lb", "kg", "ml", "oz", "g", "l"])
+        #expect(MealAmountText.countWords.keys.sorted() == [
+            "eight", "eleven", "five", "four", "nine", "one", "seven", "six", "ten", "three", "twelve", "two"
+        ])
+        #expect(MealAmountText.nameWordsAfterACount == [
+            "bean", "cheese", "spice", "up", "layer", "pot", "grain", "berry", "bite", "alarm", "star", "meat", "pepper"
+        ], "a count word before one of these is part of a food's name: \"three bean salad\" is not three salads")
+        #expect(MealAmountText.itemStarters == ["and", "with", "plus"])
+        #expect(MealAmountText.leadingArticles == ["a", "an", "the", "some"])
+        #expect(MealAmountText.shortForms.map(\.food) == [
+            "peanut butter and jelly sandwich", "peanut butter and jelly sandwich", "macaroni and cheese",
+            "orange juice", "peanut butter"
+        ], "each short form is typed English and names a food the catalog's English names say")
+        #expect(FoodPlainness.joinerWords == ["and", "with", "or"])
+        #expect(FoodPlainness.analogWords == ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"])
+    }
+
+    /// The English words `SavedRecipeMatch` reads around a saved recipe's name (food search review
+    /// 2026-11-29, F15): the ones set aside when two names are compared, and the ones that mean a
+    /// serving. Typed-text matching inputs; the language packs add their own joiners.
+    @Test func frozenSavedRecipeWords() {
+        #expect(SavedRecipeMatch.ignoredWords == ["and", "with", "or", "plus", "a", "an", "the", "some", "of"])
+        #expect(SavedRecipeMatch.servingWords == [
+            "serving", "servings", "portion", "portions", "helping", "helpings", "bowl", "bowls", "plate", "plates"
+        ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")
+    }
+
+    /// The one spelling pair food search bridges (food search review 2026-11-29, F9): a typed "yoghurt"
+    /// searches the catalog's "yogurt", and "yogurt" still reaches the few labels that say "Yoghurt".
+    @Test func frozenFoodSpellings() {
+        #expect(FoodShortQuery.spellingsForTesting == ["yoghurt": "yogurt", "yoghurts": "yogurts"])
+        #expect(FoodItemSearch.labelSpellings == ["yogurt": "yoghurt", "yogurts": "yoghurts"])
     }
 
     /// The curated USDA typical sizes (ingredient-search round, F4b). A key and its excluded words are
@@ -1587,7 +1677,8 @@ struct LocalizationBoundaryTests {
         "photo recognition is off in Settings — barcode and label still work", "On your other device",
         "This photo lives on the device you took it on. Its details are here; the picture stays where it was snapped.",
         "Start cooking", "Step %lld of %lld", "Was", "cal", "Double-check the items below before logging.",
-        "From your recipe.", "Matched from your foods.", "Last week", "In ^[%lld week](inflect: true)", "%@ total",
+        "From your recipe.", "Matched from your foods.", "Matched from the food catalog.",
+        "Last week", "In ^[%lld week](inflect: true)", "%@ total",
         "Saved web product", "Remove ingredient", "Swap ingredient", "Re-import from the source page?",
         "Replace this ingredient in %@.", "^[%lld serving](inflect: true)",
         "Makes ^[%lld serving](inflect: true): P %lldg · C %lldg · F %lldg · %lld cal",
@@ -3210,7 +3301,7 @@ struct LocalizationBoundaryTests {
         ForkedMember(path: "App/Fernlet/FoodView.swift", declaration: "private var reviewMessage: LocalizedStringKey {",
                      role: "the pre-log review sheet's line under its title"),
         ForkedMember(path: "App/Fernlet/FoodView.swift", declaration: "private var displayNote: Text {",
-                     role: "the meal row's note line, and its From your recipe / Matched from your foods variants"),
+                     role: "the meal row's note line, and its From your recipe / Matched from your foods / Matched from the food catalog variants"),
         ForkedMember(path: "App/Fernlet/NutritionLabelCameraSheet.swift",
                      declaration: "private func detectedGroup<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {",
                      role: "the label scan's Macros / Label details / Vitamins & minerals headings"),

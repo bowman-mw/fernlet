@@ -447,8 +447,8 @@ struct FoodSearchCorrectionCatalogTests {
     /// a tree that no longer exists.
     static let bank: [FoodSearchCorrectionCase] = [
         FoodSearchCorrectionCase(
-            "mozzarella cheese", cold: "DENNY'S, mozzarella cheese sticks", corrected: "Mozzarella Cheese",
-            "§31's promise for this query is explicitly NOT delivered by fix 1.7a (the branded row scoring 1870 sits behind two data-type tiers). One correction delivers it, which is the whole claim of fix 1.10"
+            "mozzarella cheese", cold: "Cheese, Mozzarella, NFS", corrected: "Mozzarella Cheese",
+            "The cold answer was DENNY'S fried sticks until F1 (2026-11-29) put FNDDS's bare mozzarella row first. The branded row scoring 1870 still sits behind every generic row; one correction puts this person's own pick first, which is the whole claim of fix 1.10"
         ),
         FoodSearchCorrectionCase(
             "costco cheese pizza slice", cold: nil, corrected: "Sliced Pizza, Cheese",
@@ -499,7 +499,7 @@ struct FoodSearchCorrectionCatalogTests {
         // A SECOND, independently built catalog — the shape every corpus test uses — is unaffected.
         let fresh = FoodCatalog.bundled()
         try #require(fresh.bundledCount == Self.shippedRowCount)
-        #expect(fresh.results(for: "mozzarella cheese", limit: 1, context: .userTyped).first?.name == "DENNY'S, mozzarella cheese sticks",
+        #expect(fresh.results(for: "mozzarella cheese", limit: 1, context: .userTyped).first?.name == "Cheese, Mozzarella, NFS",
                 "a correction planted in one catalog leaked into another — the corpus is no longer deterministic")
     }
 
@@ -528,7 +528,7 @@ struct FoodSearchCorrectionCatalogTests {
     /// used"), and the surface `FoodSearchCorpusTests.resolverBank` pins cold.
     @Test func correctionReachesTheResolverCandidatePool() throws {
         let cold = try Self.catalog()
-        #expect(cold.candidates(for: "mozzarella cheese", limit: 18).first?.foodItem.name == "DENNY'S, mozzarella cheese sticks",
+        #expect(cold.candidates(for: "mozzarella cheese", limit: 18).first?.foodItem.name == "Cheese, Mozzarella, NFS",
                 "the cold resolver pool moved — re-measure FoodSearchCorpusTests.resolverBank first")
         let corrected = try Self.correctedItem("Mozzarella Cheese", in: cold)
         let warm = try Self.catalog(aliases: ["mozzarella cheese": corrected.id])

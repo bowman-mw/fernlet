@@ -54,6 +54,34 @@ struct MealBuilderTests {
         #expect(meal.source == MealLogSource.manual)
     }
 
+    /// A plan item reads a saved recipe by its FULL name only (review finding F15): one word of the
+    /// name ("turkey") logged the whole recipe, and a count in front was ignored.
+    @Test func planItemNeedsTheRecipesFullNameAndKeepsItsCount() throws {
+        let turkey = foodItem(name: "Turkey", source: .manual, macros: Macros(protein: 24, carbs: 0, fat: 2))
+        let bread = foodItem(name: "Bread", source: .manual, macros: Macros(protein: 4, carbs: 22, fat: 1))
+        let recipe = recipe(
+            name: "Turkey Sandwich",
+            ingredients: [
+                RecipeIngredient(foodItemId: turkey.id, quantity: 1, unit: RecipeUnit.serving.rawValue),
+                RecipeIngredient(foodItemId: bread.id, quantity: 1, unit: RecipeUnit.serving.rawValue)
+            ]
+        )
+        func meals(_ item: String) -> MealBuilder.PlanResult? {
+            MealBuilder.meals(
+                from: FoodSelectionPlan(
+                    mealName: "Lunch", mealType: .lunch, items: [FoodSelectionMealItem(name: item, ingredients: [])]
+                ),
+                candidates: [], recipes: [recipe], foodItems: [turkey, bread]
+            )
+        }
+        #expect(meals("turkey") == nil, "one word of the name is not the recipe; with no food bound, nothing is built")
+        #expect(meals("sandwich") == nil)
+        let two = try #require(meals("2 turkey sandwiches")?.meals.first)
+        #expect(two.mealSource == .recipe)
+        #expect(two.macros == Macros(protein: 56, carbs: 44, fat: 6))
+        #expect(two.componentSnapshots.map(\.quantity) == [2, 2])
+    }
+
     /// Several foods backing one item log as the matched foods they are and OFFER the recipe they make;
     /// nothing claims a recipe the person never saved (bug confirmation 2026-10-15, food-ai §4 — this
     /// cell pinned `.recipe` and a created recipe until 2026-10-16).
@@ -842,16 +870,46 @@ struct MealBuilderTests {
 
     @Test func burgerPattyCanonicalizesToBeefButLeavesDishesAndNonBeefAlone() {
         // "burger patties" is the meat — rewrite so it matches "beef patty", not FNDDS hamburger dishes.
-        #expect(MealResolutionService.canonicalizedQuery("two burger patties") == "two beef patties")
+        // The amount reader runs first (food search review 2026-11-29, F8), so a count word leaves as
+        // its digit: "two" is 2 for every tier.
+        #expect(MealResolutionService.canonicalizedQuery("two burger patties") == "2 beef patties")
         #expect(MealResolutionService.canonicalizedQuery("a burger patty") == "a beef patty")
         // Never touch the assembled-dish words themselves.
         #expect(MealResolutionService.canonicalizedQuery("hamburger") == "hamburger")
         #expect(MealResolutionService.canonicalizedQuery("cheeseburger with fries") == "cheeseburger with fries")
         // Leave non-beef patties alone.
         #expect(MealResolutionService.canonicalizedQuery("turkey burger patty") == "turkey burger patty")
-        #expect(MealResolutionService.canonicalizedQuery("two veggie burger patties") == "two veggie burger patties")
+        #expect(MealResolutionService.canonicalizedQuery("two veggie burger patties") == "2 veggie burger patties")
         // Unrelated text is unchanged.
         #expect(MealResolutionService.canonicalizedQuery("grilled chicken and rice") == "grilled chicken and rice")
+    }
+
+    @Test(arguments: [
+        ("2 eggs and toast", "2 eggs and 1 slice toasted white bread"),
+        ("toast", "1 slice toasted white bread"),
+        ("eggs, toast", "eggs, 1 slice toasted white bread"),
+        ("coffee with toast", "coffee with 1 slice toasted white bread"),
+        ("a toast", "1 slice toasted white bread"),
+        ("3 toasts", "3 slices toasted white bread"),
+        ("2 slices of toast", "2 slices of toasted white bread"),
+        ("Toast and jam", "1 slice toasted white bread and jam")
+    ])
+    func plainToastReadsAsToastedWhiteBread(_ typed: String, _ expected: String) {
+        // Owner, 2026-11-29: "2 eggs and toast" logged French toast sticks.
+        #expect(MealResolutionService.canonicalizedQuery(typed) == expected)
+    }
+
+    @Test(arguments: ["french toast", "Texas toast", "avocado toast", "rye toast", "buttered toast",
+                      "Cinnamon Toast Crunch", "toasted almonds", "toaster pastry", "melba toast"])
+    func toastThatNamesAnotherFoodIsLeftAlone(_ typed: String) {
+        #expect(MealResolutionService.canonicalizedQuery(typed) == typed)
+    }
+
+    @Test func aModelToastComponentQueriesToastedWhiteBread() {
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "toast", preparation: "") == "toasted white bread")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "bread", preparation: "toasted") == "toasted white bread")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "egg", preparation: "scrambled") == "scrambled egg")
+        #expect(MealDecompositionResolver.componentQuery(ingredient: "rice", preparation: "none") == "rice")
     }
 
     @Test func preparedDishHeuristicDemotesAssembledDishesForIngredientQueries() {

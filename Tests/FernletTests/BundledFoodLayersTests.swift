@@ -35,6 +35,14 @@ struct BundledFoodLayersTests {
     /// Rows `Scripts/food-catalog/generic_layers.py` wrote (FoodDataSource/FoodCatalogLayerManifest.json).
     static let surveyRowCount = 5_219
     static let canadianNutrientFileRowCount = 2_339
+    /// The drinks each layer's build left out because their calories are all alcohol, which
+    /// `BundledAlcohol` serves with the layer (2026-11-30): eleven FNDDS drinks ("Vodka", "Gin") and
+    /// Health Canada's two.
+    static let surveyRestoredRowCount = 11
+    static let canadianNutrientFileRestoredRowCount = 2
+    /// What each layer serves: its file's rows and its restored drinks.
+    static let surveyServedRowCount = surveyRowCount + surveyRestoredRowCount
+    static let canadianNutrientFileServedRowCount = canadianNutrientFileRowCount + canadianNutrientFileRestoredRowCount
 
     /// "Cheese souffle", CNF food code 2: a Canadian recipe compilation (source code 20).
     static let cheeseSouffleID = UUID(uuidString: "00000000-0000-5000-8002-000000000002")
@@ -62,11 +70,11 @@ struct BundledFoodLayersTests {
 
     @Test func bothLayersLoadAndCountInTheCatalog() throws {
         let layers = BundledFoodLayers.sources()
-        #expect(layers.map(\.count) == [Self.surveyRowCount, Self.canadianNutrientFileRowCount])
+        #expect(layers.map(\.count) == [Self.surveyServedRowCount, Self.canadianNutrientFileServedRowCount])
         let catalog = FoodCatalog.bundled()
         let base = FoodCatalog.bundled(includesLayers: false)
         try #require(base.bundledCount == FoodSearchCorpusTests.baseLoadedRowCount, "the base catalog must be bundled")
-        #expect(catalog.bundledCount == base.bundledCount + Self.surveyRowCount + Self.canadianNutrientFileRowCount)
+        #expect(catalog.bundledCount == base.bundledCount + Self.surveyServedRowCount + Self.canadianNutrientFileServedRowCount)
     }
 
     @Test func noLayerIdIsABaseIdOrTheOtherLayers() throws {
@@ -125,18 +133,33 @@ struct BundledFoodLayersTests {
         #expect(future.source == FoodItemSource.manual && future.unknownSourceToken == "aSourceFromTheFuture")
     }
 
-    /// Plain generic queries keep the generic top row they had before the layers, on the quick-log /
-    /// Food-tab order and on the recipe editor's identity order, and that row is not a layer row.
+    /// Plain generic queries keep the generic top row they had before the layers on the recipe
+    /// editor's identity order, and that row is not a layer row. On the quick-log / Food-tab order the
+    /// same holds unless a layer holds the BARE row for the query (the next test).
     @Test(arguments: ["banana", "chocolate chips", "egg", "salt", "olive oil", "cheddar cheese", "milk"])
     func plainGenericQueriesKeepTheirTopRow(query: String) throws {
         let catalog = FoodCatalog.bundled()
         let base = FoodCatalog.bundled(includesLayers: false)
         try #require(catalog.bundledCount > base.bundledCount, "the layers must be bundled")
-        for ranking in [FoodSearchRanking.standard, .ingredientIdentity] {
+        let bareInALayer: Set<String> = ["olive oil", "milk"]
+        for ranking in [FoodSearchRanking.standard, .ingredientIdentity]
+        where ranking == .ingredientIdentity || !bareInALayer.contains(query) {
             let before = base.results(for: query, limit: 6, context: .userTyped, ranking: ranking).first
             let after = catalog.results(for: query, limit: 6, context: .userTyped, ranking: ranking).first
             #expect(after?.id == before?.id, "\(query): \(before?.name ?? "none") became \(after?.name ?? "none")")
             #expect(after?.dataType != .supplementalReference)
         }
+    }
+
+    /// F1 (food search review 2026-11-29, the owner's call): on the quick-log / Food-tab order a layer
+    /// row leads when it is the bare row for the query — FNDDS's "Milk, NFS" for "milk" (the base led
+    /// with sheep's milk, its shortest "Milk, …" name) and "Olive oil" for "olive oil" (the base led
+    /// with "Oil, corn, peanut, and olive").
+    @Test(arguments: [("milk", "Milk, NFS"), ("olive oil", "Olive oil")])
+    func aBareLayerRowLeadsTheStandardOrder(query: String, bare: String) throws {
+        let catalog = FoodCatalog.bundled()
+        let top = try #require(catalog.results(for: query, limit: 6, context: .userTyped).first)
+        #expect(top.name == bare)
+        #expect(top.dataType == .supplementalReference)
     }
 }

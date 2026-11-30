@@ -11103,6 +11103,22 @@
         }
       }
     },
+    "Build my meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear mi comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armar mi comida"
+          }
+        }
+      }
+    },
     "Building your workout…" : {
       "localizations" : {
         "es" : {
@@ -21364,6 +21380,22 @@
         }
       }
     },
+    "Fernlet will work out each food and how much." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet calculará cada alimento y su cantidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet calculará cada alimento y su cantidad."
+          }
+        }
+      }
+    },
     "Fernlet won't suggest this again." : {
       "comment" : "Plan editor: this exercise is marked Don't suggest, written on Save",
       "localizations" : {
@@ -30189,6 +30221,22 @@
         }
       }
     },
+    "Matched from the food catalog." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con el catálogo de alimentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con el catálogo de alimentos."
+          }
+        }
+      }
+    },
     "Matched from your foods." : {
       "localizations" : {
         "es" : {
@@ -31221,6 +31269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más síntomas, moco cervical, pruebas de ovulación y temperatura: activa el seguimiento avanzado del periodo en Configuración."
+          }
+        }
+      }
+    },
+    "More than one recipe fits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de una receta coincide"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de una receta coincide"
           }
         }
       }
@@ -52162,6 +52226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto ajusta las sugerencias sin atarte a reglas."
+          }
+        }
+      }
+    },
+    "This uses %@, the one you edited most recently. To log a different one, discard this and log it from your recipe book." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
           }
         }
       }

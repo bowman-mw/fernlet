@@ -90,12 +90,7 @@ enum RecipeShareText {
 
     /// Whole-recipe totals divided by the servings, rounded the way the recipe page rounds them.
     private static func perServingMacros(_ totals: MacroTotals, servings: Int) -> MacroTotals {
-        let divisor = Double(max(servings, 1))
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / divisor).rounded()),
-            carbs: Int((Double(totals.carbs) / divisor).rounded()),
-            fat: Int((Double(totals.fat) / divisor).rounded())
-        )
+        totals.dividedPerServing(by: Double(servings))
     }
 
     // MARK: - A recipe saved from a web page
@@ -103,8 +98,7 @@ enum RecipeShareText {
     private static func webBlocks(
         _ recipe: RecipeDefinition, webImport: RecipeWebImport, includesNotes: Bool, style: Style
     ) -> [[String]] {
-        let perServing = MacroTotals(protein: webImport.macros.protein, carbs: webImport.macros.carbs,
-                                     fat: webImport.macros.fat)
+        let perServing = MacroTotals(webImport.macros)
         var blocks = [header(recipe, perServing: perServing,
                              uncountedLines: webImport.uncountedIngredientLines, style: style)]
         let lines = webImport.ingredientLines.map { "• \($0)" }
@@ -137,7 +131,8 @@ enum RecipeShareText {
                    locale: style.locale,
                    comment: "Second line of a recipe shared as text from the recipe's Share screen, e.g. 'Servings: 4'. A label and a number, so no plural form is needed.")
         ]
-        guard perServing.protein > 0 || perServing.carbs > 0 || perServing.fat > 0 else { return lines }
+        // A recipe of spirits alone has calories and none of the three grams; it still gets its line.
+        guard perServing.protein > 0 || perServing.carbs > 0 || perServing.fat > 0 || perServing.alcohol > 0 else { return lines }
         lines.append(perServingLine(perServing, style: style))
         if let uncountedLines, uncountedLines > 0 {
             let note = AttributedString(

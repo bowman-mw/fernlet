@@ -216,16 +216,34 @@ struct DishTemplateBindAuditTests {
     /// the FOOD, made by reading each bound row against what the template asked for; the name and
     /// score beside it are machine-measured facts. Regenerate the facts with the dump below; the
     /// verdicts are re-decided by hand when fix 1.3 edits a search string.
+    ///
+    /// **F1 (food search review 2026-11-29) moved twelve binds, each to a plainer row of the same
+    /// food**, all still defensible. The plain-food order ranks the row that is just the searched
+    /// words first, and a template's bind may now read a generic layer's bare row: `raw fish raw` is
+    /// FNDDS's "Fish, raw" (it was bluefish), `raw tuna raw` "Fish, tuna, raw" (it was bluefin),
+    /// `avocado raw` "Avocado, raw" (Hass), `edamame` "Edamame, cooked" (frozen, prepared), `tortilla
+    /// corn` "Tortilla, corn" (the Hopi blue-corn row the review's F4 named), `egg whole raw` "Egg,
+    /// whole, raw" (SR's "…, fresh" twin), `romaine lettuce raw` "Romaine lettuce, raw", `pita bread`
+    /// "Bread, pita" (whole-wheat) and `milk whole` "Milk, whole". Four of them now clear the 368
+    /// floor because the bare row's name is the search string itself.
+    ///
+    /// **F4 (food search review 2026-11-29): per-alias protein overrides.** A plain alias resolves
+    /// to its template's base components, so "chicken burger" logged a beef patty, "beef burrito"
+    /// grilled chicken, "fish taco" ground beef and "cheese quesadilla" chicken. Fifteen such aliases
+    /// now carry their own full component list (`replacesBaseComponents: true`: the base list with
+    /// the protein swapped, the meat dropped for the vegetable and cheese ones), which adds fifteen
+    /// audited descriptions and 54 pins (95 → 149). Every new protein binds a plain cooked row; the
+    /// other components are the base template's own strings and bind as they do there.
     static let pins: [DishTemplateBindPin] = [
-        DishTemplateBindPin("nigiri", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
+        DishTemplateBindPin("nigiri", "raw fish raw", "Fish, raw", 330, .defensible),
         DishTemplateBindPin("nigiri", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: plain long-grain stands in for short-grain SEASONED sushi rice (~140 kcal/100g vs. this row's 124) — no seasoned-sushi-rice row in the shipped catalog; item-13
-        DishTemplateBindPin("sashimi", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
-        DishTemplateBindPin("sushi roll", "raw fish raw", "Fish, bluefish, raw", 330, .defensible),
+        DishTemplateBindPin("sashimi", "raw fish raw", "Fish, raw", 330, .defensible),
+        DishTemplateBindPin("sushi roll", "raw fish raw", "Fish, raw", 330, .defensible),
         DishTemplateBindPin("sushi roll", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: same sushi-rice stand-in as nigiri's
-        DishTemplateBindPin("poke bowl", "raw tuna raw", "Fish, tuna, fresh, bluefin, raw", 329, .defensible),
+        DishTemplateBindPin("poke bowl", "raw tuna raw", "Fish, tuna, raw", 330, .defensible),
         DishTemplateBindPin("poke bowl", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible), // N8: same sushi-rice stand-in as nigiri's
-        DishTemplateBindPin("poke bowl", "avocado raw", "Avocado, Hass, peeled, raw", 269, .defensible),
-        DishTemplateBindPin("poke bowl", "edamame", "Edamame, frozen, prepared", 808, .defensible),
+        DishTemplateBindPin("poke bowl", "avocado raw", "Avocado, raw", 2020, .defensible),
+        DishTemplateBindPin("poke bowl", "edamame", "Edamame, cooked", 810, .defensible),
         DishTemplateBindPin("grilled cheese", "bread white commercially prepared includes soft bread crumbs", "Bread, white, commercially prepared (includes soft bread crumbs)", 2230, .defensible),
         DishTemplateBindPin("grilled cheese", "cheese american restaurant", "Cheese, American, restaurant", 1930, .defensible),
         DishTemplateBindPin("grilled cheese", "butter salted", "Butter, salted", 1870, .defensible),
@@ -250,29 +268,69 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("cheeseburger", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
         DishTemplateBindPin("cheeseburger", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
         DishTemplateBindPin("cheeseburger", "cheese american restaurant", "Cheese, American, restaurant", 1930, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("chicken burger", "chicken patty breaded", "Chicken patty, breaded", 2080, .defensible),
+        DishTemplateBindPin("chicken burger", "rolls hamburger or hotdog plain", "Rolls, hamburger or hotdog, plain", 2050, .defensible),
+        DishTemplateBindPin("chicken burger", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
+        DishTemplateBindPin("chicken burger", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
         DishTemplateBindPin("burrito", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible), // N3: ties with the "...shelf stable" row at the same score; "refrigerated" wins alphabetically — calorically identical, so the tie is inert
         DishTemplateBindPin("burrito", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
         DishTemplateBindPin("burrito", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
         DishTemplateBindPin("burrito", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
         DishTemplateBindPin("burrito", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("beef burrito", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible),
+        DishTemplateBindPin("beef burrito", "beef ground 80 lean meat 20 fat crumbles cooked pan browned", "Beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned", 2410, .defensible),
+        DishTemplateBindPin("beef burrito", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        DishTemplateBindPin("beef burrito", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
+        DishTemplateBindPin("beef burrito", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
+        DishTemplateBindPin("steak burrito", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible),
+        DishTemplateBindPin("steak burrito", "beef steak nfs", "Beef, steak, NFS", 1930, .defensible),
+        DishTemplateBindPin("steak burrito", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        DishTemplateBindPin("steak burrito", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
+        DishTemplateBindPin("steak burrito", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
+        DishTemplateBindPin("pork burrito", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible),
+        DishTemplateBindPin("pork burrito", "pork carnitas", "Pork, carnitas", 1870, .defensible),
+        DishTemplateBindPin("pork burrito", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        DishTemplateBindPin("pork burrito", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
+        DishTemplateBindPin("pork burrito", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("burrito bowl", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
         DishTemplateBindPin("burrito bowl", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
         DishTemplateBindPin("burrito bowl", "beans black cooked", "Beans, black, mature seeds, cooked, boiled, with salt", 177, .defensible),
         DishTemplateBindPin("burrito bowl", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("taco", "cooked beef ground cooked", "Beef, ground, 93% lean meat / 7% fat, loaf, cooked, baked", 238, .defensible),
-        DishTemplateBindPin("taco", "tortilla corn", "Tortilla, blue corn, Sakwavikaviki (Hopi)", 117, .defensible),
+        DishTemplateBindPin("taco", "tortilla corn", "Tortilla, corn", 1870, .defensible),
         DishTemplateBindPin("taco", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("taco", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("chicken taco", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
+        DishTemplateBindPin("chicken taco", "tortilla corn", "Tortilla, corn", 1870, .defensible),
+        DishTemplateBindPin("chicken taco", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
+        DishTemplateBindPin("chicken taco", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
+        DishTemplateBindPin("fish taco", "fish cod atlantic cooked dry heat", "Fish, cod, Atlantic, cooked, dry heat", 2110, .defensible),
+        DishTemplateBindPin("fish taco", "tortilla corn", "Tortilla, corn", 1870, .defensible),
+        DishTemplateBindPin("fish taco", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
+        DishTemplateBindPin("fish taco", "lettuce iceberg raw", "Lettuce, iceberg, raw", 2080, .defensible),
         DishTemplateBindPin("quesadilla", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible), // N3: ties with the "...shelf stable" row at the same score; "refrigerated" wins alphabetically — calorically identical, so the tie is inert
         DishTemplateBindPin("quesadilla", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("quesadilla", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("cheese quesadilla", "tortillas ready to bake or fry flour", "Tortillas, ready-to-bake or -fry, flour, refrigerated", 1169, .defensible),
+        DishTemplateBindPin("cheese quesadilla", "cheese cheddar", "Cheese, cheddar", 1870, .defensible),
         DishTemplateBindPin("stir fry", "chicken breast cooked roasted", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", 387, .defensible),
         DishTemplateBindPin("stir fry", "broccoli cooked", "Broccoli, cooked, boiled, drained, with salt", 867, .defensible),
         DishTemplateBindPin("stir fry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("beef stir fry", "beef steak nfs", "Beef, steak, NFS", 1930, .defensible),
+        DishTemplateBindPin("beef stir fry", "broccoli cooked", "Broccoli, cooked, boiled, drained, with salt", 867, .defensible),
+        DishTemplateBindPin("beef stir fry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        DishTemplateBindPin("vegetable stir fry", "vegetables mixed frozen cooked boiled drained with salt", "Vegetables, mixed, frozen, cooked, boiled, drained, with salt", 2170, .defensible),
+        DishTemplateBindPin("vegetable stir fry", "broccoli cooked", "Broccoli, cooked, boiled, drained, with salt", 867, .defensible),
+        DishTemplateBindPin("vegetable stir fry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
         DishTemplateBindPin("fried rice", "rice fried", "Rice, fried, NFS", 1020, .defensible),
         DishTemplateBindPin("vegetable fried rice", "rice fried meatless", "Rice, fried, meatless", 2080, .defensible), // N5: per-alias override REPLACES the generic component — chicken/shrimp variants have no catalog row and stay on "Rice, fried, NFS" (item-13 dependency)
         DishTemplateBindPin("pad thai", "rice noodle cooked", "Rice noodles, cooked", 120, .defensible),
-        DishTemplateBindPin("pad thai", "egg whole raw", "Egg, whole, raw, fresh", 1080, .defensible),
+        DishTemplateBindPin("pad thai", "egg whole raw", "Egg, whole, raw", 2080, .defensible),
         // Ingredient-search round F6: "Cooked Shrimp" was a packaged product filed as SR Legacy; retyped
         // branded, it yields the tier to USDA's own cooked shrimp at the same score.
         DishTemplateBindPin("pad thai", "cooked shrimp cooked", "Crustaceans, shrimp, cooked", 180, .defensible),
@@ -284,16 +342,25 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("pho", "rice noodle cooked", "Rice noodles, cooked", 120, .defensible),
         DishTemplateBindPin("pho", "raw beef round raw", "Beef, round, top round, boneless, choice, raw", 388, .defensible),
         DishTemplateBindPin("pho", "broth beef ready to serve", "Soup, beef broth or bouillon canned, ready-to-serve", 298, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("chicken pho", "rice noodle cooked", "Rice noodles, cooked", 120, .defensible),
+        DishTemplateBindPin("chicken pho", "chicken breast meat only cooked stewed", "Chicken, broilers or fryers, breast, meat only, cooked, stewed", 358, .defensible),
+        DishTemplateBindPin("chicken pho", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
         DishTemplateBindPin("ramen", "egg noodles cooked", "Noodles, egg, enriched, cooked", 179, .defensible),
         DishTemplateBindPin("ramen", "cooked pork belly cooked", "Fully Cooked Pork Belly", 240, .defensible),
         DishTemplateBindPin("ramen", "egg whole cooked hard boiled", "Egg, whole, cooked, hard-boiled", 2050, .defensible),
         DishTemplateBindPin("ramen", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("chicken ramen", "egg noodles cooked", "Noodles, egg, enriched, cooked", 179, .defensible),
+        DishTemplateBindPin("chicken ramen", "chicken breast cooked roasted", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", 387, .defensible),
+        DishTemplateBindPin("chicken ramen", "egg whole cooked hard boiled", "Egg, whole, cooked, hard-boiled", 2050, .defensible),
+        DishTemplateBindPin("chicken ramen", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
         DishTemplateBindPin("avocado toast", "bread whole grain", "Bread, multi-grain (includes whole-grain)", 178, .defensible),
-        DishTemplateBindPin("avocado toast", "avocado raw", "Avocado, Hass, peeled, raw", 269, .defensible),
+        DishTemplateBindPin("avocado toast", "avocado raw", "Avocado, raw", 2020, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "pasta cooked enriched", "Pasta, cooked, enriched, with added salt", 928, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "cooked beef ground cooked", "Beef, ground, 93% lean meat / 7% fat, loaf, cooked, baked", 238, .defensible),
         DishTemplateBindPin("spaghetti bolognese", "tomato sauce", "Tomato sauce, canned, no salt added", 868, .defensible),
-        DishTemplateBindPin("caesar salad", "romaine lettuce raw", "Lettuce, cos or romaine, raw", 330, .defensible),
+        DishTemplateBindPin("caesar salad", "romaine lettuce raw", "Romaine lettuce, raw", 2080, .defensible),
         DishTemplateBindPin("caesar salad", "grilled chicken breast grilled", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled", 385, .defensible),
         DishTemplateBindPin("caesar salad", "caesar dressing regular", "Salad dressing, caesar dressing, regular", 429, .defensible),
         DishTemplateBindPin("caesar salad", "cheese parmesan grated", "Cheese, parmesan, grated", 1930, .defensible),
@@ -301,11 +368,25 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("pizza", "low moisture part skim mozzarella cheese", "Cheese, mozzarella, low moisture, part-skim", 360, .defensible),
         DishTemplateBindPin("pizza", "tomato sauce", "Tomato sauce, canned, no salt added", 868, .defensible),
         DishTemplateBindPin("shawarma", "chicken thigh cooked roasted", "Chicken, broilers or fryers, thigh, meat only, cooked, roasted", 387, .defensible),
-        DishTemplateBindPin("shawarma", "pita bread", "Bread, pita, whole-wheat", 119, .defensible),
+        DishTemplateBindPin("shawarma", "pita bread", "Bread, pita", 120, .defensible),
         DishTemplateBindPin("shawarma", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("beef shawarma", "beef roast", "Beef, roast", 1870, .defensible),
+        DishTemplateBindPin("beef shawarma", "pita bread", "Bread, pita", 120, .defensible),
+        DishTemplateBindPin("beef shawarma", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
+        DishTemplateBindPin("lamb shawarma", "lamb leg whole shank and sirloin separable lean and fat trimmed to 1 4 fat choice cooked roasted", "Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/4\" fat, choice, cooked, roasted", 2740, .defensible),
+        DishTemplateBindPin("lamb shawarma", "pita bread", "Bread, pita", 120, .defensible),
+        DishTemplateBindPin("lamb shawarma", "tomatoes red ripe raw", "Tomatoes, red, ripe, raw, year round average", 1138, .defensible),
         DishTemplateBindPin("curry", "chicken breast cooked roasted", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", 387, .defensible),
         DishTemplateBindPin("curry", "coconut milk canned", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)", 574, .defensible),
         DishTemplateBindPin("curry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        // F4 (food search review 2026-11-29): per-alias protein overrides
+        DishTemplateBindPin("beef curry", "beef chuck for stew separable lean and fat all grades cooked braised", "Beef, chuck for stew, separable lean and fat, all grades, cooked, braised", 2350, .defensible),
+        DishTemplateBindPin("beef curry", "coconut milk canned", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)", 574, .defensible),
+        DishTemplateBindPin("beef curry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
+        DishTemplateBindPin("vegetable curry", "vegetables mixed frozen cooked boiled drained with salt", "Vegetables, mixed, frozen, cooked, boiled, drained, with salt", 2170, .defensible),
+        DishTemplateBindPin("vegetable curry", "coconut milk canned", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)", 574, .defensible),
+        DishTemplateBindPin("vegetable curry", "rice white long grain regular enriched cooked", "Rice, white, long-grain, regular, enriched, cooked", 2170, .defensible),
         // 1379 → 1319: fix 1.6 strips the function word "with", which costs this bind one +60 token
         // hit. The +500/+250 phrase bonuses are INTACT because `phraseScore` scores the typed phrase
         // as well as the stripped one and keeps the better — without that, this component lost 750
@@ -321,12 +402,13 @@ struct DishTemplateBindAuditTests {
         DishTemplateBindPin("chicken noodle soup", "broth chicken ready to serve", "Soup, chicken broth, ready-to-serve", 300, .defensible),
         DishTemplateBindPin("oatmeal", "oatmeal", "Oatmeal, NFS", 810, .defensible),
         DishTemplateBindPin("smoothie", "banana", "Bananas, raw", 750, .defensible),
-        DishTemplateBindPin("smoothie", "milk whole", "Milk, whole, 3.25% milkfat, with added vitamin D", 866, .defensible),
+        DishTemplateBindPin("smoothie", "milk whole", "Milk, whole", 1870, .defensible),
         DishTemplateBindPin("smoothie", "protein powder whey", "Beverages, Protein powder whey based", 428, .defensible),
     ]
 
     /// Every description this audit resolves: each template's own name, plus every alias that carries
-    /// `componentOverrides` (only `cheeseburger` today). In `pins` order, deduplicated.
+    /// `componentOverrides` (seventeen today: `cheeseburger`, `vegetable fried rice` and F4's fifteen
+    /// protein overrides). In `pins` order, deduplicated.
     static var auditedDescriptions: [String] {
         var seen: Set<String> = []
         return pins.map(\.description).filter { seen.insert($0).inserted }
@@ -360,9 +442,18 @@ struct DishTemplateBindAuditTests {
     /// generic bind honestly (item-13 dependency), so they are not separately audited descriptions.
     ///
     /// Every remaining pin is a genuinely correct food that simply does not clear the 368 floor (a
-    /// generic SR-Legacy row like "Tortilla, blue corn, Sakwavikaviki (Hopi)" scores low on relevance
-    /// even though it is the right food) — see `bindFloorPopulationsAreMeasuredNotInherited`, where the
+    /// generic row like "Bread, pita" for `pita bread` scores low on relevance even though it is the
+    /// right food) — see `bindFloorPopulationsAreMeasuredNotInherited`, where the
     /// wrongFood/noCatalogRow verdict populations both fall to zero.
+    ///
+    /// **Twenty-three of forty-six since F4 (food search review 2026-11-29): per-alias protein
+    /// overrides.** Eight of the fifteen new descriptions bind every component confidently (`chicken
+    /// burger`, `chicken taco`, `fish taco`, `cheese quesadilla`, `beef stir fry`, `vegetable stir
+    /// fry`, `beef curry`, `vegetable curry`). The other seven inherit their base template's weak
+    /// component and review as it does: the three burritos their black beans (177), `chicken pho` its
+    /// rice noodles and broth, `chicken ramen` its egg noodles and broth, the two shawarmas their pita
+    /// (120). `chicken taco` and `fish taco` are confident where `taco` itself is not, because the
+    /// only weak bind in `taco` is the ground beef they replace.
     static var confidentDescriptions: Set<String> {
         let unconfident = Set(pins.filter { !$0.isConfident }.map(\.description))
         return Set(pins.map(\.description)).subtracting(unconfident)
@@ -393,7 +484,8 @@ struct DishTemplateBindAuditTests {
     @Test func everyTemplateComponentIsPinned() throws {
         let live = Self.liveComponents()
         #expect(DishTemplateLexicon.allTemplates.count == 29, "DishTemplates.json is pinned at 29 templates")
-        #expect(Self.auditedDescriptions.count == 31, "29 template names plus the two override aliases (cheeseburger, vegetable fried rice)")
+        // F4 (food search review 2026-11-29): per-alias protein overrides — 31 → 46.
+        #expect(Self.auditedDescriptions.count == 46, "29 template names plus the seventeen override aliases (cheeseburger, vegetable fried rice, and F4's fifteen protein overrides)")
         #expect(live.count == Self.pins.count, "component count moved: \(live.count) declared, \(Self.pins.count) pinned")
         for (index, component) in live.enumerated() where index < Self.pins.count {
             #expect(Self.pins[index].description == component.description, "resolved description moved at index \(index)")
@@ -423,29 +515,41 @@ struct DishTemplateBindAuditTests {
     /// see the file header), over the 95 component binds of the 31 audited descriptions (94 after round
     /// one; 96 before round one dropped fried rice from 3 components to 1), and RE-measured after
     /// §26 fixes 1.6/1.7a/1.8 and their adversarial review: **zero match no catalog row, zero bind
-    /// below `minimumBindScore`, 27 bind weakly (1–367, but to the RIGHT food), and 68 bind
-    /// confidently (≥ 368)**. The calibrated floor deliberately adds the weaker correct binds to the
+    /// below `minimumBindScore`, 23 bind weakly (1–367, but to the RIGHT food), and 72 bind
+    /// confidently (≥ 368)** — 27 and 68 until F1 (food search review 2026-11-29), when four weak
+    /// binds moved to bare rows whose names are the search string (`avocado raw` twice, `tortilla
+    /// corn`, `romaine lettuce raw`). The calibrated floor deliberately adds the weaker correct binds to the
     /// review path rather than relying on a score shape that also confidently admits known wrong rows.
     /// Fix 1.8's floor exposed
     /// one latent data defect on the way (`chicken noodle soup`'s noodle component had been reaching
     /// its row through the category, with no "noodle" in the name); that string was repaired in
     /// `DishTemplates.json` rather than the floor being weakened.
+    ///
+    /// **33 weak and 116 confident over 149 binds since F4 (food search review 2026-11-29):
+    /// per-alias protein overrides.** The fifteen new descriptions add 54 binds, 10 weak and 44
+    /// confident. The ten weak ones are the base templates' own weak strings, repeated: black beans
+    /// in three burritos, rice noodles and chicken broth in `chicken pho` beside its stewed chicken
+    /// (358, the row `chicken noodle soup` binds), egg noodles and broth in `chicken ramen`, and pita
+    /// in two shawarmas.
     @Test func bindFloorPopulationsAreMeasuredNotInherited() throws {
         let noRow = Self.pins.filter(\.bindsToNothing)
         let dropped = Self.pins.filter { !$0.bindsToNothing && $0.score < FoodItemSearch.minimumBindScore }
         let weak = Self.pins.filter { !$0.isDropped && !$0.isConfident }
         let confident = Self.pins.filter(\.isConfident)
-        #expect(Self.pins.count == 95, "95 component binds across the 31 audited descriptions")
+        // F4 (food search review 2026-11-29): per-alias protein overrides — 95 → 149 binds, 31 → 46 descriptions.
+        #expect(Self.pins.count == 149, "149 component binds across the 46 audited descriptions")
         #expect(noRow.count == 0, "search strings that match nothing: \(noRow.map(\.query))")
         #expect(dropped.count == 0, "binds below the drop floor: \(dropped.map(\.query))")
-        #expect(weak.count == 27)
-        #expect(confident.count == 68)
+        // F4 (food search review 2026-11-29): per-alias protein overrides — 23 → 33 weak, 72 → 116 confident.
+        #expect(weak.count == 33)
+        #expect(confident.count == 116)
         #expect(noRow.count + dropped.count + weak.count + confident.count == Self.pins.count)
 
         // The verdicts, likewise derived. Fix 1.3's whole job was to repair every wrongFood/noCatalogRow
         // bind into a defensible one — so both populations are now zero and every pin reads defensible.
         #expect(Self.pins.filter { $0.verdict == .wrongFood }.count == 0)
-        #expect(Self.pins.filter { $0.verdict == .defensible }.count == 95)
+        // F4 (food search review 2026-11-29): per-alias protein overrides — 95 → 149.
+        #expect(Self.pins.filter { $0.verdict == .defensible }.count == 149)
         #expect(Self.pins.filter { $0.verdict == .noCatalogRow }.count == noRow.count)
 
         // The ten confident-but-wrong binds a score floor structurally could not catch (avocado→sushi
@@ -458,10 +562,15 @@ struct DishTemplateBindAuditTests {
         // "right food AND right form?", which is why these survived the first pass's own review.
         let confidentlyWrong = Self.pins.filter { $0.verdict == .wrongFood && $0.isConfident }
         #expect(confidentlyWrong.count == 0, "confident-but-wrong binds: \(confidentlyWrong.map(\.query))")
+        // F4 (food search review 2026-11-29): per-alias protein overrides — fifteen → twenty-three:
+        // `beef curry`, `beef stir fry`, `cheese quesadilla`, `chicken burger`, `chicken taco`,
+        // `fish taco`, `vegetable curry` and `vegetable stir fry` joined.
         #expect(Self.confidentDescriptions == [
-            "BLT", "burger", "cheeseburger", "curry", "fried rice", "grilled cheese", "oatmeal", "quesadilla",
-            "smoothie", "stir fry", "tomato soup", "tuna melt", "tuna sandwich", "vegetable fried rice"
-        ], "fourteen descriptions now bind cleanly enough to auto-commit")
+            "BLT", "beef curry", "beef stir fry", "burger", "caesar salad", "cheese quesadilla", "cheeseburger",
+            "chicken burger", "chicken taco", "curry", "fish taco", "fried rice", "grilled cheese", "oatmeal",
+            "quesadilla", "smoothie", "stir fry", "tomato soup", "tuna melt", "tuna sandwich", "vegetable curry",
+            "vegetable fried rice", "vegetable stir fry"
+        ], "twenty-three descriptions now bind cleanly enough to auto-commit: `caesar salad` joined at F1 (2026-11-29), its romaine binding FNDDS's bare \"Romaine lettuce, raw\" at 2080 where SR's \"Lettuce, cos or romaine, raw\" scored 330; eight protein-override aliases joined at F4")
     }
 
     /// The behavioural pin for fix 1.1: a description resolves `.high` if and only if every component
@@ -503,7 +612,8 @@ struct DishTemplateBindAuditTests {
     /// over-claimed fix 1.1's effect. This replays the PRE-fix path (hardcoded `.high` → merge → gate)
     /// for every safely buildable audited description and pins the split. `ramen` joined the
     /// comparison with the ingredient-search round's F1(a), once its `GRM`-served pork belly converted
-    /// (16 → 17 newly reviewed; it binds below `confidentBindScore`, so it reviews).
+    /// (16 → 17 newly reviewed; it binds below `confidentBindScore`, so it reviews). F1 (2026-11-29)
+    /// took `caesar salad` back out: every one of its components binds confidently now (17 → 16).
     @MainActor
     @Test func preFixReviewRoutingIsAttributedCorrectly() throws {
         let catalog = FoodCatalog.bundled()
@@ -525,8 +635,12 @@ struct DishTemplateBindAuditTests {
         }
         #expect(alreadyReviewed.isEmpty,
                 "no safely buildable description was already caught by the old calorie gate: \(alreadyReviewed.sorted())")
-        #expect(newlyReviewed.count == 17, "newly routed to review by the calibrated bind floor: \(newlyReviewed.sorted())")
-        #expect(Self.confidentDescriptions.count == 14)
+        // 17 → 16 and 14 → 15 at F1 (food search review 2026-11-29): `caesar salad` binds confidently now.
+        // F4 (food search review 2026-11-29): per-alias protein overrides — 16 → 23 and 15 → 23. Seven
+        // of the fifteen new descriptions keep a weak bind of their base template (the three burritos,
+        // `chicken pho`, `chicken ramen`, the two shawarmas) and none comes near the calorie gate.
+        #expect(newlyReviewed.count == 23, "newly routed to review by the calibrated bind floor: \(newlyReviewed.sorted())")
+        #expect(Self.confidentDescriptions.count == 23)
         #expect(Self.fallThroughDescriptions.count == 0)
     }
 
@@ -607,6 +721,72 @@ struct DishTemplateBindAuditTests {
                      "\(description) has no catalog row of its own — the generic bind is the honest answer")
             #expect(resolved.confidence == .high)
         }
+    }
+
+    /// F4 (food search review 2026-11-29): per-alias protein overrides, seen through `resolve`.
+    ///
+    /// A plain alias resolves to its template's base components, so an alias that names a different
+    /// protein logged the base one: "chicken burger" a beef patty, "beef burrito" grilled chicken,
+    /// "fish taco" ground beef. Each such alias now replaces the base list with its own. This walks
+    /// every one and checks the meal holds the named protein's row and not the base template's.
+    ///
+    /// The plural needs no alias of its own. The lexicon matches the longest key the typed text
+    /// CONTAINS, so "fish tacos" reaches the "fish taco" override (nine letters, against five for
+    /// "tacos") and keeps the plural's count of two.
+    @Test func aliasThatNamesAProteinNoLongerLogsTheBaseProtein() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
+        let beefPatty = "Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled"
+        let beefLoaf = "Beef, ground, 93% lean meat / 7% fat, loaf, cooked, baked"
+        let grilledChicken = "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled"
+        let roastChicken = "Chicken, broilers or fryers, breast, meat only, cooked, roasted"
+        let chickenThigh = "Chicken, broilers or fryers, thigh, meat only, cooked, roasted"
+        let mixedVegetables = "Vegetables, mixed, frozen, cooked, boiled, drained, with salt"
+        let cod = "Fish, cod, Atlantic, cooked, dry heat"
+        let cases: [(description: String, named: String, base: String)] = [
+            ("chicken burger", "Chicken patty, breaded", beefPatty),
+            ("beef burrito", "Beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned", grilledChicken),
+            ("steak burrito", "Beef, steak, NFS", grilledChicken),
+            ("pork burrito", "Pork, carnitas", grilledChicken),
+            ("chicken taco", grilledChicken, beefLoaf),
+            ("chicken tacos", grilledChicken, beefLoaf),
+            ("fish taco", cod, beefLoaf),
+            ("fish tacos", cod, beefLoaf),
+            ("beef stir fry", "Beef, steak, NFS", roastChicken),
+            ("vegetable stir fry", mixedVegetables, roastChicken),
+            ("chicken pho", "Chicken, broilers or fryers, breast, meat only, cooked, stewed", "Beef, round, top round, boneless, choice, raw"),
+            ("chicken ramen", roastChicken, "Fully Cooked Pork Belly"),
+            ("beef shawarma", "Beef, roast", chickenThigh),
+            ("lamb shawarma", "Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/4\" fat, choice, cooked, roasted", chickenThigh),
+            ("beef curry", "Beef, chuck for stew, separable lean and fat, all grades, cooked, braised", roastChicken),
+            ("vegetable curry", mixedVegetables, roastChicken)
+        ]
+        for testCase in cases {
+            let resolved = try #require(
+                DishTemplateLexicon.resolve(description: testCase.description, mealType: nil, catalog: catalog),
+                "\(testCase.description) must still resolve through the template tier"
+            )
+            let names = resolved.meals.first?.componentSnapshots.map(\.name) ?? []
+            #expect(names.contains(testCase.named), "\(testCase.description) holds its own protein: \(names)")
+            #expect(names.contains(testCase.base) == false, "\(testCase.description) no longer logs the base protein: \(names)")
+        }
+
+        // A cheese quesadilla is tortilla and cheese: the base template's chicken is gone, not swapped.
+        let cheese = try #require(DishTemplateLexicon.resolve(description: "cheese quesadilla", mealType: nil, catalog: catalog))
+        #expect(cheese.meals.first?.componentSnapshots.map(\.name) == [
+            "Tortillas, ready-to-bake or -fry, flour, refrigerated", "Cheese, cheddar"
+        ])
+        // Chicken pho takes chicken broth with its chicken.
+        let pho = try #require(DishTemplateLexicon.resolve(description: "chicken pho", mealType: nil, catalog: catalog))
+        let phoNames = pho.meals.first?.componentSnapshots.map(\.name) ?? []
+        #expect(phoNames.contains("Soup, chicken broth, ready-to-serve"))
+        #expect(phoNames.contains("Soup, beef broth or bouillon canned, ready-to-serve") == false)
+        // The plural keeps its count: two tacos, one for the singular that names the unit.
+        #expect(DishTemplateLexicon.matchWithCount("fish tacos").1 == 2)
+        #expect(DishTemplateLexicon.matchWithCount("fish taco").1 == 1)
+        // The aliases that name the base protein are untouched.
+        let beefTaco = try #require(DishTemplateLexicon.resolve(description: "beef taco", mealType: nil, catalog: catalog))
+        #expect(beefTaco.meals.first?.componentSnapshots.map(\.name).contains(beefLoaf) == true)
     }
 
     /// A dropped component is still never silent — that MECHANISM (fix 1.2) is unchanged by fix 1.3,
@@ -774,12 +954,15 @@ struct DishTemplateBindAuditTests {
     /// "1 serving" of a unit it could not read, so the keyword fallback answered. "N servings" is now
     /// answered before the serving unit is read — one serving of a row that declares its serving as one
     /// hamburger is exactly source-backed — so the plan builds, derived-`.low` and reviewed. What
-    /// returns with it is the relevance defect this suite's header already names: *Potato, french
-    /// fries, with chili* is a confident-but-wrong-VARIETY bind for "fries", which needs a ranking fix
-    /// (§26 fix 1.7 option (b), or a `formSpecificityBias` that knows "with chili" is an extraneous
-    /// qualifier), not a unit one. Pinned as it stands so that fix flips it deliberately.
+    /// returned with it was the relevance defect this suite's header already names: *Potato, french
+    /// fries, with chili* was a confident-but-wrong-VARIETY bind for "fries", which needed a ranking
+    /// fix, not a unit one. F1 (food search review 2026-11-29) is that fix and flipped the pin
+    /// deliberately: "fries" binds the hand-picked *Potato, french fries, NFS* and "burger" the bare
+    /// *Hamburger, NFS* (it was Burger King's). The plan reviewed until the fix round's F2
+    /// (2026-11-30, the owner's call): both binds are the plain food for what was typed, the burger
+    /// is one of USDA's own servings and the fries its one cup, so it logs.
     @MainActor
-    @Test func planTierRoutesBurgerAndFriesToReviewWithoutUnsafeConversion() async throws {
+    @Test func planTierLogsBurgerAndFriesFromPlainRows() async throws {
         let store = makeTestStore(foodCatalog: FoodCatalog.bundled())
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
@@ -787,12 +970,12 @@ struct DishTemplateBindAuditTests {
                      "the template tier still declines this description by design")
 
         let resolved = await store.resolveMeals(from: "burger and fries")
-        #expect(resolved.confidence == .low, "an unconvertible plan must not claim high confidence")
-        #expect(resolved.needsReview)
+        #expect(resolved.confidence == .high, "two plain foods at one stated serving each")
+        #expect(!resolved.needsReview)
         #expect(resolved.isFallback == false, "the plan tier answers now that 1 serving of the burger converts")
         let components = resolved.meals.first?.componentSnapshots ?? []
-        #expect(components.map(\.name) == ["Hamburger (Burger King)", "Potato, french fries, with chili"],
-                "the wrong-variety fries bind is back, at review — the relevance fix will flip this")
+        #expect(components.map(\.name) == ["Hamburger, NFS", "Potato, french fries, NFS"],
+                "the generic burger and plain fries")
         #expect(components.map(\.unit) == ["serving", "cup"])
     }
 
@@ -802,10 +985,11 @@ struct DishTemplateBindAuditTests {
     /// The scorer's prefix and substring bonuses cannot tell "apple" from "APPLEBEE'S": *APPLEBEE'S,
     /// chili* scores 749 for `apple`, past `confidentBindScore`. Before the round's F6 retype the pool's
     /// generic tier led with the misfiled *Apple & Cheese Tray*; with it retyped `branded`, the
-    /// dish-demoted pool binds the chili, and quick-log "apple" (AI off) auto-committed a cup of it at
-    /// `.high`. The bind itself is a RANKING defect this pin leaves standing (the real apples score
-    /// below the brand on length) — what it pins is that the stamp now says so: the name must state
-    /// the typed word whole, or its plural, for `.high`.
+    /// dish-demoted pool bound the chili, and quick-log "apple" (AI off) auto-committed a cup of it at
+    /// `.high`. The stamp rule stands and is pinned on the unit level below: the name must state the
+    /// typed word whole, or its plural, for `.high`. The bind itself was a RANKING defect, closed by F1
+    /// (food search review 2026-11-29): quick-log "apple" now binds FNDDS's bare *Apple, raw*, a name
+    /// that states the word, and commits one apple.
     @MainActor
     @Test func planTierReviewsAWordTheNameOnlyCarriesInsideAnother() async throws {
         #expect(FoodItemSearch.nameStatesQueryAsWords("APPLEBEE'S, chili", query: "Apple") == false)
@@ -833,9 +1017,10 @@ struct DishTemplateBindAuditTests {
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
         let resolved = await store.resolveMeals(from: "apple")
-        #expect(resolved.meals.first?.componentSnapshots.map(\.name) == ["APPLEBEE'S, chili"],
-                "the wrong bind stands — a ranking fix will flip this")
-        #expect(resolved.confidence == .low && resolved.needsReview, "and it opens the review sheet")
+        #expect(resolved.meals.first?.componentSnapshots.map(\.name) == ["Apple, raw"],
+                "the plain-food order binds the apple, no longer APPLEBEE'S chili")
+        #expect(resolved.confidence == .high && !resolved.needsReview, "the name states the word, so it commits")
+        #expect(resolved.meals.first?.componentSnapshots.first?.unit == "each", "one apple, not a cup")
     }
 
     /// Fix round 1 of the ingredient-search round (u2-C-U2-1, u2-L-M3): a GUESSED amount must be one
@@ -858,7 +1043,9 @@ struct DishTemplateBindAuditTests {
         #expect(try shipped(173_944).guessedUnitIsOneServing(.each), "Banana: one medium, 118 g")
         #expect(try shipped(168_409).guessedUnitIsOneServing(.each), "Cucumber: one, 301 g")
         #expect(try shipped(170_727).guessedUnitIsOneServing(.each), "Whopper: a stated item, 291 g")
-        #expect(try shipped(169_640).guessedUnitIsOneServing(.gram), "grams are the food's own serving")
+        #expect(try shipped(168_878).guessedUnitIsOneServing(.gram), "Rice, cooked: 100 g is a plain serving")
+        #expect(try shipped(169_640).guessedUnitIsOneServing(.gram) == false,
+                "Honey: 304 kcal per 100 g, too dense for a guessed 100 g (food search review 2026-11-29, F8)")
 
         let honey = FoodItem(name: "Honey", servingSize: 100, servingUnit: "g", macros: Macros(protein: 0, carbs: 82, fat: 0),
                              micronutrients: Micronutrients(), category: "Sweets", source: .usda, dataType: .srLegacy, tags: [],
@@ -876,10 +1063,12 @@ struct DishTemplateBindAuditTests {
         let store = makeTestStore(foodCatalog: FoodCatalog.bundled())
         try #require(store.settings.aiStatus == AIStatus.off, "the deterministic tiers must be the rungs under test")
         try #require(store.foodCatalog.bundledCount == Self.shippedRowCount, "shipped catalog must be loaded")
-        for word in ["honey", "salt", "vegetable oil"] {
+        // A dense food's guessed cup is read as a spoonful (food search review 2026-11-29, F8): a cup of
+        // honey is 1,031 kcal and of oil 1,927. Salt has no calories to run past the cap and keeps its cup.
+        for (word, unit) in [("honey", "tbsp"), ("salt", "cup"), ("vegetable oil", "tbsp")] {
             let resolved = await store.resolveMeals(from: word)
             let component = resolved.meals.first?.componentSnapshots.first
-            #expect(component?.unit == "cup", "\(word): the cup bind stands (\(component?.name ?? "none"))")
+            #expect(component?.unit == unit, "\(word): the guessed amount (\(component?.name ?? "none"))")
             #expect(resolved.confidence == .low && resolved.needsReview, "\(word): a guessed cup opens the review sheet")
         }
         let banana = await store.resolveMeals(from: "banana")
@@ -913,9 +1102,11 @@ struct DishTemplateBindAuditTests {
         #expect(tester.unmatchedItems == ["costco"], "verbatim as typed (review finding F3) — not sentence-cased")
         #expect(tester.needsReview == true)
         #expect(tester.meals.first?.componentSnapshots.count == 1, "the portion-bearing row preempts decomposition")
-        #expect(tester.meals.first?.componentSnapshots.first?.name == "PIZZA HUT 12\" Cheese Pizza, Pan Crust")
+        // Fix round F2 (2026-11-30): the generic restaurant cheese pizza by its default piece; it was
+        // PIZZA HUT's pan pizza, the first slice-stating row the probe's old walk reached.
+        #expect(tester.meals.first?.componentSnapshots.first?.name == "Pizza, cheese, from restaurant or fast food, NS as to type of crust")
         #expect(tester.meals.first?.componentSnapshots.first?.quantity == 1)
-        #expect(tester.meals.first?.componentSnapshots.first?.unit == RecipeUnit.slice.rawValue)
+        #expect(tester.meals.first?.componentSnapshots.first?.unit == RecipeUnit.piece.rawValue)
         #expect(tester.meals.first?.confidence == MealConfidence.roughEstimate.token,
                 "review finding F6: the MEAL's own persisted stamp must also reflect the brand flag")
 
@@ -1229,15 +1420,21 @@ struct DishTemplateBindAuditTests {
         /// `gramsPerUnit` for the template's BASE components, in file order.
         let componentGrams: [Double]
         /// `gramsPerUnit` for every `aliasOverrides` component, flattened across all overrides, in
-        /// file order — empty for the 27 templates with no override. A second adversarial-review pass
+        /// file order — empty for the templates with no override. A second adversarial-review pass
         /// found THIS axis unpinned too: mutating `cheeseburger`'s override cheese 21 → 210 g moved
         /// nothing, because the shape table only ever looked at base components. Two non-empty cases
-        /// exist today: `burger`'s `cheeseburger` override (`[21]`, additive — cheese ON TOP of the
+        /// existed then: `burger`'s `cheeseburger` override (`[21]`, additive — cheese ON TOP of the
         /// four base components) and `fried rice`'s `vegetable fried rice` override (`[166]`,
         /// REPLACING the base component entirely — see `DishTemplateAliasOverride.replacesBaseComponents`
         /// in `DishTemplateLexicon.swift`). This field does not distinguish additive from replacing —
         /// that is `resolvedComponents`' job at resolve time — it only pins the raw gram values so
         /// either kind of mutation is visible here.
+        ///
+        /// F4 (food search review 2026-11-29): per-alias protein overrides. Ten templates carry
+        /// overrides now, nineteen have none, and the fifteen new ones each restate the WHOLE component
+        /// list (they replace the base), so their grams repeat the base template's with the protein
+        /// swapped: `burger`'s `[21, 113, 50, 15, 30]` is the cheeseburger's cheese followed by the
+        /// chicken burger's four components.
         let overrideGrams: [Double]
 
         init(_ name: String, _ unit: String, _ defaultCount: Double, _ componentGrams: [Double], _ overrideGrams: [Double] = []) {
@@ -1263,23 +1460,28 @@ struct DishTemplateBindAuditTests {
         DishTemplateShapePin("tuna sandwich", "sandwich", 1, [50, 85, 20]),
         DishTemplateShapePin("tuna melt", "sandwich", 1, [50, 85, 28, 15]),
         DishTemplateShapePin("BLT", "sandwich", 1, [50, 24, 15, 40, 15]),
-        DishTemplateShapePin("burger", "burger", 1, [113, 50, 15, 30], [21]),
-        DishTemplateShapePin("burrito", "burrito", 1, [72, 120, 100, 80, 28]),
+        // F4 (food search review 2026-11-29): per-alias protein overrides — `overrideGrams` grew on
+        // burger, burrito, taco, quesadilla, stir fry, pho, ramen, shawarma and curry. Each override
+        // restates the base grams (the protein keeps the base protein's weight); `cheese quesadilla`
+        // drops the chicken and the two vegetable aliases carry 150 g of mixed vegetables in its place.
+        DishTemplateShapePin("burger", "burger", 1, [113, 50, 15, 30], [21, 113, 50, 15, 30]), // cheeseburger, chicken burger
+        DishTemplateShapePin("burrito", "burrito", 1, [72, 120, 100, 80, 28],
+                             [72, 120, 100, 80, 28, 72, 120, 100, 80, 28, 72, 120, 100, 80, 28]), // beef, steak, pork
         DishTemplateShapePin("burrito bowl", "bowl", 1, [150, 150, 90, 28]),
-        DishTemplateShapePin("taco", "taco", 2, [60, 26, 14, 10]),
-        DishTemplateShapePin("quesadilla", "quesadilla", 1, [60, 60, 80]),
-        DishTemplateShapePin("stir fry", "serving", 1, [150, 100, 150]),
+        DishTemplateShapePin("taco", "taco", 2, [60, 26, 14, 10], [60, 26, 14, 10, 60, 26, 14, 10]), // chicken, fish
+        DishTemplateShapePin("quesadilla", "quesadilla", 1, [60, 60, 80], [60, 60]), // cheese
+        DishTemplateShapePin("stir fry", "serving", 1, [150, 100, 150], [150, 100, 150, 150, 100, 150]), // beef, vegetable
         DishTemplateShapePin("fried rice", "serving", 1, [198], [166]),
         DishTemplateShapePin("pad thai", "serving", 1, [180, 50, 80, 20]),
         DishTemplateShapePin("bibimbap", "bowl", 1, [150, 80, 50, 50]),
-        DishTemplateShapePin("pho", "bowl", 1, [150, 100, 300]),
-        DishTemplateShapePin("ramen", "bowl", 1, [200, 80, 50, 300]),
+        DishTemplateShapePin("pho", "bowl", 1, [150, 100, 300], [150, 100, 300]), // chicken
+        DishTemplateShapePin("ramen", "bowl", 1, [200, 80, 50, 300], [200, 80, 50, 300]), // chicken
         DishTemplateShapePin("avocado toast", "slice", 1, [40, 75]),
         DishTemplateShapePin("spaghetti bolognese", "serving", 1, [200, 120, 80]),
         DishTemplateShapePin("caesar salad", "serving", 1, [100, 100, 30, 15]),
         DishTemplateShapePin("pizza", "slice", 2, [60, 40, 30]),
-        DishTemplateShapePin("shawarma", "wrap", 1, [150, 65, 40]),
-        DishTemplateShapePin("curry", "serving", 1, [150, 120, 150]),
+        DishTemplateShapePin("shawarma", "wrap", 1, [150, 65, 40], [150, 65, 40, 150, 65, 40]), // beef, lamb (F4)
+        DishTemplateShapePin("curry", "serving", 1, [150, 120, 150], [150, 120, 150, 150, 120, 150]), // beef, vegetable (F4)
         DishTemplateShapePin("tomato soup", "bowl", 1, [244]),
         DishTemplateShapePin("chicken noodle soup", "bowl", 1, [60, 80, 200]),
         DishTemplateShapePin("oatmeal", "bowl", 1, [234]),

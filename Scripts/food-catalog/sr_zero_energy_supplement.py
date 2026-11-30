@@ -13,9 +13,10 @@ What it restores, by rule rather than by hand-picking:
   * whose raw protein (1003), carbohydrate (1005) and fat (1004) are all 0 — the build's drop rule;
     the script refuses to run if those two sets are not identical, AND
   * whose raw energy (1008) is 0. The six distilled spirits (231-295 kcal/100 g, all from alcohol)
-    are left out on purpose: Fernlet's nutrition model has no alcohol term, so a 0/0/0 row would
-    show 0 kcal for vodka. That leaves 26 foods: salt, baking soda, waters, teas, club soda, a
-    calorie-free sports drink and one seasoning mix.
+    are not zero-energy foods and are left out of THIS file: `alcohol_figures.py` restores them with
+    their alcohol grams (2026-11-30, when Fernlet's `Macros` gained its alcohol term; before that a
+    0/0/0 row would have shown 0 kcal for vodka). That leaves 26 foods: salt, baking soda, waters,
+    teas, club soda, a calorie-free sports drink and one seasoning mix.
 
 Rows are written in the compact schema the committed USDAFoodItems.json uses and decoded by
 `FoodDataCatalog.foodItems(from:)`, so ids (00000000-0000-5000-8000-<fdcId>), brand provenance
