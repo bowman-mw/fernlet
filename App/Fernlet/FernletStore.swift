@@ -3036,7 +3036,7 @@ final class FernletStore {
         }
         let totals = MealBuilder.totals(for: componentSnapshots)
         return (
-            Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat),
+            totals.macros.macros,
             totals.micronutrients,
             componentSnapshots
         )

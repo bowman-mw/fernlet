@@ -1411,9 +1411,7 @@ struct DayDetailView: View {
 
     private var dayMacros: MacroTotals {
         day.meals.reduce(into: MacroTotals()) { totals, meal in
-            totals.protein += meal.macros.protein
-            totals.carbs += meal.macros.carbs
-            totals.fat += meal.macros.fat
+            totals.add(meal.macros)
         }
     }
 

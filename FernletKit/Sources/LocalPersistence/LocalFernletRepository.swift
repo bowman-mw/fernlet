@@ -787,10 +787,6 @@ extension MacroTotals {
     public init(meals: [Meal]) {
         assert(meals.count <= FernletLimits.maxMealsPerDay, "too many meals")
         let limited = meals.prefix(FernletLimits.maxMealsPerDay)
-        self.init(
-            protein: limited.reduce(0) { $0 + $1.macros.protein },
-            carbs: limited.reduce(0) { $0 + $1.macros.carbs },
-            fat: limited.reduce(0) { $0 + $1.macros.fat }
-        )
+        self.init(limited.reduce(Macros.zero) { $0.adding($1.macros) })
     }
 }

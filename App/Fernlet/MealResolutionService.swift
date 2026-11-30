@@ -690,11 +690,7 @@ final class MealResolutionService {
         guard resolution.meals.count > 1 else { return resolution }
         let parts = resolution.meals
         let components = parts.flatMap { $0.componentSnapshots }
-        let macros = parts.reduce(Macros(protein: 0, carbs: 0, fat: 0)) { sum, meal in
-            Macros(protein: sum.protein + meal.macros.protein,
-                   carbs: sum.carbs + meal.macros.carbs,
-                   fat: sum.fat + meal.macros.fat)
-        }
+        let macros = parts.reduce(Macros.zero) { $0.adding($1.macros) }
         var micronutrients = Micronutrients()
         for meal in parts { micronutrients.add(meal.micronutrientSnapshot) }
         // Name from the food components when we have them (accurate), else from the raw description.

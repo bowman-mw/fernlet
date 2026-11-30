@@ -72,19 +72,16 @@ public nonisolated enum RecipeFood {
         }
         guard !recipe.ingredients.isEmpty else { return nil }
         let byID = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var protein = 0, carbs = 0, fat = 0
+        var total = Macros.zero
         var micronutrients = Micronutrients()
         for line in recipe.ingredients {
             guard let food = byID[line.foodItemId], let conversion = line.servingConversion(using: food) else {
                 return nil
             }
-            let macros = conversion.scaledMacros(for: food)
-            protein = Macros.clampedInt(Double(protein) + Double(macros.protein))
-            carbs = Macros.clampedInt(Double(carbs) + Double(macros.carbs))
-            fat = Macros.clampedInt(Double(fat) + Double(macros.fat))
+            total = total.adding(conversion.scaledMacros(for: food))
             micronutrients.add(conversion.scaledMicronutrients(for: food))
         }
-        return (Macros(protein: protein, carbs: carbs, fat: fat), micronutrients)
+        return (total, micronutrients)
     }
 
     /// Why ``make(for:foodItems:)`` returns nil for `recipe`, or nil when it does not: what a recipe

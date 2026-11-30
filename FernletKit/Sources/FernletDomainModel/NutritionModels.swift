@@ -735,7 +735,23 @@ public nonisolated struct MealResolution {
     }
 }
 
-/// Protein/carb/fat grams; `calories` derives via the 4/4/9 kcal-per-gram rule.
+/// Protein/carb/fat grams, plus the alcohol grams a drink carries; `calories` derives via the
+/// 4/4/9 kcal-per-gram rule and 7 kcal per gram of alcohol.
+///
+/// ``alcohol`` is the fourth energy-bearing number (the owner's decision, 2026-11-30): calories used to
+/// count protein, carbohydrate and fat alone, so table wine showed 12 kcal per 100 g where USDA
+/// publishes 83 and vodka showed 0. It is carried so ``calories`` is right, and is never shown as a
+/// line of its own, has no target and is never spoken about. Only bundled catalog drinks set it today
+/// (`BundledAlcohol` in FoodCatalog); a typed, scanned or imported food has none.
+///
+/// Anything that builds one `Macros` out of another must carry ``alcohol`` across: use
+/// ``scaled(by:)``, ``adding(_:)``, ``dividedPerServing(by:)`` or ``replacingGrams(protein:carbs:fat:)``
+/// rather than rebuilding from the three gram fields, which silently drops it.
+///
+/// **Storage.** ``alcohol`` is an additive optional key, written only when it is not zero: every
+/// value without alcohol encodes byte for byte as it did before the field existed, and a build that
+/// predates it reads the three grams it always read (re-saving there drops the key, which falls back
+/// to the old 4/4/9 figure and corrupts nothing).
 ///
 /// ``goodProteinThreshold`` is the single source of truth for the per-serving protein level that
 /// rates a meal `.good` rather than `.ok` (WI-Q) — referenced by MealBuilder, the correction and
@@ -744,22 +760,57 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
     public var protein: Int
     public var carbs: Int
     public var fat: Int
+    /// Grams of alcohol (ethanol); 0 for everything that is not an alcoholic drink or made with one.
+    public var alcohol: Int
+
+    /// Kilocalories per gram of alcohol: the general factor (USDA and Health Canada publish 6.93 to
+    /// 7.07 by drink; measured 2026-11-30, 4/4/9 plus 7 per gram lands within 1 % of the published
+    /// energy at the median of the bundled drinks).
+    public static let kcalPerGramAlcohol = 7
+
+    /// Persisted keys. Frozen tokens: every build reads the first three; `alcohol` is read by every
+    /// build that counts it.
+    private enum CodingKeys: String, CodingKey {
+        case protein, carbs, fat, alcohol
+    }
 
     /// Per-serving protein (grams) at or above which a meal is rated `.good` rather than `.ok`. The
     /// single source of truth for this threshold — referenced by MealBuilder, the facade's meal
     /// correction/review paths, DiaryStore, and FoodView (WI-Q, Docs/Security-Hardening-Plan-2026-06-27.md).
     public static let goodProteinThreshold = 25
 
-    public init(protein: Int, carbs: Int, fat: Int) {
+    public init(protein: Int, carbs: Int, fat: Int, alcohol: Int = 0) {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = max(alcohol, 0)
     }
 
-    /// Derived kilocalories via the 4/4/9 kcal-per-gram rule. The single source of the formula —
-    /// `Meal.calories`, `FoodItem.calories`, `MacroTotals.calories`, and the app-target call sites
-    /// all route through here.
-    public var calories: Int { protein * 4 + carbs * 4 + fat * 9 }
+    /// Reads the three grams as every build has, and ``alcohol`` when it is there (absent means 0; a
+    /// negative value from foreign bytes counts as 0, so it can never subtract calories).
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        protein = try container.decode(Int.self, forKey: .protein)
+        carbs = try container.decode(Int.self, forKey: .carbs)
+        fat = try container.decode(Int.self, forKey: .fat)
+        alcohol = max(try container.decodeIfPresent(Int.self, forKey: .alcohol) ?? 0, 0)
+    }
+
+    /// Writes the three grams, and ``alcohol`` only when it is not zero (see the type's "Storage").
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(protein, forKey: .protein)
+        try container.encode(carbs, forKey: .carbs)
+        try container.encode(fat, forKey: .fat)
+        if alcohol != 0 { try container.encode(alcohol, forKey: .alcohol) }
+    }
+
+    /// Derived kilocalories: 4 per gram of protein and of carbohydrate, 9 per gram of fat, and
+    /// ``kcalPerGramAlcohol`` per gram of alcohol. The single source of the formula for what was
+    /// eaten — `Meal.calories`, `FoodItem.calories`, `MacroTotals.calories`, and the app-target call
+    /// sites all route through here. (Targets and the label check keep their own three-term
+    /// arithmetic: a target has no alcohol, and a label states none.)
+    public var calories: Int { protein * 4 + carbs * 4 + fat * 9 + alcohol * Self.kcalPerGramAlcohol }
 }
 
 /// The 23 tracked optional micronutrient amounts for a food or meal.
@@ -1516,19 +1567,20 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
         return precise.scaledToTenths(by: scale)
     }
 
-    /// ``preciseMacros`` when it still rounds to ``macros``; a stale value (``macros`` edited on its
-    /// own) is ignored rather than trusted.
+    /// ``preciseMacros`` when it still rounds to ``macros``' three grams; a stale value (``macros``
+    /// edited on its own) is ignored rather than trusted. The returned value carries ``macros``'
+    /// alcohol, which the stored side channel never holds (``PreciseMacros/alcohol``).
     private var agreeingPreciseMacros: PreciseMacros? {
-        guard let preciseMacros, preciseMacros.rounded == macros else { return nil }
-        return preciseMacros
+        guard let preciseMacros, preciseMacros.rounded.hasSameGrams(as: macros) else { return nil }
+        return preciseMacros.carrying(alcohol: Double(macros.alcohol))
     }
 
     /// The side-channel acceptance rule, shared by the initializer and the decoder so a value one
     /// stores is always a value the other keeps: valid, fractional at tenths, and in agreement with
     /// `macros`. The kept value is the tenths one.
     private static func acceptedPreciseMacros(_ candidate: PreciseMacros?, for macros: Macros) -> PreciseMacros? {
-        guard let tenths = fractionalTenths(candidate), tenths.rounded == macros else { return nil }
-        return tenths
+        guard let tenths = fractionalTenths(candidate), tenths.rounded.hasSameGrams(as: macros) else { return nil }
+        return tenths.carrying(alcohol: 0)
     }
 
     /// `candidate` rounded to tenths of a gram, when it is valid as given (a raw decode is checked
@@ -1614,7 +1666,10 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
         self.servingUnit = servingUnit
         // Fractional grams win: `macros` is derived from their tenths, so the two can never disagree.
         // A whole-gram (at tenths) or invalid `preciseMacros` is dropped and `macros` is taken as given.
-        let wholeGrams = Self.fractionalTenths(preciseMacros)?.rounded ?? macros
+        // The fractional grams speak for protein, carbohydrate and fat only; alcohol stays as given.
+        let wholeGrams = Self.fractionalTenths(preciseMacros).map {
+            macros.replacingGrams(protein: $0.rounded.protein, carbs: $0.rounded.carbs, fat: $0.rounded.fat)
+        } ?? macros
         self.macros = wholeGrams
         self.preciseMacros = Self.acceptedPreciseMacros(preciseMacros, for: wholeGrams)
         self.micronutrients = micronutrients
@@ -3298,8 +3353,51 @@ extension Macros {
         return Macros(
             protein: Macros.clampedInt(Double(protein) * safeScale),
             carbs: Macros.clampedInt(Double(carbs) * safeScale),
-            fat: Macros.clampedInt(Double(fat) * safeScale)
+            fat: Macros.clampedInt(Double(fat) * safeScale),
+            alcohol: Macros.clampedInt(Double(alcohol) * safeScale)
         )
+    }
+
+    /// No grams of anything.
+    public static let zero = Macros(protein: 0, carbs: 0, fat: 0)
+
+    /// The field-by-field sum of these grams and `other`'s, ``alcohol`` included, each clamped like
+    /// ``scaled(by:)`` so a sum of stored values can never trap.
+    public func adding(_ other: Macros) -> Macros {
+        Macros(
+            protein: Macros.clampedInt(Double(protein) + Double(other.protein)),
+            carbs: Macros.clampedInt(Double(carbs) + Double(other.carbs)),
+            fat: Macros.clampedInt(Double(fat) + Double(other.fat)),
+            alcohol: Macros.clampedInt(Double(alcohol) + Double(other.alcohol))
+        )
+    }
+
+    /// One serving's share of a whole batch: every field, ``alcohol`` included, divided by `servings`
+    /// and rounded to the whole gram. Fewer than one serving counts as one.
+    public func dividedPerServing(by servings: Double) -> Macros {
+        guard servings.isFinite else { return self }
+        let divisor = max(servings, 1)
+        // A true division, as every per-serving figure has always been computed (multiplying by a
+        // reciprocal can land the other side of a half).
+        return Macros(
+            protein: Macros.clampedInt(Double(protein) / divisor),
+            carbs: Macros.clampedInt(Double(carbs) / divisor),
+            fat: Macros.clampedInt(Double(fat) / divisor),
+            alcohol: Macros.clampedInt(Double(alcohol) / divisor)
+        )
+    }
+
+    /// These macros with the three gram fields replaced and ``alcohol`` kept: what an editor that
+    /// shows protein, carbohydrate and fat writes back, so retyping a wine's carbs never drops the
+    /// calories its alcohol carries.
+    public func replacingGrams(protein: Int, carbs: Int, fat: Int) -> Macros {
+        Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol)
+    }
+
+    /// True when the three gram fields equal `other`'s, whatever either carries as ``alcohol``: the
+    /// comparison an editor that shows only those three makes to tell whether its fields were changed.
+    public func hasSameGrams(as other: Macros) -> Bool {
+        protein == other.protein && carbs == other.carbs && fat == other.fat
     }
 
     /// A total-conversion from `Double` to `Int`: non-finite becomes 0 and the magnitude is clamped
@@ -3603,22 +3701,45 @@ public nonisolated enum MealSource: String, Codable {
     case manual
 }
 
-/// A running protein/carb/fat accumulator with derived 4/4/9 calories.
+/// A running protein/carb/fat accumulator, with the alcohol grams that ride beside them, and
+/// calories derived as ``Macros/calories`` derives them.
 ///
 /// The transient sum type for day and recipe totals — unlike ``Macros`` it is not `Codable` and is
-/// never persisted.
+/// never persisted. Sum with ``add(_:)`` and convert with ``init(_:)`` / ``macros`` so ``alcohol``
+/// is carried; a total rebuilt from the three gram fields alone loses it.
 public nonisolated struct MacroTotals: Equatable {
     public var protein = 0
     public var carbs = 0
     public var fat = 0
+    /// Grams of alcohol in the total (``Macros/alcohol``). Counted in ``calories``, never shown.
+    public var alcohol = 0
 
-    public init(protein: Int = 0, carbs: Int = 0, fat: Int = 0) {
+    public init(protein: Int = 0, carbs: Int = 0, fat: Int = 0, alcohol: Int = 0) {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = max(alcohol, 0)
     }
 
-    public var calories: Int { Macros(protein: protein, carbs: carbs, fat: fat).calories }
+    /// The total holding exactly `macros`.
+    public init(_ macros: Macros) {
+        self.init(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: macros.alcohol)
+    }
+
+    /// This total as ``Macros``.
+    public var macros: Macros { Macros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol) }
+
+    /// Adds `macros` field by field, ``alcohol`` included.
+    public mutating func add(_ macros: Macros) {
+        self = MacroTotals(self.macros.adding(macros))
+    }
+
+    /// One serving's share of this total (``Macros/dividedPerServing(by:)``).
+    public func dividedPerServing(by servings: Double) -> MacroTotals {
+        MacroTotals(macros.dividedPerServing(by: servings))
+    }
+
+    public var calories: Int { macros.calories }
 }
 
 /// The day's computed nutrition plan: calorie/macro/fiber targets plus sodium and saturated-fat

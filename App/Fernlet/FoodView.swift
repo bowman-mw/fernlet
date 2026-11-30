@@ -433,10 +433,7 @@ struct FoodView: View {
     /// A manual recipe's per-serving macros: the resolved totals over its yield.
     private func recipePerServing(_ recipe: RecipeDefinition) -> Macros {
         let totals = store.macroTotals(for: recipe)
-        let divisor = Double(max(recipe.servings, 1))
-        return Macros(protein: Int((Double(totals.protein) / divisor).rounded()),
-                      carbs: Int((Double(totals.carbs) / divisor).rounded()),
-                      fat: Int((Double(totals.fat) / divisor).rounded()))
+        return totals.dividedPerServing(by: Double(recipe.servings)).macros
     }
 
     #if canImport(UIKit)
@@ -1256,7 +1253,7 @@ struct SavedRecipeNotesSheet: View {
             FernletCard {
                 VStack(alignment: .leading, spacing: 8) {
                     if recipe.servings > 1 { SectionLabel("Per serving") } else { SectionLabel("Macros") }
-                    RecipeMacroTags(macros: MacroTotals(protein: macros.protein, carbs: macros.carbs, fat: macros.fat))
+                    RecipeMacroTags(macros: MacroTotals(macros))
                     if recipe.servings > 1 {
                         Text("^[\(recipe.servings) serving](inflect: true)")
                             .font(FernletFramedFont.rowDetail)
@@ -2056,16 +2053,9 @@ struct RecipeSheet: View {
         let totals = rows.reduce(into: MacroTotals()) { partial, ingredient in
             guard !ingredient.trimmedName.isEmpty,
                   let macros = ingredient.resolvedMacros(foodItems: resolved) else { return }
-            partial.protein += macros.protein
-            partial.carbs += macros.carbs
-            partial.fat += macros.fat
+            partial.add(macros)
         }
-        let divisor = max(servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(servings))
     }
 
     /// F5 manual cooking-step editor: an ordered add / reorder (move up-down) / delete list plus an
@@ -4999,7 +4989,7 @@ struct MealCorrectionSheet: View {
                     mealID: meal.id,
                     name: name,
                     mealType: mealType,
-                    macros: components.isEmpty ? Macros(protein: protein, carbs: carbs, fat: fat) : componentMacros,
+                    macros: components.isEmpty ? handTypedMacros : componentMacros,
                     // nil ONLY for a meal that never had matched items (a raw-macros edit). A
                     // component-backed meal always hands its current list through — including an
                     // EMPTY one, which means "the user removed every item": mapping empty to nil
@@ -5024,9 +5014,18 @@ struct MealCorrectionSheet: View {
         }
     }
 
+    /// The typed protein, carbohydrate and fat as the meal's macros. A meal that never had matched
+    /// items keeps the alcohol it was logged with (the sheet shows three fields and must not drop the
+    /// fourth by retyping them); one whose items were all removed has none left.
+    private var handTypedMacros: Macros {
+        meal.componentSnapshots.isEmpty
+            ? meal.macros.replacingGrams(protein: protein, carbs: carbs, fat: fat)
+            : Macros(protein: protein, carbs: carbs, fat: fat)
+    }
+
     private var componentMacros: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 
     /// Whether the sheet holds unsaved edits — drives the swipe-away block and Cancel's discard
@@ -5038,7 +5037,7 @@ struct MealCorrectionSheet: View {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
             // even though the macro fields still hold the values they were seeded with at init.
             if !meal.componentSnapshots.isEmpty { return true }
-            return Macros(protein: protein, carbs: carbs, fat: fat) != meal.macros
+            return !meal.macros.hasSameGrams(as: Macros(protein: protein, carbs: carbs, fat: fat))
         }
         return components.map(\.snapshot) != meal.componentSnapshots
     }
@@ -5121,7 +5120,7 @@ private struct MealCorrectionItemsEditor: View {
     /// The total the list adds up to, through `MealBuilder.totals`: always what Save would persist.
     private var newTotal: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 
     /// "Probably not what you meant" in words beside the Replace affordance — a bad match can be
@@ -5477,7 +5476,7 @@ private struct MealComponentEditorRows: View {
 
     private var componentMacros: Macros {
         let totals = MealBuilder.totals(for: components.map(\.snapshot))
-        return Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat)
+        return totals.macros.macros
     }
 }
 
@@ -5516,22 +5515,23 @@ private nonisolated struct EditableReviewMeal: Identifiable {
         meal.name = trimmed.isEmpty ? base.name : trimmed
         meal.mealType = mealType
         if components.isEmpty {
-            let macros = Macros(protein: protein, carbs: carbs, fat: fat)
+            // A meal with no matched items keeps its alcohol through a retype of the three fields; one
+            // whose items were all removed has none left.
+            let macros = base.componentSnapshots.isEmpty
+                ? base.macros.replacingGrams(protein: protein, carbs: carbs, fat: fat)
+                : Macros(protein: protein, carbs: carbs, fat: fat)
             meal.macros = macros
             meal.macroSnapshot = macros
             meal.calorieSnapshot = macros.calories
             meal.micronutrientSnapshot = Micronutrients()
         } else {
             let snapshots = components.map(\.snapshot)
-            var totalProtein = 0, totalCarbs = 0, totalFat = 0
+            var macros = Macros.zero
             var micronutrients = Micronutrients()
             for snapshot in snapshots {
-                totalProtein += snapshot.macros.protein
-                totalCarbs += snapshot.macros.carbs
-                totalFat += snapshot.macros.fat
+                macros = macros.adding(snapshot.macros)
                 micronutrients.add(snapshot.micronutrients)
             }
-            let macros = Macros(protein: totalProtein, carbs: totalCarbs, fat: totalFat)
             meal.componentSnapshots = snapshots
             meal.macros = macros
             meal.macroSnapshot = macros
@@ -5980,11 +5980,7 @@ private struct RecipeRow: View {
 
     private var perServing: MacroTotals {
         let divisor = max(recipe.servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(divisor))
     }
 }
 
@@ -6137,7 +6133,8 @@ struct RecipeDetailView: View {
             return MacroTotals(
                 protein: webImport.macros.protein * servings,
                 carbs: webImport.macros.carbs * servings,
-                fat: webImport.macros.fat * servings
+                fat: webImport.macros.fat * servings,
+                alcohol: webImport.macros.alcohol * servings
             )
         }
         return store.macroTotals(for: recipe)
@@ -6147,18 +6144,10 @@ struct RecipeDetailView: View {
     /// resolved whole-recipe totals by servings.
     private var perServing: MacroTotals {
         if let webImport = recipe.webImport {
-            return MacroTotals(
-                protein: webImport.macros.protein,
-                carbs: webImport.macros.carbs,
-                fat: webImport.macros.fat
-            )
+            return MacroTotals(webImport.macros)
         }
         let divisor = max(recipe.servings, 1)
-        return MacroTotals(
-            protein: Int((Double(totals.protein) / Double(divisor)).rounded()),
-            carbs: Int((Double(totals.carbs) / Double(divisor)).rounded()),
-            fat: Int((Double(totals.fat) / Double(divisor)).rounded())
-        )
+        return totals.dividedPerServing(by: Double(divisor))
     }
 
     var body: some View {
@@ -7283,13 +7272,11 @@ struct RecipeBookSheet: View {
     private func perServingMacros(_ recipe: RecipeDefinition) -> MacroTotals? {
         if let macros = recipe.webImport?.macros {
             guard macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 else { return nil }
-            return MacroTotals(protein: macros.protein, carbs: macros.carbs, fat: macros.fat)
+            return MacroTotals(macros)
         }
         let totals = store.macroTotals(for: recipe)
         let divisor = Double(max(recipe.servings, 1))
-        return MacroTotals(protein: Int((Double(totals.protein) / divisor).rounded()),
-                           carbs: Int((Double(totals.carbs) / divisor).rounded()),
-                           fat: Int((Double(totals.fat) / divisor).rounded()))
+        return totals.dividedPerServing(by: divisor)
     }
 
     #if canImport(UIKit)

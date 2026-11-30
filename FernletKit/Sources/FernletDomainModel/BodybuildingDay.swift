@@ -84,9 +84,7 @@ public nonisolated struct BodybuildingDay: Equatable, Sendable, Identifiable {
         freeMeal = inputs.freeMeal
         weightKilograms = inputs.weightKilograms
         steps = day.healthContext?.activity?.steps
-        macros = Macros(protein: day.meals.reduce(0) { $0 + $1.macroSnapshot.protein },
-                        carbs: day.meals.reduce(0) { $0 + $1.macroSnapshot.carbs },
-                        fat: day.meals.reduce(0) { $0 + $1.macroSnapshot.fat })
+        macros = day.meals.reduce(Macros.zero) { $0.adding($1.macroSnapshot) }
         macroTargets = targets
         feeling = day.journals.max { $0.date < $1.date }?.tag
         careScore = inputs.careScore.map { min(max($0, 0), 100) }

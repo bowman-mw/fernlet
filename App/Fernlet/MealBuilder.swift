@@ -106,11 +106,7 @@ struct MealBuilder {
               let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: divisor, servings: servings),
               components.isEmpty == false else { return nil }
         let componentTotals = totals(for: components)
-        let perServing = Macros(
-            protein: componentTotals.macros.protein,
-            carbs: componentTotals.macros.carbs,
-            fat: componentTotals.macros.fat
-        )
+        let perServing = componentTotals.macros.macros
         return Meal(
             name: recipe.name,
             mealType: mealType,
@@ -151,8 +147,8 @@ struct MealBuilder {
                 ? (resolvedIngredients.first?.1.name ?? "Meal item")
                 : itemName.capitalized,
             mealType: mealType,
-            macros: Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat),
-            macroSnapshot: Macros(protein: totals.macros.protein, carbs: totals.macros.carbs, fat: totals.macros.fat),
+            macros: totals.macros.macros,
+            macroSnapshot: totals.macros.macros,
             micronutrientSnapshot: totals.micronutrients,
             componentSnapshots: components,
             mealSource: .manual,
@@ -236,9 +232,7 @@ struct MealBuilder {
         for components: [MealComponentSnapshot]
     ) -> (macros: MacroTotals, micronutrients: Micronutrients) {
         components.reduce(into: (macros: MacroTotals(), micronutrients: Micronutrients())) { totals, component in
-            totals.macros.protein += component.macros.protein
-            totals.macros.carbs += component.macros.carbs
-            totals.macros.fat += component.macros.fat
+            totals.macros.add(component.macros)
             totals.micronutrients.add(component.micronutrients)
         }
     }
