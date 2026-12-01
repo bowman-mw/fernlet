@@ -98,7 +98,8 @@ struct RecipePartsReviewTests {
             recognizeLines: { data in
                 guard let index = data.first.map(Int.init), slides.indices.contains(index) else { return [] }
                 return slides[index]
-            })
+            },
+            postReader: .offline())
         let photos = (0..<slides.count).map { Data([UInt8($0)]) }
         let reading = await reader.read(photos: photos, source: source ?? SharedRecipeSource(url: link))
         guard case .parts(let seed) = reading else { throw FixtureError.notParts }

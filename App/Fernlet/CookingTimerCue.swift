@@ -15,14 +15,15 @@
 
 import Foundation
 import FernletUI
+import FernletDomainModel
 
 /// The cue's rules as pure functions of the run: when the background cue fires, and which sound it
 /// carries. No clock, no store — checked in `CookingFoodStateGapsTests`.
 enum CookingTimerCuePlan {
-    /// The longest step timer a cue is filed for: the recipe editor's 240-minute ceiling, applied
-    /// again to the app-group run state (written by the app AND the intents) so an absurd window
-    /// files nothing.
-    static let maxTimerWindow: TimeInterval = 240 * 60
+    /// The longest step timer a cue is filed for: the step's own ceiling (`RecipeStep.maxDurationSeconds`,
+    /// two days since step tags), applied again to the app-group run state (written by the app AND the
+    /// intents) so an absurd window files nothing.
+    static let maxTimerWindow = TimeInterval(RecipeStep.maxDurationSeconds)
 
     /// When the background cue should fire for `run` at `now`: the running step timer's end, to the
     /// whole second, or nil when there is no live run, no timer, an inverted or non-finite window, an

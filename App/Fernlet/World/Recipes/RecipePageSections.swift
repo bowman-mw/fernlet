@@ -202,36 +202,56 @@ struct RecipePageActions: View {
 }
 
 /// The Steps card (`b3-recipe-notes`): each step's number on a small wooden square beside its words,
-/// with a quiet timer tag where the step has a duration (dropped at accessibility sizes).
+/// with the step's tags under them in a quiet line, "Bake · 50–60 min · 350°F" (owner 2026-11-30), the
+/// pixel clock before it when the step has a time. The line wraps under the words at every text size.
 struct RecipeStepRow: View {
     let number: Int
     let step: RecipeStep
     @Environment(\.fernletFramedLook) private var look
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             RecipeStepBadge(number: number)
-            Text(step.text)
-                .font(FernletFramedFont.body)
-                .foregroundStyle(look?.text ?? Color.bark)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 3)
-            Spacer(minLength: 0)
-            if let seconds = step.durationSeconds, seconds > 0, !dynamicTypeSize.isAccessibilitySize {
-                HStack(spacing: 5) {
-                    WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
-                    Text(Duration.seconds(seconds),
-                         format: .units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))
-                        .font(FernletFramedFont.tag)
-                        .foregroundStyle(look?.dim ?? Color.slate)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(step.text)
+                    .font(FernletFramedFont.body)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let tags = RecipeStepTagText.line(for: step) {
+                    RecipeStepTagLine(text: tags, showsClock: RecipeStepTagText.hasTime(step))
                 }
-                .padding(.top, 4)
             }
+            .padding(.top, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        // One element saying the step's number and words; the badge and the timer tag are decoration.
+        // One element saying the step's number, words and tags; the badge and the clock are decoration.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(number). \(step.text)")
+        .accessibilityLabel("Step \(number). \(RecipeStepTagText.spokenStep(step))")
+    }
+}
+
+/// A step's tag line as the recipe page and cooking mode draw it: the pixel clock when the step has a
+/// time, then "Bake · 50–60 min · 350°F" in the quiet tag type, dim, wrapping rather than truncating.
+/// Decoration for VoiceOver: each caller speaks the tags in its own step label.
+struct RecipeStepTagLine: View {
+    let text: String
+    let showsClock: Bool
+    /// The type the line is drawn in; the recipe page's quiet tag by default.
+    var font: Font = FernletFramedFont.tag
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            if showsClock {
+                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
+            }
+            Text(verbatim: text)
+                .font(font)
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityHidden(true)
     }
 }
 

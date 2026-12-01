@@ -1,0 +1,207 @@
+// RecipePostReader.swift
+// Fernlet
+//
+// Instagram / TikTok post reading (owner picks 2026-11-30, pages H5hd16Wct1xZtSmV9fzr2M and
+// CGH3adr14votMrAKAhwjXe; Docs/No-Tracking-Wall.md §4b). When the person shares a post from one of
+// those two sites into Fernlet and the share itself carried no recipe, Fernlet asks the site for the
+// post once, while the person is looking at the review, and reads it in tiers. Each tier runs only
+// when the one before it found no recipe:
+//
+// 1. The caption (one request to the address the person shared). A caption that arrives on one line
+//    gets its lines back first (``AIProviders/RecipePostCaption``).
+// 2. A link in the caption to the creator's own website, read as any shared page is (owner pick 10).
+//    That request goes to the creator's site, not to Instagram or TikTok.
+// 3. The post's pictures: an Instagram photo post's or carousel's slides (one more request, for the
+//    embed page, then the slides one after another), or a TikTok photo post's. Read for text on the
+//    phone by the same reader as shared screenshots. Nothing is written to disk.
+// 4. TikTok's spoken-words file for the video (text, never the video). Every row read from it is
+//    marked Check.
+//
+// There is no comments tier: neither site serves comments to a plain request. A post whose recipe is
+// in the comments ends at the review's "paste it or pick a screenshot".
+//
+// Pacing (``RecipePostTally``): at most 40 posts a day per site, and after a refusal the site is left
+// alone for an hour. Nothing is retried and no block is worked round. The requests themselves are
+// `RecipePostClient.swift`'s.
+
+import Foundation
+import AIProviders
+
+/// Reads a shared Instagram or TikTok post into the review's reading. See the file header.
+///
+/// The transport, the tally's store and the clock are injected so tests run without a network.
+@MainActor
+struct RecipePostReader {
+    /// Performs the requests (``EphemeralRecipePostTransport`` in the app).
+    var transport: any RecipePostTransporting = EphemeralRecipePostTransport()
+    /// Where the sites' daily tallies are kept.
+    var defaults: UserDefaults = .standard
+    /// The clock the tallies are read against.
+    var now: () -> Date = { Date() }
+
+    /// The fewest ingredient lines a caption or a video's spoken words must yield to count as holding
+    /// the recipe. One number-led line ("5 ingredient pasta, recipe below") is not a recipe.
+    static let minIngredients = 2
+
+    /// Reads the post at `link`. `source` is the share's own (its link is replaced by the post's long
+    /// address once a short link has been followed).
+    func read(
+        _ link: RecipePostLink, source: SharedRecipeSource, with reader: SharedRecipeReader,
+        progress: SharedRecipeReader.Progress? = nil
+    ) async -> SharedRecipeReading {
+        let site = link.site
+        // A profile, a sound or any other page that is not a post is never asked for.
+        guard link.isPostAddress else { return .gap(.pageUnreadable, source) }
+        switch RecipePostTally.standing(for: site, in: defaults, now: now()) {
+        case .resting: return .gap(.postResting(site), source)
+        case .spent: return .gap(.postLimit(site), source)
+        case .open: break
+        }
+        RecipePostTally.recordPost(for: site, in: defaults, now: now())
+        let page: RecipePostPageAnswer
+        do {
+            page = try await RecipePostClient.page(link.url, on: site, transport: transport)
+        } catch {
+            return gap(for: error, site: site, source: source)
+        }
+        let post = RecipePostLink(page.finalURL) ?? link
+        var kept = source
+        kept.url = post.url
+        // A short link that led somewhere other than a post (an expired one lands on the front page):
+        // nothing to read, and not the site refusing.
+        guard post.isPostAddress, !post.isShortLink else { return .gap(.pageUnreadable, kept) }
+        let html = page.html
+        let content = await Task.detached(priority: .userInitiated) { Self.content(inPage: html, site: site) }.value
+        // A page without the post's data is a wall by another name.
+        guard let content else { return gap(for: .refused, site: site, source: kept) }
+        return await readTiers(post: post, content: content, source: kept, reader: reader, progress: progress)
+    }
+
+    /// What `site`'s post page holds, or nil when it carries no post data.
+    nonisolated static func content(inPage html: String, site: RecipePostSite) -> RecipePostContent? {
+        switch site {
+        case .instagram: RecipePostPage.instagramCaption(inPostHTML: html).map { RecipePostContent(caption: $0) }
+        case .tiktok: RecipePostPage.tiktokPost(inHTML: html)
+        }
+    }
+
+    /// The tiers after the post's page has been read, in the file header's order.
+    private func readTiers(
+        post: RecipePostLink, content: RecipePostContent, source: SharedRecipeSource, reader: SharedRecipeReader,
+        progress: SharedRecipeReader.Progress?
+    ) async -> SharedRecipeReading {
+        if let reading = await captionReading(content.caption, source: source, reader: reader) { return reading }
+        if let reading = await creatorSiteReading(content.caption, source: source, reader: reader) { return reading }
+        if let reading = await picturesReading(post: post, content: content, source: source, reader: reader, progress: progress) {
+            return reading
+        }
+        if let reading = await spokenWordsReading(content.spokenWordsURL, source: source, reader: reader) { return reading }
+        return .gap(.postNoRecipe(post.site), source)
+    }
+
+    /// The review's gap for a failed request. A refusal starts the site's hour of rest.
+    private func gap(for failure: RecipePostFailure, site: RecipePostSite, source: SharedRecipeSource) -> SharedRecipeReading {
+        switch failure {
+        case .refused:
+            RecipePostTally.recordRefusal(for: site, in: defaults, now: now())
+            return .gap(.postRefused(site), source)
+        case .unreachable:
+            return .gap(.pageUnreadable, source)
+        }
+    }
+
+    /// Whether `reading` holds a recipe worth opening: parts, or one recipe with enough ingredient lines.
+    static func holdsRecipe(_ reading: SharedRecipeReading) -> Bool {
+        switch reading {
+        case .recipe(let seed): seed.ingredients.count >= minIngredients
+        case .parts: true
+        case .gap: false
+        }
+    }
+
+    // MARK: - Tier 1: the caption
+
+    private func captionReading(_ caption: String, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
+        let caption = caption.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !caption.isEmpty else { return nil }
+        // Always: a caption that has its lines keeps them, and one that packs its ingredients into a
+        // paragraph is broken at the same marks as a run-on one.
+        let text = RecipePostCaption.lines(fromRunOn: caption)
+        let reading = await reader.read(text: text, source: source)
+        return Self.holdsRecipe(reading) ? reading : nil
+    }
+
+    // MARK: - Tier 2: the creator's own website
+
+    /// A caption that only points at the recipe: the linked page is read as a shared page is, under the
+    /// shared-page fetch's own guards and its honest client name. The saved recipe keeps that page's
+    /// address, because that is where the recipe is.
+    private func creatorSiteReading(_ caption: String, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
+        guard let link = RecipePostCaption.creatorLink(in: caption).map(SharedRecipeSource.cleaned) else { return nil }
+        var site = source
+        site.url = link
+        let reading = await reader.readFetchedPage(link, source: site)
+        if case .gap = reading { return nil }
+        return reading
+    }
+
+    // MARK: - Tier 3: the post's pictures
+
+    /// The post's pictures, fetched one after another and read on the phone. All of them or none: when
+    /// one does not arrive, the fetching stops (nothing is retried) and this tier yields nothing, so a
+    /// recipe is never opened with a slide silently missing. A refusal on the way (the embed page, or a
+    /// picture answered with anything but 200) ends the reading with the refusal's gap.
+    private func picturesReading(
+        post: RecipePostLink, content: RecipePostContent, source: SharedRecipeSource, reader: SharedRecipeReader,
+        progress: SharedRecipeReader.Progress?
+    ) async -> SharedRecipeReading? {
+        var pictures: [Data] = []
+        do {
+            var addresses = content.pictureURLs
+            if post.isInstagramPicturePost { addresses = try await instagramSlides(of: post) }
+            // R2: at most `maxPictures`, in order, never in parallel.
+            for address in addresses.prefix(RecipePostPage.maxPictures) {
+                pictures.append(try await RecipePostClient.picture(address, transport: transport))
+            }
+        } catch {
+            return error == .refused ? gap(for: .refused, site: post.site, source: source) : nil
+        }
+        guard !pictures.isEmpty else { return nil }
+        let reading = await reader.read(photos: pictures, source: source, progress: progress)
+        if case .gap = reading { return nil }
+        return reading
+    }
+
+    /// An Instagram photo post's or carousel's slide addresses, from its embed page (one request).
+    /// An embed page without the post's data is a refusal, as a post page without it is.
+    private func instagramSlides(of post: RecipePostLink) async throws(RecipePostFailure) -> [URL] {
+        guard let code = post.instagramCode, let address = RecipePostClient.instagramEmbedAddress(code: code) else { return [] }
+        let page = try await RecipePostClient.page(address, on: .instagram, transport: transport)
+        let html = page.html
+        let embed = await Task.detached(priority: .userInitiated) { RecipePostPage.instagramEmbed(inHTML: html) }.value
+        guard let embed else { throw .refused }
+        return embed.pictureURLs
+    }
+
+    // MARK: - Tier 4: TikTok's spoken words
+
+    /// The video's spoken words as text, read as one recipe with every row marked Check: speech is
+    /// transcribed by TikTok and heard amounts are easy to get wrong.
+    private func spokenWordsReading(_ address: URL?, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
+        guard let address else { return nil }
+        let file: String
+        do {
+            file = try await RecipePostClient.spokenWordsFile(address, transport: transport)
+        } catch {
+            return error == .refused ? gap(for: .refused, site: .tiktok, source: source) : nil
+        }
+        let words = RecipePostCaption.spokenWords(fromWebVTT: file)
+        guard !words.isEmpty else { return nil }
+        var spoken = source
+        spoken.isSpokenWords = true
+        // Speech has no lines of its own: it is broken at the same marks as a run-on caption.
+        let text = RecipePostCaption.lines(fromRunOn: words)
+        let reading = await reader.read(text: text, source: spoken, allowsParts: false)
+        return Self.holdsRecipe(reading) ? reading : nil
+    }
+}
