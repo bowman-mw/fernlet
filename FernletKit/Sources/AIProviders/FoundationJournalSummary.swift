@@ -97,10 +97,9 @@ public enum FoundationJournalSummaryModel {
     ) async throws -> String? {
         let session = LanguageModelSession(instructions: instructions(for: payload))
         do {
-            let response = try await session.respond(
-                to: prompt(for: payload),
-                generating: FoundationJournalSummary.self
-            )
+            let response = try await AIModelDeadline.run(AIModelDeadline.background) {
+                try await session.respond(to: prompt(for: payload), generating: FoundationJournalSummary.self)
+            }
             let accepted = JournalMemorySummaryPolicy.accepted(response.content.summary, entryText: payload.entryText)
             await audit(payload, destination: destination, outcome: accepted == nil ? .fellBack : .succeeded)
             return accepted

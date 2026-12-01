@@ -69,7 +69,9 @@ public enum FoundationIngredientSubstitutionModel {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: FoundationSubstitutionSuggestions.self)
+                let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
+                    try await session.respond(to: prompt, generating: FoundationSubstitutionSuggestions.self)
+                }
                 let bound = response.content.bound(resolve: resolve)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,

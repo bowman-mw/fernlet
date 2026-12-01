@@ -87558,6 +87558,30 @@
         }
       }
     },
+    "productImport.error.pageTooLong" : {
+      "comment" : "Inline notice on the product-import screen when the page's text does not fit the on-device model even after it was cut to the part around its nutrition label. 'Enter the label yourself' means typing the nutrition label's values into Fernlet by hand.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This page is too long to read on this iPhone. Enter the label yourself instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Introduce tú los datos de la etiqueta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor escribe tú los datos de la etiqueta."
+          }
+        }
+      }
+    },
     "productImport.error.productNotFound" : {
       "comment" : "Inline notice when a product page was readable but carried no recognizable product.",
       "extractionState" : "extracted_with_value",
@@ -87578,6 +87602,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo identificar un producto en esa página."
+          }
+        }
+      }
+    },
+    "productImport.error.timedOut" : {
+      "comment" : "Inline notice on the product-import screen when on-device AI took too long to read the page and Fernlet stopped waiting for it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That took too long. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ha tardado demasiado. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tardó demasiado. Inténtalo de nuevo."
           }
         }
       }

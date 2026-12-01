@@ -149,6 +149,18 @@ only ``AIDeviceCapability``.
 - ``StaticAIDeviceCapabilityProvider``
 - ``OnDeviceModelAvailability``
 
+### Model-call time limits
+
+Every on-device model call runs through ``AIModelDeadline/run(_:_:)`` with the budget of its kind
+(owner's pick 2026-12-01, state-machine map `ai-provider-call#2`): 45 s to read a recipe or product
+page, 20 s for a swap or "Adjust with AI", 30 s for background work. A call that runs over is
+cancelled and throws ``AIModelTimedOut``, which each caller handles as it handles a model error, and
+which the audit log files as a fallback. The meal cascade (15 s) and the Home thought (3 s) keep their
+own, shorter races in the app.
+
+- ``AIModelDeadline``
+- ``AIModelTimedOut``
+
 ### Daily call budget
 
 - ``AICallQuota``

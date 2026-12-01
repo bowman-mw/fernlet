@@ -24,7 +24,9 @@ here**. The raw cycle types (`CyclePhase`, cycle day entries) deliberately live 
 rides that same synced blob — never holds a journal entry's words: an entry mints an emotion-only
 ``MemoryNote`` (``MemoryNote/emotionOnly(for:)``, its ``FeelingTag`` token and no text), and only an
 on-device AI summary that passes ``JournalMemorySummaryPolicy`` (bounded, no diagnostic language,
-not verbatim, not a prefix, not an excerpt) may give it text (owner decision 2026-09-23), friends receive only
+not verbatim, not a prefix, not an excerpt) may give it text (owner decision 2026-09-23); the Home
+thought the launch asks the model for is held to the same length and wording screen by
+``CompanionThoughtPolicy`` before Home shows it (owner's pick 2026-12-01), friends receive only
 the 3-way ``FriendFuzzyState`` fold of ``CompanionState`` (never a number), and the heart
 dead-drop seam (``HeartDropTransporting``) sees only pseudonymous tags and ciphertext. The
 HealthKit day-context types are nameable here but never persisted to iCloud: since 2026-09-23 the
@@ -145,6 +147,7 @@ non-exhaustive switches and ship corrupted binaries.
 - ``CareGroup``
 - ``MemoryNote``
 - ``JournalMemorySummaryPolicy``
+- ``CompanionThoughtPolicy``
 - ``TierTwoMemoryRecord``
 - ``FitnessGoal``
 - ``GoalType``

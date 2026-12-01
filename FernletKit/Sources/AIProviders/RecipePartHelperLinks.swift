@@ -286,7 +286,9 @@ extension RecipePartHelperLinks {
         let payload = RecipeTextParsePayload(pastedTextCharCount: prompt.count, promptLanguage: promptLanguage)
         let session = LanguageModelSession(instructions: instructions(for: promptLanguage))
         do {
-            let response = try await session.respond(to: prompt, generating: RecipePartHelperResponse.self)
+            let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                try await session.respond(to: prompt, generating: RecipePartHelperResponse.self)
+            }
             await AIAuditLog.shared.record(
                 payloadKind: payload.payloadKind, destination: destination,
                 modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
