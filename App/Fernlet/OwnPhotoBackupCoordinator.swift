@@ -115,7 +115,23 @@ final class OwnPhotoBackupCoordinator {
     /// overlap it: the reconcile's open-before/write-after shape is a last-writer-wins race
     /// between devices, and the same device must never race itself (the Retry button already
     /// disables in flight — this is the same rule below the UI, covering the launch-ambient pass).
-    private var passInFlight = false
+    ///
+    /// Dropping it to false wakes every ``waitForPassToFinish()`` caller: Delete everything and
+    /// turning the backup off wait here, so no pass can commit a manifest or rewrite the upload
+    /// ledger after their cloud delete (state-map gap `own-photo-backup#0`).
+    private var passInFlight = false {
+        didSet {
+            guard oldValue, !passInFlight else { return }
+            let waiting = passDrainWaiters
+            passDrainWaiters.removeAll()
+            waiting.forEach { $0.resume() }
+        }
+    }
+    /// The teardowns waiting for the pass in flight to end (see ``waitForPassToFinish()``).
+    private var passDrainWaiters: [CheckedContinuation<Void, Never>] = []
+    /// R2: how many callers may wait for one pass to end. Only the wipe and the turn-off wait, so a
+    /// longer list means something is looping; the extra caller goes on without waiting (and says so).
+    static let maxPassDrainWaiters = 8
     /// The §C4 session verdict of the LAST `synchronizeFullyVerified` run: it completed blocked
     /// with nothing wrong on THIS device — every corpus committed and examined, nothing unreadable,
     /// nothing left to heal — and only a carried-forward foreign legacy entry (an observed manifest
@@ -333,6 +349,7 @@ final class OwnPhotoBackupCoordinator {
     ///   route cannot afford to have ignored — a `true` is what irreversibly device-binds the key.
     func setEnabled(_ enabled: Bool) async -> Bool {
         if enabled {
+            let epoch = teardownEpoch
             guard makeIdentity(escrowMode: .forSealing) != nil else {
                 FernletAuditLog.log("sealedPhoto.notProvisioned")
                 return false
@@ -344,7 +361,9 @@ final class OwnPhotoBackupCoordinator {
             // transient CONFIRMING-pass failure never vetoes a committed healing pass (which would
             // snap the toggle off over a committed backup).
             let pass = await synchronizeFullyVerified(preferenceOverride: true)
-            return !pass.uploadFailed
+            // A wipe or turn-off that landed mid-enable stopped the pass: never a success, so the
+            // switch is not saved on and the key is not bound over a route that was just deleted.
+            return !pass.uploadFailed && teardownEpoch == epoch
         }
         return await tearDownForDeleteAll()
     }
@@ -411,13 +430,17 @@ final class OwnPhotoBackupCoordinator {
         let ownsInFlightFlag = !passInFlight
         if ownsInFlightFlag { passInFlight = true }
         defer { if ownsInFlightFlag { passInFlight = false } }
+        // A teardown that lands while this pass runs stops it at the next corpus, and the pass then
+        // records nothing: its manifest and ledger facts describe a backup that is being deleted.
+        let epoch = teardownEpoch
 
         if fullVerification { pass.verifiedUnreadable = 0 }
         var restoredTotal = 0
         var attention: SealedBackupRestoreOutcome?
         var verdicts: [SealedPhotoCorpusFormatVerdict] = []
         for corpus in SealedPhotoCorpus.allCases {
-            let result = await synchronize(corpus: corpus, fullVerification: fullVerification)
+            guard teardownEpoch == epoch else { break }
+            let result = await synchronize(corpus: corpus, fullVerification: fullVerification, epoch: epoch)
             if case .restored(let count) = result.outcome { restoredTotal += count }
             // First corpus that needs the user's attention speaks for the pass — one switch, one
             // status line. The audit log keeps the per-corpus detail.
@@ -437,6 +460,10 @@ final class OwnPhotoBackupCoordinator {
                     healedEntries: result.healedEntries
                 ))
             }
+        }
+        guard teardownEpoch == epoch else {
+            FernletAuditLog.log("sealedPhoto.passStoppedByTeardown")
+            return PassResult(uploadFailed: true, routeCommitted: false)
         }
         if fullVerification { pass.corpusVerdicts = verdicts }
         host.recordOwnPhotoBackupOutcome(
@@ -671,7 +698,8 @@ final class OwnPhotoBackupCoordinator {
     /// "the ids I put there are gone" — and saying it is how a delete reaches the backup at all.
     private func synchronize(
         corpus: SealedPhotoCorpus,
-        fullVerification: Bool
+        fullVerification: Bool,
+        epoch: Int
     ) async -> CorpusResult {
         let access = access(for: corpus)
         var result = CorpusResult()
@@ -727,6 +755,11 @@ final class OwnPhotoBackupCoordinator {
         // forward unread AND, with a non-empty prunable set, prune this device's own committed
         // entries while their files sit intact-but-unlistable on disk. Indeterminate, like
         // `reconcileSkippedUnreadableIndex`: uncommitted, unexamined, retried next pass.
+        // The restore leg awaited: a teardown since the pass began means no upload from here.
+        guard teardownEpoch == epoch else {
+            result.committed = false
+            return result
+        }
         guard let localIDs = access.ids() else {
             FernletAuditLog.log("sealedPhoto.reconcileSkippedUnlistableCorpus", context: ["corpus": corpus.rawValue])
             result.uploadFailed = true
@@ -737,7 +770,8 @@ final class OwnPhotoBackupCoordinator {
             corpus: corpus,
             ids: localIDs,
             access: access,
-            fullVerification: fullVerification
+            fullVerification: fullVerification,
+            epoch: epoch
         )
         result.uploadFailed = !upload.committed
         result.committed = upload.committed
@@ -755,7 +789,7 @@ final class OwnPhotoBackupCoordinator {
 
     /// Whether a corpus needs a FULL restore this pass, and around which of its own ids: nil for none,
     /// else the ids it already holds and must keep (empty = restore every id). See the three cases on
-    /// ``synchronize(corpus:fullVerification:)``.
+    /// ``synchronize(corpus:fullVerification:epoch:)``.
     ///
     /// A never-uploaded corpus whose ids cannot be listed is NOT restored into this pass (nil): with
     /// its own ids unknown, a restore could write over them. The pass after the directory lists again
@@ -927,7 +961,8 @@ final class OwnPhotoBackupCoordinator {
         corpus: SealedPhotoCorpus,
         ids: [UUID],
         access: CorpusAccess,
-        fullVerification: Bool
+        fullVerification: Bool,
+        epoch: Int
     ) async -> (committed: Bool, summary: SealedPhotoUploadSummary?) {
         guard let prepared = makeIdentity(escrowMode: .forSealing) else {
             FernletAuditLog.log("sealedPhoto.reconcileNotProvisioned", context: ["corpus": corpus.rawValue])
@@ -959,7 +994,9 @@ final class OwnPhotoBackupCoordinator {
                 photo: { access.plaintext($0) }
             )
             // Recorded only after the manifest commit succeeded: a ledger written ahead of a failed
-            // upload would claim ownership of ids that never reached the cloud.
+            // upload would claim ownership of ids that never reached the cloud. Nor after a teardown
+            // that landed during the commit: it is about to reset this ledger with the backup.
+            guard teardownEpoch == epoch else { return (committed: false, summary: nil) }
             ledger.recordUploaded(ids, for: corpus)
             return (committed: true, summary: summary)
         } catch {
@@ -1022,6 +1059,28 @@ final class OwnPhotoBackupCoordinator {
 
     // MARK: - Teardown
 
+    /// Whether a pass (plain, migrating or an enable's) is running right now.
+    var isPassInFlight: Bool { passInFlight }
+
+    /// Delete everything's first step for the photo route (leg 1, beside the Sealed backup v2
+    /// quiesce): stops every pass, plain or migrating, and waits until none is running — even when
+    /// the route looks off, because an enable still in its first pass has not saved the switch yet.
+    /// The wipe's own teardown later moves the epoch again, which is harmless.
+    func stopPassesForWipe() async {
+        teardownEpoch += 1
+        await waitForPassToFinish()
+    }
+
+    /// Returns once no pass is in flight (at once when none is).
+    func waitForPassToFinish() async {
+        guard passInFlight else { return }
+        guard passDrainWaiters.count < Self.maxPassDrainWaiters else {
+            FernletAuditLog.log("sealedPhoto.passDrainWaitersFull")
+            return
+        }
+        await withCheckedContinuation { passDrainWaiters.append($0) }
+    }
+
     /// Whether this install has committed any own-photo corpus to iCloud — the upload ledger's record of
     /// it, kept until teardown. "Delete everything" asks this beside the preference (bug confirmation
     /// 2026-10-15 §1): a FAILED enable can commit one corpus before another's upload fails, leaving
@@ -1051,6 +1110,9 @@ final class OwnPhotoBackupCoordinator {
         // your other device" line about a route that no longer exists is not a status.
         teardownEpoch += 1
         lastFullPassBlockedOnlyByOtherDevices = false
+        // Then wait out a pass already running: it stops at its next corpus, but one mid-commit
+        // would otherwise land its manifest AFTER the deletes below and resurrect the backup.
+        await waitForPassToFinish()
         #if DEBUG
         // The retained verdicts describe manifests this call is deleting; they go with them, on the
         // same teardown-epoch rule their sibling above already follows.

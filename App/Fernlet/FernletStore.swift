@@ -4154,7 +4154,9 @@ final class FernletStore {
         // Its own sentence since the restore can end there too (review B3 fix round 1): "update
         // Fernlet", never "couldn't reach … tap Retry", which a Retry can never clear.
         case .needsNewerFernlet?: return .needsNewerFernlet
-        case .tooLarge?: return .deferredTransient
+        // The cycle card names it (`PeriodBackupExportState.tooLarge`); "couldn't reach … tap Retry"
+        // was untrue, and no Retry can shrink the history (state-map risk `period-backup-export-state#0`).
+        case .tooLarge?: return nil
         default: return sealedBackupRestoreStatus[payload]
         }
     }
@@ -4495,12 +4497,26 @@ final class FernletStore {
     /// - Returns: the re-run enable's result when one ran — the caller persists the switch on `true`,
     ///   exactly as the toggle does — else nil.
     func retrySealedBackups() async -> Bool? {
-        guard ownPhotoBackupEnableFailed else {
+        let switchOn = StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled
+        guard ownPhotoBackupEnableFailed || ownPhotoBackupEnableUnfinished(switchOn: switchOn) else {
             await restoreSealedBackupsIfNeeded(userInitiated: true)
             return nil
         }
         await sealedBackupCoordinator.restoreSealedBackupsIfNeeded(userInitiated: true)
         return await setOwnPhotoBackupEnabled(true)
+    }
+
+    /// Whether turning the own-photo backup on never finished: the switch is off, yet this install
+    /// committed a corpus to iCloud (the upload ledger, kept until teardown) and no pass is running.
+    /// Fernlet was closed mid-enable, or an enable failed after one corpus landed — both leave photos
+    /// in iCloud under a switch that reads off. Unlike ``ownPhotoBackupEnableFailed`` it survives a
+    /// relaunch, because the ledger does. State-map risk `own-photo-backup#1`; owner pick 2026-11-30:
+    /// Privacy & data says so, and Retry finishes the enable the person agreed to
+    /// (``retrySealedBackups()``).
+    ///
+    /// - Parameter switchOn: The photo backup switch as saved.
+    func ownPhotoBackupEnableUnfinished(switchOn: Bool) -> Bool {
+        !switchOn && !ownPhotoBackupCoordinator.isPassInFlight && ownPhotoBackupCoordinator.hasUploadedAnyCorpus
     }
 
     /// Records whether the own-photo backup's upload leg failed (``OwnPhotoBackupContext``).
@@ -4590,6 +4606,12 @@ final class FernletStore {
         if enabled { mirrorOwnPhotoBackupDebugState(passInFlight: true) }
         #endif
         let succeeded = await ownPhotoBackupCoordinator.setEnabled(enabled)
+        // An enable that Delete everything stopped is neither a success nor a failure to report:
+        // the wipe owns every status from here (state-map gap `own-photo-backup#0`).
+        if enabled && deleteAllInProgress {
+            FernletAuditLog.log("sealedPhoto.enableStoppedByWipe")
+            return false
+        }
         if enabled { recordOwnPhotoBackupEnableAttempt(succeeded: succeeded) }
         if succeeded && enabled {
             let outcome = OwnPhotoKeyBinder(
@@ -7170,6 +7192,10 @@ final class FernletStore {
         // (design 2026-09-30, §4.7, R1-BR-1).
         stopWritersForWipe()
         await sealedBackupCoordinator.engine.quiesceForWipe()
+        // The own-photo route's passes stop the same way (state-map gap `own-photo-backup#0`): a
+        // pass mid-commit would otherwise land its manifest after leg 2's delete, and a restore
+        // would write photos back after leg 4 emptied the stores.
+        await ownPhotoBackupCoordinator.stopPassesForWipe()
 
         // 2. Sealed iCloud backups + the kept cloud copy, BEFORE the preference reset that would gate
         // them off (see `deleteSealedCloudBackups`).
