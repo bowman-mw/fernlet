@@ -7474,9 +7474,8 @@ final class FernletStore {
         // A `.fernletrecipe` / `.fernletplan` opened but not yet reviewed, and the iMessage app's
         // outgoing attachment for an item too long for a card (2026-11-30).
         let filesCleared = ExchangeFileOpenRequest.clearPendingRequest()
-        let outgoing = messagesCatalogDirectory?.appendingPathComponent("Outgoing", isDirectory: true)
-            ?? FernletMessagesOutgoingFileStore.productionDirectory()
-        let outgoingCleared = outgoing.map { FernletMessagesOutgoingFileStore(directory: $0).clear() } ?? true
+        let outgoingCleared = FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment(
+            messagesDirectory: messagesCatalogDirectory)
         let directory = messagesCatalogDirectory?.appendingPathComponent("Inbox", isDirectory: true)
         let inboxesCleared = FernletMessagesRecipeInboxCoordinator(directory: directory).clear()
         return inboxesCleared && filesCleared && outgoingCleared

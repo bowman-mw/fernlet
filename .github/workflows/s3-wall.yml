@@ -1581,7 +1581,7 @@ jobs:
       # MessagesRecipeCardParityTests (the app's "Send in Messages"), measured the same way; and
       # 57 → 58, for that suite's one-of-each parity against the extension bundle (fix round 1); and
       # 58 → 59, for its pin that the app reads the card copy from the embedded extension (fix round 2).
-      # RAISED 2026-11-30: 59 → 74 in 6 suites, for MessagesFileAttachmentTests (the Messages FILE
+      # RAISED 2026-11-30: 59 → 75 in 6 suites, for MessagesFileAttachmentTests (the Messages FILE
       # attachment), measured the same way.
       - name: Messages envelope (ExchangeMessageEnvelopeV2Tests + ExchangeMultipartRecipeTests + FernletExchangeTests + MessagesReceivedItemTests + MessagesRecipeCardParityTests + MessagesFileAttachmentTests)
         # The Messages wire: the inflate-bomb bound checked before a byte is inflated, the tight
@@ -1599,7 +1599,7 @@ jobs:
         # into the same review (`FernletExchangeFileItem`, total), with the App Group inbox's cap kept.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh messages-envelope 74 \
+          Scripts/run-gated-suites.sh messages-envelope 75 \
             ExchangeMessageEnvelopeV2Tests \
             ExchangeMultipartRecipeTests \
             FernletExchangeTests \

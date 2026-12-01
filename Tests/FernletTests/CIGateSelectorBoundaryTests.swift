@@ -1361,7 +1361,9 @@ import Testing
     /// mirror's refused exports classified.
     /// 611 → 612 on 2026-11-20 for `OnboardingLaunchGateTests` (on no line), the owner's bug where a
     /// launch before the first unlock showed onboarding to someone who had finished it.
-    static let measuredInventoryRows = 612
+    /// 612 → 613 on 2026-11-30 for `MessagesFileAttachmentTests`, which joined `messages-envelope`:
+    /// an item too long for a Messages card goes as its `.fernletrecipe` / `.fernletplan`.
+    static let measuredInventoryRows = 613
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

@@ -1450,6 +1450,30 @@
         }
       }
     },
+    "messages.status.recipeAttachedAsFile" : {
+      "comment" : "Shown when the recipe was too long for a Messages card and went into the conversation's draft as a file instead. It has NOT been sent — the person still presses Messages' own send button. 'Fernlet recipe file' is the kind of file the friend opens in Fernlet.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too long for a card, so it's attached as a Fernlet recipe file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
+          }
+        }
+      }
+    },
     "messages.status.recipeInserted" : {
       "comment" : "Confirms the recipe card is now in the conversation's draft. It has NOT been sent — the person still presses Messages' own send button.",
       "extractionState" : "extracted_with_value",
@@ -1476,7 +1500,7 @@
     },
     "messages.status.recipeTooLarge" : {
       "comment" : "Shown when the recipe will not fit in the envelope a Messages card can carry. 'Export a Fernlet recipe file' names the app's own export, the working alternative.",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1522,6 +1546,30 @@
         }
       }
     },
+    "messages.status.workoutAttachedAsFile" : {
+      "comment" : "Shown when the planned workout was too long for a Messages card and went into the conversation's draft as a file instead. Not sent yet — see messages.status.recipeAttachedAsFile.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too long for a card, so it's attached as a Fernlet workout file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."
+          }
+        }
+      }
+    },
     "messages.status.workoutInserted" : {
       "comment" : "Confirms the workout card is now in the conversation's draft. Not sent yet — see messages.status.recipeInserted.",
       "extractionState" : "extracted_with_value",
@@ -1548,7 +1596,7 @@
     },
     "messages.status.workoutTooLarge" : {
       "comment" : "Shown when the workout plan will not fit in a Messages card. 'Export workout plan' is the name of a Shortcuts action and of the Files export — translate it the same way it is translated there.",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

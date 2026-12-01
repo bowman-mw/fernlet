@@ -108,6 +108,17 @@ struct FernletMessagesRecipeInboxCoordinator {
         return recipeInbox.purgeExpired() && workoutInbox.purgeExpired()
     }
 
+    /// Removes the iMessage app's one outgoing file attachment (`FernletMessagesOutgoingFileStore`,
+    /// the Messages FILE attachment, 2026-11-30) for the delete-everything funnel: `Outgoing/` under
+    /// `messagesDirectory`, or under the App Group's `FernletMessages` when it is `nil`. True when
+    /// nothing is left, or when there is no App Group to hold one.
+    static func clearOutgoingAttachment(messagesDirectory: URL?) -> Bool {
+        let outgoing = messagesDirectory?.appendingPathComponent("Outgoing", isDirectory: true)
+            ?? FernletMessagesOutgoingFileStore.productionDirectory()
+        guard let outgoing else { return true }
+        return FernletMessagesOutgoingFileStore(directory: outgoing).clear()
+    }
+
     /// Clears both review queues for the containing app's delete-everything funnel. The inboxes
     /// can otherwise re-open a pre-wipe recipe or plan after the canonical store is empty.
     func clear() -> Bool {

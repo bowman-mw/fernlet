@@ -53687,6 +53687,22 @@
         }
       }
     },
+    "Too long for a card, so it goes as a Fernlet recipe file." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que se envía como archivo de receta de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que se envía como archivo de receta de Fernlet."
+          }
+        }
+      }
+    },
     "Took 15 seconds off the rest." : {
       "comment" : "VoiceOver, workout runner: spoken after the '−15 s' button shortened the rest.",
       "localizations" : {
@@ -70650,6 +70666,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo abrir tus registros en este momento."
+          }
+        }
+      }
+    },
+    "exchangeFile.error.invalid" : {
+      "comment" : "Alert body after opening a Fernlet recipe or workout file (from Messages, Files or AirDrop) that is damaged, too large, or made by a newer Fernlet. Same wording as the iMessage app's line for a card that can't be opened.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This Fernlet item can't be opened."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento de Fernlet no se puede abrir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento de Fernlet no se puede abrir."
           }
         }
       }

@@ -146,6 +146,18 @@ struct MessagesFileAttachmentTests {
         #expect(store.clear(), "clearing an empty folder succeeds")
     }
 
+    /// The wipe's call: the app clears the extension's outgoing folder under the Messages directory.
+    @Test func theWipeClearsTheOutgoingAttachment() throws {
+        let messages = try Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: messages) }
+        let outgoing = messages.appendingPathComponent("Outgoing", isDirectory: true)
+        let url = try FernletMessagesOutgoingFileStore(directory: outgoing)
+            .write(ExchangeMessageFile(recipe: ExchangeMessageEnvelopeV2Tests.goldenRecipePacket()))
+        #expect(FileManager.default.fileExists(atPath: url.path))
+        #expect(FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment(messagesDirectory: messages))
+        #expect(!FileManager.default.fileExists(atPath: outgoing.path))
+    }
+
     // MARK: - The app: open request and review gateway
 
     @Test func anOpenedFileIsReviewedOnceAndLeavesNothingBehind() throws {
