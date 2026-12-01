@@ -375,6 +375,14 @@ public enum PastedRecipeReader {
                 match: result, original: line.original)
         }
 
+        if parsed.unitReading == .bottle {
+            // A bottle is weighed by the bottle the row states and entered in grams, to check; a row
+            // that states none keeps the count, and the editor asks what one weighs.
+            if let grams = RecipeWebImporter.bottleGrams(of: parsed, on: match) {
+                return row(quantity: grams, unit: RecipeUnit.gram.rawValue, portion: nil, .check)
+            }
+            return row(quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: nil, .check)
+        }
         let units = parsed.candidateUnits(on: match)
         for unit in units where RecipeIngredient(foodItemId: match.id, quantity: parsed.quantity, unit: unit)
             .servingConversion(using: match) != nil {
