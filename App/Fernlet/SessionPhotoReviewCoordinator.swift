@@ -135,6 +135,23 @@ nonisolated enum SessionPhotoReviewGate {
         return !input.cameraDevelopReviewUp && !input.deferredByUser && !input.answerInFlight
     }
 
+    /// Whether an ended hangout's mesh is left with no review to show for it (state-map finding
+    /// hangout-session#0): a mesh is held, the session is over, no photo is outstanding (neither the
+    /// gate's count nor the batch's own), the launch has finished, no duress session or delete-all
+    /// is in force (each has its own teardown), and no review, answer or camera Develop flow is
+    /// running — each of those leaves the mesh itself.
+    ///
+    /// - Parameters:
+    ///   - input: The gate's facts.
+    ///   - meshHeld: `MeshNetworkManager.currentMesh != nil`.
+    ///   - reviewOutstanding: `MeshSessionPhotos.hasOutstandingPhotoReview`.
+    /// - Returns: Whether the coordinator leaves the ended mesh now.
+    static func leavesEndedMeshWithNothingWaiting(_ input: Input, meshHeld: Bool, reviewOutstanding: Bool) -> Bool {
+        guard meshHeld, !input.sessionIsLive, input.outstandingPhotoCount == 0, !reviewOutstanding else { return false }
+        guard input.launchComplete, !input.duressSessionActive, !input.deleteAllInProgress else { return false }
+        return !input.isShowing && !input.answerInFlight && !input.cameraDevelopReviewUp
+    }
+
     /// Whether `sheet` is a crisis surface the review must never cover (Q8's default): First Aid
     /// and the stress explainer, which links to it.
     ///
@@ -225,7 +242,10 @@ extension FernletStore: SessionPhotoReviewHost {}
 ///
 /// **Leaving at present.** A review that presents while an ended mesh is still held (door 3's
 /// give-up) leaves it at once (`leaveEndedMeshIfHeld()`), so the Friends tab swaps to the album
-/// under the overlay and no answer can run over a mesh the policy might resume.
+/// under the overlay and no answer can run over a mesh the policy might resume. An ended mesh with
+/// no photos to review is left by the same leave at the next evaluation
+/// (``SessionPhotoReviewGate/leavesEndedMeshWithNothingWaiting(_:meshHeld:reviewOutstanding:)``,
+/// state-map finding hangout-session#0), so no ending strands the hangout on this phone.
 ///
 /// Concurrency: `@MainActor @Observable` — every stored fact is main-actor state the screen and the
 /// Friends card read. Its two stored tasks (the settle and the leave) capture `self` weakly and are
@@ -465,6 +485,22 @@ final class SessionPhotoReviewCoordinator {
         case .stayUp, .wait:
             break
         }
+        leaveEndedMeshIfNothingWaits()
+    }
+
+    /// Leaves an ended hangout this phone still holds once nothing is waiting on it (state-map
+    /// finding hangout-session#0, owner 2026-12-01: "leave it automatically"). ProximityKit keeps the
+    /// mesh after a remote ending until the app leaves, and the only automatic leave was the photo
+    /// review's at present — so a hangout with no photos stayed "on" until the person's own End:
+    /// Home's hangout button up, the shop button hidden, tapping phones refused. The keep-as-friends
+    /// prompt is unaffected: its batch was drained at the ending, and leaving keeps it.
+    private func leaveEndedMeshIfNothingWaits() {
+        let leaves = SessionPhotoReviewGate.leavesEndedMeshWithNothingWaiting(
+            gateInput, meshHeld: manager.currentMesh != nil,
+            reviewOutstanding: sessionPhotos.hasOutstandingPhotoReview
+        )
+        guard leaves else { return }
+        leaveEndedMeshIfHeld()
     }
 
     /// Forwards the scene ContentView lives in to the presenter (the overlay window's scene), and
