@@ -61,8 +61,11 @@ public nonisolated enum FogCellCodec {
 public final class FogCellStore {
     /// The most cells the store keeps.
     public static let maxCells = 250_000
-    /// The most cells waiting in the locked-phone buffer.
-    public static let maxPendingCells = 20_000
+    /// The most cells waiting in a locked-phone buffer (this store's, the driven one's and the worn ways'): a long
+    /// drive's new road with the phone locked, about 3,000 km at 45° latitude (a 50 m lane is 60–70 cells a km), and
+    /// as many as the drive widget counts while locked, so the map at the unlock shows every tile the widget counted
+    /// (state-map gap `fog-cell#0`, owner 2026-12-01; it was 20,000, about 300 km). A full buffer is about 600 KB.
+    nonisolated public static let maxPendingCells = 200_000
 
     /// The lifted cells.
     public private(set) var cells: Set<HexCell> = []
@@ -126,18 +129,29 @@ public final class FogCellStore {
     }
 
     /// Adds `newCells` to the locked-phone buffer, which works after the first unlock since boot even
-    /// while the phone is locked. Refuses (and counts) what would pass ``maxPendingCells``.
+    /// while the phone is locked. Refuses (and counts) what would pass ``maxPendingCells``; a cell already
+    /// waiting is kept once, and when nothing is new the buffer isn't rewritten.
     public func appendPending(_ newCells: [HexCell]) throws {
         guard !newCells.isEmpty else { return }
         var pending = try readPending()
-        for cell in newCells.prefix(Self.maxPendingCells) {
-            guard pending.count < Self.maxPendingCells else {
-                refusedCount += 1
+        guard FogCellStore.buffer(newCells, into: &pending, refused: &refusedCount) > 0 else { return }
+        try vault.write(FogCellCodec.encode(pending), to: .pendingFog)
+    }
+
+    /// Adds `newCells` to `pending` up to ``maxPendingCells``, counting each refused cell in `refused`; how many were
+    /// new. One rule for every locked-phone buffer of cells (this store's and the driven one's).
+    static func buffer(_ newCells: [HexCell], into pending: inout Set<HexCell>, refused: inout Int) -> Int {
+        var added = 0
+        // Bounded: at most maxPendingCells cells looked at.
+        for cell in newCells.prefix(maxPendingCells) where !pending.contains(cell) {
+            guard pending.count < maxPendingCells else {
+                refused += 1
                 continue
             }
             pending.insert(cell)
+            added += 1
         }
-        try vault.write(FogCellCodec.encode(pending), to: .pendingFog)
+        return added
     }
 
     /// Merges the buffer into the store, saves, and empties the buffer; returns how many cells were new.
