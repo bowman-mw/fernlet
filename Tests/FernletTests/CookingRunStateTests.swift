@@ -29,6 +29,23 @@ struct CookingRunStateTests {
         )
     }
 
+    // MARK: - Abandonment and long timers (step tags, 2026-11-30)
+
+    /// An overnight chill read from a step is an 8-hour timer: a run waiting on it is not left behind
+    /// at the 6-hour mark, but is once six hours have passed since the timer ended. A run with no timer
+    /// ages from its last write, as before.
+    @Test func aRunWaitingOnALongTimerIsNotAbandonedUntilSixHoursAfterItEnds() {
+        let start = Date(timeIntervalSince1970: 1_779_664_800)
+        var run = CookingRunState(
+            recipeID: UUID(), recipeName: "Overnight oats", startedDayKey: "2026-07-20", startedAt: start,
+            steps: [step("Chill overnight", 8 * 60 * 60)], stepIndex: 0, updatedAt: start)
+        #expect(run.isAbandoned(at: start.addingTimeInterval(6 * 60 * 60 + 1)))
+        run.startTimer(now: start)
+        #expect(!run.isAbandoned(at: start.addingTimeInterval(7 * 60 * 60)))
+        #expect(!run.isAbandoned(at: start.addingTimeInterval(14 * 60 * 60)))
+        #expect(run.isAbandoned(at: start.addingTimeInterval(14 * 60 * 60 + 1)))
+    }
+
     // MARK: - Injectable-directory store round-trip (mirrors GuidedWorkoutRunStateStore tests)
 
     @Test func storeRoundTripsThroughInjectedDirectory() throws {

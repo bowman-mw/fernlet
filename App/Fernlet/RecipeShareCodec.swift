@@ -33,8 +33,10 @@ enum RecipeLimits {
     static let maxStepTextLength = 2_000
     /// Largest per-ingredient quantity (any unit).
     static let maxQuantity: Double = 10_000
-    /// Largest per-step timer window, in seconds — matches `StepTimerControl`'s 1...240 minute stepper.
-    static let maxStepDurationSeconds = 240 * 60
+    /// Largest per-step timer window, in seconds: a step's time may be up to two days since step tags
+    /// (2026-11-30, `RecipeStep.maxDurationSeconds`); an older receiver's four hours are handled where a
+    /// payload is sent (`SharedRecipePayload.withLegacyStepTimers()`).
+    static let maxStepDurationSeconds = RecipeStep.maxDurationSeconds
     /// Largest serving count — matches the recipe editor's `Stepper(in: 1...24)`.
     static let maxServings = 24
 }

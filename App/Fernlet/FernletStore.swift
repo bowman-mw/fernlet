@@ -5855,7 +5855,7 @@ final class FernletStore {
             syncActivity { await CookingActivityBridge.end() }
             return
         }
-        if Date().timeIntervalSince(fileState.updatedAt) > CookingRunState.abandonedAfter {
+        if fileState.isAbandoned(at: Date()) {
             cookingRunState = nil
             clearCookingRunStateFile()
             syncActivity { await CookingActivityBridge.end() }
