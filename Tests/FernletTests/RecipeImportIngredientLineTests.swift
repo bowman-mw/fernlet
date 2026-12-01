@@ -266,8 +266,8 @@ struct RecipeImportIngredientLineTests {
         ]
         for (line, quantity, unit, name, reading) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
-            #expect(parsed.quantity == quantity && parsed.unit == unit && parsed.name == name && parsed.unitReading == reading,
-                    "\(line): \(parsed)")
+            #expect(parsed.quantity == quantity && parsed.unit == unit, "\(line): \(parsed)")
+            #expect(parsed.name == name && parsed.unitReading == reading, "\(line): \(parsed)")
         }
         // A line recomposed from its parts reads the same (the pasted reader does this).
         #expect(RecipeWebImporter.parseIngredientLine("1 bottle red wine")
@@ -293,8 +293,8 @@ struct RecipeImportIngredientLineTests {
         // A pasted line is entered in grams by the row's bottle, to check; with no bottle it keeps its count.
         let pasted = PastedRecipeReader.bind(
             PastedIngredientLine(original: "1 bottle red wine", quantity: 1, unit: "bottle", food: "red wine"), catalog: fixtures)
-        #expect(pasted.match == .check && pasted.input.quantity == 750 && pasted.input.unit == "g" && pasted.input.name == "Wine, red",
-                "\(pasted.input)")
+        #expect(pasted.match == .check && pasted.input.name == "Wine, red", "\(pasted.input)")
+        #expect(pasted.input.quantity == 750 && pasted.input.unit == "g", "\(pasted.input)")
         let unweighed = PastedRecipeReader.bind(
             PastedIngredientLine(original: "1 bottle grape juice", quantity: 1, unit: "bottle", food: "grape juice"), catalog: fixtures)
         #expect(unweighed.match == .check && unweighed.input.quantity == 1 && unweighed.input.unit == "each", "\(unweighed.input)")
@@ -303,9 +303,10 @@ struct RecipeImportIngredientLineTests {
         // bottle its own volume, a bottle of beer the row's 12 fl oz.
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
-        func alcohol(_ line: String) throws -> Int {
-            let estimate = try #require(RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog), "\(line)")
-            #expect(estimate.uncountedLines == 0, "\(line): \(estimate)")
+        // The alcohol a line counts, or nil when the line is left out.
+        func alcohol(_ line: String) -> Int? {
+            guard let estimate = RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog),
+                  estimate.uncountedLines == 0 else { return nil }
             return estimate.alcohol
         }
         for (line, same) in [
@@ -313,15 +314,17 @@ struct RecipeImportIngredientLineTests {
             ("1 (750 ml) bottle dry red wine", "750 ml red wine"), ("2 bottles beer", "720 g beer"),
             ("2 (12-ounce) bottles beer", "24 fl oz beer"), ("1 bottle champagne", "750 g sparkling wine"),
         ] {
-            let read = try alcohol(line)
-            #expect(read > 0 && read == (try alcohol(same)), "\(line) should count as \(same): \(read)")
+            let read = alcohol(line)
+            let expected = alcohol(same)
+            #expect((read ?? 0) > 0 && read == expected,
+                    "\(line) should count as \(same): \(String(describing: read)), not \(String(describing: expected))")
         }
         // A pasted line binds USDA's SR Legacy table wine in the recipe order, which states a 750 ml
         // bottle since 2026-11-30: the line is entered in grams, to check.
         let pastedWine = PastedRecipeReader.bind(
             PastedIngredientLine(original: "1 bottle dry white wine", quantity: 1, unit: "bottle", food: "dry white wine"), catalog: catalog)
-        #expect(pastedWine.input.name == "Alcoholic beverage, wine, table, white" && pastedWine.match == .check
-                && pastedWine.input.unit == "g" && abs(pastedWine.input.quantity - 745.6) < 0.06, "\(pastedWine.input)")
+        #expect(pastedWine.input.name == "Alcoholic beverage, wine, table, white" && pastedWine.match == .check, "\(pastedWine.input)")
+        #expect(pastedWine.input.unit == "g" && abs(pastedWine.input.quantity - 745.6) < 0.06, "\(pastedWine.input)")
         let sherry = try #require(RecipeWebImporter.ingredientEstimate(["1 bottle sherry", "5 fl oz red wine"], servings: 1, catalog: catalog))
         #expect(sherry.alcohol == 17 && sherry.uncountedLines == 1, "USDA's dessert wine states no bottle: \(sherry)")
     }

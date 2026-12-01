@@ -416,7 +416,7 @@ struct FoodPlainnessTests {
             #expect(FoodItemSearch.normalized(lead).contains(says), "\(query) leads with \(lead)")
         }
         for word in ["whiskey", "brandy", "liqueur", "gin", "rum", "vodka", "tequila", "scotch"] {
-            #expect(catalog.results(for: word, limit: 1, context: .userTyped).first?.name.lowercased() == word, word)
+            #expect(catalog.results(for: word, limit: 1, context: .userTyped).first?.name.lowercased() == word, "\(word)")
         }
         // A typed "port" still lists the cheese and the mushrooms under the wine.
         let port = catalog.results(for: "port", limit: 4, context: .userTyped).map(\.name)
