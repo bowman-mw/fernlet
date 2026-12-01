@@ -7099,6 +7099,8 @@ struct LocalizationBoundaryTests {
         "Made in %lld parts. Start with %@.": "only when there are two or more parts",
         "Next you'll check %lld recipes, one at a time. The ones another recipe uses come first.":
             "RecipePartsReviewScreen shows it only when plannedCount > 1",
+        "recipeStep.tags.spokenCelsius": "RecipeStepHeat.celsiusRange is 60...320",
+        "recipeStep.tags.spokenFahrenheit": "RecipeStepHeat.fahrenheitRange is 150...600",
         "Just you, %@, carousel, %lld photos": "a carousel holds more than one photo",
         "Photo from %@, %@, carousel, %lld photos": "a carousel holds more than one photo",
         // A fixed number, a limit, or a count already past a limit above 1.

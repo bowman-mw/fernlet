@@ -128,7 +128,7 @@ extension View {
 /// hours): one minute at a time under an hour, then 5 minutes to 3 hours, 15 minutes to 12 hours and
 /// whole hours to ``maxMinutes``. Every step lands on its band's grid, so 62 goes up to 65, not 67.
 nonisolated enum StepTimerMath {
-    /// The longest time, in minutes (``RecipeStep/maxDurationSeconds``).
+    /// The longest time, in minutes (`RecipeStep/maxDurationSeconds`).
     static let maxMinutes = RecipeStep.maxDurationSeconds / 60
 
     /// The stride used at and above `minutes`.
