@@ -42,6 +42,19 @@ extension FernletStore {
         wireWorldHotelOffers()
     }
 
+    /// Whether rides are followed, kept and counted (`WorldFogKeeper.countsRides`): background mapping on as Settings
+    /// shows it, the switch on and Always still allowed (F13 1A, owner 2026-11-19: counting follows background
+    /// mapping). With iOS dropped to While Using the switch keeps its place for when Always comes back, but nothing is
+    /// counted meanwhile, Fernlet open or not.
+    ///
+    /// - Parameters:
+    ///   - switchOn: The saved background-mapping switch.
+    ///   - permission: The location permission iOS reports now.
+    /// - Returns: Whether rides count.
+    nonisolated static func countsWorldRides(switchOn: Bool, permission: WorldLocationPermission) -> Bool {
+        switchOn && permission == .always
+    }
+
     /// "Log my bike rides" follows Motion & Fitness (owner 2026-11-30): with Motion no longer allowed (withdrawn in iOS's
     /// Settings, or reset there), the switch turns off and forgets its checkpoint, as turning it off does, so it never
     /// shows on while nothing can be logged. Never in a decoy (the switch is the real person's). Whether it turned off.

@@ -86,7 +86,8 @@ struct PrivacyPolicyParityTests {
     /// became false in all three copies at once: the journal, period-data and intimate-log backups
     /// "require Fernlet's app lock". Since the no-passcode Private tab they work either way.
     ///
-    /// The four markers added 2026-10-20 (workout round 2) pin its disclosures:
+    /// The four markers added 2026-10-20 (workout round 2; every passage approved by the owner as written on
+    /// 2026-12-01) pin its disclosures:
     /// - `Heart rate during cardio` — the opt-in live heart rate, the first Health read that happens
     ///   during a workout, while the run is on screen and on the Lock Screen;
     /// - `holds the reading in memory only` — that reading is never saved, synced or exported, and
@@ -157,21 +158,30 @@ struct PrivacyPolicyParityTests {
     ///   two switches (background mapping joined it 2026-11-09, with the owner's approved Motion permission text);
     /// - `never keeps the motion data itself` — bike rides log as exercise, and the motion data is never kept.
     ///
-    /// The two markers added 2026-11-09 (trips that keep tracking) pin what background mapping now also does:
+    /// The two markers added 2026-11-09 (trips that keep tracking; the clause and the motion sentence approved by
+    /// the owner as written on 2026-12-01) pin what background mapping now also does:
     /// - `to notice a trip starting` — it asks iOS to tell it when the person leaves a place, then checks for a
     ///   couple of minutes (the leaving fence and its listen);
     /// - `so your trips map properly` — why it reads motion data at all.
     ///
-    /// The marker added 2026-11-20 (following a walk in the background, owner's pick A) pins that the check after
-    /// leaving a place goes on following a walk it finds: `it keeps following your walk`.
+    /// The marker added 2026-11-20 (following a walk in the background, owner's pick A; approved by the owner as
+    /// written on 2026-12-01) pins that the check after leaving a place goes on following a walk it finds:
+    /// `it keeps following your walk`.
     ///
-    /// The marker added 2026-11-21 pins that the same check runs when Fernlet is closed while the person is on the
-    /// move (the listen on leaving the front): `It checks the same way when you close Fernlet`.
+    /// The marker added 2026-11-21 (approved by the owner as written on 2026-12-01) pins that the same check runs
+    /// when Fernlet is closed while the person is on the move (the listen on leaving the front):
+    /// `It checks the same way when you close Fernlet`.
     ///
-    /// The two markers added 2026-11-20 (the tracker diary) pin that it is opt-in and holds no places.
+    /// The two markers added 2026-11-20 (the tracker diary; approved by the owner as written on 2026-12-01) pin
+    /// that it is opt-in and holds no places.
     ///
-    /// The two markers added 2026-11-20 (subway hops) pin that a ride with no GPS is kept as a straight dotted line
-    /// worked out from the gap and the motion data, and that a tap on one asks Apple Maps for its stations.
+    /// The two markers added 2026-11-20 (subway hops; both sentences approved by the owner as written on
+    /// 2026-12-01) pin that a ride with no GPS is kept as a straight dotted line worked out from the gap and the
+    /// motion data, and that a tap on one asks Apple Maps for its stations.
+    ///
+    /// The owner's review sitting of 2026-12-01 approved, as written, every passage that was still a draft or had
+    /// no approval on record (the account is the maintainer note in `Docs/Privacy-Policy.md`), and changed one:
+    /// the travel-day sentence names the day beside the city, so its marker reads `only the city and the day`.
     ///
     /// The two markers added 2026-11-15 (hotel check-in) pin the drive-end lookup: Apple Maps is asked what is
     /// nearby when a drive ends, and only that location is sent.
@@ -235,18 +245,19 @@ struct PrivacyPolicyParityTests {
         "If you turn on background mapping or Log my bike",
         "never keeps the motion data itself",
         "to notice a trip starting",
-        // Following a walk in the background (2026-11-20, a draft until the owner approves it word for word).
+        // Following a walk in the background (2026-11-20; owner-approved as written, 2026-12-01).
         "it keeps following your walk",
-        // The check on leaving Fernlet while moving (2026-11-21, a draft until the owner approves it word for word).
+        // The check on leaving Fernlet while moving (2026-11-21; owner-approved as written, 2026-12-01).
         "It checks the same way when you close Fernlet while you're on the move",
-        // Subway hops (2026-11-20, drafts until the owner approves them word for word).
+        // Subway hops (2026-11-20; both owner-approved as written, 2026-12-01).
         "kept as a straight dotted line between where the GPS stopped",
         "asks Apple Maps for the stations near its two ends",
-        // The tracker diary (2026-11-20, a draft until the owner approves it word for word).
+        // The tracker diary (2026-11-20; owner-approved as written, 2026-12-01).
         "If you turn on the tracker diary in Settings",
         "with no places in it",
         "so your trips map properly",
-        // Car signals (2026-11-09): what the car book keeps of the Bluetooth devices seen on drives.
+        // Car signals (2026-11-09; owner-approved as written, 2026-12-01): what the car book keeps of the Bluetooth
+        // devices seen on drives.
         "scrambled tag for each",
         // Road trip mode (2026-11-10, owner-approved word for word): what a trip shares, with whom, and the map's one
         // exception to "never shared with friends".
@@ -259,10 +270,11 @@ struct PrivacyPolicyParityTests {
         // Arrival offers (2026-11-27, owner's pick N6-A): both lookups' new purposes, word for word.
         "logging a meal at a restaurant or starting a workout at a gym",
         "or to offer a meal or a workout where you've stopped",
-        // Travel-day memories (2026-11-15): the one travel fact that may reach the AI, a city, on the iPhone only.
+        // Travel-day memories (2026-11-15; owner-approved 2026-12-01 with the day named): the one travel fact that
+        // may reach the AI, a city and its day, on the iPhone only.
         "Sprout's memory can note which city you travelled to",
-        "only the city, never the airport, times or where you were",
-        // SEC-L29 (2026-11-15, owner's option c of 2026-11-13; wording awaits the owner's approval): the
+        "only the city and the day, never the airport, times or where you were",
+        // SEC-L29 (2026-11-15, owner's option c of 2026-11-13; wording owner-approved as written, 2026-12-01): the
         // recipe radio shows a name only to kept friends unless the person turns on the opt-in.
         "nearby phones see your name only if they belong to friends you added",
         "(Nearby friends, off by default)",

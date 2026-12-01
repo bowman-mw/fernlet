@@ -141,7 +141,8 @@ final class WorldFogKeeper {
         didSet { if transitGeography != nil { sortQueuedRides() } }
     }
     /// Whether rides are followed, kept and counted: background mapping on (F13 1A). The switch by default; the locked
-    /// launch's keeper reads its marker, and the store adds that Always is still allowed.
+    /// launch's keeper reads its marker, and the store adds that Always is still allowed
+    /// (`FernletStore.countsWorldRides(switchOn:permission:)`).
     @ObservationIgnored var countsRides: @MainActor () -> Bool
     /// The cycling workouts in the log that overlap an interval, as their own intervals (F13 2B): the store answers from
     /// its workout log, which holds Fernlet's own bike rides and Health's workouts from any app when they are read in.

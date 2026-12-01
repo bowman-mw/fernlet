@@ -2,8 +2,8 @@ import FernletUI
 import SwiftUI
 
 /// Settings → Home map → **Live planes nearby** (owner 2026-11-19): off by default, its line the approved disclosure
-/// verbatim. Turned on for the first time (not asked in onboarding), it confirms with the same words first, in the
-/// pattern of the web nutrition lookup's disclosure. Once today's 400 lookups are used, a quiet line says the planes
+/// verbatim. Onboarding's permissions page offers it too, beside the same disclosure; turned on here before that
+/// disclosure was seen, it confirms with the same words first, in the pattern of the web nutrition lookup's disclosure. Once today's 400 lookups are used, a quiet line says the planes
 /// rest until tomorrow.
 struct LivePlanesSwitch: View {
     @AppStorage(WorldMapPreferences.Key.livePlanes) private var isOn = false
