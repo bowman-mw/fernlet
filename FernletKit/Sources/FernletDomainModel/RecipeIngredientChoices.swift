@@ -74,6 +74,20 @@ public nonisolated struct RecipeYield: Codable, Hashable, Sendable {
     public var validated: RecipeYield? { isValid ? self : nil }
 }
 
+extension RecipeUnit {
+    /// `quantity` of this unit as a figure a person would write, for an amount Fernlet worked out
+    /// rather than read (a proposed "Makes", a line's share of one): whole grams, milligrams and
+    /// millilitres from 10 up ("250 ml", "30 ml", never "29.57 ml"), and at most two decimals for
+    /// everything else ("1.47 l", "4.93 ml"). Display and proposals only: the nutrition is always
+    /// counted from the amount before this.
+    public func tidyAmount(_ quantity: Double) -> Double {
+        guard quantity.isFinite else { return 0 }
+        let isSmallUnit = self == .gram || self == .milligram || self == .milliliter
+        if isSmallUnit, quantity >= 10 { return quantity.rounded() }
+        return (quantity * 100).rounded() / 100
+    }
+}
+
 /// The unit a recipe line is typed in, in the editor: servings of the sub-recipe, whole batches, or
 /// the unit of its "Makes" amount. Every choice converts to the servings the line is saved in.
 public nonisolated enum RecipeAmountUnit: Hashable, Sendable {

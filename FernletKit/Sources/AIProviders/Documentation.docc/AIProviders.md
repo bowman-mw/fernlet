@@ -244,9 +244,14 @@ owns Vision, the parts screen and saving.
 5. ``RecipeLinkPlan`` is the recipes a reading makes, in saving order: sub-recipes first (one that
    another uses before its user), the dish last, every dish part merged in picture order. Each
    sub-recipe carries a proposed Makes (`RecipeYield`, mass or volume): what the part states, else
-   the sum of its ingredients of the using line's kind in that line's unit; a user that takes 90 %
-   or more takes the whole batch. ``PlannedRecipeUse`` marks each row that is another planned recipe
-   and how much of it the row uses. The plan is valid after ANY edit: an off link, a link to a part
+   the sum of its ingredients of the using line's kind (mass or volume) in the sub-recipe's OWN
+   unit, the one those ingredients are written in (the one carrying most of the sum where they
+   differ), tidied to a figure a person would write (`RecipeUnit.tidyAmount`): an oil made from
+   250 ml of oil makes "250 ml" although the dish takes "2 tbsp" of it. A user that takes 90 % or
+   more takes the whole batch, and Makes is then the amount its line states. ``PlannedRecipeUse``
+   marks each row that is another planned recipe and how much of it the row uses, in the unit of
+   Makes; ``PlannedRecipeUse/servings(ofBatchServings:makes:)`` converts between that and whatever
+   Makes the person confirmed, so the row is the same share in any unit. The plan is valid after ANY edit: an off link, a link to a part
    left out or switched to the dish, a loop, or a chain deeper than `RecipeNestingLimits.maxDepth`
    is passed over and its line stays an ordinary line; a sub-recipe nothing uses gets a whole-batch
    row in the dish; when every part is its own recipe the last is the dish.

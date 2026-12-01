@@ -140,6 +140,16 @@ enum RecipeMakesText {
                       comment: "Under a saved recipe offered as an ingredient: its servings, then how much the whole recipe makes, e.g. '4 servings · makes 2 cups'")
     }
 
+    /// The amount of a line that uses `recipe`, saved as `servings` of it, in the unit of the recipe's
+    /// "Makes": 0.12 servings of a recipe that makes 250 ml in one serving is 30 ml. The figure is
+    /// tidied for reading (`RecipeUnit.tidyAmount`). Nil when the recipe states no Makes, and the line
+    /// then reads in servings.
+    static func madeAmount(forServings servings: Double, of recipe: RecipeDefinition) -> (quantity: Double, unit: RecipeUnit)? {
+        guard servings.isFinite, servings > 0, let makes = recipe.makes?.validated, let unit = makes.recipeUnit else { return nil }
+        let amount = RecipeAmountUnit.makes(makes).amount(forServings: servings, of: recipe)
+        return (unit.tidyAmount(amount), unit)
+    }
+
     /// "2 cup", "1.5 batch" style amount text: the number in the person's locale and the unit's label.
     static func amountText(_ quantity: Double, unit: RecipeUnit?) -> String {
         let number = RecipeQuantityDisplay.display(quantity)

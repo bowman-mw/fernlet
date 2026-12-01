@@ -1532,6 +1532,11 @@ struct RecipeSheet: View {
     /// Where this editor stands in a sequence of editors ("Recipe 2 of 3"), drawn under the sheet's
     /// title; nil for every editor that is not one of several (`RecipePartsReviewFlow`).
     private var sequenceNote: Text?
+    /// Set by a host that confirms a cancel itself: Cancel then calls this and the editor stays open,
+    /// with no "Discard your changes?" of its own; the host closes it. The parts flow passes it once
+    /// a recipe of its sequence is saved, so its "Stop here?" is the one question. Nil for every
+    /// other editor, whose Cancel asks before it discards as before.
+    private var onCancelRequested: (() -> Void)?
 
     init(
         store: FernletStore,
@@ -1541,6 +1546,7 @@ struct RecipeSheet: View {
         isEmbeddedInNavigationStack: Bool = false,
         startsWithScanner: Bool = false,
         sequenceNote: Text? = nil,
+        onCancelRequested: (() -> Void)? = nil,
         onSaved: ((String) -> Void)? = nil,
         onCreated: ((RecipeDefinition) -> Void)? = nil,
         onMealsLogged: MealLogReporter = .none
@@ -1549,6 +1555,7 @@ struct RecipeSheet: View {
         self.editingRecipe = recipe
         self.onCreated = onCreated
         self.sequenceNote = sequenceNote
+        self.onCancelRequested = onCancelRequested
         self.isEmbeddedInNavigationStack = isEmbeddedInNavigationStack
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
@@ -1693,11 +1700,15 @@ struct RecipeSheet: View {
                     // never reached this page's scroll view through the stack, so the first rows
                     // (the name field) drew under the header and could not be tapped (2026-10-01).
                     // A pushed scanner page keeps its own back chevron, as in `MealSheet`.
-                    .fernletDraftGuard(isDirty: isDirty, title: Text(editorTitle), subtitle: sequenceNote) { dismiss() }
+                    // A host that confirms a cancel itself is asked instead of the discard prompt.
+                    .fernletDraftGuard(isDirty: isDirty && onCancelRequested == nil, title: Text(editorTitle),
+                                       subtitle: sequenceNote) {
+                        if let onCancelRequested { onCancelRequested() } else { dismiss() }
+                    }
             }
             // At the sheet root too: the guard's swipe-dismiss block is a preference of the editor
             // page, and it stops applying once a pushed scanner page covers that page.
-            .interactiveDismissDisabled(isDirty)
+            .interactiveDismissDisabled(isDirty || onCancelRequested != nil)
         }
     }
 
@@ -2215,6 +2226,8 @@ struct CollapsedIngredientRow: View {
     var showCalories: Bool
     var onExpand: () -> Void
     var onRemove: () -> Void
+    /// The saved recipe the row is bound to (recipes as building blocks), or nil for a food.
+    var linkedRecipe: RecipeDefinition? = nil
 
     /// The row's grams before rounding, so a typed 3.4 g reads "P3.4g" (whole grams read as before).
     private var grams: PreciseMacros? {
@@ -2226,13 +2239,23 @@ struct CollapsedIngredientRow: View {
         grams?.rounded.calories
     }
 
+    /// The amount and its measure as the row reads them. A row bound to a saved recipe that states
+    /// what it makes reads in that unit ("30 ml" of an oil that makes 250 ml), not as the fraction of
+    /// a serving it is saved as ("0.12 serving").
+    private var amount: (quantity: String, measure: String) {
+        if let linkedRecipe, ingredient.unit == RecipeUnit.serving.rawValue,
+           let made = RecipeMakesText.madeAmount(forServings: ingredient.quantity, of: linkedRecipe) {
+            return (RecipeQuantityDisplay.display(made.quantity), made.unit.rawValue)
+        }
+        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
+        return (RecipeQuantityDisplay.display(ingredient.quantity), ingredient.portion?.label ?? ingredient.unit)
+    }
+
     /// The quantity and the grams share one locale separator ("1,5 cup · P3,4g" in de), so the
     /// quantity goes through ``RecipeQuantityDisplay`` rather than a POSIX `%g`. Each shape of the
     /// line is one whole key (the calorie tail is not appended in English).
     private var summaryLine: String {
-        let quantity = RecipeQuantityDisplay.display(ingredient.quantity)
-        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
-        let measure = ingredient.portion?.label ?? ingredient.unit
+        let (quantity, measure) = amount
         guard let grams else {
             return String(localized: "food.ingredientRow.summary.unconverted",
                           defaultValue: "\(quantity) \(measure) · Conversion unavailable",

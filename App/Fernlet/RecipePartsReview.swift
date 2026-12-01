@@ -10,8 +10,10 @@
 // - what the parts screen shows for each part (``RecipePartsReviewModel/partRows``), read from the
 //   plan as it stands, so a switch or a link never claims something the save would not do;
 // - which editor is presented next, and what closing one means: saved, on to the next; cancelled with
-//   nothing saved, back to the parts screen; cancelled after a save, the person is asked to keep what
-//   is saved, remove it, or go back to the recipe;
+//   nothing saved, back to the parts screen (the editor's own "Discard your changes?" came first);
+//   cancelled after a save, the person is asked ONE question, "Stop here?": keep what is saved,
+//   remove it, or go back to the recipe. That question is asked over the editor, which stays open
+//   with what was typed in it, so "Back to the recipe" loses nothing;
 // - which picture, if any, becomes the dish's photo (owner pick 6A): the one the person picked from
 //   the pictures with no recipe text, else a shared page's own picture, which never replaces a pick.
 //
@@ -38,6 +40,10 @@ struct RecipePartsEditorStep: Identifiable {
     let count: Int
     /// What the editor opens with.
     let seed: PastedRecipeSeed
+    /// Whether a recipe of the plan is already saved. The editor's Cancel then asks the flow's one
+    /// question ("Stop here?") in place of its own "Discard your changes?"
+    /// (``RecipePartsReviewModel/editorCancelRequested()``).
+    let asksBeforeStopping: Bool
 
     /// Whether the editor says "Recipe 2 of 3": not for a plan that is the dish alone.
     var showsPosition: Bool { count > 1 }
@@ -55,6 +61,7 @@ struct RecipePartsReviewModel {
         /// The editor for this planned recipe is (or is about to be) open.
         case editing(PlannedRecipe.ID)
         /// An editor was cancelled after at least one recipe was saved: the person is being asked.
+        /// The editor is still open under the question, unless something else closed it.
         case askingAboutSaved
         /// The flow is over.
         case finished(Finish)
@@ -94,6 +101,16 @@ struct RecipePartsReviewModel {
         let choices: [Int]
     }
 
+    /// The counts a part's card states.
+    enum Counts: Equatable {
+        /// Ingredients and steps.
+        case both
+        /// Ingredients only: the part has no steps (or nothing at all).
+        case ingredients
+        /// Steps only: the part has no ingredients.
+        case steps
+    }
+
     /// One part, as the parts screen shows it.
     struct PartRow: Identifiable, Equatable {
         /// The part's id in the reading.
@@ -114,6 +131,13 @@ struct RecipePartsReviewModel {
         let canJoinWithPartAbove: Bool
         /// Its lines that carry a proposed link; empty for a part left out.
         let links: [LinkRow]
+
+        /// Which of the two counts the card states ("3 ingredients · 2 steps"): a count of none is
+        /// left out, so a part with no steps never reads "0 steps".
+        var counts: Counts {
+            if stepCount <= 0 { return .ingredients }
+            return ingredientCount <= 0 ? .steps : .both
+        }
     }
 
     /// The reading as the person has edited it.
@@ -254,7 +278,7 @@ struct RecipePartsReviewModel {
               let position = save.plan.recipes.firstIndex(where: { $0.id == id }) else { return nil }
         return RecipePartsEditorStep(
             planned: planned, position: position + 1, count: save.count,
-            seed: store.recipeSeed(for: planned, in: save))
+            seed: store.recipeSeed(for: planned, in: save), asksBeforeStopping: !save.saved.isEmpty)
     }
 
     /// The open editor saved `recipe` (its `onCreated`). Returns the photo the recipe keeps: the
@@ -273,8 +297,17 @@ struct RecipePartsReviewModel {
         return .noPhoto
     }
 
+    /// Cancel in the open editor once a recipe of the plan is saved: the person is asked whether to
+    /// stop, and the editor stays open under the question. Ignored while nothing is saved (the editor
+    /// asks its own "Discard your changes?" and closes) and once the open editor has saved its recipe.
+    mutating func editorCancelRequested() {
+        guard case .editing(let id) = stage, let save, !save.saved.isEmpty, save.saved[id] == nil else { return }
+        stage = .askingAboutSaved
+    }
+
     /// The open editor closed. Saved: on to the next recipe, or the flow is finished after the dish.
-    /// Cancelled: back to the parts screen when nothing is saved, else the person is asked.
+    /// Cancelled: back to the parts screen when nothing is saved, else the person is asked. Nothing
+    /// happens when the question was already answered over the editor (the flow closed it).
     mutating func editorClosed() {
         guard case .editing(let id) = stage, let save else { return }
         guard save.saved[id] != nil else {
@@ -309,7 +342,8 @@ struct RecipePartsReviewModel {
         stage = .parts
     }
 
-    /// "Back to the recipe": the cancelled editor opens again.
+    /// "Back to the recipe": the cancelled editor is the one being edited again. Asked over an open
+    /// editor, that editor simply stays; asked after one closed, the flow presents it again.
     mutating func returnToEditor() {
         guard stage == .askingAboutSaved, let next = save?.next else { return }
         stage = .editing(next.id)

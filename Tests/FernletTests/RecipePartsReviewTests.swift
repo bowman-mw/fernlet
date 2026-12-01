@@ -4,7 +4,8 @@
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3b): the decisions of the
 // parts flow (``RecipePartsReviewModel``). What the parts screen shows for each part as the plan
 // stands, what each edit changes, which editor opens next, what closing an editor means (saved,
-// cancelled with nothing saved, cancelled after a save), and which picture the dish keeps.
+// cancelled with nothing saved, cancelled after a save: one question, asked over the open editor),
+// and which picture the dish keeps.
 //
 // The slides here are a look-alike written for these tests (noodle bowls with a chilli oil and a
 // sesame sauce), never a creator's own text. The photo reading is injected as made-up lines, so
@@ -161,6 +162,31 @@ struct RecipePartsReviewTests {
         #expect(model.plannedCount == 3 && model.canContinue && !model.isSinglePart)
         #expect(model.stage == .parts && model.savedCount == 0 && model.savingCount == 0)
         #expect(RecipePartsScreen.names(rows) == [0: "Chilli oil", 1: "Sesame sauce", 2: "Noodle bowls"])
+    }
+
+    @Test func aCountOfNoneIsLeftOffThePartsCard() async throws {
+        let store = Self.store()
+        // A caption's parts carry no steps of their own, as the owner's simulator check showed
+        // ("3 ingredients · 0 steps").
+        let listOnly = RecognizedLinesFixture.stacked("""
+        Chilli oil
+        250 ml sunflower oil
+        30 g chilli flakes
+        """)
+        let seed = try await Self.partsSeed(store, slides: [listOnly, Self.slides[3]])
+        let rows = RecipePartsReviewModel(parts: seed).partRows
+        #expect(rows.map(\.stepCount) == [0, 1] && rows.map(\.counts) == [.ingredients, .both])
+
+        func counts(ingredients: Int, steps: Int) -> RecipePartsReviewModel.Counts {
+            RecipePartsReviewModel.PartRow(
+                id: 0, number: 1, title: nil, ingredientCount: ingredients, stepCount: steps, pictureIndexes: [],
+                isLeftOut: false, isOwnRecipe: false, canBeOwnRecipe: false, canJoinWithPartAbove: false, links: []
+            ).counts
+        }
+        #expect(counts(ingredients: 3, steps: 2) == .both)
+        #expect(counts(ingredients: 3, steps: 0) == .ingredients)
+        #expect(counts(ingredients: 0, steps: 2) == .steps)
+        #expect(counts(ingredients: 0, steps: 0) == .ingredients, "nothing at all still says something")
     }
 
     @Test func theSwitchAndTheLinkMenuChangeThePlan() async throws {
@@ -358,6 +384,47 @@ struct RecipePartsReviewTests {
         model.returnToEditor()
         model.removeSaved(from: store)
         #expect(model.stage == .parts && store.recipes.map(\.id) == [mine.id])
+    }
+
+    @Test func cancelInAnEditorAfterASaveAsksOneQuestionOverTheOpenEditor() async throws {
+        let store = Self.store()
+        var model = try await Self.model(store)
+        model.continueToEditors()
+
+        // Nothing saved yet: the editor asks its own "Discard your changes?", and the flow asks nothing.
+        let first = try #require(model.editorStep(in: store))
+        #expect(!first.asksBeforeStopping)
+        model.editorCancelRequested()
+        #expect(model.stage == .editing(0), "ignored while nothing is saved")
+
+        try Self.saveDueEditor(&model, store: store)
+        model.editorCancelRequested()
+        #expect(model.stage == .editing(0), "ignored once the open editor has saved its recipe")
+        model.editorClosed()
+
+        // One recipe saved: the second editor hands its Cancel to the flow, and stays open.
+        let second = try #require(model.editorStep(in: store))
+        #expect(second.asksBeforeStopping && second.position == 2)
+        model.editorCancelRequested()
+        #expect(model.stage == .askingAboutSaved && model.savedCount == 1)
+
+        // "Back to the recipe": the same recipe is being edited, with nothing closed or reopened.
+        var back = model
+        back.returnToEditor()
+        #expect(back.stage == .editing(1))
+
+        // "Keep what's saved": the flow closes the editor, and its closing changes nothing more.
+        var keep = model
+        keep.keepSaved()
+        keep.editorClosed()
+        #expect(keep.stage == .finished(.keptPartway) && store.recipes.count == 1)
+
+        // "Remove what's saved": the parts screen is back, and the editor's closing leaves it there.
+        model.removeSaved(from: store)
+        model.editorClosed()
+        #expect(model.stage == .parts && model.savedCount == 0 && store.recipes.isEmpty)
+        model.editorCancelRequested()
+        #expect(model.stage == .parts)
     }
 
     @Test func aPlanOfOnlyTheDishOpensOneEditorWithNoPosition() async throws {

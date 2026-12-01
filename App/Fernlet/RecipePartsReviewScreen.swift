@@ -13,8 +13,9 @@
 //   the parts screen, titled "Recipe 1 of 3". Closing an editor is read by
 //   ``RecipePartsReviewModel``, which holds every decision; this file only draws and presents.
 //
-// The flow cannot be swiped away: Cancel is the way out of the parts screen, and an editor's own
-// Cancel asks before it discards.
+// The flow cannot be swiped away: Cancel is the way out of the parts screen. An editor's Cancel asks
+// one question: its own "Discard your changes?" while nothing is saved, and the flow's "Stop here?"
+// (``RecipePartsStopHereAlert``) once a recipe is, drawn over the editor, which stays open under it.
 
 import FernletDomainModel
 import FernletUI
@@ -95,13 +96,9 @@ struct RecipePartsReviewFlow: View {
         .interactiveDismissDisabled()
         .accessibilityAction(.escape) { cancel() }
         .sheet(item: $editor, onDismiss: editorClosed) { step in editorSheet(step) }
-        .alert("Stop here?", isPresented: isAskingAboutSaved) {
-            Button("Keep what's saved") { model.keepSaved(); stageChanged() }
-            Button("Remove what's saved", role: .destructive) { model.removeSaved(from: store); stageChanged() }
-            Button("Back to the recipe", role: .cancel) { model.returnToEditor(); stageChanged() }
-        } message: {
-            Text("You saved \(model.savedCount) of \(model.savingCount) recipes. Keep what's saved, or remove it?")
-        }
+        // Only when an editor closed some other way than its Cancel; the question is otherwise
+        // asked over the editor (`editorSheet`).
+        .modifier(stopHereAlert(overEditor: false))
     }
 
     private var title: LocalizedStringKey { model.isSinglePart ? "Recipe photo" : "Recipe parts" }
@@ -135,6 +132,8 @@ struct RecipePartsReviewFlow: View {
         RecipeSheet(
             store: store, pasted: step.seed,
             sequenceNote: step.showsPosition ? Text("Recipe \(step.position) of \(step.count)") : nil,
+            // Once a recipe is saved, Cancel asks the flow's one question, not the editor's too.
+            onCancelRequested: step.asksBeforeStopping ? { model.editorCancelRequested() } : nil,
             onCreated: { recipe in store.keepDishPhoto(model.recordSaved(recipe), for: recipe.id) },
             onMealsLogged: onMealsLogged)
             .onAppear { store.prepareLinkedRecipeFoods(for: step.seed) }
@@ -142,10 +141,22 @@ struct RecipePartsReviewFlow: View {
                 if isMissing { store.prepareLinkedRecipeFoods(for: step.seed) }
             }
             .recipeSheetFrame(anchor: "sheet.recipePartsEditor")
+            .modifier(stopHereAlert(overEditor: true))
     }
 
-    private var isAskingAboutSaved: Binding<Bool> {
-        Binding(get: { model.stage == .askingAboutSaved }, set: { _ in })
+    /// "Stop here?", for the editor's sheet (`overEditor`) or for this page. Exactly one of the two
+    /// shows it: the editor's while an editor is open, this page's otherwise. Over the editor,
+    /// "Back to the recipe" only puts the question away, so nothing typed is lost, and the other two
+    /// answers close the editor, whose closing moves the flow on; with no editor open, each answer
+    /// moves the flow on itself, and "Back to the recipe" presents the editor again.
+    private func stopHereAlert(overEditor: Bool) -> RecipePartsStopHereAlert {
+        let moveOn = { if overEditor { editor = nil } else { stageChanged() } }
+        return RecipePartsStopHereAlert(
+            isPresented: model.stage == .askingAboutSaved && (editor != nil) == overEditor,
+            savedCount: model.savedCount, plannedCount: model.savingCount,
+            onKeep: { model.keepSaved(); moveOn() },
+            onRemove: { model.removeSaved(from: store); moveOn() },
+            onBack: { model.returnToEditor(); if !overEditor { stageChanged() } })
     }
 
     private func cancel() {
@@ -169,6 +180,28 @@ struct RecipePartsReviewFlow: View {
         case .editing: editor = model.editorStep(in: store)
         case .finished(let finish): onFinished(finish)
         case .parts, .askingAboutSaved: break
+        }
+    }
+}
+
+/// "Stop here?": the one question a cancelled editor asks once a recipe of the sequence is saved
+/// (owner pick 4A). Keep what is saved, remove it, or go back to the recipe.
+struct RecipePartsStopHereAlert: ViewModifier {
+    let isPresented: Bool
+    /// How many recipes are saved so far, and how many the plan makes.
+    let savedCount: Int
+    let plannedCount: Int
+    let onKeep: () -> Void
+    let onRemove: () -> Void
+    let onBack: () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert("Stop here?", isPresented: Binding(get: { isPresented }, set: { _ in })) {
+            Button("Keep what's saved", action: onKeep)
+            Button("Remove what's saved", role: .destructive, action: onRemove)
+            Button("Back to the recipe", role: .cancel, action: onBack)
+        } message: {
+            Text("You saved \(savedCount) of \(plannedCount) recipes. Keep what's saved, or remove it?")
         }
     }
 }
@@ -296,7 +329,7 @@ struct RecipePartCard: View {
             .submitLabel(.done)
             .sheetTextInput()
             .accessibilityIdentifier("recipeParts.name.\(row.id)")
-        Text("^[\(row.ingredientCount) ingredient](inflect: true) · ^[\(row.stepCount) step](inflect: true)")
+        counts
             .font(FernletFramedFont.body)
             .foregroundStyle(WorldPalette.dim)
             .fernletWrappingText()
@@ -305,6 +338,19 @@ struct RecipePartCard: View {
             RecipePartLinkRow(link: link, names: names) { model.pointLink(line: link.id, at: $0) }
         }
         if !isOnlyPart { actions }
+    }
+
+    /// "3 ingredients · 2 steps", or the one count there is: a part with no steps says nothing of
+    /// steps. Each shape is one whole key.
+    private var counts: Text {
+        switch row.counts {
+        case .both:
+            Text("^[\(row.ingredientCount) ingredient](inflect: true) · ^[\(row.stepCount) step](inflect: true)")
+        case .ingredients:
+            Text("^[\(row.ingredientCount) ingredient](inflect: true)")
+        case .steps:
+            Text("^[\(row.stepCount) step](inflect: true)")
+        }
     }
 
     /// The part's pictures, each a button that shows it large.

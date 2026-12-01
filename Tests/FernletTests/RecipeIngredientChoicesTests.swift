@@ -49,6 +49,32 @@ struct RecipeIngredientChoicesTests {
         #expect(RecipeAmountUnit.choices(for: Self.recipe("Plain")).count == 2)
     }
 
+    @Test func aLineUsingARecipeThatStatesItsMakesReadsInThatUnit() throws {
+        // 2 tbsp of an oil that makes 250 ml in one serving is saved as 0.1183 servings: "30 ml".
+        let oil = Self.recipe("Chilli oil", servings: 1, makes: RecipeYield(quantity: 250, unit: "ml"))
+        let spoonfuls = try #require(RecipeMakesText.madeAmount(forServings: 29.5736 / 250, of: oil))
+        #expect(spoonfuls.unit == .milliliter && spoonfuls.quantity == 30)
+        // One of four servings of a sauce that makes 2 cups: half a cup, no rounding to a whole.
+        let sauce = Self.recipe("Sauce", servings: 4, makes: RecipeYield(quantity: 2, unit: "cup"))
+        let half = try #require(RecipeMakesText.madeAmount(forServings: 1, of: sauce))
+        #expect(half.unit == .cup && half.quantity == 0.5)
+        // No Makes, or no amount: the line reads in servings as before.
+        #expect(RecipeMakesText.madeAmount(forServings: 1, of: Self.recipe("Plain")) == nil)
+        #expect(RecipeMakesText.madeAmount(forServings: 0, of: sauce) == nil)
+        #expect(RecipeMakesText.madeAmount(forServings: .nan, of: sauce) == nil)
+    }
+
+    @Test func aWorkedOutAmountIsTidiedToAFigureAPersonWouldWrite() {
+        #expect(RecipeUnit.milliliter.tidyAmount(29.5736) == 30)
+        #expect(RecipeUnit.milliliter.tidyAmount(250.4) == 250)
+        #expect(RecipeUnit.gram.tidyAmount(74.5) == 75)
+        #expect(RecipeUnit.milliliter.tidyAmount(4.92892) == 4.93, "a small amount keeps the digits that carry it")
+        #expect(RecipeUnit.tablespoon.tidyAmount(16.9070) == 16.91)
+        #expect(RecipeUnit.liter.tidyAmount(1.47318) == 1.47)
+        #expect(RecipeUnit.cup.tidyAmount(2) == 2)
+        #expect(RecipeUnit.gram.tidyAmount(.infinity) == 0)
+    }
+
     @Test func makesDecodesTolerantlyAndIsOmittedWhenAbsent() throws {
         let plain = Self.recipe("Plain")
         #expect(!String(decoding: try JSONEncoder().encode(plain), as: UTF8.self).contains("makes"))

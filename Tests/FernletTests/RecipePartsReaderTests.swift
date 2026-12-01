@@ -585,8 +585,7 @@ struct RecipePartsReaderTests {
         let plan = reading.plan()
         Self.expectValid(plan)
         let tare = try #require(plan.recipe(0))
-        let makes = try #require(tare.makes)
-        #expect(makes.unit == "ml" && abs(makes.quantity - 74.79) < 0.001, "60 ml and a tablespoon, in the line's unit")
+        #expect(tare.makes == RecipeYield(quantity: 75, unit: "ml"), "60 ml and a tablespoon, in its own unit, to a whole millilitre")
         #expect(plan.dish?.uses.first?.amount == RecipeYield(quantity: 30, unit: "ml"))
         #expect(plan.dish?.draft.name == "Weeknight ramen")
         #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "Top with sliced spring onion."])
@@ -834,15 +833,64 @@ struct RecipePartsReaderTests {
 
     // MARK: - Makes
 
-    @Test func makesIsWhatThePartStatesElseItsIngredientsInTheUsingLinesUnit() {
+    @Test func aSubRecipeUsedBySpoonfulsMakesItsOwnMillilitres() async throws {
+        // The owner's simulator check, 2026-11-30: the oil is written in millilitres and the dish
+        // takes two tablespoons of it. Makes was proposed as "16.91 Tablespoons".
+        let caption = """
+        Chilli noodle bowls
+        For the chilli oil:
+        250 ml sunflower oil
+        30 g chilli flakes
+        2 cloves garlic
+        For the bowls:
+        200 g noodles
+        2 tbsp chilli oil
+        """
+        let blocks = try #require(RecipePartsReader.blocks(fromText: caption, languages: Self.english))
+        let plan = await Self.read(blocks).plan()
+        Self.expectValid(plan)
+        let oil = try #require(plan.subRecipes.first)
+        #expect(oil.draft.name == "Chilli oil")
+        #expect(oil.makes == RecipeYield(quantity: 250, unit: "ml"), "its own unit and a whole figure")
+        let use = try #require(plan.dish?.uses.first)
+        #expect(use.amount == RecipeYield(quantity: 29.5736, unit: "ml"), "two tablespoons, in the unit of Makes")
+        // The dish row is the same share whatever unit Makes is in: 2 tbsp of 250 ml.
+        let share = 2 * 14.7868 / 250
+        #expect(abs(use.servings(ofBatchServings: 1, makes: oil.makes) - share) < 0.000_001)
+        #expect(abs(use.servings(ofBatchServings: 4, makes: oil.makes) - 4 * share) < 0.000_001)
+        let inTablespoons = RecipeYield(quantity: 16.91, unit: "tbsp")
+        #expect(abs(use.servings(ofBatchServings: 1, makes: inTablespoons) - share) < 0.000_1, "a Makes the person retyped in spoonfuls")
+        #expect(use.servings(ofBatchServings: 3, makes: RecipeYield(quantity: 240, unit: "g")) == 3, "a Makes of another kind: the whole batch")
+    }
+
+    @Test func makesIsWhatThePartStatesElseItsIngredientsInItsOwnUnit() {
         func line(_ text: String) -> PastedIngredientLine { SharedRecipePageReader.ingredientLine(text, languages: Self.english) }
         func user(_ id: Int, _ text: String) -> RecipeMakesProposer.UsingLine { .init(lineID: id, line: line(text)) }
         let brine = [line("1 l water"), line("2 cups vinegar"), line("60 g salt"), line("2 bay leaves")]
 
-        // Summed in the using line's unit, same kind only (the salt is a mass, the leaves a count).
+        // Summed in its own unit, same kind as the using line only (the salt is a mass, the leaves a
+        // count): the litre carries more of the sum than the cups, and the sum is a tidy figure.
         let partly = RecipeMakesProposer.proposal(stated: nil, ingredients: brine, users: [user(1, "250 ml pickling brine")])
-        #expect(partly.makes == RecipeYield(quantity: 1_473.18, unit: "ml"))
-        #expect(partly.amounts == [1: RecipeYield(quantity: 250, unit: "ml")])
+        #expect(partly.makes == RecipeYield(quantity: 1.47, unit: "l"))
+        #expect(partly.amounts == [1: RecipeYield(quantity: 0.25, unit: "l")])
+        #expect(RecipeMakesProposer.ownMeasure(of: brine, like: .teaspoon)?.unit == .liter)
+        #expect(RecipeMakesProposer.ownMeasure(of: brine, like: .pound)?.unit == .gram)
+        #expect(RecipeMakesProposer.ownMeasure(of: [line("2 bay leaves")], like: .gram) == nil)
+        // Written in two units: the one that carries more of the sum, the first written on a tie.
+        let stock = [line("100 ml cream"), line("1 cup stock"), line("50 ml wine")]
+        let ownCups = RecipeMakesProposer.ownMeasure(of: stock, like: .milliliter)
+        #expect(ownCups?.unit == .cup)
+        let tied = RecipeMakesProposer.ownMeasure(of: [line("1 kg flour"), line("1000 g sugar")], like: .gram)
+        #expect(tied?.unit == .kilogram && tied?.sum == 2)
+
+        // A line in spoonfuls takes its share of a sub-recipe written in millilitres.
+        let oil = [line("250 ml sunflower oil"), line("30 g chilli flakes"), line("2 cloves garlic")]
+        let spooned = RecipeMakesProposer.proposal(stated: nil, ingredients: oil, users: [user(1, "2 tbsp chilli oil")])
+        #expect(spooned.makes == RecipeYield(quantity: 250, unit: "ml"))
+        #expect(spooned.amounts == [1: RecipeYield(quantity: 29.5736, unit: "ml")])
+        // About all of it, in spoonfuls: the whole batch, and Makes is the amount the line states.
+        let allSpooned = RecipeMakesProposer.proposal(stated: nil, ingredients: oil, users: [user(1, "16 tbsp chilli oil")])
+        #expect(allSpooned.makes == RecipeYield(quantity: 16, unit: "tbsp") && allSpooned.amounts.isEmpty)
 
         // A mass line sums the masses.
         let byWeight = RecipeMakesProposer.proposal(stated: nil, ingredients: brine, users: [user(1, "20 g brine")])

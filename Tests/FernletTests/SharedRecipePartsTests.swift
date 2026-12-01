@@ -443,6 +443,54 @@ struct SharedRecipePartsTests {
         #expect(!FernletStore.measures(RecipeYield(quantity: 90, unit: "ml"), against: nil))
     }
 
+    @Test func aLineInSpoonfulsTakesItsShareOfARecipeWrittenInMillilitres() async throws {
+        // The owner's simulator check, 2026-11-30: the oil is written in millilitres and the dish
+        // takes two tablespoons of it. Makes opened as "16.91 Tablespoons".
+        let oilFood = FoodItem(name: "Sunflower oil", servingSize: 100, servingUnit: "ml",
+                               macros: Macros(protein: 0, carbs: 0, fat: 92), micronutrients: Micronutrients(),
+                               category: "Fixtures", source: .usda, tags: [])
+        let store = makeTestStore(bundledFoodItems: Self.pantry + [oilFood])
+        store.settings.aiStatus = .off
+        let caption = """
+        Trout bowls
+
+        For the chilli oil:
+        250 ml sunflower oil
+        30 g dill
+
+        For the bowls:
+        600 g trout
+        2 tbsp chilli oil
+        """
+        guard case .parts(let parts) = await Self.reader(store).read(text: caption, source: SharedRecipeSource()) else {
+            Issue.record("a caption with part headings reads as parts")
+            return
+        }
+        var save = LinkedRecipeSave(parts: parts)
+        let (oilSeed, oil) = Self.saveAsTheEditorDoes(try #require(save.plan.recipe(0)), in: &save, store: store)
+        #expect(oilSeed.name == "Chilli oil")
+        #expect(oilSeed.makes == RecipeYield(quantity: 250, unit: "ml") && oilSeed.makesIsProposed, "its own unit, a whole figure")
+
+        let dishSeed = store.recipeSeed(for: try #require(save.next), in: save)
+        let row = try #require(Self.row(dishSeed, saying: "2 tbsp chilli oil"))
+        #expect(row.selectedFoodItemId == oil.id && row.unit == "serving")
+        #expect(abs(row.quantity - 2 * 14.7868 / 250) < 1e-6, "two tablespoons of 250 ml")
+        #expect(dishSeed.rowNotes[row.id]?.linkedRecipeName == "Chilli oil")
+
+        // The collapsed row reads that share in the unit of Makes ("30 ml"), not "0.12 serving".
+        let saved = try #require(store.recipes.first { $0.id == oil.id })
+        let shown = try #require(RecipeMakesText.madeAmount(forServings: row.quantity, of: saved))
+        #expect(shown.unit == .milliliter && shown.quantity == 30)
+
+        // The saved dish counts two tablespoons of the oil's fat, not the whole batch.
+        let dish = store.addRecipe(name: dishSeed.name, servings: dishSeed.servings, notes: dishSeed.notes,
+                                   ingredients: dishSeed.ingredients, steps: dishSeed.steps)
+        let oilFat = Double(store.macroTotals(for: oil).fat)
+        #expect(oilFat > 200, "precondition: 250 ml of oil is the batch")
+        let dishFat = Double(store.macroTotals(for: dish).fat)
+        #expect(abs(dishFat - (36 + 2 * 14.7868 / 250 * oilFat)) <= 2, "the dish's fat is \(dishFat)")
+    }
+
     @Test func aPartMadeItsOwnRecipeWithNoLinkingLineIsUsedWhole() async throws {
         let store = Self.store()
         var parts = try await Self.partsSeed(store)
