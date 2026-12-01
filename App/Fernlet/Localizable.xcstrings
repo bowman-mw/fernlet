@@ -84944,7 +84944,7 @@
       }
     },
     "passport.photo.a11y" : {
-      "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state, e.g. 'Sprout, thriving.'",
+      "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state (or 'Asleep' while it sleeps), e.g. 'Sprout, thriving.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -109952,7 +109952,7 @@
       }
     },
     "worldToday.companion.line" : {
-      "comment" : "World Today panel, companion card: the companion's state, then how else to customize it (holding it on the map)",
+      "comment" : "World Today panel, companion card: the companion's state (or 'Asleep' while it sleeps), then how else to customize it (holding it on the map)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

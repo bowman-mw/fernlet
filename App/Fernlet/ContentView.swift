@@ -212,9 +212,10 @@ struct ContentView: View {
             .onChange(of: privateHubSection) { _, newSection in
                 handlePrivateHubSectionChange(newSection)
             }
-            .onChange(of: scenePhase) { _, phase in
-                handleScenePhaseChange(phase)
-            }
+            .onChange(of: scenePhase) { _, phase in handleScenePhaseChange(phase) }
+            // Local midnight with the app in front (state map `companion-state-band#3`): the system posts
+            // this at the day change (and on a time-zone or clock change), so the band rolls on time.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in rollDayIfNeeded() }
             .onReceive(NotificationCenter.default.publisher(for: FernletNotificationDelegate.pendingSheetRequestNotification)) { _ in
                 consumePendingNotificationSheet()
             }
@@ -464,6 +465,20 @@ struct ContentView: View {
         )
     }
 
+    /// Rolls the store over to the current day if local midnight has passed — on foreground, and at the
+    /// day change itself while the app stays in front (`significantTimeChangeNotification`, state map
+    /// `companion-state-band#3`) — then refreshes what reads the day: the silly-stat pick and, once launch
+    /// has wired it, the body reading (`StressService.refreshIfNeeded`, debounced, and always fresh on a
+    /// new day: state map `body-signal-state#0`).
+    private func rollDayIfNeeded() {
+        if store.refreshCurrentDayIfNeeded() {
+            // A new day may be a silly-stat day: the launch pick was made for yesterday.
+            Task { await store.refreshSillyStats() }
+        }
+        guard launcher.isDone else { return }
+        Task { await stressService.refreshIfNeeded() }
+    }
+
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         if phase == .active {
             // World W-09 (i): back in front, the map's location runs again, whatever is over the map.
@@ -471,10 +486,7 @@ struct ContentView: View {
             // If the app stayed resident across local midnight, roll the store over to the new
             // day FIRST (flushes yesterday under its own key, re-keys "today") so the widget/
             // coin refreshers below and any subsequent logging operate on the correct day.
-            if store.refreshCurrentDayIfNeeded() {
-                // A new day may be a silly-stat day: the launch pick was made for yesterday.
-                Task { await store.refreshSillyStats() }
-            }
+            rollDayIfNeeded()
             Task { await store.processSharedRecipeImportQueue() }
             presentWaitingSharedRecipe()
             // Apply widget "+1 water" taps that arrived while backgrounded (also refreshes

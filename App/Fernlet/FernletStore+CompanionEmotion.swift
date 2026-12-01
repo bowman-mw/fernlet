@@ -49,6 +49,11 @@ extension FernletStore {
     /// The three app-only signals — the body signal, the pet and the heart — are left nil for the
     /// Home companion to add.
     ///
+    /// The band here is the day's own, `companionState`, so these inputs never read the heart ledger; each
+    /// caller swaps in the band it DRAWS (state map `companion-emotion#2`, owner's pick 2026-12-01): the Home
+    /// companion in ``companionEmotion(at:bodySignal:playfulUntil:appetiteCuesEnabled:sleepWindow:)``, the
+    /// widget through ``widgetEmotionTimeline(defaults:band:bandChanges:)``.
+    ///
     /// - Parameters:
     ///   - appetiteCuesEnabled: The appetite and thirst cues switch.
     ///   - sleepWindow: The person's night.
@@ -76,7 +81,9 @@ extension FernletStore {
     }
 
     /// The Home companion's emotion at `now`, with the three app-only signals added (the heart is
-    /// read from the ledger here, on the foreground path only).
+    /// read from the ledger here, on the foreground path only), on the band that is drawn:
+    /// ``liveCompanionState``, so a friend's gold heart lifting Tired to Okay lifts the feeling's band too
+    /// and the companion never wears a feeling its drawn band cannot have (state map `companion-emotion#2`).
     ///
     /// - Parameters:
     ///   - now: The instant to answer for.
@@ -90,6 +97,7 @@ extension FernletStore {
         inputs.bodySignal = bodySignal
         inputs.playfulUntil = playfulUntil
         inputs.heartGlowUntil = heartGlowUntil
+        inputs.state = liveCompanionState
         return CompanionEmotionEngine.emotion(for: inputs, at: now)
     }
 
@@ -101,13 +109,23 @@ extension FernletStore {
     /// publishes a snapshot stamped with yesterday's key, and its timeline must describe that same
     /// yesterday — never lend yesterday's feelings to a moment on today's date.
     ///
-    /// - Parameter defaults: Where the companion-feelings settings live; injectable for tests.
+    /// The snapshot builder hands in the band the widget DRAWS (``widgetBandsByGoldHearts(at:)``) and where it
+    /// drops as each gold heart fades (``goldHeartBandChanges(at:)``), so the widget's feeling and its band
+    /// word change together with the app closed (state map `companion-emotion#2`), while this function itself
+    /// still reads nothing of the ledger.
+    ///
+    /// - Parameters:
+    ///   - defaults: Where the companion-feelings settings live; injectable for tests.
+    ///   - band: The band drawn at the day's start; nil keeps the day's own, `companionState`.
+    ///   - bandChanges: Where the drawn band changes through the day; empty for none.
     /// - Returns: The moments, each carrying the frozen emotion token.
-    func widgetEmotionTimeline(defaults: UserDefaults = .standard) -> [WidgetSnapshot.EmotionMoment] {
+    func widgetEmotionTimeline(defaults: UserDefaults = .standard, band: CompanionState? = nil,
+                               bandChanges: [CompanionBandChange] = []) -> [WidgetSnapshot.EmotionMoment] {
         guard let midnight = FernletDate.date(fromDayKey: todayKey) else { return [] }
         let midday = midnight.addingTimeInterval(12 * 60 * 60)
-        let inputs = companionEmotionInputs(defaults: defaults).widgetSafe
-        return CompanionEmotionEngine.timeline(for: inputs, dayContaining: midday).map {
+        var inputs = companionEmotionInputs(defaults: defaults).widgetSafe
+        if let band { inputs.state = band }
+        return CompanionEmotionEngine.timeline(for: inputs, dayContaining: midday, bandChanges: bandChanges).map {
             WidgetSnapshot.EmotionMoment(at: $0.at, emotionRaw: $0.emotion?.rawValue)
         }
     }

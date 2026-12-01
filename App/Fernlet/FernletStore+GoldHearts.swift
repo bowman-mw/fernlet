@@ -29,12 +29,57 @@ extension FernletStore {
 
     /// Today's care score with the gold-heart boost, 0...1. Display only; never saved.
     var liveCareScore: Double {
-        GoldHeartRules.boosted(score: score, goldHearts: goldHeartCount())
+        liveCareScore(goldHearts: goldHeartCount())
     }
 
     /// The companion's state from ``liveCareScore``: two gold hearts can lift it a state. A sick day
     /// still reads as sick.
     var liveCompanionState: CompanionState {
-        FernletScoring.state(for: liveCareScore, isSick: isSick(on: todayKey))
+        liveCompanionState(goldHearts: goldHeartCount())
+    }
+
+    /// Today's care score with `goldHearts` gold hearts showing, 0...1 — what the score drops back to as
+    /// each heart fades. Display only; never saved.
+    ///
+    /// - Parameter goldHearts: How many gold hearts are showing, clamped to 0...2 by `GoldHeartRules`.
+    func liveCareScore(goldHearts: Int) -> Double {
+        GoldHeartRules.boosted(score: score, goldHearts: goldHearts)
+    }
+
+    /// The companion's state with `goldHearts` gold hearts showing (a sick day still reads as sick).
+    ///
+    /// - Parameter goldHearts: How many gold hearts are showing.
+    func liveCompanionState(goldHearts: Int) -> CompanionState {
+        FernletScoring.state(for: liveCareScore(goldHearts: goldHearts), isSick: isSick(on: todayKey))
+    }
+
+    /// Where the drawn band changes as the gold hearts showing at `date` fade (state map
+    /// `companion-emotion#2`, owner's pick 2026-12-01: the feeling reads the band that is drawn): at each
+    /// heart's end, the band with one heart fewer. Only the ends that change the band are kept. The same
+    /// ends the widget gets (``widgetGoldHeartEnds(at:)``), so none in a decoy.
+    ///
+    /// - Parameter date: The moment the hearts are counted at.
+    /// - Returns: The changes, earliest first.
+    func goldHeartBandChanges(at date: Date = Date()) -> [CompanionBandChange] {
+        Self.bandChanges(ends: widgetGoldHeartEnds(at: date)) { liveCompanionState(goldHearts: $0) }
+    }
+
+    /// Where the band changes as hearts ending at `ends` (earliest first) fade: at each end, the band with
+    /// one heart fewer, kept only when it differs from the band before it. Pure, for the tests.
+    ///
+    /// - Parameters:
+    ///   - ends: When each gold heart showing now fades, earliest first.
+    ///   - band: The band with a given number of gold hearts showing.
+    /// - Returns: The changes, earliest first.
+    static func bandChanges(ends: [Date], band: (Int) -> CompanionState) -> [CompanionBandChange] {
+        let shown = Array(ends.prefix(GoldHeartRules.maxActive))
+        var changes: [CompanionBandChange] = []
+        var drawn = band(shown.count)
+        for (index, end) in shown.enumerated() {
+            let after = band(shown.count - index - 1)
+            if after != drawn { changes.append(CompanionBandChange(at: end, state: after)) }
+            drawn = after
+        }
+        return changes
     }
 }

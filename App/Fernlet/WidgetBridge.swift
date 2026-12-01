@@ -118,6 +118,14 @@ struct WidgetSnapshot: Codable, Equatable {
         var earnedAt: Date
     }
 
+    /// The band and score the widget draws with a given number of a friend's gold hearts still showing:
+    /// the band's FROZEN `CompanionState` token and the care score, 0...1. Byte-identical to the widget-side
+    /// twin.
+    struct Band: Codable, Equatable {
+        var stateRaw: String
+        var score: Double
+    }
+
     var companionStateRaw: String
     var score: Double
     var bottleCount: Int
@@ -155,6 +163,13 @@ struct WidgetSnapshot: Codable, Equatable {
     /// 6b), as Home's status plate draws `macroSummary` against them. ADDITIVE (2026-10-25) and optional:
     /// without them the bars read empty, never full.
     var macroTargets: MacroSummary? = nil
+    /// The band and score with each number of gold hearts still showing (``Band``): index 0 the day's own,
+    /// index `n` lifted by `n` gold hearts, as many as ``goldHeartEnds`` holds (state map
+    /// `companion-state-band#0`). The widget draws the index for the ends still ahead of each entry, so the
+    /// lift fades on time with the app closed; ``companionStateRaw`` and ``score`` stay the lifted pair of
+    /// the publish moment for an older widget. ADDITIVE (2026-12-01) and optional: without it the widget
+    /// draws ``companionStateRaw`` and ``score``.
+    var bandsByGoldHearts: [Band]? = nil
 }
 
 // MARK: - Content vs. metadata
@@ -212,6 +227,7 @@ extension WidgetSnapshot {
     /// | `goldHeartEnds` | content | the gold hearts after the six; a new heart is a real change |
     /// | `stamps` | content | the stamp widget's book; a new stamp is a real change |
     /// | `macroTargets` | content | the map widget's protein, carbs and fat bars are drawn against them |
+    /// | `bandsByGoldHearts` | content | the band and hearts the widget draws as each gold heart fades |
     /// | `computedAt` | **metadata** | stamped at construction, rendered by nothing |
     ///
     /// `WidgetSnapshotContentEqualityTests` pins that table — the field COUNT through `Mirror`, the
@@ -239,6 +255,7 @@ extension WidgetSnapshot {
             && goldHeartEnds == other.goldHeartEnds
             && stamps == other.stamps
             && macroTargets == other.macroTargets
+            && bandsByGoldHearts == other.bandsByGoldHearts
     }
 }
 
@@ -374,6 +391,8 @@ struct WidgetSnapshotFileStore {
                 snapshot.bottleCount = 1
                 snapshot.companionStateRaw = ""
                 snapshot.score = 0
+                // Yesterday's bands too, or the re-stamped day would draw them (`WidgetSnapshot.band(at:)`).
+                snapshot.bandsByGoldHearts = nil
                 snapshot.macroSummary = WidgetSnapshot.MacroSummary(protein: 0, carbs: 0, fat: 0)
             }
             snapshot.computedAt = Date()
