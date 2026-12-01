@@ -82,17 +82,13 @@ public final class DrivenFogStore {
         hasUnsavedChanges = false
     }
 
-    /// Adds a drive's `newCells` to the locked-phone buffer (works after the first unlock since boot, even locked).
+    /// Adds a drive's `newCells` to the locked-phone buffer (works after the first unlock since boot, even locked). A
+    /// cell already waiting is kept once, and when nothing is new the buffer isn't rewritten: a drive locked over road
+    /// already waiting (or, from the fog keeper, already uncovered) reseals nothing.
     public func appendPending(_ newCells: [HexCell]) throws {
         guard !newCells.isEmpty else { return }
         var pending = try readPending()
-        for cell in newCells.prefix(FogCellStore.maxPendingCells) {
-            guard pending.count < FogCellStore.maxPendingCells else {
-                refusedCount += 1
-                continue
-            }
-            pending.insert(cell)
-        }
+        guard FogCellStore.buffer(newCells, into: &pending, refused: &refusedCount) > 0 else { return }
         try vault.write(FogCellCodec.encode(pending), to: .pendingDriven)
     }
 

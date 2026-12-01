@@ -1,6 +1,7 @@
 import FernletFoundation
 import Foundation
 import WidgetKit
+import WorldMapStore
 
 /// The small drive widget's file (owner's pick 2026-11-13, "Small widget: new tiles"): how many tiles the drive under
 /// way, or the last one, uncovered, when it started, and when the count last moved. iOS 26 shows small Home Screen
@@ -38,8 +39,9 @@ nonisolated enum WorldDriveWidget {
     static let heartbeat: TimeInterval = 20 * 60
     /// The most tiles one drive counts.
     static let maxTiles = 1_000_000
-    /// The most cells counted while the phone is locked, before the next unlock merges them.
-    static let maxLockedCells = 200_000
+    /// The most cells counted while the phone is locked, before the next unlock merges them: the locked drive buffer's
+    /// own cap, so the widget never counts a tile the map at the unlock won't show (state-map gap `fog-cell#0`).
+    static let maxLockedCells = FogCellStore.maxPendingCells
 }
 
 /// The count's pure half: what one reading changes, and whether to hand it over now. A reading taken while driving

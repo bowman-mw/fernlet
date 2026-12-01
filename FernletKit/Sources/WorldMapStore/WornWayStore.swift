@@ -228,6 +228,7 @@ public final class WornWayStore {
         guard !cells.isEmpty else { return }
         var pending = try readPending()
         var waiting = Set(pending.map { PendingRecord(key: $0.0, day: $0.1) })
+        let before = pending.count
         // Bounded: at most FogCellStore.maxPendingCells cells looked at.
         for cell in cells.prefix(FogCellStore.maxPendingCells) {
             let record = PendingRecord(key: WornWayKey(cell: cell, kind: kind), day: day)
@@ -239,6 +240,8 @@ public final class WornWayStore {
             waiting.insert(record)
             pending.append((record.key, day))
         }
+        // Nothing new (a trip already waiting, or a full buffer): the buffer isn't rewritten.
+        guard pending.count > before else { return }
         try vault.write(WornWayCodec.encodePending(pending), to: .pendingWornWays)
     }
 

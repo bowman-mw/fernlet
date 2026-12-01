@@ -242,4 +242,33 @@ struct WorldRememberAnywhereTests {
         let rough = WorldFix(point: away, accuracy: 3_000, at: Self.now, isPrecise: false)
         #expect(WorldCloseUpPlace.at(rough, book: two, decoy: false) == .unknown, "no home from an approximate area")
     }
+
+    // MARK: Check in at a hotel from Settings (state-map gap remember-place-sheet#0, owner 2026-12-01)
+
+    /// "Check in at a hotel" from Settings opens the sheet on Hotel. Within 150 m of a hotel stayed at before it
+    /// starts with that hotel's own name (the newest such stay), as picking the Hotel chip does; further away, or with
+    /// none, it starts empty. Home starts as "Home", a place empty, a named spot with Apple's name: one rule for the
+    /// sheet opening and a chip being picked.
+    @Test func checkingInFromSettingsStartsWithAPastHotelsName() {
+        let lobby = Self.flat.offset(east: 3_000, north: 0)
+        let stays = HomeBook.empty
+            .checkingIn(HomePlace(kind: .hotel, label: "The Ace", point: lobby)).checkedOut
+            .checkingIn(HomePlace(kind: .hotel, label: "Far Inn", point: Self.flat.offset(east: 9_000, north: 0))).checkedOut
+        #expect(stays.pastHotel(near: lobby.offset(east: 100, north: 0))?.label == "The Ace")
+        #expect(stays.pastHotel(near: lobby.offset(east: 400, north: 0)) == nil, "past 150 m is another hotel")
+
+        let near = WorldRememberPlaceSheet.start(of: .remember(start: lobby.offset(east: 100, north: 0), kind: .hotel), in: stays)
+        #expect(near.kind == .hotel && near.name == "The Ace", "the gap: Settings' check-in opened with an empty name")
+        let far = WorldRememberPlaceSheet.start(of: .remember(start: lobby.offset(east: 400, north: 0), kind: .hotel), in: stays)
+        #expect(far.name.isEmpty)
+        #expect(WorldRememberPlaceSheet.start(of: .remember(start: lobby, kind: .hotel), in: .empty).name.isEmpty)
+
+        #expect(WorldRememberPlaceSheet.start(of: .remember(start: lobby, kind: .home), in: stays).name == WorldHomeCopy.defaultHomeName)
+        #expect(WorldRememberPlaceSheet.start(of: .remember(start: lobby, kind: .place), in: stays).name.isEmpty,
+                "a place never starts with a hotel's name")
+        let named = WorldRememberSpot(point: lobby, since: Self.now, kind: .named(placeID: "I-hoshi", name: "Hoshi Noodle Bar", category: nil))
+        #expect(WorldRememberPlaceSheet.start(of: .spot(named), in: stays).name == "Hoshi Noodle Bar")
+        #expect(WorldRememberPlaceSheet.filledName(for: .hotel, mode: .spot(named), at: lobby, in: stays) == "The Ace",
+                "the Hotel chip at the same spot fills the same name")
+    }
 }
