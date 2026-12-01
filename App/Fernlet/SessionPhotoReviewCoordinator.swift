@@ -380,14 +380,15 @@ final class SessionPhotoReviewCoordinator {
     ///   - host: The store (held weakly).
     ///   - presenter: Where the review draws.
     ///   - saveKeptPhotosToLibrary: The Photos-library export for kept, wall-hydrated photos.
-    ///   - leaveEndedMesh: How an ended mesh is left; defaults to the signed departure/termination.
+    ///   - leaveEndedMesh: How an ended mesh is left; defaults to `leaveHangout()`: quietly for a session a
+    ///     record ended, the signed departure/termination for one whose search gave up.
     init(
         manager: MeshNetworkManager,
         sessionPhotos: MeshSessionPhotos,
         host: (any SessionPhotoReviewHost)?,
         presenter: any SessionPhotoReviewPresenting,
         saveKeptPhotosToLibrary: @escaping @MainActor ([FriendPhotoPayload]) async throws -> Void,
-        leaveEndedMesh: @escaping @MainActor (MeshNetworkManager) async -> Void = { await $0.leaveSessionAfterNotifyingPeers() }
+        leaveEndedMesh: @escaping @MainActor (MeshNetworkManager) async -> Void = { await $0.leaveHangout() }
     ) {
         self.manager = manager
         self.sessionPhotos = sessionPhotos

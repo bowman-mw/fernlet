@@ -1473,7 +1473,7 @@ struct DisposableCameraView: View {
             // promotes the roster into it, so nothing is lost by deferring past leaveSession.
             // Photos that land during the leave's handoff are promoted into the same batch, and
             // FriendsView offers them there (2026-09-30); none is kept unasked.
-            Task { await manager.leaveSessionAfterNotifyingPeers() }
+            Task { await manager.leaveHangout() }
         } else {
             // The review offers exactly these ids and answers them wherever the session photos hold them
             // when the person answers. Door 3's give-up can end the session under it with the mesh
@@ -1672,7 +1672,7 @@ struct DisposableCameraView: View {
             reviewUnreadableCount = answer.unreadable.count
             await pauseForUnreadableNotice()
         }
-        await manager.leaveSessionAfterNotifyingPeers()
+        await manager.leaveHangout()
         reviewPresented = false
     }
 

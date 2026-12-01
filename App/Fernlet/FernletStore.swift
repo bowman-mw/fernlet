@@ -239,6 +239,11 @@ final class FernletStore {
     var trustedProximityPeers: [ProximityTrustedPeerRecord] {
         proximityTrustVault.trustedPeers
     }
+    /// The signing keys of every blocked person in the vault — what ProximityKit's
+    /// `barredSigningPublicKeys` refuses at the mesh's channel introduction (0.2.1). Bounded by the vault.
+    var blockedProximitySigningKeys: Set<Data> {
+        Set(proximityTrustVault.trustedPeers.filter { $0.blockedAt != nil }.map(\.signingPublicKey))
+    }
     var trainerAuditEvents: [TrainerAuditEvent] {
         proximityTrustVault.auditEvents
     }
@@ -2384,10 +2389,19 @@ final class FernletStore {
     /// Whether the Friends search found nobody for five minutes and gave up, with no "Look again" and no
     /// tab change since (state map `discovery-radio#0`). Friends nearby reads it to say "Stopped
     /// looking" instead of "Looking for nearby friends…" over dark radios, and the policy reads it as
-    /// ``ProximityRunPolicy/Input/nearbySearchGaveUp``. Set by the tab's timeout and by the funnel when a
-    /// wanted search went down under it; cleared by ``lookForNearbyFriendsAgain()``, a fresh search and
-    /// any other tab. Observed (the page repaints on it) and memory-only: nothing persisted.
+    /// ``ProximityRunPolicy/Input/nearbySearchGaveUp``. Raised by the funnel (`settleNearbySearchGaveUp`)
+    /// from ProximityKit's own answer, `MeshNetworkManager.sessionSearchGaveUp` (public since 0.2.1:
+    /// the tab's timeout and the manager's give-up clock both end the search through it), and from a
+    /// wanted search that is down for another reason with no hangout held; cleared by
+    /// ``lookForNearbyFriendsAgain()``, a fresh search and any other tab. Observed (the page repaints
+    /// on it) and memory-only: nothing persisted.
     var nearbySearchGaveUp = false
+
+    /// Whether the person has already answered ProximityKit's current give-up — "Look again", or
+    /// leaving the Friends tab — so the package's flag, which stays up until the next search actually
+    /// starts, is not read as a fresh give-up. Lowered whenever the package's flag is down.
+    /// Memory-only.
+    @ObservationIgnored private var nearbyGiveUpAnswered = false
 
     /// The three scene-side facts of the last edge, retained so the view's and the store's own edges
     /// can re-run the policy without a scene (P7 item 3).
@@ -2492,6 +2506,7 @@ final class FernletStore {
     /// into the search, since the given-up fact lowered the Friends row (state map `discovery-radio#0`).
     func lookForNearbyFriendsAgain() {
         nearbySearchGaveUp = false
+        nearbyGiveUpAnswered = meshNetworkManager.sessionSearchGaveUp
         reapplyProximityRunPolicy()
     }
 
@@ -2579,6 +2594,9 @@ final class FernletStore {
         // ProximityKit 0.2.0: and only they can complete the dial proof that precedes the hello, so
         // nobody else is ever sent this phone's long-term key.
         meshNetworkManager.dialProofPeerKeyAgreementKeys = tapToConnect.meshDialProofKeys(friends: trustedProximityPeers)
+        // ProximityKit 0.2.1: a blocked member of the mesh this phone holds is refused at the channel
+        // introduction too, not only by the trust policy one layer up (state map `friend-record#1`).
+        meshNetworkManager.barredSigningPublicKeys = blockedProximitySigningKeys
         executeProximityRunActions(
             ProximityRunTransition.actions(from: previous, to: verdict, mesh: meshFacts)
         )
@@ -2590,16 +2608,26 @@ final class FernletStore {
 
     /// Keeps ``nearbySearchGaveUp`` true to the radios before the policy reads it (state map
     /// `discovery-radio#0`). Any tab but Friends clears it — the next Friends visit is a fresh search, as
-    /// it always was. On Friends, a search the last verdict wanted up that is down now with no hangout
-    /// held went down under the policy (the manager's own give-up clock, or the tab's timeout), so it is
-    /// recorded as given up rather than left behind a "Looking…" line.
+    /// it always was. On Friends it is raised by:
+    /// - ProximityKit's own answer (`sessionSearchGaveUp`, 0.2.1): the five minutes ran out, through the
+    ///   tab's timeout or the manager's give-up clock, and the person has not answered it yet;
+    /// - a search the last verdict wanted up that is down now with no hangout held for another reason —
+    ///   today an ended hangout left while Friends is showing — so the page never says "Looking…" over
+    ///   dark radios and Look again has an edge to start from.
     private func settleNearbySearchGaveUp() {
+        let packageGaveUp = meshNetworkManager.sessionSearchGaveUp
+        if !packageGaveUp { nearbyGiveUpAnswered = false }
         guard selectedTab == .social else {
+            if packageGaveUp { nearbyGiveUpAnswered = true }
             nearbySearchGaveUp = false
             return
         }
-        guard !nearbySearchGaveUp, proximityRunVerdict?.discovery == .foregroundOnly,
-              !meshNetworkManager.isSearching, !meshNetworkManager.isInSession else { return }
+        guard !nearbySearchGaveUp, !meshNetworkManager.isSearching else { return }
+        if packageGaveUp, !nearbyGiveUpAnswered {
+            nearbySearchGaveUp = true
+            return
+        }
+        guard proximityRunVerdict?.discovery == .foregroundOnly, !meshNetworkManager.isInSession else { return }
         nearbySearchGaveUp = true
     }
 
