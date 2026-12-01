@@ -88,7 +88,9 @@ struct SealedBackupV2EngineTests {
         let source = try String(contentsOf: RepoRoot.url("App/Fernlet/PrivacyDataSettingsView.swift"), encoding: .utf8)
         let start = try #require(source.range(of: "private func disableICloudSyncAndDeleteCloudData()"))
         let body = String(source[start.upperBound...].prefix(4_000))
-        let syncOff = try #require(body.range(of: "storagePreferencesStore.update { $0 = updated }"))
+        // The switch's save goes through `StoragePreferenceToggle.apply` (state-map risk
+        // `storage-preferences-blob#1`), which writes sync-off to the record before it returns.
+        let syncOff = try #require(body.range(of: "try await StoragePreferenceToggle.apply("))
         let quiesce = try #require(body.range(of: "await store?.stopSealedBackupsBeforeCloudDelete()"))
         let delete = try #require(body.range(of: "deleteAllCloudKitData("))
         #expect(syncOff.upperBound <= quiesce.lowerBound && quiesce.upperBound <= delete.lowerBound)
@@ -1249,6 +1251,27 @@ struct SealedBackupV2EngineTests {
         #expect(state(.headDamaged) == .sealedWithAnotherKey)
         #expect(state(.waitingForBackupKey) == .clear)
         #expect(state(.waitingForRestore(.deferredTransient)) == .clear)
+        // State-map risk `period-backup-export-state#0` (2026-11-30): these two used to read as clear.
+        #expect(state(.tooLarge) == .tooLarge)
+        #expect(state(.failed) == .failed)
+    }
+
+    /// State-map risk `period-backup-export-state#0`: the "will catch up the next time you open the
+    /// Cycle page" line stays down while another period line speaks — the card's own states and the
+    /// period's restore-status line (an export waiting for its key shows there).
+    @MainActor
+    @Test func theCatchUpLineStaysDownWhileAnotherPeriodLineSpeaks() {
+        let on = StoragePreferences(iCloudSyncEnabled: true, sealedBackupPeriodEnabled: true)
+        func shows(_ state: PeriodBackupExportState = .clear, attention: Bool = false) -> Bool {
+            PrivacyDataSettingsView.showsPeriodCatchUp(
+                uploadOwed: true, preferences: on, keptForOwner: false,
+                exportState: state, periodAttentionShown: attention
+            )
+        }
+        #expect(shows())
+        #expect(!shows(attention: true), "the catch-up promise showed beside the waiting-for-key line")
+        #expect(!shows(.tooLarge))
+        #expect(!shows(.failed))
     }
 
     /// B1 fix round 2 N-1 (design §10.1): every "Start a new backup" in Privacy & Data sits behind its

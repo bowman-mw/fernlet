@@ -45,7 +45,10 @@ A few invariants in this module are load-bearing for the rest of the app:
   ``StoragePreferencesStore/persistedBlobState(service:)`` (a four-way read distinguishing
   decoded / absent / undecodable / unreadable) and
   ``StoragePreferencesStore/refreshFromPersistedBlob()`` (re-syncs the in-memory copy so a
-  launch-time write cannot persist the frozen defaults over the real blob).
+  launch-time write cannot persist the frozen defaults over the real blob), and
+  ``StoragePreferencesStore/updateOverPersisted(_:)`` for a long-lived second instance
+  (`HealthKitService`'s), which writes over the live record instead of its own launch-time copy
+  (state-map risk `storage-preferences-blob#0`, 2026-11-30).
 - **Keychain sync scope is part of the primary key.** ``KeychainItem`` exposes
   ``KeychainItem/SynchronizableScope`` because an iCloud-synced item and a `ThisDeviceOnly` item
   coexist as distinct rows under one service + account; the app's sealed-backup escrow

@@ -64,7 +64,6 @@ struct FernletApp: App {
     /// a dark-mode user got a dark onboarding, then a light app the moment it finished.
     @AppStorage(FernletAppearanceMode.storageKey) private var appearanceMode: FernletAppearanceMode = .system
     @State private var didScheduleStartupCloudSync = false
-    @State private var pendingPreferenceReload: StoragePreferences?
     /// One-shot guard for the Phase-6 backup-exclusion launch gate — set once the gate actually
     /// RESOLVES (like `didScheduleStartupCloudSync`), so a re-fired `.task` can't re-run the
     /// resolution. Deliberately left false when the gate defers on an unreadable keychain
@@ -414,6 +413,11 @@ struct FernletApp: App {
         // foreground activation retries until it resolves. A no-op once
         // `didResolveBackupExclusionDefault` is set.
         resolveBackupExclusionDefaultIfNeeded()
+        // State-map risk `persistence-icloud-reload#1` (owner pick 2026-11-30): an iCloud sync switch
+        // the stack never reached is tried again on every foreground until a reload lands.
+        if PersistenceController.shared.syncSwitchUnfinished(chosen: storagePreferencesStore.preferences) {
+            Task { await reloadPersistenceForPreferenceChange() }
+        }
         // Roadmap G1, F10: a branded catalog load that failed earlier this launch tries again.
         store.retryBrandedCatalogIfNeeded()
         // P5 item 10: the foreground rising leg, pushed AFTER
@@ -617,7 +621,7 @@ struct FernletApp: App {
             let storageChanged = old.iCloudSyncEnabled != new.iCloudSyncEnabled
                 || old.localBackupExcludedFromiOSBackup != new.localBackupExcludedFromiOSBackup
             if storageChanged {
-                Task { await reloadPersistenceForPreferenceChange(new) }
+                Task { await reloadPersistenceForPreferenceChange() }
             }
             if old.healthKitMasterEnabled && !new.healthKitMasterEnabled {
                 store.stopHealthKitWorkoutObservation()
@@ -756,9 +760,8 @@ struct FernletApp: App {
             // cancelled launch must not go on to activate sync.
             return
         }
-        let current = storagePreferencesStore.preferences
-        guard current.iCloudSyncEnabled else { return }
-        await reloadPersistenceForPreferenceChange(current)
+        guard storagePreferencesStore.preferences.iCloudSyncEnabled else { return }
+        await reloadPersistenceForPreferenceChange()
     }
 
     /// Re-loads the Core Data stack after the iCloud account changed, when sync is chosen — the same
@@ -772,7 +775,7 @@ struct FernletApp: App {
             "iCloudSync": current.iCloudSyncEnabled ? "enabled" : "disabled"
         ])
         guard current.iCloudSyncEnabled else { return }
-        await reloadPersistenceForPreferenceChange(current)
+        await reloadPersistenceForPreferenceChange()
     }
 
     /// A launch the locked phone refused loads its store at the unlock (owner 2026-11-09), in the background too: a
@@ -825,48 +828,26 @@ struct FernletApp: App {
         LocalFernletRepository().applyBackupExclusion(excluded: excluded)
     }
 
-    /// R1/R2: how many parked preference reloads one call may replay before it stops and leaves the
-    /// remainder for the next change to pick up. Replaces the former self-`await` chain, whose depth
-    /// followed user behaviour.
-    private static let maxChainedPreferenceReloads = 4
-
     /// Reloads the Core Data stack for a storage-preference change (iCloud sync on/off, backup
-    /// exclusion). If a reload is already in flight the request is parked in
-    /// `pendingPreferenceReload` and replayed afterwards — as a bounded loop, at most
-    /// ``maxChainedPreferenceReloads`` replays per call; a failed reload is audit-logged rather
-    /// than crashing the scene.
+    /// exclusion), the iCloud-account watcher and the startup sync activation. The controller runs
+    /// one reload at a time and this one reads the store's preferences only when its turn comes, so
+    /// a reload queued behind Privacy & Data's own never applies a choice the person has since
+    /// changed (state-map gap `persistence-icloud-reload#0`; this replaced a parked single slot that
+    /// replayed the choice captured when it was parked). A failed reload is audit-logged rather than
+    /// crashing the scene.
     @MainActor
-    private func reloadPersistenceForPreferenceChange(_ preferences: StoragePreferences) async {
-        var next: StoragePreferences? = preferences
-        var budget = Self.maxChainedPreferenceReloads
-        while let current = next, budget > 0 {
-            budget -= 1
-            next = nil
-            // The sealed store is local-only and never reloads, and the local JSON day blob has no
-            // reload at all — re-apply both here so a runtime toggle covers them immediately instead
-            // of lagging until the next launch.
-            applyLocalBackupExclusionNow(current.localBackupExcludedFromiOSBackup)
-            guard !PersistenceController.shared.isReloading else {
-                pendingPreferenceReload = current
-                return
-            }
-            do {
-                try await PersistenceController.shared.reload(with: current)
-                next = pendingPreferenceReload
-                pendingPreferenceReload = nil
-            } catch {
-                FernletAuditLog.log("persistence.reload.failed", context: [
-                    "trigger": "appPreferencesChanged",
-                    "errorType": "\(type(of: error))"
-                ])
-            }
-        }
-        if let leftover = next {
-            // Budget exhausted with work still parked: leave it parked so the next preference
-            // change (or the startup sync activation) replays it.
-            pendingPreferenceReload = leftover
-            FernletAuditLog.log("persistence.reload.chainBudgetExhausted", context: [
-                "budget": "\(Self.maxChainedPreferenceReloads)"
+    private func reloadPersistenceForPreferenceChange() async {
+        // The sealed store is local-only and never reloads, and the local JSON day blob has no
+        // reload at all — re-apply both here so a runtime toggle covers them immediately instead of
+        // lagging until the next launch.
+        applyLocalBackupExclusionNow(storagePreferencesStore.preferences.localBackupExcludedFromiOSBackup)
+        let preferencesStore = storagePreferencesStore
+        do {
+            try await PersistenceController.shared.reloadLatest { preferencesStore.preferences }
+        } catch {
+            FernletAuditLog.log("persistence.reload.failed", context: [
+                "trigger": "appPreferencesChanged",
+                "errorType": "\(type(of: error))"
             ])
         }
     }

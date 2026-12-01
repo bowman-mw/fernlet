@@ -136,6 +136,32 @@ struct MirrorSyncHealthTests {
         ) == .syncOnWithoutAccount)
         #expect(!MultiDeviceSyncWarning.iCloudRefusedChanges.message.isEmpty)
     }
+
+    /// State-map note `mirror-sync-health#1` (2026-11-30): a refused setup or download used to show
+    /// the upload line ("iCloud did not accept the latest changes from this iPhone"). Each activity
+    /// now has its own wording; an export, or no activity named, keeps the upload line.
+    @Test func eachRefusedActivityHasItsOwnWording() {
+        func warning(_ activity: MirrorSyncActivity?) -> MultiDeviceSyncWarning? {
+            MultiDeviceSyncWarning.classify(
+                iCloudAccountPresent: true, syncEnabled: true, otherDeviceHasData: false,
+                iCloudRefusedChanges: activity != nil, refusedActivity: activity
+            )
+        }
+        #expect(warning(.setup) == .iCloudSyncCouldNotStart)
+        #expect(warning(.importing) == .iCloudNotSendingChanges)
+        #expect(warning(.exporting) == .iCloudRefusedChanges)
+        #expect(warning(nil) == nil)
+        #expect(MultiDeviceSyncWarning.classify(
+            iCloudAccountPresent: true, syncEnabled: true, otherDeviceHasData: false, iCloudRefusedChanges: true
+        ) == .iCloudRefusedChanges, "a caller that names no activity keeps the upload line")
+        let lines = [MultiDeviceSyncWarning.iCloudSyncCouldNotStart, .iCloudNotSendingChanges, .iCloudRefusedChanges].map(\.message)
+        #expect(Set(lines).count == 3, "two activities still share one sentence")
+        // Off or signed out, the older and more specific warnings still win.
+        #expect(MultiDeviceSyncWarning.classify(
+            iCloudAccountPresent: true, syncEnabled: false, otherDeviceHasData: false,
+            iCloudRefusedChanges: true, refusedActivity: .setup
+        ) == .syncOffWithAccount)
+    }
 }
 
 /// Collects audit events for one test.
