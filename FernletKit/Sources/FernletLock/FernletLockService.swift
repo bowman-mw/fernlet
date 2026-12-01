@@ -3289,12 +3289,35 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// Steps 3 and 4 (present the decoy, fire the purge hook) belong to ``handleDuress(_:passcode:scope:)``,
     /// which owns the presentation decision for every mode — including the refusal to present one at
     /// all on `.appLockSettings`.
+    ///
+    /// **The salt survives step 1 and is overwritten by step 2** (state-map risk `app-lock-state#2`,
+    /// 2026-12-01). A salt opens nothing — the verifier, every wrapped copy of the key and the enclave
+    /// key are gone — but it is the row that makes the install read as configured. Deleting it in
+    /// step 1 left the whole re-mint (an scrypt derivation) as a window in which a killed process woke
+    /// up `.notConfigured`: "Set up app lock" where a lock used to be. Kept, a kill anywhere before the
+    /// new salt lands reads `.locked`, the same face a re-lock shows. A re-mint that fails is retried
+    /// once, and when both fail a fresh salt is put back if the failed mint's roll-back took it.
     private func performSilentWipeKeyDestruction(duressPIN: String) async {
         destroyLocalUnlockKeys(
             alsoDestroyingRecoveryMaterial: true,
-            alsoDestroyingDeviceFallbackKeys: true
+            alsoDestroyingDeviceFallbackKeys: true,
+            keepingSalt: true
         )
-        await mintThrowawayLock(under: duressPIN)
+        guard await !mintThrowawayLock(under: duressPIN) else { return }
+        guard await !mintThrowawayLock(under: duressPIN) else { return }
+        keepSaltAfterFailedRemint()
+    }
+
+    /// The silent wipe's last resort when both re-mints failed: a salt row, so the wiped install still
+    /// reads `.locked` rather than "Set up app lock". Not audited (a log line on this path is the tell).
+    private func keepSaltAfterFailedRemint() {
+        guard keychainLoad(.salt, keychainService) == nil else { return }
+        do {
+            _ = keychainStore(try cryptoProvider.generateSalt(), .salt, keychainService)
+        } catch {
+            // Recovery: none left — the erase already happened, so the device is safe either way;
+            // it shows a setup screen instead of a lock. Deliberately not audited.
+        }
     }
 
     /// Deletes every keychain item that can lead to the content key, plus the Secure-Enclave key
@@ -3323,12 +3346,16 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     ///     killed first. `false` for ``DuressMode/recoveryLock``: nothing in the recovery blob can
     ///     give those keys back, so destroying them there would be unrecoverable loss on the one
     ///     mode that promises recovery (see ``performRecoveryLockKeyDestruction()``).
+    ///   - keepingSalt: Leaves `.salt` for the re-mint to overwrite. True only for the WIPE (see
+    ///     ``performSilentWipeKeyDestruction(duressPIN:)``); the salt is not secret and opens nothing
+    ///     once the verifier and every wrapped key are gone.
     private func destroyLocalUnlockKeys(
         alsoDestroyingRecoveryMaterial: Bool,
-        alsoDestroyingDeviceFallbackKeys: Bool
+        alsoDestroyingDeviceFallbackKeys: Bool,
+        keepingSalt: Bool = false
     ) {
-        var keys: [LockKeychainKey] = [
-            .salt,
+        var keys: [LockKeychainKey] = keepingSalt ? [] : [.salt]
+        keys += [
             .verifier,
             .duressSalt,
             .duressVerifier,
@@ -3448,9 +3475,17 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// that threw would only add a "set up app lock" screen to a device that is already safe.
     ///
     /// - Parameter pin: The duress PIN, now the real (and only) passcode of the empty app.
-    private func mintThrowawayLock(under pin: String) async {
+    /// - Returns: Whether the lock records were written (the enclave binding after them stays
+    ///   best-effort and does not count).
+    private func mintThrowawayLock(under pin: String) async -> Bool {
         let credential = FernletLockCredential(kind: credentialKind ?? inferredCredentialKind(for: pin), rawValue: pin)
-        guard let contentKeyData = try? await mintLockRecords(for: credential).contentKey else { return }
+        guard let contentKeyData = try? await mintLockRecords(for: credential).contentKey else { return false }
+        bindThrowawayLockToSecureEnclave(contentKeyData)
+        return true
+    }
+
+    /// The throwaway lock's enclave binding, open-coded and silent (see ``mintThrowawayLock(under:)``).
+    private func bindThrowawayLockToSecureEnclave(_ contentKeyData: Data) {
         // The throwaway key is deliberately NOT retained: the decoy that follows is keyless (see
         // `enterDecoySession`), and a resident key would be a second thing to get wrong.
         guard SecureEnclaveContentKeyWrap.isAvailable,

@@ -306,3 +306,44 @@ struct DuressDecoyProgressPhotoNoWriteTests {
         #expect(strip.records.isEmpty)
     }
 }
+
+/// State-map risk `progress-photo-index#1` at the store seam: the unreadable-timeline question and
+/// "Start a new timeline" act on the real timeline only, never in a decoy (which must change nothing
+/// on disk), and the new timeline then takes photos.
+@MainActor
+@Suite(.serialized)
+struct ProgressPhotoNewTimelineStoreTests {
+    @Test func aNewTimelineIsStartedOnlyOutsideTheDecoy() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("new-timeline-\(UUID().uuidString).json")
+        let photos = uniquePhotoDirectory()
+        let store = FernletStore(repository: LocalFernletRepository(fileURL: url),
+                                 sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults(),
+                                 photoDocumentsDirectory: photos)
+        let timeline = OwnPhotoCorpusLayout.progressPhotosDirectory(in: photos)
+        try FileManager.default.createDirectory(at: timeline, withIntermediateDirectories: true)
+        let unreadable = Data(repeating: 0x3C, count: 256)
+        try unreadable.write(to: timeline.appendingPathComponent(OwnPhotoCorpusLayout.progressIndexFileName))
+        #expect(store.progressPhotoTimelineIsUnreadable())
+
+        store.duressSessionActive = true
+        #expect(!store.progressPhotoTimelineIsUnreadable(), "the decoy never offers a new timeline")
+        #expect(!store.startNewProgressPhotoTimeline(), "the decoy must not move the real timeline")
+        store.duressSessionActive = false
+        let stillThere = try Data(contentsOf: timeline.appendingPathComponent(OwnPhotoCorpusLayout.progressIndexFileName))
+        #expect(stillThere == unreadable)
+
+        #expect(store.startNewProgressPhotoTimeline())
+        #expect(!store.progressPhotoTimelineIsUnreadable())
+    }
+
+    /// The Move tab routes this one refusal to the "Start a new timeline" alert.
+    @Test func theMoveTabOffersANewTimeline() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("App/Fernlet/MoveView.swift"), encoding: .utf8)
+        #expect(source.contains("if let retry, store.progressPhotoTimelineIsUnreadable() {"))
+        #expect(source.contains("Button(\"Start a new timeline\") { startNewTimeline() }"))
+        #expect(source.contains("guard store.startNewProgressPhotoTimeline(), let retry else {"))
+    }
+}

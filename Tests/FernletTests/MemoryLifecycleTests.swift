@@ -646,4 +646,63 @@ struct LocalOnlyPersistentHistoryPruneTests {
         } while polls < 400 || clock.now < deadline
         #expect(remaining == 0, "a local-only load must prune the un-consumed history it finds")
     }
+
+    /// State-map risk `persistence-icloud-reload#3` (2026-12-01): a store that loaded mirrored before
+    /// keeps the history recorded since that load when it loads local-only, so changes waiting for
+    /// the mirror are not pruned; the same reload with no stamp prunes it (the positive control).
+    @MainActor
+    @Test func aLocalOnlyLoadKeepsHistorySinceTheLastMirroredLoad() async throws {
+        let storeURL = makeTemporaryStoreURL()
+        defer { removeTemporaryStore(at: storeURL) }
+        let controller = PersistenceController(
+            preferences: StoragePreferences(iCloudSyncEnabled: false),
+            storeURL: storeURL,
+            iCloudAvailable: false
+        )
+        controller.setLastMirroredLoadForTesting(Date().addingTimeInterval(-3_600))
+        let repository = DayRecordRepository(controller: controller)
+        #expect(repository.upsert([
+            DayRecordUpsert(day: FernletDay(date: "2026-05-04", bottleCount: 2), updatedAt: Date()),
+        ]))
+        let recorded = try historyCount(in: controller.container.viewContext)
+        try #require(recorded > 0)
+
+        controller.localOnlyHistoryRetentionOverrideForTesting = -1  // the window alone would prune it all
+        try await controller.reload(with: StoragePreferences(iCloudSyncEnabled: false))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(try historyCount(in: controller.container.viewContext) >= recorded,
+                "history newer than the last mirrored load must survive a local-only load")
+
+        controller.setLastMirroredLoadForTesting(nil)
+        #expect(repository.upsert([
+            DayRecordUpsert(day: FernletDay(date: "2026-05-05", bottleCount: 1), updatedAt: Date()),
+        ]))
+        try await controller.reload(with: StoragePreferences(iCloudSyncEnabled: false))
+        var remaining = -1
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(3))
+        var polls = 0
+        repeat {
+            polls += 1
+            remaining = try historyCount(in: controller.container.viewContext)
+            if remaining == 0 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        } while polls < 400 || clock.now < deadline
+        #expect(remaining == 0, "control: with no stamp the same load prunes the history")
+    }
+
+    /// The cutoff rule itself: never mirrored → the plain window; mirrored → back to that load, but
+    /// never further than the 90-day ceiling, and never later than the window.
+    @Test func thePruneCutoffKeepsHistoryBackToTheLastMirroredLoad() {
+        let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let week: TimeInterval = 7 * 86_400
+        func cutoff(_ mirrored: Date?) -> Date {
+            PersistenceController.localOnlyPruneCutoffForTesting(now: now, retention: week, lastMirroredLoadAt: mirrored)
+        }
+        #expect(cutoff(nil) == now.addingTimeInterval(-week))
+        #expect(cutoff(now.addingTimeInterval(-30 * 86_400)) == now.addingTimeInterval(-30 * 86_400))
+        #expect(cutoff(now.addingTimeInterval(-400 * 86_400)) == now.addingTimeInterval(-90 * 86_400))
+        #expect(cutoff(now.addingTimeInterval(-3_600)) == now.addingTimeInterval(-week),
+                "a recent mirrored load never shortens the plain window")
+    }
 }

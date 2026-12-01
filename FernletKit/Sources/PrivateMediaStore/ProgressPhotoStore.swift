@@ -372,6 +372,34 @@ public struct ProgressPhotoStore {
         }
     }
 
+    // MARK: - Starting over on an unreadable timeline
+
+    /// Whether the timeline index is there but this iPhone cannot open it while it DOES hold a media
+    /// key: the state in which every ``add(_:caption:capturedAt:)`` refuses (state-map risk
+    /// `progress-photo-index#1`), typically a new iPhone whose device-only key did not come across
+    /// and no photo backup to restore. No key means "cannot look", never "unreadable", so it answers
+    /// false then.
+    public func timelineIsUnreadable() -> Bool {
+        guard keyProvider.mediaKey() != nil else { return false }
+        guard case .undecodable = readIndex() else { return false }
+        return true
+    }
+
+    /// Starts a new, empty timeline over an unreadable one — only on the person's "Start a new
+    /// timeline" (owner's pick 2026-12-01). The unreadable index is moved into the corpus's
+    /// ``OwnPhotoLegacyQuarantine`` (nothing is deleted; Delete everything and the duress wipe remove
+    /// it with the quarantine), so the next add writes a fresh index instead of refusing.
+    ///
+    /// R7: not `@discardableResult` — false means nothing moved and adds still refuse.
+    /// - Returns: whether the unreadable index is now set aside. False when the index is readable or
+    ///   absent, no key is available, no quarantine is configured, or the move failed.
+    public func startNewTimelineOverUnreadableIndex() -> Bool {
+        guard timelineIsUnreadable(), let legacyQuarantine else { return false }
+        guard legacyQuarantine.moveAside(indexURL) else { return false }
+        FernletAuditLog.log("progressPhoto.newTimelineStarted")
+        return true
+    }
+
     // MARK: - Caption hygiene
 
     /// Trims a caption and collapses an empty one to nil, so blank notes don't render as empty strings.

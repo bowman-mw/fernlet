@@ -121,7 +121,7 @@ struct WorryBoxRepositoryTests {
         // A row already under the user key must survive the migration untouched.
         try repository.insert(WorryNarrative(text: "already migrated"), contentKey: userKey)
 
-        try repository.reencryptAll(from: deviceKey, to: userKey)
+        #expect(try repository.reencryptAll(from: deviceKey, to: userKey) == 0, "every row moved")
 
         let underUserKey = try repository.worries(contentKey: userKey)
         #expect(Set(underUserKey.map(\.text)) == ["written while locked", "already migrated"])
@@ -296,5 +296,59 @@ struct WorryBoxServiceTests {
         // nothing.
         service.reload()
         #expect(service.worries.isEmpty)
+    }
+}
+
+/// State-map risk `worry-box-service#1` (2026-12-01): a fold that moved only some worries stays
+/// pending, so the next opening of the Private tab tries the rest again instead of leaving them hidden
+/// until a relaunch.
+@MainActor
+struct WorryBoxPartialFoldTests {
+    @Test func aPartlyFailedFoldIsRetriedAtTheNextOpen() throws {
+        let real = WorryNarrativeRepository(controller: PrivatePersistenceController(inMemory: true))
+        let repository = PartlyFailingWorryFold(real: real, failingPasses: 1)
+        let defaults = try #require(UserDefaults(suiteName: "worry-fold-tests-\(UUID().uuidString)"))
+        let service = WorryBoxService(repository: repository, defaults: defaults)
+        service.updateActivation(lockState: .notConfigured, contentKey: nil)
+        try service.addWorry("written from First aid")
+        let hubKey = SymmetricKey(size: .bits256)
+
+        service.updateActivation(lockState: .unlocked(scope: .privateHub), contentKey: hubKey)
+        #expect(repository.foldPasses == 1)
+        #expect(service.worries.isEmpty, "the worry that did not move is not readable under the hub key yet")
+
+        service.updateActivation(lockState: .locked(cooldownDeadline: nil), contentKey: nil)
+        service.updateActivation(lockState: .unlocked(scope: .privateHub), contentKey: hubKey)
+        #expect(repository.foldPasses == 2, "the fold must still be pending after a partial pass")
+        #expect(service.worries.map(\.text) == ["written from First aid"])
+
+        service.updateActivation(lockState: .locked(cooldownDeadline: nil), contentKey: nil)
+        service.updateActivation(lockState: .unlocked(scope: .privateHub), contentKey: hubKey)
+        #expect(repository.foldPasses == 2, "a complete pass clears the pending fold")
+    }
+}
+
+/// A real worry repository whose first `failingPasses` folds move nothing and report one row left
+/// behind, as a re-seal that failed part-way would.
+private final class PartlyFailingWorryFold: WorryStoring {
+    let real: WorryNarrativeRepository
+    private var failingPasses: Int
+    private(set) var foldPasses = 0
+
+    init(real: WorryNarrativeRepository, failingPasses: Int) {
+        self.real = real
+        self.failingPasses = failingPasses
+    }
+
+    func insert(_ worry: WorryNarrative, contentKey: SymmetricKey?) throws { try real.insert(worry, contentKey: contentKey) }
+    func worries(contentKey: SymmetricKey?) throws -> [WorryNarrative] { try real.worries(contentKey: contentKey) }
+    func delete(id: UUID) throws { try real.delete(id: id) }
+    func deleteAll() throws { try real.deleteAll() }
+
+    func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
+        foldPasses += 1
+        guard failingPasses > 0 else { return try real.reencryptAll(from: oldKey, to: newKey) }
+        failingPasses -= 1
+        return 1
     }
 }

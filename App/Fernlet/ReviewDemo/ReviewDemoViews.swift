@@ -43,6 +43,9 @@ struct ReviewDemoStartLink: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
+        // A demo start a killed process left behind (marked, never committed): undone before the
+        // person picks again, so a real setup from here is never held off iCloud and Health.
+        .onAppear { if !isStarting { ReviewDemo.abandonStart(lockService: lockService) } }
     }
 
     private func begin() {

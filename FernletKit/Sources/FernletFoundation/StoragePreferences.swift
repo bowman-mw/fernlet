@@ -334,9 +334,20 @@ public final class StoragePreferencesStore {
     ///
     /// ``preferences`` is published before it is persisted, so without this a failed write (most
     /// often `errSecInteractionNotAllowed`, before the device's first unlock) would leave Settings
-    /// showing a privacy choice that never reached the keychain. Observed by settings surfaces that
-    /// need to tell the user the choice did not stick; cleared by the next successful write.
+    /// showing a privacy choice that never reached the keychain. Read by "delete everything" to name a
+    /// residual row; settings surfaces observe ``hasUnsavedChange`` instead. Cleared by the next
+    /// successful write.
     public private(set) var lastPersistError: OSStatus?
+
+    /// Whether the most recent ``update(_:)`` (or ``retryPersist()``) failed to reach the keychain, so
+    /// ``preferences`` shows a choice that may switch back the next time Fernlet opens.
+    ///
+    /// The settings surfaces' signal (state-map risk `storage-preferences-blob#2`, owner's pick
+    /// 2026-12-01: a note and Try again under the switches). Kept apart from ``lastPersistError``
+    /// because a failed ``resetToDefaults()`` is "delete everything"'s to report, and a Try again
+    /// there would write a row the wipe meant to remove. Cleared by the next successful write and by
+    /// a reset.
+    public private(set) var hasUnsavedChange = false
 
     /// The keychain service slot this store reads/writes. Exposed so long-lived
     /// consumers (e.g. HealthKitService) can re-read the live value via
@@ -415,7 +426,17 @@ public final class StoragePreferencesStore {
             lastPersistError = status
         }
         preferences = StoragePreferences()
+        hasUnsavedChange = false
         return status == errSecSuccess
+    }
+
+    /// Writes the current ``preferences`` again — Settings' Try again after a refused write. Never
+    /// re-stamps `lastModifiedAt`: the choice being saved is the one already made.
+    ///
+    /// - Returns: Whether the write reached the keychain this time.
+    public func retryPersist() -> Bool {
+        persist(preferences)
+        return !hasUnsavedChange
     }
 
     /// Persists `preferences` to the keychain, recording any failure in ``lastPersistError``.
@@ -431,12 +452,15 @@ public final class StoragePreferencesStore {
             guard status == errSecSuccess else {
                 FernletAuditLog.log("storagePreferences.persistFailed", context: ["status": "\(status)"])
                 lastPersistError = status
+                hasUnsavedChange = true
                 return
             }
             lastPersistError = nil
+            hasUnsavedChange = false
         } catch {
             FernletAuditLog.log("storagePreferences.encodeFailed", context: ["error": String(describing: error)])
             lastPersistError = errSecParam
+            hasUnsavedChange = true
         }
     }
 

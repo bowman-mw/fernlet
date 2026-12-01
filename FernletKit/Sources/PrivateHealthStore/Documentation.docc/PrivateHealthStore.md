@@ -43,7 +43,10 @@ lazily-read, fail-closed (`{ false }` by default) closure gate enforced **at the
 not in view code**, and the period store installs the SAME gate on the ``CycleRecordStore`` it
 composes. While hidden, the stores are inert — reads return nothing and decrypt nothing
 (``PeriodTrackerStore/loadEntries(unlockedContentKey:)`` refuses *before* the Health read, because
-the samples are the larger exposure, and scrubs resident plaintext on the way out), and writes, the
+the samples are the larger exposure, and scrubs resident plaintext on the way out; a load that was
+cancelled, or superseded by ``PeriodTrackerStore/scrubCycleState()`` or
+``PeriodTrackerStore/invalidateInFlightLoads()`` while its Health read was in flight, finishes without
+publishing), and writes, the
 drain and the legacy import throw ``PeriodTrackingHiddenError`` / no-op. Deletes are deliberately
 ungated: hiding must never block "delete my data."
 

@@ -99,3 +99,53 @@ struct StoragePreferencesLiveWriteTests {
         #expect(store.preferences.iCloudSyncEnabled, "a failed reload still wrote the switch")
     }
 }
+
+/// State-map risk `storage-preferences-blob#2` (owner's pick 2026-12-01): a privacy choice the keychain
+/// refused is flagged for Settings, which shows "may switch back" with Try again; a reset is never
+/// flagged, because Try again there would write the row "delete everything" removed.
+@MainActor
+@Suite(.serialized)
+struct StoragePreferencesUnsavedChangeTests {
+    /// An empty service is refused by the keychain helper (`errSecParam`) — a write that cannot land.
+    @Test func aRefusedWriteIsFlaggedAndTryAgainReportsIt() {
+        let refusing = StoragePreferencesStore(keychainService: "")
+        #expect(!refusing.hasUnsavedChange)
+
+        refusing.update { $0.healthKitMasterEnabled = true }
+
+        #expect(refusing.hasUnsavedChange)
+        #expect(refusing.preferences.healthKitMasterEnabled, "the switch keeps the choice made")
+        #expect(!refusing.retryPersist(), "Try again reports a write that still failed")
+        #expect(refusing.hasUnsavedChange)
+    }
+
+    @Test func aSavedWriteAndTryAgainClearTheFlag() {
+        let service = "com.fernlet.tests.storagePreferences.unsaved.\(UUID().uuidString)"
+        let store = StoragePreferencesStore(keychainService: service)
+        defer { _ = store.resetToDefaults() }
+
+        store.update { $0.healthKitMasterEnabled = true }
+        #expect(!store.hasUnsavedChange)
+        #expect(store.retryPersist())
+        #expect(StoragePreferencesStore.currentPreferences(service: service).healthKitMasterEnabled)
+    }
+
+    @Test func aResetNeverAsksForTryAgain() {
+        let refusing = StoragePreferencesStore(keychainService: "")
+        refusing.update { $0.healthKitMasterEnabled = true }
+
+        _ = refusing.resetToDefaults()
+
+        #expect(!refusing.hasUnsavedChange)
+    }
+
+    /// Both settings pages whose switches write the record carry the note.
+    @Test func bothSettingsPagesShowTheNote() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        for page in ["App/Fernlet/PrivacyDataSettingsView.swift", "App/Fernlet/HealthAccessSettingsView.swift"] {
+            let source = try String(contentsOf: root.appendingPathComponent(page), encoding: .utf8)
+            #expect(source.contains("StoragePreferencesUnsavedNote()"), "\(page) lost the unsaved-choice note")
+        }
+    }
+}

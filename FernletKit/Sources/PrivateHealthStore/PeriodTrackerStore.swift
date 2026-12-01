@@ -389,6 +389,9 @@ public final class PeriodTrackerStore {
     /// Moves on every ``cancelBackgroundWriters()``; a write that began under an older epoch never
     /// lands (§8.4). In memory only.
     @ObservationIgnored public private(set) var writerEpoch = 0
+    /// Moves on every ``scrubCycleState()`` and ``invalidateInFlightLoads()``; a load that began under
+    /// an older generation never publishes (state-map risk `cycle-phase#2`, 2026-12-01). In memory only.
+    @ObservationIgnored public private(set) var loadGeneration = 0
 
     /// R3 cap on the Health samples one load may hold — roughly 20 samples/day over the 240-day
     /// window. A third-party cycle app writing hourly samples would otherwise grow this without bound.
@@ -479,18 +482,27 @@ public final class PeriodTrackerStore {
     /// block is known, and every other sample stays, read-only. Any failure scrubs.
     public func loadEntries(unlockedContentKey: SymmetricKey?) async {
         guard isVisible(), let key = unlockedContentKey else {
-            scrubCycleState()
+            clearCycleState()
             return
         }
         let range = loadWindow()
         let epoch = writerEpoch
+        let generation = loadGeneration
         do {
             let samples = try await readHealthHalf(in: range)
+            // A load the caller cancelled, or one a scrub superseded while the Health read was in
+            // flight (another Private section opened, the page closed), must not re-publish behind
+            // it: the hub can stay unlocked through both, so the checks below would pass
+            // (state-map risk `cycle-phase#2`). Nothing is cleared — the scrub already did that.
+            guard !Task.isCancelled, loadGeneration == generation else {
+                FernletAuditLog.log("period.loadAbandoned", context: ["reason": "superseded"])
+                return
+            }
             // G1 (post-await half): the user can hide cycle tracking, or the hub can close, while the
             // Health read is in flight. Decrypting after that would publish cycle plaintext into a
             // session that is no longer entitled to it.
             guard isVisible(), isContentKeyStillLive(key) else {
-                scrubCycleState()
+                clearCycleState()
                 return
             }
             let windowKeys = Set(FernletDate.dayKeys(in: range, calendar: calendar))
@@ -500,7 +512,7 @@ public final class PeriodTrackerStore {
             publish(records: records, ownSamples: ownSamples, otherSamples: samples.filter { !isOwnSample($0) }, range: range)
         } catch {
             FernletAuditLog.log("period.loadFailed", context: ["error": "\(type(of: error))"])
-            scrubCycleState()
+            clearCycleState()
         }
     }
 
@@ -601,9 +613,24 @@ public final class PeriodTrackerStore {
         }
     }
 
-    /// Drops every piece of cycle plaintext this store holds (and the unopenable-note ids). Safe to
-    /// call when already empty.
+    /// Drops every piece of cycle plaintext this store holds (and the unopenable-note ids), and
+    /// supersedes any load still in flight so it cannot publish behind the scrub
+    /// (``invalidateInFlightLoads()``). Safe to call when already empty.
     public func scrubCycleState() {
+        invalidateInFlightLoads()
+        clearCycleState()
+    }
+
+    /// Makes every load already in flight finish without publishing. For a caller that leaves the
+    /// Cycle page while the store is already empty, so there is nothing to scrub but a load may still
+    /// land (state-map risk `cycle-phase#2`).
+    public func invalidateInFlightLoads() {
+        loadGeneration &+= 1
+    }
+
+    /// The scrub's clearing half, without superseding other loads: a load's own failure leaves a load
+    /// that started after it free to publish.
+    private func clearCycleState() {
         entries.removeAll(keepingCapacity: false)
         currentPhase = .unknown
         prediction = nil

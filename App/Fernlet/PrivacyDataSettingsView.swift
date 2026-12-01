@@ -916,6 +916,7 @@ struct PrivacyDataSettingsView: View {
 
             // Beneath the switches themselves, not at the far bottom of the page.
             syncSwitchUnfinishedNote
+            StoragePreferencesUnsavedNote()
             operationErrorLine(.iCloud)
         }
     }
@@ -3047,3 +3048,34 @@ struct MockPrivacyHealthKitService: PrivacyHealthKitServicing {
 }
 
 #endif
+
+/// A privacy choice the iPhone's keychain refused to save (state-map risk `storage-preferences-blob#2`;
+/// owner's pick 2026-12-01): the switch stays as tapped, because the choice is already in force for
+/// this session, and this note says it may switch back the next time Fernlet opens, with Try again.
+/// Shown under the switches on Privacy & data and on Health access, the two pages whose switches write
+/// ``StoragePreferencesStore``; it goes away once a save works.
+struct StoragePreferencesUnsavedNote: View {
+    @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
+
+    var body: some View {
+        if storagePreferencesStore.hasUnsavedChange {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Fernlet couldn't save that change on this iPhone, so it may switch back next time Fernlet opens.",
+                     comment: "Privacy & Data and Health access: the iPhone refused to save a privacy switch; the switch still shows the new choice, which may revert after Fernlet restarts.")
+                    .font(.fernlet(.bodySmall))
+                    .foregroundStyle(Color.terracotta)
+                    .fernletWrappingText()
+                Button { retry() } label: {
+                    Text("Try again").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionPillButtonStyle(.secondary))
+            }
+            .accessibilityIdentifier("privacy.preferences.unsaved")
+        }
+    }
+
+    /// Saves the shown choice again; the outcome is felt either way, and the note stays while it fails.
+    private func retry() {
+        FernletFeedback.system.play(storagePreferencesStore.retryPersist() ? .done : .failed)
+    }
+}
