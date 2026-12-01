@@ -8,6 +8,8 @@ This document captures the product and architecture requirements from the v3 spe
 
 **Last updated 2026-11-12** against `main` (`5a61baeb`). This pass reconciles the spec with what is built (the World live-map Home, gold hearts, the workout engine, food additions, localization, and the smaller surfaces in Section 12a) and adds the future direction (Section 20). Earlier dated notes are kept as the record of when each decision was made.
 
+**Edits of 2026-12-01** (the owner's review sitting, every line approved by the owner that day): Weight Management's deficit (Sections 1, 6, 15 and the Guardrails Recap), the journal score line, the Resting and Sick names, avatar emotions, the sick-day weights, recipes made in parts and recipes as ingredients, the Messages card format, and Section 14's creature shapes, unlock rule and coins. The food, exercise and sleep formula lines are unchanged: that call is still open.
+
 ## 0. Prototype Decision Layer
 
 The production specification remains privacy-first and module-enforced. Current prototype and web proof-of-concept builds may use a narrower feature set and simpler storage so the product shape can be tested quickly. Prototype exceptions must be labeled as such and must not silently become production privacy policy.
@@ -78,7 +80,7 @@ Core thesis: Fernlet is a small persistent character whose state reflects how th
 Design axioms:
 - Enough, not everything.
 - No streaks. Unlocks must be cumulative and non-resettable.
-- No calorie targets, target weight, body composition, or aesthetic goals.
+- No target weight, body composition, or aesthetic goals; calorie targets only as Weight Management's gentle, floored deficit (Section 6).
 - Privacy by architecture, enforced through module boundaries and types.
 - Friends see fuzzy vibes, never numbers.
 - Gentle gamification: the tamagotchi reacts but does not punish.
@@ -180,6 +182,7 @@ Core device types:
 - `FoodItem`: a single ingredient or menu item. Fields: name, brand/source, servingSize, servingUnit (gram, oz, cup, tablespoon, teaspoon, ml, item, slice), macros (protein, carbs, fat), calories, micronutrients (see below), category (`.restaurant`, `.ingredient`, `.packagedGood`, `.produce`), source (`.usdaBundle`, `.aiResolved`, `.userAdded`), verificationPolicy (`.never`, `.yearly`, `.biannual`), lastVerified date, isFlagged bool, tags, and optional portion gram weights. All micronutrient fields are optional — absence means data not available, not zero. Prototype status: macros, USDA portion gram weights, and available USDA micronutrients are populated in the bundled JSON subset.
 - `Micronutrients`: optional per-serving values captured on `FoodItem` and snapshotted on `MealLog`. Fields: fiber (g), sugar (g), saturatedFat (g), cholesterol (mg), vitaminA (µg RAE), vitaminC (mg), vitaminD (µg), vitaminE (mg), vitaminB12 (µg), folate (µg DFE), calcium (mg), iron (mg), magnesium (mg), potassium (mg), sodium (mg), zinc (mg), omega3 (g).
 - `RecipeDefinition`: user-created recipe. Fields: name, servings, ingredients (array of `RecipeIngredient`: foodItemId, foodItemNameSnapshot, quantity, unit), perServingMacros (computed), perServingCalories (computed), perServingMicronutrients (computed, optional), notes, source (`.userBuilt`, `.aiParsed`), createdAt, updatedAt. Macros and micronutrients are computed live from current ingredient values. If an ingredient's `FoodItem` is updated, a "nutrition may have changed" notice surfaces on next view — no silent retroactive change. Prototype status: recipes can be created, edited, searched, noted, and exported; import and nutrition-change notices remain future work.
+- A recipe may be made in named parts (e.g. a dressing made first, then the salad). Parts are an id partition over the recipe's own ingredients and steps; nutrition, scaling, grocery and logging count every row once. The `fernlet.recipe` wire stays version 1: a multipart payload carries the whole recipe flat with part-labelled steps plus an optional `components` count partition, so older builds read a flat recipe and newer builds rebuild the parts. A recipe may also use other saved recipes as ingredients; they travel with it as `subRecipes` (wire version 1, optional key), so the receiver gets them as recipes of their own.
 - `MealDefinition`: reusable meal template, optionally assembled from `FoodItem` references. Stores macro and micronutrient values at creation time.
 - `MealLog`: timestamped record with a reference to a `MealDefinition` or `RecipeDefinition` plus the target date. Stores a frozen `macroSnapshot`, `calorieSnapshot`, and `micronutrientSnapshot` captured at log time. Snapshots never change after logging — editing the source recipe or meal definition does not retroactively alter past logs.
 - `Workout`: exercise details, duration, HealthKit refs, heart rate, active energy, source.
@@ -347,14 +350,16 @@ Goal weight vectors (each row sums to 1.0). The source of truth is `GoalWeights.
 
 Bodybuilding is hypertrophy on purpose with planned deload weeks, and is the only goal that turns on Move's day calendar.
 
-Weight management goal does not involve calorie targets or deficits. User goal is persisted at storage key `user-goal`, default `wellness`.
+The Weight Management goal applies a calorie deficit of 10% below estimated maintenance by default, which the user can change from none to 20% in 5% steps on the Nutrition targets card. Whatever they choose, the target never goes below 1,200 kcal (female) / 1,500 kcal (male) (1,200 kcal when no sex is set) or the estimated resting metabolic rate, and never above maintenance, and a calorie target the user sets outranks it. The rule is the same at every age. The goal also raises protein (1.5 g/kg). The goal card states the deficit in effect; no weight-loss rate, target weight, or streak is ever shown. User goal is persisted at storage key `user-goal`, default `wellness`.
 
 Avatar states:
 - Thriving: >= 0.75.
 - Okay: 0.50-0.74.
 - Tired: 0.25-0.49.
-- Fainted: < 0.25.
-- Sick: manual override. Color: terracotta. Label: "Resting". Rendered with terracotta body, mild blush, and drooped eyes.
+- Resting: < 0.25.
+- Sick: manual override. Color: terracotta. Label: "Sick". Rendered with terracotta body, mild blush, and drooped eyes.
+
+Avatar emotions (2026-09-24, refreshed 2026-12-01; presentation only): a momentary feeling layered over the avatar state (happy, sad, tired, sleepy, asleep, hungry, thirsty, loved, comforted, playful, calm, frazzled), derived on-device by `CompanionEmotionEngine` from the state, today's latest journal/check-in tag, the mood trend, the last meal's time, water against target, the user's bedtime window, a friend's heart, a recent pet and opt-in body signals. Precedence: asleep > unwell (no emotion) > bedtime → sleepy > comforted > sad > tired (tag) > frazzled > playful > hungry > thirsty > loved > happy (tag) > tired (band) > calm > happy (thriving). Never synced; device-local only in the widget snapshot. Never on the friend wire, never exported, never in `DailyHealthScore`. A gentle day (tagged hard or tired, or no entry and a mood trend needing gentleness) never shows a happy-looking emotion; sad mirrors only a day the user tagged hard. Hunger and thirst are logging-gap cues (waking hours minus the 90 minutes before bedtime, silent when sick or resting), with a Settings switch to turn them off. The Home Screen widget shows happy/sad/tired/sleepy/asleep/hungry/thirsty; Lock Screen widgets show the state face, or asleep.
 
 Component score notes:
 - Food uses macros, variety, healthiness, sufficiency, and micronutrient coverage. Overshooting macros does not punish. Micronutrient signals: a day where logged meals cover ≥50% RDI across most tracked micronutrients provides a soft positive nudge to the food score. A rolling 7-day window where a specific micronutrient is consistently below 25% RDI on days with micronutrient data produces a soft negative signal after 7 days and surfaces a dismissible preventive-care thought bubble after 14 days. Neither signal fires when fewer than 50% of the day's logged meals have micronutrient data, to avoid penalizing incomplete records. RDI reference values use standard adult FDA values; personalization by age, sex, or goal is a future enhancement. No clinical language is ever used in micronutrient nudges.
@@ -362,7 +367,7 @@ Component score notes:
 - Sleep uses derived quality score.
 - Hydration uses container units over daily target; sickness and period signals may adjust target.
 - Hygiene component score is `completedToggles / totalToggles`.
-- Journal gives a 0.5 floor for any entry, including hard days.
+- Journal: any written entry earns the full journal component (1.0), whatever its feeling tag. A day whose only entries are one-tap mood check-ins earns half the credit above not journaling, 0.775 (0.55 + 0.45 ÷ 2), so a check-in always scores above writing nothing; a written entry the same day still earns the full 1.0. A day with no entry scores 0.55. The tag never lowers the score — it is kept only as an unweighted mood reading used by the period bridge.
 
 `FoodItem` verification policy:
 - `.never`: USDA bundle commodity ingredients (flour, oil, eggs, common produce). Nutritional profiles are stable; these are never flagged.
@@ -376,7 +381,7 @@ Component score notes:
 
 Sickness override:
 - Avatar switches to sick regardless of computed score. UI surfaces a small terracotta "resting today" chip on the home screen.
-- Exercise weight redistributes proportionally to sleep and hygiene, preserving their existing weight ratio.
+- Exercise weight is set to zero and moves to sleep (50%), hydration (30%) and hygiene (20%).
 - Hydration target increases 20%.
 - Sickness state persisted at key `is-sick-{YYYY-MM-DD}` (per calendar day; auto-clears at midnight rollover). Default false.
 
@@ -809,6 +814,7 @@ These shipped on `main` after the last spec pass. Each module's DocC landing pag
 - **Silly stats** (`SillyStats`): playful counts revealed only once meaningful, with a stats page, a Home card, companion mentions and stamps. No streaks, no comparisons.
 - **Widgets** (`FernletWidgets`): companion, map and water widgets, Lock Screen widgets, and a **Control Center control** to log a bottle of water (`FernletWaterControl`).
 - **Messages extension** (`FernletMessagesExtension`): an iMessage app that shares a recipe or one day's planned workout as a Messages card and hands a received card to Fernlet for review. It links only `FernletExchange` — no repository, no store (`MessagesExtensionBoundaryTests`).
+  - Messages cards (2026-09-24, refreshed 2026-12-01): `MSMessage.url` is a `data:` URL. Version 2 (written): the packet's raw JSON inside `{format "fernlet.exchange.message", formatVersion 2, recipe|workoutPlan, scheduledStartDayKey?}`, raw-DEFLATE compressed behind a 4-byte header (magic F, version 2, UInt16 big-endian document length), base64url-encoded once, unpadded, after `data:application/vnd.fernlet.exchange.v2,`. Version 1 (read only): the envelope's own JSON with the packet base64'd inside, base64'd again. Bounds derive from Apple's 5,000-character URL limit: frame <= 3,719 bytes, packet <= 12 KiB (the review inbox's record cap), decompressed document <= 13 KiB, checked before inflating. Recipe exchange packets: format version 1 = one part (frozen), version 2 = made in parts (the `components` partition), version 3 = carries alcohol (one part or several); content hash = SHA-256 over the canonical pre-image, which carries the version. An item too large for a card goes as a file attachment in the same conversation: `.fernletrecipe` for a recipe, `.fernletplan` for a workout plan.
 - **App Review demo mode** (`ReviewDemo`): sample data and one pretend friend, compiled **only** in the `Demo` build configuration (`FERNLET_DEMO`) — never present in Debug or Release, never fakes the age check.
 - **Companion feelings** (`CompanionEmotion*`): the companion shows simple feelings, with a Settings card to tune them.
 - **Care tools:** First Aid, the **Worry Box** ("let it go" notes, sealed and device-only, Section 19), a **breathing** exercise, and a **crisis support card** (`CrisisResources`) whose call/text actions only render with a valid URL.
@@ -896,18 +902,16 @@ Permissions are requested at first use where practical:
 
 Starter customization:
 - Hair, eyes, skin, glasses, clothing color, bottle, accessibility items.
-- No body type selection; one silhouette.
+- No human body types. The companion has four creature shapes (Circle, Soft, Pear, Puddle), purely cosmetic and never tied to the user's body or data.
 
 Unlock rules:
-- Every unlock is cumulative and non-resettable.
+- Every unlock is cumulative and non-resettable — except by the user's own Delete everything, which clears them.
 - No streak-like conditions.
 - No weight/calorie/body-composition unlocks.
 - No friend count target.
 
 User-created items:
-- One credit per 30 cumulative days of app use.
-- Cap of 3 credits.
-- Drafts unlimited; publishing costs 1 credit.
+- Coins: 5 per active day (a day with anything logged), plus small milestone gifts; earned once per day, never for a streak. Spent buying a friend's design at a price they set (1–100); listing your own designs is free, up to 6 at a time. Drafts unlimited.
 - On-device moderation via Core ML and text classifier.
 - Sharing only in person via shop access window.
 
@@ -927,7 +931,7 @@ Navigation (as built, 2026-11-12): five tabs (`FernletTab`: Home, Food, Move, Fr
 
 Home includes the companion, health bar with heart bonus, quick log row, subtle live score, preventive-care bubbles, and period prediction bubbles when enabled — all drawn over the live map.
 
-Food shows macro rings only, no calorie number or deficit goal.
+Food shows macro rings only: no calorie number by default (Show calories is off) and no deficit to chase; the Weight Management deficit only shapes the targets behind the rings.
 
 Exercise shows suggestion, workout logging, progress, and HealthKit summary.
 
@@ -1224,7 +1228,7 @@ These temporary decisions applied to the test/prototype line. Status as of 2026-
 ## Guardrails Recap
 
 - No streaks.
-- No calorie goals or deficits.
+- No aggressive deficits or calorie goals: Weight Management's deficit is 10% by default, adjustable up to 20%, and never below the 1,200/1,500 kcal and resting-rate floors.
 - Fuzzy friend visibility only.
 - Hearts one per friend per day.
 - Period data walled off by module boundary.
