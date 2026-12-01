@@ -14,6 +14,10 @@ nonisolated enum WorldPlaceSheetMode: Identifiable, Equatable {
     case photo(id: UUID, start: GeoPoint, takenAt: Date)
     /// A home or the hotel from Settings: move, rename or remove it; the hotel checks out.
     case edit(HomePlace)
+    /// "Check in at …" on the blue button after a drive ended at a hotel (owner's pick HOTEL-name, 2026-12-01): Hotel
+    /// picked, the pin at the hotel, the name filled in from Apple Maps for the person to keep or change; only the
+    /// name they confirm is kept ("Your hotel" when left empty).
+    case checkIn(WorldHotelOffer)
 
     var id: String {
         switch self {
@@ -21,6 +25,7 @@ nonisolated enum WorldPlaceSheetMode: Identifiable, Equatable {
         case .spot(let spot): "spot-\(spot.id)"
         case .photo(let id, _, _): "photo-\(id)"
         case .edit(let place): "edit-\(place.id)"
+        case .checkIn(let offer): "checkIn-\(offer.point.latitude),\(offer.point.longitude)"
         }
     }
 }
@@ -29,7 +34,8 @@ nonisolated enum WorldPlaceSheetMode: Identifiable, Equatable {
 /// place": a small map with the pin at their spot, their own name, the lock note, Remember it),
 /// `ref-home-set` (its "This is: A place · Home · Hotel" row, "Make it home" or "Check in here"),
 /// `ref-tag-photo` (titled "Put on the map", the pin starting where the map is, the name optional) and
-/// Settings' edits of a home or the hotel (move, rename, remove, check out).
+/// Settings' edits of a home or the hotel (move, rename, remove, check out). The blue button's hotel check-in
+/// opens it with Hotel picked and no "This is" row (owner's pick HOTEL-name, 2026-12-01).
 ///
 /// Round 7 (draft 2) gives the spot beside the blue button three cases: a spot Fernlet won't name (blank,
 /// "Name it", the careful note), one with no Apple name (blank, "Name it, like “Our flat”", a nudge toward
@@ -37,7 +43,9 @@ nonisolated enum WorldPlaceSheetMode: Identifiable, Equatable {
 /// stored). Name sits above "This is" in all of them, as the approved page draws it.
 ///
 /// Fernlet never suggests Apple's name for a spot it refused: the name field starts empty (a home starts
-/// as "Home"; a hotel stayed at before, within 150 m, starts with its own name). The pin is the small map's
+/// as "Home"; a hotel stayed at before, within 150 m, starts with its own name). The blue button's check-in starts
+/// with Apple's name for the hotel, which is never stored as it is: only what the field holds on "Check in here" is
+/// kept, "Your hotel" when it is empty. The pin is the small map's
 /// middle: moving the map moves the spot. Full height, paper, Cancel top left.
 struct WorldRememberPlaceSheet: View {
     var store: FernletStore
@@ -57,6 +65,7 @@ struct WorldRememberPlaceSheet: View {
         _camera = State(initialValue: WorldCamera(center: start.point, distance: 450))
         _kind = State(initialValue: start.kind)
         _name = State(initialValue: start.name)
+        if case .checkIn(let offer) = mode { _name = State(initialValue: store.worldHotelCheckInStart(offer).name) }
     }
 
     /// Where the pin starts, the kind picked and the name the field starts with, for `mode`.
@@ -66,6 +75,7 @@ struct WorldRememberPlaceSheet: View {
         case .photo(_, let point, _): (point, .place, "")
         case .spot(let spot): (spot.point, .place, spot.appleName ?? "")
         case .edit(let place): (place.point, place.kind == .home ? .home : .hotel, place.label)
+        case .checkIn(let offer): (offer.point, .hotel, "")
         }
     }
 
@@ -112,7 +122,7 @@ struct WorldRememberPlaceSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel(verbatim: String(localized: WorldHomeCopy.nameLabel)).padding(.top, 4)
             // VoiceOver reads the name typed or filled in from Apple Maps as the field's value.
-            TextField(text: $name, prompt: .fieldPrompt(verbatim: String(localized: prompt))) {
+            TextField(text: $name, prompt: .fieldPrompt(verbatim: promptText)) {
                 Text(WorldHomeCopy.nameLabel)
             }
             .sheetTextInput()
@@ -166,6 +176,12 @@ extension WorldRememberPlaceSheet {
         }
     }
 
+    /// The empty name field's prompt as shown: "Your hotel" at the blue button's check-in (the name it checks in
+    /// under when left empty), else ``prompt``.
+    private var promptText: String {
+        mode.isCheckIn ? WorldHomeCopy.defaultHotelName : String(localized: prompt)
+    }
+
     /// The empty name field's prompt: "Name it" at a spot Fernlet won't name, "Name it, like “Our flat”" at
     /// one with no Apple name, "Optional" for a photo, else "Name".
     private var prompt: LocalizedStringResource {
@@ -178,8 +194,12 @@ extension WorldRememberPlaceSheet {
     }
 
     /// The line under the name for a spot remembered as a place: the nudge toward Home where Apple has no
-    /// name, or where a named place's name came from.
+    /// name, or where a named place's name came from (also at the blue button's check-in, while the field
+    /// started with Apple's name).
     private var nameLine: LocalizedStringResource? {
+        if case .checkIn(let offer) = mode {
+            return store.worldHotelCheckInStart(offer).fromAppleMaps ? WorldHomeCopy.namedLine : nil
+        }
         guard case .spot(let spot) = mode, kind == .place else { return nil }
         switch spot.kind {
         case .refused: return nil
@@ -219,9 +239,10 @@ extension WorldRememberPlaceSheet {
         }
     }
 
-    /// Whether the main button works: a spot on the globe, and a name unless it is a photo's.
+    /// Whether the main button works: a spot on the globe, and a name unless it is a photo's or the blue button's
+    /// check-in (an empty name checks in as "Your hotel").
     private var canSave: Bool {
-        camera.center.isValid && (mode.isPhoto || PlaceRecord.validLabel(name) != nil)
+        camera.center.isValid && (mode.isPhoto || mode.isCheckIn || PlaceRecord.validLabel(name) != nil)
     }
 
     /// Picking Home starts the name as "Home"; picking Hotel near a hotel stayed at before starts it with
@@ -244,6 +265,7 @@ extension WorldRememberPlaceSheet {
         switch (mode, kind) {
         case (.photo(let id, _, let takenAt), _):
             finish(store.putSoloPhotoOnMap(id, at: point, named: name, takenAt: takenAt))
+        case (.checkIn, _): finish(store.checkInAtWorldHotelOffer(named: name, at: point))
         case (.edit(let place), _):
             var moved = place
             moved.label = PlaceRecord.validLabel(name) ?? place.label
@@ -285,11 +307,17 @@ extension WorldPlaceSheetMode {
         return false
     }
 
+    /// Whether this is the blue button's hotel check-in.
+    var isCheckIn: Bool {
+        if case .checkIn = self { return true }
+        return false
+    }
+
     /// Whether the "This is" row shows: only while remembering a spot.
     var offersKind: Bool {
         switch self {
         case .remember, .spot: true
-        case .photo, .edit: false
+        case .photo, .edit, .checkIn: false
         }
     }
 }

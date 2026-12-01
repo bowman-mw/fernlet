@@ -128,16 +128,19 @@ enum DeleteAllDataConfirmation {
         //   all. For a user who never copied cycle data to Apple Health that is the ONLY copy.
         // - Step 4d deletes the session photos nobody has chosen yet (held apart from the kept wall until
         //   the person's review), so they are named here.
-        // `deleteAll.scope.base` is retired; `.v2` carries both changes (the session-photo round's interim
+        // `deleteAll.scope.base` is retired; `.v2` carried both changes (the session-photo round's interim
         // `deleteAll.scope.withUnchosenSessionPhotos` key folded into it when the two rounds merged).
+        // - `.v3` (owner's pick AX-milestones, 2026-12-01) also names the milestones and the stamp book's
+        //   stamps, which the wipe clears (`resetAll`: the milestone ledger, `SillyStampStore`), so the Stamp
+        //   book's "Nothing resets or expires, unless you delete everything." holds here too.
         var scope = String(
-            localized: "deleteAll.scope.base.v2",
+            localized: "deleteAll.scope.base.v3",
             defaultValue: """
                 This deletes your logged days, meals and their photos, gym progress photos, journal \
                 entries, cycle history, intimate logs, Worry Box notes, saved recipes and their photos, \
-                photos from a Friends session you haven't chosen yet, custom items and coins.
+                photos from a Friends session you haven't chosen yet, custom items, coins, milestones and stamps.
                 """,
-            comment: "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Photos from a Friends session you haven't chosen yet' are the in-person session photos still waiting in the keep-or-delete review; photos already kept stay (see the kept paragraph)."
+            comment: "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Photos from a Friends session you haven't chosen yet' are the in-person session photos still waiting in the keep-or-delete review; photos already kept stay (see the kept paragraph). 'Milestones and stamps' are the Stamp book's milestone counts and silly-stat stamps."
         )
         // Two INDEPENDENT claims, not one. The day-blob copy in iCloud (a live sync copy or one kept after
         // sync was turned off) and any sealed encrypted backups are removed by different legs of the

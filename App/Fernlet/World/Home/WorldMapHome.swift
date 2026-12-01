@@ -875,8 +875,10 @@ struct WorldMapHome: View {
             store.prepareRoomWorkout()
             onSheet(.workoutSuggestion)
         case .checkIn:
-            // The stay starts; the map greets the person once it sees them there (`ref-hotel`).
-            store.checkInAtWorldHotelOffer()
+            // The check-in sheet, its name filled in from Apple Maps for the person to keep or change (owner's pick
+            // HOTEL-name, 2026-12-01); the stay starts on "Check in here" and the map greets the person once it sees
+            // them there (`ref-hotel`).
+            placeSheet = store.worldHotelOffer.map(WorldPlaceSheetMode.checkIn)
         case .arrival(let choice):
             chooseOnArrival(choice)
         case .endRide:
