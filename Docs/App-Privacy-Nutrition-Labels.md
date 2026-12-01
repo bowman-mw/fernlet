@@ -12,7 +12,8 @@
 > section for the App Store Connect entries; superseded 2026-12-01: not collected).* *2026-12-01: re-derived from the code at main `f68dd3cc` against the answers of 2026-11-01
 > (`7bb2174f`). Coarse Location (live planes) is **Not collected**, the owner's answer of 2026-12-01 ("answer data
 > not collected"), which replaces the 2026-11-19 entry. Browsing History (reading a shared Instagram or TikTok post,
-> since 2026-11-30) is still pending the owner's and legal's call. See the last section.*
+> since 2026-11-30, and the recipe and product page imports) is **Not collected** too, the owner's answer the same
+> day ("Yes, same answer"). See the last section.*
 >
 > **Social data does sync to CloudKit.** This header used to say no social/friend type did — false for
 > as long as the roster has lived in the aggregate blob. When iCloud sync is on, the friend roster and
@@ -48,7 +49,7 @@ data with the user's Apple ID, classify those types as **Data Linked to You**, *
 | User Content — sealed away-hearts ("Deliver hearts later", opt-in) | In the developer's CloudKit **public** database, sealed, only while the setting is on | Contents: no. Records carry Apple's per-container pseudonymous `creatorUserRecordID` | No | App Functionality | One sealed (ChaChaPoly) heart per record under a rotating pseudonymous day tag; unreadable to the developer; deleted on pickup or by the sending device (only the creator can delete; no server-side expiry). The developer's CloudKit dashboard can see one anonymous account's send-activity timeline (records per day, distinct tags per day). Disclosed in Privacy Policy §6/§12. Confirm with legal whether this is "collected": if it is, the candidate answers are Other User Content (and possibly Identifiers → User ID, for the creator ID) → Not Linked to You → App Functionality. |
 | User Content — recipes and planned workouts sent as Messages cards | No | — | No | — | Leaves the device only when the user sends a card, to recipients the user picks, through Apple's Messages service; the developer never receives or can access it. The App Group catalog the extension reads stays on the device, and the Messages extension keeps nothing of its own (its only writes are the review-inbox records of cards received, which the app consumes, expires after seven days, and wipes). |
 | Search History — typed product searches (DuckDuckGo) and barcode lookups (Open Food Facts) | Not collected by the developer; sent to a third-party lookup service only when the user taps to look something up, behind the Web-nutrition-lookup consent (off by default; AI helper on) | No (no account, email or device identifier is sent; the service sees an IP address) | No | App Functionality | The request carries only the typed query or the barcode digits plus standard HTTP metadata (OFF also gets the app's name/version User-Agent); the developer never receives it, and neither service is a partner or receives data for advertising. Confirm with legal whether Apple's "collected" definition reaches a third-party lookup the user initiates; if it does, declare **Search History → Not Linked to You → App Functionality**. The saved product itself is covered by the Health & Fitness row (user's own foods, iCloud sync if on). Since 2026-11-27 "Find the menu" on a restaurant arrival offer opens Log meal worded "from <the restaurant's name>"; that text goes to DuckDuckGo only if the person logs it and the web lookup is allowed, like any typed query (the same as for a favourite place to eat). No location is sent. |
-| Browsing History — reading a post shared from Instagram or TikTok (since 2026-11-30), and the web pages a person pastes or shares to import a recipe | Sent to the site that serves the post or page, only when the person shares or pastes it, never in the background. Pending the owner and legal: declare it only under the conservative rule | No for a post's long address, which is cleaned of every share parameter before it is requested. Legal to confirm for a short share link (`vm.tiktok.com/…`, `tiktok.com/t/…`, `instagram.com/share/…`): it cannot be cleaned, and its token can tell the site which account made the share | No | App Functionality | `RecipePostClient` asks the site for the post, once (caption; then, only if needed, the creator's website named in the caption, the slide pictures, or a TikTok video's spoken-words file), with no cookies, login or referrer, `Accept-Language: en` and the Safari User-Agent; at most 40 posts a day per site, an hour's rest after any refusal. What leaves: the address of a public post or page and the IP address. Nothing the person wrote and nothing from Fernlet's data. The pictures are read on the phone and discarded. Neither site is a partner, and neither receives an identifier or data for advertising. Read literally (Apple: "collect" = the developer or partners whose code is in the app; "unless you are enabling the user to navigate the open web") this may not be collection at all. Under the conservative rule of 2026-11-19 (which the owner set aside for live planes on 2026-12-01), the sites keep logs beyond the request, so declare **Browsing History → App Functionality → Not Linked to You → not used for tracking**. The same row covers the recipe and product page imports, which fetch the address the person chose and predate this note. Disclosed in Privacy Policy §7; egress rows in `No-Tracking-Wall.md` §3 (`www.instagram.com`) and §4b. |
+| Browsing History — reading a post shared from Instagram or TikTok (since 2026-11-30), and the web pages a person pastes or shares to import a recipe or a product | **No** (owner, 2026-12-01: "Yes, same answer" as live planes, Data Not Collected) | — | No | — | `RecipePostClient` asks the site for the post, once (caption; then, only if needed, the creator's website named in the caption, the slide pictures, or a TikTok video's spoken-words file), with no cookies, login or referrer, `Accept-Language: en` and the Safari User-Agent; at most 40 posts a day per site, an hour's rest after any refusal. The recipe and product page imports fetch the address the person chose. What leaves: the address of a public post or page and the IP address, never anything the person wrote or anything from Fernlet's data; the pictures are read on the phone and discarded. Apple's "collect" covers the developer and its "third-party partners", which Apple defines as vendors **whose code is added to the app**. Instagram, TikTok and the page's own site are outside services the app asks, not code in the app, and the developer receives nothing, so the answer is **Data Not Collected** (the same reading the owner gave live planes; Apple also exempts "enabling the user to navigate the open web"). Disclosed in Privacy Policy §7; egress rows in `No-Tracking-Wall.md` §3 (`www.instagram.com`) and §4b. |
 | Identifiers — public key | Peer-to-peer only | Yes (device identity) | No | App Functionality | Ed25519 public key exchanged in person with friends; no server. A friend's key also rides the roster in the Contacts row. |
 | Coarse location — live planes ("Live planes nearby", opt-in, since 2026-11-19) | **No** (owner, 2026-12-01: "answer data not collected"). Sent to adsb.lol, an outside API, only while the switch is on and Home's map is in front | No | No | App Functionality | Off by default (`WorldMapPreferences.showsLivePlanes`; turned on only by a tap in Settings → Home map or onboarding). Each request to `api.adsb.lol` (`LiveAircraftClient.pointRequest`) carries the centre of the 0.5° grid cell under the middle of the visible map (two decimal places, so Coarse by Apple's three-decimal line), a fixed 50 NM radius and `User-Agent: Fernlet/<version>`; adsb.lol also sees the IP address and keeps temporary logs under its own policy. No account, key or identifier. At most one request every 30 seconds and 400 a day. The developer never receives it. Apple's "collect" covers the developer and its "third-party partners", which Apple defines as analytics tools, advertising networks, third-party SDKs or other external vendors **whose code is added to the app**. adsb.lol is an outside API the app calls; none of its code is in Fernlet, and the developer never receives the data. So the owner's answer is **Data Not Collected** for live planes, replacing the conservative 2026-11-19 entry (Coarse Location, Not linked). Disclosed in Privacy Policy §6; egress row in `No-Tracking-Wall.md`. |
 | Location — everything else (the map, uncovered and driven-past ground, walks, rides, places, airports and flights, weather prompts, activity tagging) | No | — | No | App Functionality | Kept on the device only, encrypted in the map's own folder, never synced or sent to the developer (the passport's opt-in sealed backup is ciphertext in the user's own iCloud). Apple services receive a location to answer a request, and Apple's guidance says "You are not responsible for disclosing data collected by Apple": WeatherKit (reduced-accuracy location, weather prompts, off by default), Apple Maps tiles for the area on screen, the stop lookup while the map is open, the drive-end lookup for hotels, restaurants and gyms (since 2026-11-15/27; it can run in the background while background mapping traces a drive), the stations at the ends of a tapped subway hop (since 2026-11-20), and the map widget's picture. Not tracked over time by anyone but the device. |
@@ -186,8 +187,8 @@ Everything else about location stays on the device.
 - **Travel-day city in memory:** device only, on-device AI only.
 - `PrivacyInfo.xcprivacy`: unchanged since build 460 except the share extension, which declares
   `NSPrivacyAccessedAPICategoryFileTimestamp` **C617.1** since 2026-11-30. `NSPrivacyCollectedDataTypes` is still empty
-  in all four. Live planes' location is not declared (owner, 2026-12-01); ask legal whether Browsing History, if
-  declared, should also be listed there (changing the manifest is a code change and is not part of this note).
+  in all four, which matches: neither live planes' location nor the post and page fetches are declared as
+  collected (owner, 2026-12-01), so there is nothing to list there (changing the manifest is a code change and is not part of this note).
 
 ## Owner action — App Store Connect entries for the build after #255 (2026-12-01)
 
@@ -198,18 +199,13 @@ App Store Connect: the owner enters it under **App Privacy → Edit** (Data Type
 not tick Location → Coarse Location; if it was entered after 2026-11-19, untick it and publish. adsb.lol is an outside
 API, not code in the app, so it is not a "third-party partner" by Apple's definition.
 
-**Add, if the owner and legal keep the conservative rule (pending): Browsing History (reading shared posts and pages).**
-
-1. Data types → **Browsing History** → tick it.
-2. Purposes: **App Functionality** only.
-3. Linked to the user's identity? → **No** (legal to confirm for short share links; if legal says they are linked,
-   answer **Yes** instead).
-4. Used for tracking? → **No.**
-5. Publish. The label then shows Browsing History under **Data Not Linked to You**.
+**Browsing History (shared posts and page imports): do not tick it.** (Owner, 2026-12-01: "Yes, same answer" as live
+planes.) Leave Data types → **Browsing History** unticked; if it was ever ticked, untick it and publish.
 
 Why: since 2026-11-30, when the person shares an Instagram or TikTok post that carried no recipe, Fernlet asks that
 site for the post, and the site learns from the IP address that this post was opened. The recipe and product page
-imports have done the same for a page the person chose since before this note.
+imports have done the same for a page the person chose since before this note. Those sites are outside services, not
+code in the app, so they are not "third-party partners" by Apple's definition, and the developer receives nothing.
 
 **Checked since 2026-11-01, no label change:** the arrival offers and subway-hop stations (Apple Maps; Apple's data);
 the share extension (no HTTP client; it reads the page Safari already loaded and leaves it in the App Group inbox);
@@ -217,20 +213,16 @@ Messages file attachments (same Messages route); alcohol in meals and recipes (H
 social-ledger records (the same synced roster and log); `CD_MemoryRecord`, `RecoveryEscrowRecord` and the passport
 sealed backup (cleared on 2026-11-19).
 
-**Open for the owner and legal (2026-12-01):**
+**Decisions and what is still open (2026-12-01):**
 
-- **Which reading of "collect" for Browsing History?** For live planes the owner took the literal reading on
-  2026-12-01 (only the developer and partners whose code is in the app count), so Coarse Location is not collected.
-  Browsing History is still undecided. Under the literal reading, and Apple's exemption for "enabling the user to
-  navigate the open web", reading a shared Instagram/TikTok post or importing a page is not collection either.
-  Under the conservative rule of 2026-11-19 (a third party that keeps logs counts), Browsing History would be added,
-  and it would also cover the recipe and product page imports, which predate 2026-11-01 and were never declared.
-  Applying the owner's live-planes reading consistently points to not declaring it; the owner and legal decide.
-- **Are short share links Linked?** A TikTok or Instagram short link (`vm.tiktok.com/…`, `tiktok.com/t/…`,
-  `instagram.com/share/…`) cannot be cleaned, and its token can tell the site which account made the share, usually
-  the person. If legal says that is linked, answer Browsing History as Linked, and the policy's "nothing that
-  identifies you" (§7) may overstate the case for short links.
+- **Decided 2026-12-01 (owner):** live planes and the post and page fetches are all **Data Not Collected**. The
+  reading: only the developer and partners whose code is in the app count, and an outside service the app asks is
+  not one. The conservative 2026-11-19 rule (a third party that keeps logs counts) no longer applies to any row.
+- **Policy wording, not the label: short share links.** A TikTok or Instagram short link (`vm.tiktok.com/…`,
+  `tiktok.com/t/…`, `instagram.com/share/…`) cannot be cleaned, and its token can tell the site which account made
+  the share, usually the person. The label is unaffected (not collected), but the policy's "nothing that identifies
+  you" (§7) may overstate the case for short links. The owner's call.
 - **Does the IP address alone make Coarse Location** for the post sites, DuckDuckGo or Open Food Facts? This doc has
   never treated it as one.
-- **Should `NSPrivacyCollectedDataTypes` list the declared types** (Browsing History, if added)?
-  It is empty in all four manifests; changing it is a code change.
+- `NSPrivacyCollectedDataTypes` stays empty in all four manifests: nothing is declared as collected by the developer
+  or a partner whose code is in the app.
