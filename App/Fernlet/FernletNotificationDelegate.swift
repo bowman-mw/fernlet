@@ -42,25 +42,40 @@ final class FernletNotificationDelegate: NSObject, UNUserNotificationCenterDeleg
     /// `ContentView.consumePendingNotificationSheet()`.
     var pendingSheetID: String?
 
+    /// True while cooking mode is on screen (`CookingModeView` sets it). That screen signals a step
+    /// timer's end itself, so the cooking timer cue is kept out of the way there; anywhere else in
+    /// Fernlet the cue shows, since nothing else would say the timer ran out.
+    var isCookingScreenOpen = false
+
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler(Self.foregroundPresentation(for: notification.request.identifier))
+        let identifier = notification.request.identifier
+        Task { @MainActor in
+            let cookingOpen = FernletNotificationDelegate.shared.isCookingScreenOpen
+            completionHandler(Self.foregroundPresentation(for: identifier, cookingScreenOpen: cookingOpen))
+        }
     }
 
     /// How a notification shows while Fernlet is open, by its identifier.
     ///
     /// The daily check-in shows as a quiet banner (decision 6: delivered without sound, and never with
     /// sound in the foreground either — even a request an older build filed with the default sound).
-    /// A workout cue never shows here. Anything else presents gently, banner and
-    /// sound — a notification that never appears is confusing.
-    nonisolated static func foregroundPresentation(for identifier: String) -> UNNotificationPresentationOptions {
+    /// A workout cue never shows here. The cooking timer cue shows unless cooking mode is open
+    /// (`cookingScreenOpen`). Anything else presents gently, banner and sound — a notification that
+    /// never appears is confusing.
+    nonisolated static func foregroundPresentation(
+        for identifier: String, cookingScreenOpen: Bool = false
+    ) -> UNNotificationPresentationOptions {
         // A guided workout's rest-end or hold-end cue is for a phone in the background. With Fernlet
         // open, the runner has already played its own haptic or sound (GuidedRunCueDirector), and a
         // banner on top would cue the same moment twice — and, under VoiceOver, speak it twice.
         if NotificationService.isWorkoutCue(identifier) { return [] }
+        // The cooking screen plays the timer's end itself (haptic, chime, VoiceOver line); elsewhere
+        // in Fernlet nothing does, so the cue shows there (state-map `cooking-run#2`).
+        if NotificationService.isCookingTimerCue(identifier) { return cookingScreenOpen ? [] : [.banner, .sound, .list] }
         if identifier == NotificationService.dailyCheckInID { return [.banner, .list] }
         return [.banner, .sound]
     }

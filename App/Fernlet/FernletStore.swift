@@ -5759,7 +5759,21 @@ final class FernletStore {
     /// after the app is suspended or terminated. Observable so the cooking walker and the Food-root
     /// resume card reflect every transition, whether it came from the in-app buttons or the Live
     /// Activity. Session-scoped; never part of the synced blob. Directly mirrors `guidedRunState`.
-    private(set) var cookingRunState: CookingRunState?
+    ///
+    /// Every assignment re-files the step timer's background notification (``cookingTimerCue``), so a
+    /// timer started in the app, from Siri or the Lock Screen still says when it ends while the phone
+    /// is locked, and the notification goes the moment the step moves, the cook ends or is wiped.
+    private(set) var cookingRunState: CookingRunState? = nil {
+        didSet { cookingTimerCue.runChanged(to: cookingRunState) }
+    }
+    /// The step timer's background notification (state-map `cooking-run#2`, owner 2026-12-01): one
+    /// pending "Timer's up" for the running step timer. Its body describes the user ("when you're
+    /// ready"), so it is filed with the effective profile's term of address, which only the store has.
+    @ObservationIgnored lazy var cookingTimerCue = CookingTimerCueScheduler(schedule: { [weak self] fireAt, sound in
+        // The store owns the scheduler, so it outlives every schedule; the fallback is unreachable.
+        let address = self?.effectiveUserProfile.sex.termOfAddress ?? .masculine
+        await NotificationService.replaceCookingTimerCue(endingAt: fireAt, soundFileName: sound, addressing: address)
+    })
     // On the shared `appGroupDirectory` seam with its guided twin and the widget queue. Production
     // leaves it nil (the real app-group container); isolating it per test stops a parallel suite's
     // `deleteAllData`/cooking-wipe from racing the file this store is reading.
@@ -5886,18 +5900,43 @@ final class FernletStore {
     }
 
     /// Shared handling after an in-app cooking transition: mirror to the group + reflect onto the
-    /// activity. On a finish the group file is cleared FIRST (so a racing foreground reconcile can't
-    /// resurrect a done run) and the activity ended; the in-memory state is kept so the walker can show
-    /// its finish screen. There is no automatic meal log — logging is the cook's explicit choice.
+    /// activity. A finish is written too (marked finished) and the activity ended: the file now keeps
+    /// the "Log this meal" offer until the cook logs it or says Not now (`endCookingRun`), so an app
+    /// killed on the finish screen still offers it on Food (state-map `cooking-run#0`). There is no
+    /// automatic meal log — logging is the cook's explicit choice.
     private func applyCookingTransition(_ state: CookingRunState) {
         cookingRunState = state
         if state.isFinished {
-            clearCookingRunStateFile()
+            mirrorCookingRunState(state)
             syncActivity { await CookingActivityBridge.end() }
         } else {
             mirrorCookingRunState(state)
             syncActivity { await CookingActivityBridge.sync(to: state) }
         }
+    }
+
+    /// Ends the cooking run only when it is `recipeID`'s, or when there is none in memory (which still
+    /// clears an orphan file or activity). Cooking mode's Close, Not now and Log this meal call this:
+    /// a recipe opened in cooking mode while ANOTHER recipe's cook is live must leave that cook, its
+    /// Live Activity and its place in the steps alone (state-map `cooking-run#1`).
+    ///
+    /// - Returns: Whether the run was ended (false: it belongs to another recipe and was kept).
+    @discardableResult
+    func endCookingRun(ifFor recipeID: UUID) -> Bool {
+        if let run = cookingRunState, run.recipeID != recipeID { return false }
+        endCookingRun()
+        return true
+    }
+
+    /// The finished cook whose "Log this meal" offer is still open, for the Food tab's card: a cook
+    /// finished from the Lock Screen or Siri while Fernlet was closed never reached the in-app finish
+    /// screen (state-map `cooking-run#0`, owner 2026-12-01). Nil when there is no finished run, when
+    /// its recipe is gone (nothing to log), or once ``CookingRunState/abandonedAfter`` has passed since
+    /// the finish (the reconcile then retires it).
+    var finishedCookingRunAwaitingLog: CookingRunState? {
+        guard let run = cookingRunState, run.isFinished, recipeForActiveCookingRun() != nil,
+              Date().timeIntervalSince(run.updatedAt) <= CookingRunState.abandonedAfter else { return nil }
+        return run
     }
 
     /// End the active cooking run (the walker's Close, a completed-and-logged session, or the resume
@@ -5916,33 +5955,33 @@ final class FernletStore {
 
     /// Reconcile the in-memory cooking run with the app-group file — call on foreground and at launch so
     /// a step advance made entirely from the Live Activity / Siri is picked up, and so a resume card can
-    /// appear after a cold launch. A finished run is retired (cleared + activity ended — cooking never
-    /// auto-logs); a recently-touched active run is adopted so the walker/card resume it; a run the
-    /// process merely outlived (untouched for hours) is retired. No file at all → retire any orphan
-    /// activity. Mirrors `reconcileGuidedRunFromAppGroup`.
+    /// appear after a cold launch. A run the process merely outlived (untouched for hours, finished or
+    /// not) is retired; a finished run is adopted with its file KEPT, so the walker's finish screen or
+    /// the Food tab's "You finished cooking" card can offer the log (cooking never auto-logs); a
+    /// recently-touched active run is adopted so the walker/card resume it. No file at all → retire any
+    /// orphan activity. Mirrors `reconcileGuidedRunFromAppGroup`.
     func reconcileCookingRunFromAppGroup() {
         guard let fileState = cookingRunStateStore.read() else {
-            syncActivity { await CookingActivityBridge.end() }
-            return
-        }
-        if fileState.isFinished {
-            // Clear the file BEFORE anything else so a crash can't re-surface a done run (mirrors the
-            // guided finish path; a lost log beats a duplicate — though cooking's log is never automatic).
-            clearCookingRunStateFile()
-            // ADOPT the finished state (don't nil it) — exactly as the guided path keeps a completed run
-            // so the sheet can show its done screen. A Finish tapped from the Live Activity / Siri while
-            // the walker is foregrounded must land the cook on the finish/log screen (via
-            // `syncStageWithRun`), not `dismiss()` it: nil-ing here strands the meal-type/log step and,
-            // with it, the run's authoritative `startedDayKey` (a wrong day after a midnight rollover).
-            // The finished run is retired when the finish screen closes/logs (`endCookingRun`); the
-            // Food-root resume card is gated on `!isFinished`, so this never resurrects a resume card.
-            cookingRunState = fileState
             syncActivity { await CookingActivityBridge.end() }
             return
         }
         if Date().timeIntervalSince(fileState.updatedAt) > CookingRunState.abandonedAfter {
             cookingRunState = nil
             clearCookingRunStateFile()
+            syncActivity { await CookingActivityBridge.end() }
+            return
+        }
+        if fileState.isFinished {
+            // ADOPT the finished state (don't nil it) — exactly as the guided path keeps a completed run
+            // so the sheet can show its done screen. A Finish tapped from the Live Activity / Siri while
+            // the walker is foregrounded must land the cook on the finish/log screen (via
+            // `syncStageWithRun`), not `dismiss()` it: nil-ing here strands the meal-type/log step and,
+            // with it, the run's authoritative `startedDayKey` (a wrong day after a midnight rollover).
+            // The FILE is kept too (state-map `cooking-run#0`): the intent that finished the cook may
+            // have launched this process in the background, which the system can end before the cook
+            // ever opens Fernlet, and clearing here lost the offer. It is retired when the cook logs
+            // or says Not now (`endCookingRun`), when a new cook starts, or after `abandonedAfter`.
+            cookingRunState = fileState
             syncActivity { await CookingActivityBridge.end() }
             return
         }
