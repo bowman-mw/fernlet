@@ -65,7 +65,8 @@ struct RecipeIngredientRows: View {
                     onCollapse: ingredient.trimmedName.isEmpty ? nil : { expandedId = nil },
                     onRemove: { onRemove(ingredient.id) },
                     rememberedPortions: { store.rememberedPortionGrams(for: $0) },
-                    recipeSource: recipeSource
+                    recipeSource: recipeSource,
+                    boundFoods: { store.recipeEditorFoods(for: [$0]) }
                 )
                 .padding(14)
                 .modifier(RecipeEditorCardFrame())
@@ -76,7 +77,8 @@ struct RecipeIngredientRows: View {
                     showCalories: store.settings.showCalories,
                     onExpand: { expandedId = ingredient.id },
                     onRemove: { onRemove(ingredient.id) },
-                    linkedRecipe: ingredient.selectedFoodItemId.flatMap { recipeSource.recipesByID[$0] }
+                    linkedRecipe: ingredient.selectedFoodItemId.flatMap { recipeSource.recipesByID[$0] },
+                    boundFoods: { store.recipeEditorFoods(for: [$0]) }
                 )
             }
         }
