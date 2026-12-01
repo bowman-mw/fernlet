@@ -316,6 +316,12 @@ struct RecipeImportIngredientLineTests {
             let read = try alcohol(line)
             #expect(read > 0 && read == (try alcohol(same)), "\(line) should count as \(same): \(read)")
         }
+        // A pasted line binds USDA's SR Legacy table wine in the recipe order, which states a 750 ml
+        // bottle since 2026-11-30: the line is entered in grams, to check.
+        let pastedWine = PastedRecipeReader.bind(
+            PastedIngredientLine(original: "1 bottle dry white wine", quantity: 1, unit: "bottle", food: "dry white wine"), catalog: catalog)
+        #expect(pastedWine.input.name == "Alcoholic beverage, wine, table, white" && pastedWine.match == .check
+                && pastedWine.input.unit == "g" && abs(pastedWine.input.quantity - 745.6) < 0.06, "\(pastedWine.input)")
         let sherry = try #require(RecipeWebImporter.ingredientEstimate(["1 bottle sherry", "5 fl oz red wine"], servings: 1, catalog: catalog))
         #expect(sherry.alcohol == 17 && sherry.uncountedLines == 1, "USDA's dessert wine states no bottle: \(sherry)")
     }

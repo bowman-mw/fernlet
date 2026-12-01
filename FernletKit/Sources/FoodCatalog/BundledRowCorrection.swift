@@ -46,7 +46,9 @@ import FernletDomainModel
 /// fluid ounce but no glass, so "a glass of wine" was converted through the app's 12 fl oz drinking
 /// glass. ``pouringTableWineByTheGlass(_:)`` gives each of those 33 rows one "glass" portion of five of
 /// its own fluid ounces, which the converter reads as a stated portion. A glass the source states
-/// (FNDDS's 6 fl oz on its wines, USDA's 3.5 fl oz on a dessert wine) is left as it is.
+/// (FNDDS's 6 fl oz on its wines, USDA's 3.5 fl oz on a dessert wine) is left as it is. The same 33
+/// rows state no bottle either, so ``bottlingTableWine(_:)`` gives each a 750 ml one, the bottle
+/// USDA's survey wines state, and a recipe's "1 bottle white wine" is weighed on them.
 ///
 /// **Branded products filed as SR Legacy (F6).** 763 compact-source rows are typed `srLegacy` though
 /// they are packaged products the source file carried without a brand owner — "Annies Hmgrwn Org
@@ -105,13 +107,45 @@ nonisolated enum BundledRowCorrection {
         610498, 610514, 759352, 769386, 770136, 770372, 770410, 770436, 770678, 770888
     ]
 
-    /// Every load-time correction, in order, applied to one hydrated row. The last two are the
+    /// Every load-time correction, in order, applied to one hydrated row. The last three are the
     /// drinks': a drink gets the alcohol grams no catalog file keeps (``BundledAlcohol``: one
     /// dictionary read by id, so it too is O(1) per row and changes only what a retrieved row says),
-    /// and a table wine that states no glass gets a five fluid ounce one (``pouringTableWineByTheGlass(_:)``).
+    /// a table wine that states no glass gets a five fluid ounce one (``pouringTableWineByTheGlass(_:)``),
+    /// and one that states no bottle a 750 ml one (``bottlingTableWine(_:)``).
     static func corrected(_ item: FoodItem) -> FoodItem {
         let fixed = rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item)))
-        return pouringTableWineByTheGlass(BundledAlcohol.applied(to: fixed))
+        return bottlingTableWine(pouringTableWineByTheGlass(BundledAlcohol.applied(to: fixed)))
+    }
+
+    /// Millilitres in a bottle of table wine: the standard bottle, and the one USDA's own survey
+    /// wines state ("0.5 bottle" = 375 g on "Wine, red"). The owner's decision, 2026-11-30.
+    static let wineBottleMilliliters: Double = 750
+
+    /// A bottle of table wine is ``wineBottleMilliliters`` where the row states no bottle of its own
+    /// (the owner's decision, 2026-11-30). USDA's survey wines state half a bottle, so a recipe's "1
+    /// bottle red wine" is weighed on them; its SR Legacy table wines, which the recipe editor and
+    /// the pasted-recipe reader bind, state a fluid ounce and no bottle, so the same line there could
+    /// only ask what one weighs. Such a row gets one "bottle" portion weighing 750 ml of its own
+    /// stated fluid ounce (746 g at 29.4 g an ounce), read by `FoodPortionReader.bottleGrams(in:)`.
+    ///
+    /// A bottle the source states is never replaced, and every other row, and a wine that states no
+    /// fluid ounce, is returned unchanged. A bottle is no `RecipeUnit`, so the portion joins no
+    /// volume reading and moves no cup, glass or tap default. R2: passes over the row's own portions.
+    static func bottlingTableWine(_ item: FoodItem) -> FoodItem {
+        guard isTableWine(item), FoodPortionReader.bottleGrams(in: item.portions) == nil,
+              !item.portions.contains(where: { FoodItemSearch.normalized($0.unit).contains(FoodPortionReader.bottleWord) }),
+              let fluidOunce = item.portions.first(where: { $0.exactRecipeUnit == .fluidOunce && $0.amount > 0 && $0.gramWeight > 0 }),
+              let bottleMilliliters = RecipeUnit.milliliter.baseAmount(for: wineBottleMilliliters),
+              let ounceMilliliters = RecipeUnit.fluidOunce.baseAmount(for: 1)
+        else { return item }
+        let grams = fluidOunce.gramWeight / fluidOunce.amount * bottleMilliliters / ounceMilliliters
+        guard grams.isFinite, grams > 0 else { return item }
+        var bottled = item
+        bottled.portions.append(FoodPortion(
+            amount: 1, unit: FoodPortionReader.bottleWord, gramWeight: (grams * 10).rounded() / 10,
+            description: "bottle (\(String(format: "%g", wineBottleMilliliters)) ml)"
+        ))
+        return bottled
     }
 
     /// US fluid ounces in a glass of table wine: the standard pour, and USDA's own stated serving on
