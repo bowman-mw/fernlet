@@ -6,14 +6,20 @@ at-rest format: those are the changes users are being asked to trust. A change o
 lines here, under "Next release", in the same pull request that makes it. At release, the section is
 copied into the GitHub Release and a new one is started.
 
-This file was started on 2026-12-01. Changes of those four kinds that landed between the last tagged
-release and that day are not listed here yet; they are in the change notes at the top of
-[Privacy-Policy.md](Privacy-Policy.md) and in [No-Tracking-Wall.md](No-Tracking-Wall.md), and need
-gathering before the next release is published.
+This file was started on 2026-12-01. Fernlet has no tagged app release yet (the GitHub releases so far
+carry build data only), so the first section counts from the last build testers installed: TestFlight
+build 460, commit `0e8037ff` (PR #129, merged 2026-11-02). The changes of those four kinds between that
+build and 2026-12-01 were gathered on 2026-12-01 from the change notes at the top of
+[Privacy-Policy.md](Privacy-Policy.md), [No-Tracking-Wall.md](No-Tracking-Wall.md),
+[PrivacyWipeCoverage.md](PrivacyWipeCoverage.md), [CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)
+and the code (PRs #130 to #255).
 
 ## Next release (not yet tagged)
 
 ### Changes you are being asked to trust
+
+The privacy policy changed several times since build 460. Its effective date moved from October 31, 2026
+through November 9, 10, 15, 19, 20, 21, 29 and 30 to December 1, 2026. Each change is listed below.
 
 **Fernlet now reads a post you share from Instagram or TikTok.**
 
@@ -41,6 +47,274 @@ gathering before the next release is published.
   The policy's effective date is now December 1, 2026.
 - *Kept on your iPhone.* A count of posts asked for today from each site, and when a pause after a
   refusal ends. Nothing about which posts. "Delete everything" removes it.
+
+**Live planes nearby: a new site Fernlet can contact, off by default.**
+
+- *What changed.* With **Live planes nearby** turned on (Settings → Home map; off by default), Home's
+  map shows the planes flying near the area on screen. Fernlet asks adsb.lol, a community flight
+  tracker, for them.
+- *Egress allowlist.* Adds `api.adsb.lol`: one request at most every 30 seconds and at most 400 a
+  day, only while Home's map is on screen, never in the background. It sends the centre of a fixed
+  grid square about 55 km across (never your own position), plus your internet address. A failed
+  request waits longer before the next try. Also adds `www.adsb.lol`, the credit link. Fernlet never
+  fetches that page; tapping the link opens it in Safari.
+- *Kept on your iPhone.* Only today's count of requests. Nothing about the planes.
+- *Privacy policy.* §6 gains "Live planes nearby (off by default)". Effective date November 19, 2026.
+
+**The passport keeps a flight's aircraft type and tail number from a Flighty file.**
+
+- *What changed.* When you import flights from a Flighty export, the passport now also keeps each
+  flight's aircraft type and tail number, which it used to drop.
+- *At-rest format.* Flights in the passport gain two optional fields, and so does the passport's
+  encrypted backup, if you turned that backup on. Older builds ignore them.
+- *Privacy policy.* "Airports and flights" says these two fields are kept, encrypted in the passport
+  on this iPhone. This was part of the November 19, 2026 change.
+
+**When a drive ends, Fernlet asks Apple Maps what's nearby, so it can offer a check-in, a meal or a workout.**
+
+- *What changed.* When a drive ends, the blue button can offer "Check in at …" at a hotel. Since
+  November 27 it can also offer "Log a meal here" at a restaurant and "Start a workout here" at a gym.
+  At a place you already keep, the offer comes from what Fernlet already knows about it.
+- *Egress allowlist.* No new host. This is a new use of Apple Maps, which already draws the map:
+  one request per drive end, sending that point, a 150 m radius and the kinds of place. Hotels and
+  gyms are asked for only with "Remember places I stop at" on, restaurants only with "Remember places
+  I eat out" on. This lookup may run in the background while background mapping traces the drive.
+- *Kept on your iPhone.* The place's name and point are held in memory only. A hotel is kept only if
+  you tap to check in, encrypted on this iPhone, like a hotel you mark yourself.
+- *Privacy policy.* §6 adds the drive-end sentence. It set the effective date to November 15, 2026,
+  and was widened on November 27 without a new date.
+
+**Tapping a subway ride asks Apple Maps for the stations at its two ends.**
+
+- *What changed.* A ride with no GPS, such as a subway, is worked out afterwards from the gap in GPS
+  and your iPhone's motion data. It is kept as a straight dotted line. Tapping that line shows the
+  nearest stations.
+- *Egress allowlist.* No new host. Only on your tap, two Apple Maps requests: each end's point, a
+  400 m radius and the "public transport" kind. The names are shown and never kept.
+- *At-rest format.* The ride is kept with your other rides as a trip of two points (see "Fernlet
+  keeps your train, bus and ferry rides").
+- *Privacy policy.* §6 adds both sentences. Effective date November 20, 2026.
+
+**Sharing a recipe into Fernlet asks for the page less often.**
+
+- *What changed.* A recipe page shared from Safari now opens in the recipe editor without being
+  downloaded again: the share takes what Safari already loaded. A bare link shared from another app
+  is fetched once, while you look at the review.
+- *Egress allowlist.* No new host. Fewer requests than before: the old share path fetched every
+  shared page a second time. A link's tracking parameters (`utm_…`, `fbclid`, `igsh` …) are removed
+  before the link is kept in the recipe's notes.
+- *At-rest format.* A share waits in a new inbox in the app group (at most 20 shares and their
+  pictures, protected until first unlock) until Fernlet reads it. Fernlet deletes it once read.
+
+**Two credit links Fernlet never fetches.**
+
+- *What changed.* The map now draws real coasts, lakes and rivers from OpenStreetMap data that ships
+  inside the app. The food catalog adds the Canadian Nutrient File, which also ships inside the app.
+- *Egress allowlist.* Adds `www.openstreetmap.org` (the "© OpenStreetMap" credit) and
+  `open.canada.ca` (the licence named under Acknowledgments). Both open in Safari only when you tap
+  them. Fernlet sends them nothing and never downloads either dataset.
+
+**A friend search no longer shows strangers your phone's long-term key.**
+
+- *What changed.* Fernlet's nearby-friends component moved to ProximityKit 0.2.0. Before a friend
+  search sends your phone's long-term key, the other phone must first prove it is a friend you kept
+  or the person you just tapped. The search's own names and identities change every 15 minutes
+  instead of lasting until Fernlet closes. Nearby phones see your name before you share a recipe only
+  if they are friends you added. Turn on **Show my name to everyone** (Nearby friends, off by
+  default) to show it to everyone.
+- *Key custody.* No new stored key. Each pair of friends derives two new keys from keys they already
+  hold. One lets the phones recognize each other before a search goes further. The other makes the
+  rotating codes that name you to friends when you share a recipe. The search's TLS identity is
+  replaced every 15 minutes.
+- *What remains.* A nearby phone can still tell that a Fernlet is searching, and that it is the same
+  one within one 15-minute window.
+- *Compatibility.* Phones on the older ProximityKit 0.1.x and phones on 0.2.0 do not meet in
+  hangouts. Update both phones.
+- *Privacy policy.* §6 adds "Sharing a recipe in person".
+
+**Recovery code for your encrypted backups.**
+
+- *What changed.* In Privacy & data you can make a 12-word recovery code. If you lose iCloud
+  Keychain, the code reopens your encrypted backups. It opens backups only, never your Fernlet
+  passcode. "Check my code" tells you whether a code still works.
+- *Key custody.* The code is shown once and never stored. Your iPhone keeps only the code's public
+  half. Each backup key is sealed to that public half (HPKE, X25519, ChaCha20-Poly1305), and the
+  sealed copies go in your own iCloud private database. A key recovered with the code is saved on
+  this iPhone only, never synced. A new code stops the old one working only after you type three of
+  its words back. Lose both the code and iCloud Keychain, and no one can open the backups, not even
+  Fernlet.
+- *At-rest format.* New iCloud record type `RecoveryEscrowRecord`. Delete everything removes it.
+- *Privacy policy.* §4's paragraph on the encrypted backup now describes the recovery code.
+
+**Each phone keeps its own copy of a day in iCloud, and deletions stay deleted.**
+
+- *What changed.* With iCloud sync on and two devices (for example an iPhone and an iPad), each device
+  now writes its own copy of a day, and Fernlet merges them meal by meal. Something deleted on one
+  device no longer comes back from the other. This also covers clothing designs and saved recipes.
+- *At-rest format.* Day records in iCloud gain a random per-install device id (`deviceKey`, not a
+  hardware id). Each entry gains a timestamp, and the record gains a list of deleted entry ids (an id
+  and a date each, nothing of the entry). A deleted design or saved recipe keeps only its id and the
+  date it was deleted. Every synced record now carries a format number. Update every device before
+  syncing: an older build can undo the merge.
+
+**Memories get their own iCloud records, and a memory can be kept private.**
+
+- *What changed.* Core memories move out of the main synced record into one iCloud record each, and
+  a deleted memory stays deleted on your other devices. "Keep private" moves a memory into the sealed
+  Private store. It is then never synced as a memory, never shown on Home and never used by the AI.
+- *At-rest format.* New iCloud record type `CD_MemoryRecord`, filled on first launch after the update.
+  On this iPhone, a new sealed `PrivateMemory` table holds one encrypted entry per private memory.
+  The journal's encrypted backup carries those private memories as a new section.
+- *Key custody.* No new key. Private memories are sealed under the Private tab's existing content key.
+
+**Fernlet keeps the train, bus and ferry rides it traces.**
+
+- *What changed.* With background mapping on, Fernlet tells a train or ferry ride from a drive and
+  keeps each ride (the day, its start and end, and the way it went) until you forget it or clear the
+  map. A ride in progress is saved every few minutes so it isn't lost if Fernlet closes.
+- *At-rest format.* New files in the map's encrypted folder on this iPhone: `worn-trips-<n>.bin`
+  (the rides), `worn-trip-meta.bin`, `worn-trip-ride.bin` (the ride in progress) and
+  `worn-trip-queue.bin` (rides waiting to be sorted after a locked start). A rail and ferry map ships
+  inside the app and is never downloaded.
+- *Privacy policy.* §6's motion sentence adds trains, buses and boats, and a new sentence says rides
+  are kept. Published November 16, approved November 19, 2026.
+
+**The map shows the roads and paths you use most.**
+
+- *What changed.* With background mapping on, Fernlet counts how often you pass along each part of
+  the map and when you last did, so your most-used roads and paths show, and fade when you stop
+  using them.
+- *At-rest format.* New encrypted files in the map's folder: `fog-ways.bin` and its locked-phone
+  buffer `fog-pending-ways.bin`. They are deleted with the map.
+- *Privacy policy.* §6 adds the sentence on counting passes, and the map widget's sentence adds the
+  paths and roads you use most. Effective date unchanged (November 15, 2026).
+
+**The map marks, more lightly, ground you only drove past.**
+
+- *What changed.* Ground you drove or rode past now shows through a lighter fog until you walk it.
+- *At-rest format.* New encrypted files in the map's folder: `fog-driven.bin` and
+  `fog-pending-driven.bin` (cell ids only).
+- *Privacy policy.* §6 now says so. The code shipped earlier and the policy caught up on November 19,
+  2026.
+
+**Road trips share the road and photos with the people on them.**
+
+- *What changed.* A road trip you start or join shares its road and photos with the people on it,
+  in person only. Each person gets only the stretch they were there for. The trip has its own
+  disposable camera, with 30 photos per person.
+- *At-rest format.* New encrypted files in the map's folder: `road-trips.bin`,
+  `road-trip-line-<trip>-<n>.bin` and `road-trip-photo-places.bin`. A new sealed photo folder,
+  `RoadTripPhotos/`, holds the pictures, thumbnails and `RoadTripPhotoIndex.sealed`.
+- *Key custody.* No new key: trip photos use the camera's existing photo key, under their own
+  purposes.
+- *Privacy policy.* §6 adds the road trip sentence, and the Local Network permission text names "the
+  road driven together". Effective date November 10, 2026.
+
+**Background mapping reads Motion, and recognizes your car.**
+
+- *What changed.* Turning on background mapping now also asks for Motion & Fitness. Fernlet uses it
+  to tell a drive from a bike ride. When you leave a place, Fernlet asks iOS to tell it, then checks
+  for a couple of minutes. Fernlet also notes which Bluetooth audio devices are connected during a
+  drive, so it can recognize your car.
+- *At-rest format.* For each such device, a scrambled tag, plus the names of the devices you mark as
+  your cars. Since November 19 these and the per-install salt the tags are made with sit in one
+  file, `WorldCars/car-book.json`, outside device backups. They used to sit in UserDefaults.
+- *Key custody.* That salt is created once per install and never replaced.
+- *Privacy policy.* §6 adds Motion and the Bluetooth sentence. Effective date November 9, 2026.
+
+**Background mapping follows a walk, and checks when you close Fernlet on the move.**
+
+- *What changed.* If the check after you leave a place finds you walking, Fernlet keeps following the
+  walk so the map uncovers along it. It stops a few minutes after you stop. It also runs the same
+  check when you close Fernlet while moving.
+- *Kept on your iPhone.* Nothing new: the same map cells as before.
+- *Privacy policy.* §6 adds both sentences and "walking" to the motion sentence. Background location
+  is used for longer, behind the same off-by-default switch. Effective date November 20, then
+  November 21, 2026.
+
+**Tracker diary (off by default).**
+
+- *What changed.* An optional switch in Settings → Home map keeps 48 hours of what background mapping
+  did and when, with no places in it, to help explain the map.
+- *At-rest format.* New encrypted file `tracker-diary.bin` in the map's folder: event names, times and
+  counts only. It has no field for a location. It is removed when the switch goes off, and by every
+  wipe.
+- *Privacy policy.* §6 adds the tracker diary sentence (November 20, 2026).
+
+**A walk is saved as it goes.**
+
+- *What changed.* While a walk you started is under way, Fernlet keeps its line so far, so the walk
+  isn't lost if Fernlet closes. That copy is deleted once the walk is logged. This happens whatever
+  "Save new routes" says.
+- *At-rest format.* New encrypted file `walk-checkpoint.bin` in the map's folder, written about once a
+  minute.
+- *Privacy policy.* §6 adds the sentence. Effective date November 30, 2026.
+
+**Home's quiet-place card keeps a small summary outside Private.**
+
+- *What changed.* Home can gently suggest a place you haven't visited in a while.
+- *At-rest format.* New encrypted file `places-summary.bin`, never synced or backed up. For each place
+  it keeps its kind or your own name for it, the day you were last there and a recent visit count.
+  It holds no Apple name, point or reference, and is deleted with the map history.
+- *Privacy policy.* §6's Places you return to adds the sentence, and the widget sentence names the
+  exception. Effective date November 29, 2026.
+
+**Sprout can mention the city you travelled to.**
+
+- *What changed.* Sprout's memory notes that a day was a travel day, so the AI on your iPhone can
+  mention it.
+- *Kept on your iPhone.* A "travel day" memory in the device-only memory file. It names the city
+  only, never the airport, the times or where you were, and only while the AI runs on the iPhone.
+- *Privacy policy.* "Airports and flights" adds the sentence (November 15, 2026).
+
+**Flights from Calendar count as yours only once you take them.**
+
+- *What changed.* A flight found in your calendar counts as yours only once Fernlet sees you take it
+  or you add it yourself. One that is only in the calendar stays planned and is dropped a couple of
+  days after it leaves.
+- *Privacy policy.* The calendar-flights sentence is corrected to match. Clarification only, dated
+  November 19, 2026.
+
+**The privacy policy names the records kept about time with friends.**
+
+- *What changed.* No app behaviour changed.
+- *Privacy policy.* §6 names each record kept about time with friends and where it lives. The heart
+  ledger, friends' last-shared vibe and look, how often you meet, group activities, reports, hangout
+  photos awaiting review and who was at the last hangout are on this device only, out of backups and
+  erased by Delete everything. The friends list and its history, the connection log and designer
+  names on clothes from friends are in the iCloud snapshot when sync is on. A correction: friends'
+  shared photos ride the device backup and are kept by Delete everything, by design. Effective date
+  unchanged (November 30, 2026).
+
+**Today's workout plan is kept in a file for the day.**
+
+- *What changed.* Today's committed guided plan survives iOS closing Fernlet.
+- *At-rest format.* New file `Application Support/FernletTodaysPlan/todays-plan.json`: the day's
+  sessions, what you typed under "Anything else?", and the limits and space the plan was built for.
+  It is on this device only, outside backups, with complete file protection, holds one day only, and
+  is removed by Delete everything.
+
+**The "Your drive" widget gets its own file.**
+
+- *What changed.* A small Home Screen widget, also shown in CarPlay, counts the new map tiles a drive
+  uncovers.
+- *At-rest format.* New file `FernletWidgets/WidgetDrive.json` in the app group: the tile count and
+  two times only, with no place, line or cell.
+
+**Saved recipes and recipe cards gained new fields.**
+
+- *What changed.* Recipe parts become recipes of their own, moved once on first launch. A food or
+  recipe line can now carry its alcohol, and recipe steps carry tags so alcohol cooks off by step.
+- *At-rest format.* Saved recipes gain the parts link, alcohol and step tags. A recipe card sent in
+  Messages is format 3 when the recipe has alcohol. Older builds can't read that card. Other cards are
+  unchanged.
+
+**A recipe or plan too long for a Messages card goes as a file.**
+
+- *What changed.* In Messages, a recipe or plan too long for a card is attached as a
+  `.fernletrecipe` or `.fernletplan` file.
+- *At-rest format.* Two short-lived files: the one outgoing attachment, which the next one replaces,
+  and a received file waiting for its review.
 
 ### Also in this release
 
