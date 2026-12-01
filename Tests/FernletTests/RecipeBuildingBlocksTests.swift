@@ -301,7 +301,7 @@ struct RecipeBuildingBlocksTests {
 
     /// The foods the recipe editor reads its rows' numbers from: what its Save button and its rows ask.
     private func editorFoods(_ store: FernletStore, _ rows: [ManualRecipeIngredientInput]) -> [FoodItem] {
-        store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        store.recipeEditorFoods(for: rows)
     }
 
     /// A row picked under "From your recipes", as the editor binds it: all of `recipe`'s recipe food.
@@ -328,6 +328,8 @@ struct RecipeBuildingBlocksTests {
         store.syncRecipeFoods()
         #expect(row.hasResolvedMacros(foodItems: editorFoods(store, [row])))
         #expect(row.resolvedMacros(foodItems: editorFoods(store, [row]))?.carbs == 20)
+        // Read, never stored: an editor left open writes nothing a paired device would then drop again.
+        #expect(!store.foodItems.contains { $0.id == sauce.id })
 
         store.migrateRecipePartsAndSync()
         #expect(row.hasResolvedMacros(foodItems: editorFoods(store, [row])))
@@ -352,6 +354,15 @@ struct RecipeBuildingBlocksTests {
         let foods = editorFoods(store, rows)
         #expect(rows.allSatisfy { $0.hasResolvedMacros(foodItems: foods) })
         #expect(rows.compactMap { $0.resolvedMacros(foodItems: foods)?.carbs } == [20, 16])
+    }
+
+    /// A row whose recipe was deleted under the editor has no recipe to read: it is unbound, as before.
+    @Test func aRowWhoseRecipeWasDeletedStaysUnresolved() throws {
+        let store = makeTestStore()
+        let sauce = savedSauce(in: store)
+        let row = try pickedRow(sauce, in: store)
+        store.deleteRecipe(sauce)
+        #expect(!row.hasResolvedMacros(foodItems: editorFoods(store, [row])))
     }
 
     @Test func recipeFoodsStayOutOfFoodSearchButResolveByID() throws {
