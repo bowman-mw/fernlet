@@ -76,7 +76,8 @@
 //     rule could not have told you.
 //   * WHETHER A KEY IS ANY GOOD. A key can be present, bundled, harvested — and still be spliced
 //     into a sentence a translator cannot reorder, or carry an English plural rule. Reviews find
-//     those; this file cannot.
+//     those; this file cannot — except the one plural shape it can read off the catalog, a count
+//     right before a plural noun with no plural forms (I4).
 //   * WHETHER THE STRING ACTUALLY RESOLVES AT RUNTIME. Harvesting is checked here
 //     (`everyForkedStringActuallyReachedItsCatalog` reads the committed catalogs); RESOLUTION is
 //     not, and today it CANNOT be from inside the test bundle. Every package catalog in this repo
@@ -191,6 +192,8 @@ import PrivateMemoryStore
 ///   read only inside an addressed call that names a term, with every literal `.masculine` pinned
 ///   (``everyMasculineDefaultIsPinnedWithItsReason()``) and every package-built resource on
 ///   `bundle: .module` (``packageBuiltResourcesNameTheModuleBundle()``) (I2).
+/// - ``everyCountedNounHasItsPluralForms()`` — a number followed by a plural noun ("3 recipes", "3 fotos") has
+///   one/other plural forms in every language that writes it, so 1 never reads "1 recipes" (I4).
 ///
 /// Concurrency: the scans are pure functions over `String`s read off disk; the two tests that touch
 /// app-target types are `@MainActor` because the app target builds with
@@ -7002,6 +7005,161 @@ struct LocalizationBoundaryTests {
             }
         }
         return found
+    }
+
+    // MARK: - I4. A counted noun has its plural forms (2026-11-30)
+
+    /// Finds a number followed by a plural-looking word ("3 recipes", "Quedan 3 fotos") in one catalog value.
+    ///
+    /// Skipped on purpose: a value inside a plural variation (the catalog already picks it by the count), text
+    /// inside `^[…](inflect: true)` (automatic grammar agreement makes it agree), and "N of M nouns", where the noun
+    /// agrees with the fixed total. A word that doesn't end in "s" is never read as a plural (unless it is one of the
+    /// irregular ones below), so "12 g", "5 min" and "Day 3" pass; so do the few words below that end in "s" without
+    /// being a counted noun. An adjective in front of the noun ("3 hygiene logs") hides it; reviews still catch those.
+    struct CountedNounMatcher {
+        let counted: Regex<AnyRegexOutput>
+        let inflection: Regex<AnyRegexOutput>
+        static let notNouns: Set<String> = ["has", "was", "appears", "más", "antes", "después", "lbs"]
+        static let irregularPlurals: Set<String> = ["people", "children", "women", "men"]
+
+        init() throws {
+            counted = try Regex(#"(?<fraction>%(\d+\$)?(lld|ld|d) (of|de) )?%(\d+\$)?(lld|ld|d) (?<word>\w+)"#)
+            inflection = try Regex(#"\^\[[^\]]*\]\(inflect: true\)"#)
+        }
+
+        /// The plural-looking words that follow a count in `value`, e.g. ["recipes"] for "%lld recipes".
+        func nouns(in value: String) -> [String] {
+            let plain = value.replacing(inflection, with: "")
+            return plain.matches(of: counted).compactMap { match in
+                guard match.output["fraction"]?.substring == nil,
+                      let word = match.output["word"]?.substring.map(String.init) else { return nil }
+                let lower = word.lowercased()
+                if Self.irregularPlurals.contains(lower) { return word }
+                guard lower.count >= 3, lower.hasSuffix("s"), !Self.notNouns.contains(lower) else { return nil }
+                return word
+            }
+        }
+    }
+
+    /// Keys whose count is never 1 where the string is used, or whose wording is someone else's call, each with why.
+    /// An entry ending in "*" covers every key that starts with what comes before it.
+    static let countedNounExemptions: [String: String] = [
+        // The code says the one-thing case in its own key, so this one only ever reads two or more.
+        "%lld bottles": "SharedSheets says \"1 bottle\" itself", "%lld bottles · %lld oz": "SharedSheets branches on 1",
+        "%lld countries": "the passport row's own words say \"not one\"",
+        "%lld exercises · ~%lld min": "MoveView says \"1 exercise\" itself",
+        "%lld meals added to this day.": "TaskConfirmations: count > 1 only",
+        "%lld meals logged. Undo is at the bottom of the screen.": "TaskConfirmations: count > 1 only",
+        "%lld meals removed.": "TaskConfirmations: count > 1 only",
+        "%lld meals logged": "the toast names a single meal instead",
+        "%lld photos": "SoloAlbumViews says \"1 photo\" itself",
+        "%lld photos from today appear tonight, after %@ goes to sleep.": "SoloAlbumViews has its own one-photo line",
+        "Just you, %lld photos from today. They appear tonight.": "SoloAlbumViews has its own one-photo line",
+        "%lld spaces saved.": "WorkoutLocationSetupView forks one space", "Logged %lld times · first on %@": "one says \"Logged once\"",
+        "This deletes the location and the %lld pieces of equipment you picked for it. Your logged workouts are not affected.":
+            "WorkoutLocationSetupView has its own 0 and 1 lines",
+        "%@, stamp, %lld trips": "only when trips > 1", "%lld trips": "always more than one trip",
+        "Made in %lld parts. Start with %@.": "only when there are two or more parts",
+        "Just you, %@, carousel, %lld photos": "a carousel holds more than one photo",
+        "Photo from %@, %@, carousel, %lld photos": "a carousel holds more than one photo",
+        // A fixed number, a limit, or a count already past a limit above 1.
+        "Fernlet keeps the most recent %lld calls.": "AIAuditLog.entryLimit",
+        "This workout is full at %lld exercises — remove one to add another.": "the editor's exercise limit",
+        "You've saved %lld locations — remove one to add another.": "the saved-locations limit",
+        "This recipe and the recipes it uses have %lld steps. A share can carry at most %lld, so it can't go to a nearby Fernlet or in Messages. Share it as text, or turn off notes in Settings › Sharing to send it without steps.":
+            "the steps are already past the share limit",
+        "of %lld continents": "seven", "of %lld countries": "every country", "of %lld oceans": "five",
+        "I'm %lld or older": "the age floor", "ageGate.*": "the age floor, 13 or 18 years",
+        "lock.setup.entry.pinRule": "the PIN length", "coachPlan.issue.tooLong.*": "a length already past its limit",
+        "coachPlan.decode.tooMany*": "a count already past its limit",
+        "Average cycle length: %lld days": "a cycle is weeks long", "worldCorner.spoken": "rounds to 10 m and more",
+        "workoutNote.dayNote.shortened": "a session length the person picked, in tens of minutes",
+        // A position, not a count ("reps for set 2").
+        "Set %lld reps": "the stepper for set N's reps",
+        // The friend shop's plural copy is the owner's review (ROADMAP G6), not changed here.
+        "%lld coins": "friend shop", "In your shop · %lld coins": "friend shop", "passport.friendShops.a11y": "friend shop",
+        "You can list up to %lld items at once. Unlist one to make room.": "friend shop limit",
+        "You can list up to %lld items at once. Unlist one to make room. Your item is saved and ready whenever you are.":
+            "friend shop limit",
+    ]
+
+    /// "1 recipes" reads wrong in English and "1 personas" in Spanish, and nothing fails: the count goes in and the
+    /// noun stays plural. So a value with a counted noun has plural variations in that language — whole-string
+    /// one/other, or a `%#@name@` substitution per count — unless the key is a ``countedNounExemptions`` entry, or
+    /// the `.other` half of a hand-written `.one` / `.other` pair. English is read from the key when the catalog
+    /// has no `en` entry. Every exemption still has to be needed, so the list can't outlive its strings.
+    @Test func everyCountedNounHasItsPluralForms() throws {
+        let matcher = try CountedNounMatcher()
+        var catalogs: [URL] = []
+        for root in ["App", Self.packageSourceRoot] {
+            let walker = try #require(FileManager.default.enumerator(at: RepoRoot.url(root), includingPropertiesForKeys: nil))
+            for case let url as URL in walker where url.pathExtension == "xcstrings" && !url.path.contains("/build/") {
+                catalogs.append(url)
+            }
+        }
+        #expect(catalogs.count >= 19, "found \(catalogs.count) string catalogs; the scan lost its root")
+        var exemptionsUsed: Set<String> = [], pluralValues = 0
+        for catalog in catalogs {
+            let json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any])
+            let strings = json["strings"] as? [String: Any] ?? [:]
+            for case let (key, entry as [String: Any]) in strings where entry["extractionState"] as? String != "stale" {
+                let findings = Self.countedNounFindings(key: key, entry: entry, matcher: matcher)
+                pluralValues += findings.pluralValues
+                guard !findings.nouns.isEmpty else { continue }
+                if key.hasSuffix(".other"), strings[String(key.dropLast(6)) + ".one"] != nil { continue }
+                if let exemption = Self.countedNounExemptions.keys.first(where: { $0 == key || ($0.hasSuffix("*") && key.hasPrefix($0.dropLast())) }) {
+                    exemptionsUsed.insert(exemption)
+                    continue
+                }
+                Issue.record("""
+                    \(catalog.lastPathComponent) “\(key)”: \(findings.nouns.joined(separator: ", ")) follows a count with no \
+                    plural form, so 1 reads “1 \(findings.nouns[0].split(separator: ":").last ?? "")”. Give that language \
+                    one/other variations (a `%#@name@` substitution when the string has other numbers), or add the key \
+                    to countedNounExemptions with the reason its count is never 1.
+                    """)
+            }
+        }
+        #expect(pluralValues > 200, "only \(pluralValues) plural values seen; the catalog walk read nothing")
+        let unused = Set(Self.countedNounExemptions.keys).subtracting(exemptionsUsed)
+        #expect(unused.isEmpty, "countedNounExemptions entries nothing needs any more: \(unused.sorted()). Remove them.")
+    }
+
+    /// The counted nouns in one entry ("es:fotos"), per language the app ships, and how many plural values it has.
+    static func countedNounFindings(key: String, entry: [String: Any], matcher: CountedNounMatcher)
+        -> (nouns: [String], pluralValues: Int) {
+        guard entry["shouldTranslate"] as? Bool != false else { return ([], 0) }
+        let localizations = entry["localizations"] as? [String: Any] ?? [:]
+        var nouns: [String] = [], pluralValues = 0
+        for language in ["en", "es", "es-MX", "es-419"] {
+            let fallback: Any? = language == "en" ? ["stringUnit": ["value": key]] : nil
+            guard let localization = localizations[language] ?? fallback else { continue }
+            for (path, value) in stringUnits(in: localization) {
+                if path.contains("plural") {
+                    pluralValues += 1
+                    continue
+                }
+                nouns += matcher.nouns(in: value).map { "\(language):\($0)" }
+            }
+        }
+        return (nouns, pluralValues)
+    }
+
+    /// The matcher on planted values: each `trips` line must be read as a counted noun, each `passes` line must not.
+    @Test func countedNounMatcherReadsCountsNotUnitsFractionsOrMarkup() throws {
+        let matcher = try CountedNounMatcher()
+        let trips = ["%lld recipes", "Quedan %lld fotos", "%1$@ · %2$lld people", "Remove %lld places this iPhone can't open?"]
+        let passes = ["%lld min", "%lld g", "Day %lld", "%1$lld of %2$lld photos left today", "^[%lld serving](inflect: true)",
+                      "%1$lld de %2$lld fotos", "%#@servings@", "Set %lld weight", "Make part %lld earlier", "y %lld más",
+                      "Faltan %lld", "%lld%%"]
+        for value in trips { #expect(!matcher.nouns(in: value).isEmpty, "“\(value)” has a counted noun the matcher missed") }
+        for value in passes { #expect(matcher.nouns(in: value).isEmpty, "“\(value)” read as a counted noun: \(matcher.nouns(in: value))") }
+        let plural: [String: Any] = ["localizations": ["en": ["variations": ["plural": [
+            "one": ["stringUnit": ["value": "%lld recipe"]], "other": ["stringUnit": ["value": "%lld recipes"]]]]]]]
+        let pluralFindings = Self.countedNounFindings(key: "%lld recipes", entry: plural, matcher: matcher)
+        #expect(pluralFindings.nouns.isEmpty && pluralFindings.pluralValues == 2, "a plural entry was read as plain")
+        let spanishOnly: [String: Any] = ["localizations": ["es": ["stringUnit": ["value": "%lld recetas"]]]]
+        #expect(Self.countedNounFindings(key: "%lld recipes", entry: spanishOnly, matcher: matcher).nouns
+            == ["en:recipes", "es:recetas"])
     }
 
     // MARK: - Discovery
