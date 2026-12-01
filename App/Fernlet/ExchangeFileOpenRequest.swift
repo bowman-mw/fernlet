@@ -3,7 +3,7 @@ import FernletFoundation
 import Foundation
 
 /// A `.fernletrecipe` or `.fernletplan` someone opened in Fernlet — the attachment a Messages card too
-/// long for its URL travels as (``ExchangeMessageFile``, 2026-11-30), or the same file from Files, Mail
+/// long for its URL travels as (`ExchangeMessageFile`, 2026-11-30), or the same file from Files, Mail
 /// or AirDrop — held until the launch shell can present its review.
 ///
 /// The app declares both types in `CFBundleDocumentTypes` with `LSSupportsOpeningDocumentsInPlace`
@@ -12,10 +12,10 @@ import Foundation
 /// under an OPAQUE name (`<uuid>.fernletrecipe`, written with `.completeFileProtection`), removes
 /// the Inbox copy, and records only that opaque name in the defaults — never the recipe's name, as
 /// the Messages request records only an inbox identifier. ``consume(fileManager:)`` reads the slot
-/// once, resolves it through ``FernletExchangeFileItem`` and empties the slot, so a review needs
+/// once, resolves it through `FernletExchangeFileItem` and empties the slot, so a review needs
 /// nothing on disk after it opens: the record stays in memory and is never written to the App
 /// Group inbox. A file past its bound, unreadable, or failing a check resolves to
-/// ``FernletExchangeFileItem/invalid`` and an alert, never an empty review.
+/// `FernletExchangeFileItem/invalid` and an alert, never an empty review.
 ///
 /// The request posts ``FernletMessagesRecipeImportRequest/requestNotification``, so the one consume
 /// path that presents a Messages card's review presents this one too, with the same sheets.

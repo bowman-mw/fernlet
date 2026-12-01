@@ -71,7 +71,7 @@ public nonisolated struct ExchangeMessageFile: Equatable, Sendable {
         filename = Self.filename(for: packet.plan.title, pathExtension: Self.workoutPlanFilenameExtension)
     }
 
-    /// `name` as a file name with `pathExtension`: trimmed, cut to ``maxBaseNameCharacters``, with path
+    /// `name` as a file name with `pathExtension`: trimmed, cut to `maxBaseNameCharacters` (60), with path
     /// separators, control characters and leading dots replaced, and "Fernlet" when nothing is left.
     /// One rule for the Shortcuts export and the Messages attachment, so both name a file alike.
     public static func filename(for name: String, pathExtension: String) -> String {
