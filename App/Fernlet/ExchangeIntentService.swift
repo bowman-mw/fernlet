@@ -224,7 +224,7 @@ struct RecipeEntity: AppEntity {
     }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(servings) serving(s)")
+        DisplayRepresentation(title: "\(name)", subtitle: "\(servings) servings")
     }
 }
 
