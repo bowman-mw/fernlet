@@ -368,6 +368,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         // Recipes as building blocks (pick P07a): the recipe book's pending "parts are now their own
         // recipes" note. The recipes it describes go with the wipe, so the note does too.
         "recipeBook.partsMigratedNotePending": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        // Step tags (2026-11-30): the one-time "saved recipes' steps were read" latch. The recipes it
+        // read go with the wipe, so the latch does too (Delete everything "really means everything").
+        "recipeBook.stepTagsRead.v1": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
         // ── Survives by design ───────────────────────────────────────────────────────────────────
         "com.fernlet.launch.priorUseRecorded": .kept(

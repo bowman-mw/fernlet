@@ -8060,6 +8060,9 @@ final class FernletStore {
         // The recipe book's pending "Your recipe parts are now their own recipes" note: the recipes it
         // speaks of are gone with the wipe.
         webImageAttemptDefaults.removeObject(forKey: Self.recipePartsMigratedNoteKey)
+        // The step-tags read latch (2026-11-30): the recipes it read are gone with the wipe; a later
+        // read finds an empty book, and recipes saved afterwards get their tags on their own route.
+        webImageAttemptDefaults.removeObject(forKey: Self.recipeStepTagsReadKey)
     }
 
     /// The guided-workout leg of ``resetAll()``, split out of it for the 60-line rule (R4) when
