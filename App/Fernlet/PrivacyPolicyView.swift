@@ -83,7 +83,7 @@
 //  Revised 2026-11-30 (a walk saved as it goes; the owner approved the sentence word for word on 2026-11-30; effective
 //  date November 30, 2026): "Location and the map" says a walk in progress keeps its line so far until it is logged.
 //  Revised 2026-11-30 (reading a shared Instagram or TikTok post; the owner approved the paragraph as drafted on
-//  2026-11-30; effective date November 30, 2026): "Reading a post you share from Instagram or TikTok" says Fernlet
+//  2026-11-30; effective date December 1, 2026, the owner's word of that day): "Reading a post you share from Instagram or TikTok" says Fernlet
 //  asks the site for the shared post once, what it may fetch, and what the site sees.
 //  Any material change to the policy must update the effective date below AND in Docs/Privacy-Policy.md AND
 //  Site/privacy/index.html, and be surfaced in the app per the policy's own terms.
@@ -103,7 +103,7 @@ struct PrivacyPolicyView: View {
     // MARK: - Publication facts (keep in lockstep with Docs/Privacy-Policy.md)
     private static let developerName = "Michael Bowman Olay"
     private static let supportEmail: String? = "fernletapp@gmail.com"
-    private static let effectiveDate = "November 30, 2026"
+    private static let effectiveDate = "December 1, 2026"
 
     private static var contactClause: String {
         if let supportEmail { return "contact \(supportEmail)" }

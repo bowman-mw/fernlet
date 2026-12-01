@@ -221,14 +221,15 @@
      (its caption; then, only if needed, its pictures, read on the phone and discarded, or a TikTok video's
      spoken words as text), with no cookies, no login, no share parameters and never in the background; the
      full account is Docs/No-Tracking-Wall.md §4b. Two sites newly receive the internet address and which
-     post was asked for, on the person's own share, so the effective date moves to November 30, 2026. Nothing
-     goes to the developer and no promise is weakened under §13.
+     post was asked for, on the person's own share, so the effective date moves: to December 1, 2026, the day
+     the change was published, on the owner's word that day. Nothing goes to the developer and no promise is
+     weakened under §13.
      Before submission: (1) host this text at a public URL and enter that URL in App Store Connect, and
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
      the effective date in all three. -->
 
-**Effective date:** November 30, 2026
+**Effective date:** December 1, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
