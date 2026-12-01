@@ -154,6 +154,62 @@ struct SessionContentReportTests {
         #expect(PeerReportSubject.person(signingPublicKey: Data(), displayName: "Nobody") == nil)
     }
 
+    // MARK: - Mid-hangout blocks (state-map finding friend-record#1)
+
+    /// A report of someone a tap matched closes the mesh's join door to them at once: the report
+    /// re-runs the policy, and a blocked tap match is no longer in the door list.
+    @Test func reportingATapMatchClosesTheMeshDoorAtOnce() throws {
+        let ana = Self.peer(41)
+        let anaAgreement = Data(repeating: 0xA4, count: 32)
+        store.tapToConnect.recordMatch(signingPublicKey: ana.key, fingerprint: ana.fingerprint,
+                                       keyAgreementPublicKey: anaAgreement)
+        _ = store.reapplyProximityRunPolicy()
+        #expect(store.tapToConnect.meshDialProofKeys(friends: store.trustedProximityPeers).contains(anaAgreement),
+                "matched: a dial-proof candidate")
+        #expect(store.meshNetworkManager.admissibleStrangerSigningKeys?.contains(ana.key) == true, "matched: admitted")
+
+        let subject = try #require(PeerReportSubject.person(signingPublicKey: ana.key, displayName: "Ana"))
+        store.reportSessionPeer(subject, reason: .offensive)
+
+        #expect(store.meshNetworkManager.admissibleStrangerSigningKeys?.contains(ana.key) == false,
+                "reported (and so blocked): the door closed without waiting for another edge")
+        #expect(!store.tapToConnect.meshDoorKeys(friends: store.trustedProximityPeers).contains(ana.key),
+                "and the door list leaves the blocked tap match out")
+        #expect(!store.tapToConnect.meshDialProofKeys(friends: store.trustedProximityPeers).contains(anaAgreement),
+                "and the dial proof leaves them out too: a block names only the signing key")
+    }
+
+    /// Who a mid-hangout block asks to remove: nobody outside a live hangout; with just the two of
+    /// you the hangout ends; with three or more they stay until someone else agrees.
+    @Test func aMidHangoutBlockEndsAPairAndWaitsForASecondInALargerHangout() {
+        let me = MeshSessionParticipant(fingerprint: "me-0000000000000", displayName: "Me", isLocal: true)
+        let ana = MeshSessionParticipant(fingerprint: "ana-000000000000", displayName: "Ana", isLocal: false)
+        let bea = MeshSessionParticipant(fingerprint: "bea-000000000000", displayName: "Bea", isLocal: false)
+        let decide = { (fingerprint: String, participants: [MeshSessionParticipant], live: Bool) in
+            HangoutBlockOutcome.decide(blockedFingerprint: fingerprint, participants: participants, sessionLive: live)
+        }
+        #expect(decide(ana.fingerprint, [me, ana], true) == .hangoutEnds(ana), "a pair: asking ends the hangout")
+        #expect(decide(ana.fingerprint, [me, ana, bea], true) == .staysUntilSomeoneAgrees(ana),
+                "three or more: the removal waits for a second")
+        #expect(decide(ana.fingerprint, [me, ana], false) == .notInHangout, "an ended hangout keeps nobody")
+        #expect(decide(bea.fingerprint, [me, ana], true) == .notInHangout, "someone not in it: nothing to ask")
+        #expect(decide(me.fingerprint, [me, ana], true) == .notInHangout, "never this device")
+    }
+
+    /// The notice is shown only for the hangout it was raised in, and Hangout info's Block alert no
+    /// longer promises an instant drop.
+    @Test func theBlockCopyIsHonestAndTheNoticeIsHungWhereBlocksAreMade() throws {
+        let info = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/World/Friends/SessionInfoSheet.swift"))
+        #expect(!info.contains("drop them from this hangout"), "Block never promises an instant drop")
+        #expect(info.contains("With just the two of you, the hangout ends; otherwise they stay until someone else agrees."))
+        for path in ["App/Fernlet/World/Friends/SessionInfoSheet.swift", "App/Fernlet/World/Friends/WorldSessionButton.swift",
+                     "App/Fernlet/FriendListView.swift"] {
+            let code = MeshRoutedSourceScan.codeOnly(try RepoRoot.source(path))
+            #expect(code.contains("HangoutBlockNoticeAlert("), "\(path) shows the stays-until-agreed notice")
+        }
+        #expect(store.hangoutBlockNotice == nil, "no hangout, no notice")
+    }
+
     // MARK: - Photos
 
     /// A photo `sender` took, carrying its key and fingerprint as a routed delivery attributes it.

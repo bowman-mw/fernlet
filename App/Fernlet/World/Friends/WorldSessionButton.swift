@@ -69,6 +69,7 @@ struct WorldSessionButton: View {
         .sheet(isPresented: $showChat) {
             SessionChatPanel(chat: features.chat, onReport: { store.reportSessionPeer($0, reason: $1) },
                              onDone: { showChat = false })
+                .modifier(HangoutBlockNoticeAlert(store: store))
         }
         .fullScreenCover(isPresented: $leaveConfirm) {
             SessionLeaveDialog(onEnd: endSession, onCancel: { leaveConfirm = false })
@@ -88,6 +89,11 @@ struct WorldSessionButton: View {
             activeRemovalProposal: $activeRemovalProposal,
             leaveSessionConfirm: .constant(false),
             onConfirmEnd: {}
+        ))
+        // A block or report made from the camera or the photo review is answered here, on Home
+        // (state-map finding friend-record#1).
+        .modifier(HangoutBlockNoticeAlert(
+            store: store, isActive: isFrontmost && activeRemovalProposal == nil && !showInfo && !showChat && !leaveConfirm
         ))
         .onChange(of: manager.pendingRemovalProposals) { _, _ in presentNextRemovalProposalIfNeeded() }
         .onChange(of: features.chat.sessionMessages.unreadCount) { oldValue, newValue in

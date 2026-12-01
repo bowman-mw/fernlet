@@ -26,6 +26,9 @@ final class TapToConnectPresentation {
     var tapCount = 0
     /// Counts the other person's Not now, so a view can show its gentle line once.
     var declinedThereCount = 0
+    /// Counts hand-offs that ran out of time before the two phones linked (a tap both said yes to, or a road
+    /// trip's catch-up), so Home can say "Couldn't connect." once (state map `tap-to-connect#0`).
+    var handOffFailedCount = 0
     /// The person's answer; the controller routes it to the rendezvous.
     @ObservationIgnored var answer: (Bool) -> Void = { _ in }
 
@@ -89,6 +92,10 @@ final class TapToConnectController {
     /// The X25519 keys of the people a tap matched this launch, newest first: the mesh's dial proof
     /// candidates beside the kept friends' (ProximityKit 0.2.0). Bounded by ``maxRemembered``.
     private(set) var matchedKeyAgreementKeys: [Data] = []
+    /// Each tap match's X25519 key by its signing key, so blocking someone a tap matched drops them from
+    /// the dial proof as well as the doors — a block names a signing key only (state map `friend-record#1`).
+    /// Bounded by ``maxRemembered``, as the lists it pairs.
+    private var matchedKeyAgreementBySigningKey: [Data: Data] = [:]
     /// Runs when a match or a hand-off ending should re-run the run policy.
     var onPolicyInputsChanged: (() -> Void)?
 
@@ -144,10 +151,12 @@ final class TapToConnectController {
     }
 
     /// The keys the mesh's join doors admit: kept friends (neither blocked nor removed) and the people a
-    /// tap matched this launch. Never `nil`: every stranger outside it is refused.
+    /// tap matched this launch, unless blocked since (state-map finding friend-record#1: a block made
+    /// mid-hangout must close the door to them too). Never `nil`: every stranger outside it is refused.
     func meshDoorKeys(friends: [ProximityTrustedPeerRecord]) -> Set<Data> {
         let kept = friends.filter { $0.blockedAt == nil && $0.revokedAt == nil }.map(\.signingPublicKey)
-        return Set(kept.prefix(Self.maxRemembered)).union(matchedSigningKeys)
+        let blocked = Set(friends.filter { $0.blockedAt != nil }.map(\.signingPublicKey))
+        return Set(kept.prefix(Self.maxRemembered)).union(matchedSigningKeys.subtracting(blocked))
     }
 
     /// Commits the slot the pending hand-off is waiting for, once its identity introduction arrived.
@@ -165,10 +174,14 @@ final class TapToConnectController {
         return false
     }
 
-    /// Ends the hand-off: the peer committed, or the time ran out.
-    func endHandOff() {
+    /// Ends the hand-off: the peer committed, or the time ran out — which Home then says once
+    /// (``TapToConnectPresentation/handOffFailedCount``), so a yes never ends in silence.
+    ///
+    /// - Parameter linked: Whether a peer committed before the window closed.
+    func endHandOff(linked: Bool) {
         guard pendingHangout != nil else { return }
         pendingHangout = nil
+        if !linked { presentation.handOffFailedCount += 1 }
         onPolicyInputsChanged?()
     }
 
@@ -180,18 +193,26 @@ final class TapToConnectController {
     /// The mesh's dial-proof candidates (ProximityKit 0.2.0): the people a tap matched, newest first,
     /// then the kept friends (neither blocked nor removed), most recently seen first. The mesh proves
     /// the first 24 when it dials and answers any of them when it is dialed; nobody else is sent a key.
+    /// A tap match blocked since is left out wherever the vault knows their X25519 key (a kept friend's
+    /// record does; a stranger's block stub does not, and their door is closed by ``meshDoorKeys(friends:)``).
     func meshDialProofKeys(friends: [ProximityTrustedPeerRecord]) -> [Data] {
         let kept = friends
             .filter { $0.blockedAt == nil && $0.revokedAt == nil && !$0.keyAgreementPublicKey.isEmpty }
             .sorted { $0.lastSeenAt > $1.lastSeenAt }
             .map(\.keyAgreementPublicKey)
-        return matchedKeyAgreementKeys + Array(kept.prefix(Self.maxRemembered))
+        let blockedSigning = friends.filter { $0.blockedAt != nil }.map(\.signingPublicKey)
+        let blocked = Set(friends.filter { $0.blockedAt != nil }.map(\.keyAgreementPublicKey))
+            .union(blockedSigning.compactMap { matchedKeyAgreementBySigningKey[$0] })
+        return matchedKeyAgreementKeys.filter { !blocked.contains($0) } + Array(kept.prefix(Self.maxRemembered))
     }
 
     /// Both people said yes to `signingPublicKey`'s owner: remember them for the doors and for Keep as
     /// friends?, and open the hand-off window (also the seam a unit test drives a match through).
     func recordMatch(signingPublicKey: Data, fingerprint: String, keyAgreementPublicKey: Data = Data()) {
         if matchedSigningKeys.count < Self.maxRemembered { matchedSigningKeys.insert(signingPublicKey) }
+        if !keyAgreementPublicKey.isEmpty, matchedKeyAgreementBySigningKey.count < Self.maxRemembered {
+            matchedKeyAgreementBySigningKey[signingPublicKey] = keyAgreementPublicKey
+        }
         if !keyAgreementPublicKey.isEmpty, !matchedKeyAgreementKeys.contains(keyAgreementPublicKey) {
             matchedKeyAgreementKeys = Array(([keyAgreementPublicKey] + matchedKeyAgreementKeys).prefix(Self.maxRemembered))
         }
