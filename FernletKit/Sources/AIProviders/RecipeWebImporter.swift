@@ -201,8 +201,17 @@ public enum RecipeWebImportError: LocalizedError {
     /// empty.
     case noRecipeFound
     /// The device cannot run on-device extraction — a PERSISTENT incapability, unlike
-    /// ``aiBudgetExhausted``.
+    /// ``aiBudgetExhausted``: this iPhone cannot run Apple Intelligence, or the reason is one this
+    /// build does not name. The three cases below are the incapabilities the person can do something
+    /// about, each with its own sentence (state-machine map 2026-11-30, `ai-route-decision#0`: every
+    /// one of them used to say the DEVICE could not do it).
     case modelUnavailable
+    /// The iPhone can run Apple Intelligence, but it is turned off in iOS Settings.
+    case appleIntelligenceOff
+    /// Apple Intelligence is on, but its model is still downloading or otherwise getting ready.
+    case modelNotReady
+    /// The model is ready, but it does not support the language Fernlet is running in.
+    case languageNotSupported
     /// The model's extraction lacked a name or any ingredients.
     case incompleteRecipe
     /// The device is capable of on-device extraction, but today's AI budget is spent
@@ -210,6 +219,30 @@ public enum RecipeWebImportError: LocalizedError {
     /// `.modelUnavailable` (a persistent device incapability) so a deferred queue can retry tomorrow
     /// instead of burning a finite retry attempt on a state that isn't the page's fault.
     case aiBudgetExhausted
+
+    /// The error for a gate fallback. A transient daily-budget fallback (clears at midnight) stays
+    /// distinct from every persistent one: the caller (share-extension queue) uses that split to
+    /// decide whether to retry tomorrow or spend an attempt. A device-incapable fallback names the
+    /// reason the person can act on (Apple Intelligence off, still getting ready, the app's language)
+    /// and blames the device only when it really cannot run the model. The person's own AI switch
+    /// being off reads like the `aiEnabled: false` path: no recipe could be read from the page.
+    /// Pure, so the mapping is pinned without a model or a fetch.
+    public nonisolated static func forFallback(
+        _ reason: AIDeterministicReason, availability: OnDeviceModelAvailability
+    ) -> RecipeWebImportError {
+        switch reason {
+        case .resting, .sleepy: .aiBudgetExhausted
+        case .aiOff: .noRecipeFound
+        case .allRungsExhausted, .contentRefusal: .modelUnavailable
+        case .deviceIncapable:
+            switch availability {
+            case .appleIntelligenceNotEnabled: .appleIntelligenceOff
+            case .modelNotReady: .modelNotReady
+            case .languageNotSupported: .languageNotSupported
+            case .available, .deviceNotEligible, .unavailable: .modelUnavailable
+            }
+        }
+    }
 
     /// Package source, so every lookup passes `bundle: .module`: without it the resolution goes to
     /// `Bundle.main`, finds nothing, and silently renders the English `defaultValue` forever.
@@ -239,7 +272,22 @@ public enum RecipeWebImportError: LocalizedError {
             String(localized: "recipeImport.error.modelUnavailable",
                    defaultValue: "On-device recipe extraction is not available on this device.",
                    bundle: .module,
-                   comment: "Shown when this device cannot run on-device extraction at all — a permanent limit, not today's budget.")
+                   comment: "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.")
+        case .appleIntelligenceOff:
+            String(localized: "recipeImport.error.appleIntelligenceOff",
+                   defaultValue: "Turn on Apple Intelligence in Settings, then try this link again.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but it is turned off in iOS Settings. Settings is the iOS Settings app.")
+        case .modelNotReady:
+            String(localized: "recipeImport.error.modelNotReady",
+                   defaultValue: "Apple Intelligence is still getting ready on this iPhone. Try this link again in a little while.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and Apple Intelligence is on but its model is still downloading.")
+        case .languageNotSupported:
+            String(localized: "recipeImport.error.languageNotSupported",
+                   defaultValue: "Apple Intelligence can't read recipes in this language yet.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and Apple Intelligence does not support the language Fernlet is running in.")
         case .incompleteRecipe:
             String(localized: "recipeImport.error.incompleteRecipe",
                    defaultValue: "The extracted recipe was missing a name or ingredients.",
@@ -270,8 +318,9 @@ public enum RecipeWebImportError: LocalizedError {
 /// 4. AI fallback — only when no JSON-LD recipe was found AND `aiEnabled` is true: body text is
 ///    cleaned and truncated to 12k characters, dispatch routes through `FernletAIGate` (via
 ///    `resolveRoute`, so a transient budget fallback surfaces as
-///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as
-///    ``RecipeWebImportError/modelUnavailable``), and every model call is recorded in `AIAuditLog`.
+///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as the
+///    reason the person can act on, through ``RecipeWebImportError/forFallback(_:availability:)``),
+///    and every model call is recorded in `AIAuditLog`.
 ///
 /// Only the page host and the cleaned-text character count reach the audit payload
 /// (`RecipeExtractionPayload`) — never page content. Callers: the paste-a-URL import flow
@@ -296,8 +345,9 @@ public enum RecipeWebImporter {
     /// - Parameter aiEnabled: When false, the FoundationModels fallback is skipped so that
     ///   users who have disabled AI are not silently opted in via recipe import.
     /// - Parameter gate: routes the on-device model dispatch (`standard` tier). The gate caps by device
-    ///   capability, applies the sleepy/resting budget, and charges one call; a persistent fallback
-    ///   surfaces as `.modelUnavailable`, a transient budget fallback as `.aiBudgetExhausted`.
+    ///   capability, applies the sleepy/resting budget, and charges one call; a transient budget
+    ///   fallback surfaces as `.aiBudgetExhausted`, a persistent one as its reason
+    ///   (``RecipeWebImportError/forFallback(_:availability:)``).
     /// - Parameter userInvoked: `true` for a foreground tap (the user pasted a recipe URL and is
     ///   waiting); `false` for the ambient share-extension queue drain. Ambient work falls back in the
     ///   `.sleepy` band (a user tap still runs), so the drain leaves the record queued for tomorrow
@@ -763,15 +813,7 @@ public enum RecipeWebImporter {
             case .destination(let resolved):
                 destination = resolved
             case .deterministicFallback(let reason):
-                // A transient daily-budget fallback (clears at midnight) is distinct from a persistent
-                // device incapability: the caller (share-extension queue) uses this to decide whether
-                // to retry tomorrow vs. give up.
-                switch reason {
-                case .resting, .sleepy:
-                    throw RecipeWebImportError.aiBudgetExhausted
-                default:
-                    throw RecipeWebImportError.modelUnavailable
-                }
+                throw RecipeWebImportError.forFallback(reason, availability: gate.onDeviceAvailability)
             }
 
             let payload = RecipeExtractionPayload(
@@ -1363,15 +1405,18 @@ public enum RecipeWebImporter {
     }
 
     /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
-    /// after a comma, and no leading preparation word or connector — English "of", and each active
-    /// pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A table wine's
-    /// leading "dry" goes too (``droppingDryBeforeWine(_:)``).
+    /// after the comma that ends the food (``foodSegment(of:)``), no note on what it is suitable for
+    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each
+    /// active pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A table
+    /// wine's leading "dry" goes too (``droppingDryBeforeWine(_:)``).
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
         var s = text
         // Strip parenthetical notes: "(optional)", "(about 2 cups)"
         s = s.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
         // Cut at comma: "chicken, boneless skinless" → "chicken"
-        if let comma = s.range(of: ",") { s = String(s[s.startIndex..<comma.lowerBound]) }
+        s = foodSegment(of: s)
+        // What the food is suitable for is no part of its name: "trout fillet suitable for eating raw".
+        if let tail = s.range(of: suitabilityTail, options: .caseInsensitive) { s = String(s[s.startIndex..<tail.lowerBound]) }
         // Remove common prep descriptors that reduce search accuracy
         let prefixes = ["fresh ", "frozen ", "chopped ", "diced ", "sliced ", "minced ",
                         "grated ", "shredded ", "cooked ", "uncooked ", "raw ",
@@ -1411,6 +1456,56 @@ public enum RecipeWebImporter {
             remainder = remainder.drop { $0 == " " }.drop { $0 != " " }
         }
         return remainder.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Where a food's name ends and a note on what it suits begins. A FROZEN matching input.
+    nonisolated static let suitabilityTail = " suitable for "
+
+    /// Most comma segments of one line looked at for its food (R2).
+    nonisolated static let maxFoodSegments = 8
+
+    /// The comma segment of `text` that names the food. That is the first one ("chicken, boneless
+    /// skinless" names "chicken"), unless the line opens with a list of descriptors: a leading segment
+    /// that holds only words for how a food is cut, kept or sized (`RecipePartLinker.preparationWords`:
+    /// never a food, unlike the catalog-name list ``PastedRecipeReader/preparationWords``, which also
+    /// holds "chicken", "egg" and "salt") is passed over, and the descriptors that carry on into the
+    /// next segment are dropped with it. So "skinless, boneless trout fillet" names "trout fillet",
+    /// where the first comma alone made the food "skinless". When every segment is descriptors, the
+    /// first one is kept, as before.
+    nonisolated static func foodSegment(of text: String) -> String {
+        guard let comma = text.range(of: ",") else { return text }
+        let first = String(text[text.startIndex..<comma.lowerBound])
+        guard holdsOnlyDescriptors(first) else { return first }
+        let later = text[comma.upperBound...].split(separator: ",", omittingEmptySubsequences: false)
+            .prefix(maxFoodSegments).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let food = later.first(where: { !holdsOnlyDescriptors($0) }) else { return first }
+        return droppingLeadingDescriptors(food)
+    }
+
+    /// `segment` as lower-case words, letters only.
+    nonisolated private static func descriptorWords(_ segment: String) -> [String] {
+        LanguagePack.folded(segment).split { !$0.isLetter }.map(String.init)
+    }
+
+    /// Whether `segment` has words and every one is a descriptor.
+    nonisolated static func holdsOnlyDescriptors(_ segment: String) -> Bool {
+        let words = descriptorWords(segment)
+        return !words.isEmpty && words.allSatisfy { RecipePartLinker.preparationWords.contains($0) }
+    }
+
+    /// `segment` without the descriptor words it opens with ("boneless trout fillet" reads "trout
+    /// fillet"). The caller has checked that a word that is not a descriptor follows.
+    nonisolated static func droppingLeadingDescriptors(_ segment: String) -> String {
+        var rest = Substring(segment)
+        // R2: a line holds a handful of descriptors at most.
+        for _ in 0..<maxFoodSegments {
+            let word = rest.prefix { $0.isLetter }
+            let after = rest.dropFirst(word.count)
+            guard !word.isEmpty, after.first == " ",
+                  RecipePartLinker.preparationWords.contains(LanguagePack.folded(String(word))) else { break }
+            rest = after.drop { $0 == " " }
+        }
+        return String(rest)
     }
 
     // MARK: - Shared text helpers

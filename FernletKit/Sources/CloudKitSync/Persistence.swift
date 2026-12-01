@@ -23,6 +23,14 @@ public enum StoreCompactionError: Error {
     case reloadInFlight
 }
 
+/// Why ``PersistenceController/reload(with:compacting:)`` refused to queue a reload.
+public enum PersistenceReloadError: Error, Equatable {
+    /// ``PersistenceController/maxQueuedReloads`` reloads were already waiting their turn (R2). Each
+    /// queued reload reads the newest preferences when it runs, so the ones already waiting carry
+    /// this request's choice anyway; the caller only logs it.
+    case queueFull
+}
+
 /// User-presentable failure for when the primary Core Data store cannot be opened.
 ///
 /// Thrown by the app-side startup flow when ``PersistenceController`` reports `didFailToLoad`;
@@ -110,8 +118,40 @@ nonisolated public final class PersistenceController {
         return result
     }()
 
-    /// True while `reload(with:)` is swapping containers (observable, so UI can reflect it).
+    /// True while a reload holds the one reload slot or waits for it (observable, so UI can reflect
+    /// it). One reload runs at a time (state-map gap `persistence-icloud-reload#0`, 2026-11-30): the
+    /// flag drops only when the LAST queued reload is done, never when the first of two finishes.
     public private(set) var isReloading = false
+
+    /// R2: how many reloads may wait behind the one in flight. A queue this deep means a caller is
+    /// looping; every waiting reload reads the newest preferences when its turn comes, so refusing
+    /// one more loses no choice.
+    public static let maxQueuedReloads = 8
+
+    /// The reloads waiting their turn, oldest first; each is resumed by ``releaseReloadSlot()``,
+    /// which hands it the slot (``isReloading`` stays true across the hand-over).
+    @ObservationIgnored private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
+
+    /// The preferences the live container was loaded with: `init`'s, then each successful reload's.
+    /// Lets Privacy & data tell a sync choice the stack never reached (``syncSwitchUnfinished(chosen:)``)
+    /// and a test see which of two queued choices won.
+    public private(set) var loadedPreferences: StoragePreferences
+
+    /// Whether the most recent reload failed; cleared by the next reload that succeeds. A failed
+    /// reload keeps the old container, so the stack can be left on a sync choice the person has
+    /// since changed (state-map risk `persistence-icloud-reload#1`).
+    public private(set) var lastReloadFailed = false
+
+    /// Whether the iCloud sync choice `chosen` never reached the stack: the last reload failed and the
+    /// container still runs the other choice. Privacy & data says so with a Try again, and the app
+    /// retries each time it comes to the foreground (owner pick 2026-11-30). A failed compaction or
+    /// a failed reload Privacy & data started itself (which saves nothing) leaves the container on
+    /// the chosen value, so neither raises it.
+    ///
+    /// - Parameter chosen: The saved storage preferences.
+    public func syncSwitchUnfinished(chosen: StoragePreferences) -> Bool {
+        lastReloadFailed && loadedPreferences.iCloudSyncEnabled != chosen.iCloudSyncEnabled
+    }
 
     /// The live persistent container. Replaced wholesale by `reload(with:)` — never cache the
     /// old value across a reload.
@@ -144,6 +184,11 @@ nonisolated public final class PersistenceController {
     /// prove the load path prunes un-consumed history (a real 7-day window is untestable — persistent
     /// history cannot be backdated). Instance state, not a static (R6). Absent from Release.
     @ObservationIgnored public var localOnlyHistoryRetentionOverrideForTesting: TimeInterval?
+
+    /// DEBUG-only: awaited by every reload once it holds the slot, with the preferences it is about
+    /// to apply and before it loads anything, so a test can hold one reload mid-flight and prove the
+    /// next one waits. Absent from Release.
+    @ObservationIgnored public var reloadWillLoadHookForTesting: (@MainActor (StoragePreferences) async -> Void)?
     #endif
 
     /// The history-retention window the next `reload(with:)` uses — the DEBUG test override when set,
@@ -192,6 +237,7 @@ nonisolated public final class PersistenceController {
         self.inMemory = inMemory
         self.storeURL = storeURL
         self.iCloudAvailabilityOverride = iCloudAvailable
+        self.loadedPreferences = preferences
         self.remoteChangePublisher = remoteChangeSubject.eraseToAnyPublisher()
         self.localDefaults = Self.makeLocalDefaults(inMemory: inMemory, storeURL: storeURL)
 
@@ -267,23 +313,83 @@ nonisolated public final class PersistenceController {
     /// the old view context, loads a fresh container, swaps it in, detaches the old stores, and
     /// notifies subscribers via a synthesized remote-change event.
     ///
+    /// One reload at a time: a call made while another runs waits its turn, in arrival order (see
+    /// ``reloadLatest(compacting:preferences:)``), so the last request is the last applied.
+    ///
     /// - Parameters:
     ///   - preferences: the preferences the fresh container is configured from.
     ///   - compacting: one-shot SQLite compaction for ``compactStoreAfterWipe()`` — see that
     ///     method and `configure(_:inMemory:preferences:storeURL:iCloudAvailabilityOverride:compacting:)`.
     ///     Never set by the ordinary sync-toggle path (use ``reload(with:)``).
-    /// - Throws: the store-load error when the new container cannot load (the old container has
-    ///   already been locked; `didFailToLoad` is not set by a failed reload).
+    /// - Throws: ``PersistenceReloadError/queueFull``, or the store-load error when the new container
+    ///   cannot load (the old container has already been locked; `didFailToLoad` is not set by a
+    ///   failed reload).
     @MainActor
     public func reload(with preferences: StoragePreferences, compacting: Bool) async throws {
+        try await reloadLatest(compacting: compacting) { preferences }
+    }
+
+    /// The one reload entry: waits for the reload slot, THEN asks `preferences` what to apply.
+    ///
+    /// **Why the preferences are read late.** Privacy & Data, the app's preference `onChange`, the
+    /// iCloud-account watcher and the 5-second startup activation can all ask for a reload within
+    /// moments of each other. They used to run side by side, and whichever load finished LAST became
+    /// the container: an "on" captured before the person turned sync off could finish after the
+    /// "off" and leave iCloud syncing (state-map gap `persistence-icloud-reload#0`). Now they run one
+    /// after another, and a caller that passes a reader of the live choice gets the choice as it
+    /// stands when its turn comes, never a stale one captured while it waited.
+    ///
+    /// - Parameters:
+    ///   - compacting: see ``reload(with:compacting:)``.
+    ///   - preferences: read once, after the slot is taken and before anything loads.
+    /// - Throws: see ``reload(with:compacting:)``.
+    @MainActor
+    public func reloadLatest(
+        compacting: Bool = false,
+        preferences: @MainActor () -> StoragePreferences
+    ) async throws {
+        try await acquireReloadSlot()
+        defer { releaseReloadSlot() }
+        let chosen = preferences()
+        #if DEBUG
+        if let hook = reloadWillLoadHookForTesting { await hook(chosen) }
+        #endif
+        try await performReload(with: chosen, compacting: compacting)
+    }
+
+    /// Takes the reload slot, or waits in arrival order for the reload in flight to hand it over.
+    @MainActor
+    private func acquireReloadSlot() async throws {
+        guard isReloading else {
+            isReloading = true
+            return
+        }
+        guard reloadWaiters.count < Self.maxQueuedReloads else {
+            FernletAuditLog.log("persistence.reload.queueFull", context: ["limit": "\(Self.maxQueuedReloads)"])
+            throw PersistenceReloadError.queueFull
+        }
+        await withCheckedContinuation { reloadWaiters.append($0) }
+    }
+
+    /// Hands the slot to the oldest waiting reload, or frees it when none waits.
+    @MainActor
+    private func releaseReloadSlot() {
+        guard !reloadWaiters.isEmpty else {
+            isReloading = false
+            return
+        }
+        reloadWaiters.removeFirst().resume()
+    }
+
+    /// The reload itself, run only while holding the slot.
+    @MainActor
+    private func performReload(with preferences: StoragePreferences, compacting: Bool) async throws {
         FernletAuditLog.log("persistence.reload.started", context: [
             "iCloudSync": preferences.iCloudSyncEnabled ? "enabled" : "disabled",
             "compacting": compacting ? "true" : "false"
         ])
         let start = Date()
-        isReloading = true
         defer {
-            isReloading = false
             let duration = Date().timeIntervalSince(start)
             if duration > 3 {
                 print("[Fernlet] Persistence reload took \(String(format: "%.2f", duration)) seconds")
@@ -308,27 +414,35 @@ nonisolated public final class PersistenceController {
                 inMemory: inMemory,
                 historyRetention: reloadHistoryRetention
             )
-            configureViewContext(for: configuration.container)
-
-            container = configuration.container
-            didFailToLoad = false
-            bindRemoteChanges(to: configuration.container)
-            mirrorSyncHealth = MirrorSyncHealth()
-            bindMirrorEvents(to: configuration.container)
-            do {
-                try removePersistentStores(from: oldContainer.persistentStoreCoordinator)
-            } catch {
-                print("[Fernlet] Failed to remove old persistent stores after reload swap: \(error)")
-            }
-            remoteChangeSubject.send(Notification(
-                name: .NSPersistentStoreRemoteChange,
-                object: configuration.container.persistentStoreCoordinator
-            ))
+            swapIn(configuration.container, replacing: oldContainer)
+            loadedPreferences = preferences
+            lastReloadFailed = false
             FernletAuditLog.log("persistence.reload.completed")
         } catch {
+            lastReloadFailed = true
             FernletAuditLog.log("persistence.reload.failed", context: ["errorType": "\(type(of: error))"])
             throw error
         }
+    }
+
+    /// Makes a freshly loaded `container` the live one and detaches `oldContainer`'s stores.
+    @MainActor
+    private func swapIn(_ newContainer: NSPersistentContainer, replacing oldContainer: NSPersistentContainer) {
+        configureViewContext(for: newContainer)
+        container = newContainer
+        didFailToLoad = false
+        bindRemoteChanges(to: newContainer)
+        mirrorSyncHealth = MirrorSyncHealth()
+        bindMirrorEvents(to: newContainer)
+        do {
+            try removePersistentStores(from: oldContainer.persistentStoreCoordinator)
+        } catch {
+            print("[Fernlet] Failed to remove old persistent stores after reload swap: \(error)")
+        }
+        remoteChangeSubject.send(Notification(
+            name: .NSPersistentStoreRemoteChange,
+            object: newContainer.persistentStoreCoordinator
+        ))
     }
 
     /// Removes the deleted-row residue from the synced store's FILE, after "delete everything" has
@@ -374,10 +488,10 @@ nonisolated public final class PersistenceController {
         // preference reset precisely so the app's own preference-driven reload cannot be in flight
         // here; this guard is what makes any other arrival safe rather than corrupting.
         guard !isReloading else { throw StoreCompactionError.reloadInFlight }
-        let preferences = StoragePreferencesStore.currentPreferences()
-        try await reload(with: preferences, compacting: true)
+        try await reloadLatest(compacting: true) { StoragePreferencesStore.currentPreferences() }
         do {
-            try await reload(with: preferences)
+            // Read again: another reload may have taken its turn between the two.
+            try await reloadLatest { StoragePreferencesStore.currentPreferences() }
         } catch {
             // The compaction landed — the residue is gone. All that failed is the return to WAL
             // journalling, which costs write throughput until the next launch re-loads normally.

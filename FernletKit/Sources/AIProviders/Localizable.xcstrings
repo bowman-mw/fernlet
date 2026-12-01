@@ -31,6 +31,30 @@
         }
       }
     },
+    "recipeImport.error.appleIntelligenceOff" : {
+      "comment" : "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but it is turned off in iOS Settings. Settings is the iOS Settings app.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn on Apple Intelligence in Settings, then try this link again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Apple Intelligence en Ajustes y vuelve a probar con este enlace."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
+          }
+        }
+      }
+    },
     "recipeImport.error.emptyHTML" : {
       "comment" : "Shown when a recipe page loaded but its body decoded to empty or whitespace-only text.",
       "extractionState" : "extracted_with_value",
@@ -151,8 +175,56 @@
         }
       }
     },
+    "recipeImport.error.languageNotSupported" : {
+      "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence does not support the language Fernlet is running in.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Apple Intelligence can't read recipes in this language yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence aún no puede leer recetas en este idioma."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
+          }
+        }
+      }
+    },
+    "recipeImport.error.modelNotReady" : {
+      "comment" : "Shown when a recipe page needs on-device AI to read and Apple Intelligence is on but its model is still downloading.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Apple Intelligence is still getting ready on this iPhone. Try this link again in a little while."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a probar con este enlace dentro de un rato."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
+          }
+        }
+      }
+    },
     "recipeImport.error.modelUnavailable" : {
-      "comment" : "Shown when this device cannot run on-device extraction at all — a permanent limit, not today's budget.",
+      "comment" : "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

@@ -77,6 +77,7 @@ struct RecipeIngredientRows: View {
                     showCalories: store.settings.showCalories,
                     onExpand: { expandedId = ingredient.id },
                     onRemove: { onRemove(ingredient.id) },
+                    linkedRecipe: ingredient.selectedFoodItemId.flatMap { recipeSource.recipesByID[$0] },
                     boundFoods: { store.recipeEditorFoods(for: [$0]) }
                 )
             }

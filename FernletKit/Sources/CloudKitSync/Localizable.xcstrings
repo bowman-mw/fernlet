@@ -91,6 +91,30 @@
         }
       }
     },
+    "multiDevice.iCloudNotSendingChanges" : {
+      "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to send other devices' changes down to this device and will keep refusing until something changes.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "iCloud isn't sending changes from your other devices to this iPhone right now. Everything on this iPhone is safe, and Fernlet keeps trying."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
+          }
+        }
+      }
+    },
     "multiDevice.iCloudRefusedChanges" : {
       "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to save this device's recent changes and will keep refusing until something changes on Apple's side or in the account.",
       "extractionState" : "extracted_with_value",
@@ -117,6 +141,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud no aceptó los últimos cambios de este iPhone, así que por ahora solo están en este iPhone. Aquí no se perdió nada, y Fernlet lo sigue intentando."
+          }
+        }
+      }
+    },
+    "multiDevice.iCloudSyncCouldNotStart" : {
+      "comment" : "Privacy & Data, multiple-devices note: iCloud sync is on and signed in, but iCloud refused to set sync up on this device and will keep refusing until something changes on Apple's side or in the account.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "iCloud sync couldn't start on this iPhone, so nothing is syncing right now. Your logs are safe on this iPhone, and Fernlet keeps trying."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sincronización con iCloud no ha podido empezar en este iPhone, así que ahora mismo no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
           }
         }
       }

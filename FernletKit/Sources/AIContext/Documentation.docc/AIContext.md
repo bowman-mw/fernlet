@@ -29,6 +29,14 @@ an ``AIDeterministicReason`` the caller must honor with its non-AI path. After (
 destinations, *before*) the call, the site records an ``AIAuditEntry`` in ``AIAuditLog``.
 ``MemoryAgent`` guards the one road from Tier-2 behavioral memories into prompts.
 
+Two reads on the gate charge nothing (2026-11-30). ``FernletAIGate/canDispatch(tier:userInvoked:)``
+answers whether a call would be dispatched right now, so a surface offers an AI action only when it
+could run (the Food page's meal-retry card hides otherwise); the real call still resolves and
+charges through ``FernletAIGate/resolveRoute(tier:userInvoked:)``. ``FernletAIGate/onDeviceAvailability``
+(through ``FernletModelRouter/onDeviceAvailability``) says why the on-device model cannot run, so a
+caller can turn a ``AIDeterministicReason/deviceIncapable`` fallback into the reason the person can
+act on (Apple Intelligence off, still downloading, the app's language) instead of blaming the device.
+
 **Travel cities in memory (2026-11-15; the guard rail is the orchestrator's call, flagged for the
 owner).** A travel day's city name (city only, no airport codes, times or coordinates) may enter
 Tier-2 memory, only while the AI runs on device. The app reads that from the `light` tier itself

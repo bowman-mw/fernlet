@@ -445,9 +445,12 @@ final class MealResolutionService {
 
     /// `operation`'s answer, or nil once `budget` has passed. The late operation is cancelled and its
     /// answer, if one ever comes, is discarded; the caller does not wait for it. Everything here runs
-    /// on the main actor, so the answer never crosses an isolation boundary.
+    /// on the main actor, so the answer never crosses an isolation boundary. `timeoutEvent` names the
+    /// audit line a timeout writes (the launch's companion thought races here too).
     static func withinBudget<Answer>(
-        _ budget: Duration, _ operation: @escaping @MainActor () async -> Answer?
+        _ budget: Duration,
+        timeoutEvent: String = "mealResolution.modelTier.timedOut",
+        _ operation: @escaping @MainActor () async -> Answer?
     ) async -> Answer? {
         let race = BudgetRace<Answer>()
         let (signals, signal) = AsyncStream<Void>.makeStream()
@@ -470,7 +473,7 @@ final class MealResolutionService {
         guard race.isFinished else {
             race.isAbandoned = true
             work.cancel()
-            FernletAuditLog.log("mealResolution.modelTier.timedOut", context: ["seconds": "\(budget.components.seconds)"])
+            FernletAuditLog.log(timeoutEvent, context: ["seconds": "\(budget.components.seconds)"])
             return nil
         }
         return race.answer
@@ -918,7 +921,7 @@ final class MealResolutionService {
     }
 }
 
-/// The state of one ``MealResolutionService/withinBudget(_:_:)`` race: the operation's answer once it
+/// The state of one ``MealResolutionService/withinBudget(_:timeoutEvent:_:)`` race: the operation's answer once it
 /// has one, unless the wait was already abandoned.
 @MainActor
 private final class BudgetRace<Answer> {

@@ -8,6 +8,7 @@
 // closing the sheet before it leaves the code made earlier working and the row's date unchanged. Hidden in a duress session; the words are capture-protected and covered while
 // the app is not frontmost (the app-switcher snapshot).
 
+import CloudKit
 import CloudKitSync
 import FernletCrypto
 import FernletFoundation
@@ -34,6 +35,28 @@ final class RecoveryCodePresenter {
         case madeOn(Date)
         /// iCloud could not be reached (or there is no account).
         case unavailable
+
+        /// What this status says about a code already existing — the intro's warning and its Check my
+        /// code button follow it. Not knowing is not "none": a read that failed (or has not run) gets
+        /// the hedged warning, never the silent "Make a recovery code" that let a new code stop an old
+        /// one unannounced (state-map gap `recovery-code-status#0`, owner pick 2026-11-30).
+        var existingCode: ExistingCode {
+            switch self {
+            case .madeOn: return .exists
+            case .notSetUp: return .none
+            case .unknown, .unavailable: return .unknown
+            }
+        }
+    }
+
+    /// Whether a recovery code already exists, as far as the last read knows.
+    enum ExistingCode: Equatable {
+        /// A code exists; a new one replaces it.
+        case exists
+        /// No code exists.
+        case none
+        /// The read failed or has not run; a code may exist.
+        case unknown
     }
 
     /// Which sheet is up.
@@ -83,6 +106,21 @@ final class RecoveryCodePresenter {
         } catch {
             status = .unavailable
         }
+    }
+
+    /// Whether the status is worth reading again on the next appearance: never read, or the last
+    /// read failed. A failed read used to stick for the life of the screen, hiding "Making a new code
+    /// stops your old code from working" and Check my code (state-map gap `recovery-code-status#0`).
+    var shouldReread: Bool {
+        status == .unknown || status == .unavailable
+    }
+
+    /// Re-reads the status after Delete everything, which deleted the code's records in iCloud while
+    /// Privacy & data stayed on screen (state-map risk `recovery-code-status#1`): the row shows
+    /// "Checking…" rather than the deleted code's date while the read runs.
+    func refreshAfterWipe() async {
+        status = .unknown
+        await refresh()
     }
 
     /// The one-time offer, after a sealed backup was turned on: shown once per device, and not at all
@@ -157,7 +195,7 @@ struct RecoveryCodeRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("privacy.recoveryCode.row")
-        .task { if presenter.status == .unknown { await presenter.refresh() } }
+        .task { if presenter.shouldReread { await presenter.refresh() } }
     }
 
     /// The row's second line.
@@ -288,6 +326,9 @@ private struct RecoveryCodeSheet: View {
         .fernletSheetStyle()
         .fernletSheet()
         .onAppear { if mode == .recover { step = .recovering } }
+        // The intro decides "Make a new code" vs "Make a recovery code" from the status, so a status
+        // that could not be read is read again as the sheet opens (state-map gap `recovery-code-status#0`).
+        .task { if presenter.shouldReread { await presenter.refresh() } }
         .onDisappear { code = nil }
     }
 
@@ -423,10 +464,9 @@ private struct RecoveryCodeIntro: View {
     let make: () -> Void
     let check: () -> Void
 
-    private var hasCode: Bool {
-        if case .madeOn = status { return true }
-        return false
-    }
+    private var hasCode: Bool { status.existingCode == .exists }
+    /// Whether a code may exist that the last read could not see (``RecoveryCodePresenter/ExistingCode/unknown``).
+    private var mightHaveCode: Bool { status.existingCode == .unknown }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -436,6 +476,11 @@ private struct RecoveryCodeIntro: View {
             Text("The code opens backups only. It never unlocks Fernlet's passcode. Fernlet only asks for it here, in Privacy & data, so never type it anywhere else.")
             if hasCode {
                 Text("Making a new code stops your old code from working.").foregroundStyle(Color.bark)
+            } else if mightHaveCode {
+                Text("If you made a code before, making a new one stops it from working.",
+                     comment: "Recovery code sheet: shown when Fernlet couldn't check iCloud for an existing recovery code.")
+                    .foregroundStyle(Color.bark)
+                    .accessibilityIdentifier("recoveryCode.mightReplace")
             }
             Button(action: make) {
                 Text(isWorking ? "Making…" : (hasCode ? "Make a new code" : "Make a recovery code")).frame(maxWidth: .infinity)
@@ -443,7 +488,7 @@ private struct RecoveryCodeIntro: View {
             .buttonStyle(ActionPillButtonStyle(.primary))
             .disabled(isWorking)
             .accessibilityIdentifier("recoveryCode.make")
-            if hasCode {
+            if hasCode || mightHaveCode {
                 Button(action: check) { Text("Check my code").frame(maxWidth: .infinity) }
                     .buttonStyle(ActionPillButtonStyle(.secondary))
                     .accessibilityIdentifier("recoveryCode.check")
@@ -665,13 +710,22 @@ private enum RecoveryCodeCopy {
         case .noCodeSetUp?: return "No recovery code was made for this iCloud account."
         case .codeDoesNotMatch?: return "This code doesn't open the backups in this iCloud account. It may be an old code that a newer one replaced."
         case .refusedInDuress?: return "Recovery codes aren't available right now."
-        case nil: return "Couldn't reach iCloud. Check that you're signed in and online, then try again."
+        case nil:
+            guard RecoveryCodeFailurePlace.of(error) == .iCloud else { return thisPhoneFailure }
+            return "Couldn't reach iCloud. Check that you're signed in and online, then try again."
         }
+    }
+
+    /// A failure on the iPhone itself (keychain, sealing, making the words), never worded as iCloud's
+    /// (state-map note `recovery-code-sheet#4`, owner-approved 2026-11-30).
+    static var thisPhoneFailure: LocalizedStringKey {
+        "Something went wrong on this iPhone, so nothing was changed. Try again."
     }
 
     /// The save at the confirmation step failed: the new code opens nothing yet, an older one still does.
     static func confirmFailure(_ error: any Error) -> LocalizedStringKey {
         if error is RecoveryCodeFailure { return failure(error) }
+        guard RecoveryCodeFailurePlace.of(error) == .iCloud else { return thisPhoneFailure }
         return "Couldn't save this code to iCloud, so it doesn't open your backups yet. Check that you're signed in and online, then tap Done again. If you made a code before, that one still works."
     }
 
@@ -682,6 +736,23 @@ private enum RecoveryCodeCopy {
         case .doesNotMatch: return "This isn't your current recovery code. If you made a new code, use that one."
         case .noCodeSetUp: return "No recovery code was made for this iCloud account."
         }
+    }
+}
+
+/// Where a recovery-code call failed, which decides its wording: iCloud (CloudKit, the network, no
+/// account) or this iPhone (keychain, identity, sealing, making the words). State-map note
+/// `recovery-code-sheet#4`: every failure used to read "Couldn't reach iCloud".
+enum RecoveryCodeFailurePlace: Equatable {
+    /// CloudKit, the network, or the iCloud account.
+    case iCloud
+    /// Anything on the iPhone itself.
+    case thisPhone
+
+    /// The place `error` came from.
+    static func of(_ error: any Error) -> RecoveryCodeFailurePlace {
+        if error is CloudKitDataServiceError { return .iCloud }
+        let domain = (error as NSError).domain
+        return domain == CKErrorDomain || domain == NSURLErrorDomain ? .iCloud : .thisPhone
     }
 }
 
