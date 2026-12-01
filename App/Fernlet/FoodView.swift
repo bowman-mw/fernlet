@@ -824,6 +824,8 @@ private struct RecipeImportSheet: View {
     /// a draft, and the manual editor is pushed pre-filled with it.
     @State private var pastedSeed: PastedRecipeSeed?
     @State private var showingPastedEditor = false
+    /// Pasted text with part headings ("For the sauce:") opens the parts screen instead (owner pick 7B).
+    @State private var pastedParts: RecipePartsReviewItem?
     /// While the pasted text is being read; Import is disabled so only one read runs.
     @State private var isReadingText = false
 
@@ -932,17 +934,20 @@ private struct RecipeImportSheet: View {
         notice = nil
         let text = importText
         Task {
-            let seed = await store.pastedRecipeSeed(from: text)
+            let reading = await store.pastedRecipeReading(from: text)
             isReadingText = false
-            guard let seed else {
+            switch reading {
+            case .recipe(let seed):
+                pastedSeed = seed
+                showingPastedEditor = true
+            case .parts(let parts):
+                pastedParts = RecipePartsReviewItem(parts: parts)
+            case nil:
                 notice = String(
                     localized: "recipeImport.pasted.noIngredients",
                     defaultValue: "I couldn't find any ingredients in that text. Put each ingredient on its own line, starting with its amount, like \"2 cups flour\".",
                     comment: "Import recipe screen: the pasted recipe text was read but no ingredient line was found. The quoted example is an ingredient line; translate it as a natural one.")
-                return
             }
-            pastedSeed = seed
-            showingPastedEditor = true
         }
     }
 
@@ -961,6 +966,7 @@ private struct RecipeImportSheet: View {
                     )
                 }
             }
+            .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:))
         #if canImport(UIKit)
             .navigationDestination(isPresented: $showingExistingRecipe) {
                 if let existingRecipe {
@@ -1523,6 +1529,9 @@ struct RecipeSheet: View {
     @State private var refusedRecipe: RecipeDefinition?
     /// Told the recipe a create-mode save made: "Make a recipe for it" binds the row that asked.
     private var onCreated: ((RecipeDefinition) -> Void)?
+    /// Where this editor stands in a sequence of editors ("Recipe 2 of 3"), drawn under the sheet's
+    /// title; nil for every editor that is not one of several (`RecipePartsReviewFlow`).
+    private var sequenceNote: Text?
 
     init(
         store: FernletStore,
@@ -1531,6 +1540,7 @@ struct RecipeSheet: View {
         newRecipe: NewRecipeSeed? = nil,
         isEmbeddedInNavigationStack: Bool = false,
         startsWithScanner: Bool = false,
+        sequenceNote: Text? = nil,
         onSaved: ((String) -> Void)? = nil,
         onCreated: ((RecipeDefinition) -> Void)? = nil,
         onMealsLogged: MealLogReporter = .none
@@ -1538,6 +1548,7 @@ struct RecipeSheet: View {
         self.store = store
         self.editingRecipe = recipe
         self.onCreated = onCreated
+        self.sequenceNote = sequenceNote
         self.isEmbeddedInNavigationStack = isEmbeddedInNavigationStack
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
@@ -1597,12 +1608,7 @@ struct RecipeSheet: View {
             _ingredients = State(initialValue: [first])
             _expandedId = State(initialValue: first.id)
             _originalDraft = State(initialValue: RecipeDraftSnapshot(
-                name: "",
-                servings: 1,
-                notes: "",
-                ingredients: [first],
-                steps: [],
-                parts: []
+                name: "", servings: 1, notes: "", ingredients: [first], steps: [], parts: []
             ))
         }
     }
@@ -1687,7 +1693,7 @@ struct RecipeSheet: View {
                     // never reached this page's scroll view through the stack, so the first rows
                     // (the name field) drew under the header and could not be tapped (2026-10-01).
                     // A pushed scanner page keeps its own back chevron, as in `MealSheet`.
-                    .fernletDraftGuard(isDirty: isDirty, title: editorTitle) { dismiss() }
+                    .fernletDraftGuard(isDirty: isDirty, title: Text(editorTitle), subtitle: sequenceNote) { dismiss() }
             }
             // At the sheet root too: the guard's swipe-dismiss block is a preference of the editor
             // page, and it stops applying once a pushed scanner page covers that page.

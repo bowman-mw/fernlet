@@ -1,0 +1,555 @@
+// RecipePartsReviewScreen.swift
+// Fernlet
+//
+// A recipe in several pictures (owner picks 2026-11-30, build spec lane 3b): the SCREENS of the parts
+// flow. ``RecipePartsReviewFlow`` is used by the share review (`SharedRecipeReviewSheet`) and by the
+// Import recipe paste (`recipePartsReview(_:store:onMealsLogged:onSaved:)`):
+//
+// - the parts screen (``RecipePartsScreen``): one card per part with its pictures (tap to see one
+//   large), its name, "3 ingredients · 2 steps", the "Its own recipe" switch, each proposed link with
+//   the part it uses, "Join with the part above" and "Leave this part out"; then the pictures with no
+//   recipe text, offered as the recipe's photo; then Continue;
+// - the editor sequence: the ordinary recipe editor once per planned recipe, each its own sheet over
+//   the parts screen, titled "Recipe 1 of 3". Closing an editor is read by
+//   ``RecipePartsReviewModel``, which holds every decision; this file only draws and presents.
+//
+// The flow cannot be swiped away: Cancel is the way out of the parts screen, and an editor's own
+// Cancel asks before it discards.
+
+import FernletDomainModel
+import FernletUI
+import ImageIO
+import SwiftUI
+
+/// What the Import recipe paste presents the parts flow for: one reading of pasted text.
+struct RecipePartsReviewItem: Identifiable {
+    let id = UUID()
+    let parts: SharedRecipePartsSeed
+}
+
+extension View {
+    /// Presents the parts flow for pasted text that read as parts. `onSaved` gets the dish's name
+    /// once every recipe is saved and the sheet has closed; stopping partway or cancelling only
+    /// closes it.
+    func recipePartsReview(
+        _ item: Binding<RecipePartsReviewItem?>, store: FernletStore, onMealsLogged: MealLogReporter,
+        onSaved: @escaping (String) -> Void
+    ) -> some View {
+        modifier(RecipePartsReviewPresenter(item: item, store: store, onMealsLogged: onMealsLogged, onSaved: onSaved))
+    }
+}
+
+/// Implements ``SwiftUICore/View/recipePartsReview(_:store:onMealsLogged:onSaved:)``. The dish's name
+/// is handed on only after the sheet has closed, so the host's own navigation never runs under it.
+private struct RecipePartsReviewPresenter: ViewModifier {
+    @Binding var item: RecipePartsReviewItem?
+    let store: FernletStore
+    let onMealsLogged: MealLogReporter
+    let onSaved: (String) -> Void
+    @State private var savedDishName: String?
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $item, onDismiss: handOnSavedName) { presented in
+            RecipePartsReviewFlow(store: store, parts: presented.parts, onMealsLogged: onMealsLogged) { finish in
+                if case .saved(let dishName) = finish { savedDishName = dishName }
+                item = nil
+            }
+            .recipeSheetFrame(anchor: "sheet.recipePartsReview")
+        }
+    }
+
+    private func handOnSavedName() {
+        guard let name = savedDishName else { return }
+        savedDishName = nil
+        onSaved(name)
+    }
+}
+
+/// The parts flow: the parts screen, then one recipe editor per planned recipe. See the file header.
+struct RecipePartsReviewFlow: View {
+    let store: FernletStore
+    let onMealsLogged: MealLogReporter
+    /// Told how the flow ended; the host closes it.
+    let onFinished: (RecipePartsReviewModel.Finish) -> Void
+    @State private var model: RecipePartsReviewModel
+    @State private var editor: RecipePartsEditorStep?
+
+    init(
+        store: FernletStore, parts: SharedRecipePartsSeed, onMealsLogged: MealLogReporter,
+        onFinished: @escaping (RecipePartsReviewModel.Finish) -> Void
+    ) {
+        self.store = store
+        self.onMealsLogged = onMealsLogged
+        self.onFinished = onFinished
+        _model = State(initialValue: RecipePartsReviewModel(parts: parts))
+    }
+
+    var body: some View {
+        NavigationStack {
+            page
+                .background(WorldPalette.paper)
+                .keyboardDoneToolbar()
+                .fernletSheetToolbar(title: title, onCancel: model.stage == .parts ? { cancel() } : nil)
+        }
+        // Never swiped away by accident: Cancel leaves the parts screen, and an editor asks first.
+        .interactiveDismissDisabled()
+        .accessibilityAction(.escape) { cancel() }
+        .sheet(item: $editor, onDismiss: editorClosed) { step in editorSheet(step) }
+        .alert("Stop here?", isPresented: isAskingAboutSaved) {
+            Button("Keep what's saved") { model.keepSaved(); stageChanged() }
+            Button("Remove what's saved", role: .destructive) { model.removeSaved(from: store); stageChanged() }
+            Button("Back to the recipe", role: .cancel) { model.returnToEditor(); stageChanged() }
+        } message: {
+            Text("You saved \(model.savedCount) of \(model.savingCount) recipes. Keep what's saved, or remove it?")
+        }
+    }
+
+    private var title: LocalizedStringKey { model.isSinglePart ? "Recipe photo" : "Recipe parts" }
+
+    /// The parts screen, or, once a recipe is saved, a line saying how far the saving has got (seen
+    /// between two editors and behind the question about what is saved).
+    @ViewBuilder private var page: some View {
+        if model.savedCount > 0 {
+            VStack(spacing: 14) {
+                ProgressView()
+                Text("Saved \(model.savedCount) of \(model.savingCount) recipes.")
+                    .font(FernletFramedFont.body)
+                    .foregroundStyle(WorldPalette.bark)
+                    .fernletWrappingText()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(24)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("recipeParts.saving")
+        } else {
+            RecipePartsScreen(model: $model, onContinue: continueTapped)
+        }
+    }
+
+    /// One planned recipe's editor, in its own sheet. Its rows bound to recipes saved a moment ago
+    /// need those recipes' foods, and a recipe food no saved recipe uses yet is dropped whenever
+    /// recipe foods are brought up to date (the editor before this one going away, a recipe made from
+    /// inside this one). They are made again as this editor appears and whenever one goes missing,
+    /// or the row could not be saved.
+    private func editorSheet(_ step: RecipePartsEditorStep) -> some View {
+        RecipeSheet(
+            store: store, pasted: step.seed,
+            sequenceNote: step.showsPosition ? Text("Recipe \(step.position) of \(step.count)") : nil,
+            onCreated: { recipe in store.keepDishPhoto(model.recordSaved(recipe), for: recipe.id) },
+            onMealsLogged: onMealsLogged)
+            .onAppear { store.prepareLinkedRecipeFoods(for: step.seed) }
+            .onChange(of: store.isMissingLinkedRecipeFoods(for: step.seed)) { _, isMissing in
+                if isMissing { store.prepareLinkedRecipeFoods(for: step.seed) }
+            }
+            .recipeSheetFrame(anchor: "sheet.recipePartsEditor")
+    }
+
+    private var isAskingAboutSaved: Binding<Bool> {
+        Binding(get: { model.stage == .askingAboutSaved }, set: { _ in })
+    }
+
+    private func cancel() {
+        model.cancel()
+        stageChanged()
+    }
+
+    private func continueTapped() {
+        model.continueToEditors()
+        stageChanged()
+    }
+
+    private func editorClosed() {
+        model.editorClosed()
+        stageChanged()
+    }
+
+    /// Acts on where the model now stands: presents the editor that is due, or ends the flow.
+    private func stageChanged() {
+        switch model.stage {
+        case .editing: editor = model.editorStep(in: store)
+        case .finished(let finish): onFinished(finish)
+        case .parts, .askingAboutSaved: break
+        }
+    }
+}
+
+/// The parts screen: what it is for, one card per part, the photo offer, and Continue.
+struct RecipePartsScreen: View {
+    @Binding var model: RecipePartsReviewModel
+    let onContinue: () -> Void
+    @State private var enlarged: RecipePartPictureItem?
+
+    var body: some View {
+        let rows = model.partRows
+        let names = Self.names(rows)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    FernletNotice(text: intro) { WorldSpriteView(sprite: WorldSprites.pen, scale: 2) }
+                        .accessibilityIdentifier("recipeParts.intro")
+                    ForEach(rows) { row in
+                        RecipePartCard(
+                            row: row, names: names, pictures: model.pictures, isOnlyPart: model.isSinglePart,
+                            model: $model, onEnlarge: enlarge)
+                    }
+                    if !model.photoCandidates.isEmpty { RecipePartsPhotoOffer(model: $model) }
+                    if model.plannedCount > 1 { whatComesNext }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 20)
+            }
+            continueBar
+        }
+        .sheet(item: $enlarged) { RecipePartPictureSheet(item: $0).fernletSheet() }
+    }
+
+    private var intro: Text {
+        model.isSinglePart
+            ? Text("Check the recipe's name, and pick its photo if you like. Nothing is saved yet.")
+            : Text("This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what. Nothing is saved yet.")
+    }
+
+    private var whatComesNext: some View {
+        Text("Next you'll check \(model.plannedCount) recipes, one at a time. The ones another recipe uses come first.")
+            .font(FernletFramedFont.note)
+            .foregroundStyle(WorldPalette.dim)
+            .fernletWrappingText()
+            .accessibilityIdentifier("recipeParts.whatComesNext")
+    }
+
+    private var continueBar: some View {
+        Button(action: onContinue) {
+            Text("Continue").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ActionPillButtonStyle(.primary))
+        .disabled(!model.canContinue)
+        .accessibilityIdentifier("recipeParts.continue")
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(WorldPalette.paper)
+    }
+
+    private func enlarge(_ index: Int) {
+        guard model.pictures.indices.contains(index) else { return }
+        enlarged = RecipePartPictureItem(id: index, data: model.pictures[index])
+    }
+
+    /// Each part's display name by its id: its own title, or "Part 2" for a part with none.
+    static func names(_ rows: [RecipePartsReviewModel.PartRow]) -> [Int: String] {
+        var names: [Int: String] = [:]
+        for row in rows {
+            names[row.id] = row.title ?? String(localized: "Part \(row.number)")
+        }
+        return names
+    }
+}
+
+/// One part of the parts screen: its pictures, name and counts, the "Its own recipe" switch, its
+/// proposed links, and "Join with the part above" / "Leave this part out". A part left out stays
+/// listed, with "Put back".
+struct RecipePartCard: View {
+    let row: RecipePartsReviewModel.PartRow
+    /// Every part's display name by id.
+    let names: [Int: String]
+    let pictures: [Data]
+    /// Whether this is the reading's only part: nothing to join it with or leave it out of.
+    let isOnlyPart: Bool
+    @Binding var model: RecipePartsReviewModel
+    let onEnlarge: (Int) -> Void
+    /// The name as typed. The reading holds it trimmed, so the field keeps its own text.
+    @State private var titleDraft: String
+
+    init(
+        row: RecipePartsReviewModel.PartRow, names: [Int: String], pictures: [Data], isOnlyPart: Bool,
+        model: Binding<RecipePartsReviewModel>, onEnlarge: @escaping (Int) -> Void
+    ) {
+        self.row = row
+        self.names = names
+        self.pictures = pictures
+        self.isOnlyPart = isOnlyPart
+        _model = model
+        self.onEnlarge = onEnlarge
+        _titleDraft = State(initialValue: row.title ?? "")
+    }
+
+    private var name: String { names[row.id] ?? "" }
+
+    var body: some View {
+        FernletCard {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel("Part \(row.number)")
+                if row.isLeftOut { leftOut } else { kept }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onChange(of: titleDraft) { _, typed in model.rename(row.id, to: typed) }
+        .onChange(of: row.title) { _, title in
+            // Joining can hand this part the title of the part below it.
+            if titleDraft.trimmingCharacters(in: .whitespacesAndNewlines) != (title ?? "") { titleDraft = title ?? "" }
+        }
+    }
+
+    @ViewBuilder private var kept: some View {
+        if !row.pictureIndexes.isEmpty { pictureRow }
+        TextField("Part \(row.number) name", text: $titleDraft, prompt: .fieldPrompt("Name"))
+            .submitLabel(.done)
+            .sheetTextInput()
+            .accessibilityIdentifier("recipeParts.name.\(row.id)")
+        Text("^[\(row.ingredientCount) ingredient](inflect: true) · ^[\(row.stepCount) step](inflect: true)")
+            .font(FernletFramedFont.body)
+            .foregroundStyle(WorldPalette.dim)
+            .fernletWrappingText()
+        if row.canBeOwnRecipe { ownRecipeSwitch }
+        ForEach(row.links) { link in
+            RecipePartLinkRow(link: link, names: names) { model.pointLink(line: link.id, at: $0) }
+        }
+        if !isOnlyPart { actions }
+    }
+
+    /// The part's pictures, each a button that shows it large.
+    private var pictureRow: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(row.pictureIndexes, id: \.self) { index in
+                Button { onEnlarge(index) } label: {
+                    RecipePartThumbnail(data: pictures[index], side: 64)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Picture \(index + 1)"))
+                .accessibilityHint(Text("Shows it larger."))
+                .accessibilityIdentifier("recipeParts.picture.\(index)")
+            }
+        }
+    }
+
+    private var ownRecipeSwitch: some View {
+        Toggle(isOn: Binding(get: { row.isOwnRecipe }, set: { model.setOwnRecipe($0, part: row.id) })) {
+            Text("Its own recipe")
+                .font(FernletFramedFont.rowTitle)
+                .foregroundStyle(WorldPalette.bark)
+                .fernletWrappingText()
+                // VoiceOver hears which part the switch is for; Voice Control keeps the words drawn.
+                .accessibilityLabel(Text("Its own recipe, \(name)"))
+        }
+        .accessibilityInputLabels([Text("Its own recipe")])
+        .accessibilityIdentifier("recipeParts.ownRecipe.\(row.id)")
+    }
+
+    private var actions: some View {
+        AdaptiveStack(spacing: 8) {
+            if row.canJoinWithPartAbove {
+                Button { model.joinWithPartAbove(row.id) } label: {
+                    Text("Join with the part above").frame(maxWidth: .infinity)
+                }
+                .accessibilityLabel(Text("Join with the part above, \(name)"))
+                .accessibilityInputLabels([Text("Join with the part above")])
+                .accessibilityIdentifier("recipeParts.join.\(row.id)")
+            }
+            Button { model.setLeftOut(true, part: row.id) } label: {
+                Text("Leave this part out").frame(maxWidth: .infinity)
+            }
+            .accessibilityLabel(Text("Leave this part out, \(name)"))
+            .accessibilityInputLabels([Text("Leave this part out")])
+            .accessibilityIdentifier("recipeParts.leaveOut.\(row.id)")
+        }
+        .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+    }
+
+    /// A part left out: its name, that it is left out, and the way back.
+    private var leftOut: some View {
+        AdaptiveStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let title = row.title {
+                    Text(verbatim: title)
+                        .font(FernletFramedFont.rowTitle)
+                        .fernletWrappingText()
+                }
+                Text("Left out").font(FernletFramedFont.note)
+            }
+            .foregroundStyle(WorldPalette.dim)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button { model.setLeftOut(false, part: row.id) } label: {
+                Text("Put back")
+            }
+            .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+            .accessibilityLabel(Text("Put back, \(name)"))
+            .accessibilityInputLabels([Text("Put back")])
+            .accessibilityIdentifier("recipeParts.putBack.\(row.id)")
+        }
+    }
+}
+
+/// One proposed link on a part's card: the line as written, the part it uses (changeable to another
+/// part or "Not linked"), and a note when Fernlet was unsure of the match.
+struct RecipePartLinkRow: View {
+    let link: RecipePartsReviewModel.LinkRow
+    /// Every part's display name by id.
+    let names: [Int: String]
+    /// Points the line at a part, or at none.
+    let onPoint: (Int?) -> Void
+
+    var body: some View {
+        let options: [Int?] = link.choices.map(Optional.some) + [nil]
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: link.text)
+                .font(FernletFramedFont.rowTitle)
+                .foregroundStyle(WorldPalette.bark)
+                .fernletWrappingText()
+            FernletDropdown(
+                "Uses", selection: Binding(get: { link.chosenPartID }, set: onPoint), options: options
+            ) { partID in
+                partID.flatMap { names[$0] }.map { Text(verbatim: $0) } ?? Text("Not linked")
+            }
+            .accessibilityIdentifier("recipeParts.link.\(link.id)")
+            if link.needsCheck { checkNote }
+        }
+        .padding(.top, 2)
+    }
+
+    private var checkNote: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+                .accessibilityHidden(true)
+            Text("Check this link. I wasn't sure they're the same thing.")
+                .font(FernletFramedFont.note)
+                .foregroundStyle(WorldPalette.dim)
+                .fernletWrappingText()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recipeParts.linkCheck.\(link.id)")
+    }
+}
+
+/// The pictures with no recipe text, offered as the recipe's photo (owner pick 6A): one or none.
+struct RecipePartsPhotoOffer: View {
+    @Binding var model: RecipePartsReviewModel
+
+    var body: some View {
+        FernletCard {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionLabel("Use as the recipe's photo")
+                Text("These pictures had no recipe text. Pick one, or none.")
+                    .font(FernletFramedFont.body)
+                    .foregroundStyle(WorldPalette.dim)
+                    .fernletWrappingText()
+                FlowLayout(spacing: 10) {
+                    ForEach(model.photoCandidates, id: \.self) { index in tile(index) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// One candidate: tap to pick it, tap again to pick none. Named by the words under it.
+    private func tile(_ index: Int) -> some View {
+        let isChosen = model.photoIndex == index
+        return Button { model.choosePhoto(index) } label: {
+            VStack(spacing: 6) {
+                RecipePartThumbnail(data: model.pictures[index], side: 96)
+                    .overlay(alignment: .topTrailing) {
+                        if isChosen { ShoppingCheckbox(isOn: true).padding(4) }
+                    }
+                    .accessibilityHidden(true)
+                Text("Picture \(index + 1)")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(WorldPalette.bark)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+        .accessibilityHint(Text("Uses it as the recipe's photo."))
+        .accessibilityIdentifier("recipeParts.photo.\(index)")
+    }
+}
+
+/// One of the flow's pictures shown large.
+struct RecipePartPictureItem: Identifiable {
+    /// Its index among the flow's pictures.
+    let id: Int
+    let data: Data
+
+    /// The picture's number as the person counts them, from 1.
+    var number: Int { id + 1 }
+}
+
+/// A picture of the reading as a small square, decoded off the main actor at thumbnail size.
+struct RecipePartThumbnail: View {
+    let data: Data
+    let side: CGFloat
+    @State private var image: UIImage?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8)
+        ZStack {
+            WorldPalette.paperShade
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityIgnoresInvertColors()
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
+        .contentShape(Rectangle())
+        .task { image = await RecipePartPicture.image(from: data, maxPixelSize: RecipePartPicture.thumbnailPixelSize) }
+    }
+}
+
+/// A picture of the reading shown large, with Done.
+struct RecipePartPictureSheet: View {
+    let item: RecipePartPictureItem
+    @Environment(\.dismiss) private var dismiss
+    @State private var image: UIImage?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Group {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .accessibilityIgnoresInvertColors()
+                            .accessibilityLabel(Text("Picture \(item.number)"))
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    }
+                }
+                .padding(18)
+            }
+            .background(WorldPalette.paper)
+            .fernletSheetToolbar(title: Text("Picture \(item.number)"), onDone: { dismiss() })
+        }
+        .task { image = await RecipePartPicture.image(from: item.data, maxPixelSize: RecipePartPicture.largePixelSize) }
+    }
+}
+
+/// Decodes one of the flow's pictures at a bounded size (ImageIO's thumbnail path, upright), so a
+/// large original is never drawn whole.
+nonisolated enum RecipePartPicture {
+    /// The longest side a thumbnail is decoded at.
+    static let thumbnailPixelSize = 320
+    /// The longest side the large view is decoded at: enough to read a screenshot's text.
+    static let largePixelSize = 2_048
+
+    /// The picture no larger than `maxPixelSize` on its longest side, or nil when the bytes are not
+    /// an image. Runs off the main actor.
+    static func image(from data: Data, maxPixelSize: Int) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) { decode(data, maxPixelSize: maxPixelSize) }.value
+    }
+
+    /// The synchronous half of ``image(from:maxPixelSize:)``.
+    static func decode(_ data: Data, maxPixelSize: Int) -> UIImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(maxPixelSize, 1)
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
+    }
+}

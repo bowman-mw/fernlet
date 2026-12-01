@@ -3,7 +3,8 @@
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): what the app does below
 // the screens. Several pictures, or text with part headings, read as parts; one picture still reads
-// as one recipe, now cleaned of screen clutter with its wrapped lines joined; and the linked save
+// as one recipe, now cleaned of screen clutter with its wrapped lines joined (one recipe that came
+// with a picture holding no text opens the parts screen, which offers that picture as its photo); and the linked save
 // builds one editor seed per planned recipe, with the rows that use a sub-recipe saved a moment ago
 // bound to it by the right share of what it makes.
 //
@@ -198,14 +199,39 @@ struct SharedRecipePartsTests {
         #expect(seed.name == "Lime buttermilk" && seed.ingredients.count == 2 && seed.steps.count == 1)
         #expect(seed.makes == nil && !seed.makesIsProposed)
 
-        // Two pictures, one of them the plate: still one recipe.
-        let two = await Self.reader(store, pictures: [Self.slides[0], Self.slides[2]])
+        // Two pictures that both hold recipe text, the second only steps: one part, so one recipe.
+        let steps = RecognizedLinesFixture.stacked("""
+        Whisk it again once it has rested.
+        Chill it for an hour before you serve it.
+        """)
+        let two = await Self.reader(store, pictures: [Self.slides[2], steps])
             .read(photos: Self.photos(2), source: source)
         guard case .recipe(let onePart) = two else {
-            Issue.record("a photo and one recipe slide read as one recipe")
+            Issue.record("a recipe slide and its steps slide read as one recipe")
             return
         }
         #expect(onePart.name == "Lime buttermilk" && onePart.ingredients.count == 2)
+        #expect(onePart.steps.count >= 2, "the second picture's steps follow the first's")
+    }
+
+    /// Owner pick 6A holds for one recipe too: the plate that came with it is still offered as its
+    /// photo, so the reading opens the parts screen on its one part.
+    @Test func onePartWithAPictureThatHasNoTextOpensThePartsScreenForItsPhoto() async throws {
+        let store = Self.store()
+        let reading = await Self.reader(store, pictures: [Self.slides[0], Self.slides[2]])
+            .read(photos: Self.photos(2), source: SharedRecipeSource(url: Self.link))
+        guard case .parts(let seed) = reading else {
+            Issue.record("a photo and one recipe slide read as one part with a photo to offer")
+            return
+        }
+        #expect(seed.reading.parts.map(\.title) == ["Lime buttermilk"])
+        #expect(seed.reading.textlessPictures == [0] && seed.pictures == Self.photos(2))
+        #expect(seed.reading.links.isEmpty && seed.source?.url == Self.link)
+        // Nothing is its own recipe: the plan is the one dish, the recipe as one picture reads it.
+        let save = LinkedRecipeSave(parts: seed)
+        #expect(save.count == 1 && save.next?.isDish == true)
+        let flat = try #require(store.flatRecipeSeed(for: seed))
+        #expect(flat.name == "Lime buttermilk" && flat.ingredients.count == 2 && flat.makes == nil)
     }
 
     @Test func picturesWithNothingToReadSayWhy() async {
