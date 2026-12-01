@@ -62,7 +62,7 @@ public nonisolated enum RecipeFood {
     }
 
     /// The whole batch's macros and micronutrients: the sum of each line's own conversion, as
-    /// ``MealBuilder`` sums them, or a web import's per-serving nutrition times its servings.
+    /// `MealBuilder` sums them, or a web import's per-serving nutrition times its servings.
     public static func batchNutrition(
         of recipe: RecipeDefinition, foodItems: [FoodItem]
     ) -> (macros: Macros, micronutrients: Micronutrients)? {

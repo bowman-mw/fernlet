@@ -39,7 +39,7 @@ extension FernletStore {
     /// cache) takes effect at the next save.
     ///
     /// The same refresh reads this iPhone's travel days (G7 follow-on, 2026-11-15) from
-    /// ``tierTwoTravel``, the snapshot ``publishTierTwoTravel(now:)`` last published, never the map's
+    /// ``tierTwoTravel``, the snapshot ``publishTierTwoTravel(now:defaults:)`` last published, never the map's
     /// vault itself. The gate is re-checked here at refresh time, so a decoy or "Airports and
     /// flights" turned off reads no travel at the very next save even before a new snapshot is
     /// published; a store that has gone away reads none.

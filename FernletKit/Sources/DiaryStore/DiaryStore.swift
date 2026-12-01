@@ -1786,7 +1786,7 @@ public final class DiaryStore {
     /// after every sync; `otherRecipes` must be every recipe outside the book, or a recipe food whose
     /// recipe is missing from the list is frozen as if that recipe were deleted.
     ///
-    /// Lines bound to built-in catalog rows resolve through ``foodCatalog`` (``catalogFoods(for:)``),
+    /// Lines bound to built-in catalog rows resolve through ``foodCatalog`` (`catalogFoods(for:)`),
     /// which never adds those rows to ``foodItems``. A recipe food a build without that left unmade
     /// (release review 2026-11-18, F1) is therefore made on the first pass that runs here.
     public func syncRecipeFoods(alsoConsidering otherRecipes: [RecipeDefinition]) {

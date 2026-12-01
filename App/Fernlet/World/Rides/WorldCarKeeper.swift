@@ -10,7 +10,7 @@ import WorldMapStore
 ///
 /// - **Linked** (``isLinked``): CarPlay, or a car in the book, is connected. Car detection then starts a drive after a
 ///   short run above walking pace and never ends it on foot (`WorldRideWatch.carLinked`).
-/// - **Learning** (``noteReading(_:mode:)``): each reading during a drive counts the Bluetooth devices connected for that
+/// - **Learning** (``noteReading(_:mode:inTransit:)``): each reading during a drive counts the Bluetooth devices connected for that
 ///   drive; one on foot that has carried the person ``walkDistance`` beyond its accuracy over at least ``walkTime``, no
 ///   reading above walking pace on the way, with a Bluetooth device connected all along, marks that device as
 ///   headphones.
@@ -26,7 +26,7 @@ import WorldMapStore
 ///   phone's first unlock) is an error, never an empty answer: a Bluetooth device then gets no tag (``untagged``),
 ///   matches no car, is never learned and nothing is written, until ``reload()`` or the next ``refresh()`` reads the
 ///   file. A new salt lives in memory until the book is first saved with it.
-/// - **Moved once from `UserDefaults`** (``adoptLegacy(over:)``): builds before the car file kept the book and the
+/// - **Moved once from `UserDefaults`** (`adoptLegacy(over:)`): builds before the car file kept the book and the
 ///   salt under two keys. They are moved only when the file is not there (or holds no car yet), the protected data
 ///   can be read and a salt is actually present in the defaults (an empty read proves nothing), and the keys are
 ///   removed only once the file is written.

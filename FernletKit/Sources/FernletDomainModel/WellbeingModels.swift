@@ -92,7 +92,7 @@ public nonisolated struct FernletDay: Codable {
     /// The sync element keys this day held when the per-row day store handed it out (G9-1), or nil
     /// for a day the store did not hand out (a fresh day, a blob day, a test fixture).
     ///
-    /// In memory only — never encoded (it is left out of ``CodingKeys``), never synced, never shown.
+    /// In memory only — never encoded (it is left out of `CodingKeys`), never synced, never shown.
     /// The store reads it back on the next write of this day: a key it handed out that the written
     /// day no longer holds is a deletion the person made, so the store records a tombstone for it. A
     /// key the day never held (an entry another device added after this copy was read) is not, so a

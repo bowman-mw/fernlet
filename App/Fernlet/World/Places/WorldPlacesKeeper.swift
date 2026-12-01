@@ -268,7 +268,7 @@ final class WorldPlacesKeeper {
     /// Hands the store an arrival offer when the stop lookup decided on a named food-and-drink place or gym
     /// (`spot`) and its switch is on: "Remember places I eat out" for a restaurant, "Remember places I stop at" for a
     /// gym (owner's pick N5-B). At a known place that isn't kept, `spot` is Apple's answer by the place's reference
-    /// (``askKnownName(_:_:at:now:)``). Nothing in a decoy.
+    /// (`askKnownName(_:_:at:now:)`). Nothing in a decoy.
     func offerArrival(_ spot: WorldRememberSpot.Kind, at point: GeoPoint, now: Date) {
         guard !isDecoy, let onArrival, case .named(_, let name?, let category?) = spot,
               let kind = WorldArrivalKind(category),

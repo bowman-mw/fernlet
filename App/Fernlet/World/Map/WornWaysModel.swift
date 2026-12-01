@@ -11,7 +11,7 @@ nonisolated struct WornWaysRequest: Sendable {
     var routeIDs: Set<UUID>
     /// The ways counter: roads, railways and ferry crossings, each cell keyed with its kind.
     var roads: [WornWayKey: WornTally]
-    /// Today's ``WornDay`` number, for fading.
+    /// Today's `WornDay` number, for fading.
     var today: UInt16
     /// Home's saved trails, to cut where a footpath shows.
     var trails: [[GeoPoint]]

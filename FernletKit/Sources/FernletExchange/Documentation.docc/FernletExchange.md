@@ -77,7 +77,7 @@ recipe's `components` partition when a payload carries one. The recipe builder h
 recipes, 2026-09-24). ``ExchangeRecipePayloadBuilder/payload(for:foodItems:)`` is what EVERY build can
 read: byte-identical to earlier builds for a one-part recipe, and a multipart recipe comes out flattened
 (whole recipe, section-labelled steps, no `components` key) — what an older reader makes of a multipart
-share; no shipping wire sends it any more. ``ExchangeRecipePayloadBuilder/componentPayload(for:foodItems:)``
+share; no shipping wire sends it any more. ``ExchangeRecipePayloadBuilder/componentPayload(for:foodItems:subRecipeIndex:)``
 adds the partition. It is the form for the paste text, the mesh, and ``RecipeExchangePacket``, which
 versions its own hash (above). It also carries an ingredient's fractional grams
 (`SharedRecipeIngredient.preciseMacros`, 2026-09-29) when its food has them, written at tenths of a

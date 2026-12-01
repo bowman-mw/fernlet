@@ -48,7 +48,7 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     /// widget's stamp moves with it.
     let contentHash: Int
 
-    /// The footpaths', roads', railways' and wakes' lines by level (``WornLevel/rawValue``), so a frame strokes each
+    /// The footpaths', roads', railways' and wakes' lines by level (`WornLevel/rawValue`), so a frame strokes each
     /// level once.
     let footpathsByLevel: [[WorldRoadPiece]]
     let roadsByLevel: [[WorldRoadPiece]]
@@ -118,13 +118,13 @@ nonisolated enum WornWaysBuilder {
         tallies.compactMapValues { $0.level(today: today, thresholds: .footpath) }
     }
 
-    /// The road level on `today` of each road cell that reached level 1. Bounded: at most ``WornWayRuns/maxCells``.
+    /// The road level on `today` of each road cell that reached level 1. Bounded: at most `WornWayRuns/maxCells`.
     static func roadLevels(_ ways: [WornWayKey: WornTally], today: UInt16) -> [HexCell: WornLevel] {
         wayLevels(ways, kind: .road, today: today)
     }
 
     /// The level on `today` of each cell of `kind` that reached level 1 (thresholds by kind, 3 / 10 / 30). Bounded: at
-    /// most ``WornWayRuns/maxCells``.
+    /// most `WornWayRuns/maxCells`.
     static func wayLevels(_ ways: [WornWayKey: WornTally], kind: WornWayKind, today: UInt16) -> [HexCell: WornLevel] {
         var levels: [HexCell: WornLevel] = [:]
         for (key, tally) in ways where key.kind == kind && levels.count < WornWayRuns.maxCells {
@@ -189,7 +189,7 @@ nonisolated enum WornWaysBuilder {
     /// The joints of the cells' spine: a spanning forest grown depth first from each band's end, preferring to carry
     /// straight on, with every one-cell stub off a through cell pruned (a real road's end, a leaf whose cell carries
     /// on in one direction only, stays). Bounded: each cell is visited once and pushes at most its six neighbours, at
-    /// most ``WornWayRuns/maxCells`` cells.
+    /// most `WornWayRuns/maxCells` cells.
     static func spine(_ levels: [HexCell: WornLevel]) -> [Edge] {
         let cells = levels.keys.sorted().prefix(WornWayRuns.maxCells)
         var degree: [HexCell: Int] = [:]
@@ -236,7 +236,7 @@ nonisolated enum WornWaysBuilder {
     // MARK: Trails
 
     /// `trails` with every stretch over a cell of `worn` taken out, split into the runs left (two points or more).
-    /// Bounded: at most ``WornFootpaths/maxPointsPerRoute`` points a trail, each segment cut into at most 256 steps.
+    /// Bounded: at most `WornFootpaths/maxPointsPerRoute` points a trail, each segment cut into at most 256 steps.
     static func split(_ trails: [[GeoPoint]], over worn: Set<HexCell>) -> [[GeoPoint]] {
         guard !worn.isEmpty else { return trails }
         var runs: [[GeoPoint]] = []
@@ -268,15 +268,15 @@ nonisolated enum WornWaysBuilder {
     // MARK: Your world
 
     /// The passport's Your world roads (owner's call 4): the runs of pooled road cells at level 1 or more on `today` at
-    /// least ``WornWayRuns/minimumRunMetres`` long, smoothed as on Home, as crossed-road pieces in Mercator units.
+    /// least `WornWayRuns/minimumRunMetres` long, smoothed as on Home, as crossed-road pieces in Mercator units.
     static func yourWorldRoads(_ ways: [WornWayKey: WornTally], today: UInt16, generation: Int) -> WorldRoadDrawing {
         yourWorldWays(ways, kind: .road, today: today, generation: generation)
     }
 
     /// The passport's Your world ways of `kind` (roads, and the railways and ferry crossings as the roads): the runs of
     /// its pooled cells (``WornWaysSmoothing/pooledLevels(_:kind:today:)``, as Home pools them) at level 1 or more on
-    /// `today` at least ``WornWayRuns/minimumRunMetres`` long, drawn as Home's smoothed lines, as crossed-road pieces
-    /// in Mercator units. Bounded: at most ``WornWayRuns/maxCells`` cells.
+    /// `today` at least `WornWayRuns/minimumRunMetres` long, drawn as Home's smoothed lines, as crossed-road pieces
+    /// in Mercator units. Bounded: at most `WornWayRuns/maxCells` cells.
     static func yourWorldWays(_ ways: [WornWayKey: WornTally], kind: WornWayKind, today: UInt16, generation: Int) -> WorldRoadDrawing {
         let frequent = WornWaysSmoothing.pooledLevels(ways, kind: kind, today: today).filter { $0.value >= .one }
         let runs = WornWayRuns.longRuns(Set(frequent.keys))

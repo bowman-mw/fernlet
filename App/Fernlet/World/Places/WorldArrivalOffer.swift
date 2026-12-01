@@ -62,7 +62,7 @@ nonisolated struct WorldArrivalOffer: Equatable, Sendable {
         }
     }
 
-    /// Whether a reading at `point` means the person has left: more than ``HomeBook/atRadius`` (120 m) from both the
+    /// Whether a reading at `point` means the person has left: more than `HomeBook/atRadius` (120 m) from both the
     /// place and where they were when it was found.
     func isLeft(at point: GeoPoint) -> Bool {
         min(self.point.distance(to: point), anchor.distance(to: point)) > HomeBook.atRadius

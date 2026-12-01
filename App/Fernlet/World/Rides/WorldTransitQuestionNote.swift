@@ -95,7 +95,7 @@ nonisolated enum WornTransitAnswer: String, CaseIterable, Sendable {
 nonisolated struct WornTransitQuestion: Equatable, Sendable {
     /// The trip asked about.
     let tripID: UUID
-    /// What the ride was guessed to be: ``WornWayKind/rail`` or ``WornWayKind/ferry``.
+    /// What the ride was guessed to be: `WornWayKind/rail` or `WornWayKind/ferry`.
     let guess: WornWayKind
 
     /// The question for `trip`, or nil when its guess is a road or a subway hop (which has its own sheet), or the

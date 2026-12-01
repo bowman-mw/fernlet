@@ -280,7 +280,7 @@ public nonisolated enum FoodPlainness {
     /// the confident floor for a name that only contains it.
     ///
     /// `recipeOrder` asks for the recipe surfaces (the recipe editor's ingredient search and the
-    /// pasted-recipe reader, `FoodSearchRanking.ingredientIdentity`). Only ``drinkNames`` answer
+    /// pasted-recipe reader, `FoodSearchRanking.ingredientIdentity`). Only `drinkNames` answer
     /// there: a recipe's "bourbon" is the drink, while its "soda" is as likely baking soda, so the
     /// other defaults stay out of a recipe as they always have.
     public static func reachedByID(for searchTokens: [String], recipeOrder: Bool = false) -> (id: UUID, saidAs: String)? {
@@ -559,7 +559,7 @@ public nonisolated enum FoodPlainness {
     }
 
     /// Whether `name` says every word of the typed food `item` whole, a closed compound counting as
-    /// its word (``compoundSpellings``: a "Cheeseburger" says "burger"). What ``OnePickPerItem`` asks
+    /// its word (`compoundSpellings`: a "Cheeseburger" says "burger"). What ``OnePickPerItem`` asks
     /// to tell two versions of one typed food from two different foods. Stop words in `item` ("a big
     /// mac") are not asked for. False for an item with no searchable word.
     /// R2: bounded by the item's words × the name's.

@@ -58,7 +58,7 @@ struct FoodRootRecipeCard: View {
     let perServing: Macros?
     /// Per-serving calories, when Show calories is on.
     var calories: Int? = nil
-    /// Lines saved with no nutrition, which leave the totals low (``RecipeNutritionGaps``).
+    /// Lines saved with no nutrition, which leave the totals low (`RecipeNutritionGaps`).
     var linesWithoutNutrition = 0
     let onLog: (MealType) -> Void
     let onShare: () -> Void

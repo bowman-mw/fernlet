@@ -73,7 +73,7 @@ import WorldMapStore
 /// in memory, thinned to ``rideSpacing`` (`WorldFogKeeper+WornTrips.swift`), and counts nothing until it ends. Then
 /// `WornRideClassifier` (off the main actor, over ``transitGeography``; none yet: it waits unsorted) splits it into road, rail
 /// and ferry stretches; each is kept as a `WornTrip` in the sealed `WornTripStore` (forever, until forgotten or the
-/// map is cleared) and the cells of its thinned line count once under its kind in the ``WornWayStore`` (its locked
+/// map is cleared) and the cells of its thinned line count once under its kind in the `WornWayStore` (its locked
 /// buffer while the phone is locked). A ride in progress is checkpointed every ``rideCheckpointEvery`` so a suspended
 /// app keeps it. An unsure guess becomes ``transitQuestion``, at most once a day. Fog lifting is unchanged: a train or
 /// a ferry still lifts the see-through driven lane.
@@ -106,7 +106,7 @@ final class WorldFogKeeper {
     /// loses at most this long of driven cells.
     static let driveSaveGap: TimeInterval = 60
     /// How far apart a drive's centre line is sampled when counting worn roads, in metres: under a hex's 17.5 m
-    /// radius, so no cell the line crosses is skipped (``WornFootpaths/sampleStep``).
+    /// radius, so no cell the line crosses is skipped (`WornFootpaths/sampleStep`).
     static let wornStep = WornFootpaths.sampleStep
     /// The most samples between two drive readings on the centre line (``maxJoin`` ÷ ``wornStep`` is fewer).
     static let maxWornSteps = 64

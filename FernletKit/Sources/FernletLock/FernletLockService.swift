@@ -1276,11 +1276,27 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// deadline — except an interrupted custody transition, which reads `.notConfigured`.
     ///
     /// - Parameters:
+    ///   - keychainService: The service namespace every ``LockKeychainKey`` item lives under; tests pass an
+    ///     isolated one.
+    ///   - sealedContentKeyServices: The services holding the other keys that seal private-store rows, which
+    ///     ``reset()`` also sweeps (the journal service by default).
+    ///   - mediaKeychainServices: The services holding the private media keys, swept only by the
+    ///     ``DuressMode/silentWipe``.
+    ///   - narrativeBufferScope: Where the pending-narrative buffer keeps its file and key; `.production` in the app.
+    ///   - dateProvider: Replaces the wall clock; nil uses the system date.
+    ///   - uptimeProvider: Replaces the monotonic clock cooldowns are measured on; nil uses the system uptime.
+    ///   - cryptoProvider: Replaces salt and content-key generation, the scrypt derivation, and the key wrap;
+    ///     nil uses the system provider.
+    ///   - biometricBypassLoader: Replaces the LocalAuthentication + keychain biometric read
+    ///     (`(prompt, service) -> contentKeyData`); nil in production.
+    ///   - biometricTypeOverride: Replaces the device's reported biometry type (tests only).
+    ///   - keychainStore: Replaces `KeychainItem.store` for every lock-row write.
+    ///   - keychainLoad: Replaces `KeychainItem.load` for every lock-row read.
+    ///   - keychainLoadDistinguishing: Replaces `KeychainItem.loadDistinguishingAbsence`, the read that tells
+    ///     an absent row from an unreadable one.
     ///   - keychainDelete: Replaces `KeychainItem.deleteReportingStatus` for every custody delete.
     ///   - deviceOwnerVerifier: Replaces the `LAContext` device-owner check before an adoption.
     ///   - privatePersistenceController: Replaces the shared store whose sealed rows the service counts and rebuilds.
-    ///   - biometricTypeOverride: Replaces the device's reported biometry type (tests only).
-    ///   - uptimeProvider: Replaces the monotonic clock cooldowns are measured on; nil uses the system uptime.
     public convenience init(
         keychainService: String = KeychainItem.productionService,
         sealedContentKeyServices: [String] = [KeychainItem.journalService],

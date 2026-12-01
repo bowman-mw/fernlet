@@ -12,7 +12,7 @@ nonisolated enum WorldDiaryEventKind: String, Codable, CaseIterable, Sendable {
     case listenStarted
     /// A listen ended; the detail is a ``WorldListenEnd``.
     case listenEnded
-    /// A trace started or ended; the detail is its kind (``WorldTrackerDiary/token(for:)``).
+    /// A trace started or ended; the detail is its kind (``WorldTrackerDiary/token(for:)-(WorldTrace)``).
     case traceStarted
     case traceEnded
     /// The readings of one minute, counted by accuracy (``WorldDiaryLog/bucket(for:)``).

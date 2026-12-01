@@ -187,7 +187,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     ///
     /// The radio never advertises the name unless `toEveryone` is set (Settings › Nearby friends,
     /// off by default). It advertises instead one rotating tag per kept friend (at most
-    /// ``maxAdvertisedFriendTags``, most recently seen first), derived with
+    /// `maxAdvertisedFriendTags`, most recently seen first), derived with
     /// `IdentityService.recipeFriendTag(for:epoch:)`, so a kept friend's phone names this row from
     /// its own records and a stranger's sees no name at all.
     ///

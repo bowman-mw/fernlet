@@ -8,7 +8,7 @@ import FernletUI
 // the mark can always be seen and cleared.
 
 /// "Lighter week" in Workout setup: marks or clears this week as a deload week. Same weights, about half
-/// the sets, and nothing steps up (``WorkoutLoadEngine``'s w5 rule); a draft, saved with the sheet.
+/// the sets, and nothing steps up (`WorkoutLoadEngine`'s w5 rule); a draft, saved with the sheet.
 struct DeloadWeekToggle: View {
     /// The draft: whether this week is marked.
     @Binding var isOn: Bool

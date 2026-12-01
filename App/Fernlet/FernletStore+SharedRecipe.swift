@@ -100,7 +100,7 @@ struct SharedRecipeReader {
     let aiEnabled: Bool
     let gate: FernletAIGate
     var promptLanguage: AIPromptLanguage = .english
-    /// Fetches a shared link's page (``SharedRecipePageReader/fetchPage(_:)`` in the app).
+    /// Fetches a shared link's page (`SharedRecipePageReader/fetchPage(_:)` in the app).
     var fetchPage: (URL) async throws -> String = { try await SharedRecipePageReader.fetchPage($0) }
     /// Reads the text in a photo (``SharedRecipeTextRecognizer`` in the app).
     var recognizeText: (Data) async -> String = { await SharedRecipeTextRecognizer.text(in: $0) }

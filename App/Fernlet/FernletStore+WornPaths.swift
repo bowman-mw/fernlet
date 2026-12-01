@@ -40,7 +40,7 @@ extension FernletStore {
         duressSessionActive ? [:] : worldFog.wornWays
     }
 
-    /// The day (``WornDay``) each of `ids`' workouts was completed on, for those found in the diary: today's day
+    /// The day (`WornDay`) each of `ids`' workouts was completed on, for those found in the diary: today's day
     /// first, then the whole history in one read (`loadDays()`, as the silly stats read it) only when some are still
     /// missing. Bounded: the days' workouts.
     func wornRouteDays(for ids: Set<UUID>) -> [UUID: UInt16] {

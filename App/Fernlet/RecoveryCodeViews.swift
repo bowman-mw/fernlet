@@ -112,7 +112,7 @@ final class RecoveryCodePresenter {
         }
     }
 
-    /// The live presenter: iCloud's records through ``CloudKitDataService`` (an in-memory store under
+    /// The live presenter: iCloud's records through `CloudKitDataService` (an in-memory store under
     /// the Privacy & data UI-test harness), refusing in a duress session.
     ///
     /// - Parameters:

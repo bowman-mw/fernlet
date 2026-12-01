@@ -90,7 +90,7 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///
 /// - **While Using:** updates run only while Fernlet is open, a panel or sheet over the map or not (W-09 (i),
 ///   owner 2026-10-26), and stop when the app goes to the background (``startForeground()`` /
-///   ``stopForeground()``), every 10 m of movement — every 25 m at ten-metre accuracy while the map is behind
+///   ``stopForeground(leavingFront:)``), every 10 m of movement — every 25 m at ten-metre accuracy while the map is behind
 ///   a panel, sheet or tab and nothing records (``offMapPace``). Every reading iOS delivers is handed on, in order.
 /// - **Always, low power (opt-in, off by default):** iOS's visit and significant-change updates
 ///   (``setLowPowerAlways(_:)``), which need no `location` background mode and use little battery.
@@ -147,7 +147,7 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   saying walking or running) keeps the continuous background updates as a third trace, ``WorldTrace/walk``, at
 ///   ``walkPace`` for the `fitness` activity, until the person has been still a few minutes; then the fence is armed
 ///   at its narrowest. A drive or a bike ride found takes the updates over as ever, and a road trip's passenger who
-///   turns out to be driving loses the follow at once (``followWalk(_:)``), so a passenger's drive is never traced
+///   turns out to be driving loses the follow at once (`followWalk(_:)`), so a passenger's drive is never traced
 ///   by another name. Under exactly a trace's conditions (Always, background mapping on, no walk the person started);
 ///   the blue pill shows while it runs. **Why not `CLLocationUpdate.liveUpdates`:** read against Apple's
 ///   documentation on 2026-11-20, it takes no distance filter or accuracy, its `stationary` flag's behaviour is not
@@ -157,7 +157,7 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   seconds into 11 of 13 listens, and into a drive's trace started by a fence exit, so a listen was a burst of a few
 ///   readings and a walk follow started from one would stall the same way. Updates started with Fernlet open kept
 ///   running. Three things answer it, each from Apple's own words (read 2026-11-20), none provable on a simulator:
-///   (1) a background activity session held for background mapping (``mappingSession``): Apple says a new session
+///   (1) a background activity session held for background mapping (`mappingSession`): Apple says a new session
 ///   must start in the foreground but an outstanding one can be rejoined from the background, and must be re-created
 ///   at once on a background launch (WWDC23 "Discover streamlined location updates"), so it is made when the source
 ///   is built, whenever Fernlet opens, and when the mode turns on, and it ends with the mode; (2) no distance filter
@@ -166,7 +166,7 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   suspended in the background when it sets a distance filter, unless the filter is off and the accuracy a hundred
 ///   metres or better, or the location indicator shows; the readings are thinned here to the same spacing instead
 ///   (``handsOn(_:after:spacing:)``), so the keepers do no more work than before; (3) a listen ends by the clock of
-///   the readings as well as by its sleeping task, which does not run while suspended (``listenUntil``).
+///   the readings as well as by its sleeping task, which does not run while suspended (`listenUntil`).
 /// - **Leaving the front while moving (the owner's phone log of the evening of 2026-11-20):** every time Fernlet
 ///   went to the background on a ten-minute walk the updates stopped in the same second, and no fence exit came
 ///   during the walk (iOS delivered eight fence or visit wakes all evening). So when Fernlet leaves the front with
@@ -215,7 +215,7 @@ final class WorldLocationSource: NSObject {
     @ObservationIgnored var onFix: ((WorldFix) -> Void)?
     /// Called with every low-power visit (Always mode).
     @ObservationIgnored var onVisit: ((WorldVisit) -> Void)?
-    /// Called with each subway hop found (``lookForHop(_:)``); the fog keeper keeps it.
+    /// Called with each subway hop found (`lookForHop(_:)`); the fog keeper keeps it.
     @ObservationIgnored var onSubwayHop: ((WorldSubwayHopCandidate) -> Void)?
     /// Called when a walk the person started ends by itself (owner 2026-11-30, ``WorldWalkEnd``), with the time no
     /// point after which is on foot (a drive's or a ride's start; nil: the last kept point). The store logs the walk;
