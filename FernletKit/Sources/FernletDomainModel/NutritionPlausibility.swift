@@ -164,6 +164,19 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
     /// when it fails under each: see ``NutritionPlausibility/energyTargets(for:)`` and
     /// ``NutritionPlausibility/checkCarbsCoverTheirComponents(_:)``.
     public var carbsMayExcludeFiber: Bool
+    /// Grams of alcohol (ethanol) this food is already known to carry. The energy check counts
+    /// them at `Macros.kcalPerGramAlcohol` beside the three macros
+    /// (``NutritionPlausibility/energyTargets(for:)``), so a drink whose alcohol is known is not
+    /// told its calories "don't match" for energy protein, carbohydrate and fat never held.
+    ///
+    /// Not optional, unlike every other number here, and on purpose: no panel line states grams of
+    /// alcohol (a bottle prints a strength in % vol, if anything), so there is no "never read"
+    /// state to keep apart from zero. `0` means no alcohol is known, which is every record except
+    /// a drink whose strength a product record states or whose alcohol the person confirmed. It is
+    /// not a ``NutrientField`` either: alcohol has no name on any screen, so it is never reported,
+    /// never missing and never part of a finding's wording. The initializer stores a negative or
+    /// non-finite value as 0; ``alcoholEnergyKcal`` reads it the same way if it is set later.
+    public var alcohol: Double
 
     public init(
         calories: Double? = nil,
@@ -179,7 +192,8 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
         sodium: Double? = nil,
         cholesterol: Double? = nil,
         hasServingSize: Bool = false,
-        carbsMayExcludeFiber: Bool = false
+        carbsMayExcludeFiber: Bool = false,
+        alcohol: Double = 0
     ) {
         self.calories = calories
         self.protein = protein
@@ -195,10 +209,20 @@ public nonisolated struct NutritionFacts: Equatable, Sendable {
         self.cholesterol = cholesterol
         self.hasServingSize = hasServingSize
         self.carbsMayExcludeFiber = carbsMayExcludeFiber
+        self.alcohol = alcohol.isFinite && alcohol > 0 ? alcohol : 0
+    }
+
+    /// The kilocalories ``alcohol`` carries: `Macros.kcalPerGramAlcohol` a gram, and 0 for a food
+    /// with none (or for a negative or non-finite value written after the initializer ran, so no
+    /// stray value can subtract energy from the check or poison it).
+    public var alcoholEnergyKcal: Double {
+        guard alcohol.isFinite, alcohol > 0 else { return 0 }
+        return Double(Macros.kcalPerGramAlcohol) * alcohol
     }
 
     /// Every field that carries a value, paired with its frozen token. Absent fields are simply not
-    /// in the list — no zero is invented for them.
+    /// in the list — no zero is invented for them. ``alcohol`` is not among them: it is not a
+    /// reported panel value and has no ``NutrientField``.
     public var reportedValues: [(field: NutrientField, value: Double)] {
         let pairs: [(NutrientField, Double?)] = [
             (.calories, calories), (.protein, protein), (.carbs, carbs), (.fat, fat),
@@ -436,6 +460,21 @@ public nonisolated enum NutritionPlausibility {
     /// ``NutritionFacts/carbsMayExcludeFiber`` is set.
     public static let kcalPerGramFiberOutsideCarbs = 2.0
 
+    /// Grams of alcohol (ethanol) in one millilitre of it: its density at 20 °C, 0.789 g/ml. It
+    /// turns a strength printed in % vol into grams, `millilitres × strength ÷ 100 × 0.789`, which
+    /// `Macros.kcalPerGramAlcohol` then turns into calories.
+    ///
+    /// The one home of the number, because three places need the same one: the strength a product
+    /// record states (Open Food Facts), the "Alcohol %" a person types for a drink, and the bound
+    /// on ``alcoholGramsExplainingEnergy(_:servingMilliliters:)`` (a serving cannot hold more
+    /// alcohol than its whole volume of it). Checked 2026-11-30 against four real records (two
+    /// lagers, an abbey beer, a whisky): 4/4/9 plus strength × 0.789 × 7 lands within about 5 % of
+    /// each stated energy. A drink measured by weight is taken at one gram per millilitre, which
+    /// reads a spirit about 5 % low and a sweet liqueur a little high.
+    /// The value itself lives on ``AlcoholStrength/ethanolGramsPerMilliliter``; this is the same number
+    /// under the label check's name.
+    public static let ethanolGramsPerMilliliter = AlcoholStrength.ethanolGramsPerMilliliter
+
     /// Relative width of the energy window, as a fraction of the declared calories. A window rather
     /// than an equality is the standard treatment of a computed summation (Greenfield & Southgate
     /// 2003). Floored by ``declarationRoundingSlackKcal(declaredCalories:protein:carbs:fat:)``.
@@ -513,6 +552,28 @@ public nonisolated enum NutritionPlausibility {
             + kcalPerGramCarb * declarationSlackGrams(forGrams: carbs, regime: .nearestGram)
             + kcalPerGramFat * declarationSlackGrams(forGrams: fat, regime: .halfGramIncrementsBelowFiveGrams)
         return calorieRoundingSlackKcal(declaredCalories: declaredCalories) + macroSlack
+    }
+
+    /// Half the width of each energy window: how far declared calories may sit from a calculation
+    /// of the grams and still agree with it. The larger of ``energyToleranceFraction`` of the
+    /// declared figure and the rounding floor,
+    /// ``declarationRoundingSlackKcal(declaredCalories:protein:carbs:fat:)``.
+    ///
+    /// One function, because more than the check itself reads it: ``checkEnergyMatchesMacros(_:)``
+    /// passes inside it, ``alcoholGramsExplainingEnergy(_:servingMilliliters:)`` asks its question
+    /// only beyond it, and a product record's stated strength is held under it (the app's Open
+    /// Food Facts mapping). A second copy of the arithmetic would let those three drift apart, and
+    /// then a food could be given alcohol the check goes on to warn about.
+    public static func energyToleranceKcal(
+        declaredCalories: Double,
+        protein: Double,
+        carbs: Double,
+        fat: Double
+    ) -> Double {
+        let slack = declarationRoundingSlackKcal(
+            declaredCalories: declaredCalories, protein: protein, carbs: carbs, fat: fat
+        )
+        return max(declaredCalories * energyToleranceFraction, slack)
     }
 
     /// The fields a record needs before its numbers describe anything. Calories are included even
@@ -596,15 +657,18 @@ public nonisolated enum NutritionPlausibility {
     /// A record that reports values and reports every one of them as zero is a food that logs as
     /// nothing.
     ///
-    /// Two things this deliberately does NOT do. It does not fire when nothing was reported at all —
+    /// Three things this deliberately does NOT do. It does not fire when nothing was reported at all —
     /// that is missing data, which the completeness half names (Rand et al. 1991: MISSING and ZERO
-    /// stay distinct). And it does not fire for a food exempt under 21 CFR 101.9(j)(4), where an
-    /// all-zero panel is the truth about the food.
+    /// stay distinct). It does not fire for a food exempt under 21 CFR 101.9(j)(4), where an
+    /// all-zero panel is the truth about the food. And it does not fire for a food that carries
+    /// ``NutritionFacts/alcohol``: a spirit is honestly 0 g of protein, carbohydrate and fat, and
+    /// its alcohol does count toward the day, so "this food won't count" would be untrue.
     public static func checkNotAllZero(
         _ facts: NutritionFacts,
         exemption: NutrientSignificanceExemption
     ) -> [NutritionPlausibilityFinding] {
         guard exemption == .none else { return [] }
+        guard facts.alcoholEnergyKcal == 0 else { return [] }
         let reported = facts.reportedValues
         guard !reported.isEmpty else { return [] }
         guard reported.allSatisfy({ $0.value == 0 }) else { return [] }
@@ -646,9 +710,17 @@ public nonisolated enum NutritionPlausibility {
     ///   them: the gap ``checkEnergyMatchesMacros(_:)`` keeps open stays open. Without it every real
     ///   high-fibre European record measured on 2026-11-30 (wheat bran, a fibre crispbread, a bran
     ///   cereal) drew a false warning, each declaring this figure to within 3 kcal.
+    ///
+    /// **Alcohol.** Every target also counts the alcohol the record is known to carry
+    /// (``NutritionFacts/alcoholEnergyKcal``, 7 kcal a gram): it sits in the part no carbohydrate
+    /// rule touches, so it moves all of them up together, the third included, and the gaps between
+    /// them stay exactly as wide. A record with none (every scanned label, every hand-typed row)
+    /// adds 0 and gets the targets it always got. The alcohol is only ever what was stated or
+    /// confirmed; nothing here works it out from the calories
+    /// (``alcoholGramsExplainingEnergy(_:servingMilliliters:)`` proposes, a person decides).
     public static func energyTargets(for facts: NutritionFacts) -> [Double] {
         guard let protein = facts.protein, let carbs = facts.carbs, let fat = facts.fat else { return [] }
-        let fixed = kcalPerGramProtein * protein + kcalPerGramFat * fat
+        let fixed = kcalPerGramProtein * protein + kcalPerGramFat * fat + facts.alcoholEnergyKcal
         let general = fixed + kcalPerGramCarb * carbs
         let sugars = facts.sugar ?? 0
         let lowEnergyCarb = max(carbs - (facts.fiber ?? 0) - sugars, 0) + (facts.fiber ?? 0)
@@ -672,7 +744,11 @@ public nonisolated enum NutritionPlausibility {
     ///   live exactly where the spread is widest.
     ///
     /// Each window is ±`max(10% of declared, derived rounding slack)` around its target — see
-    /// ``declarationRoundingSlackKcal(declaredCalories:protein:carbs:fat:)``.
+    /// ``energyToleranceKcal(declaredCalories:protein:carbs:fat:)``.
+    ///
+    /// A record that carries alcohol (``NutritionFacts/alcohol``) has it counted in every target,
+    /// so a beer whose strength is known passes on its real calories instead of being told they do
+    /// not match its 13 g of carbohydrate.
     ///
     /// Requires all three macros: an absent macro is not zero, and substituting one would
     /// manufacture a disagreement out of missing data. A partially-read panel is a completeness
@@ -688,15 +764,80 @@ public nonisolated enum NutritionPlausibility {
               let protein = facts.protein, let carbs = facts.carbs, let fat = facts.fat else { return [] }
         let targets = energyTargets(for: facts)
         guard !targets.isEmpty else { return [] }
-        let slack = declarationRoundingSlackKcal(
+        let tolerance = energyToleranceKcal(
             declaredCalories: calories, protein: protein, carbs: carbs, fat: fat
         )
-        let tolerance = max(calories * energyToleranceFraction, slack)
         guard !targets.contains(where: { abs(calories - $0) <= tolerance }) else { return [] }
         let nearest = targets.min(by: { abs(calories - $0) < abs(calories - $1) }) ?? targets[0]
         return [.caloriesDisagreeWithMacros(
             declared: calories, nearestTarget: nearest, tolerance: tolerance
         )]
+    }
+
+    /// The whole grams of alcohol that would explain why this record's calories sit above what its
+    /// protein, carbohydrate and fat add up to, or nil when that question should not be asked.
+    ///
+    /// A beer label reads 150 kcal beside 13 g of carbohydrate and 2 g of protein: 60 kcal of
+    /// grams, 90 kcal unexplained, and 90 ÷ 7 is 13 g of alcohol (the true figure is 14). So the
+    /// gap gives the right answer for a drink. But a gap on its own does not prove alcohol: a
+    /// misread line, the wrong column of a two-column label, or kilojoules taken for calories open
+    /// the same one. This function therefore only PROPOSES a figure. The caller must have a second
+    /// sign before storing it, which is the person answering "Is this an alcoholic drink?"; it is
+    /// never added silently, because that would turn a camera misread into stored alcohol and
+    /// quiet the warning that catches the misread today.
+    ///
+    /// Nil unless every one of these holds:
+    ///
+    /// * Calories and all three macros are reported, and every reported value is readable and not
+    ///   negative. A spirit qualifies: 0 g of each macro is a reported zero (97 kcal beside 0/0/0
+    ///   gives 14 g). A panel with a macro missing does not; that is a completeness gap.
+    /// * The record carries no alcohol yet (``NutritionFacts/alcoholEnergyKcal`` is 0). One that
+    ///   does has had its answer; whatever gap is left is a contradiction for the ordinary warning.
+    /// * The calories sit above the HIGHEST of ``energyTargets(for:)`` by more than the check's
+    ///   own tolerance (``energyToleranceKcal(declaredCalories:protein:carbs:fat:)``), so the
+    ///   energy check fails, and fails on the high side. Calories below the grams hide alcohol,
+    ///   they never show it. Measuring from the highest target takes fibre off first on a record
+    ///   that may be European (``NutritionFacts/carbsMayExcludeFiber``): a bran cereal's gap is its
+    ///   fibre, and no question is asked about it.
+    /// * The grams, `(calories − highest target) ÷ 7` rounded to the nearest whole gram, are at
+    ///   least 1. (The tolerance is never under 8.75 kcal, so a gap beyond it always is; the test
+    ///   is kept so the promise does not rest on that.)
+    /// * When the serving's size is known, the grams fit in it: no more than
+    ///   `servingMilliliters ×` ``ethanolGramsPerMilliliter``, the serving as pure alcohol. A
+    ///   240 kcal gap on a 15 ml serving is a misread, not a drink.
+    ///
+    /// Adding the returned grams to ``NutritionFacts/alcohol`` always makes
+    /// ``checkEnergyMatchesMacros(_:)`` pass: rounding to a whole gram leaves at most 3.5 kcal
+    /// between the calories and the highest target, inside any tolerance.
+    ///
+    /// - Parameters:
+    ///   - facts: the record as the review gate sees it.
+    ///   - servingMilliliters: the serving's size when it is known, in millilitres. A serving
+    ///     stated in grams is passed as it is, one gram counting as one millilitre, the rule the
+    ///     rest of the alcohol arithmetic uses. Nil (or a size that is not a positive number)
+    ///     means unknown, and the fit is not tested.
+    /// - Returns: whole grams of alcohol, at least 1, or nil.
+    public static func alcoholGramsExplainingEnergy(
+        _ facts: NutritionFacts,
+        servingMilliliters: Double? = nil
+    ) -> Int? {
+        guard let calories = facts.calories,
+              let protein = facts.protein, let carbs = facts.carbs, let fat = facts.fat else { return nil }
+        guard checkValuesAreReadableAndNonNegative(facts).isEmpty else { return nil }
+        guard facts.alcoholEnergyKcal == 0 else { return nil }
+        guard let highest = energyTargets(for: facts).max() else { return nil }
+        let tolerance = energyToleranceKcal(
+            declaredCalories: calories, protein: protein, carbs: carbs, fat: fat
+        )
+        let gap = calories - highest
+        guard gap > tolerance else { return nil }
+        let grams = (gap / Double(Macros.kcalPerGramAlcohol)).rounded()
+        // R5: the calories are external input of any size; bounded before the conversion to Int.
+        guard grams >= 1, grams <= Double(Int32.max) else { return nil }
+        if let servingMilliliters, servingMilliliters.isFinite, servingMilliliters > 0 {
+            guard grams <= servingMilliliters * ethanolGramsPerMilliliter else { return nil }
+        }
+        return Int(grams)
     }
 
     // MARK: (d) total fat covers its fractions
@@ -847,6 +988,10 @@ extension NutritionFacts {
     ///   4/4/9, so passing it in would make the energy check compare a number with itself. Pass a
     ///   calorie figure only when one was independently declared (a scanned panel, a product
     ///   record); pass nil otherwise and the energy check correctly stands down.
+    ///
+    /// The alcohol `macros` carries (``Macros/alcohol``) comes across as ``alcohol``, so a drink
+    /// checked against a declared calorie figure is checked with its alcohol counted, and a spirit
+    /// (0 g of each macro) is not reported as a food where "everything is zero".
     public init(
         macros: Macros,
         micronutrients: Micronutrients,
@@ -863,13 +1008,15 @@ extension NutritionFacts {
             sugar: micronutrients.sugar,
             sodium: micronutrients.sodium,
             cholesterol: micronutrients.cholesterol,
-            hasServingSize: hasServingSize
+            hasServingSize: hasServingSize,
+            alcohol: Double(macros.alcohol)
         )
     }
 
     /// The facts behind a row a person typed at full precision (``PreciseMacros``), so a 0.4 g value
     /// reads as reported rather than rounding to zero. Same contract as
-    /// ``init(macros:micronutrients:declaredCalories:hasServingSize:)``; that overload stays separate
+    /// ``init(macros:micronutrients:declaredCalories:hasServingSize:)``, the alcohol riding with the
+    /// grams (``PreciseMacros/alcohol``) included; that overload stays separate
     /// so its whole-gram inputs pass through unsanitized, exactly as before.
     public init(
         preciseMacros: PreciseMacros,
@@ -887,7 +1034,8 @@ extension NutritionFacts {
             sugar: micronutrients.sugar,
             sodium: micronutrients.sodium,
             cholesterol: micronutrients.cholesterol,
-            hasServingSize: hasServingSize
+            hasServingSize: hasServingSize,
+            alcohol: preciseMacros.alcohol
         )
     }
 }
