@@ -852,15 +852,21 @@ enum FoodProductWebImporter {
     ///
     /// The field bounds are deliberately outside the calories branch — a calorie-less answer is still
     /// model output and must clear the same per-field checks.
-    private static func isPlausibleModelExtraction(_ product: ImportedFoodProduct) -> Bool {
+    ///
+    /// A drink (owner's decision 2026-12-01, ALC-1): calories well above the macros are believed
+    /// when alcohol would explain the gap (``WebProductAlcoholQuestion/acceptsAsDrink(_:)``), so a
+    /// spirit per 100 ml (231 kcal beside 0 g of each macro) reaches the review sheet and its
+    /// "Is this an alcoholic drink?" instead of failing here. Nothing is counted without the
+    /// person's "Yes"; the calorie ceiling still applies.
+    static func isPlausibleModelExtraction(_ product: ImportedFoodProduct) -> Bool {
         let p = product.macros.protein, c = product.macros.carbs, f = product.macros.fat
         guard p >= 0, p <= 500, c >= 0, c <= 1000, f >= 0, f <= 500 else { return false }
         guard let reportedCalories = product.calories else { return true }
         let allowedLow = max(0, reportedCalories / 2 - 50)
         let allowedHigh = reportedCalories * 2 + 100
         let macroCalories = product.macros.calories
-        return reportedCalories >= 0 && reportedCalories <= 5000
-            && macroCalories >= allowedLow && macroCalories <= allowedHigh
+        guard reportedCalories >= 0, reportedCalories <= 5000, macroCalories <= allowedHigh else { return false }
+        return macroCalories >= allowedLow || WebProductAlcoholQuestion.acceptsAsDrink(product)
     }
 
     /// Reduces the page to model-ready plain text for the last-resort model tier.

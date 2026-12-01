@@ -12,6 +12,10 @@ import UIKit
 nonisolated enum FoodLaneScreen: String, CaseIterable, Identifiable, Sendable {
     case meal, macros, review, adjust, serving, recent, targets, chooser, veil, camera, cameraOff
     case remember, remembered, labelScan, productReview, mealPhoto
+    /// The alcohol screens (ALC-4): a beer label whose saturated fat also disagrees, so "Yes, count
+    /// the alcohol" leads to the review dialog; a spirit's web page, which asks on confirm; and the
+    /// recipe editor opened on its label scanner, which no shipping path opens it on any more.
+    case rememberDrink, productReviewDrink, recipeLabelScan
 
     var id: String { rawValue }
 
@@ -148,8 +152,20 @@ private struct FoodLaneGalleryStep: View {
             .fernletSheet()
         case .productReview:
             FoodProductReviewSheet(preview: Self.productPreview, product: Self.product, showCalories: false,
-                                   onSearchAgain: {}, onConfirm: {})
+                                   onSearchAgain: {}, onConfirm: { _ in })
                 .fernletSheet()
+        case .rememberDrink:
+            NavigationStack {
+                BarcodeNotFoundView(store: store, barcode: "0123456789012", prefilledScan: Self.beerLabel,
+                                    backTitle: String(localized: "Log meal")) { _ in }
+            }
+            .fernletSheet()
+        case .productReviewDrink:
+            FoodProductReviewSheet(preview: Self.spiritPreview, product: Self.spirit, showCalories: false,
+                                   onSearchAgain: {}, onConfirm: { _ in })
+                .fernletSheet()
+        case .recipeLabelScan:
+            RecipeSheet(store: store, startsWithScanner: true).fernletSheet()
         default:
             MealPhotoDetailView(name: "Greek yogurt with berries", loggedAt: Date(),
                                 loadData: { Self.photo.jpegData(compressionQuality: 0.8) }, hasSealedData: { true })
@@ -195,12 +211,40 @@ private struct FoodLaneGalleryStep: View {
 
     static let productURL = URL(string: "https://example.com/hazelnut-oat-bar") ?? URL(fileURLWithPath: "/")
     static let productPreview = ProductPagePreview(sourceURL: productURL, title: "Hazelnut Oat Bar, 6 pack")
+    /// A beer label as the camera reads it: 150 kcal beside 2 g protein and 13 g carbohydrate (a
+    /// 13 g alcohol gap), with 3 g of saturated fat misread beside 0 g of fat.
+    static let beerLabel = NutritionLabelResult(servingSize: "1 can (355 ml)", calories: 150, protein: 2, carbs: 13,
+                                                fat: 0, saturatedFat: 3)
+
+    static let spiritURL = URL(string: "https://example.com/highland-single-malt") ?? URL(fileURLWithPath: "/")
+    static let spiritPreview = ProductPagePreview(sourceURL: spiritURL, title: "Highland Single Malt Whisky, 70 cl")
+    /// A spirit's page: 97 kcal a 44 ml serving and 0 g of each macro.
+    static let spirit = ImportedFoodProduct(sourceURL: spiritURL, name: "Highland Single Malt Whisky", brand: "Glen Example",
+                                            servingSize: "1.5 fl oz (44 ml)", calories: 97,
+                                            macros: Macros(protein: 0, carbs: 0, fat: 0), micronutrients: Micronutrients())
+
     static let product = ImportedFoodProduct(sourceURL: productURL, name: "Hazelnut Oat Bar, 6 pack", brand: "Kind Pantry",
                                              servingSize: "1 bar (40 g)", macros: Macros(protein: 4, carbs: 24, fat: 9),
                                              micronutrients: Micronutrients())
 }
 
+extension NutritionLabelSheetSeed {
+    /// The label the recipe editor's scanner opens with when the gallery asked for
+    /// `FoodLaneScreen.recipeLabelScan`: a spirit, 97 kcal and 0 g of each macro, so "Use values"
+    /// leads to "Is this an alcoholic drink?". Nil for every other launch.
+    static var galleryRecipeLabel: NutritionLabelSheetSeed? {
+        guard UITestSupport.foodLaneScreen == FoodLaneScreen.recipeLabelScan.rawValue else { return nil }
+        let spirit = NutritionLabelResult(servingSize: "1.5 fl oz (44 ml)", calories: 97, protein: 0, carbs: 0, fat: 0)
+        return NutritionLabelSheetSeed(image: FoodLaneGalleryStep.labelPhoto, result: spirit)
+    }
+}
+
 #else
+extension NutritionLabelSheetSeed {
+    /// Nil in Release: the Food screens gallery exists only in DEBUG builds.
+    static var galleryRecipeLabel: NutritionLabelSheetSeed? { nil }
+}
+
 extension View {
     /// A no-op in Release: the Food screens gallery exists only in DEBUG builds.
     func foodLaneGallery(store: FernletStore) -> some View { self }

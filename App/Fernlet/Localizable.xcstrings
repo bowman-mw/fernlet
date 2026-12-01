@@ -48552,6 +48552,29 @@
         }
       }
     },
+    "No, save as it is" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with no on the web product review (Confirm product): saves the product exactly as the page gave it, with no alcohol counted.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo tal cual"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo así"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo así"
+          }
+        }
+      }
+    },
     "Nobody has joined this hangout yet — that message wasn't sent. Try again in a moment." : {
       "localizations" : {
         "es" : {
