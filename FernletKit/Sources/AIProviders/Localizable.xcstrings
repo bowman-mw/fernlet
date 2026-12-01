@@ -37,13 +37,13 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Activa Apple Intelligence en Ajustes y vuelve a probar con este enlace."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
           }
         }
@@ -157,13 +157,13 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence aún no puede leer recetas en este idioma."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
           }
         }
@@ -181,13 +181,13 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a probar con este enlace dentro de un rato."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
           }
         }
