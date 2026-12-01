@@ -404,6 +404,23 @@
         }
       }
     },
+    "%@ is already done. Open Fernlet to log it." : {
+      "comment" : "Siri's reply to a cooking command after the cook finished. The name is the recipe's.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya has terminado %@. Abre Fernlet para registrarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya terminaste %@. Abre Fernlet para registrarlo."
+          }
+        }
+      }
+    },
     "%@ is already saved, so it isn't offered again." : {
       "localizations" : {
         "es" : {
@@ -14855,6 +14872,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo activar tu copia de seguridad cifrada de fotos, así que sigue desactivada y tus fotos no están en iCloud. Toca Reintentar para intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't update your cooking just now. Please try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
           }
         }
       }
@@ -35106,6 +35139,38 @@
         }
       }
     },
+    "Nothing's cooking right now, so there's no step to move to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay ningún paso al que pasar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay ningún paso siguiente."
+          }
+        }
+      }
+    },
+    "Nothing's cooking right now, so there's no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        }
+      }
+    },
     "Notice body tension" : {
       "localizations" : {
         "es" : {
@@ -49232,6 +49297,29 @@
         }
       }
     },
+    "Step %lld of %lld: %@" : {
+      "comment" : "Siri's reply to 'next step' while cooking: the new step's number, the step count, then the step's own words, read aloud.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        }
+      }
+    },
     "Step %lld. %@" : {
       "localizations" : {
         "en" : {
@@ -50915,6 +51003,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa fue la última serie: tu entrenamiento terminó."
+          }
+        }
+      }
+    },
+    "That was the last step. Open Fernlet to log %@." : {
+      "comment" : "Siri's reply when 'next step' finished the cook. The name is the recipe's; cooking never logs on its own.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
           }
         }
       }
@@ -53602,6 +53707,22 @@
         }
       }
     },
+    "This step has no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        }
+      }
+    },
     "This tunes suggestions without locking you into rules." : {
       "localizations" : {
         "es" : {
@@ -53898,6 +54019,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se acabó el tiempo de esta parte."
+          }
+        }
+      }
+    },
+    "Timer restarted: %@." : {
+      "comment" : "Siri's reply to 'repeat step' while cooking: the step's timer started again. The value is its length in words, e.g. '5 minutes'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
           }
         }
       }
@@ -56626,6 +56764,22 @@
         }
       }
     },
+    "Want to log it as a meal?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quieres registrarlo como comida?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quieres registrarlo como comida?"
+          }
+        }
+      }
+    },
     "Wardrobe" : {
       "comment" : "Wardrobe page title: the companion's closet of designed items",
       "localizations" : {
@@ -59175,6 +59329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No necesitas verificar tu identidad para borrar lo que Fernlet tiene guardado. También funciona con las entradas que Fernlet guarda cifradas."
+          }
+        }
+      }
+    },
+    "You finished cooking %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Has terminado de cocinar %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminaste de cocinar %@"
           }
         }
       }
