@@ -1539,6 +1539,9 @@ struct RecipeSheet: View {
     @State private var scanTargetPartID: UUID?
     @State private var expandedId: UUID?
     @State private var scannerPath = false
+    /// The alcohol question a label scan left for the row it filled (ALC-5), asked once the
+    /// scanner has gone; nil when the label's calories matched its grams.
+    @State private var labelScanAlcohol: LabelScanAlcohol?
     @State private var didStartScanner = false
     @State private var showingBarcodeScanner = false
     /// Drives the confirmation in front of "Delete recipe" — deleting and dismissing on one tap was
@@ -1821,10 +1824,13 @@ struct RecipeSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .destructiveConfirmation($pendingDestructiveAction)
         .navigationDestination(isPresented: $scannerPath) {
-            NutritionLabelCameraSheet(showCalories: store.settings.showCalories) { result in
+            // The seed is the DEBUG gallery's label (`FoodLaneScreen.recipeLabelScan`); nil otherwise.
+            NutritionLabelCameraSheet(showCalories: store.settings.showCalories, seed: .galleryRecipeLabel) { result in
                 applyLabelScan(result)
             }
         }
+        .modifier(LabelScanAlcoholQuestion(question: $labelScanAlcohol, scannerPath: $scannerPath,
+                                           onCount: countLabelScanAlcohol))
         #if canImport(UIKit)
         .navigationDestination(isPresented: $showingBarcodeScanner) {
             BarcodeResolveFlowView(store: store) { foodItem in
@@ -2242,6 +2248,17 @@ struct RecipeSheet: View {
         ingredient.scannedMicronutrients = result.micronutrients().hasAnyValue ? result.micronutrients() : ingredient.scannedMicronutrients
         ingredients[0] = ingredient
         expandedId = ingredient.id
+        // Calories above what the grams add up to, by an amount alcohol would explain: the barcode
+        // screen's "Is this an alcoholic drink?" (ALC-5). Only a "Yes" counts the grams.
+        labelScanAlcohol = NutritionPlausibility.alcoholGramsExplainingEnergy(result.nutritionFacts)
+            .map { LabelScanAlcohol(rowID: ingredient.id, grams: $0) }
+    }
+
+    /// "Yes, count the alcohol" after a label scan: the row the label filled carries the grams, and
+    /// says "Alcohol counted". Nothing happens if that row has gone meanwhile.
+    private func countLabelScanAlcohol(_ question: LabelScanAlcohol) {
+        guard let index = ingredients.firstIndex(where: { $0.id == question.rowID }) else { return }
+        ingredients[index].alcohol = Double(question.grams)
     }
 
     private func scannedRecipeName(from result: NutritionLabelResult) -> String {
@@ -2251,6 +2268,63 @@ struct RecipeSheet: View {
     private static func inputs(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> [ManualRecipeIngredientInput] {
         let inputs = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: foodItems)
         return inputs.isEmpty ? [ManualRecipeIngredientInput()] : inputs
+    }
+}
+
+/// The alcohol question a label scan in the recipe editor leaves: the row the label filled and the
+/// grams a "Yes" would give it. The grams are never shown.
+struct LabelScanAlcohol: Equatable {
+    var rowID: UUID
+    var grams: Int
+}
+
+/// "Is this an alcoholic drink?" after a label scan in the recipe editor (owner's decision
+/// 2026-12-01, ALC-5): the barcode screen's question, with "Yes, count the alcohol",
+/// "No, rescan the nutrition label" and "Cancel" (the row stays as the label read it).
+///
+/// Asked only once the scanner page has gone (`scannerPath` false): a dialog presented while the
+/// pushed page is still leaving is swallowed. The rescan waits for the dialog to go for the same
+/// reason (the covered-destination trap `BarcodeNotFoundView.pendingLabelScan` describes), and
+/// whichever of "the button ran" and "the dialog closed" happens second opens the scanner.
+struct LabelScanAlcoholQuestion: ViewModifier {
+    @Binding var question: LabelScanAlcohol?
+    @Binding var scannerPath: Bool
+    var onCount: (LabelScanAlcohol) -> Void
+    @State private var showing = false
+    @State private var pendingRescan = false
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(
+                "Is this an alcoholic drink?",
+                isPresented: $showing,
+                titleVisibility: .visible,
+                presenting: question
+            ) { asked in
+                Button("Yes, count the alcohol") { onCount(asked) }
+                Button("No, rescan the nutrition label") { pendingRescan = true }
+                Button("Cancel", role: .cancel) { }
+            } message: { _ in
+                Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
+            }
+            .onChange(of: question) { _, _ in askIfReady() }
+            .onChange(of: scannerPath) { _, _ in askIfReady() }
+            .onChange(of: showing) { _, isShowing in
+                if !isShowing { question = nil }
+                rescanIfReady()
+            }
+            .onChange(of: pendingRescan) { _, _ in rescanIfReady() }
+    }
+
+    private func askIfReady() {
+        guard question != nil, !scannerPath, !showing else { return }
+        showing = true
+    }
+
+    private func rescanIfReady() {
+        guard pendingRescan, !showing else { return }
+        pendingRescan = false
+        scannerPath = true
     }
 }
 
@@ -3190,6 +3264,10 @@ struct MealSheet: View {
     @State private var manualProtein = 0
     @State private var manualCarbs = 0
     @State private var manualFat = 0
+    /// The by-hand meal's "Add alcohol %" (owner's decision 2026-12-01, ALC-5): the strength and the
+    /// drink's size as typed, the custom food editor's two fields. The meal stores the grams they
+    /// make, never shows them.
+    @State private var manualAlcohol = CustomFoodAlcoholEntry()
     /// Presents the dedicated Recent-meals surface (FOOD-07) from the capture row.
     @State private var showingRecentMeals = false
     /// Set when a repeat was logged FROM the Recent surface, so that sheet's dismissal also closes
@@ -3732,6 +3810,13 @@ struct MealSheet: View {
     /// disabled state uses, so Return can never save a form the pill would refuse.
     private var canSaveTypedMeal: Bool {
         !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isResolvingMeal && !needsMealTypePick
+            && !byHandAlcoholIsIncomplete
+    }
+
+    /// A strength without a size (or the other way round) in the open By hand section: Save waits,
+    /// so a typed strength is never dropped without a word (the custom food editor's rule).
+    private var byHandAlcoholIsIncomplete: Bool {
+        isEnteringMacrosByHand && manualAlcohol.isIncomplete
     }
 
     /// The description field: a one-line log is the common case, so Return saves instead of inserting a
@@ -3997,9 +4082,14 @@ struct MealSheet: View {
     /// The three by-hand macro rows (`b3-meal-macros`). Editable always; a label scan that reached
     /// this composer would prefill them, but the scan flows commit through their own confirm step,
     /// so they start at zero here. Any nonzero value routes Save through the direct by-hand log.
+    /// Under them the custom food editor's "Add alcohol %" (ALC-5): a drink typed by hand counts its
+    /// alcohol, and a spirit (0 g of each) can be logged on its alcohol alone.
     private var manualMacrosSection: some View {
         FoodSheetField("Macros") {
-            MealMacroEditorRows(protein: $manualProtein, carbs: $manualCarbs, fat: $manualFat)
+            VStack(alignment: .leading, spacing: 10) {
+                MealMacroEditorRows(protein: $manualProtein, carbs: $manualCarbs, fat: $manualFat)
+                CustomFoodAlcoholFields(entry: $manualAlcohol)
+            }
         }
     }
 
@@ -4080,11 +4170,13 @@ struct MealSheet: View {
     }
 
     /// The by-hand macros to log directly, or nil when the section is closed or all-zero (Save
-    /// then runs the normal resolve cascade).
+    /// then runs the normal resolve cascade). The alcohol "Add alcohol %" works out counts as a
+    /// fourth number, so a spirit typed as a strength and a size alone is a meal too.
     private var handEnteredMacros: Macros? {
         guard isEnteringMacrosByHand else { return nil }
-        guard manualProtein > 0 || manualCarbs > 0 || manualFat > 0 else { return nil }
-        return Macros(protein: manualProtein, carbs: manualCarbs, fat: manualFat)
+        let alcohol = Macros.clampedInt(manualAlcohol.grams)
+        guard manualProtein > 0 || manualCarbs > 0 || manualFat > 0 || alcohol > 0 else { return nil }
+        return Macros(protein: manualProtein, carbs: manualCarbs, fat: manualFat, alcohol: alcohol)
     }
 
     /// Logs the described meal with the typed macros (FOOD-24) — attaching any held photo through
@@ -4712,11 +4804,14 @@ private struct FoodProductPageImportView: View {
         }
     }
 
-    private func saveConfirmedProduct() {
+    /// The review sheet's confirmed save, with the alcohol the person's "Yes, count the alcohol"
+    /// counted in the product's macros (`confirmedAlcoholGrams`; nil saves it as it is).
+    private func saveConfirmedProduct(confirmedAlcoholGrams: Int?) {
         guard let importedProduct else { return }
+        let product = WebProductAlcoholQuestion.counting(confirmedAlcoholGrams, in: importedProduct)
         showingProductReview = false
-        store.saveWebImportedFoodProduct(importedProduct)
-        onSaved(importedProduct)
+        store.saveWebImportedFoodProduct(product)
+        onSaved(product)
     }
 
     private func searchAgain() {
@@ -4739,6 +4834,13 @@ private struct FoodProductPageImportView: View {
 /// Nothing is persisted until the user confirms — the owning view saves via
 /// `FernletStore.saveWebImportedFoodProduct` only from `onConfirm`. The Calories pill renders only
 /// behind the explicit calorie opt-in.
+///
+/// **Alcohol (owner's decision 2026-12-01, ALC-1).** When the page's calories sit above what its
+/// protein, carbs and fat add up to by an amount alcohol would explain
+/// (``WebProductAlcoholQuestion/proposedGrams(for:)``), "Confirm & save product" first asks the
+/// barcode screen's question, "Is this an alcoholic drink?": "Yes, count the alcohol" hands the
+/// grams to `onConfirm`, "No, save as it is" hands nil (the save as it was before the question),
+/// and "Cancel" stays on the sheet. The grams are never shown.
 struct FoodProductReviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     var preview: ProductPagePreview
@@ -4746,8 +4848,12 @@ struct FoodProductReviewSheet: View {
     /// Macros-first: the Calories pill renders only behind the explicit opt-in.
     var showCalories: Bool
     var onSearchAgain: () -> Void
-    var onConfirm: () -> Void
+    /// The confirmed save, with the grams of alcohol the person's "Yes, count the alcohol" counts
+    /// (nil when nothing was asked or they said no).
+    var onConfirm: (_ confirmedAlcoholGrams: Int?) -> Void
     @State private var showingSafari = false
+    /// "Is this an alcoholic drink?", asked from "Confirm & save product" (see the type's note).
+    @State private var showingAlcoholQuestion = false
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
@@ -4778,11 +4884,21 @@ struct FoodProductReviewSheet: View {
             }
 
             SheetSaveBar(label: "Confirm & save product", disabled: product == nil) {
-                dismiss()
-                onConfirm()
+                attemptConfirm()
             }
         }
         .foodSheetBackground()
+        .confirmationDialog(
+            "Is this an alcoholic drink?",
+            isPresented: $showingAlcoholQuestion,
+            titleVisibility: .visible
+        ) {
+            Button("Yes, count the alcohol") { confirm(countingAlcohol: proposedAlcoholGrams) }
+            Button("No, save as it is") { confirm(countingAlcohol: nil) }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
+        }
         #if canImport(SafariServices)
         .sheet(isPresented: $showingSafari) {
             if preview.sourceURL.isSafariPresentable {
@@ -4865,6 +4981,26 @@ struct FoodProductReviewSheet: View {
 
     private func calories(for product: ImportedFoodProduct) -> Int {
         product.calories ?? product.macros.calories
+    }
+
+    /// The grams a "Yes" would count for the product on screen, or nil when nothing is asked.
+    private var proposedAlcoholGrams: Int? {
+        guard let product else { return nil }
+        return WebProductAlcoholQuestion.proposedGrams(for: product)
+    }
+
+    /// "Confirm & save product": the alcohol question first when the numbers call for it, else the save.
+    private func attemptConfirm() {
+        guard proposedAlcoholGrams == nil else {
+            showingAlcoholQuestion = true
+            return
+        }
+        confirm(countingAlcohol: nil)
+    }
+
+    private func confirm(countingAlcohol grams: Int?) {
+        dismiss()
+        onConfirm(grams)
     }
 }
 
