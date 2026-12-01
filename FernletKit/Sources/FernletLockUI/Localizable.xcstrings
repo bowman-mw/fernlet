@@ -17,6 +17,12 @@
             "value" : "Cancelar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36,6 +42,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
@@ -65,6 +77,12 @@
             "value" : "OK"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +102,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer bloqueo de la app"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restablecer bloqueo de la app"
@@ -113,6 +137,12 @@
             "value" : "Desbloquear"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -132,6 +162,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueo biométrico (opcional)"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloqueo biométrico (opcional)"
@@ -161,6 +197,12 @@
             "value" : "Biometría"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometría"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +222,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un tipo de bloqueo"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige un tipo de bloqueo"
@@ -209,6 +257,12 @@
             "value" : "Confirmar PIN"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar PIN"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -228,6 +282,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar contraseña"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirmar contraseña"
@@ -257,6 +317,12 @@
             "value" : "Inténtalo de nuevo en %1$lld h %2$lld min"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo en %1$lld h %2$lld min"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +342,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo en %1$lld min %2$lld s"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inténtalo de nuevo en %1$lld min %2$lld s"
@@ -305,6 +377,12 @@
             "value" : "Inténtalo de nuevo en %lld s"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo en %lld s"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -324,6 +402,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear PIN"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear PIN"
@@ -353,6 +437,12 @@
             "value" : "Crear contraseña"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear contraseña"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -372,6 +462,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "código"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "código"
@@ -401,6 +497,12 @@
             "value" : "contraseña"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "contraseña"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -420,6 +522,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN de 4 dígitos"
@@ -449,6 +557,12 @@
             "value" : "PIN de 6 dígitos"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 6 dígitos"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -468,6 +582,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiendo, configurar el bloqueo"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entiendo, configurar el bloqueo"
@@ -497,6 +617,12 @@
             "value" : "Lo mismo ocurre si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un hardware de reemplazo. La clave vive dentro del Secure Enclave de este dispositivo y nunca sale de él."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo mismo ocurre si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un hardware de reemplazo. La clave vive dentro del Secure Enclave de este dispositivo y nunca sale de él."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +647,12 @@
             "value" : "Si olvidas tu código, tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet no se podrán volver a abrir. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada en Privacidad y datos, guarda una copia cifrada que puedes restaurar después de un restablecimiento, antes de añadir registros nuevos."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si olvidas tu código, tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet no se podrán volver a abrir. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada en Privacidad y datos, guarda una copia cifrada que puedes restaurar después de un restablecimiento, antes de agregar registros nuevos."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -540,6 +672,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de configurar un código"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes de configurar un código"
@@ -569,6 +707,12 @@
             "value" : "Configura un código solo si estás ^[seguro](inflect: true) de que lo recordarás."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura un código solo si estás ^[seguro](inflect: true) de que lo recordarás."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -588,6 +732,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa la Copia de seguridad sellada del diario, el ciclo y los registros íntimos en Privacidad y datos para conservar una copia cifrada que sobreviva. Las notas de la Caja de preocupaciones nunca tienen copia de seguridad y siempre se pierden."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa la Copia de seguridad sellada del diario, el ciclo y los registros íntimos en Privacidad y datos para conservar una copia cifrada que sobreviva. Las notas de la Caja de preocupaciones nunca tienen copia de seguridad y siempre se pierden."
@@ -617,6 +767,12 @@
             "value" : "No hay ninguna vía de recuperación"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna vía de recuperación"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -636,6 +792,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ todavía puede abrir tus notas en este dispositivo y reparar su clave. Pruébalo primero: restablecer destruye esa copia que aún sobrevive."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ todavía puede abrir tus notas en este dispositivo y reparar su clave. Pruébalo primero: restablecer destruye esa copia que aún sobrevive."
@@ -665,6 +827,12 @@
             "value" : "Tu código era correcto. La clave del Secure Enclave de este dispositivo, lo único que puede abrir tus notas selladas del diario, del ciclo y de intimidad, ya no existe. Restablecer el bloqueo de la app no recupera esas notas; solo quita el bloqueo para que puedas volver a usar Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código era correcto. La clave del Secure Enclave de este dispositivo, lo único que puede abrir tus notas selladas del diario, del ciclo y de intimidad, ya no existe. Restablecer el bloqueo de la app no recupera esas notas; solo quita el bloqueo para que puedas volver a usar Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -684,6 +852,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos sellados no se pueden abrir en este dispositivo"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos sellados no se pueden abrir en este dispositivo"
@@ -713,6 +887,12 @@
             "value" : "Desbloquear con %@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear con %@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -732,6 +912,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar contraseña"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirmar contraseña"
@@ -761,6 +947,12 @@
             "value" : "Contraseña"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -780,6 +972,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar bloqueo de la app"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurar bloqueo de la app"
@@ -809,6 +1007,12 @@
             "value" : "Fernlet ha movido la clave de tu diario, tu historial del ciclo y tus registros de intimidad sellados al Secure Enclave de este iPhone, donde no se puede copiar fuera del dispositivo. Ahora esos registros se pierden si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un dispositivo de reemplazo, incluso con el código correcto. Activa la Copia de seguridad sellada en Privacidad y datos para conservar una copia cifrada que sobreviva."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet movió la clave de tu diario, tu historial del ciclo y tus registros de intimidad sellados al Secure Enclave de este iPhone, donde no se puede copiar fuera del dispositivo. Ahora esos registros se pierden si este iPhone se borra, si se restablece su Secure Enclave o si se restaura en un dispositivo de reemplazo, incluso con el código correcto. Activa la Copia de seguridad sellada en Privacidad y datos para conservar una copia cifrada que sobreviva."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -828,6 +1032,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código ahora está vinculado a este iPhone"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código ahora está vinculado a este iPhone"
@@ -857,6 +1067,12 @@
             "value" : "Demasiados intentos fallidos"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos fallidos"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876,6 +1092,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay autenticación biométrica disponible en este dispositivo."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay autenticación biométrica disponible en este dispositivo."
@@ -905,6 +1127,12 @@
             "value" : "Borrar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1157,12 @@
             "value" : "%1$lld de %2$lld dígitos introducidos"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld dígitos ingresados"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -948,6 +1182,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protege tu diario, tu ciclo, tus notas de intimidad y tu caja de preocupaciones."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protege tu diario, tu ciclo, tus notas de intimidad y tu caja de preocupaciones."
@@ -977,6 +1217,12 @@
             "value" : "Tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet se eliminarán de forma permanente. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada, restáurala desde Privacidad y datos después, antes de añadir registros nuevos."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet se eliminarán de forma permanente. Lo que Fernlet haya copiado a Salud se queda ahí. Si la Copia de seguridad sellada está activada, restáurala desde Privacidad y datos después, antes de agregar registros nuevos."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -996,6 +1242,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer el bloqueo de la app?"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Restablecer el bloqueo de la app?"
@@ -1025,6 +1277,12 @@
             "value" : "Esto también elimina los lugares donde has estado."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto también elimina los lugares donde has estado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1307,12 @@
             "value" : "Tu bloqueo de la app y sus notas se han destruido, pero Fernlet no ha podido reconstruir el almacén sellado. Cierra Fernlet y vuelve a abrirlo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu bloqueo de la app y sus notas se destruyeron, pero Fernlet no pudo reconstruir el almacén sellado. Cierra Fernlet y vuelve a abrirlo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1068,6 +1332,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueo de la app restablecido"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo de la app restablecido"
@@ -1097,6 +1367,12 @@
             "value" : "Para continuar, tienes que restablecer el bloqueo de la app. Se eliminarán tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para continuar, tienes que restablecer el bloqueo de la app. Se eliminarán tu diario, tu historial del ciclo y tus registros de intimidad guardados en Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1116,6 +1392,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar %@"
@@ -1145,6 +1427,12 @@
             "value" : "%@ te permite desbloquear rápidamente sin introducir tu código. Tu código seguirá siendo necesario para cambiar la configuración del bloqueo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te permite desbloquear rápidamente sin ingresar tu código. Tu código seguirá siendo necesario para cambiar la configuración del bloqueo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1457,12 @@
             "value" : "Vuelve a introducirlo para confirmar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a ingresarlo para confirmar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1188,6 +1482,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo listo"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo listo"
@@ -1217,6 +1517,12 @@
             "value" : "Elige una contraseña (de 8 a 64 caracteres)."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una contraseña (de 8 a 64 caracteres)."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1547,12 @@
             "value" : "Introduce tu PIN de %lld dígitos."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa tu PIN de %lld dígitos."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1260,6 +1572,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas entradas de este iPhone no se pueden abrir. Abre la pestaña Privado para revisarlas y luego configura un código."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunas entradas de este iPhone no se pueden abrir. Abre la pestaña Privado para revisarlas y luego configura un código."
@@ -1289,6 +1607,12 @@
             "value" : "Abre la pestaña Privado una vez y luego configura un código. Ahí Fernlet revisa las entradas que ya hay en este iPhone."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la pestaña Privado una vez y luego configura un código. Ahí Fernlet revisa las entradas que ya hay en este iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1308,6 +1632,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los códigos no coinciden. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los códigos no coinciden. Inténtalo de nuevo."
@@ -1337,6 +1667,12 @@
             "value" : "Fernlet no puede revisar las entradas de este iPhone en este momento, así que no se configuró el código. Inténtalo de nuevo en un momento."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede revisar las entradas de este iPhone en este momento, así que no se configuró el código. Inténtalo de nuevo en un momento."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1356,6 +1692,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 caracteres o más, máxima seguridad"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 caracteres o más, máxima seguridad"
@@ -1385,6 +1727,12 @@
             "value" : "Contraseña"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1404,6 +1752,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rápido, menos seguro"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rápido, menos seguro"
@@ -1433,6 +1787,12 @@
             "value" : "PIN de 4 dígitos"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1452,6 +1812,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buen equilibrio entre rapidez y seguridad"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buen equilibrio entre rapidez y seguridad"
@@ -1481,6 +1847,12 @@
             "value" : "PIN de 6 dígitos"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 6 dígitos"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1500,6 +1872,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECOMENDADO"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "RECOMENDADO"
@@ -1529,6 +1907,12 @@
             "value" : "Configurar bloqueo de la app"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar bloqueo de la app"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +1937,12 @@
             "value" : "El bloqueo de la app está configurado. No se ha podido activar %@; puedes activarlo en Ajustes → Bloqueo de la app."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo de la app está configurado. No se pudo activar %@; puedes activarlo en Configuración → Bloqueo de la app."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1572,6 +1962,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo de la app está configurado."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "El bloqueo de la app está configurado."
@@ -1601,6 +1997,12 @@
             "value" : "Aquí están tu diario, tu ciclo y tus preocupaciones."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí están tu diario, tu ciclo y tus preocupaciones."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1620,6 +2022,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí están tus entradas del diario y de la caja de preocupaciones."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí están tus entradas del diario y de la caja de preocupaciones."
@@ -1649,6 +2057,12 @@
             "value" : "No hay un código configurado, así que cualquier persona que use tu iPhone desbloqueado puede abrir esta página. Tus entradas siguen cifradas en este iPhone. Puedes añadir un código en Ajustes."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay un código configurado, así que cualquier persona que use tu iPhone desbloqueado puede abrir esta página. Tus entradas siguen cifradas en este iPhone. Puedes agregar un código en Configuración."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1668,6 +2082,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privado"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privado"
@@ -1697,6 +2117,12 @@
             "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1716,6 +2142,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquear"
@@ -1745,6 +2177,12 @@
             "value" : "Abre tus entradas privadas. No se necesita código."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tus entradas privadas. No se necesita código."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1767,6 +2205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La clave de este iPhone para tus entradas privadas ya no está, así que no se pueden abrir aquí. Al restablecer, Privado se vacía para que puedas volver a usarlo. Eso no recupera esas entradas, pero si la copia de seguridad sellada está activada, después puedes restaurarla desde Privacidad y datos, antes de añadir entradas nuevas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave de este iPhone para tus entradas privadas ya no está, así que no se pueden abrir aquí. Al restablecer, Privado se vacía para que puedas volver a usarlo. Eso no recupera esas entradas, pero si la copia de seguridad sellada está activada, después puedes restaurarla desde Privacidad y datos, antes de agregar entradas nuevas."
           }
         },
         "es-MX" : {
@@ -1817,6 +2261,12 @@
             "value" : "Te queda un intento antes del bloqueo temporal"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te queda un intento antes del bloqueo temporal"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1836,6 +2286,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te quedan %lld intentos antes del bloqueo temporal"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te quedan %lld intentos antes del bloqueo temporal"
@@ -1865,6 +2321,12 @@
             "value" : "Comprobando tu código"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando tu código"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1884,6 +2346,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está en pausa por demasiados intentos. Usa tu código."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ está en pausa por demasiados intentos. Usa tu código."
@@ -1913,6 +2381,12 @@
             "value" : "%@ no te ha reconocido. Prueba con tu código."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no te reconoció. Prueba con tu código."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2411,12 @@
             "value" : "Tu código era correcto, pero los datos sellados ya no se pueden abrir en este dispositivo. Introdúcelo una vez más para confirmar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código era correcto, pero los datos sellados ya no se pueden abrir en este dispositivo. Ingrésalo una vez más para confirmar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1956,6 +2436,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código era correcto, pero la clave de este dispositivo para los datos sellados ya no está. Prueba con %@: todavía puede abrirlos y reparar la clave."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código era correcto, pero la clave de este dispositivo para los datos sellados ya no está. Prueba con %@: todavía puede abrirlos y reparar la clave."
@@ -1985,6 +2471,12 @@
             "value" : "Hay que restablecer el bloqueo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que restablecer el bloqueo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2004,6 +2496,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Hay que restablecer el bloqueo."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Hay que restablecer el bloqueo."
@@ -2033,6 +2531,12 @@
             "value" : "Introduce tu %@ para continuar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa tu %@ para continuar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2052,6 +2556,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueo de Fernlet"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueo de Fernlet"
@@ -2081,6 +2591,12 @@
             "value" : "Tu copia de seguridad sellada se restaurará cuando continúes."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia de seguridad sellada se restaurará cuando continúes."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2100,6 +2616,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone tiene entradas que se cifraron en otro iPhone, o antes de que este iPhone se borrara. La clave que las abría nunca sale del iPhone en el que se creó, así que ya nadie puede abrirlas."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este iPhone tiene entradas que se cifraron en otro iPhone, o antes de que este iPhone se borrara. La clave que las abría nunca sale del iPhone en el que se creó, así que ya nadie puede abrirlas."
@@ -2129,6 +2651,12 @@
             "value" : "Registros del ciclo: %lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros del ciclo: %lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2148,6 +2676,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de intimidad: %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registros de intimidad: %lld"
@@ -2177,6 +2711,12 @@
             "value" : "Entradas del diario: %lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entradas del diario: %lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2196,6 +2736,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras entradas privadas: %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otras entradas privadas: %lld"
@@ -2225,6 +2771,12 @@
             "value" : "Entradas de la caja de preocupaciones: %lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entradas de la caja de preocupaciones: %lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2249,6 +2801,12 @@
             "value" : "Fernlet ha pasado tus notas anteriores del ciclo a tu historial del ciclo. Estas no se pueden abrir en este iPhone, así que se han quedado fuera. Nadie puede abrirlas ahora."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet movió tus notas anteriores del ciclo a tu historial del ciclo. Estas no se pueden abrir en este iPhone, así que se quedaron fuera. Nadie puede abrirlas ahora."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2268,6 +2826,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas anteriores del ciclo: %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notas anteriores del ciclo: %lld"
@@ -2297,6 +2861,12 @@
             "value" : "Eliminarlas"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminarlas"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2316,6 +2886,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas notas anteriores del ciclo no se pueden abrir aquí"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunas notas anteriores del ciclo no se pueden abrir aquí"
@@ -2345,6 +2921,12 @@
             "value" : "Entradas guardadas mientras Privado estaba cerrado"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entradas guardadas mientras Privado estaba cerrado"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2364,6 +2946,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora no"
@@ -2393,6 +2981,12 @@
             "value" : "Eliminarlas y abrir Privado"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminarlas y abrir Privado"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2412,6 +3006,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas entradas no se pueden abrir aquí"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunas entradas no se pueden abrir aquí"
