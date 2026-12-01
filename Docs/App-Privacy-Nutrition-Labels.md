@@ -9,7 +9,11 @@
 > and its scope is widened. The other rows were not re-audited in that pass.* Re-review with legal before
 > submission, and re-review whenever a data type gains a new egress path. *2026-11-19: the location rows
 > were re-reviewed for everything merged since build 460; live planes add Coarse Location (see the last
-> section for the App Store Connect entries).*
+> section for the App Store Connect entries; superseded 2026-12-01: not collected).* *2026-12-01: re-derived from the code at main `f68dd3cc` against the answers of 2026-11-01
+> (`7bb2174f`). Coarse Location (live planes) is **Not collected**, the owner's answer of 2026-12-01 ("answer data
+> not collected"), which replaces the 2026-11-19 entry. Browsing History (reading a shared Instagram or TikTok post,
+> since 2026-11-30, and the recipe and product page imports) is **Not collected** too, the owner's answer the same
+> day ("Yes, same answer"). See the last section.*
 >
 > **Social data does sync to CloudKit.** This header used to say no social/friend type did — false for
 > as long as the roster has lived in the aggregate blob. When iCloud sync is on, the friend roster and
@@ -37,18 +41,20 @@ data with the user's Apple ID, classify those types as **Data Linked to You**, *
 | HealthKit readings (steps, active energy, exercise minutes, sleep incl. stages, resting heart rate, HRV, mindful minutes, workouts imported from Apple Health, the imported age/sex/height/weight; respiratory rate and wrist temperature for the opt-in body-tension estimate) | No | — | No | App Functionality | Read on-device only; stripped at the one sanitize boundary before any synced row or blob (owner decision 2026-09-23). Kept in a device-local residue file that is backup-excluded; the opt-in body-tension history (`StressLocalState.json`) is likewise device-only and backup-excluded (re-flagged after every write). Never in the encrypted sealed backup; never sent to the developer. |
 | User Content — journal entries | Only if user opts into the encrypted sealed backup | Ciphertext only | No | App Functionality | Sealed/encrypted on device; never in plaintext CloudKit sync (only the entry structure/days ride core-data sync). Since P3 (2026-08-11), journal text leaves the device only as client-side AES-256-GCM ciphertext via the opt-in encrypted backup — same classification as the Sensitive-info row. Core memories never carry journal text (owner decision 2026-09-23): an entry leaves only its mood token or, with the on-device AI helper on, a short on-device summary checked to be non-verbatim (next row). Developer cannot read. |
 | User Content — core memories (journal moods; short on-device AI summaries of journal entries; notes the user types) | Only via user's own iCloud (opt-in) | Yes (Apple ID, if sync on) | No | App Functionality | Plain in the user's private CloudKit DB, like the rest of the synced blob; never journal text. An AI summary is refused if it runs past 140 characters, uses diagnostic language, or copies the entry (verbatim, a prefix, or any 5-word run of it) — but a summary still describes what the entry was about. Not received by developer. |
+| User Content — saved recipes (ingredients, steps, notes, the cleaned source link; added 2026-12-01, a gap since before 11-01) | Only via user's own iCloud (opt-in) | Yes (Apple ID, if sync on) | No | App Functionality | Plain in the user's private CloudKit DB (`CD_SavedRecipeRecord`) like the rest of the synced data; a recipe's photo is the Photos row. Falls under Other User Content, which core memories already tick, so no new tick in App Store Connect. Not received by developer. |
 | Sensitive info — period/cycle logs, intimate logs | Only if user opts into encrypted backup | Ciphertext only | No | App Functionality | Since 2026-10-01 every period log (flow, first day, temperature, mucus, ovulation test, symptoms, note) lives in Fernlet's own sealed cycle store, whatever the Health switches say; Apple Health gets a copy only while the user's cycle sharing is on (a HealthKit write on the device, never to the developer). The opt-in Sealed backup v2 for period, journal and intimacy seals client-side (AES-256-GCM) before upload to the user's own private CloudKit DB; Apple sees only ciphertext. Off by default (`StoragePreferences.sealedBackupPeriodEnabled` / `…IntimacyEnabled` default `false`). *(Re-reviewed 2026-10-17: the answer is unchanged; the scope widened from notes to every entry.)* |
 | Sensitive (Tier-2) memories — the behavioral observations the app infers | No | — | No | — | Device-local only since 2026-09-23: never synced, never in the encrypted backup (the "sensitive notes" payload is retired) or a device backup (backup-excluded, complete file protection); a copy an earlier build uploaded is deleted by the app's launch pass. Re-derived from the day history on a new device. |
 | Photos | Only if user opts into the encrypted photo backup | Ciphertext only (Apple ID, if that backup is on) | No | App Functionality | Encrypted in app container; by default only in the standard device backup. The opt-in "Sealed backup for your photos" (own meal/recipe/progress photos ONLY — never friends' shared photos) uploads client-side AES-256-GCM ciphertext to the user's own private CloudKit DB. Off by default; never received by the developer; user-initiated Save-to-Photos export only. Apple's on-device Vision reads barcodes, nutrition labels and (AI on, on request) the food in a photo taken to log food; nothing leaves the device. |
 | Contacts — the in-app friends list (social graph) and in-person session log | Only via user's own iCloud (opt-in sync) | Yes (Apple ID, if sync on) | No | App Functionality | The roster (`trustedProximityPeers`: display names, key fingerprints, signing and key-agreement public keys, first-accepted / last-seen times, revoked / blocked / reported state and the report reason) and the in-person session log (`trainerAuditEvents`, ≤ 500 events: time, event kind, peer fingerprint and display name, item TYPE — never item content) ride the aggregate blob to the user's private CloudKit DB when sync is on, unencrypted beyond Apple's own protection — owner decision 2026-09-23 that this is acceptable. The blob's `connectionSessionLogs` diagnostic history can also hold entries written by older builds; the current build records none (no session is wired to the Connection log). Not received by developer. Confirm with legal whether Contacts is the right category for an in-app social graph. |
 | User Content — sealed away-hearts ("Deliver hearts later", opt-in) | In the developer's CloudKit **public** database, sealed, only while the setting is on | Contents: no. Records carry Apple's per-container pseudonymous `creatorUserRecordID` | No | App Functionality | One sealed (ChaChaPoly) heart per record under a rotating pseudonymous day tag; unreadable to the developer; deleted on pickup or by the sending device (only the creator can delete; no server-side expiry). The developer's CloudKit dashboard can see one anonymous account's send-activity timeline (records per day, distinct tags per day). Disclosed in Privacy Policy §6/§12. Confirm with legal whether this is "collected": if it is, the candidate answers are Other User Content (and possibly Identifiers → User ID, for the creator ID) → Not Linked to You → App Functionality. |
 | User Content — recipes and planned workouts sent as Messages cards | No | — | No | — | Leaves the device only when the user sends a card, to recipients the user picks, through Apple's Messages service; the developer never receives or can access it. The App Group catalog the extension reads stays on the device, and the Messages extension keeps nothing of its own (its only writes are the review-inbox records of cards received, which the app consumes, expires after seven days, and wipes). |
-| Search History — typed product searches (DuckDuckGo) and barcode lookups (Open Food Facts) | Not collected by the developer; sent to a third-party lookup service only when the user taps to look something up, behind the Web-nutrition-lookup consent (off by default; AI helper on) | No (no account, email or device identifier is sent; the service sees an IP address) | No | App Functionality | The request carries only the typed query or the barcode digits plus standard HTTP metadata (OFF also gets the app's name/version User-Agent); the developer never receives it, and neither service is a partner or receives data for advertising. Confirm with legal whether Apple's "collected" definition reaches a third-party lookup the user initiates; if it does, declare **Search History → Not Linked to You → App Functionality**. The saved product itself is covered by the Health & Fitness row (user's own foods, iCloud sync if on). |
+| Search History — typed product searches (DuckDuckGo) and barcode lookups (Open Food Facts) | Not collected by the developer; sent to a third-party lookup service only when the user taps to look something up, behind the Web-nutrition-lookup consent (off by default; AI helper on) | No (no account, email or device identifier is sent; the service sees an IP address) | No | App Functionality | The request carries only the typed query or the barcode digits plus standard HTTP metadata (OFF also gets the app's name/version User-Agent); the developer never receives it, and neither service is a partner or receives data for advertising. Confirm with legal whether Apple's "collected" definition reaches a third-party lookup the user initiates; if it does, declare **Search History → Not Linked to You → App Functionality**. The saved product itself is covered by the Health & Fitness row (user's own foods, iCloud sync if on). Since 2026-11-27 "Find the menu" on a restaurant arrival offer opens Log meal worded "from <the restaurant's name>"; that text goes to DuckDuckGo only if the person logs it and the web lookup is allowed, like any typed query (the same as for a favourite place to eat). No location is sent. |
+| Browsing History — reading a post shared from Instagram or TikTok (since 2026-11-30), and the web pages a person pastes or shares to import a recipe or a product | **No** (owner, 2026-12-01: "Yes, same answer" as live planes, Data Not Collected) | — | No | — | `RecipePostClient` asks the site for the post, once (caption; then, only if needed, the creator's website named in the caption, the slide pictures, or a TikTok video's spoken-words file), with no cookies, login or referrer, `Accept-Language: en` and the Safari User-Agent; at most 40 posts a day per site, an hour's rest after any refusal. The recipe and product page imports fetch the address the person chose. What leaves: the address of a public post or page and the IP address, never anything the person wrote or anything from Fernlet's data; the pictures are read on the phone and discarded. Apple's "collect" covers the developer and its "third-party partners", which Apple defines as vendors **whose code is added to the app**. Instagram, TikTok and the page's own site are outside services the app asks, not code in the app, and the developer receives nothing, so the answer is **Data Not Collected** (the same reading the owner gave live planes; Apple also exempts "enabling the user to navigate the open web"). Disclosed in Privacy Policy §7; egress rows in `No-Tracking-Wall.md` §3 (`www.instagram.com`) and §4b. |
 | Identifiers — public key | Peer-to-peer only | Yes (device identity) | No | App Functionality | Ed25519 public key exchanged in person with friends; no server. A friend's key also rides the roster in the Contacts row. |
-| Coarse location — live planes ("Live planes nearby", opt-in, since 2026-11-19) | Sent to a third party, adsb.lol, only while the switch is on and Home's map is in front. Declare it as collected | No | No | App Functionality | Off by default (Settings → Home map, and offered once in onboarding). Each request to `api.adsb.lol` carries the centre of the 0.5° grid cell (about 55 km) under the middle of the visible map, a fixed radius, and `User-Agent: Fernlet/<version>`; adsb.lol also sees the IP address and keeps temporary logs under its own policy. No account, key or identifier. At most one request every 30 seconds and 400 a day. The developer never receives it. Because adsb.lol's logs outlive the request, this meets Apple's "collect" definition for a third party: **Location → Coarse Location → App Functionality → Not Linked to You → not used for tracking.** Disclosed in Privacy Policy §6; egress row in `No-Tracking-Wall.md`. |
-| Location — everything else (the map, uncovered and driven-past ground, walks, rides, places, airports and flights, weather prompts, activity tagging) | No | — | No | App Functionality | Kept on the device only, encrypted in the map's own folder, never synced or sent to the developer (the passport's opt-in sealed backup is ciphertext in the user's own iCloud). Apple services receive a location to answer a request and are not "collection" by the developer: WeatherKit (weather prompts), Apple Maps tiles for the area on screen, and Apple Maps place lookups while Fernlet is open and when a drive ends (since 2026-11-15). Not tracked over time by anyone but the device. |
+| Coarse location — live planes ("Live planes nearby", opt-in, since 2026-11-19) | **No** (owner, 2026-12-01: "answer data not collected"). Sent to adsb.lol, an outside API, only while the switch is on and Home's map is in front | No | No | App Functionality | Off by default (`WorldMapPreferences.showsLivePlanes`; turned on only by a tap in Settings → Home map or onboarding). Each request to `api.adsb.lol` (`LiveAircraftClient.pointRequest`) carries the centre of the 0.5° grid cell under the middle of the visible map (two decimal places, so Coarse by Apple's three-decimal line), a fixed 50 NM radius and `User-Agent: Fernlet/<version>`; adsb.lol also sees the IP address and keeps temporary logs under its own policy. No account, key or identifier. At most one request every 30 seconds and 400 a day. The developer never receives it. Apple's "collect" covers the developer and its "third-party partners", which Apple defines as analytics tools, advertising networks, third-party SDKs or other external vendors **whose code is added to the app**. adsb.lol is an outside API the app calls; none of its code is in Fernlet, and the developer never receives the data. So the owner's answer is **Data Not Collected** for live planes, replacing the conservative 2026-11-19 entry (Coarse Location, Not linked). Disclosed in Privacy Policy §6; egress row in `No-Tracking-Wall.md`. |
+| Location — everything else (the map, uncovered and driven-past ground, walks, rides, places, airports and flights, weather prompts, activity tagging) | No | — | No | App Functionality | Kept on the device only, encrypted in the map's own folder, never synced or sent to the developer (the passport's opt-in sealed backup is ciphertext in the user's own iCloud). Apple services receive a location to answer a request, and Apple's guidance says "You are not responsible for disclosing data collected by Apple": WeatherKit (reduced-accuracy location, weather prompts, off by default), Apple Maps tiles for the area on screen, the stop lookup while the map is open, the drive-end lookup for hotels, restaurants and gyms (since 2026-11-15/27; it can run in the background while background mapping traces a drive), the stations at the ends of a tapped subway hop (since 2026-11-20), and the map widget's picture. Not tracked over time by anyone but the device. |
 | Location and Photos — road trips (since 2026-11-10) | No | — | No | — | A road trip the person starts or joins shares the road driven together and the trip's photos with the friends on it, phone to phone over the in-person connection, each getting only the stretch they were there for. Nothing goes to the developer or to any server, so it is sharing between users' devices, not collection by the developer, and adds nothing to the label. Disclosed in Privacy Policy §6. |
-| Contact info / Browsing / Purchases / Financial / etc. | No | — | — | — | Not collected. |
+| Contact Info / Financial Info / Purchases / Usage Data / Diagnostics / Identifiers → Device ID / User Content → Emails or Text Messages, Audio, Gameplay, Customer Support / Other Data | No | — | — | — | Not collected. Usage counters (the post-reading tally, the live-planes daily count, the weather budget) stay on the device. |
 
 ## Required-reason API declarations (`PrivacyInfo.xcprivacy`)
 
@@ -145,20 +151,18 @@ Reviewed 2026-11-19 against everything merged since build 460 (`0e8037ff`). One 
 rest is recorded so the next review does not have to re-derive it. Nothing here updates App Store
 Connect: the owner enters it under **App Privacy → Edit** (Data Types).
 
-**Add: Coarse Location (live planes).**
+**Coarse Location (live planes): do not tick it. If it was entered after 2026-11-19, untick it.** *(Superseded
+2026-12-01: the owner answered "data not collected".)*
 
-1. Data collection: **Yes, we collect data from this app** (if it is not already ticked for the rows
-   above).
-2. Data types → **Location** → tick **Coarse Location**. Leave **Precise Location** unticked.
-3. Coarse Location → purposes: tick **App Functionality** only.
-4. "Is the coarse location collected from this app linked to the user's identity?" → **No, it is
-   not linked to the user.**
-5. "Do you or your third-party partners use coarse location for tracking purposes?" → **No.**
-6. Publish. The label then shows Coarse Location under **Data Not Linked to You**.
+1. Data types → **Location**: leave **Coarse Location** and **Precise Location** unticked. If Coarse Location is
+   ticked, untick it and confirm.
+2. Publish.
 
-Why: with the off-by-default **Live planes nearby** switch on, a 55 km grid cell under the map's
-centre goes to adsb.lol, a third party that keeps temporary logs. Everything else about location
-stays on the device.
+Why: with the off-by-default **Live planes nearby** switch on, a 55 km grid cell under the map's centre goes to
+adsb.lol. adsb.lol is an outside API, not code in the app, so it is not a "third-party partner" by Apple's
+definition and the developer never receives the data. The 2026-11-19 version of this step ticked Coarse Location
+under a conservative rule (a third party that keeps logs counts); the owner replaced that on 2026-12-01.
+Everything else about location stays on the device.
 
 **Checked since build 460, no label change:**
 
@@ -181,6 +185,44 @@ stays on the device.
   Sensitive-info row. Confirm with legal whether it adds Location under "Data Linked to You", as
   the other sealed-backup rows may.
 - **Travel-day city in memory:** device only, on-device AI only.
-- `PrivacyInfo.xcprivacy`: unchanged since build 460 in all four bundles. `NSPrivacyCollectedDataTypes`
-  is still empty; ask legal whether live planes' Coarse Location should also be listed there
-  (changing the manifest is a code change and is not part of this note).
+- `PrivacyInfo.xcprivacy`: unchanged since build 460 except the share extension, which declares
+  `NSPrivacyAccessedAPICategoryFileTimestamp` **C617.1** since 2026-11-30. `NSPrivacyCollectedDataTypes` is still empty
+  in all four, which matches: neither live planes' location nor the post and page fetches are declared as
+  collected (owner, 2026-12-01), so there is nothing to list there (changing the manifest is a code change and is not part of this note).
+
+## Owner action — App Store Connect entries for the build after #255 (2026-12-01)
+
+Re-derived 2026-12-01 from main `f68dd3cc` against the answers of 2026-11-01 (`7bb2174f`). Nothing here updates
+App Store Connect: the owner enters it under **App Privacy → Edit** (Data Types).
+
+**Changed from 2026-11-19: Coarse Location is not collected** (owner, 2026-12-01, "answer data not collected"). Do
+not tick Location → Coarse Location; if it was entered after 2026-11-19, untick it and publish. adsb.lol is an outside
+API, not code in the app, so it is not a "third-party partner" by Apple's definition.
+
+**Browsing History (shared posts and page imports): do not tick it.** (Owner, 2026-12-01: "Yes, same answer" as live
+planes.) Leave Data types → **Browsing History** unticked; if it was ever ticked, untick it and publish.
+
+Why: since 2026-11-30, when the person shares an Instagram or TikTok post that carried no recipe, Fernlet asks that
+site for the post, and the site learns from the IP address that this post was opened. The recipe and product page
+imports have done the same for a page the person chose since before this note. Those sites are outside services, not
+code in the app, so they are not "third-party partners" by Apple's definition, and the developer receives nothing.
+
+**Checked since 2026-11-01, no label change:** the arrival offers and subway-hop stations (Apple Maps; Apple's data);
+the share extension (no HTTP client; it reads the page Safari already loaded and leaves it in the App Group inbox);
+Messages file attachments (same Messages route); alcohol in meals and recipes (Health & Fitness, same sync); the
+social-ledger records (the same synced roster and log); `CD_MemoryRecord`, `RecoveryEscrowRecord` and the passport
+sealed backup (cleared on 2026-11-19).
+
+**Decisions and what is still open (2026-12-01):**
+
+- **Decided 2026-12-01 (owner):** live planes and the post and page fetches are all **Data Not Collected**. The
+  reading: only the developer and partners whose code is in the app count, and an outside service the app asks is
+  not one. The conservative 2026-11-19 rule (a third party that keeps logs counts) no longer applies to any row.
+- **Policy wording, not the label: short share links.** A TikTok or Instagram short link (`vm.tiktok.com/…`,
+  `tiktok.com/t/…`, `instagram.com/share/…`) cannot be cleaned, and its token can tell the site which account made
+  the share, usually the person. The label is unaffected (not collected), but the policy's "nothing that identifies
+  you" (§7) may overstate the case for short links. The owner's call.
+- **Does the IP address alone make Coarse Location** for the post sites, DuckDuckGo or Open Food Facts? This doc has
+  never treated it as one.
+- `NSPrivacyCollectedDataTypes` stays empty in all four manifests: nothing is declared as collected by the developer
+  or a partner whose code is in the app.

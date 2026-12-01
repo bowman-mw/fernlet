@@ -119,7 +119,7 @@
 //     The fallback workouts' NAMES are not: they are stored `Workout.name`s, frozen as
 //     `WorkoutFallbackName` (FernletDomainModel) and drawn through `Workout.displayedName`
 //     (``frozenFallbackWorkoutNames()``). `MealParser`'s "Meal" default name and its
-//     "Estimated locally…" note are stored meal text drawn verbatim by the food log, so they stay
+//     rough-estimate note ("A rough estimate from what you typed. …") are stored meal text drawn verbatim by the food log, so they stay
 //     English until the food side gives them a draw-time mapping. The derived-signal and readiness
 //     phrasing once listed here lives in `LocalPersistence`'s `DerivedSignalFactory`, not in this
 //     module: several of those strings are ALSO logic tokens that six call sites compare with `==`
@@ -1585,8 +1585,17 @@ struct LocalizationBoundaryTests {
             "Corrected manually after quick logging.", "Seeded demo meal.", "Logged from saved product.",
             "Selected from the food catalog.", "Logged from a barcode scan.", "Logged from a nutrition label scan.",
             "Added from a gentle nutrient nudge.", "Logged from URL recipe.", "Logged from URL recipe. Macros not available.",
-            "Estimated locally from the description. Add API lookup later for branded meals.",
+            "A rough estimate from what you typed. Check the amounts if it looks off.",
         ], "a stored meal note changed spelling: the rows already holding the old one no longer draw localized")
+        // A note Fernlet stopped writing stays frozen and draws its replacement's line, so old rows still localize.
+        let retired = StoredFoodNote.retiredMealNoteReplacements
+        #expect(retired.map(\.frozen) == ["Estimated locally from the description. Add API lookup later for branded meals."],
+                "a retired meal note was dropped: rows already holding it would draw the developer wording as stored")
+        for (frozen, replacement) in retired {
+            #expect(StoredFoodNote.frozenMealNotes.contains(replacement), "\(frozen) is replaced by a note Fernlet does not write")
+            #expect(StoredFoodNote.displayKey(forStoredNote: frozen) == StoredFoodNote.displayKey(forStoredNote: replacement))
+            #expect(StoredFoodNote.displayedMealNote(frozen) == StoredFoodNote.displayedMealNote(replacement))
+        }
         #expect(StoredFoodNote.frozenRecipeNotes == ["Created from meal logging."])
         #expect(StoredFoodNote.seededDemoMeal == "Seeded demo meal.", "MealRow matches the demo seed's note by this")
         #expect(StoredFoodNote.matchedFromFoodSelectionPrefix == "Matched locally from food selection: ",
@@ -1625,7 +1634,7 @@ struct LocalizationBoundaryTests {
         ("FernletKit/Sources/StoreCore/SavedRecipeService.swift",
          "\"Logged from URL recipe.\" : \"Logged from URL recipe. Macros not available.\"", 1),
         ("FernletKit/Sources/FernletScoring/Scoring.swift",
-         "note: \"Estimated locally from the description. Add API lookup later for branded meals.\"", 1),
+         "note: \"A rough estimate from what you typed. Check the amounts if it looks off.\"", 1),
     ]
 
     /// A stored food note draws localized and saves back untouched; anything else draws as stored.

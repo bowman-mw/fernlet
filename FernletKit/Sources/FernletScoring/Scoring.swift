@@ -563,7 +563,7 @@ public enum MealParser {
             macros: macros,
             quality: macros.protein >= Macros.goodProteinThreshold ? .good : .ok,
             confidence: MealConfidence.estimated.token,
-            note: "Estimated locally from the description. Add API lookup later for branded meals.",
+            note: "A rough estimate from what you typed. Check the amounts if it looks off.",
             source: MealLogSource.manual
         )
     }

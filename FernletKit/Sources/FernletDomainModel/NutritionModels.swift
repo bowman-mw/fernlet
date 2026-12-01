@@ -396,7 +396,7 @@ public nonisolated struct Meal: Identifiable, Codable, Equatable {
     /// sheet's explicit choice, or the same time-of-day classification a typed log's "Auto" rule
     /// produces) files it in the right slot instead of inheriting the source meal's — repeating a
     /// yogurt bowl at 7:35 PM filed it under Breakfast. The source `note` is dropped for the same
-    /// reason: it described THAT logging ("Estimated locally from the description.", a seeded demo
+    /// reason: it described THAT logging ("A rough estimate from what you typed. …", a seeded demo
     /// note) and attributing it to a meal the user never wrote is a small lie. `confidence` becomes
     /// ``MealConfidence/repeated`` — this row is as trustworthy as the one it copies, and says how
     /// it got here.
