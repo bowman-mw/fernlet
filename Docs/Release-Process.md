@@ -105,7 +105,9 @@ they can fully account for.
 1. Push the tag: `git push origin v1.0.0`.
 2. Create a GitHub Release on the tag and attach `SHA256SUMS-<version>.txt`.
 3. Release notes must call out any change to: the egress allowlist, the privacy policy, key
-   custody, or an at-rest format — these are the changes users are being asked to trust.
+   custody, or an at-rest format — these are the changes users are being asked to trust. They are
+   collected as they land in [`Release-Notes.md`](Release-Notes.md), under "Next release"; copy that
+   section into the GitHub Release and start a new one.
 4. Submit to App Store Connect from the same archive the checksums describe.
 
 ## 5. The two one-time publish steps — DONE 2026-08-19/20

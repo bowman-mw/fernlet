@@ -185,6 +185,30 @@ left out of its name.
 - ``SharedPageRecipe``
 - ``SharedPageLabel``
 
+### A shared Instagram or TikTok post
+
+When the person shares a post from Instagram or TikTok into Fernlet, the app asks that site for the
+post once and reads it in tiers (owner picks 2026-11-30; `Docs/No-Tracking-Wall.md` §4b). The request
+is the app's (`App/Fernlet/RecipePostClient.swift`, one of the pinned HTTP-client files); this module
+holds the parts that make no request. ``RecipePostLink`` says which site a shared link belongs to and
+gives the address to ask for, with every share parameter cut (`igsh`, `utm_…`, `_r`, `_t`), an
+Instagram post's code, and which addresses mean the site turned the request away.
+``RecipePostPage`` reads the pages the two sites answer with into a ``RecipePostContent``: the
+caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop layout), a
+carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
+file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
+third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
+phone layout's), finds a caption's link to the creator's own website, and takes the words out of a
+WEBVTT spoken-words file. Comments are never read (neither page carries any) and the video is never
+fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
+text and shared pictures do.
+
+- ``RecipePostSite``
+- ``RecipePostLink``
+- ``RecipePostPage``
+- ``RecipePostContent``
+- ``RecipePostCaption``
+
 ### A recipe in several pictures, as linked recipes
 
 A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the

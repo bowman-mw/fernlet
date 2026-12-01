@@ -98,7 +98,7 @@ public nonisolated enum RecipeComponentWire {
     /// therefore one the reader removes losslessly.
     public static func labelled(_ step: RecipeStep, partName: String) -> RecipeStep {
         let text = partName + labelSeparator + step.text
-        let candidate = RecipeStep(id: step.id, text: text, durationSeconds: step.durationSeconds)
+        let candidate = step.withText(text)
         guard text.count <= SharedRecipeLimits.maxStepTextCharacters,
               unlabelled(candidate, partName: partName).text == step.text else { return step }
         return candidate
@@ -112,8 +112,7 @@ public nonisolated enum RecipeComponentWire {
     public static func unlabelled(_ step: RecipeStep, partName: String) -> RecipeStep {
         let prefix = partName + labelSeparator
         guard step.text.hasPrefix(prefix) else { return step }
-        return RecipeStep(id: step.id, text: String(step.text.dropFirst(prefix.count)),
-                          durationSeconds: step.durationSeconds)
+        return step.withText(String(step.text.dropFirst(prefix.count)))
     }
 }
 
@@ -270,8 +269,7 @@ public nonisolated enum RecipeComponentImport {
             let end = cursor + slice.ingredients.count
             let partIngredientIDs = Array(ingredientIDs[cursor..<end])
             cursor = end
-            let partSteps = (RecipeStepSanitizer.sanitized(slice.steps) ?? [])
-                .map { RecipeStep(text: $0.text, durationSeconds: $0.durationSeconds) }
+            let partSteps = (RecipeStepSanitizer.sanitized(slice.steps) ?? []).map(Self.withFreshID)
             steps += partSteps
             guard !partIngredientIDs.isEmpty || !partSteps.isEmpty else { continue }
             components.append(RecipeComponent(
@@ -282,5 +280,12 @@ public nonisolated enum RecipeComponentImport {
         }
         return Layout(steps: steps.isEmpty ? nil : steps,
                       components: components.count >= RecipeComponentLimits.minComponents ? components : nil)
+    }
+
+    /// `step` under a new id, every tag it carries (timer, method, heat) kept.
+    private static func withFreshID(_ step: RecipeStep) -> RecipeStep {
+        var fresh = step
+        fresh.id = UUID()
+        return fresh
     }
 }

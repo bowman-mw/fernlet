@@ -85,10 +85,12 @@ public nonisolated enum RecipeFoodSync {
     }
 
     /// The step label a deleted recipe's steps carry once copied into a recipe that used it:
-    /// "Dragonfruit sauce: Blend the fruit". The recipe's name is user content, never localized.
+    /// "Dragonfruit sauce: Blend the fruit". The recipe's name is user content, never localized. The
+    /// copy gets an id of its own and keeps every tag the step carries (timer, method, heat).
     public static func copiedStep(_ step: RecipeStep, from recipeName: String) -> RecipeStep {
-        RecipeStep(text: String("\(recipeName): \(step.text)".prefix(SharedRecipeLimits.maxStepTextCharacters)),
-                   durationSeconds: step.durationSeconds)
+        var copied = step.withText(String("\(recipeName): \(step.text)".prefix(SharedRecipeLimits.maxStepTextCharacters)))
+        copied.id = UUID()
+        return copied
     }
 
     /// `parent` after the recipe `deleted` it uses is removed: the deleted recipe's steps, and those

@@ -196,6 +196,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.companionFeelings.appetiteCues": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         // G8 (2026-11-15): the gentle reminders' calm finish dates and card schedule.
         "fernlet.ambientReminders.calmFinishes": .cleared(token: "AmbientReminderMemory.clearAll"),
+        // Instagram / TikTok post reading (2026-11-30): per site, the day's count of posts asked for and the end of
+        // a rest after a refusal. Nothing about which posts.
+        "fernlet.recipePosts.tally": .cleared(token: "RecipePostTally.clearAll"),
         "fernlet.ambientReminders.schedule": .cleared(token: "AmbientReminderMemory.clearAll"),
         // P3-B (2026-11-27): when a quiet-place card last named a restaurant, gym or name-only place (a date only).
         "fernlet.ambientReminders.indoorPlaceShown": .cleared(token: "AmbientReminderMemory.clearAll"),
@@ -365,6 +368,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         // Recipes as building blocks (pick P07a): the recipe book's pending "parts are now their own
         // recipes" note. The recipes it describes go with the wipe, so the note does too.
         "recipeBook.partsMigratedNotePending": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        // Step tags (2026-11-30): the one-time "saved recipes' steps were read" latch. The recipes it
+        // read go with the wipe, so the latch does too (Delete everything "really means everything").
+        "recipeBook.stepTagsRead.v1": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
         // ── Survives by design ───────────────────────────────────────────────────────────────────
         "com.fernlet.launch.priorUseRecorded": .kept(
