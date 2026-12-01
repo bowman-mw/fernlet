@@ -210,6 +210,9 @@ code that works with the model off; the app owns Vision, the parts screen and sa
    ingredients' food words, plurals folded. "90 ml dill oil" links to "Herb oil" when that part
    uses dill (shared head noun plus one of its ingredients); "prepared buttermilk sauce" links to a
    part whose title ends in "buttermilk" (a word that points back plus the title's head noun). A
+   short fixed table reads short forms and spelling variants as one word ("garlic mayo" names
+   "Roast garlic mayonnaise"), and an amount worded as a batch ("1 batch pizza dough") is a cue
+   with which a shared generic head noun is enough, unsure. Without that cue a
    generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
    own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
    are still proposed for the person to confirm.
