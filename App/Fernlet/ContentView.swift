@@ -123,6 +123,9 @@ struct ContentView: View {
     @State private var messagesRecipeImport: FernletMessagesInboxRecord?
     @State private var messagesWorkoutPlanImport: FernletMessagesWorkoutInboxRecord?
     @State private var messagesRecipeImportError: String?
+    /// True while the open Messages review came from a `.fernletrecipe` / `.fernletplan` file
+    /// (``ExchangeFileOpenRequest``): its record is in memory, not in the App Group inbox.
+    @State private var messagesImportIsOpenedFile = false
     /// Something shared to Fernlet from the share sheet, open in its recipe review (owner picks
     /// 2026-11-30). The review ends when the sheet closes, saved or not.
     @State private var sharedRecipeReview: SharedRecipeInboxRecord?
@@ -327,7 +330,7 @@ struct ContentView: View {
                     .fernletSheetChrome(anchor: "sheet.mealCorrection", detents: [.large])
             }
             .sheet(item: $messagesRecipeImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
-                MessagesRecipeImportReviewSheet(record: record, inbox: messagesRecipeInbox) {
+                MessagesRecipeImportReviewSheet(record: record, inbox: messagesImportGateway) {
                     messagesRecipeImport = nil
                 }
                 .fernletSheetChrome(anchor: "sheet.messagesRecipeImport", detents: [.medium, .large])
@@ -336,7 +339,7 @@ struct ContentView: View {
                 $sharedRecipeReview, store: store, onMealsLogged: mealLogReporter,
                 onRequest: presentWaitingSharedRecipe, onDismiss: handleSharedRecipeReviewDismiss)
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
-                MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesRecipeInbox) {
+                MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesImportGateway) {
                     messagesWorkoutPlanImport = nil
                 }
                 .fernletSheetChrome(anchor: "sheet.messagesWorkoutPlanImport", detents: [.medium, .large])
@@ -367,6 +370,12 @@ struct ContentView: View {
             get: { store.presenceEnablePromptRequested },
             set: { if !$0 { store.presenceEnablePromptRequested = false } }
         )
+    }
+
+    /// The inbox gateway the open Messages review clears on save: the App Group inbox for a card, and
+    /// nothing for a review opened from a file.
+    private var messagesImportGateway: FernletMessagesRecipeInboxCoordinator {
+        messagesImportIsOpenedFile ? .openedFile : messagesRecipeInbox
     }
 
     private var messagesRecipeImportErrorBinding: Binding<Bool> {
@@ -811,8 +820,13 @@ struct ContentView: View {
     /// Resolves an opaque containing-app deep link after the launch shell and any existing sheet
     /// have yielded. The URL holds only an ID; the validated packet remains in the App Group inbox.
     private func consumePendingMessagesRecipeImport() {
-        guard launcher.isDone, !rootSheetIsCoveringTabs,
-              let target = FernletMessagesRecipeImportRequest.consume() else { return }
+        guard launcher.isDone, !rootSheetIsCoveringTabs else { return }
+        if let opened = ExchangeFileOpenRequest.consume() {
+            presentOpenedExchangeFile(opened)
+            return
+        }
+        guard let target = FernletMessagesRecipeImportRequest.consume() else { return }
+        messagesImportIsOpenedFile = false
         do {
             switch target.destination {
             case .recipe:
@@ -836,6 +850,24 @@ struct ContentView: View {
             messagesRecipeImportError = String(localized: "messagesImport.error.unreadable",
                                                defaultValue: "Fernlet couldn't read this review. Unlock your iPhone and try again.",
                                                comment: "Alert body when a recipe or workout-plan card from Messages can't be read, usually because the iPhone is locked. 'Fernlet' is the app's name.")
+        }
+    }
+
+    /// Opens the Messages review sheets for a `.fernletrecipe` / `.fernletplan` someone opened in
+    /// Fernlet (2026-11-30): the item a card was too long for, or the same file from Files. The record
+    /// is the file's, held in memory; a file that fails a check gets the alert, never an empty sheet.
+    private func presentOpenedExchangeFile(_ opened: FernletExchangeFileItem) {
+        switch opened {
+        case .recipe(let record):
+            messagesImportIsOpenedFile = true
+            messagesRecipeImport = record
+        case .workoutPlan(let record):
+            messagesImportIsOpenedFile = true
+            messagesWorkoutPlanImport = record
+        case .invalid:
+            messagesRecipeImportError = String(localized: "exchangeFile.error.invalid",
+                                               defaultValue: "This Fernlet item can't be opened.",
+                                               comment: "Alert body after opening a Fernlet recipe or workout file (from Messages, Files or AirDrop) that is damaged, too large, or made by a newer Fernlet. Same wording as the iMessage app's line for a card that can't be opened.")
         }
     }
 

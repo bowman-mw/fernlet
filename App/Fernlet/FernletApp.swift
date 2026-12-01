@@ -433,9 +433,11 @@ struct FernletApp: App {
                 await loader.startIfNeeded(healthKitService: healthKitService)
             }
             .onOpenURL { url in
-                // A widget tap lands on Home or Water; a share opens its recipe review; anything else is a
+                // A widget tap lands on Home or Water; a share opens its recipe review; a `.fernletrecipe` /
+                // `.fernletplan` opens the Messages review sheets from its file; anything else is a
                 // Messages card.
                 if FernletWidgetLinkRouter.open(url) { return }
+                if ExchangeFileOpenRequest.request(from: url) { return }
                 // The share extension's link: something shared to Fernlet is waiting for its review.
                 if SharedRecipeReviewRequest.request(from: url) { return }
                 _ = FernletMessagesRecipeImportRequest.request(from: url)

@@ -11,11 +11,16 @@ import Foundation
 /// - `webImported`: a recipe saved from a web page. Its card would carry no ingredients — the pinned
 ///   defect `FernletExchangeTests.webImportedRecipesShareWithNoIngredientsAPinnedDefect`, which is
 ///   the owner's call — so this new entry point does not widen it; the row points to text instead.
-/// - `tooLarge`: past what a card can carry (`ExchangeLimits`: the 5,000-character URL, the
-///   compressed frame, the packet), or a name over the card's 120-character title limit.
+/// - `file` carries a packet too long for a card (`ExchangeLimits`: the 5,000-character URL, the
+///   compressed frame, the 12 KiB card packet) or whose name is over the card's 120-character title
+///   limit. It goes into the Messages draft as a `.fernletrecipe` attachment instead
+///   (`ExchangeMessageFile`, the owner's 2026-11-30 call), which Fernlet on the recipient's iPhone
+///   opens into the same review a card does.
+/// - `tooLarge`: past even the recipe FILE bound (64 KiB), so the packet itself was refused.
 /// - `unavailable`: any other refusal from the packet's validation. Logged, never silent.
 enum RecipeMessagesCardOffer: Equatable {
     case ready(RecipeExchangePacket)
+    case file(RecipeExchangePacket)
     case webImported
     case tooLarge
     case unavailable
@@ -65,13 +70,32 @@ extension FernletStore {
             shared.notes = ""
             shared.steps = nil
         }
+        let packet: RecipeExchangePacket
         do {
-            let packet = try RecipeExchangePacket(recipe: shared, foodItems: foodItems, includesNotes: includesNotes)
+            packet = try RecipeExchangePacket(recipe: shared, foodItems: foodItems, includesNotes: includesNotes)
+        } catch ExchangePacketError.tooLarge {
+            return .tooLarge
+        } catch {
+            FernletAuditLog.log("recipeShare.messagesCard.unavailable", context: ["error": String(describing: error)])
+            return .unavailable
+        }
+        return cardOrFileOffer(for: packet)
+    }
+
+    /// `.ready` when `packet` fits a card, `.file` when it is too long for one (or its name too long
+    /// for the card's title) but its `.fernletrecipe` builds, and `.unavailable` otherwise.
+    private static func cardOrFileOffer(for packet: RecipeExchangePacket) -> RecipeMessagesCardOffer {
+        do {
             _ = try ExchangeMessageEnvelope(recipe: packet).messageURL()
             return .ready(packet)
         } catch ExchangePacketError.tooLarge, ExchangePacketError.invalidMessageURL,
                 ExchangePacketError.invalidCardMetadata {
-            return .tooLarge
+            do {
+                _ = try ExchangeMessageFile(recipe: packet)
+                return .file(packet)
+            } catch {
+                return .tooLarge
+            }
         } catch {
             FernletAuditLog.log("recipeShare.messagesCard.unavailable", context: ["error": String(describing: error)])
             return .unavailable

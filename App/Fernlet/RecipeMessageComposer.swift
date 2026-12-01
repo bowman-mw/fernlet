@@ -1,3 +1,5 @@
+import FernletExchange
+import FernletFoundation
 import MessageUI
 import Messages
 import SwiftUI
@@ -25,9 +27,19 @@ nonisolated enum RecipeMessagesSendOutcome: Equatable {
     }
 }
 
+/// What a "Send in Messages" draft holds: the Fernlet recipe card, or — for a recipe too long for a
+/// card (2026-11-30) — its `.fernletrecipe` file as an attachment.
+enum RecipeMessageDraftContent {
+    /// The card, from `FernletMessagesCard.recipeMessage(for:)`.
+    case card(MSMessage)
+    /// The exchange file Fernlet on the recipient's iPhone opens into the same review.
+    case file(ExchangeMessageFile)
+}
+
 /// The Messages draft behind the recipe Share screen's "Send in Messages": an
-/// `MFMessageComposeViewController` holding the Fernlet recipe card and nothing else — no body, no
-/// recipients. The person picks who it goes to and presses Messages' own Send.
+/// `MFMessageComposeViewController` holding the Fernlet recipe card, or the recipe's `.fernletrecipe`
+/// attachment when it is too long for a card, and nothing else — no body, no recipients. The person
+/// picks who it goes to and presses Messages' own Send. ``canSendFile`` gates the attachment.
 ///
 /// The card is `FernletMessagesCard.recipeMessage(for:)`, the same builder the iMessage app inserts
 /// with, so both cards are the same bytes. Messages attributes a card composed here to Fernlet's own
@@ -42,14 +54,20 @@ nonisolated enum RecipeMessagesSendOutcome: Equatable {
 /// Present it with `.sheet(item:)`; ``onFinish`` runs once, on the main actor, with the outcome, and
 /// the caller dismisses the sheet.
 struct RecipeMessageComposer: UIViewControllerRepresentable {
-    /// The card to send.
-    let message: MSMessage
+    /// The card or file to send.
+    let content: RecipeMessageDraftContent
     /// Runs when the person sends or cancels, or Messages fails.
     let onFinish: (RecipeMessagesSendOutcome) -> Void
 
     /// Whether this device can compose a message right now. Read live; never cached.
     static var canSendText: Bool {
         MFMessageComposeViewController.canSendText()
+    }
+
+    /// Whether this device's Messages takes a `.fernletrecipe` attachment right now. Read live.
+    static var canSendFile: Bool {
+        MFMessageComposeViewController.canSendAttachments()
+            && MFMessageComposeViewController.isSupportedAttachmentUTI(ExchangeMessageFile.recipeTypeIdentifier)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -59,7 +77,16 @@ struct RecipeMessageComposer: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> MFMessageComposeViewController {
         let controller = MFMessageComposeViewController()
         controller.messageComposeDelegate = context.coordinator
-        controller.message = message
+        switch content {
+        case .card(let message):
+            controller.message = message
+        case .file(let file):
+            // `false` means Messages refused the attachment; the draft then opens empty, and the
+            // person can cancel. ``canSendFile`` was checked before presenting.
+            if !controller.addAttachmentData(file.data, typeIdentifier: file.typeIdentifier, filename: file.filename) {
+                FernletAuditLog.log("recipeShare.messagesFile.attachRefused", context: [:])
+            }
+        }
         return controller
     }
 

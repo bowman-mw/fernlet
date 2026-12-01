@@ -5,11 +5,12 @@ import FernletUI
 import Messages
 import SwiftUI
 
-/// One composed card waiting for the Messages draft sheet, so `.sheet(item:)` re-presents for each tap.
+/// One composed card or file waiting for the Messages draft sheet, so `.sheet(item:)` re-presents for
+/// each tap.
 struct ComposedRecipeCard: Identifiable {
     let id = UUID()
-    /// The card, from `FernletMessagesCard.recipeMessage(for:)`.
-    let message: MSMessage
+    /// The card (`FernletMessagesCard.recipeMessage(for:)`) or, for a recipe too long for one, its file.
+    let content: RecipeMessageDraftContent
 }
 
 /// The recipe Share screen's second card: the two ways to share a recipe beyond nearby Fernlets
@@ -17,9 +18,11 @@ struct ComposedRecipeCard: Identifiable {
 ///
 /// - **Send in Messages** opens a Messages draft holding the same Fernlet recipe card the iMessage
 ///   app inserts (``RecipeMessageComposer`` over `FernletMessagesCard`), for a recipient to open and
-///   save in Fernlet on iPhone. When it cannot be offered, a one-line note says why in its place:
-///   Messages is not set up here (always, on a simulator), the recipe is too long for a card, or it
-///   was saved from a web page (``RecipeMessagesCardOffer``).
+///   save in Fernlet on iPhone. A recipe too long for a card goes as its `.fernletrecipe` file
+///   instead (2026-11-30), attached to the same draft, and the row's line says so. When it cannot be
+///   offered, a one-line note says why in its place: Messages is not set up here (always, on a
+///   simulator), the recipe is too long even for a file or Messages takes no attachment, or it was
+///   saved from a web page (``RecipeMessagesCardOffer``).
 /// - **Share as text** hands the system share sheet readable text (``RecipeShareText``) through
 ///   ``RecipeShareTextItemSource``, with the recipe's name as the sheet's title and Mail's subject.
 ///   No JSON, no Fernlet data. The text is built when the row is tapped, not on every render.
@@ -49,7 +52,7 @@ struct RecipeShareElsewhereCard: View {
                 SectionLabel("Share outside Fernlet")
                 messagesRow
                     .sheet(item: $composing) { card in
-                        RecipeMessageComposer(message: card.message) { finish($0) }
+                        RecipeMessageComposer(content: card.content) { finish($0) }
                             .ignoresSafeArea()
                     }
                 textRow
@@ -86,6 +89,14 @@ struct RecipeShareElsewhereCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("recipeShare.sendInMessages")
+        case .file(let packet):
+            Button { composeFile(packet) } label: {
+                rowLabel(title: "Send in Messages",
+                         caption: "Too long for a card, so it goes as a Fernlet recipe file.",
+                         sprite: WorldSprites.bubble)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("recipeShare.sendInMessagesAsFile")
         case .note(let note):
             noteRow(note.text)
         }
@@ -97,6 +108,7 @@ struct RecipeShareElsewhereCard: View {
         guard RecipeMessageComposer.canSendText else { return .note(.messagesNotSetUp) }
         switch store.recipeMessagesCardOffer(for: recipe, includesNotes: includesNotes) {
         case .ready(let packet): return .ready(packet)
+        case .file(let packet): return RecipeMessageComposer.canSendFile ? .file(packet) : .note(.tooLarge)
         case .webImported: return .note(.webImported)
         case .tooLarge: return .note(.tooLarge)
         case .unavailable: return .note(.unavailable)
@@ -112,9 +124,25 @@ struct RecipeShareElsewhereCard: View {
             return
         }
         do {
-            composing = ComposedRecipeCard(message: try FernletMessagesCard.recipeMessage(for: packet))
+            composing = ComposedRecipeCard(content: .card(try FernletMessagesCard.recipeMessage(for: packet)))
         } catch {
             FernletAuditLog.log("recipeShare.messagesCard.buildFailed", context: ["error": String(describing: error)])
+            report(.failed)
+        }
+    }
+
+    /// Builds the recipe's `.fernletrecipe` and opens the draft with it attached — after checking
+    /// Messages again, as ``compose(_:)`` does.
+    private func composeFile(_ packet: RecipeExchangePacket) {
+        outcome = nil
+        guard RecipeMessageComposer.canSendText, RecipeMessageComposer.canSendFile else {
+            report(.failed)
+            return
+        }
+        do {
+            composing = ComposedRecipeCard(content: .file(try ExchangeMessageFile(recipe: packet)))
+        } catch {
+            FernletAuditLog.log("recipeShare.messagesFile.buildFailed", context: ["error": String(describing: error)])
             report(.failed)
         }
     }
@@ -207,6 +235,7 @@ struct RecipeShareElsewhereCard: View {
     /// The Messages row's state for one render.
     private enum MessagesAvailability {
         case ready(RecipeExchangePacket)
+        case file(RecipeExchangePacket)
         case note(MessagesNote)
     }
 

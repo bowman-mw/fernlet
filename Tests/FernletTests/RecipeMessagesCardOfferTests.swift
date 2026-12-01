@@ -10,8 +10,8 @@ import FernletSocial
 /// and the one draft every entry point builds (`FernletStore.recipeShareDraft(for:)`).
 ///
 /// The row is offered only for a card `MSConversation` would accept, so the store builds the card's
-/// URL up front: a recipe past the card's limits, or with a name over its 120-character title, gets
-/// the "too long" note instead. A recipe saved from a web page is left out on purpose — its card
+/// URL up front: a recipe past the card's limits, or with a name over its 120-character title, is
+/// offered as its `.fernletrecipe` file instead (2026-11-30). A recipe saved from a web page is left out on purpose — its card
 /// would carry no ingredients (the pinned defect in `FernletExchangeTests`), and this entry point
 /// must not widen that. "Include notes" off withholds the notes AND the steps of a recipe the person
 /// made, as the nearby share does. The device half (`canSendText`) is not here: it is false on every
@@ -47,15 +47,23 @@ struct RecipeMessagesCardOfferTests {
         #expect(offer == .webImported)
     }
 
-    @Test func aRecipeTooBigForACardGetsTheTooLongNote() {
-        #expect(FernletStore.messagesCardOffer(for: Self.oversizeRecipe(), foodItems: [], includesNotes: true) == .tooLarge)
+    /// Since 2026-11-30 a recipe too long for a card goes as its `.fernletrecipe` file
+    /// (`MessagesFileAttachmentTests`); only one past the file bound keeps the "too long" note.
+    @Test func aRecipeTooBigForACardIsOfferedAsAFile() {
+        guard case .file = FernletStore.messagesCardOffer(for: Self.oversizeRecipe(), foodItems: [], includesNotes: true) else {
+            Issue.record("A recipe too long for a card must be offered as its file.")
+            return
+        }
     }
 
-    @Test func aNameOverTheCardsTitleLimitGetsTheTooLongNote() {
+    @Test func aNameOverTheCardsTitleLimitIsOfferedAsAFile() {
         var recipe = RecipeMultipartFixtures.saladWithHomemadeDressing().recipe
         let foods = RecipeMultipartFixtures.saladWithHomemadeDressing().foodItems
         recipe.name = String(repeating: "a", count: ExchangeLimits.maxCardTitleCharacters + 1)
-        #expect(FernletStore.messagesCardOffer(for: recipe, foodItems: foods, includesNotes: true) == .tooLarge)
+        guard case .file = FernletStore.messagesCardOffer(for: recipe, foodItems: foods, includesNotes: true) else {
+            Issue.record("A name past the card's title limit must still go, as a file.")
+            return
+        }
         recipe.name = String(repeating: "a", count: ExchangeLimits.maxCardTitleCharacters)
         guard case .ready = FernletStore.messagesCardOffer(for: recipe, foodItems: foods, includesNotes: true) else {
             Issue.record("A name at the limit must still get a card.")

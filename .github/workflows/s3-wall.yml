@@ -1581,7 +1581,9 @@ jobs:
       # MessagesRecipeCardParityTests (the app's "Send in Messages"), measured the same way; and
       # 57 → 58, for that suite's one-of-each parity against the extension bundle (fix round 1); and
       # 58 → 59, for its pin that the app reads the card copy from the embedded extension (fix round 2).
-      - name: Messages envelope (ExchangeMessageEnvelopeV2Tests + ExchangeMultipartRecipeTests + FernletExchangeTests + MessagesReceivedItemTests + MessagesRecipeCardParityTests)
+      # RAISED 2026-11-30: 59 → 74 in 6 suites, for MessagesFileAttachmentTests (the Messages FILE
+      # attachment), measured the same way.
+      - name: Messages envelope (ExchangeMessageEnvelopeV2Tests + ExchangeMultipartRecipeTests + FernletExchangeTests + MessagesReceivedItemTests + MessagesRecipeCardParityTests + MessagesFileAttachmentTests)
         # The Messages wire: the inflate-bomb bound checked before a byte is inflated, the tight
         # 3,719-byte frame bound under Apple's 5,000-character URL limit, the two version-1 cards minted
         # by the 2026-09-23 build that must keep opening, the literal version-1 content-hash pre-images,
@@ -1592,15 +1594,18 @@ jobs:
         # is the only behavioural pin of that decision; the source scan in MessagesExtensionBoundaryTests
         # checks only that the extension routes through it. Since 2026-09-30, too, the card the APP
         # composes for "Send in Messages": built by the extension's own FernletMessagesCard (compiled
-        # into both targets), its URL is exactly the envelope's and opens as the same packet.
+        # into both targets), its URL is exactly the envelope's and opens as the same packet. Since
+        # 2026-11-30, the FILE an item too long for a card travels as: the packet's own bytes, opening
+        # into the same review (`FernletExchangeFileItem`, total), with the App Group inbox's cap kept.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh messages-envelope 59 \
+          Scripts/run-gated-suites.sh messages-envelope 74 \
             ExchangeMessageEnvelopeV2Tests \
             ExchangeMultipartRecipeTests \
             FernletExchangeTests \
             MessagesReceivedItemTests \
-            MessagesRecipeCardParityTests
+            MessagesRecipeCardParityTests \
+            MessagesFileAttachmentTests
 
       - name: Recipe wire for recipes made in parts (RecipeMultipartWireTests)
         # The `fernlet.recipe` payload a recipe made in parts travels as on the paste text and the mesh's

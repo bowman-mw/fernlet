@@ -7471,8 +7471,15 @@ final class FernletStore {
         // The un-consumed deep-link request first: it is a pointer INTO the queues cleared below,
         // so leaving it behind would have the next launch present a review for a deleted record.
         FernletMessagesRecipeImportRequest.clearPendingRequest()
+        // A `.fernletrecipe` / `.fernletplan` opened but not yet reviewed, and the iMessage app's
+        // outgoing attachment for an item too long for a card (2026-11-30).
+        let filesCleared = ExchangeFileOpenRequest.clearPendingRequest()
+        let outgoing = messagesCatalogDirectory?.appendingPathComponent("Outgoing", isDirectory: true)
+            ?? FernletMessagesOutgoingFileStore.productionDirectory()
+        let outgoingCleared = outgoing.map { FernletMessagesOutgoingFileStore(directory: $0).clear() } ?? true
         let directory = messagesCatalogDirectory?.appendingPathComponent("Inbox", isDirectory: true)
-        return FernletMessagesRecipeInboxCoordinator(directory: directory).clear()
+        let inboxesCleared = FernletMessagesRecipeInboxCoordinator(directory: directory).clear()
+        return inboxesCleared && filesCleared && outgoingCleared
     }
 
     /// Wipe leg 10: the widget's app-group files and the device-local AI ledgers (call quota + audit
