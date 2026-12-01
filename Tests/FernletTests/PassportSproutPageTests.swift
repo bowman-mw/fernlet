@@ -147,6 +147,9 @@ struct PassportSproutPageTests {
         #expect(PassportSproutCopy.listed(3, of: 6) == "3 of 6 listed")
         #expect(PassportSproutCopy.friendShopsOpen(minutes: 52) == "Open · 52 min left")
         #expect(PassportSproutCopy.friendShopsSpoken(minutes: 52) == "Friend shops, open, 52 minutes left")
+        // One minute is singular (owner's pick SHOP-passport, 2026-12-01): the catalog's plural forms.
+        #expect(PassportSproutCopy.friendShopsOpen(minutes: 1) == "Open · 1 min left")
+        #expect(PassportSproutCopy.friendShopsSpoken(minutes: 1) == "Friend shops, open, 1 minute left")
         #expect(PassportSproutCopy.yourShopSpoken(listed: "3 of 6 listed", coins: 25) == "Your shop, 3 of 6 listed, 25 coins")
         #expect(PassportSproutCopy.wearingHeader(name: "Sprout") == "What Sprout's wearing")
     }

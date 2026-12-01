@@ -137,11 +137,19 @@ nonisolated enum WorldHomeMapCopy {
                                    comment: "World Home: Sprout's line on getting home after an hour or more away")
             }
         case .hotelFirst:
-            return String(localized: "worldHome.greeting.hotel", defaultValue: "Ooh, a hotel! I'll unpack.",
-                          comment: "World Home: Sprout's line on checking in at a hotel for the first time")
+            return hotelFirstLine
         case .hotelAgain:
+            // A hotel checked in under the fallback name has no name of its own to welcome back to ("Welcome back to
+            // the Your hotel!"), so it gets the first-visit line (owner's pick HOTEL-name, 2026-12-01).
+            guard place.label != WorldHomeCopy.defaultHotelName else { return hotelFirstLine }
             return String(localized: "worldHome.greeting.hotelAgain", defaultValue: "Welcome back to the \(place.label)!",
                           comment: "World Home: Sprout's line on checking in again at a hotel stayed at before; the hotel's name, e.g. 'Welcome back to the Ace!'")
         }
+    }
+
+    /// "Ooh, a hotel! I'll unpack."
+    private static var hotelFirstLine: String {
+        String(localized: "worldHome.greeting.hotel", defaultValue: "Ooh, a hotel! I'll unpack.",
+               comment: "World Home: Sprout's line on checking in at a hotel for the first time")
     }
 }

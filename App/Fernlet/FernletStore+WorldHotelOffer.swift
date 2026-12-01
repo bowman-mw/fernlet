@@ -13,8 +13,11 @@ import WorldMapStore
 ///   2026-11-27; the arrival offers are `FernletStore+WorldArrivalOffer`).
 /// - **The offer** (``worldHotelOffer``) is held in memory only, never written; the blue button shows "Check in at the
 ///   Ace". A hotel stayed at before is offered too, and checking in there is a welcome back (``HomeBook/checkingIn(_:)``).
-/// - **Checking in** (``checkInAtWorldHotelOffer()``) goes through the person's own hotel book, which keeps the name
-///   and point, encrypted on this iPhone; the offer goes with it.
+/// - **Checking in** opens the Remember this place sheet with Hotel picked (``WorldPlaceSheetMode/checkIn(_:)``),
+///   its name field filled in from Apple Maps (``worldHotelCheckInStart(_:)``) for the person to keep or change
+///   (owner's pick HOTEL-name, 2026-12-01, for Apple's terms on storing Map Data). Only the name they confirm is
+///   kept, "Your hotel" when they leave it empty (``checkInAtWorldHotelOffer(named:at:)``), in their own hotel
+///   book, encrypted on this iPhone; Apple's name is never written, and the offer goes with the check-in.
 extension FernletStore {
     /// Gives the offer keeper its gate (called with the rides' wiring, before the first reading).
     func wireWorldHotelOffers() {
@@ -44,12 +47,23 @@ extension FernletStore {
         return offer
     }
 
-    /// "Check in at the Ace": starts the stay at the offered hotel, by its name and point, and the offer goes.
-    /// Whether it checked in (false with no offer).
+    /// What the check-in sheet's name field starts with for `offer`, and whether it came from Apple Maps: a hotel
+    /// stayed at before within ``HomeBook/sameHotelRadius`` starts with the person's own name for it (a welcome back),
+    /// else Apple's name, else empty (the prompt then reads "Your hotel").
+    func worldHotelCheckInStart(_ offer: WorldHotelOffer) -> (name: String, fromAppleMaps: Bool) {
+        let before = worldHomes.pastHotels.first { $0.point.distance(to: offer.point) <= HomeBook.sameHotelRadius }
+        if let before { return (before.label, false) }
+        let apple = offer.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (apple, !apple.isEmpty)
+    }
+
+    /// "Check in here" on the check-in sheet: starts the stay under the name the person confirmed (Apple's name is
+    /// only ever the field's starting text), "Your hotel" when they left it empty, at `point`; the offer goes.
+    /// Whether it checked in.
     @discardableResult
-    func checkInAtWorldHotelOffer() -> Bool {
-        guard let offer = worldHotelOffer else { return false }
-        let checkedIn = checkInWorldHotel(HomePlace(kind: .hotel, label: offer.name, point: offer.point))
+    func checkInAtWorldHotelOffer(named name: String, at point: GeoPoint) -> Bool {
+        let label = PlaceRecord.validLabel(name) ?? WorldHomeCopy.defaultHotelName
+        let checkedIn = checkInWorldHotel(HomePlace(kind: .hotel, label: label, point: point))
         if checkedIn { worldLocation.hotelOffers.clear() }
         return checkedIn
     }
