@@ -811,11 +811,24 @@ its public seams (the payload token door, the captured-slot feature send, the ro
 the projection handlers and ledger judge it registers, the session observer and the vouch-list exchange
 it installs) and reads the host through `FernletSocialHost`, ProximityKit's `ProximityHost` refined with
 the three requirements only these features read. Presence drives ProximityKit's presence radio through
-its public presence engine. Every record is device-local and never synced; a sealed heart drop is the one thing
-that leaves the device.
+its public presence engine.
+
+Where the records live. Every record this module's own stores keep (the heart ledger, the activity,
+moderation, closeness and friend-state ledgers, the pending session photos and the friend photo wall) stays
+on this device and is never part of the synced snapshot; the activity, moderation, closeness and
+friend-state ledgers and the pending photos also stay out of iCloud device backups, while the photo wall, which Delete Everything keeps by design, rides the device backup
+(`Docs/PrivacyWipeCoverage.md`, "Deliberate exceptions"). The records it reads through the host are the
+app's, not this module's, and they do sync: the trust vault (`ProximityTrustVault`'s
+`ProximityTrustedPeerRecord` rows and the `TrainerAuditEvent`s beside them), the `ConnectionSessionLog`s
+and `FernletSettings.knownDesignerNames` live in `FernletSnapshot`, which goes to the person's own iCloud
+(CloudKit) when iCloud sync is on. A sealed heart drop is the one thing that goes to a server. The mesh
+features hand things to friends in person by design: the moderation report relay passes this device's
+reports to vault-trusted friends (`ModerationReportExchange`), an activity's roster goes to its members,
+and a road trip is shared with the friends on it, as are the session's photos, chat, hearts, friend state
+and clothing catalogs.
 
 The heart dead-drop (`HeartSharing/`), shipped in the bitchat-adoptions round (Increment 3) and hardened
-in the prekeys/protected-load round (Increments 1–7), is the one feature here that leaves the device:
+in the prekeys/protected-load round (Increments 1–7), is the one feature here that goes through a server:
 all its crypto lives on the sealed side of the S3 wall, and the injected `HeartDropTransporting`
 conformer (`CloudKitSync/HeartDropCloudTransport`) only ever sees a rotating day tag and ciphertext.
 Opt-in via `heartsAwayDelivery`, default OFF. It records into the heart ledger (`ProximityHeartLedger`,
