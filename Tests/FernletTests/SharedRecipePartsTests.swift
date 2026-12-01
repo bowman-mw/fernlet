@@ -82,7 +82,8 @@ struct SharedRecipePartsTests {
             recognizeLines: { data in
                 guard let index = data.first.map(Int.init), pictures.indices.contains(index) else { return [] }
                 return pictures[index]
-            })
+            },
+            postReader: .offline())
     }
 
     private static func photos(_ count: Int) -> [Data] {

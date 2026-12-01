@@ -8,7 +8,10 @@
 // (``RecipePartsReviewFlow``): the parts screen, then one editor per recipe, each in its own sheet
 // over this one. When the share could not be read into a recipe it says why and offers two ways on:
 // paste the caption or recipe text, or pick screenshots (up to 20, in the order picked), both read on
-// the phone.
+// the phone. A link to an Instagram or TikTok post is read while this sheet shows "Reading the
+// recipe…" (``RecipePostReader``, owner picks 2026-11-30); when the site refuses, or the recipe is in
+// the post's comments, the same two ways on are offered. A recipe read without a name is asked for
+// one before the editor opens (owner pick 10).
 //
 // Closing the sheet ends the review: the root removes the share and its pictures from the inbox
 // whether the recipe was saved or the editor was cancelled, so a share is never asked about twice.
@@ -69,6 +72,8 @@ struct SharedRecipeReviewSheet: View {
     private enum Phase {
         /// The share is being read.
         case reading
+        /// A recipe was read but no name for it: the page that asks for one before the editor opens.
+        case naming(PastedRecipeSeed)
         /// The editor is open on what was read.
         case editor(PastedRecipeSeed)
         /// The share read as parts: the parts screen, then one editor per recipe.
@@ -84,6 +89,7 @@ struct SharedRecipeReviewSheet: View {
     /// The screenshots picked on the gap page, in the order picked.
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isReadingAgain = false
+    @State private var typedName = ""
     /// How far a reading of several pictures has got; nil for every other reading.
     @State private var progress: SharedRecipeReadProgress?
 
@@ -92,6 +98,8 @@ struct SharedRecipeReviewSheet: View {
             switch phase {
             case .reading:
                 readingPage
+            case .naming(let seed):
+                namePage(seed)
             case .editor(let seed):
                 RecipeSheet(
                     store: store, pasted: seed,
@@ -151,9 +159,71 @@ struct SharedRecipeReviewSheet: View {
 
     private func show(_ reading: SharedRecipeReading) {
         switch reading {
-        case .recipe(let seed): phase = .editor(seed)
+        case .recipe(let seed): open(seed)
         case .parts(let parts): phase = .parts(parts)
         case .gap(let gap, let source): phase = .gap(gap, source)
+        }
+    }
+
+    /// Opens the editor on `seed`, or first the page that asks for the recipe's name when the reading
+    /// found none (owner pick 10, 2026-11-30).
+    private func open(_ seed: PastedRecipeSeed) {
+        phase = Self.needsName(seed) ? .naming(seed) : .editor(seed)
+    }
+
+    /// Whether the reading worked out no name for the recipe.
+    static func needsName(_ seed: PastedRecipeSeed) -> Bool {
+        seed.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// `seed` named `name` (trimmed, at the editor's own length); unchanged for an empty name.
+    static func named(_ seed: PastedRecipeSeed, _ name: String) -> PastedRecipeSeed {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return seed }
+        var named = seed
+        named.name = String(trimmed.prefix(RecipeWebImporter.maxImportedNameCharacters))
+        return named
+    }
+
+    // MARK: - A recipe with no name
+
+    private func namePage(_ seed: PastedRecipeSeed) -> some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    FernletNotice(text: Text("I read the recipe, but I couldn't find its name. What do you call it?")) {
+                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                    }
+                    .accessibilityIdentifier("sharedRecipe.nameNote")
+                    SheetField("Recipe name", namesControl: true) {
+                        TextField("Recipe name", text: $typedName, prompt: .fieldPrompt("e.g. Lemon pasta"))
+                            .sheetTextInput()
+                            .submitLabel(.continue)
+                            .onSubmit { phase = .editor(Self.named(seed, typedName)) }
+                            .accessibilityIdentifier("sharedRecipe.nameField")
+                    }
+                    AdaptiveStack(spacing: 10) {
+                        Button { phase = .editor(seed) } label: {
+                            Text("Name it later").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .accessibilityIdentifier("sharedRecipe.nameLater")
+
+                        Button { phase = .editor(Self.named(seed, typedName)) } label: {
+                            Text("Continue").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.primary))
+                        .disabled(typedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("sharedRecipe.nameContinue")
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+            .background(WorldPalette.paper)
+            .keyboardDoneToolbar()
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
         }
     }
 
@@ -263,8 +333,14 @@ struct SharedRecipeReviewSheet: View {
     /// What the gap page says, by why the share could not be read.
     static func message(for gap: SharedRecipeGap) -> Text {
         switch gap {
-        case .videoLink:
-            Text("This share had only a link, and Fernlet doesn't open TikTok or Instagram pages itself. Paste the video's caption here, or pick a screenshot of it, and I'll read the recipe from that.")
+        case .postRefused(let site):
+            Text("\(site.displayName) didn't let me read that post. Paste its caption here, or pick a screenshot of it, and I'll read the recipe from that.")
+        case .postResting(let site):
+            Text("\(site.displayName) turned me away a little while ago, so I'm leaving it alone for an hour. Paste the post's caption here, or pick a screenshot of it, and I'll read the recipe from that.")
+        case .postLimit(let site):
+            Text("I've read as many \(site.displayName) posts as I ask for in one day. Paste the post's caption here, or pick a screenshot of it, and I'll read the recipe from that.")
+        case .postNoRecipe:
+            Text("I read that post and couldn't find a recipe in it. If the recipe is in a comment, I can't see it: copy the comment and paste it here, or pick a screenshot of it.")
         case .pageUnreadable:
             Text("I couldn't open that page. Paste the recipe's text here, or pick a screenshot of it.")
         case .noRecipeOnPage:

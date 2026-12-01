@@ -394,6 +394,10 @@ public enum RecipeWebImporter {
     /// importer's: an honest `Fernlet/1.0` User-Agent (not a Safari spoof), a `mimeType`-prefix content
     /// check (not a header-substring one), and truncation rather than failure at the size cap.
     static func fetchHTML(from url: URL) async throws -> String {
+        // Instagram and TikTok are asked only by the post client, under its pacing, link cleaning and
+        // client name (Docs/No-Tracking-Wall.md §4b, 2026-11-30). A link to either that reaches this
+        // fetch (pasted into Import recipe) is not asked for.
+        guard RecipePostSite.site(forHost: url.host()) == nil else { throw RecipeWebImportError.fetchFailed }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
         request.setValue("Fernlet/1.0", forHTTPHeaderField: "User-Agent")
@@ -523,6 +527,16 @@ public enum RecipeWebImporter {
         /// Creates a stateless validator. One per task; it holds nothing between hops.
         public override init() { super.init() }
 
+        /// Whether a redirect to `url` is followed: public https, and not onto Instagram or TikTok.
+        ///
+        /// Those two sites are asked only by the post client, under its own pacing, link cleaning and
+        /// client name (Docs/No-Tracking-Wall.md §4b, 2026-11-30), never as the tail of some other
+        /// page's redirect.
+        public static func follows(_ url: URL?) -> Bool {
+            guard let url, RecipeWebImporter.isSafePublicHTTPSURL(url) else { return false }
+            return RecipePostSite.site(forHost: url.host()) == nil
+        }
+
         public func urlSession(
             _ session: URLSession,
             task: URLSessionTask,
@@ -530,11 +544,8 @@ public enum RecipeWebImporter {
             newRequest request: URLRequest,
             completionHandler: @escaping (URLRequest?) -> Void
         ) {
-            if let url = request.url, RecipeWebImporter.isSafePublicHTTPSURL(url) {
-                completionHandler(request)
-            } else {
-                completionHandler(nil)   // refuse the redirect; the 3xx becomes the final response
-            }
+            // A refused redirect leaves the 3xx as the final response.
+            completionHandler(Self.follows(request.url) ? request : nil)
         }
     }
 

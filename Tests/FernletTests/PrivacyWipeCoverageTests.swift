@@ -202,6 +202,8 @@ struct PrivacyWipeCoverageTests {
         "CompanionEmotionPreferences.clearAll",
         // G8 (2026-11-15): the gentle reminders' device-local record (calm finish dates, card schedule).
         "AmbientReminderMemory.clearAll",
+        // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.
+        "RecipePostTally.clearAll",
         "LaunchPreparationService.clearDaySummaryRunMarker",
         "pastDayJournalScrubDefaults.removeObject",
         // G9-2's recovery-code offer flag and the recipe book's pending parts note (2026-11-16).

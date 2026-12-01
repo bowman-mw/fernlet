@@ -7979,6 +7979,9 @@ final class FernletStore {
         // G8: the gentle reminders' record — breathing and grounding finish dates and which cards
         // showed or were put off when.
         AmbientReminderMemory.clearAll()
+        // Instagram / TikTok post reading (2026-11-30): each site's daily tally of posts asked for
+        // and the end of a rest after a refusal. Nothing about which posts.
+        RecipePostTally.clearAll()
         // Three traces of use nobody decided should survive (the former "Open gaps"): the
         // day-summary backfill's last-run day, and the past-day journal scrub's latch and retry
         // counter. Post-wipe both jobs simply run once more over an empty store.

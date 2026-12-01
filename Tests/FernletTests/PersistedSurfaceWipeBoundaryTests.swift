@@ -196,6 +196,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.companionFeelings.appetiteCues": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         // G8 (2026-11-15): the gentle reminders' calm finish dates and card schedule.
         "fernlet.ambientReminders.calmFinishes": .cleared(token: "AmbientReminderMemory.clearAll"),
+        // Instagram / TikTok post reading (2026-11-30): per site, the day's count of posts asked for and the end of
+        // a rest after a refusal. Nothing about which posts.
+        "fernlet.recipePosts.tally": .cleared(token: "RecipePostTally.clearAll"),
         "fernlet.ambientReminders.schedule": .cleared(token: "AmbientReminderMemory.clearAll"),
         // P3-B (2026-11-27): when a quiet-place card last named a restaurant, gym or name-only place (a date only).
         "fernlet.ambientReminders.indoorPlaceShown": .cleared(token: "AmbientReminderMemory.clearAll"),
