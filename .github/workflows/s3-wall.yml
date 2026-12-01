@@ -1583,6 +1583,10 @@ jobs:
       # 58 → 59, for its pin that the app reads the card copy from the embedded extension (fix round 2).
       # RAISED 2026-11-30: 59 → 75 in 6 suites, for MessagesFileAttachmentTests (the Messages FILE
       # attachment), measured the same way.
+      # CORRECTED 2026-12-01: 75 → 74. The 75 was a miscount, not a lost test: the six suites held 74
+      # @Test functions at the commit that raised the floor (6933a1a5: 16 + 7 + 23 + 7 + 6 + 15) and
+      # still do on main f68dd3cc, and every run since ran exactly 74, 0 failed (main run 46732953162),
+      # so this step had been red on main from the day the floor went in.
       - name: Messages envelope (ExchangeMessageEnvelopeV2Tests + ExchangeMultipartRecipeTests + FernletExchangeTests + MessagesReceivedItemTests + MessagesRecipeCardParityTests + MessagesFileAttachmentTests)
         # The Messages wire: the inflate-bomb bound checked before a byte is inflated, the tight
         # 3,719-byte frame bound under Apple's 5,000-character URL limit, the two version-1 cards minted
@@ -1599,7 +1603,7 @@ jobs:
         # into the same review (`FernletExchangeFileItem`, total), with the App Group inbox's cap kept.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh messages-envelope 75 \
+          Scripts/run-gated-suites.sh messages-envelope 74 \
             ExchangeMessageEnvelopeV2Tests \
             ExchangeMultipartRecipeTests \
             FernletExchangeTests \
