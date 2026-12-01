@@ -21,7 +21,9 @@ import FernletProximityUI
 ///
 /// Applied as one modifier so the ordering of the admission sheet, the mesh-error alert, the removal
 /// alert and the end-session confirmation is identical to the inline version it replaced. State stays
-/// in the host; this only presents it.
+/// in the host; this only presents it. Every other surface is the root's
+/// (``SessionAdmissionPromptHost``, state-map finding hangout-session#1), which each of these hosts
+/// stands aside for while it is active.
 struct SessionPromptsModifier: ViewModifier {
     let manager: MeshNetworkManager
     /// Whether this host is the surface on screen; a host that is not presents nothing.
@@ -30,6 +32,12 @@ struct SessionPromptsModifier: ViewModifier {
     @Binding var leaveSessionConfirm: Bool
     /// "End hangout" in the confirmation: the host's leave (the camera develops first).
     let onConfirmEnd: () -> Void
+    /// Where this host reports that it is the surface on screen, so the root's own join question
+    /// (``SessionAdmissionPromptHost``) asks only while no surface host does. Absent outside the root
+    /// (a test host), in which case nothing is reported.
+    @Environment(SessionAdmissionHostRegistry.self) private var admissionHosts: SessionAdmissionHostRegistry?
+    /// This host's id in ``admissionHosts``.
+    @State private var hostID = UUID()
 
     /// The session alert's sentence: a refused routed share forks its frozen cause into localized
     /// copy (P5 review finding 5); the legacy `meshError` `String` renders as it always has.
@@ -50,8 +58,10 @@ struct SessionPromptsModifier: ViewModifier {
                     }
                 }
             )) {
-                admissionSheet
+                SessionAdmissionSheet(manager: manager)
             }
+            .onChange(of: isActive, initial: true) { _, active in admissionHosts?.setActive(hostID, active) }
+            .onDisappear { admissionHosts?.setActive(hostID, false) }
             .alert(RoutedShareRefusalCopy.title, isPresented: Binding(
                 get: { isActive && (manager.meshError != nil || manager.routedShareRefusal != nil) },
                 set: { isPresented in
@@ -77,21 +87,6 @@ struct SessionPromptsModifier: ViewModifier {
                 leaveSessionConfirm: $leaveSessionConfirm,
                 onConfirmEnd: onConfirmEnd
             ))
-    }
-
-    /// The pending join requests for the current mesh.
-    @ViewBuilder
-    private var admissionSheet: some View {
-        if let mesh = manager.currentMesh {
-            JoinPromptSheet(
-                requests: manager.pendingAdmissionRequests,
-                targetName: mesh.name,
-                displayName: { PeerNameDisplay.shown($0.requesterDisplayName, fingerprint: $0.requesterFingerprint, in: .fernlet) },
-                accessibilityPrefix: "mesh.admission",
-                allow: { manager.allowAdmission($0) },
-                decline: { manager.declineAdmission($0) }
-            )
-        }
     }
 }
 

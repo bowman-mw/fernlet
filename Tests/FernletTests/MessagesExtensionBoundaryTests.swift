@@ -132,6 +132,23 @@ struct MessagesExtensionBoundaryTests {
                 "the received screen is no longer decided by the resolver MessagesReceivedItemTests pins")
     }
 
+    /// State map `messages-panel#0` (owner pick 2026-12-01): collapsing the panel over an opened
+    /// card returns to the Recipes / Workouts composer — before the composer-only guard, so the
+    /// card is not left on screen with no way back — and an `.opening` panel is still never redrawn
+    /// by a transition.
+    @Test func collapsingThePanelOverACardReturnsToTheComposer() throws {
+        let source = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesViewController.swift")
+        let transition = try Self.body(of: "didTransition", in: source)
+        let collapse = try #require(transition.range(of: "if presentationStyle == .compact, panelState == .received {"),
+                                    "didTransition no longer takes a collapsed card back to the composer")
+        let guardLine = try #require(transition.range(of: "guard panelState == .composer else { return }"),
+                                     "didTransition lost its composer-only guard")
+        #expect(collapse.lowerBound < guardLine.lowerBound, "the collapse branch must run before the composer-only guard")
+        let branch = transition[collapse.upperBound..<guardLine.lowerBound]
+        #expect(branch.contains("renderComposer()"), "the collapse branch draws the composer")
+        #expect(!transition.contains(".opening"), "a transition must never redraw the opening state")
+    }
+
     // MARK: - One card builder, shared with the app (2026-09-30)
 
     /// The files compiled into BOTH the extension and the app, through the synchronized folder's

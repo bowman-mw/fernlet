@@ -178,7 +178,7 @@ struct PassportSproutPage: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: pet)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: PassportSproutCopy.photoLabel(name: model.name, state: model.state.displayName)))
+            .accessibilityLabel(Text(verbatim: PassportSproutCopy.photoLabel(name: model.name, state: PassportSproutFeeling.spokenState(of: now))))
             .accessibilityHint(Text(verbatim: PassportSproutCopy.photoHint))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { pet() }
@@ -338,6 +338,13 @@ enum PassportSproutFeeling {
         guard let emotion = now.emotion else { return now.state.displayName }
         guard !emotion.hidesTheDay else { return emotion.displayName }
         return PassportSproutCopy.feeling(state: now.state.displayName, word: word(of: now))
+    }
+
+    /// What the photo's VoiceOver label says after the name: "Asleep" while the feeling hides the day, as the
+    /// Feeling field does, else the state (state map `companion-emotion#1`).
+    static func spokenState(of now: WorldCompanionNow) -> String {
+        if let emotion = now.emotion, emotion.hidesTheDay { return emotion.displayName }
+        return now.state.displayName
     }
 
     /// The feeling in a word, lower case where the language writes it so ("happy", "contento").

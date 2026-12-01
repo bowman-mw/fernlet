@@ -71,6 +71,18 @@ struct FriendsNearbyPage: View {
             VStack(spacing: 12) {
                 ForEach(manager.slots) { slot in personCard(slot) }
             }
+        } else if store.sessionPhotoReviewCoordinator.blocksDiscovery {
+            // State map `discovery-radio#0`: the photo review keeps the search down, so the page says why.
+            FriendsNearbyNoteWithAction(
+                sprite: WorldSprites.face, text: Text(FriendsNearbyIdleCopy.photosFirst),
+                action: Text(PendingPhotoReviewCard.button), identifier: "friends.nearby.choosePhotos"
+            ) { store.sessionPhotoReviewCoordinator.reopen() }
+        } else if store.nearbySearchGaveUp {
+            // The five-minute search found nobody and stopped; "Look again" starts another.
+            FriendsNearbyNoteWithAction(
+                sprite: WorldSprites.face, text: Text(FriendsNearbyIdleCopy.stoppedLooking),
+                action: Text(FriendsNearbyIdleCopy.lookAgain), identifier: "friends.nearby.lookAgain"
+            ) { store.lookForNearbyFriendsAgain() }
         } else {
             // Not `person.2`: the face says who, the line says the radio is listening.
             FriendsNearbyNote(sprite: WorldSprites.face, text: Text("Looking for nearby friends…"))
@@ -150,6 +162,41 @@ struct FriendsNearbyPage: View {
             .accessibilityLabel("You appear as \(store.resolvedProximityDisplayName). Change the name friends see.")
             // Voice Control: the row's drawn action word, not the two-sentence label.
             .accessibilityInputLabels([Text("Change"), Text("Change name")])
+        }
+    }
+}
+
+/// The words Friends nearby says when it is not looking (state map `discovery-radio#0`, owner 2026-12-01).
+nonisolated enum FriendsNearbyIdleCopy {
+    /// The search found nobody for five minutes and stopped.
+    static let stoppedLooking = LocalizedStringResource(
+        "friends.nearby.stoppedLooking", defaultValue: "Stopped looking. Nobody turned up nearby.",
+        comment: "Friends nearby, after five minutes of looking for nearby friends found nobody and the search stopped. A Look again button follows")
+    /// The button that looks for another five minutes.
+    static let lookAgain = LocalizedStringResource(
+        "friends.nearby.lookAgain", defaultValue: "Look again",
+        comment: "Friends nearby button after the search stopped: looks for nearby friends for another five minutes")
+    /// Photos from the last hangout wait for a choice, so no new hangout can start yet.
+    static let photosFirst = LocalizedStringResource(
+        "friends.nearby.photosFirst", defaultValue: "Choose what to keep from your last hangout first.",
+        comment: "Friends nearby, while photos from the last in-person hangout still wait to be kept or deleted; no new hangout starts until then. A Choose photos button follows")
+}
+
+/// One slim line on Friends nearby with a button under it: the search stopped (Look again), or the last
+/// hangout's photos wait (Choose photos).
+struct FriendsNearbyNoteWithAction: View {
+    let sprite: WorldSprite
+    let text: Text
+    let action: Text
+    let identifier: String
+    let perform: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            FriendsNearbyNote(sprite: sprite, text: text)
+            Button(action: perform) { action }
+                .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                .accessibilityIdentifier(identifier)
         }
     }
 }

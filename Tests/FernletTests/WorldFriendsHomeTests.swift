@@ -217,4 +217,68 @@ struct WorldFriendsHomeTests {
         let unit = (localizations?[language] as? [String: Any])?["stringUnit"] as? [String: Any]
         return unit?["value"] as? String
     }
+
+    // MARK: Join requests on every tab (state-map finding hangout-session#1, owner 2026-12-01)
+
+    /// A join request nobody answers expires five minutes after it was first seen; one that left the
+    /// queue is forgotten, so asking again starts a fresh five minutes.
+    @Test func anUnansweredJoinRequestExpiresAfterFiveMinutes() {
+        let start = Date(timeIntervalSince1970: 50_000)
+        let sam = Data(repeating: 1, count: 32)
+        let rae = Data(repeating: 2, count: 32)
+        var expiry = SessionAdmissionExpiry()
+        expiry.observe([sam], now: start)
+        expiry.observe([sam, rae], now: start.addingTimeInterval(120))
+        #expect(expiry.nextDeadline == start.addingTimeInterval(300), "the oldest request sets the deadline")
+        #expect(expiry.expired(now: start.addingTimeInterval(299)).isEmpty, "not before five minutes")
+        #expect(expiry.expired(now: start.addingTimeInterval(300)) == [sam], "Sam's five minutes are up, Rae's are not")
+        expiry.observe([rae], now: start.addingTimeInterval(300))
+        expiry.observe([rae, sam], now: start.addingTimeInterval(310))
+        #expect(expiry.firstSeen[sam] == start.addingTimeInterval(310), "asking again starts afresh")
+        expiry.observe([], now: start.addingTimeInterval(320))
+        #expect(expiry.nextDeadline == nil, "an empty queue has no deadline")
+    }
+
+    /// The root asks only with a request for a held mesh, after the launch, outside a decoy, while no
+    /// surface host (Home's map, the Album, the camera) asks itself and nothing is presented.
+    @Test func theRootAsksAboutAJoinOnlyWhereNoSurfaceDoesAndNothingCoversIt() {
+        let clear = SessionAdmissionRootPrompt.Input(
+            requestsPending: true, meshHeld: true, surfaceHostActive: false, somethingPresented: false,
+            rootPresentationUp: false, launchComplete: true, duressSessionActive: false
+        )
+        #expect(SessionAdmissionRootPrompt.mayAsk(clear), "Food, Move, Private or a Home panel, nothing over it: asked")
+        let blocked = [
+            SessionAdmissionRootPrompt.Input(requestsPending: false, meshHeld: true, surfaceHostActive: false, somethingPresented: false,
+                                             rootPresentationUp: false, launchComplete: true, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: false, surfaceHostActive: false, somethingPresented: false,
+                                             rootPresentationUp: false, launchComplete: true, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: true, surfaceHostActive: true, somethingPresented: false,
+                                             rootPresentationUp: false, launchComplete: true, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: true, surfaceHostActive: false, somethingPresented: true,
+                                             rootPresentationUp: false, launchComplete: true, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: true, surfaceHostActive: false, somethingPresented: false,
+                                             rootPresentationUp: true, launchComplete: true, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: true, surfaceHostActive: false, somethingPresented: false,
+                                             rootPresentationUp: false, launchComplete: false, duressSessionActive: false),
+            SessionAdmissionRootPrompt.Input(requestsPending: true, meshHeld: true, surfaceHostActive: false, somethingPresented: false,
+                                             rootPresentationUp: false, launchComplete: true, duressSessionActive: true),
+        ]
+        let eachLegHolds = blocked.allSatisfy { !SessionAdmissionRootPrompt.mayAsk($0) }
+        #expect(eachLegHolds, "each leg, flipped alone, keeps the root from asking")
+    }
+
+    /// The three surface hosts report while they ask, the root host is hung once on ContentView, and
+    /// they share one join sheet.
+    @Test func theSurfaceHostsReportToTheRootAndShareOneJoinSheet() throws {
+        let registry = SessionAdmissionHostRegistry()
+        let home = UUID()
+        registry.setActive(home, true)
+        #expect(registry.anySurfaceHostActive, "Home's map is asking")
+        registry.setActive(home, false)
+        #expect(!registry.anySurfaceHostActive, "and stood aside")
+        let prompts = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/World/Friends/SessionPrompts.swift"))
+        #expect(prompts.contains("admissionHosts?.setActive(hostID, active)") && prompts.contains("SessionAdmissionSheet(manager: manager)"))
+        let root = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ContentView.swift"))
+        #expect(root.components(separatedBy: ".modifier(SessionAdmissionPromptHost(").count == 2, "one root host")
+    }
 }

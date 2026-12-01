@@ -116,11 +116,20 @@ final class StressService: StressScoringContextProviding {
         self.fetchMetricDays = fetchMetricDays
     }
 
-    /// Debounced refresh for the launch path. When the opt-in is off this still runs the (cheap)
-    /// scrub path immediately rather than waiting out the debounce.
-    func refreshIfNeeded(now: Date = .now) async {
+    /// Debounced refresh for the launch path, the foreground and the day roll. When the opt-in is off
+    /// this still runs the (cheap) scrub path immediately rather than waiting out the debounce.
+    ///
+    /// The debounce never carries across local midnight (state map `body-signal-state#0`): the reading is
+    /// applied to whatever day is "today" (`FernletStore.stressModifier(for:)`) and read by the calm and
+    /// frazzled feelings, so a reading taken yesterday is refreshed on the new day however recent it is.
+    ///
+    /// - Parameters:
+    ///   - now: The moment to answer for.
+    ///   - calendar: The calendar the day is read in.
+    func refreshIfNeeded(now: Date = .now, calendar: Calendar = .current) async {
         let enabled = store?.settings.stressAwarenessEnabled ?? false
-        if enabled, let last = lastRefreshedAt, now.timeIntervalSince(last) < Self.refreshInterval { return }
+        if enabled, let last = lastRefreshedAt, now.timeIntervalSince(last) < Self.refreshInterval,
+           calendar.isDate(last, inSameDayAs: now) { return }
         await refresh(now: now)
     }
 

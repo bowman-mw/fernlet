@@ -17,7 +17,7 @@ struct TodayCompanionCard: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             // The map's picture of it (W-06a): the same live state, look, pieces and night.
             let now = WorldCompanionLook.current(store: store, at: context.date, night: .map)
-            let state = now.state
+            let state = Self.dayWord(for: now)
             let sprite = WorldCompanionSprite(now: now, isActive: isActive)
             FernletCard {
                 // At accessibility sizes the row stacks, so the name and Customize never break mid-word.
@@ -47,10 +47,22 @@ struct TodayCompanionCard: View {
             .fernletWrappingText()
     }
 
-    /// Its state, and the other way to customize it.
-    private func line(_ state: CompanionState) -> some View {
-        Text(verbatim: String(localized: "worldToday.companion.line", defaultValue: "\(state.displayName) · or hold it on the map",
-                              comment: "World Today panel, companion card: the companion's state, then how else to customize it (holding it on the map)"))
+    /// The word the card writes for the companion at `now`: "Asleep" while its feeling hides the day (owner
+    /// rule 2026-10-21: an asleep companion shows nothing of the day; state map `companion-emotion#0`, owner's
+    /// pick 2026-12-01), else its drawn state. The same picture the sprite is drawn from, so the card and the
+    /// map sleep together.
+    ///
+    /// - Parameter now: The companion as the card draws it.
+    /// - Returns: The word, already localized.
+    static func dayWord(for now: WorldCompanionNow) -> String {
+        if let emotion = now.emotion, emotion.hidesTheDay { return emotion.displayName }
+        return now.state.displayName
+    }
+
+    /// Its state (or "Asleep"), and the other way to customize it.
+    private func line(_ word: String) -> some View {
+        Text(verbatim: String(localized: "worldToday.companion.line", defaultValue: "\(word) · or hold it on the map",
+                              comment: "World Today panel, companion card: the companion's state (or 'Asleep' while it sleeps), then how else to customize it (holding it on the map)"))
             .font(.fernlet(.bodySmall))
             .foregroundStyle(WorldPalette.dim)
             .fernletWrappingText()

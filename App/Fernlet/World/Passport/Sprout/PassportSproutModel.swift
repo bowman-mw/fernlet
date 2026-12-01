@@ -205,10 +205,11 @@ nonisolated enum PassportSproutCopy {
         }
     }
 
-    /// The photo's spoken name: "Sprout, Thriving."
+    /// The photo's spoken name: "Sprout, Thriving.", or "Sprout, Asleep." while it sleeps
+    /// (`PassportSproutFeeling.spokenState(of:)`).
     static func photoLabel(name: String, state: String) -> String {
         String(localized: "passport.photo.a11y", defaultValue: "\(name), \(state).",
-               comment: "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state, e.g. 'Sprout, thriving.'")
+               comment: "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state (or 'Asleep' while it sleeps), e.g. 'Sprout, thriving.'")
     }
 
     /// The photo's hint: "Tap to pet."
