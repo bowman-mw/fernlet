@@ -38,8 +38,9 @@ import Testing
 
     /// Floor on the number of frozen baseline entries. Same non-vacuity argument: an empty map
     /// satisfies "every entry is still probed" trivially, so an accidental wipe of the map would
-    /// otherwise read as a clean wall rather than as a disabled one.
-    static let minimumBaselineEntries = 20
+    /// otherwise read as a clean wall rather than as a disabled one. Lowered from 20 on 2026-12-01,
+    /// when fixed findings took the map to 19 screens: the floor stays below the real count.
+    static let minimumBaselineEntries = 15
 
     /// Reads a repo-relative file.
     static func source(_ relativePath: String) throws -> String {
