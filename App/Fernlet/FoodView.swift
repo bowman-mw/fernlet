@@ -6956,20 +6956,52 @@ private struct MacroInputRow: View {
 /// chooser with the recipe already saved. The push state for the WHOLE branch — chooser and editor
 /// alike — belongs to ``RecipeBookSheet`` instead, so finishing is one assignment there and both
 /// levels come off together.
-private struct RecipeCreationOptionsView: View {
-    var store: FernletStore
+///
+/// **Equatable, and the book applies `.equatable()`.** A page pushed by `navigationDestination(isPresented:)`
+/// or `(item:)` is rebuilt from its destination closure on every update of the stack, and this page's
+/// closures are new each time (the book writes them inline), so SwiftUI saw a new page and ran its body
+/// again. The body's own `navigationDestination(item:)` then sent the stack a new request, which updated
+/// the stack and rebuilt this page: a loop at 100 % CPU in which Create, Import recipe and Manual entry
+/// never pushed (found 2026-11-30). Equality therefore ignores the closures, which keep their meaning for
+/// the life of the branch (the book's own state and its host's toast route), and compares the store. For
+/// the same reason the manual editor's reporter is composed once, here, rather than inside the destination.
+private struct RecipeCreationOptionsView: View, Equatable {
+    let store: FernletStore
     /// Reports a finished creation to the recipe book, which collapses the branch and shows the
     /// confirmation line. Both branches hand their saved name straight to it.
-    var onCreated: (String) -> Void = { _ in }
+    let onCreated: (String) -> Void
     /// The recipe book's toast route, for meals logged inside the branch: the import screen's
-    /// matched-recipe detail, and the manual editor's "Log & save".
-    var onMealsLogged: MealLogReporter = .none
-    /// Told when "Log & save" logged the recipe it created. Runs before `onCreated`, so the book
-    /// knows the meal toast will speak for that save.
-    var onCreatedRecipeLogged: () -> Void = {}
+    /// matched-recipe detail.
+    let onMealsLogged: MealLogReporter
+    /// The manual editor's toast route: ``onMealsLogged``, then the book told that "Log & save" logged
+    /// the recipe it created (before `onCreated`, so the book knows the meal toast will speak for that
+    /// save). Composed once, so every rebuild of the pushed editor gets this same value.
+    let manualEntryMealsLogged: MealLogReporter
     /// The user's term of address (the app root sets it from the body profile), which Manual
     /// entry's "yourself" agrees with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
+
+    /// - Parameters:
+    ///   - store: The app store the editors save into.
+    ///   - onCreated: Told the saved recipe's name; the book collapses the branch.
+    ///   - onMealsLogged: The book's toast route for meals logged inside the branch.
+    ///   - onCreatedRecipeLogged: Told when "Log & save" logged the recipe it created.
+    init(
+        store: FernletStore,
+        onCreated: @escaping (String) -> Void,
+        onMealsLogged: MealLogReporter,
+        onCreatedRecipeLogged: @escaping () -> Void
+    ) {
+        self.store = store
+        self.onCreated = onCreated
+        self.onMealsLogged = onMealsLogged
+        self.manualEntryMealsLogged = onMealsLogged.then(onCreatedRecipeLogged)
+    }
+
+    /// The same page when it saves into the same store; the closures are ignored (see the type's note).
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.store === rhs.store
+    }
 
     /// The editor this chooser can push: the import screen or the manual editor.
     private enum CreationStep: Hashable { case importing, manual }
@@ -7027,7 +7059,7 @@ private struct RecipeCreationOptionsView: View {
                     store: store,
                     isEmbeddedInNavigationStack: true,
                     onSaved: onCreated,
-                    onMealsLogged: onMealsLogged.then(onCreatedRecipeLogged)
+                    onMealsLogged: manualEntryMealsLogged
                 )
             }
         }
@@ -7315,6 +7347,9 @@ struct RecipeBookSheet: View {
                 onMealsLogged: loggedInBook,
                 onCreatedRecipeLogged: { createdRecipeWasLogged = true }
             )
+            // The stack rebuilds this page on each of its updates, with new closures; without the
+            // store comparison its body ran again every time and never let the push finish.
+            .equatable()
         }
         .task(id: createdNotice) {
             guard createdNotice != nil else { return }
