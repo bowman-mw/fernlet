@@ -81,6 +81,14 @@ public struct FernletModelRouter: Sendable {
         self.capabilityProvider = capabilityProvider
     }
 
+    /// Why the on-device model can or cannot run right now, read from the capability seam. Display
+    /// and copy only: routing reads the seam's `capability`, so a ``AIDeterministicReason/deviceIncapable``
+    /// fallback can say *which* incapability it was (Apple Intelligence off, still downloading, the
+    /// app's language) instead of blaming the device for all of them.
+    public var onDeviceAvailability: OnDeviceModelAvailability {
+        capabilityProvider.onDeviceAvailability
+    }
+
     /// Resolve the first destination for `tier`.
     ///
     /// - Parameters:
