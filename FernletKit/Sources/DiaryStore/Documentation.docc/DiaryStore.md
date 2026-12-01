@@ -7,7 +7,8 @@ mutations carved out of the app's `FernletStore` facade into their own SPM modul
 
 `DiaryStore` (the module) exists so that the heart of Fernlet — what the user logged today and
 on every past day, and how those logs score — can compile against portable layers only. It
-declares exactly one type, the ``DiaryStore/DiaryStore`` class: a `@MainActor` `@Observable`
+declares the ``DiaryStore/DiaryStore`` class and one small value beside it, ``DayScoringInputs``
+(below). The class is a `@MainActor` `@Observable`
 store owning the diary state (`day`, `settings`, `recentMeals`, `previousJournals`, `memories`,
 `goals`, `workshop`, `foodItems`, `recipes`, `dailyScores`, `companionThought`) plus the pure
 diary methods — per-day scoring, meal/recipe/workout/planned-recipe logging, sleep/hydration/
@@ -85,8 +86,24 @@ the class is `@Observable`, so observation tracking lives here — the facade ma
 forwarding property `@ObservationIgnored` and lets SwiftUI views observe this store's state
 directly.
 
+**One builder for the scoring inputs** (owner's pick 2026-12-01). `scoringInputs(for:journals:)`
+gathers everything `FernletScoring.computeBreakdown` reads for a day into a ``DayScoringInputs``,
+and `scoreBreakdown(for:journals:)` scores it. Home's live score (the facade's `score`), every saved
+day's score (`dailyHealthScore(for:day:)`, `storeDaySummary(_:for:)`, `invalidateDaySummary(for:)`)
+and the background recompute behind the widget all come through it, so they cannot drift apart
+again: before this, Home passed the micronutrient gaps and the saved day did not. The gaps arrive
+through one more facade hook, `attachScoringNutrientGaps(_:)` (default: none). The builder also
+decides the three things the richer sleep score needs: the rating is nil for a sleep log HealthKit
+sync created on its own (`FernletDay.sleepLogIsHealthKitShell`), the hours on the log go along for
+a night Apple Health has no hours for, and the hours band follows `effectiveUserProfile`'s age
+(``DayScoringInputs/sleepHoursBand(forAge:)``; only the band's two numbers go on to
+`FernletScoring`). A new scoring input is added in the builder and nowhere else. Each freshly
+computed `DailyHealthScore` is stamped with `FernletScoring.formulaVersion`; a stored row is
+returned as it was saved.
+
 ## Topics
 
 ### The diary store
 
 - ``DiaryStore/DiaryStore``
+- ``DayScoringInputs``

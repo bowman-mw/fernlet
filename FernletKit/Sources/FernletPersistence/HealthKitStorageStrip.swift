@@ -116,6 +116,19 @@ public extension FernletDay {
         return hours
     }
 
+    /// Whether the day's sleep log is the one HealthKit sync creates on its own: HealthKit's hours
+    /// (``healthKitDerivedSleepHours``) with the untouched defaults around them (quality `.ok`, no
+    /// parked token, an empty note). The person gave no rating on such a night; the `.ok` is only the
+    /// default the log is built with. A log whose quality or note the person set is theirs.
+    ///
+    /// A person who rated a Health-tracked night "Ok" and wrote no note cannot be told from this
+    /// shell, so that night reads as unrated too: the same call the storage strip already makes when
+    /// it drops the shell instead of planting a rating on every other device.
+    var sleepLogIsHealthKitShell: Bool {
+        guard let log = sleep, healthKitDerivedSleepHours != nil else { return false }
+        return log.quality == .ok && log.unknownQualityToken == nil && log.note.isEmpty
+    }
+
     /// Whether the day carries any value read from HealthKit: a context, HealthKit sleep hours, or
     /// a workout imported from Apple Health.
     var carriesHealthKitValues: Bool {
@@ -177,8 +190,8 @@ public extension FernletDay {
     /// never gave on every other device. Any quality or note the user set keeps the log.
     private var sleepWithoutHealthKitHours: SleepLog? {
         guard var log = sleep, healthKitDerivedSleepHours != nil else { return sleep }
+        let isHealthKitShell = sleepLogIsHealthKitShell
         log.hours = nil
-        let isHealthKitShell = log.quality == .ok && log.unknownQualityToken == nil && log.note.isEmpty
         return isHealthKitShell ? nil : log
     }
 
