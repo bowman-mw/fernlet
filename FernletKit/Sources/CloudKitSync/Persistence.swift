@@ -78,7 +78,9 @@ public enum PersistenceStoreLoadError: LocalizedError, Equatable {
 /// - **Local-only history prune**: when a store loads WITHOUT CloudKit mirroring (sync off, or no
 ///   iCloud account) nothing consumes the persistent-history log, so every successful load deletes
 ///   history older than `localOnlyHistoryRetention` (7 days) on a background context — best-effort,
-///   audit-logged on failure, never on a mirrored store (its delegate owns that history).
+///   audit-logged on failure, never on a mirrored store (its delegate owns that history). A store
+///   that has loaded mirrored before keeps history back to that load (a store-metadata stamp), up to
+///   `localOnlyHistoryCeiling` (90 days), so changes waiting for the mirror are not pruned away.
 /// - **DEBUG schema deploy**: the `INITIALIZE_CLOUDKIT_SCHEMA` launch argument (see
 ///   ``CloudKitSchemaDeploy``) pushes the model to the CloudKit development schema against a
 ///   throwaway scratch store on a background queue — compiled out of Release entirely.
@@ -697,14 +699,64 @@ nonisolated public final class PersistenceController {
         // user's steady state — or no iCloud account) nothing does, so the ATRANSACTION/ACHANGE
         // tables grew for the life of the install. Prune everything older than the retention
         // window; the in-memory `/dev/null` store records nothing durable and is skipped.
-        guard !inMemory, storeDescription.cloudKitContainerOptions == nil else { return }
-        pruneUnconsumedHistory(before: Date().addingTimeInterval(-historyRetention), in: container)
+        guard !inMemory else { return }
+        guard storeDescription.cloudKitContainerOptions == nil else {
+            stampMirroredLoad(in: container, at: Date())
+            return
+        }
+        let cutoff = localOnlyPruneCutoff(
+            now: Date(),
+            retention: historyRetention,
+            lastMirroredLoadAt: lastMirroredLoad(in: container)
+        )
+        pruneUnconsumedHistory(before: cutoff, in: container)
     }
 
     /// Retention window for persistent history on a store loaded WITHOUT CloudKit mirroring (R2 — a
     /// named bound). Seven days keeps recent transactions available across a sync-off→on
     /// transition (the mirroring delegate treats an expired token by re-exporting, a one-time cost).
     static let localOnlyHistoryRetention: TimeInterval = 7 * 24 * 60 * 60
+
+    /// The longest a local-only store keeps history for a mirror that may come back (R2 — a named
+    /// bound on the growth ``localOnlyPruneCutoff(now:retention:lastMirroredLoadAt:)`` allows).
+    static let localOnlyHistoryCeiling: TimeInterval = 90 * 24 * 60 * 60
+
+    /// The store-metadata key holding when this store last loaded WITH CloudKit mirroring. It lives in
+    /// the store file beside the mirror's own metadata (which already records that sync was used and,
+    /// like it, survives "delete everything"'s row wipe and vacuum by design).
+    static let lastMirroredLoadMetadataKey = "FernletLastMirroredLoadAt"
+
+    /// The local-only prune cutoff (state-map risk `persistence-icloud-reload#3`, 2026-12-01).
+    ///
+    /// Changes made while sync is off — and any the mirror had queued but not yet exported when it
+    /// was turned off — live only in persistent history until the mirror is back to export them.
+    /// Pruning them after a week made a later re-enable rely on Core Data's expired-history reset
+    /// (a full re-export). So on a store that has been mirrored before, history is kept back to its
+    /// last mirrored load, up to ``localOnlyHistoryCeiling``; a store never mirrored keeps the plain
+    /// `retention` window, because a first-time mirror exports every object, not history.
+    static func localOnlyPruneCutoff(now: Date, retention: TimeInterval, lastMirroredLoadAt: Date?) -> Date {
+        let windowCutoff = now.addingTimeInterval(-retention)
+        guard let lastMirroredLoadAt else { return windowCutoff }
+        let ceilingCutoff = now.addingTimeInterval(-localOnlyHistoryCeiling)
+        return max(ceilingCutoff, min(windowCutoff, lastMirroredLoadAt))
+    }
+
+    /// Records a mirrored load in the store's metadata. The coordinator writes it with the store's
+    /// next save (the mirror's own bookkeeping saves too), so nothing extra is written here.
+    private static func stampMirroredLoad(in container: NSPersistentContainer, at date: Date) {
+        let coordinator = container.persistentStoreCoordinator
+        guard let store = coordinator.persistentStores.first else { return }
+        var metadata = coordinator.metadata(for: store)
+        metadata[lastMirroredLoadMetadataKey] = date
+        coordinator.setMetadata(metadata, for: store)
+    }
+
+    /// When the loaded store last loaded with mirroring, or nil when it never has.
+    private static func lastMirroredLoad(in container: NSPersistentContainer) -> Date? {
+        let coordinator = container.persistentStoreCoordinator
+        guard let store = coordinator.persistentStores.first else { return nil }
+        return coordinator.metadata(for: store)[lastMirroredLoadMetadataKey] as? Date
+    }
 
     /// Best-effort delete of persistent history older than `cutoff`, on a background context so the
     /// load path never stalls. A prune failure must not fail the store load, so it is audit-logged and
@@ -726,6 +778,21 @@ nonisolated public final class PersistenceController {
     /// retention window. Absent from Release.
     public func pruneUnconsumedHistoryForTesting(before cutoff: Date) {
         Self.pruneUnconsumedHistory(before: cutoff, in: container)
+    }
+
+    /// DEBUG-only: sets (or clears) the last-mirrored-load stamp on the CURRENT store, as a mirrored
+    /// load would; written with the store's next save. Absent from Release.
+    public func setLastMirroredLoadForTesting(_ date: Date?) {
+        let coordinator = container.persistentStoreCoordinator
+        guard let store = coordinator.persistentStores.first else { return }
+        var metadata = coordinator.metadata(for: store)
+        metadata[Self.lastMirroredLoadMetadataKey] = date
+        coordinator.setMetadata(metadata, for: store)
+    }
+
+    /// DEBUG-only: the prune cutoff rule, for tests (see `localOnlyPruneCutoff`). Absent from Release.
+    public static func localOnlyPruneCutoffForTesting(now: Date, retention: TimeInterval, lastMirroredLoadAt: Date?) -> Date {
+        localOnlyPruneCutoff(now: now, retention: retention, lastMirroredLoadAt: lastMirroredLoadAt)
     }
     #endif
 

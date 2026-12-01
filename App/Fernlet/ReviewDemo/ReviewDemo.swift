@@ -80,13 +80,41 @@ enum ReviewDemo {
         return key
     }
 
-    /// Plants the sample data and the pretend friend, closes the hub again so the passcode screen is
-    /// the first thing the Private tab shows, and marks the demo running.
+    /// Marks the demo running BEFORE anything is planted (state-map risk `review-demo#1`, 2026-12-01).
+    ///
+    /// Onboarding is committed to the store before the seeding starts, so a process killed part-way
+    /// through reopens straight into the app with some of the sample data. Marked first, that app
+    /// already holds iCloud and Apple Health off, shows the demo passcode, and offers Leave in
+    /// Settings, which erases whatever was planted. Undone by ``abandonStart(lockService:)`` when
+    /// the start fails before onboarding is committed.
+    static func markActiveBeforeSeeding() {
+        UserDefaults.standard.set(true, forKey: isActiveKey)
+    }
+
+    /// Undoes a demo start that never reached the app: drops the running mark and the demo passcode,
+    /// so a real setup from Welcome is not held off iCloud and Health or met by a passcode nobody
+    /// chose. Called when the start fails, and from Welcome for a start a killed process left behind
+    /// (Welcome only shows before onboarding is committed, so any mark it finds is such a leftover).
+    static func abandonStart(lockService: FernletLockService) {
+        guard isActive else { return }
+        if lockService.isLockConfigured {
+            do {
+                try lockService.reset()
+            } catch {
+                FernletAuditLog.log("reviewDemo.abandon.lockReset.failed", context: ["error": "\(type(of: error))"])
+            }
+        }
+        UserDefaults.standard.removeObject(forKey: isActiveKey)
+        FernletAuditLog.log("reviewDemo.abandoned")
+    }
+
+    /// Plants the sample data and the pretend friend, and closes the hub again so the passcode screen
+    /// is the first thing the Private tab shows. The demo was marked running before this started
+    /// (``markActiveBeforeSeeding()``).
     static func seed(store: FernletStore, lockService: FernletLockService, key: SymmetricKey) async {
         await store.seedReviewDemo(privateHubKey: key)
         store.seedReviewDemoFriend()
         lockService.lock(reason: .manual)
-        UserDefaults.standard.set(true, forKey: isActiveKey)
         FernletAuditLog.log("reviewDemo.started")
     }
 

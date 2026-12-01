@@ -3252,6 +3252,24 @@ final class FernletStore {
         return progressPhotoStore.add(data, capturedAt: capturedAt)
     }
 
+    /// Whether a refused progress-photo save was the unreadable-timeline refusal (state-map risk
+    /// `progress-photo-index#1`): this iPhone holds a media key but can't open the timeline index, so
+    /// every add refuses until the person starts a new timeline. Never in a decoy, whose photos live in
+    /// memory and never touch the timeline.
+    func progressPhotoTimelineIsUnreadable() -> Bool {
+        guard !duressSessionActive else { return false }
+        return progressPhotoStore.timelineIsUnreadable()
+    }
+
+    /// "Start a new timeline" (owner's pick 2026-12-01): sets the unreadable timeline aside in the
+    /// own-photo quarantine — nothing is deleted; Delete everything removes it — so adds work again.
+    /// Inert in a decoy, which must change nothing on disk.
+    /// - Returns: whether the old timeline is now set aside.
+    func startNewProgressPhotoTimeline() -> Bool {
+        guard !duressSessionActive else { return false }
+        return progressPhotoStore.startNewTimelineOverUnreadableIndex()
+    }
+
     /// Deletes one progress photo. Inert during a duress session for the decoy's reversibility
     /// invariant: the strip renders empty there, so any delete reaching this far is somebody acting
     /// on photos they cannot see — and the decoy must destroy nothing.
@@ -4829,6 +4847,17 @@ final class FernletStore {
         previousJournals.insert(entry, at: 0)
         previousJournals = Array(previousJournals.prefix(30))
         rememberJournalEntry(entry)
+        saveTodaysJournalSkeletonNow()
+    }
+
+    /// Writes today's day row at once rather than on the one-second debounce, so the sealed words
+    /// `appendJournalEntry` just wrote always have the skeleton that points at them (state-map risk
+    /// `journal-entry-custody#1`, 2026-12-01). The narrative row is sealed and never exported, so a
+    /// process killed inside the debounce used to keep words nothing would ever read back. A past
+    /// date needs no flush: `mutatePastDay` writes its row synchronously.
+    private func saveTodaysJournalSkeletonNow() {
+        guard !snapshotSaveCoordinator.flushPending() else { return }
+        FernletAuditLog.log("journal.skeletonSaveFailed")
     }
 
     /// Core Memory's journal capture — owner decision 2026-09-23: a journal entry is SUMMARIZED into

@@ -138,8 +138,9 @@ final class WorryBoxService {
 
     /// Re-seals the worries written under the device fallback key so they open under the user key.
     ///
-    /// The rows stay readable under the DEVICE key on either failure leg; this fold runs again on the
-    /// next `.unlocked(.privateHub)` transition, so it retries then. Until it lands the hub shows only
+    /// The rows stay readable under the DEVICE key on either failure leg — a throw, or rows the pass
+    /// opened but could not re-seal — and the fold stays pending, so it runs again on the next
+    /// `.unlocked(.privateHub)` transition. Until it lands the hub shows only
     /// user-key rows — audited rather than silent.
     private func foldDeviceKeyRows(into contentKey: SymmetricKey) {
         guard deviceKeyMigrationPending else { return }
@@ -148,8 +149,10 @@ final class WorryBoxService {
             return
         }
         do {
-            try repository.reencryptAll(from: deviceKey, to: contentKey)
-            deviceKeyMigrationPending = false
+            // A partly failed fold stays pending, as the journal's does (state-map risk
+            // `worry-box-service#1`): the rows that did not move are still under the device key.
+            let unmoved = try repository.reencryptAll(from: deviceKey, to: contentKey)
+            deviceKeyMigrationPending = unmoved > 0
         } catch {
             FernletAuditLog.log("worryBox.rekey.failed", context: [:])
         }

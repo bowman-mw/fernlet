@@ -112,3 +112,27 @@ struct WorldLockedLaunchTests {
 private final class MarkerFlag {
     var isOn = false
 }
+
+/// State-map risk `app-launch-loader#0`: a load the phone locked part-way through retries at the
+/// unlock like a refused one, instead of waiting on the failure screen's Try again.
+@MainActor
+struct LaunchLockedMidLoadTests {
+    private struct FileReadFailed: Error {}
+
+    @Test func aFailureWhileLockedRetriesAtTheUnlock() {
+        let phase = FernletStoreLoader.failurePhase(for: FileReadFailed(), protectedDataAvailable: false)
+        #expect(FernletStoreLoader.wasRefusedWhileLocked(phase))
+    }
+
+    @Test func aFailureWithTheDataAvailableWaitsForTryAgain() {
+        let phase = FernletStoreLoader.failurePhase(for: FileReadFailed(), protectedDataAvailable: true)
+        #expect(!FernletStoreLoader.wasRefusedWhileLocked(phase))
+        guard case .failed(let error) = phase else { Issue.record("expected .failed"); return }
+        #expect(error is FileReadFailed, "the real error reaches the failure screen")
+    }
+
+    @Test func theUpFrontRefusalIsKeptAsIs() {
+        let phase = FernletStoreLoader.failurePhase(for: ExchangeIntentServiceError.deviceLocked, protectedDataAvailable: false)
+        #expect(FernletStoreLoader.wasRefusedWhileLocked(phase))
+    }
+}

@@ -577,6 +577,71 @@ struct DuressSilentWipeTests {
                 "the held photos no longer open under any key, and the corpus is removed on sight")
         #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
+
+    // MARK: State-map risk `app-lock-state#2` (2026-12-01)
+
+    /// A process killed while the throwaway lock is being minted must not wake up at "Set up app
+    /// lock": the salt survives the erase until the re-mint overwrites it, so the install reads locked.
+    @Test func aWipeCutShortDuringTheReMintStillReadsLocked() async throws {
+        let fixture = try await makeWipeFixture()
+        defer { fixture.harness.cleanup() }
+        let harness = fixture.harness
+        fixture.service.lock(reason: .manual)
+        let seen = WipeWindowWitness()
+        // The first derivation is the duress compare; the next one is the re-mint, after the erase.
+        harness.crypto.duringNextDerivation = {
+            harness.crypto.duringNextDerivation = {
+                seen.saltFound = lockRow(.salt, harness) != nil
+                seen.verifierFound = lockRow(.verifier, harness) != nil
+                seen.relaunchState = harness.makeService().state
+            }
+        }
+
+        _ = try await fixture.service.unlock(passcode: "654321", for: .privateHub)
+
+        #expect(seen.saltFound, "the salt must outlive the erase until the re-mint replaces it")
+        #expect(!seen.verifierFound, "the erase itself still ran before the re-mint")
+        guard case .locked = seen.relaunchState else {
+            Issue.record("a relaunch in the re-mint window read \(String(describing: seen.relaunchState))")
+            return
+        }
+    }
+
+    /// Both re-mints failing still leaves a lock-shaped install, never a setup screen, and the old
+    /// key is still erased.
+    @Test func aWipeWhoseReMintFailsStillReadsLocked() async throws {
+        let fixture = try await makeWipeFixture()
+        defer { fixture.harness.cleanup() }
+        let harness = fixture.harness
+        fixture.service.lock(reason: .manual)
+        harness.crypto.duringNextDerivation = { harness.crypto.derivationsToFail = 2 }
+
+        _ = try await fixture.service.unlock(passcode: "654321", for: .privateHub)
+
+        #expect(harness.crypto.derivationsToFail == 0, "the re-mint was tried twice")
+        #expect(lockRow(.salt, harness) != nil)
+        #expect(lockRow(.verifier, harness) == nil)
+        #expect(lockRow(.wrappedContentKey, harness) == nil)
+        #expect(accessControlledRowExists(.biometricBypass, harness) == false)
+        guard case .locked = harness.makeService().state else {
+            Issue.record("a wiped install whose re-mint failed must still read locked")
+            return
+        }
+    }
+
+    /// A first re-mint that fails is retried, so the duress PIN still opens the empty app.
+    @Test func aWipeRetriesAFailedReMintOnce() async throws {
+        let fixture = try await makeWipeFixture()
+        defer { fixture.harness.cleanup() }
+        let harness = fixture.harness
+        fixture.service.lock(reason: .manual)
+        harness.crypto.duringNextDerivation = { harness.crypto.derivationsToFail = 1 }
+
+        _ = try await fixture.service.unlock(passcode: "654321", for: .privateHub)
+
+        #expect(lockRow(.verifier, harness) != nil, "the retried re-mint wrote a complete lock")
+        #expect(lockRow(.salt, harness) != fixture.originalSalt)
+    }
 }
 
 /// A pending-corpus key provider on a SCOPED keychain service, shaped like the production
@@ -716,4 +781,12 @@ extension DuressSilentWipeTests {
         #expect(!FileManager.default.fileExists(atPath: bufferFile.path), "the wipe left the pending buffer's file")
         #expect(!resetHookFired.isRaised, "a duress response must never fire the reset hook")
     }
+}
+
+/// What the re-mint window looked like from inside it (`aWipeCutShortDuringTheReMintStillReadsLocked`).
+@MainActor
+private final class WipeWindowWitness {
+    var saltFound = false
+    var verifierFound = true
+    var relaunchState: FernletLockState?
 }

@@ -1561,6 +1561,11 @@ struct ContentView: View {
         store.deactivateSealedJournals()
         worryBoxService.deactivate()
         scrubPeriodDataIfNeeded()
+        // A cycle load still in flight with nothing yet published is not scrubbed above (the store is
+        // empty), so it is superseded here whenever the Cycle page is not the one being opened
+        // (state-map risk `cycle-phase#2`). Opening Cycle leaves its own fresh load alone.
+        let opensCycle = selectedTab == .personal && lockState.isUnlocked(for: .privateHub) && section == .cycle
+        if !opensCycle { periodStore.invalidateInFlightLoads() }
         guard selectedTab == .personal,
               lockState.isUnlocked(for: .privateHub),
               section != .cycle else { return }
