@@ -2373,6 +2373,27 @@ nonisolated struct CatalogTypeaheadResultSet {
     }
 }
 
+/// A row chosen under the meal field, held with the text the field read when it was chosen: the choice
+/// counts only while the field still reads exactly that text, so an edit sets it aside with no write.
+///
+/// The meal composer reads its picks through this instead of clearing them from
+/// `.onChange(of: description)`. That clearing (and clearing the rows) was a real state change on the
+/// first keystroke after a pick or after rows had settled, which made SwiftUI update the sheet twice
+/// in one frame; a keystroke landing in that frame had its `onChange` and its `.task(id:)` restart
+/// dropped ("tried to update multiple times per frame"). When that was the last keystroke, no search
+/// ever ran for the words in the field, so they showed no rows and no miss until another key.
+nonisolated struct MealFieldPick<Value> {
+    /// The field's text when the row was chosen.
+    let text: String
+    let value: Value
+
+    /// The choice, while `fieldText` is still the text it was made with; nil once the field reads
+    /// anything else.
+    func current(for fieldText: String) -> Value? {
+        fieldText == text ? value : nil
+    }
+}
+
 /// What a typed catalog field says when it settles on no rows (roadmap G1, F9): "Keep typing to
 /// search." while the text is too short to search (`FoodShortQuery`), so a person halfway through a
 /// word is not told the food is missing; "No catalog matches." otherwise.
@@ -3031,10 +3052,12 @@ struct MealSheet: View {
     @State private var description = ""
     /// Query-bound typeahead rows for the primary composer field (research fix 1.11).
     @State private var catalogResults = CatalogTypeaheadResultSet()
-    /// The exact row the user chose. Save logs this identity directly; it never re-resolves its name.
-    @State private var selectedCatalogFood: FoodItem?
-    /// The "Your recipe" row the user chose. Save logs that recipe; any edit to the text clears it.
-    @State private var selectedRecipePick: SavedRecipeMatch.Pick?
+    /// The exact row the user chose, held with its name, which the field then reads. Save logs this
+    /// identity directly; it never re-resolves its name.
+    @State private var catalogPick: MealFieldPick<FoodItem>?
+    /// The "Your recipe" row the user chose, held with the words it was chosen for. Save logs that
+    /// recipe.
+    @State private var recipePick: MealFieldPick<SavedRecipeMatch.Pick>?
     /// Toggled by the explicit Change selection action to re-run the unchanged selected name.
     @State private var catalogSearchRestart = false
     @State private var mealType: MealType?
@@ -3569,12 +3592,6 @@ struct MealSheet: View {
             }
         }
         .background(look?.paper ?? Color.parchment)
-        .onChange(of: description) { _, newValue in
-            catalogResults.clear()
-            selectedRecipePick = nil
-            guard selectedCatalogFood?.name != newValue else { return }
-            selectedCatalogFood = nil
-        }
         .task(id: MealCatalogSearchTaskID(query: description, restart: catalogSearchRestart)) {
             await refreshMealCatalogMatches()
         }
@@ -3647,7 +3664,7 @@ struct MealSheet: View {
                     FoodRecipeMatchRow(pick: offeredRecipe) {
                         // B6: a typeahead row picked is a choice made, felt like a chip.
                         FernletFeedback.system.play(.tick)
-                        selectedRecipePick = offeredRecipe
+                        recipePick = MealFieldPick(text: description, value: offeredRecipe)
                         catalogResults.clear()
                     }
                 }
@@ -3738,15 +3755,25 @@ struct MealSheet: View {
         description.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The catalog row picked, while the field still reads its name; an edit sets it aside.
+    private var selectedCatalogFood: FoodItem? {
+        catalogPick?.current(for: description)
+    }
+
+    /// The "Your recipe" row picked, while the field still reads the words it was picked for.
+    private var selectedRecipePick: SavedRecipeMatch.Pick? {
+        recipePick?.current(for: description)
+    }
+
     private func selectCatalogFood(_ foodItem: FoodItem) {
         description = foodItem.name
-        selectedCatalogFood = foodItem
+        catalogPick = MealFieldPick(text: foodItem.name, value: foodItem)
         catalogResults.clear()
     }
 
     private func changeCatalogSelection() {
-        selectedCatalogFood = nil
-        selectedRecipePick = nil
+        catalogPick = nil
+        recipePick = nil
         catalogResults.clear()
         catalogSearchRestart.toggle()
     }
@@ -3754,8 +3781,10 @@ struct MealSheet: View {
     private func refreshMealCatalogMatches() async {
         let query = trimmedDescription
         // A described meal searches nothing here: its rows are hidden, and Save resolves each food.
+        // Nothing is written on the way out: rows bound to older words are already unshown (they
+        // answer only their own query), and a write here, as from an `onChange` of the text, can
+        // make SwiftUI drop the next keystroke's search (see ``MealFieldPick``).
         guard selectedCatalogFood == nil, selectedRecipePick == nil, !query.isEmpty, !describesMeal else {
-            catalogResults.clear()
             return
         }
         // A meal keeps the standard order (F5 is the recipe surfaces' ranking only).
