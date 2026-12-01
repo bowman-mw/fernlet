@@ -202,17 +202,22 @@ struct AlcoholCaloriesTests {
     /// change's to move; the calories are what this change makes of them. A bare drink logs 100 g, so
     /// a line here changes with a reason beside it when that default does. A glass of a table wine
     /// that states no glass is five fluid ounces (the owner's decision, 2026-11-30;
-    /// `BundledRowCorrection`); a glass the source states stays.
+    /// `BundledRowCorrection`); a glass the source states stays. A cup or a millilitre of wine is
+    /// weighed by the row's fluid ounce (the glass is a vessel, `aCupOfWineIsWeighedByItsFluidOunceBesideAStatedGlass`).
     @MainActor @Test(arguments: [
-        ("wine", "logged: Alcoholic beverage, wine, table, all × 100 g = 82 kcal"),             // was 12
+        // A drink named with no measure is ONE drink since the drink amounts change (2026-11-30): the
+        // can, shot, glass or "drink" its source row states. Each of these logged 100 g before.
+        ("wine", "logged: Alcoholic beverage, wine, table, all × 1 each = 121 kcal"),           // a 5 fl oz glass
         ("glass of wine", "logged: Alcoholic beverage, wine, table, all × 1 glass = 121 kcal"),  // 5 fl oz; was 44 for 12
         ("glass of red wine", "logged: Wine, red × 1 glass = 160 kcal"),                         // FNDDS's own 6 fl oz glass
-        ("beer", "logged: Beer × 100 g = 44 kcal"),                                              // was 16
-        ("vodka", "logged: Vodka × 100 g = 231 kcal"),                                           // was a 0 kcal row
-        ("whiskey", "logged: Whiskey × 100 g = 231 kcal"),
-        ("margarita", "logged: Margarita × 100 g = 120 kcal"),                                   // was 64
-        ("gin and tonic", "logged: Gin and tonic × 100 g = 91 kcal"),                            // was 28
-        ("gin", "logged: Gin × 100 g = 231 kcal")                                                // was a review on a 0 kcal row
+        ("cup of red wine", "logged: Wine, red × 1 cup = 210 kcal"),                             // was a review at 100 g: a cup refused
+        ("250 ml white wine", "logged: Wine, white × 250 ml = 207 kcal"),                        // the same
+        ("beer", "logged: Beer × 1 each = 154 kcal"),                                            // a 12 fl oz can
+        ("vodka", "logged: Vodka × 1 each = 98 kcal"),                                           // a 1.5 fl oz shot
+        ("whiskey", "logged: Whiskey × 1 each = 98 kcal"),
+        ("margarita", "logged: Margarita × 1 each = 270 kcal"),                                  // USDA's 225 g drink
+        ("gin and tonic", "logged: Gin and tonic × 1 each = 204 kcal"),
+        ("gin", "logged: Gin × 1 each = 98 kcal")
     ])
     func aTypedDrinkLogsWithItsAlcoholCounted(typed: String, logged: String) async throws {
         let catalog = FoodCatalog.bundled()
@@ -229,8 +234,9 @@ struct AlcoholCaloriesTests {
                 "the meal's own figure is its components'")
     }
 
-    /// A glass of an SR Legacy table wine, which states none, is five of the row's own fluid ounces;
-    /// a glass the source states is left alone, and the row's tap default does not move.
+    /// A glass of an SR Legacy table wine, which states none, is five of the row's own fluid ounces,
+    /// and a bottle 750 ml of them; a glass or a bottle the source states is left alone, and the
+    /// row's tap default does not move.
     @Test func aGlassOfTableWineIsFiveFluidOuncesWhereTheSourceStatesNone() throws {
         let catalog = try CatalogHygieneTests.shippedCatalog()
         var seen = Set<UUID>()
@@ -251,6 +257,16 @@ struct AlcoholCaloriesTests {
             // 100 g, 178 a glass in whole grams).
             #expect((60...180).contains(kcal), "\(wine.name): a glass is \(kcal) kcal")
             #expect(wine.preferredRecipeUnit == .gram, "\(wine.name): the recipe editor's tap default stays grams")
+            // The added glass is a vessel: a cup is still eight of the row's own fluid ounces. With the
+            // glass pooled as a 12 fl oz measure a cup refused on every one of these rows.
+            let cup = RecipeIngredient(foodItemId: wine.id, quantity: 1, unit: "cup").servingConversion(using: wine)
+            #expect(abs((cup?.grams ?? 0) - 8 * ounce.gramWeight) < 0.01, "\(wine.name): a cup is \(String(describing: cup?.grams)) g")
+            // The added bottle is 750 ml of the row's own fluid ounce (2026-11-30), and it is no
+            // one-drink portion: a bare wine is still its glass.
+            let bottle = try #require(FoodPortionReader.bottleGrams(in: wine.portions), "\(wine.name) states no bottle")
+            #expect(abs(bottle - ounce.gramWeight * 750 / 29.5735) < 0.06, "\(wine.name): a bottle is \(bottle) g")
+            #expect(wine.portions.filter { $0.unit == FoodPortionReader.bottleWord }.count == 1, "\(wine.name)")
+            #expect(FoodPortionReader.oneDrinkPortion(in: wine.portions)?.exactRecipeUnit == .glass, "\(wine.name)")
         }
         let table = try CatalogHygieneTests.shipped(catalog, Self.tableWineID)
         #expect(table.portions.first { $0.exactRecipeUnit == .glass }?.gramWeight == 147.5)
@@ -258,6 +274,9 @@ struct AlcoholCaloriesTests {
         // A glass the source states stays: FNDDS's 6 fl oz, USDA's 3.5 fl oz dessert glass, a sangria.
         let red = try #require(catalog.results(for: "wine red", limit: 12, context: .userTyped).first { $0.name == "Wine, red" })
         #expect(!BundledRowCorrection.isTableWine(red) && red.portions.filter { $0.exactRecipeUnit == .glass }.map(\.gramWeight) == [180])
+        // A bottle the source states stays too (half of one, 375 g), and applying the rule twice adds nothing.
+        #expect(red.portions.filter { $0.unit == FoodPortionReader.bottleWord }.map(\.gramWeight) == [375])
+        #expect(BundledRowCorrection.bottlingTableWine(table) == table && BundledRowCorrection.bottlingTableWine(red) == red)
         let dessert = try #require(catalog.results(for: "wine dessert sweet", limit: 12, context: .userTyped)
             .first { $0.name == "Alcoholic beverage, wine, dessert, sweet" })
         #expect(!BundledRowCorrection.isTableWine(dessert) && dessert.portions.contains { $0.gramWeight == 103 })
@@ -265,6 +284,43 @@ struct AlcoholCaloriesTests {
         let beer = try CatalogHygieneTests.shipped(catalog, Self.beerID)
         let beerGlass = try #require(RecipeIngredient(foodItemId: beer.id, quantity: 1, unit: "glass").servingConversion(using: beer))
         #expect(abs((beerGlass.grams ?? 0) - 360) < 1, "a glass of beer is 12 fl oz: \(String(describing: beerGlass.grams))")
+    }
+
+    /// The twelve FNDDS drinks that state a fluid ounce (30 g) and their own glass, by FDC id.
+    static let surveyDrinksStatingAGlass: [(fdc: Int, name: String, glass: Double)] = [
+        (2_710_609, "Wine, nonalcoholic", 180), (2_710_687, "Wine, sparkling", 180), (2_710_688, "Wine, red", 180),
+        (2_710_689, "Wine, white", 180), (2_710_690, "Wine, rose", 180), (2_710_692, "Wine, dessert, sweet", 105),
+        (2_710_693, "Wine, light", 180), (2_710_694, "Wine cooler", 135), (2_710_695, "Sangria, red", 228),
+        (2_710_696, "Sangria, white", 228), (2_710_697, "Wine spritzer", 180), (2_710_698, "Glug", 150)
+    ]
+
+    /// A cup, a spoon, a millilitre or a litre of wine is weighed by the row's own fluid ounce
+    /// (2026-11-30). Each of these rows states a glass of its own size beside the ounce; read as the
+    /// app's 12 fl oz glass it stated half the ounce's density, the two disagreed, and every other
+    /// volume unit refused, so "1 cup red wine" could be neither logged nor counted in a recipe. The
+    /// glass still answers a glass.
+    @Test func aCupOfWineIsWeighedByItsFluidOunceBesideAStatedGlass() throws {
+        let catalog = try CatalogHygieneTests.shippedCatalog()
+        func grams(_ row: FoodItem, _ quantity: Double, _ unit: String) -> Double? {
+            RecipeIngredient(foodItemId: row.id, quantity: quantity, unit: unit).servingConversion(using: row)?.grams
+        }
+        for drink in Self.surveyDrinksStatingAGlass {
+            let id = UUID(uuidString: String(format: "00000000-0000-5000-8000-%012d", drink.fdc))
+            let row = try CatalogHygieneTests.shipped(catalog, id)
+            #expect(row.name == drink.name)
+            #expect(grams(row, 1, "glass") == drink.glass, "\(drink.name): its own glass")
+            #expect(abs((grams(row, 1, "cup") ?? 0) - 240) < 0.01, "\(drink.name): a cup is \(String(describing: grams(row, 1, "cup"))) g")
+            #expect(abs((grams(row, 250, "ml") ?? 0) - 253.6) < 0.05, "\(drink.name)")
+            #expect(abs((grams(row, 1, "tbsp") ?? 0) - 15) < 0.01 && abs((grams(row, 1, "tsp") ?? 0) - 5) < 0.01, "\(drink.name)")
+            #expect(abs((grams(row, 1, "l") ?? 0) - 1_014.4) < 0.05, "\(drink.name)")
+        }
+        let red = try CatalogHygieneTests.shipped(catalog, UUID(uuidString: "00000000-0000-5000-8000-000002710688"))
+        let cup = try #require(RecipeIngredient(foodItemId: red.id, quantity: 1, unit: "cup").servingConversion(using: red))
+        #expect(cup.scaledMacros(for: red).alcohol == 26 && cup.scaledMacros(for: red).calories == 210)
+        // USDA's dessert wines state "glass (3.5 fl oz)", which never joined the exact pool: unchanged.
+        let dessert = try #require(catalog.results(for: "wine dessert sweet", limit: 12, context: .userTyped)
+            .first { $0.name == "Alcoholic beverage, wine, dessert, sweet" })
+        #expect(grams(dessert, 1, "glass") == 103 && abs((grams(dessert, 1, "cup") ?? 0) - 236) < 0.01)
     }
 
     // MARK: - (4) The shipped catalog

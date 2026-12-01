@@ -688,7 +688,8 @@ public nonisolated struct MealResolution {
         suggestedRecipe: RecipeDefinition? = nil,
         unmatchedItems: [String] = [],
         offeredRecipes: [RecipeDefinition] = [],
-        tiedRecipeNames: [String] = []
+        tiedRecipeNames: [String] = [],
+        unweighedRecipeLines: [String] = []
     ) {
         self.meals = meals
         self.createdRecipes = createdRecipes
@@ -698,6 +699,7 @@ public nonisolated struct MealResolution {
         self.unmatchedItems = unmatchedItems
         self.offeredRecipes = offeredRecipes
         self.tiedRecipeNames = tiedRecipeNames
+        self.unweighedRecipeLines = unweighedRecipeLines
     }
     public var meals: [Meal]
     /// Recipes the person confirmed in the pre-log review, which `commitResolution` mints into the
@@ -722,6 +724,12 @@ public nonisolated struct MealResolution {
     /// equally well (`SavedRecipeMatch.Pick.isTied`): the most recently edited one was taken. Named
     /// in the pre-log review, which a tie always opens (food search review 2026-11-29, F15).
     public var tiedRecipeNames: [String] = []
+    /// The lines of a saved recipe this meal was logged from that Fernlet cannot weigh, each as
+    /// "Recipe: 150 g Food" (a grams line on a survey row with no gram weight, or a food no longer
+    /// there). They are left out of the meal, which the review then names, instead of the recipe
+    /// being dropped for the catalog's reading of its name at high confidence (F15 re-run,
+    /// 2026-11-30).
+    public var unweighedRecipeLines: [String] = []
 
     /// Whether the quick-log flow must pause on the "Check this meal" sheet instead of committing.
     ///
@@ -729,9 +737,11 @@ public nonisolated struct MealResolution {
     /// meal that LOOKS certain (one real catalog match, `.high`) while silently dropping food, so
     /// any unmatched item forces the review — see ``unmatchedItems``.
     ///
-    /// So does a tie between saved recipes (``tiedRecipeNames``): the text did not choose one.
+    /// So does a tie between saved recipes (``tiedRecipeNames``): the text did not choose one. And
+    /// so does a recipe line that could not be weighed (``unweighedRecipeLines``).
     public var needsReview: Bool {
         confidence.needsReview || isFallback || !unmatchedItems.isEmpty || !tiedRecipeNames.isEmpty
+            || !unweighedRecipeLines.isEmpty
     }
 }
 
@@ -816,8 +826,9 @@ public nonisolated struct Macros: Codable, Equatable, Sendable {
     /// Derived kilocalories: 4 per gram of protein and of carbohydrate, 9 per gram of fat, and
     /// ``kcalPerGramAlcohol`` per gram of alcohol. The single source of the formula for what was
     /// eaten — `Meal.calories`, `FoodItem.calories`, `MacroTotals.calories`, and the app-target call
-    /// sites all route through here. (Targets and the label check keep their own three-term
-    /// arithmetic: a target has no alcohol, and a label states none.)
+    /// sites all route through here. (Targets keep their own three-term arithmetic: a target has
+    /// no alcohol. The label check counts the alcohol a record is known to carry,
+    /// `NutritionFacts.alcohol`.)
     public var calories: Int { protein * 4 + carbs * 4 + fat * 9 + alcohol * Self.kcalPerGramAlcohol }
 }
 
@@ -2975,6 +2986,7 @@ public nonisolated struct SharedRecipePayload: Codable, Equatable, Sendable {
                   ingredient.protein >= 0, ingredient.protein <= SharedRecipeLimits.maxMacroGrams,
                   ingredient.carbs >= 0, ingredient.carbs <= SharedRecipeLimits.maxMacroGrams,
                   ingredient.fat >= 0, ingredient.fat <= SharedRecipeLimits.maxMacroGrams,
+                  (ingredient.alcohol ?? 0) >= 0, (ingredient.alcohol ?? 0) <= SharedRecipeLimits.maxMacroGrams,
                   ingredient.preciseMacrosAgreeWithWholeGrams,
                   ingredient.name.count <= SharedRecipeLimits.maxIngredientNameCharacters,
                   ingredient.unit.count <= SharedRecipeLimits.maxUnitCharacters else {
@@ -3091,6 +3103,14 @@ public nonisolated enum SharedRecipeLimits {
 /// sender writes it already at tenths (``FoodItem/scaledPreciseMacros(by:)``). The hash-covered
 /// exchange packet cannot carry it (an older reader would re-hash without it and call the file
 /// corrupt), so that packet strips it — see ``SharedRecipePayload/droppingPreciseMacros()``.
+///
+/// `alcohol` (2026-11-30) carries the line's whole grams of alcohol as one more OPTIONAL key on
+/// version 1, so the friend's copy of a recipe made with wine counts the calories the sender's does
+/// (``Macros/alcohol``, 7 kcal per gram). It is sent only when the line has some, so every line
+/// without alcohol encodes byte for byte as before; an older reader ignores it and counts the three
+/// grams it always did. The hash-covered exchange packet carries it under a version of its own
+/// (`RecipeExchangePacket.alcoholFormatVersion`), never under the two older ones. It is a number
+/// for the calorie sum only: no screen shows it.
 public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     public var name: String
     public var quantity: Double
@@ -3105,9 +3125,15 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
     /// and its macros are what those servings hold, so an older reader (which ignores this optional
     /// key) totals it as an ordinary ingredient (recipes as building blocks, pick P09a).
     public var subRecipeIndex: Int?
+    /// Whole grams of alcohol in this line's amount, or `nil` when it has none. Never 0 from the
+    /// initializer or from decoded bytes: "no alcohol" has one spelling, an absent key, which is what
+    /// keeps a recipe without alcohol byte-identical to earlier builds and gives the hash-covered
+    /// packet one valid encoding per recipe.
+    public var alcohol: Int?
 
+    /// `alcohol` is kept only when it is above zero; anything else is stored as `nil` (no key).
     public init(name: String, quantity: Double, unit: String, protein: Int, carbs: Int, fat: Int,
-                preciseMacros: PreciseMacros? = nil, subRecipeIndex: Int? = nil) {
+                preciseMacros: PreciseMacros? = nil, subRecipeIndex: Int? = nil, alcohol: Int? = nil) {
         self.name = name
         self.quantity = quantity
         self.unit = unit
@@ -3116,6 +3142,26 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
         self.fat = fat
         self.preciseMacros = preciseMacros
         self.subRecipeIndex = subRecipeIndex
+        self.alcohol = (alcohol ?? 0) > 0 ? alcohol : nil
+    }
+
+    /// Reads exactly what the synthesized decode read (six required keys, `preciseMacros` and
+    /// `subRecipeIndex` when present), plus `alcohol` when present. A stated 0 becomes `nil`, so a
+    /// line without alcohol is the same value however a sender spelled it. A negative or absurd
+    /// figure is kept as read: ``SharedRecipePayload``'s decode and the exchange validator refuse it
+    /// with the other grams, rather than this type quietly repairing a hostile payload.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(String.self, forKey: .name)
+        quantity = try container.decode(Double.self, forKey: .quantity)
+        unit = try container.decode(String.self, forKey: .unit)
+        protein = try container.decode(Int.self, forKey: .protein)
+        carbs = try container.decode(Int.self, forKey: .carbs)
+        fat = try container.decode(Int.self, forKey: .fat)
+        preciseMacros = try container.decodeIfPresent(PreciseMacros.self, forKey: .preciseMacros)
+        subRecipeIndex = try container.decodeIfPresent(Int.self, forKey: .subRecipeIndex)
+        let statedAlcohol = try container.decodeIfPresent(Int.self, forKey: .alcohol)
+        alcohol = statedAlcohol == 0 ? nil : statedAlcohol
     }
 
     /// True when `preciseMacros` is absent, or valid and — at the tenths of a gram an importing
@@ -3127,10 +3173,10 @@ public nonisolated struct SharedRecipeIngredient: Codable, Equatable, Sendable {
             && preciseMacros.roundedToTenths.rounded.hasSameGrams(as: Macros(protein: protein, carbs: carbs, fat: fat))
     }
 
-    /// Wire JSON keys. Frozen tokens: every build reads the first six, and `preciseMacros` is read by
-    /// every build that understands decimal grams.
+    /// Wire JSON keys. Frozen tokens: every build reads the first six, `preciseMacros` is read by
+    /// every build that understands decimal grams, and `alcohol` by every build that counts it.
     private enum CodingKeys: String, CodingKey {
-        case name, quantity, unit, protein, carbs, fat, preciseMacros, subRecipeIndex
+        case name, quantity, unit, protein, carbs, fat, preciseMacros, subRecipeIndex, alcohol
     }
 }
 
@@ -3138,6 +3184,28 @@ extension SharedRecipePayload {
     /// True when any ingredient carries fractional grams.
     public var carriesPreciseMacros: Bool {
         ingredients.contains { $0.preciseMacros != nil }
+    }
+
+    /// True when any line, here or in a sub-recipe sent along, carries grams of alcohol. The
+    /// hash-covered exchange packet picks its version by this: a recipe with alcohol travels under a
+    /// version of its own, and every other recipe exactly as it always has.
+    public var carriesAlcohol: Bool {
+        ingredients.contains { ($0.alcohol ?? 0) > 0 } || (subRecipes ?? []).contains { $0.carriesAlcohol }
+    }
+
+    /// This payload with every line's alcohol removed, in its sub-recipes too: the recipe as a build
+    /// that predates the key reads it, three grams a line. Nothing sends this form; it is what a test
+    /// (or a future route that must stay readable under an older hash) compares against. For a
+    /// recipe without alcohol it is the identity.
+    public func droppingAlcohol() -> SharedRecipePayload {
+        var copy = self
+        copy.ingredients = ingredients.map { line in
+            var plain = line
+            plain.alcohol = nil
+            return plain
+        }
+        copy.subRecipes = subRecipes?.map { $0.droppingAlcohol() }
+        return copy
     }
 
     /// True when the payload carries sub-recipes or a line naming one.
@@ -3225,7 +3293,7 @@ public nonisolated enum RecipeImportError: Error, Equatable {
 /// typical size) — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
 public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
 
-    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil) {
+    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0) {
         self.id = id
         self.name = name
         self.selectedFoodItemId = selectedFoodItemId
@@ -3234,6 +3302,7 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = alcohol
         self.scannedMicronutrients = scannedMicronutrients
         self.barcode = barcode
         self.portion = portion
@@ -3246,6 +3315,21 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     public var protein: Double = 0
     public var carbs: Double = 0
     public var fat: Double = 0
+    /// Grams of alcohol in the row's amount, beside the three typed grams, so a drink keeps its
+    /// calories once its line is no longer bound to the catalog food.
+    ///
+    /// The grams are never shown and never typed (alcohol is not a line of its own anywhere,
+    /// ``Macros/alcohol``). Three things give a row any: the "Manual" escape on a catalog drink
+    /// (``seedManualGrams(_:)``), a saved custom food reopening with the alcohol it was saved with,
+    /// and the strength the person types as a percent (`AlcoholStrength`, owner 2026-11-30). It
+    /// rides into ``preciseMacros`` and ``macros``, which is how ``CustomIngredientUpsert`` stores it
+    /// on the food the row mints. Without it 750 g of red wine turned to "Manual" fell from 673 kcal
+    /// to the 92 its carbohydrate alone counts, and every re-save of the recipe lost it again.
+    ///
+    /// Read only while the row is unbound: a row bound to a catalog food counts that food's own
+    /// alcohol and carries 0 here. A row that carries any says so ("Alcohol counted", with a way to
+    /// remove it), so it stays with the row when the row is renamed.
+    public var alcohol: Double = 0
     public var scannedMicronutrients: Micronutrients?
     /// Product barcode to remember on the created/updated user food item (barcode-scan flow), so
     /// the next scan of the same code resolves instantly. Normalized at upsert time.
@@ -3271,9 +3355,21 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     }
 
     /// The typed grams at the tenths of a gram they are entered and stored at (sanitized: never
-    /// negative or non-finite).
+    /// negative or non-finite), carrying the row's hidden ``alcohol``.
     public var preciseMacros: PreciseMacros {
-        PreciseMacros(protein: protein, carbs: carbs, fat: fat).roundedToTenths
+        PreciseMacros(protein: protein, carbs: carbs, fat: fat, alcohol: alcohol).roundedToTenths
+    }
+
+    /// Seeds the row's editable grams with `grams` as given (a food's EXACT grams, or the amount a
+    /// bound line showed, at tenths), so a 3.4 g custom food never becomes 3 on its way back into an
+    /// editable row — and takes the alcohol riding with them as the row's hidden ``alcohol``, so a
+    /// drink turned to "Manual" keeps its calories. Seeding zeros (an amount the food could not
+    /// weigh) seeds no alcohol.
+    public mutating func seedManualGrams(_ grams: PreciseMacros) {
+        protein = grams.protein
+        carbs = grams.carbs
+        fat = grams.fat
+        alcohol = grams.alcohol
     }
 
     public var trimmedName: String {
@@ -3492,6 +3588,10 @@ extension FoodItem {
             return uniquePortion(in: .volume) != nil
                 && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
         }
+        // One drink is weighed by its calories alone: a can of beer is 360 g, mostly water.
+        if unit == .each, portion == oneDrinkPortion {
+            return conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
+        }
         guard unit == .each, portion.exactRecipeUnit != .each else { return true }
         return (conversion.grams ?? .infinity) <= Self.guessedItemMaxGrams
             && conversion.scaledMacros(for: self).calories <= Self.guessedItemMaxCalories
@@ -3508,7 +3608,9 @@ extension FoodItem {
         if nameText.contains("flour") {
             return .gram
         }
-        if countPortion(for: .each) != nil {
+        // A drink's one-drink portion does not make "each" the tap default: wine and beer in a
+        // recipe are still measured, so the editor keeps the default it had.
+        if countPortion(for: .each, readingADrink: false) != nil {
             return .each
         }
         if exactPortion(matching: .cup) != nil {
@@ -3582,16 +3684,35 @@ extension FoodItem {
     /// (``FoodPortionReader/eachPortion(in:)``: one medium banana, one clove of garlic, one egg), else
     /// the single portion read as an item ("item 7.6 oz"), and "slice" or "piece" takes the single
     /// portion the tolerant reader reads as it ("slice, thin").
-    fileprivate func countPortion(for unit: RecipeUnit) -> FoodPortion? {
+    ///
+    /// Last, "each" of an alcoholic drink is one drink as its source states it (``oneDrinkPortion``),
+    /// so "2 beers" is two cans. `readingADrink` is false only for the recipe editor's tap default.
+    fileprivate func countPortion(for unit: RecipeUnit, readingADrink: Bool = true) -> FoodPortion? {
         guard unit.isCount else { return nil }
         let stated = portions.filter { $0.exactRecipeUnit == unit && $0.hasValidGramMeasure }
         guard stated.isEmpty else { return stated.count == 1 ? stated[0] : nil }
         // "each" with no named count falls back to the one portion read as an item: McDonald's Big Mac
         // states "item 7.6 oz" (219 g), which is one of it (food search review 2026-11-29, F8; a guessed
         // Big Mac was 100 g).
-        return unit == .each
-            ? FoodPortionReader.eachPortion(in: portions) ?? uniquePortion(matching: unit)
-            : uniquePortion(matching: unit)
+        guard unit == .each else { return uniquePortion(matching: unit) }
+        return FoodPortionReader.eachPortion(in: portions) ?? uniquePortion(matching: unit)
+            ?? (readingADrink ? oneDrinkPortion : nil)
+    }
+
+    /// One drink of this food, as "1 each" of it: the 12 fl oz can a beer states, a spirit's 1.5 fl oz
+    /// shot, a wine's glass, a mixed drink's "drink" (``FoodPortionReader/oneDrinkPortion(in:)``), for
+    /// a food that carries alcohol. Nil for every other food, and for a drink whose source states no
+    /// such portion: no size is invented. The owner's decision of 2026-11-30: a bare "beer" or "vodka"
+    /// logged 100 g, which is neither a can nor a shot.
+    ///
+    /// Stated here as one `each`, weighing what the source portion weighs, so the converter reads it
+    /// like any counted portion; `description` keeps the source's own words ("can or bottle (12 fl oz)").
+    public var oneDrinkPortion: FoodPortion? {
+        guard macros.alcohol > 0, let stated = FoodPortionReader.oneDrinkPortion(in: portions) else { return nil }
+        return FoodPortion(
+            amount: 1, unit: RecipeUnit.each.rawValue, gramWeight: stated.gramWeight,
+            description: stated.description ?? stated.unit
+        )
     }
 
     /// The portion a VOLUME amount converts through (ingredient-search round, F1(b)): the one portion
@@ -3610,12 +3731,28 @@ extension FoodItem {
     /// exactly in the unit, then one read tolerantly as it ("cup, sliced"), then the exactly stated
     /// volume portions' agreement (one of them is enough — the rule every earlier build had), and
     /// only then the agreement of every volume portion the tolerant reader finds.
+    ///
+    /// A GLASS is a vessel, not a measure (2026-11-30): the source sizes it by its own weight (FNDDS's
+    /// "Wine, red" pours 180 g, six fluid ounces; a dessert wine 103 g), while this converter reads the
+    /// unit as twelve. Pooled with the row's fluid ounce it stated half that ounce's density, the
+    /// agreement failed, and a cup, a spoon, a millilitre and a litre of wine all refused — on the 12
+    /// FNDDS drinks stating both, and on the 33 SR Legacy table wines once
+    /// `BundledRowCorrection.pouringTableWineByTheGlass` gave them a glass. So a glass answers "1 glass"
+    /// (the stated layer above) and stays out of the density every OTHER volume unit converts through
+    /// whenever the row states another volume measure. A row stating only a glass still converts
+    /// through it, as before, and an amount asked in glasses is read exactly as before. R2: passes
+    /// over the food's own portions.
     fileprivate func volumePortion(for unit: RecipeUnit) -> FoodPortion? {
         guard unit.isVolume else { return nil }
         if let stated = exactPortion(matching: unit) ?? uniquePortion(matching: unit) { return stated }
         let exactVolumes = portions.filter { $0.exactRecipeUnit?.isVolume == true && $0.hasValidGramMeasure }
-        if let agreed = FoodPortion.densityAgreement(among: exactVolumes) { return agreed }
         let volumes = portions.filter { $0.recipeUnit?.isVolume == true && $0.hasValidGramMeasure }
+        let measures = volumes.filter { $0.recipeUnit != .glass }
+        if unit != .glass, !measures.isEmpty {
+            let exactMeasures = exactVolumes.filter { $0.exactRecipeUnit != .glass }
+            return FoodPortion.densityAgreement(among: exactMeasures) ?? FoodPortion.densityAgreement(among: measures)
+        }
+        if let agreed = FoodPortion.densityAgreement(among: exactVolumes) { return agreed }
         return FoodPortion.densityAgreement(among: volumes)
     }
 }

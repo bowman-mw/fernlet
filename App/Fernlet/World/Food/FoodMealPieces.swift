@@ -201,6 +201,52 @@ struct FoodCatalogMatchRow: View {
     }
 }
 
+/// The person's own saved recipe under "What did you eat?", first above the catalog matches, when
+/// the typed words are its full name (F15's whole-text rule, ``SavedRecipeMatch``): "Your recipe:
+/// Chicken noodle soup", the servings when a count was typed, and the framed + (a ✓ once chosen).
+/// Without it a catalog dish of the same name was the only row to tap, and a tap logged that dish.
+struct FoodRecipeMatchRow: View {
+    let pick: SavedRecipeMatch.Pick
+    var isChosen = false
+    var onSelect: (() -> Void)?
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        if let onSelect {
+            Button(action: onSelect) { content }
+                .buttonStyle(.plain)
+                .accessibilityInputLabels([Text(verbatim: pick.recipe.name)])
+        } else {
+            content
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isSelected)
+        }
+    }
+
+    private var content: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your recipe: \(pick.recipe.name)")
+                    .font(FoodFont.rowName)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+                if pick.servings != 1 {
+                    Text("\(RecipeQuantityDisplay.display(pick.servings)) servings")
+                        .font(FernletFramedFont.rowDetail)
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            FernletIconTile(size: 36, isControl: true) {
+                FernletIcon(isChosen ? .check : .plus, scale: 2)
+            }
+            .accessibilityHidden(true)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+}
+
 /// One macro typed by hand (`b3-meal-macros` draft 2): the macro's coloured square and name, the amount
 /// in moss you tap to type, and a framed − + stepper. Whole grams inside `range`, steps of 1.
 struct FoodMacroAmountRow: View {

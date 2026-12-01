@@ -295,6 +295,11 @@ public enum FoundationFoodSelectionModel {
             .servingConversion(using: foodItem) != nil {
             return .each
         }
+        // A drink named with no amount is one drink (the owner, 2026-11-30): "beer" is a 12 fl oz can
+        // and "vodka" a shot, where each logged 100 g.
+        if foodItem.oneDrinkPortion != nil {
+            return .each
+        }
         return spoonInsteadOfAHeavyCup(foodItem.preferredRecipeUnit, of: foodItem)
     }
 

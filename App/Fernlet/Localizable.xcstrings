@@ -706,6 +706,22 @@
         }
       }
     },
+    "%@ servings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ raciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ porciones"
+          }
+        }
+      }
+    },
     "%@ total" : {
       "localizations" : {
         "es" : {
@@ -7321,6 +7337,23 @@
         }
       }
     },
+    "Add alcohol %" : {
+      "comment" : "Small link under the protein, carbs and fat fields of a hand-typed recipe ingredient or custom food. Opens a field for the drink's strength in percent by volume, as printed on the bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir % de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar % de alcohol"
+          }
+        }
+      }
+    },
     "Add alongside" : {
       "localizations" : {
         "es" : {
@@ -8783,6 +8816,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pestaña Álbum"
+          }
+        }
+      }
+    },
+    "Alcohol" : {
+      "comment" : "Label before the field for a drink's strength in percent by volume; the field and a % sign follow it: Alcohol [5] %",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        }
+      }
+    },
+    "Alcohol counted" : {
+      "comment" : "Shown on a hand-typed recipe ingredient that already carries alcohol in its calories, in place of the percent field. Followed by the buttons Change and Remove. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        }
+      }
+    },
+    "Alcohol percent" : {
+      "comment" : "Accessibility label of the field for a drink's strength in percent by volume. Spoken by VoiceOver and Voice Control, never drawn.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
           }
         }
       }
@@ -11881,6 +11965,23 @@
         }
       }
     },
+    "Change alcohol percent" : {
+      "comment" : "Accessibility label of the Change button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Change.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
+          }
+        }
+      }
+    },
     "Change duress code" : {
       "localizations" : {
         "es" : {
@@ -14790,6 +14891,22 @@
         }
       }
     },
+    "Couldn't weigh" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
+          }
+        }
+      }
+    },
     "Counted as %@ %@%@ (%@ g)" : {
       "localizations" : {
         "en" : {
@@ -17458,6 +17575,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cine de sueños"
+          }
+        }
+      }
+    },
+    "Drink size" : {
+      "comment" : "Label and accessibility label of the field for how big a drink is, in the custom food editor; a number and a unit (ml or fl oz) follow it: Drink size [330] ml",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
           }
         }
       }
@@ -20377,6 +20511,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no puede deshacer esto."
+          }
+        }
+      }
+    },
+    "Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
           }
         }
       }
@@ -26857,6 +27007,23 @@
         }
       }
     },
+    "Is this an alcoholic drink?" : {
+      "comment" : "Title of the question asked on the barcode naming screen when a scanned food's calories are well above what its protein, carbs and fat add up to. Shown in place of 'These numbers don't add up'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        }
+      }
+    },
     "It came from Health, so manage it in the Health app." : {
       "localizations" : {
         "es" : {
@@ -27079,6 +27246,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Color del objeto"
+          }
+        }
+      }
+    },
+    "Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference." : {
+      "comment" : "Message under the question 'Is this an alcoholic drink?' on the barcode naming screen. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
           }
         }
       }
@@ -33995,6 +34179,23 @@
         }
       }
     },
+    "No, rescan the nutrition label" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with no: opens the nutrition label scanner again, like 'Rescan the nutrition label'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
+          }
+        }
+      }
+    },
     "Nobody has joined this hangout yet — that message wasn't sent. Try again in a moment." : {
       "localizations" : {
         "es" : {
@@ -37119,6 +37320,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código"
+          }
+        }
+      }
+    },
+    "Passcode set" : {
+      "comment" : "Onboarding lock step: the first card once a passcode exists (the person set one and came Back).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
           }
         }
       }
@@ -41478,6 +41696,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar una botella"
+          }
+        }
+      }
+    },
+    "Remove alcohol" : {
+      "comment" : "Accessibility label of the Remove button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Remove.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
           }
         }
       }
@@ -51898,6 +52133,23 @@
         }
       }
     },
+    "The strength printed on the bottle or can. It adds to this food's calories and isn't shown anywhere else." : {
+      "comment" : "Line under the alcohol percent field of a hand-typed recipe ingredient or custom food, and the field's VoiceOver hint. 'Strength' is the percent alcohol by volume printed on the label.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La graduación que figura en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro sitio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El porcentaje de alcohol impreso en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro lugar."
+          }
+        }
+      }
+    },
     "The text says %lld g protein." : {
       "localizations" : {
         "es" : {
@@ -58531,6 +58783,23 @@
         }
       }
     },
+    "Yes, count the alcohol" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with yes: the food is saved with the alcohol counted in its calories. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
+          }
+        }
+      }
+    },
     "Yesterday" : {
       "localizations" : {
         "es" : {
@@ -60973,6 +61242,23 @@
         }
       }
     },
+    "Your passcode is ready. You can change it any time in Settings." : {
+      "comment" : "Onboarding lock step: subtitle of the Passcode set card.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Configuración."
+          }
+        }
+      }
+    },
     "Your passport backup didn't finish. It will try again when you next open Private." : {
       "comment" : "Privacy & Data: the last World passport Sealed backup export failed.",
       "localizations" : {
@@ -61370,6 +61656,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las partes de tus recetas ahora son recetas propias. Un aderezo que hiciste como parte es ahora una receta, y la receta que lo usaba lo tiene como ingrediente, con sus pasos primero."
+          }
+        }
+      }
+    },
+    "Your recipe: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
           }
         }
       }
@@ -71145,6 +71447,23 @@
         }
       }
     },
+    "fl oz" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: US fluid ounces, abbreviated as on a can.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        }
+      }
+    },
     "flights" : {
       "comment" : "Airports: the import summary tile under the number of flights",
       "localizations" : {
@@ -79917,6 +80236,30 @@
         }
       }
     },
+    "mealReview.unweighed.missingFood" : {
+      "comment" : "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a food that is no longer saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
+          }
+        }
+      }
+    },
     "memory.emotionOnly.bright" : {
       "comment" : "Core memory row: a journal entry tagged Bright. Only the feeling is kept, never the words.",
       "extractionState" : "extracted_with_value",
@@ -81444,6 +81787,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mín. %@"
+          }
+        }
+      }
+    },
+    "ml" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: millilitres, abbreviated as on a bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
           }
         }
       }
@@ -110797,6 +111157,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corriendo"
+          }
+        }
+      }
+    },
+    "worldWalk.saved" : {
+      "comment" : "World Home: the note after Fernlet reopens on a walk it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your walk was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu paseo se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu caminata se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
+    "worldWalk.saved.run" : {
+      "comment" : "World Home: the note after Fernlet reopens on a run it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
           }
         }
       }

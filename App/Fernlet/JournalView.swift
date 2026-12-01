@@ -62,7 +62,7 @@ struct JournalView: View {
         }
         .onAppear { scheduleCalendarRefresh() }
         .onChange(of: displayedMonth) { scheduleCalendarRefresh() }
-        .onChange(of: store.day.journals.count) { scheduleCalendarRefresh() }
+        .onChange(of: store.todayJournals.count) { scheduleCalendarRefresh() }
         .onChange(of: store.day.meals.count) { scheduleCalendarRefresh() }
         .onChange(of: lockService.state) { _, state in
             if state.isUnlocked(for: .privateHub) {
@@ -121,7 +121,8 @@ struct JournalView: View {
             guard let date = Calendar.current.date(byAdding: .day, value: offset, to: interval.start),
                   date < interval.end else { break }
             let key = FernletDate.dayKey(for: date)
-            let day = store.loadDay(for: key)
+            // Masked: in a duress decoy the month shows the decoy's own entries, never the real ones.
+            let day = store.journalMasked(store.loadDay(for: key))
             if day.hasLoggedContent { monthDays[key] = day }
         }
         allDays = monthDays
@@ -165,7 +166,7 @@ struct JournalView: View {
     /// `store.day.journals` is append-ordered (oldest first), so the list is reversed here rather
     /// than in the store, which other surfaces read in chronological order.
     private var todayEntries: [JournalEntry] {
-        store.day.journals.reversed()
+        store.todayJournals.reversed()
     }
 
     /// The recent EARLIER entries, newest first.
@@ -175,7 +176,7 @@ struct JournalView: View {
     /// it every entry written today rendered twice on this page: once under Today and again under
     /// Previous.
     private var previousEntries: [JournalEntry] {
-        store.previousJournals
+        store.visiblePreviousJournals
             .filter { FernletDate.dayKey(for: $0.date) != store.todayKey }
             .prefix(10)
             .map { $0 }
@@ -236,7 +237,7 @@ struct JournalView: View {
     /// reachable by taps the forced Tier-2 cover deliberately blocks. No-ops without the flags.
     private func presentUITestJournalSheetsIfRequested() {
         if UITestSupport.shouldOpenJournalEditor {
-            let entry = store.day.journals.first
+            let entry = store.todayJournals.first
                 ?? JournalEntry(text: "Capture-protection UI-test entry", tag: .neutral)
             editingJournal = JournalEntryEditTarget(entry: entry, dateKey: store.todayKey)
         } else if UITestSupport.shouldOpenDayEditSheet {
@@ -284,7 +285,7 @@ struct JournalSheet: View {
     /// Bright unless the user re-tapped a chip every time.
     init(store: FernletStore) {
         self.store = store
-        let seed = store.day.journals.last?.tag ?? .neutral
+        let seed = store.todayJournals.last?.tag ?? .neutral
         self.initialTag = seed
         _tag = State(initialValue: seed)
     }

@@ -34,6 +34,14 @@ public nonisolated struct ImportedRecipe: Equatable {
     public var carbs: Int
     /// Per-serving grams of fat.
     public var fat: Int
+    /// Per-serving grams of alcohol the ingredient lines carry (a braise's wine, a sauce's brandy),
+    /// counted from the catalog drinks the lines bind (`Macros.alcohol`); 0 for a recipe made with
+    /// none. It rides into the recipe's `RecipeWebImport.macros` so the calories count it, and is
+    /// never shown as a number of its own. The whole amount counts: nothing is taken off for cooking
+    /// (the owner's decision, 2026-11-30). When the page states its own nutrition, the lines' alcohol
+    /// is added under the page's calories as a ceiling
+    /// (`RecipeWebImporter.alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)`).
+    public var alcohol: Int
     /// Per-serving micronutrient detail from the site's own nutrition label; empty when macros were
     /// estimated from ingredients.
     public var micronutrients: Micronutrients
@@ -68,6 +76,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         protein: Int,
         carbs: Int,
         fat: Int,
+        alcohol: Int = 0,
         micronutrients: Micronutrients = Micronutrients(),
         steps: [RecipeStep]? = nil,
         imageURL: URL? = nil,
@@ -82,6 +91,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.alcohol = max(alcohol, 0)
         self.micronutrients = micronutrients
         self.steps = steps
         self.imageURL = imageURL
@@ -100,6 +110,9 @@ nonisolated struct IngredientMacroEstimate: Equatable {
     let carbs: Int
     /// Per-serving grams of fat.
     let fat: Int
+    /// Per-serving grams of alcohol from the lines that bound a catalog drink (`Macros.alcohol`); 0
+    /// when none did. Summed and divided exactly as the three grams are.
+    var alcohol: Int = 0
     /// Lines with an amount that contributed nothing: the line could not be read past its amount (a
     /// unit word the reader cannot use, no food name), no catalog row matched its name, or its amount
     /// does not convert on the row it bound.
@@ -128,12 +141,17 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// is one item (``servingIsAnItem(_:)``) — never USDA's 100 g reference amount (fix round 1,
         /// u3-L-U3-4: "1 bay leaf" counted 100 g of the spice, 404 kcal, and "6 strawberries" 600 g).
         case bareCount
+        /// A bottle ("1 bottle red wine", "2 bottles of beer"): weighed only by the bottle the bound
+        /// row itself states (`FoodPortionReader.bottleGrams(in:)`), and left out on a row that
+        /// states none. No `RecipeUnit` is tried: a bottle is not one.
+        case bottle
     }
 
     /// The leading amount.
     let quantity: Double
     /// The `RecipeUnit` token the unit binds: its own for a stated unit, "each" for a count word,
-    /// "serving" for a bare count.
+    /// "serving" for a bare count. A bottle's is ``RecipeWebImporter/bottleUnit``, which is no
+    /// `RecipeUnit`.
     let unit: String
     /// The cleaned food name the catalog is searched for.
     let name: String
@@ -148,6 +166,7 @@ nonisolated struct ParsedIngredientLine: Equatable {
         case .countWord: [RecipeUnit.each.rawValue]
         case .bareCount: Self.servingIsAnItem(row)
             ? [RecipeUnit.each.rawValue, RecipeUnit.serving.rawValue] : [RecipeUnit.each.rawValue]
+        case .bottle: []
         }
     }
 
@@ -808,7 +827,10 @@ public enum RecipeWebImporter {
     // a page whose `@graph` held no recipe never reached `itemListElement`. The shared version falls
     // through, which can only find MORE recipes, never a different kind of object.
 
-    private static func importedRecipe(from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog) -> ImportedRecipe? {
+    /// One schema.org `Recipe` object as an ``ImportedRecipe``, or nil when it has no name, no
+    /// ingredient lines, or neither its own nutrition nor a line the catalog can count. Internal
+    /// rather than private so a test can hand it a literal object with a small catalog.
+    static func importedRecipe(from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog) -> ImportedRecipe? {
         let name = stringValue(dictionary["name"]).map { String($0.prefix(maxImportedNameCharacters)) }
         // R3: `recipeIngredient` is page-controlled and otherwise bounded only by the 3 MB HTML cap;
         // every kept line costs one main-actor catalog search in ingredientEstimate.
@@ -828,6 +850,7 @@ public enum RecipeWebImporter {
         let carbs: Int
         let fat: Int
         let micronutrients: Micronutrients
+        let alcohol: Int
         var uncounted = 0
         var estimated = 0
         if let siteNutrition = nutritionMacros(from: dictionary) {
@@ -835,11 +858,18 @@ public enum RecipeWebImporter {
             carbs = siteNutrition.carbs
             fat = siteNutrition.fat
             micronutrients = siteNutrition.micronutrients
+            // A page states protein, carbohydrate and fat and no alcohol, so the wine in its lines
+            // is counted from the lines, under the page's own calories as a ceiling.
+            alcohol = alcoholWithinStatedCalories(
+                estimate: ingredientEstimate(ingredients, servings: servings, catalog: catalog)?.alcohol ?? 0,
+                statedCalories: statedCalories(from: dictionary),
+                protein: protein, carbs: carbs, fat: fat)
         } else {
             guard let estimate = ingredientEstimate(ingredients, servings: servings, catalog: catalog) else {
                 return nil
             }
             (protein, carbs, fat) = (estimate.protein, estimate.carbs, estimate.fat)
+            alcohol = estimate.alcohol
             uncounted = estimate.uncountedLines
             estimated = estimate.estimatedLines
             micronutrients = Micronutrients()
@@ -854,6 +884,7 @@ public enum RecipeWebImporter {
             protein: protein,
             carbs: carbs,
             fat: fat,
+            alcohol: alcohol,
             micronutrients: micronutrients,
             steps: steps.isEmpty ? nil : steps,
             uncountedIngredientCount: uncounted,
@@ -992,7 +1023,7 @@ public enum RecipeWebImporter {
     ///   ``maxImportedIngredients`` where the page's list enters (R3); do not hand it an uncapped
     ///   page-controlled array.
     nonisolated static func ingredientEstimate(_ ingredients: [String], servings: Int, catalog: FoodCatalog) -> IngredientMacroEstimate? {
-        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0
+        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0, totalAlcohol = 0.0
         var counted = 0
         var uncounted = 0
         var estimated = 0
@@ -1010,6 +1041,7 @@ public enum RecipeWebImporter {
             totalProtein += Double(macros.protein)
             totalCarbs += Double(macros.carbs)
             totalFat += Double(macros.fat)
+            totalAlcohol += Double(macros.alcohol)
         }
         guard counted > 0 else { return nil }
         let d = max(Double(servings), 1.0)
@@ -1017,9 +1049,59 @@ public enum RecipeWebImporter {
             protein: Macros.clampedInt(totalProtein / d),
             carbs: Macros.clampedInt(totalCarbs / d),
             fat: Macros.clampedInt(totalFat / d),
+            alcohol: Macros.clampedInt(totalAlcohol / d),
             uncountedLines: uncounted,
             estimatedLines: estimated
         )
+    }
+
+    /// Kilocalories of slack the page's calories always leave for alcohol: the floor under the
+    /// tenth of the stated figure, about the widest gap label rounding alone explains on an ordinary
+    /// serving (`NutritionPlausibility.declarationRoundingSlackKcal`, 13.5 kcal).
+    nonisolated static let statedCalorieSlackFloorKcal = 13.0
+
+    /// The calories a page's own nutrition states for a serving (schema.org `calories`: "270
+    /// calories", "270 kcal", a bare number), or nil when it states none this code can use as
+    /// kilocalories: the field is absent or unreadable, or its text names kilojoules ("1130 kJ"),
+    /// which is another unit and is not converted.
+    nonisolated static func statedCalories(from dictionary: [String: Any]) -> Double? {
+        guard let nutrition = nutritionDictionary(from: dictionary["nutrition"]) else { return nil }
+        let raw = nutrition["calories"]
+        if let text = stringValue(raw), text.range(of: "kj", options: .caseInsensitive) != nil
+            || text.range(of: "kilojoule", options: .caseInsensitive) != nil {
+            return nil
+        }
+        return nutritionDoubleValue(raw)
+    }
+
+    /// The per-serving alcohol to add beside a page's own protein, carbohydrate and fat: the
+    /// ingredient lines' `estimate`, held under what the page's stated calories can hold.
+    ///
+    /// A page that states its nutrition states three grams and no alcohol, so a braise made with a
+    /// bottle of wine read as its meat and vegetables alone. The lines say how much alcohol went in,
+    /// but a line is bound by a search, and a line bound to the wrong row (a vinegar or a stock
+    /// landing on a wine) must not add more calories than the page itself counts. So the page's own figure is the
+    /// ceiling: with stated calories `C` and stated grams P, Cb and F, alcohol may fill the calories
+    /// the three grams leave unexplained, `max(0, C − (4P + 4Cb + 9F))`, plus the label check's
+    /// tolerance, `max(0.10 × C, 13)` (`NutritionPlausibility.energyToleranceFraction` and
+    /// ``statedCalorieSlackFloorKcal``), at `Macros.kcalPerGramAlcohol` a gram, rounded down. A page
+    /// that states no calories (``statedCalories(from:)``) has no ceiling to give, and the estimate
+    /// is used as it is.
+    ///
+    /// - Returns: `estimate`, or the ceiling when that is lower; never negative.
+    nonisolated static func alcoholWithinStatedCalories(
+        estimate: Int, statedCalories: Double?, protein: Int, carbs: Int, fat: Int
+    ) -> Int {
+        let estimate = max(estimate, 0)
+        guard let stated = statedCalories, stated.isFinite, stated >= 0 else { return estimate }
+        // R5: the grams are page-controlled whole numbers of any size, so the sum is taken in Double.
+        let fromGrams = 4 * Double(protein) + 4 * Double(carbs) + 9 * Double(fat)
+        let allowedKcal = max(0, stated - fromGrams)
+            + max(NutritionPlausibility.energyToleranceFraction * stated, statedCalorieSlackFloorKcal)
+        let ceiling = (allowedKcal / Double(Macros.kcalPerGramAlcohol)).rounded(.down)
+        // Converted only when it is under `estimate`, so no page figure can trap the conversion.
+        guard ceiling < Double(estimate) else { return estimate }
+        return Int(ceiling)
     }
 
     /// One parsed line's macros on the row its name binds, or nil when the line is not counted: its
@@ -1040,6 +1122,13 @@ public enum RecipeWebImporter {
         guard let match = catalog.results(for: line.name, limit: 1, context: .machineGenerated).first else {
             return nil
         }
+        if line.unitReading == .bottle {
+            // The row's own bottle, in grams; a row that states none leaves the line out.
+            guard let grams = bottleGrams(of: line, on: match),
+                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
+                    .servingConversion(using: match) else { return nil }
+            return (conversion.scaledMacros(for: match), false)
+        }
         let units = line.candidateUnits(on: match)
         for unit in units {
             let ingredient = RecipeIngredient(foodItemId: match.id, quantity: line.quantity, unit: unit)
@@ -1055,6 +1144,15 @@ public enum RecipeWebImporter {
             return (conversion.scaledMacros(for: match), true)
         }
         return nil
+    }
+
+    /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when
+    /// the row states none (`FoodPortionReader.bottleGrams(in:)`) or the product is not a usable
+    /// amount.
+    nonisolated static func bottleGrams(of line: ParsedIngredientLine, on row: FoodItem) -> Double? {
+        guard line.unitReading == .bottle, let perBottle = FoodPortionReader.bottleGrams(in: row.portions) else { return nil }
+        let grams = line.quantity * perBottle
+        return grams.isFinite && grams > 0 ? grams : nil
     }
 
     // MARK: - Ingredient parsing
@@ -1075,6 +1173,7 @@ public enum RecipeWebImporter {
     nonisolated static func unitAlternatives(languages: InputLanguages = .current) -> [String] {
         let words = Set(RecipeUnit.spellings(languages: languages).keys)
             .union(countWords)
+            .union(bottleWords)
             .union(languages.packs.flatMap(\.countWords))
         return words
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
@@ -1099,6 +1198,15 @@ public enum RecipeWebImporter {
         "clove", "cloves", "extra large", "extra small", "large", "medium", "small", "whole"
     ]
 
+    /// The words that read a line's amount as bottles ("1 bottle red wine", "2 bottles beer"). FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleWords: Set<String> = ["bottle", "bottles"]
+
+    /// The unit token a bottle line carries (``ParsedIngredientLine/unit``): a word the line parser
+    /// reads back as a bottle, so a line recomposed from its parts ("1 bottle red wine") reads the
+    /// same. Not a `RecipeUnit`.
+    nonisolated static let bottleUnit = "bottle"
+
     /// Parses "2 cups all-purpose flour" → (quantity: 2.0, unit: "cup", name: "all-purpose flour").
     /// Internal (not private) only so `RecipeImportIngredientLineTests` can pin its answers; the
     /// estimator reads ``parseIngredientLine(_:)``, which also says how the unit was read.
@@ -1110,12 +1218,14 @@ public enum RecipeWebImporter {
     /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first), an optional unit from
     /// ``unitAlternatives`` that must END there (whitespace, a comma, the line's end, or a period then
     /// one of those — "2 tbsp. butter"), then the food name, cleaned. nil when there is no leading
-    /// amount, no name, or a unit word the reader matched but cannot use.
+    /// amount, no name, or a unit word the reader matched but cannot use. A bottle that states its
+    /// size is read first, as that volume (``sizedBottleLine(_:languages:)``).
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
         let s = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
         let units = unitAlternatives(languages: languages).joined(separator: "|")
+        if let sized = sizedBottleLine(s, languages: languages) { return sized }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
@@ -1136,7 +1246,54 @@ public enum RecipeWebImporter {
         guard name.count >= 3 else { return nil }
 
         guard let (unit, reading) = resolveUnit(unitStr, languages: languages) else { return nil }
+        if reading == .bottle, let first = name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
+            // "1 bottle gourd" is one gourd, not a bottle of anything.
+            return ParsedIngredientLine(
+                quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + name, unitReading: .bareCount)
+        }
         return ParsedIngredientLine(quantity: quantity, unit: unit, name: name, unitReading: reading)
+    }
+
+    /// Foods whose own name opens with "bottle": the word before one is part of the name. FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleNamedFoods: Set<String> = ["gourd", "gourds"]
+
+    /// The volume a bottle's size note may state, and the unit it means there: "1 (750 ml) bottle red
+    /// wine", "2 (12-ounce) bottles beer". An ounce on a bottle is a fluid ounce. FROZEN English
+    /// matching inputs, compared lowercased.
+    nonisolated static let bottleSizeUnits: [String: RecipeUnit] = [
+        "ml": .milliliter, "milliliter": .milliliter, "milliliters": .milliliter,
+        "l": .liter, "liter": .liter, "liters": .liter,
+        "oz": .fluidOunce, "ounce": .fluidOunce, "ounces": .fluidOunce, "fl oz": .fluidOunce
+    ]
+
+    /// A bottle line that states its own size, read as that volume: "1 (750 ml) bottle dry red wine"
+    /// is 750 ml of red wine and "2 bottles (12 oz) beer" 24 fl oz of beer, as a stated unit. The
+    /// line's own size is used before any bottle a catalog row states, so a half bottle is not
+    /// counted as a whole one. Nil for every other line, a bottle with no size note included. `s` is
+    /// the line with its fractions folded. R2: one anchored match over a line the caller capped.
+    nonisolated static func sizedBottleLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        let sizeUnits = bottleSizeUnits.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+            .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
+            .joined(separator: "|")
+        let note = #"\(\s*(\d+(?:\.\d+)?)\s*-?\s*("# + sizeUnits + #")\.?\s*\)"#
+        let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:"# + note + #"\s*bottles?|bottles?\s*"# + note
+            + #")(?=[\s,]|$)[\s,]*(.+)$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
+              match.numberOfRanges >= 7 else { return nil }
+        let text = { (group: Int) -> String? in
+            match.range(at: group).location == NSNotFound ? nil : Range(match.range(at: group), in: s).map { String(s[$0]) }
+        }
+        guard let count = text(1).flatMap(parseQuantity),
+              let size = (text(2) ?? text(4)).flatMap(Double.init),
+              let word = text(3) ?? text(5),
+              let unit = bottleSizeUnits[word.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")],
+              let rest = text(6) else { return nil }
+        let name = cleanFoodName(rest, languages: languages)
+        let quantity = count * size
+        guard name.count >= 3, quantity.isFinite, quantity > 0 else { return nil }
+        return ParsedIngredientLine(quantity: quantity, unit: unit.rawValue, name: name, unitReading: .stated)
     }
 
     /// `text` with each ``vulgarFractions`` character folded to ASCII — "1½" and "1 ½" both read
@@ -1188,8 +1345,8 @@ public enum RecipeWebImporter {
 
     /// The unit token a parsed unit word binds, and how it was read: a `RecipeUnit` spelling in
     /// `languages` (after collapsing inner whitespace) is stated; a count word (``countWords`` or an
-    /// active pack's) binds "each" as a count; no word at all is a bare count ("1 lemon"), tried as
-    /// "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
+    /// active pack's) binds "each" as a count; a bottle (``bottleWords``) is a bottle; no word at all
+    /// is a bare count ("1 lemon"), tried as "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
     /// — such a line is left out and counted, never read as a bare count (fix round 1, u3-L-U3-3).
     nonisolated private static func resolveUnit(
         _ unitString: String, languages: InputLanguages
@@ -1201,13 +1358,15 @@ public enum RecipeWebImporter {
         if countWords.contains(word) || languages.packs.contains(where: { $0.countWords.contains(folded) }) {
             return (RecipeUnit.each.rawValue, .countWord)
         }
+        if bottleWords.contains(word) { return (bottleUnit, .bottle) }
         return nil
     }
 
     /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
     /// after the comma that ends the food (``foodSegment(of:)``), no note on what it is suitable for
-    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each active pack's ``LanguagePack/quantityConnectors``
-    /// ("2 tazas de harina" names "harina").
+    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each
+    /// active pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A table
+    /// wine's leading "dry" goes too (``droppingDryBeforeWine(_:)``).
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
         var s = text
         // Strip parenthetical notes: "(optional)", "(about 2 cups)"
@@ -1224,7 +1383,37 @@ public enum RecipeWebImporter {
         for prefix in prefixes where s.lowercased().hasPrefix(prefix) {
             s = String(s.dropFirst(prefix.count))
         }
-        return s.trimmingCharacters(in: .whitespacesAndNewlines)
+        return droppingDryBeforeWine(s.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// The words a table wine may carry between "dry" and "wine" ("dry white wine"). FROZEN English
+    /// matching inputs, compared lowercased; "rosé" is written both ways.
+    nonisolated static let wineStyleWords: Set<String> = ["red", "white", "rose", "rosé", "sparkling"]
+
+    /// `name` without a leading "dry" or "extra dry" when it names a table wine: "dry wine", or "dry"
+    /// then one of ``wineStyleWords`` then "wine" ("dry white wine" and "extra dry white wine" name
+    /// "white wine", 2026-11-30). Recipes ask for a dry wine by default and no catalog row says so,
+    /// and the catalog's search needs every word, so the commonest wording of all bound nothing — and
+    /// a bare "dry wine" bound a dessert wine, the one row with both words.
+    ///
+    /// Nowhere else: "dry" is the food itself in "dry milk", "dry mustard" and "dry rice". A fortified
+    /// wine keeps it too ("dry marsala wine", "dry vermouth", "dry sherry"): there the word chooses
+    /// USDA's dry dessert wine over its sweet one (`FoodPlainness.drinkNames`). R2: reads the name's
+    /// first four words.
+    nonisolated static func droppingDryBeforeWine(_ name: String) -> String {
+        let words = name.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true).map { $0.lowercased() }
+        let lead = words.first == "extra" ? 1 : 0
+        guard words.count >= lead + 2, words[lead] == "dry" else { return name }
+        let rest = words.dropFirst(lead + 1)
+        let namesWine = rest.first == "wine"
+            || (rest.count >= 2 && wineStyleWords.contains(rest[rest.startIndex]) && rest[rest.startIndex + 1] == "wine")
+        guard namesWine else { return name }
+        // Drops the leading words as written, whatever the spacing between them.
+        var remainder = Substring(name)
+        for _ in 0...lead {
+            remainder = remainder.drop { $0 == " " }.drop { $0 != " " }
+        }
+        return remainder.trimmingCharacters(in: .whitespaces)
     }
 
     /// Where a food's name ends and a note on what it suits begins. A FROZEN matching input.
@@ -1488,6 +1677,7 @@ struct ExtractedRecipe {
             protein: estimate.protein,
             carbs: estimate.carbs,
             fat: estimate.fat,
+            alcohol: estimate.alcohol,
             uncountedIngredientCount: estimate.uncountedLines,
             estimatedIngredientCount: estimate.estimatedLines
         )

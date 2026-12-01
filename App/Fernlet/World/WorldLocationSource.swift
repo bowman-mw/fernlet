@@ -217,6 +217,13 @@ final class WorldLocationSource: NSObject {
     @ObservationIgnored var onVisit: ((WorldVisit) -> Void)?
     /// Called with each subway hop found (``lookForHop(_:)``); the fog keeper keeps it.
     @ObservationIgnored var onSubwayHop: ((WorldSubwayHopCandidate) -> Void)?
+    /// Called when a walk the person started ends by itself (owner 2026-11-30, ``WorldWalkEnd``), with the time no
+    /// point after which is on foot (a drive's or a ride's start; nil: the last kept point). The store logs the walk;
+    /// the source stops the walk's updates right after, whatever the store did.
+    @ObservationIgnored var onWalkEnded: ((WorldWalkEnd, Date?) -> Void)?
+    /// Whether the walk the person started has stood still long enough to end at a time (the store's recorder,
+    /// ``WorldWalkRecorder/isStill(at:)``); nil answers no.
+    @ObservationIgnored var walkIsStill: ((Date) -> Bool)?
 
     /// Car and bike detection (round 7), fed every reading this source hands on.
     let rides = WorldRideKeeper()
@@ -291,6 +298,18 @@ final class WorldLocationSource: NSObject {
     /// The walk follow's loop: it ticks every ``walkTickInterval`` so a walk that stopped (no readings come from a
     /// still phone) ends.
     @ObservationIgnored private var walkTicks: Task<Void, Never>?
+
+    /// The started walk's loop: it checks every ``walkWatchInterval`` whether the walk stood still (``walkWatch(at:)``).
+    @ObservationIgnored private var walkWatcher: Task<Void, Never>?
+    /// The reading car and bike detection is weighing, while it weighs it: a drive that ends on it (parked, on the
+    /// first reading after the phone came back out) looks for a hotel or an arrival round it, not round the reading
+    /// before it, which may be where the phone was put away.
+    @ObservationIgnored private var arriving: WorldFix?
+
+    /// How often a started walk checks whether it stood still, in seconds.
+    nonisolated static let walkWatchInterval: TimeInterval = 60
+    /// The most checks one started walk makes: a day of them (a bound; a walk still moving after that runs on unwatched).
+    nonisolated static let maxWalkWatches = 24 * 60
 
     /// How often the walk follow checks whether the person is still, in seconds.
     nonisolated static let walkTickInterval: TimeInterval = 30
@@ -390,7 +409,7 @@ final class WorldLocationSource: NSObject {
             return
         }
         switch rides.lastDriveEnd {
-        case .onFoot, .parked, .byHand: hotelOffers.driveEnded(at: latest?.point)
+        case .onFoot, .parked, .byHand: hotelOffers.driveEnded(at: (arriving ?? latest)?.point)
         case .cycling, .flight, nil: hotelOffers.clear()
         }
     }
@@ -446,6 +465,7 @@ final class WorldLocationSource: NSObject {
         coolDown?.cancel()
         listening?.cancel()
         walkTicks?.cancel()
+        walkWatcher?.cancel()
         hopQuery?.cancel()
     }
 
@@ -593,6 +613,55 @@ final class WorldLocationSource: NSObject {
             walkSession = CLBackgroundActivitySession()
             manager.allowsBackgroundLocationUpdates = true
         }
+        startWalkWatch()
+    }
+
+    /// Starts the started walk's loop: every ``walkWatchInterval`` it asks whether the walk stood still.
+    private func startWalkWatch() {
+        walkWatcher?.cancel()
+        walkWatcher = Task { [weak self] in
+            for _ in 0..<WorldLocationSource.maxWalkWatches {
+                do {
+                    try await Task.sleep(for: .seconds(WorldLocationSource.walkWatchInterval))
+                } catch {
+                    return
+                }
+                guard self?.walkWatch(at: Date()) == true else { return }
+            }
+        }
+    }
+
+    /// One check of the started walk at `now`: a walk that stood still ``WorldWalkRecorder/stillTime`` ends by itself.
+    /// Whether the walk still records. Internal so tests can check.
+    @discardableResult
+    func walkWatch(at now: Date) -> Bool {
+        guard isWalking else { return false }
+        guard walkIsStill?(now) == true else { return true }
+        endWalkBySelf(.still, notAfter: nil)
+        return false
+    }
+
+    /// Why the started walk ends with car and bike detection's answer: a drive or a ride under way ends it (owner
+    /// 2026-11-30); nil while on foot.
+    nonisolated static func walkEnd(driving: Bool, cycling: Bool) -> WorldWalkEnd? {
+        if driving { return .drive }
+        return cycling ? .ride : nil
+    }
+
+    /// The started walk ended by itself: the store hears why (and logs it), then the walk's updates stop.
+    private func endWalkBySelf(_ end: WorldWalkEnd, notAfter: Date?) {
+        guard isWalking else { return }
+        FernletAuditLog.log("worldMap.location.walkEnded", context: ["why": end.rawValue])
+        onWalkEnded?(end, notAfter)
+        stopWalk()
+    }
+
+    /// When the drive or ride under way started, for cutting a walk back to before it.
+    private var rideStart: Date? {
+        switch rides.mode {
+        case .driving(let since), .cycling(let since): since
+        case .onFoot: nil
+        }
     }
 
     /// Ends the walk's hold on updates: the background session goes, and updates stop unless the map
@@ -600,6 +669,8 @@ final class WorldLocationSource: NSObject {
     func stopWalk() {
         guard isWalking else { return }
         isWalking = false
+        walkWatcher?.cancel()
+        walkWatcher = nil
         applyPace()
         walkSession?.invalidate()
         walkSession = nil
@@ -1056,8 +1127,9 @@ final class WorldLocationSource: NSObject {
     }
 
     /// Records the permission and accuracy CoreLocation reports; `observed` when it is a change reported
-    /// while running (not the answer read at start).
-    private func apply(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization, observed: Bool = true) {
+    /// while running (not the answer read at start). Internal so tests can give an answer; the delegate and `init` are
+    /// the only callers in the app.
+    func apply(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization, observed: Bool = true) {
         let old = permission
         permission = Self.permission(for: status)
         isPrecise = accuracy == .fullAccuracy
@@ -1071,6 +1143,8 @@ final class WorldLocationSource: NSObject {
         setLowPowerAlways(false)
         stopTrace()
         if permission == .denied || permission == .notAsked {
+            // A walk the person started is logged as far as it went, not left recording with no updates (owner 2026-11-30).
+            endWalkBySelf(.locationOff, notAfter: nil)
             stopWalk()
             stopForeground(leavingFront: false)
         }
@@ -1090,7 +1164,10 @@ final class WorldLocationSource: NSObject {
         diary.countReading(accuracy: fix.accuracy, at: fix.at)
         if listening != nil, Self.listenIsOver(until: listenUntil, now: Date()) { listenOver() }
         guard flights.admits(fix) else {
-            if flights.isFlying { rides.takeOff(at: fix.at) }
+            if flights.isFlying {
+                rides.takeOff(at: fix.at)
+                endWalkBySelf(.flight, notAfter: nil)
+            }
             return
         }
         let lowPower = !isUpdating && !isWalking && trace == nil && listening == nil
@@ -1101,8 +1178,13 @@ final class WorldLocationSource: NSObject {
             lastRouteRead = fix.at
             cars.refresh()
         }
+        arriving = fix
         rides.handle(fix)
+        arriving = nil
         noteMotion()
+        if isWalking, let end = Self.walkEnd(driving: rides.isDriving, cycling: rides.isCycling) {
+            endWalkBySelf(end, notAfter: rideStart)
+        }
         if rides.isDriving { startTrace(.drive) } else if rides.isCycling { startTrace(.ride) }
         followWalk(fix)
         var stamped = fix

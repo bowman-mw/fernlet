@@ -42,14 +42,7 @@ struct OnboardingLockSetupView: View {
                 backAction: backAction
             ) {
                 VStack(spacing: 10) {
-                    lockChoice(
-                        title: "Set a passcode",
-                        subtitle: "Create a PIN or password for lockable features — you can turn on Face ID with it here too.",
-                        sprite: WorldSprites.lock
-                    ) {
-                        isShowingPasscodeSetup = true
-                    }
-                    .accessibilityIdentifier("onboarding.lock.passcode")
+                    passcodeChoice
 
                     lockChoice(
                         title: "Set up Face ID later",
@@ -76,6 +69,31 @@ struct OnboardingLockSetupView: View {
             // No locked surface is on screen during onboarding; grant the Private Hub, which is what
             // the user just agreed to protect and the first place they'll go looking for it.
             FernletLockSetupView(grantingScope: .privateHub)
+        }
+    }
+
+    /// The first card. Once a passcode exists — the person set one here and came Back — it reads
+    /// "Passcode set" and moves on, because a second setup is refused (a passcode already exists) and
+    /// used to show that refusal as a raw keychain error (state-map gap 6, owner's pick 2026-11-30).
+    @ViewBuilder private var passcodeChoice: some View {
+        if lockService.isLockConfigured {
+            lockChoice(
+                title: "Passcode set",
+                subtitle: "Your passcode is ready. You can change it any time in Settings.",
+                sprite: WorldSprites.check
+            ) {
+                setPasscodeAction()
+            }
+            .accessibilityIdentifier("onboarding.lock.passcodeSet")
+        } else {
+            lockChoice(
+                title: "Set a passcode",
+                subtitle: "Create a PIN or password for lockable features — you can turn on Face ID with it here too.",
+                sprite: WorldSprites.lock
+            ) {
+                isShowingPasscodeSetup = true
+            }
+            .accessibilityIdentifier("onboarding.lock.passcode")
         }
     }
 

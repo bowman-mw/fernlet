@@ -14,6 +14,14 @@ import WorldMapStore
 ///   this iPhone under the workout's id (``WorldRouteStore``). The fog has already lifted along it, reading
 ///   by reading.
 /// - **Delete:** removing the workout removes its line (`removeWorkout(id:date:)`).
+/// - **Ends by itself** (owner 2026-11-30, ``WorldWalkEnd``): location turned off, a drive, a bike ride or a flight
+///   under way, or ``WorldWalkRecorder/stillTime`` with nothing new on the line. The walk is logged up to its last
+///   reading on foot (``endWorldWalkBySelf(_:notAfter:defaults:)``), and Home shows its note as for End.
+/// - **Saved as it goes** (owner 2026-11-30): about once a minute the walk so far is sealed in the map's vault
+///   (``walkCheckpointFile``, under the buffer key, since a walk goes on with the phone locked); never in a decoy.
+///   A walk Fernlet closed on is logged from it at the next front edge (``restoreWorldWalkCheckpoint(defaults:)``),
+///   ending at its last saved reading, with the note "Your walk was saved when Fernlet closed". Logging or dropping
+///   a walk removes the file, and every wipe of the map's vault takes it too.
 ///
 /// A decoy session can walk, and the walk is logged as the decoy logs anything, but no line is kept and
 /// no line is read (``worldRoute(for:)``).
@@ -22,6 +30,8 @@ extension FernletStore {
     /// running. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
     func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false) {
         guard !worldWalk.isRecording else { return }
+        // A walk an earlier launch saved is logged first, so the new walk's checkpoint never writes over it.
+        restoreWorldWalkCheckpoint()
         worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace)
         worldLocation.startWalk()
     }
@@ -32,6 +42,99 @@ extension FernletStore {
     func finishWorldWalk(at date: Date = Date(), defaults: UserDefaults = .standard) -> Workout? {
         worldLocation.stopWalk()
         guard let walk = worldWalk.finish(at: date) else { return nil }
+        removeWorldWalkCheckpoint()
+        return logWorldWalk(walk, defaults: defaults)
+    }
+
+    /// Hands a reading to the walk recording now, and seals the walk so far when a checkpoint is due.
+    func recordWorldWalk(_ fix: WorldFix) {
+        guard worldWalk.isRecording else { return }
+        worldWalk.record(fix)
+        checkpointWorldWalk(at: fix.at)
+    }
+
+    /// The sealed file a walk in progress is kept in (owner 2026-11-30): the walk lines' purpose and the buffer key,
+    /// bound to its own context, as the ride in progress is (`worn-trip-ride.bin`).
+    static let walkCheckpointFile = WorldMapVault.File(name: "walk-checkpoint.bin",
+                                                       purpose: WorldMapVault.File.wornTripRide.purpose,
+                                                       role: .buffer, context: Data("walk:checkpoint".utf8))
+    /// How often a walk in progress is sealed, at most, in seconds.
+    static let walkCheckpointInterval: TimeInterval = 60
+
+    /// Seals the walk so far when ``walkCheckpointInterval`` has passed since the last time (at once the first time);
+    /// never in a decoy. A write the phone refuses now is tried again with the next reading.
+    func checkpointWorldWalk(at date: Date) {
+        guard !duressSessionActive, let checkpoint = worldWalk.checkpoint() else { return }
+        if let last = worldWalk.checkpointedAt, date.timeIntervalSince(last) < Self.walkCheckpointInterval { return }
+        do {
+            try worldMapVault.write(PropertyListEncoder().encode(checkpoint), to: Self.walkCheckpointFile)
+            worldWalk.checkpointedAt = date
+        } catch {
+            FernletAuditLog.log("worldMap.walk.checkpointDeferred")
+        }
+    }
+
+    /// Removes the walk in progress' sealed file (the walk was logged or dropped).
+    func removeWorldWalkCheckpoint() {
+        if !worldMapVault.remove(Self.walkCheckpointFile) { FernletAuditLog.log("worldMap.walk.checkpointNotRemoved") }
+    }
+
+    /// A walk an earlier launch saved and never logged (Fernlet closed on it): logged as a walk ending at its last saved
+    /// reading, and put on Home's note ("Your walk was saved when Fernlet closed"). Nothing while a walk records (the
+    /// file is that walk's) or in a decoy; a file the locked phone can't open yet waits for the next front edge, and one
+    /// that can't be read, or holds too little to log, is removed.
+    func restoreWorldWalkCheckpoint(defaults: UserDefaults = .standard) {
+        guard !duressSessionActive, !worldWalk.isRecording else { return }
+        let data: Data?
+        do {
+            data = try worldMapVault.read(Self.walkCheckpointFile)
+        } catch {
+            if !WorldMapVault.isTryAgainLater(error) { removeWorldWalkCheckpoint() }
+            return
+        }
+        guard let data else { return }
+        removeWorldWalkCheckpoint()
+        let checkpoint: WorldWalkRecorder.Checkpoint
+        do {
+            checkpoint = try PropertyListDecoder().decode(WorldWalkRecorder.Checkpoint.self, from: data)
+        } catch {
+            FernletAuditLog.log("worldMap.walk.checkpointUnreadable")
+            return
+        }
+        guard let walk = WorldWalkRecorder.walk(from: checkpoint) else { return }
+        var logged = noteWorldWalk(walk, defaults: defaults)
+        logged.wasSaved = true
+        worldWalkEndedBySelf = logged
+    }
+
+    /// The walk ended by itself (``WorldWalkEnd``; the location source tells): logged up to its last reading on foot,
+    /// none kept after `notAfter`, and put on Home's note. A walk with fewer than two points left is dropped.
+    func endWorldWalkBySelf(_ end: WorldWalkEnd, notAfter: Date?, defaults: UserDefaults = .standard) {
+        worldLocation.stopWalk()
+        let walk = worldWalk.finish(notAfter: notAfter)
+        removeWorldWalkCheckpoint()
+        guard let walk else { return }
+        worldWalkEndedBySelf = noteWorldWalk(walk, defaults: defaults)
+    }
+
+    /// Logs `walk` (in a decoy, keeps nothing and saves no fog) and returns its note's values.
+    func noteWorldWalk(_ walk: WorldWalkRecorder.Walk, defaults: UserDefaults) -> WorldLoggedWalk {
+        guard !duressSessionActive else {
+            return WorldLoggedWalk(id: UUID(), dayKey: todayKey, metres: walk.metres, minutes: walk.minutes, isKept: false,
+                                   kind: walk.kind)
+        }
+        let workout = logWorldWalk(walk, defaults: defaults)
+        // What it was logged as: Walk or run together's pace decides only as it ends.
+        let kind: WorldWalkRecorder.Kind = workout.activityType == .running ? .run : .walk
+        worldFog.flush()
+        return WorldLoggedWalk(id: workout.id, dayKey: FernletDate.dayKey(for: workout.completedAt),
+                               metres: (workout.distanceMiles ?? 0) * 1_609.344, minutes: workout.duration ?? 1, isKept: true,
+                               kind: kind)
+    }
+
+    /// Logs a finished walk as a walking (or running) workout, puts it on Where you've been's timeline, and keeps
+    /// its line when allowed; the logged workout.
+    private func logWorldWalk(_ walk: WorldWalkRecorder.Walk, defaults: UserDefaults) -> Workout {
         let workout = Self.walkWorkout(walk)
         addWorkout(workout, date: FernletDate.dayKey(for: walk.ended))
         worldPlaces.recordOuting(walk.kind == .run ? .run : .walk, at: walk.started, metres: walk.metres, workoutID: workout.id)

@@ -147,6 +147,8 @@ nonisolated struct WorldLoggedWalk: Equatable, Identifiable, Sendable {
     let isKept: Bool
     /// A walk or a run.
     var kind: WorldWalkRecorder.Kind = .walk
+    /// Whether an earlier launch saved it as Fernlet closed (owner 2026-11-30): its note says so.
+    var wasSaved = false
 }
 
 /// The walk bar's colours: the End button's brick and the precise line's blue (both from the
@@ -209,11 +211,22 @@ nonisolated enum WorldWalkCopy {
     /// The toast's line: "Walk logged · 0.6 km · 12 min".
     static func logged(_ walk: WorldLoggedWalk) -> String {
         let distance = Self.distance(walk.metres)
+        if walk.wasSaved { return saved(walk, distance: distance) }
         guard walk.kind == .walk else {
             return String(localized: "worldWalk.logged.run", defaultValue: "Run logged · \(distance) · \(walk.minutes) min",
                           comment: "World Home: the note after a run ends; its distance and minutes")
         }
         return String(localized: "worldWalk.logged", defaultValue: "Walk logged · \(distance) · \(walk.minutes) min",
                       comment: "World Home: the note after a walk ends; its distance and minutes")
+    }
+
+    /// The note for a walk an earlier launch saved as Fernlet closed (owner 2026-11-30).
+    private static func saved(_ walk: WorldLoggedWalk, distance: String) -> String {
+        guard walk.kind == .walk else {
+            return String(localized: "worldWalk.saved.run", defaultValue: "Your run was saved when Fernlet closed · \(distance) · \(walk.minutes) min",
+                          comment: "World Home: the note after Fernlet reopens on a run it closed during and logged; its distance and minutes")
+        }
+        return String(localized: "worldWalk.saved", defaultValue: "Your walk was saved when Fernlet closed · \(distance) · \(walk.minutes) min",
+                      comment: "World Home: the note after Fernlet reopens on a walk it closed during and logged; its distance and minutes")
     }
 }

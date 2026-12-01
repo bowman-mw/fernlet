@@ -270,6 +270,16 @@ public enum FernletLockReason {
     /// when the departing surface's `onDisappear` never did.
     case scopeChanged
 
+    /// Whether this re-lock means the app left the screen (backgrounded, or the device locked), so an
+    /// unlock still checking its passcode must not open once it finishes. The on-screen reasons do
+    /// not: the cooldown refresh's `.manual` re-read can fire while a passcode is being checked.
+    var endsInFlightUnlocks: Bool {
+        switch self {
+        case .background, .protectedDataUnavailable: true
+        case .viewDisappeared, .manual, .failedAttempts, .scopeChanged: false
+        }
+    }
+
     /// The stable string written to `FernletAuditLog` for this reason.
     var auditLabel: String {
         switch self {
@@ -1054,6 +1064,10 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// scene-phase re-lock handling) can tell the system Face ID sheet apart from a real
     /// backgrounding.
     public private(set) var isPerformingBiometricUnlock = false
+    /// Counts the re-locks that mean the app left the screen (``FernletLockReason/endsInFlightUnlocks``),
+    /// including those that found nothing to lock. An unlock or setup reads it as it starts and
+    /// re-locks on arrival if it moved (`relockIfSceneLeft(since:)`). In memory only.
+    @ObservationIgnored private var sceneRelockEpoch: UInt64 = 0
     /// True once a passcode entry has succeeded in THIS process: set at the end of a successful
     /// ``unlock(passcode:for:)`` and by ``configure(credential:grantingScope:)`` (initial setup
     /// counts as the process's passcode success), cleared only by ``reset()``. Deliberately NOT
@@ -1602,7 +1616,23 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// `grantingScope` is the surface the user was standing on when they created the passcode — they
     /// are authenticated at that instant, so that one surface opens. It does NOT open the others:
     /// setting a lock up from Settings → App lock leaves the Private Hub locked, as it should.
+    ///
+    /// A setup that finishes after the app went to the background keeps its new passcode but is
+    /// re-locked on arrival, exactly as ``unlock(passcode:for:)`` is.
     public func configure(
+        credential: FernletLockCredential,
+        grantingScope: FernletLockScope,
+        acknowledgedPriorData: Bool
+    ) async throws {
+        let epoch = sceneRelockEpoch
+        try await configureMinting(credential: credential, grantingScope: grantingScope,
+                                   acknowledgedPriorData: acknowledgedPriorData)
+        relockIfSceneLeft(since: epoch)
+    }
+
+    /// The body of ``configure(credential:grantingScope:acknowledgedPriorData:)``, without the
+    /// scene re-lock check its wrapper adds.
+    private func configureMinting(
         credential: FernletLockCredential,
         grantingScope: FernletLockScope,
         acknowledgedPriorData: Bool
@@ -2076,7 +2106,20 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// content key is only *retained* for `.privateHub` (see `retainContentKey(_:for:)`); every
     /// other scope recovers it purely as the act of verifying the passcode and then drops it.
     /// - Returns: An ``UnlockResult`` with method `.passcode`.
+    ///
+    /// **An unlock that finishes after the app left the screen does not stand.** The passcode check
+    /// awaits scrypt, and a background re-lock arriving meanwhile finds nothing to lock; the
+    /// result is then re-locked on arrival (`relockIfSceneLeft(since:)`), so the unlock is spent
+    /// (the attempt state clears as for any correct entry) but nothing is left open in the background.
     public func unlock(passcode: String, for scope: FernletLockScope) async throws -> UnlockResult {
+        let epoch = sceneRelockEpoch
+        let result = try await unlockCheckingPasscode(passcode, for: scope)
+        relockIfSceneLeft(since: epoch)
+        return result
+    }
+
+    /// The body of ``unlock(passcode:for:)``, without the scene re-lock check its wrapper adds.
+    private func unlockCheckingPasscode(_ passcode: String, for scope: FernletLockScope) async throws -> UnlockResult {
         guard let saltData = KeychainItem.load(for: .salt, service: keychainService),
               let storedVerifier = KeychainItem.load(for: .verifier, service: keychainService) else {
             throw FernletLockError.notConfigured
@@ -2218,6 +2261,14 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// `maintainSecureEnclaveWrap` re-establishes the wrap from it: that is the repair the
     /// unrecoverable state points the user at.
     public func unlockWithBiometrics(for scope: FernletLockScope) async throws -> UnlockResult {
+        let epoch = sceneRelockEpoch
+        let result = try await unlockReadingBiometricBypass(for: scope)
+        relockIfSceneLeft(since: epoch)
+        return result
+    }
+
+    /// The body of ``unlockWithBiometrics(for:)``, without the scene re-lock check its wrapper adds.
+    private func unlockReadingBiometricBypass(for scope: FernletLockScope) async throws -> UnlockResult {
         guard !requiresReset else { throw FernletLockError.resetRequired }
         // PIN-before-biometrics (P0b): fail closed at the service, before any keychain or
         // LocalAuthentication work. The UI gates are advisory; this guard is the guarantee.
@@ -2314,6 +2365,10 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// `.locked` (re-surfacing any still-active cooldown deadline); from a tap-opened Private tab it
     /// returns to `.notConfigured`, the closed no-passcode state. A no-op when nothing is open.
     public func lock(reason: FernletLockReason) {
+        // Counted before the switch, because the case that matters is the one that returns early:
+        // an unlock still checking its passcode leaves the state `.locked`, so this call finds
+        // nothing to lock and only the epoch remembers that the scene left.
+        if reason.endsInFlightUnlocks { sceneRelockEpoch &+= 1 }
         switch state {
         case .unlocked:
             scrubContentKey()
@@ -2325,6 +2380,16 @@ public final class FernletLockService: @MainActor FernletLockServicing {
             return
         }
         FernletAuditLog.log("lock.engaged", context: ["reason": reason.auditLabel])
+    }
+
+    /// Re-locks an unlock (or setup) that has just landed when a scene-leaving re-lock arrived while
+    /// it was in flight — the race where the background re-lock found the state still `.locked`
+    /// (or `.notConfigured`) and the awaited passcode check then opened it with the app gone.
+    ///
+    /// - Parameter epoch: ``sceneRelockEpoch`` read as the operation began.
+    private func relockIfSceneLeft(since epoch: UInt64) {
+        guard sceneRelockEpoch != epoch else { return }
+        lock(reason: .background)
     }
 
     /// Called by a gated surface as it comes forward: if the unlock in force belongs to a DIFFERENT
@@ -3617,6 +3682,19 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     ///   recovery material is present, or when the key does not match this device's check value;
     ///   `.keychainFailure` when a record cannot be written.
     public func reestablishLocalUnlock(
+        contentKey: Data,
+        credential: FernletLockCredential,
+        grantingScope: FernletLockScope
+    ) async throws {
+        let epoch = sceneRelockEpoch
+        try await reestablishLocalUnlockMinting(contentKey: contentKey, credential: credential,
+                                                grantingScope: grantingScope)
+        relockIfSceneLeft(since: epoch)
+    }
+
+    /// The body of ``reestablishLocalUnlock(contentKey:credential:grantingScope:)``, without the
+    /// scene re-lock check its wrapper adds.
+    private func reestablishLocalUnlockMinting(
         contentKey: Data,
         credential: FernletLockCredential,
         grantingScope: FernletLockScope

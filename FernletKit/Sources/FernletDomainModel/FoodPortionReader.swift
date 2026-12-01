@@ -166,6 +166,64 @@ public nonisolated enum FoodPortionReader {
         return single(pool.filter { $0.matchesReference(in: references) })?.portion
     }
 
+    /// The fluid ounces a can or bottle must state to be ONE drink: USDA's "can or bottle (12 fl oz)".
+    /// A 16 fl oz can, a 40 fl oz bottle and half a wine bottle are not one. A frozen matching token.
+    public static let oneDrinkContainer = "12 fl oz"
+
+    /// The words a drink's portion may lead with and mean one drink, in the order they are tried after
+    /// a 12 fl oz can or bottle: a spirit's "shot" and "jigger" (42 g, 1.5 fl oz), a wine's "glass", a
+    /// mixed drink's "drink" and "cocktail". FROZEN matching tokens (USDA's English portion text).
+    public static let oneDrinkWords = ["shot", "jigger", "glass", "drink", "cocktail"]
+
+    /// The portion ONE drink means among a drink's `portions`, from what its source states (the owner,
+    /// 2026-11-30: a bare beer is one 12 fl oz can, a bare spirit one 1.5 fl oz shot, a wine one glass):
+    /// 1. the can, or can or bottle, stated as ``oneDrinkContainer`` ("can or bottle (12 fl oz)", 360 g
+    ///    of beer), or the food's only can (USDA's "can", 356 g);
+    /// 2. a bottle stated as ``oneDrinkContainer``;
+    /// 3. otherwise the first of ``oneDrinkWords`` a single portion of amount 1 leads with.
+    /// Nil when the food states none, and no size is invented. Which foods are drinks is the caller's
+    /// question (``FoodItem/oneDrinkPortion`` asks for alcohol).
+    /// R2: bounded by ``maxPortionsRead`` × ``oneDrinkWords``.
+    public static func oneDrinkPortion(in portions: [FoodPortion]) -> FoodPortion? {
+        let read = portions.prefix(maxPortionsRead).filter { $0.hasValidGramMeasure && $0.amount == 1 }
+        let leading = { (portion: FoodPortion) in measureWords(portion).head.first }
+        let statesOneDrink = statesOneDrinkContainer
+        let cans = read.filter { leading($0) == "can" }
+        if let can = single(cans.filter(statesOneDrink)) ?? single(cans) { return can }
+        if let bottle = single(read.filter { leading($0) == "bottle" && statesOneDrink($0) }) { return bottle }
+        for word in oneDrinkWords {
+            if let portion = single(read.filter { leading($0) == word }) { return portion }
+        }
+        return nil
+    }
+
+    /// Whether `portion`'s text, parentheticals included, states ``oneDrinkContainer``.
+    private static func statesOneDrinkContainer(_ portion: FoodPortion) -> Bool {
+        FoodItemSearch.normalized("\(portion.unit.prefix(maxMeasureCharacters)) \((portion.description ?? "").prefix(maxMeasureCharacters))")
+            .contains(oneDrinkContainer)
+    }
+
+    /// The word a portion's measure says when it is a bottle. A frozen matching token.
+    public static let bottleWord = "bottle"
+
+    /// The grams ONE bottle of a food weighs, by the bottle its own source states (the owner,
+    /// 2026-11-30: a recipe's "1 bottle red wine" is read, and no size is invented). USDA's wines
+    /// state half of one ("0.5 bottle" = 375 g, so a bottle is 750 g); its beers a "can or bottle (12
+    /// fl oz)". Every portion whose measure says ``bottleWord`` is read at its weight per one. When
+    /// they agree within ``countAgreementTolerance`` the first is the answer; when they state several
+    /// sizes (a 12 and a 16 fl oz bottle) it is the one that states ``oneDrinkContainer``. Nil when
+    /// the food states no bottle, or several with none of them that one.
+    /// R2: bounded by ``maxPortionsRead``.
+    public static func bottleGrams(in portions: [FoodPortion]) -> Double? {
+        let bottles = portions.prefix(maxPortionsRead).filter {
+            $0.hasValidGramMeasure && measureWords($0).head.contains(bottleWord)
+        }
+        let sizes = bottles.map { $0.gramWeight / $0.amount }
+        guard let first = sizes.first else { return nil }
+        if sizes.allSatisfy({ abs($0 - first) <= first * countAgreementTolerance }) { return first }
+        return single(bottles.filter(statesOneDrinkContainer)).map { $0.gramWeight / $0.amount }
+    }
+
     /// `word` as a count noun (singular), reading a regular "-s" / "-es" plural, or nil.
     public static func countNoun(_ word: String) -> String? {
         if countNouns.contains(word) { return word }
