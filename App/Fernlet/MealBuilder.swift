@@ -416,10 +416,19 @@ nonisolated enum StoredFoodNote {
             defaultValue: "Logged from URL recipe.", comment: "Note under a meal logged from a recipe saved from a web page")),
         ("Logged from URL recipe. Macros not available.", LocalizedStringResource("food.mealNote.urlRecipeNoMacros",
             defaultValue: "Logged from URL recipe. Macros not available.", comment: "Note under a meal logged from a web recipe whose page gave no nutrition")),
-        ("Estimated locally from the description. Add API lookup later for branded meals.",
+        ("A rough estimate from what you typed. Check the amounts if it looks off.",
          LocalizedStringResource("food.mealNote.estimatedLocally",
-            defaultValue: "Estimated locally from the description. Add API lookup later for branded meals.",
-            comment: "Note under a meal whose nutrition Fernlet estimated on the phone from what the person typed")),
+            defaultValue: "A rough estimate from what you typed. Check the amounts if it looks off.",
+            comment: "Note under a meal whose nutrition Fernlet guessed on the phone from the words the person typed, when nothing better matched; the numbers are rough, so it asks them to check")),
+    ]
+
+    /// Notes Fernlet once wrote and no longer writes, each drawn with the line of the note that replaced it.
+    /// Rows already holding one keep it (it is stored text, synced and exported), so it stays frozen here and
+    /// is matched exactly like a current note. The keyword estimate's first note named developer work
+    /// ("Add API lookup later …"); the owner picked its replacement on 2026-12-01.
+    private static let retiredMealNotes: [(frozen: String, replacedBy: String)] = [
+        ("Estimated locally from the description. Add API lookup later for branded meals.",
+         "A rough estimate from what you typed. Check the amounts if it looks off."),
     ]
 
     /// Every recipe note drawn through ``displayedRecipeNotes(_:)``: the one a recipe saved from a
@@ -432,18 +441,28 @@ nonisolated enum StoredFoodNote {
     /// The frozen meal notes, in table order (for the boundary pin).
     static var frozenMealNotes: [String] { mealNotes.map(\.frozen) }
 
+    /// The retired meal notes and the current note each now draws as (for the boundary pin).
+    static var retiredMealNoteReplacements: [(frozen: String, replacedBy: String)] { retiredMealNotes }
+
     /// The frozen recipe notes, in table order (for the boundary pin).
     static var frozenRecipeNotes: [String] { recipeNotes.map(\.frozen) }
 
-    /// The catalog key `frozen` draws through, or nil when it is not a note Fernlet writes.
-    static func displayKey(forStoredNote frozen: String) -> String? {
-        (mealNotes + recipeNotes).first { $0.frozen == frozen }?.display.key
+    /// The current note a stored `note` stands for: the note that replaced it when it is retired, else itself.
+    private static func currentNote(_ note: String) -> String {
+        retiredMealNotes.first { $0.frozen == note }?.replacedBy ?? note
     }
 
-    /// The line a meal row draws for a stored `note`: the localized line for a note Fernlet wrote,
-    /// else the note exactly as stored.
+    /// The catalog key `frozen` draws through, or nil when it is not a note Fernlet writes or once wrote.
+    static func displayKey(forStoredNote frozen: String) -> String? {
+        let current = currentNote(frozen)
+        return (mealNotes + recipeNotes).first { $0.frozen == current }?.display.key
+    }
+
+    /// The line a meal row draws for a stored `note`: the localized line for a note Fernlet writes or
+    /// once wrote, else the note exactly as stored.
     static func displayedMealNote(_ note: String) -> String {
-        guard let row = mealNotes.first(where: { $0.frozen == note }) else { return note }
+        let current = currentNote(note)
+        guard let row = mealNotes.first(where: { $0.frozen == current }) else { return note }
         return AddressedCopy.plain(row.display)
     }
 

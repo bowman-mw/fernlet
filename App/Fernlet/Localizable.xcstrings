@@ -99434,31 +99434,31 @@
       }
     },
     "food.mealNote.estimatedLocally" : {
-      "comment" : "Note under a meal whose nutrition Fernlet estimated on the phone from what the person typed",
+      "comment" : "Note under a meal whose nutrition Fernlet guessed on the phone from the words the person typed, when nothing better matched; the numbers are rough, so it asks them to check",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Estimated locally from the description. Add API lookup later for branded meals."
+            "value" : "A rough estimate from what you typed. Check the amounts if it looks off."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se estimó en este dispositivo a partir de la descripción. Más adelante, añade una búsqueda por API para las comidas de marca."
+            "state" : "needs_review",
+            "value" : "Una estimación aproximada a partir de lo que has escrito. Revisa las cantidades si algo no cuadra."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se estimó en este dispositivo a partir de la descripción. Más adelante, agrega una búsqueda por API para las comidas de marca."
+            "state" : "needs_review",
+            "value" : "Una estimación aproximada a partir de lo que escribiste. Revisa las cantidades si algo no se ve bien."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se estimó en este dispositivo a partir de la descripción. Más adelante, agrega una búsqueda por API para las comidas de marca."
+            "state" : "needs_review",
+            "value" : "Una estimación aproximada a partir de lo que escribiste. Revisa las cantidades si algo no se ve bien."
           }
         }
       }
