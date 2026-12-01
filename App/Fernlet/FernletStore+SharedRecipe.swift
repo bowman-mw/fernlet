@@ -94,11 +94,11 @@ enum SharedRecipeGap: Equatable {
 /// opens with and edits.
 struct SharedRecipePartsSeed {
     /// The parts, the proposed links between them and the pictures with no recipe text. The parts
-    /// screen edits it through its own mutating functions; ``AIProviders/RecipePartsReading/plan()``
+    /// screen edits it through its own mutating functions; `AIProviders/RecipePartsReading/plan()`
     /// is always valid.
     var reading: RecipePartsReading
     /// The pictures the parts were read from, in share order: what a part's
-    /// ``AIProviders/RecipePart/pictureIndexes`` and the reading's `textlessPictures` index into, for
+    /// `AIProviders/RecipePart/pictureIndexes` and the reading's `textlessPictures` index into, for
     /// thumbnails and for the dish's photo. Empty for text.
     let pictures: [Data]
     /// Where the share came from; nil for text pasted inside the app (Import recipe).
@@ -150,7 +150,7 @@ struct SharedRecipeReader {
     /// Tells how far a reading of several pictures has got.
     typealias Progress = (SharedRecipeReadProgress) -> Void
 
-    /// Reads one inbox record and every picture it came with (``AppServices/SharedRecipeInbox/photos(for:)``).
+    /// Reads one inbox record and every picture it came with (`AppServices/SharedRecipeInbox/photos(for:)`).
     func read(
         _ record: SharedRecipeInboxRecord, photos: [Data], progress: Progress? = nil
     ) async -> SharedRecipeReading {
@@ -229,7 +229,7 @@ struct SharedRecipeReader {
     static let maxPictures = min(SharedRecipeInbox.maxPhotos, RecipePartsReader.maxBlocks)
 
     /// Reads one or more photos or screenshots, each recognised on the phone and cleaned of screen
-    /// clutter (``AIProviders/PictureRecipeText``).
+    /// clutter (`AIProviders/PictureRecipeText`).
     ///
     /// One picture is read as text, as ``read(text:source:)`` reads it. Two or more are read as parts,
     /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, and none as
@@ -286,7 +286,7 @@ enum SharedRecipeTextRecognizer {
     nonisolated static let maxLines = PictureRecipeText.maxRecognizedLines
 
     /// The photo's recognised lines, each with its box, in the order Vision found them; empty when the
-    /// bytes are not an image or hold no text. ``AIProviders/PictureRecipeText`` puts them in reading
+    /// bytes are not an image or hold no text. `AIProviders/PictureRecipeText` puts them in reading
     /// order. Runs off the main actor.
     nonisolated static func lines(in data: Data) async -> [RecognizedTextLine] {
         await Task.detached(priority: .userInitiated) { recognizeLines(data) }.value
@@ -316,7 +316,7 @@ enum SharedRecipeTextRecognizer {
     }
 
     /// One recognised line from Vision's box. Vision normalizes a box to the picture with its origin
-    /// at the BOTTOM-left; ``AIProviders/RecognizedTextLine`` has its origin at the top-left, so the
+    /// at the BOTTOM-left; `AIProviders/RecognizedTextLine` has its origin at the top-left, so the
     /// line's top edge is one minus the box's upper edge.
     nonisolated static func line(_ text: String, visionBox box: CGRect) -> RecognizedTextLine {
         RecognizedTextLine(

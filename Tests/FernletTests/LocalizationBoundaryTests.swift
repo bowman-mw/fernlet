@@ -7097,6 +7097,8 @@ struct LocalizationBoundaryTests {
             "WorkoutLocationSetupView has its own 0 and 1 lines",
         "%@, stamp, %lld trips": "only when trips > 1", "%lld trips": "always more than one trip",
         "Made in %lld parts. Start with %@.": "only when there are two or more parts",
+        "Next you'll check %lld recipes, one at a time. The ones another recipe uses come first.":
+            "RecipePartsReviewScreen shows it only when plannedCount > 1",
         "Just you, %@, carousel, %lld photos": "a carousel holds more than one photo",
         "Photo from %@, %@, carousel, %lld photos": "a carousel holds more than one photo",
         // A fixed number, a limit, or a count already past a limit above 1.

@@ -14859,6 +14859,12 @@
             "value" : "Volver a la receta"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la receta"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17503,6 +17509,12 @@
             "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17565,6 +17577,12 @@
             "value" : "Revisa esta cantidad. La he rellenado a partir de la receta."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta cantidad. La llené a partir de la receta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17582,6 +17600,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
@@ -17609,6 +17633,12 @@
             "value" : "Revisa este vínculo con tu receta “%1$@”. Has pegado “%2$@”."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. Pegaste “%2$@”."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17620,6 +17650,12 @@
     "Check this link. I wasn't sure they're the same thing." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
@@ -29010,6 +29046,12 @@
             "value" : "Fernlet no ha podido terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -29025,6 +29067,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet no ha podido terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
           }
         },
         "es-MX" : {
@@ -30942,6 +30990,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
@@ -37245,6 +37299,12 @@
             "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -38799,6 +38859,12 @@
             "value" : "Receta propia"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38810,6 +38876,12 @@
     "Its own recipe, %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia, %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receta propia, %@"
@@ -38899,6 +38971,12 @@
             "value" : "Unir con la parte de arriba"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38910,6 +38988,12 @@
     "Join with the part above, %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba, %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unir con la parte de arriba, %@"
@@ -39726,6 +39810,12 @@
             "value" : "Conservar lo guardado"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar lo guardado"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40353,6 +40443,12 @@
             "value" : "Dejar fuera esta parte"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40364,6 +40460,12 @@
     "Leave this part out, %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte, %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejar fuera esta parte, %@"
@@ -40409,6 +40511,12 @@
     "Left out" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda fuera"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queda fuera"
@@ -40931,6 +41039,12 @@
             "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40951,6 +41065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vinculado a tu receta “%1$@”. Has pegado “%2$@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. Pegaste “%2$@”."
           }
         },
         "es-MX" : {
@@ -46396,6 +46516,12 @@
             "value" : "Ahora revisarás %lld recetas, de una en una. Las que usa otra receta van primero."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora revisarás %lld recetas, una por una. Las que usa otra receta van primero."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48381,6 +48507,12 @@
     "Not linked" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin vincular"
@@ -52108,6 +52240,12 @@
             "value" : "Parte %lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte %lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52119,6 +52257,12 @@
     "Part %lld name" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parte %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de la parte %lld"
@@ -53688,7 +53832,6 @@
       }
     },
     "Pick a screenshot" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -53801,6 +53944,12 @@
     "Pick screenshots" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capturas de pantalla"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegir capturas de pantalla"
@@ -53928,6 +54077,12 @@
     "Picture %lld" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen %lld"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagen %lld"
@@ -55933,6 +56088,12 @@
             "value" : "Volver a incluir"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55944,6 +56105,12 @@
     "Put back, %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir, %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a incluir, %@"
@@ -56554,6 +56721,12 @@
             "value" : "Leyendo la imagen %1$lld de %2$lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen %1$lld de %2$lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56892,6 +57065,12 @@
             "value" : "Receta %1$lld de %2$lld"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta %1$lld de %2$lld"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57041,6 +57220,12 @@
             "value" : "Partes de la receta"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de la receta"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57052,6 +57237,12 @@
     "Recipe photo" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de la receta"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto de la receta"
@@ -58811,6 +59002,12 @@
     "Remove what's saved" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar lo guardado"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar lo guardado"
@@ -61816,6 +62013,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas guardadas: %1$lld de %2$lld."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recetas guardadas: %1$lld de %2$lld."
@@ -65656,6 +65859,12 @@
             "value" : "La muestra más grande."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La muestra más grande."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67059,6 +67268,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Algo ha fallado en este iPhone, así que no se ha cambiado nada. Vuelve a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo falló en este iPhone, así que no se cambió nada. Vuelve a intentarlo."
           }
         },
         "es-MX" : {
@@ -68822,6 +69037,12 @@
     "Stop here?" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo dejamos aquí?"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Lo dejamos aquí?"
@@ -73118,6 +73339,12 @@
             "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74241,6 +74468,12 @@
             "value" : "Esta receta ha llegado en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta receta llegó en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74568,6 +74801,12 @@
     "This uses all of your recipe “%@”." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto usa toda tu receta “%@”."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto usa toda tu receta “%@”."
@@ -76842,6 +77081,12 @@
             "value" : "La activación de tu copia de seguridad cifrada de fotos no ha terminado, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La activación de tu copia de seguridad cifrada de fotos no terminó, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -77795,6 +78040,12 @@
             "value" : "Usar como foto de la receta"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar como foto de la receta"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78171,6 +78422,12 @@
             "value" : "Usa"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78182,6 +78439,12 @@
     "Uses it as the recipe's photo." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usa como foto de la receta."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La usa como foto de la receta."
@@ -82392,6 +82655,12 @@
             "value" : "Has guardado %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardaste %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83676,6 +83945,12 @@
             "value" : "Tu copia de seguridad del ciclo no ha terminado. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu copia de seguridad del ciclo no terminó. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -83820,6 +84095,12 @@
       "comment" : "Privacy & Data: the cycle Sealed backup is over its size bound, so nothing is uploaded.",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
@@ -87006,6 +87287,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"

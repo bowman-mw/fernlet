@@ -47,6 +47,12 @@
             "value" : "Activa Apple Intelligence en Ajustes y vuelve a probar con este enlace."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -191,6 +197,12 @@
             "value" : "Apple Intelligence aún no puede leer recetas en este idioma."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +227,12 @@
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a probar con este enlace dentro de un rato."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -224,7 +242,7 @@
       }
     },
     "recipeImport.error.modelUnavailable" : {
-      "comment" : "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.",
+      "comment" : "Shown when this device cannot run on-device extraction at all — a permanent limit, not today's budget.\nShown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

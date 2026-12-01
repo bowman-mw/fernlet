@@ -206,7 +206,7 @@ struct PhotowallPhotoSelector {
 /// thought (Foundation Models with a deterministic signal-based fallback, waiting at most
 /// ``companionThoughtBudget``), and backfills workouts from Health — then flips `isDone` after a
 /// minimum display time. The missing day summaries are written AFTER that, in the background
-/// (``backfillDaySummaries(for:)``: once per calendar day, at most ``daySummaryBackfillPerRunCap``
+/// (`backfillDaySummaries(for:)`: once per calendar day, at most ``daySummaryBackfillPerRunCap``
 /// tries whether they succeed or not, ambient-tier AI with an intentionally empty fallback), so the
 /// launch screen never waits on them (state-machine map 2026-11-30, `launch-ai#0`; owner's pick). All
 /// AI calls route through `FernletAIGate` and are recorded to `AIAuditLog`. @MainActor + @Observable:
