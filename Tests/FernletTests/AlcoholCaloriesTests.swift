@@ -234,8 +234,9 @@ struct AlcoholCaloriesTests {
                 "the meal's own figure is its components'")
     }
 
-    /// A glass of an SR Legacy table wine, which states none, is five of the row's own fluid ounces;
-    /// a glass the source states is left alone, and the row's tap default does not move.
+    /// A glass of an SR Legacy table wine, which states none, is five of the row's own fluid ounces,
+    /// and a bottle 750 ml of them; a glass or a bottle the source states is left alone, and the
+    /// row's tap default does not move.
     @Test func aGlassOfTableWineIsFiveFluidOuncesWhereTheSourceStatesNone() throws {
         let catalog = try CatalogHygieneTests.shippedCatalog()
         var seen = Set<UUID>()
@@ -260,6 +261,12 @@ struct AlcoholCaloriesTests {
             // glass pooled as a 12 fl oz measure a cup refused on every one of these rows.
             let cup = RecipeIngredient(foodItemId: wine.id, quantity: 1, unit: "cup").servingConversion(using: wine)
             #expect(abs((cup?.grams ?? 0) - 8 * ounce.gramWeight) < 0.01, "\(wine.name): a cup is \(String(describing: cup?.grams)) g")
+            // The added bottle is 750 ml of the row's own fluid ounce (2026-11-30), and it is no
+            // one-drink portion: a bare wine is still its glass.
+            let bottle = try #require(FoodPortionReader.bottleGrams(in: wine.portions), "\(wine.name) states no bottle")
+            #expect(abs(bottle - ounce.gramWeight * 750 / 29.5735) < 0.06, "\(wine.name): a bottle is \(bottle) g")
+            #expect(wine.portions.filter { $0.unit == FoodPortionReader.bottleWord }.count == 1, "\(wine.name)")
+            #expect(FoodPortionReader.oneDrinkPortion(in: wine.portions)?.exactRecipeUnit == .glass, "\(wine.name)")
         }
         let table = try CatalogHygieneTests.shipped(catalog, Self.tableWineID)
         #expect(table.portions.first { $0.exactRecipeUnit == .glass }?.gramWeight == 147.5)
@@ -267,6 +274,9 @@ struct AlcoholCaloriesTests {
         // A glass the source states stays: FNDDS's 6 fl oz, USDA's 3.5 fl oz dessert glass, a sangria.
         let red = try #require(catalog.results(for: "wine red", limit: 12, context: .userTyped).first { $0.name == "Wine, red" })
         #expect(!BundledRowCorrection.isTableWine(red) && red.portions.filter { $0.exactRecipeUnit == .glass }.map(\.gramWeight) == [180])
+        // A bottle the source states stays too (half of one, 375 g), and applying the rule twice adds nothing.
+        #expect(red.portions.filter { $0.unit == FoodPortionReader.bottleWord }.map(\.gramWeight) == [375])
+        #expect(BundledRowCorrection.bottlingTableWine(table) == table && BundledRowCorrection.bottlingTableWine(red) == red)
         let dessert = try #require(catalog.results(for: "wine dessert sweet", limit: 12, context: .userTyped)
             .first { $0.name == "Alcoholic beverage, wine, dessert, sweet" })
         #expect(!BundledRowCorrection.isTableWine(dessert) && dessert.portions.contains { $0.gramWeight == 103 })

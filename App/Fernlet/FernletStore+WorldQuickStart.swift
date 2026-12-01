@@ -204,19 +204,10 @@ extension FernletStore {
     /// lifted. **A decoy's walk leaves nothing behind**: no workout, no line, no fog; its toast reads the
     /// same, so nothing hints at a decoy. Nil when no walk was recording.
     func endWorldWalk(at date: Date = Date(), defaults: UserDefaults = .standard) -> WorldLoggedWalk? {
-        if duressSessionActive {
-            worldLocation.stopWalk()
-            guard let walk = worldWalk.finish(at: date) else { return nil }
-            return WorldLoggedWalk(id: UUID(), dayKey: todayKey, metres: walk.metres, minutes: walk.minutes, isKept: false,
-                                   kind: walk.kind)
-        }
-        guard let workout = finishWorldWalk(at: date, defaults: defaults) else { return nil }
-        // What it was logged as: Walk or run together's pace decides only as it ends.
-        let kind: WorldWalkRecorder.Kind = workout.activityType == .running ? .run : .walk
-        worldFog.flush()
-        return WorldLoggedWalk(id: workout.id, dayKey: FernletDate.dayKey(for: workout.completedAt),
-                               metres: (workout.distanceMiles ?? 0) * 1_609.344, minutes: workout.duration ?? 1, isKept: true,
-                               kind: kind)
+        worldLocation.stopWalk()
+        guard let walk = worldWalk.finish(at: date) else { return nil }
+        removeWorldWalkCheckpoint()
+        return noteWorldWalk(walk, defaults: defaults)
     }
 
     /// The walk toast's Undo: removes the logged walk (and its line with it). Whether it went.

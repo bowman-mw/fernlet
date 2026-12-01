@@ -5,7 +5,8 @@ import WorldMapStore
 /// card read, the ticket's suggestions and starting values, Sprout's boarding pass, and today's calendar flight at
 /// the airport. Everything is read on this iPhone; the destination is kept only in the flight keeper's sealed
 /// vault state (``WorldFlightKeeper/tripFile``). **A decoy** offers no trip, opens no ticket or pass, and reads no
-/// calendar flight; with "Airports and flights" off there is no trip row either.
+/// calendar flight; with "Airports and flights" off there is no Take a trip, but a trip a flight started can still be
+/// ended.
 extension FernletStore {
     /// Whether Take a trip is offered: never in a decoy, nor with "Airports and flights" off.
     var worldMayTakeTrip: Bool {
@@ -25,12 +26,14 @@ extension FernletStore {
     }
 
     /// The trip row: "Take a trip" near an airport or with a flight within a day (``WorldTripRelevance``), or "End trip ·
-    /// London" while one is on; nil where it isn't offered.
+    /// London" while one is on; nil where it isn't offered. End trip shows whenever a trip is on, even with "Airports and
+    /// flights" off (owner 2026-11-30): a flight the gate found still starts one, so the person can always end it.
     var worldQuickStartTripOption: WorldQuickStartOption? {
-        guard worldMayTakeTrip, worldOffersTrip() else { return nil }
+        guard !duressSessionActive else { return nil }
         let flights = worldLocation.flights
-        guard flights.isOnTrip else { return .takeATrip(companion: WorldRecenterCopy.companionName(self)) }
-        return .endTrip(city: flights.tripDestination.map(worldTripCity))
+        if flights.isOnTrip { return .endTrip(city: flights.tripDestination.map(worldTripCity)) }
+        guard worldMayTakeTrip, worldOffersTrip() else { return nil }
+        return .takeATrip(companion: WorldRecenterCopy.companionName(self))
     }
 
     /// Whether Take a trip is relevant now (owner, 2026-11-30): inside an airport's grounds, a flight leaving within a

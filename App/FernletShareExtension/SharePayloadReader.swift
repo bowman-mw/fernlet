@@ -2,7 +2,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 /// Everything usable found in one share, already cut to the inbox's limits: the web page Safari read,
-/// a link, text that is more than a link, and a reduced photo.
+/// a link, text that is more than a link, and the shared pictures, reduced.
 ///
 /// A plain value of strings and bytes, so it can leave an item provider's callback thread safely.
 struct SharedPayload: Equatable, Sendable {
@@ -19,16 +19,16 @@ struct SharedPayload: Equatable, Sendable {
     var pageImageURLString: String?
     /// Shared plain text that is more than a link.
     var text: String?
-    /// The shared photo as a reduced JPEG.
-    var photo: Data?
+    /// The shared pictures as reduced JPEGs, in share order, at most ``SharePayloadReader/maxPhotos``.
+    var photos: [Data] = []
 
     /// Whether the share carried nothing a recipe could be read from: no address, no text, no page
-    /// content and no photo.
+    /// content and no picture.
     var isEmpty: Bool {
-        urlString == nil && text == nil && pageText == nil && jsonLD == nil && photo == nil
+        urlString == nil && text == nil && pageText == nil && jsonLD == nil && photos.isEmpty
     }
 
-    /// The inbox record for this share under `id`. The writer names the photo file.
+    /// The inbox record for this share under `id`. The writer names the picture files.
     func record(id: UUID) -> SharedRecipeInboxRecord {
         SharedRecipeInboxRecord(
             id: id, urlString: urlString, title: title, jsonLD: jsonLD, pageText: pageText,
@@ -48,42 +48,56 @@ struct SharedText: Equatable, Sendable {
 /// Reads a share's attachments into one ``SharedPayload``.
 ///
 /// Looks at every attachment of every input item, at most ``maxProviders`` of them (R2), and takes
-/// the first of each kind:
+/// the first page, link and text, and every picture up to ``maxPhotos``:
 ///
 /// - **A Safari page**: a property-list attachment holding what `SharedRecipePage.js` returned from
 ///   the page Safari already had open (address, title, JSON-LD blocks, visible text, `og:image`).
 /// - **A link**: a URL attachment, delivered as a `URL` or a `String`; only http and https count.
 /// - **Plain text**: a lone http(s) address is a link; anything else is kept as text, and its first
 ///   http(s) link (found with `NSDataDetector`) stands in when nothing else gave an address.
-/// - **A photo**: one image, reduced by ``SharedPhotoEncoder`` inside the provider's callback.
+/// - **Pictures**: up to ``maxPhotos`` images in share order (a recipe spread over several
+///   screenshots), each reduced by ``SharedPhotoEncoder`` inside its provider's callback.
+///
+/// The pictures are loaded strictly one after another, after everything else: the next original is
+/// not asked for until the one before has been reduced and its original released, so the extension
+/// never holds more than one original, whatever the share's size. The reduced copies together stay
+/// within ``SharedRecipeInboxWriter/maxPhotoBytesPerShare``.
 ///
 /// Nothing here touches the network or the pasteboard. Each item provider's callback turns what it
 /// was handed into `Sendable` strings and bytes, cut to the inbox's limits, before leaving its
 /// thread (R3), and each load is answered once and within a time limit (``SingleAnswer``), so a
-/// provider that never calls back cannot hold the share open. A provider that fails reads as nothing
-/// of that kind; the share fails only when nothing usable is found at all.
+/// provider that never calls back cannot hold the share open; past ``readTimeoutSeconds`` in all, no
+/// further attachment is started and the share goes on with what was read. A provider that fails
+/// reads as nothing of that kind; the share fails only when nothing usable is found at all.
 enum SharePayloadReader {
-    /// Most attachments read from one share (R2).
-    static let maxProviders = 16
-    /// Most input items looked through for attachments (R2).
-    static let maxInputItems = 8
+    /// Most attachments read from one share (R2): ``maxPhotos`` pictures with room for a page, a
+    /// link and text beside them.
+    static let maxProviders = 32
+    /// Most input items looked through for attachments (R2). Some apps give each picture its own item.
+    static let maxInputItems = 32
+    /// Most pictures taken from one share; later ones are left out.
+    static let maxPhotos = SharedRecipeInboxWriter.maxPhotos
     /// Most links looked at in shared text when finding its first web address (R2).
     static let maxLinksChecked = 8
     /// Longest wait for a page, a link or text, in seconds.
     static let itemTimeoutSeconds: Double = 10
     /// Longest wait for a photo, which may have to be fetched from the photo library, in seconds.
     static let photoTimeoutSeconds: Double = 30
+    /// Longest the whole read may go on starting new loads, in seconds: twenty pictures that each
+    /// ran to their own limit would otherwise hold the share card for ten minutes.
+    static let readTimeoutSeconds: Double = 120
     /// Longest JSON-LD block taken from a page, in characters (the script's own limit).
     static let maxJSONLDBlockCharacters = 256 * 1024
 
     /// Gathers the share's payload from `context`'s input items.
     @MainActor
     static func read(from context: NSExtensionContext?) async -> SharedPayload {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(readTimeoutSeconds))
         var page: SharedPayload?
         var link: String?
         var text: SharedText?
-        var photo: Data?
-        for provider in providers(in: context) {
+        var pictures: [NSItemProvider] = []
+        for provider in providers(in: context) where ContinuousClock.now < deadline {
             if page == nil, provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
                 page = await loadPage(from: provider)
             }
@@ -93,8 +107,8 @@ enum SharePayloadReader {
             if text == nil, provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
                 text = await loadText(from: provider)
             }
-            if photo == nil, provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                photo = await loadPhoto(from: provider)
+            if pictures.count < maxPhotos, provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                pictures.append(provider)
             }
         }
         // Some apps put a post's caption on the item itself, not in an attachment. Beside a Safari page
@@ -105,8 +119,30 @@ enum SharePayloadReader {
         var payload = page ?? SharedPayload()
         payload.urlString = payload.urlString ?? link ?? text?.link
         payload.text = text?.text
-        payload.photo = photo
+        payload.photos = await loadPhotos(from: pictures, until: deadline)
         return payload
+    }
+
+    /// The pictures in `providers` as reduced JPEGs, in order, loaded strictly one at a time.
+    ///
+    /// Each `await` ends only when that picture's original has been reduced (or has failed, or timed
+    /// out), so the next original is not asked for while one is in hand. A picture that cannot be
+    /// read, or whose reduced copy would take the total past
+    /// ``SharedRecipeInboxWriter/maxPhotoBytesPerShare``, is left out; the others keep their order.
+    /// No new picture is started after `deadline`.
+    @MainActor
+    private static func loadPhotos(
+        from providers: [NSItemProvider], until deadline: ContinuousClock.Instant
+    ) async -> [Data] {
+        var photos: [Data] = []
+        var totalBytes = 0
+        for provider in providers.prefix(maxPhotos) where ContinuousClock.now < deadline {
+            guard let photo = await loadPhoto(from: provider),
+                  totalBytes + photo.count <= SharedRecipeInboxWriter.maxPhotoBytesPerShare else { continue }
+            photos.append(photo)
+            totalBytes += photo.count
+        }
+        return photos
     }
 
     /// The first input item's own text (`attributedContentText`) that reads as shared text, or nil.
@@ -167,11 +203,15 @@ enum SharePayloadReader {
     }
 
     /// The image in `provider` as a reduced JPEG, or nil when it cannot be read as one.
+    ///
+    /// The reducing runs in its own autorelease pool, so the original's bytes and ImageIO's working
+    /// copies are released before the callback returns and the next picture is asked for.
     @MainActor
     private static func loadPhoto(from provider: NSItemProvider) async -> Data? {
         await SingleAnswer<Data?>.first(within: photoTimeoutSeconds, fallback: nil) { answer in
             provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-                answer.resolveFromAnyThread(data.flatMap(SharedPhotoEncoder.jpeg(from:)))
+                let reduced = autoreleasepool { data.flatMap(SharedPhotoEncoder.jpeg(from:)) }
+                answer.resolveFromAnyThread(reduced)
             }
         }
     }

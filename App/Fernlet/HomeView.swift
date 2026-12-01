@@ -1675,7 +1675,7 @@ struct HomeView: View {
     }
 
     private func journalState(short: Bool) -> Text {
-        let count = store.day.journals.count
+        let count = store.todayJournals.count
         if count == 0 { return Text("none yet") }
         if short { return Text(verbatim: "\(count)") }
         return Text(verbatim: HomeCopy.journalEntries(count))
@@ -1699,7 +1699,7 @@ struct HomeView: View {
         case .sleep:
             store.day.sleep != nil
         case .journal:
-            !store.day.journals.isEmpty
+            !store.todayJournals.isEmpty
         case .care:
             store.personalCareProgress().completed > 0
         case .logPeriod:

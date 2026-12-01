@@ -688,7 +688,8 @@ public nonisolated struct MealResolution {
         suggestedRecipe: RecipeDefinition? = nil,
         unmatchedItems: [String] = [],
         offeredRecipes: [RecipeDefinition] = [],
-        tiedRecipeNames: [String] = []
+        tiedRecipeNames: [String] = [],
+        unweighedRecipeLines: [String] = []
     ) {
         self.meals = meals
         self.createdRecipes = createdRecipes
@@ -698,6 +699,7 @@ public nonisolated struct MealResolution {
         self.unmatchedItems = unmatchedItems
         self.offeredRecipes = offeredRecipes
         self.tiedRecipeNames = tiedRecipeNames
+        self.unweighedRecipeLines = unweighedRecipeLines
     }
     public var meals: [Meal]
     /// Recipes the person confirmed in the pre-log review, which `commitResolution` mints into the
@@ -722,6 +724,12 @@ public nonisolated struct MealResolution {
     /// equally well (`SavedRecipeMatch.Pick.isTied`): the most recently edited one was taken. Named
     /// in the pre-log review, which a tie always opens (food search review 2026-11-29, F15).
     public var tiedRecipeNames: [String] = []
+    /// The lines of a saved recipe this meal was logged from that Fernlet cannot weigh, each as
+    /// "Recipe: 150 g Food" (a grams line on a survey row with no gram weight, or a food no longer
+    /// there). They are left out of the meal, which the review then names, instead of the recipe
+    /// being dropped for the catalog's reading of its name at high confidence (F15 re-run,
+    /// 2026-11-30).
+    public var unweighedRecipeLines: [String] = []
 
     /// Whether the quick-log flow must pause on the "Check this meal" sheet instead of committing.
     ///
@@ -729,9 +737,11 @@ public nonisolated struct MealResolution {
     /// meal that LOOKS certain (one real catalog match, `.high`) while silently dropping food, so
     /// any unmatched item forces the review — see ``unmatchedItems``.
     ///
-    /// So does a tie between saved recipes (``tiedRecipeNames``): the text did not choose one.
+    /// So does a tie between saved recipes (``tiedRecipeNames``): the text did not choose one. And
+    /// so does a recipe line that could not be weighed (``unweighedRecipeLines``).
     public var needsReview: Bool {
         confidence.needsReview || isFallback || !unmatchedItems.isEmpty || !tiedRecipeNames.isEmpty
+            || !unweighedRecipeLines.isEmpty
     }
 }
 

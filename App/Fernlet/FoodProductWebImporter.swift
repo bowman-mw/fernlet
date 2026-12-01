@@ -315,6 +315,11 @@ enum FoodProductWebImportError: LocalizedError {
 /// consistency check before it is believed. Every tier funnels into ``ImportedFoodProduct``, which is
 /// never persisted until the user confirms in the review sheet.
 enum FoodProductWebImporter {
+    /// The iPhone Safari client name this importer sends so retailer bot-walls serve real markup.
+    /// Also the name sent to Instagram and TikTok when a shared post is read (the owner's explicit
+    /// call, 2026-11-30; `RecipePostClient.swift`), which is why it is one constant.
+    nonisolated static let safariUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+
     /// Normalizes free text into an https product-page URL (prefixing `https://` when the scheme is
     /// missing), or `nil` when it can't be a valid web URL.
     static func normalizedWebURL(from text: String) -> URL? {
@@ -476,13 +481,15 @@ enum FoodProductWebImporter {
         // `.invalidURL`, not `.fetchFailed`, is load-bearing: `preview(from:)` catches ONLY
         // `.fetchFailed` before falling back to a DuckDuckGo search, so a URL rejected here is
         // never re-egressed as a search query.
-        guard RecipeWebImporter.isSafePublicHTTPSURL(url) else {
+        // Instagram and TikTok are asked only by the post client (Docs/No-Tracking-Wall.md §4b, 2026-11-30):
+        // a product "page" on either is refused here the same way.
+        guard RecipeWebImporter.isSafePublicHTTPSURL(url), RecipePostSite.site(forHost: url.host()) == nil else {
             throw FoodProductWebImportError.invalidURL
         }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
         request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
-        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+        request.setValue(safariUserAgent, forHTTPHeaderField: "User-Agent")
         let (asyncBytes, response): (URLSession.AsyncBytes, URLResponse)
         do {
             // Re-validate every redirect hop, not just the initial URL: a public https product page
@@ -734,7 +741,7 @@ enum FoodProductWebImporter {
     private static func fetchImage(from url: URL) async -> UIImage? {
         guard let data = try? await RecipeWebImporter.downloadImage(
             from: url,
-            userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+            userAgent: safariUserAgent,
             maxBytes: 12_000_000
         ) else { return nil }
         return boundedLabelImage(from: data)

@@ -31,7 +31,10 @@ struct SharedRecipeInboxMirrorTests {
         ("maxJSONLDCharacters", SharedRecipeInbox.maxJSONLDCharacters),
         ("maxPageTextCharacters", SharedRecipeInbox.maxPageTextCharacters),
         ("maxTextCharacters", SharedRecipeInbox.maxTextCharacters),
-        ("maxPhotoFileBytes", SharedRecipeInbox.maxPhotoFileBytes)
+        ("maxPhotoFileBytes", SharedRecipeInbox.maxPhotoFileBytes),
+        ("maxPhotos", SharedRecipeInbox.maxPhotos),
+        ("maxPhotoBytesPerShare", SharedRecipeInbox.maxPhotoBytesPerShare),
+        ("maxListedFiles", SharedRecipeInbox.maxListedFiles)
     ]
 
     /// A record shaped the way the extension writes one: the twin's fields, restated here because the
@@ -46,6 +49,7 @@ struct SharedRecipeInboxMirrorTests {
         var pageImageURLString: String?
         var text: String?
         var photoFileName: String?
+        var photoFileNames: [String]?
     }
 
     // MARK: - Source scanning
@@ -97,7 +101,8 @@ struct SharedRecipeInboxMirrorTests {
         let appFields = recordFieldNames(in: try RepoRoot.source(Self.appSourcePath))
         let twinFields = recordFieldNames(in: try RepoRoot.source(Self.extensionSourcePath))
 
-        #expect(appFields.count >= 9, "field scan found \(appFields) in \(Self.appSourcePath): the scan is broken, not the twin")
+        #expect(appFields.count >= 10, "field scan found \(appFields) in \(Self.appSourcePath): the scan is broken, not the twin")
+        #expect(appFields == twinFields, "the twins declare the same fields in a different order")
         #expect(
             Set(appFields) == Set(twinFields),
             """
@@ -167,6 +172,81 @@ struct SharedRecipeInboxMirrorTests {
         }
     }
 
+    // MARK: - Picture file names
+
+    /// The text of the function `signature` opens in `source`, up to its closing brace at member
+    /// depth, or nil when it is not there.
+    private func functionText(_ signature: String, in source: String) -> String? {
+        guard let start = source.range(of: signature),
+              let end = source.range(of: "\n    }\n", range: start.upperBound..<source.endIndex) else { return nil }
+        return String(source[start.lowerBound..<end.upperBound])
+    }
+
+    /// Both sides generate a record's picture names with the same code (`<id>.jpg`, then `<id>-02.jpg`
+    /// up to `<id>-20.jpg`), and the app side compiles to exactly those names. The app opens a
+    /// picture only under a name it generates itself, so a writer that named them differently would
+    /// write pictures the app never reads.
+    @Test func bothSidesGenerateTheSamePictureFileNames() throws {
+        let appSource = try RepoRoot.source(Self.appSourcePath)
+        let twinSource = try RepoRoot.source(Self.extensionSourcePath)
+        for signature in ["static func photoFileName(_ id: UUID, number: Int = 1) -> String {",
+                          "static func allPhotoFileNames(_ id: UUID) -> [String] {"] {
+            let appText = try #require(functionText(signature, in: appSource), "the app side lost `\(signature)`")
+            let twinText = try #require(functionText(signature, in: twinSource), "the extension lost `\(signature)`")
+            #expect(appText == twinText, "the two sides name a record's pictures differently")
+        }
+
+        let id = UUID()
+        let names = SharedRecipeInbox.allPhotoFileNames(id)
+        #expect(names.count == SharedRecipeInbox.maxPhotos && Set(names).count == names.count)
+        #expect(names.first == id.uuidString + ".jpg", "the first picture keeps the single-picture name")
+        #expect(names[1] == id.uuidString + "-02.jpg")
+        #expect(names[8] == id.uuidString + "-09.jpg")
+        #expect(names[9] == id.uuidString + "-10.jpg")
+        #expect(names.last == id.uuidString + "-20.jpg")
+        #expect(SharedRecipeInbox.photoFileName(id) == names.first)
+    }
+
+    /// The extension's writer, which the test target cannot run, still takes every picture of a
+    /// record with it: on eviction and when a save fails part-way. It also takes the pictures as a
+    /// list, cuts them through `keptPhotos`, and writes both name fields.
+    @Test func theExtensionRemovesEveryPictureOfARecordItDrops() throws {
+        let twinSource = try RepoRoot.source(Self.extensionSourcePath)
+        let eviction = try #require(functionText("private func evictOldest(keeping keptID: UUID) {", in: twinSource))
+        #expect(eviction.contains("removePhotos(of: id)"), "an evicted record's pictures are no longer removed")
+        let removal = try #require(functionText("private func removePhotos(of id: UUID) {", in: twinSource))
+        #expect(removal.contains("Self.allPhotoFileNames(id)"), "removePhotos no longer covers every picture name")
+
+        let save = try #require(functionText("func save(_ record: SharedRecipeInboxRecord, photos: [Data] = []) throws {", in: twinSource))
+        for token in ["Self.keptPhotos(photos)", "bounded.photoFileName = names.first",
+                      "bounded.photoFileNames = names.isEmpty ? nil : names", "removePhotos(of: record.id)"] {
+            #expect(save.contains(token), "the extension's save lost `\(token)`")
+        }
+        let kept = try #require(functionText("static func keptPhotos(_ photos: [Data]) -> [Data] {", in: twinSource))
+        for token in ["photos.prefix(maxPhotos)", "maxPhotoFileBytes", "maxPhotoBytesPerShare"] {
+            #expect(kept.contains(token), "keptPhotos lost `\(token)`")
+        }
+    }
+
+    /// The share sheet offers Fernlet for as many pictures as the inbox carries, and the reader takes
+    /// that many, one after another.
+    @Test func theExtensionAcceptsAsManyPicturesAsTheInboxCarries() throws {
+        let plist = try RepoRoot.source("App/FernletShareExtension/Info.plist")
+        let key = try #require(plist.range(of: "<key>NSExtensionActivationSupportsImageWithMaxCount</key>"))
+        let open = try #require(plist.range(of: "<integer>", range: key.upperBound..<plist.endIndex))
+        let offered = Int(plist[open.upperBound...].prefix { $0.isNumber })
+        #expect(offered == SharedRecipeInbox.maxPhotos)
+
+        let reader = try RepoRoot.source("App/FernletShareExtension/SharePayloadReader.swift")
+        #expect(reader.contains("static let maxPhotos = SharedRecipeInboxWriter.maxPhotos"))
+        let providers = try #require(limit(named: "maxProviders", in: reader))
+        #expect(providers >= SharedRecipeInbox.maxPhotos + 3, "no room left for a page, a link and text beside the pictures")
+        let loading = try #require(functionText("private static func loadPhotos(", in: reader))
+        let isOneAtATime = loading.contains("await loadPhoto(from: provider)")
+            && !loading.contains("async let") && !loading.contains("TaskGroup")
+        #expect(isOneAtATime, "the pictures must be loaded one at a time: the extension's memory budget is small")
+    }
+
     // MARK: - Round trips through the app-side reader
 
     /// A fresh, empty directory standing in for the inbox, removed when the test ends.
@@ -217,7 +297,126 @@ struct SharedRecipeInboxMirrorTests {
         #expect(read.text == written.text)
         #expect(read.photoFileName == written.photoFileName)
         #expect(inbox.photoData(for: read) == photo)
+        #expect(read.photoFileNames == nil, "a record from before several pictures has only the one name")
+        #expect(inbox.photos(for: read) == [photo], "an older single-picture record still reads its picture")
         #expect(inbox.records().map(\.id) == [id])
+    }
+
+    /// A record carrying several pictures, shaped as the extension writes it (both name fields),
+    /// reads back with every picture in share order, and leaves no file behind when removed.
+    @Test func anExtensionShapedRecordWithSeveralPicturesReadsBackInOrder() throws {
+        let directory = try temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = UUID()
+        let names = Array(SharedRecipeInbox.allPhotoFileNames(id).prefix(7))
+        let photos = (0..<7).map { Data([0xFF, 0xD8, UInt8($0)]) }
+        for (name, photo) in zip(names, photos) {
+            try photo.write(to: directory.appendingPathComponent(name))
+        }
+        try write(ExtensionShapedRecord(
+            id: id, createdAt: Date(timeIntervalSince1970: 1_800_000_000),
+            photoFileName: names.first, photoFileNames: names), to: directory)
+
+        let inbox = SharedRecipeInbox(directory: directory)
+        let read = try #require(inbox.record(id: id))
+        #expect(read.photoFileNames == names)
+        #expect(inbox.photos(for: read) == photos)
+        #expect(inbox.photoData(for: read) == photos.first)
+        #expect(inbox.remove(id))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+    }
+
+    /// The app opens a picture only under the name it would generate for that record at that place:
+    /// a path, another record's picture and a repeated name are all refused, and the genuine names
+    /// around them still read.
+    @Test func aForgedPictureNameIsRefused() throws {
+        let parent = try temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let directory = parent.appendingPathComponent("Inbox", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let id = UUID()
+        let other = UUID()
+        let own = SharedRecipeInbox.allPhotoFileNames(id)
+        let secret = Data("secret".utf8)
+        try secret.write(to: parent.appendingPathComponent("secret.jpg"))
+        try secret.write(to: directory.appendingPathComponent(SharedRecipeInbox.photoFileName(other)))
+        for (index, name) in own.prefix(5).enumerated() {
+            try Data([UInt8(index)]).write(to: directory.appendingPathComponent(name))
+        }
+        let claimed = [own[0], "../secret.jpg", SharedRecipeInbox.photoFileName(other), own[0], own[4]]
+        try write(ExtensionShapedRecord(
+            id: id, createdAt: Date(timeIntervalSince1970: 1_800_000_000),
+            photoFileName: "../secret.jpg", photoFileNames: claimed), to: directory)
+
+        let inbox = SharedRecipeInbox(directory: directory)
+        let read = try #require(inbox.record(id: id))
+        #expect(SharedRecipeInbox.ownPhotoFileNames(of: read) == [own[0], own[4]])
+        #expect(inbox.photos(for: read) == [Data([0]), Data([4])])
+
+        // The single-name field alone, forged, opens nothing either.
+        let lone = UUID()
+        try write(ExtensionShapedRecord(
+            id: lone, createdAt: Date(timeIntervalSince1970: 1_800_000_000), text: "x",
+            photoFileName: "../secret.jpg"), to: directory)
+        let loneRead = try #require(inbox.record(id: lone))
+        #expect(inbox.photos(for: loneRead).isEmpty && inbox.photoData(for: loneRead) == nil)
+    }
+
+    /// More names than the limit are cut when the record is read, and the pictures past the limit
+    /// are never opened, whatever the writer did.
+    @Test func morePictureNamesThanTheLimitAreCut() throws {
+        let directory = try temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = UUID()
+        let limit = SharedRecipeInbox.maxPhotos
+        var names = SharedRecipeInbox.allPhotoFileNames(id)
+        names.append(id.uuidString + "-21.jpg")
+        names.append(id.uuidString + "-22.jpg")
+        for name in names {
+            try Data([0xFF, 0xD8]).write(to: directory.appendingPathComponent(name))
+        }
+        try write(ExtensionShapedRecord(
+            id: id, createdAt: Date(timeIntervalSince1970: 1_800_000_000),
+            photoFileName: names.first, photoFileNames: names), to: directory)
+
+        let inbox = SharedRecipeInbox(directory: directory)
+        let read = try #require(inbox.record(id: id))
+        #expect(read.photoFileNames?.count == limit)
+        #expect(inbox.photos(for: read).count == limit)
+        #expect(inbox.records().map(\.id) == [id], "a record's pictures do not crowd it out of the listing")
+
+        // Removing the record takes its pictures; the two files past the limit are strays the purge takes.
+        #expect(inbox.remove(id))
+        inbox.purgeExpired()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+    }
+
+    /// The pictures read for one share stay within the total limit: one that would pass it is left
+    /// out, and no single picture over the per-file limit is read.
+    @Test func picturesPastTheTotalByteLimitAreLeftOut() throws {
+        let directory = try temporaryInbox()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = UUID()
+        let names = Array(SharedRecipeInbox.allPhotoFileNames(id).prefix(8))
+        let full = Data(count: SharedRecipeInbox.maxPhotoFileBytes)
+        for name in names.prefix(6) {
+            try full.write(to: directory.appendingPathComponent(name))
+        }
+        try Data(count: SharedRecipeInbox.maxPhotoFileBytes + 1).write(to: directory.appendingPathComponent(names[6]))
+        try Data([7]).write(to: directory.appendingPathComponent(names[7]))
+        try write(ExtensionShapedRecord(
+            id: id, createdAt: Date(timeIntervalSince1970: 1_800_000_000),
+            photoFileName: names.first, photoFileNames: names), to: directory)
+
+        let inbox = SharedRecipeInbox(directory: directory)
+        let read = try #require(inbox.record(id: id))
+        let photos = inbox.photos(for: read)
+        let fits = SharedRecipeInbox.maxPhotoBytesPerShare / SharedRecipeInbox.maxPhotoFileBytes
+        #expect(fits < 6, "precondition: six full-size pictures pass the total limit")
+        #expect(photos.count == fits + 1, "the full-size pictures that fit, then the small last one")
+        #expect(photos.last == Data([7]))
+        let total = photos.reduce(0) { $0 + $1.count }
+        #expect(total <= SharedRecipeInbox.maxPhotoBytesPerShare)
     }
 
     /// A share that is only a link omits every other key, and still reads back.
@@ -231,7 +430,8 @@ struct SharedRecipeInboxMirrorTests {
         let read = try #require(SharedRecipeInbox(directory: directory).record(id: written.id))
         #expect(read.urlString == "https://example.com/a")
         #expect(read.title == nil && read.jsonLD == nil && read.pageText == nil && read.text == nil)
-        #expect(read.photoFileName == nil)
+        #expect(read.photoFileName == nil && read.photoFileNames == nil)
+        #expect(SharedRecipeInbox(directory: directory).photos(for: read).isEmpty)
     }
 
     /// (d) The app cuts an over-long page text to its limit when it reads, whatever the writer did.

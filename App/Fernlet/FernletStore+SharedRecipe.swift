@@ -9,8 +9,16 @@
 //
 // What is read, in order: the page Safari already loaded (its recipe data, else its text); shared
 // text that holds a recipe (a video's caption); a shared photo or screenshot, read on the phone; and
-// last a bare link, which Fernlet fetches itself unless it is a TikTok or Instagram link. Those two
-// are never fetched (their terms forbid automated collection): the review asks for the caption.
+// last a bare link, which Fernlet fetches itself. A link to an Instagram or TikTok post is read in
+// tiers by ``RecipePostReader`` (owner picks 2026-11-30: caption, then the creator's own website,
+// then the post's pictures, then TikTok's spoken words); any other link is one page fetch.
+//
+// A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): a share's pictures are
+// each read into positioned lines (``SharedRecipeTextRecognizer``), cleaned and joined by
+// ``AIProviders/PictureRecipeText``, and read together by ``AIProviders/RecipePartsReader``. Two or
+// more parts come back as ``SharedRecipeReading/parts(_:)`` for the parts screen; so does text with
+// part headings ("For the sauce:", owner pick 7B). `FernletStore+RecipeParts.swift` turns the parts
+// into linked recipes.
 
 import Foundation
 import AIContext
@@ -32,6 +40,9 @@ struct SharedRecipeSource: Equatable {
     var label: SharedPageLabel?
     /// The page's main picture; downloaded only after the person saves the recipe.
     var imageURL: URL?
+    /// Whether the recipe was read from the words spoken in a TikTok video (its spoken-words file),
+    /// which marks every row Check and has the review say so.
+    var isSpokenWords = false
 
     /// The host as a person names it ("seriouseats.com"), or nil.
     var displayHost: String? {
@@ -55,23 +66,20 @@ struct SharedRecipeSource: Equatable {
         parts.queryItems = kept.isEmpty ? nil : kept
         return parts.url ?? url
     }
-
-    /// Sites whose terms forbid fetching their pages by program. A link to one is never fetched; the
-    /// review asks for the caption instead. Compared against the host and its parent domains.
-    static let neverFetchedSites: Set<String> = ["tiktok.com", "instagram.com"]
-
-    /// Whether `url` points at one of ``neverFetchedSites``.
-    static func isNeverFetched(_ url: URL) -> Bool {
-        guard let host = url.host()?.lowercased() else { return false }
-        return neverFetchedSites.contains { host == $0 || host.hasSuffix("." + $0) }
-    }
 }
 
 /// Why a share could not be read into a recipe, which decides what the review says before it offers
 /// "paste the text" and "pick a screenshot".
 enum SharedRecipeGap: Equatable {
-    /// A TikTok or Instagram link with no caption text: Fernlet does not fetch those.
-    case videoLink
+    /// Instagram or TikTok would not serve the post (any answer but the post's page).
+    case postRefused(RecipePostSite)
+    /// The site refused a request within the last hour, so it is being left alone.
+    case postResting(RecipePostSite)
+    /// The day's limit of posts read from the site is used up.
+    case postLimit(RecipePostSite)
+    /// The post was read and neither its caption, its pictures nor its spoken words hold a recipe
+    /// (often: the recipe is in the comments, which Fernlet does not read).
+    case postNoRecipe(RecipePostSite)
     /// The page could not be fetched (offline, blocked, not a web page).
     case pageUnreadable
     /// The page was read but held no ingredient list.
@@ -82,10 +90,45 @@ enum SharedRecipeGap: Equatable {
     case noIngredients
 }
 
+/// A recipe read as two or more parts (several pictures, or text with part headings), or as one part
+/// that came with a picture to offer as its photo, before anything is saved: what the parts screen
+/// opens with and edits.
+struct SharedRecipePartsSeed {
+    /// The parts, the proposed links between them and the pictures with no recipe text. The parts
+    /// screen edits it through its own mutating functions; ``AIProviders/RecipePartsReading/plan()``
+    /// is always valid.
+    var reading: RecipePartsReading
+    /// The pictures the parts were read from, in share order: what a part's
+    /// ``AIProviders/RecipePart/pictureIndexes`` and the reading's `textlessPictures` index into, for
+    /// thumbnails and for the dish's photo. Empty for text.
+    let pictures: [Data]
+    /// Where the share came from; nil for text pasted inside the app (Import recipe).
+    let source: SharedRecipeSource?
+}
+
+/// How far a reading of several pictures has got, for "Reading picture 3 of 9".
+struct SharedRecipeReadProgress: Equatable {
+    /// Which pass over the pictures is running.
+    enum Stage: Equatable {
+        /// The picture's text is being recognised on the phone.
+        case recognizingText
+        /// The picture's lines are being read into ingredients and steps (the slower pass with AI on).
+        case readingRecipe
+    }
+
+    let stage: Stage
+    /// The picture being worked on, counted from 1.
+    let picture: Int
+    /// How many pictures there are.
+    let count: Int
+}
+
 /// What reading a share came to.
 enum SharedRecipeReading {
     /// The editor's seed.
     case recipe(PastedRecipeSeed)
+    /// Two or more parts, or one part and a picture to offer as its photo: the parts screen's seed.
+    case parts(SharedRecipePartsSeed)
     /// Nothing to open the editor with; the source is kept so a pasted caption still carries the link.
     case gap(SharedRecipeGap, SharedRecipeSource)
 }
@@ -102,34 +145,61 @@ struct SharedRecipeReader {
     var promptLanguage: AIPromptLanguage = .english
     /// Fetches a shared link's page (``SharedRecipePageReader/fetchPage(_:)`` in the app).
     var fetchPage: (URL) async throws -> String = { try await SharedRecipePageReader.fetchPage($0) }
-    /// Reads the text in a photo (``SharedRecipeTextRecognizer`` in the app).
-    var recognizeText: (Data) async -> String = { await SharedRecipeTextRecognizer.text(in: $0) }
+    /// Reads the lines in a picture, with where each sits (``SharedRecipeTextRecognizer`` in the app).
+    var recognizeLines: (Data) async -> [RecognizedTextLine] = { await SharedRecipeTextRecognizer.lines(in: $0) }
+    /// Reads a link to an Instagram or TikTok post in tiers; its transport and tally are injected in tests.
+    var postReader = RecipePostReader()
 
-    /// Reads one inbox record (and its photo, when it has one).
-    func read(_ record: SharedRecipeInboxRecord, photo: Data?) async -> SharedRecipeReading {
+    /// Tells how far a reading of several pictures has got.
+    typealias Progress = (SharedRecipeReadProgress) -> Void
+
+    /// Reads one inbox record and every picture it came with (``AppServices/SharedRecipeInbox/photos(for:)``).
+    func read(
+        _ record: SharedRecipeInboxRecord, photos: [Data], progress: Progress? = nil
+    ) async -> SharedRecipeReading {
         let url = record.url.map(SharedRecipeSource.cleaned)
-        var source = SharedRecipeSource(
+        let source = SharedRecipeSource(
             url: url, label: nil, imageURL: record.pageImageURLString.flatMap { URL(string: $0) })
         if record.jsonLD != nil || record.pageText != nil {
             return await readSafariPage(record, source: source)
         }
+        let post = url.flatMap(RecipePostLink.init)
+        var thinText: SharedRecipeReading?
         if let text = record.text {
             let reading = await read(text: text, source: source)
-            // Text that is only a comment around a link ("look at this https://…") falls through to the link.
-            if case .recipe = reading { return reading }
-            if url == nil { return reading }
+            // Text that is only a comment around a link ("look at this https://…") falls through to the
+            // link. So does text sent with a post's link that reads as less than a recipe (one number-led
+            // line); it is kept in case the post itself yields nothing.
+            let isThin = post != nil && photos.isEmpty && !RecipePostReader.holdsRecipe(reading)
+            guard url != nil, Self.isGap(reading) || isThin else { return reading }
+            if !Self.isGap(reading) { thinText = reading }
         }
-        if let photo { return await read(photo: photo, source: source) }
+        if !photos.isEmpty { return await read(photos: photos, source: source, progress: progress) }
         guard let url else { return .gap(.noIngredients, source) }
-        guard !SharedRecipeSource.isNeverFetched(url) else { return .gap(.videoLink, source) }
+        guard let post else { return await readFetchedPage(url, source: source) }
+        let reading = await postReader.read(post, source: source, with: self, progress: progress)
+        if let thinText, Self.isGap(reading) { return thinText }
+        return reading
+    }
+
+    /// Whether `reading` came to nothing.
+    static func isGap(_ reading: SharedRecipeReading) -> Bool {
+        if case .gap = reading { return true }
+        return false
+    }
+
+    /// A bare link Fernlet fetches itself: the page's recipe data, else its text. Also how a link in a
+    /// post's caption to the creator's own website is read (``RecipePostReader``).
+    func readFetchedPage(_ url: URL, source: SharedRecipeSource) async -> SharedRecipeReading {
         do {
             let html = try await fetchPage(url)
             guard let page = await SharedRecipePageReader.read(
                 fetchedHTML: html, sourceURL: url, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
             else { return .gap(.noRecipeOnPage, source) }
-            source.label = page.label
-            source.imageURL = page.imageURL ?? source.imageURL
-            return .recipe(seed(page.draft, source: source))
+            var kept = source
+            kept.label = page.label
+            kept.imageURL = page.imageURL ?? source.imageURL
+            return .recipe(seed(page.draft, source: kept))
         } catch {
             return .gap(.pageUnreadable, source)
         }
@@ -148,52 +218,109 @@ struct SharedRecipeReader {
     }
 
     /// Reads shared or pasted text (a caption): the pasted-recipe reader, plus the text's own stated
-    /// calories and protein for the line beside Fernlet's totals.
-    func read(text: String, source: SharedRecipeSource) async -> SharedRecipeReading {
+    /// calories and protein for the line beside Fernlet's totals. Text with part headings ("For the
+    /// sauce:") that reads as two or more parts comes back as ``SharedRecipeReading/parts(_:)``
+    /// (owner pick 7B), unless `allowsParts` is false (a video's spoken words are always one recipe).
+    func read(text: String, source: SharedRecipeSource, allowsParts: Bool = true) async -> SharedRecipeReading {
+        var kept = source
+        kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
+        if allowsParts, let reading = await partsReading(inText: text) {
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: kept))
+        }
         guard let draft = await PastedRecipeReader.read(
             text, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
         else { return .gap(.noIngredients, source) }
-        var kept = source
-        kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
         return .recipe(seed(draft, source: kept))
     }
 
-    /// Reads a photo or screenshot: its text, recognised on the phone, then as ``read(text:source:)``.
-    func read(photo: Data, source: SharedRecipeSource) async -> SharedRecipeReading {
-        let text = await recognizeText(photo)
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return .gap(.noTextInPhoto, source)
+    /// `text` read into parts when it has part headings and reads as two or more parts; nil for any
+    /// other text, which is one recipe. Shared with the in-app paste path
+    /// (``FernletStore/pastedRecipeReading(from:)``).
+    func partsReading(inText text: String) async -> RecipePartsReading? {
+        guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
+        let reading = await RecipePartsReader.read(
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
+        return reading.parts.count >= 2 ? reading : nil
+    }
+
+    /// Most pictures read from one share: the share's own limit, and the parts reader's.
+    static let maxPictures = min(SharedRecipeInbox.maxPhotos, RecipePartsReader.maxBlocks)
+
+    /// Reads one or more photos or screenshots, each recognised on the phone and cleaned of screen
+    /// clutter (``AIProviders/PictureRecipeText``).
+    ///
+    /// One picture is read as text, as ``read(text:source:)`` reads it. Two or more are read as parts,
+    /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, and none as
+    /// a gap (no text in any picture, or text with no ingredient). Exactly one part is the editor's
+    /// seed, unless a picture with no recipe text came with it: then it too comes back as
+    /// ``SharedRecipeReading/parts(_:)``, so the parts screen can offer that picture as the recipe's
+    /// photo (owner pick 6A).
+    func read(photos: [Data], source: SharedRecipeSource, progress: Progress? = nil) async -> SharedRecipeReading {
+        let pictures = Array(photos.prefix(Self.maxPictures))
+        var lines: [PictureRecipeLines] = []
+        for (index, picture) in pictures.enumerated() {
+            progress?(SharedRecipeReadProgress(stage: .recognizingText, picture: index + 1, count: pictures.count))
+            lines.append(PictureRecipeText.read(await recognizeLines(picture)))
         }
-        return await read(text: text, source: source)
+        guard lines.contains(where: { !$0.isEmpty }) else { return .gap(.noTextInPhoto, source) }
+        if lines.count == 1, let only = lines.first {
+            return await read(text: only.text, source: source)
+        }
+        let blocks = lines.enumerated().map { RecipeTextBlock(picture: $0.element, pictureIndex: $0.offset) }
+        let reading = await RecipePartsReader.read(
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
+            progress: { block, count in
+                progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: block, count: count))
+            })
+        var kept = source
+        let allText = lines.map(\.text).joined(separator: "\n")
+        kept.label = SharedRecipePageReader.statedLabel(in: allText) ?? source.label
+        if reading.parts.count >= 2 {
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: pictures, source: kept))
+        }
+        // One part: an ordinary recipe. (Nothing is linked, so the plan is the dish alone.)
+        guard let dish = reading.plan().dish, !dish.draft.ingredients.isEmpty else {
+            return .gap(.noIngredients, source)
+        }
+        // With a picture that held no recipe text, the parts screen opens on the one part to offer
+        // that picture as the recipe's photo.
+        guard reading.textlessPictures.isEmpty else {
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: pictures, source: kept))
+        }
+        return .recipe(seed(dish.draft, source: kept))
     }
 
     private func seed(_ draft: PastedRecipeDraft, source: SharedRecipeSource) -> PastedRecipeSeed {
-        PastedRecipeSeed(draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: catalog), shared: source)
+        PastedRecipeSeed(
+            draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: catalog), shared: source,
+            checkEveryRow: source.isSpokenWords)
     }
 }
 
-/// Reads the text in a shared photo or screenshot on the phone (Vision). Nothing leaves the device.
+/// Reads the text in a shared photo or screenshot on the phone (Vision), keeping where each line sits.
+/// Nothing leaves the device.
 enum SharedRecipeTextRecognizer {
     /// The longest side the photo is read at: enough for a phone screenshot's text.
     nonisolated static let maxPixelSize = 2_048
     /// Most text lines kept (R3: a photo can hold any amount of text).
-    nonisolated static let maxLines = 400
+    nonisolated static let maxLines = PictureRecipeText.maxRecognizedLines
 
-    /// The photo's text, one recognised line per line, in Vision's reading order; empty when the bytes
-    /// are not an image or hold no text. Runs off the main actor.
-    nonisolated static func text(in data: Data) async -> String {
-        await Task.detached(priority: .userInitiated) { recognize(data) }.value
+    /// The photo's recognised lines, each with its box, in the order Vision found them; empty when the
+    /// bytes are not an image or hold no text. ``AIProviders/PictureRecipeText`` puts them in reading
+    /// order. Runs off the main actor.
+    nonisolated static func lines(in data: Data) async -> [RecognizedTextLine] {
+        await Task.detached(priority: .userInitiated) { recognizeLines(data) }.value
     }
 
-    /// The synchronous half of ``text(in:)``: a bounded ImageIO decode, then one accurate text request.
-    nonisolated static func recognize(_ data: Data) -> String {
+    /// The synchronous half of ``lines(in:)``: a bounded ImageIO decode, then one accurate text request.
+    nonisolated static func recognizeLines(_ data: Data) -> [RecognizedTextLine] {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
         ]
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return "" }
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return [] }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -201,10 +328,59 @@ enum SharedRecipeTextRecognizer {
         do {
             try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         } catch {
-            return ""
+            return []
         }
-        let lines = (request.results ?? []).prefix(maxLines).compactMap { $0.topCandidates(1).first?.string }
-        return lines.joined(separator: "\n")
+        return (request.results ?? []).prefix(maxLines).compactMap { observation in
+            observation.topCandidates(1).first.map { line($0.string, visionBox: observation.boundingBox) }
+        }
+    }
+
+    /// One recognised line from Vision's box. Vision normalizes a box to the picture with its origin
+    /// at the BOTTOM-left; ``AIProviders/RecognizedTextLine`` has its origin at the top-left, so the
+    /// line's top edge is one minus the box's upper edge.
+    nonisolated static func line(_ text: String, visionBox box: CGRect) -> RecognizedTextLine {
+        RecognizedTextLine(
+            text: text, minX: Double(box.minX), minY: 1 - Double(box.maxY),
+            width: Double(box.width), height: Double(box.height))
+    }
+}
+
+/// Reduces a screenshot picked inside the review ("Pick screenshots") to the size a reading needs,
+/// as the share extension reduces a shared one: ImageIO draws a copy no larger than
+/// ``maxPixelSize`` straight from the encoded bytes, upright, and that copy is kept as JPEG. Up to 20
+/// originals are never held at full size, and the copy carries pixels only (no location or camera
+/// data).
+nonisolated enum SharedRecipePickedPicture {
+    /// Longest side of the kept copy: what the text recognizer reads at.
+    static let maxPixelSize = SharedRecipeTextRecognizer.maxPixelSize
+    /// Largest original read at all, in bytes (R3).
+    static let maxSourceBytes = 64 * 1024 * 1024
+    /// JPEG quality of the kept copy.
+    static let quality = 0.8
+
+    /// The reduced JPEG for `data`, or nil when it is not an image or is too large to read safely.
+    /// Runs off the main actor.
+    static func reduced(_ data: Data) async -> Data? {
+        await Task.detached(priority: .userInitiated) { jpeg(from: data) }.value
+    }
+
+    /// The synchronous half of ``reduced(_:)``.
+    static func jpeg(from data: Data) -> Data? {
+        guard !data.isEmpty, data.count <= maxSourceBytes else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(
+            output as CFMutableData, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(
+            destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return output as Data
     }
 }
 

@@ -175,6 +175,7 @@ public nonisolated enum FoodPlainness {
     ///   2026-11-29). No reference row both is a cola and says "soda", so this entry names the word
     ///   the row uses (`saidAs`), the catalog fetches the row by id (``reachedByID(for:)``) and the
     ///   scorer scores it for that word; the other soda rows follow it.
+    /// - the drinks no row is named for (bourbon, champagne, port, sherry, …): ``drinkNames``.
     static let namedDefaults: [NamedDefault] = [
         NamedDefault(word: "rice", targetID: "00000000-0000-5000-8000-000000168878"),
         NamedDefault(word: "toast", targetID: "00000000-0000-5000-8000-000000174925"),
@@ -192,6 +193,84 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "soda", targetID: "00000000-0000-5000-8000-000000174852", saidAs: "cola"),
         NamedDefault(word: "macaroni cheese", targetID: "00000000-0000-5000-8000-000002708811"),
         NamedDefault(word: "peanut butter jelly", targetID: "00000000-0000-5000-8000-000002707554")
+    ] + drinkNames
+
+    /// "Whiskey" (FNDDS, FDC 2710700).
+    static let whiskeyID = "00000000-0000-5000-8000-000002710700"
+    /// "Wine, sparkling" (FNDDS, FDC 2710687).
+    static let sparklingWineID = "00000000-0000-5000-8000-000002710687"
+    /// "Wine, dessert, sweet" (FNDDS, FDC 2710692): USDA's sweet fortified wine, 15.3 g alcohol and
+    /// 13.69 g carbohydrate per 100 g.
+    static let sweetDessertWineID = "00000000-0000-5000-8000-000002710692"
+    /// "Alcoholic beverage, wine, dessert, dry" (SR Legacy, FDC 175112): USDA's dry fortified wine,
+    /// 15.3 g alcohol and 11.67 g carbohydrate per 100 g.
+    static let dryDessertWineID = "00000000-0000-5000-8000-000000175112"
+
+    /// "Brandy" (FNDDS, FDC 2710699).
+    static let brandyID = "00000000-0000-5000-8000-000002710699"
+    /// "Liqueur" (FNDDS, FDC 2710623).
+    static let liqueurID = "00000000-0000-5000-8000-000002710623"
+    /// "Liqueur, cream" (FNDDS, FDC 2710624).
+    static let creamLiqueurID = "00000000-0000-5000-8000-000002710624"
+    /// "Liqueur, coffee flavored" (FNDDS, FDC 2710625).
+    static let coffeeLiqueurID = "00000000-0000-5000-8000-000002710625"
+
+    /// Drinks no catalog row is named for, each answered by the USDA row that covers it (the owner,
+    /// 2026-11-30). Before, a recipe's "bourbon" bound "Bourbon, Cookie", "champagne" a Champagne
+    /// mango, "port" a Port Salut cheese and "sherry" a sherry vinegar, which converts a cup, so
+    /// "1/4 cup sherry" counted vinegar and no alcohol; "dry sherry", "dry vermouth" and "prosecco"
+    /// bound nothing. No row of the base or of either layer says any of these words, so every entry
+    /// names the word its row does say (`saidAs`), as "soda" does.
+    ///
+    /// The source is USDA's own list of the other names a survey row covers (FoodData Central,
+    /// `food_attribute.csv`, attribute type 1001, in the archive `Scripts/food-catalog` pins):
+    /// - "Whiskey" lists bourbon;
+    /// - "Wine, sparkling" lists champagne and prosecco;
+    /// - "Wine, dessert, sweet" lists port and sherry;
+    /// - "Whiskey" also lists rye, which is entered as "rye whiskey" because "rye" alone is the grain,
+    ///   and "whisky" is the same drink spelled the Scottish and Canadian way;
+    /// - "Brandy" lists cognac; "Liqueur" lists triple sec, amaretto and cointreau; "Liqueur, coffee
+    ///   flavored" lists Kahlua; "Liqueur, cream" lists Bailey's Irish Cream. "bailey" is the word a
+    ///   typed "Bailey's" and "Baileys" both read as. Before, "cognac" bound chocolate truffles,
+    ///   "amaretto" an almond butter, "irish cream" a coffee creamer and "whisky" a toddy mix.
+    ///
+    /// USDA names neither vermouth nor marsala. Both are fortified wines of the same strength (US 27
+    /// CFR 4.21: sherry at least 17 % alcohol by volume, port 18 %, vermouth an aperitif wine of at
+    /// least 15 % with added brandy; USDA's two dessert-wine rows work out near 19 %), so they are
+    /// filed with port and sherry. One rule for all four: a name that says "dry" answers USDA's dry
+    /// dessert wine, any other its sweet one. The two rows differ by 2 g of carbohydrate per 100 g.
+    static let drinkNames: [NamedDefault] = [
+        NamedDefault(word: "bourbon", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "bourbon whiskey", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "champagne", targetID: sparklingWineID, saidAs: "sparkling"),
+        NamedDefault(word: "prosecco", targetID: sparklingWineID, saidAs: "sparkling"),
+        NamedDefault(word: "port", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "port wine", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "ruby port", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "tawny port", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "sherry", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "cream sherry", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "sweet sherry", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "vermouth", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "sweet vermouth", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "marsala", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "marsala wine", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "sweet marsala", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "sweet marsala wine", targetID: sweetDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "dry sherry", targetID: dryDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "dry vermouth", targetID: dryDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "dry marsala", targetID: dryDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "dry marsala wine", targetID: dryDessertWineID, saidAs: "dessert"),
+        NamedDefault(word: "rye whiskey", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "whisky", targetID: whiskeyID, saidAs: "whiskey"),
+        NamedDefault(word: "cognac", targetID: brandyID, saidAs: "brandy"),
+        NamedDefault(word: "triple sec", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "amaretto", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "cointreau", targetID: liqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "kahlua", targetID: coffeeLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "irish cream", targetID: creamLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "bailey", targetID: creamLiqueurID, saidAs: "liqueur"),
+        NamedDefault(word: "bailey irish cream", targetID: creamLiqueurID, saidAs: "liqueur")
     ]
 
     /// The hand-picked row a query names whose own name never says the typed word, with the word it
@@ -199,9 +278,15 @@ public nonisolated enum FoodPlainness {
     /// cannot retrieve such a row, so `FoodCatalog` fetches it by id and `FoodItemSearch` scores it for
     /// `saidAs`: a real score for the row's own word, never one made up for the typed one, and under
     /// the confident floor for a name that only contains it.
-    public static func reachedByID(for searchTokens: [String]) -> (id: UUID, saidAs: String)? {
+    ///
+    /// `recipeOrder` asks for the recipe surfaces (the recipe editor's ingredient search and the
+    /// pasted-recipe reader, `FoodSearchRanking.ingredientIdentity`). Only ``drinkNames`` answer
+    /// there: a recipe's "bourbon" is the drink, while its "soda" is as likely baking soda, so the
+    /// other defaults stay out of a recipe as they always have.
+    public static func reachedByID(for searchTokens: [String], recipeOrder: Bool = false) -> (id: UUID, saidAs: String)? {
+        let table = recipeOrder ? drinkNames : namedDefaults
         guard !searchTokens.isEmpty, searchTokens.count <= maxQueryWords,
-              let entry = namedDefaults.first(where: { $0.saidAs != nil && $0.names(searchTokens) }),
+              let entry = table.first(where: { $0.saidAs != nil && $0.names(searchTokens) }),
               let saidAs = entry.saidAs, let id = UUID(uuidString: entry.targetID) else { return nil }
         return (id, saidAs)
     }

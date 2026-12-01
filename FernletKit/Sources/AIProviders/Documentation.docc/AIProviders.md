@@ -60,7 +60,12 @@ HTTPS fetch of a user-supplied recipe page, preferring the page's own JSON-LD st
 model call at all) and falling back to gated on-device extraction. Its error enum encodes the
 distinction deferred queues rely on: a *transient* daily-budget fallback
 (``RecipeWebImportError/aiBudgetExhausted``, clears at midnight) versus *persistent* device
-incapability (``RecipeWebImportError/modelUnavailable``). It also owns the app's only
+incapability. A persistent fallback names the reason the person can act on
+(``RecipeWebImportError/forFallback(_:availability:)``, 2026-11-30): Apple Intelligence turned off
+(``RecipeWebImportError/appleIntelligenceOff``), still downloading
+(``RecipeWebImportError/modelNotReady``), or not in the app's language
+(``RecipeWebImportError/languageNotSupported``); only an iPhone that cannot run it at all hears
+``RecipeWebImportError/modelUnavailable`` ("not available on this device"). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image
 fetch" tester decision): ``RecipeWebImporter/extractedImageURL(from:sourceURL:)`` pulls the page's
 main food-picture URL from the already-fetched HTML (JSON-LD `image` first, OpenGraph/Twitter meta
@@ -162,6 +167,15 @@ show beside the totals Fernlet works out; it never replaces them. A page shared 
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
 the guarded fetch for a bare link from another app.
 
+A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
+it" opens with that amount as the new recipe's Makes.
+
+The importer's line parser, which every reader here uses, names a line's food by its first comma
+segment ("chicken, boneless skinless" names "chicken"). A line that OPENS with a list of descriptors
+is the exception: "600 g skinless, boneless trout fillet suitable for eating raw" names the trout
+fillet, not "skinless" (`RecipeWebImporter.foodSegment(of:)`), and what a food is "suitable for" is
+left out of its name.
+
 - ``PastedRecipeReader``
 - ``PastedRecipeDraft``
 - ``PastedIngredientLine``
@@ -170,6 +184,121 @@ the guarded fetch for a bare link from another app.
 - ``SharedRecipePageReader``
 - ``SharedPageRecipe``
 - ``SharedPageLabel``
+
+### A shared Instagram or TikTok post
+
+When the person shares a post from Instagram or TikTok into Fernlet, the app asks that site for the
+post once and reads it in tiers (owner picks 2026-11-30; `Docs/No-Tracking-Wall.md` §4b). The request
+is the app's (`App/Fernlet/RecipePostClient.swift`, one of the pinned HTTP-client files); this module
+holds the parts that make no request. ``RecipePostLink`` says which site a shared link belongs to and
+gives the address to ask for, with every share parameter cut (`igsh`, `utm_…`, `_r`, `_t`), an
+Instagram post's code, and which addresses mean the site turned the request away.
+``RecipePostPage`` reads the pages the two sites answer with into a ``RecipePostContent``: the
+caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop layout), a
+carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
+file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
+third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
+phone layout's), finds a caption's link to the creator's own website, and takes the words out of a
+WEBVTT spoken-words file. Comments are never read (neither page carries any) and the video is never
+fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
+text and shared pictures do.
+
+- ``RecipePostSite``
+- ``RecipePostLink``
+- ``RecipePostPage``
+- ``RecipePostContent``
+- ``RecipePostCaption``
+
+### A recipe in several pictures, as linked recipes
+
+A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
+plate), and a caption can do the same with part headings ("For the sauce:"). Owner picks 2026-11-30:
+each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
+(`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
+with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
+owns Vision, the parts screen and saving.
+
+1. ``PictureRecipeText`` turns the positioned lines read from ONE picture (``RecognizedTextLine``:
+   text plus a normalized box, origin top-left) into that picture's recipe lines
+   (``PictureRecipeLines``): screenshot clutter dropped (text much smaller than the main text, the
+   clock, a "3/9" counter, like / comment / follow furniture, a bare @handle), fragments on one row
+   joined, and a wrapped line joined to the line it continues. A line wrapped when the next line's
+   first word would not have fit after it, measured against a right edge that two lines reach or that
+   mirrors the left margin; an ingredient line only takes a lower-case continuation; prose with no
+   full stop also takes one. A title never joins an ingredient, and two list items never merge.
+2. ``RecipePartsReader`` reads ``RecipeTextBlock``s (one per picture, or one per headed group from
+   ``RecipePartsReader/blocks(fromText:languages:)``, which returns nil unless a text has two headed
+   parts that each hold an ingredient line) into a ``RecipePartsReading``. Each block with ingredients
+   goes through ``PastedRecipeReader`` on its own (the model when AI is on, else line by line; the
+   4,000-character cut is per block). A part's title is its heading, else its first short line with
+   no amount; "Makes about 1 litre" is read as the part's Makes and never as servings; a block with
+   steps but no ingredients joins the part before it; a picture with no recipe text is a candidate
+   for the dish's photo. No ingredient line is parsed here: the pasted reader and the web importer's
+   line parser do that.
+3. Links are FUZZY by the owner's rule ("herb oil and dill oil are named differently, but mean the
+   same thing"): a line in a later part is compared with each earlier part's title words and its
+   ingredients' food words, plurals folded. "90 ml dill oil" links to "Herb oil" when that part
+   uses dill (shared head noun plus one of its ingredients); "prepared buttermilk sauce" links to a
+   part whose title ends in "buttermilk" (a word that points back plus the title's head noun). A
+   short fixed table reads short forms and spelling variants as one word ("garlic mayo" names
+   "Roast garlic mayonnaise"), and an amount worded as a batch ("1 batch pizza dough") is a cue
+   with which a shared generic head noun is enough, unsure. Without that cue a
+   generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
+   own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
+   are still proposed for the person to confirm.
+
+   Words cannot link the same thing under another name ("3 tbsp green sauce" and a part titled
+   "Salsa verde"). So when AI is on and the gate dispatches, the reader makes ONE more on-device
+   call after the rule links, the quiet helper match (owner-approved 2026-11-30;
+   `RecipePartHelperLinks`). It follows the module's stage shape. Code builds the question: the
+   earlier parts by number (title and ingredient foods) and the still-unlinked lines by number, at
+   most 10 parts, 8 foods each and 30 lines, every text cut short and kept on one line. The model
+   answers, per line, the number of the earlier part it uses, or 0. Code checks every answer: the
+   line and the part were asked about; the part comes earlier than the line's own part and neither
+   is left out; two different answers for one line give none; a line that already carries a link is
+   never touched; and a line that is simply one of that part's raw ingredients by the linker's own
+   word folding ("300 g sushi rice" against a rice part made from sushi rice, "dill, to garnish"
+   against a herb oil made with dill) is that food. Every accepted match is an UNSURE link, on, so
+   roles and the plan follow it as they follow a rule link. The prompt carries only recipe text
+   the person just shared, and the call is audited as a `RecipeTextParsePayload` (the prompt's
+   character count, never its text). The gate is consulted last, so nothing is charged when there
+   is nothing to ask; AI off, a resting gate, a missing model or a failed call leave exactly the
+   rule links. The model call is a seam, so tests feed a stand-in answer; a line code cannot refute
+   ("2 tbsp olive oil" pointed at a chilli oil made with sunflower oil) is kept, unsure, for the
+   person to turn off.
+4. A ``RecipePartsReading`` is plain value types the parts screen edits through its own mutating
+   functions: rename a part, join it with the part above, leave it out, switch it between the dish
+   and its own recipe, turn a link off or point it at another part. A ``RecipePart``'s role follows
+   its links (used by a line: its own recipe; else the dish) until the person chooses one.
+5. ``RecipeLinkPlan`` is the recipes a reading makes, in saving order: sub-recipes first (one that
+   another uses before its user), the dish last, every dish part merged in picture order. Each
+   sub-recipe carries a proposed Makes (`RecipeYield`, mass or volume): what the part states, else
+   the sum of its ingredients of the using line's kind (mass or volume) in the sub-recipe's OWN
+   unit, the one those ingredients are written in (the one carrying most of the sum where they
+   differ), tidied to a figure a person would write (`RecipeUnit.tidyAmount`): an oil made from
+   250 ml of oil makes "250 ml" although the dish takes "2 tbsp" of it. A user that takes 90 % or
+   more takes the whole batch, and Makes is then the amount its line states. ``PlannedRecipeUse``
+   marks each row that is another planned recipe and how much of it the row uses, in the unit of
+   Makes; ``PlannedRecipeUse/servings(ofBatchServings:makes:)`` converts between that and whatever
+   Makes the person confirmed, so the row is the same share in any unit. The plan is valid after ANY edit: an off link, a link to a part
+   left out or switched to the dish, a loop, or a chain deeper than `RecipeNestingLimits.maxDepth`
+   is passed over and its line stays an ordinary line; a sub-recipe nothing uses gets a whole-batch
+   row in the dish; when every part is its own recipe the last is the dish.
+
+This group adds no display text: a part with no title has a nil title, and the app names it.
+
+- ``PictureRecipeText``
+- ``RecognizedTextLine``
+- ``PictureRecipeLines``
+- ``RecipePartsReader``
+- ``RecipeTextBlock``
+- ``RecipePartsReading``
+- ``RecipePart``
+- ``RecipePartLine``
+- ``RecipePartLink``
+- ``RecipeLinkPlan``
+- ``PlannedRecipe``
+- ``PlannedRecipeUse``
 
 ### Device capability
 

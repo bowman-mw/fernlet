@@ -256,6 +256,13 @@ enum PeriodBackupExportState: Equatable {
     /// refused it and every export waits (E1). "Restore it here" merges exactly that set anyway;
     /// "Replace it with this iPhone's history" writes over it (design §4.6, review B1-D-B1-R1).
     case olderThanSeen(SealedBackupHeadStamp)
+    /// The cycle history is over Sealed backup's size bound, so nothing is uploaded. Named on the card
+    /// since state-map risk `period-backup-export-state#0` (2026-11-30): it used to read as "Couldn't
+    /// reach your period backup", with a Retry that can never help.
+    case tooLarge
+    /// The last export did not finish; the next settle of the Cycle page in Private tries again. It
+    /// used to show nothing at all (same finding).
+    case failed
 
     /// The state for the engine's period `status` — the one mapping `FernletStore` and the tests
     /// share. A restore waiting for its synced key (`.deferredKeyNotSynced`) is named as waiting
@@ -283,6 +290,8 @@ enum PeriodBackupExportState: Equatable {
         case .waitingForRestore(.notRecognized)?: return .sealedWithAnotherKey
         case .waitingForRestore(.rolledBack)?: return rolledBackStamp.map(PeriodBackupExportState.olderThanSeen) ?? .clear
         case .paused(let ids)?: return .unopenableEntries(ids.count)
+        case .tooLarge?: return .tooLarge
+        case .failed?: return .failed
         case .some: return .clear
         case nil: return observed().map(PeriodBackupExportState.heldByAnotherDevice) ?? .clear
         }

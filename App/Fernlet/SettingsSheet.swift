@@ -1957,6 +1957,8 @@ private struct MemoryEditorSheet: View {
 struct AppLockSettingsView: View {
     @Environment(FernletLockService.self) private var lockService
     @Environment(\.dismiss) private var dismiss
+    /// Watched so the credential sheets close when the app leaves the screen (``AppLockSheetPolicy``).
+    @Environment(\.scenePhase) private var scenePhase
     /// The World's framed look (`b2-settings-applock`): framed cards and rows on the dotted page.
     @Environment(\.fernletFramedLook) private var look
 
@@ -2020,7 +2022,22 @@ struct AppLockSettingsView: View {
                     DuressRecoveryReturnSheet()
                         .environment(lockService)
                 }
+                .onChange(of: scenePhase) { _, phase in
+                    guard AppLockSheetPolicy.closesSheets(on: phase) else { return }
+                    closeCredentialSheets()
+                }
         )
+    }
+
+    /// Closes the sheets that hold a verified passcode or show the duress setup: the background
+    /// re-lock locks this page, and a sheet covering it would otherwise outlive that re-lock still
+    /// holding what was typed (state-map gap 5). The recovery ceremonies stay: they run with a second
+    /// phone and take their passcode at the very end.
+    private func closeCredentialSheets() {
+        showChangePasscode = false
+        showDuressSetup = false
+        showPasscodeVerify = false
+        verifyCurrentPasscode = ""
     }
 
     /// The page itself: status, then either the manage/biometric/duress/danger cards or the setup CTA.
@@ -2520,6 +2537,21 @@ private struct FernletLockChangePasscodeView: View {
         .tint(Color.moss)
         .fernletSheet()
         .onAppear { selectedKind = lockService.credentialKind ?? .pin6 }
+        .onChange(of: lockService.isUnlocked(for: .appLockSettings)) { _, unlocked in
+            if !unlocked { restartAtVerify() }
+        }
+    }
+
+    /// Back to the first step with every passcode cleared, when the App lock page this sheet came
+    /// from is no longer unlocked (``AppLockSheetPolicy/mayCommit(pageUnlocked:)``). A no-op on the
+    /// first step, where a mistype re-locks the page and its own error must stay on screen.
+    private func restartAtVerify() {
+        guard step != .verifyOld else { return }
+        currentPasscode = ""
+        newPasscode = ""
+        confirmPasscode = ""
+        errorMessage = nil
+        step = .verifyOld
     }
 
     @ViewBuilder private var stepContent: some View {
@@ -2689,6 +2721,10 @@ private struct FernletLockChangePasscodeView: View {
     }
 
     private func commitChange() {
+        guard AppLockSheetPolicy.mayCommit(pageUnlocked: lockService.isUnlocked(for: .appLockSettings)) else {
+            restartAtVerify()
+            return
+        }
         guard newPasscode == confirmPasscode else {
             confirmPasscode = ""
             fail(String(localized: "settings.changePasscode.mismatch",

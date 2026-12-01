@@ -4,12 +4,13 @@ import UIKit
 /// open the app at the review screen for it.
 ///
 /// This is the extension's `NSExtensionPrincipalClass` (declared in `Info.plist`), created by iOS
-/// when someone shares a web page, a link, text or one image and picks Fernlet. On first appearance
+/// when someone shares a web page, a link, text or up to 20 images and picks Fernlet. On first appearance
 /// it:
 ///
 /// 1. gathers the share's content (``SharePayloadReader``): the page Safari already loaded, a link,
-///    text, a reduced photo;
-/// 2. writes ONE record file for it into the App-Group inbox (``SharedRecipeInboxWriter``);
+///    text, the shared pictures, each reduced;
+/// 2. writes ONE record file for it into the App-Group inbox, with its pictures beside it
+///    (``SharedRecipeInboxWriter``);
 /// 3. asks the system to open `fernlet://shared-recipe/<id>` (``ContainingAppOpener``), a link that
 ///    carries only the record's id.
 ///
@@ -61,7 +62,7 @@ final class ShareViewController: UIViewController {
         }
         let id = UUID()
         do {
-            try SharedRecipeInboxWriter().save(payload.record(id: id), photo: payload.photo)
+            try SharedRecipeInboxWriter().save(payload.record(id: id), photos: payload.photos)
         } catch {
             show(.saveFailed)
             return

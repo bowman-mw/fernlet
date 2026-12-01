@@ -114,8 +114,7 @@ final class MealResolutionService {
         // ("two toast" is "2 toast"), then as fully rewritten above, so a recipe called "Toast" is
         // not lost to the toast rewrite.
         let recipes = namedRecipes
-        let spellings = recipes.isEmpty ? [] : [rawDescription, MealAmountText.canonicalized(rawDescription), description]
-        if let whole = spellings.lazy.compactMap({ SavedRecipeMatch.pick(for: $0, in: recipes) }).first,
+        if let whole = namedRecipePick(for: rawDescription),
            let resolution = savedRecipeResolution([whole], rest: nil, description: description, type: type) {
             return resolution
         }
@@ -135,6 +134,25 @@ final class MealResolutionService {
             return resolution
         }
         return await catalogResolution(description, type: type)
+    }
+
+    /// The saved recipe all of `rawDescription` names (F15's whole-text rule), read as typed, then
+    /// with its amount rewritten, then fully rewritten (``canonicalizedQuery(_:)``). Nil when it names
+    /// none. Log meal's typeahead asks this too, so the "Your recipe" row it shows is the recipe Save
+    /// would read.
+    func namedRecipePick(for rawDescription: String) -> SavedRecipeMatch.Pick? {
+        let recipes = namedRecipes
+        guard !recipes.isEmpty,
+              !rawDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let spellings = [rawDescription, MealAmountText.canonicalized(rawDescription), Self.canonicalizedQuery(rawDescription)]
+        return spellings.lazy.compactMap { SavedRecipeMatch.pick(for: $0, in: recipes) }.first
+    }
+
+    /// The resolution for one saved recipe the person picked by name (Log meal's "Your recipe" row):
+    /// the same meal the whole-text rule logs, a tie and an unweighable line included. Nil only for
+    /// a recipe with no lines.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType?) -> MealResolution? {
+        savedRecipeResolution([pick], rest: nil, description: pick.recipe.name, type: type)
     }
 
     /// The saved recipes ``SavedRecipeMatch`` read out of `description`, with what is left of the
@@ -167,7 +185,10 @@ final class MealResolutionService {
     /// One meal from the saved recipes `picks`, each at its typed servings, followed by `rest` (what
     /// the cascade made of the remaining text). The confidence is the rest's, or high for recipes
     /// alone: a recipe named in full is the person's own answer. A tie between recipes is carried in
-    /// `tiedRecipeNames`, which opens the review. Nil when any recipe cannot be built.
+    /// `tiedRecipeNames`, which opens the review. A recipe line that cannot be weighed is left out
+    /// and named in `unweighedRecipeLines`, which opens the review too (F15 re-run): the recipe used
+    /// to be dropped, and its name resolved by the catalog at high confidence. Nil only when a
+    /// recipe has no lines at all.
     ///
     /// A recipe from the web half logs as the recipe book logs it (`SavedRecipeService.makeMeal`:
     /// the page's nutrition for a serving, no foods of its own). Beside other foods in one meal it
@@ -181,6 +202,7 @@ final class MealResolutionService {
         let mealType = type ?? MealParser.classifyMealType(description)
         let sharesTheMeal = picks.count > 1 || rest != nil
         var meals: [Meal] = []
+        var unweighed: [String] = []
         for pick in picks {
             if webHalf.contains(pick.recipe.id) {
                 var meal = SavedRecipeService.makeMeal(from: pick.recipe, mealType: mealType, servings: pick.servings)
@@ -193,10 +215,11 @@ final class MealResolutionService {
                 meals.append(meal)
                 continue
             }
-            guard let meal = MealBuilder.mealFromRecipe(
+            guard let weighed = MealBuilder.weighedMealFromRecipe(
                 pick.recipe, mealType: mealType, foodItems: foodItems, servings: pick.servings
             ) else { return nil }
-            meals.append(meal)
+            meals.append(weighed.meal)
+            unweighed += weighed.unweighedLines
         }
         guard !meals.isEmpty else { return nil }
         let resolution = MealResolution(
@@ -207,7 +230,8 @@ final class MealResolutionService {
             suggestedRecipe: rest?.suggestedRecipe,
             unmatchedItems: rest?.unmatchedItems ?? [],
             offeredRecipes: rest?.offeredRecipes ?? [],
-            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? [])
+            tiedRecipeNames: picks.filter(\.isTied).map(\.recipe.name) + (rest?.tiedRecipeNames ?? []),
+            unweighedRecipeLines: unweighed + (rest?.unweighedRecipeLines ?? [])
         )
         return Self.plausibilityGated(Self.mergedIntoSingleMeal(resolution, description: description))
     }
@@ -421,9 +445,12 @@ final class MealResolutionService {
 
     /// `operation`'s answer, or nil once `budget` has passed. The late operation is cancelled and its
     /// answer, if one ever comes, is discarded; the caller does not wait for it. Everything here runs
-    /// on the main actor, so the answer never crosses an isolation boundary.
+    /// on the main actor, so the answer never crosses an isolation boundary. `timeoutEvent` names the
+    /// audit line a timeout writes (the launch's companion thought races here too).
     static func withinBudget<Answer>(
-        _ budget: Duration, _ operation: @escaping @MainActor () async -> Answer?
+        _ budget: Duration,
+        timeoutEvent: String = "mealResolution.modelTier.timedOut",
+        _ operation: @escaping @MainActor () async -> Answer?
     ) async -> Answer? {
         let race = BudgetRace<Answer>()
         let (signals, signal) = AsyncStream<Void>.makeStream()
@@ -446,7 +473,7 @@ final class MealResolutionService {
         guard race.isFinished else {
             race.isAbandoned = true
             work.cancel()
-            FernletAuditLog.log("mealResolution.modelTier.timedOut", context: ["seconds": "\(budget.components.seconds)"])
+            FernletAuditLog.log(timeoutEvent, context: ["seconds": "\(budget.components.seconds)"])
             return nil
         }
         return race.answer
@@ -749,7 +776,8 @@ final class MealResolutionService {
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
             offeredRecipes: resolution.offeredRecipes,
-            tiedRecipeNames: resolution.tiedRecipeNames
+            tiedRecipeNames: resolution.tiedRecipeNames,
+            unweighedRecipeLines: resolution.unweighedRecipeLines
         )
     }
 
@@ -887,12 +915,13 @@ final class MealResolutionService {
             suggestedRecipe: resolution.suggestedRecipe,
             unmatchedItems: resolution.unmatchedItems,
             offeredRecipes: resolution.offeredRecipes,
-            tiedRecipeNames: resolution.tiedRecipeNames
+            tiedRecipeNames: resolution.tiedRecipeNames,
+            unweighedRecipeLines: resolution.unweighedRecipeLines
         )
     }
 }
 
-/// The state of one ``MealResolutionService/withinBudget(_:_:)`` race: the operation's answer once it
+/// The state of one ``MealResolutionService/withinBudget(_:timeoutEvent:_:)`` race: the operation's answer once it
 /// has one, unless the wait was already abandoned.
 @MainActor
 private final class BudgetRace<Answer> {

@@ -307,13 +307,16 @@ struct FoodView: View {
     }
 
     /// Meals whose AI estimate is waiting to be retried: the count, the companion's line, and Retry.
+    /// Hidden while a retry could not reach the on-device model (AI off, this iPhone, today's budget):
+    /// it would only log the same rough guess again (`FernletStore.offeredMealRetryCount`).
     @ViewBuilder private var pendingRetrySection: some View {
-        if store.pendingRetryCount > 0 {
+        let pendingCount = store.offeredMealRetryCount
+        if pendingCount > 0 {
             FernletCard {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
                         WorldSpriteView(sprite: FoodSprites.clock, scale: 2)
-                        Text("\(store.pendingRetryCount) pending")
+                        Text("\(pendingCount) pending")
                             .font(look == nil ? .fernlet(.header) : FernletFramedFont.cardTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                         Spacer()
@@ -824,6 +827,8 @@ private struct RecipeImportSheet: View {
     /// a draft, and the manual editor is pushed pre-filled with it.
     @State private var pastedSeed: PastedRecipeSeed?
     @State private var showingPastedEditor = false
+    /// Pasted text with part headings ("For the sauce:") opens the parts screen instead (owner pick 7B).
+    @State private var pastedParts: RecipePartsReviewItem?
     /// While the pasted text is being read; Import is disabled so only one read runs.
     @State private var isReadingText = false
 
@@ -932,17 +937,20 @@ private struct RecipeImportSheet: View {
         notice = nil
         let text = importText
         Task {
-            let seed = await store.pastedRecipeSeed(from: text)
+            let reading = await store.pastedRecipeReading(from: text)
             isReadingText = false
-            guard let seed else {
+            switch reading {
+            case .recipe(let seed):
+                pastedSeed = seed
+                showingPastedEditor = true
+            case .parts(let parts):
+                pastedParts = RecipePartsReviewItem(parts: parts)
+            case nil:
                 notice = String(
                     localized: "recipeImport.pasted.noIngredients",
                     defaultValue: "I couldn't find any ingredients in that text. Put each ingredient on its own line, starting with its amount, like \"2 cups flour\".",
                     comment: "Import recipe screen: the pasted recipe text was read but no ingredient line was found. The quoted example is an ingredient line; translate it as a natural one.")
-                return
             }
-            pastedSeed = seed
-            showingPastedEditor = true
         }
     }
 
@@ -961,6 +969,7 @@ private struct RecipeImportSheet: View {
                     )
                 }
             }
+            .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:))
         #if canImport(UIKit)
             .navigationDestination(isPresented: $showingExistingRecipe) {
                 if let existingRecipe {
@@ -1509,6 +1518,9 @@ struct RecipeSheet: View {
     /// whole recipe makes, so another recipe can use it by the cup or gram.
     @State private var makesQuantity: Double?
     @State private var makesUnit = RecipeUnit.cup.rawValue
+    /// The Makes amount Fernlet filled in for a recipe read in several parts (owner pick 5A); its
+    /// Check note shows while the field still holds it. Nil for every other editor.
+    @State private var proposedMakes: RecipeYield?
     /// "From your recipes": the list of saved recipes this one may use (owner pick P10a).
     @State private var showingRecipeChoices = false
     /// The row "Make a recipe for it" opened a new recipe for (owner picks P11a, P12a); its save binds it.
@@ -1520,6 +1532,14 @@ struct RecipeSheet: View {
     @State private var refusedRecipe: RecipeDefinition?
     /// Told the recipe a create-mode save made: "Make a recipe for it" binds the row that asked.
     private var onCreated: ((RecipeDefinition) -> Void)?
+    /// Where this editor stands in a sequence of editors ("Recipe 2 of 3"), drawn under the sheet's
+    /// title; nil for every editor that is not one of several (`RecipePartsReviewFlow`).
+    private var sequenceNote: Text?
+    /// Set by a host that confirms a cancel itself: Cancel then calls this and the editor stays open,
+    /// with no "Discard your changes?" of its own; the host closes it. The parts flow passes it once
+    /// a recipe of its sequence is saved, so its "Stop here?" is the one question. Nil for every
+    /// other editor, whose Cancel asks before it discards as before.
+    private var onCancelRequested: (() -> Void)?
 
     init(
         store: FernletStore,
@@ -1528,6 +1548,8 @@ struct RecipeSheet: View {
         newRecipe: NewRecipeSeed? = nil,
         isEmbeddedInNavigationStack: Bool = false,
         startsWithScanner: Bool = false,
+        sequenceNote: Text? = nil,
+        onCancelRequested: (() -> Void)? = nil,
         onSaved: ((String) -> Void)? = nil,
         onCreated: ((RecipeDefinition) -> Void)? = nil,
         onMealsLogged: MealLogReporter = .none
@@ -1535,10 +1557,16 @@ struct RecipeSheet: View {
         self.store = store
         self.editingRecipe = recipe
         self.onCreated = onCreated
+        self.sequenceNote = sequenceNote
+        self.onCancelRequested = onCancelRequested
         self.isEmbeddedInNavigationStack = isEmbeddedInNavigationStack
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
         self.onMealsLogged = onMealsLogged
+        let openingMakes = Self.openingMakes(recipe: recipe, pasted: pasted, newRecipe: newRecipe)
+        _makesQuantity = State(initialValue: openingMakes?.quantity)
+        _makesUnit = State(initialValue: openingMakes?.unit ?? RecipeUnit.cup.rawValue)
+        _proposedMakes = State(initialValue: pasted?.makesIsProposed == true ? openingMakes : nil)
         if let recipe {
             let recipeFoods = store.foodCatalog.items(forRecipe: recipe)
             let loadedParts = RecipePartsDraft.parts(for: recipe, foodItems: recipeFoods)
@@ -1554,8 +1582,6 @@ struct RecipeSheet: View {
             _ingredients = State(initialValue: loadedIngredients)
             _steps = State(initialValue: loadedSteps)
             _partsDraft = State(initialValue: RecipePartsDraft(parts: loadedParts))
-            _makesQuantity = State(initialValue: recipe.makes?.validated?.quantity)
-            _makesUnit = State(initialValue: recipe.makes?.validated?.unit ?? RecipeUnit.cup.rawValue)
             // Editing opens on the WHOLE recipe: expanding the first ingredient's search editor pushed
             // the list, servings and steps below the fold, so the user had to tap Done before they
             // could see what they came to change. Blank rows still auto-expand (see `ingredientsSection`).
@@ -1589,19 +1615,23 @@ struct RecipeSheet: View {
             // "Make a recipe for it" (recipes as building blocks, pick P12a): named after the line, and
             // making the line's amount. Opened as unsaved edits, so backing out asks first.
             _name = State(initialValue: newRecipe?.name ?? "")
-            _makesQuantity = State(initialValue: newRecipe?.makes?.quantity)
-            _makesUnit = State(initialValue: newRecipe?.makes?.unit ?? RecipeUnit.cup.rawValue)
             _ingredients = State(initialValue: [first])
             _expandedId = State(initialValue: first.id)
             _originalDraft = State(initialValue: RecipeDraftSnapshot(
-                name: "",
-                servings: 1,
-                notes: "",
-                ingredients: [first],
-                steps: [],
-                parts: []
+                name: "", servings: 1, notes: "", ingredients: [first], steps: [], parts: []
             ))
         }
+    }
+
+    /// The Makes amount the editor opens with: the saved recipe's own, a pasted or shared recipe's
+    /// (filled in by Fernlet for a recipe read in several parts), or the amount of the line "Make a
+    /// recipe for it" was tapped on (pick P12a).
+    private static func openingMakes(
+        recipe: RecipeDefinition?, pasted: PastedRecipeSeed?, newRecipe: NewRecipeSeed?
+    ) -> RecipeYield? {
+        if let recipe { return recipe.makes?.validated }
+        if let pasted { return pasted.makes?.validated }
+        return newRecipe?.makes
     }
 
     /// Whether the editor holds edits a swipe-away would silently throw out.
@@ -1616,6 +1646,9 @@ struct RecipeSheet: View {
     /// "Used in" note (owner picks P02a, P05a).
     @ViewBuilder private var buildingBlockFields: some View {
         RecipeMakesField(quantity: $makesQuantity, unit: $makesUnit)
+        if let proposedMakes, draftMakes == proposedMakes {
+            PastedMakesNoteView()
+        }
         if let editingRecipe {
             RecipeUsedInNote(users: store.recipesUsing(editingRecipe))
         }
@@ -1671,11 +1704,15 @@ struct RecipeSheet: View {
                     // never reached this page's scroll view through the stack, so the first rows
                     // (the name field) drew under the header and could not be tapped (2026-10-01).
                     // A pushed scanner page keeps its own back chevron, as in `MealSheet`.
-                    .fernletDraftGuard(isDirty: isDirty, title: editorTitle) { dismiss() }
+                    // A host that confirms a cancel itself is asked instead of the discard prompt.
+                    .fernletDraftGuard(isDirty: isDirty && onCancelRequested == nil, title: Text(editorTitle),
+                                       subtitle: sequenceNote) {
+                        if let onCancelRequested { onCancelRequested() } else { dismiss() }
+                    }
             }
             // At the sheet root too: the guard's swipe-dismiss block is a preference of the editor
             // page, and it stops applying once a pushed scanner page covers that page.
-            .interactiveDismissDisabled(isDirty)
+            .interactiveDismissDisabled(isDirty || onCancelRequested != nil)
         }
     }
 
@@ -2042,7 +2079,7 @@ struct RecipeSheet: View {
 
     private var canSave: Bool {
         let rows = allIngredientInputs
-        let resolved = store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        let resolved = store.recipeEditorFoods(for: rows)
         return !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         rows.contains { !$0.trimmedName.isEmpty } &&
         rows.filter { !$0.trimmedName.isEmpty }.allSatisfy { $0.hasResolvedMacros(foodItems: resolved) }
@@ -2052,7 +2089,7 @@ struct RecipeSheet: View {
     /// (`CookedAlcohol`), as the saved recipe will be logged.
     private var perServingTotals: MacroTotals {
         let rows = allIngredientInputs
-        let resolved = store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        let resolved = store.recipeEditorFoods(for: rows)
         let draftSteps = partsDraft.isMultipart ? partsDraft.parts.flatMap(\.steps) : steps
         let totals = rows.reduce(into: MacroTotals()) { partial, ingredient in
             guard !ingredient.trimmedName.isEmpty,
@@ -2208,10 +2245,16 @@ struct CollapsedIngredientRow: View {
     var showCalories: Bool
     var onExpand: () -> Void
     var onRemove: () -> Void
+    /// The saved recipe the row is bound to (recipes as building blocks), or nil for a food.
+    var linkedRecipe: RecipeDefinition? = nil
+    /// The food the row is bound to, where the host looks it up itself: the recipe editor, whose row
+    /// picked as a saved recipe keeps its food through a recipe-food sync
+    /// (`FernletStore.recipeEditorFoods(for:)`). Nil reads `catalog`.
+    var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
 
     /// The row's grams before rounding, so a typed 3.4 g reads "P3.4g" (whole grams read as before).
     private var grams: PreciseMacros? {
-        ingredient.resolvedPreciseMacros(foodItems: catalog.resolved(for: ingredient))
+        ingredient.resolvedPreciseMacros(foodItems: boundFoods?(ingredient) ?? catalog.resolved(for: ingredient))
     }
 
     /// Calories stay whole: derived from the rounded grams, as every total is.
@@ -2219,13 +2262,23 @@ struct CollapsedIngredientRow: View {
         grams?.rounded.calories
     }
 
+    /// The amount and its measure as the row reads them. A row bound to a saved recipe that states
+    /// what it makes reads in that unit ("30 ml" of an oil that makes 250 ml), not as the fraction of
+    /// a serving it is saved as ("0.12 serving").
+    private var amount: (quantity: String, measure: String) {
+        if let linkedRecipe, ingredient.unit == RecipeUnit.serving.rawValue,
+           let made = RecipeMakesText.madeAmount(forServings: ingredient.quantity, of: linkedRecipe) {
+            return (RecipeQuantityDisplay.display(made.quantity), made.unit.rawValue)
+        }
+        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
+        return (RecipeQuantityDisplay.display(ingredient.quantity), ingredient.portion?.label ?? ingredient.unit)
+    }
+
     /// The quantity and the grams share one locale separator ("1,5 cup · P3,4g" in de), so the
     /// quantity goes through ``RecipeQuantityDisplay`` rather than a POSIX `%g`. Each shape of the
     /// line is one whole key (the calorie tail is not appended in English).
     private var summaryLine: String {
-        let quantity = RecipeQuantityDisplay.display(ingredient.quantity)
-        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
-        let measure = ingredient.portion?.label ?? ingredient.unit
+        let (quantity, measure) = amount
         guard let grams else {
             return String(localized: "food.ingredientRow.summary.unconverted",
                           defaultValue: "\(quantity) \(measure) · Conversion unavailable",
@@ -2383,6 +2436,27 @@ nonisolated struct CatalogTypeaheadResultSet {
 
     private static func normalized(_ query: String) -> String {
         FoodItemSearch.normalized(query)
+    }
+}
+
+/// A row chosen under the meal field, held with the text the field read when it was chosen: the choice
+/// counts only while the field still reads exactly that text, so an edit sets it aside with no write.
+///
+/// The meal composer reads its picks through this instead of clearing them from
+/// `.onChange(of: description)`. That clearing (and clearing the rows) was a real state change on the
+/// first keystroke after a pick or after rows had settled, which made SwiftUI update the sheet twice
+/// in one frame; a keystroke landing in that frame had its `onChange` and its `.task(id:)` restart
+/// dropped ("tried to update multiple times per frame"). When that was the last keystroke, no search
+/// ever ran for the words in the field, so they showed no rows and no miss until another key.
+nonisolated struct MealFieldPick<Value> {
+    /// The field's text when the row was chosen.
+    let text: String
+    let value: Value
+
+    /// The choice, while `fieldText` is still the text it was made with; nil once the field reads
+    /// anything else.
+    func current(for fieldText: String) -> Value? {
+        fieldText == text ? value : nil
     }
 }
 
@@ -2545,6 +2619,9 @@ struct RecipeIngredientEditor: View {
     /// Saved recipes this row may offer as an ingredient, above food results (recipes as building
     /// blocks, owner pick P10a). Offers none by default.
     var recipeSource: RecipeIngredientRecipeSource = .none
+    /// The food the row is bound to, where the host looks it up itself (see
+    /// `CollapsedIngredientRow.boundFoods`). Nil reads `catalog`.
+    var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
 
     /// The unit a row bound to a saved recipe is typed in (servings, batches, its "Makes" unit); the
     /// row is always saved in servings.
@@ -2779,7 +2856,7 @@ struct RecipeIngredientEditor: View {
     /// (``RecipeManualNutritionFields``: "Add alcohol %", the percent field, or "Alcohol counted").
     @ViewBuilder private var macroSection: some View {
         if let selectedFoodItem {
-            if let grams = ingredient.resolvedPreciseMacros(foodItems: catalog.resolved(for: ingredient)) {
+            if let grams = ingredient.resolvedPreciseMacros(foodItems: boundFoodItems) {
                 LockedMacroSummary(foodItem: selectedFoodItem, grams: grams) {
                     useManualNutrition(seededFrom: selectedFoodItem)
                 }
@@ -2848,8 +2925,13 @@ struct RecipeIngredientEditor: View {
             && typeaheadResults.visibleMatches(for: ingredient.name).isEmpty
     }
 
+    /// The (zero or one) food the row is bound to: the host's lookup when it gave one, else the catalog's.
+    private var boundFoodItems: [FoodItem] {
+        boundFoods?(ingredient) ?? catalog.resolved(for: ingredient)
+    }
+
     private var selectedFoodItem: FoodItem? {
-        ingredient.selectedFoodItem(in: catalog.resolved(for: ingredient))
+        ingredient.selectedFoodItem(in: boundFoodItems)
     }
 
     /// A named, unbound row with something to save: any of the three grams, or alcohol alone (a
@@ -3044,8 +3126,12 @@ struct MealSheet: View {
     @State private var description = ""
     /// Query-bound typeahead rows for the primary composer field (research fix 1.11).
     @State private var catalogResults = CatalogTypeaheadResultSet()
-    /// The exact row the user chose. Save logs this identity directly; it never re-resolves its name.
-    @State private var selectedCatalogFood: FoodItem?
+    /// The exact row the user chose, held with its name, which the field then reads. Save logs this
+    /// identity directly; it never re-resolves its name.
+    @State private var catalogPick: MealFieldPick<FoodItem>?
+    /// The "Your recipe" row the user chose, held with the words it was chosen for. Save logs that
+    /// recipe.
+    @State private var recipePick: MealFieldPick<SavedRecipeMatch.Pick>?
     /// Toggled by the explicit Change selection action to re-run the unchanged selected name.
     @State private var catalogSearchRestart = false
     @State private var mealType: MealType?
@@ -3580,11 +3666,6 @@ struct MealSheet: View {
             }
         }
         .background(look?.paper ?? Color.parchment)
-        .onChange(of: description) { _, newValue in
-            catalogResults.clear()
-            guard selectedCatalogFood?.name != newValue else { return }
-            selectedCatalogFood = nil
-        }
         .task(id: MealCatalogSearchTaskID(query: description, restart: catalogSearchRestart)) {
             await refreshMealCatalogMatches()
         }
@@ -3636,25 +3717,62 @@ struct MealSheet: View {
     /// as rows split by dotted rules, the chosen one with Change selection, or "No catalog matches."
     /// (`b3-meal-macros`), whose way on is the By hand helper below. A meal described in words
     /// (``describesMeal``) shows one line instead of rows: Save builds it.
+    ///
+    /// Words that are a saved recipe's full name put "Your recipe: …" first (F15 re-run, 2026-11-30):
+    /// a catalog dish of the same name was the only row before, and a tap on it logged that dish.
     @ViewBuilder private var mealCatalogSearchState: some View {
-        if let selectedCatalogFood {
-            VStack(spacing: 2) {
-                FernletDottedRule()
+        if let selectedRecipePick {
+            chosenMealRow {
+                FoodRecipeMatchRow(pick: selectedRecipePick, isChosen: true)
+                    .accessibilityIdentifier("mealComposer.selectedRecipe")
+            }
+        } else if let selectedCatalogFood {
+            chosenMealRow {
                 FoodCatalogMatchRow(foodItem: selectedCatalogFood, isChosen: true)
                     .accessibilityIdentifier("mealComposer.selectedCatalogFood")
-                Button("Change selection", action: changeCatalogSelection)
-                    .buttonStyle(.plain)
-                    .font(look == nil ? .fernlet(.label) : FernletFramedFont.button)
-                    .foregroundStyle(look?.link ?? Color.moss)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("mealComposer.changeCatalogSelection")
             }
-        } else if describesMeal {
+        } else {
+            if let offeredRecipe {
+                VStack(spacing: 0) {
+                    FernletDottedRule()
+                    FoodRecipeMatchRow(pick: offeredRecipe) {
+                        // B6: a typeahead row picked is a choice made, felt like a chip.
+                        FernletFeedback.system.play(.tick)
+                        recipePick = MealFieldPick(text: description, value: offeredRecipe)
+                        catalogResults.clear()
+                    }
+                }
+                .accessibilityIdentifier("mealComposer.recipeOffer")
+            }
+            mealCatalogMatchState
+        }
+    }
+
+    /// The picked row with Change selection under it.
+    private func chosenMealRow<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+        VStack(spacing: 2) {
+            FernletDottedRule()
+            row()
+            Button("Change selection", action: changeCatalogSelection)
+                .buttonStyle(.plain)
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.button)
+                .foregroundStyle(look?.link ?? Color.moss)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .accessibilityIdentifier("mealComposer.changeCatalogSelection")
+        }
+    }
+
+    /// The catalog's part under the field when nothing is picked: the described-meal line, the
+    /// matches, or the miss. With a recipe offered, the line and the miss give way to it.
+    @ViewBuilder private var mealCatalogMatchState: some View {
+        if describesMeal {
             // A described meal shows no rows (owner, 2026-11-29): Save builds it from the words.
-            FernletNotice("Fernlet will work out each food and how much.") { FernletIcon(.search, scale: 2) }
-                .accessibilityIdentifier("mealComposer.buildsMeal")
+            if offeredRecipe == nil {
+                FernletNotice("Fernlet will work out each food and how much.") { FernletIcon(.search, scale: 2) }
+                    .accessibilityIdentifier("mealComposer.buildsMeal")
+            }
         } else if !visibleMealCatalogMatches.isEmpty {
             VStack(spacing: 0) {
                 ForEach(visibleMealCatalogMatches) { foodItem in
@@ -3668,7 +3786,7 @@ struct MealSheet: View {
                 }
             }
             .accessibilityIdentifier("mealComposer.catalogResults")
-        } else if showsMealCatalogMiss {
+        } else if showsMealCatalogMiss, offeredRecipe == nil {
             FernletNotice(CatalogMissCopy.title(for: description)) { FernletIcon(.search, scale: 2) }
                 .accessibilityIdentifier("mealComposer.catalogMiss")
             if let suggestion = catalogResults.visibleSuggestion(for: description) {
@@ -3682,16 +3800,29 @@ struct MealSheet: View {
     }
 
     /// The field holds a meal described in words ("2 eggs and toast", ``MealSentence``) and no row is
-    /// picked: the catalog rows hide, and Save builds the meal from the words.
+    /// picked: the catalog rows hide, and Save builds the meal from the words. A catalog row's own
+    /// name with a comma in it ("Chicken breast, roasted", as Change selection leaves it) is one
+    /// food, so its rows list again.
     private var describesMeal: Bool {
-        selectedCatalogFood == nil && MealSentence.describesMeal(description)
+        guard selectedCatalogFood == nil, selectedRecipePick == nil else { return false }
+        let catalog = store.foodCatalog
+        return MealSentence.describesMeal(description) { catalog.exactNameMatch(forNormalized: $0) != nil }
+    }
+
+    /// The saved recipe the words in the field name in full, offered as the first row ("Your recipe:
+    /// …") by the whole-text rule Save uses; nil while a row is picked or none is named. Read from
+    /// the text on each draw, not held in state: writing it from the catalog search task (#241)
+    /// left the typed catalog rows unshown, so typing listed none at all.
+    private var offeredRecipe: SavedRecipeMatch.Pick? {
+        guard selectedCatalogFood == nil, selectedRecipePick == nil else { return nil }
+        return store.namedRecipePick(for: trimmedDescription)
     }
 
     /// Save's word: "Build my meal" when Save will put a described meal together (not when by-hand
     /// macros are the meal), "Matching" while it does, else "Save".
     private var saveLabel: LocalizedStringKey {
         if isResolvingMeal { return "Matching" }
-        return describesMeal && handEnteredMacros == nil ? "Build my meal" : "Save"
+        return describesMeal && offeredRecipe == nil && handEnteredMacros == nil ? "Build my meal" : "Save"
     }
 
     private var visibleMealCatalogMatches: [FoodItem] {
@@ -3702,14 +3833,25 @@ struct MealSheet: View {
         description.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The catalog row picked, while the field still reads its name; an edit sets it aside.
+    private var selectedCatalogFood: FoodItem? {
+        catalogPick?.current(for: description)
+    }
+
+    /// The "Your recipe" row picked, while the field still reads the words it was picked for.
+    private var selectedRecipePick: SavedRecipeMatch.Pick? {
+        recipePick?.current(for: description)
+    }
+
     private func selectCatalogFood(_ foodItem: FoodItem) {
         description = foodItem.name
-        selectedCatalogFood = foodItem
+        catalogPick = MealFieldPick(text: foodItem.name, value: foodItem)
         catalogResults.clear()
     }
 
     private func changeCatalogSelection() {
-        selectedCatalogFood = nil
+        catalogPick = nil
+        recipePick = nil
         catalogResults.clear()
         catalogSearchRestart.toggle()
     }
@@ -3717,8 +3859,10 @@ struct MealSheet: View {
     private func refreshMealCatalogMatches() async {
         let query = trimmedDescription
         // A described meal searches nothing here: its rows are hidden, and Save resolves each food.
-        guard selectedCatalogFood == nil, !query.isEmpty, !describesMeal else {
-            catalogResults.clear()
+        // Nothing is written on the way out: rows bound to older words are already unshown (they
+        // answer only their own query), and a write here, as from an `onChange` of the text, can
+        // make SwiftUI drop the next keystroke's search (see ``MealFieldPick``).
+        guard selectedCatalogFood == nil, selectedRecipePick == nil, !query.isEmpty, !describesMeal else {
             return
         }
         // A meal keeps the standard order (F5 is the recipe surfaces' ranking only).
@@ -3868,6 +4012,10 @@ struct MealSheet: View {
             logSelectedCatalogFood(selectedCatalogFood)
             return
         }
+        if let selectedRecipePick {
+            resolveTypedMeal(description, type: filingMealType, picked: selectedRecipePick)
+            return
+        }
         let mealDescription = description
         let selectedMealType = filingMealType
         if FoodProductWebSearch.shouldSearch(for: mealDescription, foodItems: store.foodItems) {
@@ -3932,7 +4080,9 @@ struct MealSheet: View {
     /// pauses at the pre-log review sheet, otherwise it commits and dismisses. Shared by the Save
     /// button and the web-import "log what you typed instead" escape hatch, so the web path is never a
     /// one-way street.
-    private func resolveTypedMeal(_ mealDescription: String, type: MealType?) {
+    /// `picked` is a "Your recipe" row the user chose: that recipe is the resolution, reviewed or
+    /// committed like any other, and the typed words resolve only if it cannot be built.
+    private func resolveTypedMeal(_ mealDescription: String, type: MealType?, picked: SavedRecipeMatch.Pick? = nil) {
         // At most one resolve in flight, enforced HERE rather than only by the Save button's disabled
         // state: the web-import "log what you typed instead" escape calls this after popping the path,
         // and a second tap during that pop would otherwise start a second resolve and commit twice.
@@ -3943,7 +4093,12 @@ struct MealSheet: View {
         #endif
         isResolvingMeal = true
         Task {
-            let resolution = await store.resolveMeals(from: mealDescription, type: type, date: dateKey)
+            let resolution: MealResolution
+            if let picked, let built = store.recipeResolution(for: picked, type: type) {
+                resolution = built
+            } else {
+                resolution = await store.resolveMeals(from: mealDescription, type: type, date: dateKey)
+            }
             isResolvingMeal = false
             // The sheet was discarded while this resolve was still running: the user cancelled, so
             // nothing here commits.
@@ -5683,6 +5838,9 @@ struct MealReviewSheet: View {
     /// The saved recipes taken although another fit the typed words equally well
     /// (`MealResolution.tiedRecipeNames`), named on screen so the pick is not silent.
     private let tiedRecipeNames: [String]
+    /// Saved-recipe lines Fernlet could not weigh, left out of the meal
+    /// (`MealResolution.unweighedRecipeLines`), named so the recipe is not silently short.
+    private let unweighedRecipeLines: [String]
     @State private var meals: [EditableReviewMeal]
     /// One-shot guard so a fast double-tap on "Log meal" can't fire onConfirm twice — which would
     /// append the same meal id twice and double its macros.
@@ -5704,6 +5862,7 @@ struct MealReviewSheet: View {
         self.confidence = resolution.confidence
         self.unmatchedItems = resolution.unmatchedItems
         self.tiedRecipeNames = resolution.tiedRecipeNames
+        self.unweighedRecipeLines = resolution.unweighedRecipeLines
         self.onConfirm = onConfirm
         self.onDiscard = onDiscard
         _meals = State(initialValue: resolution.meals.map(EditableReviewMeal.init(base:)))
@@ -5727,6 +5886,7 @@ struct MealReviewSheet: View {
                     noteLine
                     unmatchedItemsCard
                     tiedRecipesCard
+                    unweighedLinesCard
                     ForEach($meals) { $meal in
                         reviewedMealFields($meal)
                     }
@@ -5940,6 +6100,30 @@ struct MealReviewSheet: View {
             .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
             .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
             .accessibilityIdentifier("mealReview.tiedRecipes")
+        }
+    }
+
+    /// Names the lines of a saved recipe Fernlet could not weigh (F15 re-run, 2026-11-30): they are
+    /// not in the meal below, so the person can fix the recipe or set the numbers here. In the same
+    /// warning card as "Couldn't find".
+    @ViewBuilder private var unweighedLinesCard: some View {
+        if !unweighedRecipeLines.isEmpty {
+            let shape = RoundedRectangle(cornerRadius: 10)
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("Couldn't weigh")
+                ForEach(unweighedRecipeLines, id: \.self) { line in
+                    FernletTag(text: Text(verbatim: line), fill: Self.estimateGold)
+                }
+                Text("Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging.")
+                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
+                    .foregroundStyle(look?.text ?? Color.slate)
+                    .fernletWrappingText()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
+            .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
+            .accessibilityIdentifier("mealReview.unweighedLines")
         }
     }
 
@@ -6879,20 +7063,52 @@ private struct MacroInputRow: View {
 /// chooser with the recipe already saved. The push state for the WHOLE branch — chooser and editor
 /// alike — belongs to ``RecipeBookSheet`` instead, so finishing is one assignment there and both
 /// levels come off together.
-private struct RecipeCreationOptionsView: View {
-    var store: FernletStore
+///
+/// **Equatable, and the book applies `.equatable()`.** A page pushed by `navigationDestination(isPresented:)`
+/// or `(item:)` is rebuilt from its destination closure on every update of the stack, and this page's
+/// closures are new each time (the book writes them inline), so SwiftUI saw a new page and ran its body
+/// again. The body's own `navigationDestination(item:)` then sent the stack a new request, which updated
+/// the stack and rebuilt this page: a loop at 100 % CPU in which Create, Import recipe and Manual entry
+/// never pushed (found 2026-11-30). Equality therefore ignores the closures, which keep their meaning for
+/// the life of the branch (the book's own state and its host's toast route), and compares the store. For
+/// the same reason the manual editor's reporter is composed once, here, rather than inside the destination.
+private struct RecipeCreationOptionsView: View, Equatable {
+    let store: FernletStore
     /// Reports a finished creation to the recipe book, which collapses the branch and shows the
     /// confirmation line. Both branches hand their saved name straight to it.
-    var onCreated: (String) -> Void = { _ in }
+    let onCreated: (String) -> Void
     /// The recipe book's toast route, for meals logged inside the branch: the import screen's
-    /// matched-recipe detail, and the manual editor's "Log & save".
-    var onMealsLogged: MealLogReporter = .none
-    /// Told when "Log & save" logged the recipe it created. Runs before `onCreated`, so the book
-    /// knows the meal toast will speak for that save.
-    var onCreatedRecipeLogged: () -> Void = {}
+    /// matched-recipe detail.
+    let onMealsLogged: MealLogReporter
+    /// The manual editor's toast route: ``onMealsLogged``, then the book told that "Log & save" logged
+    /// the recipe it created (before `onCreated`, so the book knows the meal toast will speak for that
+    /// save). Composed once, so every rebuild of the pushed editor gets this same value.
+    let manualEntryMealsLogged: MealLogReporter
     /// The user's term of address (the app root sets it from the body profile), which Manual
     /// entry's "yourself" agrees with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
+
+    /// - Parameters:
+    ///   - store: The app store the editors save into.
+    ///   - onCreated: Told the saved recipe's name; the book collapses the branch.
+    ///   - onMealsLogged: The book's toast route for meals logged inside the branch.
+    ///   - onCreatedRecipeLogged: Told when "Log & save" logged the recipe it created.
+    init(
+        store: FernletStore,
+        onCreated: @escaping (String) -> Void,
+        onMealsLogged: MealLogReporter,
+        onCreatedRecipeLogged: @escaping () -> Void
+    ) {
+        self.store = store
+        self.onCreated = onCreated
+        self.onMealsLogged = onMealsLogged
+        self.manualEntryMealsLogged = onMealsLogged.then(onCreatedRecipeLogged)
+    }
+
+    /// The same page when it saves into the same store; the closures are ignored (see the type's note).
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.store === rhs.store
+    }
 
     /// The editor this chooser can push: the import screen or the manual editor.
     private enum CreationStep: Hashable { case importing, manual }
@@ -6950,7 +7166,7 @@ private struct RecipeCreationOptionsView: View {
                     store: store,
                     isEmbeddedInNavigationStack: true,
                     onSaved: onCreated,
-                    onMealsLogged: onMealsLogged.then(onCreatedRecipeLogged)
+                    onMealsLogged: manualEntryMealsLogged
                 )
             }
         }
@@ -7238,6 +7454,9 @@ struct RecipeBookSheet: View {
                 onMealsLogged: loggedInBook,
                 onCreatedRecipeLogged: { createdRecipeWasLogged = true }
             )
+            // The stack rebuilds this page on each of its updates, with new closures; without the
+            // store comparison its body ran again every time and never let the push finish.
+            .equatable()
         }
         .task(id: createdNotice) {
             guard createdNotice != nil else { return }

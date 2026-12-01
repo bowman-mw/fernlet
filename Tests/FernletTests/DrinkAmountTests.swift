@@ -45,6 +45,22 @@ struct DrinkAmountTests {
                 "two cans and neither the 12 fl oz one: not decided here")
     }
 
+    /// One bottle is the bottle a source states, at its weight per one: half a wine bottle makes a
+    /// whole one 750 g, and of several sizes only the 12 fl oz one is "a bottle".
+    @Test func theReaderWeighsABottleByWhatTheSourceStates() {
+        #expect(FoodPortionReader.bottleGrams(in: Self.winePortions) == 750, "USDA states half a bottle, 375 g")
+        #expect(FoodPortionReader.bottleGrams(in: Self.beerPortions) == 360, "the 12 fl oz one of three sizes")
+        #expect(FoodPortionReader.bottleGrams(in: [Self.portion("bottle", 355), Self.portion("fl oz", 30.6)]) == 355)
+        #expect(FoodPortionReader.bottleGrams(in: [Self.portion("bottle/can (11 fl oz)", 330), Self.portion("glass", 135)]) == 330)
+        #expect(FoodPortionReader.bottleGrams(in: [Self.portion("bottle (341ml)", 342.5), Self.portion("can (355 ml)", 356.6)]) == 342.5)
+        #expect(FoodPortionReader.bottleGrams(in: Self.spiritPortions) == nil, "no bottle stated, none invented")
+        #expect(FoodPortionReader.bottleGrams(in: [Self.portion("can", 356), Self.portion("fl oz", 29.7)]) == nil)
+        #expect(FoodPortionReader.bottleGrams(in: [Self.portion("can or bottle (16 fl oz)", 480), Self.portion("bottle (40 fl oz)", 1200)]) == nil,
+                "two sizes and neither the 12 fl oz one: not decided here")
+        #expect(FoodPortionReader.bottleGrams(in: [FoodPortion(amount: 0, unit: "bottle", gramWeight: 375)]) == nil)
+        #expect(FoodPortionReader.bottleGrams(in: []) == nil)
+    }
+
     /// One drink is "1 each" of a food that carries alcohol, weighed by calories alone when guessed;
     /// the recipe editor's tap default does not move, and a food without alcohol has no such reading.
     @Test func oneDrinkIsOneEachOfAnAlcoholicDrink() throws {

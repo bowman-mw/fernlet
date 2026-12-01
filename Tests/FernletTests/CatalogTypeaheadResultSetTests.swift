@@ -87,6 +87,33 @@ struct CatalogTypeaheadResultSetTests {
         #expect(saved.macros == input.macros)
     }
 
+    /// Log meal after a pick: editing the field sets the picked row aside and lets the rows for the new
+    /// words show, read from the text alone, with no write to clear the pick or the old rows (writing
+    /// them from `onChange` dropped the last keystroke's search on the simulator).
+    @Test func aPickedMealRowStepsAsideForNewWordsWithNoWrite() {
+        let apple = Self.apple
+        var results = settledAppleResults(apple)
+        let pick = MealFieldPick(text: apple.name, value: apple)
+        #expect(pick.current(for: apple.name)?.id == apple.id)
+
+        // Select all, delete, retype: nothing clears the pick or the rows, and neither shows.
+        #expect(pick.current(for: "").map(\.id) == nil)
+        #expect(pick.current(for: "pear").map(\.id) == nil)
+        #expect(results.visibleMatches(for: "pear").isEmpty)
+        #expect(!results.isSettled(for: "pear"))
+
+        // The search for the new words binds and shows; the pick stays aside.
+        let pear = FoodItem(
+            name: "Pear, raw", brandSource: nil, servingSize: 1, servingUnit: RecipeUnit.serving.rawValue,
+            macros: Macros(protein: 1, carbs: 27, fat: 0), micronutrients: Micronutrients(), category: "fruit",
+            source: .usda, lastVerified: nil, tags: ["pear"]
+        )
+        results.bind([pear], to: "pear")
+        #expect(results.visibleMatches(for: "pear").map(\.id) == [pear.id])
+        #expect(pick.current(for: "pear").map(\.id) == nil)
+        #expect(pick.current(for: "Apple, raw ").map(\.id) == nil, "only the exact text it was picked for")
+    }
+
     private func settledAppleResults(_ apple: FoodItem) -> CatalogTypeaheadResultSet {
         var results = CatalogTypeaheadResultSet()
         results.bind([apple], to: "  APPLE ")

@@ -212,7 +212,7 @@ struct NoTrackingBoundaryTests {
         PermittedDestination(
             host: "html.duckduckgo.com",
             reason: """
-            One of the three hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
+            One of the four hosts the app itself chooses to contact. DuckDuckGo's no-JS HTML search \
             endpoint, behind the web-nutrition-lookup opt-in: it receives the typed product query and \
             nothing else — no account, no identifier, no health data (Fernlet/FoodProductWebImporter.swift).
             """
@@ -246,6 +246,23 @@ struct NoTrackingBoundaryTests {
             request carries. Fetched through EphemeralWebSession with redirects refused, a 1 MB cap and a 15 s \
             deadline (Fernlet/World/Map/LiveAircraft/LiveAircraftClient.swift). Nothing it returns is saved. \
             Data is ODbL; the map carries "© adsb.lol contributors" while the switch is on.
+            """
+        ),
+        PermittedDestination(
+            host: "www.instagram.com",
+            reason: """
+            The fourth host the app itself chooses to contact (owner picks 2026-11-30, Instagram / TikTok post \
+            reading). Fernlet builds exactly one address on it: a shared Instagram photo post's embed page, \
+            `/p/<code>/embed/captioned/`, asked for only when the person shared that post into Fernlet and its \
+            caption held no recipe, to learn the post's slide pictures. It receives the post's code (from the \
+            link the person shared), Accept, Accept-Language: en and the iPhone Safari client name the product \
+            importer sends (the owner's explicit call) — no cookie, no referrer, no account, no identifier, no \
+            share parameter; plus the IP address and TLS metadata any HTTPS request carries. At most 40 posts a \
+            day, an hour's rest after any refusal, never a retry, never the comments, never the video. Fetched \
+            through EphemeralWebSession, redirects followed only within the site and never to a login page, a \
+            3 MB cap and a 30 s deadline (Fernlet/RecipePostClient.swift). Instagram's terms (4.2) forbid \
+            automated reading; the owner accepted that on 2026-11-30 (Docs/No-Tracking-Wall.md §6). The shared \
+            post's own address, on Instagram or TikTok, is the person's and is not a row here (§4b).
             """
         ),
         PermittedDestination(
@@ -320,7 +337,7 @@ struct NoTrackingBoundaryTests {
         )
     ]
 
-    /// The four files in shipping code that may PERFORM an outbound fetch.
+    /// The five files in shipping code that may PERFORM an outbound fetch.
     ///
     /// This closes the gap the host allowlist cannot: a host assembled at runtime from string pieces
     /// (`"api." + "tracker.io"`) has no `https://` literal to find. Pinning WHERE an HTTP client may
@@ -329,12 +346,17 @@ struct NoTrackingBoundaryTests {
     /// the two web importers are SSRF-guarded and consent-gated, the Open Food Facts client
     /// talks to exactly one fixed host with every redirect refused, behind the same consent, and the
     /// live-planes client talks to exactly one fixed host with every redirect refused, behind its own
-    /// off-by-default switch, sending only a 0.5° grid cell.
+    /// off-by-default switch, sending only a 0.5° grid cell. The Instagram / TikTok post client (owner
+    /// picks 2026-11-30) asks only for a post the person shared into Fernlet, at that post's own address
+    /// with its share parameters cut, and builds one address itself, the Instagram embed page's; it
+    /// follows a redirect only within the site and never to a login page, and it is paced (40 posts a
+    /// day per site, an hour's rest after a refusal, no retry).
     private static let pinnedWebImporterFiles: Set<String> = [
         "FoodProductWebImporter.swift",  // product-page lookup (opt-in web nutrition lookup)
         "RecipeWebImporter.swift",       // recipe import from a URL the user pasted/shared
         "OpenFoodFactsClient.swift",     // barcode lookup on Open Food Facts (same opt-in, one tap each)
-        "LiveAircraftClient.swift"       // live planes on Home's map (its own off-by-default switch, 2026-11-19)
+        "LiveAircraftClient.swift",      // live planes on Home's map (its own off-by-default switch, 2026-11-19)
+        "RecipePostClient.swift"         // a shared Instagram / TikTok post, on the person's own share (2026-11-30)
     ]
 
     /// The hosts each HTTP-client file may hardcode — an exact set PER FILE, so a destination
@@ -346,6 +368,7 @@ struct NoTrackingBoundaryTests {
         "RecipeWebImporter.swift": [],
         "OpenFoodFactsClient.swift": ["world.openfoodfacts.org"],
         "LiveAircraftClient.swift": ["api.adsb.lol"],
+        "RecipePostClient.swift": ["www.instagram.com"],
         "EphemeralWebSession.swift": []
     ]
 
@@ -636,10 +659,11 @@ struct NoTrackingBoundaryTests {
     }
 
     /// A raw HTTP client may exist only in the pinned fetchers (the two web importers, the Open
-    /// Food Facts client and the live-planes client) and the session factory they share, and each of
-    /// those files may hardcode exactly its own hosts: the DuckDuckGo search endpoint and its redirect
-    /// base in the product importer, `world.openfoodfacts.org` in the Open Food Facts client,
-    /// `api.adsb.lol` in the live-planes client, and none in the others.
+    /// Food Facts client, the live-planes client and the Instagram / TikTok post client) and the
+    /// session factory they share, and each of those files may hardcode exactly its own hosts: the
+    /// DuckDuckGo search endpoint and its redirect base in the product importer,
+    /// `world.openfoodfacts.org` in the Open Food Facts client, `api.adsb.lol` in the live-planes
+    /// client, `www.instagram.com` (the embed page) in the post client, and none in the others.
     ///
     /// The host allowlist alone can be evaded by assembling a hostname at runtime; this cannot. A new
     /// `URLSession` anywhere else in shipping code — a "telemetry uploader", a "config fetcher" — fails

@@ -691,6 +691,10 @@ struct ContentView: View {
         // for MilestonesView, and purges the sealed rows + count on "Reset everything".
         store.worriesLetGoProvider = { worryBoxService.lifetimeLetGoCount }
         store.worryBoxResetHook = { worryBoxService.releaseAll() }
+        // The decoy's worry half (state-map gap 2): the box follows the flag from here on, and is
+        // told the flag's value now, which the launch mirror above set before this hook existed.
+        store.worryBoxDecoyHook = { worryBoxService.setDecoy($0) }
+        worryBoxService.setDecoy(store.duressSessionActive)
         attachDeleteAllHooks()
         #if DEBUG
         // UX appearance tests: populate the diary so every tab renders real cards.

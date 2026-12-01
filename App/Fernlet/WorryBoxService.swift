@@ -55,16 +55,30 @@ final class WorryBoxService {
     }
 
     /// Decrypted worries, newest first. Empty while locked (the Private hub's lock gate
-    /// blocks the list UI anyway; this keeps plaintext out of memory too).
-    private(set) var worries: [WorryNarrative] = []
+    /// blocks the list UI anyway; this keeps plaintext out of memory too). During a duress decoy,
+    /// the decoy's own worries instead (``setDecoy(_:)``).
+    var worries: [WorryNarrative] { decoy?.worries ?? sealedWorries }
+
+    /// The worries opened from the sealed store — what ``worries`` shows outside a decoy.
+    private var sealedWorries: [WorryNarrative] = []
+
+    /// The duress decoy's worry box, or nil outside one: worries written during the decoy and the
+    /// count they make, in memory only, dropped when it ends (owner's pick 2026-11-30). Before
+    /// this, a decoy worry was sealed into the REAL box and grew the real lifetime count.
+    private var decoy: DecoyWorries?
 
     /// Lifetime count of worries let go — the number MilestonesView shows ("you've let N worries go").
     /// DEVICE-LOCAL by design: kept in `UserDefaults`, never in the synced milestone ledger, because
     /// even the metadata "a worry was let go on day X" would contradict the Worry Box's promise that
     /// worries "never sync anywhere". No coins are awarded for it (a device-local coin award would
     /// desync the wallet across devices). Monotonic — only `releaseAll` (a full data reset) zeroes it.
-    private(set) var lifetimeLetGoCount: Int {
-        didSet { defaults.set(lifetimeLetGoCount, forKey: Self.letGoCountKey) }
+    ///
+    /// During a duress decoy, the decoy's own count instead, which starts at zero.
+    var lifetimeLetGoCount: Int { decoy?.letGoCount ?? storedLetGoCount }
+
+    /// The persisted count behind ``lifetimeLetGoCount``.
+    private var storedLetGoCount: Int {
+        didSet { defaults.set(storedLetGoCount, forKey: Self.letGoCountKey) }
     }
     private static let letGoCountKey = "worryBox.lifetimeLetGoCount"
 
@@ -83,7 +97,7 @@ final class WorryBoxService {
     init(repository: (any WorryStoring)? = nil, defaults: UserDefaults = .standard) {
         self.repository = repository ?? WorryNarrativeRepository()
         self.defaults = defaults
-        self.lifetimeLetGoCount = defaults.integer(forKey: Self.letGoCountKey)
+        self.storedLetGoCount = defaults.integer(forKey: Self.letGoCountKey)
     }
 
     // MARK: - Lock lifecycle (driven by ContentView's lock-state observers)
@@ -119,7 +133,7 @@ final class WorryBoxService {
     func deactivate() {
         mode = .inactive
         userContentKey = nil
-        worries.removeAll(keepingCapacity: false)
+        sealedWorries.removeAll(keepingCapacity: false)
     }
 
     /// Re-seals the worries written under the device fallback key so they open under the user key.
@@ -156,10 +170,17 @@ final class WorryBoxService {
         let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxCharacters))
         guard !trimmed.isEmpty else { return }
         let worry = WorryNarrative(text: trimmed)
+        // The decoy persists nothing: its worry joins the decoy's own list and count, and neither
+        // the sealed store nor the real count is touched.
+        if var decoy {
+            decoy.add(worry)
+            self.decoy = decoy
+            return
+        }
         let readKey = activeKey
         try repository.insert(worry, contentKey: readKey ?? deviceWorryKey)
         if readKey != nil {
-            worries.insert(worry, at: 0)
+            sealedWorries.insert(worry, at: 0)
         }
         if userContentKey == nil {
             deviceKeyMigrationPending = true
@@ -167,7 +188,7 @@ final class WorryBoxService {
         // Writing a worry down and setting it aside IS the "letting go" gesture (First Aid's "Let it
         // go" button routes here), so this is where the lifetime count grows — once per worry, keyed
         // to the write, so a later hub "Release" of the same worry doesn't double-count it.
-        lifetimeLetGoCount += 1
+        storedLetGoCount += 1
     }
 
     /// Releases (deletes) a kept worry, reporting whether the sealed row actually went away.
@@ -177,13 +198,18 @@ final class WorryBoxService {
     /// the caller can settle its release animation back instead of showing a letting-go that did not
     /// happen. Does NOT change the lifetime count (that grew at `addWorry`).
     func release(_ id: UUID) -> Bool {
+        // A decoy releases only its own worries; a real row is out of its reach.
+        if decoy != nil {
+            decoy?.worries.removeAll { $0.id == id }
+            return true
+        }
         do {
             try repository.delete(id: id)
         } catch {
             FernletAuditLog.log("worryBox.release.failed", context: ["id": id.uuidString])
             return false
         }
-        worries.removeAll { $0.id == id }
+        sealedWorries.removeAll { $0.id == id }
         return true
     }
 
@@ -201,24 +227,35 @@ final class WorryBoxService {
         } catch {
             deleted = false
         }
-        worries = []
-        lifetimeLetGoCount = 0
+        sealedWorries = []
+        storedLetGoCount = 0
+        if decoy != nil { decoy = DecoyWorries() }
         return deleted
+    }
+
+    /// Follows the duress decoy (`FernletStore.duressSessionActive`): entering or leaving it starts
+    /// an empty decoy box or drops the one in use, so neither side ever sees the other's worries.
+    /// The sealed list and the stored count are left exactly as they were.
+    ///
+    /// - Parameter on: Whether a decoy is now open.
+    func setDecoy(_ on: Bool) {
+        guard on != (decoy != nil) else { return }
+        decoy = on ? DecoyWorries() : nil
     }
 
     /// Re-reads the sealed store with the currently active key (empty while locked/inactive).
     func reload() {
         guard let key = activeKey else {
-            worries.removeAll(keepingCapacity: false)
+            sealedWorries.removeAll(keepingCapacity: false)
             return
         }
         do {
-            worries = try repository.worries(contentKey: key)
+            sealedWorries = try repository.worries(contentKey: key)
         } catch {
             // Fail closed (never a plaintext fallback), but say so: without the audit line a failed
             // decrypt is indistinguishable from an empty box.
             FernletAuditLog.log("worryBox.read.failed", context: [:])
-            worries.removeAll(keepingCapacity: false)
+            sealedWorries.removeAll(keepingCapacity: false)
         }
     }
 
@@ -240,5 +277,22 @@ final class WorryBoxService {
     /// fold — never a mint. The property is recomputed on each access, so the next attempt retries.
     private var deviceWorryKey: SymmetricKey? {
         KeychainItem.loadOrCreateSymmetricKey(for: .deviceWorryKey, service: KeychainItem.journalService)
+    }
+}
+
+/// The duress decoy's worry box: worries written during one decoy, newest first, and the count
+/// they make. In memory only (``WorryBoxService/setDecoy(_:)``).
+struct DecoyWorries: Equatable {
+    /// The most worries one decoy keeps (R2/R3).
+    static let maxWorries = 200
+
+    var worries: [WorryNarrative] = []
+    var letGoCount = 0
+
+    /// Adds `worry` at the front and counts it, as a real "let it go" does; refused past ``maxWorries``.
+    mutating func add(_ worry: WorryNarrative) {
+        guard worries.count < Self.maxWorries else { return }
+        worries.insert(worry, at: 0)
+        letGoCount += 1
     }
 }

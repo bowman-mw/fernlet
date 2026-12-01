@@ -142,12 +142,17 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// is one item (``servingIsAnItem(_:)``) — never USDA's 100 g reference amount (fix round 1,
         /// u3-L-U3-4: "1 bay leaf" counted 100 g of the spice, 404 kcal, and "6 strawberries" 600 g).
         case bareCount
+        /// A bottle ("1 bottle red wine", "2 bottles of beer"): weighed only by the bottle the bound
+        /// row itself states (`FoodPortionReader.bottleGrams(in:)`), and left out on a row that
+        /// states none. No `RecipeUnit` is tried: a bottle is not one.
+        case bottle
     }
 
     /// The leading amount.
     let quantity: Double
     /// The `RecipeUnit` token the unit binds: its own for a stated unit, "each" for a count word,
-    /// "serving" for a bare count.
+    /// "serving" for a bare count. A bottle's is ``RecipeWebImporter/bottleUnit``, which is no
+    /// `RecipeUnit`.
     let unit: String
     /// The cleaned food name the catalog is searched for.
     let name: String
@@ -162,6 +167,7 @@ nonisolated struct ParsedIngredientLine: Equatable {
         case .countWord: [RecipeUnit.each.rawValue]
         case .bareCount: Self.servingIsAnItem(row)
             ? [RecipeUnit.each.rawValue, RecipeUnit.serving.rawValue] : [RecipeUnit.each.rawValue]
+        case .bottle: []
         }
     }
 
@@ -196,8 +202,17 @@ public enum RecipeWebImportError: LocalizedError {
     /// empty.
     case noRecipeFound
     /// The device cannot run on-device extraction — a PERSISTENT incapability, unlike
-    /// ``aiBudgetExhausted``.
+    /// ``aiBudgetExhausted``: this iPhone cannot run Apple Intelligence, or the reason is one this
+    /// build does not name. The three cases below are the incapabilities the person can do something
+    /// about, each with its own sentence (state-machine map 2026-11-30, `ai-route-decision#0`: every
+    /// one of them used to say the DEVICE could not do it).
     case modelUnavailable
+    /// The iPhone can run Apple Intelligence, but it is turned off in iOS Settings.
+    case appleIntelligenceOff
+    /// Apple Intelligence is on, but its model is still downloading or otherwise getting ready.
+    case modelNotReady
+    /// The model is ready, but it does not support the language Fernlet is running in.
+    case languageNotSupported
     /// The model's extraction lacked a name or any ingredients.
     case incompleteRecipe
     /// The device is capable of on-device extraction, but today's AI budget is spent
@@ -205,6 +220,30 @@ public enum RecipeWebImportError: LocalizedError {
     /// `.modelUnavailable` (a persistent device incapability) so a deferred queue can retry tomorrow
     /// instead of burning a finite retry attempt on a state that isn't the page's fault.
     case aiBudgetExhausted
+
+    /// The error for a gate fallback. A transient daily-budget fallback (clears at midnight) stays
+    /// distinct from every persistent one: the caller (share-extension queue) uses that split to
+    /// decide whether to retry tomorrow or spend an attempt. A device-incapable fallback names the
+    /// reason the person can act on (Apple Intelligence off, still getting ready, the app's language)
+    /// and blames the device only when it really cannot run the model. The person's own AI switch
+    /// being off reads like the `aiEnabled: false` path: no recipe could be read from the page.
+    /// Pure, so the mapping is pinned without a model or a fetch.
+    public nonisolated static func forFallback(
+        _ reason: AIDeterministicReason, availability: OnDeviceModelAvailability
+    ) -> RecipeWebImportError {
+        switch reason {
+        case .resting, .sleepy: .aiBudgetExhausted
+        case .aiOff: .noRecipeFound
+        case .allRungsExhausted, .contentRefusal: .modelUnavailable
+        case .deviceIncapable:
+            switch availability {
+            case .appleIntelligenceNotEnabled: .appleIntelligenceOff
+            case .modelNotReady: .modelNotReady
+            case .languageNotSupported: .languageNotSupported
+            case .available, .deviceNotEligible, .unavailable: .modelUnavailable
+            }
+        }
+    }
 
     /// Package source, so every lookup passes `bundle: .module`: without it the resolution goes to
     /// `Bundle.main`, finds nothing, and silently renders the English `defaultValue` forever.
@@ -234,7 +273,22 @@ public enum RecipeWebImportError: LocalizedError {
             String(localized: "recipeImport.error.modelUnavailable",
                    defaultValue: "On-device recipe extraction is not available on this device.",
                    bundle: .module,
-                   comment: "Shown when this device cannot run on-device extraction at all — a permanent limit, not today's budget.")
+                   comment: "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.")
+        case .appleIntelligenceOff:
+            String(localized: "recipeImport.error.appleIntelligenceOff",
+                   defaultValue: "Turn on Apple Intelligence in Settings, then try this link again.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but it is turned off in iOS Settings. Settings is the iOS Settings app.")
+        case .modelNotReady:
+            String(localized: "recipeImport.error.modelNotReady",
+                   defaultValue: "Apple Intelligence is still getting ready on this iPhone. Try this link again in a little while.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and Apple Intelligence is on but its model is still downloading.")
+        case .languageNotSupported:
+            String(localized: "recipeImport.error.languageNotSupported",
+                   defaultValue: "Apple Intelligence can't read recipes in this language yet.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page needs on-device AI to read and Apple Intelligence does not support the language Fernlet is running in.")
         case .incompleteRecipe:
             String(localized: "recipeImport.error.incompleteRecipe",
                    defaultValue: "The extracted recipe was missing a name or ingredients.",
@@ -265,8 +319,9 @@ public enum RecipeWebImportError: LocalizedError {
 /// 4. AI fallback — only when no JSON-LD recipe was found AND `aiEnabled` is true: body text is
 ///    cleaned and truncated to 12k characters, dispatch routes through `FernletAIGate` (via
 ///    `resolveRoute`, so a transient budget fallback surfaces as
-///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as
-///    ``RecipeWebImportError/modelUnavailable``), and every model call is recorded in `AIAuditLog`.
+///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as the
+///    reason the person can act on, through ``RecipeWebImportError/forFallback(_:availability:)``),
+///    and every model call is recorded in `AIAuditLog`.
 ///
 /// Only the page host and the cleaned-text character count reach the audit payload
 /// (`RecipeExtractionPayload`) — never page content. Callers: the paste-a-URL import flow
@@ -291,8 +346,9 @@ public enum RecipeWebImporter {
     /// - Parameter aiEnabled: When false, the FoundationModels fallback is skipped so that
     ///   users who have disabled AI are not silently opted in via recipe import.
     /// - Parameter gate: routes the on-device model dispatch (`standard` tier). The gate caps by device
-    ///   capability, applies the sleepy/resting budget, and charges one call; a persistent fallback
-    ///   surfaces as `.modelUnavailable`, a transient budget fallback as `.aiBudgetExhausted`.
+    ///   capability, applies the sleepy/resting budget, and charges one call; a transient budget
+    ///   fallback surfaces as `.aiBudgetExhausted`, a persistent one as its reason
+    ///   (``RecipeWebImportError/forFallback(_:availability:)``).
     /// - Parameter userInvoked: `true` for a foreground tap (the user pasted a recipe URL and is
     ///   waiting); `false` for the ambient share-extension queue drain. Ambient work falls back in the
     ///   `.sleepy` band (a user tap still runs), so the drain leaves the record queued for tomorrow
@@ -339,6 +395,10 @@ public enum RecipeWebImporter {
     /// importer's: an honest `Fernlet/1.0` User-Agent (not a Safari spoof), a `mimeType`-prefix content
     /// check (not a header-substring one), and truncation rather than failure at the size cap.
     static func fetchHTML(from url: URL) async throws -> String {
+        // Instagram and TikTok are asked only by the post client, under its pacing, link cleaning and
+        // client name (Docs/No-Tracking-Wall.md §4b, 2026-11-30). A link to either that reaches this
+        // fetch (pasted into Import recipe) is not asked for.
+        guard RecipePostSite.site(forHost: url.host()) == nil else { throw RecipeWebImportError.fetchFailed }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
         request.setValue("Fernlet/1.0", forHTTPHeaderField: "User-Agent")
@@ -468,6 +528,16 @@ public enum RecipeWebImporter {
         /// Creates a stateless validator. One per task; it holds nothing between hops.
         public override init() { super.init() }
 
+        /// Whether a redirect to `url` is followed: public https, and not onto Instagram or TikTok.
+        ///
+        /// Those two sites are asked only by the post client, under its own pacing, link cleaning and
+        /// client name (Docs/No-Tracking-Wall.md §4b, 2026-11-30), never as the tail of some other
+        /// page's redirect.
+        public static func follows(_ url: URL?) -> Bool {
+            guard let url, RecipeWebImporter.isSafePublicHTTPSURL(url) else { return false }
+            return RecipePostSite.site(forHost: url.host()) == nil
+        }
+
         public func urlSession(
             _ session: URLSession,
             task: URLSessionTask,
@@ -475,11 +545,8 @@ public enum RecipeWebImporter {
             newRequest request: URLRequest,
             completionHandler: @escaping (URLRequest?) -> Void
         ) {
-            if let url = request.url, RecipeWebImporter.isSafePublicHTTPSURL(url) {
-                completionHandler(request)
-            } else {
-                completionHandler(nil)   // refuse the redirect; the 3xx becomes the final response
-            }
+            // A refused redirect leaves the 3xx as the final response.
+            completionHandler(Self.follows(request.url) ? request : nil)
         }
     }
 
@@ -758,15 +825,7 @@ public enum RecipeWebImporter {
             case .destination(let resolved):
                 destination = resolved
             case .deterministicFallback(let reason):
-                // A transient daily-budget fallback (clears at midnight) is distinct from a persistent
-                // device incapability: the caller (share-extension queue) uses this to decide whether
-                // to retry tomorrow vs. give up.
-                switch reason {
-                case .resting, .sleepy:
-                    throw RecipeWebImportError.aiBudgetExhausted
-                default:
-                    throw RecipeWebImportError.modelUnavailable
-                }
+                throw RecipeWebImportError.forFallback(reason, availability: gate.onDeviceAvailability)
             }
 
             let payload = RecipeExtractionPayload(
@@ -1131,6 +1190,13 @@ public enum RecipeWebImporter {
         guard let match = catalog.results(for: line.name, limit: 1, context: .machineGenerated).first else {
             return nil
         }
+        if line.unitReading == .bottle {
+            // The row's own bottle, in grams; a row that states none leaves the line out.
+            guard let grams = bottleGrams(of: line, on: match),
+                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
+                    .servingConversion(using: match) else { return nil }
+            return (conversion.scaledMacros(for: match), false)
+        }
         let units = line.candidateUnits(on: match)
         for unit in units {
             let ingredient = RecipeIngredient(foodItemId: match.id, quantity: line.quantity, unit: unit)
@@ -1146,6 +1212,15 @@ public enum RecipeWebImporter {
             return (conversion.scaledMacros(for: match), true)
         }
         return nil
+    }
+
+    /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when
+    /// the row states none (`FoodPortionReader.bottleGrams(in:)`) or the product is not a usable
+    /// amount.
+    nonisolated static func bottleGrams(of line: ParsedIngredientLine, on row: FoodItem) -> Double? {
+        guard line.unitReading == .bottle, let perBottle = FoodPortionReader.bottleGrams(in: row.portions) else { return nil }
+        let grams = line.quantity * perBottle
+        return grams.isFinite && grams > 0 ? grams : nil
     }
 
     // MARK: - Ingredient parsing
@@ -1166,6 +1241,7 @@ public enum RecipeWebImporter {
     nonisolated static func unitAlternatives(languages: InputLanguages = .current) -> [String] {
         let words = Set(RecipeUnit.spellings(languages: languages).keys)
             .union(countWords)
+            .union(bottleWords)
             .union(languages.packs.flatMap(\.countWords))
         return words
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
@@ -1190,6 +1266,15 @@ public enum RecipeWebImporter {
         "clove", "cloves", "extra large", "extra small", "large", "medium", "small", "whole"
     ]
 
+    /// The words that read a line's amount as bottles ("1 bottle red wine", "2 bottles beer"). FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleWords: Set<String> = ["bottle", "bottles"]
+
+    /// The unit token a bottle line carries (``ParsedIngredientLine/unit``): a word the line parser
+    /// reads back as a bottle, so a line recomposed from its parts ("1 bottle red wine") reads the
+    /// same. Not a `RecipeUnit`.
+    nonisolated static let bottleUnit = "bottle"
+
     /// Parses "2 cups all-purpose flour" → (quantity: 2.0, unit: "cup", name: "all-purpose flour").
     /// Internal (not private) only so `RecipeImportIngredientLineTests` can pin its answers; the
     /// estimator reads ``parseIngredientLine(_:)``, which also says how the unit was read.
@@ -1201,12 +1286,14 @@ public enum RecipeWebImporter {
     /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first), an optional unit from
     /// ``unitAlternatives`` that must END there (whitespace, a comma, the line's end, or a period then
     /// one of those — "2 tbsp. butter"), then the food name, cleaned. nil when there is no leading
-    /// amount, no name, or a unit word the reader matched but cannot use.
+    /// amount, no name, or a unit word the reader matched but cannot use. A bottle that states its
+    /// size is read first, as that volume (``sizedBottleLine(_:languages:)``).
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
         let s = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
         let units = unitAlternatives(languages: languages).joined(separator: "|")
+        if let sized = sizedBottleLine(s, languages: languages) { return sized }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
@@ -1227,7 +1314,54 @@ public enum RecipeWebImporter {
         guard name.count >= 3 else { return nil }
 
         guard let (unit, reading) = resolveUnit(unitStr, languages: languages) else { return nil }
+        if reading == .bottle, let first = name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
+            // "1 bottle gourd" is one gourd, not a bottle of anything.
+            return ParsedIngredientLine(
+                quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + name, unitReading: .bareCount)
+        }
         return ParsedIngredientLine(quantity: quantity, unit: unit, name: name, unitReading: reading)
+    }
+
+    /// Foods whose own name opens with "bottle": the word before one is part of the name. FROZEN
+    /// English matching inputs, compared lowercased.
+    nonisolated static let bottleNamedFoods: Set<String> = ["gourd", "gourds"]
+
+    /// The volume a bottle's size note may state, and the unit it means there: "1 (750 ml) bottle red
+    /// wine", "2 (12-ounce) bottles beer". An ounce on a bottle is a fluid ounce. FROZEN English
+    /// matching inputs, compared lowercased.
+    nonisolated static let bottleSizeUnits: [String: RecipeUnit] = [
+        "ml": .milliliter, "milliliter": .milliliter, "milliliters": .milliliter,
+        "l": .liter, "liter": .liter, "liters": .liter,
+        "oz": .fluidOunce, "ounce": .fluidOunce, "ounces": .fluidOunce, "fl oz": .fluidOunce
+    ]
+
+    /// A bottle line that states its own size, read as that volume: "1 (750 ml) bottle dry red wine"
+    /// is 750 ml of red wine and "2 bottles (12 oz) beer" 24 fl oz of beer, as a stated unit. The
+    /// line's own size is used before any bottle a catalog row states, so a half bottle is not
+    /// counted as a whole one. Nil for every other line, a bottle with no size note included. `s` is
+    /// the line with its fractions folded. R2: one anchored match over a line the caller capped.
+    nonisolated static func sizedBottleLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        let sizeUnits = bottleSizeUnits.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+            .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
+            .joined(separator: "|")
+        let note = #"\(\s*(\d+(?:\.\d+)?)\s*-?\s*("# + sizeUnits + #")\.?\s*\)"#
+        let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:"# + note + #"\s*bottles?|bottles?\s*"# + note
+            + #")(?=[\s,]|$)[\s,]*(.+)$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
+              match.numberOfRanges >= 7 else { return nil }
+        let text = { (group: Int) -> String? in
+            match.range(at: group).location == NSNotFound ? nil : Range(match.range(at: group), in: s).map { String(s[$0]) }
+        }
+        guard let count = text(1).flatMap(parseQuantity),
+              let size = (text(2) ?? text(4)).flatMap(Double.init),
+              let word = text(3) ?? text(5),
+              let unit = bottleSizeUnits[word.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")],
+              let rest = text(6) else { return nil }
+        let name = cleanFoodName(rest, languages: languages)
+        let quantity = count * size
+        guard name.count >= 3, quantity.isFinite, quantity > 0 else { return nil }
+        return ParsedIngredientLine(quantity: quantity, unit: unit.rawValue, name: name, unitReading: .stated)
     }
 
     /// `text` with each ``vulgarFractions`` character folded to ASCII — "1½" and "1 ½" both read
@@ -1279,8 +1413,8 @@ public enum RecipeWebImporter {
 
     /// The unit token a parsed unit word binds, and how it was read: a `RecipeUnit` spelling in
     /// `languages` (after collapsing inner whitespace) is stated; a count word (``countWords`` or an
-    /// active pack's) binds "each" as a count; no word at all is a bare count ("1 lemon"), tried as
-    /// "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
+    /// active pack's) binds "each" as a count; a bottle (``bottleWords``) is a bottle; no word at all
+    /// is a bare count ("1 lemon"), tried as "each" and then as one serving. nil for a word the unit pattern matched but neither list reads
     /// — such a line is left out and counted, never read as a bare count (fix round 1, u3-L-U3-3).
     nonisolated private static func resolveUnit(
         _ unitString: String, languages: InputLanguages
@@ -1292,19 +1426,23 @@ public enum RecipeWebImporter {
         if countWords.contains(word) || languages.packs.contains(where: { $0.countWords.contains(folded) }) {
             return (RecipeUnit.each.rawValue, .countWord)
         }
+        if bottleWords.contains(word) { return (bottleUnit, .bottle) }
         return nil
     }
 
     /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
-    /// after a comma, and no leading preparation word or connector — English "of", and each active
-    /// pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A wine's
-    /// leading "dry" goes too (``droppingDryBeforeWine(_:)``).
+    /// after the comma that ends the food (``foodSegment(of:)``), no note on what it is suitable for
+    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each
+    /// active pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A table
+    /// wine's leading "dry" goes too (``droppingDryBeforeWine(_:)``).
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
         var s = text
         // Strip parenthetical notes: "(optional)", "(about 2 cups)"
         s = s.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
         // Cut at comma: "chicken, boneless skinless" → "chicken"
-        if let comma = s.range(of: ",") { s = String(s[s.startIndex..<comma.lowerBound]) }
+        s = foodSegment(of: s)
+        // What the food is suitable for is no part of its name: "trout fillet suitable for eating raw".
+        if let tail = s.range(of: suitabilityTail, options: .caseInsensitive) { s = String(s[s.startIndex..<tail.lowerBound]) }
         // Remove common prep descriptors that reduce search accuracy
         let prefixes = ["fresh ", "frozen ", "chopped ", "diced ", "sliced ", "minced ",
                         "grated ", "shredded ", "cooked ", "uncooked ", "raw ",
@@ -1320,22 +1458,80 @@ public enum RecipeWebImporter {
     /// matching inputs, compared lowercased; "rosé" is written both ways.
     nonisolated static let wineStyleWords: Set<String> = ["red", "white", "rose", "rosé", "sparkling"]
 
-    /// `name` without a leading "dry" when it names a table wine: "dry wine", or "dry" then one of
-    /// ``wineStyleWords`` then "wine" ("dry white wine" names "white wine", 2026-11-30). Recipes ask
-    /// for a dry wine by default and no catalog row says so, and the catalog's search needs every
-    /// word, so the commonest wording of all bound nothing — and a bare "dry wine" bound a dessert
-    /// wine, the one row with both words.
+    /// `name` without a leading "dry" or "extra dry" when it names a table wine: "dry wine", or "dry"
+    /// then one of ``wineStyleWords`` then "wine" ("dry white wine" and "extra dry white wine" name
+    /// "white wine", 2026-11-30). Recipes ask for a dry wine by default and no catalog row says so,
+    /// and the catalog's search needs every word, so the commonest wording of all bound nothing — and
+    /// a bare "dry wine" bound a dessert wine, the one row with both words.
     ///
     /// Nowhere else: "dry" is the food itself in "dry milk", "dry mustard" and "dry rice". A fortified
-    /// wine keeps it too ("dry marsala wine", "dry vermouth", "dry sherry"): the catalog has no plain
-    /// row for those, and without "dry" each binds a branded food that merely contains it. R2: reads
-    /// the name's first three words.
+    /// wine keeps it too ("dry marsala wine", "dry vermouth", "dry sherry"): there the word chooses
+    /// USDA's dry dessert wine over its sweet one (`FoodPlainness.drinkNames`). R2: reads the name's
+    /// first four words.
     nonisolated static func droppingDryBeforeWine(_ name: String) -> String {
-        let words = name.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true).map { $0.lowercased() }
-        guard words.count >= 2, words[0] == "dry" else { return name }
-        let namesWine = words[1] == "wine" || (words.count >= 3 && wineStyleWords.contains(words[1]) && words[2] == "wine")
-        guard namesWine, let space = name.firstIndex(of: " ") else { return name }
-        return String(name[name.index(after: space)...]).trimmingCharacters(in: .whitespaces)
+        let words = name.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true).map { $0.lowercased() }
+        let lead = words.first == "extra" ? 1 : 0
+        guard words.count >= lead + 2, words[lead] == "dry" else { return name }
+        let rest = words.dropFirst(lead + 1)
+        let namesWine = rest.first == "wine"
+            || (rest.count >= 2 && wineStyleWords.contains(rest[rest.startIndex]) && rest[rest.startIndex + 1] == "wine")
+        guard namesWine else { return name }
+        // Drops the leading words as written, whatever the spacing between them.
+        var remainder = Substring(name)
+        for _ in 0...lead {
+            remainder = remainder.drop { $0 == " " }.drop { $0 != " " }
+        }
+        return remainder.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Where a food's name ends and a note on what it suits begins. A FROZEN matching input.
+    nonisolated static let suitabilityTail = " suitable for "
+
+    /// Most comma segments of one line looked at for its food (R2).
+    nonisolated static let maxFoodSegments = 8
+
+    /// The comma segment of `text` that names the food. That is the first one ("chicken, boneless
+    /// skinless" names "chicken"), unless the line opens with a list of descriptors: a leading segment
+    /// that holds only words for how a food is cut, kept or sized (`RecipePartLinker.preparationWords`:
+    /// never a food, unlike the catalog-name list ``PastedRecipeReader/preparationWords``, which also
+    /// holds "chicken", "egg" and "salt") is passed over, and the descriptors that carry on into the
+    /// next segment are dropped with it. So "skinless, boneless trout fillet" names "trout fillet",
+    /// where the first comma alone made the food "skinless". When every segment is descriptors, the
+    /// first one is kept, as before.
+    nonisolated static func foodSegment(of text: String) -> String {
+        guard let comma = text.range(of: ",") else { return text }
+        let first = String(text[text.startIndex..<comma.lowerBound])
+        guard holdsOnlyDescriptors(first) else { return first }
+        let later = text[comma.upperBound...].split(separator: ",", omittingEmptySubsequences: false)
+            .prefix(maxFoodSegments).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let food = later.first(where: { !holdsOnlyDescriptors($0) }) else { return first }
+        return droppingLeadingDescriptors(food)
+    }
+
+    /// `segment` as lower-case words, letters only.
+    nonisolated private static func descriptorWords(_ segment: String) -> [String] {
+        LanguagePack.folded(segment).split { !$0.isLetter }.map(String.init)
+    }
+
+    /// Whether `segment` has words and every one is a descriptor.
+    nonisolated static func holdsOnlyDescriptors(_ segment: String) -> Bool {
+        let words = descriptorWords(segment)
+        return !words.isEmpty && words.allSatisfy { RecipePartLinker.preparationWords.contains($0) }
+    }
+
+    /// `segment` without the descriptor words it opens with ("boneless trout fillet" reads "trout
+    /// fillet"). The caller has checked that a word that is not a descriptor follows.
+    nonisolated static func droppingLeadingDescriptors(_ segment: String) -> String {
+        var rest = Substring(segment)
+        // R2: a line holds a handful of descriptors at most.
+        for _ in 0..<maxFoodSegments {
+            let word = rest.prefix { $0.isLetter }
+            let after = rest.dropFirst(word.count)
+            guard !word.isEmpty, after.first == " ",
+                  RecipePartLinker.preparationWords.contains(LanguagePack.folded(String(word))) else { break }
+            rest = after.drop { $0 == " " }
+        }
+        return String(rest)
     }
 
     // MARK: - Shared text helpers
