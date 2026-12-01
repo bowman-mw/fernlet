@@ -526,7 +526,9 @@ the wire and every older build read it unchanged, and no ``RecipeIngredient`` fi
 chains past ``RecipeNestingLimits/maxDepth`` (``RecipeNestingRefusal``), the order to refresh recipe foods
 after an edit, and the making order of sub-recipe steps. The editor offers recipes through
 ``RecipeIngredientChoices``; a line can be typed in servings, batches or the recipe's own "Makes" amount
-(``RecipeAmountUnit``, ``RecipeYield``), and is saved in servings either way. Multipart recipes are
+(``RecipeAmountUnit``, ``RecipeYield``), and is saved in servings either way. An amount Fernlet works
+out in a unit (a proposed Makes, a line's share of one) is shown as a figure a person would write, whole
+grams and millilitres from 10 up (``RecipeUnit/tidyAmount(_:)``). Multipart recipes are
 converted once into separate recipes with derived ids (``RecipePartsMigration``), keeping their numbers.
 
 - ``RecipeDefinition``

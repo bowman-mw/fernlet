@@ -824,6 +824,8 @@ private struct RecipeImportSheet: View {
     /// a draft, and the manual editor is pushed pre-filled with it.
     @State private var pastedSeed: PastedRecipeSeed?
     @State private var showingPastedEditor = false
+    /// Pasted text with part headings ("For the sauce:") opens the parts screen instead (owner pick 7B).
+    @State private var pastedParts: RecipePartsReviewItem?
     /// While the pasted text is being read; Import is disabled so only one read runs.
     @State private var isReadingText = false
 
@@ -932,17 +934,20 @@ private struct RecipeImportSheet: View {
         notice = nil
         let text = importText
         Task {
-            let seed = await store.pastedRecipeSeed(from: text)
+            let reading = await store.pastedRecipeReading(from: text)
             isReadingText = false
-            guard let seed else {
+            switch reading {
+            case .recipe(let seed):
+                pastedSeed = seed
+                showingPastedEditor = true
+            case .parts(let parts):
+                pastedParts = RecipePartsReviewItem(parts: parts)
+            case nil:
                 notice = String(
                     localized: "recipeImport.pasted.noIngredients",
                     defaultValue: "I couldn't find any ingredients in that text. Put each ingredient on its own line, starting with its amount, like \"2 cups flour\".",
                     comment: "Import recipe screen: the pasted recipe text was read but no ingredient line was found. The quoted example is an ingredient line; translate it as a natural one.")
-                return
             }
-            pastedSeed = seed
-            showingPastedEditor = true
         }
     }
 
@@ -961,6 +966,7 @@ private struct RecipeImportSheet: View {
                     )
                 }
             }
+            .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:))
         #if canImport(UIKit)
             .navigationDestination(isPresented: $showingExistingRecipe) {
                 if let existingRecipe {
@@ -1509,6 +1515,9 @@ struct RecipeSheet: View {
     /// whole recipe makes, so another recipe can use it by the cup or gram.
     @State private var makesQuantity: Double?
     @State private var makesUnit = RecipeUnit.cup.rawValue
+    /// The Makes amount Fernlet filled in for a recipe read in several parts (owner pick 5A); its
+    /// Check note shows while the field still holds it. Nil for every other editor.
+    @State private var proposedMakes: RecipeYield?
     /// "From your recipes": the list of saved recipes this one may use (owner pick P10a).
     @State private var showingRecipeChoices = false
     /// The row "Make a recipe for it" opened a new recipe for (owner picks P11a, P12a); its save binds it.
@@ -1520,6 +1529,14 @@ struct RecipeSheet: View {
     @State private var refusedRecipe: RecipeDefinition?
     /// Told the recipe a create-mode save made: "Make a recipe for it" binds the row that asked.
     private var onCreated: ((RecipeDefinition) -> Void)?
+    /// Where this editor stands in a sequence of editors ("Recipe 2 of 3"), drawn under the sheet's
+    /// title; nil for every editor that is not one of several (`RecipePartsReviewFlow`).
+    private var sequenceNote: Text?
+    /// Set by a host that confirms a cancel itself: Cancel then calls this and the editor stays open,
+    /// with no "Discard your changes?" of its own; the host closes it. The parts flow passes it once
+    /// a recipe of its sequence is saved, so its "Stop here?" is the one question. Nil for every
+    /// other editor, whose Cancel asks before it discards as before.
+    private var onCancelRequested: (() -> Void)?
 
     init(
         store: FernletStore,
@@ -1528,6 +1545,8 @@ struct RecipeSheet: View {
         newRecipe: NewRecipeSeed? = nil,
         isEmbeddedInNavigationStack: Bool = false,
         startsWithScanner: Bool = false,
+        sequenceNote: Text? = nil,
+        onCancelRequested: (() -> Void)? = nil,
         onSaved: ((String) -> Void)? = nil,
         onCreated: ((RecipeDefinition) -> Void)? = nil,
         onMealsLogged: MealLogReporter = .none
@@ -1535,10 +1554,16 @@ struct RecipeSheet: View {
         self.store = store
         self.editingRecipe = recipe
         self.onCreated = onCreated
+        self.sequenceNote = sequenceNote
+        self.onCancelRequested = onCancelRequested
         self.isEmbeddedInNavigationStack = isEmbeddedInNavigationStack
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
         self.onMealsLogged = onMealsLogged
+        let openingMakes = Self.openingMakes(recipe: recipe, pasted: pasted, newRecipe: newRecipe)
+        _makesQuantity = State(initialValue: openingMakes?.quantity)
+        _makesUnit = State(initialValue: openingMakes?.unit ?? RecipeUnit.cup.rawValue)
+        _proposedMakes = State(initialValue: pasted?.makesIsProposed == true ? openingMakes : nil)
         if let recipe {
             let recipeFoods = store.foodCatalog.items(forRecipe: recipe)
             let loadedParts = RecipePartsDraft.parts(for: recipe, foodItems: recipeFoods)
@@ -1554,8 +1579,6 @@ struct RecipeSheet: View {
             _ingredients = State(initialValue: loadedIngredients)
             _steps = State(initialValue: loadedSteps)
             _partsDraft = State(initialValue: RecipePartsDraft(parts: loadedParts))
-            _makesQuantity = State(initialValue: recipe.makes?.validated?.quantity)
-            _makesUnit = State(initialValue: recipe.makes?.validated?.unit ?? RecipeUnit.cup.rawValue)
             // Editing opens on the WHOLE recipe: expanding the first ingredient's search editor pushed
             // the list, servings and steps below the fold, so the user had to tap Done before they
             // could see what they came to change. Blank rows still auto-expand (see `ingredientsSection`).
@@ -1589,19 +1612,23 @@ struct RecipeSheet: View {
             // "Make a recipe for it" (recipes as building blocks, pick P12a): named after the line, and
             // making the line's amount. Opened as unsaved edits, so backing out asks first.
             _name = State(initialValue: newRecipe?.name ?? "")
-            _makesQuantity = State(initialValue: newRecipe?.makes?.quantity)
-            _makesUnit = State(initialValue: newRecipe?.makes?.unit ?? RecipeUnit.cup.rawValue)
             _ingredients = State(initialValue: [first])
             _expandedId = State(initialValue: first.id)
             _originalDraft = State(initialValue: RecipeDraftSnapshot(
-                name: "",
-                servings: 1,
-                notes: "",
-                ingredients: [first],
-                steps: [],
-                parts: []
+                name: "", servings: 1, notes: "", ingredients: [first], steps: [], parts: []
             ))
         }
+    }
+
+    /// The Makes amount the editor opens with: the saved recipe's own, a pasted or shared recipe's
+    /// (filled in by Fernlet for a recipe read in several parts), or the amount of the line "Make a
+    /// recipe for it" was tapped on (pick P12a).
+    private static func openingMakes(
+        recipe: RecipeDefinition?, pasted: PastedRecipeSeed?, newRecipe: NewRecipeSeed?
+    ) -> RecipeYield? {
+        if let recipe { return recipe.makes?.validated }
+        if let pasted { return pasted.makes?.validated }
+        return newRecipe?.makes
     }
 
     /// Whether the editor holds edits a swipe-away would silently throw out.
@@ -1616,6 +1643,9 @@ struct RecipeSheet: View {
     /// "Used in" note (owner picks P02a, P05a).
     @ViewBuilder private var buildingBlockFields: some View {
         RecipeMakesField(quantity: $makesQuantity, unit: $makesUnit)
+        if let proposedMakes, draftMakes == proposedMakes {
+            PastedMakesNoteView()
+        }
         if let editingRecipe {
             RecipeUsedInNote(users: store.recipesUsing(editingRecipe))
         }
@@ -1671,11 +1701,15 @@ struct RecipeSheet: View {
                     // never reached this page's scroll view through the stack, so the first rows
                     // (the name field) drew under the header and could not be tapped (2026-10-01).
                     // A pushed scanner page keeps its own back chevron, as in `MealSheet`.
-                    .fernletDraftGuard(isDirty: isDirty, title: editorTitle) { dismiss() }
+                    // A host that confirms a cancel itself is asked instead of the discard prompt.
+                    .fernletDraftGuard(isDirty: isDirty && onCancelRequested == nil, title: Text(editorTitle),
+                                       subtitle: sequenceNote) {
+                        if let onCancelRequested { onCancelRequested() } else { dismiss() }
+                    }
             }
             // At the sheet root too: the guard's swipe-dismiss block is a preference of the editor
             // page, and it stops applying once a pushed scanner page covers that page.
-            .interactiveDismissDisabled(isDirty)
+            .interactiveDismissDisabled(isDirty || onCancelRequested != nil)
         }
     }
 
@@ -2195,6 +2229,8 @@ struct CollapsedIngredientRow: View {
     var showCalories: Bool
     var onExpand: () -> Void
     var onRemove: () -> Void
+    /// The saved recipe the row is bound to (recipes as building blocks), or nil for a food.
+    var linkedRecipe: RecipeDefinition? = nil
     /// The food the row is bound to, where the host looks it up itself: the recipe editor, whose row
     /// picked as a saved recipe keeps its food through a recipe-food sync
     /// (`FernletStore.recipeEditorFoods(for:)`). Nil reads `catalog`.
@@ -2210,13 +2246,23 @@ struct CollapsedIngredientRow: View {
         grams?.rounded.calories
     }
 
+    /// The amount and its measure as the row reads them. A row bound to a saved recipe that states
+    /// what it makes reads in that unit ("30 ml" of an oil that makes 250 ml), not as the fraction of
+    /// a serving it is saved as ("0.12 serving").
+    private var amount: (quantity: String, measure: String) {
+        if let linkedRecipe, ingredient.unit == RecipeUnit.serving.rawValue,
+           let made = RecipeMakesText.madeAmount(forServings: ingredient.quantity, of: linkedRecipe) {
+            return (RecipeQuantityDisplay.display(made.quantity), made.unit.rawValue)
+        }
+        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
+        return (RecipeQuantityDisplay.display(ingredient.quantity), ingredient.portion?.label ?? ingredient.unit)
+    }
+
     /// The quantity and the grams share one locale separator ("1,5 cup · P3,4g" in de), so the
     /// quantity goes through ``RecipeQuantityDisplay`` rather than a POSIX `%g`. Each shape of the
     /// line is one whole key (the calorie tail is not appended in English).
     private var summaryLine: String {
-        let quantity = RecipeQuantityDisplay.display(ingredient.quantity)
-        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
-        let measure = ingredient.portion?.label ?? ingredient.unit
+        let (quantity, measure) = amount
         guard let grams else {
             return String(localized: "food.ingredientRow.summary.unconverted",
                           defaultValue: "\(quantity) \(measure) · Conversion unavailable",

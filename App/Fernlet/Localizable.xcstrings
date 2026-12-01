@@ -10304,6 +10304,22 @@
         }
       }
     },
+    "Back to the recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la receta"
+          }
+        }
+      }
+    },
     "Back to your spaces" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12224,6 +12240,22 @@
         }
       }
     },
+    "Check the recipe's name, and pick its photo if you like. Nothing is saved yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
+          }
+        }
+      }
+    },
     "Check the serving size and nutrition values before saving. Fernlet will add this product to your local food catalog only after confirmation." : {
       "localizations" : {
         "es" : {
@@ -12254,6 +12286,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compáralos con tus límites"
+          }
+        }
+      }
+    },
+    "Check this amount. I filled it in from the recipe." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta cantidad. La he rellenado a partir de la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta cantidad. La llené a partir de la receta."
+          }
+        }
+      }
+    },
+    "Check this link to your recipe “%@”. The recipe says “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check this link to your recipe “%1$@”. The recipe says “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        }
+      }
+    },
+    "Check this link to your recipe “%@”. You pasted “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check this link to your recipe “%1$@”. You pasted “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. Has pegado “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. Pegaste “%2$@”."
+          }
+        }
+      }
+    },
+    "Check this link. I wasn't sure they're the same thing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
           }
         }
       }
@@ -21908,6 +22016,28 @@
         }
       }
     },
+    "Finding the recipe in picture %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finding the recipe in picture %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Finds flight events and fills in arcs, the Flights page and your tickets. Off until you turn it on." : {
       "comment" : "Privacy & data: the line under Flights from Calendar",
       "localizations" : {
@@ -27205,6 +27335,38 @@
         }
       }
     },
+    "Its own recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia"
+          }
+        }
+      }
+    },
+    "Its own recipe, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia, %@"
+          }
+        }
+      }
+    },
     "Its places are added here, each with the earliest date either iPhone has. Places deleted since that backup was made may come back. After this, this iPhone backs up your passport, and your other iPhone will show that its backup was replaced." : {
       "comment" : "Privacy & Data: confirmation body for adding another iPhone's World passport Sealed backup here.",
       "localizations" : {
@@ -27251,6 +27413,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su estado guardado se dejó a un lado. No se perdió nada de lo que ya estaba guardado."
+          }
+        }
+      }
+    },
+    "Join with the part above" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba"
+          }
+        }
+      }
+    },
+    "Join with the part above, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba, %@"
           }
         }
       }
@@ -27840,6 +28034,22 @@
         }
       }
     },
+    "Keep what's saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar lo guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar lo guardado"
+          }
+        }
+      }
+    },
     "Keeps the feeling of each journal entry and works out patterns from your days." : {
       "localizations" : {
         "es" : {
@@ -28289,6 +28499,38 @@
         }
       }
     },
+    "Leave this part out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte"
+          }
+        }
+      }
+    },
+    "Leave this part out, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte, %@"
+          }
+        }
+      }
+    },
     "Left empty, Fernlet estimates it from your age with 208 − 0.7 × age (Tanaka): about %lld bpm for you. If you know your own, from a lab test or a hard effort you measured, enter it and your zones use it instead." : {
       "comment" : "Workout setup, under My max heart rate. Keep the formula as written; Tanaka is the researcher's surname. The argument is the estimate for this person in beats per minute.",
       "localizations" : {
@@ -28308,6 +28550,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si lo dejas vacío, Fernlet la calcula a partir de tu edad con 208 − 0,7 × edad (Tanaka): unos %lld lpm en tu caso. Si conoces la tuya, por una prueba de laboratorio o un esfuerzo intenso que mediste, escríbela y tus zonas la usarán."
+          }
+        }
+      }
+    },
+    "Left out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda fuera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda fuera"
           }
         }
       }
@@ -28671,6 +28929,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo periodo probable"
+          }
+        }
+      }
+    },
+    "Linked to your recipe “%@”. The recipe says “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Linked to your recipe “%1$@”. The recipe says “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        }
+      }
+    },
+    "Linked to your recipe “%@”. You pasted “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Linked to your recipe “%1$@”. You pasted “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. Has pegado “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. Pegaste “%2$@”."
           }
         }
       }
@@ -32644,6 +32946,22 @@
         }
       }
     },
+    "Next you'll check %lld recipes, one at a time. The ones another recipe uses come first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora revisarás %lld recetas, de una en una. Las que usa otra receta van primero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora revisarás %lld recetas, una por una. Las que usa otra receta van primero."
+          }
+        }
+      }
+    },
     "Next, iPhone will ask whether you want to share your age range with Fernlet. It's used only to unlock messaging friends nearby (13+) and intimacy tracking (16+). Fernlet never sees your birthday, and the answer stays on this device." : {
       "localizations" : {
         "es" : {
@@ -34086,6 +34404,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no tienes suficientes monedas"
+          }
+        }
+      }
+    },
+    "Not linked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
           }
         }
       }
@@ -36812,6 +37146,38 @@
         }
       }
     },
+    "Part %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte %lld"
+          }
+        }
+      }
+    },
+    "Part %lld name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parte %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parte %lld"
+          }
+        }
+      }
+    },
     "Part %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -37960,6 +38326,7 @@
       }
     },
     "Pick a screenshot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -38035,6 +38402,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige recetas y luego comparte la lista combinada en Notas."
+          }
+        }
+      }
+    },
+    "Pick screenshots" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capturas de pantalla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capturas de pantalla"
           }
         }
       }
@@ -38116,6 +38499,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige la mejor división para ti"
+          }
+        }
+      }
+    },
+    "Picture %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen %lld"
           }
         }
       }
@@ -39576,6 +39975,38 @@
         }
       }
     },
+    "Put back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir"
+          }
+        }
+      }
+    },
+    "Put back, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir, %@"
+          }
+        }
+      }
+    },
     "QUIC datagram verified" : {
       "localizations" : {
         "es" : {
@@ -40003,6 +40434,28 @@
         }
       }
     },
+    "Reading picture %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reading picture %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Reading recipe" : {
       "localizations" : {
         "es" : {
@@ -40235,6 +40688,28 @@
         }
       }
     },
+    "Recipe %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recipe %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Recipe added to your recipe book." : {
       "localizations" : {
         "es" : {
@@ -40328,6 +40803,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de la receta"
+          }
+        }
+      }
+    },
+    "Recipe parts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de la receta"
+          }
+        }
+      }
+    },
+    "Recipe photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de la receta"
           }
         }
       }
@@ -41567,6 +42074,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar temporizador"
+          }
+        }
+      }
+    },
+    "Remove what's saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar lo guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar lo guardado"
           }
         }
       }
@@ -43758,6 +44281,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardados"
+          }
+        }
+      }
+    },
+    "Saved %lld of %lld recipes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$lld of %2$lld recipes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas guardadas: %1$lld de %2$lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas guardadas: %1$lld de %2$lld."
           }
         }
       }
@@ -46503,6 +47048,22 @@
         }
       }
     },
+    "Shows it larger." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La muestra más grande."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La muestra más grande."
+          }
+        }
+      }
+    },
     "Shows the connection inspector button and a Force override on Album › Friends nearby that bypasses distance requirements." : {
       "localizations" : {
         "es" : {
@@ -48816,6 +49377,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Dejar de cocinar %@?"
+          }
+        }
+      }
+    },
+    "Stop here?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo dejamos aquí?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo dejamos aquí?"
           }
         }
       }
@@ -51919,6 +52496,22 @@
         }
       }
     },
+    "These pictures had no recipe text. Pick one, or none." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
+          }
+        }
+      }
+    },
     "These words weren't matched to a food, so they aren't counted below. Check the matched items or adjust the numbers before logging." : {
       "localizations" : {
         "es" : {
@@ -52726,6 +53319,22 @@
         }
       }
     },
+    "This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what. Nothing is saved yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta receta ha llegado en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta receta llegó en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
+          }
+        }
+      }
+    },
     "This recipe can't be an ingredient yet" : {
       "localizations" : {
         "es" : {
@@ -52954,6 +53563,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
+          }
+        }
+      }
+    },
+    "This uses all of your recipe “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto usa toda tu receta “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto usa toda tu receta “%@”."
           }
         }
       }
@@ -55279,6 +55904,22 @@
         }
       }
     },
+    "Use as the recipe's photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar como foto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar como foto de la receta"
+          }
+        }
+      }
+    },
     "Use food logs" : {
       "comment" : "Voice Control name for Workout setup's food-logs switch.",
       "localizations" : {
@@ -55545,6 +56186,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan propio"
+          }
+        }
+      }
+    },
+    "Uses" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa"
+          }
+        }
+      }
+    },
+    "Uses it as the recipe's photo." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usa como foto de la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usa como foto de la receta."
           }
         }
       }
@@ -58548,6 +59221,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcaste que hoy no te sientes bien, así que hoy es para descansar. Si moverte te haría sentir bien, que sea algo suave, o déjalo por hoy."
+          }
+        }
+      }
+    },
+    "You saved %lld of %lld recipes. Keep what's saved, or remove it?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You saved %1$lld of %2$lld recipes. Keep what's saved, or remove it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has guardado %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardaste %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
           }
         }
       }
@@ -61887,6 +62582,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+          }
+        }
+      }
+    },
+    "^[%lld ingredient](inflect: true) · ^[%lld step](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld ingredient](inflect: true) · ^[%2$lld step](inflect: true)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"
           }
         }
       }

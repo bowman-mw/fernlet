@@ -356,12 +356,14 @@ public enum PastedRecipeReader {
     /// amount converts on that row's own data AND the row clears the meal-review rule
     /// (`FoodItemSearch.confidentBindScore`, and its name states the food as words); a typical size or
     /// an amount the row cannot weigh is a row to check, and a line with no amount is left unbound.
+    /// A line nothing matched keeps the amount and unit it states (``unboundInput(named:amount:)``).
     nonisolated static func bind(_ line: PastedIngredientLine, catalog: FoodCatalog) -> PastedIngredientRow {
         let food = String(line.food.trimmingCharacters(in: .whitespacesAndNewlines).prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
+        let stated = parsedLine(line)
         let unbound = PastedIngredientRow(
-            input: ManualRecipeIngredientInput(name: food.isEmpty ? line.original : food),
+            input: unboundInput(named: food.isEmpty ? line.original : food, amount: stated),
             match: .noMatch, original: line.original)
-        guard let parsed = parsedLine(line), parsed.name.count >= FoodItemSearch.minimumQueryLength,
+        guard let parsed = stated, parsed.name.count >= FoodItemSearch.minimumQueryLength,
               let match = catalog.results(
                 for: parsed.name, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first
         else { return unbound }
@@ -404,6 +406,18 @@ public enum PastedRecipeReader {
         }
         // The food bound but cannot weigh this amount: the editor asks what one weighs (Rung E).
         return row(quantity: parsed.quantity, unit: parsed.unit, portion: nil, .check)
+    }
+
+    /// The editor row for a line nothing matched: unbound, its food typed into the search, and the
+    /// amount and unit the line states when it states them ("1 cup dragonfruit sauce" stays 1 cup), so
+    /// "Make a recipe for it" opens with that amount as the new recipe's Makes and a food picked later
+    /// keeps it. A line with no amount, or one out of range, keeps the editor's own default (1 serving).
+    nonisolated static func unboundInput(named name: String, amount: ParsedIngredientLine?) -> ManualRecipeIngredientInput {
+        guard let amount, amount.quantity.isFinite, amount.quantity > 0,
+              amount.quantity <= SharedRecipeLimits.maxQuantity else {
+            return ManualRecipeIngredientInput(name: name)
+        }
+        return ManualRecipeIngredientInput(name: name, quantity: amount.quantity, unit: amount.unit)
     }
 
     /// `line` as the importer's parser reads it: the model's amount, unit and food recomposed, else the

@@ -430,6 +430,46 @@ struct RecipeImportIngredientLineTests {
         #expect(estimate?.protein == 10)
     }
 
+    /// A line that opens with a list of descriptors ("skinless, boneless trout") names the food after
+    /// them: the cut at the first comma used to make the food "skinless" (found 2026-11-30, with the
+    /// model off), and what the food is "suitable for" is no part of its name. Every line whose first
+    /// comma segment names a food reads as it always did.
+    @Test func aLeadingListOfDescriptorsIsNotTheFood() throws {
+        let english = InputLanguages([.english])
+        let named: [(line: String, name: String)] = [
+            ("600g skinless, boneless trout fillet suitable for eating raw", "trout fillet"),
+            ("600g skinless, boneless trout fillet", "trout fillet"),
+            ("200 g pastry suitable for vegans", "pastry"),
+            ("2 tbsp fresh, finely chopped parsley", "parsley"),
+            ("1 cup dried, sweetened cranberries", "sweetened cranberries"),
+            // Unchanged: the first segment is the food, however it is described afterwards.
+            ("2 chicken breasts, boneless skinless", "chicken breasts"),
+            ("3 cloves garlic, minced", "garlic"),
+            ("1 small shallot, finely diced", "shallot"),
+            ("200 g cheese, grated", "cheese"),
+            ("1 egg, beaten", "egg"),
+            ("1 tsp salt, plus more to taste", "salt"),
+            ("400 g chicken, skinless, boneless", "chicken"),
+            // Unchanged: descriptors with no food after them keep the first segment.
+            ("100 g fresh, chopped", "fresh")
+        ]
+        for pin in named {
+            let parsed = try #require(RecipeWebImporter.parseIngredientLine(pin.line, languages: english), "\(pin.line) no longer parses")
+            #expect(parsed.name == pin.name, "\(pin.line): name is now \(parsed.name)")
+        }
+        let trout = try #require(RecipeWebImporter.parseIngredientLine(named[0].line, languages: english))
+        #expect(trout.quantity == 600 && trout.unit == "g")
+        #expect(RecipeWebImporter.foodSegment(of: "flour") == "flour")
+        #expect(RecipeWebImporter.foodSegment(of: "skinless, boneless, raw") == "skinless")
+        #expect(!RecipeWebImporter.holdsOnlyDescriptors(""), "an empty segment is not a descriptor")
+        #expect(RecipeWebImporter.droppingLeadingDescriptors("fresh") == "fresh", "the last word is never dropped")
+        // Against the shipped catalog the line now binds a trout; it used to bind a skinless frank.
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        let bound = catalog.results(for: trout.name, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first
+        #expect(bound?.name.lowercased().contains("trout") == true, "the trout line binds \(bound?.name ?? "nothing")")
+    }
+
     /// The control: a clean line still estimates, with nothing left out.
     @Test func aCleanLineStillEstimates() throws {
         let catalog = FoodCatalog.bundled()

@@ -128,6 +128,33 @@ struct PastedRecipeReaderTests {
         #expect(rows[3].original == "salt to taste")
     }
 
+    /// Found 2026-11-30: an unmatched row was built from its name alone, so "Make a recipe for it"
+    /// opened with no Makes. The amount and unit the line states now ride on the unbound row.
+    @Test func anUnmatchedLineKeepsItsAmountAndUnit() throws {
+        let (catalog, _) = Self.ramenCatalog()
+        let draft = PastedRecipeDraft(name: "Bowl", servings: 1, ingredients: [
+            PastedIngredientLine(original: "1 cup dragonfruit sauce", quantity: 1, unit: "cup", food: "dragonfruit sauce"),
+            PastedIngredientLine(original: "450 ml prepared plum dressing", quantity: 450, unit: "ml", food: "prepared plum dressing"),
+            PastedIngredientLine(original: "2 quince", quantity: 2, unit: "serving", food: "quince"),
+            PastedIngredientLine(original: "salt to taste", quantity: nil, unit: nil, food: "salt")
+        ], steps: [], reader: .lineByLine)
+        let rows = PastedRecipeReader.rows(for: draft, catalog: catalog)
+        #expect(rows.map(\.match) == [.noMatch, .noMatch, .noMatch, .noMatch])
+        #expect(rows[0].input.quantity == 1 && rows[0].input.unit == "cup" && rows[0].input.name == "dragonfruit sauce")
+        #expect(rows[1].input.quantity == 450 && rows[1].input.unit == "ml")
+        #expect(rows[2].input.quantity == 2 && rows[2].input.unit == "serving", "a bare count stays a count")
+        #expect(rows[3].input.quantity == 1 && rows[3].input.unit == "serving", "no amount: the editor's own default")
+        #expect(rows[0].input.selectedFoodItemId == nil && rows[0].input.protein == 0)
+        // What "Make a recipe for it" opens with for those rows (design §12, pick P12a).
+        #expect(NewRecipeSeed(row: rows[0].input).makes == RecipeYield(quantity: 1, unit: "cup"))
+        #expect(NewRecipeSeed(row: rows[1].input).makes == RecipeYield(quantity: 450, unit: "ml"))
+        #expect(NewRecipeSeed(row: rows[2].input).makes == nil)
+        // An amount out of range is not carried.
+        let huge = PastedIngredientLine(original: "90000 g gravel", quantity: 90_000, unit: "g", food: "gravel")
+        let hugeRow = PastedRecipeReader.bind(huge, catalog: catalog)
+        #expect(hugeRow.input.quantity == 1 && hugeRow.input.unit == "serving")
+    }
+
     @Test func aTypicalSizeBindIsBoundToThatSizeAndMarkedToCheck() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")

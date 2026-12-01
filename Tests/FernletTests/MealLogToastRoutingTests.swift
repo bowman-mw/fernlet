@@ -230,8 +230,12 @@ private final class PlayedLog {
         let action = try #require(region(food, from: "Text(\"Save recipe\")", to: "Text(\"Log & save\")"))
         #expect(action.contains("addDraftRecipe()"), "the pin is not reading \"Log & save\"'s action")
         #expect(action.contains("onMealsLogged([meal])"), "\"Log & save\" logs without reporting to the toast")
-        #expect(food.contains("onMealsLogged: onMealsLogged.then(onCreatedRecipeLogged)"),
+        // The create chooser builds the route once, in its initializer (it compares equal across stack
+        // rebuilds, so it holds no fresh closure), and hands that one route to the editor.
+        #expect(food.contains("manualEntryMealsLogged = onMealsLogged.then(onCreatedRecipeLogged)"),
                 "the book's create branch no longer learns that \"Log & save\" logged")
+        #expect(food.contains("onMealsLogged: manualEntryMealsLogged"),
+                "the recipe editor is opened without the route that tells the create branch \"Log & save\" logged")
         let finish = try #require(region(food, from: "private func finishCreation(named recipeName: String)", to: "announceAfterSheetCloses()"))
         #expect(finish.contains("guard !createdRecipeWasLogged"), "\"Log & save\" would speak two confirmations at once")
     }
@@ -248,11 +252,12 @@ private final class PlayedLog {
     }
 
     /// ContentView hands the toast to every surface that logs: Home (for its meal chips), the Food
-    /// tab, the Home-presented recipe book, the Home-presented recipe editor and the World map (its
-    /// blue button's "Log your usual", round 6).
+    /// tab, the Home-presented recipe book, the Home-presented recipe editor, the World map (its
+    /// blue button's "Log your usual", round 6) and the review of a recipe shared to Fernlet (its
+    /// editors' "Log & save").
     @Test func contentViewWiresTheToastToEveryHost() throws {
         let content = try RepoRoot.source("App/Fernlet/ContentView.swift")
-        #expect(content.components(separatedBy: "onMealsLogged: mealLogReporter").count - 1 == 5)
+        #expect(content.components(separatedBy: "onMealsLogged: mealLogReporter").count - 1 == 6)
         #expect(content.contains("RecipeSheet(store: store, onMealsLogged: mealLogReporter)"))
         let home = try RepoRoot.source("App/Fernlet/HomeView.swift")
         #expect(home.contains("onMealsLogged: onMealsLogged"), "Home no longer passes the toast to its ambient cards")
