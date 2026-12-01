@@ -10,6 +10,15 @@ import WorldMapStore
 /// ``minStep`` metres from the last kept point, so standing still adds nothing. Bounded: at most
 /// ``maxPoints`` points (the codec's own cap); past it the walk still runs and only stops growing its line.
 ///
+/// **A walk is on foot** (owner 2026-11-30): a reading faster than ``maxSpeed`` (a car's speed, about 25 km/h) never
+/// joins the line, nor does a step from the last kept point that implies it, so a drive, a train or the far side of a
+/// flight adds no line and no distance. Each kept point remembers when it was kept and the moving pace so far, so a
+/// walk that ended by itself (``WorldWalkEnd``) is cut back to its last reading on foot (``finish(notAfter:)``).
+///
+/// **Saved as it goes** (owner 2026-11-30): ``checkpoint()`` is the walk so far as plain values, which the store seals
+/// in the map's vault about once a minute; a walk Fernlet closed on is logged from it at the next launch
+/// (``walk(from:)``), ending at its last saved reading.
+///
 /// It records, and it tells a walk from a run by the pace (`ref-run-first`, approved 2026-10-25: "Walk or run
 /// together" asks nothing up front). The moving pace comes from the GPS readings themselves: the time and
 /// distance between kept points where the person was moving (``minMovingSpeed`` or faster, no gap longer
@@ -30,6 +39,26 @@ final class WorldWalkRecorder {
         case run
     }
 
+    /// When a kept point joined the line, with the moving time and distance counted up to it.
+    nonisolated struct Kept: Codable, Equatable, Sendable {
+        let at: Date
+        let movingSeconds: Double
+        let movingMetres: Double
+    }
+
+    /// The walk so far, as the store seals it (``checkpoint()``): kept only while the walk records, and removed once
+    /// it is logged or dropped.
+    nonisolated struct Checkpoint: Codable, Equatable, Sendable {
+        let started: Date
+        /// ``Kind``'s raw value (a frozen token).
+        let kind: String
+        let decidesByPace: Bool
+        /// The line's points as recorded (never thinned, so each has its entry in ``kept``).
+        let points: [GeoPoint]
+        /// One entry per point of the line.
+        let kept: [Kept]
+    }
+
     /// A finished walk or run.
     struct Walk: Equatable {
         /// The kept readings, in order.
@@ -46,23 +75,31 @@ final class WorldWalkRecorder {
         var minutes: Int { max(1, Int((ended.timeIntervalSince(started) / 60).rounded())) }
     }
 
+    /// The fastest a reading on a walk may be, in metres a second: a car's (``WorldRideWatch/carSpeed``, 7 m/s, about
+    /// 25 km/h, the owner's cap of 2026-11-30). A sprint stays under it.
+    nonisolated static let maxSpeed = WorldRideWatch.carSpeed
+    /// The shortest step a pace between kept points is judged over, in seconds (a second's GPS jitter is no speed).
+    nonisolated static let minPaceSeconds = 5.0
+    /// How long a walk may go without a new kept point before it ends by itself, in seconds (owner 2026-11-30: 30
+    /// minutes standing still, or nothing on foot since).
+    static let stillTime: TimeInterval = 30 * 60
     /// The worst accuracy a reading may have and still join the line, in metres.
     static let maxAccuracy = 25.0
     /// The least distance from the last kept point for a reading to be kept, in metres.
     static let minStep = 3.0
     /// The most points one walk keeps.
-    static let maxPoints = WorldRouteCodec.maxPoints
+    nonisolated static let maxPoints = WorldRouteCodec.maxPoints
     /// The moving pace at or above which Walk or run together logs a run, in metres a second (2.2 m/s is
     /// about 7.9 km/h: a 7:35 kilometre, a 12:12 mile; brisk walking stays under it, an easy jog over).
-    static let runningSpeed = 2.2
+    nonisolated static let runningSpeed = 2.2
     /// The slowest step between two kept points that still counts as moving, in metres a second.
     static let minMovingSpeed = 0.5
     /// The longest gap between two kept points that still counts as moving, in seconds (longer is a stop
     /// or lost signal).
     static let maxGap = 30.0
     /// Below this much moving time or distance the pace says nothing, and the outing stays a walk.
-    static let minMovingSeconds = 60.0
-    static let minMovingMetres = 150.0
+    nonisolated static let minMovingSeconds = 60.0
+    nonisolated static let minMovingMetres = 150.0
 
     /// When the walk running now started, or nil when none is.
     private(set) var started: Date?
@@ -73,14 +110,27 @@ final class WorldWalkRecorder {
     private(set) var kind: Kind = .walk
     /// Whether the pace decides walk or run when the recording ends (Walk or run together).
     private(set) var decidesByPace = false
+    /// When each kept point joined the line, with the moving pace up to it; one entry per point.
+    private var kept: [Kept] = []
+    /// When the walk was last sealed (``checkpoint()``), so the store seals it about once a minute.
+    var checkpointedAt: Date?
     /// When the last point joined the line.
-    private var lastKeptAt: Date?
+    private var lastKeptAt: Date? { kept.last?.at }
     /// The time and distance spent moving so far (between kept points, stops left out).
     private(set) var movingSeconds = 0.0
     private(set) var movingMetres = 0.0
 
     /// Whether a walk is recording.
     var isRecording: Bool { started != nil }
+
+    /// When the walk last moved: its last kept point, or its start before one; nil when none is recording.
+    var lastMovedAt: Date? { lastKeptAt ?? started }
+
+    /// Whether the walk has gone ``stillTime`` without a new kept point by `now`.
+    func isStill(at now: Date) -> Bool {
+        guard let lastMovedAt else { return false }
+        return now.timeIntervalSince(lastMovedAt) >= Self.stillTime
+    }
 
     /// Starts a walk (or a run) at `date`; a no-op while one is already running. With `decidesByPace`
     /// (Walk or run together) the pace picks walk or run when it ends.
@@ -90,22 +140,40 @@ final class WorldWalkRecorder {
         points = []
         self.kind = kind
         self.decidesByPace = decidesByPace
-        lastKeptAt = nil
+        kept = []
+        checkpointedAt = nil
         movingSeconds = 0
         movingMetres = 0
     }
 
-    /// Adds a reading to the line when it is good enough and far enough from the last one, and counts
+    /// Adds a reading to the line when it is good enough, on foot and far enough from the last one, and counts
     /// the step towards the moving pace when it was a moving one.
     func record(_ fix: WorldFix) {
-        guard started != nil, fix.isPrecise, fix.accuracy <= Self.maxAccuracy, points.count < Self.maxPoints else { return }
-        if let last = points.last {
+        guard started != nil, fix.isPrecise, fix.accuracy <= Self.maxAccuracy, points.count < Self.maxPoints,
+              !Self.isTooFast(fix.speed) else { return }
+        if let last = points.last, let lastKeptAt {
             let step = last.point.distance(to: fix.point)
             if step < Self.minStep { return }
-            if let lastKeptAt { countStep(metres: step, seconds: fix.at.timeIntervalSince(lastKeptAt)) }
+            let seconds = fix.at.timeIntervalSince(lastKeptAt)
+            if Self.isTooFast(metres: step, seconds: seconds) { return }
+            countStep(metres: step, seconds: seconds)
         }
         points.append(RoutePoint(fix.point))
-        lastKeptAt = fix.at
+        kept.append(Kept(at: fix.at, movingSeconds: movingSeconds, movingMetres: movingMetres))
+        assert(kept.count == points.count, "one kept entry per point")
+    }
+
+    /// Whether a reading's own speed is faster than a walk goes (an unknown or negative speed is not).
+    nonisolated static func isTooFast(_ speed: Double?) -> Bool {
+        guard let speed, speed.isFinite else { return false }
+        return speed > maxSpeed
+    }
+
+    /// Whether a step of `metres` in `seconds` is faster than a walk goes: judged only over ``minPaceSeconds`` or
+    /// more, and a step back in time is too fast to trust.
+    nonisolated static func isTooFast(metres: Double, seconds: Double) -> Bool {
+        guard seconds >= minPaceSeconds else { return seconds < 0 }
+        return metres / seconds > maxSpeed
     }
 
     /// Counts one step between kept points as moving when it was quick enough and had no long gap.
@@ -125,9 +193,50 @@ final class WorldWalkRecorder {
         return walk
     }
 
+    /// Ends a walk that ended by itself (``WorldWalkEnd``) at its last kept point, dropping the points kept after
+    /// `notAfter` (a drive's or a ride's start: the readings in the car or on the bike before either was told), and
+    /// hands it back; nil when none was running, or when fewer than two points are left (nothing walked to log).
+    func finish(notAfter: Date?) -> Walk? {
+        guard let started else { return nil }
+        let cut = Self.cut(kept, notAfter: notAfter)
+        let line = Array(points.prefix(cut.count))
+        let last = cut.last
+        let decided = decidesByPace
+            ? Self.paceKind(metres: last?.movingMetres ?? 0, seconds: last?.movingSeconds ?? 0) : kind
+        cancel()
+        guard line.count >= 2, let last else { return nil }
+        return Walk(points: line, started: started, ended: max(last.at, started), kind: decided)
+    }
+
+    /// The kept entries up to and including `notAfter` (all of them when nil).
+    nonisolated static func cut(_ kept: [Kept], notAfter: Date?) -> [Kept] {
+        guard let notAfter else { return kept }
+        guard let first = kept.firstIndex(where: { $0.at > notAfter }) else { return kept }
+        return Array(kept.prefix(first))
+    }
+
+    /// The walk so far, to seal; nil when none is recording.
+    func checkpoint() -> Checkpoint? {
+        guard let started else { return nil }
+        return Checkpoint(started: started, kind: kind.rawValue, decidesByPace: decidesByPace,
+                          points: points.map(\.point), kept: kept)
+    }
+
+    /// The walk a checkpoint saved, ending at its last saved point; nil when it holds fewer than two points (nothing
+    /// walked to log), holds a point that isn't valid or too many, or its points and entries disagree.
+    nonisolated static func walk(from checkpoint: Checkpoint) -> Walk? {
+        guard checkpoint.points.count >= 2, checkpoint.points.count == checkpoint.kept.count,
+              checkpoint.points.count <= maxPoints, checkpoint.points.allSatisfy(\.isValid),
+              let last = checkpoint.kept.last else { return nil }
+        let points = checkpoint.points.map { RoutePoint($0) }
+        let kind = Kind(rawValue: checkpoint.kind) ?? .walk
+        let decided = checkpoint.decidesByPace ? paceKind(metres: last.movingMetres, seconds: last.movingSeconds) : kind
+        return Walk(points: points, started: checkpoint.started, ended: max(last.at, checkpoint.started), kind: decided)
+    }
+
     /// A run when `metres` covered while moving for `seconds` is a running pace; otherwise, or with too
     /// little to go on, a walk.
-    static func paceKind(metres: Double, seconds: Double) -> Kind {
+    nonisolated static func paceKind(metres: Double, seconds: Double) -> Kind {
         guard seconds >= minMovingSeconds, metres >= minMovingMetres else { return .walk }
         return metres / seconds >= runningSpeed ? .run : .walk
     }
@@ -138,8 +247,24 @@ final class WorldWalkRecorder {
         points = []
         kind = .walk
         decidesByPace = false
-        lastKeptAt = nil
+        kept = []
+        checkpointedAt = nil
         movingSeconds = 0
         movingMetres = 0
     }
+}
+
+/// Why a walk the person started ended without their End (owner 2026-11-30). The raw values are frozen tokens (the
+/// audit log's).
+nonisolated enum WorldWalkEnd: String, Equatable, Sendable {
+    /// Location was turned off, or Fernlet's permission withdrawn, in iOS's Settings.
+    case locationOff
+    /// Car detection found a drive under way.
+    case drive
+    /// Bike detection found a ride under way.
+    case ride
+    /// The flight gate found a flight under way.
+    case flight
+    /// Nothing new joined the line for ``WorldWalkRecorder/stillTime``.
+    case still
 }

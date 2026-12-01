@@ -536,6 +536,8 @@ struct WorldMapHome: View {
         .ignoresSafeArea(edges: .bottom)
         .animation(.easeOut(duration: 0.18), value: cardContext)
         .animation(.easeOut(duration: 0.18), value: showsRecenter)
+        // A walk that ended by itself, or one an earlier launch saved (owner 2026-11-30): its note, as for End.
+        .onChange(of: store.worldWalkEndedBySelf?.id, initial: true) { takeWalkEndedBySelf() }
     }
 
     /// Whether Back to Sprout shows: the map placed on the person and not following them.
@@ -580,7 +582,7 @@ struct WorldMapHome: View {
     /// The map's own line for the companion, if it has one.
     private var mapLine: String? {
         var facts = WorldMapLine.Facts()
-        facts.stampWaiting = store.sillyStats.stampLine(todayKey: store.todayKey, latestJournal: store.day.journals.last?.date) != nil
+        facts.stampWaiting = store.sillyStats.stampLine(todayKey: store.todayKey, latestJournal: store.todayJournals.last?.date) != nil
         facts.friendName = nearbyFriends.first?.firstName
         facts.isUnwell = store.isSick(on: store.todayKey)
         facts.sky = sky
@@ -926,6 +928,17 @@ struct WorldMapHome: View {
         FernletAnnouncer.system.announce(.success, resolved: WorldWalkCopy.logged(walk))
     }
 
+    /// A walk the store logged without End (it ended by itself, or an earlier launch saved it): its note, as End's.
+    private func takeWalkEndedBySelf() {
+        guard let walk = store.worldWalkEndedBySelf else { return }
+        store.worldWalkEndedBySelf = nil
+        loggedWalk = walk
+        guideLine = []
+        // The walk's updates stopped; the map follows again while it is in front.
+        updateLocation()
+        FernletAnnouncer.system.announce(.status, resolved: WorldWalkCopy.logged(walk))
+    }
+
     /// The note's Undo: the walk and its line go.
     private func undo(_ walk: WorldLoggedWalk) {
         loggedWalk = nil
@@ -968,7 +981,9 @@ extension WorldMapHome {
         location.setMapOnScreen(isMapFrontPage)
         if !isFrontmost || scenePhase != .active {
             store.worldFog.flush()
-            if !isFrontmost { cardContext = nil }
+            // An open card goes when the map is covered or Fernlet goes to the background (owner 2026-11-30): what it
+            // offered (Check in, Find the menu, the camera) may no longer hold when the person comes back.
+            if !isFrontmost || scenePhase == .background { cardContext = nil }
             homeGreeting = nil
             cornerLine = nil
         }

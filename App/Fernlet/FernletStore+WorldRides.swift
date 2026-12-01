@@ -34,11 +34,25 @@ extension FernletStore {
     func wireWorldRides() {
         let rides = worldLocation.rides
         rides.onBikeRide = { [weak self] ride in self?.logWorldBikeRide(ride) }
+        followWorldMotionPermission()
         rides.usesMotion = worldRidesReadMotion()
         // The car book learns, shows and asks nothing in a decoy (owner 2026-11-09, car signals).
         worldLocation.cars.isDecoy = duressSessionActive
         wireWorldFlights()
         wireWorldHotelOffers()
+    }
+
+    /// "Log my bike rides" follows Motion & Fitness (owner 2026-11-30): with Motion no longer allowed (withdrawn in iOS's
+    /// Settings, or reset there), the switch turns off and forgets its checkpoint, as turning it off does, so it never
+    /// shows on while nothing can be logged. Never in a decoy (the switch is the real person's). Whether it turned off.
+    @discardableResult
+    func followWorldMotionPermission(defaults: UserDefaults = .standard) -> Bool {
+        guard WorldMapPreferences.logsBikeRides(in: defaults), !duressSessionActive,
+              worldLocation.rides.motion.permission != .allowed else { return false }
+        WorldMapPreferences.setLogsBikeRides(false, in: defaults)
+        WorldMapPreferences.setBikeRidesCheckedThrough(nil, in: defaults)
+        FernletAuditLog.log("worldMap.rides.bikeSwitchOffNoMotion")
+        return true
     }
 
     /// Whether the ride keeper may read Motion now: Motion & Fitness allowed, no decoy, and "Log my bike rides" or

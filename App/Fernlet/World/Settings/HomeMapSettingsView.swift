@@ -309,9 +309,15 @@ extension HomeMapSettingsView {
         }
     }
 
-    /// Back from Fernlet's page in the Settings app: Motion allowed there turns "Log my bike rides" on.
+    /// Back from Fernlet's page in the Settings app: Motion allowed there turns "Log my bike rides" on, and Motion
+    /// withdrawn there turns it off (owner 2026-11-30, ``FernletStore/followWorldMotionPermission(defaults:)``).
     private func motionSettingsPhase(_ phase: ScenePhase) {
-        guard awaitsMotion, phase == .active else { return }
+        guard phase == .active else { return }
+        if store.followWorldMotionPermission() {
+            logsBikeRides = false
+            store.worldLocation.rides.usesMotion = store.worldRidesReadMotion()
+        }
+        guard awaitsMotion else { return }
         awaitsMotion = false
         guard store.worldLocation.rides.motion.permission == .allowed else { return }
         Task { logsBikeRides = await store.setWorldBikeRides(true) }

@@ -1266,8 +1266,17 @@ final class FakeLockCryptoProvider: FernletLockCryptoProviding {
     /// same number as a benign one, which is the timing side-channel the balancing derivation closes.
     private(set) var deriveVerifierCallCount = 0
 
+    /// Runs once, inside the next derivation, then clears itself: the seam that lets a test do
+    /// something WHILE a passcode check is in flight (`LockSceneRelockRaceTests` backgrounds the app
+    /// there), deterministically, where a real scrypt would leave it to timing.
+    var duringNextDerivation: (@MainActor () -> Void)?
+
     func deriveVerifier(passcode: String, salt: Data, n: Int) async throws -> Data {
         deriveVerifierCallCount += 1
+        if let hook = duringNextDerivation {
+            duringNextDerivation = nil
+            hook()
+        }
         let material = Data("verifier:\(passcode):".utf8) + salt
         return SHA256.hash(data: material).withUnsafeBytes { Data($0) }
     }

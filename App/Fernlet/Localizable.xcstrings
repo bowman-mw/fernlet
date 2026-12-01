@@ -36958,6 +36958,23 @@
         }
       }
     },
+    "Passcode set" : {
+      "comment" : "Onboarding lock step: the first card once a passcode exists (the person set one and came Back).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        }
+      }
+    },
     "Passport" : {
       "comment" : "Sprout's passport: Back on a page pushed from page 1",
       "localizations" : {
@@ -60526,6 +60543,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servidor de tu propio proveedor"
+          }
+        }
+      }
+    },
+    "Your passcode is ready. You can change it any time in Settings." : {
+      "comment" : "Onboarding lock step: subtitle of the Passcode set card.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Configuración."
           }
         }
       }
@@ -110406,6 +110440,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corriendo"
+          }
+        }
+      }
+    },
+    "worldWalk.saved" : {
+      "comment" : "World Home: the note after Fernlet reopens on a walk it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your walk was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu paseo se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu caminata se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
+    "worldWalk.saved.run" : {
+      "comment" : "World Home: the note after Fernlet reopens on a run it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
           }
         }
       }

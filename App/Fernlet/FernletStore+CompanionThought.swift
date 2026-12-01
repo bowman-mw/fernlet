@@ -13,11 +13,11 @@ extension FernletStore {
     ///
     /// - Parameter termOfAddress: How the person is addressed, which the mood sentence agrees with.
     func companionAmbientThought(addressing termOfAddress: TermOfAddress) -> String {
-        if let line = sillyStats.stampLine(todayKey: todayKey, latestJournal: day.journals.last?.date),
+        if let line = sillyStats.stampLine(todayKey: todayKey, latestJournal: todayJournals.last?.date),
            !SillyStatsService.isQuietDay(signals: derivedSignals) {
             return line
         }
-        if let last = day.journals.last {
+        if let last = todayJournals.last {
             return HomeCopy.journalMoodThought(last.tag, addressing: termOfAddress)
         }
         if let line = sillyStats.companionLine {
@@ -40,7 +40,7 @@ extension FernletStore {
     var hasNoUserLogsToday: Bool {
         day.meals.isEmpty &&
         day.workouts.isEmpty &&
-        day.journals.isEmpty &&
+        todayJournals.isEmpty &&
         day.sleep == nil &&
         day.bottleCount == 0 &&
         day.hygiene.isEmpty

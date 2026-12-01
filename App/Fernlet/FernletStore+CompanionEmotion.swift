@@ -36,7 +36,7 @@ extension FernletStore {
     /// mood trend that needs gentleness (`CompanionEmotionInputs.isGentleDay`). The Home companion's
     /// settled pose reads it, so a pet on a hard day soothes rather than cheers.
     var isGentleCompanionDay: Bool {
-        CompanionEmotionInputs(state: companionState, latestJournalTag: day.journals.last?.tag,
+        CompanionEmotionInputs(state: companionState, latestJournalTag: todayJournals.last?.tag,
                                moodNeedsGentleness: moodNeedsGentleness).isGentleDay
     }
 
@@ -55,7 +55,7 @@ extension FernletStore {
     func companionEmotionInputs(appetiteCuesEnabled: Bool, sleepWindow: CompanionSleepWindow) -> CompanionEmotionInputs {
         CompanionEmotionInputs(
             state: companionState,
-            latestJournalTag: day.journals.last?.tag,
+            latestJournalTag: todayJournals.last?.tag,
             moodNeedsGentleness: moodNeedsGentleness,
             lastMealAt: day.meals.map(\.loggedAt).max(),
             bottleCount: day.bottleCount,

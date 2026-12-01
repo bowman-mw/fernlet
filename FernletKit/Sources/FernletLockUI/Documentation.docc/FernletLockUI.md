@@ -206,7 +206,13 @@ because a future gate could break it: **the decoy must persist nothing and delet
 the existing sensitive-visibility machinery through an in-memory flag mirrored into
 `FernletStore.duressSessionActive`; a gate that wrote the forced-hidden state into a *preference*
 would turn a reversible decoy into silent data hiding and could reach the sealed-backup toggles that
-delete the iCloud copy. Configuration lives in the app target's `DuressPINSetupView` under Settings →
+delete the iCloud copy. The same holds for what the decoy *writes* (state-map gaps 1–3, 2026-11-30):
+a journal entry, a Worry box note or a progress photo made in a decoy lives in memory only
+(`DecoyJournal`, `WorryBoxService.setDecoy(_:)`, `DecoyProgressPhotos`) and is dropped when the decoy
+ends, and the journal shows only those, never a real entry's date or feeling. A credential sheet on
+the App lock page (Change passcode, the duress code) holds a verified passcode, so the page closes
+those sheets when the app goes to the background and each refuses to commit while the page is locked
+(`AppLockSheetPolicy`). Configuration lives in the app target's `DuressPINSetupView` under Settings →
 App lock — a `.appLockSettings` surface the user must already have unlocked with the real passcode,
 and whose entry sheet asks for that passcode once more, on the counted door, before a duress code
 can be chosen (`configureDuress(pin:mode:current:)`) — and it emits no audit event at all, since an event NAME reaching the unified log would

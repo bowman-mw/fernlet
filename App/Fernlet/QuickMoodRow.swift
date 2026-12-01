@@ -33,7 +33,7 @@ struct QuickMoodRow: View {
     @Environment(\.fernletFramedLook) private var look
 
     private var currentTag: FeelingTag? {
-        store.day.journals.last?.tag
+        store.todayJournals.last?.tag
     }
 
     var body: some View {
@@ -51,14 +51,14 @@ struct QuickMoodRow: View {
                 ForEach(FeelingTag.allCases) { tag in
                     let isCurrent = currentTag == tag
                     Button {
-                        let before = (count: store.day.journals.count, tag: store.day.journals.last?.tag)
+                        let before = (count: store.todayJournals.count, tag: store.todayJournals.last?.tag)
                         withAnimation(.easeInOut(duration: 0.18)) {
                             store.logQuickMood(tag)
                         }
                         // Spoken only when the store actually wrote: re-tapping today's check-in is
                         // a no-op there, and an announcement for it would claim a log that did not
                         // happen. A new entry or a re-tag is a write.
-                        let after = (count: store.day.journals.count, tag: store.day.journals.last?.tag)
+                        let after = (count: store.todayJournals.count, tag: store.todayJournals.last?.tag)
                         if after != before {
                             // A9: felt at once, while the announcement waits for its moment.
                             FernletFeedback.system.play(.logged)
