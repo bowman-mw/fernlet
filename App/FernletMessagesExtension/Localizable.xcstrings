@@ -1838,6 +1838,12 @@
             "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que va adjunta como archivo de receta de Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1947,6 +1953,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que va adjunto como archivo de entrenamiento de Fernlet."

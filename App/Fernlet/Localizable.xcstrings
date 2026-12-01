@@ -1201,7 +1201,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ de %3$lld porciones"
+            "value" : "%1$@ · %2$@ de %#@servings@"
+          },
+          "substitutions" : {
+            "servings" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg porción"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg porciones"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -1495,7 +1517,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$lld personas"
+            "value" : "%1$@ · %#@people@"
+          },
+          "substitutions" : {
+            "people" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg persona"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg personas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -2110,7 +2154,69 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$lld gramos de proteína, %3$lld gramos de carbohidratos, %4$lld gramos de grasa"
+            "value" : "%1$@, %#@protein@, %#@carbs@, %#@fat@"
+          },
+          "substitutions" : {
+            "carbs" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg gramo de carbohidratos"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg gramos de carbohidratos"
+                    }
+                  }
+                }
+              }
+            },
+            "fat" : {
+              "argNum" : 4,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg gramo de grasa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg gramos de grasa"
+                    }
+                  }
+                }
+              }
+            },
+            "protein" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg gramo de proteína"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg gramos de proteína"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -2863,7 +2969,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$lld gramos"
+            "value" : "%1$@: %#@grams@"
+          },
+          "substitutions" : {
+            "grams" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg gramo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg gramos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -2957,7 +3085,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$lld reps"
+            "value" : "%1$@: %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rep."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg reps"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -4593,9 +4743,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hay %1$lld corazones guardados para %2$@; se entregarán la próxima vez que abra Fernlet."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Hay un corazón guardado para %2$@; se entregará la próxima vez que abra Fernlet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hay %1$lld corazones guardados para %2$@; se entregarán la próxima vez que abra Fernlet."
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -5382,7 +5544,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$lld movimientos · ~%2$lld min"
+            "value" : "%#@moves@ · ~%2$lld min"
+          },
+          "substitutions" : {
+            "moves" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg ejercicio"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg ejercicios"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -5552,9 +5736,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld nuevos · solo en este convivio"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nuevo · solo en este convivio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nuevos · solo en este convivio"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -6227,9 +6423,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld personas conectadas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld persona conectada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld personas conectadas"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -6341,9 +6549,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld fotos se quedaron en este teléfono. No había nadie más en el convivio cuando las tomaste."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld foto se quedó en este teléfono. No había nadie más en el convivio cuando la tomaste."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld fotos se quedaron en este teléfono. No había nadie más en el convivio cuando las tomaste."
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -7045,9 +7265,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld porciones"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld porción"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld porciones"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -7138,9 +7370,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quedan %lld fotos"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Queda %lld foto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Quedan %lld fotos"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -19634,7 +19878,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enfriamiento · %1$lld estiramientos · %2$lld min"
+            "value" : "Enfriamiento · %#@stretches@ · %2$lld min"
+          },
+          "substitutions" : {
+            "stretches" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg estiramiento"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg estiramientos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -31784,7 +32050,49 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se encontraron %1$lld vuelos, %2$lld aeropuertos, de %3$@ a %4$@"
+            "value" : "Se encontraron %#@flights@, %#@airports@, de %3$@ a %4$@"
+          },
+          "substitutions" : {
+            "airports" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg aeropuerto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg aeropuertos"
+                    }
+                  }
+                }
+              }
+            },
+            "flights" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg vuelo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vuelos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -31979,7 +32287,69 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se encontraron %1$lld vuelos, %2$lld aeropuertos, %3$lld países, de %4$@ a %5$@"
+            "value" : "Se encontraron %#@flights@, %#@airports@, %#@countries@, de %4$@ a %5$@"
+          },
+          "substitutions" : {
+            "airports" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg aeropuerto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg aeropuertos"
+                    }
+                  }
+                }
+              }
+            },
+            "countries" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg país"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg países"
+                    }
+                  }
+                }
+              }
+            },
+            "flights" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg vuelo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vuelos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -32174,7 +32544,69 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se encontraron %1$lld vuelos, %2$lld aeropuertos, %3$lld próximos, de %4$@ a %5$@"
+            "value" : "Se encontraron %#@flights@, %#@airports@, %#@upcoming@, de %4$@ a %5$@"
+          },
+          "substitutions" : {
+            "airports" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg aeropuerto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg aeropuertos"
+                    }
+                  }
+                }
+              }
+            },
+            "flights" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg vuelo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vuelos"
+                    }
+                  }
+                }
+              }
+            },
+            "upcoming" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg próximo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg próximos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -57243,9 +57675,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Quitar %lld lugares que este iPhone no puede abrir?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld lugar que este iPhone no puede abrir?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Quitar %lld lugares que este iPhone no puede abrir?"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -63149,7 +63593,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serie %1$lld: %2$lld reps"
+            "value" : "Serie %1$lld: %#@reps@"
+          },
+          "substitutions" : {
+            "reps" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rep."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg reps"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -69878,9 +70344,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Son %lld palabras. Un código de recuperación tiene 12."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Es %lld palabra. Un código de recuperación tiene 12."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Son %lld palabras. Un código de recuperación tiene 12."
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -74412,6 +74890,12 @@
             "value" : "Es demasiado larga para una tarjeta, así que se envía como archivo de receta de Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado larga para una tarjeta, así que se envía como archivo de receta de Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77720,7 +78204,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calentamiento · %1$lld estiramientos · %2$lld min"
+            "value" : "Calentamiento · %#@stretches@ · %2$lld min"
+          },
+          "substitutions" : {
+            "stretches" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg estiramiento"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg estiramientos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -81413,9 +81919,21 @@
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya organizas el máximo de %lld actividades. Termina una para iniciar otra."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Ya organizas el máximo de %lld actividad. Termínala para iniciar otra."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ya organizas el máximo de %lld actividades. Termina una para iniciar otra."
+                }
+              }
+            }
           }
         },
         "es-MX" : {
@@ -96738,6 +97256,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento de Fernlet no se puede abrir."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este elemento de Fernlet no se puede abrir."
@@ -112131,7 +112655,29 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuidado %1$lld por ciento, %2$lld corazones dorados de amigos."
+            "value" : "Cuidado %1$lld por ciento, %#@hearts@ de amigos."
+          },
+          "substitutions" : {
+            "hearts" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg corazón dorado"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg corazones dorados"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es-MX" : {
