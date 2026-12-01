@@ -17,6 +17,12 @@
             "value" : "Fernlet no pudo procesar la imagen. Inténtalo de nuevo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo procesar la imagen. Inténtalo de nuevo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36,6 +42,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo leer ningún texto en esa imagen. Prueba con una foto más nítida de la información nutricional."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo leer ningún texto en esa imagen. Prueba con una foto más nítida de la información nutricional."
@@ -65,6 +77,12 @@
             "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +102,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento para ti"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un momento para ti"
@@ -113,6 +137,12 @@
             "value" : "Abre Fernlet para responder: los mensajes de la quedada desaparecen cuando termina la quedada."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre Fernlet para responder: los mensajes del convivio desaparecen cuando termina el convivio."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -132,6 +162,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo mensaje de %@"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo mensaje de %@"
@@ -161,6 +197,12 @@
             "value" : "un amigo"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un amigo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +222,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta con calma. El siguiente paso te espera cuando quieras."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suelta con calma. El siguiente paso te espera cuando quieras."
@@ -209,6 +257,12 @@
             "value" : "Ya puedes soltar"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes soltar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -228,6 +282,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza la siguiente serie cuando estés ^[listo](inflect: true)."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza la siguiente serie cuando estés ^[listo](inflect: true)."
@@ -257,6 +317,12 @@
             "value" : "Se acabó el descanso"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se acabó el descanso"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +342,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el ritmo cuando estés ^[listo](inflect: true). La siguiente parte empieza cuando abras Fernlet."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia el ritmo cuando estés ^[listo](inflect: true). La siguiente parte empieza cuando abras Fernlet."
@@ -305,6 +377,12 @@
             "value" : "Se acabó el tiempo de esta parte"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se acabó el tiempo de esta parte"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy el tiempo está pesado. Sé un poco más amable contigo: algo pequeño y cálido también cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy el clima está pesado. Sé un poco más amable contigo: algo pequeño y cálido también cuenta."
           }
         },
         "es-MX" : {

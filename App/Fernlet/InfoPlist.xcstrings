@@ -21,6 +21,12 @@
             "value" : "Receta de Fernlet"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta de Fernlet"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32,6 +38,12 @@
     "Fernlet Workout Plan" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan de entrenamiento de Fernlet"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento de Fernlet"
@@ -60,6 +72,12 @@
             "value" : "Fernlet busca vuelos en tu calendario para que sus arcos y billetes se completen solos. Solo lee la fecha, los aeropuertos y las horas de los vuelos, en este iPhone, y nunca cambia tu calendario."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet busca vuelos en tu calendario para que sus arcos y boletos se completen solos. Solo lee la fecha, los aeropuertos y las horas de los vuelos, en este iPhone, y nunca cambia tu calendario."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +101,12 @@
             "value" : "Fernlet usa la cámara para escanear códigos de barras e información nutricional, fotografiar comidas, hacer fotos de progreso y hacer fotos en quedadas con amigos."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa la cámara para escanear códigos de barras e información nutricional, fotografiar comidas, tomar fotos de progreso y tomar fotos en convivios con amigos."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +125,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa Face ID para desbloquear tus datos privados de salud."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet usa Face ID para desbloquear tus datos privados de salud."
@@ -129,6 +159,12 @@
             "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante el cardio guiado y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante el cardio guiado y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +183,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
@@ -175,6 +217,12 @@
             "value" : "Fernlet se conecta directamente con amigos cerca para compartir recetas y, durante una quedada o un viaje en coche que empiezas tú, fotos, mensajes que duran poco, corazones y la carretera por la que habéis conducido juntos. Una quedada puede seguir en segundo plano."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet se conecta directamente con amigos cerca para compartir recetas y, durante un convivio o un viaje en carro que empiezas tú, fotos, mensajes que duran poco, corazones y el camino que manejaron juntos. Un convivio puede seguir en segundo plano."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -198,6 +246,12 @@
             "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que conduces o vas en bici. Todo se queda en este iPhone."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -216,6 +270,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
@@ -244,6 +304,12 @@
             "value" : "Fernlet usa el movimiento para saber cuándo caminas o vas en coche o en bici, para que tus paseos y trayectos queden bien en el mapa y se registren tus salidas en bici. Todo se queda en este iPhone."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa el movimiento para saber cuándo caminas o vas en carro o en bici, para que tus caminatas y trayectos queden bien en el mapa y se registren tus salidas en bici. Todo se queda en este iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet usa la banda ultraancha para medir la distancia a un amigo cercano mientras os conectáis."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa la banda ultraancha para medir la distancia a un amigo que está cerca mientras se conectan."
           }
         },
         "es-MX" : {
@@ -290,6 +362,12 @@
             "value" : "Fernlet guarda las fotos compartidas que elijas después de una quedada con amigos."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet guarda las fotos compartidas que elijas después de un convivio con amigos."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -311,6 +389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ubicación precisa dibuja la línea de este paseo o esta carrera. La línea se queda en este iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta dibuja la línea de esta caminata o carrera. La línea se queda en este iPhone."
           }
         },
         "es-MX" : {

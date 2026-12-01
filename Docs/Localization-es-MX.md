@@ -15,6 +15,31 @@ When you add a Spanish string, run `Scripts/fill-es-mx-catalogs.py`, then replac
 `es-MX` has vosotros, "quedada" or "pulsado". The copy does not follow later edits: when you fix an `es` string for a
 reason both variants share, fix its `es-MX` too.
 
+## Latin America reads Mexico's copy (`es-419`)
+
+Without an `es-419` localization, iOS gives a phone set to Español (Latinoamérica) Spain's `es`. The owner's call
+(2026-11-13): Latin America reads Mexico's Spanish. So every catalog carries an `es-419` entry for every `es-MX` entry,
+and the project lists `es-419` in `knownRegions`. Nobody writes `es-419` by hand: `Scripts/fill-es-mx-catalogs.py`
+overwrites each one with its `es-MX` entry (after filling `es-MX` from `es`), so edit `es-MX` and run the script again.
+`Scripts/fill-es-mx-catalogs.py --check` writes nothing and exits 1 while a catalog is out of date (the CI form).
+`LocalizationBoundaryTests.latinAmericanSpanishIsMexicosEntryForEntry` fails while an `es-419` entry is missing or
+differs from its `es-MX`, and when `knownRegions` loses `es-419`. `es-419` has to be whole for the same reason `es-MX`
+does: iOS does not fall back between Spanish variants key by key.
+
+What each phone language reads, measured on the iOS 26.5 simulator (2026-11-30, `xcodebuild test -testLanguage …
+-testRegion …`, reading `Bundle.main.preferredLocalizations` and the module bundles'):
+
+| Phone language (region) | Resolves to | Reads |
+| --- | --- | --- |
+| Español (España) `es` (ES) | `es` | Spain's copy ("Ajustes") |
+| Español (México) `es-MX` (MX) | `es-MX`, then `es-419` | Mexico's copy ("Configuración") |
+| Español (Latinoamérica) `es-419` (CO, AR, MX) | `es-419` | Mexico's copy |
+| Regional `es-CO` (CO), `es-AR` (AR) | `es-419` | Mexico's copy |
+| Español (Estados Unidos) `es-US` (US) | `es-419` | Mexico's copy |
+
+Hand-grouped numbers follow the bundle localization, not the copy: `es-419` has no country, so
+`FernletLanguage.thousandsSeparator(localization:)` gives it Spain's "." ("24.850 km"), while `es-MX` keeps ",".
+
 ## Words
 
 | English | Spain (`es`) | Mexico (`es-MX`) |

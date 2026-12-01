@@ -499,6 +499,7 @@
 				Base,
 				de,
 				es,
+				"es-419",
 				"es-MX",
 				fr,
 			);

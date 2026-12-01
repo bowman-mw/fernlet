@@ -6949,14 +6949,7 @@ struct LocalizationBoundaryTests {
     /// one (`Scripts/fill-es-mx-catalogs.py` copies the missing ones), with the same variations and placeholders, and
     /// `es-MX` never writes vosotros or Spain's "quedada" / "pulsado".
     @Test func mexicanSpanishIsCompleteAndNeverSpains() throws {
-        var catalogs: [URL] = []
-        for root in ["App", Self.packageSourceRoot] {
-            let walker = try #require(FileManager.default.enumerator(at: RepoRoot.url(root), includingPropertiesForKeys: nil))
-            for case let url as URL in walker where url.pathExtension == "xcstrings" && !url.path.contains("/build/") {
-                catalogs.append(url)
-            }
-        }
-        #expect(catalogs.count >= 19, "found \(catalogs.count) string catalogs; the scan lost its root")
+        let catalogs = try Self.stringCatalogs()
         let spainOnly = try Regex(#"\b(os|vosotr\w+|vuestr\w+|\w+áis|\w+éis|\w+asteis|\w+isteis|quedadas?|pulsad[oa])\b"#)
             .ignoresCase()
         let placeholder = try Regex(#"%(\d+\$)?(lld|ld|d|@|#@\w+@|arg)"#)
@@ -6985,6 +6978,50 @@ struct LocalizationBoundaryTests {
             }
         }
         #expect(mexicanEntries > 7000, "only \(mexicanEntries) es-MX entries; Mexico's Spanish lost its strings")
+    }
+
+    // MARK: - I4. Latin America reads Mexico's Spanish (2026-11-13)
+
+    /// Without an `es-419` localization, a phone set to Español (Latinoamérica), or to a regional Spanish iOS resolves
+    /// to it (Colombia, Argentina…), reads Spain's `es`. The owner's call (2026-11-13): it reads Mexico's copy. iOS has
+    /// no key-by-key fallback between Spanish variants (see I3), so `es-419` is a whole copy of `es-MX`, entry for entry,
+    /// written only by `Scripts/fill-es-mx-catalogs.py`; and the project lists the region, so the app bundle ships it.
+    @Test func latinAmericanSpanishIsMexicosEntryForEntry() throws {
+        var latinAmericanEntries = 0
+        for catalog in try Self.stringCatalogs() {
+            let json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any])
+            for case let (key, entry as [String: Any]) in json["strings"] as? [String: Any] ?? [:] {
+                let localizations = entry["localizations"] as? [String: Any] ?? [:]
+                let place = "\(catalog.lastPathComponent) “\(key)”"
+                guard let mexico = localizations["es-MX"] as? NSDictionary else {
+                    #expect(localizations["es-419"] == nil, "\(place) has es-419 but no es-MX. Run Scripts/fill-es-mx-catalogs.py")
+                    continue
+                }
+                guard let latinAmerica = localizations["es-419"] as? NSDictionary else {
+                    Issue.record("\(place) has es-MX but no es-419, so a phone in Colombia draws English. Run Scripts/fill-es-mx-catalogs.py")
+                    continue
+                }
+                latinAmericanEntries += 1
+                #expect(latinAmerica.isEqual(mexico), "\(place): es-419 is not es-MX's copy. Edit es-MX, then run Scripts/fill-es-mx-catalogs.py")
+            }
+        }
+        #expect(latinAmericanEntries > 7000, "only \(latinAmericanEntries) es-419 entries; Latin America lost its strings")
+        let project = try String(contentsOf: RepoRoot.url("App/Fernlet.xcodeproj/project.pbxproj"), encoding: .utf8)
+        #expect(project.contains("\"es-419\","), "knownRegions lost es-419, so Latin America reads Spain's es again")
+    }
+
+    /// Every string catalog under `App` and the package sources (the app, its extensions, every module), skipping build
+    /// output. Requires the 19 catalogs that exist today, so a moved root fails loudly instead of scanning nothing.
+    private static func stringCatalogs() throws -> [URL] {
+        var catalogs: [URL] = []
+        for root in ["App", packageSourceRoot] {
+            let walker = try #require(FileManager.default.enumerator(at: RepoRoot.url(root), includingPropertiesForKeys: nil))
+            for case let url as URL in walker where url.pathExtension == "xcstrings" && !url.path.contains("/build/") {
+                catalogs.append(url)
+            }
+        }
+        #expect(catalogs.count >= 19, "found \(catalogs.count) string catalogs; the scan lost its root")
+        return catalogs
     }
 
     /// Every `stringUnit` value under one localization, keyed by its path ("" for the plain unit,
