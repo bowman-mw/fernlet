@@ -57,8 +57,8 @@
      journal, period-data and intimate-log backups work with or without a Fernlet passcode; the old
      sentence said they required the app lock, which stopped being true when the Private tab gained
      its no-passcode mode. A clarification that widens an option; nothing new leaves the device and
-     no promise is weakened under §13), and 2026-10-20 (DRAFT for the owner's review — workout round
-     2: §3 names workout suggestions as a use of Health data — sleep, resting heart rate and
+     no promise is weakened under §13), and 2026-10-20 (workout round 2, published as a draft; the
+     owner approved every passage as written on 2026-12-01: §3 names workout suggestions as a use of Health data — sleep, resting heart rate and
      heart-rate variability set today's training readiness, recent sleep feeds the check on a lift
      that has stopped progressing, and age and resting heart rate set guided cardio's heart-rate
      zones — adds heart rate to the read list, and describes the opt-in live heart rate during
@@ -70,7 +70,8 @@
      the device only (UserDefaults `fernlet.workoutCues.maxHeartRate`: never synced, cleared by
      Delete Everything). New disclosures of processing on the device and of fields kept with
      workouts and settings; nothing new leaves the device and no promise is weakened under §13), and
-     2026-10-21 (DRAFT for the owner's review — companion widgets: §3 the companion falls asleep after
+     2026-10-21 (companion widgets, published as a draft; the owner approved the passage as written on
+     2026-12-01: §3 the companion falls asleep after
      the bedtime wind-down, so the Home Screen widget can show seven feelings, asleep among them, and
      asleep is the one feeling the Lock Screen may show, because it says nothing about the day. The
      widget's file also carries the companion's name and how it is dressed, both already kept by the
@@ -99,10 +100,11 @@
      backed up" for map data now names the passport's own sealed backup as the one exception. The
      passport backup is off by default. Nothing new is sent to the developer and no promise is weakened
      under §13), and 2026-11-09 (trips that keep tracking; the owner approved the new Motion permission
-     text on 2026-11-09, and this wording is drafted for their review with it: §6's background mapping
+     text on 2026-11-09, and this wording, published as a draft with it, was approved by the owner as written
+     on 2026-12-01: §6's background mapping
      adds that Fernlet asks iOS to tell it when you leave a place and then checks for a couple of
      minutes, and motion data is read with background mapping as well as with Log my bike rides.
-     With car signals (also 2026-11-09, drafted the same way), §6 adds that Fernlet notes the
+     With car signals (also 2026-11-09, published as a draft and approved the same way on 2026-12-01), §6 adds that Fernlet notes the
      Bluetooth audio devices connected during a drive, keeping a scrambled tag for each and the
      names only of the person's cars. And 2026-11-10 (road trip mode, every piece approved by the owner
      on its review page that day, this sentence word for word): §6 adds that a road trip you start or
@@ -110,7 +112,8 @@
      stretch they were there for, and the map's "never shared with friends" names that one exception.
      It is new data shared only after each person's own Join, which is the fresh, affirmative consent
      §13 asks for; nothing goes to the developer or a server.
-     And 2026-11-15 (travel-day memories, the owner's gist, drafted for their review): §6's "Airports and
+     And 2026-11-15 (travel-day memories, the owner's gist, published as a draft; approved by the owner on
+     2026-12-01 with the day named, see the 2026-12-01 note below): §6's "Airports and
      flights" adds that Sprout's memory can note which city you travelled to, so the AI on your iPhone
      can mention it — the city only, never the airport, times or where you were, and only while the AI
      runs on the iPhone. It stays on the device like every sensitive memory (§2).
@@ -157,23 +160,24 @@
      Both are clarifications of processing that stays on the iPhone; nothing new is sent anywhere and no promise
      is weakened under §13. The effective date stays November 19, 2026, the day these sentences were published.
      And 2026-11-20 (following a walk in the background; the owner picked option A of the city-walk
-     investigation on 2026-11-21; BOTH SENTENCES ARE DRAFTS for the owner to approve word for word): §6 adds
+     investigation on 2026-11-21; both sentences were published as drafts and approved by the owner as written
+     on 2026-12-01): §6 adds
      "If that check finds you walking, it keeps following your walk so the map uncovers along it, and stops a
      few minutes after you stop", and the motion sentence adds "walking" (Motion's walking or running is
      what tells a walk from standing about; `WorldWalkFollow`). Background location is used for longer than
      before behind the same off-by-default switch, so the effective date moves to November 20, 2026. Nothing
      new is kept (the map record is the same cells), nothing leaves the iPhone, and no promise is weakened
      under §13.
-     Also 2026-11-20 (subway hops; the owner picked "build subway hops now" on 2026-11-21; BOTH SENTENCES ARE
-     DRAFTS for the owner to approve word for word): §6 adds "A ride with no GPS, such as a subway, is worked
+     Also 2026-11-20 (subway hops; the owner picked "build subway hops now" on 2026-11-21; both sentences were
+     published as drafts and approved by the owner as written on 2026-12-01): §6 adds "A ride with no GPS, such as a subway, is worked
      out afterwards from the gap in GPS and your iPhone's motion data, and kept as a straight dotted line …"
      (`WorldSubwayHopWatch`; a trip of two points in the kept rides, no fog lifted, nothing counted), and "When
      you tap a subway ride on your map, Fernlet asks Apple Maps for the stations near its two ends, in the same
      way" (`SubwayHopStations`, through `AppleNearbyFinder`: two points, a 400 m radius and the public transport
      kind, on the person's tap only; the names are shown and never kept). A new use of an existing destination
      (Apple Maps) behind a tap; nothing goes to the developer and no promise is weakened under §13.
-     Also 2026-11-20 (the tracker diary, the owner's pick of 2026-11-21, "events only, no places"; THE SENTENCE IS
-     A DRAFT for the owner to approve word for word): §6 adds "If you turn on the tracker diary in Settings → Home
+     Also 2026-11-20 (the tracker diary, the owner's pick of 2026-11-21, "events only, no places"; the sentence was
+     published as a draft and approved by the owner as written on 2026-12-01): §6 adds "If you turn on the tracker diary in Settings → Home
      map, Fernlet keeps for 48 hours a list of what background mapping did and when …, with no places in it"
      (`WorldTrackerDiary`: `tracker-diary.bin` in the map's own encrypted folder under the buffer key, event
      tokens, times and counts only, no field for a coordinate; off by default, nothing in a decoy, removed by
@@ -181,7 +185,8 @@
      anywhere and no promise is weakened under §13.
      And 2026-11-21 (the check on leaving Fernlet while moving; the owner's phone log of the evening of
      2026-11-20 showed the leaving fence waking Fernlet only eight times all evening, so a walk was followed only
-     where the app happened to be opened; THE SENTENCE IS A DRAFT for the owner to approve word for word): §6
+     where the app happened to be opened; the sentence was published as a draft and approved by the owner as
+     written on 2026-12-01): §6
      adds "It checks the same way when you close Fernlet while you're on the move" (`WorldMoveWatch`,
      `WorldLocationSource.listensOnLeaving`: only with Always and background mapping on, only when the recent
      readings or Motion show movement, the same two-minute check as after leaving a place). Background location
@@ -237,6 +242,20 @@
      post was asked for, on the person's own share, so the effective date moves: to December 1, 2026, the day
      the change was published, on the owner's word that day. Nothing goes to the developer and no promise is
      weakened under §13.
+     And 2026-12-01 (the owner's review sitting, "Decision Desk II"; no app behaviour changed): the owner
+     approved, as written, every passage that was still a draft or had no approval on record. §2: workout
+     details and workout settings. §3: heart rate in the list of what Fernlet reads from Apple Health, "Heart
+     rate during cardio", "Workout suggestions", and what the companion widgets show. §4: the recovery code.
+     §6: meeting someone new by tapping phones; who sees your name when you share a recipe in person (SEC-L29);
+     the trip-start clause ("to notice a trip starting, it asks iOS to tell it when you leave a place, then
+     checks for a couple of minutes"); "It checks the same way when you close Fernlet while you're on the
+     move."; the walk sentence ("If that check finds you walking, …"); the tracker diary sentence; both subway
+     sentences (the straight dotted line, and the stations asked of Apple Maps on a tap); the motion sentence,
+     with "walking,"; and car signals. One sentence changed, on the owner's pick the same day: travel-day
+     memories now end "only the city and the day, never the airport, times or where you were" (it read "only
+     the city"), because Sprout's memory line names the weekday ("Flew to Denver on Saturday."). That describes
+     what the code already keeps, on the iPhone only (`TierTwoMemoryEngine`), so the effective date stays
+     December 1, 2026; nothing new leaves the device and no promise is weakened under §13.
      Before submission: (1) host this text at a public URL and enter that URL in App Store Connect, and
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
@@ -619,7 +638,7 @@ When a drive ends, Fernlet asks Apple Maps which places are nearby, so it can of
 If you add past flights from a Flighty export file, Fernlet reads the file on this iPhone and keeps only each flight's date, airports, gate times, aircraft type and tail number; it doesn't keep the file and never contacts Flighty. The aircraft type and tail number stay in your passport, encrypted on this iPhone, so the map can point out a plane you've flown on and the passport can stamp each type you've flown.
 If you turn on Flights from Calendar (iOS asks for full access to your calendar), Fernlet reads your calendar's events on this iPhone to find flights, keeping only each flight's date, airports and times, plus a scrambled tag so it won't add an event twice, and dropping booking codes, links and notes as it reads; it never opens a link or changes your calendar.
 It looks from two days back to 60 days ahead each time you open Fernlet, and once further back when you turn it on. A flight it finds counts as yours only once Fernlet sees you take it or you add it yourself; then it draws your routes and fills the passport's Flights page, but never stamps an airport or uncovers the map. A flight that's only in your calendar, like a friend's you're picking up, stays planned and is let go a couple of days after it leaves.
-Sprout's memory can note which city you travelled to, so the AI on your iPhone can mention it; only the city, never the airport, times or where you were.
+Sprout's memory can note which city you travelled to, so the AI on your iPhone can mention it; only the city and the day, never the airport, times or where you were.
 
 **Live planes nearby (off by default).** If you turn on Live planes nearby, then while the map is open Fernlet asks adsb.lol, a community flight tracker, for the planes in the area the map shows. adsb.lol receives that area, rounded to a fixed grid about 55 km across, and your internet address, under its own privacy policy; nothing else about you is sent. Fernlet asks at most once every 30 seconds and 400 times a day, only while the map is in front, keeps nothing about the planes, and never adds them to your passport.
 

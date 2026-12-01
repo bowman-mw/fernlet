@@ -455,16 +455,16 @@ struct LiveAircraftTests {
     }
 
     /// Release review F7: the planes are asked for only while nothing of Home's own covers the map, the tapped
-    /// plane's card aside (it lives in the layer, part of the planes).
+    /// plane's card aside (it lives in the layer, part of the planes). One rule with the tap rendezvous, which counts
+    /// the worn-way sheet too (small bug batch 2026-12-01).
     @Test func homeAsksForPlanesOnlyWithNothingOfItsOwnOverTheMap() throws {
         let home = try RepoRoot.source("App/Fernlet/World/Home/WorldMapHome.swift")
-        #expect(home.contains("isActive: isLivePlanesFront, home: livePlanes"))
-        #expect(home.contains("private var isLivePlanesFront: Bool { isTapFrontPage && wornWaySheet == nil }"))
+        #expect(home.contains("isActive: isTapFrontPage, home: livePlanes"))
         #expect(!home.contains("LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isMapFrontPage"))
         let front = try #require(home.range(of: "private var isTapFrontPage: Bool {"))
         let rule = home[front.upperBound...].prefix(500)
         for cover in ["isMapFrontPage", "scenePhase == .active", "guidedSession == nil", "cameraMode == nil", "!isLocationIntroUp",
-                      "openPhotoPlace == nil", "openTripPhotos == nil", "placeSheet == nil", "menuSearch == nil",
+                      "openPhotoPlace == nil", "openTripPhotos == nil", "placeSheet == nil", "wornWaySheet == nil", "menuSearch == nil",
                       "explore.openCity == nil", "explore.openLandmark == nil"] {
             #expect(rule.contains(cover), "isTapFrontPage no longer checks \(cover)")
         }

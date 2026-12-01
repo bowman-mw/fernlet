@@ -111,6 +111,13 @@ nonisolated enum WorldHomeCopy {
     static var defaultHomeName: String {
         String(localized: "worldHome.defaultName", defaultValue: "Home", comment: "The name a new home starts with; the person can change it")
     }
+
+    /// The name a hotel is checked in under when the field is left empty, and the empty field's prompt (owner's pick
+    /// HOTEL-name, 2026-12-01: "Your hotel" is the fallback, so no name from Apple Maps is ever stored).
+    static var defaultHotelName: String {
+        String(localized: "worldHome.hotel.defaultName", defaultValue: "Your hotel",
+               comment: "The name a hotel is checked in under when the person leaves the name empty; also the empty name field's prompt")
+    }
 }
 
 /// What the Remember this place sheet makes of the spot (`ref-home-set`: "This is: A place · Home ·

@@ -107,4 +107,21 @@ struct GoldHeartAndStatusTests {
         let record = try JSONDecoder().decode(ReceivedHeartRecord.self, from: Data(old.utf8))
         #expect(record.deliveredInPerson == nil)
     }
+
+    // MARK: A decoy
+
+    /// A decoy shows nothing real: the real ledger's gold hearts never lift the live band or score, the
+    /// Today card or the World status while one is open (Sprout round's decoy gap, fixed 2026-12-01).
+    @Test func aDecoyCountsNoRealGoldHearts() {
+        let store = makeTestStore()
+        #expect(store.heartLedger.recordReceivedHeart(id: UUID(), senderDisplayName: "Sam", senderFingerprint: "a"))
+        #expect(store.goldHeartCount() == 1, "the real session sees the heart")
+        store.duressSessionActive = true
+        defer { store.duressSessionActive = false }
+        #expect(store.goldHeartCount() == 0)
+        #expect(store.goldHeartsEnd() == nil)
+        #expect(store.liveCareScore == store.liveCareScore(goldHearts: 0))
+        #expect(store.liveCompanionState == store.liveCompanionState(goldHearts: 0))
+        #expect(WorldStatus.current(store: store).goldHearts == 0)
+    }
 }

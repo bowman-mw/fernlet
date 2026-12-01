@@ -119,7 +119,7 @@
 //     The fallback workouts' NAMES are not: they are stored `Workout.name`s, frozen as
 //     `WorkoutFallbackName` (FernletDomainModel) and drawn through `Workout.displayedName`
 //     (``frozenFallbackWorkoutNames()``). `MealParser`'s "Meal" default name and its
-//     "Estimated locally…" note are stored meal text drawn verbatim by the food log, so they stay
+//     rough-estimate note ("A rough estimate from what you typed. …") are stored meal text drawn verbatim by the food log, so they stay
 //     English until the food side gives them a draw-time mapping. The derived-signal and readiness
 //     phrasing once listed here lives in `LocalPersistence`'s `DerivedSignalFactory`, not in this
 //     module: several of those strings are ALSO logic tokens that six call sites compare with `==`
@@ -483,7 +483,8 @@ struct LocalizationBoundaryTests {
         // for sharing any more, and the buffer sentences stopped saying "the rest already saved"
         // (the record is kept FIRST now), so those two moved to `.v2` keys. And "Delete everything"
         // stopped naming only "cycle notes" (§9.11, review L-U4-2): it deletes the whole cycle
-        // history, which for a user who never shared with Apple Health is the only copy.
+        // history, which for a user who never shared with Apple Health is the only copy. Its `.v3` (owner's
+        // pick AX-milestones, 2026-12-01) also names the milestones and stamps the wipe clears.
         let retired = [
             "\"lock.disclosure.forgottenPasscode\"", "\"lock.reset.required.body\"",
             "\"lock.reset.confirm.message\"", "\"lock.hardBinding.message\"",
@@ -491,14 +492,14 @@ struct LocalizationBoundaryTests {
             "\"logPeriod.refusal.sharingOff\"", "\"logPeriod.refusal.sharingOff.edit\"",
             "\"logPeriod.refusal.healthDenied\"", "\"logPeriod.refusal.healthDenied.edit\"",
             "\"logPeriod.error.bufferUnopenable\"", "\"logPeriod.error.bufferFull\"",
-            "\"deleteAll.scope.base\""
+            "\"deleteAll.scope.base\"", "\"deleteAll.scope.base.v2\""
         ]
         let required = [
             "\"lock.disclosure.forgottenPasscode.v2\"", "\"lock.reset.required.body.v2\"",
             "\"lock.reset.confirm.message.v2\"", "\"lock.hardBinding.message.v2\"",
             "\"settings.appLock.reset.message.v2\"",
             "\"logPeriod.error.bufferUnopenable.v2\"", "\"logPeriod.error.bufferFull.v2\"",
-            "\"deleteAll.scope.base.v2\""
+            "\"deleteAll.scope.base.v3\""
         ]
         var sources = ""
         var fileCount = 0
@@ -1584,8 +1585,17 @@ struct LocalizationBoundaryTests {
             "Corrected manually after quick logging.", "Seeded demo meal.", "Logged from saved product.",
             "Selected from the food catalog.", "Logged from a barcode scan.", "Logged from a nutrition label scan.",
             "Added from a gentle nutrient nudge.", "Logged from URL recipe.", "Logged from URL recipe. Macros not available.",
-            "Estimated locally from the description. Add API lookup later for branded meals.",
+            "A rough estimate from what you typed. Check the amounts if it looks off.",
         ], "a stored meal note changed spelling: the rows already holding the old one no longer draw localized")
+        // A note Fernlet stopped writing stays frozen and draws its replacement's line, so old rows still localize.
+        let retired = StoredFoodNote.retiredMealNoteReplacements
+        #expect(retired.map(\.frozen) == ["Estimated locally from the description. Add API lookup later for branded meals."],
+                "a retired meal note was dropped: rows already holding it would draw the developer wording as stored")
+        for (frozen, replacement) in retired {
+            #expect(StoredFoodNote.frozenMealNotes.contains(replacement), "\(frozen) is replaced by a note Fernlet does not write")
+            #expect(StoredFoodNote.displayKey(forStoredNote: frozen) == StoredFoodNote.displayKey(forStoredNote: replacement))
+            #expect(StoredFoodNote.displayedMealNote(frozen) == StoredFoodNote.displayedMealNote(replacement))
+        }
         #expect(StoredFoodNote.frozenRecipeNotes == ["Created from meal logging."])
         #expect(StoredFoodNote.seededDemoMeal == "Seeded demo meal.", "MealRow matches the demo seed's note by this")
         #expect(StoredFoodNote.matchedFromFoodSelectionPrefix == "Matched locally from food selection: ",
@@ -1624,7 +1634,7 @@ struct LocalizationBoundaryTests {
         ("FernletKit/Sources/StoreCore/SavedRecipeService.swift",
          "\"Logged from URL recipe.\" : \"Logged from URL recipe. Macros not available.\"", 1),
         ("FernletKit/Sources/FernletScoring/Scoring.swift",
-         "note: \"Estimated locally from the description. Add API lookup later for branded meals.\"", 1),
+         "note: \"A rough estimate from what you typed. Check the amounts if it looks off.\"", 1),
     ]
 
     /// A stored food note draws localized and saves back untouched; anything else draws as stored.
@@ -7123,13 +7133,11 @@ struct LocalizationBoundaryTests {
         "coachPlan.decode.tooMany*": "a count already past its limit",
         "Average cycle length: %lld days": "a cycle is weeks long", "worldCorner.spoken": "rounds to 10 m and more",
         "workoutNote.dayNote.shortened": "a session length the person picked, in tens of minutes",
+        "You can list up to %lld items at once. Unlist one to make room.": "ClothingShopLimits.maxListedItems",
+        "You can list up to %lld items at once. Unlist one to make room. Your item is saved and ready whenever you are.":
+            "ClothingShopLimits.maxListedItems",
         // A position, not a count ("reps for set 2").
         "Set %lld reps": "the stepper for set N's reps",
-        // The friend shop's plural copy is the owner's review (ROADMAP G6), not changed here.
-        "%lld coins": "friend shop", "In your shop · %lld coins": "friend shop", "passport.friendShops.a11y": "friend shop",
-        "You can list up to %lld items at once. Unlist one to make room.": "friend shop limit",
-        "You can list up to %lld items at once. Unlist one to make room. Your item is saved and ready whenever you are.":
-            "friend shop limit",
     ]
 
     /// "1 recipes" reads wrong in English and "1 personas" in Spanish, and nothing fails: the count goes in and the

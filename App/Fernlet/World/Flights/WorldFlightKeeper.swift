@@ -76,6 +76,11 @@ final class WorldFlightKeeper {
     @ObservationIgnored private var pending: [FlightEvent] = []
     /// The sealed ticket while a trip started by one is on.
     @ObservationIgnored private var ticket: WorldTripTicket?
+    /// Whether the vault's sealed state is still to be read: nothing is written over it until it is. A read that
+    /// failed only because the phone is locked (before the first unlock) leaves it unread, to be tried again.
+    @ObservationIgnored private(set) var stateUnread = false
+    /// Whether the vault's sealed ticket is still to be read; a locked read leaves it unread, as for the state.
+    @ObservationIgnored private(set) var ticketUnread = false
     /// The bundled airport list, opened once on first use (the import sheet and the Flights page read it too).
     @ObservationIgnored let airportsShelf: WorldAirportsShelf
 
@@ -116,20 +121,40 @@ final class WorldFlightKeeper {
     func attach(vault: WorldMapVault) {
         guard self.vault == nil else { return }
         self.vault = vault
-        do {
-            if let data = try vault.read(Self.stateFile) {
-                detector = try JSONDecoder().decode(FlightDetector.self, from: data)
-                publish()
+        stateUnread = true
+        ticketUnread = true
+        readSealed()
+    }
+
+    /// Reads what is still unread: the state, then the ticket (which is checked against the state). A file that
+    /// can't be read right now (the phone locked, `WorldMapVault.isTryAgainLater`) is never taken for "nothing
+    /// kept": it stays unread, is never written over or removed, and is read again with the next reading or trip
+    /// tap (release review F3, PR #201, for the World vault's stores). Bytes that really are bad are replaced, as
+    /// before.
+    func readSealed() {
+        guard let vault else { return }
+        if stateUnread {
+            do {
+                if let data = try vault.read(Self.stateFile) {
+                    detector = try JSONDecoder().decode(FlightDetector.self, from: data)
+                    publish()
+                }
+                stateUnread = false
+            } catch let error where WorldMapVault.isTryAgainLater(error) {
+                FernletAuditLog.log("worldMap.flight.stateLocked")
+                return
+            } catch {
+                FernletAuditLog.log("worldMap.flight.stateUnreadable")
+                stateUnread = false
             }
-        } catch {
-            FernletAuditLog.log("worldMap.flight.stateUnreadable")
         }
-        readTicket()
+        if ticketUnread { readTicket() }
     }
 
     /// Whether `fix` may go on to the map's keepers: false while flying, for a reading that may be in the air, and
     /// for a late reading inside a flight.
     func admits(_ fix: WorldFix) -> Bool {
+        if stateUnread || ticketUnread { readSealed() }
         if let lastAt, fix.at <= lastAt { return !isInFlight(fix.at) }
         lastAt = fix.at
         let reading = FlightFix(point: fix.point, at: fix.at, accuracy: fix.accuracy, speed: fix.speed,
@@ -261,7 +286,7 @@ final class WorldFlightKeeper {
 
     /// Seals the detector's state when something changed, or ``saveInterval`` after the last write.
     private func save(at date: Date, changed: Bool) {
-        guard let vault, mayWrite() else { return }
+        guard let vault, mayWrite(), !stateUnread else { return }
         guard changed || savedAt.map({ date.timeIntervalSince($0) >= Self.saveInterval }) ?? true else { return }
         do {
             try vault.write(JSONEncoder().encode(detector), to: Self.stateFile)
@@ -277,10 +302,11 @@ extension WorldFlightKeeper {
 
     /// "Start trip": starts a trip going to `destination` (nil: To left blank), which brings the travel look and
     /// finds the airport the person is at at once (the detector's ticket rule), and seals the ticket. False, doing
-    /// nothing, in a decoy or when a trip is already on.
+    /// nothing, in a decoy, when a trip is already on, or while the kept state can't be read yet (a locked phone).
     @discardableResult
     func startTrip(to destination: WorldTripDestination?, at date: Date = Date()) -> Bool {
-        guard mayWrite() else { return false }
+        if stateUnread || ticketUnread { readSealed() }
+        guard mayWrite(), !stateUnread else { return false }
         let events = detector.startTrip(at: date)
         guard !events.isEmpty else { return false }
         ticket = WorldTripTicket(destination: destination, startedAt: date)
@@ -294,6 +320,7 @@ extension WorldFlightKeeper {
 
     /// "End trip": ends the trip under way and forgets its destination.
     func endTrip(at date: Date = Date()) {
+        if stateUnread || ticketUnread { readSealed() }
         let events = detector.endTrip(at: date)
         forgetTicket()
         publish()
@@ -316,14 +343,21 @@ extension WorldFlightKeeper {
 
     /// Reads the sealed ticket, dropping one whose trip is no longer on.
     private func readTicket() {
-        guard let vault else { return }
+        guard let vault, !stateUnread else { return }
         do {
-            guard let data = try vault.read(Self.tripFile) else { return }
+            guard let data = try vault.read(Self.tripFile) else {
+                ticketUnread = false
+                return
+            }
             let read = try JSONDecoder().decode(WorldTripTicket.self, from: data)
+            ticketUnread = false
             if detector.isOnTrip { ticket = read } else { forgetTicket() }
             publish()
+        } catch let error where WorldMapVault.isTryAgainLater(error) {
+            FernletAuditLog.log("worldMap.trip.ticketLocked")
         } catch {
             FernletAuditLog.log("worldMap.trip.ticketUnreadable")
+            ticketUnread = false
         }
     }
 

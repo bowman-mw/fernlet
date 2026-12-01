@@ -37,7 +37,8 @@ protocol WorldNearbyFinding {
 }
 
 /// The check-in offer the blue button shows after a drive ends at a hotel (owner, 2026-11-15): Apple's name for the
-/// hotel and where it is. In memory only, never written; tapping it checks in through the person's own hotel book.
+/// hotel and where it is. In memory only, never written; tapping it opens the check-in sheet, which starts its name
+/// field with ``name`` and keeps only the name the person confirms (owner's pick HOTEL-name, 2026-12-01).
 nonisolated struct WorldHotelOffer: Equatable, Sendable {
     /// The hotel's name, as Apple Maps gives it.
     let name: String

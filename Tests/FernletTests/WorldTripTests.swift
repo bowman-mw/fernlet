@@ -243,4 +243,30 @@ struct WorldTripTests {
         #expect(try vault.read(WorldFlightKeeper.stateFile) == nil)
         #expect(vault.clearAll())
     }
+
+    /// A relaunch before the first unlock can't read the kept state or ticket (file protection). That is never
+    /// "nothing kept": the next reading writes nothing over them and drops no ticket, and once the phone unlocks the
+    /// trip comes back (World flight gate, small bug batch 2026-12-01; F3's rule, PR #201).
+    @Test func aLockedRelaunchKeepsTheTripsStateAndTicket() throws {
+        let fixture = WorldVaultLockedReadTests.Fixture()
+        defer { _ = fixture.vault.clearAll() }
+        let first = Self.keeper(vault: fixture.vault)
+        _ = first.admits(Self.fix(Self.cedarPoint, minutes: 0))
+        #expect(first.startTrip(to: .airport("FHA"), at: Self.day.addingTimeInterval(60)))
+        let state = try #require(fixture.raw(WorldFlightKeeper.stateFile))
+        let ticket = try #require(fixture.raw(WorldFlightKeeper.tripFile))
+
+        fixture.lock(WorldFlightKeeper.stateFile, WorldFlightKeeper.tripFile)
+        let relaunched = Self.keeper(vault: fixture.vault)
+        #expect(relaunched.stateUnread && relaunched.ticketUnread)
+        _ = relaunched.admits(Self.fix(Self.cedarPoint.offset(east: 3_000, north: 0), minutes: 5))
+        #expect(!relaunched.startTrip(to: nil, at: Self.day.addingTimeInterval(400)), "no trip over a state not read")
+        #expect(fixture.raw(WorldFlightKeeper.stateFile) == state, "nothing written over the locked state")
+        #expect(fixture.raw(WorldFlightKeeper.tripFile) == ticket, "the locked ticket is not dropped")
+
+        fixture.unlock()
+        _ = relaunched.admits(Self.fix(Self.cedarPoint.offset(east: 3_000, north: 0), minutes: 10))
+        #expect(!relaunched.stateUnread && !relaunched.ticketUnread)
+        #expect(relaunched.isOnTrip && relaunched.tripDestination == .airport("FHA"), "the trip is back once unlocked")
+    }
 }

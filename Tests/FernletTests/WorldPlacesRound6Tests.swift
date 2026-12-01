@@ -276,6 +276,9 @@ struct WorldPlacesRound6Tests {
         #expect(WorldHomeMapCopy.greeting(HomeGreeting(kind: .cameHome, placeID: home.id), place: home) == "You're home! Long day?")
         let ace = HomePlace(kind: .hotel, label: "Ace", point: Self.cafe)
         #expect(WorldHomeMapCopy.greeting(HomeGreeting(kind: .hotelAgain, placeID: ace.id), place: ace) == "Welcome back to the Ace!")
+        let unnamed = HomePlace(kind: .hotel, label: WorldHomeCopy.defaultHotelName, point: Self.cafe)
+        #expect(WorldHomeMapCopy.greeting(HomeGreeting(kind: .hotelAgain, placeID: unnamed.id), place: unnamed)
+                == "Ooh, a hotel! I'll unpack.", "never \"Welcome back to the Your hotel!\"")
         #expect(WorldHomeCopy.homeNote(companion: "Sprout")
                 == "Home stays encrypted on this iPhone only. Fernlet uncovers the map for 1 km around it, and Sprout gets a house here.")
         #expect(WorldPlacesCopy.outAndAbout(9 * 3_600 + 40 * 60, style: .abbreviated).hasPrefix("Out and about 9"))
@@ -386,6 +389,49 @@ extension WorldPlacesRound6Tests {
         #expect(!source.rides.isDriving)
         await source.hotelOffers.lookup?.value
         #expect(finder.asked.first?.point == parked && source.hotelOffers.offer?.name == "The Ace")
+    }
+
+    /// Checking in from the blue button keeps only the name the person confirms (owner's pick HOTEL-name, 2026-12-01,
+    /// for Apple's terms on storing Map Data): the sheet's field starts with Apple's name, an edit is kept as typed,
+    /// an empty field checks in as "Your hotel", and a hotel stayed at before starts with the person's own name.
+    @Test func checkingInKeepsOnlyTheNameThePersonConfirms() async throws {
+        let store = makeTestStore()
+        let finder = FakeNearbyFinder()
+        let offers = store.worldLocation.hotelOffers
+        offers.finder = finder
+        offers.mayLook = { _ in true }
+        let end = Self.cafe
+        let ace = end.offset(east: 60, north: 0)
+        finder.answer = [WorldNearbyPlace(category: .hotel, name: "The Ace Hotel Portland", point: ace)]
+        offers.driveEnded(at: end)
+        await offers.lookup?.value
+        let offer = try #require(store.worldHotelOffer)
+        let start = store.worldHotelCheckInStart(offer)
+        #expect(start.name == "The Ace Hotel Portland" && start.fromAppleMaps, "filled in from Apple Maps")
+        #expect(store.checkInAtWorldHotelOffer(named: "  Our room  ", at: offer.point))
+        #expect(store.worldHomes.hotel?.label == "Our room" && store.worldHotelOffer == nil)
+        let sealed = try store.worldPlaces.store.deviceState()
+        #expect(!String(describing: sealed).contains("Ace"), "Apple's name is never written")
+
+        // A second stay far away, with the name emptied: "Your hotel".
+        let far = end.offset(east: 3_000, north: 0)
+        finder.answer = [WorldNearbyPlace(category: .hotel, name: "Inn at the Park", point: far)]
+        offers.driveEnded(at: far)
+        await offers.lookup?.value
+        let second = try #require(store.worldHotelOffer)
+        #expect(store.checkInAtWorldHotelOffer(named: "   ", at: second.point))
+        #expect(store.worldHomes.hotel?.label == WorldHomeCopy.defaultHotelName && WorldHomeCopy.defaultHotelName == "Your hotel")
+
+        // Back at the first hotel: a welcome back starts with the person's own name, not Apple's.
+        finder.answer = [WorldNearbyPlace(category: .hotel, name: "The Ace Hotel Portland", point: ace)]
+        offers.driveEnded(at: end)
+        await offers.lookup?.value
+        let again = try #require(store.worldHotelOffer)
+        let welcome = store.worldHotelCheckInStart(again)
+        #expect(welcome.name == "Our room" && !welcome.fromAppleMaps)
+
+        // With no name from Apple, the field starts empty (its prompt reads "Your hotel").
+        #expect(store.worldHotelCheckInStart(WorldHotelOffer(name: " ", point: far.offset(east: 5_000, north: 0))) == ("", false))
     }
 
     /// The blue button: after a drive ends at a hotel, "Check in at The Ace" leads, then the walk; a home or the

@@ -874,6 +874,12 @@ final class FernletStore {
         keeper.atlas.onPassportChanged = { [weak self] in self?.markSealedBackupDirty(.worldPassport) }
         // A ride a cycling workout overlaps is no drive (F13 2B): the log holds Fernlet's own bike rides and Health's.
         keeper.cyclingWorkouts = { [weak self] interval in self?.worldCyclingWorkouts(during: interval) ?? [] }
+        // Rides count only while background mapping is on as Settings shows it: the switch AND Always still allowed
+        // (F13 1A; with iOS dropped to While Using, Settings shows it off, so nothing is counted with Fernlet open).
+        keeper.countsRides = { [weak self] in
+            Self.countsWorldRides(switchOn: WorldMapPreferences.alwaysLowPower(),
+                                  permission: self?.worldLocation.permission ?? .notAsked)
+        }
         return keeper
     }()
     /// The World map's location (`WorldLocationSource`), following the permission the person gave.

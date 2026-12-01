@@ -33,7 +33,8 @@ struct StampBookPage: View {
         ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Everything here only adds up. Nothing resets or expires.")
+                    // Owner's pick AX-milestones (2026-12-01): Delete Everything does clear them, so the promise says so.
+                    Text("Everything here only adds up. Nothing resets or expires, unless you delete everything.")
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(WorldPalette.dim)
                         .fernletWrappingText()

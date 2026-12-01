@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import Testing
 import WorldMapStore
@@ -308,6 +309,20 @@ struct WornWaysTests {
         defaults.set(true, forKey: WorldMapPreferences.Key.alwaysLowPower)
         await Self.walk(keeper, minutes: 16)
         #expect(keeper.wornWays.isEmpty && keeper.wornTrips.isEmpty)
+    }
+
+    /// Rides count only while background mapping is on as Settings shows it: the switch and Always. With iOS dropped
+    /// to While Using, Settings shows it off, so rides are neither kept nor counted with Fernlet open (from PR #212;
+    /// small bug batch 2026-12-01).
+    @Test func ridesCountOnlyWithTheSwitchAndAlways() {
+        #expect(FernletStore.countsWorldRides(switchOn: true, permission: .always))
+        for permission in [WorldLocationPermission.whileUsing, .denied, .notAsked] {
+            #expect(!FernletStore.countsWorldRides(switchOn: true, permission: permission), "\(permission)")
+        }
+        #expect(!FernletStore.countsWorldRides(switchOn: false, permission: .always))
+        let store = makeTestStore()
+        store.worldLocation.apply(status: .authorizedWhenInUse, accuracy: .fullAccuracy, observed: false)
+        #expect(!store.worldFog.countsRides(), "the store's keeper follows the permission")
     }
 
     /// A drive with the phone locked waits in the counter's buffer and counts at the unlock.
