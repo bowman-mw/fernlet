@@ -474,6 +474,36 @@ struct WorkoutProgressionTests {
         #expect(!squeezed)
         #expect(short.suggestion.notes.contains("The monthly strength check moves to a day with more time"))
     }
+
+    /// State-map gap `strength-check#0` (owner, 2026-12-01): a lifter who always picks 20 minutes was
+    /// never checked. The check waits two weeks from the day it fell due, then a short day takes it:
+    /// the main lift becomes the check, the budget trims around it, and the "moves" note is gone.
+    @Test func aStrengthCheckThatWaitedTwoWeeksTakesAShortDay() throws {
+        let main = try #require(lifting(try plan(goal: .strength)).first).name
+        let history = [key(main): [21, 28].map { session($0, 135, reps: 10, target: 10) }]
+        // Eligible (due) from day 28, its second regular session: still waiting on day 41.
+        let waiting = try plan(goal: .strength, history: history, today: 41, calibration: CalibrationSettings(), length: .min20)
+        #expect(!lifting(waiting).contains { $0.guidance?.calibration != nil })
+        #expect(waiting.suggestion.notes.contains("The monthly strength check moves to a day with more time"))
+
+        let taken = try plan(goal: .strength, history: history, today: 42, calibration: CalibrationSettings(), length: .min20)
+        #expect(lifting(taken).contains { $0.guidance?.calibration == .test })
+        #expect(lifting(taken).filter { $0.guidance?.calibration != nil }.allSatisfy { $0.name == main })
+        #expect(!taken.suggestion.notes.contains("The monthly strength check moves to a day with more time"))
+    }
+
+    /// The day a check fell due: four weeks after the last, a first check from the lift's second
+    /// regular session, and never before a "Not now"'s day to ask again.
+    @Test func aCheckFallsDueFourWeeksOnOrAtEligibilityAndNotBeforeANotNow() {
+        let history = [21, 28, 35].map { session($0, 135, reps: 10, target: 10) }
+        #expect(WorkoutCalibration.dueSince(CalibrationSettings(), history: history) == day(28))
+        #expect(WorkoutCalibration.dueSince(CalibrationSettings(), history: Array(history.prefix(1))) == nil)
+        #expect(WorkoutCalibration.dueSince(CalibrationSettings(lastCalibration: day(10)), history: history) == day(38))
+        #expect(WorkoutCalibration.dueSince(CalibrationSettings(askAgainFrom: day(40)), history: history) == day(40))
+        #expect(!WorkoutCalibration.hasWaitedForRoom(CalibrationSettings(lastCalibration: day(10)), history: history, today: day(51)))
+        #expect(WorkoutCalibration.hasWaitedForRoom(CalibrationSettings(lastCalibration: day(10)), history: history, today: day(52)))
+        #expect(!WorkoutCalibration.hasWaitedForRoom(CalibrationSettings(), history: [], today: day(400)))
+    }
 }
 
 // MARK: - The 2026-11-10 fixes at the plan (w4, w5, w7, w8, w9) and the runner's window
