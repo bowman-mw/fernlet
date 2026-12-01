@@ -3726,9 +3726,13 @@ struct MealSheet: View {
     }
 
     /// The field holds a meal described in words ("2 eggs and toast", ``MealSentence``) and no row is
-    /// picked: the catalog rows hide, and Save builds the meal from the words.
+    /// picked: the catalog rows hide, and Save builds the meal from the words. A catalog row's own
+    /// name with a comma in it ("Chicken breast, roasted", as Change selection leaves it) is one
+    /// food, so its rows list again.
     private var describesMeal: Bool {
-        selectedCatalogFood == nil && selectedRecipePick == nil && MealSentence.describesMeal(description)
+        guard selectedCatalogFood == nil, selectedRecipePick == nil else { return false }
+        let catalog = store.foodCatalog
+        return MealSentence.describesMeal(description) { catalog.exactNameMatch(forNormalized: $0) != nil }
     }
 
     /// The saved recipe the words in the field name in full, offered as the first row ("Your recipe:
