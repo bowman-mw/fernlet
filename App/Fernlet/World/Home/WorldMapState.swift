@@ -37,6 +37,12 @@ nonisolated enum WorldTileState: Equatable, Sendable {
 }
 
 /// The one live tile state, shared between the base map that reports it and the Home that reads it.
+///
+/// **Out of offline two ways** (state map `map-tile-loading#0`, owner 2026-12-01): a finished load (``loaded()``), or
+/// MapKit saying it drew every visible tile (``rendered(fully:)``) once something after the failure makes that
+/// believable: a new load began (``loading(at:)``), or Fernlet came back to the front (``returnedToFront()``). The
+/// report that comes with the failed load itself is never believed, so a map half drawn from its cache doesn't
+/// flicker between Offline and the map.
 @MainActor
 @Observable
 final class WorldTileStatus {
@@ -44,23 +50,42 @@ final class WorldTileStatus {
     private(set) var state: WorldTileState = .ready
     /// When the current load began; nil when none is under way.
     @ObservationIgnored private(set) var loadingSince: Date?
+    /// Whether, since the failure that stands, a load began or Fernlet came back to the front: only then does
+    /// "every visible tile drawn" end it. False whenever ``state`` isn't `.failed`.
+    @ObservationIgnored private(set) var believesRender = false
 
     /// MapKit started fetching tiles.
     func loading(at date: Date = Date()) {
         if loadingSince == nil { loadingSince = date }
-        if state != .failed { state = .loading }
+        if state == .failed { believesRender = true } else { state = .loading }
     }
 
     /// MapKit drew its tiles.
     func loaded() {
         loadingSince = nil
+        believesRender = false
         state = .ready
     }
 
     /// MapKit could not fetch tiles.
     func failed() {
         loadingSince = nil
+        believesRender = false
         state = .failed
+    }
+
+    /// MapKit finished drawing the visible map; `fully` when it drew every tile with none missing. The second way out
+    /// of offline: it ends a failure once a load began after it or Fernlet came back to the front, and changes nothing
+    /// else (the loading plate still waits for the load itself).
+    func rendered(fully: Bool) {
+        guard fully, state == .failed, believesRender else { return }
+        loaded()
+    }
+
+    /// Fernlet, or Home's map, came back to the front: a failure from before may be stale (signal can return while
+    /// the map is covered), so the map's next "every visible tile drawn" ends it. Offline stays until then.
+    func returnedToFront() {
+        if state == .failed { believesRender = true }
     }
 }
 

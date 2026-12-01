@@ -10,6 +10,11 @@ import WorldMapStore
 /// draft 4) in place of the map: the date, the name and the photos on top, the open scene, the status plate below; no map,
 /// no fog and no blue button. The scene is sky all the way down, with no grass, and holds ``WorldFlyingScene``.
 ///
+/// **Location off wins** (state map `flight-phase#0`, owner 2026-12-01): the gate's flight only ends with a reading, so
+/// with Fernlet's location off (or never allowed) Home is the location-off Home, not the plane, and the plane comes
+/// back if location does while the flight is still on. A flight past the gate's longest (24 hours after take-off) by
+/// the clock shows no plane either, reading or none (``showsGateFlight(isFlying:overdue:)``).
+///
 /// Nothing in a decoy (§11): a decoy keeps the map where the person last was, as a flight with no readings does.
 /// DEBUG `FERNLET_UI_TEST_AIRPORT=flying` stands the gate's flying state in (``UITestSupport/airportHomeState(now:)``).
 struct WorldFlyingHome: View {
@@ -35,9 +40,24 @@ struct WorldFlyingHome: View {
     static func shows(_ store: FernletStore, at now: Date) -> Bool {
         guard !store.duressSessionActive else { return false }
         let flights = store.worldLocation.flights
-        if flights.isFlying { return true }
+        // A DEBUG scene's made-up flight stands in whatever the simulator's location answer is (nil in release builds).
+        let staged = UITestSupport.airportHomeState(now: now) != nil
+        guard staged || readsLocation(store.worldLocation.permission) else { return false }
+        if showsGateFlight(isFlying: flights.isFlying, overdue: flights.isFlightOverdue(at: now)) { return true }
         return store.worldFog.atlas.book.calendarFlightInTheAir(now: now, lastReading: flights.lastReadingMinute,
                                                                 lastAirport: flights.currentAirportCode) != nil
+    }
+
+    /// Whether Fernlet may read location with this answer: only then can a reading end a flight, so only then does
+    /// Home show the plane (the gate's or a calendar flight's; with location off there is no location behind either).
+    nonisolated static func readsLocation(_ permission: WorldLocationPermission) -> Bool {
+        permission == .whileUsing || permission == .always
+    }
+
+    /// Whether the gate's flight shows the plane: under way, and not past the gate's longest flight by the clock
+    /// (`overdue`, ``WorldFlightKeeper/isFlightOverdue(at:)``).
+    nonisolated static func showsGateFlight(isFlying: Bool, overdue: Bool) -> Bool {
+        isFlying && !overdue
     }
 
     var body: some View {
