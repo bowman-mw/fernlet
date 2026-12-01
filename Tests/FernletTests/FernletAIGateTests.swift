@@ -77,6 +77,27 @@ import FernletDomainModel
         }
     }
 
+    // MARK: - canDispatch: the non-charging probe (state-machine map 2026-11-30, meal-ai-retry#1)
+
+    /// The Food page's meal-retry card shows only while a retry could use the model. The probe must
+    /// agree with the real decision for a tap AND never charge the budget, or merely drawing the card
+    /// would spend calls.
+    @Test func canDispatchAgreesWithTheRealDecisionAndNeverCharges() {
+        let cases: [(onDevice: Bool, intent: AIStatus, count: Int, expected: Bool)] = [
+            (true, .ready, 0, true),
+            (true, .ready, AICallQuota.sleepyThreshold, true),     // a tap still runs while sleepy
+            (true, .ready, AICallQuota.restingThreshold, false),   // the budget is spent
+            (true, .off, 0, false),                                 // the person's switch
+            (false, .ready, 0, false),                              // the iPhone cannot run it
+        ]
+        for item in cases {
+            let (gate, spy) = makeGate(onDevice: item.onDevice, intent: item.intent, count: item.count)
+            #expect(gate.canDispatch(tier: .standard, userInvoked: true) == item.expected)
+            #expect(spy.recordCallCount == 0)
+            #expect((gate.dispatch(tier: .standard, userInvoked: true) != nil) == item.expected)
+        }
+    }
+
     // MARK: - Off → deterministic (nil), no charge
 
     @Test func offFallsBackAndDoesNotCharge() {
