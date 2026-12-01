@@ -300,6 +300,10 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.messages.pendingInboxDestination": .cleared(token: "FernletMessagesRecipeImportRequest.clearPendingRequest"),
         "fernlet.messages.pendingInboxID": .cleared(token: "FernletMessagesRecipeImportRequest.clearPendingRequest"),
         "fernlet.messages.pendingRecipeInboxID": .cleared(token: "FernletMessagesRecipeImportRequest.clearPendingRequest"),
+        // A `.fernletrecipe` / `.fernletplan` opened in Fernlet and waiting for its review (the Messages
+        // FILE attachment, 2026-11-30): only the opaque name of the file in the one-slot temporary
+        // folder. The wipe drops the pointer AND the slot, in the same helper as the Messages request.
+        "fernlet.exchangeFile.pendingSlotName": .cleared(token: "ExchangeFileOpenRequest.clearPendingRequest"),
         "fernlet.recentActivityTypes": .cleared(token: "RecentActivityTypeMemory.clearAll"),
         // The person's own maximum heart rate (round 2, 2026-10-20, WorkoutZonePreferences): stored
         // beside the kept heart-rate switches, but a fact about their body, so the funnel clears it.

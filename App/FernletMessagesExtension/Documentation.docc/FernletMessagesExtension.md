@@ -24,8 +24,17 @@ field; the person still presses Messages' own send button. Since 2026-09-24 the 
 2 — the packet's raw JSON, deflated and base64url-encoded once — which carries about three times what
 version 1 did: a realistic forty-step, sixteen-ingredient recipe fits. An item larger than a card can
 carry (`ExchangeLimits`: Apple's 5,000-character URL limit, a 3,719-byte compressed frame, a 12 KiB
-packet) gets the "too large — export a file instead" status rather than a card Messages would refuse;
-any other failure says it couldn't insert, never "too large". A recipe made in parts — the salad and
+packet) never becomes a card Messages would refuse. Since 2026-11-30 (the owner's "Messages FILE
+attachment", approved 2026-11-13) it goes into the draft as a **file** instead: the same packet as its
+`.fernletrecipe` / `.fernletplan` (`ExchangeMessageFile` — byte for byte the Shortcuts export, so an
+older Fernlet imports it through Shortcuts), written to the App Group's one-slot
+`FernletMessages/Outgoing/` folder (`FernletMessagesOutgoingFileStore`, which empties itself before
+each write) and handed to `MSConversation.insertAttachment`. The status says "Too long for a card, so
+it's attached as a Fernlet recipe file." (or "…workout file."), the owner's wording; the person still
+presses Messages' send button, and no helper text goes with the file (owner's call). On the receiving
+iPhone the file opens in Fernlet (Share › Fernlet, or Files) into the same review a card opens — see
+`ExchangeFileOpenRequest` in the app. A file that cannot be built or written, like any other failure,
+says it couldn't insert. A recipe made in parts — the salad and
 its homemade dressing takes 955 of the 5,000 characters — travels whole (recipe packet version 2), and
 both the composer's preview and the received card put a "Parts: …" line, with the sender's part names,
 above the note.
@@ -139,7 +148,10 @@ It reproduces on the simulator by reinstalling Fernlet while MobileSMS keeps run
 Nothing of its own. The composer used to remember the last-picked recipe in the extension's own
 `UserDefaults.standard` — a defaults domain the containing app cannot open, so "Delete everything"
 could never clear it — and that write was removed on 2026-09-23. Its only writes are the review-inbox
-records, which the app consumes and its wipe clears (`Docs/PrivacyWipeCoverage.md`).
+records, which the app consumes and its wipe clears, and — since 2026-11-30 — the one outgoing file
+attachment in the App Group's `FernletMessages/Outgoing/`, which the next attachment replaces and the
+app's wipe clears too (`Docs/PrivacyWipeCoverage.md`). It is the App Group rather than the
+extension's temporary directory for exactly that reason: the app can reach it.
 
 The appex ships its own `PrivacyInfo.xcprivacy`, because App Store Connect checks each executable
 against the manifest of the bundle that carries it.

@@ -232,14 +232,17 @@ enum FernletMessagesCopy {
                comment: "Confirms the workout card is now in the conversation's draft. Not sent yet — see messages.status.recipeInserted.")
     }
 
-    static var recipeTooLarge: String {
-        String(localized: "messages.status.recipeTooLarge", defaultValue: "This recipe is too large for a Messages card. Export a Fernlet recipe file instead.",
-               comment: "Shown when the recipe will not fit in the envelope a Messages card can carry. 'Export a Fernlet recipe file' names the app's own export, the working alternative.")
+    /// The status after a recipe too long for a card went into the draft as a `.fernletrecipe` file
+    /// (owner's wording, 2026-11-30). Not sent yet, as with a card.
+    static var recipeAttachedAsFile: String {
+        String(localized: "messages.status.recipeAttachedAsFile", defaultValue: "Too long for a card, so it's attached as a Fernlet recipe file.",
+               comment: "Shown when the recipe was too long for a Messages card and went into the conversation's draft as a file instead. It has NOT been sent — the person still presses Messages' own send button. 'Fernlet recipe file' is the kind of file the friend opens in Fernlet.")
     }
 
-    static var workoutTooLarge: String {
-        String(localized: "messages.status.workoutTooLarge", defaultValue: "This plan is too large for Messages. Use Export workout plan in Shortcuts or Files.",
-               comment: "Shown when the workout plan will not fit in a Messages card. 'Export workout plan' is the name of a Shortcuts action and of the Files export — translate it the same way it is translated there.")
+    /// The workout twin of ``recipeAttachedAsFile``, a `.fernletplan` file.
+    static var workoutAttachedAsFile: String {
+        String(localized: "messages.status.workoutAttachedAsFile", defaultValue: "Too long for a card, so it's attached as a Fernlet workout file.",
+               comment: "Shown when the planned workout was too long for a Messages card and went into the conversation's draft as a file instead. Not sent yet — see messages.status.recipeAttachedAsFile.")
     }
 
     static var insertFailed: String {

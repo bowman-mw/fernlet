@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 
 /// A validated workout-plan packet awaiting Fernlet's foreground collision and safety review.
@@ -21,13 +22,31 @@ public nonisolated struct FernletMessagesWorkoutInboxRecord: Codable, Equatable,
         try validate()
     }
 
+    /// A review record for a plan opened from a `.fernletplan` file (``FernletExchangeFileItem``),
+    /// bounded by the plan FILE limit (``ExchangeLimits/maxWorkoutPlanPacketBytes``) rather than the
+    /// card-sized ``FernletMessagesInboxLimits/maxPacketBytes``. The suggested start day is the plan's
+    /// own fixed date when it has one (a one-day plan the iMessage app or the Shortcut exported always
+    /// does), so the review opens on the sender's day as a card's does. Never enqueued: the app holds
+    /// it for one review.
+    public init(openedFile packet: WorkoutPlanExchangePacket, receivedAt: Date = Date()) throws {
+        id = UUID()
+        self.packet = packet
+        if case .fixedDate(let dayKey) = packet.plan.startPolicy {
+            suggestedStartDayKey = dayKey
+        } else {
+            suggestedStartDayKey = nil
+        }
+        self.receivedAt = Date(timeIntervalSince1970: receivedAt.timeIntervalSince1970.rounded(.down))
+        try validate(maximumPacketBytes: ExchangeLimits.maxWorkoutPlanPacketBytes)
+    }
+
     public func isExpired(at referenceDate: Date = Date()) -> Bool {
         referenceDate.timeIntervalSince(receivedAt) > FernletMessagesInboxLimits.maximumAge
     }
 
-    fileprivate func validate() throws {
+    fileprivate func validate(maximumPacketBytes: Int = FernletMessagesInboxLimits.maxPacketBytes) throws {
         let data = try packet.encodedData()
-        guard data.count <= FernletMessagesInboxLimits.maxPacketBytes else { throw ExchangePacketError.tooLarge }
+        guard data.count <= maximumPacketBytes else { throw ExchangePacketError.tooLarge }
         let card = try ExchangeCardMetadata.workoutPlan(from: packet, scheduledStartDayKey: suggestedStartDayKey)
         guard card.kind == .workoutPlan else { throw ExchangePacketError.invalidPayload }
     }

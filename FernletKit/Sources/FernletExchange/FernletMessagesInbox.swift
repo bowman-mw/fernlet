@@ -24,15 +24,27 @@ public nonisolated struct FernletMessagesInboxRecord: Codable, Equatable, Identi
         try validate()
     }
 
+    /// A review record for a recipe opened from a `.fernletrecipe` file (``FernletExchangeFileItem``),
+    /// bounded by the recipe FILE limit (``ExchangeLimits/maxRecipePacketBytes``) rather than the
+    /// card-sized ``FernletMessagesInboxLimits/maxPacketBytes``. It is never enqueued — the app holds
+    /// it for one review — and ``FernletMessagesInboxStore/enqueue(_:receivedAt:)`` builds its own
+    /// record, so the inbox's cap is unchanged.
+    public init(openedFile packet: RecipeExchangePacket, receivedAt: Date = Date()) throws {
+        id = UUID()
+        self.packet = packet
+        self.receivedAt = Date(timeIntervalSince1970: receivedAt.timeIntervalSince1970.rounded(.down))
+        try validate(maximumPacketBytes: ExchangeLimits.maxRecipePacketBytes)
+    }
+
     public func isExpired(at referenceDate: Date = Date()) -> Bool {
         referenceDate.timeIntervalSince(receivedAt) > FernletMessagesInboxLimits.maximumAge
     }
 
-    fileprivate func validate() throws {
+    fileprivate func validate(maximumPacketBytes: Int = FernletMessagesInboxLimits.maxPacketBytes) throws {
         let decoded = try RecipeExchangePacket.decode(packet.encodedData())
         let data = try decoded.encodedData()
         guard decoded == packet else { throw ExchangePacketError.invalidPayload }
-        guard data.count <= FernletMessagesInboxLimits.maxPacketBytes else { throw ExchangePacketError.tooLarge }
+        guard data.count <= maximumPacketBytes else { throw ExchangePacketError.tooLarge }
     }
 }
 

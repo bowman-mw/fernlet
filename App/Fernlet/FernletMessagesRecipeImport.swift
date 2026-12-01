@@ -55,8 +55,22 @@ nonisolated enum FernletMessagesRecipeImportRequest {
 struct FernletMessagesRecipeInboxCoordinator {
     private let recipeInbox: FernletMessagesInboxStore?
     private let workoutInbox: FernletMessagesWorkoutInboxStore?
+    /// True for ``openedFile``: a review opened from a `.fernletrecipe` / `.fernletplan` holds its
+    /// record in memory, so there is nothing to clear and clearing always succeeds.
+    private let reviewsOpenedFile: Bool
+
+    /// The gateway a review opened from a file (`ExchangeFileOpenRequest`) is given: it reads no inbox,
+    /// and its consume answers true because the record was never enqueued.
+    static let openedFile = FernletMessagesRecipeInboxCoordinator(reviewsOpenedFile: true)
+
+    private init(reviewsOpenedFile: Bool) {
+        recipeInbox = nil
+        workoutInbox = nil
+        self.reviewsOpenedFile = reviewsOpenedFile
+    }
 
     init(directory: URL? = nil) {
+        reviewsOpenedFile = false
         if let directory {
             recipeInbox = FernletMessagesInboxStore(directory: directory)
             workoutInbox = FernletMessagesWorkoutInboxStore(directory: directory)
@@ -75,7 +89,8 @@ struct FernletMessagesRecipeInboxCoordinator {
     }
 
     func consume(id: UUID) -> Bool {
-        recipeInbox?.remove(id) ?? false
+        guard !reviewsOpenedFile else { return true }
+        return recipeInbox?.remove(id) ?? false
     }
 
     func workoutRecord(id: UUID) throws -> FernletMessagesWorkoutInboxRecord? {
@@ -84,12 +99,24 @@ struct FernletMessagesRecipeInboxCoordinator {
     }
 
     func consumeWorkout(id: UUID) -> Bool {
-        workoutInbox?.remove(id) ?? false
+        guard !reviewsOpenedFile else { return true }
+        return workoutInbox?.remove(id) ?? false
     }
 
     func purgeExpired() -> Bool {
         guard let recipeInbox, let workoutInbox else { return false }
         return recipeInbox.purgeExpired() && workoutInbox.purgeExpired()
+    }
+
+    /// Removes the iMessage app's one outgoing file attachment (`FernletMessagesOutgoingFileStore`,
+    /// the Messages FILE attachment, 2026-11-30) for the delete-everything funnel: `Outgoing/` under
+    /// `messagesDirectory`, or under the App Group's `FernletMessages` when it is `nil`. True when
+    /// nothing is left, or when there is no App Group to hold one.
+    static func clearOutgoingAttachment(messagesDirectory: URL?) -> Bool {
+        let outgoing = messagesDirectory?.appendingPathComponent("Outgoing", isDirectory: true)
+            ?? FernletMessagesOutgoingFileStore.productionDirectory()
+        guard let outgoing else { return true }
+        return FernletMessagesOutgoingFileStore(directory: outgoing).clear()
     }
 
     /// Clears both review queues for the containing app's delete-everything funnel. The inboxes
