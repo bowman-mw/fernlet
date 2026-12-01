@@ -114,7 +114,48 @@ final class FernletStore {
     /// on-device model, when it says why (`AIStatusPresentation`). Read this for the AI status label and
     /// voice line, never `effectiveAIStatus` alone — its counter never moves on an incapable device.
     var aiStatusPresentation: AIStatusPresentation {
-        AIStatusPresentation(effective: effectiveAIStatus, availability: aiCapabilityProvider.onDeviceAvailability)
+        AIStatusPresentation(effective: effectiveAIStatus, availability: aiDeviceAvailability)
+    }
+    /// The on-device model's availability as ``refreshAIDeviceAvailability()`` last saw it. Stored and
+    /// observed, unlike the `@ObservationIgnored` provider, so a change it records redraws every view
+    /// that read ``aiDeviceAvailability`` (state-machine map 2026-12-01, `ai-availability#1`). Nil until
+    /// the first refresh. Device-local and never persisted.
+    private(set) var observedAIDeviceAvailability: OnDeviceModelAvailability?
+    /// Whether this iPhone can run the on-device model right now, and if not, why. Read live from
+    /// the provider, so it is always current when read; it also reads
+    /// ``observedAIDeviceAvailability`` so that a view reading it is redrawn when a refresh sees a
+    /// change. Settings' "Today" row and Move's "Adjust with AI" read this.
+    var aiDeviceAvailability: OnDeviceModelAvailability {
+        _ = observedAIDeviceAvailability
+        return aiCapabilityProvider.onDeviceAvailability
+    }
+    /// How often ``watchAIDeviceAvailability()`` re-checks while the model is getting ready.
+    static let aiDeviceAvailabilityPollInterval: Duration = .seconds(30)
+    /// Most re-checks one watch makes (R2): an hour at ``aiDeviceAvailabilityPollInterval``.
+    static let aiDeviceAvailabilityMaxPolls = 120
+
+    /// Probes the model now and records the answer when it changed, which redraws the views that read
+    /// ``aiDeviceAvailability``. Called when the app comes back to the front, and by
+    /// ``watchAIDeviceAvailability()``.
+    func refreshAIDeviceAvailability() {
+        let current = aiCapabilityProvider.onDeviceAvailability
+        guard observedAIDeviceAvailability != current else { return }
+        observedAIDeviceAvailability = current
+    }
+
+    /// Refreshes the availability, then keeps re-checking every 30 s while the model is still getting
+    /// ready (downloading), for at most an hour. Runs as a view's `.task`, so SwiftUI cancels it when
+    /// the Settings AI card or Move's plan leaves the screen; there is no stored task.
+    func watchAIDeviceAvailability() async {
+        for _ in 0..<Self.aiDeviceAvailabilityMaxPolls {
+            refreshAIDeviceAvailability()
+            guard observedAIDeviceAvailability == .modelNotReady else { return }
+            do {
+                try await Task.sleep(for: Self.aiDeviceAvailabilityPollInterval)
+            } catch {
+                return  // The view left the screen.
+            }
+        }
     }
     var recentMeals: [Meal] {
         get { diary.recentMeals }
@@ -3360,6 +3401,26 @@ final class FernletStore {
     /// literal at the comparison — a record that fails this many times is dropped, not retried forever.
     private static let sharedRecipeImportMaxAttempts = 3
 
+    /// Why a deferred recipe link should wait for tomorrow instead of spending one of its tries, or nil
+    /// when the failure is the page's (or the iPhone's for good) and the try is spent.
+    ///
+    /// State-machine map 2026-12-01, `shared-recipe-queue#0` (owner's pick): only a spent budget used to
+    /// wait, so a model still getting ready, Apple Intelligence off, or Fernlet's AI switch off spent a
+    /// try on every open and dropped the link after three — though the person had been told it would be
+    /// tried tomorrow. All four now wait. An iPhone that can never run the model, a language the model
+    /// lacks, a page too long to read, a timeout and a model error still spend a try. With the switch
+    /// off the importer never asks the model and reports `noRecipeFound`, so that pair is the switch's
+    /// signal. The reason is an audit token, never display copy. Pure, so it is pinned without a fetch.
+    nonisolated static func sharedRecipeWaitReason(for error: Error, aiSwitchedOff: Bool) -> String? {
+        switch error {
+        case RecipeWebImportError.aiBudgetExhausted: "aiBudgetExhausted"
+        case RecipeWebImportError.modelNotReady: "modelNotReady"
+        case RecipeWebImportError.appleIntelligenceOff: "appleIntelligenceOff"
+        case RecipeWebImportError.noRecipeFound where aiSwitchedOff: "aiSwitchOff"
+        default: nil
+        }
+    }
+
     /// R7: names a share-extension queue rewrite that did not land. Not recoverable inside the
     /// drain — the record simply survives, so the next foreground drain re-imports the recipe (a
     /// duplicate) or re-runs a page that should have self-destructed. The log line is what makes
@@ -3442,34 +3503,47 @@ final class FernletStore {
                 let importedRecipe = try await RecipeWebImporter.importRecipe(from: url, catalog: foodCatalog, aiEnabled: settings.aiStatus != .off, userInvoked: false, gate: aiGate)
                 addSavedRecipe(RecipeDefinition(importedRecipe: importedRecipe))
                 noteSharedRecipeQueueRewrite(queue.remove(record), operation: "removeImported")
-            } catch RecipeWebImportError.aiBudgetExhausted {
-                // Transient daily-budget fallback (clears at midnight) — NOT the page's fault. Don't burn
-                // an attempt or remove the record; just stamp it deferred-for-today so the rest of today's
-                // foreground drains skip re-fetching it. Tomorrow's key differs → it retries with a fresh
-                // budget. `refundingStartedAttempt` gives back the attempt spent above — without it,
-                // three resting days would silently delete a perfectly good queued recipe.
-                noteSharedRecipeQueueRewrite(
-                    queue.markBudgetDeferred(record, dayKey: todayKey, refundingStartedAttempt: true),
-                    operation: "markBudgetDeferred"
-                )
-                FernletAuditLog.log("recipe.shareExtensionImport.deferred", context: [
-                    "host": url.host() ?? "unknown",
-                    "reason": "aiBudgetExhausted"
-                ])
             } catch {
-                let description = (error as? LocalizedError)?.errorDescription
-                    ?? String(localized: "recipeImport.error.fallback",
-                              defaultValue: "Could not import that recipe.",
-                              comment: "Shown when importing a recipe fails and the thrown error carries no description of its own. One key, two call sites — the inline notice on the import screen and the note recorded against a queued share — because the sentence and the situation are the same.")
-                noteSharedRecipeQueueRewrite(
-                    queue.noteFailure(record, errorDescription: description), operation: "noteFailure"
-                )
-                FernletAuditLog.log("recipe.shareExtensionImport.failed", context: [
-                    "host": url.host() ?? "unknown",
-                    "errorType": "\(type(of: error))"
-                ])
+                handleSharedRecipeImportFailure(error, record: record, url: url, queue: queue)
             }
         }
+    }
+
+    /// Records a deferred link's failed import: a wait for tomorrow (no try spent) when AI cannot run
+    /// today (``sharedRecipeWaitReason(for:aiSwitchedOff:)``), else a spent try with the error's
+    /// sentence.
+    private func handleSharedRecipeImportFailure(
+        _ error: Error, record: SharedRecipeImportRecord, url: URL, queue: SharedRecipeImportQueue
+    ) {
+        if let reason = Self.sharedRecipeWaitReason(for: error, aiSwitchedOff: settings.aiStatus == .off) {
+            // AI cannot run TODAY (a spent budget, a model still getting ready, Apple Intelligence
+            // or Fernlet's own AI switch off) — NOT the page's fault. Don't burn an attempt or
+            // remove the record; just stamp it deferred-for-today so the rest of today's
+            // foreground drains skip re-fetching it. Tomorrow's key differs → it retries.
+            // `refundingStartedAttempt` gives back the attempt the drain spent before importing —
+            // without it, three opens in that state would silently delete a link the person was
+            // told would be tried tomorrow. The drain's 7-day limit still drops it.
+            noteSharedRecipeQueueRewrite(
+                queue.markBudgetDeferred(record, dayKey: todayKey, refundingStartedAttempt: true),
+                operation: "markBudgetDeferred"
+            )
+            FernletAuditLog.log("recipe.shareExtensionImport.deferred", context: [
+                "host": url.host() ?? "unknown",
+                "reason": reason
+            ])
+            return
+        }
+        let description = (error as? LocalizedError)?.errorDescription
+            ?? String(localized: "recipeImport.error.fallback",
+                      defaultValue: "Could not import that recipe.",
+                      comment: "Shown when importing a recipe fails and the thrown error carries no description of its own. One key, two call sites — the inline notice on the import screen and the note recorded against a queued share — because the sentence and the situation are the same.")
+        noteSharedRecipeQueueRewrite(
+            queue.noteFailure(record, errorDescription: description), operation: "noteFailure"
+        )
+        FernletAuditLog.log("recipe.shareExtensionImport.failed", context: [
+            "host": url.host() ?? "unknown",
+            "errorType": "\(type(of: error))"
+        ])
     }
 
     func updateSavedRecipe(_ recipe: RecipeDefinition) {

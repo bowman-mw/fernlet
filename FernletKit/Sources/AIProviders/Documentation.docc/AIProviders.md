@@ -39,7 +39,12 @@ follows the same shape:
    sits outside the FoundationModels gate so it is tested with made-up replies, and its candidate pool
    already leaves out what today's limits and the request itself rule out ("no barbell" is read in
    code by `WorkoutAdjustmentRequest`, never left to the model).
-5. **Audit.** Every dispatch outcome (succeeded / fell back / error class) is recorded to
+5. **Time limit.** The one model call runs through `AIContext`'s `AIModelDeadline` (state-machine
+   map 2026-12-01, `ai-provider-call#2`; owner's pick): 45 s to read a recipe or product page (the
+   pasted and shared readers, the link importer, the picture-parts helper match), 20 s for a swap or
+   "Adjust with AI", 30 s for the journal memory line. A call that runs over is cancelled, audited as a
+   fallback, and handled exactly as a model error.
+6. **Audit.** Every dispatch outcome (succeeded / fell back / error class) is recorded to
    `AIAuditLog` with the payload kind and included *field names* — never content. Session errors are
    audited, then rethrown.
 
@@ -65,7 +70,14 @@ incapability. A persistent fallback names the reason the person can act on
 (``RecipeWebImportError/appleIntelligenceOff``), still downloading
 (``RecipeWebImportError/modelNotReady``), or not in the app's language
 (``RecipeWebImportError/languageNotSupported``); only an iPhone that cannot run it at all hears
-``RecipeWebImportError/modelUnavailable`` ("not available on this device"). It also owns the app's only
+``RecipeWebImportError/modelUnavailable`` ("not available on this device"). Since 2026-12-01
+(`ai-provider-call#1`, owner's pick) the model reads only the 4,000 characters around the page's
+ingredients heading (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``, the cut a shared page
+already had), not 12,000; a page that still overflows the model's context says so in its own words
+(``RecipeWebImportError/pageTooLong``: paste the recipe's text instead), and a call past its time limit
+is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``). The deferred-link
+queue also waits, without spending one of a link's tries, on a model still getting ready and on Apple
+Intelligence turned off (`shared-recipe-queue#0`). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image
 fetch" tester decision): ``RecipeWebImporter/extractedImageURL(from:sourceURL:)`` pulls the page's
 main food-picture URL from the already-fetched HTML (JSON-LD `image` first, OpenGraph/Twitter meta

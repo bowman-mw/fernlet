@@ -76,6 +76,12 @@ public enum SharedRecipePageReader {
     nonisolated public static let maxScriptCharacters = 512 * 1024
     /// Most "ingredient" headings looked at while finding the recipe in a long page's text (R2).
     nonisolated static let maxHeadingHits = 64
+    /// The heading a recipe's ingredient list opens with ("Ingredients", "Ingredientes"): a FROZEN
+    /// matching input, never display copy.
+    nonisolated public static let ingredientHeading = "ingredient"
+    /// The heading a product's label opens with ("Nutrition Facts", "Información nutricional"): a
+    /// FROZEN matching input, never display copy.
+    nonisolated public static let nutritionHeading = "nutri"
     /// How much text before the ingredients heading the window keeps, for the recipe's name and servings.
     nonisolated static let windowLeadCharacters = 400
     /// How far after a heading an amount must appear for the heading to count as the recipe's.
@@ -148,16 +154,22 @@ public enum SharedRecipePageReader {
     // MARK: - Page text
 
     /// The part of a long page's text most likely to hold the recipe, at most `limit` characters: from a
-    /// little before the last "ingredient…" heading that an amount follows, else the text's start.
+    /// little before the last `heading` ("ingredient…" by default) that an amount follows, else the
+    /// text's start.
     ///
     /// Recipe pages often put a long story before the recipe card, and the pasted-recipe reader reads only
-    /// ``PastedRecipeReader/maxPastedCharacters``, so reading from the top would miss the recipe.
-    nonisolated public static func recipeWindow(of text: String, limit: Int = PastedRecipeReader.maxPastedCharacters) -> String {
-        guard text.count > limit else { return text }
+    /// ``PastedRecipeReader/maxPastedCharacters``, so reading from the top would miss the recipe. The
+    /// link importer cuts a page to the same window before the model reads it (``RecipeWebImporter``,
+    /// `ai-provider-call#1`), and the app's product importer passes ``nutritionHeading`` to find a
+    /// product's label. `heading` is a frozen matching input, compared case-insensitively.
+    nonisolated public static func recipeWindow(
+        of text: String, limit: Int = PastedRecipeReader.maxPastedCharacters, heading: String = ingredientHeading
+    ) -> String {
+        guard text.count > limit, limit > 0 else { return String(text.prefix(max(0, limit))) }
         var anchor: String.Index?
         var searchRange = text.startIndex..<text.endIndex
         for _ in 0..<maxHeadingHits {
-            guard let hit = text.range(of: "ingredient", options: .caseInsensitive, range: searchRange) else { break }
+            guard let hit = text.range(of: heading, options: .caseInsensitive, range: searchRange) else { break }
             if amountFollows(in: text, from: hit.upperBound) { anchor = hit.lowerBound }
             searchRange = hit.upperBound..<text.endIndex
         }

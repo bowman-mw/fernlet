@@ -142,7 +142,9 @@ public enum PastedRecipeReader {
             let payload = RecipeTextParsePayload(pastedTextCharCount: text.count, promptLanguage: promptLanguage)
             let session = LanguageModelSession(instructions: instructions(for: promptLanguage))
             do {
-                let response = try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
+                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                    try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
+                }
                 let draft = response.content.draft(languages: languages)
                 await AIAuditLog.shared.record(
                     payloadKind: payload.payloadKind, destination: destination,

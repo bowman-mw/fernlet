@@ -3,6 +3,7 @@ import LocalPersistence
 import FernletFoundation
 import FernletDomainModel
 import FernletScoring
+import AIContext
 import AIProviders
 import PrivateMediaStore
 import FernletUI
@@ -2017,8 +2018,10 @@ struct WorkoutSuggestionSheet: View {
         // raw stored value: at `.resting` a user tap can only fall back to the unchanged plan, so the
         // affordance is hidden rather than silently no-op'ing. `.sleepy` keeps it — a user-invoked
         // adjustment still runs in the sleepy band (only ambient work falls back there).
+        // The store's observed availability (ai-availability#1), so the field appears and goes as the
+        // model's availability changes, not only when something else redraws the plan.
         let status = store.effectiveAIStatus
-        return status != .off && status != .resting && FoodSelectionAvailability.isFoundationModelAvailable
+        return status != .off && status != .resting && store.aiDeviceAvailability == .available
     }
 
     /// The session in the current plan worth *guiding* through — the first with real, set-based
@@ -2734,6 +2737,9 @@ struct WorkoutSuggestionSheet: View {
             equipmentLimitsButton
             reworkPlanAffordance
         }
+        // ai-availability#1: re-check the on-device model while the plan is on screen, so "Adjust with
+        // AI" appears once a download finishes rather than on the next unrelated redraw.
+        .task { await store.watchAIDeviceAvailability() }
     }
 
     /// The one italic "what happens next" line of the committed plan (1d); rendered in the scroll

@@ -496,6 +496,9 @@ struct ContentView: View {
             // day FIRST (flushes yesterday under its own key, re-keys "today") so the widget/
             // coin refreshers below and any subsequent logging operate on the correct day.
             rollDayIfNeeded()
+            // ai-availability#1: Apple Intelligence is switched on or off in iOS Settings, so coming
+            // back to the front is when its availability most often changed.
+            store.refreshAIDeviceAvailability()
             Task { await store.processSharedRecipeImportQueue() }
             presentWaitingSharedRecipe()
             // Apply widget "+1 water" taps that arrived while backgrounded (also refreshes

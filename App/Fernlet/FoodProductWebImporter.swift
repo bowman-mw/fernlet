@@ -272,6 +272,22 @@ enum FoodProductWebImportError: LocalizedError {
     case productNotFound
     case nutritionNotFound
     case modelUnavailable
+    /// The page's text did not fit the on-device model, even cut to the part around its nutrition
+    /// label (state-machine map 2026-12-01, `ai-provider-call#1`; owner's pick).
+    case pageTooLong
+    /// The model did not answer within `AIModelDeadline.pageReading` (`ai-provider-call#2`).
+    case timedOut
+
+    /// The import error a model call's thrown `error` stands for: a timeout and a context-window
+    /// overflow get their own sentences; every other error passes through unchanged. Pure, so the
+    /// mapping is pinned without a model.
+    nonisolated static func forModelError(_ error: Error) -> Error {
+        switch RecipeWebImportError.forModelError(error) {
+        case RecipeWebImportError.timedOut: FoodProductWebImportError.timedOut
+        case RecipeWebImportError.pageTooLong: FoodProductWebImportError.pageTooLong
+        default: error
+        }
+    }
 
     var errorDescription: String? {
         switch self {
@@ -299,6 +315,14 @@ enum FoodProductWebImportError: LocalizedError {
             String(localized: "productImport.error.modelUnavailable",
                    defaultValue: "The page did not include structured nutrition data, and on-device extraction is not available.",
                    comment: "Inline notice when every extraction tier failed and this device cannot run the on-device model fallback.")
+        case .pageTooLong:
+            String(localized: "productImport.error.pageTooLong",
+                   defaultValue: "This page is too long to read on this iPhone. Enter the label yourself instead.",
+                   comment: "Inline notice on the product-import screen when the page's text does not fit the on-device model even after it was cut to the part around its nutrition label. 'Enter the label yourself' means typing the nutrition label's values into Fernlet by hand.")
+        case .timedOut:
+            String(localized: "productImport.error.timedOut",
+                   defaultValue: "That took too long. Try again.",
+                   comment: "Inline notice on the product-import screen when on-device AI took too long to read the page and Fernlet stopped waiting for it.")
         }
     }
 }
@@ -408,7 +432,11 @@ enum FoodProductWebImporter {
             return product
         }
         #endif
-        let cleanedText = try await cleanedBodyText(from: html)
+        // ai-provider-call#1 (owner's pick 2026-12-01): only the part around the nutrition label goes
+        // to the model; 12,000 characters overflowed its context window.
+        let cleanedText = SharedRecipePageReader.recipeWindow(
+            of: try await cleanedBodyText(from: html), heading: SharedRecipePageReader.nutritionHeading
+        )
         return try await extractWithFoundationModel(from: cleanedText, fallbackName: preview.title, sourceURL: preview.sourceURL, gate: gate)
     }
 
@@ -817,7 +845,9 @@ enum FoodProductWebImporter {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: ExtractedFoodProduct.self)
+                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                    try await session.respond(to: prompt, generating: ExtractedFoodProduct.self)
+                }
                 guard let product = response.content.importedProduct(sourceURL: sourceURL, fallbackName: fallbackName) else {
                     throw FoodProductWebImportError.nutritionNotFound
                 }
@@ -840,7 +870,7 @@ enum FoodProductWebImporter {
                     includedFields: auditFields,
                     outcome: AIAuditOutcome.fromModelError(error)
                 )
-                throw error
+                throw FoodProductWebImportError.forModelError(error)
             }
         }
         #endif
