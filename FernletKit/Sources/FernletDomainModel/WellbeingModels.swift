@@ -390,7 +390,9 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
     /// day-summary store gives it back. Another device writes its own.
     public var daySummaryText: String?
     public var computedAt: Date
-    /// Per-component sub-scores (journal/meal/workout/sleep/hydration/hygiene) that produced `score`.
+    /// Per-component sub-scores (journal/meal/workout/sleep/hydration/hygiene) that produced `score`,
+    /// plus the unweighted readings the period bridge compares across cycle phases (`mood`, and
+    /// `legacySleep` on rows the richer sleep score made).
     public var componentScores: [String: Double]?
     /// The exact (sickness-adjusted) weight vector applied for this day.
     public var weightVector: ScoringWeights?
@@ -407,11 +409,18 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
     /// retained for audit/inspection on THIS device. Stripped before every persist exactly like
     /// ``healthActivityContext``.
     public var healthBodyContext: HealthBodyContext?
+    /// Which set of scoring formulas made this row (`FernletScoring.formulaVersion` when it was
+    /// computed). Nil on every row saved before 2026-12-01, which reads as 1: the formulas before the
+    /// richer sleep score. Saved days are kept, never rescored (owner's pick 2026-12-01), so this is
+    /// how the two kinds are told apart. The app's own bookkeeping: it syncs with the score, inside
+    /// the snapshot payload, as an additive key.
+    public var formulaVersion: Int?
 
-    public init(id: UUID = UUID(), dateKey: String, score: Double, companionState: CompanionState, daySummaryText: String? = nil, computedAt: Date, componentScores: [String: Double]? = nil, weightVector: ScoringWeights? = nil, sicknessOverride: Bool? = nil, periodPhase: String? = nil, healthActivityContext: HealthActivitySummary? = nil, healthBodyContext: HealthBodyContext? = nil) {
+    public init(id: UUID = UUID(), dateKey: String, score: Double, companionState: CompanionState, daySummaryText: String? = nil, computedAt: Date, componentScores: [String: Double]? = nil, weightVector: ScoringWeights? = nil, sicknessOverride: Bool? = nil, periodPhase: String? = nil, healthActivityContext: HealthActivitySummary? = nil, healthBodyContext: HealthBodyContext? = nil, formulaVersion: Int? = nil) {
         self.id = id; self.dateKey = dateKey; self.score = score; self.companionState = companionState; self.daySummaryText = daySummaryText; self.computedAt = computedAt
         self.componentScores = componentScores; self.weightVector = weightVector; self.sicknessOverride = sicknessOverride; self.periodPhase = periodPhase
         self.healthActivityContext = healthActivityContext; self.healthBodyContext = healthBodyContext
+        self.formulaVersion = formulaVersion
     }
 
     public init(from decoder: Decoder) throws {
@@ -433,6 +442,7 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
         periodPhase = try c.decodeIfPresent(String.self, forKey: .periodPhase)
         healthActivityContext = try c.decodeIfPresent(HealthActivitySummary.self, forKey: .healthActivityContext)
         healthBodyContext = try c.decodeIfPresent(HealthBodyContext.self, forKey: .healthBodyContext)
+        formulaVersion = try c.decodeIfPresent(Int.self, forKey: .formulaVersion)
     }
 }
 

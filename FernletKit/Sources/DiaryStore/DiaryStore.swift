@@ -150,6 +150,10 @@ public final class DiaryStore {
     /// `periodAdjustmentHook`). The facade applies the `stressAwarenessEnabled` opt-in and the
     /// today-only gate; the default `{ _ in 0 }` keeps scoring byte-identical to stress-unaware.
     @ObservationIgnored private var stressModifierHook: (String) -> Double = { _ in 0 }
+    /// Facade-supplied nutrient gaps behind the micronutrient nudge for a day key, one entry per
+    /// nutrient (the facade owns the derived signals they come from). The default `{ _ in [] }` is
+    /// "no nudge", which is what every saved day scored with before 2026-12-01.
+    @ObservationIgnored private var scoringNutrientGapsHook: (String) -> [NutrientGap] = { _ in [] }
     /// Facade-supplied set of journal-entry ids whose plaintext is sealed in the encrypted narrative
     /// store. Read by `mutatePastDay` to strip sealed text before a past-day write reaches the
     /// (potentially iCloud-synced) repository — the past-day analogue of `FernletSnapshot.forStorage`.
@@ -175,6 +179,19 @@ public final class DiaryStore {
     /// Invokes the facade-supplied stress-modifier gate (0 unless the opt-in is on and the
     /// facade has a stress context attached).
     func stressModifier(_ dayKey: String) -> Double { stressModifierHook(dayKey) }
+
+    /// Invokes the facade-supplied nutrient-gaps hook (empty until the facade attaches it).
+    func scoringNutrientGaps(_ dayKey: String) -> [NutrientGap] { scoringNutrientGapsHook(dayKey) }
+
+    /// Installs the nutrient gaps the micronutrient nudge reads, so Home's live score and a saved
+    /// day's score carry the same nudge (owner's pick 2026-12-01). Called once by the app-side
+    /// facade during startup wiring; a store without it scores with no nudge.
+    ///
+    /// - Parameter gaps: The gaps to score a day key with, already one entry per nutrient
+    ///   (`FernletScoring.dedupedNutrientGaps`). Re-evaluated on every read.
+    public func attachScoringNutrientGaps(_ gaps: @escaping (String) -> [NutrientGap]) {
+        scoringNutrientGapsHook = gaps
+    }
 
     /// Re-points the injected hooks at the facade after the facade has constructed `self`.
     /// Needed because the closures must capture the facade weakly, but the facade can only build
@@ -246,9 +263,11 @@ public final class DiaryStore {
     // NOTE (deviation): the live `score` getter + `companionState` STAY IN THE FACADE. They read
     // `derivedSignals`, which is owned by the facade-side (snapshot-wired) `DerivedSignalsService`;
     // moving them here would require a cached seam that risks observation staleness. The pure
-    // per-day scoring (`scoreBreakdown`/`score(for:)`/`dailyHealthScore`) — which does NOT touch
-    // derived signals — lives here. The facade's `score`/`companionState` read `diary` props +
-    // facade `derivedSignals`, preserving identical behavior.
+    // per-day scoring (`scoreBreakdown`/`score(for:)`/`dailyHealthScore`) lives here. Since
+    // 2026-12-01 the facade's `score` is `scoreBreakdown(for: day, journals:)` too: one builder
+    // (`scoringInputs(for:journals:)`, DayScoringInputs.swift) feeds Home and the saved day. The
+    // one thing it needs from the derived signals, the nutrient gaps, arrives through the
+    // `attachScoringNutrientGaps` hook, read on every call, so nothing is cached here.
 
     /// Today's protein/carbs/fat, summed over ``day``'s meals.
     public var macroTotals: MacroTotals {
@@ -279,38 +298,23 @@ public final class DiaryStore {
         return effective
     }
 
-    /// Computes the full per-component score breakdown for a day — the pure seam over
-    /// `FernletScoring.computeBreakdown`, fed with the day's logs, the settings-derived goal
-    /// weights, and the pre-gated period/stress modifiers from the facade hooks.
-    public func scoreBreakdown(for targetDay: FernletDay) -> ScoreBreakdown {
-        let body = targetDay.healthContext?.body
-        let activity = targetDay.healthContext?.activity
-        return FernletScoring.computeBreakdown(
-            journalTag: targetDay.journals.last?.tag,
-            journalIsCheckInOnly: FernletScoring.isCheckInOnly(targetDay.journals),
-            mealCount: targetDay.meals.count,
-            workoutCount: targetDay.workouts.count,
-            sleepQuality: targetDay.sleep?.quality,
-            bottleCount: targetDay.bottleCount,
-            hydrationTarget: settings.hydrationTarget,
-            hygiene: targetDay.hygiene,
-            hygieneTaskCount: personalCareTasks.count,
-            completedPersonalCareTaskCount: personalCareProgress(for: targetDay).completed,
-            weights: GoalWeights.forGoal(settings.selectedGoal),
-            isSick: isSick(on: targetDay.date),
-            micronutrientDataCoverageRatio: FernletScoring.micronutrientDataCoverageRatio(for: targetDay.meals),
-            sleepHours: body?.sleepHours,
-            sleepStages: body?.sleepStages,
-            activitySteps: activity?.steps,
-            activeEnergyKilocalories: activity?.activeEnergyKilocalories,
-            exerciseMinutes: activity?.exerciseMinutes,
-            periodAdjustment: periodAdjustment(targetDay.date),
-            stressModifier: stressModifier(targetDay.date)
-        )
+    /// Computes the full per-component score breakdown for a day: ``scoringInputs(for:journals:)``
+    /// scored by `FernletScoring.computeBreakdown`. Home's live score, every saved day's score and
+    /// the background recompute behind the widget all come through here, so they read the same
+    /// inputs (owner's pick 2026-12-01): the day's logs, the settings-derived goal weights, the
+    /// micronutrient gaps, the sleep reading, and the pre-gated period/stress modifiers from the
+    /// facade hooks.
+    ///
+    /// - Parameters:
+    ///   - targetDay: The day to score.
+    ///   - journals: The journal entries to score in place of `targetDay.journals` (the facade's
+    ///     decoy seam for today); nil reads the day's own.
+    public func scoreBreakdown(for targetDay: FernletDay, journals: [JournalEntry]? = nil) -> ScoreBreakdown {
+        scoringInputs(for: targetDay, journals: journals).breakdown()
     }
 
     /// The overall wellbeing score for a day (the `overall` component of
-    /// ``scoreBreakdown(for:)``).
+    /// ``scoreBreakdown(for:journals:)``).
     public func score(for targetDay: FernletDay) -> Double {
         scoreBreakdown(for: targetDay).overall
     }
@@ -327,7 +331,8 @@ public final class DiaryStore {
     }
 
     /// A `DailyHealthScore` for `dateKey` worked out from `targetDay` as it is now — score, companion
-    /// state, weights, period-phase label and health context — with no day summary. Not stored.
+    /// state, weights, period-phase label, health context and the current formula number — with no
+    /// day summary. Not stored.
     ///
     /// - Parameters:
     ///   - dateKey: The day's key.
@@ -348,7 +353,8 @@ public final class DiaryStore {
             sicknessOverride: sick,
             periodPhase: periodAdjustment(targetDay.date).phase.persistedLabel,
             healthActivityContext: targetDay.healthContext?.activity,
-            healthBodyContext: targetDay.healthContext?.body
+            healthBodyContext: targetDay.healthContext?.body,
+            formulaVersion: FernletScoring.formulaVersion
         )
     }
 

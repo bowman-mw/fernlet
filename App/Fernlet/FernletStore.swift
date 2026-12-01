@@ -1162,6 +1162,9 @@ final class FernletStore {
         // This device's HealthKit readings, before anything reads a day: the snapshot's today came
         // from a row, which never carries them.
         self.diary.attachHealthKitResidueStore(deviceHealthResidueStore)
+        // The micronutrient gaps a day is scored with, read from the derived signals on every call,
+        // so a saved day's score carries the nudge Home's does.
+        self.diary.attachScoringNutrientGaps { [weak self] key in self?.scoringNutrientGaps(for: key) ?? [] }
         // ...and Tier-2's inputs on the same device: the repository's post-save refresh reads the
         // window with that residue put back, never the stripped rows alone (tracker §2.6).
         attachTierTwoHealthKitResidue()
@@ -1283,33 +1286,36 @@ final class FernletStore {
 
     /// Today's 0–1 wellness score, recomputed on every read from the live day record, goal
     /// weights, derived nutrient gaps, and the (pre-gated) period/stress adjustments.
+    ///
+    /// Built by the diary's one input builder (`DiaryStore.scoringInputs(for:journals:)`), the same
+    /// one a saved day's score uses, so Home and Journal read the same inputs (owner's pick
+    /// 2026-12-01). The background recompute behind the widget reads `companionState`, which reads
+    /// this, so it uses the builder too.
     var score: Double {
-        let body = day.healthContext?.body
-        let activity = day.healthContext?.activity
-        return FernletScoring.compute(
-            // The seam, not `day.journals`: in a duress decoy the score reads the decoy's own mood.
-            journalTag: todayJournals.last?.tag,
-            journalIsCheckInOnly: FernletScoring.isCheckInOnly(todayJournals),
-            mealCount: day.meals.count,
-            workoutCount: day.workouts.count,
-            sleepQuality: day.sleep?.quality,
-            bottleCount: day.bottleCount,
-            hydrationTarget: settings.hydrationTarget,
-            hygiene: day.hygiene,
-            hygieneTaskCount: personalCareTasks.count,
-            completedPersonalCareTaskCount: personalCareProgress().completed,
-            weights: GoalWeights.forGoal(settings.selectedGoal),
-            isSick: isSick(on: todayKey),
-            nutrientGaps: FernletScoring.dedupedNutrientGaps(from: derivedSignals.flatMap(\.nutrientGaps)),
-            micronutrientDataCoverageRatio: FernletScoring.micronutrientDataCoverageRatio(for: day.meals),
-            sleepHours: body?.sleepHours,
-            sleepStages: body?.sleepStages,
-            activitySteps: activity?.steps,
-            activeEnergyKilocalories: activity?.activeEnergyKilocalories,
-            exerciseMinutes: activity?.exerciseMinutes,
-            periodAdjustment: periodAdjustment(for: todayKey),
-            stressModifier: stressModifier(for: todayKey)
-        )
+        // The seam, not `day.journals`: in a duress decoy the score reads the decoy's own mood.
+        diary.scoreBreakdown(for: day, journals: todayJournals).overall
+    }
+
+    /// The nutrient gaps the micronutrient nudge reads when `dayKey` is scored, one entry per
+    /// nutrient: the diary's scoring hook (`DiaryStore.attachScoringNutrientGaps`).
+    ///
+    /// For today this is every gap the derived signals hold, as Home's score always read them. A
+    /// past day reads them only while the signals' window still reaches back to it (the window
+    /// starts at `windowStart`, at most `FernletLimits.signalWindowDays` logged days back), so a day
+    /// minted or rescored soon after it closed carries the nudge Home showed, and a day edited long
+    /// afterwards is not nudged by what was eaten weeks later.
+    func scoringNutrientGaps(for dayKey: String) -> [NutrientGap] {
+        Self.scoringNutrientGaps(from: derivedSignals, dayKey: dayKey)
+    }
+
+    /// ``scoringNutrientGaps(for:)`` over a given set of signals. Pure, for the tests.
+    ///
+    /// - Parameters:
+    ///   - signals: The derived signals.
+    ///   - dayKey: The day being scored.
+    static func scoringNutrientGaps(from signals: [DerivedSignalRecord], dayKey: String) -> [NutrientGap] {
+        let inWindow = signals.filter { $0.windowStart <= dayKey }
+        return FernletScoring.dedupedNutrientGaps(from: inWindow.flatMap(\.nutrientGaps))
     }
 
     /// The companion's mood band derived from `score` (sickness overrides), driving every
@@ -1668,12 +1674,17 @@ final class FernletStore {
     /// 2026-09-23 every journal entry earns the same journal credit whatever its tag, so `"journal"`
     /// now says only WHETHER the day was written about. A row stored before that change has no
     /// `"mood"` key — and its `"journal"` value was the tag-weighted mood — so it falls back to it.
+    ///
+    /// Sleep is read the same way: the breakdown's unweighted `"legacySleep"` reading (the sleep
+    /// formula every row was scored with before 2026-12-01), NOT the richer `"sleep"` part, so the
+    /// trend engine never compares a phase on one scale with a phase on another. A row stored before
+    /// the richer score has no `"legacySleep"` key, and its `"sleep"` value was that same reading.
     var periodWellbeingByDay: [String: PeriodWellbeingSample] {
         var result: [String: PeriodWellbeingSample] = [:]
         for score in dailyScores {
             guard let components = score.componentScores else { continue }
             result[score.dateKey] = PeriodWellbeingSample(
-                sleep: components["sleep"],
+                sleep: components[FernletScoring.legacySleepComponentKey] ?? components["sleep"],
                 mood: components["mood"] ?? components["journal"],
                 exercise: components["workout"],
                 nutrition: components["meal"]

@@ -15,6 +15,45 @@ entry point: it blends six 0–1 component scores under a goal-derived `ScoringW
 day's `DailyHealthScore`. `state(for:)` finally bands the score into the companion's
 presentation state, and ``CompanionEmotionEngine`` layers the companion's momentary feeling on top.
 
+**Sleep: how it felt comes first** (owner's picks, 2026-12-01). When the caller passes a
+``SleepScoringReading``, the sleep part is `feltFirstSleepScore(_:sleepHours:stages:reading:isSick:)`:
+
+- The **tracked score** is what Apple Health's hours and stages say, with no rating in it. Hours are
+  measured against a ``SleepHoursBand`` (inside the band 1.0; short of it hours ÷ the lower edge,
+  never under 0.3; up to an hour over 0.9; beyond that 0.75). With stages it is 70% hours, 15% deep
+  (deep share ÷ 13%, capped at 1) and 15% REM (REM share ÷ 20%, capped at 1). Time awake costs nothing
+  for the first 45 minutes, then up to 0.05, reached at 1 hour 45. Without stages it is the hours part
+  alone.
+- No rating: the tracked score alone. A rating and hours: 60% the rating, 40% the tracked score. A
+  rating and no hours: today's score.
+- A night rated good or great takes no awake deduction, and nothing is deducted on a sick day.
+- The hours on the sleep log (typed by hand) count when Apple Health has none for the night.
+- It is **never below today's formula** for the same night (`sleepScore(_:sleepHours:stages:)`: the
+  rating, 70/30 with Apple Health's hours, ±0.03 each for the deep and REM shares). So no night scores
+  lower than it did, and typed hours can only lift one.
+
+The band is two numbers and nothing else. The app picks it from the person's age group (under 18
+years 8 to 10 hours, 18 to 64 years 7 to 9, 65 and over 7 to 8, and 7 to 9 when the age is unknown)
+in `DiaryStore`, and the age never enters this module. Today's formula stays in the code for three
+readers: it is the floor, it is the breakdown's unweighted `legacySleep` reading
+(`legacySleepComponentKey`) that the app's period bridge compares across cycle phases, so the bridge
+never mixes two scales, and it is what `recoveryReadinessScore` reads, so the Move readiness line
+does not shift. `formulaVersion` (now 2) is saved on each day's `DailyHealthScore`; saved days are
+kept as they are, never rescored. Pinned by `RicherSleepScoringTests`, every row of the plan's
+table included:
+
+| Night | Today's formula | Richer |
+|---|---|---|
+| Watch tracked 8 h with good stages, no rating | 0.78 | 1.00 |
+| Phone tracked 8 h (no stages), no rating | 0.72 | 1.00 |
+| Rated good, 7.5 h, good stages | 0.92 | 0.92 |
+| Rated great, 6.2 h, 70 min awake | 1.00 | 1.00 |
+| Rated poor, but 8 h with good stages | 0.60 | 0.61 |
+| Rated ok, 5.5 h, 90 min awake | 0.61 | 0.66 |
+| No rating, 5.5 h, 90 min awake | 0.61 | 0.74 |
+| Rated ok, typed 8 h by hand | 0.60 | 0.76 |
+| Rated good, nothing tracked or typed | 0.80 | 0.80 |
+
 **Journaling is scored by habit, not by feeling** (owner decision, 2026-09-23). Any written journal
 entry earns the same journal component — `journalEntryScore`, the top of the retired tag scale —
 whatever its feeling tag, and a day with no entry keeps `noJournalEntryScore` (0.55), so writing about
@@ -75,7 +114,7 @@ friend's gold heart lifts it while it lasts, so
 
 The module's governing invariant is **identity-preserving determinism**: every optional
 refinement (HealthKit sleep stages and activity, nutrient gaps, period adjustment, stress
-modifier) defaults to an identity value, so a call supplying only the original inputs
+modifier, sleep reading) defaults to an identity value, so a call supplying only the original inputs
 reproduces the original scores byte-for-byte, and every additive nudge is clamped so no single
 modifier can dominate the weighted sum. There is no I/O, no clock reads inside the math, no
 persistence, and no crypto here — callers assemble the inputs and persist the outputs
@@ -112,7 +151,7 @@ the bottom rung of the meal-analysis ladder), ``WorkoutPlanner`` (starter fitnes
 energy-matched session), ``WorkoutSuggestionLibrary`` (hand-written suggestion templates), and
 ``FernletVoice`` (the companion's consistent, gentle copy for every AI-degraded moment).
 The behavior is pinned by `FernletTests` — notably `PeriodAwareScoringTests`,
-`StressEngineTests`, and `HealthKitScoringTests`.
+`StressEngineTests`, `HealthKitScoringTests`, and `RicherSleepScoringTests`.
 
 **Localization** (Spanish round step 2, 2026-10-20). The module owns a `Localizable.xcstrings`, and
 every lookup passes `bundle: .module`. ``FernletVoice``'s lines are display copy (`fernletVoice.*`).
@@ -141,6 +180,8 @@ whose values six gates compare). Pinned by `LocalizationBoundaryTests.frozenFall
 - ``FernletScoring/FernletScoring``
 - ``ScoreBreakdown``
 - ``GoalWeights``
+- ``SleepScoringReading``
+- ``SleepHoursBand``
 
 ### Period-aware adjustment (sanctioned egress vocabulary)
 

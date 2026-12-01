@@ -51,12 +51,14 @@ struct HealthKitCloudBoundaryTests {
     /// AI day summary are stripped before storage — the summary stays on the device that wrote it
     /// (`DaySummaryDeviceLocalTests`); the rest is the app's own computation and bookkeeping and syncs
     /// (the composite score/components are an app index, not HealthKit data — see the round report).
+    /// `formulaVersion` (2026-12-01) is that kind of bookkeeping too: a small number saying which set
+    /// of scoring formulas made the row, with no reading of any kind in it, so it is kept.
     private static let strippedScoreFields: Set<String> = [
         "healthActivityContext", "healthBodyContext", "periodPhase", "daySummaryText"
     ]
     private static let keptScoreFields: Set<String> = [
         "id", "dateKey", "score", "companionState", "unknownCompanionStateToken",
-        "computedAt", "componentScores", "weightVector", "sicknessOverride"
+        "computedAt", "componentScores", "weightVector", "sicknessOverride", "formulaVersion"
     ]
 
     /// `SleepLog`: `hours` is HealthKit's when it equals the context's marker/body reading.
