@@ -108,6 +108,9 @@ struct PrivacyPolicyParityTests {
     /// - `so Home can gently suggest a place you haven't visited in a while`, `apart from that small summary for Home`
     ///   — the quiet-place card's on-device summary (#225, 2026-11-29);
     /// - `so the walk isn't lost if Fernlet closes` — the walk in progress kept until it is logged (2026-11-30);
+    /// - `Fernlet keeps a few records of your time with friends`, `until you delete them, even after Delete Everything.` — the social-ledger
+    ///   line (owner-approved word for word, 2026-11-30): what stays on this iPhone, what syncs, and the photo wall
+    ///   that outlasts Delete Everything;
     /// - `therapists are never named for you` — the allowlist's refusal (reworded in round 7, below);
     /// - `so the photo can sit on your map` — a solo photo's place, never at a refused place.
     ///
@@ -211,6 +214,8 @@ struct PrivacyPolicyParityTests {
         "so Home can gently suggest a place you haven't visited in a while",
         "apart from that small summary for Home",
         "so the walk isn't lost if Fernlet closes",
+        "Fernlet keeps a few records of your time with friends",
+        "until you delete them, even after Delete Everything.",
         "therapists are never named for you",
         "so the photo can sit on your map",
         "anywhere else, it keeps no place",
