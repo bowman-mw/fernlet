@@ -347,6 +347,22 @@
         }
       }
     },
+    "%@ didn't let me read that post. Paste its caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no me ha dejado leer esa publicación. Pega aquí su descripción, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no me dejó leer esa publicación. Pega aquí su descripción, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        }
+      }
+    },
     "%@ has begun." : {
       "comment" : "Banner line under a new silly stats stamp; the value is the silly stat's title, which just appeared for the first time",
       "localizations" : {
@@ -734,6 +750,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ en total"
+          }
+        }
+      }
+    },
+    "%@ turned me away a little while ago, so I'm leaving it alone for an hour. Paste the post's caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ me ha rechazado hace un rato, así que no le voy a pedir nada durante una hora. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ me rechazó hace un rato, así que no le voy a pedir nada durante una hora. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         }
       }
@@ -25943,6 +25975,54 @@
         }
       }
     },
+    "I read that post and couldn't find a recipe in it. If the recipe is in a comment, I can't see it: copy the comment and paste it here, or pick a screenshot of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He leído esa publicación y no he encontrado ninguna receta. Si la receta está en un comentario, no puedo verlo: copia el comentario y pégalo aquí, o elige una captura de pantalla de él."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leí esa publicación y no encontré ninguna receta. Si la receta está en un comentario, no puedo verlo: copia el comentario y pégalo aquí, o elige una captura de pantalla de él."
+          }
+        }
+      }
+    },
+    "I read the recipe, but I couldn't find its name. What do you call it?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He leído la receta, pero no he encontrado su nombre. ¿Cómo la llamas?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leí la receta, pero no encontré su nombre. ¿Cómo la llamas?"
+          }
+        }
+      }
+    },
+    "I read this from the words spoken in the video, so check every ingredient and amount." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he leído de lo que se dice en el vídeo, así que revisa cada ingrediente y cada cantidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo leí de lo que se dice en el video, así que revisa cada ingrediente y cada cantidad."
+          }
+        }
+      }
+    },
     "I understand — continue" : {
       "localizations" : {
         "es" : {
@@ -26065,6 +26145,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy no me siento bien. La puntuación se suaviza hasta mañana."
+          }
+        }
+      }
+    },
+    "I've read as many %@ posts as I ask for in one day. Paste the post's caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya he leído todas las publicaciones de %@ que pido en un día. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya leí todas las publicaciones de %@ que pido en un día. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         }
       }
@@ -32349,6 +32445,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre"
+          }
+        }
+      }
+    },
+    "Name it later" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponerle nombre luego"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponerle nombre después"
           }
         }
       }
@@ -53586,22 +53698,6 @@
         }
       }
     },
-    "This share had only a link, and Fernlet doesn't open TikTok or Instagram pages itself. Paste the video's caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí solo venía un enlace, y Fernlet no abre por su cuenta las páginas de TikTok ni de Instagram. Pega aquí la descripción del vídeo, o elige una captura de pantalla de ella, y leeré la receta de ahí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí solo venía un enlace, y Fernlet no abre por su cuenta las páginas de TikTok ni de Instagram. Pega aquí la descripción del video, o elige una captura de pantalla de ella, y leeré la receta de ahí."
-          }
-        }
-      }
-    },
     "This tunes suggestions without locking you into rules." : {
       "localizations" : {
         "es" : {
@@ -71261,6 +71357,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "p. ej., press landmine"
+          }
+        }
+      }
+    },
+    "e.g. Lemon pasta" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., pasta al limón"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., pasta al limón"
           }
         }
       }

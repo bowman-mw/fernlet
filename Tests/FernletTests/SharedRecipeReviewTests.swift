@@ -2,7 +2,8 @@
 // FernletTests
 //
 // Share a recipe into Fernlet (owner picks 2026-11-30): what a share reads as (the Safari page first,
-// then caption text, a photo, and last a fetched link, with TikTok and Instagram links never fetched),
+// then caption text, a photo, and last a fetched link; a TikTok or Instagram link goes to the post
+// reader, which is offline here and covered by `RecipePostFetchTests`),
 // what the editor's opening note says, how a kept link is cleaned, and the inbox's bounds (a share's
 // several pictures in order, an older single-picture record, forged names, eviction and purge). The page
 // fetch and the photo reading are injected (the photo's text as lines stacked top to bottom,
@@ -48,7 +49,8 @@ struct SharedRecipeReviewTests {
                 guard let html else { throw RecipeWebImportError.fetchFailed }
                 return html
             },
-            recognizeLines: { _ in RecognizedLinesFixture.stacked(photoText) })
+            recognizeLines: { _ in RecognizedLinesFixture.stacked(photoText) },
+            postReader: .offline())
     }
 
     private static let recipeJSONLD = """
@@ -108,22 +110,21 @@ struct SharedRecipeReviewTests {
         #expect(everyNoteIsShared)
     }
 
-    @Test func aTikTokOrInstagramLinkIsNeverFetched() async {
+    @Test func aTikTokOrInstagramLinkGoesToThePostReaderNeverThePageFetch() async {
         let log = FetchLog()
         for link in ["https://www.tiktok.com/t/ZTabc/", "https://vm.tiktok.com/ZMabc/",
-                     "https://www.instagram.com/reel/Cabc/?igsh=xyz", "https://instagram.com/p/Cabc/"] {
+                     "https://www.instagram.com/reel/Cabcdef/?igsh=xyz", "https://instagram.com/p/Cabcdef/"] {
             let reading = await Self.reader(html: "<html></html>", log: log).read(
                 SharedRecipeInboxRecord(urlString: link), photos: [])
-            #expect(Self.gap(reading) == .videoLink, "\(link)")
+            #expect(Self.gap(reading) == .pageUnreadable, "\(link): the post reader is offline in this suite")
         }
-        #expect(log.urls.isEmpty)
-        #expect(!SharedRecipeSource.isNeverFetched(URL(string: "https://nottiktok.com/x")!))
+        #expect(log.urls.isEmpty, "the ordinary page fetch (and its client name) is never used for the two sites")
     }
 
-    @Test func aCommentAroundAVideoLinkStillAsksForTheCaption() async {
+    @Test func aCommentAroundAVideoLinkFallsThroughToTheLink() async {
         let record = SharedRecipeInboxRecord(
-            urlString: "https://www.instagram.com/reel/Cabc/", text: "look at this https://www.instagram.com/reel/Cabc/")
-        #expect(Self.gap(await Self.reader().read(record, photos: [])) == .videoLink)
+            urlString: "https://www.instagram.com/reel/Cabcdef/", text: "look at this https://www.instagram.com/reel/Cabcdef/")
+        #expect(Self.gap(await Self.reader().read(record, photos: [])) == .pageUnreadable)
     }
 
     @Test func aBareLinkIsFetchedAndRead() async throws {

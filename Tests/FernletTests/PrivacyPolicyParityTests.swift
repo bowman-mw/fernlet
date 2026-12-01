@@ -264,7 +264,12 @@ struct PrivacyPolicyParityTests {
         // Release review policy pass (2026-11-19, both sentences owner-approved word for word that day): the map
         // record marks ground only driven past, and a calendar flight needs a confirmed trip.
         "the ground you only drove or rode past",
-        "counts as yours only once Fernlet sees you take it or you add it yourself"
+        "counts as yours only once Fernlet sees you take it or you add it yourself",
+        // Reading a shared Instagram or TikTok post (2026-11-30, the paragraph approved by the owner as drafted
+        // that day): that the site is asked, once, and what it sees.
+        "Reading a post you share from Instagram or TikTok",
+        "The site sees your internet address and which post was asked for",
+        "Fernlet never does this in the background"
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.
