@@ -370,7 +370,7 @@ struct WorldMapHome: View {
                     .position(viewport.screenPoint(for: place.point, in: size))
             }
             // Live planes nearby (owner 2026-11-19): over the markers, under Sprout; fetched only while this map is in front.
-            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isLivePlanesFront, home: livePlanes)
+            LiveAircraftLayer(store: store, viewport: viewport, size: size, isActive: isTapFrontPage, home: livePlanes)
             // Sprout and what stands with it also move on the glide's own frames, when the camera doesn't carry it.
             // On foot it hops (owner's picks 2026-11-30), on its own clock while a hop may be under way.
             WorldGlideFrameReader(frames: glide.frames) { _ in
@@ -1179,19 +1179,16 @@ extension WorldMapHome {
     private var isMapFrontPage: Bool { isFrontmost && passport?.isPresented != true }
 
     /// Whether Home (the map, or the location-off scene) is the front page of an active app with nothing of its own
-    /// over it either: no runner, camera, map intro, photo place, place sheet, menu search or explore card. The tap
-    /// rendezvous listens only then (World Friends §1.4).
+    /// over it either: no runner, camera, map intro, photo place, place sheet, worn-way sheet, menu search or explore
+    /// card. The tap rendezvous listens only then (World Friends §1.4), and live planes are asked for and glide only
+    /// then (release review 2026-11-18, F7; the policy's "only while the map is in front"). The tapped plane's own
+    /// card is the one exception: it is part of the planes and leaves the map showing above it, so they keep flying
+    /// under it (the card lives in ``LiveAircraftLayer`` and is not counted here).
     private var isTapFrontPage: Bool {
         isMapFrontPage && scenePhase == .active && guidedSession == nil && cameraMode == nil && !isLocationIntroUp
-            && openPhotoPlace == nil && openTripPhotos == nil && placeSheet == nil && menuSearch == nil && explore.openCity == nil
-            && explore.openLandmark == nil
+            && openPhotoPlace == nil && openTripPhotos == nil && placeSheet == nil && wornWaySheet == nil
+            && menuSearch == nil && explore.openCity == nil && explore.openLandmark == nil
     }
-
-    /// Whether live planes may be asked for and glide (release review 2026-11-18, F7; the policy's "only while the map
-    /// is in front"): the map the front page of an active app, with none of Home's own sheets or covers over it. The
-    /// tapped plane's own card is the one exception: it is part of the planes and leaves the map showing above it, so
-    /// they keep flying under it (the card lives in ``LiveAircraftLayer`` and is not counted here).
-    private var isLivePlanesFront: Bool { isTapFrontPage && wornWaySheet == nil }
 
     /// A tap or hold on Sprout (World-Passport-Spec §1): the passport on page 1 (or, the first open after a new
     /// stamp, that stamp's page), the book rising from `anchor`, where Sprout stands.

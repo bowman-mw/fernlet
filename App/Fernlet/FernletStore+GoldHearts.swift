@@ -17,14 +17,18 @@ import FernletSocial
 /// and the launch screen.
 extension FernletStore {
 
-    /// How many gold hearts are showing at `date`, 0...2.
+    /// How many gold hearts are showing at `date`, 0...2. None in a decoy, which shows nothing real: the
+    /// ledger is the real one, so every reader of the count (the live band and score, the Today card, the
+    /// World status) goes through this gate.
     func goldHeartCount(at date: Date = Date()) -> Int {
-        heartLedger.goldHeartArrivals(at: date).count
+        guard !duressSessionActive else { return 0 }
+        return heartLedger.goldHeartArrivals(at: date).count
     }
 
-    /// When the last gold heart showing at `date` fades, or nil when none is.
+    /// When the last gold heart showing at `date` fades, or nil when none is (always nil in a decoy).
     func goldHeartsEnd(at date: Date = Date()) -> Date? {
-        GoldHeartRules.glowEnds(heartLedger.goldHeartArrivals(at: date), at: date)
+        guard !duressSessionActive else { return nil }
+        return GoldHeartRules.glowEnds(heartLedger.goldHeartArrivals(at: date), at: date)
     }
 
     /// Today's care score with the gold-heart boost, 0...1. Display only; never saved.
