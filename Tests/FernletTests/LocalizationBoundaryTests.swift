@@ -6980,7 +6980,7 @@ struct LocalizationBoundaryTests {
         #expect(mexicanEntries > 7000, "only \(mexicanEntries) es-MX entries; Mexico's Spanish lost its strings")
     }
 
-    // MARK: - I4. Latin America reads Mexico's Spanish (2026-11-13)
+    // MARK: - I5. Latin America reads Mexico's Spanish (2026-11-13)
 
     /// Without an `es-419` localization, a phone set to Español (Latinoamérica), or to a regional Spanish iOS resolves
     /// to it (Colombia, Argentina…), reads Spain's `es`. The owner's call (2026-11-13): it reads Mexico's copy. iOS has
