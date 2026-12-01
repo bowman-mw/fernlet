@@ -26,11 +26,19 @@ public nonisolated enum FriendFuzzyState: Int, Codable, CaseIterable, Sendable {
         }
     }
 
-    public var label: String {
+    /// The vibe as the friend list shows it, in the person's language (state map
+    /// `companion-state-band#1`: it used to be English-only). Display only — the wire carries ``rawValue``.
+    public var displayName: String {
         switch self {
-        case .thriving: "Thriving"
-        case .okay: "Okay"
-        case .struggling: "Struggling"
+        case .thriving:
+            String(localized: "friendVibe.thriving", defaultValue: "Thriving", bundle: .module,
+                   comment: "Friend list: how a friend's companion was doing when you last met (one of three vibes). Thriving")
+        case .okay:
+            String(localized: "friendVibe.okay", defaultValue: "Okay", bundle: .module,
+                   comment: "Friend list: how a friend's companion was doing when you last met (one of three vibes). Okay")
+        case .struggling:
+            String(localized: "friendVibe.struggling", defaultValue: "Struggling", bundle: .module,
+                   comment: "Friend list: how a friend's companion was doing when you last met (one of three vibes). Gentle, never alarming: a tired, unwell or resting day all read this way")
         }
     }
 }

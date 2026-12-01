@@ -25,6 +25,9 @@ struct CompanionEmotionPrivacyTests {
     static let allowedFiles: Set<String> = [
         "FernletKit/Sources/FernletDomainModel/CompanionEmotion.swift",
         "FernletKit/Sources/FernletScoring/CompanionEmotionEngine.swift",
+        // 2026-12-01 (state map `companion-emotion#2`): the engine's timeline across a band change (a gold
+        // heart fading). Pure, like the engine: it builds moments from inputs and persists or sends nothing.
+        "FernletKit/Sources/FernletScoring/CompanionEmotionBandChanges.swift",
         "App/Fernlet/CompanionEmotionArt.swift",
         "App/Fernlet/CompanionEmotionMotifs.swift",
         "App/Fernlet/CompanionEmotionPreferences.swift",

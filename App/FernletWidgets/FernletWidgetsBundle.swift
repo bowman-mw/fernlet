@@ -97,9 +97,12 @@ struct FernletCompanionEntry: TimelineEntry {
 
     /// Day-gated companion mood — the SINGLE source every family reads for the face and label. A
     /// stale (previous-day) snapshot yields `nil` (the neutral treatment) instead of yesterday's face.
+    ///
+    /// The band drawn at THIS entry's date (`WidgetSnapshot.band(at:)`): a friend's gold heart lifts it only
+    /// while the heart is still showing, so the word drops back when the heart fades with the app closed.
     var currentDayCompanionState: WidgetCompanionState? {
-        guard reflectsCurrentDay else { return nil }
-        return snapshot?.companionState
+        guard reflectsCurrentDay, let snapshot else { return nil }
+        return WidgetCompanionState(rawValue: snapshot.band(at: date).stateRaw)
     }
 
     /// The companion's emotion at THIS entry's date (owner decision 2026-09-24) — the only place a
@@ -131,10 +134,11 @@ struct FernletCompanionEntry: TimelineEntry {
     }
 
     /// The care score for the hearts — nil (no hearts) on a stale day, before today has a state, and
-    /// while the companion is asleep, when nothing of the day shows.
+    /// while the companion is asleep, when nothing of the day shows. Lifted only by the gold hearts still
+    /// showing at THIS entry's date (`WidgetSnapshot.band(at:)`).
     var careScore: Double? {
         guard let snapshot, currentDayCompanionState != nil, !hidesTheDay else { return nil }
-        return snapshot.score
+        return snapshot.band(at: date).score
     }
 
     /// A friend's gold hearts showing at THIS entry's date, 0...2 (`b4-gold-widgets`): each published

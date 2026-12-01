@@ -177,27 +177,35 @@ nonisolated struct WorldFootHops: Sendable {
 
     /// Moves on to `now`: lands the hop in the air and starts the next one due. Where Sprout's feet are and how its
     /// body stands; nil before the first reading.
-    mutating func advance(to now: CFTimeInterval) -> (point: GeoPoint, pose: WorldHopPose)? {
+    ///
+    /// No hop starts that would still be in the air or landing at `deadline`, when the hop clock stops drawing
+    /// (state map `map-foot-hops#1`): the clock's last frame then always finds Sprout standing on its shadow, never
+    /// lifted off it. A hop held back this way waits for the next reading, which moves the deadline on.
+    mutating func advance(to now: CFTimeInterval,
+                          deadline: CFTimeInterval = .infinity) -> (point: GeoPoint, pose: WorldHopPose)? {
         guard var stood = ground else { return nil }
         if let hop, !hop.isFlying(at: now) { stood = hop.to }
         ground = stood
-        if hop.map({ !$0.isFlying(at: now) }) ?? true { startDueHop(from: stood, now: now) }
+        if hop.map({ !$0.isFlying(at: now) }) ?? true { startDueHop(from: stood, now: now, deadline: deadline) }
         guard let hop else { return (stood, .rest) }
         return (hop.isFlying(at: now) ? hop.point(at: now) : stood, hop.pose(at: now))
     }
 
     /// From the ground at `stood`: a queued hop onto a reading (a step hop with Motion, else a leap), else the next
     /// step hop when it is due and dead reckoning still has room ahead.
-    private mutating func startDueHop(from stood: GeoPoint, now: CFTimeInterval) {
+    private mutating func startDueHop(from stood: GeoPoint, now: CFTimeInterval, deadline: CFTimeInterval) {
         if let target = queued {
+            let kind: WorldFootHop.Kind = cadence == nil ? .leap : .step
+            guard Self.lands(kind, startingAt: now, by: deadline) else { return }
             queued = nil
-            hop = WorldFootHop(kind: cadence == nil ? .leap : .step, from: stood, to: target, begin: now)
+            hop = WorldFootHop(kind: kind, from: stood, to: target, begin: now)
             // The step after it keeps at least half a period's pause, so the extra hop reads as one more step.
             let settle = Self.stepAirtime + Self.period(cadence: cadence ?? 0) / 2
             if let due = nextStep, due < now + settle { nextStep = now + settle }
             return
         }
-        guard let due = nextStep, now >= due, let cadence, let heading, let lastFix else { return }
+        guard let due = nextStep, now >= due, let cadence, let heading, let lastFix,
+              Self.lands(.step, startingAt: now, by: deadline) else { return }
         let period = Self.period(cadence: cadence)
         nextStep = now - due > period ? now + period : due + period
         let ahead = stood.metres(from: lastFix)
@@ -206,6 +214,12 @@ nonisolated struct WorldFootHops: Sendable {
         guard length > 0.05 else { return }
         hop = WorldFootHop(kind: .step, from: stood, to: stood.offset(east: heading.east * length, north: heading.north * length),
                            begin: now)
+    }
+
+    /// Whether a hop of `kind` taking off at `now` is down and done landing by `deadline`.
+    static func lands(_ kind: WorldFootHop.Kind, startingAt now: CFTimeInterval, by deadline: CFTimeInterval) -> Bool {
+        let probe = WorldFootHop(kind: kind, from: GeoPoint(0, 0), to: GeoPoint(0, 0), begin: now)
+        return now + probe.airtime + probe.landing.seconds <= deadline
     }
 
     /// The step counter's latest `cadence` between readings: stepping stops once it has no fresh count (the person
@@ -238,6 +252,8 @@ final class WorldFootHopper {
     static let horizon = 12.0
     /// Until when the hop clock runs; observed.
     private(set) var activeUntil = Date.distantPast
+    /// The same moment on Core Animation's clock, which the hops read: no hop starts that would not land by it.
+    @ObservationIgnored private var deadline: CFTimeInterval = 0
     /// Whether the last reading was on foot (nil frames otherwise: Sprout stands on its glide).
     @ObservationIgnored private(set) var isOnFoot = false
     @ObservationIgnored private var hops = WorldFootHops()
@@ -269,14 +285,16 @@ final class WorldFootHopper {
         let interval = previous.map { fix.at.timeIntervalSince($0.at) }.flatMap { $0 > 0 ? $0 : nil }
         hops.track(fix.point, pace: Self.pace(of: fix, after: previous, interval: interval), course: fix.course,
                    interval: interval, cadence: counted(at: now), now: now)
-        activeUntil = Date().addingTimeInterval(hops.isActive(at: now) ? Self.horizon : 1)
+        let runs = hops.isActive(at: now) ? Self.horizon : 1
+        activeUntil = Date().addingTimeInterval(runs)
+        deadline = now + runs
     }
 
     /// Sprout's feet and pose at `now`, or nil off foot.
     func frame(at now: CFTimeInterval) -> (point: GeoPoint, pose: WorldHopPose)? {
         guard isOnFoot else { return nil }
         hops.refresh(cadence: counted(at: now), now: now)
-        return hops.advance(to: now)
+        return hops.advance(to: now, deadline: deadline)
     }
 
     /// The step counter's cadence at `now`, nil when it may not be read.
@@ -307,8 +325,9 @@ final class WorldFootHopper {
     }
 }
 
-/// The hop clock (``WorldFootHopper/activeUntil``): a frame every thirtieth of a second until `until`, then none, so
-/// Sprout's drawing redraws only while a hop may be under way.
+/// The hop clock (``WorldFootHopper/activeUntil``): a frame every thirtieth of a second until `until`, one last frame
+/// AT `until`, then none, so Sprout's drawing redraws only while a hop may be under way — and its last frame, when
+/// every hop has landed (``WorldFootHops/advance(to:deadline:)``), stands Sprout on the ground.
 struct WorldHopSchedule: TimelineSchedule {
     /// Frames a second.
     static let rate = 30.0
@@ -318,7 +337,8 @@ struct WorldHopSchedule: TimelineSchedule {
         Entries(upcoming: startDate, until: until, step: mode == .lowFrequency ? 1 : 1 / Self.rate)
     }
 
-    /// From `upcoming` every `step` while before `until` (one entry, `upcoming`, when it is already past).
+    /// From `upcoming` every `step` while before `until`, then `until` itself (one entry, `upcoming`, when it is
+    /// already past).
     struct Entries: Sequence, IteratorProtocol {
         var upcoming: Date?
         let until: Date
@@ -327,7 +347,11 @@ struct WorldHopSchedule: TimelineSchedule {
         mutating func next() -> Date? {
             guard let at = upcoming else { return nil }
             let following = at.addingTimeInterval(step)
-            upcoming = following < until ? following : nil
+            if following < until {
+                upcoming = following
+            } else {
+                upcoming = at < until ? until : nil
+            }
             return at
         }
     }

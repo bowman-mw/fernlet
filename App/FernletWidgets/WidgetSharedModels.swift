@@ -269,6 +269,13 @@ struct WidgetSnapshot: Codable, Equatable {
         var earnedAt: Date
     }
 
+    /// The band and score drawn with a given number of a friend's gold hearts still showing: the band's
+    /// FROZEN `CompanionState` token and the care score. Byte-identical to the app-side twin.
+    struct Band: Codable, Equatable {
+        var stateRaw: String
+        var score: Double
+    }
+
     var companionStateRaw: String
     var score: Double
     var bottleCount: Int
@@ -294,8 +301,23 @@ struct WidgetSnapshot: Codable, Equatable {
     /// The day's protein, carbs and fat targets in grams, for the map widget's bars. ADDITIVE (2026-10-25)
     /// and optional: without them the bars read empty, never full.
     var macroTargets: MacroSummary? = nil
+    /// The band and score with each number of gold hearts still showing: index 0 the day's own, index `n`
+    /// lifted by `n` gold hearts (state map `companion-state-band#0`). An entry draws the index for the
+    /// ``goldHeartEnds`` still ahead of its date, so the lift fades with the hearts. ADDITIVE (2026-12-01)
+    /// and optional: without it the entry draws ``companionStateRaw`` and ``score``.
+    var bandsByGoldHearts: [Band]? = nil
 
     var companionState: WidgetCompanionState? { WidgetCompanionState(rawValue: companionStateRaw) }
+
+    /// The band drawn at `date`: the published band for the gold hearts whose ends are still ahead of it,
+    /// else (an older app's file) the lifted pair of the publish moment.
+    func band(at date: Date) -> Band {
+        guard let bands = bandsByGoldHearts, !bands.isEmpty else {
+            return Band(stateRaw: companionStateRaw, score: score)
+        }
+        let showing = WidgetHearts.gold(ends: goldHeartEnds ?? [], at: date)
+        return bands[min(max(showing, 0), bands.count - 1)]
+    }
 
     /// Gallery/placeholder preview content (never rendered from real data).
     static let placeholder = WidgetSnapshot(
@@ -451,6 +473,7 @@ struct WidgetSnapshotStore {
                 snapshot.bottleCount = 1
                 snapshot.companionStateRaw = ""
                 snapshot.score = 0
+                snapshot.bandsByGoldHearts = nil
                 snapshot.macroSummary = WidgetSnapshot.MacroSummary(protein: 0, carbs: 0, fat: 0)
             }
             snapshot.computedAt = Date()

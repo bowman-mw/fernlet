@@ -7577,7 +7577,13 @@ final class FernletStore {
         // The widget's app-group files, LAST — after the cancel, so the debounced save's
         // `publishWidgetSnapshot` can't write the file back moments later. Until this runs the user's
         // score, water and macros keep rendering on the Home and Lock Screen.
-        if let widgetSnapshotMirror, !widgetSnapshotMirror.clear() {
+        // Cleared whether or not THIS launch wired the bridge, like the Messages catalog below (state map
+        // `widget-companion#0`): the file is whatever a previous launch published, and a duress wipe fired
+        // at the lock screen can run before `activateWidgetBridge()` has. A transient mirror over the same
+        // path, never installed: installing one here would hand a cold background wake reloads its diff
+        // never saw (`publishedWidgetSnapshot()`).
+        let widgetSnapshotMirror = self.widgetSnapshotMirror ?? WidgetSnapshotMirror(directory: appGroupDirectory)
+        if !widgetSnapshotMirror.clear() {
             outcome.incompleteStores.append("widget data")
         }
         // The Messages catalog carries recipe and planned-workout metadata in the same App Group.
@@ -8174,6 +8180,8 @@ final class FernletStore {
     /// - Returns: The snapshot.
     func currentWidgetSnapshot() -> WidgetSnapshot {
         let macros = macroTotals
+        // One clock for the hearts, so the ends and the bands per heart count always agree.
+        let heartsAt = Date()
         // The live pair: gold hearts lift what the widget shows, as they lift the World Home
         // (`FernletStore+GoldHearts.swift`); the saved day score never sees the boost.
         return WidgetSnapshot(
@@ -8188,12 +8196,15 @@ final class FernletStore {
             ),
             dateKey: todayKey,
             computedAt: Date(),
-            companionEmotionTimeline: widgetEmotionTimeline(),
+            companionEmotionTimeline: widgetEmotionTimeline(
+                band: liveCompanionState(goldHearts: widgetGoldHeartEnds(at: heartsAt).count),
+                bandChanges: goldHeartBandChanges(at: heartsAt)),
             companionName: widgetCompanionName,
             companionLook: widgetCompanionLook,
-            goldHeartEnds: widgetGoldHeartEnds(),
+            goldHeartEnds: widgetGoldHeartEnds(at: heartsAt),
             stamps: widgetStamps(),
-            macroTargets: widgetMacroTargets()
+            macroTargets: widgetMacroTargets(),
+            bandsByGoldHearts: widgetBandsByGoldHearts(at: heartsAt)
         )
     }
 
