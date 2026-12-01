@@ -2045,7 +2045,7 @@ struct RecipeSheet: View {
 
     private var canSave: Bool {
         let rows = allIngredientInputs
-        let resolved = store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        let resolved = store.recipeEditorFoods(for: rows)
         return !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         rows.contains { !$0.trimmedName.isEmpty } &&
         rows.filter { !$0.trimmedName.isEmpty }.allSatisfy { $0.hasResolvedMacros(foodItems: resolved) }
@@ -2053,7 +2053,7 @@ struct RecipeSheet: View {
 
     private var perServingTotals: MacroTotals {
         let rows = allIngredientInputs
-        let resolved = store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        let resolved = store.recipeEditorFoods(for: rows)
         let totals = rows.reduce(into: MacroTotals()) { partial, ingredient in
             guard !ingredient.trimmedName.isEmpty,
                   let macros = ingredient.resolvedMacros(foodItems: resolved) else { return }
@@ -2198,10 +2198,14 @@ struct CollapsedIngredientRow: View {
     var showCalories: Bool
     var onExpand: () -> Void
     var onRemove: () -> Void
+    /// The food the row is bound to, where the host looks it up itself: the recipe editor, whose row
+    /// picked as a saved recipe keeps its food through a recipe-food sync
+    /// (`FernletStore.recipeEditorFoods(for:)`). Nil reads `catalog`.
+    var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
 
     /// The row's grams before rounding, so a typed 3.4 g reads "P3.4g" (whole grams read as before).
     private var grams: PreciseMacros? {
-        ingredient.resolvedPreciseMacros(foodItems: catalog.resolved(for: ingredient))
+        ingredient.resolvedPreciseMacros(foodItems: boundFoods?(ingredient) ?? catalog.resolved(for: ingredient))
     }
 
     /// Calories stay whole: derived from the rounded grams, as every total is.
@@ -2556,6 +2560,9 @@ struct RecipeIngredientEditor: View {
     /// Saved recipes this row may offer as an ingredient, above food results (recipes as building
     /// blocks, owner pick P10a). Offers none by default.
     var recipeSource: RecipeIngredientRecipeSource = .none
+    /// The food the row is bound to, where the host looks it up itself (see
+    /// `CollapsedIngredientRow.boundFoods`). Nil reads `catalog`.
+    var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
 
     /// The unit a row bound to a saved recipe is typed in (servings, batches, its "Makes" unit); the
     /// row is always saved in servings.
@@ -2790,7 +2797,7 @@ struct RecipeIngredientEditor: View {
     /// (``RecipeManualNutritionFields``: "Add alcohol %", the percent field, or "Alcohol counted").
     @ViewBuilder private var macroSection: some View {
         if let selectedFoodItem {
-            if let grams = ingredient.resolvedPreciseMacros(foodItems: catalog.resolved(for: ingredient)) {
+            if let grams = ingredient.resolvedPreciseMacros(foodItems: boundFoodItems) {
                 LockedMacroSummary(foodItem: selectedFoodItem, grams: grams) {
                     useManualNutrition(seededFrom: selectedFoodItem)
                 }
@@ -2859,8 +2866,13 @@ struct RecipeIngredientEditor: View {
             && typeaheadResults.visibleMatches(for: ingredient.name).isEmpty
     }
 
+    /// The (zero or one) food the row is bound to: the host's lookup when it gave one, else the catalog's.
+    private var boundFoodItems: [FoodItem] {
+        boundFoods?(ingredient) ?? catalog.resolved(for: ingredient)
+    }
+
     private var selectedFoodItem: FoodItem? {
-        ingredient.selectedFoodItem(in: catalog.resolved(for: ingredient))
+        ingredient.selectedFoodItem(in: boundFoodItems)
     }
 
     /// A named, unbound row with something to save: any of the three grams, or alcohol alone (a

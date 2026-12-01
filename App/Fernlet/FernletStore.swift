@@ -6082,6 +6082,20 @@ final class FernletStore {
         return foodCatalog.items(ids: [recipe.id]).first
     }
 
+    /// The foods the recipe editor's `rows` are bound to: the catalog's, plus, for a row picked as a
+    /// saved recipe whose recipe food is not stored just now, that food made on the spot and not
+    /// stored. A recipe food is kept only while a saved recipe uses its recipe, so the one
+    /// ``prepareRecipeFood(for:)`` made for a row not saved yet is dropped by any ``syncRecipeFoods()``
+    /// that runs under the open editor (an iCloud change, a scanner page pushed over the editor, "Make
+    /// a recipe for it"); read through here, the row keeps its numbers and Save stays available, and
+    /// the save makes the food again (`ensureRecipeFoods`).
+    func recipeEditorFoods(for rows: [ManualRecipeIngredientInput]) -> [FoodItem] {
+        let ids = Array(Set(rows.compactMap(\.selectedFoodItemId)))
+        let found = foodCatalog.items(ids: ids)
+        guard found.count < ids.count else { return found }
+        return found + diary.unstoredRecipeFoods(for: ids, alsoConsidering: savedRecipeService.savedRecipes)
+    }
+
     /// Why ``prepareRecipeFood(for:)`` returned nil for `recipe`: the reason a recipe pick shows
     /// instead of doing nothing (`RecipeFoodRefusalAlert`).
     func recipeFoodGap(for recipe: RecipeDefinition) -> RecipeFoodGap? {
