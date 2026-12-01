@@ -297,6 +297,63 @@ struct RecipeBuildingBlocksTests {
         #expect(store.macroTotals(for: kept).carbs == 40)
     }
 
+    // MARK: - A row picked as a recipe, under an open editor
+
+    /// The foods the recipe editor reads its rows' numbers from: what its Save button and its rows ask.
+    private func editorFoods(_ store: FernletStore, _ rows: [ManualRecipeIngredientInput]) -> [FoodItem] {
+        store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+    }
+
+    /// A row picked under "From your recipes", as the editor binds it: all of `recipe`'s recipe food.
+    private func pickedRow(_ recipe: RecipeDefinition, in store: FernletStore) throws -> ManualRecipeIngredientInput {
+        let food = try #require(store.prepareRecipeFood(for: recipe))
+        return ManualRecipeIngredientInput(name: food.name, selectedFoodItemId: food.id, quantity: 1, unit: "serving")
+    }
+
+    private func savedSauce(in store: FernletStore) -> RecipeDefinition {
+        store.addRecipe(name: "Dragonfruit sauce", servings: 2,
+                        ingredients: [ManualRecipeIngredientInput(name: "Dragonfruit", quantity: 200, unit: "g",
+                                                                  protein: 2, carbs: 40, fat: 0)])
+    }
+
+    /// The fault: a recipe food no saved recipe uses yet is dropped by the next recipe-food sync (an
+    /// iCloud change, a scanner page pushed over the editor, "Make a recipe for it"), and the open
+    /// editor's row, not saved yet, lost its food, so Save greyed out with nothing to say why.
+    @Test func aRowPickedAsARecipeStaysSavableWhenRecipeFoodsSyncUnderTheOpenEditor() throws {
+        let store = makeTestStore()
+        let sauce = savedSauce(in: store)
+        let row = try pickedRow(sauce, in: store)
+        #expect(row.resolvedMacros(foodItems: editorFoods(store, [row]))?.carbs == 20)
+
+        store.syncRecipeFoods()
+        #expect(row.hasResolvedMacros(foodItems: editorFoods(store, [row])))
+        #expect(row.resolvedMacros(foodItems: editorFoods(store, [row]))?.carbs == 20)
+
+        store.migrateRecipePartsAndSync()
+        #expect(row.hasResolvedMacros(foodItems: editorFoods(store, [row])))
+
+        let pasta = store.addRecipe(name: "Pasta", servings: 1, ingredients: [row])
+        #expect(pasta.ingredients.map(\.foodItemId) == [sauce.id])
+        #expect(store.macroTotals(for: pasta).carbs == 20)
+    }
+
+    /// "Make a recipe for it" on one row saves a new recipe (a sync), binds the row to it, and its
+    /// sheet closing syncs again: both that row and a recipe row picked earlier keep their foods.
+    @Test func makingARecipeForOneRowKeepsEveryRecipeRowSavable() throws {
+        let store = makeTestStore()
+        let picked = try pickedRow(savedSauce(in: store), in: store)
+        let glaze = store.addRecipe(name: "Glaze", servings: 1,
+                                    ingredients: [ManualRecipeIngredientInput(name: "Honey", quantity: 20, unit: "g",
+                                                                              protein: 0, carbs: 16, fat: 0)])
+        let made = try pickedRow(glaze, in: store)
+        store.syncRecipeFoods()
+
+        let rows = [picked, made]
+        let foods = editorFoods(store, rows)
+        #expect(rows.allSatisfy { $0.hasResolvedMacros(foodItems: foods) })
+        #expect(rows.compactMap { $0.resolvedMacros(foodItems: foods)?.carbs } == [20, 16])
+    }
+
     @Test func recipeFoodsStayOutOfFoodSearchButResolveByID() throws {
         let store = makeTestStore()
         let sauce = store.addRecipe(name: "Zanzibar glaze", servings: 1,
