@@ -46,7 +46,9 @@ struct PastedRecipeSeed {
         }
     }
 
-    let name: String
+    /// The recipe's name; empty when the reading found none. A `var` so the share review can fill in
+    /// the name it asked the person for (owner pick 10, 2026-11-30).
+    var name: String
     let servings: Int
     let notes: String
     let steps: [RecipeStep]
@@ -68,17 +70,24 @@ struct PastedRecipeSeed {
     /// shows a Check note beside the field while it still holds that amount.
     var makesIsProposed = false
 
-    init(draft: PastedRecipeDraft, rows: [PastedIngredientRow], shared: SharedRecipeSource? = nil) {
-        name = draft.name
+    /// - Parameter checkEveryRow: Marks every bound row Check, not only the ones the matcher was
+    ///   unsure of: set for a recipe read from a video's spoken words, where a heard amount is easily
+    ///   wrong. Such a reading's first line is a sentence of speech, so a line-by-line reading of it
+    ///   carries no name and the review asks for one.
+    init(
+        draft: PastedRecipeDraft, rows: [PastedIngredientRow], shared: SharedRecipeSource? = nil,
+        checkEveryRow: Bool = false
+    ) {
+        name = checkEveryRow && draft.reader == .lineByLine ? "" : draft.name
         servings = draft.servings
         notes = Self.notes(draft.notes, keeping: shared?.url)
         steps = draft.steps.map { RecipeStep(text: $0) }
         ingredients = rows.map(\.input)
         var notesByRow: [UUID: RowNote] = [:]
-        for row in rows where row.match != .confident {
+        for row in rows where row.match != .confident || checkEveryRow {
             notesByRow[row.input.id] = RowNote(
-                match: row.match, original: row.original, seededFoodItemId: row.input.selectedFoodItemId,
-                isShared: shared != nil)
+                match: row.match == .confident ? .check : row.match, original: row.original,
+                seededFoodItemId: row.input.selectedFoodItemId, isShared: shared != nil)
         }
         rowNotes = notesByRow
         readLineByLine = draft.reader == .lineByLine
@@ -140,11 +149,14 @@ struct PastedReadNote: Equatable {
     let sourceHost: String?
     /// The page's or caption's own nutrition, shown beside Fernlet's totals, never in place of them.
     let label: SharedPageLabel?
+    /// The recipe was read from the words spoken in a video, so every row is marked Check.
+    let isSpokenWords: Bool
 
     init?(seed: PastedRecipeSeed) {
         let host = seed.shared?.displayHost
         let label = seed.shared?.label
-        guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil else { return nil }
+        isSpokenWords = seed.shared?.isSpokenWords == true
+        guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil || isSpokenWords else { return nil }
         readLineByLine = seed.readLineByLine
         wasShortened = seed.wasShortened
         sourceHost = host
@@ -156,6 +168,9 @@ struct PastedReadNote: Equatable {
         var lines: [String] = []
         if let sourceHost {
             lines.append(String(localized: "From \(sourceHost)."))
+        }
+        if isSpokenWords {
+            lines.append(String(localized: "I read this from the words spoken in the video, so check every ingredient and amount."))
         }
         if let label, let line = Self.labelSentence(label) {
             lines.append(line)

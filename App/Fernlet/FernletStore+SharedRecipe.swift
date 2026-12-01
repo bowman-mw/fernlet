@@ -9,8 +9,9 @@
 //
 // What is read, in order: the page Safari already loaded (its recipe data, else its text); shared
 // text that holds a recipe (a video's caption); a shared photo or screenshot, read on the phone; and
-// last a bare link, which Fernlet fetches itself unless it is a TikTok or Instagram link. Those two
-// are never fetched (their terms forbid automated collection): the review asks for the caption.
+// last a bare link, which Fernlet fetches itself. A link to an Instagram or TikTok post is read in
+// tiers by ``RecipePostReader`` (owner picks 2026-11-30: caption, then the creator's own website,
+// then the post's pictures, then TikTok's spoken words); any other link is one page fetch.
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): a share's pictures are
 // each read into positioned lines (``SharedRecipeTextRecognizer``), cleaned and joined by
@@ -39,6 +40,9 @@ struct SharedRecipeSource: Equatable {
     var label: SharedPageLabel?
     /// The page's main picture; downloaded only after the person saves the recipe.
     var imageURL: URL?
+    /// Whether the recipe was read from the words spoken in a TikTok video (its spoken-words file),
+    /// which marks every row Check and has the review say so.
+    var isSpokenWords = false
 
     /// The host as a person names it ("seriouseats.com"), or nil.
     var displayHost: String? {
@@ -62,23 +66,20 @@ struct SharedRecipeSource: Equatable {
         parts.queryItems = kept.isEmpty ? nil : kept
         return parts.url ?? url
     }
-
-    /// Sites whose terms forbid fetching their pages by program. A link to one is never fetched; the
-    /// review asks for the caption instead. Compared against the host and its parent domains.
-    static let neverFetchedSites: Set<String> = ["tiktok.com", "instagram.com"]
-
-    /// Whether `url` points at one of ``neverFetchedSites``.
-    static func isNeverFetched(_ url: URL) -> Bool {
-        guard let host = url.host()?.lowercased() else { return false }
-        return neverFetchedSites.contains { host == $0 || host.hasSuffix("." + $0) }
-    }
 }
 
 /// Why a share could not be read into a recipe, which decides what the review says before it offers
 /// "paste the text" and "pick a screenshot".
 enum SharedRecipeGap: Equatable {
-    /// A TikTok or Instagram link with no caption text: Fernlet does not fetch those.
-    case videoLink
+    /// Instagram or TikTok would not serve the post (any answer but the post's page).
+    case postRefused(RecipePostSite)
+    /// The site refused a request within the last hour, so it is being left alone.
+    case postResting(RecipePostSite)
+    /// The day's limit of posts read from the site is used up.
+    case postLimit(RecipePostSite)
+    /// The post was read and neither its caption, its pictures nor its spoken words hold a recipe
+    /// (often: the recipe is in the comments, which Fernlet does not read).
+    case postNoRecipe(RecipePostSite)
     /// The page could not be fetched (offline, blocked, not a web page).
     case pageUnreadable
     /// The page was read but held no ingredient list.
@@ -145,6 +146,8 @@ struct SharedRecipeReader {
     var fetchPage: (URL) async throws -> String = { try await SharedRecipePageReader.fetchPage($0) }
     /// Reads the lines in a picture, with where each sits (``SharedRecipeTextRecognizer`` in the app).
     var recognizeLines: (Data) async -> [RecognizedTextLine] = { await SharedRecipeTextRecognizer.lines(in: $0) }
+    /// Reads a link to an Instagram or TikTok post in tiers; its transport and tally are injected in tests.
+    var postReader = RecipePostReader()
 
     /// Tells how far a reading of several pictures has got.
     typealias Progress = (SharedRecipeReadProgress) -> Void
@@ -159,19 +162,34 @@ struct SharedRecipeReader {
         if record.jsonLD != nil || record.pageText != nil {
             return await readSafariPage(record, source: source)
         }
+        let post = url.flatMap(RecipePostLink.init)
+        var thinText: SharedRecipeReading?
         if let text = record.text {
             let reading = await read(text: text, source: source)
-            // Text that is only a comment around a link ("look at this https://…") falls through to the link.
-            guard case .gap = reading, url != nil else { return reading }
+            // Text that is only a comment around a link ("look at this https://…") falls through to the
+            // link. So does text sent with a post's link that reads as less than a recipe (one number-led
+            // line); it is kept in case the post itself yields nothing.
+            let isThin = post != nil && photos.isEmpty && !RecipePostReader.holdsRecipe(reading)
+            guard url != nil, Self.isGap(reading) || isThin else { return reading }
+            if !Self.isGap(reading) { thinText = reading }
         }
         if !photos.isEmpty { return await read(photos: photos, source: source, progress: progress) }
         guard let url else { return .gap(.noIngredients, source) }
-        guard !SharedRecipeSource.isNeverFetched(url) else { return .gap(.videoLink, source) }
-        return await readFetchedPage(url, source: source)
+        guard let post else { return await readFetchedPage(url, source: source) }
+        let reading = await postReader.read(post, source: source, with: self, progress: progress)
+        if let thinText, Self.isGap(reading) { return thinText }
+        return reading
     }
 
-    /// A bare link Fernlet fetches itself: the page's recipe data, else its text.
-    private func readFetchedPage(_ url: URL, source: SharedRecipeSource) async -> SharedRecipeReading {
+    /// Whether `reading` came to nothing.
+    static func isGap(_ reading: SharedRecipeReading) -> Bool {
+        if case .gap = reading { return true }
+        return false
+    }
+
+    /// A bare link Fernlet fetches itself: the page's recipe data, else its text. Also how a link in a
+    /// post's caption to the creator's own website is read (``RecipePostReader``).
+    func readFetchedPage(_ url: URL, source: SharedRecipeSource) async -> SharedRecipeReading {
         do {
             let html = try await fetchPage(url)
             guard let page = await SharedRecipePageReader.read(
@@ -201,11 +219,11 @@ struct SharedRecipeReader {
     /// Reads shared or pasted text (a caption): the pasted-recipe reader, plus the text's own stated
     /// calories and protein for the line beside Fernlet's totals. Text with part headings ("For the
     /// sauce:") that reads as two or more parts comes back as ``SharedRecipeReading/parts(_:)``
-    /// (owner pick 7B).
-    func read(text: String, source: SharedRecipeSource) async -> SharedRecipeReading {
+    /// (owner pick 7B), unless `allowsParts` is false (a video's spoken words are always one recipe).
+    func read(text: String, source: SharedRecipeSource, allowsParts: Bool = true) async -> SharedRecipeReading {
         var kept = source
         kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
-        if let reading = await partsReading(inText: text) {
+        if allowsParts, let reading = await partsReading(inText: text) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: kept))
         }
         guard let draft = await PastedRecipeReader.read(
@@ -264,7 +282,9 @@ struct SharedRecipeReader {
     }
 
     private func seed(_ draft: PastedRecipeDraft, source: SharedRecipeSource) -> PastedRecipeSeed {
-        PastedRecipeSeed(draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: catalog), shared: source)
+        PastedRecipeSeed(
+            draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: catalog), shared: source,
+            checkEveryRow: source.isSpokenWords)
     }
 }
 
