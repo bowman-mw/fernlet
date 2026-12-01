@@ -235,6 +235,9 @@ struct PrivacyDataSettingsView: View {
                         // reference too, so re-presenting the share sheet can't hand out a
                         // now-deleted plaintext URL.
                         exportPayload = nil
+                        // The wipe deleted the recovery code's records in iCloud; the row must stop
+                        // saying "Made on …" (state-map risk `recovery-code-status#1`).
+                        Task { await recoveryCode.refreshAfterWipe() }
                     }
                 }
             }
@@ -632,6 +635,52 @@ struct PrivacyDataSettingsView: View {
         }
     }
 
+    /// An iCloud sync choice the Core Data stack never reached: the app's own reload for it failed
+    /// (on launch, after an iCloud sign-in, or for a switch made elsewhere), so the store still runs
+    /// the other choice. State-map risk `persistence-icloud-reload#1`; owner pick 2026-11-30: say so,
+    /// retry on every foreground (`FernletApp`), and offer Try again here.
+    @ViewBuilder
+    private var syncSwitchUnfinishedNote: some View {
+        let chosen = storagePreferencesStore.preferences
+        if PersistenceController.shared.syncSwitchUnfinished(chosen: chosen) {
+            VStack(alignment: .leading, spacing: 8) {
+                Group {
+                    if chosen.iCloudSyncEnabled {
+                        Text("Fernlet couldn't finish turning iCloud sync on. It will try again the next time you open Fernlet.",
+                             comment: "Privacy & Data: turning iCloud sync on failed in the background; the app retries when it is next opened.")
+                    } else {
+                        Text("Fernlet couldn't finish turning iCloud sync off. It will try again the next time you open Fernlet.",
+                             comment: "Privacy & Data: turning iCloud sync off failed in the background; the app retries when it is next opened.")
+                    }
+                }
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(Color.terracotta)
+                .fernletWrappingText()
+                Button { retrySyncSwitch() } label: {
+                    Text("Try again").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ActionPillButtonStyle(.secondary))
+                .disabled(isUpdatingStorage)
+            }
+            .accessibilityIdentifier("privacy.icloud.switchUnfinished")
+        }
+    }
+
+    /// Try again for ``syncSwitchUnfinishedNote``: the same reload, with the saved choice.
+    private func retrySyncSwitch() {
+        isUpdatingStorage = true
+        Task { @MainActor in
+            do {
+                try await reloadPersistence(with: storagePreferencesStore.preferences)
+                FernletFeedback.system.play(.done)
+            } catch {
+                // The note stays up and says what is true; the tap is felt, never silent.
+                FernletFeedback.system.play(.failed)
+            }
+            isUpdatingStorage = false
+        }
+    }
+
     /// Records a failure against the card that raised it, and speaks it. One seam so a new failure
     /// path cannot ship without saying where it belongs — or without being heard.
     ///
@@ -866,6 +915,7 @@ struct PrivacyDataSettingsView: View {
             }
 
             // Beneath the switches themselves, not at the far bottom of the page.
+            syncSwitchUnfinishedNote
             operationErrorLine(.iCloud)
         }
     }
@@ -1157,7 +1207,10 @@ struct PrivacyDataSettingsView: View {
             otherDeviceHasData: existingDataSummary?.hasData ?? false,
             // A standing refusal from the mirror's own export/import events (F2): without it the page
             // said nothing while iCloud took none of this iPhone's changes.
-            iCloudRefusedChanges: PersistenceController.shared.mirrorSyncHealth.lastingIssue != nil
+            iCloudRefusedChanges: PersistenceController.shared.mirrorSyncHealth.lastingIssue != nil,
+            // Which activity was refused, so a refused setup or download is not worded as an upload
+            // (state-map note `mirror-sync-health#1`).
+            refusedActivity: PersistenceController.shared.mirrorSyncHealth.lastingIssue?.activity
         )
     }
 
@@ -1228,6 +1281,14 @@ struct PrivacyDataSettingsView: View {
         }
     }
 
+    /// Whether turning the photo backup on was cut short with photos already in iCloud
+    /// (`FernletStore.ownPhotoBackupEnableUnfinished(switchOn:)`).
+    private var ownPhotoEnableUnfinished: Bool {
+        store?.ownPhotoBackupEnableUnfinished(
+            switchOn: storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled
+        ) ?? false
+    }
+
     /// The own-photo route's restore outcome when it needs attention, else nil.
     private var ownPhotoAttention: SealedBackupRestoreOutcome? {
         store?.ownPhotoBackupStatus.flatMap { $0.needsAttention ? $0 : nil }
@@ -1257,6 +1318,7 @@ struct PrivacyDataSettingsView: View {
             || !sealedBackupAttentionItems.isEmpty || !sealedBackupDisableFailures.isEmpty
             || ownPhotoAttention != nil || ownPhotoBackupDisableFailed
             || store.ownPhotoBackupEnableFailed || store.ownPhotoBackupUploadFailed
+            || ownPhotoEnableUnfinished
             || store.ownPhotoBackupVerifiedUnreadable > 0
             || showsHashMigrationPending
     }
@@ -1346,7 +1408,17 @@ struct PrivacyDataSettingsView: View {
     /// to (`FernletStore.retrySealedBackups`), not the ordinary pass that stops at the off switch.
     @ViewBuilder
     private var ownPhotoEnableFailedLine: some View {
-        if let store, store.ownPhotoBackupEnableFailed {
+        if ownPhotoEnableUnfinished {
+            // State-map risk `own-photo-backup#1` (owner pick 2026-11-30): some photos are in iCloud
+            // under an off switch — after Fernlet closed mid-enable, or a failed enable that committed
+            // one corpus, where the line below ("your photos aren't in iCloud") would be untrue.
+            Text("Turning on your encrypted photo backup didn't finish, so it's still off, but some of your photos are already in iCloud. Tap Retry to finish turning it on.",
+                 comment: "Privacy & Data: turning on the encrypted photo backup was cut short (Fernlet closed, or it failed partway); some photos already reached iCloud while the switch reads off. Retry finishes turning it on.")
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(Color.slate)
+                .fernletWrappingText()
+                .accessibilityIdentifier("privacy.sealedBackup.ownPhotosEnableUnfinished")
+        } else if let store, store.ownPhotoBackupEnableFailed {
             Text("Couldn't turn on your encrypted photo backup, so it's still off and your photos aren't in iCloud. Tap Retry to try again.")
                 .font(.fernlet(.bodySmall))
                 .foregroundStyle(Color.slate)
@@ -1480,6 +1552,21 @@ struct PrivacyDataSettingsView: View {
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()
                 .accessibilityIdentifier("privacy.sealedBackup.periodUnopenable")
+        case .tooLarge:
+            // State-map risk `period-backup-export-state#0` (owner-approved copy, 2026-11-30).
+            Text("Your cycle history is too large for Sealed backup.",
+                 comment: "Privacy & Data: the cycle Sealed backup is over its size bound, so nothing is uploaded.")
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(Color.slate)
+                .fernletWrappingText()
+                .accessibilityIdentifier("privacy.sealedBackup.periodTooLarge")
+        case .failed:
+            Text("Your cycle backup didn't finish. It will try again the next time you open the Cycle page in Private.",
+                 comment: "Privacy & Data: the last cycle Sealed backup upload failed; it retries when the Cycle page in Private is next opened.")
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(Color.slate)
+                .fernletWrappingText()
+                .accessibilityIdentifier("privacy.sealedBackup.periodFailed")
         }
     }
 
@@ -1745,11 +1832,29 @@ struct PrivacyDataSettingsView: View {
     /// an upload is owed, iCloud sync and the period backup are on (otherwise the switches speak for
     /// themselves), the owner hold does not keep the period copy, and no other period state is shown.
     private var showsPeriodCatchUpLine: Bool {
-        guard let store, store.sealedBackupPeriodReuploadDeferred else { return false }
-        let preferences = storagePreferencesStore.preferences
-        return preferences.iCloudSyncEnabled && preferences.sealedBackupPeriodEnabled
-            && !backupPayloadsKeptForOwner.contains(.periodData)
-            && store.periodBackupExportState == .clear
+        guard let store else { return false }
+        return Self.showsPeriodCatchUp(
+            uploadOwed: store.sealedBackupPeriodReuploadDeferred,
+            preferences: storagePreferencesStore.preferences,
+            keptForOwner: backupPayloadsKeptForOwner.contains(.periodData),
+            exportState: store.periodBackupExportState,
+            periodAttentionShown: sealedBackupAttentionItems.contains { $0.payload == .periodData }
+        )
+    }
+
+    /// The rule behind ``showsPeriodCatchUpLine``, as a pure function so it is testable. "No other
+    /// period state is shown" includes the period's restore-status line: an export waiting for its
+    /// key from iCloud Keychain speaks through that line, and the catch-up promise ("the next time you
+    /// open the Cycle page") beside it was untrue (state-map risk `period-backup-export-state#0`).
+    static func showsPeriodCatchUp(
+        uploadOwed: Bool,
+        preferences: StoragePreferences,
+        keptForOwner: Bool,
+        exportState: PeriodBackupExportState,
+        periodAttentionShown: Bool
+    ) -> Bool {
+        uploadOwed && preferences.iCloudSyncEnabled && preferences.sealedBackupPeriodEnabled
+            && !keptForOwner && exportState == .clear && !periodAttentionShown
     }
 
     /// The per-payload re-upload deferral lines — each withheld while the owner hold keeps that
@@ -1832,6 +1937,8 @@ struct PrivacyDataSettingsView: View {
             || (ownPhotoAttention?.isRetryable ?? false)
             // A failed enable: Retry re-runs the enable (`FernletStore.retrySealedBackups`).
             || store.ownPhotoBackupEnableFailed
+            // An enable cut short (state-map risk `own-photo-backup#1`): Retry finishes it.
+            || ownPhotoEnableUnfinished
             || store.ownPhotoBackupUploadFailed
             // A committed-but-not-clean verification pass: Retry runs a FULL pass, which re-reads
             // every photo — the one remedy for "couldn't read N of your photos to verify".
@@ -2353,6 +2460,10 @@ struct PrivacyDataSettingsView: View {
             // and the banner says so instead of the failure hiding behind an off switch.
             ownPhotoBackupDisableFailed = true
             FernletAuditLog.log("privacy.sealedBackup.disableFailed", context: ["payload": "ownPhotos"])
+        } else if store?.deleteAllInProgress == true {
+            // Delete everything stopped the enable mid-pass (state-map gap `own-photo-backup#0`):
+            // not a failure to report — the wipe is removing the backup it was building.
+            FernletAuditLog.log("privacy.sealedBackup.enableStoppedByWipe", context: ["payload": "ownPhotos"])
         } else {
             // A FAILED enable. The preference stays off, so the switch the user just
             // consented to (size + binding disclosures) snaps back — say why instead of
@@ -2695,22 +2806,22 @@ struct PrivacyDataSettingsView: View {
         }
         #endif
         FernletAuditLog.log("privacy.icloud.syncEnabled")
-        var updated = storagePreferencesStore.preferences
-        updated.iCloudSyncEnabled = true
-        // The live sync copy is now the cloud copy; the standalone "kept" marker no longer applies.
-        updated.cloudCopyKept = false
-        applyStoragePreferences(updated)
+        applyStoragePreferences { preferences in
+            preferences.iCloudSyncEnabled = true
+            // The live sync copy is now the cloud copy; the standalone "kept" marker no longer applies.
+            preferences.cloudCopyKept = false
+        }
     }
 
     private func stopSyncingKeepCloudData() {
         FernletAuditLog.log("privacy.icloud.syncDisabled.keepData")
-        var updated = storagePreferencesStore.preferences
-        updated.iCloudSyncEnabled = false
-        // Record that a full copy is being LEFT in iCloud with sync off. Nothing else remembers this, so
-        // without it `hasAnyCloudCopy` reads false for this user — the delete dialog omits the iCloud
-        // sentence and "delete everything" can't reach the stranded copy.
-        updated.cloudCopyKept = true
-        applyStoragePreferences(updated)
+        applyStoragePreferences { preferences in
+            preferences.iCloudSyncEnabled = false
+            // Record that a full copy is being LEFT in iCloud with sync off. Nothing else remembers this,
+            // so without it `hasAnyCloudCopy` reads false for this user — the delete dialog omits the
+            // iCloud sentence and "delete everything" can't reach the stranded copy.
+            preferences.cloudCopyKept = true
+        }
         isShowingDisableConfirmation = false
     }
 
@@ -2722,17 +2833,16 @@ struct PrivacyDataSettingsView: View {
         setOperationError(nil, scope: .iCloud)
         Task { @MainActor in
             do {
-                var updated = storagePreferencesStore.preferences
-                updated.iCloudSyncEnabled = false
                 // Record the copy TOGETHER with turning sync off: `deleteAllCloudKitData` below can
                 // throw, and by then sync-off has persisted — exactly the sync-off-with-cloud-copy
                 // state `cloudCopyKept` exists to track. Without this, the catch shows a one-shot
                 // error and the stranded copy becomes invisible forever: `hasAnyCloudCopy` reads
                 // false, so the delete dialog never claims it and "delete everything" never reaches
                 // it. The success path clears the marker below.
-                updated.cloudCopyKept = true
-                try await reloadPersistence(with: updated)
-                storagePreferencesStore.update { $0 = updated }
+                try await StoragePreferenceToggle.apply({ preferences in
+                    preferences.iCloudSyncEnabled = false
+                    preferences.cloudCopyKept = true
+                }, to: storagePreferencesStore, reload: reloadPersistence(with:))
                 FernletAuditLog.log("privacy.icloud.syncDisabled")
                 // Sync is off in memory now, so every Sealed backup pass fails its gate; wait until
                 // none is still uploading, so no set can land after the delete below.
@@ -2778,13 +2888,14 @@ struct PrivacyDataSettingsView: View {
         }
     }
 
-    private func applyStoragePreferences(_ preferences: StoragePreferences) {
+    /// Runs one iCloud switch through ``StoragePreferenceToggle``: the reload, then only `change`
+    /// on the record (state-map risk `storage-preferences-blob#1`).
+    private func applyStoragePreferences(_ change: @escaping (inout StoragePreferences) -> Void) {
         isUpdatingStorage = true
         setOperationError(nil, scope: .iCloud)
         Task { @MainActor in
             do {
-                try await reloadPersistence(with: preferences)
-                storagePreferencesStore.update { $0 = preferences }
+                try await StoragePreferenceToggle.apply(change, to: storagePreferencesStore, reload: reloadPersistence(with:))
             } catch {
                 setOperationError(error.localizedDescription, scope: .iCloud)
             }

@@ -20628,6 +20628,40 @@
         }
       }
     },
+    "Fernlet couldn't finish turning iCloud sync off. It will try again the next time you open Fernlet." : {
+      "comment" : "Privacy & Data: turning iCloud sync off failed in the background; the app retries when it is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        }
+      }
+    },
+    "Fernlet couldn't finish turning iCloud sync on. It will try again the next time you open Fernlet." : {
+      "comment" : "Privacy & Data: turning iCloud sync on failed in the background; the app retries when it is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        }
+      }
+    },
     "Fernlet couldn't keep this private just now. It's still in your memories." : {
       "localizations" : {
         "es" : {
@@ -26207,6 +26241,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si los entrenamientos coinciden"
+          }
+        }
+      }
+    },
+    "If you made a code before, making a new one stops it from working." : {
+      "comment" : "Recovery code sheet: shown when Fernlet couldn't check iCloud for an existing recovery code.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
           }
         }
       }
@@ -48087,6 +48138,22 @@
         }
       }
     },
+    "Something went wrong on this iPhone, so nothing was changed. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo ha fallado en este iPhone, así que no se ha cambiado nada. Vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo falló en este iPhone, así que no se cambió nada. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
     "Somewhere else" : {
       "localizations" : {
         "es" : {
@@ -55219,6 +55286,23 @@
         }
       }
     },
+    "Turning on your encrypted photo backup didn't finish, so it's still off, but some of your photos are already in iCloud. Tap Retry to finish turning it on." : {
+      "comment" : "Privacy & Data: turning on the encrypted photo backup was cut short (Fernlet closed, or it failed partway); some photos already reached iCloud while the switch reads off. Retry finishes turning it on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La activación de tu copia de seguridad cifrada de fotos no ha terminado, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La activación de tu copia de seguridad cifrada de fotos no terminó, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
+          }
+        }
+      }
+    },
     "Turning this off removes the activity, cycle, and other Health data Fernlet has cached on this device. Your data stays in Apple Health. Turn off?" : {
       "localizations" : {
         "es" : {
@@ -60160,6 +60244,23 @@
         }
       }
     },
+    "Your cycle backup didn't finish. It will try again the next time you open the Cycle page in Private." : {
+      "comment" : "Privacy & Data: the last cycle Sealed backup upload failed; it retries when the Cycle page in Private is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu copia de seguridad del ciclo no ha terminado. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu copia de seguridad del ciclo no terminó. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
+          }
+        }
+      }
+    },
     "Your cycle backup in iCloud was saved by an earlier version of Fernlet, which didn't record which iPhone saved it. Backing up this iPhone would replace it." : {
       "localizations" : {
         "es" : {
@@ -60252,6 +60353,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu copia de seguridad del ciclo se pondrá al día la próxima vez que abras la página Ciclo en Privado."
+          }
+        }
+      }
+    },
+    "Your cycle history is too large for Sealed backup." : {
+      "comment" : "Privacy & Data: the cycle Sealed backup is over its size bound, so nothing is uploaded.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
           }
         }
       }

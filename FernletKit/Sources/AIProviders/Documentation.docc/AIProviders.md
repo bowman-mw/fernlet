@@ -60,7 +60,12 @@ HTTPS fetch of a user-supplied recipe page, preferring the page's own JSON-LD st
 model call at all) and falling back to gated on-device extraction. Its error enum encodes the
 distinction deferred queues rely on: a *transient* daily-budget fallback
 (``RecipeWebImportError/aiBudgetExhausted``, clears at midnight) versus *persistent* device
-incapability (``RecipeWebImportError/modelUnavailable``). It also owns the app's only
+incapability. A persistent fallback names the reason the person can act on
+(``RecipeWebImportError/forFallback(_:availability:)``, 2026-11-30): Apple Intelligence turned off
+(``RecipeWebImportError/appleIntelligenceOff``), still downloading
+(``RecipeWebImportError/modelNotReady``), or not in the app's language
+(``RecipeWebImportError/languageNotSupported``); only an iPhone that cannot run it at all hears
+``RecipeWebImportError/modelUnavailable`` ("not available on this device"). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image
 fetch" tester decision): ``RecipeWebImporter/extractedImageURL(from:sourceURL:)`` pulls the page's
 main food-picture URL from the already-fetched HTML (JSON-LD `image` first, OpenGraph/Twitter meta

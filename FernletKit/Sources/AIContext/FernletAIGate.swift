@@ -61,6 +61,25 @@ public struct FernletAIGate: Sendable {
         return nil
     }
 
+    /// Whether a call of this tier would be dispatched right now, WITHOUT charging the daily budget —
+    /// the read a surface uses to decide whether offering an AI action is honest (the Food page's
+    /// meal-retry card hides while it is `false`). The real call still goes through
+    /// ``resolveRoute(tier:userInvoked:)``, which re-decides and charges.
+    public func canDispatch(tier: AICapabilityTier, userInvoked: Bool) -> Bool {
+        let effective = AIStatusOverlay.effectiveStatus(intent: intent, quota: quotaStore.currentQuota())
+        if case .destination = router.resolve(tier: tier, effectiveStatus: effective, userInvoked: userInvoked) {
+            return true
+        }
+        return false
+    }
+
+    /// Why the on-device model can or cannot run right now (``FernletModelRouter/onDeviceAvailability``):
+    /// lets a caller turn a ``AIDeterministicReason/deviceIncapable`` fallback into the reason the person
+    /// can act on. Charges nothing.
+    public var onDeviceAvailability: OnDeviceModelAvailability {
+        router.onDeviceAvailability
+    }
+
     /// Like `dispatch`, but returns the FULL resolution so a caller can distinguish a *transient*
     /// budget fallback (`.resting` / `.sleepy`, which clears at midnight) from a *persistent* one
     /// (`.deviceIncapable`, `.allRungsExhausted`). A deferred/queued task uses this to decide whether

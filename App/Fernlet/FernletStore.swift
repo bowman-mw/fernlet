@@ -2892,8 +2892,10 @@ final class FernletStore {
     /// **KNOWN GAP, examined 2026-08-23 and deliberately not closed here — it is architectural.**
     /// This path commits WITHOUT consulting `MealResolution.needsReview`, so a background retry can
     /// replace a logged meal with a resolution the interactive flow would have paused for review.
-    /// The only live caller is ``retryOldestMeal()``, which re-resolves a fabricated
-    /// keyword-fallback meal, and neither available behaviour is right without a new surface:
+    /// Its caller was ``retryOldestMeal()``, which since 2026-11-30 resolves and commits on its own
+    /// (to keep the meal's photo, slot and time), so this pair has no live callers; the gap is the
+    /// same in that retry. It re-resolves a fabricated keyword-fallback meal, and neither available
+    /// behaviour is right without a new surface:
     ///
     /// * committing anyway (today) changes a logged meal with nothing on screen saying so;
     /// * declining to commit is WORSE, not better — the thing it would preserve is
@@ -2902,7 +2904,7 @@ final class FernletStore {
     ///
     /// The real fix is a review surface for background re-estimation ("these logs were re-estimated,
     /// check them"), which is a product decision, not a refactor. Recorded rather than guessed at.
-    /// Note also that `addResolvedMeal` (singular) above currently has no callers.
+    /// Note also that `addResolvedMeal` (singular) above has no callers either.
     @discardableResult func addResolvedMeals(from description: String, type: MealType? = nil, date: String? = nil) async -> [Meal] {
         let targetDate = date ?? todayKey
         let resolution = await resolveMeals(from: description, type: type, date: targetDate)
@@ -4152,7 +4154,9 @@ final class FernletStore {
         // Its own sentence since the restore can end there too (review B3 fix round 1): "update
         // Fernlet", never "couldn't reach … tap Retry", which a Retry can never clear.
         case .needsNewerFernlet?: return .needsNewerFernlet
-        case .tooLarge?: return .deferredTransient
+        // The cycle card names it (`PeriodBackupExportState.tooLarge`); "couldn't reach … tap Retry"
+        // was untrue, and no Retry can shrink the history (state-map risk `period-backup-export-state#0`).
+        case .tooLarge?: return nil
         default: return sealedBackupRestoreStatus[payload]
         }
     }
@@ -4493,12 +4497,26 @@ final class FernletStore {
     /// - Returns: the re-run enable's result when one ran — the caller persists the switch on `true`,
     ///   exactly as the toggle does — else nil.
     func retrySealedBackups() async -> Bool? {
-        guard ownPhotoBackupEnableFailed else {
+        let switchOn = StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled
+        guard ownPhotoBackupEnableFailed || ownPhotoBackupEnableUnfinished(switchOn: switchOn) else {
             await restoreSealedBackupsIfNeeded(userInitiated: true)
             return nil
         }
         await sealedBackupCoordinator.restoreSealedBackupsIfNeeded(userInitiated: true)
         return await setOwnPhotoBackupEnabled(true)
+    }
+
+    /// Whether turning the own-photo backup on never finished: the switch is off, yet this install
+    /// committed a corpus to iCloud (the upload ledger, kept until teardown) and no pass is running.
+    /// Fernlet was closed mid-enable, or an enable failed after one corpus landed — both leave photos
+    /// in iCloud under a switch that reads off. Unlike ``ownPhotoBackupEnableFailed`` it survives a
+    /// relaunch, because the ledger does. State-map risk `own-photo-backup#1`; owner pick 2026-11-30:
+    /// Privacy & data says so, and Retry finishes the enable the person agreed to
+    /// (``retrySealedBackups()``).
+    ///
+    /// - Parameter switchOn: The photo backup switch as saved.
+    func ownPhotoBackupEnableUnfinished(switchOn: Bool) -> Bool {
+        !switchOn && !ownPhotoBackupCoordinator.isPassInFlight && ownPhotoBackupCoordinator.hasUploadedAnyCorpus
     }
 
     /// Records whether the own-photo backup's upload leg failed (``OwnPhotoBackupContext``).
@@ -4588,6 +4606,12 @@ final class FernletStore {
         if enabled { mirrorOwnPhotoBackupDebugState(passInFlight: true) }
         #endif
         let succeeded = await ownPhotoBackupCoordinator.setEnabled(enabled)
+        // An enable that Delete everything stopped is neither a success nor a failure to report:
+        // the wipe owns every status from here (state-map gap `own-photo-backup#0`).
+        if enabled && deleteAllInProgress {
+            FernletAuditLog.log("sealedPhoto.enableStoppedByWipe")
+            return false
+        }
         if enabled { recordOwnPhotoBackupEnableAttempt(succeeded: succeeded) }
         if succeeded && enabled {
             let outcome = OwnPhotoKeyBinder(
@@ -6827,44 +6851,98 @@ final class FernletStore {
         aiRetryQueueService.clear(id: id)
     }
 
+    /// Whether a meal retry could reach the on-device model right now: the person's AI switch, this
+    /// iPhone's Apple Intelligence, and today's budget, read through the gate WITHOUT charging a call.
+    /// A retry that cannot reach the model only re-runs the same non-AI cascade and lands on the same
+    /// rough guess (state-machine map 2026-11-30, `meal-ai-retry#1`), so the Food page's card hides and
+    /// ``retryOldestMeal()`` does nothing while this is false. The queued meals stay queued (14-day
+    /// limit) and come back the moment a retry could use AI (owner's pick, 2026-11-30).
+    var mealRetryCanUseAI: Bool {
+        aiGate.canDispatch(tier: .standard, userInvoked: true)
+    }
+
+    /// The count the Food page's retry card shows: the pending meal retries while a retry could use AI
+    /// (``mealRetryCanUseAI``), else 0 so the card hides.
+    var offeredMealRetryCount: Int {
+        mealRetryCanUseAI ? pendingRetryCount : 0
+    }
+
+    /// Re-estimates the oldest meal logged on a rough guess (the Food page's "Retry oldest").
+    ///
+    /// State-machine map 2026-11-30, `meal-ai-retry#0`: the retry used to delete the meal (and with it
+    /// the sealed photo on today's path, orphaning it on a past day's) and re-log `meal.name` with no
+    /// meal type, so the meal came back without its photo, possibly in another slot, at the retry's
+    /// time. Now the meal is re-resolved in its own slot, and only a better answer replaces it: the
+    /// new rows keep the photo, the slot and the time it was logged (``retriedResolution(_:keeping:)``),
+    /// and the photo is never deleted. A retry that comes back with the same rough guess leaves the
+    /// meal exactly as it was and drops the record: the model ran and had nothing better, so asking
+    /// again would only churn. Nothing happens at all while a retry could not reach the model
+    /// (``mealRetryCanUseAI``).
+    ///
+    /// Consumes only meal-payload records. Records of any other payloadType are left in the queue
+    /// untouched — the sourceId-miss clear below must never fire for a non-meal record, or the first
+    /// workout/recipe/daily-summary retry ever enqueued would be silently destroyed. Fallback meals can
+    /// be queued for any date (back-filled logging), and the record carries the day it belongs to, so
+    /// the meal is resolved and re-committed on that day.
+    ///
+    /// Still commits without a review (see ``addResolvedMeals(from:type:date:)``'s known gap).
     func retryOldestMeal() async {
-        // Consume only meal-payload records. Records of any other payloadType are left in the queue
-        // untouched — the sourceId-miss clear below must never fire for a non-meal record, or the
-        // first workout/recipe/daily-summary retry ever enqueued would be silently destroyed.
         guard let record = aiRetryQueueService.oldestMealRetry else { return }
-        // Fallback meals can be queued for any date (back-filled logging), not just today, and
-        // the record carries the day it belongs to. Resolve against that day and re-commit on the
-        // same date instead of only ever looking in today's meals and silently discarding the rest.
+        guard mealRetryCanUseAI else { return }
         let dayKey = record.dayKey ?? todayKey
-        if dayKey == todayKey {
-            guard let meal = day.meals.first(where: { $0.id == record.sourceId }) else {
-                aiRetryQueueService.clear(id: record.id)
-                return
-            }
-            let description = meal.name
-            deleteMeal(meal)
-            await addResolvedMeals(from: description)
-        } else {
-            guard let meal = loadDay(for: dayKey).meals.first(where: { $0.id == record.sourceId }) else {
-                aiRetryQueueService.clear(id: record.id)
-                return
-            }
-            let description = meal.name
-            // R7: the past-day write can fail. If the fallback meal is not actually removed, adding
-            // the resolved meal below would leave BOTH rows on that day — so a failed removal aborts
-            // the retry (the record is re-queued) instead of duplicating the meal.
-            var removed = false
-            batchSnapshotPersistence {
-                removed = diary.mutateDay(date: dayKey) { $0.meals.removeAll { $0.id == meal.id } }
-                diary.invalidateDaySummary(for: dayKey)
-            }
-            guard removed else {
-                FernletAuditLog.log("meal.retry.pastDayRemoveFailed", context: ["dayKey": dayKey])
-                return
-            }
-            aiRetryQueueService.clearForSourceID(meal.id)
-            await addResolvedMeals(from: description, date: dayKey)
+        guard let meal = loggedMeal(id: record.sourceId, on: dayKey) else {
+            aiRetryQueueService.clear(id: record.id)
+            return
         }
+        let resolution = await resolveMeals(from: meal.name, type: meal.mealType, date: dayKey)
+        guard Self.retryImproves(on: resolution) else {
+            FernletAuditLog.log("meal.retry.stillRoughGuess", context: ["dayKey": dayKey])
+            aiRetryQueueService.clearForSourceID(meal.id)
+            return
+        }
+        // The resolution awaited the model: a meal edited or removed meanwhile keeps what the person
+        // did.
+        guard loggedMeal(id: meal.id, on: dayKey) == meal else { return }
+        // R7: the past-day write can fail. If the rough guess is not actually removed, adding the
+        // resolved meal below would leave BOTH rows on that day — so a failed removal aborts the retry
+        // (the record stays queued) instead of duplicating the meal.
+        var removed = false
+        batchSnapshotPersistence {
+            removed = diary.mutateDay(date: dayKey) { $0.meals.removeAll { $0.id == meal.id } }
+            diary.invalidateDaySummary(for: dayKey)
+        }
+        guard removed else {
+            FernletAuditLog.log("meal.retry.removeFailed", context: ["dayKey": dayKey])
+            return
+        }
+        aiRetryQueueService.clearForSourceID(meal.id)
+        commitResolution(Self.retriedResolution(resolution, keeping: meal), date: dayKey)
+    }
+
+    /// The meal with `id` as logged on `dayKey` (today's in-memory day, or a past day's stored row).
+    private func loggedMeal(id: UUID, on dayKey: String) -> Meal? {
+        let meals = dayKey == todayKey ? day.meals : loadDay(for: dayKey).meals
+        return meals.first { $0.id == id }
+    }
+
+    /// Whether a retry's resolution is worth replacing the logged rough guess with: it must have meals,
+    /// and must not be the keyword fallback again.
+    nonisolated static func retryImproves(on resolution: MealResolution) -> Bool {
+        !resolution.isFallback && !resolution.meals.isEmpty
+    }
+
+    /// The retry's resolution with every new row keeping what the person gave the original: its photo,
+    /// its slot and the time it was logged. Pure, so the carry-over is pinned without a model.
+    nonisolated static func retriedResolution(_ resolution: MealResolution, keeping original: Meal) -> MealResolution {
+        var kept = resolution
+        kept.meals = resolution.meals.map { resolved in
+            var meal = resolved
+            meal.photoID = original.photoID
+            meal.mealType = original.mealType
+            meal.loggedAt = original.loggedAt
+            return meal
+        }
+        return kept
     }
 
     /// Seams for the stores `FernletStore` does not own but "delete everything" must still reach. Same
@@ -7128,6 +7206,10 @@ final class FernletStore {
         // (design 2026-09-30, §4.7, R1-BR-1).
         stopWritersForWipe()
         await sealedBackupCoordinator.engine.quiesceForWipe()
+        // The own-photo route's passes stop the same way (state-map gap `own-photo-backup#0`): a
+        // pass mid-commit would otherwise land its manifest after leg 2's delete, and a restore
+        // would write photos back after leg 4 emptied the stores.
+        await ownPhotoBackupCoordinator.stopPassesForWipe()
 
         // 2. Sealed iCloud backups + the kept cloud copy, BEFORE the preference reset that would gate
         // them off (see `deleteSealedCloudBackups`).

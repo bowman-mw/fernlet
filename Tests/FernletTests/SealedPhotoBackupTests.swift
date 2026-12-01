@@ -2825,6 +2825,125 @@ struct SealedPhotoBackupTests {
         )
         #expect(sealed == ["errorType": "SealedBackupError", "case": "staleGeneration"])
     }
+
+    // MARK: - 12. A wipe or turn-off waits for the pass in flight (state map 2026-11-30)
+
+    /// State-map gap `own-photo-backup#0`: Delete everything (and turning the backup off) deleted the
+    /// corpus while a plain pass was still uploading, and the pass then committed its manifest and
+    /// rewrote the upload ledger after the delete, so the backup the person had just destroyed came
+    /// back. Teardown now waits for the pass, and the pass stops at its next corpus.
+    @Test func teardownWaitsForAPassThatIsMidCommit() async throws {
+        let (identity, keychainService) = try plantedIdentity()
+        defer { KeychainItem.deleteAll(service: keychainService) }
+        let database = MockPhotoRecordDatabase()
+        let gate = PhotoSaveGate()
+        database.beforeSave = { await gate.pass() }
+        let device = temporaryDocumentsDirectory()
+        defer { try? FileManager.default.removeItem(at: device) }
+        _ = try #require(mealStore(in: device).save(jpeg(width: 64, height: 64)))
+        let host = RecordingOwnPhotoHost()
+        let coordinator = OwnPhotoBackupCoordinator(
+            host: host, documentsDirectory: device, identityFactory: { identity },
+            cloudFactory: { self.makeCloud(database) }, defaults: isolatedDefaults()
+        )
+
+        let pass = Task { await coordinator.synchronize(preferenceOverride: true) }
+        try await gate.waitForArrival()
+        let log = PhotoPassEventLog()
+        let teardown = Task {
+            let cleared = await coordinator.tearDownForDeleteAll()
+            log.events.append("teardown")
+            return cleared
+        }
+        await settle()
+        #expect(log.events.isEmpty, "teardown ran its deletes while a pass was still committing")
+        await gate.open()
+
+        let result = await pass.value
+        #expect(await teardown.value)
+        #expect(result.uploadFailed, "a pass stopped by teardown reported success")
+        #expect(database.recordNames(withPrefix: "sealed-photo.").isEmpty,
+                "the pass's commit landed after the delete and resurrected the backup")
+        #expect(!coordinator.hasUploadedAnyCorpus, "the upload ledger outlived the teardown")
+    }
+
+    /// Delete everything's leg 1 stops an enable still in its first pass, and that enable is never a
+    /// success: the switch is not saved on and the key is not bound over a route being deleted.
+    @Test func stopPassesForWipeStopsAnEnableInFlight() async throws {
+        let (identity, keychainService) = try plantedIdentity()
+        defer { KeychainItem.deleteAll(service: keychainService) }
+        let database = MockPhotoRecordDatabase()
+        let gate = PhotoSaveGate()
+        database.beforeSave = { await gate.pass() }
+        let device = temporaryDocumentsDirectory()
+        defer { try? FileManager.default.removeItem(at: device) }
+        _ = try #require(mealStore(in: device).save(jpeg(width: 64, height: 64)))
+        let coordinator = OwnPhotoBackupCoordinator(
+            host: RecordingOwnPhotoHost(), documentsDirectory: device, identityFactory: { identity },
+            cloudFactory: { self.makeCloud(database) }, defaults: isolatedDefaults()
+        )
+
+        let log = PhotoPassEventLog()
+        let enable = Task {
+            let enabled = await coordinator.setEnabled(true)
+            log.events.append("enable")
+            return enabled
+        }
+        try await gate.waitForArrival()
+        let stop = Task {
+            await coordinator.stopPassesForWipe()
+            log.events.append(coordinator.debugPassInFlight ? "stop:passStillRunning" : "stop")
+        }
+        await settle()
+        #expect(log.events.isEmpty, "the wipe went on while the enable's pass was still running")
+        await gate.open()
+
+        #expect(await enable.value == false, "an enable the wipe stopped reported success")
+        await stop.value
+        #expect(Set(log.events) == ["enable", "stop"])
+        #expect(!coordinator.debugPassInFlight)
+    }
+
+    /// State-map risk `own-photo-backup#1`: an enable cut short after one corpus committed leaves
+    /// photos in iCloud under an off switch. The session's failed-enable flag dies with the process,
+    /// but the upload ledger does not, so a relaunched store still names the unfinished enable and
+    /// its Retry finishes it (owner pick 2026-11-30).
+    @Test func anEnableCutShortIsNamedAfterARelaunchAndRetryFinishesIt() async throws {
+        let (identity, keychainService) = try plantedIdentity()
+        defer { KeychainItem.deleteAll(service: keychainService) }
+        let database = MockPhotoRecordDatabase()
+        let defaults = isolatedDefaults()
+        let store = makeBackupStore(identity: identity, database: database, defaults: defaults)
+        defer { try? FileManager.default.removeItem(at: store.photoDocumentsDirectory) }
+        _ = try #require(mealStore(in: store.photoDocumentsDirectory).save(jpeg(width: 100, height: 100)))
+        _ = try #require(progressStore(in: store.photoDocumentsDirectory)
+            .add(jpeg(width: 80, height: 80), caption: "week 1", capturedAt: Date()))
+        database.failSavesAfterCallCount = 2
+        #expect(await store.setOwnPhotoBackupEnabled(true) == false)
+        #expect(!StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled,
+                "precondition: the switch reads off")
+        #expect(store.ownPhotoBackupEnableUnfinished(switchOn: false),
+                "a failed enable that committed a corpus still claims nothing is in iCloud")
+        #expect(!store.ownPhotoBackupEnableUnfinished(switchOn: true))
+
+        // The relaunch: a new store over the same device-local ledger, with no session flags.
+        let relaunched = makeBackupStore(identity: identity, database: database, defaults: defaults)
+        defer { try? FileManager.default.removeItem(at: relaunched.photoDocumentsDirectory) }
+        #expect(!relaunched.ownPhotoBackupEnableFailed)
+        #expect(relaunched.ownPhotoBackupEnableUnfinished(switchOn: false),
+                "after a relaunch nothing said photos were in iCloud under an off switch")
+
+        database.failSavesAfterCallCount = nil
+        #expect(await relaunched.retrySealedBackups() != nil,
+                "Retry ran the ordinary pass, which stops at the off switch, instead of finishing the enable")
+    }
+
+    /// Lets every queued main-actor job run, so a task that should be waiting has had its chance to
+    /// run past the wait if the wait were missing.
+    private func settle() async {
+        for _ in 0..<20 { await Task.yield() }
+        try? await Task.sleep(for: .milliseconds(50))
+    }
 }
 
 // MARK: - Test doubles
@@ -2915,6 +3034,8 @@ private final class MockPhotoRecordDatabase: CloudKitRecordDatabase {
     /// `failSaves` is all-or-nothing for a whole run, so it cannot express the one shape a
     /// multi-pass migration run needs: a first pass that commits and a second that fails.
     var failSavesAfterCallCount: Int?
+    /// Awaited at the start of every `saveRecords`, so a test can hold an upload mid-commit.
+    var beforeSave: (@Sendable () async -> Void)?
     /// `saveRecords` calls that have succeeded so far — what `failSavesAfterCallCount` counts.
     private(set) var saveCallCount = 0
     /// Every `saveRecords` call, failed or not — the evidence a pass ran while saves fail.
@@ -2942,6 +3063,7 @@ private final class MockPhotoRecordDatabase: CloudKitRecordDatabase {
     }
 
     func saveRecords(_ incoming: [CKRecord]) async throws {
+        if let beforeSave { await beforeSave() }
         saveAttempts += 1
         if failSaves { throw InjectedFailure() }
         if let failSavesAfterCallCount, saveCallCount >= failSavesAfterCallCount { throw InjectedFailure() }
@@ -3003,4 +3125,44 @@ private final class MockPhotoRecordDatabase: CloudKitRecordDatabase {
         try? ciphertext.write(to: url)
         record["encryptedBlob"] = CKAsset(fileURL: url)
     }
+}
+
+/// Holds every photo-record save until ``open()``, counting arrivals, so a test can freeze a pass
+/// in the middle of its commit.
+private actor PhotoSaveGate {
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var isOpen = false
+    private var arrivals = 0
+
+    /// Called by the mock database before each save: returns at once once open, else waits.
+    func pass() async {
+        arrivals += 1
+        guard !isOpen else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    /// Lets every held save and every later one through.
+    func open() {
+        isOpen = true
+        waiters.forEach { $0.resume() }
+        waiters.removeAll()
+    }
+
+    /// Returns once a save has arrived at the gate (bounded: about five seconds).
+    func waitForArrival() async throws {
+        for _ in 0..<500 where arrivals == 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        guard arrivals > 0 else { throw GateTimeout() }
+    }
+
+    /// No save arrived in time.
+    struct GateTimeout: Error {}
+}
+
+/// The order in which concurrent test tasks finished.
+@MainActor
+private final class PhotoPassEventLog {
+    /// One name per finished task, in finishing order.
+    var events: [String] = []
 }

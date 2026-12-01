@@ -307,13 +307,16 @@ struct FoodView: View {
     }
 
     /// Meals whose AI estimate is waiting to be retried: the count, the companion's line, and Retry.
+    /// Hidden while a retry could not reach the on-device model (AI off, this iPhone, today's budget):
+    /// it would only log the same rough guess again (`FernletStore.offeredMealRetryCount`).
     @ViewBuilder private var pendingRetrySection: some View {
-        if store.pendingRetryCount > 0 {
+        let pendingCount = store.offeredMealRetryCount
+        if pendingCount > 0 {
             FernletCard {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
                         WorldSpriteView(sprite: FoodSprites.clock, scale: 2)
-                        Text("\(store.pendingRetryCount) pending")
+                        Text("\(pendingCount) pending")
                             .font(look == nil ? .fernlet(.header) : FernletFramedFont.cardTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                         Spacer()

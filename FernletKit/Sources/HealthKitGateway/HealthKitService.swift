@@ -1940,7 +1940,8 @@ public final class HealthKitService: HealthKitServicing {
                 keychainService: capabilityLedgerKeychainService,
                 legacyDefaults: capabilityLedgerDefaults
             )
-            preferencesStore.update { preferences in
+            // Over the live record: this service's store copy is loaded once and never refreshed.
+            preferencesStore.updateOverPersisted { preferences in
                 preferences.healthKitMasterEnabled = false
                 preferences.healthKitCapabilityEnabled = StoragePreferences.defaultHealthKitCapabilityEnabled
             }
@@ -1960,7 +1961,10 @@ public final class HealthKitService: HealthKitServicing {
             FernletAuditLog.log("healthkit.enable.failed", context: ["error": "healthDataUnavailable"])
             throw HealthKitServiceError.healthDataUnavailable
         }
-        preferencesStore.update { preferences in
+        // Over the live record: this service's store copy is loaded once and never refreshed, so a
+        // plain `update` wrote it back over every choice made since launch (state-map risk
+        // `storage-preferences-blob#0`).
+        preferencesStore.updateOverPersisted { preferences in
             preferences.healthKitMasterEnabled = true
         }
         for registration in observationRegistrations.values {
