@@ -46,6 +46,9 @@ struct WorldRememberPlaceSheet: View {
     @State private var camera: WorldCamera
     @State private var kind: WorldTagKind
     @State private var name: String
+    /// The name Fernlet last filled in (``filledName(for:mode:at:in:)``): while the field still holds it, picking
+    /// another kind fills that kind's instead; a name the person typed stays.
+    @State private var lastFilledName: String
     @State private var choosesReplacement = false
 
     /// The sheet for `mode`.
@@ -53,19 +56,36 @@ struct WorldRememberPlaceSheet: View {
         self.store = store
         self.mode = mode
         self.onClose = onClose
-        let start = Self.start(of: mode)
+        let start = Self.start(of: mode, in: store.worldHomes)
         _camera = State(initialValue: WorldCamera(center: start.point, distance: 450))
         _kind = State(initialValue: start.kind)
         _name = State(initialValue: start.name)
+        _lastFilledName = State(initialValue: start.name)
     }
 
-    /// Where the pin starts, the kind picked and the name the field starts with, for `mode`.
-    private static func start(of mode: WorldPlaceSheetMode) -> (point: GeoPoint, kind: WorldTagKind, name: String) {
+    /// Where the pin starts, the kind picked and the name the field starts with, for `mode`, with the person's homes
+    /// and hotels in `book`.
+    static func start(of mode: WorldPlaceSheetMode, in book: HomeBook) -> (point: GeoPoint, kind: WorldTagKind, name: String) {
         switch mode {
-        case .remember(let point, let picked): (point, picked, picked == .home ? WorldHomeCopy.defaultHomeName : "")
+        case .remember(let point, let picked): (point, picked, filledName(for: picked, mode: mode, at: point, in: book))
         case .photo(_, let point, _): (point, .place, "")
-        case .spot(let spot): (spot.point, .place, spot.appleName ?? "")
+        case .spot(let spot): (spot.point, .place, filledName(for: .place, mode: mode, at: spot.point, in: book))
         case .edit(let place): (place.point, place.kind == .home ? .home : .hotel, place.label)
+        }
+    }
+
+    /// The name Fernlet fills in for `kind` with the pin at `point`: "Home" for a home; for a hotel, the name of the
+    /// hotel stayed at before within 150 m (``HomeBook/pastHotel(near:)``, the person's own name, never Apple's),
+    /// else nothing; for a place, the spot's Apple name (round 7), else nothing. Used both when the sheet opens
+    /// ("Check in at a hotel" from Settings opens on Hotel, state-map gap `remember-place-sheet#0`) and when a chip
+    /// is picked, so the two can't disagree.
+    static func filledName(for kind: WorldTagKind, mode: WorldPlaceSheetMode, at point: GeoPoint, in book: HomeBook) -> String {
+        switch kind {
+        case .home: return WorldHomeCopy.defaultHomeName
+        case .hotel: return book.pastHotel(near: point)?.label ?? ""
+        case .place:
+            guard case .spot(let spot) = mode else { return "" }
+            return spot.appleName ?? ""
         }
     }
 
@@ -225,17 +245,12 @@ extension WorldRememberPlaceSheet {
     }
 
     /// Picking Home starts the name as "Home"; picking Hotel near a hotel stayed at before starts it with
-    /// that hotel's name. A name the person typed stays.
+    /// that hotel's name (where the pin is now). A name the person typed stays.
     private func kindChanged(_ picked: WorldTagKind) {
-        let start = Self.start(of: mode).name
-        let untouched = name.isEmpty || name == WorldHomeCopy.defaultHomeName || name == start
-        guard untouched else { return }
-        switch picked {
-        case .home: name = WorldHomeCopy.defaultHomeName
-        case .hotel:
-            name = store.worldHomes.pastHotels.first { $0.point.distance(to: camera.center) <= HomeBook.sameHotelRadius }?.label ?? ""
-        case .place: name = start == WorldHomeCopy.defaultHomeName ? "" : start
-        }
+        guard name.isEmpty || name == lastFilledName else { return }
+        let filled = Self.filledName(for: picked, mode: mode, at: camera.center, in: store.worldHomes)
+        name = filled
+        lastFilledName = filled
     }
 
     /// Keeps the spot as the mode and kind say, then closes.
