@@ -1158,7 +1158,10 @@ public final class HealthKitService: HealthKitServicing {
         from capabilities: Set<HealthCapability>
     ) -> Set<HealthCapability> {
         guard isIntegrationEnabled, !capabilities.isEmpty else { return [] }
-        let preferences = preferencesStore.preferences
+        // Live, like the master switch (`isIntegrationEnabled`): this instance's store copy is loaded once at launch,
+        // and "Stop sharing" on Settings › Health writes through the app's own store, a different instance. Reading
+        // the frozen copy kept the app reading that kind until relaunch (state-map gap `health-access-card#0`).
+        let preferences = StoragePreferencesStore.currentPreferences(service: preferencesStore.keychainService)
         let requested = HealthCapabilityRequestLedger.requestedCapabilities(
             keychainService: capabilityLedgerKeychainService,
             legacyDefaults: capabilityLedgerDefaults
