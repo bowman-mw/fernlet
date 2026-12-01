@@ -37,8 +37,8 @@ What each phone language reads, measured on the iOS 26.5 simulator (2026-11-30, 
 | Regional `es-CO` (CO), `es-AR` (AR) | `es-419` | Mexico's copy |
 | Español (Estados Unidos) `es-US` (US) | `es-419` | Mexico's copy |
 
-Hand-grouped numbers follow the bundle localization, not the copy: `es-419` has no country, so
-`FernletLanguage.thousandsSeparator(localization:)` gives it Spain's "." ("24.850 km"), while `es-MX` keeps ",".
+Hand-grouped numbers group as Mexico's do: `FernletLanguage.thousandsSeparator(localization:)` gives `es-419` ","
+("24,850 km") like `es-MX`, though `es-419` names no country (the owner's call, 2026-12-01).
 
 ## Words
 
@@ -71,6 +71,6 @@ Hand-grouped numbers follow the bundle localization, not the copy: `es-419` has 
 
 Sample food in the App Review demo: licuado, camote, durazno, cacahuate, camarón, hot cakes, jitomate, yogurt, refri.
 
-Numbers Fernlet groups by hand use "," in `es-MX` ("24,850 km") and "." in `es`
+Numbers Fernlet groups by hand use "," in `es-MX` and `es-419` ("24,850 km") and "." in `es`
 (`FernletLanguage.thousandsSeparator(localization:)`). Country names on city cards come from the app's own variant. The
 passport's stamps carry one Spanish name each (`WorldCountryStamps.json`), Spain's for "Arabia Saudí" and "Rumanía".
