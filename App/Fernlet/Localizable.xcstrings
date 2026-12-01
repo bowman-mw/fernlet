@@ -555,6 +555,12 @@
             "value" : "Ya has terminado %@. Abre Fernlet para registrarlo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya terminaste %@. Abre Fernlet para registrarlo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -5501,6 +5507,7 @@
       }
     },
     "%lld min timer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15662,6 +15669,12 @@
             "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Si solo estáis los dos, la quedada termina; si no, seguirá hasta que otra persona esté de acuerdo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Si solo están ustedes dos, el convivio termina; si no, seguirá hasta que otra persona esté de acuerdo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -21270,6 +21283,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet no ha podido actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
           }
         },
         "es-MX" : {
@@ -49718,6 +49737,12 @@
             "value" : "Ahora mismo no estás cocinando nada, así que no hay ningún paso al que pasar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay ningún paso siguiente."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -49732,6 +49757,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ahora mismo no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay temporizador que reiniciar."
           }
         },
         "es-MX" : {
@@ -69153,6 +69184,12 @@
             "value" : "Paso %1$lld de %2$lld: %3$@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -71458,6 +71495,12 @@
       "comment" : "Siri's reply when 'next step' finished the cook. The name is the recipe's; cooking never logs on its own.",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
@@ -75178,6 +75221,12 @@
             "value" : "Este paso no tiene temporizador que reiniciar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -75621,6 +75670,12 @@
       "comment" : "Siri's reply to 'repeat step' while cooking: the step's timer started again. The value is its length in words, e.g. '5 minutes'.",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Temporizador reiniciado: %@."
@@ -79378,6 +79433,12 @@
             "value" : "¿Quieres registrarlo como comida?"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quieres registrarlo como comida?"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -82957,6 +83018,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Has terminado de cocinar %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminaste de cocinar %@"
           }
         },
         "es-MX" : {
@@ -86892,6 +86959,12 @@
             "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que cambiar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que cambiar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -86915,6 +86988,12 @@
             "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que omitir."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que omitir."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -86936,6 +87015,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu entrenamiento ya ha terminado, así que no hay serie que terminar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
           }
         },
         "es-MX" : {
@@ -96164,7 +96249,7 @@
     },
     "dataExport.recipeStep.withTimer" : {
       "comment" : "A recipe step in the data export file, with its timer. Arguments: the step as the person wrote it, then the timer in minutes ('min' is the abbreviation).",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -100401,6 +100486,12 @@
             "value" : "Buscar de nuevo"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar de nuevo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -100455,6 +100546,12 @@
             "value" : "Primero elige qué guardar de tu última quedada."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Primero elige qué guardar de tu último convivio."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -100477,6 +100574,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Búsqueda detenida: no ha aparecido nadie cerca."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda detenida: no apareció nadie cerca."
           }
         },
         "es-MX" : {
@@ -101399,6 +101502,12 @@
             "value" : "Salir de la quedada"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salir del convivio"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -101423,6 +101532,12 @@
             "value" : "Seguirá en la quedada hasta que otra persona esté de acuerdo. Puedes salir ahora."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguirá en el convivio hasta que otra persona esté de acuerdo. Puedes salir ahora."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -101442,6 +101557,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Quedarme"
@@ -101469,6 +101590,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Has bloqueado a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloqueaste a %@"
           }
         },
         "es-MX" : {
@@ -133401,6 +133528,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "No se ha podido conectar. Vuelve a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo conectar. Vuelve a intentarlo."
           }
         },
         "es-MX" : {

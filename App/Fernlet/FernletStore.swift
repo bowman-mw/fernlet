@@ -2430,11 +2430,6 @@ final class FernletStore {
         return runProximityPolicy(facts, now: now)
     }
 
-    /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
-    /// retained is reused; the store's own facts are read live inside the core.
-    ///
-    /// - Parameter now: The instant the gate's re-entry pass is judged against.
-    /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
     /// Friends nearby's "Look again": another five-minute search after one gave up — a real edge back
     /// into the search, since the given-up fact lowered the Friends row (state map `discovery-radio#0`).
     func lookForNearbyFriendsAgain() {
@@ -2442,6 +2437,11 @@ final class FernletStore {
         reapplyProximityRunPolicy()
     }
 
+    /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
+    /// retained is reused; the store's own facts are read live inside the core.
+    ///
+    /// - Parameter now: The instant the gate's re-entry pass is judged against.
+    /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
     @discardableResult
     func reapplyProximityRunPolicy(now: Date = Date()) -> ProximityRunPolicy.Verdict {
         let facts = proximityEdgeFacts ?? .beforeFirstEdge(duressSessionActive: duressSessionActive)

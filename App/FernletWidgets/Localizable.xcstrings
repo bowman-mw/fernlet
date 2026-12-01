@@ -10,6 +10,12 @@
             "value" : "Ya has terminado %@. Abre Fernlet para registrarlo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya terminaste %@. Abre Fernlet para registrarlo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -428,6 +434,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet no ha podido actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
           }
         },
         "es-MX" : {
@@ -1438,6 +1450,12 @@
             "value" : "Ahora mismo no estás cocinando nada, así que no hay ningún paso al que pasar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay ningún paso siguiente."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -1452,6 +1470,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ahora mismo no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay temporizador que reiniciar."
           }
         },
         "es-MX" : {
@@ -2181,6 +2205,12 @@
             "value" : "Paso %1$lld de %2$lld: %3$@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2352,6 +2382,12 @@
             "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2391,6 +2427,12 @@
             "value" : "Este paso no tiene temporizador que reiniciar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2403,6 +2445,12 @@
       "comment" : "Siri's reply to 'repeat step' while cooking: the step's timer started again. The value is its length in words, e.g. '5 minutes'.",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Temporizador reiniciado: %@."
@@ -2926,6 +2974,12 @@
             "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que cambiar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que cambiar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2949,6 +3003,12 @@
             "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que omitir."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que omitir."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -2970,6 +3030,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu entrenamiento ya ha terminado, así que no hay serie que terminar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
           }
         },
         "es-MX" : {

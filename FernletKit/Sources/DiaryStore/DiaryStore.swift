@@ -414,7 +414,7 @@ public final class DiaryStore {
     /// (state map `companion-state-band#2`, owner's pick 2026-12-01): a row is minted once, by the launch
     /// backfill, so without this an Edit day change to a past day's meals or workouts kept the old score
     /// in Journal, the data export and the Coach export forever. Same computation as the mint
-    /// (``freshDailyHealthScore(for:day:)``); the row keeps its id.
+    /// (`freshDailyHealthScore(for:day:)`); the row keeps its id.
     public func invalidateDaySummary(for dateKey: String) {
         assert(!dateKey.isEmpty, "date key required")
         recordDeviceDaySummary(nil, for: dateKey)
