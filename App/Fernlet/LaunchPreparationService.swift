@@ -233,6 +233,11 @@ final class LaunchPreparationService {
         self.photowallPhotoSelector = photowallPhotoSelector ?? PhotowallPhotoSelector()
     }
 
+    /// The day-summary backfill ends with the service (the memory wall's ML1).
+    isolated deinit {
+        daySummaryBackfill?.cancel()
+    }
+
     /// Runs the whole preparation pass once (re-entry is a no-op via `isDone`); called from
     /// `ContentView`'s launch task. Holds the launch screen for a ~1.4 s minimum so the status
     /// text settles instead of flashing.
