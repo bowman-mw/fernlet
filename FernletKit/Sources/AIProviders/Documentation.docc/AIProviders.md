@@ -185,8 +185,9 @@ left out of its name.
 A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
 plate), and a caption can do the same with part headings ("For the sauce:"). Owner picks 2026-11-30:
 each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
-(`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group is pure, device-free
-code that works with the model off; the app owns Vision, the parts screen and saving.
+(`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
+with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
+owns Vision, the parts screen and saving.
 
 1. ``PictureRecipeText`` turns the positioned lines read from ONE picture (``RecognizedTextLine``:
    text plus a normalized box, origin top-left) into that picture's recipe lines
@@ -216,6 +217,26 @@ code that works with the model off; the app owns Vision, the parts screen and sa
    generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
    own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
    are still proposed for the person to confirm.
+
+   Words cannot link the same thing under another name ("3 tbsp green sauce" and a part titled
+   "Salsa verde"). So when AI is on and the gate dispatches, the reader makes ONE more on-device
+   call after the rule links, the quiet helper match (owner-approved 2026-11-30;
+   `RecipePartHelperLinks`). It follows the module's stage shape. Code builds the question: the
+   earlier parts by number (title and ingredient foods) and the still-unlinked lines by number, at
+   most 10 parts, 8 foods each and 30 lines, every text cut short and kept on one line. The model
+   answers, per line, the number of the earlier part it uses, or 0. Code checks every answer: the
+   line and the part were asked about; the part comes earlier than the line's own part and neither
+   is left out; two different answers for one line give none; a line that already carries a link is
+   never touched; and a line that is simply one of that part's raw ingredients by the linker's own
+   word folding ("300 g sushi rice" against a rice part made from sushi rice, "dill, to garnish"
+   against a herb oil made with dill) is that food. Every accepted match is an UNSURE link, on, so
+   roles and the plan follow it as they follow a rule link. The prompt carries only recipe text
+   the person just shared, and the call is audited as a `RecipeTextParsePayload` (the prompt's
+   character count, never its text). The gate is consulted last, so nothing is charged when there
+   is nothing to ask; AI off, a resting gate, a missing model or a failed call leave exactly the
+   rule links. The model call is a seam, so tests feed a stand-in answer; a line code cannot refute
+   ("2 tbsp olive oil" pointed at a chilli oil made with sunflower oil) is kept, unsure, for the
+   person to turn off.
 4. A ``RecipePartsReading`` is plain value types the parts screen edits through its own mutating
    functions: rename a part, join it with the part above, leave it out, switch it between the dish
    and its own recipe, turn a link off or point it at another part. A ``RecipePart``'s role follows

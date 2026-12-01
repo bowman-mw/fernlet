@@ -25,6 +25,11 @@
 // food, not the part. Every link carries whether it is sure; an unsure one is still proposed, for the
 // person to confirm on the parts screen.
 //
+// These rules compare words, so the same thing under another NAME ("3 tbsp green sauce" and a part
+// titled "Salsa verde") stays unlinked here on purpose. When AI is on, `RecipePartHelperLinks` asks
+// the on-device model about the lines these rules left unlinked and reuses this file's word folding
+// to refuse a match with one of the part's own raw ingredients.
+//
 // Every word list here is a FROZEN matching input compared with recipe text, never display copy.
 
 import Foundation
