@@ -29450,6 +29450,12 @@
             "value" : "Fernlet no ha podido guardar ese cambio en este iPhone, así que puede que vuelva a como estaba la próxima vez que abras Fernlet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardar ese cambio en este iPhone, así que puede regresar a como estaba la próxima vez que abras Fernlet."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -68639,6 +68645,12 @@
             "value" : "Empezar una línea de tiempo nueva"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una nueva línea de tiempo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -74512,6 +74524,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una línea de tiempo nueva puedes seguir añadiendo fotos. La anterior se guarda aparte, no se borra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una nueva línea de tiempo puedes seguir agregando fotos. La anterior se guarda aparte, no se borra."
           }
         },
         "es-MX" : {
@@ -86402,6 +86420,12 @@
     "Your photo timeline can't be opened" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "No se puede abrir tu línea de tiempo de fotos"
@@ -118927,6 +118951,12 @@
             "value" : "Esta página es demasiado larga para leerla en este iPhone. Introduce tú los datos de la etiqueta."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor escribe tú los datos de la etiqueta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -118979,6 +119009,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ha tardado demasiado. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tardó demasiado. Inténtalo de nuevo."
           }
         },
         "es-MX" : {

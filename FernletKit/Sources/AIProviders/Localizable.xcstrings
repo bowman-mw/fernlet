@@ -317,6 +317,12 @@
             "value" : "Esta página es demasiado larga para leerla en este iPhone. Pega el texto de la receta en su lugar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor pega el texto de la receta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -339,6 +345,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ha tardado demasiado. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tardó demasiado. Inténtalo de nuevo."
           }
         },
         "es-MX" : {
