@@ -207,12 +207,20 @@
      visits, under the device's buffer key, never in a decoy, and is deleted with the map history; it holds no
      Apple name, point or reference. Something new is kept outside Private, so the effective date moves to
      November 29, 2026; nothing leaves the iPhone and no promise is weakened under §13.
+     And 2026-11-30 (reading a shared Instagram or TikTok post; the owner approved the paragraph as drafted on
+     2026-11-30): §7 gains "Reading a post you share from Instagram or TikTok". When the person shares a post
+     from one of those two sites and the share carried no recipe, Fernlet asks the site for that post once
+     (its caption; then, only if needed, its pictures, read on the phone and discarded, or a TikTok video's
+     spoken words as text), with no cookies, no login, no share parameters and never in the background; the
+     full account is Docs/No-Tracking-Wall.md §4b. Two sites newly receive the internet address and which
+     post was asked for, on the person's own share, so the effective date moves to November 30, 2026. Nothing
+     goes to the developer and no promise is weakened under §13.
      Before submission: (1) host this text at a public URL and enter that URL in App Store Connect, and
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
      the effective date in all three. -->
 
-**Effective date:** November 29, 2026
+**Effective date:** November 30, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -604,6 +612,8 @@ Some optional convenience features may look up **non-personal reference data** f
 for example, fetching the nutrition facts for a packaged product or a recipe you're importing. Those
 lookups send only the minimal query needed (such as a product name, a recipe URL, or a product's
 barcode number) and never attach your identity, health data, or any sensitive information.
+
+**Reading a post you share from Instagram or TikTok.** When you share a post from Instagram or TikTok to Fernlet and the share doesn't already include the recipe, Fernlet asks that site for the post, once, to read its caption. If the recipe isn't there, it may also fetch the post's pictures, which are read on your phone and then discarded, or, for a TikTok video, the text of what is said in it. The site sees your internet address and which post was asked for, as it would if you opened the link in a browser, with no cookies, no login and nothing that identifies you. Fernlet never does this in the background.
 
 **Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes, you
 can tap to look it up on **Open Food Facts**, a free, open food database run by a non-profit — one
