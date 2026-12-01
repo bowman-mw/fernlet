@@ -24,6 +24,9 @@ nonisolated enum TapToConnectCopy {
     static let sproutDeclined = LocalizedStringResource(
         "tapToConnect.sprout.declined", defaultValue: "Maybe another time.",
         comment: "World Home, the companion's speech once after the person met by tapping phones said Not now. Gentle; no blame")
+    static let sproutCouldNotConnect = LocalizedStringResource(
+        "tapToConnect.sprout.couldNotConnect", defaultValue: "Couldn't connect. Try tapping again.",
+        comment: "World Home, the companion's speech once when both people said yes (or a road-trip catch-up was asked for) but the two phones did not link within a minute. Gentle; no blame")
     static let notNow = LocalizedStringResource(
         "tapToConnect.notNow", defaultValue: "Not now",
         comment: "Tap-to-connect question sheet, top left: says no to the hangout; nothing more is shared")
@@ -68,6 +71,9 @@ nonisolated enum TapToConnectLine: Equatable, Sendable {
     case someoneClose
     /// "Maybe another time.": the other person said Not now.
     case maybeAnotherTime
+    /// "Couldn't connect. Try tapping again.": a hand-off ran out before the phones linked
+    /// (state map `tap-to-connect#0`).
+    case couldNotConnect
 
     /// How long a said line stands before Sprout's usual line returns.
     static let standing = Duration.seconds(20)
@@ -77,6 +83,7 @@ nonisolated enum TapToConnectLine: Equatable, Sendable {
         switch self {
         case .someoneClose: TapToConnectCopy.sproutClose
         case .maybeAnotherTime: TapToConnectCopy.sproutDeclined
+        case .couldNotConnect: TapToConnectCopy.sproutCouldNotConnect
         }
     }
 }
@@ -295,6 +302,7 @@ struct TapToConnectHomeLayer: ViewModifier {
             // same, but "Fewer" drops touches and keeps outcomes, and the tap must survive "Fewer".
             .fernletFeedback(.phonesTapped, trigger: presentation.tapCount) { old, new in new > old }
             .onChange(of: presentation.declinedThereCount) { old, new in if new > old { declinedThere() } }
+            .onChange(of: presentation.handOffFailedCount) { old, new in if new > old { handOffFailed() } }
             .task(id: cue.line) { await letLineStand() }
             .sheet(isPresented: questionShown(snapshot)) {
                 TapToConnectQuestionSheet(question: snapshot.question ?? cue.lastQuestion ?? .unnamed,
@@ -328,6 +336,14 @@ struct TapToConnectHomeLayer: ViewModifier {
         guard isFrontmost else { return }
         cue.line = .maybeAnotherTime
         FernletAnnouncer.system.announce(.status, resolved: String(localized: TapToConnectCopy.sproutDeclined))
+    }
+
+    /// A hand-off ran out before the phones linked: Sprout says so once, and VoiceOver hears it, so a yes
+    /// never ends in silence (state map `tap-to-connect#0`).
+    private func handOffFailed() {
+        guard isFrontmost else { return }
+        cue.line = .couldNotConnect
+        FernletAnnouncer.system.announce(.status, resolved: String(localized: TapToConnectCopy.sproutCouldNotConnect))
     }
 
     /// Start hangout was said: VoiceOver hears who it now waits for (the button it pressed is gone).

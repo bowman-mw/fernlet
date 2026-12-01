@@ -227,7 +227,9 @@ nonisolated enum ProximityRunTransition {
         case .foregroundOnly:
             return discoveryStart(mesh)
         case .hold:
-            return [.cancelDiscoveryTimeout]
+            // Only a committed peer's hold cancels the tab's timeout: a held mesh with nobody linked
+            // (state map `discovery-radio#1`) keeps its search up, and the timeout is what bounds it.
+            return mesh.hasCommittedPeer ? [.cancelDiscoveryTimeout] : []
         case .stop:
             return discoveryStop(verdict.mesh, mesh: mesh)
         case .run:
@@ -298,10 +300,15 @@ extension FernletStore {
             switch action {
             case .startJoin:
                 meshSearchHeldInBackground = false
+                nearbySearchGaveUp = false
                 meshNetworkManager.startJoin()
             case .resumeSearch:
                 meshNetworkManager.resumeSearchingForPartitionedMesh()
             case .stopJoin:
+                // A live held mesh whose search goes down (the background row) is owed it back on the
+                // next foreground edge, on any tab — the same debt a hold of committed links leaves
+                // (state map `discovery-radio#1`). Without it a return on Home could never re-link.
+                if meshNetworkManager.isInSession, meshNetworkManager.isSessionLive { meshSearchHeldInBackground = true }
                 meshNetworkManager.stopJoin()
             case .leaveSession:
                 meshSearchHeldInBackground = false
@@ -329,6 +336,10 @@ extension FernletStore {
     /// peer is committed. Cancellation means the arm was superseded and ends nothing. The manager
     /// arms the same interval itself at the slot-loss doors; this arm exists because a search that
     /// never had a peer never loses one, so the manager's edge never fires for it.
+    ///
+    /// A search it ends is recorded as given up (``FernletStore/nearbySearchGaveUp``) and the policy
+    /// re-run, so Friends nearby says "Stopped looking" rather than "Looking…" over dark radios and
+    /// its "Look again" has an edge to start from (state map `discovery-radio#0`).
     private func armDiscoveryTimeout() {
         discoveryTimeoutTask?.cancel()
         discoveryTimeoutTask = Task { @MainActor [weak self] in
@@ -338,8 +349,17 @@ extension FernletStore {
                 // Cancellation means the timeout was superseded (a stand-down, or a new start).
                 return
             }
-            self?.meshNetworkManager.endSessionAfterDiscoveryTimeout()
+            self?.discoveryTimeoutDidFire()
         }
+    }
+
+    /// The five minutes ran out: end the search (refused while a peer is committed), and if it did
+    /// go down, say so and let the policy record it.
+    private func discoveryTimeoutDidFire() {
+        meshNetworkManager.endSessionAfterDiscoveryTimeout()
+        guard !meshNetworkManager.isSearching else { return }
+        nearbySearchGaveUp = true
+        reapplyProximityRunPolicy()
     }
 
     /// Stands the tab's timeout down.

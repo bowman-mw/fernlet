@@ -110,6 +110,9 @@ struct FriendListView: View {
         } message: { _ in
             Text("You'll need to meet in person to add them again.")
         }
+        // A block or report of someone in a hangout of three or more says they stay until someone
+        // else agrees, with Leave (state-map finding friend-record#1).
+        .modifier(HangoutBlockNoticeAlert(store: store, isActive: !blockConfirmShown && reportSubject == nil))
     }
 
     /// The mesh display-name field — what nearby peers see, committed only when the edit finishes.

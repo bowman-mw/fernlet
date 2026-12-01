@@ -751,4 +751,68 @@ struct SessionPhotoReviewDoor3Tests {
         #expect(!coordinator.isShowing && presenter.hides == 1, "Delete all applies and closes the review")
         #expect(relaunchedPhotos.pendingReviewPhotos.isEmpty, "every photo deleted")
     }
+
+    /// State-map finding hangout-session#0 (owner 2026-12-01, "leave it automatically"): a hangout
+    /// that ended with NO photos is left by the coordinator's next evaluation, so Home's hangout
+    /// button goes and tapping phones works again without the person's own End.
+    @Test func anEndedHangoutWithNoPhotosIsLeftAutomatically() async throws {
+        let rig = try MeshFoundingRig.build(2, label: "u3-ended-no-photos")
+        defer { rig.teardown() }
+        rig.link(0, 1)
+        rig.commit(0, 1)
+        let manager = rig.nodes[0].manager
+        let slot = try #require(manager.slots.first)
+        manager.evictSlotForTesting(peerID: slot.id)
+        manager.endSessionAfterDiscoveryTimeout()
+        try #require(!manager.isSessionLive && manager.currentMesh != nil)
+        try #require(!rig.nodes[0].features.photos.hasOutstandingPhotoReview)
+        let latch = LeaveLatch()
+        latch.open()
+        let presenter = RecordingReviewPresenter()
+        let coordinator = Fixtures.coordinator(rig.nodes[0].features, host: rig.nodes[0].store, presenter: presenter, latch: latch)
+
+        coordinator.evaluateNow()
+        try await Fixtures.waitUntil { manager.currentMesh == nil }
+
+        #expect(latch.started == 1, "the ended mesh is left once, with nothing to review")
+        #expect(!manager.isInSession && presenter.shows == 0, "the hangout is gone and no review was drawn")
+    }
+
+    /// The same ending with photos outstanding is left by the review's own present, never by the
+    /// nothing-waiting leg: with the review unable to draw (the scene in the background), nothing leaves.
+    @Test func anEndedHangoutWithPhotosWaitingIsNotLeftByTheNothingWaitingLeg() throws {
+        let rig = try MeshFoundingRig.build(2, label: "u3-ended-photos-wait")
+        defer { rig.teardown() }
+        rig.link(0, 1)
+        rig.commit(0, 1)
+        let manager = rig.nodes[0].manager
+        rig.capturePhoto(at: 0)
+        let slot = try #require(manager.slots.first)
+        manager.evictSlotForTesting(peerID: slot.id)
+        manager.endSessionAfterDiscoveryTimeout()
+        try #require(rig.nodes[0].features.photos.hasOutstandingPhotoReview)
+        let latch = LeaveLatch()
+        let coordinator = Fixtures.coordinator(rig.nodes[0].features, host: rig.nodes[0].store, presenter: RecordingReviewPresenter(), latch: latch)
+        coordinator.scenePhase = .background   // the review cannot present; only the photos keep the mesh
+
+        coordinator.evaluateNow()
+
+        #expect(latch.started == 0 && manager.currentMesh != nil, "photos are waiting: the mesh is kept for the review")
+    }
+
+    /// A live hangout is never left by the leg.
+    @Test func aLiveHangoutIsNeverLeftByTheNothingWaitingLeg() throws {
+        let rig = try MeshFoundingRig.build(2, label: "u3-live-not-left")
+        defer { rig.teardown() }
+        rig.link(0, 1)
+        rig.commit(0, 1)
+        let manager = rig.nodes[0].manager
+        try #require(manager.isSessionLive && manager.currentMesh != nil)
+        let latch = LeaveLatch()
+        let coordinator = Fixtures.coordinator(rig.nodes[0].features, host: rig.nodes[0].store, presenter: RecordingReviewPresenter(), latch: latch)
+
+        coordinator.evaluateNow()
+
+        #expect(latch.started == 0 && manager.isSessionLive, "a live hangout is left alone")
+    }
 }

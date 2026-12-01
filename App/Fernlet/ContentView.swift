@@ -363,6 +363,11 @@ struct ContentView: View {
                 store: store, isRootSheetUp: rootPresentationOtherThanKeepPromptIsUp, launchComplete: launcher.isDone,
                 isCoverUp: isWorldCameraOpen || isAlbumCoverUp, keepFriendsPromptPresented: $isKeepFriendsPromptUp
             ))
+            // A friend asking to join is asked about on any tab, once nothing is on screen, and declined
+            // after five minutes unanswered (state-map finding hangout-session#1, owner 2026-12-01).
+            .modifier(SessionAdmissionPromptHost(
+                store: store, isRootSheetUp: rootSheetIsCoveringTabs, launchComplete: launcher.isDone
+            ))
     }
 
     /// One-time "first kept friend" presence offer (Phase 4a), driven by observable store state.

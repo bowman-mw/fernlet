@@ -150,6 +150,27 @@ enum SessionPhotoReviewGateProduct {
                 "and so does First Aid opened underneath it (Q8)")
     }
 
+    /// State-map finding hangout-session#0: an ended, held mesh with nothing waiting is left — and
+    /// every leg that has its own leave or must wait (photos, a live session, the decoy, a
+    /// delete-all, a showing review, an answer, the camera's Develop flow, the launch) keeps it.
+    @Test func anEndedMeshWithNothingWaitingIsLeftAndEveryOtherLegKeepsIt() {
+        let leaves = { (row: SessionPhotoReviewGate.Input, held: Bool, outstanding: Bool) in
+            SessionPhotoReviewGate.leavesEndedMeshWithNothingWaiting(row, meshHeld: held, reviewOutstanding: outstanding)
+        }
+        #expect(leaves(Product.row(count: 0), true, false), "ended, held, nothing waiting: left")
+        #expect(leaves(Product.row(count: 0, active: false, crisis: true, deferred: true), true, false),
+                "a background scene, a crisis sheet or a Not now never keep an empty ending")
+        let kept: [(SessionPhotoReviewGate.Input, Bool, Bool)] = [
+            (Product.row(count: 0), false, false), (Product.row(count: 0), true, true), (Product.row(count: 3), true, false),
+            (Product.row(count: 0, live: true), true, false), (Product.row(count: 0, launched: false), true, false),
+            (Product.row(count: 0, duress: true), true, false), (Product.row(count: 0, wipe: true), true, false),
+            (Product.row(count: 0, develop: true), true, false), (Product.row(count: 0, showing: true), true, false),
+            (Product.row(count: 0, inFlight: true), true, false),
+        ]
+        let everyOtherLegKeeps = kept.allSatisfy { !leaves($0.0, $0.1, $0.2) }
+        #expect(everyOtherLegKeeps, "each blocking leg, alone, keeps the mesh")
+    }
+
     /// Q8's mapping: First Aid and the stress explainer (which links to it) are crisis surfaces;
     /// no other root sheet is, and no sheet is none.
     @Test func theCrisisSurfacesAreFirstAidAndTheStressExplainer() {

@@ -3,7 +3,6 @@ import FernletConnections
 import FernletSocial
 import SwiftUI
 import FernletDomainModel
-import FernletLock
 import FernletUI
 
 /// One recipe the user chose to share, packaged for the share sheet.
@@ -60,9 +59,7 @@ struct ProximityRecipeShareSheet: View {
     var store: FernletStore
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(FernletLockService.self) private var lockService
     @State private var hasFinishedInitialSearch = false
     @State private var searchDelayTask: Task<Void, Never>?
     /// Which share's outcome this sheet is waiting for, and the confirmation on screen.
@@ -248,8 +245,8 @@ struct ProximityRecipeShareSheet: View {
         scheduleNoNearbyState()
     }
 
-    /// Tears the sheet's work down and — the go-dark-after-share fix — restarts passive listening
-    /// behind the same gates ContentView enforces, unless a post-send hand back has the radio.
+    /// Tears the sheet's work down and — the go-dark-after-share fix — hands the radio back to the
+    /// store's run policy, unless a post-send hand back has the radio.
     ///
     /// The latch is reset FIRST: `stop()` publishes `interrupted` for a share still in flight, and a
     /// share the user cancelled by closing the sheet must raise nothing (not even an announcement
@@ -259,29 +256,28 @@ struct ProximityRecipeShareSheet: View {
         searchDelayTask?.cancel()
         latch.reset()
         guard custody.sheetStopsRadioOnDisappear else { return }
-        let listen = scenePhase == .active
-            && store.settings.allowNearbyRecipeShares
-            && Self.allowsListening(lockService.state)
-        Self.standDown(manager, thenListen: listen)
+        Self.handRadioBack(manager, to: store)
     }
 
-    /// Stops the radio and, when `thenListen`, restarts passive listening.
+    /// Stops the sheet's radio and hands it back to the store's run policy, which restarts passive
+    /// listening exactly when its verdict wants the listener up.
     ///
     /// Go-dark-after-share fix (mesh redesign Phase 3b): stop() tears the recipe radio down, and
     /// historically nothing restarted passive listening until the next tab/scene/lock event — after
-    /// one share the device silently stopped being discoverable for inbound recipes. Both callers
-    /// restart it behind the opt-in + scene + lock gates. The scene check is NOT implicit: a
-    /// dismissal (or the post-send hand back) can race a backgrounding, and restarting there would
-    /// broadcast while backgrounded — the privacy line every listener holds. No unit seam reaches
-    /// this view code; the store's run policy remains the authoritative gate — any later
-    /// scene/tab/lock/opt-out edge re-evaluates, stops the manager again, or restarts a listener its
-    /// verdict wants up (so a stop here is never left dark).
+    /// one share the device silently stopped being discoverable for inbound recipes. The restart is
+    /// the policy's, never this view's (state map `recipe-share-sheet#0`, 2026-12-01): the sheet
+    /// used to restart behind its own opt-in + scene + app-lock gates, and the app-lock leg — which
+    /// P9-3-A retired from every radio, because a configured passcode rests at `.locked` whenever the
+    /// Private tab is closed — left the listener off for everyone with a passcode. Re-running the
+    /// policy reconciles the stopped listener against an unchanged verdict
+    /// (`ProximityRunTransition.listenerNeedsReconciling`): `foregroundOnly` on Home, Food or Move
+    /// with the opt-in on restarts it, and a backgrounded scene, the opt-out, or the Friends and
+    /// Private tabs leave it down — so a dismissal racing a backgrounding still never broadcasts.
     ///
-    /// Static, taking the manager, so the hand back can run it after the sheet has gone.
-    private static func standDown(_ manager: ProximityRecipeShareManager, thenListen: Bool) {
+    /// Static, taking the manager and the store, so the hand back can run it after the sheet has gone.
+    private static func handRadioBack(_ manager: ProximityRecipeShareManager, to store: FernletStore) {
         manager.stop()
-        guard thenListen else { return }
-        manager.start()
+        store.reapplyProximityRunPolicy()
     }
 
     /// Begins a share to `recipient`, telling the latch first so its outcome becomes a panel.
@@ -326,32 +322,26 @@ struct ProximityRecipeShareSheet: View {
     /// still open or was closed inside the window (the drain rule).
     ///
     /// The task outlives the sheet when the user closes the panel early, so it reads nothing through
-    /// the view: the manager, store and lock service are captured here, while the sheet is on
-    /// screen, and the scene comes from the store's live run-policy verdict (the authority that
-    /// starts the listener on every scene and tab edge), never from this view's environment, which
-    /// is a snapshot and is gone with the sheet. Its handle is not kept: nothing may cancel it, and
+    /// the view: the manager and store are captured here, while the sheet is on screen, and whether
+    /// the listener comes back is the store's run policy's call (the authority that starts the
+    /// listener on every scene and tab edge), never this view's environment, which is a snapshot and
+    /// is gone with the sheet. Its handle is not kept: nothing may cancel it, and
     /// it ends on its own after one bounded sleep.
     private func startRadioHandBack(after outcomeID: UUID) {
         guard let handBack = custody.handOff(afterSendOf: outcomeID) else { return }
         let manager = manager
         let store = store
-        let lockService = lockService
         Task { @MainActor in
             do {
                 try await Task.sleep(for: RecipeShareRadioHandBack.delay)
             } catch {
                 return
             }
-            let listen = store.proximityRunVerdict?.recipeShare.isRunning == true
-                && store.settings.allowNearbyRecipeShares
-                && Self.allowsListening(lockService.state)
-            switch handBack.step(currentOutcomeID: manager.lastShareOutcome?.id, listeningWanted: listen) {
+            switch handBack.step(currentOutcomeID: manager.lastShareOutcome?.id) {
             case .leaveAlone:
                 return
-            case .stop:
-                Self.standDown(manager, thenListen: false)
-            case .stopAndListen:
-                Self.standDown(manager, thenListen: true)
+            case .handBack:
+                Self.handRadioBack(manager, to: store)
             }
         }
     }
@@ -436,16 +426,6 @@ struct ProximityRecipeShareSheet: View {
             }
             guard manager.nearbyRecipients.isEmpty else { return }
             hasFinishedInitialSearch = true
-        }
-    }
-
-    /// The sheet's lock gate on restarting passive listening: a lock that is not configured, or is
-    /// unlocked. Takes the state rather than reading the environment, so the hand back can ask it
-    /// after the sheet has gone.
-    private static func allowsListening(_ state: FernletLockState) -> Bool {
-        switch state {
-        case .notConfigured, .unlocked, .openedWithoutPasscode: true
-        case .locked: false
         }
     }
 

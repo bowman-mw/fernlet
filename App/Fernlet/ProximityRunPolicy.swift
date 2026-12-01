@@ -258,8 +258,15 @@ nonisolated enum ProximityRunPolicy {
         /// back on EVERY tab, not only Friends. Off, the policy decides exactly as it did before.
         let searchOwedAfterBackgroundHold: Bool
 
-        /// Builds an input from the eleven facts, the four tap-to-connect facts and the hold fact (each
-        /// defaulting to the value that changes nothing, so a caller that predates them decides as it did).
+        /// The Friends search found nobody for five minutes and gave up, and the person has not asked to
+        /// look again or left the Friends tab since (`FernletStore.nearbySearchGaveUp`, state map
+        /// `discovery-radio#0`). On the Friends tab it lowers discovery the way any other tab would, so the
+        /// verdict says what the radios are doing and "Look again" is a real edge back into a search.
+        let nearbySearchGaveUp: Bool
+
+        /// Builds an input from the eleven facts, the four tap-to-connect facts, the hold fact and the
+        /// give-up fact (each defaulting to the value that changes nothing, so a caller that predates them
+        /// decides as it did).
         ///
         /// - Parameters:
         ///   - scenePhase: The scene phase.
@@ -278,6 +285,7 @@ nonisolated enum ProximityRunPolicy {
         ///   - homeIsFrontmost: Whether Home is the front page.
         ///   - tapHangoutPending: Whether a tap hand-off is waiting for the mesh.
         ///   - searchOwedAfterBackgroundHold: Whether a background hold left this session's search down.
+        ///   - nearbySearchGaveUp: Whether the Friends search gave up and nobody asked to look again.
         init(
             scenePhase: ScenePhase,
             selectedTab: FernletTab,
@@ -294,7 +302,8 @@ nonisolated enum ProximityRunPolicy {
             lowPowerMode: Bool = false,
             homeIsFrontmost: Bool = false,
             tapHangoutPending: Bool = false,
-            searchOwedAfterBackgroundHold: Bool = false
+            searchOwedAfterBackgroundHold: Bool = false,
+            nearbySearchGaveUp: Bool = false
         ) {
             self.scenePhase = scenePhase
             self.selectedTab = selectedTab
@@ -312,6 +321,7 @@ nonisolated enum ProximityRunPolicy {
             self.homeIsFrontmost = homeIsFrontmost
             self.tapHangoutPending = tapHangoutPending
             self.searchOwedAfterBackgroundHold = searchOwedAfterBackgroundHold
+            self.nearbySearchGaveUp = nearbySearchGaveUp
         }
     }
 
@@ -494,10 +504,22 @@ nonisolated enum ProximityRunPolicy {
     /// `startJoin` nor the resume arm runs while the person has photos to choose (owner question
     /// Q4's default), and it touches nothing that was not going to run anyway: every background
     /// row, and every row off the Friends tab, is already held or stopped.
+    ///
+    /// One row passes the block (state map `tap-to-connect#0`, owner 2026-12-01: "let the tap
+    /// through"): a hand-off on Home with no mesh held — a tap both people said yes to, or a road
+    /// trip's one-tap catch-up. It forms a new hangout with someone who just agreed to one, so it
+    /// resumes nothing; before this row the question was asked, answered, and then quietly expired.
+    /// The photos stay waiting.
     private static func discoveryState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
         let state = unblockedDiscoveryState(input, foreground: foreground, hardStop: hardStop)
-        guard input.sessionPhotoReviewBlocksDiscovery, state.isRunning else { return state }
+        guard input.sessionPhotoReviewBlocksDiscovery, state.isRunning, !isHandOffIntoNoMesh(input) else { return state }
         return heldForACommittedPeer(input.session)
+    }
+
+    /// Whether this row is the tap hand-off's search into a phone holding no mesh — the one search the
+    /// session-photo review's block lets through.
+    private static func isHandOffIntoNoMesh(_ input: Input) -> Bool {
+        input.selectedTab == .home && input.tapHangoutPending && input.session == .absent
     }
 
     /// ``discoveryState(_:foreground:hardStop:)`` before the session-photo review's block.
@@ -505,7 +527,8 @@ nonisolated enum ProximityRunPolicy {
         if hardStop { return .stop }
         if foreground {
             switch input.selectedTab {
-            case .social: return .foregroundOnly
+            // The Friends search that gave up stays down until "Look again" (state map `discovery-radio#0`).
+            case .social: return input.nearbySearchGaveUp ? heldForACommittedPeer(input.session) : .foregroundOnly
             // World Friends: a tap both people said yes to hands off to the hangout search, on Home.
             case .home where input.tapHangoutPending && input.session != .peerCommitted: return .foregroundOnly
             case .home, .food, .move, .personal: return offFriendsDiscoveryState(input)
@@ -519,10 +542,21 @@ nonisolated enum ProximityRunPolicy {
 
     /// Foreground discovery on any tab but Friends. A session whose search a background hold stood
     /// down gets it back on whatever tab the person returns to — a World hangout lives on Home, and
-    /// nothing else re-opens the radios — and every other session keeps only a committed peer's links.
+    /// nothing else re-opens the radios — and every other session keeps what it has.
+    ///
+    /// **A held mesh is held, not stopped** (state map `discovery-radio#1`). A friend stepping out of
+    /// range leaves the session ``ProximitySessionPresence/meshHeld`` with its search still up and the
+    /// manager's five-minute give-up clock counting — the search is what re-links them. Answering
+    /// ``ProximityRunState/stop`` there turned any unrelated edge (a sheet over Home, a Control Center
+    /// peek) into `stopJoin()`, which also cancels that clock, and nothing on Home re-opened it: the
+    /// hangout button stayed up over two phones that could no longer find each other. ``hold`` keeps
+    /// the radios as they are, bounded by the clock; only no mesh at all stands the search down.
     private static func offFriendsDiscoveryState(_ input: Input) -> ProximityRunState {
         if input.searchOwedAfterBackgroundHold, input.session != .absent { return .foregroundOnly }
-        return heldForACommittedPeer(input.session)
+        switch input.session {
+        case .peerCommitted, .meshHeld: return .hold
+        case .absent: return .stop
+        }
     }
 
     /// ``ProximityRunState/hold`` for a committed peer — standing the radios down would drop the

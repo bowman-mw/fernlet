@@ -2323,6 +2323,14 @@ final class FernletStore {
     /// search on any tab. Memory-only: a relaunch holds no links, so there is nothing to remember.
     @ObservationIgnored var meshSearchHeldInBackground = false
 
+    /// Whether the Friends search found nobody for five minutes and gave up, with no "Look again" and no
+    /// tab change since (state map `discovery-radio#0`). Friends nearby reads it to say "Stopped
+    /// looking" instead of "Looking for nearby friends…" over dark radios, and the policy reads it as
+    /// ``ProximityRunPolicy/Input/nearbySearchGaveUp``. Set by the tab's timeout and by the funnel when a
+    /// wanted search went down under it; cleared by ``lookForNearbyFriendsAgain()``, a fresh search and
+    /// any other tab. Observed (the page repaints on it) and memory-only: nothing persisted.
+    var nearbySearchGaveUp = false
+
     /// The three scene-side facts of the last edge, retained so the view's and the store's own edges
     /// can re-run the policy without a scene (P7 item 3).
     @ObservationIgnored private var proximityEdgeFacts: ProximityEdgeFacts?
@@ -2427,6 +2435,13 @@ final class FernletStore {
     ///
     /// - Parameter now: The instant the gate's re-entry pass is judged against.
     /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
+    /// Friends nearby's "Look again": another five-minute search after one gave up — a real edge back
+    /// into the search, since the given-up fact lowered the Friends row (state map `discovery-radio#0`).
+    func lookForNearbyFriendsAgain() {
+        nearbySearchGaveUp = false
+        reapplyProximityRunPolicy()
+    }
+
     @discardableResult
     func reapplyProximityRunPolicy(now: Date = Date()) -> ProximityRunPolicy.Verdict {
         let facts = proximityEdgeFacts ?? .beforeFirstEdge(duressSessionActive: duressSessionActive)
@@ -2461,6 +2476,7 @@ final class FernletStore {
     /// radios are driven by (and kept) is decided over a second one taken after its pass; the two
     /// verdicts' gates are equal, because the gate reads none of what the pass can move.
     private func runProximityPolicy(_ facts: ProximityEdgeFacts, now: Date) -> ProximityRunPolicy.Verdict {
+        settleNearbySearchGaveUp()
         func sampledInput() -> ProximityRunPolicy.Input {
             ProximityRunPolicy.Input(
                 scenePhase: facts.scenePhase,
@@ -2483,7 +2499,8 @@ final class FernletStore {
                 tapHangoutPending: tapToConnect.isHangoutPending,
                 // Ended sessions are owed nothing: a search that gave up, or a session past its
                 // ceiling, must not be revived by a foreground return.
-                searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive
+                searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive,
+                nearbySearchGaveUp: nearbySearchGaveUp
             )
         }
         let gate = ProximityRunPolicy.verdict(for: sampledInput()).routedAccessGate
@@ -2511,6 +2528,21 @@ final class FernletStore {
         // that just tore the session down finds it dead here and stands the timer down at once.
         syncSessionPoller()
         return verdict
+    }
+
+    /// Keeps ``nearbySearchGaveUp`` true to the radios before the policy reads it (state map
+    /// `discovery-radio#0`). Any tab but Friends clears it — the next Friends visit is a fresh search, as
+    /// it always was. On Friends, a search the last verdict wanted up that is down now with no hangout
+    /// held went down under the policy (the manager's own give-up clock, or the tab's timeout), so it is
+    /// recorded as given up rather than left behind a "Looking…" line.
+    private func settleNearbySearchGaveUp() {
+        guard selectedTab == .social else {
+            nearbySearchGaveUp = false
+            return
+        }
+        guard !nearbySearchGaveUp, proximityRunVerdict?.discovery == .foregroundOnly,
+              !meshNetworkManager.isSearching, !meshNetworkManager.isInSession else { return }
+        nearbySearchGaveUp = true
     }
 
     /// Toggle sharing a fuzzy wellbeing vibe + avatar with kept friends in person (Phase 4). Turning it
@@ -2669,6 +2701,11 @@ final class FernletStore {
         proximityTrustVault.isBlockedFingerprint(fingerprint)
     }
 
+    /// "They stay until someone else in the hangout agrees" after a block or report of a member of a
+    /// hangout of three or more (state-map finding friend-record#1), until Leave or Stay answers it.
+    /// Observable and memory-only: it names a mesh that no launch restores.
+    var hangoutBlockNotice: HangoutBlockNotice?
+
     func blockProximityPeer(signingPublicKey: Data) {
         proximityTrustVault.block(signingPublicKey: signingPublicKey)
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
@@ -2677,6 +2714,7 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
@@ -2700,6 +2738,7 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report

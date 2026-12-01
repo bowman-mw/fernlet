@@ -167,17 +167,56 @@ import ProximityKit
                 "no `stopJoin()` over a committed link; Home turns the recipe listener on")
     }
 
-    /// Leaving the Friends tab with a mesh that outlived its links stands the search down — nothing
-    /// committed is dropped — and the mesh itself is never torn down by a tab.
-    @Test func aTabExitStandsABlippedSearchDown() {
+    /// Leaving the Friends tab with a mesh that outlived its links keeps its search up and its timeout
+    /// counting (state map `discovery-radio#1`): the search is what re-links the two phones, and the
+    /// timeout is what bounds it. The mesh itself is never torn down by a tab.
+    @Test func aTabExitKeepsABlippedSearchAndItsTimeout() {
         let moved = Self.actions(
             from: Self.verdict(session: .meshHeld),
             to: Self.verdict(tab: .home, session: .meshHeld),
             Self.facts(searching: true, inSession: true)
         )
-        #expect(moved == [.cancelDiscoveryTimeout, .stopJoin, .recipeShare(.foregroundOnly)],
-                "the radios stand down, the held mesh stays, recipe comes on for Home")
+        #expect(moved == [.recipeShare(.foregroundOnly)],
+                "no stand-down and no cancelled timeout over a held mesh; recipe comes on for Home")
         #expect(!moved.contains(.leaveSession), "a tab never tears a mesh down")
+    }
+
+    /// State map `discovery-radio#1`: the edge that stranded a World hangout. On Home a linked friend
+    /// steps out of range (the mesh is held, its search still up) and an unrelated edge re-runs the
+    /// policy — a sheet over Home, a Control Center peek. Before the fix that edge was `stopJoin()`.
+    @Test func anUnrelatedEdgeOverABlipOnHomeKeepsTheSearch() {
+        let linked = Self.verdict(tab: .home, session: .peerCommitted)
+        let blipped = Self.verdict(tab: .home, session: .meshHeld)
+        let moved = Self.actions(from: linked, to: blipped, Self.facts(searching: true, inSession: true))
+        #expect(!moved.contains(.stopJoin) && !moved.contains(.cancelDiscoveryTimeout),
+                "the search that re-links them stays up, bounded by its clock")
+    }
+
+    /// State map `discovery-radio#1`, the background twin: a live held mesh whose search the background
+    /// row stands down is owed it back on the next foreground edge, on any tab.
+    @Test func aBackgroundStandDownOfALiveHeldMeshOwesTheSearch() throws {
+        let seams = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ProximityRunSeams.swift"))
+        #expect(seams.contains("if meshNetworkManager.isInSession, meshNetworkManager.isSessionLive { meshSearchHeldInBackground = true }"),
+                "the executor's stopJoin arm records the debt for a live held mesh")
+    }
+
+    /// State map `discovery-radio#0`: the Friends search that gave up is a stop, and "Look again" is a
+    /// real edge back into a fresh, timed search.
+    @Test func lookAgainAfterAGiveUpStartsAFreshTimedSearch() {
+        func friends(gaveUp: Bool) -> ProximityRunPolicy.Input {
+            ProximityRunPolicy.Input(
+                scenePhase: .active, selectedTab: .social, duressSessionActive: false, protectedDataAvailable: true,
+                belowMinimumAge: false, deleteAllInProgress: false, continuation: .notRequested, session: .absent,
+                allowNearbyPresence: true, allowNearbyRecipeShares: true, sessionPhotoReviewBlocksDiscovery: false,
+                nearbySearchGaveUp: gaveUp
+            )
+        }
+        let gaveUp = ProximityRunPolicy.verdict(for: friends(gaveUp: true))
+        let again = ProximityRunPolicy.verdict(for: friends(gaveUp: false))
+        #expect(gaveUp.discovery == .stop, "the given-up search stays down on the Friends tab")
+        let moved = Self.actions(from: gaveUp, to: again, Self.facts(searching: false))
+        #expect(moved.contains(.startJoin) && moved.contains(.armDiscoveryTimeout),
+                "Look again searches for another five minutes")
     }
 
     /// Entering the Friends tab over a live session arms nothing: the radios are already up, and
@@ -391,8 +430,8 @@ import ProximityKit
     /// lowers it on a fresh search or a teardown — the three writes, and the funnel's one read.
     @Test func theExecutorRecordsTheHoldAndTheFunnelFeedsIt() throws {
         let seams = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ProximityRunSeams.swift"))
-        #expect(seams.components(separatedBy: "meshSearchHeldInBackground = true").count - 1 == 1,
-                "raised once, beside `holdCommittedLinks()`")
+        #expect(seams.components(separatedBy: "meshSearchHeldInBackground = true").count - 1 == 2,
+                "raised beside `holdCommittedLinks()`, and beside a `stopJoin()` of a live held mesh (discovery-radio#1)")
         #expect(seams.components(separatedBy: "meshSearchHeldInBackground = false").count - 1 == 2,
                 "lowered by a fresh search and by the session's teardown, and by nothing else")
         let store = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore.swift"))
@@ -584,7 +623,10 @@ import ProximityKit
         #expect(viewEdges == 8, "the view hands the funnel seven edges through one helper — tab, the lock transition (the view's duress feed since P9-3-A retired the lock fact), opt-in, age, session liveness, the session-photo review's discovery block (U3), launch — plus that helper's declaration")
         let store = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore.swift"))
         let storeEdges = store.components(separatedBy: "reapplyProximityRunPolicy(").count - 1
-        #expect(storeEdges == 7, "the store's own edges — three opt-in setters (presence, recipe shares, Connect by tapping phones), P8 item 6's continuation feed, the wipe's raise and lower — plus the declaration")
+        #expect(storeEdges == 8, "the store's own edges — three opt-in setters (presence, recipe shares, Connect by tapping phones), P8 item 6's continuation feed, the wipe's raise and lower, Friends nearby's Look again (discovery-radio#0) — plus the declaration")
+        let block = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+HangoutBlock.swift"))
+        #expect(block.components(separatedBy: "reapplyProximityRunPolicy(").count - 1 == 1,
+                "a block or report re-runs the policy once, so the mesh doors close at once (friend-record#1)")
         let tap = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+TapToConnect.swift"))
         let tapEdges = tap.components(separatedBy: "reapplyProximityRunPolicy(").count - 1
         #expect(tapEdges == 2, "the tap's two edges: Home coming to the front or leaving it, and a match, a hand-off ending or Low Power Mode changing (the controller reports all three)")
