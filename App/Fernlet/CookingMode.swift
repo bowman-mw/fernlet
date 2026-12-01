@@ -116,14 +116,10 @@ struct StepTimerControl: View {
                     .accessibilityIdentifier("recipeEditor.step.addTimer")
                 Spacer(minLength: 0)
             } else {
-                Text("\(minutes) min timer")
-                    .font(FernletFramedFont.rowDetail)
-                    .foregroundStyle(WorldPalette.bark)
-                    .accessibilityHidden(true)
-                Spacer(minLength: 4)
                 FernletStepper("\(minutes) min timer",
                                value: Binding(get: { minutes }, set: { durationSeconds = max($0, 1) * 60 }),
                                in: 1...240, step: 1)
+                    .titled(Text("\(minutes) min timer").font(FernletFramedFont.rowDetail).foregroundStyle(WorldPalette.bark))
                 Button { durationSeconds = nil } label: {
                     FernletIcon(.close, scale: 2)
                         .frame(width: 44, height: 44)
@@ -391,19 +387,13 @@ struct CookingModeView: View {
     private var cookForCard: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    Text("Cook for")
-                        .font(FernletFramedFont.rowTitleBold)
-                        .foregroundStyle(WorldPalette.bark)
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 8)
-                    // Grammar agreement, never an English "s" picked by count.
-                    FernletStepper("Cook for",
-                                   value: Binding(get: { cookYield }, set: { cookYield = RecipeScaling.clampedYield($0) }),
-                                   in: RecipeScaling.yieldRange, step: 1,
-                                   display: Text("^[\(cookYield) serving](inflect: true)"))
-                        .accessibilityIdentifier("cookingMode.cookForYield")
-                }
+                // Grammar agreement, never an English "s" picked by count.
+                FernletStepper("Cook for",
+                               value: Binding(get: { cookYield }, set: { cookYield = RecipeScaling.clampedYield($0) }),
+                               in: RecipeScaling.yieldRange, step: 1,
+                               display: Text("^[\(cookYield) serving](inflect: true)"))
+                    .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+                    .accessibilityIdentifier("cookingMode.cookForYield")
                 if cookYield != recipe.servings {
                     Text("Scaled from ^[\(recipe.servings) serving](inflect: true) — amounts below adjust to match. Logging still records one serving.")
                         .font(FernletFramedFont.note)

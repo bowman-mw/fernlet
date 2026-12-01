@@ -15,7 +15,7 @@ struct WorldBoardingHopPlay: Equatable, Identifiable {
 }
 
 /// Home's boarding hop (owner 2026-11-18, page UABPFeySzGuLEisj7bMKn3): the scene playing, if any, and the
-/// in-flight scene's last place on screen, held by Home for as long as it lives. ``consider(sky:canPlay:isDecoy:companion:)``
+/// in-flight scene's last place on screen, held by Home for as long as it lives. ``consider(sky:canPlay:isDecoy:companion:defaults:)``
 /// asks ``WorldBoardingHopGate`` each time what Home shows, or whether it is in front, changes; the Home it should
 /// show is remembered on this iPhone (``WorldMapPreferences``) the moment a scene starts. Main actor.
 @MainActor

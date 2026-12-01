@@ -69,7 +69,7 @@ public nonisolated struct TierTwoTravel: Equatable, Sendable {
 /// The app publishes into it when the Move page remembers travel days and when the map loads at
 /// launch or on return to the foreground; the Tier-2 refresher reads it after each save. A reference
 /// type on purpose (one holder shared by the publisher and the refresher), `Sendable` because every
-/// access goes through ``lock``.
+/// access goes through `lock`.
 public final class TierTwoTravelHolder: @unchecked Sendable {
     /// Guards ``stored``.
     private let lock = NSLock()

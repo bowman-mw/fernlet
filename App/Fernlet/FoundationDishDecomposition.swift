@@ -239,7 +239,7 @@ enum MealDecompositionResolver {
     private static let plainToastQueries: Set<String> = ["toast", "toasts", "toasted bread", "bread toasted"]
 
     /// The catalog query for one model component: its preparation before its ingredient, with plain
-    /// toast read as toasted white bread (``plainToastQueries``).
+    /// toast read as toasted white bread (`plainToastQueries`).
     static func componentQuery(ingredient: String, preparation: String) -> String {
         let hasPreparation = !preparation.isEmpty && preparation.caseInsensitiveCompare("none") != .orderedSame
         let query = hasPreparation ? "\(preparation) \(ingredient)" : ingredient

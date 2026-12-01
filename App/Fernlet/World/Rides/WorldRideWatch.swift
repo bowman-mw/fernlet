@@ -22,7 +22,7 @@ import WorldMapStore
 ///   automotive, and a ride and then a drive were traced underground with no reading to show for them):** a start
 ///   by Motion, a drive's or a ride's, also needs a good reading surely faster than walking pace, taken since that
 ///   activity began and no more than ``proofTime`` before the samples' end
-///   (``readingShowsSpeed(since:knownThrough:)``). With none, nothing starts, and a ride underground is left to the
+///   (`readingShowsSpeed(since:knownThrough:)`). With none, nothing starts, and a ride underground is left to the
 ///   subway hop (`WorldSubwayHopWatch`). The cost: a drive that begins in a tunnel or a garage starts when the car
 ///   reaches open sky. A car connected still starts the drive without one, and bike rides read back from Motion's
 ///   history while the app was closed (``rides(in:until:)``) are found as before, since no reading was taken then.
@@ -312,7 +312,7 @@ nonisolated struct WorldRideWatch: Equatable, Sendable {
     }
 
     /// Whether a sample of `kind` ends a drive on foot at once: Motion's walking or running, unless a car is connected
-    /// (``take(_:)``).
+    /// (`take(_:)`).
     static func endsOnFoot(_ kind: WorldMotionKind, carLinked: Bool) -> Bool {
         (kind == .walking || kind == .running) && !carLinked
     }

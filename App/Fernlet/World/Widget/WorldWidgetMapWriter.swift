@@ -45,7 +45,7 @@ enum WorldWidgetMapSchedule {
 ///
 /// **Only when the person added the map widget** (WidgetKit's list of the installed widgets): with none,
 /// nothing is drawn and a picture left from before is deleted. **Only while the World Home's map is on
-/// screen, following the person**, with a precise reading, not during a walk (``refresh(store:now:)``'s
+/// screen, following the person**, with a precise reading, not during a walk (``refresh(store:worn:now:)``'s
 /// caller, ``WorldWidgetMapRefresh``), so Apple's map is asked for no area the live map isn't already
 /// showing. **Never in a decoy**, never while Delete everything runs, and a picture rendered across a wipe,
 /// "Delete map history" or a decoy's start is thrown away (`WorldFogKeeper.widgetMapGeneration`).

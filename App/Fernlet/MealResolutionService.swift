@@ -526,7 +526,7 @@ final class MealResolutionService {
     /// but since research §26 fix 1.10 that claim passes through
     /// ``retrievalGatedConfidence(_:for:candidates:)``, which caps it at `.low` when the pick is a row
     /// a CORRECTION promoted into the pool rather than one retrieval found. The deterministic caller
-    /// passes ``bindConfidence(for:candidates:)``.
+    /// passes ``bindConfidence(for:candidates:leader:)``.
     private func builtResolution(
         from plan: FoodSelectionPlan,
         candidates: [FoodSelectionCandidate],
@@ -608,7 +608,7 @@ final class MealResolutionService {
     /// correction PROMOTED — placed at rank 1 by id, deliberately bypassing the FTS gate and the
     /// scorer's floors. The deterministic tier re-derives every bind from an alias-free index
     /// (`FoundationFoodSelectionModel.deterministicIngredients`) and re-scores it in
-    /// ``bindConfidence(for:candidates:)``, so a promoted row that matches nothing typed can never
+    /// ``bindConfidence(for:candidates:leader:)``, so a promoted row that matches nothing typed can never
     /// bind, let alone bind confidently. The model tier had no such re-derivation: it saw the promoted
     /// row as candidate #1 of its prompt and `.high` was stamped unconditionally, so a stale or
     /// mistaken correction could auto-commit a meal with no review sheet — precisely the class of

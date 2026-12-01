@@ -190,7 +190,7 @@ public nonisolated enum FoodBrandLexicon {
 ///    floors already admitted and changes no score, so every confidence gate keeps its meaning. One
 ///    exception to "already admitted": a hand-picked default whose name never says the typed word
 ///    ("soda" names a cola row) is fetched by id and scored for the word its name does use
-///    (``FoodPlainness/reachedByID(for:)``), so its score stays a real one, under the confident floor;
+///    (``FoodPlainness/reachedByID(for:recipeOrder:)``), so its score stays a real one, under the confident floor;
 /// 3. the relevance score (exact/prefix/substring name hits, per-token coverage, length penalty,
 ///    preparation and form-specificity biases), then the name as a final tie-break;
 /// 4. **the search floor** — a row whose NAME does not carry every search token is dropped rather
@@ -1423,7 +1423,7 @@ public nonisolated enum FoodItemSearch {
     /// A consonant-"y" singular adds its "-ies" plural (`iesPlural(of:)`: "strawberry" →
     /// "strawberries"), the one regular plural its own `form*` prefix does not reach.
     ///
-    /// A word some labels spell another way adds that spelling (``labelSpellings``: "yogurt" →
+    /// A word some labels spell another way adds that spelling (`labelSpellings`: "yogurt" →
     /// "yoghurt"), so the word reaches rows of either spelling.
     ///
     /// In an active ``LanguagePack``'s language its plural rules add their singulars too (Spanish

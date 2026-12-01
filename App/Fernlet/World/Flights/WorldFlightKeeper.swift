@@ -192,7 +192,7 @@ final class WorldFlightKeeper {
 
     /// The passport's record of a flight Fernlet saw land at the airport `token` without knowing where it took off
     /// (the phone off or silent at the departure airport): the first of `planned` (the calendar's upcoming flights)
-    /// going to that airport that had left by the landing and lands within ``PassportFlight/sameFlightWindow`` of it
+    /// going to that airport that had left by the landing and lands within `PassportFlight/sameFlightWindow` of it
     /// (or, its arrival unknown, left at most ``plannedLandingReach`` before it) lends its departure airport and time.
     /// The landing is the trip's confirmation (owner 2026-11-19). Nil with none, or when the airport has no IATA code.
     func flight(plannedIn planned: [PassportFlight], to token: String, arrived: Date) -> PassportFlight? {

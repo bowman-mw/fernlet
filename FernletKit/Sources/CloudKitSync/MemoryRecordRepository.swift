@@ -18,7 +18,7 @@ import FernletPersistence
 
 /// Upsert-only per-row Core Data + iCloud store for Core memories (`MemoryNote`), with soft delete.
 ///
-/// The ``MemoryRepositoring`` conformer under Core Data storage, owned by
+/// The `MemoryRepositoring` conformer under Core Data storage, owned by
 /// ``CoreDataFernletRepository``. Each memory is one `MemoryRecord` row (a JSON `payloadData` blob via
 /// `RowPayloadCoders`, keyed by the memory's UUID, stamped `updatedAt`). ``load()`` hides every
 /// tombstoned id and heals (hard-deletes) a live row another phone's stale write brought back;

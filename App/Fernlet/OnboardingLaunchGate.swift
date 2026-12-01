@@ -23,7 +23,7 @@ import Foundation
 /// is written at every finish and healed from the other two, and any one of the three saying
 /// "finished" shows the app. Onboarding is shown only when all three agree it never finished.
 ///
-/// **A decision, once made from a real read, holds** (``settle(current:next:)``): an iCloud pull
+/// **A decision, once made from a real read, holds** (``settle(current:next:evidence:)``): an iCloud pull
 /// that lands while a genuinely new person is mid-onboarding must not yank them into the app, and a
 /// person in the app must never be dropped into onboarding by a later read.
 nonisolated struct OnboardingLaunchGate {

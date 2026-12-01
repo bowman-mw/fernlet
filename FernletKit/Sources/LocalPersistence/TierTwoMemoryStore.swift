@@ -34,7 +34,7 @@ import FernletPersistence
 /// it — and superseded verdicts stay behind as inactive history. A from-scratch recompute of the
 /// 14-day window reproduces neither, so the previous records are an input the engine genuinely needs.
 ///
-/// Failure policy — derived data, so best-effort, never silent: ``refresh(from:goals:)`` audits a
+/// Failure policy — derived data, so best-effort, never silent: ``refresh(from:goals:travel:learning:)`` audits a
 /// failed write and the NEXT save retries it (the engine re-derives from whatever is on disk); it
 /// never fails the caller's save. A file that exists but cannot be READ (protected data unavailable)
 /// is never overwritten from an empty base; one that reads but will not DECODE is corrupt derived
@@ -118,7 +118,7 @@ public struct TierTwoMemoryStore: Sendable {
         }
     }
 
-    /// The window ``refresh(from:goals:)`` reads on THIS device: `rows`, a repository's window of days
+    /// The window ``refresh(from:goals:travel:learning:)`` reads on THIS device: `rows`, a repository's window of days
     /// that have passed through the HealthKit storage strip, with this device's HealthKit residue put
     /// back, so the engine sees each day as it read before the strip existed (tracker §2.6, 2026-10-18:
     /// since the strip landed on 2026-09-23, Tier-2 had been counting days without their Apple Health

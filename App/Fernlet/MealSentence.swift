@@ -10,7 +10,7 @@ import FernletDomainModel
 /// `MealResolutionService`. A dish whose name carries a joiner ("mac and cheese") still reads as a
 /// sentence here; Save's whole-description probe binds it as one catalog row before anything splits it.
 ///
-/// The split is ``MealItemSplitter``'s, the one the resolver uses, so a Spanish "y" or "con" counts
+/// The split is `MealItemSplitter`'s, the one the resolver uses, so a Spanish "y" or "con" counts
 /// while Spanish is active and "burger with 2 patties" stays one food.
 ///
 /// A comma inside a catalog row's own name ("Chicken breast, roasted", "Milk, whole") does not make

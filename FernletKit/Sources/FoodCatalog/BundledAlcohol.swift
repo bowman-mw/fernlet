@@ -8,15 +8,15 @@ import FernletDomainModel
 /// Calories used to count protein, carbohydrate and fat alone, so alcohol (about 7 kcal per gram, and
 /// in none of the three) counted as nothing: table wine showed 12 kcal per 100 g where USDA publishes
 /// 83, and a typed "vodka" landed on a row that showed 0. The owner's decision of 2026-11-30 is that
-/// alcohol grams ride beside the three (``Macros/alcohol``) and count at
-/// ``Macros/kcalPerGramAlcohol``. No committed catalog file keeps an alcohol figure, and the base file
+/// alcohol grams ride beside the three (`Macros/alcohol`) and count at
+/// `Macros/kcalPerGramAlcohol`. No committed catalog file keeps an alcohol figure, and the base file
 /// is never regenerated for a data fix, so the figures ship beside the files and are applied as each
 /// row is read:
 ///
 /// - **The table** (`alcoholGrams`, 154 rows): catalog id to whole grams of alcohol in the row's
 ///   stored 100 g, for every generic row of the base and of the two layers whose source states at
-///   least half a gram (USDA nutrient 1018, Health Canada nutrient 221). ``applied(to:)`` is the
-///   per-row step ``BundledRowCorrection/corrected(_:)`` ends with: one dictionary read, and only a
+///   least half a gram (USDA nutrient 1018, Health Canada nutrient 221). `applied(to:)` is the
+///   per-row step `BundledRowCorrection/corrected(_:)` ends with: one dictionary read, and only a
 ///   row with an entry is changed.
 /// - **The restored rows** (`restored`, 19): the drinks whose protein, carbohydrate and fat are all
 ///   zero while their energy is not. The catalog builds dropped them because a 0/0/0 row would have
@@ -73,8 +73,8 @@ public nonisolated enum BundledAlcohol {
         contents(bundle: bundle).restored.filter { $0.dataType != .supplementalReference }
     }
 
-    /// The restored rows of the layer whose rows come from `source` (``FoodItemSource/usda`` for the
-    /// FNDDS layer, ``FoodItemSource/canadianNutrientFile`` for Health Canada's).
+    /// The restored rows of the layer whose rows come from `source` (`FoodItemSource/usda` for the
+    /// FNDDS layer, `FoodItemSource/canadianNutrientFile` for Health Canada's).
     public static func restoredLayerItems(source: FoodItemSource, bundle: Bundle? = nil) -> [FoodItem] {
         contents(bundle: bundle).restored.filter { $0.dataType == .supplementalReference && $0.source == source }
     }

@@ -19,14 +19,14 @@ import Foundation
 ///   sheet and names it.
 ///
 /// **The same name** means the same words in any order, with joiners, articles and "of" set aside
-/// (``ignoredWords`` and the active language packs' joiners) and a regular plural or singular
+/// (`ignoredWords` and the active language packs' joiners) and a regular plural or singular
 /// counting as the word (`FoodItemSearch.matchVariants(for:)`): "chicken waffles", "waffles with
 /// chicken" and "chicken and waffle" all name "Chicken and waffles"; "spicy chicken and waffles"
 /// does not.
 ///
 /// **A measured amount is not a serving.** "1 cup chili" and "200 g chili" read no recipe, because
 /// a recipe is logged by the serving; they go on to the catalog as before. "2 servings of chili" and
-/// "a bowl of chili" read the recipe (``servingWords``).
+/// "a bowl of chili" read the recipe (`servingWords`).
 public nonisolated enum SavedRecipeMatch {
     /// One saved recipe read out of a typed text.
     public struct Pick: Equatable {
@@ -78,7 +78,7 @@ public nonisolated enum SavedRecipeMatch {
 
     /// The saved recipes `description` names: all of it first, then each run of split items, longest
     /// first. Nil when it names none.
-    /// R2: bounded by ``maximumItems`` squared × the recipe book.
+    /// R2: bounded by `maximumItems` squared × the recipe book.
     public static func reading(of description: String, in recipes: [RecipeDefinition]) -> Reading? {
         let book = Book(recipes)
         guard !book.entries.isEmpty else { return nil }

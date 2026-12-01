@@ -2,7 +2,7 @@ import Foundation
 import WorldMapStore
 
 /// The worn footpaths' working memory (Docs/World-Frequent-Paths-Exploration-2026-11-15.md §8, option A): each cell's
-/// tally from the saved walk, run and ride lines (``WornFootpaths``' rules, replayed oldest first), and, for each cell
+/// tally from the saved walk, run and ride lines (`WornFootpaths`' rules, replayed oldest first), and, for each cell
 /// walked often enough to show, the stretch of the newest line through it, which the map draws. Held in memory only and
 /// derived again from the sealed route files after a relaunch, so every delete of a line or of the map history removes
 /// it too.
@@ -43,7 +43,7 @@ nonisolated struct WornFootpathIndex: Sendable {
         days.isEmpty || day >= latestDay
     }
 
-    /// Folds in workout `id`'s `line`, walked on `day` (a line already folded, or past ``WornFootpaths/maxRoutes``,
+    /// Folds in workout `id`'s `line`, walked on `day` (a line already folded, or past `WornFootpaths/maxRoutes`,
     /// does nothing). An empty line is recorded with nothing drawn (a file that could not be opened).
     mutating func add(_ id: UUID, day: UInt16, line: [GeoPoint]) {
         guard days[id] == nil, days.count < WornFootpaths.maxRoutes else { return }

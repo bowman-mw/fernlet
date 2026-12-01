@@ -12,7 +12,7 @@ import FernletScoring
 /// `SavedRecipeRepository` — this protocol inversion is what keeps StoreCore free of any CloudKitSync
 /// dependency) and `FernletStore`, which owns the instance, routes web imports, mesh recipe shares, and
 /// manual saves through ``add(_:)``, and calls ``reloadFromStore()`` on remote CloudKit changes. Beyond
-/// storage, the type also hosts one pure recipe convenience, ``makeMeal(from:mealType:)`` (recipe →
+/// storage, the type also hosts one pure recipe convenience, ``makeMeal(from:mealType:servings:)`` (recipe →
 /// loggable meal). The share-sheet text it used to render moved to the app's `RecipeShareText` on
 /// 2026-09-30, which renders both recipe halves in the sender's language.
 ///

@@ -15,19 +15,19 @@ import Foundation
 /// have a third reader. One rewrite, applied once before any of them, gives all three the same digits.
 ///
 /// What it rewrites, in order:
-/// - **Glued units:** "200g", "12oz", "250ml" gain their space (``gluedUnits``).
+/// - **Glued units:** "200g", "12oz", "250ml" gain their space (`gluedUnits`).
 /// - **Fractions:** "1 1/2", "1/2", "½", "1½" become decimals.
 /// - **Half:** "half a banana", "half an apple", "a half cup", "half cup" become 0.5.
 /// - **Count words:** "two eggs", "a dozen eggs", "a couple of eggs" become digits — only where a meal
 ///   item starts (the start of the text, or after "and", "with", "plus", a comma or "&"), and never
-///   before a word that makes the number part of a food's name (``nameWordsAfterACount``: "three
+///   before a word that makes the number part of a food's name (`nameWordsAfterACount`: "three
 ///   bean salad", "five spice", "seven up").
-/// - **Short forms** (``shortForms``): "oj", "pb", "pb and j", "mac and cheese".
+/// - **Short forms** (`shortForms`): "oj", "pb", "pb and j", "mac and cheese".
 ///
 /// Every word list is a FROZEN ENGLISH MATCHING INPUT (localization wall): typed English, never
 /// displayed. `LocalizationBoundaryTests.frozenMealAmountWords` pins them.
 ///
-/// Bounded (Power-of-10 R2): a text over ``maxCharacters`` is returned as typed, and each rule is one
+/// Bounded (Power-of-10 R2): a text over `maxCharacters` is returned as typed, and each rule is one
 /// regular-expression pass or one pass over its words.
 public nonisolated enum MealAmountText {
     /// The longest text the rewrite reads; a longer one is returned unchanged.
@@ -91,7 +91,7 @@ public nonisolated enum MealAmountText {
     /// A number is dropped, with the unit word right after it and an "of" after that. The resolver
     /// scores a bind against this text: the scorer drops a count from its search words and still
     /// measures the phrase WITH it, so "2 eggs" scored the egg row 58 where "eggs" scores it 807, and
-    /// a perfectly bound item looked unsure. A leading article goes the same way (``leadingArticles``):
+    /// a perfectly bound item looked unsure. A leading article goes the same way (`leadingArticles`):
     /// "a big mac" scored McDonald's Big Mac 119 where "big mac" scores it 369. `item` unchanged when
     /// nothing but an amount would be left.
     /// R2: one pass over the item's words.

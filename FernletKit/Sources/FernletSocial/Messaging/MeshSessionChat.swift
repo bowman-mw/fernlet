@@ -312,7 +312,7 @@ public final class MeshSessionChat {
     /// the person's own action hides the author's rows at once rather than at the next message.
     ///
     /// Folded here so the gate value cannot disagree with the seam it came from: the host's block
-    /// list ∪ the local peer ban (``isSenderSilenced(_:)``). The ban half arrives through
+    /// list ∪ the local peer ban (`isSenderSilenced(_:)`). The ban half arrives through
     /// ``peerBannedProvider`` because `ModerationBanStore` is not reachable from `ProximityHost`; the
     /// photo arm still consults the block half only.
     public func refreshVisibleTranscript() {

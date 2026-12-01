@@ -173,17 +173,11 @@ struct ShoppingListBuilderView: View {
 
             if isSelected, RecipeScaling.isScalable(recipe) {
                 let current = yieldByID[recipe.id] ?? recipe.servings
-                HStack(spacing: 10) {
-                    Text("Cook for \(current)")
-                        .font(FernletFramedFont.rowDetailBold)
-                        .foregroundStyle(WorldPalette.bark)
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 8)
-                    FernletStepper("Cook for \(current)", value: Binding(
-                        get: { yieldByID[recipe.id] ?? recipe.servings },
-                        set: { yieldByID[recipe.id] = RecipeScaling.clampedYield($0) }
-                    ), in: RecipeScaling.yieldRange, step: 1)
-                }
+                FernletStepper("Cook for \(current)", value: Binding(
+                    get: { yieldByID[recipe.id] ?? recipe.servings },
+                    set: { yieldByID[recipe.id] = RecipeScaling.clampedYield($0) }
+                ), in: RecipeScaling.yieldRange, step: 1)
+                .titled(Text("Cook for \(current)").font(FernletFramedFont.rowDetailBold).foregroundStyle(WorldPalette.bark))
                 .padding(.leading, 38)
                 .padding(.bottom, 6)
             }

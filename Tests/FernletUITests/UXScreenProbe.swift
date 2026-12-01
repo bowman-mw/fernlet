@@ -1056,6 +1056,20 @@ struct UXScreenProbe {
                 shows the caption cut.
                 """
         ),
+        AuditExemption(
+            auditType: .contrast, descriptionContains: "Contrast", elementLabel: "Start cooking",
+            reason: """
+                THE WOODEN START COOKING: THE SWEEP MEASURES THE BUTTON'S INK FRAME, NOT ITS WORDS. \
+                Measured 2026-11-30 from the `Food · Recipe detail` screenshot (iPhone 17, large, \
+                light), pixel by pixel over the button's frame: the background is the Oak wood \
+                #C98E54; the words are bark #3A2414 at 5.19:1 (3,833 pixels); the 2-pt frame and the \
+                bowl sprite's outline are ink #4A2E1C at 4.40:1 (16,267 pixels), four times the \
+                words' pixels, so the sweep's 90th-percentile ink lands on the frame and reports \
+                4.40:1. A frame is non-text and needs 3:1. The words take the wood's own label ink \
+                (`WorldPalette.onWood`), so on Walnut they are cream rather than bark. Delete this \
+                entry if the button loses its frame or its words go lighter than bark.
+                """
+        ),
     ]
 
     /// The shared reason for every ``mossTextExemptions`` entry.

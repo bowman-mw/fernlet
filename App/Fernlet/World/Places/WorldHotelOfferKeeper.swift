@@ -6,17 +6,17 @@ import WorldMapStore
 /// (`hotelOffers`), which tells it when a drive starts and ends and hands it every reading; in memory only, nothing
 /// on disk.
 ///
-/// - **When a drive ends** (``driveEnded(at:)``) and the store's gate allows it (``mayLook``: no decoy, precise
+/// - **When a drive ends** (``driveEnded(at:now:)``) and the store's gate allows it (``mayLook``: no decoy, precise
 ///   location, and not at a home or the current hotel), one lookup asks the finder for the kinds whose switch is on
 ///   (``categories``: hotels and gyms with "Remember places I stop at", restaurants with "Remember places I eat out";
-///   owner's picks N1-B and N5-B, 2026-11-27) within ``HomeBook/sameHotelRadius`` of where the drive ended. Only that
+///   owner's picks N1-B and N5-B, 2026-11-27) within `HomeBook/sameHotelRadius` of where the drive ended. Only that
 ///   point and the kinds go out, in the one request.
 /// - **The offer** (``offer``) is the nearest hotel it returned within that radius: its name and point, held here
 ///   only, never written. A hotel stayed at before gets it too; checking in there is a welcome back.
 /// - **The arrival offer** (``arrival``) is the nearest restaurant or gym it returned (``WorldArrivalOffer``), or the
 ///   one the foreground stop lookup handed in (``arrive(_:)``): held here only, never written. A hotel outranks it on
 ///   the blue button.
-/// - **They go** once the person leaves (a reading more than ``HomeBook/atRadius`` from both the place and where
+/// - **They go** once the person leaves (a reading more than `HomeBook/atRadius` from both the place and where
 ///   the drive ended), when a new drive starts, once they check in (``clear()``), or once the arrival offer is
 ///   used (``clearArrival()``).
 @MainActor
@@ -85,7 +85,7 @@ final class WorldHotelOfferKeeper {
             .min { $0.point.distance(to: point) < $1.point.distance(to: point) }
     }
 
-    /// A reading at `point`: more than ``HomeBook/atRadius`` from both the hotel and the drive's end, the person
+    /// A reading at `point`: more than `HomeBook/atRadius` from both the hotel and the drive's end, the person
     /// has left, and the offer goes.
     func noteReading(_ point: GeoPoint) {
         if let arrival, arrival.isLeft(at: point) { clearArrival() }

@@ -47,7 +47,7 @@ enum RecipeLimits {
 /// share the sender's catalog ids, so the payload is self-contained. Steps and a multipart recipe's
 /// parts ride optional keys (version stays 1; old peers ignore them and read the flattened recipe —
 /// see `RecipeComponentWire.swift`). The proximity recipe-share flow sends
-/// ``proximityPayload(for:foodItems:)`` over the mesh.
+/// ``proximityPayload(for:foodItems:recipes:)`` over the mesh.
 ///
 /// **The paste format is read, no longer written (2026-09-30).** Until then the share sheet's text
 /// was a readable header followed by a ``legacyPayloadMarker`` line and the payload's single-line
@@ -78,7 +78,7 @@ struct RecipeShareCodec {
     /// User-built recipes are sent as the `.local` kind, resolved against `foodItems`.
     ///
     /// `recipes` (recipes as building blocks): every recipe this one may use. When it uses any, they
-    /// travel with it as `subRecipes` (``ExchangeRecipePayloadBuilder/nestedPayload(for:foodItems:recipes:)``),
+    /// travel with it as `subRecipes` (`ExchangeRecipePayloadBuilder/nestedPayload(for:foodItems:recipes:)`),
     /// and `foodItems` must hold their foods too. Empty sends the recipe alone, as before.
     static func proximityPayload(
         for recipe: RecipeDefinition, foodItems: [FoodItem], recipes: [RecipeDefinition] = []
