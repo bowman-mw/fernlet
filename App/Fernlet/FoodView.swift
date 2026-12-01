@@ -3033,9 +3033,6 @@ struct MealSheet: View {
     @State private var catalogResults = CatalogTypeaheadResultSet()
     /// The exact row the user chose. Save logs this identity directly; it never re-resolves its name.
     @State private var selectedCatalogFood: FoodItem?
-    /// The saved recipe the typed words name in full, offered as the first row ("Your recipe: …"),
-    /// held with the text it was read from so a stale offer never shows for newer words.
-    @State private var recipeOffer: (query: String, pick: SavedRecipeMatch.Pick)?
     /// The "Your recipe" row the user chose. Save logs that recipe; any edit to the text clears it.
     @State private var selectedRecipePick: SavedRecipeMatch.Pick?
     /// Toggled by the explicit Change selection action to re-run the unchanged selected name.
@@ -3574,7 +3571,6 @@ struct MealSheet: View {
         .background(look?.paper ?? Color.parchment)
         .onChange(of: description) { _, newValue in
             catalogResults.clear()
-            recipeOffer = nil
             selectedRecipePick = nil
             guard selectedCatalogFood?.name != newValue else { return }
             selectedCatalogFood = nil
@@ -3718,11 +3714,13 @@ struct MealSheet: View {
         selectedCatalogFood == nil && selectedRecipePick == nil && MealSentence.describesMeal(description)
     }
 
-    /// The saved recipe offered for the words in the field now; nil while none is, or the offer was
-    /// read from older words.
+    /// The saved recipe the words in the field name in full, offered as the first row ("Your recipe:
+    /// …") by the whole-text rule Save uses; nil while a row is picked or none is named. Read from
+    /// the text on each draw, not held in state: writing it from the catalog search task (#241)
+    /// left the typed catalog rows unshown, so typing listed none at all.
     private var offeredRecipe: SavedRecipeMatch.Pick? {
-        guard let recipeOffer, recipeOffer.query == trimmedDescription else { return nil }
-        return recipeOffer.pick
+        guard selectedCatalogFood == nil, selectedRecipePick == nil else { return nil }
+        return store.namedRecipePick(for: trimmedDescription)
     }
 
     /// Save's word: "Build my meal" when Save will put a described meal together (not when by-hand
@@ -3755,15 +3753,8 @@ struct MealSheet: View {
 
     private func refreshMealCatalogMatches() async {
         let query = trimmedDescription
-        guard selectedCatalogFood == nil, selectedRecipePick == nil, !query.isEmpty else {
-            catalogResults.clear()
-            recipeOffer = nil
-            return
-        }
-        // The whole-text recipe rule Save uses, so the row offered is the recipe Save would read.
-        recipeOffer = store.namedRecipePick(for: query).map { (query: query, pick: $0) }
         // A described meal searches nothing here: its rows are hidden, and Save resolves each food.
-        guard !describesMeal else {
+        guard selectedCatalogFood == nil, selectedRecipePick == nil, !query.isEmpty, !describesMeal else {
             catalogResults.clear()
             return
         }
