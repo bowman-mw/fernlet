@@ -19015,19 +19015,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compañero, armario, monedas, hitos, sellos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compañero, clóset, monedas, hitos, sellos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compañero, clóset, monedas, hitos, sellos"
           }
         }
@@ -27832,19 +27832,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Aquí todo se suma. Nada se reinicia ni caduca, salvo que lo borres todo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Aquí todo se suma. Nada se reinicia ni vence, a menos que borres todo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Aquí todo se suma. Nada se reinicia ni vence, a menos que borres todo."
           }
         }
@@ -84594,19 +84594,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu compañero, tu armario, tus monedas, tus hitos y tus sellos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu compañero, tu clóset, tus monedas, tus hitos y tus sellos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu compañero, tu clóset, tus monedas, tus hitos y tus sellos"
           }
         }
@@ -96604,19 +96604,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
           }
         }
@@ -115530,7 +115530,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Tiendas de amigos, abiertas, queda %lld minuto"
                 }
               },
@@ -115548,7 +115548,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Tiendas de amigos, abiertas, queda %lld minuto"
                 }
               },
@@ -115566,7 +115566,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Tiendas de amigos, abiertas, queda %lld minuto"
                 }
               },
@@ -115607,7 +115607,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Abiertas · queda %lld min"
                 }
               },
@@ -115625,7 +115625,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Abiertas · queda %lld min"
                 }
               },
@@ -115643,7 +115643,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Abiertas · queda %lld min"
                 }
               },
@@ -138855,19 +138855,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu hotel"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu hotel"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu hotel"
           }
         }
