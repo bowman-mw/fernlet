@@ -95,6 +95,14 @@ struct CookingRunState: Codable, Hashable {
     /// Generous: a real session is touched far more often; only a genuinely left-behind run reaches it.
     static let abandonedAfter: TimeInterval = 6 * 60 * 60
 
+    /// True when the run has been left behind at `now`: untouched for ``abandonedAfter`` counted from
+    /// its last write or, when later, the end of its timer. A step's timer can run up to two days since
+    /// step tags (an overnight chill is 8 hours, 2026-11-30), and a run waiting on one is not abandoned.
+    func isAbandoned(at now: Date) -> Bool {
+        let lastActivity = max(updatedAt, timerEndsAt ?? updatedAt)
+        return now.timeIntervalSince(lastActivity) > Self.abandonedAfter
+    }
+
     init(
         recipeID: UUID,
         recipeName: String,

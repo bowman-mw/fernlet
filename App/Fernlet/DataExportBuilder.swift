@@ -216,7 +216,7 @@ struct FernletDataExport: Codable {
         var ingredients: [String]?
         var notes: String?
         /// User-authored (or web-import-parsed) ordered cooking steps (F5), rendered as readable lines —
-        /// a step's optional timer is appended as " (N min timer)". Omitted when the recipe has no steps.
+        /// a step's tags are appended in parentheses, " (Bake · 50–60 min · 350°F)". Omitted when the recipe has no steps.
         /// Steps are the cook's own prose, so the export — a person's take-my-data dump — must carry them.
         var steps: [String]?
         var createdAt: Date
@@ -615,19 +615,21 @@ extension FernletStore {
     }
 
     /// Renders a recipe's ordered cooking steps (F5) to readable lines for the export: the step text, with
-    /// a step's optional passive timer appended as " (N min timer)". Returns nil when the recipe has no
-    /// steps, so the section is omitted rather than exported as an empty array. A multipart recipe's
-    /// steps run part by part, each led by its part's name.
-    static func recipeStepLines(_ recipe: RecipeDefinition) -> [String]? {
+    /// the step's tags (method, time, heat; owner 2026-11-30) appended in parentheses, "(Bake · 50–60 min ·
+    /// 350°F)", as the recipe page writes them (`RecipeStepTagText`). A step with no tags is its text
+    /// alone. Returns nil when the recipe has no steps, so the section is omitted rather than exported as
+    /// an empty array. A multipart recipe's steps run part by part, each led by its part's name.
+    static func recipeStepLines(_ recipe: RecipeDefinition,
+                                measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem,
+                                locale: Locale = .current) -> [String]? {
         let steps = recipe.cookingSteps
         guard !steps.isEmpty else { return nil }
         return steps.map { cooking in
             let step = cooking.step
             var line = step.text
-            if let seconds = step.durationSeconds, seconds > 0 {
-                let minutes = max(seconds / 60, 1)
-                line = String(localized: "dataExport.recipeStep.withTimer", defaultValue: "\(step.text) (\(minutes) min timer)",
-                              comment: "A recipe step in the data export file, with its timer. Arguments: the step as the person wrote it, then the timer in minutes ('min' is the abbreviation).")
+            if let tags = RecipeStepTagText.line(for: step, measurementSystem: measurementSystem, locale: locale) {
+                line = String(localized: "dataExport.recipeStep.withTags", defaultValue: "\(step.text) (\(tags))",
+                              comment: "A recipe step in the data export file, with its tags. Arguments: the step as the person wrote it, then its method, time and heat, 'Bake · 50–60 min · 350°F'.")
             }
             return partLabelled(line, partName: cooking.partName, isMultipart: cooking.partName != nil)
         }

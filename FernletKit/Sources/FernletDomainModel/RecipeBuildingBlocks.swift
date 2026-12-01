@@ -62,7 +62,8 @@ public nonisolated enum RecipeFood {
     }
 
     /// The whole batch's macros and micronutrients: the sum of each line's own conversion, as
-    /// `MealBuilder` sums them, or a web import's per-serving nutrition times its servings.
+    /// `MealBuilder` sums them (a drink the steps cook keeping only its ``CookedAlcohol`` share), or a
+    /// web import's per-serving nutrition times its servings.
     public static func batchNutrition(
         of recipe: RecipeDefinition, foodItems: [FoodItem]
     ) -> (macros: Macros, micronutrients: Micronutrients)? {
@@ -78,7 +79,8 @@ public nonisolated enum RecipeFood {
             guard let food = byID[line.foodItemId], let conversion = line.servingConversion(using: food) else {
                 return nil
             }
-            total = total.adding(conversion.scaledMacros(for: food))
+            let share = CookedAlcohol.share(forFood: food, steps: recipe.steps)
+            total = total.adding(CookedAlcohol.cooked(conversion.scaledMacros(for: food), share: share))
             micronutrients.add(conversion.scaledMicronutrients(for: food))
         }
         return (total, micronutrients)

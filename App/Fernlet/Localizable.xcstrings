@@ -5484,6 +5484,7 @@
       }
     },
     "%lld min timer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -22840,6 +22841,23 @@
         }
       }
     },
+    "Degrees" : {
+      "comment" : "Recipe editor: the field for a step's oven temperature in degrees.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grados"
+          }
+        }
+      }
+    },
     "Delete" : {
       "comment" : "Privacy & data: deletes the kept airports and flights",
       "localizations" : {
@@ -35854,6 +35872,23 @@
         }
       }
     },
+    "Heat" : {
+      "comment" : "Recipe editor: the menu of a step's heat (a hob setting, the oven, a cooker's setting).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        }
+      }
+    },
     "Heavier" : {
       "localizations" : {
         "es" : {
@@ -42504,6 +42539,23 @@
         }
       }
     },
+    "Longest time" : {
+      "comment" : "Recipe editor: VoiceOver name of the stepper for the long end of a step's time range ('to 60 min').",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo máximo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo máximo"
+          }
+        }
+      }
+    },
     "Look around with sample data" : {
       "comment" : "App Review demo screen copy. Demo build only.",
       "extractionState" : "manual",
@@ -43221,6 +43273,23 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "¿Crear un código de recuperación?"
+          }
+        }
+      }
+    },
+    "Make it a range" : {
+      "comment" : "Recipe editor: adds a long end to a step's time, '50 min' becoming '50–60 min'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un intervalo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar un rango"
           }
         }
       }
@@ -44696,6 +44765,23 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mensajes, información de la sesión y salir"
+          }
+        }
+      }
+    },
+    "Method" : {
+      "comment" : "Recipe editor: the menu of a step's cooking method (Bake, Simmer…).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método"
           }
         }
       }
@@ -51855,6 +51941,23 @@
         }
       }
     },
+    "Oven units" : {
+      "comment" : "Recipe editor: VoiceOver name of the °F / °C menu beside a step's oven temperature.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades del horno"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades del horno"
+          }
+        }
+      }
+    },
     "Ovulation test" : {
       "localizations" : {
         "es" : {
@@ -58835,6 +58938,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar ingrediente"
+          }
+        }
+      }
+    },
+    "Remove longest time" : {
+      "comment" : "Recipe editor: VoiceOver name of the ✕ that takes the long end off a step's time range.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tiempo máximo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tiempo máximo"
           }
         }
       }
@@ -75296,6 +75416,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se acabó el tiempo de esta parte."
+          }
+        }
+      }
+    },
+    "Timer" : {
+      "comment" : "Recipe editor: VoiceOver name of a step's timer stepper.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporizador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporizador"
           }
         }
       }
@@ -95697,9 +95834,33 @@
         }
       }
     },
+    "dataExport.recipeStep.withTags" : {
+      "comment" : "A recipe step in the data export file, with its tags. Arguments: the step as the person wrote it, then its method, time and heat, 'Bake · 50–60 min · 350°F'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "dataExport.recipeStep.withTimer" : {
       "comment" : "A recipe step in the data export file, with its timer. Arguments: the step as the person wrote it, then the timer in minutes ('min' is the abbreviation).",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -118617,6 +118778,150 @@
         }
       }
     },
+    "recipeEditor.step.heat.applianceHigh" : {
+      "comment" : "Recipe editor, a step's heat menu: a pressure cooker's or slow cooker's high setting.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pressure or slow cooker: High"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla exprés o lenta: Alta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla de presión o lenta: Alta"
+          }
+        }
+      }
+    },
+    "recipeEditor.step.heat.applianceLow" : {
+      "comment" : "Recipe editor, a step's heat menu: a pressure cooker's or slow cooker's low setting.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pressure or slow cooker: Low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla exprés o lenta: Baja"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla de presión o lenta: Baja"
+          }
+        }
+      }
+    },
+    "recipeEditor.step.heat.oven" : {
+      "comment" : "Recipe editor, a step's heat menu: in the oven (the degrees are typed beside it).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Oven"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horno"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horno"
+          }
+        }
+      }
+    },
+    "recipeEditor.step.tags.add" : {
+      "comment" : "Recipe editor: the collapsed row under a step that opens its cooking method, time and heat, when none is set yet.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add method, time and heat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir método, tiempo y temperatura"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar método, tiempo y temperatura"
+          }
+        }
+      }
+    },
+    "recipeEditor.step.tags.none" : {
+      "comment" : "Recipe editor, a step's method or heat menu: no method / no heat set.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        }
+      }
+    },
+    "recipeEditor.step.tags.rowName" : {
+      "comment" : "Recipe editor: VoiceOver name of the row that opens a step's cooking method, time and heat.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Method, time and heat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método, tiempo y temperatura"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método, tiempo y temperatura"
+          }
+        }
+      }
+    },
     "recipeImport.error.aiBudgetExhaustedNotQueued" : {
       "comment" : "Shown when a pasted recipe link needs on-device AI, today's AI budget is spent, AND the link could not be saved for a retry tomorrow — so, unlike the usual resting message, it asks the person to paste it again.",
       "extractionState" : "extracted_with_value",
@@ -119165,6 +119470,582 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasos"
+          }
+        }
+      }
+    },
+    "recipeStep.appliance.high" : {
+      "comment" : "A pressure cooker's or slow cooker's setting: high (high pressure, or the slow cooker's high). Shown in a step's tag line, 'Pressure cook · 25 min · High'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta"
+          }
+        }
+      }
+    },
+    "recipeStep.appliance.low" : {
+      "comment" : "A pressure cooker's or slow cooker's setting: low (low pressure, or the slow cooker's low). Shown in a step's tag line, 'Slow cook · 8 hr · Low'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja"
+          }
+        }
+      }
+    },
+    "recipeStep.hob.high" : {
+      "comment" : "Recipe step heat on the hob (stovetop burner): high.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego fuerte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego alto"
+          }
+        }
+      }
+    },
+    "recipeStep.hob.low" : {
+      "comment" : "Recipe step heat on the hob (stovetop burner): low. Shown in a step's tag line, 'Simmer · 20 min · Low'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego suave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego bajo"
+          }
+        }
+      }
+    },
+    "recipeStep.hob.medium" : {
+      "comment" : "Recipe step heat on the hob (stovetop burner): medium.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medium"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio"
+          }
+        }
+      }
+    },
+    "recipeStep.hob.mediumHigh" : {
+      "comment" : "Recipe step heat on the hob (stovetop burner): medium-high.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medium-high"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio-fuerte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio-alto"
+          }
+        }
+      }
+    },
+    "recipeStep.hob.mediumLow" : {
+      "comment" : "Recipe step heat on the hob (stovetop burner): medium-low.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medium-low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio-suave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego medio-bajo"
+          }
+        }
+      }
+    },
+    "recipeStep.method.bake" : {
+      "comment" : "Recipe step cooking method: bake, roast, anything in the oven. Shown in a step's tag line, 'Bake · 50–60 min · 350°F'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bake"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hornear"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hornear"
+          }
+        }
+      }
+    },
+    "recipeStep.method.boil" : {
+      "comment" : "Recipe step cooking method: boil. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Boil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hervir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hervir"
+          }
+        }
+      }
+    },
+    "recipeStep.method.chill" : {
+      "comment" : "Recipe step method: chill, refrigerate, cool. Shown in a step's tag line, 'Chill · 8 hr'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Chill"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfriar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refrigerar"
+          }
+        }
+      }
+    },
+    "recipeStep.method.flambe" : {
+      "comment" : "Recipe step cooking method: flambé, set alight. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Flambé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flambear"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flamear"
+          }
+        }
+      }
+    },
+    "recipeStep.method.freeze" : {
+      "comment" : "Recipe step method: freeze. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Freeze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Congelar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Congelar"
+          }
+        }
+      }
+    },
+    "recipeStep.method.fry" : {
+      "comment" : "Recipe step cooking method: fry, sauté, sear, brown. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freír"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freír"
+          }
+        }
+      }
+    },
+    "recipeStep.method.grill" : {
+      "comment" : "Recipe step cooking method: grill or broil. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Grill"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asar a la parrilla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asar a la parrilla"
+          }
+        }
+      }
+    },
+    "recipeStep.method.microwave" : {
+      "comment" : "Recipe step cooking method: microwave. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Microwave"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microondas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microondas"
+          }
+        }
+      }
+    },
+    "recipeStep.method.mix" : {
+      "comment" : "Recipe step method: mix, whisk, shake, stir, with no heat. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mix"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezclar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezclar"
+          }
+        }
+      }
+    },
+    "recipeStep.method.pressureCook" : {
+      "comment" : "Recipe step cooking method: in a pressure cooker. Shown in a step's tag line, 'Pressure cook · 25 min · High'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pressure cook"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla exprés"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla de presión"
+          }
+        }
+      }
+    },
+    "recipeStep.method.simmer" : {
+      "comment" : "Recipe step cooking method: simmer (also reduce, deglaze, poach). Shown in a step's tag line, 'Simmer · 20 min'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Simmer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocer a fuego lento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocinar a fuego lento"
+          }
+        }
+      }
+    },
+    "recipeStep.method.slowCook" : {
+      "comment" : "Recipe step cooking method: in a slow cooker. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slow cook"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla de cocción lenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olla de cocción lenta"
+          }
+        }
+      }
+    },
+    "recipeStep.method.soak" : {
+      "comment" : "Recipe step method: soak, marinate, macerate. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Soak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remojar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remojar"
+          }
+        }
+      }
+    },
+    "recipeStep.method.steam" : {
+      "comment" : "Recipe step cooking method: steam. Shown in a step's tag line.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steam"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocer al vapor"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocinar al vapor"
+          }
+        }
+      }
+    },
+    "recipeStep.tags.spokenCelsius" : {
+      "comment" : "A recipe step's oven temperature, spoken by VoiceOver. Argument: the degrees.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld degrees Celsius"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld grados Celsius"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld grados Celsius"
+          }
+        }
+      }
+    },
+    "recipeStep.tags.spokenFahrenheit" : {
+      "comment" : "A recipe step's oven temperature, spoken by VoiceOver. Argument: the degrees.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld degrees Fahrenheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld grados Fahrenheit"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld grados Fahrenheit"
+          }
+        }
+      }
+    },
+    "recipeStep.tags.spokenRange" : {
+      "comment" : "A recipe step's time range, spoken by VoiceOver: '50 to 60 minutes'. Arguments: the short end (just the number when both ends share a unit), then the long end with its unit.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
           }
         }
       }
@@ -131962,6 +132843,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ritmo, nota de técnica"
+          }
+        }
+      }
+    },
+    "to %@" : {
+      "comment" : "The long end of a recipe step's time range in the editor: 'to 60 min'. Argument: the time.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta %@"
           }
         }
       }

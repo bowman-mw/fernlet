@@ -33,8 +33,10 @@ enum RecipeLimits {
     static let maxStepTextLength = 2_000
     /// Largest per-ingredient quantity (any unit).
     static let maxQuantity: Double = 10_000
-    /// Largest per-step timer window, in seconds — matches `StepTimerControl`'s 1...240 minute stepper.
-    static let maxStepDurationSeconds = 240 * 60
+    /// Largest per-step timer window, in seconds: a step's time may be up to two days since step tags
+    /// (2026-11-30, `RecipeStep.maxDurationSeconds`); an older receiver's four hours are handled where a
+    /// payload is sent (`SharedRecipePayload.withLegacyStepTimers()`).
+    static let maxStepDurationSeconds = RecipeStep.maxDurationSeconds
     /// Largest serving count — matches the recipe editor's `Stepper(in: 1...24)`.
     static let maxServings = 24
 }
@@ -80,6 +82,13 @@ struct RecipeShareCodec {
     /// `recipes` (recipes as building blocks): every recipe this one may use. When it uses any, they
     /// travel with it as `subRecipes` (`ExchangeRecipePayloadBuilder/nestedPayload(for:foodItems:recipes:)`),
     /// and `foodItems` must hold their foods too. Empty sends the recipe alone, as before.
+    ///
+    /// Step tags (method, time range, heat; 2026-11-30) ride both arms as keys an older peer ignores.
+    /// But a build before tags imports the `.local` arm through ``decodePayload(from:)``'s validation,
+    /// which refuses the WHOLE recipe when any step's timer is over 240 minutes, and a step's time can
+    /// now be up to two days; so that arm drops such a timer (`SharedRecipePayload.withLegacyStepTimers()`)
+    /// and the receiver reads it again from the step's words. The `.saved` arm's decode checks no timer
+    /// on any build, so its steps go as they are.
     static func proximityPayload(
         for recipe: RecipeDefinition, foodItems: [FoodItem], recipes: [RecipeDefinition] = []
     ) -> ProximityRecipeSharePayload {
@@ -108,8 +117,9 @@ struct RecipeShareCodec {
         return ProximityRecipeSharePayload(
             recipe: ProximitySharedRecipe(
                 kind: .local,
-                local: recipes.isEmpty ? payload(for: recipe, foodItems: foodItems)
-                    : ExchangeRecipePayloadBuilder.nestedPayload(for: recipe, foodItems: foodItems, recipes: recipes),
+                local: (recipes.isEmpty ? payload(for: recipe, foodItems: foodItems)
+                    : ExchangeRecipePayloadBuilder.nestedPayload(for: recipe, foodItems: foodItems, recipes: recipes))
+                    .withLegacyStepTimers(),
                 saved: nil
             )
         )
