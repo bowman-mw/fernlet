@@ -105,6 +105,57 @@ struct WorldDrivenTilesTests {
         #expect(!keeper.drivenCells.contains(drivenBefore), "walked while locked is walked")
     }
 
+    /// State-map gap `fog-cell#0` (owner 2026-12-01, "Map keeps up"): a locked drive past the old 20,000-cell buffer
+    /// (about 300 km) still uncovers all of it at the unlock. The buffer holds only the drive's new tiles (none the
+    /// history already had), and the drive widget's locked count stops at the same cap, so it never counts a tile the
+    /// map won't show.
+    @Test func aLongLockedDriveUncoversAllOfItAtTheUnlock() throws {
+        #expect(WorldDriveWidget.maxLockedCells == FogCellStore.maxPendingCells, "the widget and the map share one cap")
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let lock = LockFlag(true)
+        let keeper = try Self.keeper(vault, unlocked: lock)
+        keeper.handle(Self.fix(Self.here))
+        keeper.flush()
+        let history = keeper.visibleCells
+        lock.isOn = false
+        // 500 km north from here, one reading every 400 m, the road joined into one lane (a road trip's catch-up takes
+        // the same locked path as a drive's readings, in one call).
+        let road = (0...1_250).map { Self.here.offset(east: 0, north: Double($0) * 400) }
+        #expect(keeper.liftReceivedRoad(road) == 0, "nothing shows while locked")
+        let waiting = try DrivenFogStore(vault: vault).pending()
+        #expect(waiting.count > 20_000, "the drive is longer than the old cap: \(waiting.count) cells")
+        #expect(waiting.count < FogCellStore.maxPendingCells)
+        #expect(waiting.isDisjoint(with: history), "the buffer holds only new tiles")
+
+        lock.isOn = true
+        keeper.load()
+        #expect(waiting.isSubset(of: keeper.visibleCells), "the whole drive uncovers at the unlock")
+        #expect(waiting.isSubset(of: keeper.drivenCells), "and it is driven, see-through until walked")
+        #expect(keeper.visibleCells.contains(MercatorHexGrid.cell(containing: road[road.count - 1])), "to the very end")
+    }
+
+    /// A locked drive over road the history already holds buffers nothing and writes nothing (each reading used to
+    /// reseal the whole buffer); new road beside it buffers just its new tiles.
+    @Test func aLockedDriveOverKnownRoadWritesNothing() throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let lock = LockFlag(true)
+        let keeper = try Self.keeper(vault, unlocked: lock)
+        let known = (0...10).map { Self.here.offset(east: Double($0) * 100, north: 0) }
+        for point in known { keeper.handle(Self.fix(point), thinLine: true) }
+        keeper.flush()
+        let history = keeper.visibleCells
+        lock.isOn = false
+        for point in known { keeper.handle(Self.fix(point), thinLine: true) }
+        #expect(try vault.read(.pendingDriven) == nil, "known road: no buffer written")
+        let fresh = Self.here.offset(east: 0, north: 3_000)
+        keeper.handle(Self.fix(fresh), thinLine: true)
+        let waiting = try DrivenFogStore(vault: vault).pending()
+        #expect(!waiting.isEmpty && waiting.isDisjoint(with: history))
+        #expect(waiting.contains(MercatorHexGrid.cell(containing: fresh)))
+    }
+
     /// A decoy's drive is its own, in memory only, and goes with the decoy; the history's comes back.
     @Test func aDecoyKeepsItsOwnDrive() throws {
         let vault = WorldMapVault.ephemeral()

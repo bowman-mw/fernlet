@@ -31,8 +31,9 @@ public enum AIAuditOutcome: String, Codable, Sendable, CaseIterable {
     /// Classifies a thrown error from an AI call into an audit outcome (Ladder §7.2). A guardrail /
     /// safety refusal maps to `.refused` — the one outcome the seam is otherwise unable to produce, so
     /// without this mapping a live content refusal (a reachable case TODAY on the on-device model) is
-    /// silently misfiled as `.schemaFailed`. A cancelled task threw nothing usable and the caller falls
-    /// back, so it maps to `.fellBack`; everything else (schema non-conformance, decode, plausibility)
+    /// silently misfiled as `.schemaFailed`. A cancelled task, or a call that ran past its
+    /// ``AIModelDeadline`` budget (``AIModelTimedOut``), threw nothing usable and the caller falls
+    /// back, so both map to `.fellBack`; everything else (schema non-conformance, decode, plausibility)
     /// is `.schemaFailed`.
     ///
     /// Lives here — not duplicated at each call site — so the on-device catch blocks in both
@@ -41,7 +42,7 @@ public enum AIAuditOutcome: String, Codable, Sendable, CaseIterable {
     /// wall. When the future PCC / BYOK adapters land, extend this mapper (or a per-rung sibling) so a
     /// vendor refusal reason also lands as `.refused` rather than a step-down-triggering schema failure.
     public static func fromModelError(_ error: Error) -> AIAuditOutcome {
-        if error is CancellationError { return .fellBack }
+        if error is CancellationError || error is AIModelTimedOut { return .fellBack }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), let generation = error as? LanguageModelSession.GenerationError {
             if case .guardrailViolation = generation { return .refused }

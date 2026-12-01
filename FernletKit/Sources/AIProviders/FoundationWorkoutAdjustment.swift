@@ -266,7 +266,9 @@ public enum FoundationWorkoutAdjustmentModel {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: FoundationWorkoutPlan.self)
+                let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
+                    try await session.respond(to: prompt, generating: FoundationWorkoutPlan.self)
+                }
                 let resolved = WorkoutAdjustmentCandidateBuilder.resolved(response.content.picks, candidates: candidates)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,

@@ -1033,6 +1033,9 @@ struct SettingsSheet: View {
             // row under the weather switch.
             AppleWeatherNotice()
         }
+        // ai-availability#1: re-check the on-device model while this card is on screen, so "Today"
+        // moves on from "Getting ready" once the download finishes.
+        .task { await store.watchAIDeviceAvailability() }
     }
 
     /// The weather switch: turning it on asks WeatherKit first and keeps whatever it answered.

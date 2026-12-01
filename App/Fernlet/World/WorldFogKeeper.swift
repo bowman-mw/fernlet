@@ -80,7 +80,8 @@ import WorldMapStore
 ///
 /// **A locked phone.** The store's key works only while the phone is unlocked, so readings that
 /// arrive while it is locked (a walk with the screen off, Always mode's visits) go into the
-/// locked-phone buffer and are merged on the next ``load()``.
+/// locked-phone buffer and are merged on the next ``load()``. A drive buffers only its new tiles (those the history
+/// read before it locked doesn't hold), up to ``FogCellStore/maxPendingCells``, the drive widget's locked count too.
 @MainActor
 @Observable
 final class WorldFogKeeper {
@@ -633,9 +634,16 @@ final class WorldFogKeeper {
 
     /// Puts cells lifted while the phone is locked into the buffer for the next unlock: a drive's into the driven
     /// store's own buffer (they join the fog at the merge), anything else into the fog's.
+    ///
+    /// A drive's cells the history (read before it locked) already holds are left out: the merge would change nothing
+    /// for them (a walked one stays walked, a driven one stays driven), so the buffer holds just the drive's new tiles,
+    /// the ones the drive widget counts, and both stop at the same ``FogCellStore/maxPendingCells`` (state-map gap
+    /// `fog-cell#0`). A walk's are all kept: walking a driven cell is what clears it.
     private func bufferWhileLocked(_ cells: [HexCell], driving: Bool) {
+        let waiting = driving && store.isLoaded ? cells.filter { !store.cells.contains($0) } : cells
+        guard !waiting.isEmpty else { return }
         do {
-            if driving { try driven.appendPending(cells) } else { try store.appendPending(cells) }
+            if driving { try driven.appendPending(waiting) } else { try store.appendPending(waiting) }
         } catch {
             FernletAuditLog.log("worldMap.fog.bufferUnavailable")
         }

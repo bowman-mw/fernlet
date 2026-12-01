@@ -188,7 +188,9 @@ nonisolated struct ParsedIngredientLine: Equatable {
 ///
 /// The one distinction callers branch on is transient vs. persistent: ``aiBudgetExhausted`` clears
 /// at midnight (retry tomorrow, without consuming a bounded retry attempt), while every other case
-/// is terminal for this attempt. The share-extension queue drain relies on that split.
+/// is terminal for this attempt. The deferred-link queue drain relies on that split, and since
+/// 2026-12-01 (`shared-recipe-queue#0`) it also waits, without spending an attempt, on
+/// ``modelNotReady`` and ``appleIntelligenceOff``, which the person or iOS can clear.
 public enum RecipeWebImportError: LocalizedError {
     /// The URL failed the SSRF guard: not HTTPS, no host, or a loopback / private / link-local
     /// address literal.
@@ -220,6 +222,28 @@ public enum RecipeWebImportError: LocalizedError {
     /// `.modelUnavailable` (a persistent device incapability) so a deferred queue can retry tomorrow
     /// instead of burning a finite retry attempt on a state that isn't the page's fault.
     case aiBudgetExhausted
+    /// The page's text did not fit the on-device model, even cut to the part around its ingredients
+    /// (state-machine map 2026-12-01, `ai-provider-call#1`; owner's pick): the person is told to paste
+    /// the recipe's text instead. Persistent for this page.
+    case pageTooLong
+    /// The model did not answer within ``AIModelDeadline/pageReading`` (`ai-provider-call#2`).
+    case timedOut
+
+    /// The import error a model call's thrown `error` stands for: a timeout and a context-window
+    /// overflow get their own sentences (the system's own text for the overflow is technical and
+    /// often English); every other error passes through unchanged. Pure, so the mapping is pinned
+    /// without a model.
+    public nonisolated static func forModelError(_ error: Error) -> Error {
+        if error is AIModelTimedOut { return RecipeWebImportError.timedOut }
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *),
+           let generation = error as? LanguageModelSession.GenerationError,
+           case .exceededContextWindowSize = generation {
+            return RecipeWebImportError.pageTooLong
+        }
+        #endif
+        return error
+    }
 
     /// The error for a gate fallback. A transient daily-budget fallback (clears at midnight) stays
     /// distinct from every persistent one: the caller (share-extension queue) uses that split to
@@ -299,6 +323,28 @@ public enum RecipeWebImportError: LocalizedError {
                    defaultValue: "The quiet helper is resting for today. I'll try this recipe again tomorrow.",
                    bundle: .module,
                    comment: "Shown when today's on-device AI budget is spent. Deliberately gentle and first-person: this clears at midnight and the import retries itself, so it is a reassurance rather than a failure.")
+        case .pageTooLong, .timedOut:
+            modelCallDescription
+        }
+    }
+
+    /// The sentences for a model call that could not finish: the page did not fit, or it ran past its
+    /// time limit (state-machine map 2026-12-01). Split from ``errorDescription`` to keep each switch
+    /// short (Power of 10, R4).
+    private var modelCallDescription: String? {
+        switch self {
+        case .pageTooLong:
+            String(localized: "recipeImport.error.pageTooLong",
+                   defaultValue: "This page is too long to read on this iPhone. Paste the recipe's text instead.",
+                   bundle: .module,
+                   comment: "Shown when a recipe page's text does not fit the on-device model even after it was cut to the part around its ingredients. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.")
+        case .timedOut:
+            String(localized: "recipeImport.error.timedOut",
+                   defaultValue: "That took too long. Try again.",
+                   bundle: .module,
+                   comment: "Shown when on-device AI took too long to read a recipe page and Fernlet stopped waiting for it.")
+        default:
+            nil
         }
     }
 }
@@ -317,7 +363,9 @@ public enum RecipeWebImportError: LocalizedError {
 ///    (``orderedSteps(from:)``), and macros from the site's own nutrition label, else USDA
 ///    estimation against the local `FoodCatalog`. No model call, no gate charge.
 /// 4. AI fallback — only when no JSON-LD recipe was found AND `aiEnabled` is true: body text is
-///    cleaned and truncated to 12k characters, dispatch routes through `FernletAIGate` (via
+///    cleaned and cut to the 4,000 characters around its ingredients heading
+///    (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``, `ai-provider-call#1`), the one
+///    model call is bounded by ``AIModelDeadline/pageReading``, dispatch routes through `FernletAIGate` (via
 ///    `resolveRoute`, so a transient budget fallback surfaces as
 ///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as the
 ///    reason the person can act on, through ``RecipeWebImportError/forFallback(_:availability:)``),
@@ -379,7 +427,9 @@ public enum RecipeWebImporter {
             throw RecipeWebImportError.noRecipeFound
         }
 
-        let cleanedText = try await cleanedBodyText(from: html)
+        // ai-provider-call#1 (owner's pick 2026-12-01): only the part around the ingredients goes to
+        // the model, as a shared page's does; 12,000 characters overflowed its context window.
+        let cleanedText = SharedRecipePageReader.recipeWindow(of: try await cleanedBodyText(from: html))
         var recipe = try await extractWithFoundationModel(from: cleanedText, sourceURL: url, catalog: catalog, userInvoked: userInvoked, gate: gate)
         recipe.imageURL = imageURL
         return recipe
@@ -846,7 +896,9 @@ public enum RecipeWebImporter {
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(to: prompt, generating: ExtractedRecipe.self)
+                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                    try await session.respond(to: prompt, generating: ExtractedRecipe.self)
+                }
                 let recipe = try response.content.importedRecipe(sourceURL: sourceURL, catalog: catalog)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -864,7 +916,7 @@ public enum RecipeWebImporter {
                     includedFields: auditFields,
                     outcome: AIAuditOutcome.fromModelError(error)
                 )
-                throw error
+                throw RecipeWebImportError.forModelError(error)
             }
         }
         #endif

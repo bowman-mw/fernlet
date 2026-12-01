@@ -3,6 +3,7 @@ import LocalPersistence
 import FernletFoundation
 import FernletDomainModel
 import FernletScoring
+import AIContext
 import AIProviders
 import PrivateMediaStore
 import FernletUI
@@ -47,6 +48,11 @@ struct MoveView: View {
     // Surfaced when a progress-photo capture couldn't be sealed to disk (fail-closed store returned nil):
     // the photo would otherwise vanish silently. A clear per-capture alert, never a silent drop.
     @State private var showPhotoSaveFailedAlert = false
+    // A save refused because this iPhone can't open the timeline itself (state-map risk
+    // `progress-photo-index#1`): the alert offers "Start a new timeline", which then saves the photo
+    // held here. Dropped on "Not now".
+    @State private var showUnreadableTimelineAlert = false
+    @State private var pendingProgressPhotoRetry: (() -> Bool)?
     // The session the guided runner is walking through, presented from the root card. nil = closed.
     @State private var guidedSession: WorkoutProgram.SessionSuggestion?
     // The Suggest flow presented from the root card's empty state (FLOW-03) — one sheet straight
@@ -304,15 +310,18 @@ struct MoveView: View {
             records: progressPhotos,
             loadData: { store.progressPhotoData(for: $0) },
             onCapture: { image in
-                finishProgressPhoto(sealed: store.addProgressPhoto(image) != nil)
+                let save = { store.addProgressPhoto(image) != nil }
+                finishProgressPhoto(sealed: save(), retry: save)
             },
             onCaptureData: { data, capturedAt in
                 // Library pick: seal the raw bytes (bounded ImageIO decode) and stamp the
                 // photo's own date when EXIF carried one (clamped to now at the EXIF read —
                 // a wrong camera clock must not outrun the editor's today cap), else now.
-                finishProgressPhoto(sealed: store.addProgressPhoto(data: data, capturedAt: capturedAt ?? Date()) != nil)
+                let date = capturedAt ?? Date()
+                let save = { store.addProgressPhoto(data: data, capturedAt: date) != nil }
+                finishProgressPhoto(sealed: save(), retry: save)
             },
-            onCaptureFailed: { finishProgressPhoto(sealed: false) },
+            onCaptureFailed: { finishProgressPhoto(sealed: false, retry: nil) },
             onOpen: { record in path.append(record) }
         )
     }
@@ -320,10 +329,31 @@ struct MoveView: View {
     /// Lands one progress-photo attempt: the timeline re-reads, and the outcome is felt (B15) — `done`
     /// as a sealed photo joins the timeline, `failed` beside the "Couldn't save this photo" alert, so
     /// a photo that couldn't be sealed never vanishes silently.
-    private func finishProgressPhoto(sealed: Bool) {
+    ///
+    /// A save refused because the timeline itself can't be opened gets the "Start a new timeline"
+    /// alert instead, holding `retry` so the photo is saved into the new timeline.
+    private func finishProgressPhoto(sealed: Bool, retry: (() -> Bool)?) {
         FernletFeedback.system.play(sealed ? .done : .failed)
-        if !sealed { showPhotoSaveFailedAlert = true }
+        if !sealed {
+            if let retry, store.progressPhotoTimelineIsUnreadable() {
+                pendingProgressPhotoRetry = retry
+                showUnreadableTimelineAlert = true
+            } else {
+                showPhotoSaveFailedAlert = true
+            }
+        }
         progressPhotos = store.progressPhotoRecords()
+    }
+
+    /// "Start a new timeline": sets the unreadable one aside, then saves the photo that was refused.
+    private func startNewProgressTimeline() {
+        let retry = pendingProgressPhotoRetry
+        pendingProgressPhotoRetry = nil
+        guard store.startNewProgressPhotoTimeline(), let retry else {
+            finishProgressPhoto(sealed: false, retry: nil)
+            return
+        }
+        finishProgressPhoto(sealed: retry(), retry: nil)
     }
     #endif
 
@@ -435,6 +465,13 @@ struct MoveView: View {
     /// The app can foreground across local midnight without re-firing `onAppear`. Rolls the store
     /// over to the current day first (idempotent — ContentView does this too; a no-op when the day
     /// hasn't changed), then picks up any guided-run progress made from the Live Activity.
+    /// The unreadable-timeline alert's "Start a new timeline" (capture exists only where UIKit does).
+    private func startNewTimelineFromAlert() {
+        #if canImport(UIKit)
+        startNewProgressTimeline()
+        #endif
+    }
+
     private func handleSceneActive(_ phase: ScenePhase) {
         guard phase == .active else { return }
         store.refreshCurrentDayIfNeeded()
@@ -521,11 +558,12 @@ struct MoveView: View {
             applyUITestMovePage()
             #endif
         }
-        .alert("Couldn't save this photo", isPresented: $showPhotoSaveFailedAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Fernlet couldn't seal this photo to your private timeline. Please try again.")
-        }
+        .modifier(ProgressPhotoSaveAlerts(
+            showSaveFailed: $showPhotoSaveFailedAlert,
+            showUnreadableTimeline: $showUnreadableTimelineAlert,
+            startNewTimeline: startNewTimelineFromAlert,
+            notNow: { pendingProgressPhotoRetry = nil }
+        ))
         .sheet(isPresented: $showingLocations) {
             WorkoutLocationSetupView(store: store)
                 .fernletSheet()
@@ -2017,8 +2055,10 @@ struct WorkoutSuggestionSheet: View {
         // raw stored value: at `.resting` a user tap can only fall back to the unchanged plan, so the
         // affordance is hidden rather than silently no-op'ing. `.sleepy` keeps it — a user-invoked
         // adjustment still runs in the sleepy band (only ambient work falls back there).
+        // The store's observed availability (ai-availability#1), so the field appears and goes as the
+        // model's availability changes, not only when something else redraws the plan.
         let status = store.effectiveAIStatus
-        return status != .off && status != .resting && FoodSelectionAvailability.isFoundationModelAvailable
+        return status != .off && status != .resting && store.aiDeviceAvailability == .available
     }
 
     /// The session in the current plan worth *guiding* through — the first with real, set-based
@@ -2734,6 +2774,9 @@ struct WorkoutSuggestionSheet: View {
             equipmentLimitsButton
             reworkPlanAffordance
         }
+        // ai-availability#1: re-check the on-device model while the plan is on screen, so "Adjust with
+        // AI" appears once a download finishes rather than on the next unrelated redraw.
+        .task { await store.watchAIDeviceAvailability() }
     }
 
     /// The one italic "what happens next" line of the committed plan (1d); rendered in the scroll
@@ -6200,5 +6243,31 @@ struct GoalRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.parchment, in: RoundedRectangle(cornerRadius: 10))
         }
+    }
+}
+
+/// The Move tab's two progress-photo save alerts: the plain "Couldn't save this photo", and the
+/// unreadable-timeline one (state-map risk `progress-photo-index#1`, owner's pick 2026-12-01) that
+/// offers "Start a new timeline" or "Not now". Starting one sets the old timeline aside, never deletes it.
+private struct ProgressPhotoSaveAlerts: ViewModifier {
+    @Binding var showSaveFailed: Bool
+    @Binding var showUnreadableTimeline: Bool
+    let startNewTimeline: () -> Void
+    let notNow: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Couldn't save this photo", isPresented: $showSaveFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Fernlet couldn't seal this photo to your private timeline. Please try again.")
+            }
+            .alert("Your photo timeline can't be opened", isPresented: $showUnreadableTimeline) {
+                Button("Start a new timeline") { startNewTimeline() }
+                Button("Not now", role: .cancel) { notNow() }
+            } message: {
+                Text("This iPhone can't open your earlier progress photos, often after moving to a new iPhone without a photo backup. A new timeline lets you keep adding photos. The old one is set aside, not deleted.",
+                     comment: "Move tab: a progress photo couldn't be saved because this iPhone can't open the existing photo timeline; offers to start a new one.")
+            }
     }
 }

@@ -71,6 +71,7 @@ struct HealthAccessSettingsView: View {
                     ForEach(Self.visibleCards(for: visibleCapabilities)) { card in
                         capabilityCard(card)
                     }
+                    StoragePreferencesUnsavedNote()
                     openHealthSettingsButton
                     if !healthKit.statusMessage.isEmpty {
                         Text(healthKit.statusMessage)

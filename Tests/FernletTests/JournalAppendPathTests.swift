@@ -3,6 +3,9 @@ import CryptoKit
 import Testing
 import FernletFoundation
 import FernletDomainModel
+import CloudKitSync
+import FernletPersistence
+import PrivateMemoryStore
 @testable import Fernlet
 
 /// Pins the behaviour of the ONE journal-append path.
@@ -112,5 +115,24 @@ struct JournalAppendPathTests {
         #expect(entry.isQuickMood)
         #expect(store.previousJournals.first?.id == entry.id)
         #expect(store.memories.isEmpty)
+    }
+}
+
+/// State-map risk `journal-entry-custody#1` (2026-12-01): today's day row is written when the entry is,
+/// not one debounced second later, so a process killed straight after saving never leaves sealed words
+/// with no skeleton pointing at them.
+@MainActor
+struct JournalSkeletonSavedAtOnceTests {
+    @Test func todaysEntryReachesTheStoredDayWithoutWaitingForTheDebounce() throws {
+        let (store, repository, narratives) = makeTestStoreWithRepositories()
+        store.activateSealedJournals(contentKey: .journalTestKey)
+
+        store.addJournal(text: "Written just before the app was closed.", tag: .good)
+
+        let entryID = try #require(store.day.journals.first?.id)
+        let persisted = repository.loadSnapshot(todayKey: store.todayKey)
+        #expect(persisted.day.journals.map(\.id) == [entryID], "the skeleton must be stored with the sealed words")
+        #expect(persisted.day.journals.first?.text.isEmpty == true, "the stored skeleton still carries no words")
+        #expect(try narratives.allIDs().contains(entryID), "the words were sealed")
     }
 }

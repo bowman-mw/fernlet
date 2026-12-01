@@ -1271,8 +1271,19 @@ final class FakeLockCryptoProvider: FernletLockCryptoProviding {
     /// there), deterministically, where a real scrypt would leave it to timing.
     var duringNextDerivation: (@MainActor () -> Void)?
 
+    /// How many of the coming derivations throw, as a KDF fault would. Checked before
+    /// ``duringNextDerivation`` runs, so a hook can arm it for the derivations AFTER its own.
+    var derivationsToFail = 0
+
+    /// The error a ``derivationsToFail`` derivation throws.
+    struct DerivationFault: Error {}
+
     func deriveVerifier(passcode: String, salt: Data, n: Int) async throws -> Data {
         deriveVerifierCallCount += 1
+        if derivationsToFail > 0 {
+            derivationsToFail -= 1
+            throw DerivationFault()
+        }
         if let hook = duringNextDerivation {
             duringNextDerivation = nil
             hook()

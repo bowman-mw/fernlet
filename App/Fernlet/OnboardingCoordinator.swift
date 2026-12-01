@@ -1038,7 +1038,12 @@ extension OnboardingCoordinatorModel {
     /// - Returns: false when the demo passcode could not be set up; nothing is committed then, and the
     ///   person stays on Welcome.
     func startReviewDemo(lockService: FernletLockService) async -> Bool {
-        guard let key = await ReviewDemo.configureLock(lockService) else { return false }
+        // First, before the passcode or a single sample row (state-map risk `review-demo#1`).
+        ReviewDemo.markActiveBeforeSeeding()
+        guard let key = await ReviewDemo.configureLock(lockService) else {
+            ReviewDemo.abandonStart(lockService: lockService)
+            return false
+        }
         profile = ReviewDemo.persona(from: profile)
         store.completeOnboarding(profile: profile, preferences: nutritionPreferences, goal: goal)
         store.replaceGoals(WorkoutPlanner.defaultGoals(
