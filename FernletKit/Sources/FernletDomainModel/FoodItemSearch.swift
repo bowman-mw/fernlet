@@ -172,7 +172,10 @@ public nonisolated enum FoodBrandLexicon {
 ///    and source (between step 2's two halves), so it orders USDA rows and never outranks the person's
 ///    own or logged food. Like history it re-ranks rows the floors already admitted and never adds
 ///    one; unlike history it reaches no resolver pool and no confidence gate (`scoredResults` passes
-///    ``FoodSearchRanking/standard``);
+///    ``FoodSearchRanking/standard``). One row is added, as under 2a: a drink the query names by a
+///    word its row never says ("bourbon" names "Whiskey", `FoodPlainness.drinkNames`) is fetched by
+///    id, scored for the row's own word, and leads as the typed ingredient, below a row this person
+///    has logged (2026-11-30);
 /// 2. `sourcePriority` (manual > Open Food Facts > USDA > AI), then brand-aware `dataTypePriority`,
 ///    ABOVE the score.
 ///    A plain ingredient query therefore keeps generic USDA rows above commercial titles whose
@@ -299,10 +302,15 @@ public nonisolated enum FoodItemSearch {
             // same way, once per row, by `markingIdentity` — and only on the recipe surfaces.
             // F1 (2026-11-29): one hand-picked default never says the typed word ("soda" names a cola
             // row). The catalog fetched it by id; it is scored for the word its own name uses.
-            let reached = ranking == .standard && !isBrandQuery ? FoodPlainness.reachedByID(for: query.tokens) : nil
+            // The recipe order reads the drinks among them (2026-11-30): there the row leads as the
+            // typed ingredient (`RankedRow.namesDrink`), because no plain order ranks it first.
+            let recipeOrder = ranking == .ingredientIdentity
+            let reached = isBrandQuery ? nil : FoodPlainness.reachedByID(for: query.tokens, recipeOrder: recipeOrder)
             let scored = entries.compactMap { entry -> RankedRow? in
                 if let reached, entry.foodItem.id == reached.id {
-                    return FoodItemSearch.rowReachedByID(entry, saidAs: reached.saidAs, history: history, now: now)
+                    var row = FoodItemSearch.rowReachedByID(entry, saidAs: reached.saidAs, history: history, now: now)
+                    row?.namesDrink = recipeOrder
+                    return row
                 }
                 guard FoodItemSearch.carries(query.tokens, nameTokens: entry.nameTokens, name: entry.normalizedName),
                       let score = FoodItemSearch.score(entry, query: query),
@@ -317,12 +325,49 @@ public nonisolated enum FoodItemSearch {
             // plain-food key and ranks survey rows with SR Legacy's. The recipe order, a brand query and
             // a word still being typed do not.
             let plain = FoodItemSearch.markingPlainness(identified, query: query, ranking: ranking, isBrandQuery: isBrandQuery)
-            let ranked = (plain ?? identified)
+            let rows = (plain ?? identified)
                 .sorted { first, second in
                     FoodItemSearch.ranksAhead(first, second, isBrandQuery: isBrandQuery, plainOrder: plain != nil)
                 }
-                .map { (foodItem: $0.foodItem, score: $0.score) }
+            let ranked = leadingWithTheSingularsPlainRow(
+                rows.map { (foodItem: $0.foodItem, score: $0.score) },
+                leaderIsThePersonsOwn: rows.first.map {
+                    $0.history > 0 || FoodItemSearch.sourcePriority($0.foodItem.source) > FoodItemSearch.sourcePriority(.usda)
+                } ?? false,
+                query: query, standardOrder: ranking == .standard && !isBrandQuery
+            )
             return FoodItemSearch.demotingWindow(of: ranked, limit: limit, query: query.normalized)
+        }
+
+        /// A typed plural that does not reach its food is answered by the plain food of its singular
+        /// (the owner, 2026-11-30): "beers" leads with "Beer", "tacos" with "Taco, NFS", "margaritas"
+        /// with "Margarita". A plain row is named in the singular, and a plural's phrase score has no
+        /// singular reading, so the row scored under the floor: "2 beers" bound a root-beer candy,
+        /// "2 tacos" a bag of tortilla chips, and "margaritas" found nothing.
+        ///
+        /// Narrow on purpose. It reads the standard order of a query that names no brand, whether or
+        /// not the plural reads as a finished word: no catalog name says "margaritas", so that word
+        /// looked half typed and the plain order was off for it. It does nothing when the plural already leads with its food or a
+        /// variety of it (`FoodPlainness.isTheFood`: "eggs" keeps "Eggs, Grade A, Large", "bagels"
+        /// its egg bagel, "potatoes" its baked potato; which variety should lead a plural is not this
+        /// rule's question), or with the person's own or logged food. And it takes the singular's
+        /// LEADING row only when that row is the plain answer for the singular
+        /// (`FoodPlainness.isPlainAnswer`). The row comes first with the score its singular reading
+        /// earned; the rest of the list is unchanged.
+        /// R2: at most ``SearchQuery/maximumSingularReadings`` more scoring passes over this index.
+        private func leadingWithTheSingularsPlainRow(
+            _ ranked: [(foodItem: FoodItem, score: Int)], leaderIsThePersonsOwn: Bool, query: SearchQuery, standardOrder: Bool
+        ) -> [(foodItem: FoodItem, score: Int)] {
+            guard standardOrder, !leaderIsThePersonsOwn, !query.singularReadings.isEmpty else { return ranked }
+            if let leader = ranked.first, FoodPlainness.isTheFood(leader.foodItem, for: query.effective) { return ranked }
+            for reading in query.singularReadings {
+                let lead = scoredMatches(
+                    reading, limit: 1, history: .empty, now: Date(timeIntervalSince1970: 0), ranking: .standard, brandAware: false
+                ).first
+                guard let lead, FoodPlainness.isPlainAnswer(lead.foodItem, for: reading.effective) else { continue }
+                return [lead] + ranked.filter { $0.foodItem.id != lead.foodItem.id }
+            }
+            return ranked
         }
 
         public func exactNameMatch(for normalizedName: String) -> FoodItem? {
@@ -372,6 +417,12 @@ public nonisolated enum FoodItemSearch {
         /// The row's plain-food key (``FoodPlainness/rank(level:dataType:)``) under the standard order;
         /// 0 for every row when the plain order is off (`markingPlainness`).
         var plainness = 0
+        /// Whether the row is the drink the query names by another word, on the recipe surfaces
+        /// (`FoodPlainness.drinkNames`: "bourbon" names "Whiskey"). It then counts as the typed
+        /// ingredient and leads the rows that merely contain the word; a row this person has logged
+        /// still comes first. False for every row under ``FoodSearchRanking/standard``, where the
+        /// plain order ranks the same row.
+        var namesDrink = false
         let normalizedName: String
 
         init(entry: Index.Entry, score: Int, history: Int) {
@@ -473,7 +524,9 @@ public nonisolated enum FoodItemSearch {
     /// when too few ranked rows say the head whole for it to be a finished word
     /// (``FoodIngredientIdentity/QueryHead/sharesHead(_:)``). A row whose name does not say a head
     /// noun as a whole word is never parsed, which keeps a broad prefix's cost to one set test per row.
-    /// `isBrandQuery` withholds the compound level (a brand query's tier already leads).
+    /// `isBrandQuery` withholds the compound level (a brand query's tier already leads). A meat-free
+    /// stand-in (``FoodIngredientIdentity/meatFreeWords``) keeps 0, so it sorts below the rows that
+    /// are the ingredient, unless the query typed one of those words.
     /// R2: two bounded passes over `rows`.
     fileprivate static func markingIdentity(
         _ rows: [RankedRow], query: SearchQuery, ranking: FoodSearchRanking, isBrandQuery: Bool
@@ -481,8 +534,11 @@ public nonisolated enum FoodItemSearch {
         guard ranking == .ingredientIdentity, !rows.isEmpty,
               let head = FoodIngredientIdentity.QueryHead(searchTokens: query.tokens, normalizedQuery: query.normalized),
               head.sharesHead(rows.map(\.nameTokens)) else { return rows }
+        let meatFree = FoodIngredientIdentity.meatFreeWords
+        let typesMeatFree = query.normalized.split(separator: " ").contains { meatFree.contains(String($0)) }
         return rows.map { row in
-            guard head.isSaid(in: row.nameTokens) else { return row }
+            guard head.isSaid(in: row.nameTokens),
+                  typesMeatFree || row.nameTokens.isDisjoint(with: meatFree) else { return row }
             var marked = row
             marked.identity = head.level(of: row.foodItem, brandQuery: isBrandQuery)
             return marked
@@ -548,18 +604,36 @@ public nonisolated enum FoodItemSearch {
     ///   "strawberries", so without this spelling *Strawberries, raw* scored 0 and the score floor
     ///   refused it. Scored beside the other two phrasings, best wins; never used for the +60
     ///   token-equality bonus, so a plural row earns exactly what *Eggs, raw* earns for `egg`.
+    /// * `singularReadings` — the query with each regular plural read in the singular ("beers" as
+    ///   "beer", "sandwiches" as "sandwich"), at most ``maximumSingularReadings`` of them because a
+    ///   plural can have two stems ("cookies": "cooky", "cookie"). Empty when no word is a plural,
+    ///   and on a reading itself. Used by one rule only: `Index.leadingWithTheSingularsPlainRow`.
     fileprivate struct SearchQuery {
         let tokens: [String]
         let effective: String
         let normalized: String
         let iesPhrase: String?
+        let singularReadings: [SearchQuery]
 
-        init(tokens: [String], effective: String, normalized: String) {
+        /// The most singular readings one query has: a plural's nearest stem, then its other one.
+        static let maximumSingularReadings = 2
+
+        init(tokens: [String], effective: String, normalized: String, readsSingular: Bool = true) {
             self.tokens = tokens
             self.effective = effective
             self.normalized = normalized
             let plurals = tokens.map { FoodItemSearch.iesPlural(of: $0) ?? $0 }
             self.iesPhrase = plurals == tokens ? nil : plurals.joined(separator: " ")
+            let stems = readsSingular ? tokens.map(FoodItemSearch.singularStems) : []
+            var readings: [SearchQuery] = []
+            // R2: bounded by `maximumSingularReadings`.
+            for choice in 0..<Self.maximumSingularReadings where stems.contains(where: { !$0.isEmpty }) {
+                let singular = zip(tokens, stems).map { token, forms in forms.isEmpty ? token : forms[min(choice, forms.count - 1)] }
+                guard !readings.contains(where: { $0.tokens == singular }) else { continue }
+                let phrase = singular.joined(separator: " ")
+                readings.append(SearchQuery(tokens: singular, effective: phrase, normalized: phrase, readsSingular: false))
+            }
+            self.singularReadings = readings
         }
     }
 
@@ -824,9 +898,11 @@ public nonisolated enum FoodItemSearch {
     /// below ranks survey rows with SR Legacy's (`plainDataTypePriority`). The score is untouched.
     fileprivate static func ranksAhead(_ first: RankedRow, _ second: RankedRow, isBrandQuery: Bool, plainOrder: Bool) -> Bool {
         if first.brandAgrees != second.brandAgrees { return first.brandAgrees }
-        let firstIsIngredient = first.identity > 0, secondIsIngredient = second.identity > 0
+        let firstIsIngredient = first.identity > 0 || first.namesDrink
+        let secondIsIngredient = second.identity > 0 || second.namesDrink
         if firstIsIngredient != secondIsIngredient { return firstIsIngredient }
         if first.history != second.history { return first.history > second.history }
+        if first.namesDrink != second.namesDrink { return first.namesDrink }
         // A row that NAMES the typed brand leads the brand's rows that do not ("Heinz, Tomato Ketchup"
         // before Kraft Heinz's "Tomato Ketchup"): the two are scored against different words — the
         // whole query and the product alone — so their scores cannot order them. Below history, so

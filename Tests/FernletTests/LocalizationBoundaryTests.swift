@@ -1275,6 +1275,11 @@ struct LocalizationBoundaryTests {
             ],
             "matched against USDA's portion text (\"small box (1.5 oz)\"); a translated word lets a box count as one"
         )
+        #expect(FoodPortionReader.oneDrinkWords == ["shot", "jigger", "glass", "drink", "cocktail"],
+                "matched, in this order, against the portion a drink's source row states for one drink")
+        #expect(FoodPortionReader.bottleWord == "bottle", "matched against USDA's \"0.5 bottle\" and \"can or bottle (12 fl oz)\"")
+        #expect(FoodPortionReader.oneDrinkContainer == "12 fl oz",
+                "matched against USDA's \"can or bottle (12 fl oz)\"; a 16 fl oz can is not one drink")
         #expect(FoodPortionReader.yieldWords == ["yield", "yields"],
                 "matched against USDA's \"(yield from 1 lb raw meat)\"; a translated word reads a pound's yield as one piece")
         let measure = RecipeHouseholdMeasure(label: "medium", gramsPerUnit: 118)
@@ -1372,7 +1377,7 @@ struct LocalizationBoundaryTests {
             "burger": ["hamburger", "hamburgers", "cheeseburger", "cheeseburgers"]
         ])
         #expect(FoodPlainness.plainCapitals == ["NFS", "USDA", "DHA", "ARA", "BBQ", "USA"])
-        #expect(FoodPlainness.namedDefaults.map(\.word) == [
+        #expect(FoodPlainness.namedDefaults.dropLast(FoodPlainness.drinkNames.count).map(\.word) == [
             "rice", "toast", "white toast", "toasted white bread", "chicken", "tea", "spaghetti", "cereal", "fries", "pizza",
             "cheese pizza", "wine", "gin", "soda", "macaroni cheese", "peanut butter jelly"
         ], """
@@ -1380,7 +1385,24 @@ struct LocalizationBoundaryTests {
             query and names one catalog row; adding one moves what an automatic log binds for that \
             word, so it is the owner's call (2026-11-29) and is measured, never translated.
             """)
-        #expect(FoodPlainness.namedDefaults.compactMap(\.saidAs) == ["cola"], "the word a default's own name uses: soda's row says cola")
+        #expect(FoodPlainness.namedDefaults.dropLast(FoodPlainness.drinkNames.count).compactMap(\.saidAs) == ["cola"],
+                "the word a default's own name uses: soda's row says cola")
+        #expect(Array(FoodPlainness.namedDefaults.suffix(FoodPlainness.drinkNames.count)) == FoodPlainness.drinkNames)
+        #expect(FoodPlainness.drinkNames.map { "\($0.word)==\($0.saidAs ?? "")" } == [
+            "bourbon==whiskey", "bourbon whiskey==whiskey", "champagne==sparkling", "prosecco==sparkling",
+            "port==dessert", "port wine==dessert", "ruby port==dessert", "tawny port==dessert", "sherry==dessert",
+            "cream sherry==dessert", "sweet sherry==dessert", "vermouth==dessert", "sweet vermouth==dessert",
+            "marsala==dessert", "marsala wine==dessert", "sweet marsala==dessert", "sweet marsala wine==dessert",
+            "dry sherry==dessert", "dry vermouth==dessert", "dry marsala==dessert", "dry marsala wine==dessert",
+            "rye whiskey==whiskey", "whisky==whiskey", "cognac==brandy", "triple sec==liqueur", "amaretto==liqueur",
+            "cointreau==liqueur", "kahlua==liqueur", "irish cream==liqueur", "bailey==liqueur",
+            "bailey irish cream==liqueur"
+        ], """
+            The drink names changed. Each is a typed English word no catalog row is named for, and the \
+            word the USDA row that covers it does say; USDA's own list of a row's other names is the \
+            source. Adding one moves what a recipe line and an automatic log bind, so it is the owner's \
+            call (2026-11-30) and is measured, never translated.
+            """)
     }
 
     /// The typed-meal amount and short-form rewrite's word lists (food search review 2026-11-29, F7 and
@@ -1395,6 +1417,9 @@ struct LocalizationBoundaryTests {
         ], "a count word before one of these is part of a food's name: \"three bean salad\" is not three salads")
         #expect(MealAmountText.itemStarters == ["and", "with", "plus"])
         #expect(MealAmountText.leadingArticles == ["a", "an", "the", "some"])
+        #expect(MealAmountText.countedShotsPattern == #"(?<![\w.])(\d+(?:\.\d+)?)\s+shots?\s+of\s+(?=[A-Za-z])"#)
+        #expect(MealAmountText.oneShotPattern == #"(^\s*|\b(?:and|with|plus)\s+|,\s*)(?:an?\s+)?shot\s+of\s+(?=[A-Za-z])"#,
+                "typed English: \"a shot of vodka\" is one vodka")
         #expect(MealAmountText.shortForms.map(\.food) == [
             "peanut butter and jelly sandwich", "peanut butter and jelly sandwich", "macaroni and cheese",
             "orange juice", "peanut butter"
@@ -1406,8 +1431,14 @@ struct LocalizationBoundaryTests {
     /// The English words `SavedRecipeMatch` reads around a saved recipe's name (food search review
     /// 2026-11-29, F15): the ones set aside when two names are compared, and the ones that mean a
     /// serving. Typed-text matching inputs; the language packs add their own joiners.
+    /// The words that make a row a meat-free stand-in in the recipe order (F15 re-run, 2026-11-30):
+    /// compared with USDA's English names, never displayed.
+    @Test func frozenMeatFreeWords() {
+        #expect(FoodIngredientIdentity.meatFreeWords == ["meatless", "vegetarian", "vegan", "veggie"])
+    }
+
     @Test func frozenSavedRecipeWords() {
-        #expect(SavedRecipeMatch.ignoredWords == ["and", "with", "or", "plus", "a", "an", "the", "some", "of"])
+        #expect(SavedRecipeMatch.ignoredWords == ["and", "n", "with", "or", "plus", "a", "an", "the", "some", "of"])
         #expect(SavedRecipeMatch.servingWords == [
             "serving", "servings", "portion", "portions", "helping", "helpings", "bowl", "bowls", "plate", "plates"
         ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")
@@ -1517,6 +1548,13 @@ struct LocalizationBoundaryTests {
         #expect(RecipeWebImporter.countWords == [
             "clove", "cloves", "extra large", "extra small", "large", "medium", "small", "whole"
         ])
+        #expect(RecipeWebImporter.bottleWords == ["bottle", "bottles"] && RecipeWebImporter.bottleUnit == "bottle",
+                "matched against the English a recipe line writes; the unit token must read back as a bottle")
+        #expect(RecipeWebImporter.bottleNamedFoods == ["gourd", "gourds"])
+        #expect(RecipeWebImporter.bottleSizeUnits.keys.sorted() == [
+            "fl oz", "l", "liter", "liters", "milliliter", "milliliters", "ml", "ounce", "ounces", "oz"
+        ], "the size a recipe line prints on a bottle: \"1 (750 ml) bottle\", \"2 (12-ounce) bottles\"")
+        #expect(RecipeWebImporter.wineStyleWords == ["red", "white", "rose", "rosé", "sparkling"])
         // The reader tries LONGEST FIRST — a short unit placed before a longer one that starts the same
         // way ("g" before "grams") takes the wrong word again — and still reads every word the old
         // hand-kept list did.

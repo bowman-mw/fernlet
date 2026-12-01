@@ -1817,6 +1817,21 @@ public final class DiaryStore {
         batchSnapshotPersistence { foodItems = updated }
     }
 
+    /// The recipe foods for those of `ids` that are saved recipes with no recipe food just now, made
+    /// against ``foodItems`` and returned without being stored: what the recipe editor reads for a row
+    /// picked as a recipe once a sync dropped the food prepared for it (no saved recipe uses that
+    /// recipe until the editor saves, and ``syncRecipeFoods(alsoConsidering:)`` keeps a recipe food
+    /// only while one does). Empty when every id has its food, is no recipe, or does not add up.
+    /// Read only, so nothing is persisted or sent to a paired device for an editor still open.
+    public func unstoredRecipeFoods(for ids: [UUID], alsoConsidering otherRecipes: [RecipeDefinition]) -> [FoodItem] {
+        let missing = Set(ids).subtracting(foodItems.map(\.id))
+        let all = recipes + otherRecipes
+        guard !missing.isEmpty, all.contains(where: { missing.contains($0.id) }) else { return [] }
+        let made = RecipeFoodSync.ensuring(Array(missing), foodItems: foodItems, recipes: all,
+                                           referenceFoods: catalogFoods(for: all))
+        return made.filter { missing.contains($0.id) }
+    }
+
     /// The catalog rows `recipes`' lines point at that are not among ``foodItems`` (built-in and
     /// branded foods), looked up by id for building recipe foods. Read only: never stored here.
     private func catalogFoods(for recipes: [RecipeDefinition]) -> [FoodItem] {

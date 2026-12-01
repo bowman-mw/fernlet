@@ -15,7 +15,9 @@
 //   A block with steps but no ingredients joins the part before it; a picture with no recipe text is
 //   reported as a candidate for the dish's photo.
 // - The links are proposed in code (`RecipePartLinker`), and the roles follow from them: a part some
-//   later line uses is its own recipe, everything else is the dish.
+//   later line uses is its own recipe, everything else is the dish. When AI is on, one more on-device
+//   call is asked about the lines those rules left unlinked (`RecipePartHelperLinks`): code checks
+//   each answer and adds it as an unsure link.
 //
 // The ingredient lines themselves are always read by the pasted-recipe reader and the web importer's
 // line parser. What this file adds is the shape around them: which line is a part's title, which lines
@@ -79,10 +81,27 @@ public enum RecipePartsReader {
     /// Reads `blocks` into parts. Each block with ingredient lines is read on its own through
     /// ``PastedRecipeReader/read(_:aiEnabled:gate:promptLanguage:languages:)``; `progress` is told
     /// which block is being read, counted from 1, and how many there are.
+    ///
+    /// After the rule links, when AI is on and the gate dispatches, one more on-device call matches
+    /// the lines the rules left unlinked to an earlier part named differently ("3 tbsp green sauce"
+    /// uses "Salsa verde"). Code checks every answer and each match is an unsure link
+    /// (`RecipePartHelperLinks`); with AI off or the call failing, the rule links stand alone.
     public static func read(
         blocks: [RecipeTextBlock], aiEnabled: Bool, gate: FernletAIGate,
         promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current,
         progress: ((_ block: Int, _ count: Int) -> Void)? = nil
+    ) async -> RecipePartsReading {
+        await read(
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
+            languages: languages, progress: progress, helper: nil)
+    }
+
+    /// ``read(blocks:aiEnabled:gate:promptLanguage:languages:progress:)`` with the helper's model
+    /// call as a seam: nil asks the on-device model, a test passes a stand-in.
+    static func read(
+        blocks: [RecipeTextBlock], aiEnabled: Bool, gate: FernletAIGate,
+        promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current,
+        progress: ((_ block: Int, _ count: Int) -> Void)? = nil, helper: RecipePartHelperLinks.Ask?
     ) async -> RecipePartsReading {
         let bounded = Array(blocks.prefix(maxBlocks))
         var builder = RecipePartsBuilder()
@@ -97,7 +116,10 @@ public enum RecipePartsReader {
             }
             builder.add(block, outline: outline, draft: draft)
         }
-        return builder.reading()
+        var reading = builder.reading()
+        reading.links += await RecipePartHelperLinks.links(
+            for: reading, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage, ask: helper)
+        return reading
     }
 
     /// The links proposed for `parts` as they stand: for a caller that wants the proposals again

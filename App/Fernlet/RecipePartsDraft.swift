@@ -155,7 +155,10 @@ struct RecipePartsDraft: Equatable {
 enum RecipeEditorInputs {
     /// One editor row per ingredient whose food still resolves. A manual (custom) food re-opens as a
     /// hand-typed row with its macros — its EXACT grams (`FoodItem/exactMacros`), so re-saving a
-    /// 3.4 g food never rounds it to 3 — and a catalog food re-opens bound to its id.
+    /// 3.4 g food never rounds it to 3 — and a catalog food re-opens bound to its id. The hand-typed
+    /// row also carries the food's alcohol, unseen (`ManualRecipeIngredientInput/alcohol`): the save
+    /// rebuilds the food from the row, so a wine line made "Manual" would lose it on every re-save.
+    /// A bound row carries none; it reads its food.
     ///
     /// A household choice saved as grams re-opens as the choice (`RecipePortionPicker/reopened(_:foodItem:choices:)`):
     /// "118 g" saved from "1 each" of a banana as "1 each" (F4a), "150 g" saved from "cup, sliced" as
@@ -178,7 +181,8 @@ enum RecipeEditorInputs {
                 carbs: grams.carbs,
                 fat: grams.fat,
                 scannedMicronutrients: isCustom && foodItem.micronutrients.hasAnyValue ? foodItem.micronutrients : nil,
-                portion: amount.portion
+                portion: amount.portion,
+                alcohol: isCustom ? grams.alcohol : 0
             )
         }
     }

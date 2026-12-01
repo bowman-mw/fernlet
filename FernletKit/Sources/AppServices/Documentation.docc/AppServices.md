@@ -57,6 +57,12 @@ the name it would generate itself for that record at that place in the list, so 
 is ever followed, and reads at most 20 pictures and 32 MB for one share. Removing, evicting, purging
 and clearing a record all delete every picture file it could own.
 
+The inbox only hands the pictures over, in order. What they read as is decided by the app and
+`AIProviders`: one picture is one recipe; several are read one by one into parts (`RecipePartsReader`),
+which the app's parts screen confirms before one recipe editor per recipe saves them as linked recipes
+(the app page's "A recipe can also arrive from outside"). The record and every picture of it are
+removed when that review ends, however it ends.
+
 - ``SharedRecipeInbox``
 - ``SharedRecipeInboxRecord``
 - ``SharedRecipeLink``

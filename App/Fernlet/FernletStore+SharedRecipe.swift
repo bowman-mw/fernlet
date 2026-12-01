@@ -90,8 +90,9 @@ enum SharedRecipeGap: Equatable {
     case noIngredients
 }
 
-/// A recipe read as two or more parts (several pictures, or text with part headings), before anything
-/// is saved: what the parts screen opens with and edits.
+/// A recipe read as two or more parts (several pictures, or text with part headings), or as one part
+/// that came with a picture to offer as its photo, before anything is saved: what the parts screen
+/// opens with and edits.
 struct SharedRecipePartsSeed {
     /// The parts, the proposed links between them and the pictures with no recipe text. The parts
     /// screen edits it through its own mutating functions; ``AIProviders/RecipePartsReading/plan()``
@@ -126,7 +127,7 @@ struct SharedRecipeReadProgress: Equatable {
 enum SharedRecipeReading {
     /// The editor's seed.
     case recipe(PastedRecipeSeed)
-    /// Two or more parts: the parts screen's seed.
+    /// Two or more parts, or one part and a picture to offer as its photo: the parts screen's seed.
     case parts(SharedRecipePartsSeed)
     /// Nothing to open the editor with; the source is kept so a pasted caption still carries the link.
     case gap(SharedRecipeGap, SharedRecipeSource)
@@ -249,8 +250,11 @@ struct SharedRecipeReader {
     /// clutter (``AIProviders/PictureRecipeText``).
     ///
     /// One picture is read as text, as ``read(text:source:)`` reads it. Two or more are read as parts,
-    /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, exactly one
-    /// as the editor's seed, and none as a gap (no text in any picture, or text with no ingredient).
+    /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, and none as
+    /// a gap (no text in any picture, or text with no ingredient). Exactly one part is the editor's
+    /// seed, unless a picture with no recipe text came with it: then it too comes back as
+    /// ``SharedRecipeReading/parts(_:)``, so the parts screen can offer that picture as the recipe's
+    /// photo (owner pick 6A).
     func read(photos: [Data], source: SharedRecipeSource, progress: Progress? = nil) async -> SharedRecipeReading {
         let pictures = Array(photos.prefix(Self.maxPictures))
         var lines: [PictureRecipeLines] = []
@@ -277,6 +281,11 @@ struct SharedRecipeReader {
         // One part: an ordinary recipe. (Nothing is linked, so the plan is the dish alone.)
         guard let dish = reading.plan().dish, !dish.draft.ingredients.isEmpty else {
             return .gap(.noIngredients, source)
+        }
+        // With a picture that held no recipe text, the parts screen opens on the one part to offer
+        // that picture as the recipe's photo.
+        guard reading.textlessPictures.isEmpty else {
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: pictures, source: kept))
         }
         return .recipe(seed(dish.draft, source: kept))
     }
@@ -333,6 +342,45 @@ enum SharedRecipeTextRecognizer {
         RecognizedTextLine(
             text: text, minX: Double(box.minX), minY: 1 - Double(box.maxY),
             width: Double(box.width), height: Double(box.height))
+    }
+}
+
+/// Reduces a screenshot picked inside the review ("Pick screenshots") to the size a reading needs,
+/// as the share extension reduces a shared one: ImageIO draws a copy no larger than
+/// ``maxPixelSize`` straight from the encoded bytes, upright, and that copy is kept as JPEG. Up to 20
+/// originals are never held at full size, and the copy carries pixels only (no location or camera
+/// data).
+nonisolated enum SharedRecipePickedPicture {
+    /// Longest side of the kept copy: what the text recognizer reads at.
+    static let maxPixelSize = SharedRecipeTextRecognizer.maxPixelSize
+    /// Largest original read at all, in bytes (R3).
+    static let maxSourceBytes = 64 * 1024 * 1024
+    /// JPEG quality of the kept copy.
+    static let quality = 0.8
+
+    /// The reduced JPEG for `data`, or nil when it is not an image or is too large to read safely.
+    /// Runs off the main actor.
+    static func reduced(_ data: Data) async -> Data? {
+        await Task.detached(priority: .userInitiated) { jpeg(from: data) }.value
+    }
+
+    /// The synchronous half of ``reduced(_:)``.
+    static func jpeg(from data: Data) -> Data? {
+        guard !data.isEmpty, data.count <= maxSourceBytes else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(
+            output as CFMutableData, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(
+            destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return output as Data
     }
 }
 

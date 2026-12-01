@@ -59,8 +59,9 @@ public nonisolated enum SavedRecipeMatch {
 
     /// Words that are not part of a recipe's name when two names are compared. FROZEN English
     /// matching input (`LocalizationBoundaryTests.frozenSavedRecipeWords`); the active language packs
-    /// add their joiners ("y", "con").
-    static let ignoredWords: Set<String> = ["and", "with", "or", "plus", "a", "an", "the", "some", "of"]
+    /// add their joiners ("y", "con"). "n" is "and" as in "chicken n waffles"; "'n'" and "n'" fold to
+    /// it, because ``folded(_:)`` closes up apostrophes first (owner, 2026-11-30).
+    static let ignoredWords: Set<String> = ["and", "n", "with", "or", "plus", "a", "an", "the", "some", "of"]
 
     /// Words that mean one serving of a saved recipe after an article or a count: "a bowl of chili",
     /// "2 servings of chili". Every other unit word is a measured amount, which reads no recipe.

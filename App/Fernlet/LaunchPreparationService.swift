@@ -202,12 +202,15 @@ struct PhotowallPhotoSelector {
 ///
 /// `prepare(store:)` reconciles guided-workout and cooking runs from the app-group container
 /// (Lock Screen / Siri actions made while the app was gone), sweeps stranded plaintext data-export
-/// files, builds the photowall seeds (via ``PhotowallPhotoSelector``), backfills missing day
-/// summaries (capped per run, once per calendar day, ambient-tier AI with an intentionally empty
-/// fallback), generates the companion thought (Foundation Models with a deterministic
-/// signal-based fallback), and backfills workouts from Health — then flips `isDone` after a
-/// minimum display time. All AI calls route through `FernletAIGate` and are recorded to
-/// `AIAuditLog`. @MainActor + @Observable: `isDone`/`statusMessage` drive the launch UI.
+/// files, builds the photowall seeds (via ``PhotowallPhotoSelector``), generates the companion
+/// thought (Foundation Models with a deterministic signal-based fallback, waiting at most
+/// ``companionThoughtBudget``), and backfills workouts from Health — then flips `isDone` after a
+/// minimum display time. The missing day summaries are written AFTER that, in the background
+/// (``backfillDaySummaries(for:)``: once per calendar day, at most ``daySummaryBackfillPerRunCap``
+/// tries whether they succeed or not, ambient-tier AI with an intentionally empty fallback), so the
+/// launch screen never waits on them (state-machine map 2026-11-30, `launch-ai#0`; owner's pick). All
+/// AI calls route through `FernletAIGate` and are recorded to `AIAuditLog`. @MainActor + @Observable:
+/// `isDone`/`statusMessage` drive the launch UI.
 @MainActor
 @Observable
 final class LaunchPreparationService {
@@ -216,6 +219,8 @@ final class LaunchPreparationService {
     /// The rotating status line the launch screen shows while preparation runs.
     private(set) var statusMessage = initialStatusMessage
     private let photowallPhotoSelector: PhotowallPhotoSelector
+    /// The one background day-summary backfill, started after the launch screen goes. R3: at most one.
+    @ObservationIgnored private var daySummaryBackfill: Task<Void, Never>?
 
     /// The first status line, shared with `FernletStoreLoader` so both launch phases open on the
     /// same message. Resolved here: the launch screen draws status lines with `Text(String)`.
@@ -271,7 +276,6 @@ final class LaunchPreparationService {
         store.photowallSeeds = buildPhotowallSeeds(store: store)
         statusMessage = String(localized: "launch.status.readingPatterns", defaultValue: "Reading your recent patterns...",
                                comment: "Launch screen status line while Fernlet opens (second)")
-        await backfillDaySummaries(for: store)
         store.storeCompanionThought(await generateCompanionThought(for: store))
         await store.backfillWorkoutsFromHealthIfNeeded()
         // After the workout backfill, so stair minutes and swims Health just imported count.
@@ -306,6 +310,17 @@ final class LaunchPreparationService {
 
         isDone = true
         StartupTiming.endAppLaunch()
+        // After the launch screen: summaries of past days are not something the first screen shows,
+        // and each one is a model call (launch-ai#0 kept launch waiting on up to ~30 of them).
+        startDaySummaryBackfill(for: store)
+    }
+
+    /// Starts the background day-summary backfill once per service.
+    private func startDaySummaryBackfill(for store: FernletStore) {
+        guard daySummaryBackfill == nil else { return }
+        daySummaryBackfill = Task { @MainActor [weak self] in
+            await self?.backfillDaySummaries(for: store)
+        }
     }
 
     // MARK: - Photowall
@@ -353,46 +368,92 @@ final class LaunchPreparationService {
 
     // MARK: - Day summary
 
-    /// Most day summaries to generate in one launch. Each generation is an ambient model call that
+    /// Most day-summary TRIES in one run, successful or not. Each try is an ambient model call that
     /// charges the daily budget; on a first launch over a long history an uncapped backfill would burn
     /// straight to the sleepy floor before the user does anything. Capping per run spreads the burn
     /// across days (the once-per-day gate resumes tomorrow) so a fresh install's early mornings keep a
-    /// live budget for the user's own taps.
-    private static let daySummaryBackfillPerRunCap = 10
+    /// live budget for the user's own taps. Failed and rejected tries count too (launch-ai#0): when
+    /// only successes counted, a run whose calls kept failing went on until the gate hit sleepy.
+    static let daySummaryBackfillPerRunCap = 10
 
-    /// Generates day summaries for logged days (except today) missing one, most recent first, up to a
-    /// per-run cap. Gated to run at most once per calendar day per device (first open after midnight);
-    /// remaining days are picked up on subsequent days. When Foundation Models is unavailable the day's
-    /// slot is intentionally left empty (spec) rather than filled with deterministic fallback text.
+    /// Generates day summaries for logged days (except today) missing one, most recent first, at most
+    /// ``daySummaryBackfillPerRunCap`` tries. Runs in the background after the launch screen goes
+    /// (``startDaySummaryBackfill(for:)``), at most once per calendar day per device (first open after
+    /// midnight): the day is marked BEFORE the first try, so a kill mid-run does not repeat today's
+    /// tries; remaining days are picked up on later days. Stops early once an ambient call could not
+    /// be dispatched (AI off, the device, the sleepy band), a duress decoy is on screen (it must not
+    /// change the real days' summaries), or "Delete everything" or the app-lock reset has begun (no
+    /// summary of a wiped day is written back). When Foundation Models is unavailable the day's slot
+    /// is intentionally left empty (spec) rather than filled with deterministic fallback text.
     /// Summaries stay on the device that wrote them (2026-10-15), so this is also how a new device or
     /// a restore gets its own.
     private func backfillDaySummaries(for store: FernletStore) async {
         let todayKey = store.todayKey
         if UserDefaults.standard.string(forKey: Self.daySummaryRunKeyDefault) == todayKey { return }
+        UserDefaults.standard.set(todayKey, forKey: Self.daySummaryRunKeyDefault)
 
         let dayKeys = store.loadDays().keys
             .filter { $0 != todayKey }
             .sorted(by: >)
-        var generated = 0
-        for key in dayKeys {
-            if let existing = store.dailyScores.first(where: { $0.dateKey == key })?.daySummaryText,
-               !existing.isEmpty { continue }
-            // The prompt does not see a value read from HealthKit (sleep hours, imported workout
-            // names). The rule dates from when the summary rode the synced score history; since
-            // 2026-10-15 it stays on this device, and the conservative prompt is kept — the day's own
-            // logs are enough for a warm observation.
-            let day = store.loadDay(for: key).strippingHealthKitValues()
-            guard !day.meals.isEmpty || !day.workouts.isEmpty else { continue }
-            if generated >= Self.daySummaryBackfillPerRunCap { break }
-            if let summary = await makeDaySummaryText(for: day, store: store), !summary.isEmpty {
-                store.storeDaySummary(summary, for: key)
-                generated += 1
-            }
-            // When the summary is nil, the slot is left empty on purpose (FM unavailable).
+        // "Delete everything" and the app-lock reset move this epoch first thing; a backfill that saw
+        // it move must not write a summary of a day that is gone.
+        let startEpoch = store.sealedBackupWorkEpoch
+        let mayWrite = {
+            !Task.isCancelled && !store.duressSessionActive && !store.deleteAllInProgress
+                && store.sealedBackupWorkEpoch == startEpoch
         }
-        // Once-per-calendar-day gate: any day still missing a summary is picked up on the next day's
-        // first launch, so a long backlog drains a bounded slice at a time instead of all at once.
-        UserDefaults.standard.set(todayKey, forKey: Self.daySummaryRunKeyDefault)
+        await Self.runDaySummaryBackfill(
+            dayKeys: dayKeys,
+            cap: Self.daySummaryBackfillPerRunCap,
+            dayNeedingSummary: { key in
+                if let existing = store.dailyScores.first(where: { $0.dateKey == key })?.daySummaryText,
+                   !existing.isEmpty { return nil }
+                // The prompt does not see a value read from HealthKit (sleep hours, imported workout
+                // names). The rule dates from when the summary rode the synced score history; since
+                // 2026-10-15 it stays on this device, and the conservative prompt is kept — the day's
+                // own logs are enough for a warm observation.
+                let day = store.loadDay(for: key).strippingHealthKitValues()
+                return day.meals.isEmpty && day.workouts.isEmpty ? nil : day
+            },
+            shouldStop: {
+                !mayWrite() || !store.aiGate.canDispatch(tier: .standard, userInvoked: false)
+            },
+            mayStore: mayWrite,
+            summarize: { [weak self] day in await self?.makeDaySummaryText(for: day, store: store) },
+            store: { summary, key in store.storeDaySummary(summary, for: key) }
+        )
+    }
+
+    /// The backfill loop over injected seams, so the try cap is pinned without a model. Walks
+    /// `dayKeys` in order; a day `dayNeedingSummary` answers nil for is skipped without a try. Every
+    /// other day is one try, counted whether `summarize` answers or not; a non-empty answer is stored.
+    /// Checks `shouldStop` before each try, and `mayStore` before storing an answer: the backfill runs
+    /// beside the person, so a wipe or a decoy can begin while a model call is out, and that answer
+    /// is dropped and the run ends.
+    ///
+    /// - Returns: The number of tries made (at most `cap`).
+    @discardableResult
+    static func runDaySummaryBackfill(
+        dayKeys: [String],
+        cap: Int,
+        dayNeedingSummary: (String) -> FernletDay?,
+        shouldStop: () -> Bool,
+        mayStore: () -> Bool,
+        summarize: (FernletDay) async -> String?,
+        store: (String, String) -> Void
+    ) async -> Int {
+        guard cap > 0 else { return 0 }
+        var tries = 0
+        for key in dayKeys {
+            guard tries < cap, !shouldStop() else { break }
+            guard let day = dayNeedingSummary(key) else { continue }
+            tries += 1
+            // A nil summary leaves the slot empty on purpose (FM unavailable or the try failed).
+            guard let summary = await summarize(day), !summary.isEmpty else { continue }
+            guard mayStore() else { break }
+            store(summary, key)
+        }
+        return tries
     }
 
     private func makeDaySummaryText(for day: FernletDay, store: FernletStore) async -> String? {
@@ -408,10 +469,19 @@ final class LaunchPreparationService {
 
     // MARK: - Companion thought
 
+    /// The longest the launch screen waits for the on-device companion thought before it uses the
+    /// deterministic line (launch-ai#0, owner's pick 2026-11-30). The late call is cancelled.
+    static let companionThoughtBudget: Duration = .seconds(3)
+
     private func generateCompanionThought(for store: FernletStore) async -> String {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), isFoundationModelAvailable, store.settings.aiStatus != .off {
-            if let thought = await foundationModelsThought(for: store) { return thought }
+            let thought = await MealResolutionService.withinBudget(
+                Self.companionThoughtBudget, timeoutEvent: "launch.companionThought.timedOut"
+            ) { [weak self] in
+                await self?.foundationModelsThought(for: store)
+            }
+            if let thought { return thought }
         }
         #endif
         return deterministicThought(for: store)

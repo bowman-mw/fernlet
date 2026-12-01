@@ -311,6 +311,192 @@ struct RecipePartsReaderTests {
         #expect(Self.link("1 cup lime slaw", after: untitled) == nil)
     }
 
+    // MARK: - Fuzzy links on more look-alike lines (the 2026-11-30 probe, made permanent)
+
+    /// One look-alike line placed after earlier parts (a title and its ingredient lines each), and
+    /// the title of the part it must link to: nil for a line that must stay unlinked.
+    private struct LookAlike {
+        let line: String
+        let parts: [(title: String, lines: [String])]
+        let uses: String?
+
+        init(_ line: String, after parts: [(title: String, lines: [String])], uses: String? = nil) {
+            self.line = line
+            self.parts = parts
+            self.uses = uses
+        }
+    }
+
+    /// The link proposed for `probe`'s line and the title of the part it points at.
+    private static func proposed(_ probe: LookAlike) -> (link: RecipePartLink?, title: String?) {
+        let earlier = probe.parts.enumerated().map { part($0.offset, $0.element.title, $0.element.lines) }
+        let found = link(probe.line, after: earlier)
+        return (found, found.flatMap { link in earlier.first { $0.id == link.partID }?.title })
+    }
+
+    private static let twoOils: [(title: String, lines: [String])] = [
+        ("Herb oil", ["2 bunches basil", "500 ml sunflower oil"]),
+        ("Chilli oil", ["30 g chilli flakes", "250 ml sunflower oil"])
+    ]
+
+    /// Lines that use an earlier part, named closely enough for word matching.
+    private static let linesThatUseAPart: [LookAlike] = [
+        LookAlike("2 tbsp chilli crisp", after: [("Homemade chilli crisp", [
+            "250 ml neutral oil", "40 g chilli flakes", "4 cloves garlic", "2 shallots"
+        ])], uses: "Homemade chilli crisp"),
+        LookAlike("1 quantity shortcrust pastry", after: [("Sweet shortcrust pastry", [
+            "250 g plain flour", "125 g butter", "80 g icing sugar", "1 egg"
+        ])], uses: "Sweet shortcrust pastry"),
+        LookAlike("200g of the caramel", after: [("Salted caramel", [
+            "200 g sugar", "120 ml double cream", "60 g butter", "1 tsp sea salt"
+        ])], uses: "Salted caramel"),
+        LookAlike("the pickled onions, drained", after: [("Quick pickled red onions", [
+            "2 red onions", "150 ml cider vinegar", "1 tbsp sugar", "1 tsp salt"
+        ])], uses: "Quick pickled red onions"),
+        LookAlike("1 batch pizza dough", after: [("48-hour dough", [
+            "500 g bread flour", "325 ml water", "10 g salt", "2 g yeast"
+        ])], uses: "48-hour dough"),
+        LookAlike("all of the marinade", after: [("Yoghurt marinade", [
+            "200 g yoghurt", "2 tbsp garam masala", "1 lemon", "3 cloves garlic"
+        ])], uses: "Yoghurt marinade"),
+        LookAlike("120 g lemon curd", after: [("Curd", ["3 lemons", "150 g sugar", "3 eggs", "100 g butter"])],
+                  uses: "Curd"),
+        LookAlike("tahini dressing, to serve", after: [("Tahini & lemon dressing", [
+            "80 g tahini", "1 lemon", "60 ml water", "1 clove garlic"
+        ])], uses: "Tahini & lemon dressing"),
+        LookAlike("4 tbsp miso butter, softened", after: [("Miso butter", ["100 g butter", "2 tbsp white miso"])],
+                  uses: "Miso butter"),
+        LookAlike("150ml garlic mayo", after: [("Roast garlic mayonnaise", [
+            "1 head garlic", "2 egg yolks", "250 ml sunflower oil", "1 tsp mustard"
+        ])], uses: "Roast garlic mayonnaise"),
+        LookAlike("2 tbsp of your chimichurri", after: [("Chimichurri", [
+            "1 bunch parsley", "4 cloves garlic", "120 ml olive oil", "2 tbsp red wine vinegar"
+        ])], uses: "Chimichurri"),
+        LookAlike("500 ml prepared stock", after: [("Quick chicken stock", [
+            "1 chicken carcass", "1 onion", "2 carrots", "2 litres water"
+        ])], uses: "Quick chicken stock"),
+        LookAlike("2 tbsp chilli oil", after: twoOils, uses: "Chilli oil"),
+        LookAlike("60 ml basil oil", after: twoOils, uses: "Herb oil")
+    ]
+
+    /// A plain shop ingredient that shares a word with a part is that ingredient, not the part.
+    private static let shopIngredients: [LookAlike] = [
+        LookAlike("2 tbsp olive oil", after: [("Chilli oil", ["30 g chilli flakes", "250 ml sunflower oil"])]),
+        LookAlike("400g tomatoes", after: [("Tomato sauce", ["800 g tinned tomatoes", "1 onion", "2 cloves garlic"])]),
+        LookAlike("50g butter", after: [("Brown butter", ["250 g butter"])]),
+        LookAlike("1 tsp salt", after: [("Salted caramel", ["200 g sugar", "120 ml double cream", "1 tsp sea salt"])]),
+        LookAlike("1 lemon, juiced", after: [("Lemon curd", ["3 lemons", "150 g sugar", "3 eggs"])]),
+        LookAlike("dill, to garnish", after: [("Herb oil", ["3 bunches dill", "1 litre sunflower oil"])]),
+        LookAlike("2 eggs", after: [("Egg wash", ["1 egg", "1 tbsp milk"])]),
+        LookAlike("200 ml buttermilk", after: [("Buttermilk dressing", [
+            "150 ml buttermilk", "2 tbsp mayonnaise", "1 tbsp chives"
+        ])]),
+        LookAlike("2 cloves garlic, sliced", after: [("Roast garlic mayonnaise", [
+            "1 head garlic", "2 egg yolks", "250 ml sunflower oil"
+        ])]),
+        LookAlike("300 g sushi rice", after: [("Seasoned rice", ["300 g sushi rice", "60 ml rice vinegar"])]),
+        LookAlike("1 tbsp soy sauce", after: [("Dipping sauce", [
+            "3 tbsp soy sauce", "1 tbsp rice vinegar", "1 tsp sesame oil"
+        ])]),
+        LookAlike("100 ml double cream", after: [("Salted caramel", ["200 g sugar", "120 ml double cream", "60 g butter"])]),
+        // The rice the part is made from, cooked: linking it would risk linking plain rice.
+        LookAlike("300 g cooked sushi rice", after: [("Seasoned rice", [
+            "300 g sushi rice", "60 ml rice vinegar", "1 tbsp sugar"
+        ])])
+    ]
+
+    /// The same thing under another name. No word is shared, so word matching cannot link these:
+    /// only the on-device model could know that green sauce is salsa verde.
+    private static let sameThingUnderAnotherName: [LookAlike] = [
+        LookAlike("3 tbsp green sauce", after: [("Salsa verde", [
+            "1 bunch parsley", "2 tbsp capers", "6 anchovies", "100 ml olive oil"
+        ])]),
+        LookAlike("100 ml brown butter", after: [("Beurre noisette", ["250 g butter"])]),
+        LookAlike("the reserved poaching liquid", after: [("Poached chicken", [
+            "1 chicken", "1 thumb ginger", "4 spring onions", "2 litres water"
+        ])])
+    ]
+
+    @Test func lookAlikeLinesThatUseAnEarlierPartLinkToIt() {
+        #expect(Self.linesThatUseAPart.count == 14)
+        for probe in Self.linesThatUseAPart {
+            let found = Self.proposed(probe)
+            #expect(found.link?.isOn == true, "\(probe.line) uses \(probe.uses ?? "a part")")
+            #expect(found.title == probe.uses, "\(probe.line) links to the part it names")
+        }
+    }
+
+    @Test func lookAlikeShopIngredientsNeverLink() {
+        #expect(Self.shopIngredients.count == 13)
+        for probe in Self.shopIngredients {
+            #expect(Self.proposed(probe).link == nil, "\(probe.line) is a plain ingredient")
+        }
+    }
+
+    @Test func theSameThingUnderAnotherNameIsNotMatchedByWords() {
+        // Expected, not a gap to close here: only the on-device model could match these.
+        #expect(Self.sameThingUnderAnotherName.count == 3)
+        for probe in Self.sameThingUnderAnotherName {
+            #expect(Self.proposed(probe).link == nil, "\(probe.line) shares no telling word with its part")
+        }
+    }
+
+    @Test func shortFormsAndSpellingVariantsAreTheSameWord() throws {
+        let mayonnaise = Self.part(0, "Roast garlic mayonnaise", ["1 head garlic", "2 egg yolks", "250 ml sunflower oil"])
+        let mayo = try #require(Self.link("150ml garlic mayo", after: [mayonnaise]))
+        #expect(mayo.partID == 0 && mayo.isSure, "mayo is mayonnaise: every word the line says is in the title")
+
+        let marinade = Self.part(0, "Yoghurt marinade", ["200 g yoghurt", "2 tbsp garam masala"])
+        #expect(Self.link("the yogurt marinade", after: [marinade])?.partID == 0)
+        // Plain yogurt, in either spelling, is the raw ingredient the part itself uses.
+        #expect(Self.link("100 g yogurt", after: [marinade]) == nil)
+
+        let chilliOil = Self.part(0, "Chilli oil", ["30 g chilli flakes", "250 ml sunflower oil"])
+        for line in ["2 tbsp chili oil", "2 tbsp chile oil", "2 tbsp chilli oil"] {
+            let link = try #require(Self.link(line, after: [chilliOil]), "\(line) names the chilli oil")
+            #expect(link.partID == 0 && link.isSure)
+        }
+        // Plurals fold first: the "chiles" the sauce is made with are the line's "chilli".
+        let hotSauce = Self.part(0, "Hot sauce", ["6 green chiles", "1 onion", "100 ml vinegar"])
+        let viaIngredient = try #require(Self.link("2 tbsp chilli sauce", after: [hotSauce]))
+        #expect(viaIngredient.partID == 0 && !viaIngredient.isSure)
+
+        let stock = Self.part(0, "Vegetable stock", ["2 carrots", "1 onion", "2 litres water"])
+        #expect(Self.link("500 ml veg stock", after: [stock])?.partID == 0)
+        let barbecue = Self.part(0, "Barbecue sauce", ["200 g ketchup", "2 tbsp brown sugar"])
+        #expect(Self.link("4 tbsp bbq sauce", after: [barbecue])?.partID == 0)
+        // A short form is only its own word: it does not make a generic noun link.
+        #expect(Self.link("2 tbsp mayo", after: [stock, barbecue]) == nil)
+        #expect(Self.link("4 tbsp soy sauce", after: [barbecue]) == nil)
+    }
+
+    @Test func aBatchWordIsACueAndThenASharedGenericNounIsEnough() throws {
+        let dough = Self.part(0, "48-hour dough", ["500 g bread flour", "325 ml water", "10 g salt", "2 g yeast"])
+        let batch = try #require(Self.link("1 batch pizza dough", after: [dough]))
+        #expect(batch.partID == 0 && batch.isOn)
+        #expect(!batch.isSure, "only the generic head noun is shared: proposed, to confirm")
+        for line in ["2 batches pizza dough", "1 quantity pizza dough","1 portion of the dough", "1 recipe pizza dough"] {
+            let link = try #require(Self.link(line, after: [dough]), "\(line) is worded as a batch")
+            #expect(link.partID == 0 && !link.isSure)
+        }
+        let crust = Self.part(0, "All-butter crust", ["250 g plain flour", "200 g cold butter"])
+        #expect(Self.link("1 recipe pie crust", after: [crust])?.isSure == false)
+
+        // A batch of a part the line names in full is sure: the batch word is not part of the food.
+        let pastry = Self.part(0, "Sweet shortcrust pastry", ["250 g plain flour", "125 g butter", "1 egg"])
+        #expect(Self.link("1 quantity shortcrust pastry", after: [pastry])?.isSure == true)
+
+        // Without the cue the generic noun alone still never links, and a batch of something else
+        // is not the part.
+        #expect(Self.link("250 g pizza dough", after: [dough]) == nil)
+        #expect(Self.link("1 batch tomato sauce", after: [dough]) == nil)
+        let chilliOil = Self.part(0, "Chilli oil", ["30 g chilli flakes", "250 ml sunflower oil"])
+        #expect(Self.link("2 tbsp olive oil", after: [chilliOil]) == nil)
+        // Only the amount's wording is the cue: a batch word later in the line is not.
+        let onions = Self.part(0, "Quick pickled red onions", ["2 red onions", "150 ml cider vinegar"])
+        #expect(Self.link("2 onions, cut into portions", after: [onions]) == nil)
+    }
+
     // MARK: - Text with part headings (pick 7B)
 
     private static let tacoCaption = """
@@ -399,8 +585,7 @@ struct RecipePartsReaderTests {
         let plan = reading.plan()
         Self.expectValid(plan)
         let tare = try #require(plan.recipe(0))
-        let makes = try #require(tare.makes)
-        #expect(makes.unit == "ml" && abs(makes.quantity - 74.79) < 0.001, "60 ml and a tablespoon, in the line's unit")
+        #expect(tare.makes == RecipeYield(quantity: 75, unit: "ml"), "60 ml and a tablespoon, in its own unit, to a whole millilitre")
         #expect(plan.dish?.uses.first?.amount == RecipeYield(quantity: 30, unit: "ml"))
         #expect(plan.dish?.draft.name == "Weeknight ramen")
         #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "Top with sliced spring onion."])
@@ -648,15 +833,64 @@ struct RecipePartsReaderTests {
 
     // MARK: - Makes
 
-    @Test func makesIsWhatThePartStatesElseItsIngredientsInTheUsingLinesUnit() {
+    @Test func aSubRecipeUsedBySpoonfulsMakesItsOwnMillilitres() async throws {
+        // The owner's simulator check, 2026-11-30: the oil is written in millilitres and the dish
+        // takes two tablespoons of it. Makes was proposed as "16.91 Tablespoons".
+        let caption = """
+        Chilli noodle bowls
+        For the chilli oil:
+        250 ml sunflower oil
+        30 g chilli flakes
+        2 cloves garlic
+        For the bowls:
+        200 g noodles
+        2 tbsp chilli oil
+        """
+        let blocks = try #require(RecipePartsReader.blocks(fromText: caption, languages: Self.english))
+        let plan = await Self.read(blocks).plan()
+        Self.expectValid(plan)
+        let oil = try #require(plan.subRecipes.first)
+        #expect(oil.draft.name == "Chilli oil")
+        #expect(oil.makes == RecipeYield(quantity: 250, unit: "ml"), "its own unit and a whole figure")
+        let use = try #require(plan.dish?.uses.first)
+        #expect(use.amount == RecipeYield(quantity: 29.5736, unit: "ml"), "two tablespoons, in the unit of Makes")
+        // The dish row is the same share whatever unit Makes is in: 2 tbsp of 250 ml.
+        let share = 2 * 14.7868 / 250
+        #expect(abs(use.servings(ofBatchServings: 1, makes: oil.makes) - share) < 0.000_001)
+        #expect(abs(use.servings(ofBatchServings: 4, makes: oil.makes) - 4 * share) < 0.000_001)
+        let inTablespoons = RecipeYield(quantity: 16.91, unit: "tbsp")
+        #expect(abs(use.servings(ofBatchServings: 1, makes: inTablespoons) - share) < 0.000_1, "a Makes the person retyped in spoonfuls")
+        #expect(use.servings(ofBatchServings: 3, makes: RecipeYield(quantity: 240, unit: "g")) == 3, "a Makes of another kind: the whole batch")
+    }
+
+    @Test func makesIsWhatThePartStatesElseItsIngredientsInItsOwnUnit() {
         func line(_ text: String) -> PastedIngredientLine { SharedRecipePageReader.ingredientLine(text, languages: Self.english) }
         func user(_ id: Int, _ text: String) -> RecipeMakesProposer.UsingLine { .init(lineID: id, line: line(text)) }
         let brine = [line("1 l water"), line("2 cups vinegar"), line("60 g salt"), line("2 bay leaves")]
 
-        // Summed in the using line's unit, same kind only (the salt is a mass, the leaves a count).
+        // Summed in its own unit, same kind as the using line only (the salt is a mass, the leaves a
+        // count): the litre carries more of the sum than the cups, and the sum is a tidy figure.
         let partly = RecipeMakesProposer.proposal(stated: nil, ingredients: brine, users: [user(1, "250 ml pickling brine")])
-        #expect(partly.makes == RecipeYield(quantity: 1_473.18, unit: "ml"))
-        #expect(partly.amounts == [1: RecipeYield(quantity: 250, unit: "ml")])
+        #expect(partly.makes == RecipeYield(quantity: 1.47, unit: "l"))
+        #expect(partly.amounts == [1: RecipeYield(quantity: 0.25, unit: "l")])
+        #expect(RecipeMakesProposer.ownMeasure(of: brine, like: .teaspoon)?.unit == .liter)
+        #expect(RecipeMakesProposer.ownMeasure(of: brine, like: .pound)?.unit == .gram)
+        #expect(RecipeMakesProposer.ownMeasure(of: [line("2 bay leaves")], like: .gram) == nil)
+        // Written in two units: the one that carries more of the sum, the first written on a tie.
+        let stock = [line("100 ml cream"), line("1 cup stock"), line("50 ml wine")]
+        let ownCups = RecipeMakesProposer.ownMeasure(of: stock, like: .milliliter)
+        #expect(ownCups?.unit == .cup)
+        let tied = RecipeMakesProposer.ownMeasure(of: [line("1 kg flour"), line("1000 g sugar")], like: .gram)
+        #expect(tied?.unit == .kilogram && tied?.sum == 2)
+
+        // A line in spoonfuls takes its share of a sub-recipe written in millilitres.
+        let oil = [line("250 ml sunflower oil"), line("30 g chilli flakes"), line("2 cloves garlic")]
+        let spooned = RecipeMakesProposer.proposal(stated: nil, ingredients: oil, users: [user(1, "2 tbsp chilli oil")])
+        #expect(spooned.makes == RecipeYield(quantity: 250, unit: "ml"))
+        #expect(spooned.amounts == [1: RecipeYield(quantity: 29.5736, unit: "ml")])
+        // About all of it, in spoonfuls: the whole batch, and Makes is the amount the line states.
+        let allSpooned = RecipeMakesProposer.proposal(stated: nil, ingredients: oil, users: [user(1, "16 tbsp chilli oil")])
+        #expect(allSpooned.makes == RecipeYield(quantity: 16, unit: "tbsp") && allSpooned.amounts.isEmpty)
 
         // A mass line sums the masses.
         let byWeight = RecipeMakesProposer.proposal(stated: nil, ingredients: brine, users: [user(1, "20 g brine")])

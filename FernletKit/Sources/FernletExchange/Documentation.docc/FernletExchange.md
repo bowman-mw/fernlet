@@ -54,6 +54,15 @@ the pre-image carries the version, so neither can verify the other's packets, an
 carry only its own shape — scheme 1 never holds `components`, scheme 2 always does
 (`ExchangeMultipartRecipeTests` checks the scheme-2 digest against a pre-image it builds itself).
 
+A recipe that has **alcohol** in it is **version 3** (2026-11-30), in one part or several: each
+ingredient line then states its grams of alcohol (`SharedRecipeIngredient.alcohol`, written only
+above zero), so the friend's copy counts the calories the sender's does. The number sits inside
+the hash, which an older reader could not verify, so the version is again the gate. Every recipe
+without alcohol still goes out as version 1 or 2, byte for byte as before; a version 1 or 2
+packet that carries alcohol is refused, and so is a version 3 packet that carries none, so a
+recipe has one valid version (`AlcoholSharedRecipeTests`). The paste text and the mesh carry the
+same optional key and need no version.
+
 Their encodings are **frozen**. `ExchangeCoder` pins `.sortedKeys` and `.withoutEscapingSlashes`, and
 the private `RecipeHashInput` / `WorkoutPlanHashInput` pre-images are the hashed bytes — adding,
 renaming or retyping a field in either changes the digest of every already-exported file, which then

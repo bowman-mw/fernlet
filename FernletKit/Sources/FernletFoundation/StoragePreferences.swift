@@ -371,6 +371,28 @@ public final class StoragePreferencesStore {
         persist(updated)
     }
 
+    /// Applies `mutation` to the LIVE persisted record rather than to this instance's copy, then
+    /// publishes and persists the result like ``update(_:)``.
+    ///
+    /// For a long-lived second instance (`HealthKitService` builds its own store, loaded once at
+    /// launch and never refreshed): ``update(_:)`` on it would write that frozen copy back over every
+    /// change the app's own store made since (state-map risk `storage-preferences-blob#0`,
+    /// 2026-11-30). The copy is replaced with the persisted record first when that record decodes,
+    /// and with fresh defaults when none is stored (a wipe deleted it). When the keychain cannot be
+    /// read, or the row no longer decodes, the in-memory copy stands, exactly as ``update(_:)``
+    /// would use it.
+    public func updateOverPersisted(_ mutation: (inout StoragePreferences) -> Void) {
+        switch Self.persistedBlobState(service: keychainService) {
+        case .decoded(let live):
+            preferences = live
+        case .absent:
+            preferences = StoragePreferences()
+        case .undecodable, .unreadable:
+            break
+        }
+        update(mutation)
+    }
+
     /// Returns storage preferences to their first-launch defaults and removes the persisted keychain
     /// item, so "delete everything" leaves no record of the user's iCloud/backup choices.
     ///

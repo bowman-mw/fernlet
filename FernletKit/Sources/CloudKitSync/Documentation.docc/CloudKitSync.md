@@ -27,7 +27,19 @@ with real preferences (``PersistenceController/coldLaunchPreferences()``). A fir
 latches `didFailToLoad`. A background relaunch on a locked phone opens the store while its
 `FileProtectionType.complete` file is unreadable, so the app's store load calls
 ``PersistenceController/retryFailedInitialLoadIfNeeded(protectedDataAvailable:)`` once protected data
-is readable: the lock never outlives itself as a "couldn't open your records" screen. Persistent history is always on (remote-change notifications need it), but
+is readable: the lock never outlives itself as a "couldn't open your records" screen.
+Reloads run **one at a time** (state-map gap `persistence-icloud-reload#0`, 2026-11-30): Privacy &
+Data, the app's preference change, the iCloud-account watcher and the startup sync activation used
+to rebuild the stack side by side, and whichever load finished last became the container, so an
+"on" begun before the person turned sync off could leave iCloud syncing.
+``PersistenceController/reloadLatest(compacting:preferences:)`` waits for the slot in arrival order
+(at most ``PersistenceController/maxQueuedReloads`` waiting, R2) and reads the choice only when its
+turn comes; ``PersistenceController/isReloading`` stays up until the last one is done.
+``PersistenceController/loadedPreferences`` says which choice the container runs and
+``PersistenceController/lastReloadFailed`` whether the last attempt failed, so
+``PersistenceController/syncSwitchUnfinished(chosen:)`` can name a sync choice the stack never
+reached; the app retries it on every foreground and Privacy & Data shows it with a Try again
+(risk `persistence-icloud-reload#1`). Persistent history is always on (remote-change notifications need it), but
 only a mirroring delegate ever consumes it — so a store loaded *without* CloudKit options prunes
 history older than `PersistenceController.localOnlyHistoryRetention` (7 days) on every successful
 load, best-effort on a background context; a mirrored store is never pruned by the app. On top of it, ``CoreDataFernletRepository`` implements the app's
@@ -123,7 +135,8 @@ which is what lets the persisted-surface wipe wall see them; the encoding is sha
 
 The third tier is direct CloudKit, bypassing the Core Data mirror. ``CloudKitDataService`` handles
 what `NSPersistentCloudKitContainer` cannot: counting the data already in an iCloud account (feeding
-``MultiDeviceSyncWarning``'s pure five-way classification of the "your devices will drift" banner)
+``MultiDeviceSyncWarning``'s pure classification of the "your devices will drift" banner, which
+since 2026-11-30 words a refused mirror setup or download apart from a refused upload)
 and asking which sealed backups it holds — ``SealedBackupPresence``, each payload's head and each
 photo corpus's manifest fetched by name with nothing downloaded or opened
 (``CloudKitDataService/sealedBackupPresence()``), which detection carries beside its counts so a new

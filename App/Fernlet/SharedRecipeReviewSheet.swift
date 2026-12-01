@@ -3,15 +3,20 @@
 //
 // Share a recipe into Fernlet (owner picks 2026-11-30): the sheet the app opens for something shared
 // from the share sheet. It reads the share (``SharedRecipeReader``) and becomes the recipe editor,
-// pre-filled and unsaved, exactly as pasted recipe text opens it. When the share could not be read
-// into a recipe it says why and offers two ways on: paste the caption or recipe text, or pick a
-// screenshot, both read on the phone. A link to an Instagram or TikTok post is read while this sheet
-// shows "Reading the recipe…" (``RecipePostReader``, owner picks 2026-11-30); when the site refuses,
-// or the recipe is in the post's comments, the same two ways on are offered. A recipe read without a
-// name is asked for one before the editor opens (owner pick 10).
+// pre-filled and unsaved, exactly as pasted recipe text opens it. A share that reads as several parts
+// (several pictures, or a caption with part headings) becomes the parts flow instead
+// (``RecipePartsReviewFlow``): the parts screen, then one editor per recipe, each in its own sheet
+// over this one. When the share could not be read into a recipe it says why and offers two ways on:
+// paste the caption or recipe text, or pick screenshots (up to 20, in the order picked), both read on
+// the phone. A link to an Instagram or TikTok post is read while this sheet shows "Reading the
+// recipe…" (``RecipePostReader``, owner picks 2026-11-30); when the site refuses, or the recipe is in
+// the post's comments, the same two ways on are offered. A recipe read without a name is asked for
+// one before the editor opens (owner pick 10).
 //
-// Closing the sheet ends the review: the root removes the share from the inbox whether the recipe was
-// saved or the editor was cancelled, so a share is never asked about twice.
+// Closing the sheet ends the review: the root removes the share and its pictures from the inbox
+// whether the recipe was saved or the editor was cancelled, so a share is never asked about twice.
+// The parts flow closes this sheet only when it is over (the dish saved, or stopped by the person),
+// and cannot be swiped away, so the share stays in the inbox until its last editor is done.
 
 import AIProviders
 import AppServices
@@ -55,8 +60,8 @@ extension View {
     }
 }
 
-/// The review of one share: reading, then the pre-filled recipe editor, or the page that asks for the
-/// caption when there was nothing to read.
+/// The review of one share: reading, then the pre-filled recipe editor, the parts flow for a share
+/// read as several parts, or the page that asks for the caption when there was nothing to read.
 struct SharedRecipeReviewSheet: View {
     let store: FernletStore
     let record: SharedRecipeInboxRecord
@@ -71,6 +76,8 @@ struct SharedRecipeReviewSheet: View {
         case naming(PastedRecipeSeed)
         /// The editor is open on what was read.
         case editor(PastedRecipeSeed)
+        /// The share read as parts: the parts screen, then one editor per recipe.
+        case parts(SharedRecipePartsSeed)
         /// Nothing could be read into a recipe; the source is kept for a pasted caption.
         case gap(SharedRecipeGap, SharedRecipeSource)
     }
@@ -79,9 +86,12 @@ struct SharedRecipeReviewSheet: View {
     @State private var phase = Phase.reading
     @State private var didStartReading = false
     @State private var pastedText = ""
-    @State private var pickedPhoto: PhotosPickerItem?
+    /// The screenshots picked on the gap page, in the order picked.
+    @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isReadingAgain = false
     @State private var typedName = ""
+    /// How far a reading of several pictures has got; nil for every other reading.
+    @State private var progress: SharedRecipeReadProgress?
 
     var body: some View {
         Group {
@@ -95,14 +105,16 @@ struct SharedRecipeReviewSheet: View {
                     store: store, pasted: seed,
                     onCreated: { recipe in keepPicture(of: recipe, from: seed.shared) },
                     onMealsLogged: onMealsLogged)
+            case .parts(let parts):
+                RecipePartsReviewFlow(store: store, parts: parts, onMealsLogged: onMealsLogged) { _ in dismiss() }
             case .gap(let gap, let source):
                 gapPage(gap, source: source)
             }
         }
         .task { await readShare() }
-        .onChange(of: pickedPhoto) { _, item in
-            guard let item else { return }
-            readPicked(item)
+        .onChange(of: pickedPhotos) { _, items in
+            guard !items.isEmpty else { return }
+            readPicked(items)
         }
     }
 
@@ -112,7 +124,7 @@ struct SharedRecipeReviewSheet: View {
         NavigationStack {
             VStack(spacing: 14) {
                 ProgressView()
-                Text("Reading the recipe…")
+                Self.readingText(progress)
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.bark)
                     .fernletWrappingText()
@@ -131,22 +143,24 @@ struct SharedRecipeReviewSheet: View {
         guard !didStartReading else { return }
         didStartReading = true
         let photos = inbox.photos(for: record)
-        show(await store.sharedRecipeReader().read(record, photos: photos))
+        show(await store.sharedRecipeReader().read(record, photos: photos, progress: { progress = $0 }))
+    }
+
+    /// What the reading page says: which picture is being read when there are several.
+    static func readingText(_ progress: SharedRecipeReadProgress?) -> Text {
+        guard let progress, progress.count > 1 else { return Text("Reading the recipe…") }
+        switch progress.stage {
+        case .recognizingText:
+            return Text("Reading picture \(progress.picture) of \(progress.count)")
+        case .readingRecipe:
+            return Text("Finding the recipe in picture \(progress.picture) of \(progress.count)")
+        }
     }
 
     private func show(_ reading: SharedRecipeReading) {
         switch reading {
         case .recipe(let seed): open(seed)
-        case .parts(let parts):
-            // INTERIM (build spec lane 3a, 2026-11-30): a recipe read as several parts opens the one
-            // editor on every part merged into a single flat recipe, nothing linked and no picture
-            // offered as its photo. Lane 3b replaces this case with the parts screen and one editor
-            // per linked recipe (`LinkedRecipeSave`, `FernletStore.recipeSeed(for:in:)`).
-            if let seed = store.flatRecipeSeed(for: parts) {
-                open(seed)
-            } else {
-                phase = .gap(.noIngredients, parts.source ?? SharedRecipeSource())
-            }
+        case .parts(let parts): phase = .parts(parts)
         case .gap(let gap, let source): phase = .gap(gap, source)
         }
     }
@@ -250,8 +264,11 @@ struct SharedRecipeReviewSheet: View {
 
     private func gapButtons(source: SharedRecipeSource) -> some View {
         AdaptiveStack(spacing: 10) {
-            PhotosPicker(selection: $pickedPhoto, matching: .images) {
-                Text("Pick a screenshot").frame(maxWidth: .infinity)
+            PhotosPicker(
+                selection: $pickedPhotos, maxSelectionCount: SharedRecipeReader.maxPictures,
+                selectionBehavior: .ordered, matching: .images
+            ) {
+                Text("Pick screenshots").frame(maxWidth: .infinity)
             }
             .buttonStyle(ActionPillButtonStyle(.secondary))
             .disabled(isReadingAgain)
@@ -285,20 +302,31 @@ struct SharedRecipeReviewSheet: View {
         }
     }
 
-    private func readPicked(_ item: PhotosPickerItem) {
+    /// Reads the picked screenshots in the order picked, each loaded and reduced one at a time, on
+    /// the reading page so "Reading picture 3 of 9" shows. One that cannot be loaded is passed over.
+    private func readPicked(_ items: [PhotosPickerItem]) {
         guard !isReadingAgain else { return }
         isReadingAgain = true
         let source = gapSource
+        progress = nil
+        phase = .reading
         Task {
             defer {
                 isReadingAgain = false
-                pickedPhoto = nil
+                pickedPhotos = []
             }
-            guard let data = try? await item.loadTransferable(type: Data.self) else {
+            var pictures: [Data] = []
+            for item in items.prefix(SharedRecipeReader.maxPictures) {
+                guard let data = try? await item.loadTransferable(type: Data.self),
+                      let reduced = await SharedRecipePickedPicture.reduced(data) else { continue }
+                pictures.append(reduced)
+            }
+            guard !pictures.isEmpty else {
                 phase = .gap(.noTextInPhoto, source)
                 return
             }
-            show(await store.sharedRecipeReader().read(photos: [data], source: source))
+            show(await store.sharedRecipeReader().read(
+                photos: pictures, source: source, progress: { progress = $0 }))
         }
     }
 

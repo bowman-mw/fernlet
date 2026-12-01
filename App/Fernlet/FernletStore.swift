@@ -250,13 +250,31 @@ final class FernletStore {
             soloCamera.setDecoy(duressSessionActive)
             // Road trip photos (PR 3): a decoy reads, writes and shows none.
             roadTripPhotos.setDecoy(duressSessionActive)
+            // Journal, Worry box and progress photos (state-map gaps 1-3, 2026-11-30): the decoy's
+            // own entries live in memory and go when it ends; neither side keeps the other's. Only on
+            // a real edge: the flag is re-mirrored on every lock-state change, and a re-lock inside
+            // one decoy must not drop what that decoy wrote.
+            if oldValue != duressSessionActive {
+                decoyJournal = DecoyJournal()
+                decoyProgressPhotos = DecoyProgressPhotos()
+            }
+            worryBoxDecoyHook?(duressSessionActive)
             // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
             if worldWalk.isRecording {
                 worldWalk.cancel()
                 worldLocation.stopWalk()
+                removeWorldWalkCheckpoint()
             }
         }
     }
+    /// The duress decoy's journal: entries written while ``duressSessionActive`` is set, in memory
+    /// only, emptied on both edges of the decoy. Written only through `FernletStore+DecoyJournal`;
+    /// surfaces read it through ``visibleJournals(of:)`` and its siblings, never directly.
+    var decoyJournal = DecoyJournal()
+    /// The duress decoy's progress photos, in memory only and emptied on both edges of the decoy,
+    /// like ``decoyJournal``. Written only through ``addProgressPhoto(data:capturedAt:)`` and its
+    /// siblings while ``duressSessionActive`` is set.
+    var decoyProgressPhotos = DecoyProgressPhotos()
     /// One-shot request to show the "Turn on Nearby Friends?" prompt (set when the user keeps
     /// their FIRST friend and presence was never offered before). Observable, memory-only —
     /// the persistent never-re-prompt marker is `settings.hasPromptedForPresence`.
@@ -834,12 +852,15 @@ final class FernletStore {
         }
         source.onFix = { [weak self] fix in
             self?.liftWorldFog(fix)
-            self?.worldWalk.record(fix)
+            self?.recordWorldWalk(fix)
             self?.noteWorldPlace(from: fix)
         }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
         }
+        // A walk the person started that ends by itself (owner 2026-11-30): logged as far as it went on foot.
+        source.onWalkEnded = { [weak self] end, notAfter in self?.endWorldWalkBySelf(end, notAfter: notAfter) }
+        source.walkIsStill = { [weak self] now in self?.worldWalk.isStill(at: now) ?? false }
         // A subway hop the source inferred (owner 2026-11-21): the fog keeper keeps it, never in a decoy.
         source.onSubwayHop = { [weak self] hop in self?.worldFog.keepSubwayHop(hop) }
         // The tracker diary (owner 2026-11-21): sealed in the map's vault, nothing in a decoy, gone with every wipe.
@@ -871,6 +892,9 @@ final class FernletStore {
     @ObservationIgnored private(set) lazy var worldRoutes = WorldRouteStore(vault: worldMapVault)
     /// The walk recording now, if any (`WorldWalkRecorder`; `FernletStore+WorldWalk`).
     @ObservationIgnored let worldWalk = WorldWalkRecorder()
+    /// A walk logged without the walk bar's End (owner 2026-11-30): it ended by itself, or an earlier launch saved it.
+    /// Home takes it for its note and sets it back to nil. Memory only.
+    var worldWalkEndedBySelf: WorldLoggedWalk?
     /// Where the person's workout spaces are (`SpacePinStore`; `FernletStore+WorldPins`), in the same
     /// vault as the fog and cleared with it.
     @ObservationIgnored private(set) lazy var worldSpacePins = SpacePinStore(vault: worldMapVault)
@@ -950,6 +974,9 @@ final class FernletStore {
     /// promises "Worry Box notes" are gone.
     @ObservationIgnored var worriesLetGoProvider: (() -> Int)?
     @ObservationIgnored var worryBoxResetHook: (() -> Bool)?
+    /// Tells the Worry box (`WorryBoxService.setDecoy(_:)`) when a duress decoy opens or closes;
+    /// called from ``duressSessionActive``'s `didSet`. Wired in `ContentView` beside the reset hook.
+    @ObservationIgnored var worryBoxDecoyHook: ((Bool) -> Void)?
 
     /// Scrub seam for the cycle-visibility gate. Same shape as `worryBoxResetHook`: the
     /// `PeriodTrackerStore` is `ContentView` state, not owned here, but hiding must drop its resident
@@ -1260,8 +1287,9 @@ final class FernletStore {
         let body = day.healthContext?.body
         let activity = day.healthContext?.activity
         return FernletScoring.compute(
-            journalTag: day.journals.last?.tag,
-            journalIsCheckInOnly: FernletScoring.isCheckInOnly(day.journals),
+            // The seam, not `day.journals`: in a duress decoy the score reads the decoy's own mood.
+            journalTag: todayJournals.last?.tag,
+            journalIsCheckInOnly: FernletScoring.isCheckInOnly(todayJournals),
             mealCount: day.meals.count,
             workoutCount: day.workouts.count,
             sleepQuality: day.sleep?.quality,
@@ -2864,8 +2892,10 @@ final class FernletStore {
     /// **KNOWN GAP, examined 2026-08-23 and deliberately not closed here — it is architectural.**
     /// This path commits WITHOUT consulting `MealResolution.needsReview`, so a background retry can
     /// replace a logged meal with a resolution the interactive flow would have paused for review.
-    /// The only live caller is ``retryOldestMeal()``, which re-resolves a fabricated
-    /// keyword-fallback meal, and neither available behaviour is right without a new surface:
+    /// Its caller was ``retryOldestMeal()``, which since 2026-11-30 resolves and commits on its own
+    /// (to keep the meal's photo, slot and time), so this pair has no live callers; the gap is the
+    /// same in that retry. It re-resolves a fabricated keyword-fallback meal, and neither available
+    /// behaviour is right without a new surface:
     ///
     /// * committing anyway (today) changes a logged meal with nothing on screen saying so;
     /// * declining to commit is WORSE, not better — the thing it would preserve is
@@ -2874,7 +2904,7 @@ final class FernletStore {
     ///
     /// The real fix is a review surface for background re-estimation ("these logs were re-estimated,
     /// check them"), which is a product decision, not a refactor. Recorded rather than guessed at.
-    /// Note also that `addResolvedMeal` (singular) above currently has no callers.
+    /// Note also that `addResolvedMeal` (singular) above has no callers either.
     @discardableResult func addResolvedMeals(from description: String, type: MealType? = nil, date: String? = nil) async -> [Meal] {
         let targetDate = date ?? todayKey
         let resolution = await resolveMeals(from: description, type: type, date: targetDate)
@@ -2886,6 +2916,18 @@ final class FernletStore {
     /// low-confidence / fabricated result before it counts toward the day's totals.
     func resolveMeals(from description: String, type: MealType? = nil, date: String? = nil) async -> MealResolution {
         await mealResolutionService.resolveMeals(from: description, type: type, date: date)
+    }
+
+    /// The saved recipe all of `description` names in full (F15's whole-text rule), or nil: what
+    /// Log meal's "Your recipe" row offers, and what Save would read from the same words.
+    func namedRecipePick(for description: String) -> SavedRecipeMatch.Pick? {
+        mealResolutionService.namedRecipePick(for: description)
+    }
+
+    /// The unsaved resolution for a recipe picked from Log meal's "Your recipe" row; nil when the
+    /// recipe cannot be built. Committed or reviewed like any typed meal.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType? = nil) -> MealResolution? {
+        mealResolutionService.recipeResolution(for: pick, type: type)
     }
 
     /// Commits a resolved meal set to the diary: mints the recipes the person confirmed in the pre-log
@@ -3124,6 +3166,8 @@ final class FernletStore {
     /// the result in view state and refreshes after a mutation, like `loadDays`), so there is no observed
     /// copy of these body-photo records held in app state.
     ///
+    /// In a duress decoy, the decoy's own photos (``decoyProgressPhotos``), in memory only.
+    ///
     /// **The decoy's photo half.** Progress photos are sealed under `PrivateMediaKeyStore`'s OWN key,
     /// not the lock's content key, so the keyless decoy does not hide them by construction the way it
     /// hides journal and Worry Box rows — and a duress unlock entered on the photo strip's own gate
@@ -3133,26 +3177,26 @@ final class FernletStore {
     /// Read-only and in-memory: not one byte is deleted or re-sealed, so the real passcode brings the
     /// whole strip straight back.
     func progressPhotoRecords() -> [ProgressPhotoRecord] {
-        guard !duressSessionActive else { return [] }
+        guard !duressSessionActive else { return decoyProgressPhotos.records }
         return progressPhotoStore.records()
     }
 
     /// The sealed bytes for one progress photo — the decrypt seam, so it carries the same duress gate
     /// as `progressPhotoRecords()` rather than trusting every caller to have filtered first.
     func progressPhotoData(for id: UUID) -> Data? {
-        guard !duressSessionActive else { return nil }
+        guard !duressSessionActive else { return decoyProgressPhotos.imageData(for: id) }
         return progressPhotoStore.imageData(for: id)
     }
 
     func updateProgressPhotoCaption(id: UUID, caption: String?) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.updateCaption(id: id, caption: caption) }
         progressPhotoStore.updateCaption(id: id, caption: caption)
     }
 
     /// Edits a progress photo's capture date (the manual editor in the detail view). Backs onto the same
     /// fail-closed sealed-index rewrite as the caption edit.
     func updateProgressPhotoCapturedAt(id: UUID, date: Date) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.updateCapturedAt(id: id, date: date) }
         progressPhotoStore.updateCapturedAt(id: id, date: date)
     }
 
@@ -3161,15 +3205,19 @@ final class FernletStore {
     /// forces. A 48 MP pick would otherwise materialise a ~190 MB bitmap and risk jetsam on the iPhone-11
     /// floor. `capturedAt` carries the photo's real (best-effort recovered) date so imports aren't pinned
     /// to "now". Returns the stored record, or nil when the bytes can't be sealed (fail-closed).
+    ///
+    /// In a duress decoy the photo joins the decoy's own strip in memory and nothing reaches disk
+    /// (state-map gap 3, owner's pick 2026-11-30).
     func addProgressPhoto(data: Data, capturedAt: Date) -> ProgressPhotoRecord? {
-        progressPhotoStore.add(data, capturedAt: capturedAt)
+        guard !duressSessionActive else { return decoyProgressPhotos.add(data, capturedAt: capturedAt) }
+        return progressPhotoStore.add(data, capturedAt: capturedAt)
     }
 
     /// Deletes one progress photo. Inert during a duress session for the decoy's reversibility
     /// invariant: the strip renders empty there, so any delete reaching this far is somebody acting
     /// on photos they cannot see — and the decoy must destroy nothing.
     func deleteProgressPhoto(id: UUID) {
-        guard !duressSessionActive else { return }
+        guard !duressSessionActive else { return decoyProgressPhotos.delete(id: id) }
         progressPhotoStore.delete(id: id)
     }
 
@@ -3178,6 +3226,10 @@ final class FernletStore {
     /// encoded/sealed). JPEG-encodes at source quality; the store downscales + re-encodes on the way in.
     func addProgressPhoto(_ image: UIImage, caption: String? = nil) -> ProgressPhotoRecord? {
         guard let data = image.jpegData(compressionQuality: 0.9) else { return nil }
+        // The decoy keeps its shot in memory only, as the data path above does.
+        guard !duressSessionActive else {
+            return decoyProgressPhotos.add(data, caption: caption, capturedAt: Date())
+        }
         return progressPhotoStore.add(data, caption: caption, capturedAt: Date())
     }
     #endif
@@ -3778,6 +3830,8 @@ final class FernletStore {
     /// Empty-text entries are never sealed (see `JournalSealingCoordinator.seal`), so a check-in
     /// works even while the private lock is closed.
     func logQuickMood(_ tag: FeelingTag) {
+        // The decoy persists nothing (state-map gap 1): its check-in lives in the decoy journal.
+        guard !duressSessionActive else { return logDecoyQuickMood(tag) }
         if let last = day.journals.last, last.isQuickMood, last.text.isEmpty {
             guard last.tag != tag else { return }
             var updated = last
@@ -3858,8 +3912,11 @@ final class FernletStore {
         diary.loadDay(for: dateKey)
     }
 
+    /// The day for `dateKey` with its sealed journal text opened where the journal is open. In a
+    /// duress decoy the journals are the decoy's own (``journalMasked(_:)``) and nothing is opened.
     func loadDayWithDecryptedJournals(for dateKey: String) -> FernletDay {
-        journalSealingCoordinator.hydratingDecryptedJournals(into: loadDay(for: dateKey), dateKey: dateKey)
+        guard !duressSessionActive else { return journalMasked(loadDay(for: dateKey)) }
+        return journalSealingCoordinator.hydratingDecryptedJournals(into: loadDay(for: dateKey), dateKey: dateKey)
     }
 
     /// Whether the given day (by `yyyy-MM-dd` key) is flagged sick.
@@ -4097,7 +4154,9 @@ final class FernletStore {
         // Its own sentence since the restore can end there too (review B3 fix round 1): "update
         // Fernlet", never "couldn't reach … tap Retry", which a Retry can never clear.
         case .needsNewerFernlet?: return .needsNewerFernlet
-        case .tooLarge?: return .deferredTransient
+        // The cycle card names it (`PeriodBackupExportState.tooLarge`); "couldn't reach … tap Retry"
+        // was untrue, and no Retry can shrink the history (state-map risk `period-backup-export-state#0`).
+        case .tooLarge?: return nil
         default: return sealedBackupRestoreStatus[payload]
         }
     }
@@ -4438,12 +4497,26 @@ final class FernletStore {
     /// - Returns: the re-run enable's result when one ran — the caller persists the switch on `true`,
     ///   exactly as the toggle does — else nil.
     func retrySealedBackups() async -> Bool? {
-        guard ownPhotoBackupEnableFailed else {
+        let switchOn = StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled
+        guard ownPhotoBackupEnableFailed || ownPhotoBackupEnableUnfinished(switchOn: switchOn) else {
             await restoreSealedBackupsIfNeeded(userInitiated: true)
             return nil
         }
         await sealedBackupCoordinator.restoreSealedBackupsIfNeeded(userInitiated: true)
         return await setOwnPhotoBackupEnabled(true)
+    }
+
+    /// Whether turning the own-photo backup on never finished: the switch is off, yet this install
+    /// committed a corpus to iCloud (the upload ledger, kept until teardown) and no pass is running.
+    /// Fernlet was closed mid-enable, or an enable failed after one corpus landed — both leave photos
+    /// in iCloud under a switch that reads off. Unlike ``ownPhotoBackupEnableFailed`` it survives a
+    /// relaunch, because the ledger does. State-map risk `own-photo-backup#1`; owner pick 2026-11-30:
+    /// Privacy & data says so, and Retry finishes the enable the person agreed to
+    /// (``retrySealedBackups()``).
+    ///
+    /// - Parameter switchOn: The photo backup switch as saved.
+    func ownPhotoBackupEnableUnfinished(switchOn: Bool) -> Bool {
+        !switchOn && !ownPhotoBackupCoordinator.isPassInFlight && ownPhotoBackupCoordinator.hasUploadedAnyCorpus
     }
 
     /// Records whether the own-photo backup's upload leg failed (``OwnPhotoBackupContext``).
@@ -4533,6 +4606,12 @@ final class FernletStore {
         if enabled { mirrorOwnPhotoBackupDebugState(passInFlight: true) }
         #endif
         let succeeded = await ownPhotoBackupCoordinator.setEnabled(enabled)
+        // An enable that Delete everything stopped is neither a success nor a failure to report:
+        // the wipe owns every status from here (state-map gap `own-photo-backup#0`).
+        if enabled && deleteAllInProgress {
+            FernletAuditLog.log("sealedPhoto.enableStoppedByWipe")
+            return false
+        }
         if enabled { recordOwnPhotoBackupEnableAttempt(succeeded: succeeded) }
         if succeeded && enabled {
             let outcome = OwnPhotoKeyBinder(
@@ -4698,6 +4777,8 @@ final class FernletStore {
     /// characters, so a tag-only mood check-in never mints a memory even though it flows through here.
     private func appendJournalEntry(_ entry: JournalEntry, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // The decoy persists nothing (state-map gap 1): no seal, no day row, no memory.
+        guard !duressSessionActive else { return appendDecoyJournalEntry(entry, date: date) }
         journalSealingCoordinator.seal(entry, dayKey: date)
         // R7: the narrative is already sealed above. If the past-day row write fails, the sealed
         // text exists with no journal skeleton pointing at it — log rather than lose it silently.
@@ -4777,6 +4858,8 @@ final class FernletStore {
 
     func updateJournal(_ entry: JournalEntry, text: String, tag: FeelingTag, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // A decoy edit reaches only the decoy's own entries — never a re-seal over the real one.
+        guard !duressSessionActive else { return updateDecoyJournal(entry, text: text, tag: tag, date: date) }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         var updatedEntry = entry
@@ -4814,6 +4897,8 @@ final class FernletStore {
 
     func deleteJournal(_ entry: JournalEntry, date: String) {
         assert(!date.isEmpty, "journal date required")
+        // A decoy delete reaches only the decoy's own entries; the decoy deletes nothing real.
+        guard !duressSessionActive else { return deleteDecoyJournal(entry, date: date) }
         journalSealingCoordinator.deleteSealed(id: entry.id)
         batchSnapshotPersistence {
             if !diary.mutateDay(date: date, { $0.journals.removeAll { $0.id == entry.id } }) {
@@ -5997,6 +6082,20 @@ final class FernletStore {
         return foodCatalog.items(ids: [recipe.id]).first
     }
 
+    /// The foods the recipe editor's `rows` are bound to: the catalog's, plus, for a row picked as a
+    /// saved recipe whose recipe food is not stored just now, that food made on the spot and not
+    /// stored. A recipe food is kept only while a saved recipe uses its recipe, so the one
+    /// ``prepareRecipeFood(for:)`` made for a row not saved yet is dropped by any ``syncRecipeFoods()``
+    /// that runs under the open editor (an iCloud change, a scanner page pushed over the editor, "Make
+    /// a recipe for it"); read through here, the row keeps its numbers and Save stays available, and
+    /// the save makes the food again (`ensureRecipeFoods`).
+    func recipeEditorFoods(for rows: [ManualRecipeIngredientInput]) -> [FoodItem] {
+        let ids = Array(Set(rows.compactMap(\.selectedFoodItemId)))
+        let found = foodCatalog.items(ids: ids)
+        guard found.count < ids.count else { return found }
+        return found + diary.unstoredRecipeFoods(for: ids, alsoConsidering: savedRecipeService.savedRecipes)
+    }
+
     /// Why ``prepareRecipeFood(for:)`` returned nil for `recipe`: the reason a recipe pick shows
     /// instead of doing nothing (`RecipeFoodRefusalAlert`).
     func recipeFoodGap(for recipe: RecipeDefinition) -> RecipeFoodGap? {
@@ -6528,7 +6627,10 @@ final class FernletStore {
                 macros: Macros(
                     protein: min(max(savedPayload.protein, 0), SharedRecipeLimits.maxMacroGrams),
                     carbs: min(max(savedPayload.carbs, 0), SharedRecipeLimits.maxMacroGrams),
-                    fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams)
+                    fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams),
+                    // The serving's alcohol, when the sender's recipe has some (absent from older
+                    // peers): clamped like the three grams, counted in calories, shown nowhere.
+                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
                 ),
                 micronutrients: savedPayload.micronutrients.sanitizedForImport(),
                 // A mesh-received recipe must never web-fetch: the wire carries no image URL
@@ -6630,9 +6732,12 @@ final class FernletStore {
                 brandSource: "Imported recipe",
                 servingSize: quantity,
                 servingUnit: unit,
+                // The line's alcohol rides with its three grams (absent from older senders and from
+                // every line without any), so the imported recipe counts the sender's calories.
                 macros: Macros(protein: max(ingredient.protein, 0),
                                carbs: max(ingredient.carbs, 0),
-                               fat: max(ingredient.fat, 0)),
+                               fat: max(ingredient.fat, 0),
+                               alcohol: max(ingredient.alcohol ?? 0, 0)),
                 micronutrients: Micronutrients(),
                 category: "recipe ingredient",
                 source: .manual,
@@ -6746,44 +6851,98 @@ final class FernletStore {
         aiRetryQueueService.clear(id: id)
     }
 
+    /// Whether a meal retry could reach the on-device model right now: the person's AI switch, this
+    /// iPhone's Apple Intelligence, and today's budget, read through the gate WITHOUT charging a call.
+    /// A retry that cannot reach the model only re-runs the same non-AI cascade and lands on the same
+    /// rough guess (state-machine map 2026-11-30, `meal-ai-retry#1`), so the Food page's card hides and
+    /// ``retryOldestMeal()`` does nothing while this is false. The queued meals stay queued (14-day
+    /// limit) and come back the moment a retry could use AI (owner's pick, 2026-11-30).
+    var mealRetryCanUseAI: Bool {
+        aiGate.canDispatch(tier: .standard, userInvoked: true)
+    }
+
+    /// The count the Food page's retry card shows: the pending meal retries while a retry could use AI
+    /// (``mealRetryCanUseAI``), else 0 so the card hides.
+    var offeredMealRetryCount: Int {
+        mealRetryCanUseAI ? pendingRetryCount : 0
+    }
+
+    /// Re-estimates the oldest meal logged on a rough guess (the Food page's "Retry oldest").
+    ///
+    /// State-machine map 2026-11-30, `meal-ai-retry#0`: the retry used to delete the meal (and with it
+    /// the sealed photo on today's path, orphaning it on a past day's) and re-log `meal.name` with no
+    /// meal type, so the meal came back without its photo, possibly in another slot, at the retry's
+    /// time. Now the meal is re-resolved in its own slot, and only a better answer replaces it: the
+    /// new rows keep the photo, the slot and the time it was logged (``retriedResolution(_:keeping:)``),
+    /// and the photo is never deleted. A retry that comes back with the same rough guess leaves the
+    /// meal exactly as it was and drops the record: the model ran and had nothing better, so asking
+    /// again would only churn. Nothing happens at all while a retry could not reach the model
+    /// (``mealRetryCanUseAI``).
+    ///
+    /// Consumes only meal-payload records. Records of any other payloadType are left in the queue
+    /// untouched — the sourceId-miss clear below must never fire for a non-meal record, or the first
+    /// workout/recipe/daily-summary retry ever enqueued would be silently destroyed. Fallback meals can
+    /// be queued for any date (back-filled logging), and the record carries the day it belongs to, so
+    /// the meal is resolved and re-committed on that day.
+    ///
+    /// Still commits without a review (see ``addResolvedMeals(from:type:date:)``'s known gap).
     func retryOldestMeal() async {
-        // Consume only meal-payload records. Records of any other payloadType are left in the queue
-        // untouched — the sourceId-miss clear below must never fire for a non-meal record, or the
-        // first workout/recipe/daily-summary retry ever enqueued would be silently destroyed.
         guard let record = aiRetryQueueService.oldestMealRetry else { return }
-        // Fallback meals can be queued for any date (back-filled logging), not just today, and
-        // the record carries the day it belongs to. Resolve against that day and re-commit on the
-        // same date instead of only ever looking in today's meals and silently discarding the rest.
+        guard mealRetryCanUseAI else { return }
         let dayKey = record.dayKey ?? todayKey
-        if dayKey == todayKey {
-            guard let meal = day.meals.first(where: { $0.id == record.sourceId }) else {
-                aiRetryQueueService.clear(id: record.id)
-                return
-            }
-            let description = meal.name
-            deleteMeal(meal)
-            await addResolvedMeals(from: description)
-        } else {
-            guard let meal = loadDay(for: dayKey).meals.first(where: { $0.id == record.sourceId }) else {
-                aiRetryQueueService.clear(id: record.id)
-                return
-            }
-            let description = meal.name
-            // R7: the past-day write can fail. If the fallback meal is not actually removed, adding
-            // the resolved meal below would leave BOTH rows on that day — so a failed removal aborts
-            // the retry (the record is re-queued) instead of duplicating the meal.
-            var removed = false
-            batchSnapshotPersistence {
-                removed = diary.mutateDay(date: dayKey) { $0.meals.removeAll { $0.id == meal.id } }
-                diary.invalidateDaySummary(for: dayKey)
-            }
-            guard removed else {
-                FernletAuditLog.log("meal.retry.pastDayRemoveFailed", context: ["dayKey": dayKey])
-                return
-            }
-            aiRetryQueueService.clearForSourceID(meal.id)
-            await addResolvedMeals(from: description, date: dayKey)
+        guard let meal = loggedMeal(id: record.sourceId, on: dayKey) else {
+            aiRetryQueueService.clear(id: record.id)
+            return
         }
+        let resolution = await resolveMeals(from: meal.name, type: meal.mealType, date: dayKey)
+        guard Self.retryImproves(on: resolution) else {
+            FernletAuditLog.log("meal.retry.stillRoughGuess", context: ["dayKey": dayKey])
+            aiRetryQueueService.clearForSourceID(meal.id)
+            return
+        }
+        // The resolution awaited the model: a meal edited or removed meanwhile keeps what the person
+        // did.
+        guard loggedMeal(id: meal.id, on: dayKey) == meal else { return }
+        // R7: the past-day write can fail. If the rough guess is not actually removed, adding the
+        // resolved meal below would leave BOTH rows on that day — so a failed removal aborts the retry
+        // (the record stays queued) instead of duplicating the meal.
+        var removed = false
+        batchSnapshotPersistence {
+            removed = diary.mutateDay(date: dayKey) { $0.meals.removeAll { $0.id == meal.id } }
+            diary.invalidateDaySummary(for: dayKey)
+        }
+        guard removed else {
+            FernletAuditLog.log("meal.retry.removeFailed", context: ["dayKey": dayKey])
+            return
+        }
+        aiRetryQueueService.clearForSourceID(meal.id)
+        commitResolution(Self.retriedResolution(resolution, keeping: meal), date: dayKey)
+    }
+
+    /// The meal with `id` as logged on `dayKey` (today's in-memory day, or a past day's stored row).
+    private func loggedMeal(id: UUID, on dayKey: String) -> Meal? {
+        let meals = dayKey == todayKey ? day.meals : loadDay(for: dayKey).meals
+        return meals.first { $0.id == id }
+    }
+
+    /// Whether a retry's resolution is worth replacing the logged rough guess with: it must have meals,
+    /// and must not be the keyword fallback again.
+    nonisolated static func retryImproves(on resolution: MealResolution) -> Bool {
+        !resolution.isFallback && !resolution.meals.isEmpty
+    }
+
+    /// The retry's resolution with every new row keeping what the person gave the original: its photo,
+    /// its slot and the time it was logged. Pure, so the carry-over is pinned without a model.
+    nonisolated static func retriedResolution(_ resolution: MealResolution, keeping original: Meal) -> MealResolution {
+        var kept = resolution
+        kept.meals = resolution.meals.map { resolved in
+            var meal = resolved
+            meal.photoID = original.photoID
+            meal.mealType = original.mealType
+            meal.loggedAt = original.loggedAt
+            return meal
+        }
+        return kept
     }
 
     /// Seams for the stores `FernletStore` does not own but "delete everything" must still reach. Same
@@ -7047,6 +7206,10 @@ final class FernletStore {
         // (design 2026-09-30, §4.7, R1-BR-1).
         stopWritersForWipe()
         await sealedBackupCoordinator.engine.quiesceForWipe()
+        // The own-photo route's passes stop the same way (state-map gap `own-photo-backup#0`): a
+        // pass mid-commit would otherwise land its manifest after leg 2's delete, and a restore
+        // would write photos back after leg 4 emptied the stores.
+        await ownPhotoBackupCoordinator.stopPassesForWipe()
 
         // 2. Sealed iCloud backups + the kept cloud copy, BEFORE the preference reset that would gate
         // them off (see `deleteSealedCloudBackups`).

@@ -3,7 +3,8 @@
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): what the app does below
 // the screens. Several pictures, or text with part headings, read as parts; one picture still reads
-// as one recipe, now cleaned of screen clutter with its wrapped lines joined; and the linked save
+// as one recipe, now cleaned of screen clutter with its wrapped lines joined (one recipe that came
+// with a picture holding no text opens the parts screen, which offers that picture as its photo); and the linked save
 // builds one editor seed per planned recipe, with the rows that use a sub-recipe saved a moment ago
 // bound to it by the right share of what it makes.
 //
@@ -199,14 +200,39 @@ struct SharedRecipePartsTests {
         #expect(seed.name == "Lime buttermilk" && seed.ingredients.count == 2 && seed.steps.count == 1)
         #expect(seed.makes == nil && !seed.makesIsProposed)
 
-        // Two pictures, one of them the plate: still one recipe.
-        let two = await Self.reader(store, pictures: [Self.slides[0], Self.slides[2]])
+        // Two pictures that both hold recipe text, the second only steps: one part, so one recipe.
+        let steps = RecognizedLinesFixture.stacked("""
+        Whisk it again once it has rested.
+        Chill it for an hour before you serve it.
+        """)
+        let two = await Self.reader(store, pictures: [Self.slides[2], steps])
             .read(photos: Self.photos(2), source: source)
         guard case .recipe(let onePart) = two else {
-            Issue.record("a photo and one recipe slide read as one recipe")
+            Issue.record("a recipe slide and its steps slide read as one recipe")
             return
         }
         #expect(onePart.name == "Lime buttermilk" && onePart.ingredients.count == 2)
+        #expect(onePart.steps.count >= 2, "the second picture's steps follow the first's")
+    }
+
+    /// Owner pick 6A holds for one recipe too: the plate that came with it is still offered as its
+    /// photo, so the reading opens the parts screen on its one part.
+    @Test func onePartWithAPictureThatHasNoTextOpensThePartsScreenForItsPhoto() async throws {
+        let store = Self.store()
+        let reading = await Self.reader(store, pictures: [Self.slides[0], Self.slides[2]])
+            .read(photos: Self.photos(2), source: SharedRecipeSource(url: Self.link))
+        guard case .parts(let seed) = reading else {
+            Issue.record("a photo and one recipe slide read as one part with a photo to offer")
+            return
+        }
+        #expect(seed.reading.parts.map(\.title) == ["Lime buttermilk"])
+        #expect(seed.reading.textlessPictures == [0] && seed.pictures == Self.photos(2))
+        #expect(seed.reading.links.isEmpty && seed.source?.url == Self.link)
+        // Nothing is its own recipe: the plan is the one dish, the recipe as one picture reads it.
+        let save = LinkedRecipeSave(parts: seed)
+        #expect(save.count == 1 && save.next?.isDish == true)
+        let flat = try #require(store.flatRecipeSeed(for: seed))
+        #expect(flat.name == "Lime buttermilk" && flat.ingredients.count == 2 && flat.makes == nil)
     }
 
     @Test func picturesWithNothingToReadSayWhy() async {
@@ -416,6 +442,54 @@ struct SharedRecipePartsTests {
         #expect(FernletStore.measures(RecipeYield(quantity: 90, unit: "ml"), against: RecipeYield(quantity: 1, unit: "l")))
         #expect(!FernletStore.measures(RecipeYield(quantity: 90, unit: "ml"), against: RecipeYield(quantity: 900, unit: "g")))
         #expect(!FernletStore.measures(RecipeYield(quantity: 90, unit: "ml"), against: nil))
+    }
+
+    @Test func aLineInSpoonfulsTakesItsShareOfARecipeWrittenInMillilitres() async throws {
+        // The owner's simulator check, 2026-11-30: the oil is written in millilitres and the dish
+        // takes two tablespoons of it. Makes opened as "16.91 Tablespoons".
+        let oilFood = FoodItem(name: "Sunflower oil", servingSize: 100, servingUnit: "ml",
+                               macros: Macros(protein: 0, carbs: 0, fat: 92), micronutrients: Micronutrients(),
+                               category: "Fixtures", source: .usda, tags: [])
+        let store = makeTestStore(bundledFoodItems: Self.pantry + [oilFood])
+        store.settings.aiStatus = .off
+        let caption = """
+        Trout bowls
+
+        For the chilli oil:
+        250 ml sunflower oil
+        30 g dill
+
+        For the bowls:
+        600 g trout
+        2 tbsp chilli oil
+        """
+        guard case .parts(let parts) = await Self.reader(store).read(text: caption, source: SharedRecipeSource()) else {
+            Issue.record("a caption with part headings reads as parts")
+            return
+        }
+        var save = LinkedRecipeSave(parts: parts)
+        let (oilSeed, oil) = Self.saveAsTheEditorDoes(try #require(save.plan.recipe(0)), in: &save, store: store)
+        #expect(oilSeed.name == "Chilli oil")
+        #expect(oilSeed.makes == RecipeYield(quantity: 250, unit: "ml") && oilSeed.makesIsProposed, "its own unit, a whole figure")
+
+        let dishSeed = store.recipeSeed(for: try #require(save.next), in: save)
+        let row = try #require(Self.row(dishSeed, saying: "2 tbsp chilli oil"))
+        #expect(row.selectedFoodItemId == oil.id && row.unit == "serving")
+        #expect(abs(row.quantity - 2 * 14.7868 / 250) < 1e-6, "two tablespoons of 250 ml")
+        #expect(dishSeed.rowNotes[row.id]?.linkedRecipeName == "Chilli oil")
+
+        // The collapsed row reads that share in the unit of Makes ("30 ml"), not "0.12 serving".
+        let saved = try #require(store.recipes.first { $0.id == oil.id })
+        let shown = try #require(RecipeMakesText.madeAmount(forServings: row.quantity, of: saved))
+        #expect(shown.unit == .milliliter && shown.quantity == 30)
+
+        // The saved dish counts two tablespoons of the oil's fat, not the whole batch.
+        let dish = store.addRecipe(name: dishSeed.name, servings: dishSeed.servings, notes: dishSeed.notes,
+                                   ingredients: dishSeed.ingredients, steps: dishSeed.steps)
+        let oilFat = Double(store.macroTotals(for: oil).fat)
+        #expect(oilFat > 200, "precondition: 250 ml of oil is the batch")
+        let dishFat = Double(store.macroTotals(for: dish).fat)
+        #expect(abs(dishFat - (36 + 2 * 14.7868 / 250 * oilFat)) <= 2, "the dish's fat is \(dishFat)")
     }
 
     @Test func aPartMadeItsOwnRecipeWithNoLinkingLineIsUsedWhole() async throws {

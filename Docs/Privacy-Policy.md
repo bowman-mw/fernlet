@@ -207,6 +207,14 @@
      visits, under the device's buffer key, never in a decoy, and is deleted with the map history; it holds no
      Apple name, point or reference. Something new is kept outside Private, so the effective date moves to
      November 29, 2026; nothing leaves the iPhone and no promise is weakened under §13.
+     And 2026-11-30 (a walk saved as it goes; the owner's pick "save and log" of 2026-11-30, and the owner asked for
+     this clause the same day, then approved the sentence word for word on 2026-11-30): §6's Location and
+     the map adds "While a walk you started is under way, Fernlet also keeps its line so far, so the walk isn't lost
+     if Fernlet closes; it's deleted once the walk is logged." The walk in progress is sealed about once a minute
+     in the map's vault (`walk-checkpoint.bin`, under the buffer key), whatever "Save new routes" says, never in a
+     decoy, and removed once the walk is logged or dropped; after that the line is kept only under "Save new
+     routes", as before. Something new is kept, if briefly, so the effective date moves to November 30, 2026;
+     nothing leaves the iPhone and no promise is weakened under §13.
      And 2026-11-30 (reading a shared Instagram or TikTok post; the owner approved the paragraph as drafted on
      2026-11-30): §7 gains "Reading a post you share from Instagram or TikTok". When the person shares a post
      from one of those two sites and the share carried no recipe, Fernlet asks the site for that post once
@@ -542,7 +550,7 @@ place your companion on the map and to uncover the map as you go, and, as before
 weather-based prompts and, if you choose, to tag an in-person group activity. What Fernlet keeps is
 a coarse record of the parts of the map you have uncovered (cells about 35 m across) and, while
 "Save new routes" is on, the line of each walk you record yourself, plus where your workout spaces
-are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map.
+are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map. While a walk you started is under way, Fernlet also keeps its line so far, so the walk isn't lost if Fernlet closes; it's deleted once the walk is logged.
 All of it is encrypted on this iPhone only: never synced, backed
 up, exported, shared with friends (apart from a road trip's road, below), given to the AI or sent to us,
 and you can delete it at any time

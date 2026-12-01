@@ -74,8 +74,10 @@ struct ExchangeMultipartRecipeTests {
         var onePartInVersionTwo = try ExchangeMessageEnvelopeV2Tests.goldenRecipePacket()
         onePartInVersionTwo.formatVersion = 2
         onePartInVersionTwo.contentHash = try Self.independentHash(of: onePartInVersionTwo, version: 2)
+        // 4, not 3: version 3 became "carries alcohol" on 2026-11-30 (`AlcoholSharedRecipeTests`), so
+        // the first version this build does not know is the one after it.
         var future = try Self.saladPacket()
-        future.formatVersion = 3
+        future.formatVersion = 4
 
         #expect(throws: ExchangePacketError.invalidPayload) { try RecipeExchangePacket.decode(Self.encode(partsInVersionOne)) }
         #expect(throws: ExchangePacketError.invalidPayload) { try RecipeExchangePacket.decode(Self.encode(onePartInVersionTwo)) }

@@ -4,8 +4,9 @@
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 2): which ingredient line of a
 // LATER part uses an EARLIER part. The owner's requirement is a fuzzy match: "herb oil and dill oil
 // are named differently, but mean the same thing". So a line is compared with a part's title words
-// AND the food words of the part's own ingredients, plurals folded, and three kinds of evidence make a
-// link:
+// AND the food words of the part's own ingredients, plurals folded and a short table of short forms
+// and spelling variants read as one word ("garlic mayo" names "Roast garlic mayonnaise"), and four
+// kinds of evidence make a link:
 //
 // - The line names the part by its head noun, with a telling word to go with it. "90 ml dill oil"
 //   uses "Herb oil" when that part's ingredients include dill: they share the head noun "oil", and
@@ -15,11 +16,19 @@
 //   buttermilk".
 // - The line points back plainly ("prepared", "reserved") and shares a telling title word that is
 //   not just one of the part's raw ingredients.
+// - The line's amount is worded as a batch of something made earlier ("1 batch pizza dough",
+//   "1 quantity shortcrust pastry"). The batch word is a cue, not part of the food, and with it a
+//   shared generic head noun is enough: "1 batch pizza dough" uses "48-hour dough", unsure.
 //
-// A generic noun alone ("oil", "sauce", "dough") is never enough, and a line that is simply one of the
+// Without such a cue a generic noun alone ("oil", "sauce", "dough") is never enough, and a line that is simply one of the
 // part's own ingredients ("2 tbsp olive oil", when the herb oil is made with olive oil) is that raw
 // food, not the part. Every link carries whether it is sure; an unsure one is still proposed, for the
 // person to confirm on the parts screen.
+//
+// These rules compare words, so the same thing under another NAME ("3 tbsp green sauce" and a part
+// titled "Salsa verde") stays unlinked here on purpose. When AI is on, `RecipePartHelperLinks` asks
+// the on-device model about the lines these rules left unlinked and reuses this file's word folding
+// to refuse a match with one of the part's own raw ingredients.
 //
 // Every word list here is a FROZEN matching input compared with recipe text, never display copy.
 
@@ -71,6 +80,21 @@ nonisolated enum RecipePartLinker {
         "liquid", "cream", "butter", "jam", "pickle", "relish", "compote", "curd", "salsa",
         "mezcla", "masa", "aceite", "aderezo", "crema", "caldo", "relleno"
     ]
+    /// Words that word a line's amount as a whole made thing: "1 batch pizza dough", "1 quantity
+    /// shortcrust pastry", "1 portion of the dough", "1 recipe pie crust". Opening the food phrase,
+    /// one is a cue that the line uses something made earlier, and never part of the food's name.
+    static let batchWords: Set<String> = ["batch", "quantity", "portion", "recipe"]
+    /// Most words looked at for a batch word at the start of a line ("half a batch of …") (R2).
+    static let maxBatchLead = 4
+    /// Short forms and spelling variants that are the same word, each with the spelling it is
+    /// compared in: "garlic mayo" names "Roast garlic mayonnaise". Singular; plurals fold first
+    /// (``spellings(of:)``). Deliberately short, and never another NAME for a food ("green sauce" /
+    /// "salsa verde"): that takes knowledge, not spelling.
+    static let sameWordSpellings: [String: String] = [
+        "mayo": "mayonnaise", "yoghurt": "yogurt", "chilli": "chili", "chile": "chili",
+        "bbq": "barbecue", "barbeque": "barbecue", "veg": "vegetable", "veggie": "vegetable",
+        "choc": "chocolate", "guac": "guacamole", "houmous": "hummus"
+    ]
 
     // MARK: - Words
 
@@ -112,18 +136,36 @@ nonisolated enum RecipePartLinker {
         return Array(words.prefix(maxWords))
     }
 
-    /// Every singular and plural spelling of `words`.
-    static func forms(_ words: [String]) -> Set<String> {
-        words.reduce(into: Set<String>()) { $0.formUnion(FoodIngredientIdentity.forms(of: $1)) }
+    /// Every spelling `word` is compared in: its singular and plural forms, and for a short form or
+    /// a spelling variant (``sameWordSpellings``) the spelling it stands for.
+    static func spellings(of word: String) -> Set<String> {
+        let forms = FoodIngredientIdentity.forms(of: word)
+        return forms.union(forms.compactMap { sameWordSpellings[$0] })
     }
 
-    /// Whether `word`, in any number, is among `forms`.
+    /// Every spelling of `words`: singular, plural, and what a short form stands for.
+    static func forms(_ words: [String]) -> Set<String> {
+        words.reduce(into: Set<String>()) { $0.formUnion(spellings(of: $1)) }
+    }
+
+    /// Whether `word`, in any number or spelling, is among `forms`.
     static func says(_ forms: Set<String>, _ word: String) -> Bool {
-        !FoodIngredientIdentity.forms(of: word).isDisjoint(with: forms)
+        !spellings(of: word).isDisjoint(with: forms)
     }
 
     static func isGeneric(_ word: String) -> Bool {
         says(genericNouns, word)
+    }
+
+    /// Whether `tokens` open with a batch word (``batchWords``), articles and counts aside: "batch
+    /// pizza dough", "half a batch of the dough". Only the opening counts, where the amount is
+    /// worded: a batch word later in a line ("2 onions, cut into portions") is no cue.
+    static func opensWithBatchWord(_ tokens: [String]) -> Bool {
+        let first = tokens.prefix(maxBatchLead).first { token in
+            says(batchWords, token)
+                || (token.count >= minWordLength && !fillers.contains(token) && !weakCues.contains(token))
+        }
+        return first.map { says(batchWords, $0) } ?? false
     }
 
     // MARK: - A part's and a line's words
@@ -162,16 +204,25 @@ nonisolated enum RecipePartLinker {
 
     /// What an ingredient line says, as words to match with.
     struct LineWords {
-        /// The meaningful words of the line's food phrase.
+        /// The meaningful words of the line's food phrase, a batch word that opens it left out.
         let words: [String]
         /// Its head noun: the last of them.
         var head: String? { words.last }
         let hasStrongCue: Bool
         let hasWeakCue: Bool
+        /// Whether the amount is worded as a batch of something made earlier ("1 batch pizza dough").
+        let hasBatchCue: Bool
 
         init(line: PastedIngredientLine) {
             let fromFood = RecipePartLinker.phraseWords(line.food)
-            words = fromFood.isEmpty ? RecipePartLinker.phraseWords(line.original) : fromFood
+            let phrase = fromFood.isEmpty ? RecipePartLinker.phraseWords(line.original) : fromFood
+            let foodTokens = RecipePartLinker.tokens(line.food)
+            let opensWithBatch = RecipePartLinker.opensWithBatchWord(
+                foodTokens.isEmpty ? RecipePartLinker.tokens(line.original) : foodTokens)
+            hasBatchCue = opensWithBatch
+            words = opensWithBatch
+                ? phrase.filter { !RecipePartLinker.says(RecipePartLinker.batchWords, $0) }
+                : phrase
             let said = Set(RecipePartLinker.tokens(line.original, keepingNotes: true)
                 + RecipePartLinker.tokens(line.food, keepingNotes: true))
             hasStrongCue = !said.isDisjoint(with: RecipePartLinker.strongCues)
@@ -214,7 +265,7 @@ nonisolated enum RecipePartLinker {
         return best
     }
 
-    /// Whether `line` uses `part`, and how surely. See the file header for the three kinds of evidence.
+    /// Whether `line` uses `part`, and how surely. See the file header for the four kinds of evidence.
     static func match(_ line: LineWords, _ part: PartWords) -> Match? {
         guard part.isLinkable, let head = line.head else { return nil }
         let inTitle = line.words.filter { says(part.titleForms, $0) }
@@ -228,7 +279,7 @@ nonisolated enum RecipePartLinker {
             isGeneric($0) || inTitle.contains($0) || inIngredients.contains($0)
         }
         let namesTitle = tellingTitleWord && line.words.allSatisfy { isGeneric($0) || inTitle.contains($0) }
-        let pointsBack = line.hasStrongCue || line.hasWeakCue
+        let pointsBack = line.hasStrongCue || line.hasWeakCue || line.hasBatchCue
 
         let isSure: Bool
         if says(part.headForms, head), tellingTitleWord || !inIngredients.isEmpty, pointsBack || !isRawIngredient {
@@ -236,6 +287,8 @@ nonisolated enum RecipePartLinker {
         } else if pointsBack, saysPartHead, !part.headIsGeneric || line.words.count == 1 {
             isSure = !part.headIsGeneric && isExplained
         } else if line.hasStrongCue, tellingTitleWord, !isRawIngredient {
+            isSure = false
+        } else if line.hasBatchCue, says(part.headForms, head) {
             isSure = false
         } else {
             return nil

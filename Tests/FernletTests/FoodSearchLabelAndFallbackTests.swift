@@ -101,11 +101,18 @@ struct FoodSearchLabelAndFallbackTests {
         #expect(FoodItemSearch.results(for: "grapes", in: items).contains { $0.name == grape.name })
         #expect(FoodItemSearch.results(for: "berries", in: items).contains { $0.name == berry.name })
 
-        // And the singular-named row a stem alone reaches: retrieved by the gate, not presented,
-        // because it carries no name signal beyond the stem. This is the floor's cost, stated.
+        // And the singular-named row a stem alone reaches. Until 2026-11-30 it was retrieved by the
+        // gate and not presented, because it carries no name signal beyond the stem: that was the
+        // floor's cost, and it is how "2 beers" bound a root-beer candy and "margaritas" found
+        // nothing. Now a plural that reaches no food of its own is answered by the PLAIN row of its
+        // singular (`TypedPluralSearchTests`), with the score the singular reading earns.
         let singularEgg = makeFood(name: "Egg, whole, raw, fresh", source: .usda, dataType: .foundation)
         let scored = FoodItemSearch.scoredResults(for: "eggs", in: FoodItemSearch.Index(foodItems: [singularEgg]), limit: 1)
-        #expect(scored.isEmpty, "a stem-only match scores below the floor and is not presented")
+        #expect(scored.first?.item.name == singularEgg.name, "the plain egg answers \"eggs\" when no row says the plural")
+        // A singular row that is not the plain food is still not presented for the plural.
+        let eggSalad = makeFood(name: "Egg salad sandwich spread", source: .usda, dataType: .srLegacy)
+        #expect(FoodItemSearch.scoredResults(for: "eggs", in: FoodItemSearch.Index(foodItems: [eggSalad]), limit: 1).isEmpty,
+                "a stem-only match that is not the plain food scores below the floor and is not presented")
     }
 
     // Singular queries must keep working unchanged (the gate already handled "egg" -> "eggs").

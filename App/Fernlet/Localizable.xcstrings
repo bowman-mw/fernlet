@@ -722,6 +722,22 @@
         }
       }
     },
+    "%@ servings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ raciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ porciones"
+          }
+        }
+      }
+    },
     "%@ total" : {
       "localizations" : {
         "es" : {
@@ -7353,6 +7369,23 @@
         }
       }
     },
+    "Add alcohol %" : {
+      "comment" : "Small link under the protein, carbs and fat fields of a hand-typed recipe ingredient or custom food. Opens a field for the drink's strength in percent by volume, as printed on the bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir % de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar % de alcohol"
+          }
+        }
+      }
+    },
     "Add alongside" : {
       "localizations" : {
         "es" : {
@@ -8819,6 +8852,57 @@
         }
       }
     },
+    "Alcohol" : {
+      "comment" : "Label before the field for a drink's strength in percent by volume; the field and a % sign follow it: Alcohol [5] %",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol"
+          }
+        }
+      }
+    },
+    "Alcohol counted" : {
+      "comment" : "Shown on a hand-typed recipe ingredient that already carries alcohol in its calories, in place of the percent field. Followed by the buttons Change and Remove. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol contado"
+          }
+        }
+      }
+    },
+    "Alcohol percent" : {
+      "comment" : "Accessibility label of the field for a drink's strength in percent by volume. Spoken by VoiceOver and Voice Control, never drawn.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porcentaje de alcohol"
+          }
+        }
+      }
+    },
     "All done." : {
       "localizations" : {
         "es" : {
@@ -10248,6 +10332,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver al índice"
+          }
+        }
+      }
+    },
+    "Back to the recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a la receta"
           }
         }
       }
@@ -11897,6 +11997,23 @@
         }
       }
     },
+    "Change alcohol percent" : {
+      "comment" : "Accessibility label of the Change button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Change.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar porcentaje de alcohol"
+          }
+        }
+      }
+    },
     "Change duress code" : {
       "localizations" : {
         "es" : {
@@ -12155,6 +12272,22 @@
         }
       }
     },
+    "Check the recipe's name, and pick its photo if you like. Nothing is saved yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la receta y elige su foto si quieres. Todavía no se ha guardado nada."
+          }
+        }
+      }
+    },
     "Check the serving size and nutrition values before saving. Fernlet will add this product to your local food catalog only after confirmation." : {
       "localizations" : {
         "es" : {
@@ -12185,6 +12318,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compáralos con tus límites"
+          }
+        }
+      }
+    },
+    "Check this amount. I filled it in from the recipe." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta cantidad. La he rellenado a partir de la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa esta cantidad. La llené a partir de la receta."
+          }
+        }
+      }
+    },
+    "Check this link to your recipe “%@”. The recipe says “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check this link to your recipe “%1$@”. The recipe says “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        }
+      }
+    },
+    "Check this link to your recipe “%@”. You pasted “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check this link to your recipe “%1$@”. You pasted “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. Has pegado “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo con tu receta “%1$@”. Pegaste “%2$@”."
+          }
+        }
+      }
+    },
+    "Check this link. I wasn't sure they're the same thing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este vínculo. No tenía claro que fueran lo mismo."
           }
         }
       }
@@ -14710,6 +14919,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo subir tus fotos a tu copia de seguridad cifrada justo ahora, así que es posible que algunas o todas todavía no estén en iCloud. Lo seguirá intentando; también puedes tocar Reintentar."
+          }
+        }
+      }
+    },
+    "Couldn't weigh" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo pesar"
           }
         }
       }
@@ -17382,6 +17607,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cine de sueños"
+          }
+        }
+      }
+    },
+    "Drink size" : {
+      "comment" : "Label and accessibility label of the field for how big a drink is, in the custom food editor; a number and a unit (ml or fl oz) follow it: Drink size [330] ml",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la bebida"
           }
         }
       }
@@ -20305,6 +20547,22 @@
         }
       }
     },
+    "Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede pesar estas líneas de tu receta, así que no se cuentan abajo. Cámbialas en la receta o ajusta los números antes de registrar."
+          }
+        }
+      }
+    },
     "Fernlet can't weigh this amount. Choose another unit, or say how many grams one is." : {
       "localizations" : {
         "es" : {
@@ -20398,6 +20656,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo confirmar a quién se la enviaba, así que esa foto se quedó en tu propio muro."
+          }
+        }
+      }
+    },
+    "Fernlet couldn't finish turning iCloud sync off. It will try again the next time you open Fernlet." : {
+      "comment" : "Privacy & Data: turning iCloud sync off failed in the background; the app retries when it is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de desactivar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        }
+      }
+    },
+    "Fernlet couldn't finish turning iCloud sync on. It will try again the next time you open Fernlet." : {
+      "comment" : "Privacy & Data: turning iCloud sync on failed in the background; the app retries when it is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo terminar de activar la sincronización con iCloud. Lo volverá a intentar la próxima vez que abras Fernlet."
           }
         }
       }
@@ -21786,6 +22078,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando la página del producto..."
+          }
+        }
+      }
+    },
+    "Finding the recipe in picture %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finding the recipe in picture %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
           }
         }
       }
@@ -26027,6 +26341,23 @@
         }
       }
     },
+    "If you made a code before, making a new one stops it from working." : {
+      "comment" : "Recovery code sheet: shown when Fernlet couldn't check iCloud for an existing recovery code.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya creaste un código antes, al crear uno nuevo el anterior deja de funcionar."
+          }
+        }
+      }
+    },
     "If you use Fernlet on another device, this reaches it the next time that device syncs — and a device you're using right then may re-add its most recent days and any custom clothing designs it still has." : {
       "localizations" : {
         "es" : {
@@ -26823,6 +27154,23 @@
         }
       }
     },
+    "Is this an alcoholic drink?" : {
+      "comment" : "Title of the question asked on the barcode naming screen when a scanned food's calories are well above what its protein, carbs and fat add up to. Shown in place of 'These numbers don't add up'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es una bebida alcohólica?"
+          }
+        }
+      }
+    },
     "It came from Health, so manage it in the Health app." : {
       "localizations" : {
         "es" : {
@@ -27049,6 +27397,23 @@
         }
       }
     },
+    "Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference." : {
+      "comment" : "Message under the question 'Is this an alcoholic drink?' on the barcode naming screen. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más calorías de las que suman su proteína, sus carbohidratos y su grasa. El alcohol explicaría la diferencia."
+          }
+        }
+      }
+    },
     "Its entries are added here. If an entry was changed on both iPhones, you'll see both versions. Entries deleted since that backup was made may come back. After this, this iPhone backs up your journal, and your other iPhone will show that its backup was replaced." : {
       "comment" : "Privacy & Data: confirmation body for adding another iPhone's journal Sealed backup here.",
       "localizations" : {
@@ -27117,6 +27482,38 @@
         }
       }
     },
+    "Its own recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia"
+          }
+        }
+      }
+    },
+    "Its own recipe, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta propia, %@"
+          }
+        }
+      }
+    },
     "Its places are added here, each with the earliest date either iPhone has. Places deleted since that backup was made may come back. After this, this iPhone backs up your passport, and your other iPhone will show that its backup was replaced." : {
       "comment" : "Privacy & Data: confirmation body for adding another iPhone's World passport Sealed backup here.",
       "localizations" : {
@@ -27163,6 +27560,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su estado guardado se dejó a un lado. No se perdió nada de lo que ya estaba guardado."
+          }
+        }
+      }
+    },
+    "Join with the part above" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba"
+          }
+        }
+      }
+    },
+    "Join with the part above, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la parte de arriba, %@"
           }
         }
       }
@@ -27752,6 +28181,22 @@
         }
       }
     },
+    "Keep what's saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar lo guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar lo guardado"
+          }
+        }
+      }
+    },
     "Keeps the feeling of each journal entry and works out patterns from your days." : {
       "localizations" : {
         "es" : {
@@ -28201,6 +28646,38 @@
         }
       }
     },
+    "Leave this part out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte"
+          }
+        }
+      }
+    },
+    "Leave this part out, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar fuera esta parte, %@"
+          }
+        }
+      }
+    },
     "Left empty, Fernlet estimates it from your age with 208 − 0.7 × age (Tanaka): about %lld bpm for you. If you know your own, from a lab test or a hard effort you measured, enter it and your zones use it instead." : {
       "comment" : "Workout setup, under My max heart rate. Keep the formula as written; Tanaka is the researcher's surname. The argument is the estimate for this person in beats per minute.",
       "localizations" : {
@@ -28220,6 +28697,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si lo dejas vacío, Fernlet la calcula a partir de tu edad con 208 − 0,7 × edad (Tanaka): unos %lld lpm en tu caso. Si conoces la tuya, por una prueba de laboratorio o un esfuerzo intenso que mediste, escríbela y tus zonas la usarán."
+          }
+        }
+      }
+    },
+    "Left out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda fuera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda fuera"
           }
         }
       }
@@ -28583,6 +29076,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo periodo probable"
+          }
+        }
+      }
+    },
+    "Linked to your recipe “%@”. The recipe says “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Linked to your recipe “%1$@”. The recipe says “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. La receta dice “%2$@”."
+          }
+        }
+      }
+    },
+    "Linked to your recipe “%@”. You pasted “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Linked to your recipe “%1$@”. You pasted “%2$@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. Has pegado “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinculado a tu receta “%1$@”. Pegaste “%2$@”."
           }
         }
       }
@@ -32572,6 +33109,22 @@
         }
       }
     },
+    "Next you'll check %lld recipes, one at a time. The ones another recipe uses come first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora revisarás %lld recetas, de una en una. Las que usa otra receta van primero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora revisarás %lld recetas, una por una. Las que usa otra receta van primero."
+          }
+        }
+      }
+    },
     "Next, iPhone will ask whether you want to share your age range with Fernlet. It's used only to unlock messaging friends nearby (13+) and intimacy tracking (16+). Fernlet never sees your birthday, and the answer stays on this device." : {
       "localizations" : {
         "es" : {
@@ -33789,6 +34342,23 @@
         }
       }
     },
+    "No, rescan the nutrition label" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with no: opens the nutrition label scanner again, like 'Rescan the nutrition label'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, volver a escanear la información nutricional"
+          }
+        }
+      }
+    },
     "Nobody has joined this hangout yet — that message wasn't sent. Try again in a moment." : {
       "localizations" : {
         "es" : {
@@ -33997,6 +34567,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no tienes suficientes monedas"
+          }
+        }
+      }
+    },
+    "Not linked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular"
           }
         }
       }
@@ -36723,6 +37309,38 @@
         }
       }
     },
+    "Part %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte %lld"
+          }
+        }
+      }
+    },
+    "Part %lld name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parte %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parte %lld"
+          }
+        }
+      }
+    },
     "Part %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -36865,6 +37483,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código"
+          }
+        }
+      }
+    },
+    "Passcode set" : {
+      "comment" : "Onboarding lock step: the first card once a passcode exists (the person set one and came Back).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código configurado"
           }
         }
       }
@@ -37854,6 +38489,7 @@
       }
     },
     "Pick a screenshot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37929,6 +38565,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige recetas y luego comparte la lista combinada en Notas."
+          }
+        }
+      }
+    },
+    "Pick screenshots" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capturas de pantalla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capturas de pantalla"
           }
         }
       }
@@ -38010,6 +38662,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige la mejor división para ti"
+          }
+        }
+      }
+    },
+    "Picture %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen %lld"
           }
         }
       }
@@ -39470,6 +40138,38 @@
         }
       }
     },
+    "Put back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir"
+          }
+        }
+      }
+    },
+    "Put back, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir, %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a incluir, %@"
+          }
+        }
+      }
+    },
     "QUIC datagram verified" : {
       "localizations" : {
         "es" : {
@@ -39897,6 +40597,28 @@
         }
       }
     },
+    "Reading picture %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reading picture %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Reading recipe" : {
       "localizations" : {
         "es" : {
@@ -40129,6 +40851,28 @@
         }
       }
     },
+    "Recipe %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recipe %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receta %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Recipe added to your recipe book." : {
       "localizations" : {
         "es" : {
@@ -40222,6 +40966,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de la receta"
+          }
+        }
+      }
+    },
+    "Recipe parts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partes de la receta"
+          }
+        }
+      }
+    },
+    "Recipe photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de la receta"
           }
         }
       }
@@ -41087,6 +41863,23 @@
         }
       }
     },
+    "Remove alcohol" : {
+      "comment" : "Accessibility label of the Remove button beside 'Alcohol counted' on a recipe ingredient. Spoken, never drawn; begins with the drawn word Remove.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alcohol"
+          }
+        }
+      }
+    },
     "Remove drop set" : {
       "localizations" : {
         "es" : {
@@ -41444,6 +42237,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar temporizador"
+          }
+        }
+      }
+    },
+    "Remove what's saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar lo guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar lo guardado"
           }
         }
       }
@@ -43635,6 +44444,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardados"
+          }
+        }
+      }
+    },
+    "Saved %lld of %lld recipes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$lld of %2$lld recipes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas guardadas: %1$lld de %2$lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas guardadas: %1$lld de %2$lld."
           }
         }
       }
@@ -46380,6 +47211,22 @@
         }
       }
     },
+    "Shows it larger." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La muestra más grande."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La muestra más grande."
+          }
+        }
+      }
+    },
     "Shows the connection inspector button and a Force override on Album › Friends nearby that bypasses distance requirements." : {
       "localizations" : {
         "es" : {
@@ -47399,6 +48246,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algo suave"
+          }
+        }
+      }
+    },
+    "Something went wrong on this iPhone, so nothing was changed. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo ha fallado en este iPhone, así que no se ha cambiado nada. Vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algo falló en este iPhone, así que no se cambió nada. Vuelve a intentarlo."
           }
         }
       }
@@ -48693,6 +49556,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Dejar de cocinar %@?"
+          }
+        }
+      }
+    },
+    "Stop here?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo dejamos aquí?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Lo dejamos aquí?"
           }
         }
       }
@@ -51433,6 +52312,23 @@
         }
       }
     },
+    "The strength printed on the bottle or can. It adds to this food's calories and isn't shown anywhere else." : {
+      "comment" : "Line under the alcohol percent field of a hand-typed recipe ingredient or custom food, and the field's VoiceOver hint. 'Strength' is the percent alcohol by volume printed on the label.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La graduación que figura en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro sitio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El porcentaje de alcohol impreso en la botella o la lata. Se suma a las calorías de este alimento y no se muestra en ningún otro lugar."
+          }
+        }
+      }
+    },
     "The text says %lld g protein." : {
       "localizations" : {
         "es" : {
@@ -51775,6 +52671,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estas fotos están vinculadas a este dispositivo: su clave nunca sale de él, así que una copia de seguridad de tu dispositivo no puede abrirlas. No se restaurarán en un teléfono nuevo desde una copia de seguridad del dispositivo: vuelven a través de la copia de seguridad cifrada de fotos, en Copias de seguridad."
+          }
+        }
+      }
+    },
+    "These pictures had no recipe text. Pick one, or none." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas imágenes no tenían texto de receta. Elige una o ninguna."
           }
         }
       }
@@ -52586,6 +53498,22 @@
         }
       }
     },
+    "This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what. Nothing is saved yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta receta ha llegado en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta receta llegó en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué. Todavía no se ha guardado nada."
+          }
+        }
+      }
+    },
     "This recipe can't be an ingredient yet" : {
       "localizations" : {
         "es" : {
@@ -52798,6 +53726,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se usa %@, la que editaste más recientemente. Para registrar otra, descarta esto y regístrala desde tu recetario."
+          }
+        }
+      }
+    },
+    "This uses all of your recipe “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto usa toda tu receta “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto usa toda tu receta “%@”."
           }
         }
       }
@@ -54438,6 +55382,23 @@
         }
       }
     },
+    "Turning on your encrypted photo backup didn't finish, so it's still off, but some of your photos are already in iCloud. Tap Retry to finish turning it on." : {
+      "comment" : "Privacy & Data: turning on the encrypted photo backup was cut short (Fernlet closed, or it failed partway); some photos already reached iCloud while the switch reads off. Retry finishes turning it on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La activación de tu copia de seguridad cifrada de fotos no ha terminado, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La activación de tu copia de seguridad cifrada de fotos no terminó, así que sigue desactivada, pero algunas de tus fotos ya están en iCloud. Toca Reintentar para terminar de activarla."
+          }
+        }
+      }
+    },
     "Turning this off removes the activity, cycle, and other Health data Fernlet has cached on this device. Your data stays in Apple Health. Turn off?" : {
       "localizations" : {
         "es" : {
@@ -55123,6 +56084,22 @@
         }
       }
     },
+    "Use as the recipe's photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar como foto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar como foto de la receta"
+          }
+        }
+      }
+    },
     "Use food logs" : {
       "comment" : "Voice Control name for Workout setup's food-logs switch.",
       "localizations" : {
@@ -55389,6 +56366,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan propio"
+          }
+        }
+      }
+    },
+    "Uses" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa"
+          }
+        }
+      }
+    },
+    "Uses it as the recipe's photo." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usa como foto de la receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usa como foto de la receta."
           }
         }
       }
@@ -57954,6 +58963,23 @@
         }
       }
     },
+    "Yes, count the alcohol" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with yes: the food is saved with the alcohol counted in its calories. No number is shown.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, contar el alcohol"
+          }
+        }
+      }
+    },
     "Yesterday" : {
       "localizations" : {
         "es" : {
@@ -58375,6 +59401,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcaste que hoy no te sientes bien, así que hoy es para descansar. Si moverte te haría sentir bien, que sea algo suave, o déjalo por hoy."
+          }
+        }
+      }
+    },
+    "You saved %lld of %lld recipes. Keep what's saved, or remove it?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You saved %1$lld of %2$lld recipes. Keep what's saved, or remove it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has guardado %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardaste %1$lld de %2$lld recetas. ¿Conservas lo guardado o lo quitas?"
           }
         }
       }
@@ -59292,6 +60340,23 @@
         }
       }
     },
+    "Your cycle backup didn't finish. It will try again the next time you open the Cycle page in Private." : {
+      "comment" : "Privacy & Data: the last cycle Sealed backup upload failed; it retries when the Cycle page in Private is next opened.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu copia de seguridad del ciclo no ha terminado. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu copia de seguridad del ciclo no terminó. Se volverá a intentar la próxima vez que abras la página Ciclo en Privado."
+          }
+        }
+      }
+    },
     "Your cycle backup in iCloud was saved by an earlier version of Fernlet, which didn't record which iPhone saved it. Backing up this iPhone would replace it." : {
       "localizations" : {
         "es" : {
@@ -59384,6 +60449,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu copia de seguridad del ciclo se pondrá al día la próxima vez que abras la página Ciclo en Privado."
+          }
+        }
+      }
+    },
+    "Your cycle history is too large for Sealed backup." : {
+      "comment" : "Privacy & Data: the cycle Sealed backup is over its size bound, so nothing is uploaded.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu historial del ciclo es demasiado grande para la copia de seguridad sellada."
           }
         }
       }
@@ -60374,6 +61456,23 @@
         }
       }
     },
+    "Your passcode is ready. You can change it any time in Settings." : {
+      "comment" : "Onboarding lock step: subtitle of the Passcode set card.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código está listo. Puedes cambiarlo cuando quieras en Configuración."
+          }
+        }
+      }
+    },
     "Your passport backup didn't finish. It will try again when you next open Private." : {
       "comment" : "Privacy & Data: the last World passport Sealed backup export failed.",
       "localizations" : {
@@ -60771,6 +61870,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las partes de tus recetas ahora son recetas propias. Un aderezo que hiciste como parte es ahora una receta, y la receta que lo usaba lo tiene como ingrediente, con sus pasos primero."
+          }
+        }
+      }
+    },
+    "Your recipe: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta: %@"
           }
         }
       }
@@ -61681,6 +62796,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+          }
+        }
+      }
+    },
+    "^[%lld ingredient](inflect: true) · ^[%lld step](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld ingredient](inflect: true) · ^[%2$lld step](inflect: true)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%1$lld ingrediente](inflect: true) · ^[%2$lld paso](inflect: true)"
           }
         }
       }
@@ -70540,6 +71677,23 @@
         }
       }
     },
+    "fl oz" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: US fluid ounces, abbreviated as on a can.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz"
+          }
+        }
+      }
+    },
     "flights" : {
       "comment" : "Airports: the import summary tile under the number of flights",
       "localizations" : {
@@ -79312,6 +80466,30 @@
         }
       }
     },
+    "mealReview.unweighed.missingFood" : {
+      "comment" : "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a food that is no longer saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un alimento que ya no está guardado"
+          }
+        }
+      }
+    },
     "memory.emotionOnly.bright" : {
       "comment" : "Core memory row: a journal entry tagged Bright. Only the feeling is kept, never the words.",
       "extractionState" : "extracted_with_value",
@@ -80839,6 +82017,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mín. %@"
+          }
+        }
+      }
+    },
+    "ml" : {
+      "comment" : "Unit choice for a drink's size in the custom food editor: millilitres, abbreviated as on a bottle.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
           }
         }
       }
@@ -110192,6 +111387,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corriendo"
+          }
+        }
+      }
+    },
+    "worldWalk.saved" : {
+      "comment" : "World Home: the note after Fernlet reopens on a walk it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your walk was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu paseo se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu caminata se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
+          }
+        }
+      }
+    },
+    "worldWalk.saved.run" : {
+      "comment" : "World Home: the note after Fernlet reopens on a run it closed during and logged; its distance and minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run was saved when Fernlet closed · %1$@ · %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó al cerrarse Fernlet · %1$@ · %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera se guardó cuando se cerró Fernlet · %1$@ · %2$lld min"
           }
         }
       }

@@ -9,9 +9,13 @@
 //
 // Each sub-recipe carries a proposed "Makes" amount (owner pick 5A), which the editor shows marked to
 // check: the amount the part states for itself ("Makes about 1 litre"), else the sum of its own
-// ingredients measured the same way (volume or mass) as the line that uses it, in that line's unit.
-// When the using recipe takes about all of that sum (90 % or more) it takes the whole batch and Makes
-// is the amount it uses. A sub-recipe with nothing to sum has no Makes and is used whole.
+// ingredients measured the same way (volume or mass) as the line that uses it, in the sub-recipe's OWN
+// unit: the unit those ingredients are written in, and where they differ the one that carries most of
+// the sum. A chilli oil made from 250 ml of oil makes "250 ml" whether the dish takes "2 tbsp" of it
+// or "30 ml", and the dish's row is the same share either way. The sum is rounded to a figure a person
+// would write (`RecipeUnit.tidyAmount`). When the using recipe takes about all of that sum (90 % or
+// more) it takes the whole batch and Makes is the amount it uses, as its line states it. A sub-recipe
+// with nothing to sum has no Makes and is used whole.
 //
 // The plan is a pure function of the reading and is valid whatever the person edited. A link is
 // honoured only when it is on, its line is in a part that is kept, and it points at another part that
@@ -33,8 +37,8 @@ public nonisolated struct PlannedRecipeUse: Equatable, Sendable {
     /// The reading's line the row came from, or nil for the whole-batch row the plan adds for a
     /// sub-recipe that no line uses.
     public var lineID: Int?
-    /// How much of the sub-recipe the row uses, in the unit of its proposed ``PlannedRecipe/makes``;
-    /// nil when the row uses the whole batch.
+    /// How much of the sub-recipe the row uses, in the unit of its proposed ``PlannedRecipe/makes``
+    /// ("2 tbsp" of a recipe that makes 250 ml is 29.5736 ml); nil when the row uses the whole batch.
     public var amount: RecipeYield?
     /// Whether the link behind the row was a plain match (``RecipePartLink/isSure``).
     public var isSure: Bool
@@ -329,21 +333,43 @@ nonisolated enum RecipeMakesProposer {
             if users.count == 1, total(amounts) >= wholeBatchShare * stated.quantity { amounts = [:] }
             return Proposal(makes: stated, amounts: amounts)
         }
-        guard let unit = users.lazy.compactMap({ measured($0.line)?.unit }).first else { return Proposal() }
-        let sum = ingredients.prefix(RecipeWebImporter.maxImportedIngredients).reduce(0.0) { sum, line in
-            guard let amount = measured(line),
-                  let same = converted(amount.quantity, from: amount.unit, to: unit) else { return sum }
-            return sum + same
+        guard let lineUnit = users.lazy.compactMap({ measured($0.line)?.unit }).first,
+              let own = ownMeasure(of: ingredients, like: lineUnit) else { return Proposal() }
+        guard total(usedAmounts(users, in: own.unit)) >= wholeBatchShare * own.sum else {
+            // Part of it: Makes is the sum, in the sub-recipe's own unit, and each line its share of that.
+            guard let makes = RecipeYield(quantity: own.unit.tidyAmount(own.sum), unit: own.unit.rawValue).validated else {
+                return Proposal()
+            }
+            return Proposal(makes: makes, amounts: usedAmounts(users, in: own.unit))
         }
-        guard sum > 0 else { return Proposal() }
-        var amounts = usedAmounts(users, in: unit)
-        let used = total(amounts)
-        let takesAll = used >= wholeBatchShare * sum
-        guard let makes = RecipeYield(quantity: rounded(takesAll ? used : sum), unit: unit.rawValue).validated else {
+        // About all of it: Makes is the amount the using lines state, in the first one's unit.
+        var amounts = usedAmounts(users, in: lineUnit)
+        guard let makes = RecipeYield(quantity: rounded(total(amounts)), unit: lineUnit.rawValue).validated else {
             return Proposal()
         }
-        if takesAll, users.count == 1 { amounts = [:] }
+        if users.count == 1 { amounts = [:] }
         return Proposal(makes: makes, amounts: amounts)
+    }
+
+    /// What the sub-recipe's own ingredients of `unit`'s kind (mass or volume) add up to, in the unit
+    /// they are written in: where they are written in several, the one that carries the largest share
+    /// of the sum, the first written winning a tie. Nil when there is nothing of that kind to sum.
+    static func ownMeasure(of ingredients: [PastedIngredientLine], like unit: RecipeUnit) -> (unit: RecipeUnit, sum: Double)? {
+        var shares: [(unit: RecipeUnit, base: Double)] = []
+        for line in ingredients.prefix(RecipeWebImporter.maxImportedIngredients) {
+            guard let amount = measured(line), amount.unit.dimension == unit.dimension,
+                  let base = amount.unit.baseAmount(for: amount.quantity) else { continue }
+            if let index = shares.firstIndex(where: { $0.unit == amount.unit }) {
+                shares[index].base += base
+            } else {
+                shares.append((amount.unit, base))
+            }
+        }
+        var largest: (unit: RecipeUnit, base: Double)?
+        for share in shares where share.base > (largest?.base ?? 0) { largest = share }
+        let whole = shares.reduce(0) { $0 + $1.base }
+        guard let own = largest?.unit, let one = own.baseAmount(for: 1), one > 0, whole > 0 else { return nil }
+        return (own, whole / one)
     }
 
     /// Each using line's amount in `unit`, for the lines that state a mass or volume of its kind.
