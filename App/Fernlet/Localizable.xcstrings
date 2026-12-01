@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
+    "" : {
+
+    },
     " to " : {
       "comment" : "VoiceOver: between the cities of a flight's route, with spaces",
       "localizations" : {
@@ -91,7 +93,9 @@
         }
       }
     },
-    "%@" : {},
+    "%@" : {
+
+    },
     "%@ %@" : {
       "localizations" : {
         "en" : {
@@ -451,6 +455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no me ha dejado leer esa publicación. Pega aquí su descripción, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no me dejó leer esa publicación. Pega aquí su descripción, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         },
         "es-MX" : {
@@ -996,6 +1006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ me ha rechazado hace un rato, así que no le voy a pedir nada durante una hora. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ me rechazó hace un rato, así que no le voy a pedir nada durante una hora. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         },
         "es-MX" : {
@@ -3293,7 +3309,9 @@
         }
       }
     },
-    "%lld" : {},
+    "%lld" : {
+
+    },
     "%lld / %lld" : {
       "localizations" : {
         "en" : {
@@ -7938,7 +7956,9 @@
         }
       }
     },
-    "%lld%%" : {},
+    "%lld%%" : {
+
+    },
     "%lld%% wound" : {
       "localizations" : {
         "es" : {
@@ -7981,9 +8001,15 @@
         }
       }
     },
-    "%lld/1000" : {},
-    "%lld/240" : {},
-    "%lld/800" : {},
+    "%lld/1000" : {
+
+    },
+    "%lld/240" : {
+
+    },
+    "%lld/800" : {
+
+    },
     "%lldg" : {
       "localizations" : {
         "es" : {
@@ -8079,7 +8105,9 @@
         }
       }
     },
-    "+%lld" : {},
+    "+%lld" : {
+
+    },
     "+%lldg" : {
       "localizations" : {
         "es" : {
@@ -8113,8 +8141,12 @@
         }
       }
     },
-    "- %@" : {},
-    "--" : {},
+    "- %@" : {
+
+    },
+    "--" : {
+
+    },
     "1 %@ (%@ g)" : {
       "localizations" : {
         "en" : {
@@ -8181,7 +8213,9 @@
         }
       }
     },
-    "1 %@ =" : {},
+    "1 %@ =" : {
+
+    },
     "1 bottle" : {
       "localizations" : {
         "es" : {
@@ -8382,7 +8416,9 @@
         }
       }
     },
-    "2" : {},
+    "2" : {
+
+    },
     "2 × 12" : {
       "localizations" : {
         "es" : {
@@ -8427,7 +8463,9 @@
         }
       }
     },
-    "20" : {},
+    "20" : {
+
+    },
     "20–30 min" : {
       "localizations" : {
         "es" : {
@@ -8450,10 +8488,18 @@
         }
       }
     },
-    "250" : {},
-    "3" : {},
-    "3.0" : {},
-    "30" : {},
+    "250" : {
+
+    },
+    "3" : {
+
+    },
+    "3.0" : {
+
+    },
+    "30" : {
+
+    },
     "30 lb" : {
       "localizations" : {
         "es" : {
@@ -8520,7 +8566,9 @@
         }
       }
     },
-    "45" : {},
+    "45" : {
+
+    },
     "48 hours of what background mapping did, on this iPhone. No places." : {
       "localizations" : {
         "es" : {
@@ -8631,9 +8679,15 @@
         }
       }
     },
-    "7" : {},
-    "7.5" : {},
-    "8" : {},
+    "7" : {
+
+    },
+    "7.5" : {
+
+    },
+    "8" : {
+
+    },
     "8 slow" : {
       "localizations" : {
         "es" : {
@@ -8656,7 +8710,9 @@
         }
       }
     },
-    "8-12" : {},
+    "8-12" : {
+
+    },
     "9 km/h" : {
       "localizations" : {
         "es" : {
@@ -36876,6 +36932,12 @@
             "value" : "He leído esa publicación y no he encontrado ninguna receta. Si la receta está en un comentario, no puedo verlo: copia el comentario y pégalo aquí, o elige una captura de pantalla de él."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leí esa publicación y no encontré ninguna receta. Si la receta está en un comentario, no puedo verlo: copia el comentario y pégalo aquí, o elige una captura de pantalla de él."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36892,6 +36954,12 @@
             "value" : "He leído la receta, pero no he encontrado su nombre. ¿Cómo la llamas?"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leí la receta, pero no encontré su nombre. ¿Cómo la llamas?"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36906,6 +36974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo he leído de lo que se dice en el vídeo, así que revisa cada ingrediente y cada cantidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo leí de lo que se dice en el video, así que revisa cada ingrediente y cada cantidad."
           }
         },
         "es-MX" : {
@@ -37090,6 +37164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya he leído todas las publicaciones de %@ que pido en un día. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya leí todas las publicaciones de %@ que pido en un día. Pega aquí la descripción de la publicación, o elige una captura de pantalla de ella, y leeré la receta de ahí."
           }
         },
         "es-MX" : {
@@ -45696,6 +45776,12 @@
             "value" : "Ponerle nombre luego"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponerle nombre después"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53900,6 +53986,7 @@
       }
     },
     "Pick a screenshot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -74802,12 +74889,7 @@
     },
     "This share had only a link, and Fernlet doesn't open TikTok or Instagram pages itself. Paste the video's caption here, or pick a screenshot of it, and I'll read the recipe from that." : {
       "localizations" : {
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí solo venía un enlace, y Fernlet no abre por su cuenta las páginas de TikTok ni de Instagram. Pega aquí la descripción del video, o elige una captura de pantalla de ella, y leeré la receta de ahí."
-          }
-        }
+
       }
     },
     "This tunes suggestions without locking you into rules." : {
@@ -98141,6 +98223,12 @@
             "value" : "p. ej., pasta al limón"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., pasta al limón"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100673,7 +100761,9 @@
         }
       }
     },
-    "g" : {},
+    "g" : {
+
+    },
     "grams — no calories here" : {
       "localizations" : {
         "es" : {
@@ -150185,7 +150275,9 @@
         }
       }
     },
-    "z" : {},
+    "z" : {
+
+    },
     "~%lld min" : {
       "localizations" : {
         "es" : {
@@ -150389,7 +150481,9 @@
         }
       }
     },
-    "…" : {},
+    "…" : {
+
+    },
     "−15 s" : {
       "comment" : "Workout rest button: takes 15 seconds off the rest timer. '−' is a minus sign; 's' abbreviates seconds.",
       "localizations" : {

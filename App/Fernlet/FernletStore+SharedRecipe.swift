@@ -249,7 +249,7 @@ struct SharedRecipeReader {
     /// Reads one or more photos or screenshots, each recognised on the phone and cleaned of screen
     /// clutter (`AIProviders/PictureRecipeText`).
     ///
-    /// One picture is read as text, as ``read(text:source:)`` reads it. Two or more are read as parts,
+    /// One picture is read as text, as ``read(text:source:allowsParts:)`` reads it. Two or more are read as parts,
     /// one per picture: two or more parts come back as ``SharedRecipeReading/parts(_:)``, and none as
     /// a gap (no text in any picture, or text with no ingredient). Exactly one part is the editor's
     /// seed, unless a picture with no recipe text came with it: then it too comes back as
