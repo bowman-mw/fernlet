@@ -17,6 +17,12 @@
             "value" : "La autenticación biométrica ha fallado."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La autenticación biométrica falló."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36,6 +42,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La autenticación biométrica no está disponible."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La autenticación biométrica no está disponible."
@@ -65,6 +77,12 @@
             "value" : "Fernlet no pudo acceder al hardware de seguridad de este dispositivo. Asegúrate de que el iPhone esté desbloqueado e inténtalo de nuevo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo acceder al hardware de seguridad de este dispositivo. Asegúrate de que el iPhone esté desbloqueado e inténtalo de nuevo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +102,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos sellados ya no se pueden abrir en este dispositivo. Restablece el bloqueo de la app para continuar."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos sellados ya no se pueden abrir en este dispositivo. Restablece el bloqueo de la app para continuar."
@@ -113,6 +137,12 @@
             "value" : "La clave guardada en este móvil está en un formato antiguo que Fernlet ya no abre. Restablece el bloqueo de la app para continuar."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave guardada en este teléfono está en un formato antiguo que Fernlet ya no abre. Restablece el bloqueo de la app para continuar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -132,6 +162,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Inténtalo de nuevo en %lld h."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld h."
@@ -161,6 +197,12 @@
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld min."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Inténtalo de nuevo en %lld min."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +222,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Inténtalo de nuevo en %lld s."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demasiados intentos. Inténtalo de nuevo en %lld s."
@@ -209,6 +257,12 @@
             "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no puede abrir esto ahora. Inténtalo de nuevo en un momento."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -228,6 +282,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privado aún no está configurado en este iPhone."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privado aún no está configurado en este iPhone."
@@ -257,6 +317,12 @@
             "value" : "Error interno: %@"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error interno: %@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +342,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código incorrecto."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código incorrecto."
@@ -305,6 +377,12 @@
             "value" : "Falló la operación %1$@ del llavero: %2$@ (%3$d)."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló la operación %1$@ del llavero: %2$@ (%3$d)."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -324,6 +402,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló la operación %1$@ del llavero con el estado %2$d."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falló la operación %1$@ del llavero con el estado %2$d."
@@ -353,6 +437,12 @@
             "value" : "El llavero no está disponible. Configura un código en el dispositivo e inténtalo de nuevo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El llavero no está disponible. Configura un código en el dispositivo e inténtalo de nuevo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -372,6 +462,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app está bloqueada."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La app está bloqueada."
@@ -401,6 +497,12 @@
             "value" : "El bloqueo de la app no está configurado."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo de la app no está configurado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -420,6 +522,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo confirmar que eres tú, así que no se configuró el código."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo confirmar que eres tú, así que no se configuró el código."
@@ -449,6 +557,12 @@
             "value" : "Fernlet tiene que revisar las entradas privadas de este iPhone antes de configurar un código."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet tiene que revisar las entradas privadas de este iPhone antes de configurar un código."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -468,6 +582,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar el código quitaría tu dispositivo de recuperación, y ese dispositivo guarda la única clave de tus entradas de antes de este bloqueo de la app. Para continuar, primero quita el dispositivo de recuperación."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar el código quitaría tu dispositivo de recuperación, y ese dispositivo guarda la única clave de tus entradas de antes de este bloqueo de la app. Para continuar, primero quita el dispositivo de recuperación."
@@ -497,6 +617,12 @@
             "value" : "Demasiados intentos fallidos. Restablece el bloqueo de la app."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos fallidos. Restablece el bloqueo de la app."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +642,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que eres tú antes de configurar un código."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirma que eres tú antes de configurar un código."

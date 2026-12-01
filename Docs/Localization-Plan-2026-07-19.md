@@ -506,6 +506,9 @@ es, es-MX, fr and de drafts marked `needs_review`; es-MX says "de adelante" and 
 > Decided with the owner:
 > - **Variant:** one base `es`, neutral Spanish leaning Latin American where a word must be chosen
 >   (celular, jugo, agregar, Configuración). No `es-419` / `es-ES` split yet.
+>   *Superseded:* since 2026-11-01 `es` is Spain's castellano and `es-MX` is Mexico's own copy
+>   (`Docs/Localization-es-MX.md`). Since 2026-11-30 (the owner's call of 2026-11-13) `es-419` is a
+>   whole copy of `es-MX`, so Latin American phones read Mexico's Spanish instead of Spain's.
 > - **Glossary and style rules:** `Docs/Localization-es-Glossary.md`, approved line by line (129
 >   items). Every es string follows it; a new term is added there in the same commit.
 > - **The user's grammatical gender is the body profile's Sex answer** (`UserNutritionProfile.sex`),

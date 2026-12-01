@@ -16,9 +16,32 @@ with Fernlet's Messages extension enabled; do not substitute the simulator for t
   bytes; a realistic forty-step, sixteen-ingredient recipe makes a 4,704-character URL. The
   measurement is now the only reason to raise it: send a recipe whose card sits just under 5,000
   characters, then one just over, and record whether iOS 26 still refuses the second with
-  `urlExceedsMaxSize`. Then send a recipe too large for any card (a very long one with long steps)
-  and check that the composer says "too large … export a Fernlet recipe file instead" rather than
-  "couldn't insert".*
+  `urlExceedsMaxSize`. Then send a recipe too large for any card (a very long one with long steps):
+  since 2026-11-30 it goes as a file — see the next row.*
+- [ ] **Too long for a card → file attachment** (2026-11-30, approved 2026-11-13). On the sending
+  iPhone, pick a recipe too long for a card (forty-plus long steps) in the iMessage app and tap Share:
+  the draft gets a `<recipe name>.fernletrecipe` attachment and no card, the status reads "Too long for
+  a card, so it's attached as a Fernlet recipe file.", and nothing is sent until Send is pressed. Repeat
+  with a planned workout too long for a card ("…as a Fernlet workout file.", a `.fernletplan`). Then
+  from the app: the recipe's Share screen shows **Send in Messages** with "Too long for a card, so it
+  goes as a Fernlet recipe file.", and its draft holds the same attachment. Record how the bubble looks
+  (icon, name, size) on both phones.
+- [ ] **Receiving the file.** On the receiving iPhone with this build, tap the attachment: record what
+  Messages shows (Quick Look of the JSON, a generic file page, or an "Open in Fernlet" offer), then use
+  Share › Fernlet (or Save to Files and open it there). Fernlet opens the same **Import recipe** /
+  workout review a card opens — the plan's start day is the sender's — and Save works; nothing about
+  the item stays in `Documents/Inbox` afterwards. Open the same file a second time: the review
+  opens again and "If this exact recipe is already in Fernlet, it will stay a single copy" holds.
+  A damaged file (rename any text file to `.fernletrecipe`) shows "This Fernlet item can't be opened."
+- [ ] **The outgoing file survives the panel closing.** Insert a too-long recipe as a file, close the
+  Fernlet panel, open it again and insert another (a second file), then send the draft: BOTH files
+  must arrive. The extension empties its one-slot `Outgoing` folder before each new attachment, on
+  the assumption that Messages copied the previous one into its draft when it was inserted; if the
+  first file arrives empty or missing, that assumption is wrong and the slot must keep older files.
+- [ ] **Older builds and no Fernlet.** Send the file to a phone with a Fernlet from before 2026-11-30:
+  Share has no Fernlet entry for it (the document types are new), but Save to Files + the **Import
+  recipe** Shortcut imports it (the file format is unchanged). Send it to a phone without Fernlet and
+  record what the recipient sees (a generic JSON file named after the recipe).
 - [ ] Version-2 bytes survive delivery: send a version-2 recipe card and a workout card, and confirm
   the receiving phone opens both (the URL body is unpadded base64url — `-` and `_` — which no layer
   should re-encode; if Messages percent-encodes or rewrites the URL, the card fails to open and the
@@ -97,6 +120,9 @@ with Fernlet's Messages extension enabled; do not substitute the simulator for t
   the review resumes or expires cleanly without a duplicate import.
 - [ ] Use **Delete everything** with queued recipe and workout cards. Confirm neither card can
   reopen a pre-wipe import review.
+- [ ] Use **Delete everything** right after inserting a too-long recipe as a file from the iMessage
+  app: the App Group's `FernletMessages/Outgoing/` folder is gone afterwards (check with the device's
+  container download in Xcode).
 - [ ] After **Delete everything** — and separately after a duress wipe entered at the lock screen
   right after launch — open Fernlet in the Messages app drawer and confirm the composer lists no
   pre-wipe recipe or workout (the catalog clear stopped depending on launch wiring on 2026-09-23).

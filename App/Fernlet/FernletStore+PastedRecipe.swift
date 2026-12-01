@@ -70,10 +70,14 @@ struct PastedRecipeSeed {
     /// shows a Check note beside the field while it still holds that amount.
     var makesIsProposed = false
 
-    /// - Parameter checkEveryRow: Marks every bound row Check, not only the ones the matcher was
-    ///   unsure of: set for a recipe read from a video's spoken words, where a heard amount is easily
-    ///   wrong. Such a reading's first line is a sentence of speech, so a line-by-line reading of it
-    ///   carries no name and the review asks for one.
+    /// - Parameters:
+    ///   - draft: The reading: name, servings, notes, steps and which reader made it.
+    ///   - rows: The ingredient rows the matcher bound, one editor row each.
+    ///   - shared: Where a shared recipe came from; nil for pasted text.
+    ///   - checkEveryRow: Marks every bound row Check, not only the ones the matcher was
+    ///     unsure of: set for a recipe read from a video's spoken words, where a heard amount is easily
+    ///     wrong. Such a reading's first line is a sentence of speech, so a line-by-line reading of it
+    ///     carries no name and the review asks for one.
     init(
         draft: PastedRecipeDraft, rows: [PastedIngredientRow], shared: SharedRecipeSource? = nil,
         checkEveryRow: Bool = false

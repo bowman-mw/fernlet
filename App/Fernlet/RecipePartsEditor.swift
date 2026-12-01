@@ -311,7 +311,7 @@ struct RecipeStepTagsEditor: View {
 /// A step's heat in the recipe editor: the heat menu, and for the oven its degrees and °F / °C.
 ///
 /// Degrees are typed into a local draft and written only while they are an oven temperature a recipe
-/// can mean (``RecipeStepHeat/fahrenheitRange`` / ``RecipeStepHeat/celsiusRange``), so "35" on the way
+/// can mean (`RecipeStepHeat/fahrenheitRange` / `RecipeStepHeat/celsiusRange`), so "35" on the way
 /// to "350" never lands in the recipe. Choosing the oven starts at 350°F or 180°C by the person's units.
 struct RecipeStepHeatEditor: View {
     @Binding var heat: RecipeStepHeat?

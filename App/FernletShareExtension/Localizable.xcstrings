@@ -17,6 +17,12 @@
             "value" : "OK"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +47,12 @@
             "value" : "Fernlet no ha encontrado ningún enlace, texto ni foto de receta en lo que has compartido."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no encontró ningún enlace, texto ni foto de receta en lo que compartiste."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +72,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Abre Fernlet para revisar la receta."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado. Abre Fernlet para revisar la receta."
@@ -89,6 +107,12 @@
             "value" : "Fernlet no ha podido guardar lo que has compartido. Inténtalo de nuevo."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo guardar lo que compartiste. Inténtalo de nuevo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108,6 +132,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando en Fernlet…"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando en Fernlet…"

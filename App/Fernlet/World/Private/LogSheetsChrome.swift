@@ -35,16 +35,11 @@ struct PrivateDateRow<Picker: View>: View {
     @ViewBuilder let picker: Picker
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                label
-                Spacer(minLength: 8)
-                picker
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                label
-                picker
-            }
+        // Side by side while both fit, else the day under its name: one layout over the same two
+        // views, so the audit's text-size pass follows "Date" across the line (`SpreadOrStackLayout`).
+        SpreadOrStackLayout(spacing: 8, minimumGap: 20) {
+            label
+            picker
         }
     }
 

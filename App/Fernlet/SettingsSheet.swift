@@ -1128,30 +1128,23 @@ struct SettingsSheet: View {
     }
 
     /// Bottle size and the daily bottle target, each a framed row with the framed stepper
-    /// (`b2-settings-goal`). The stepper is what VoiceOver hears (its name is the row's words), so
-    /// the drawn words are hidden from it.
+    /// (`b2-settings-goal`). The row's words are the stepper's title, drawn inside its one element, so
+    /// VoiceOver's name for it is the words on screen (``FernletStepper/titled(_:)``).
     private var hydrationSection: some View {
         FernletFramedSection("Hydration") {
-            HStack(spacing: 12) {
-                Text("Bottle: \(store.settings.bottleOz) oz")
-                    .font(FernletFramedFont.rowTitle)
-                    .foregroundStyle(framedLook?.text ?? Color.bark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityHidden(true)
-                FernletStepper("Bottle: \(store.settings.bottleOz) oz", value: settingsBinding(\.bottleOz), in: 4...64, step: 1)
-            }
-            HStack(spacing: 12) {
-                // Grammar agreement on the count: the plain literal fixed "bottles" for every number,
-                // so a target of one read "1 bottles" and translators had no plural to work with.
-                Text("Daily target: ^[\(store.settings.hydrationTarget) bottle](inflect: true)")
-                    .font(FernletFramedFont.rowTitle)
-                    .foregroundStyle(framedLook?.text ?? Color.bark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityHidden(true)
-                FernletStepper("Daily target: ^[\(store.settings.hydrationTarget) bottle](inflect: true)",
-                               value: settingsBinding(\.hydrationTarget), in: 1...30, step: 1)
-            }
+            FernletStepper("Bottle: \(store.settings.bottleOz) oz", value: settingsBinding(\.bottleOz), in: 4...64, step: 1)
+                .titled(hydrationRowTitle(Text("Bottle: \(store.settings.bottleOz) oz")))
+            // Grammar agreement on the count: the plain literal fixed "bottles" for every number,
+            // so a target of one read "1 bottles" and translators had no plural to work with.
+            FernletStepper("Daily target: ^[\(store.settings.hydrationTarget) bottle](inflect: true)",
+                           value: settingsBinding(\.hydrationTarget), in: 1...30, step: 1)
+                .titled(hydrationRowTitle(Text("Daily target: ^[\(store.settings.hydrationTarget) bottle](inflect: true)")))
         }
+    }
+
+    /// A hydration row's drawn words, in the framed row face.
+    private func hydrationRowTitle(_ text: Text) -> Text {
+        text.font(FernletFramedFont.rowTitle).foregroundStyle(framedLook?.text ?? Color.bark)
     }
 
     /// The AI switch, read the way it is drawn: ON means the on-device helper may run.

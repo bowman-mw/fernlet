@@ -57,7 +57,7 @@ nonisolated struct LiveAircraftSky: Equatable, Sendable {
 /// The planes the person has flown on, from their own flight records (owner 2026-11-19: "label it if it's a plane
 /// you've been on before"): tail numbers, and types as ICAO codes. Matched on the phone; nothing leaves it. Pure.
 nonisolated struct LiveAircraftFlown: Equatable, Sendable {
-    /// The tails flown on, as ``PassportFlight/tailKey(_:)`` keys.
+    /// The tails flown on, as `PassportFlight/tailKey(_:)` keys.
     var tails: Set<String> = []
     /// The types flown, as ICAO codes.
     var types: Set<String> = []

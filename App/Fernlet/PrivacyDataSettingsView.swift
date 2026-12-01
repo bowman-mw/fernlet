@@ -1842,7 +1842,7 @@ struct PrivacyDataSettingsView: View {
         )
     }
 
-    /// The rule behind ``showsPeriodCatchUpLine``, as a pure function so it is testable. "No other
+    /// The rule behind `showsPeriodCatchUpLine`, as a pure function so it is testable. "No other
     /// period state is shown" includes the period's restore-status line: an export waiting for its
     /// key from iCloud Keychain speaks through that line, and the catch-up promise ("the next time you
     /// open the Cycle page") beside it was untrue (state-map risk `period-backup-export-state#0`).

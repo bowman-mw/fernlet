@@ -186,6 +186,12 @@ import Testing
     /// extension's own builder's, its URL the envelope's, opening as the same packet. Pinned by name
     /// in ``wallLines`` too. Counted off the line.
     ///
+    /// RE-MEASURED at the Messages FILE attachment round (2026-11-30): `messages-envelope` 5 → 6, for
+    /// `MessagesFileAttachmentTests` — an item too long for a card goes as its `.fernletrecipe` /
+    /// `.fernletplan`, which opens into the same review (`FernletExchangeFileItem`, total like the card
+    /// resolver), while the App Group inbox keeps the card's cap. Pinned by name in ``wallLines`` too.
+    /// Counted off the line.
+    ///
     /// NEW at the 2026-09-29 ingredient-search round's fix round 1: `food-search` (6: the F10
     /// ingredient corpus and tap-default sweep, the import-line pins, the two catalog-correction
     /// suites, and the dish-template/plan-tier bind audit). The measuring stick every later search fix
@@ -427,7 +433,7 @@ import Testing
         "memory-lifecycle": 1,
         "messages-extension": 1,
         "codeowners": 1,
-        "messages-envelope": 5,
+        "messages-envelope": 6,
         "recipe-wire": 1,
         "food-search": 13,
         "mesh-batteries": 154,
@@ -469,7 +475,7 @@ import Testing
         "codeowners": ["CodeOwnersResolutionTests"],
         "messages-envelope": ["ExchangeMessageEnvelopeV2Tests", "ExchangeMultipartRecipeTests",
                               "FernletExchangeTests", "MessagesReceivedItemTests",
-                              "MessagesRecipeCardParityTests"],
+                              "MessagesRecipeCardParityTests", "MessagesFileAttachmentTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
                         "TypicalPortionTableTests", "RecipePortionPickerTests", "FoodSearchCorrectionMemoryTests",
@@ -1355,7 +1361,9 @@ import Testing
     /// mirror's refused exports classified.
     /// 611 → 612 on 2026-11-20 for `OnboardingLaunchGateTests` (on no line), the owner's bug where a
     /// launch before the first unlock showed onboarding to someone who had finished it.
-    static let measuredInventoryRows = 612
+    /// 612 → 613 on 2026-11-30 for `MessagesFileAttachmentTests`, which joined `messages-envelope`:
+    /// an item too long for a Messages card goes as its `.fernletrecipe` / `.fernletplan`.
+    static let measuredInventoryRows = 613
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

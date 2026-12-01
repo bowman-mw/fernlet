@@ -5,7 +5,7 @@ import WorldMapStore
 /// 55 km north–south. Everyone looking at the same cell sends the identical request, and adsb.lol learns the cell,
 /// never the map's exact centre or the person's own position.
 ///
-/// ``LiveAircraftClient`` takes only this type, never a ``GeoPoint``: the snapping happens here, before anything
+/// ``LiveAircraftClient`` takes only this type, never a `GeoPoint`: the snapping happens here, before anything
 /// reaches the network seam (`LiveAircraftTests` pins that the client's source names no `GeoPoint`).
 nonisolated struct LiveAircraftCell: Hashable, Sendable {
     /// The cell's size, in degrees of latitude and of longitude.

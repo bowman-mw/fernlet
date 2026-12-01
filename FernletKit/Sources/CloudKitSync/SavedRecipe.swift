@@ -150,7 +150,7 @@ nonisolated enum SavedRecipeMapping {
 /// never deletes rows it wasn't handed. `@MainActor`, working on ``PersistenceController``'s
 /// view context; failed saves assert in Debug, roll back, and return `false`.
 ///
-/// `delete(ids:)` is a SOFT delete (G9-1): a content-free ``RowTombstones`` row per id, kept for
+/// `delete(ids:)` is a SOFT delete (G9-1): a content-free `RowTombstones` row per id, kept for
 /// good, plus a hard delete of the live row. Reads hide and heal tombstoned ids and `upsert` skips
 /// them, so a delete on one phone survives another phone's stale edit; `deleteAll()` removes
 /// tombstones with everything else.

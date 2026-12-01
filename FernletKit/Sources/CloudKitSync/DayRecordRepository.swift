@@ -21,11 +21,11 @@ import FernletPersistence
 /// Per-row Core Data + iCloud store for day history: one `DayRecord` per calendar day per device.
 ///
 /// The `DayRecordRepositoring` conformer that ``CoreDataFernletRepository`` writes through. Each
-/// `FernletDay` is a JSON ``DayRowPayload`` (the day plus its element stamps) in a row keyed by
+/// `FernletDay` is a JSON `DayRowPayload` (the day plus its element stamps) in a row keyed by
 /// `dateKey` and `deviceKey`. ``upsert(_:)`` writes only THIS device's row for each day it is handed —
 /// never another device's row and never a day it wasn't handed — and an emptied day keeps a row of
 /// tombstones instead of being deleted. Every read returns the element-by-element merge of a day's rows
-/// (``DayRowMerge``): the newest stamp wins per element, so a later deletion beats an earlier entry and
+/// (`DayRowMerge`): the newest stamp wins per element, so a later deletion beats an earlier entry and
 /// a later edit beats an earlier value, the same on every device. A day whose elements were all removed
 /// reads absent. Reads never write. Pre-G9 rows and newer-format rows are merged as legacy rows (every
 /// element live at the row's `updatedAt`) and never rewritten. MainActor-isolated by the module default,
@@ -92,7 +92,7 @@ public struct DayRecordRepository: DayRecordRepositoring {
     /// device's row or a day it wasn't handed.
     ///
     /// The row holds the day as this device's copy now has it, with a stamp per element and a
-    /// tombstone per element the person removed (``DayRowMerge/ownRow(incoming:own:merged:deviceKey:now:)``),
+    /// tombstone per element the person removed (`DayRowMerge/ownRow(incoming:own:merged:deviceKey:now:)`),
     /// so an emptied day keeps a row of tombstones instead of being deleted. A day with nothing to
     /// record (no elements, no tombstones, no earlier row) writes nothing, and a row whose bytes would
     /// not change is not rewritten. A day whose payload will not encode is SKIPPED and audited, and the

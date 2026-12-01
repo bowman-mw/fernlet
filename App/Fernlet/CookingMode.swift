@@ -148,7 +148,7 @@ extension View {
 /// hours): one minute at a time under an hour, then 5 minutes to 3 hours, 15 minutes to 12 hours and
 /// whole hours to ``maxMinutes``. Every step lands on its band's grid, so 62 goes up to 65, not 67.
 nonisolated enum StepTimerMath {
-    /// The longest time, in minutes (``RecipeStep/maxDurationSeconds``).
+    /// The longest time, in minutes (`RecipeStep/maxDurationSeconds`).
     static let maxMinutes = RecipeStep.maxDurationSeconds / 60
 
     /// The stride used at and above `minutes`.
@@ -559,19 +559,13 @@ struct CookingModeView: View {
     private var cookForCard: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    Text("Cook for")
-                        .font(FernletFramedFont.rowTitleBold)
-                        .foregroundStyle(WorldPalette.bark)
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 8)
-                    // Grammar agreement, never an English "s" picked by count.
-                    FernletStepper("Cook for",
-                                   value: Binding(get: { cookYield }, set: { cookYield = RecipeScaling.clampedYield($0) }),
-                                   in: RecipeScaling.yieldRange, step: 1,
-                                   display: Text("^[\(cookYield) serving](inflect: true)"))
-                        .accessibilityIdentifier("cookingMode.cookForYield")
-                }
+                // Grammar agreement, never an English "s" picked by count.
+                FernletStepper("Cook for",
+                               value: Binding(get: { cookYield }, set: { cookYield = RecipeScaling.clampedYield($0) }),
+                               in: RecipeScaling.yieldRange, step: 1,
+                               display: Text("^[\(cookYield) serving](inflect: true)"))
+                    .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+                    .accessibilityIdentifier("cookingMode.cookForYield")
                 if cookYield != recipe.servings {
                     Text("Scaled from ^[\(recipe.servings) serving](inflect: true) — amounts below adjust to match. Logging still records one serving.")
                         .font(FernletFramedFont.note)

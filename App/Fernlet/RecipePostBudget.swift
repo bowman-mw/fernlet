@@ -77,7 +77,7 @@ nonisolated struct RecipePostBudget: Equatable, Sendable {
 ///
 /// The key and the field names are FROZEN persisted tokens: never rename or localize them.
 nonisolated enum RecipePostTally {
-    /// `[String: [String: Any]]`: per ``AIProviders/RecipePostSite`` raw value, `day` (String), `used`
+    /// `[String: [String: Any]]`: per `AIProviders/RecipePostSite` raw value, `day` (String), `used`
     /// (Int) and `restUntil` (seconds since 1970, absent when not resting).
     static let tallyKey = "fernlet.recipePosts.tally"
 

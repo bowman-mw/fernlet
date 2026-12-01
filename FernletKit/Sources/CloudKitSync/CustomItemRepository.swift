@@ -30,7 +30,7 @@ import FernletPersistence
 /// stale in-memory set on one device from clobbering rows synced in from another (the
 /// cross-device wipe the in-person clothing shop's buy would otherwise trigger). Both delete
 /// methods stay local to this type (the engine has none). `delete(ids:)` is a SOFT delete (G9-1):
-/// a content-free ``RowTombstones`` row per id (kept for good) plus a hard delete of the live row;
+/// a content-free `RowTombstones` row per id (kept for good) plus a hard delete of the live row;
 /// reads hide and heal tombstoned ids and `upsert` skips them, so a delete on one phone survives
 /// another phone's stale edit. `deleteAll()` removes tombstones with everything else. Duplicate-id rows from two devices
 /// buying the same friend's item are NOT collapsed here (CloudKit mirrors by record identity);
@@ -122,7 +122,7 @@ public struct CustomItemRepository: CustomItemRepositoring {
     }
 
     /// Lifts the soft delete of `ids` (their tombstones are removed), so the next upsert writes them
-    /// again — the re-bought design's path (``RowTombstones/restore(ids:)``).
+    /// again — the re-bought design's path (`RowTombstones/restore(ids:)`).
     public func restore(ids: [UUID]) -> Bool {
         tombstones.restore(ids: ids)
     }

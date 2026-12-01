@@ -128,6 +128,12 @@ struct PrivacyWipeCoverageTests {
         // the COORDINATOR, never the enclosing `clearMessagesImportInboxes` spelling, which is a
         // registered signature and would satisfy itself.
         "FernletMessagesRecipeInboxCoordinator",
+        // The Messages FILE attachment's two transient files (2026-11-30): a `.fernletrecipe` /
+        // `.fernletplan` opened and waiting for its review (pointer + one-slot temp folder), and the
+        // iMessage app's one outgoing attachment in the App Group. Same helper, same reasoning: the
+        // tokens are the call sites, never the enclosing registered signature.
+        "ExchangeFileOpenRequest.clearPendingRequest",
+        "FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment",
         // The App Group catalog the app publishes FOR the extension. Cleared in
         // `clearDeviceLocalLedgers` (leg 10), after the second `cancelPending`, so a debounced
         // save cannot re-publish it.

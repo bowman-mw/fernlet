@@ -17,6 +17,12 @@
             "value" : "El ayudante silencioso descansa por hoy. Mañana vuelvo a intentarlo con esta receta."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso descansa por hoy. Mañana vuelvo a intentarlo con esta receta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +47,12 @@
             "value" : "Activa Apple Intelligence en Ajustes y vuelve a probar con este enlace."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +72,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página no devolvió HTML legible."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La página no devolvió HTML legible."
@@ -89,6 +107,12 @@
             "value" : "Fernlet no pudo cargar esa página de receta."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo cargar esa página de receta."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108,6 +132,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la receta extraída le faltaba el nombre o los ingredientes."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A la receta extraída le faltaba el nombre o los ingredientes."
@@ -137,6 +167,12 @@
             "value" : "El portapapeles no contiene una URL válida."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El portapapeles no contiene una URL válida."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence aún no puede leer recetas en este idioma."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía no puede leer recetas en este idioma."
           }
         },
         "es-MX" : {
@@ -185,6 +227,12 @@
             "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a probar con este enlace dentro de un rato."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando en este iPhone. Vuelve a intentar con este enlace en un rato."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +257,12 @@
             "value" : "La extracción de recetas en el dispositivo no está disponible aquí."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La extracción de recetas en el dispositivo no está disponible aquí."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -228,6 +282,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo extraer ninguna receta de esa página."
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo extraer ninguna receta de esa página."

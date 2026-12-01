@@ -417,7 +417,7 @@ struct UXScreenProbe {
                                            "keyboard: \(keyboard?.summary ?? "none")"], at: 0)
         for pass in Self.auditPasses {
             try app.performAccessibilityAudit(for: pass) { issue in
-                if let exemption = Self.exemption(for: issue) {
+                if let exemption = Self.exemption(for: issue, on: name) {
                     // Listed, never silent: an exemption is a decision someone should be able to
                     // read beside the finding it covers.
                     excused.append("\(Self.describe(issue)) — exempt: \(exemption.reason.prefix(80))…")
@@ -966,11 +966,17 @@ struct UXScreenProbe {
         var elementLabel: String? = nil
         /// When set, the element's accessibility identifier must equal this.
         var elementIdentifier: String? = nil
+        /// When set, the probe screen's name must equal this. For a finding that names no element
+        /// (an unlabelled field, or `.elementDetection`'s element-less "Potentially inaccessible
+        /// text"), the screen is what keeps the entry to ONE place rather than the whole app.
+        var screen: String? = nil
         /// Why this issue is not a defect.
         let reason: String
 
-        /// Whether this entry covers `issue`. Main-actor, as the element it reads is.
-        @MainActor func covers(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        /// Whether this entry covers `issue` on the probe screen named `screenName`. Main-actor, as
+        /// the element it reads is.
+        @MainActor func covers(_ issue: XCUIAccessibilityAuditIssue, on screenName: String) -> Bool {
+            if let screen, screen != screenName { return false }
             guard issue.auditType.contains(auditType),
                   issue.compactDescription.contains(descriptionContains) else { return false }
             if let elementLabel, issue.element.map({ UXScreenProbe.normalisedLabel($0.label) }) != elementLabel {
@@ -1004,7 +1010,8 @@ struct UXScreenProbe {
     /// Contrast they match nothing, because nothing there fails. An unused entry therefore cannot be
     /// failed the way the grep-wall's allowlist fails one, and an entry whose control is deleted
     /// stays here silently. Re-measure the list whenever a gallery screen changes its accents.
-    static let auditExemptions: [AuditExemption] = mossTextExemptions + approvedTypeCapExemptions + [
+    static let auditExemptions: [AuditExemption] = mossTextExemptions + approvedTypeCapExemptions
+        + drawnWholeClipExemptions + [
         AuditExemption(
             auditType: .contrast, descriptionContains: "Contrast", elementLabel: "Home",
             reason: """
@@ -1056,6 +1063,117 @@ struct UXScreenProbe {
                 shows the caption cut.
                 """
         ),
+        AuditExemption(
+            auditType: .contrast, descriptionContains: "Contrast", elementLabel: "Start cooking",
+            reason: """
+                THE WOODEN START COOKING: THE SWEEP MEASURES THE BUTTON'S INK FRAME, NOT ITS WORDS. \
+                Measured 2026-11-30 from the `Food · Recipe detail` screenshot (iPhone 17, large, \
+                light), pixel by pixel over the button's frame: the background is the Oak wood \
+                #C98E54; the words are bark #3A2414 at 5.19:1 (3,833 pixels); the 2-pt frame and the \
+                bowl sprite's outline are ink #4A2E1C at 4.40:1 (16,267 pixels), four times the \
+                words' pixels, so the sweep's 90th-percentile ink lands on the frame and reports \
+                4.40:1. A frame is non-text and needs 3:1. The words take the wood's own label ink \
+                (`WorldPalette.onWood`), so on Walnut they are cream rather than bark. Delete this \
+                entry if the button loses its frame or its words go lighter than bark.
+                """
+        ),
+    ]
+
+    /// What every ``drawnWholeClipExemptions`` entry rests on, measured 2026-11-30 and 2026-12-01 on
+    /// iPhone 17 (iOS 26 simulator, light, the `large` text size this run uses).
+    static let drawnWholeMeasurement = """
+        DRAWN WHOLE: THE AUDIT'S CLIP CHECK ALONE REPORTS IT. Run one audit type at a time, the \
+        finding comes from `.textClipped` and nothing else, at `large`; the same text at xxxLarge and \
+        AX-XL raises no clip. The screenshot at each size shows it whole (no ellipsis, no cut glyph), \
+        and macOS Vision OCR over the element's own frame reads the full words. The font scales \
+        with the text size (`relativeTo:`), with no line limit or fixed height. Three fixes for the \
+        cause were tried and reverted (a vertical `fixedSize` on the caption, one element for the \
+        weather mark, a titled stepper on onboarding); none moved the finding, and the stepper one \
+        added two. Delete the entry if a screenshot ever shows the text cut, or if the finding \
+        stops reporting.
+        """
+
+    /// Findings the audit reports on text the screen draws whole — see ``drawnWholeMeasurement``.
+    /// Owner's call 2026-12-01: exempt each with its evidence rather than leave the screen red. Each
+    /// entry names one text (a normalised label) or, for a field with no label, one screen.
+    static let drawnWholeClipExemptions: [AuditExemption] = [
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "Daily target: # bottles", screen: "Settings · Nutrition targets",
+                       reason: "THE DAILY TARGET STEPPER. OCR reads \"Daily target: 4 bottles\" whole in a 338-pt row. "
+                           + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "", elementIdentifier: "", screen: "Sheet · Recipe",
+                       reason: "THE RECIPE SHEET'S NAME AND QUANTITY FIELDS (no label; the field names itself by its "
+                           + "caption). OCR reads \"black bean bowls\" whole in the 338-pt name field, and the 64-pt "
+                           + "quantity field shows \"1\" whole. " + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "", elementIdentifier: "", screen: "Sheet · Edit recipe",
+                       reason: "THE EDIT RECIPE SHEET'S NAME AND QUANTITY FIELDS, the same two fields. OCR reads "
+                           + "\"Demo recipe\" whole in the name field, and the quantity field shows \"1\" whole. "
+                           + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "", elementIdentifier: "", screen: "Sheet · Workout",
+                       reason: "THE WORKOUT SHEET'S NAME FIELD. OCR reads its placeholder \"Optional, e.g. Upper "
+                           + "strength\" whole in the 334-pt field. " + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "RPE (#–#)", screen: "Sheet · Workout",
+                       reason: "THE WORKOUT SHEET'S \"RPE (1–10)\" CAPTION, the shared `SheetField` caption. OCR "
+                           + "reads it whole. " + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "HARD SETS PER MUSCLE", screen: "Move · Weekly totals",
+                       reason: "WEEKLY TOTALS' SECTION CAPTION. OCR reads \"HARD SETS PER MUSCLE\" whole. "
+                           + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "Care", screen: "Settings · Quick-log shortcuts",
+                       reason: "THE QUICK-LOG \"CARE\" ROW, a four-letter word in a 370-pt row. OCR reads it whole. "
+                           + drawnWholeMeasurement),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "Sleep", screen: "Settings · Quick-log shortcuts",
+                       reason: "THE QUICK-LOG \"SLEEP\" ROW, a five-letter word in a 370-pt row. OCR reads it whole. "
+                           + drawnWholeMeasurement),
+        AuditExemption(auditType: .dynamicType, descriptionContains: "Dynamic Type font sizes are partially unsupported",
+                       elementLabel: "Six tiles, in this order, in Log.", screen: "Settings · Quick-log shortcuts",
+                       reason: """
+                           THE QUICK-LOG LIST'S FOOT NOTE TRACKS DYNAMIC TYPE. It is \
+                           `FernletFramedFont.note`, DM Sans 13.5 pt `relativeTo: .footnote`, with no cap: its \
+                           frame is 52–59 pt tall at `large` and 94 pt at the accessibility sizes, and OCR reads \
+                           it whole at each. Delete the entry if the note ever stops growing.
+                           """),
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "Apple Weather", screen: "Settings · AI & data sources",
+                       reason: "THE APPLE WEATHER MARK. It draws as the Apple logo and \"Weather\" "
+                           + "(`AppleWeatherAttribution.mark`, 82.7 pt wide) and is read aloud as \"Apple Weather\" "
+                           + "(`spokenMark`), a label longer than the drawn text — the likely reason the clip check "
+                           + "fires. WeatherKit's terms fix the mark's form, and OCR reads the logo and \"Weather\" "
+                           + "whole. " + drawnWholeMeasurement),
+        AuditExemption(auditType: .elementDetection, descriptionContains: "Potentially inaccessible text",
+                       screen: "Onboarding · Personal details",
+                       reason: """
+                           THE PERSONAL DETAILS ROWS' WORDS, SPOKEN BY THEIR CONTROLS. The audit names no \
+                           element. Measured 2026-12-01 against the screen's accessibility tree: the drawn \
+                           words "Weight: 170 lb", "Height: 5 ft 8 in", "SEX" and "TYPICAL ACTIVITY" sit left \
+                           of their controls, outside every element's frame, and each control carries the \
+                           same words (the Weight and Height steppers' label and value, the Sex and Typical \
+                           activity buttons' label and value), so VoiceOver and Voice Control reach all of \
+                           it; touching the words themselves finds nothing. The fix that put "Bottle"'s words \
+                           inside its stepper (`FernletStepper.titled`) ADDED two clip findings here and was \
+                           reverted. Delete the entry when the rows' words join their controls' elements.
+                           """),
+        AuditExemption(auditType: .elementDetection, descriptionContains: "Potentially inaccessible text",
+                       screen: "Settings · Nutrition targets (calories pinned)",
+                       reason: """
+                           THE GOAL & NUTRITION PICKERS' CAPTIONS, SPOKEN BY THEIR BUTTONS. The audit names \
+                           no element. Measured 2026-12-01 against the screen's accessibility tree: of every \
+                           text OCR reads on the screen, only the captions "EATING PATTERN" and "GUIDANCE \
+                           STYLE" have no element; they sit left of their pickers, and each picker button \
+                           carries the same words as its label ("Eating pattern", value Balanced; "Guidance \
+                           style", value Steady). The units "cal" and "g" and every other word have \
+                           elements. Same pattern as the Personal details entry; the unpinned screen \
+                           freezes the same finding in its baseline. This screen was first \
+                           reached on 2026-12-01: until "Bottle" and "Daily target" passed, the test \
+                           stopped on the screen before it. Delete the entry when the captions join their \
+                           buttons' elements.
+                           """),
     ]
 
     /// The shared reason for every ``mossTextExemptions`` entry.
@@ -1352,9 +1470,9 @@ struct UXScreenProbe {
             + "(\(element.elementType.rawValue), frame \(element.frame))"
     }
 
-    /// The exemption covering `issue`, if any.
-    static func exemption(for issue: XCUIAccessibilityAuditIssue) -> AuditExemption? {
-        auditExemptions.first { $0.covers(issue) }
+    /// The exemption covering `issue` on the probe screen named `screenName`, if any.
+    static func exemption(for issue: XCUIAccessibilityAuditIssue, on screenName: String) -> AuditExemption? {
+        auditExemptions.first { $0.covers(issue, on: screenName) }
     }
 
     // MARK: Screenshot gallery
@@ -1563,9 +1681,11 @@ extension UXScreenProbe {
         "Settings · Nutrition targets": [
             "Potentially inaccessible text",
         ],
-        "Settings · Nutrition targets (calories pinned)": [
-            "Hit area is too small — “Reset” id=nutritionTargets.reset (9)",
-        ],
+        // "Settings · Nutrition targets (calories pinned)" had one entry, Reset's "Hit area is too
+        // small", removed 2026-12-01: Reset got its 44-pt frame and content shape in 8c2f83e4
+        // (2026-10-24), and the audit stopped reporting it ("did not reproduce" while the same run
+        // reported the screen's other findings). Nobody saw it go stale: the test stopped on the
+        // screen before this one until "Bottle" and "Daily target" passed.
         "Settings · Personal care tasks": [
             "Text clipped — <no label> (49)",
             "Text clipped — “PERSONAL CARE TASKS” (48)",

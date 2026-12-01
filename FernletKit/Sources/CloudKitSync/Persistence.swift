@@ -103,7 +103,7 @@ nonisolated public final class PersistenceController {
 
     /// The preferences ``shared`` opens with: the saved ones with iCloud mirroring forced off, which
     /// the app turns back on through `reload(with:)` once onboarding and consent are known. One
-    /// reader, so ``retryFailedInitialLoadIfNeeded()`` reopens the store exactly as `shared` did.
+    /// reader, so ``retryFailedInitialLoadIfNeeded(protectedDataAvailable:)`` reopens the store exactly as `shared` did.
     @MainActor public static func coldLaunchPreferences() -> StoragePreferences {
         var startupPreferences = StoragePreferencesStore.currentPreferences()
         startupPreferences.iCloudSyncEnabled = false

@@ -272,10 +272,18 @@ and routed item it receives for a feature to the handler, projection handler or 
 registered for its token, after its own gates; the features hand what the app files (verified
 moderation rows, a friend's state) to the app's closures, and the app files them in these stores. The mesh and presence hand the prekey bundles their introductions carry
 to the dead-drop the same way, and the hearts each path sends or receives reach the closeness ledger
-through the app's closures too. Every record is device-local and never part of the synced snapshot;
-the one thing that leaves the device is a sealed drop, through the transport the app injects
-(CloudKitSync's `HeartDropCloudTransport`, behind FernletDomainModel's `HeartDropTransporting`),
-which sees only rotating day tags and ciphertext.
+through the app's closures too. Every record these stores keep is device-local and never part of
+the synced snapshot. The records the features read through ``FernletSocialHost`` are the app's and
+do sync: the trust vault (FernletConnections' `ProximityTrustVault` rows and the `TrainerAuditEvent`s
+beside them), the `ConnectionSessionLog`s and `FernletSettings.knownDesignerNames` live in
+FernletPersistence's `FernletSnapshot`, which goes to the person's own iCloud (CloudKit) when iCloud
+sync is on. The one thing that goes to a server is a sealed drop, through the transport the app
+injects (CloudKitSync's `HeartDropCloudTransport`, behind FernletDomainModel's
+`HeartDropTransporting`), which sees only rotating day tags and ciphertext. The mesh features hand
+things to friends in person by design: ``ModerationReportExchange`` passes this device's reports to
+vault-trusted friends, ``ProximityActivityManager`` sends an activity's roster to its members and
+``RoadTripExchange`` shares a road trip with the friends on it, as the session's photos, chat,
+hearts, friend state and clothing catalogs are shared.
 
 **The heart sidecars are sealed, and scoped as a pair.** The outbox, the dedup store and the
 peer-bundle cache load through ProximityKit's `ProtectedSidecar`, which classifies a read failure so

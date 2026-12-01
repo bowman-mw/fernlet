@@ -7,14 +7,14 @@ import FernletDomainModel
 ///
 /// The owner's 2026-11-13 "compact option": the committed base catalog is never regenerated for a data
 /// change and holds only 202 of FNDDS's survey foods, so the rest ship as layers and
-/// ``FoodCatalog/bundled(bundle:)`` unions them in through ``LayeredBundledFoodSource``:
+/// ``FoodCatalog/bundled(bundle:includesLayers:)`` unions them in through ``LayeredBundledFoodSource``:
 ///
 /// - `FoodCatalogSurvey.sqlite` — FNDDS 2021-2023 (USDA, CC0): the 5,219 survey foods the base lacks,
 ///   with the base's own FDC-derived ids (`00000000-0000-5000-8000-<fdcId>`), source `usda`, category
 ///   "Survey (FNDDS) - …", per 100 g with FNDDS's household portions.
 /// - `FoodCatalogCNF.sqlite` — Health Canada's Canadian Nutrient File 2026 (Open Government Licence –
 ///   Canada): the 2,339 foods that are Canadian rather than a copy of USDA data Fernlet already ships,
-///   ids `00000000-0000-5000-8002-<Food_Code>`, source ``FoodItemSource/canadianNutrientFile`` (which
+///   ids `00000000-0000-5000-8002-<Food_Code>`, source `FoodItemSource/canadianNutrientFile` (which
 ///   carries the licence's attribution line).
 ///
 /// Every layer row is typed `FoodDataType.supplementalReference`, the layers' own search tier: below
@@ -68,10 +68,10 @@ public nonisolated enum BundledFoodLayers {
 /// row — the base before any layer, which keeps an exact-name bind on the row it has always bound.
 /// Bounded forms fetch at most `limit` rows per layer and keep the first `limit` of the union, base
 /// first. `count` is the sum of the layers' counts (their ids are disjoint by construction), and the
-/// spelling vocabulary is every layer's words (``FoodSearchVocabulary`` sums a word's counts).
+/// spelling vocabulary is every layer's words (`FoodSearchVocabulary` sums a word's counts).
 ///
 /// **Typed searches only, bare rows apart.** The layers answer a search only inside a typed search
-/// (``TypedSearchScope/isTyped``): exact-name lookups, brand-field and initialism pools and bounded
+/// (`TypedSearchScope/isTyped`): exact-name lookups, brand-field and initialism pools and bounded
 /// fetches from a machine-generated search (quick-log, the resolver, the recipe importer's bind, the swap
 /// sheet's pool) read the base alone. Measured 2026-11-13: with the layers in the machine pools, "cup of
 /// coffee" bound CONFIDENTLY to "Coffee creamer, liquid" and "string cheese" / "sprinkles" fell from a

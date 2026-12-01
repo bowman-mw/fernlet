@@ -38,7 +38,7 @@ public nonisolated struct ImportedRecipe: Equatable {
     /// counted from the catalog drinks the lines bind (`Macros.alcohol`); 0 for a recipe made with
     /// none. It rides into the recipe's `RecipeWebImport.macros` so the calories count it, and is
     /// never shown as a number of its own. A drink the page's steps cook counts only the share of its
-    /// alcohol those steps leave (``CookedAlcohol``, owner 2026-11-30, replacing the same morning's
+    /// alcohol those steps leave (`CookedAlcohol`, owner 2026-11-30, replacing the same morning's
     /// "count the whole bottle"). When the page states its own nutrition, the lines' alcohol
     /// is added under the page's calories as a ceiling
     /// (`RecipeWebImporter.alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)`).

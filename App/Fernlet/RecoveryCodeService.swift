@@ -14,7 +14,7 @@ import FernletFoundation
 import Foundation
 import ProximityKit
 
-/// The CloudKit half of the recovery code: ``CloudKitDataService``'s recovery-escrow calls, behind a
+/// The CloudKit half of the recovery code: `CloudKitDataService`'s recovery-escrow calls, behind a
 /// seam so ``RecoveryCodeService`` is testable without iCloud.
 @MainActor
 protocol RecoveryEscrowStoring {
@@ -68,7 +68,7 @@ final class RecoveryCodeService {
     ///
     /// - Parameters:
     ///   - cloud: Where the records live.
-    ///   - identityFactory: Builds the identity; nil for Fernlet's (``IdentityService/fernletApp(keychainService:)``).
+    ///   - identityFactory: Builds the identity; nil for Fernlet's (`IdentityService/fernletApp(keychainService:)`).
     ///   - duressActive: Whether a duress session is active; every call refuses while it is.
     ///   - anyBackupEnabled: Whether any encrypted backup is on (see ``beginNewCode()``).
     ///   - now: The clock.
@@ -107,7 +107,7 @@ final class RecoveryCodeService {
     ///
     /// With a backup switched on but its first upload not yet run (the Private tab not opened since),
     /// there is no escrow key yet: the seal path mints it now, exactly as that upload would
-    /// (``IdentityService/provisionBackupEscrowKeyForSealing()``, device-only until a later launch).
+    /// (`IdentityService/provisionBackupEscrowKeyForSealing()`, device-only until a later launch).
     ///
     /// - Returns: The new code, to show once; the caller drops it when the screen closes.
     /// - Throws: ``RecoveryCodeFailure/noBackupKey`` when this phone holds no escrow key (no encrypted

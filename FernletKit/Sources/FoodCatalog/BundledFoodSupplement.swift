@@ -14,7 +14,7 @@ import FernletDomainModel
 /// through, so ids (`00000000-0000-5000-8000-<fdcId>`), provenance and data type match the catalog's.
 /// Only the 26 with zero ENERGY are restored here. The six distilled spirits carry 231–295 kcal per
 /// 100 g from alcohol; they are restored with their alcohol grams by ``BundledAlcohol`` and served
-/// beside these rows (2026-11-30, when ``Macros`` gained its alcohol term).
+/// beside these rows (2026-11-30, when `Macros` gained its alcohol term).
 ///
 /// Bounded: a file with more than ``maximumRows`` rows is refused, not truncated.
 public nonisolated enum BundledFoodSupplement {
@@ -50,7 +50,7 @@ public nonisolated enum BundledFoodSupplement {
 
 /// The base SQLite catalog plus its ``BundledFoodSupplement`` rows, served as ONE bundled source.
 ///
-/// ``FoodCatalog/bundled(bundle:)`` wraps the base catalog in this, so a supplement row is searched,
+/// ``FoodCatalog/bundled(bundle:includesLayers:)`` wraps the base catalog in this, so a supplement row is searched,
 /// point-looked-up and batch-resolved exactly like a row of the file (a saved recipe line on
 /// "Salt, table" resolves by id like any other). `count` is honest: file rows plus supplement rows.
 ///

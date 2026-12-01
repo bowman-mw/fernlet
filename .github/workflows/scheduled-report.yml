@@ -43,7 +43,10 @@
 #     and built 34 archives (the 27 FernletKit modules, the app and its three extensions, ProximityKit
 #     and CryptoSwift's two). It printed 581 warnings of Fernlet's own: 447 symbol links that resolve
 #     to nothing (mostly ``Symbol`` links to a private or another module's name), 122 undocumented
-#     parameters, 12 other. That backlog is why this job reports and does not gate.
+#     parameters, 12 other. That backlog was cleared to 0 on 2026-11-30, and the step now fails on any
+#     warning (Scripts/docc-warnings.py --max 0). The app target's docs need DOCC_SKIP_SYNTHESIZED_MEMBERS
+#     (set in the project): without it SwiftUI's View modifiers were copied onto every view type, the app's
+#     symbol graph passed 2 GB (2.86 GB, 690k synthesized methods) and docc exited 70 with no message.
 #
 # The runner floor is the one S3 Wall states and checks: macOS with the iOS 26.5 SDK or newer
 # (`runs-on: macos-26`; macos-15 tops out at the 26.3 SDK). Each job's "Select the newest Xcode 26+"
@@ -352,26 +355,10 @@ jobs:
             echo "- xcodebuild status: $status"
             echo "- archives built: $archives"
           } >> "$GITHUB_STEP_SUMMARY"
-          # Fernlet's own documentation warnings, each once: xcodebuild prints every one twice (once
-          # with ` (in target …)`), and the dependencies' docs under SourcePackages/ are theirs.
-          python3 - "$log" "$GITHUB_WORKSPACE" <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import collections, re, sys
-          pattern = re.compile(r"^(/.*?):(\d+):(\d+): warning: (.*?)(?: \(in target '[^']*' from project '[^']*'\))?$")
-          root = sys.argv[2].rstrip("/") + "/"
-          seen = set()
-          # Bounded: one pass over the finite log.
-          for raw in open(sys.argv[1], encoding="utf-8", errors="replace"):
-              match = pattern.match(raw.rstrip("\n"))
-              if match and match.group(1).startswith(root) and "/SourcePackages/" not in match.group(1):
-                  seen.add(match.groups())
-          modules = collections.Counter()
-          for path, _, _, _ in seen:
-              parts = path[len(root):].split("/")
-              modules[parts[2] if parts[0] == "FernletKit" and len(parts) > 2 else parts[min(1, len(parts) - 1)]] += 1
-          print(f"- documentation warnings in Fernlet's sources: {len(seen)}")
-          for name, count in modules.most_common(10):
-              print(f"  - {name}: {count}")
-          PY
+          # Fernlet's own documentation warnings, each once (Scripts/docc-warnings.py: xcodebuild prints
+          # every one twice, and the dependencies' docs under SourcePackages/ are theirs). The backlog
+          # reached 0 on 2026-11-30, so any warning now turns this step red, listed in the summary.
+          python3 Scripts/docc-warnings.py "$log" "$GITHUB_WORKSPACE" --max 0 --list >> "$GITHUB_STEP_SUMMARY" || status=1
           exit "$status"
 
       - name: Keep the archives

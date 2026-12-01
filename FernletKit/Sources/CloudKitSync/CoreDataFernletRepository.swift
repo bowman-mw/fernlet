@@ -83,8 +83,8 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     /// them into the mirrored blob or a row. Nil (tests, and before the app wires it) keeps the
     /// repository's own refresh over the stripped window.
     ///
-    /// `learning` (G9-3) is what the synced settings allow (``TierTwoLearning``): the refresher passes
-    /// it on to ``TierTwoMemoryStore/refresh(from:goals:travel:learning:)``, which deletes the sidecar
+    /// `learning` (G9-3) is what the synced settings allow (`TierTwoLearning`): the refresher passes
+    /// it on to `TierTwoMemoryStore/refresh(from:goals:travel:learning:)`, which deletes the sidecar
     /// when "Let Fernlet remember" is off and reads only days from the learn-from date.
     public var tierTwoRefresher: (@MainActor (_ window: [(String, FernletDay)], _ goals: [FitnessGoal],
                                               _ learning: TierTwoLearning) -> Void)?

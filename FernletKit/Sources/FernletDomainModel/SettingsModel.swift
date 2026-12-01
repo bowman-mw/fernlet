@@ -364,7 +364,7 @@ public nonisolated struct FernletSettings: Codable {
     /// The first day (`yyyy-MM-dd`) Tier-2 patterns may learn from (G9-3, owner call M3 = A): set to
     /// today by "Forget patterns", so the next save cannot rebuild what was forgotten from older days.
     /// Synced (patterns are rebuilt on each device from the same synced days), and the NEWEST key wins
-    /// when a remote blob carries an older one (``DiaryStore`` merges it on apply). Absent while nil.
+    /// when a remote blob carries an older one (`DiaryStore` merges it on apply). Absent while nil.
     public var tierTwoLearnFrom: String? = nil
 
     /// Every top-level settings key this build does NOT know, captured verbatim on decode and written

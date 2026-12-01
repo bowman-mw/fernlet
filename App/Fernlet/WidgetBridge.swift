@@ -598,6 +598,10 @@ final class WidgetSnapshotMirror {
     private let reloadDriveWidget: () -> Void
 
     /// - Parameters:
+    ///   - directory: Where the snapshot file lives; nil uses the App Group container the widgets read
+    ///     (`WidgetBridgeFiles.containerDirectory`).
+    ///   - reloadTimelines: Reloads the widget surfaces after a publish or a clear (tests count the calls);
+    ///     nil reloads every one (``reloadEverySurface()``).
     ///   - reloadDriveWidget: Reloads "Your drive" (tests count the calls). It reloads only when Sprout's
     ///     look changes (``publish(_:)``), not on every save: the drive widget's own count reloads it
     ///     as a drive goes, and a reload per save would spend its budget for nothing it draws.

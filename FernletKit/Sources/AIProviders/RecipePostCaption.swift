@@ -43,7 +43,7 @@ public nonisolated enum RecipePostCaption {
     // MARK: - A run-on caption
 
     /// Whether `caption` is long enough to hold a recipe yet has no line break at all, or so few that
-    /// its lines average longer than ``runOnLineLength``.
+    /// its lines average longer than `runOnLineLength`.
     public static func isRunOn(_ caption: String) -> Bool {
         let text = caption.trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.count >= shortestRunOn else { return false }
@@ -314,7 +314,7 @@ public nonisolated enum RecipePostCaption {
     /// The first link in `caption` that can be the creator's own website, as an https address, or nil.
     ///
     /// A caption writes its link with or without `https://` ("recipe at janeskitchen.com/tartare").
-    /// A handle ("@jane.cooks") and a tag are not links. Sites in ``notACreatorSite`` are skipped.
+    /// A handle ("@jane.cooks") and a tag are not links. Sites in `notACreatorSite` are skipped.
     public static func creatorLink(in caption: String) -> URL? {
         let text = String(caption.prefix(maxCaptionCharacters))
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }

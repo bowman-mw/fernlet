@@ -22,7 +22,7 @@ struct WebImportEstimateNote: View {
     var uncountedLines: Int?
     /// Lines the estimate weighed by a USDA typical size; nil or 0 shows nothing.
     var estimatedLines: Int?
-    /// A recipe's own lines saved with no nutrition (``RecipeNutritionGaps``, owner decision
+    /// A recipe's own lines saved with no nutrition (`RecipeNutritionGaps`, owner decision
     /// 2026-11-15: a pasted line nothing matched); nil or 0 shows nothing.
     var linesWithoutNutrition: Int? = nil
 

@@ -56,12 +56,12 @@ public nonisolated enum ExchangeLimits {
 ///   for a one-part recipe; a multipart recipe comes out flattened, with section-labelled steps and no
 ///   `components` key — what an older reader makes of a multipart share. No shipping wire sends it
 ///   any more: the hash-covered ``RecipeExchangePacket`` carried it until its version 2 existed.
-/// - ``componentPayload(for:foodItems:)`` is the same payload plus the `components` partition, for the
+/// - ``componentPayload(for:foodItems:subRecipeIndex:)`` is the same payload plus the `components` partition, for the
 ///   wires where an unknown key is ignored (pasted share text, the mesh `.local` arm) and for the
 ///   exchange packet, which versions its own hash (version 2 for a recipe in parts).
 ///
 /// An ingredient whose food carries fractional grams (`FoodItem/preciseMacros`) also carries them as
-/// `SharedRecipeIngredient/preciseMacros` in ``componentPayload(for:foodItems:)`` — another key an
+/// `SharedRecipeIngredient/preciseMacros` in ``componentPayload(for:foodItems:subRecipeIndex:)`` — another key an
 /// older paste/mesh reader ignores. The old-reader form and the hash-covered packet strip it.
 ///
 /// An ingredient with alcohol in it (wine, a spirit; `Macros/alcohol`) carries those whole grams as
@@ -102,11 +102,11 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
 
     /// A recipe that uses other saved recipes, with them (recipes as building blocks, pick P09a): the
     /// recipe flattened so every reader sees its sub-recipes' steps as labelled leading parts
-    /// (``RecipeDefinition/flattenedForSharing(graph:recipesByID:)``), plus ``SharedRecipePayload/subRecipes``,
+    /// (`RecipeDefinition/flattenedForSharing(graph:recipesByID:)`), plus `SharedRecipePayload/subRecipes`,
     /// deepest first, each line that uses one naming it. `recipes` is every recipe that may be used;
     /// `foodItems` must hold the foods of the recipe and of every sub-recipe. A recipe that uses none
     /// is exactly ``componentPayload(for:foodItems:subRecipeIndex:)``. Web-imported sub-recipes stay
-    /// fixed ingredients, and at most ``SharedRecipeLimits/maxSubRecipes`` are sent.
+    /// fixed ingredients, and at most `SharedRecipeLimits/maxSubRecipes` are sent.
     public static func nestedPayload(
         for recipe: RecipeDefinition, foodItems: [FoodItem], recipes: [RecipeDefinition]
     ) -> SharedRecipePayload {

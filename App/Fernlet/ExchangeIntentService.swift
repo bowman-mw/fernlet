@@ -57,7 +57,7 @@ final class ExchangeIntentService: @unchecked Sendable {
                                               foodItems: store.foodCatalog.items(forRecipe: recipe),
                                                includesNotes: includesNotes)
         let data = try packet.encodedData()
-        return IntentFile(data: data, filename: sanitizedFilename(recipe.name, suffix: "fernletrecipe"), type: .fernletRecipe)
+        return IntentFile(data: data, filename: ExchangeMessageFile.filename(for: recipe.name, pathExtension: ExchangeMessageFile.recipeFilenameExtension), type: .fernletRecipe)
     }
 
     func importRecipe(_ packet: RecipeExchangePacket, policy: RecipeDuplicatePolicy) async throws -> RecipeEntity {
@@ -108,7 +108,7 @@ final class ExchangeIntentService: @unchecked Sendable {
         let plan = ExchangeWorkoutPlanBuilder.oneDayPlan(from: workout, dayKey: entity.dayKey)
         let packet = try WorkoutPlanExchangePacket(plan: plan)
         let data = try packet.encodedData()
-        return IntentFile(data: data, filename: sanitizedFilename(workout.name, suffix: "fernletplan"), type: .fernletWorkoutPlan)
+        return IntentFile(data: data, filename: ExchangeMessageFile.filename(for: workout.name, pathExtension: ExchangeMessageFile.workoutPlanFilenameExtension), type: .fernletWorkoutPlan)
     }
 
     func workoutPreview(
@@ -199,12 +199,6 @@ final class ExchangeIntentService: @unchecked Sendable {
         return FernletDate.dayKey(for: Date())
     }
 
-    private func sanitizedFilename(_ source: String, suffix: String) -> String {
-        let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = trimmed.isEmpty ? "Fernlet" : String(trimmed.prefix(60))
-        let invalid = CharacterSet(charactersIn: "/:\\")
-        return base.components(separatedBy: invalid).joined(separator: "-") + ".\(suffix)"
-    }
 }
 
 /// An App Entity for selecting a canonical recipe. It stores display data only; `perform()` resolves
@@ -224,7 +218,7 @@ struct RecipeEntity: AppEntity {
     }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(servings) serving(s)")
+        DisplayRepresentation(title: "\(name)", subtitle: "\(servings) servings")
     }
 }
 

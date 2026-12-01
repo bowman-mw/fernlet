@@ -2430,11 +2430,6 @@ final class FernletStore {
         return runProximityPolicy(facts, now: now)
     }
 
-    /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
-    /// retained is reused; the store's own facts are read live inside the core.
-    ///
-    /// - Parameter now: The instant the gate's re-entry pass is judged against.
-    /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
     /// Friends nearby's "Look again": another five-minute search after one gave up — a real edge back
     /// into the search, since the given-up fact lowered the Friends row (state map `discovery-radio#0`).
     func lookForNearbyFriendsAgain() {
@@ -2442,6 +2437,11 @@ final class FernletStore {
         reapplyProximityRunPolicy()
     }
 
+    /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
+    /// retained is reused; the store's own facts are read live inside the core.
+    ///
+    /// - Parameter now: The instant the gate's re-entry pass is judged against.
+    /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
     @discardableResult
     func reapplyProximityRunPolicy(now: Date = Date()) -> ProximityRunPolicy.Verdict {
         let facts = proximityEdgeFacts ?? .beforeFirstEdge(duressSessionActive: duressSessionActive)
@@ -7701,8 +7701,14 @@ final class FernletStore {
         // The un-consumed deep-link request first: it is a pointer INTO the queues cleared below,
         // so leaving it behind would have the next launch present a review for a deleted record.
         FernletMessagesRecipeImportRequest.clearPendingRequest()
+        // A `.fernletrecipe` / `.fernletplan` opened but not yet reviewed, and the iMessage app's
+        // outgoing attachment for an item too long for a card (2026-11-30).
+        let filesCleared = ExchangeFileOpenRequest.clearPendingRequest()
+        let outgoingCleared = FernletMessagesRecipeInboxCoordinator.clearOutgoingAttachment(
+            messagesDirectory: messagesCatalogDirectory)
         let directory = messagesCatalogDirectory?.appendingPathComponent("Inbox", isDirectory: true)
-        return FernletMessagesRecipeInboxCoordinator(directory: directory).clear()
+        let inboxesCleared = FernletMessagesRecipeInboxCoordinator(directory: directory).clear()
+        return inboxesCleared && filesCleared && outgoingCleared
     }
 
     /// Wipe leg 10: the widget's app-group files and the device-local AI ledgers (call quota + audit

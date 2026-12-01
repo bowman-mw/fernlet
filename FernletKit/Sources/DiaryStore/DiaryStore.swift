@@ -414,7 +414,7 @@ public final class DiaryStore {
     /// (state map `companion-state-band#2`, owner's pick 2026-12-01): a row is minted once, by the launch
     /// backfill, so without this an Edit day change to a past day's meals or workouts kept the old score
     /// in Journal, the data export and the Coach export forever. Same computation as the mint
-    /// (``freshDailyHealthScore(for:day:)``); the row keeps its id.
+    /// (`freshDailyHealthScore(for:day:)`); the row keeps its id.
     public func invalidateDaySummary(for dateKey: String) {
         assert(!dateKey.isEmpty, "date key required")
         recordDeviceDaySummary(nil, for: dateKey)
@@ -1806,7 +1806,7 @@ public final class DiaryStore {
     /// after every sync; `otherRecipes` must be every recipe outside the book, or a recipe food whose
     /// recipe is missing from the list is frozen as if that recipe were deleted.
     ///
-    /// Lines bound to built-in catalog rows resolve through ``foodCatalog`` (``catalogFoods(for:)``),
+    /// Lines bound to built-in catalog rows resolve through ``foodCatalog`` (`catalogFoods(for:)`),
     /// which never adds those rows to ``foodItems``. A recipe food a build without that left unmade
     /// (release review 2026-11-18, F1) is therefore made on the first pass that runs here.
     public func syncRecipeFoods(alsoConsidering otherRecipes: [RecipeDefinition]) {

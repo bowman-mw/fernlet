@@ -568,10 +568,11 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
             // The one card builder, shared with the app's "Send in Messages" (2026-09-30).
             insert(message: try FernletMessagesCard.recipeMessage(for: entry.packet),
                    into: conversation, success: FernletMessagesCopy.recipeInserted)
-        } catch ExchangePacketError.tooLarge {
-            showComposerFailure(FernletMessagesCopy.recipeTooLarge)
+        } catch ExchangePacketError.tooLarge, ExchangePacketError.invalidMessageURL {
+            // Too long for a card: the same packet goes as a `.fernletrecipe` attachment (2026-11-30).
+            insertFile(ExchangeMessageFile.init(recipe:), entry.packet, into: conversation,
+                       success: FernletMessagesCopy.recipeAttachedAsFile)
         } catch {
-            // Only a size refusal means "use a file instead"; anything else is a failure to say so.
             showComposerFailure(FernletMessagesCopy.insertFailed)
         }
     }
@@ -585,8 +586,9 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
             let envelope = try ExchangeMessageEnvelope(workoutPlan: entry.packet, scheduledStartDayKey: entry.dayKey)
             insert(message: try FernletMessagesCard.message(for: envelope, layout: workoutLayout(for: entry)),
                    into: conversation, success: FernletMessagesCopy.workoutInserted)
-        } catch ExchangePacketError.tooLarge {
-            showComposerFailure(FernletMessagesCopy.workoutTooLarge)
+        } catch ExchangePacketError.tooLarge, ExchangePacketError.invalidMessageURL {
+            insertFile(ExchangeMessageFile.init(workoutPlan:), entry.packet, into: conversation,
+                       success: FernletMessagesCopy.workoutAttachedAsFile)
         } catch {
             showComposerFailure(FernletMessagesCopy.insertFailed)
         }
@@ -598,7 +600,31 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
     /// would silently inherit this controller's main-actor isolation — the shape that traps on
     /// device when a framework calls back off-main.
     private func insert(message: MSMessage, into conversation: MSConversation, success: String) {
-        conversation.insert(message) { @Sendable [weak self] error in
+        conversation.insert(message, completionHandler: insertCompletion(success: success))
+    }
+
+    /// An item too long for a card, inserted as its exchange file (``ExchangeMessageFile``): written
+    /// to the App Group's one-slot outgoing folder, then handed to Messages as an attachment the person
+    /// still sends. A file that cannot be built or written is "couldn't insert", like any other failure.
+    private func insertFile<Packet>(_ build: (Packet) throws -> ExchangeMessageFile, _ packet: Packet,
+                                    into conversation: MSConversation, success: String) {
+        guard let directory = FernletMessagesOutgoingFileStore.productionDirectory() else {
+            showComposerFailure(FernletMessagesCopy.insertFailed)
+            return
+        }
+        do {
+            let file = try build(packet)
+            let url = try FernletMessagesOutgoingFileStore(directory: directory).write(file)
+            conversation.insertAttachment(url, withAlternateFilename: file.filename,
+                                          completionHandler: insertCompletion(success: success))
+        } catch {
+            showComposerFailure(FernletMessagesCopy.insertFailed)
+        }
+    }
+
+    /// The completion both inserts share: `success` and the inserted haptic, or "couldn't insert".
+    private func insertCompletion(success: String) -> @Sendable (Error?) -> Void {
+        { @Sendable [weak self] error in
             let succeeded = error == nil
             DispatchQueue.main.async {
                 guard let self else { return }

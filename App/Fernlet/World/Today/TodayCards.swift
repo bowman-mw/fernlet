@@ -86,9 +86,13 @@ struct TodayCompanionCard: View {
                 .foregroundStyle(look?.text ?? Color.slate)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 6)
+                // The 44-pt height and its tap shape on the label: a plain button takes its hit region
+                // from the label, so a height set outside the button drew 44 pt and answered on 30
+                // (the Today audit's "Hit area is too small", 2026-11-30).
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(minHeight: 44)
         .accessibilityHint("Change how your companion looks")
         .accessibilityIdentifier("world.today.customize")
         if let look {

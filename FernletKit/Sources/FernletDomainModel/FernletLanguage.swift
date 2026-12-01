@@ -75,12 +75,14 @@ public nonisolated enum FernletLanguage: String, CaseIterable, Sendable {
     public static let app: FernletLanguage = appLanguage(preferredLocalizations: Bundle.main.preferredLocalizations)
 
     /// What Fernlet's hand-grouped numbers ("24,850 km") put between thousands in a localization: "." in
-    /// Spanish, except Mexico's (`es-MX`), which groups with "," as English does.
+    /// Spain's Spanish (`es`), "," in English, Mexico's (`es-MX`) and Latin America's (`es-419`). `es-419` is
+    /// Mexico's copy (the owner's call, 2026-11-13), so it groups as Mexico does (the owner's call, 2026-12-01).
     ///
-    /// - Parameter localization: A bundle localization identifier ("en", "es", "es-MX").
+    /// - Parameter localization: A bundle localization identifier ("en", "es", "es-MX", "es-419").
     public static func thousandsSeparator(localization: String) -> String {
         guard FernletLanguage(identifier: localization) == .spanish else { return "," }
-        return Locale(identifier: localization).region?.identifier == "MX" ? "," : "."
+        let region = Locale(identifier: localization).region?.identifier
+        return region == "MX" || region == "419" ? "," : "."
     }
 
     /// ``thousandsSeparator(localization:)`` for this process's main bundle, resolved once, as ``app`` is.

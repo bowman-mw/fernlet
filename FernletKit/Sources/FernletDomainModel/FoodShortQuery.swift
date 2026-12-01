@@ -8,15 +8,15 @@ import Foundation
 /// "the catalog has no such food" while the person is only halfway through a word, and it refused the
 /// few real two-character foods people type ("pb", "oj", "v8"). Three answers now:
 ///
-/// - **An abbreviation** (``expansions``) searches the words it stands for: "pb" is peanut butter,
+/// - **An abbreviation** (`expansions`) searches the words it stands for: "pb" is peanut butter,
 ///   "oj" orange juice, "eg" egg.
-/// - **A short food word** (``shortWords``) searches as typed, below the floor: "v8" is the V8 drinks
+/// - **A short food word** (`shortWords`) searches as typed, below the floor: "v8" is the V8 drinks
 ///   the catalog names that way.
 /// - **Anything else** is still too short to search, and ``isAwaitingMoreLetters(_:)`` lets a screen
 ///   say "Keep typing" instead of claiming there is no match. The floor stays: a two-letter prefix
 ///   ("ch") fetches and scores the whole 10,000-row cap.
 ///
-/// Both tables are typed-surface only (``FoodCatalog`` reads them for ``FoodSearchContext/userTyped``)
+/// Both tables are typed-surface only (`FoodCatalog` reads them for `FoodSearchContext/userTyped`)
 /// and are FROZEN ENGLISH MATCHING INPUT (localization wall): they are compared with normalized typed
 /// text and never displayed.
 public nonisolated enum FoodShortQuery {
@@ -36,12 +36,12 @@ public nonisolated enum FoodShortQuery {
     nonisolated static let spellings: [String: String] = ["yoghurt": "yogurt", "yoghurts": "yogurts"]
 
     /// The text a typed query searches: the words a short abbreviation stands for, else the query
-    /// with each word the catalog spells another way respelled (``spellings``).
+    /// with each word the catalog spells another way respelled (`spellings`).
     public static func expanded(_ query: String) -> String {
         expansions[FoodItemSearch.normalized(query)] ?? respelled(query)
     }
 
-    /// `text` with each word of ``spellings`` written the catalog's way: "Greek yoghurt" → "Greek
+    /// `text` with each word of `spellings` written the catalog's way: "Greek yoghurt" → "Greek
     /// yogurt". Unchanged, to the character, when it holds none. The meal resolver applies it to a
     /// typed meal before any tier reads it (`MealAmountText.canonicalized(_:)`).
     /// R2: one pass over the text's words.

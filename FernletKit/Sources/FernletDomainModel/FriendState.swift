@@ -27,7 +27,7 @@ public nonisolated enum FriendFuzzyState: Int, Codable, CaseIterable, Sendable {
     }
 
     /// The vibe as the friend list shows it, in the person's language (state map
-    /// `companion-state-band#1`: it used to be English-only). Display only — the wire carries ``rawValue``.
+    /// `companion-state-band#1`: it used to be English-only). Display only — the wire carries `rawValue`.
     public var displayName: String {
         switch self {
         case .thriving:

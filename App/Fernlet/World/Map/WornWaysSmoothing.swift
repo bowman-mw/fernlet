@@ -48,7 +48,7 @@ nonisolated enum WornWaysSmoothing {
     /// morphological closing of radius two (grow the worn cells two rings, shrink back two rings), so a cell a few
     /// trips short in the middle of a worn road joins it while the band's sides stay as they were (no fattening).
     /// A drive's passes split between neighbouring cells, so without this the band breaks. Bounded: at most
-    /// ``WornWayRuns/maxCells`` worn cells, each growing over its 18 cells within two rings, and each grown cell
+    /// `WornWayRuns/maxCells` worn cells, each growing over its 18 cells within two rings, and each grown cell
     /// checked over its own 18.
     static func pooledLevels(_ ways: [WornWayKey: WornTally], kind: WornWayKind, today: UInt16) -> [HexCell: WornLevel] {
         let levels = WornWaysBuilder.wayLevels(ways, kind: kind, today: today)
@@ -100,7 +100,7 @@ nonisolated enum WornWaysSmoothing {
     /// ``averageWindow`` points between its corners (``cornerKeepingAverage(_:)``), cut
     /// where the level changes (each joint at the lower of its two cells' levels), then Douglas–Peucker at
     /// ``spineTolerance`` and one Chaikin pass. A cell with no pooled neighbour draws nothing. Bounded: the spine's
-    /// joints (at most ``WornWayRuns/maxCells`` cells).
+    /// joints (at most `WornWayRuns/maxCells` cells).
     static func smoothedLines(_ levels: [HexCell: WornLevel], weights: [HexCell: Double] = [:]) -> [Line] {
         var lines: [Line] = []
         for (index, chain) in chains(prunedSpurs(WornWaysBuilder.spine(levels))).enumerated() {

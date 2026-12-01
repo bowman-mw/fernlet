@@ -215,6 +215,19 @@
      decoy, and removed once the walk is logged or dropped; after that the line is kept only under "Save new
      routes", as before. Something new is kept, if briefly, so the effective date moves to November 30, 2026;
      nothing leaves the iPhone and no promise is weakened under §13.
+     And 2026-11-30 (the social-ledger line, decided 2026-11-13; the owner approved the wording word for word on
+     2026-11-30, with the effective date kept): §6 names the records Fernlet keeps about time with friends and where
+     each one lives. Device-only, out of every backup and erased by Delete Everything: the heart ledger
+     (`ProximityHeartLedger`), friends' last-shared vibe and look (`FriendStateCache`), how often you meet
+     (`ClosenessLedger`), group activities (`ProximityActivityManager`), reports (`ModerationLedger`, its own rows
+     relayed as §9 says), hangout photos awaiting review (`PendingSessionPhotoStore`) and who was at the last
+     hangout (`MeshSessionContext`). In the synced snapshot when iCloud sync is on: the friends list with its
+     history (`ProximityTrustVault`, `TrainerAuditEvent`), the connection log (`ConnectionSessionLog`) and the
+     designer names on clothes from friends (`FernletSettings.knownDesignerNames`). And one correction of an
+     omission: friends' shared photos (the photo wall) ride the device backup and are kept by Delete Everything by
+     design (`Docs/PrivacyWipeCoverage.md`, deliberate exceptions), which no copy said before. No app behaviour
+     changed; this describes what the code already does, so the effective date stays November 30, 2026, and no
+     promise is weakened under §13.
      And 2026-11-30 (reading a shared Instagram or TikTok post; the owner approved the paragraph as drafted on
      2026-11-30): §7 gains "Reading a post you share from Instagram or TikTok". When the person shares a post
      from one of those two sites and the share carried no recipe, Fernlet asks the site for that post once
@@ -525,6 +538,7 @@ appearances, and a **fuzzy** wellbeing vibe (e.g. "thriving," "okay," "strugglin
 see your numeric score, your goals, your cycle information, or any raw health data. You can send
 "hearts," share recipes, and share custom companion clothing with nearby friends. All of this stays
 device-to-device.
+Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, hangout photos waiting for your review, and who was at your last hangout. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything.
 
 There is one **optional exception**, and it is off unless you turn it on. If you switch on
 **Deliver hearts later**, a heart you send to a friend you already added in person is sealed end to end

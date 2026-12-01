@@ -376,16 +376,18 @@ A typed query that names a brand ranks that brand's rows first (2026-10-29, the 
 fixes). The top key of the comparator is ``FoodBrandAgreement``, above history, so a bar the person
 once logged cannot outrank the brand they typed.
 
-What counts as a brand:
-- **A restaurant chain from ``FoodBrandLexicon``.** It agrees with a row whose name or brand field
-  says it.
-- **A leading run of the query's words.** It agrees with a row whose BRAND FIELD states the run as
-  whole words, a possessive apart ("amys" states "Amy's Kitchen"). A reference row and a person's own
-  food have no brand of their own, so their NAME speaks for them. The run is only a brand when at
-  least two rows say it and 60 % of the rows that have a brand of their own carry it in the brand
-  field (2026-11-09; it was a fifth of all rows, which read "turkey" in "turkey burger" as Jennie-O
-  Turkey Store). The count includes the brand's products fetched by brand field
-  (``FoodItemSearch/BrandFieldPool``), which then join the list.
+Two things count as a brand.
+
+**A restaurant chain from ``FoodBrandLexicon``.** It agrees with a row whose name or brand field
+says it.
+
+**A leading run of the query's words.** It agrees with a row whose BRAND FIELD states the run as
+whole words, a possessive apart ("amys" states "Amy's Kitchen"). A reference row and a person's own
+food have no brand of their own, so their NAME speaks for them. The run is only a brand when at
+least two rows say it and 60 % of the rows that have a brand of their own carry it in the brand
+field (2026-11-09; it was a fifth of all rows, which read "turkey" in "turkey burger" as Jennie-O
+Turkey Store). The count includes the brand's products fetched by brand field
+(``FoodItemSearch/BrandFieldPool``), which then join the list.
 
 The key is set only when a caller passes `brandAware`
 (``FoodItemSearch/results(for:in:limit:stripsStopwords:history:now:ranking:brandAware:brandFieldPools:)``,
@@ -864,173 +866,188 @@ readiness flags, recent protein, the calibration state, whether this is a marked
 its lifting picks through a load pass. Everything is derived from the history each time — no stored
 estimate — so the same history always builds the same plan.
 
-- **Estimate and range.** ``WorkoutLoadEngine`` estimates a one-rep max by Epley with the reps left in
-  the tank added back (sets of 12 or fewer, three sessions in eight weeks weighted 3:2:1) and sets a
-  ``WeightPrescription`` whose width follows ``EstimateConfidence``: ±10 % low, ±5 % medium, one step
-  at high, on the equipment's steps. A true single — one rep with nothing left — is its own max, not
-  Epley's 3.3 % more (w6, 2026-11-10). A session's working weight is the weight most of its sets were
-  done at (`WorkoutLoadEngine.mostUsedWeight`, w2; a tie goes to the heavier): one mistyped or one
-  deliberately heavier set never becomes the next suggestion, a set done lighter still keeps the
-  session from counting as completed, and a top set before back-off sets reads at the back-off weight.
-  Of several hand-written lines of one lift on one day, the one with the most sets is the session.
-- **Next session.** Completed → one more rep, or at the top of the range a fixed step heavier and back
-  to the bottom ("add weight now"; G4: one equipment step on an upper-body lift, one or two on a
-  lower-body one, landing on the location's own weights) — as often as the lift's training age allows
-  (G3, ``TrainingTier``: after every successful session in the first six months, after two in a row
-  from six months to two years (`LoadChange.confirming`), once per four-week block past that
-  (`LoadChange.blockHold`, whose note says the day the block is up — ``LiftPlan/holdUntil``, w8)). The training age is Workout setup's "How long have you lifted
-  regularly?" — the existing ``ExperienceLevel``, nothing new stored — raised per lift by how long that
-  lift has been logged (``WorkoutLoadContext/trainingAge(for:)``); "under 6 months" keeps the trend's
-  age inferred. Tough or a miss → repeat; a second miss in a row on days with no sleep or
-  readiness flag → lighter; a third → lighter and a set fewer. A flagged miss (``WorkoutSessionFlag``)
-  always holds the load and never counts toward a cut (G10, 2026-10-20; `LoadChange.heldAfterFlag`,
-  its note said as what happened alongside it). A travel day is the flag's third reason
-  (World-Airports-Spec §13.4, 2026-10-31: `WorkoutSessionFlag.travelDay`, the light day's trims): the
-  app passes only a per-day yes/no, never a flight, an airport, a time or a place. Two overrides the same way,
-  or a "too heavy / too light" answer, re-center the estimate on the lifter's picks; a third override
-  in five sessions asks why once (``OverrideReason``).
-- **The trend (G1, 2026-10-20).** ``WorkoutTrend`` fits a robust weighted line through each lift's
-  session scores in log units (``WorkoutTrend/sessionScore(of:in:)``: the top one or two sets with
-  reps plus reps in reserve at 10 or fewer, 12 at most, averaged; a true single at its weight) and
-  judges its slope against the person's expected linear-log curve, b about 10 % from an untrained
-  start and 2.5 % from a trained one (``TrainingTier``, ``TrainingAge``, ``LifterTraits``; zero for a
-  long-trained lifter over 60, so a steady line there is success). The noise starts at the tier's
-  prior and becomes the person's own scatter after ten clean sessions. ``TrendState``: progressing,
-  slowing (a soft note), stalled (the upper 80 % bound of the slope under 1 % per four weeks and
-  clearly under the expected curve, on three readings in a row), dipping (two clean sessions more
-  than two typical errors under the line) or too early. A session after a short night, on a light
-  day or on a travel day (``WorkoutSessionFlags``: 6 h or less, or 90 minutes under the 14-night median) counts at half
-  weight when it falls short and never toward a stall. The trend restarts when the rep scheme moves
-  or after four weeks away. A seeded Monte Carlo (`WorkoutPlateauSimulationTests`) holds false
-  plateaus to 5 % or fewer of histories over 12 weeks, against nearly all of them for the rule it
-  replaced.
-- **Plateau (G5).** ``WorkoutPlateau`` reads the trend into a ``PlateauStatus`` — not when overrides
-  explain it or the lift is on a break — and a stall walks ``PlateauStage`` in order: a fair retest
-  (the lift first, at least three minutes' rest), a loading change (a short heavier block, or a set
-  more), a variant beside the lift (which stays, a set lighter), then holding steady with calm,
-  goal-appropriate options. A dip gets a deload instead: half the sets at the kept load, once. The old
-  helper-muscle support step is gone; the old ladder's tokens resolve to the nearest new step
-  (``PlateauStage/resolve(token:parkedToken:)``). The session note gives at most two context lines and
-  always a plain training option, and names every lift the trend changed today: the first with its
-  story, a second with what changes on it, the rest as a count (w9, 2026-11-10).
-- **Assisted machines (w3, 2026-11-10).** On an assisted pull-up or assisted dip the number is help.
-  ``WorkoutAssistedLifts`` is the one list (frozen catalogue names, held to the catalogue by
-  `WorkoutAssistedLiftTests`); its answer travels as a flag (``LiftExposure/assisted``,
-  ``LiftPlan/assisted``). For such a lift a good session takes one step of help away and misses give
-  one back (two after a third miss or a long break), with no light-load guard; the least help the
-  machine gives is the cap (``LoadCap/leastHelp(bottom:)``); the notes say "less help" and "more
-  help"; the engine keeps no one-rep-max estimate (so no strength check, heavier block or warm-up
-  ramp); and the trend scores body weight less the help
-  (``WorkoutAssistedLifts/effectiveLoad(help:unit:bodyWeightKg:)``), so less help reads as stronger.
-- **A marked deload week (w5, 2026-11-10).** When the person has marked this week as a deload on the
-  Bodybuilding calendar (``WorkoutLoadContext/deloadWeek``, read by the app only while Bodybuilding is
-  the goal), every lift repeats last time's weight and reps at about half the sets
-  (`WorkoutLoadEngine.deloadWeekSets`, `LoadChange.deloadWeek`), nothing steps up, no plateau response
-  or strength check runs, and each lift with a history is flagged an easier session, so the week
-  never anchors the next one or reads as the trend. ``BodybuildingDeloadRule`` counts only lifting
-  sessions toward a hard week (``BodybuildingDeloadRule/isLifting(_:)``).
-- **What each goal hears (G7, 2026-10-20).** ``PlateauTracking``: wellness, mental health, recovery
-  and exploring get no plateau notes and no monthly strength test — they track minutes and sessions;
-  weight management hears only a quiet "strength held" check
-  (``WorkoutPlateau/strengthHeldStatus(of:unit:today:profile:)``, ``WorkoutTrend/hasEased(_:profile:)``:
-  weeks of a line falling beyond noise, said as something a calorie deficit can bring, never a push to
-  eat more); strength and sports prep follow their main lifts' full trend and keep the test.
-- **Food, as context only (G11–G13, 2026-10-20).** Workout setup's "Use food logs in workout notes"
-  (``WorkoutLoadContext/foodAware``, the synced `FernletSettings.workoutFoodAware`, on until switched
-  off) lets the trend story mention food once the logs can be read; food never cuts a weight or speeds
-  progress, and missing logs say nothing. Protein (``RecoverySummary``) is read against a fixed floor
-  of about 1.2 g per kg a day, allowing for self-logged intake running about a fifth low, only with
-  meals on five or more days in each of the last two weeks, beside a stall, a dip or a slowing, never
-  to weight management, with a doctor caveat for older lifters and kidney concerns. Body weight is
-  not read: the planner keeps no weigh-in log, and the body-weight trend that once claimed to feed the
-  notes (G13) was never given a weigh-in and was removed (w10, 2026-11-10; ``BodyWeightSample`` stays
-  for the Bodybuilding calendar). Before a long, high-volume session the runner may ask one optional
-  "Eaten in the last few hours?" (``WorkoutFuelCheck``); a "no" holds a shortfall in the later sets
-  rather than counting it (`LoadChange.heldUnfueled`, ``ExerciseResult/unfueled``) and the trend
-  scores the top set alone.
-- **Training focus (G6).** ``WorkoutStrengthFocus``, a synced Workout setup choice: Strength (main
-  lifts 3–5 reps), Size (6–10 main, 10–15 the rest, a set more past six months on a lift and two past
-  two years) or Both — the default, the goal's own mix. A Size focus never follows the blocks.
-- **Age-adjusted copy (G9).** For a lifter of 60 or more the slowing and holding-steady notes say
-  that holding strength is progress, and a long-trained lifter past 60 expects a steady line.
-- **Blocks (G2, 2026-10-20).** A trained Strength lifter's main lifts follow ``WorkoutBlocks``: four
-  weeks of volume (``BlockPhase/volume``, 4 × 6) then four heavier (``BlockPhase/heavier``, 5 × 3),
-  counted from one fixed Monday so every device agrees (``BlockWeek``). The engine rebaselines each
-  lift from its estimate at a switch, the session note names the block and its week, and the plateau
-  trend reads both phases as one line — the backup to the plan.
-- **Calibration.** ``WorkoutCalibration`` turns the main lift into a submaximal test about every four
-  weeks for people without a coach plan, a one-set strength check when the estimate is already
-  trusted, or — opt-in, trained lifters only (`WorkoutProfile.oneRepMaxTesting`) — a true max. On a
-  day whose time budget can't hold it (under 30 minutes, or the block with the check's rests over the
-  budget), the check waits for a roomier day and the note says so (N3) — for
-  ``WorkoutCalibration/roomWaitDays`` (14) at most since it fell due
-  (``WorkoutCalibration/dueSince(_:history:)``); after that a short session takes it anyway and the
-  time budget trims the rest around it (owner, 2026-12-01). A check can be put off (w4,
-  2026-11-10): ``CalibrationSettings/askAgainFrom`` — the app's device-local "Not now", written by the
-  runner's button, a run finished with its test skipped, or the due lift logged by hand — keeps
-  `WorkoutCalibration.isDue` false until that day, and no check is ever planned within
-  `WorkoutCalibration.minimumGapDays` (7) of the last. Every step of a planned check carries the
-  lift's usual working sets (``LoadGuidance/usual``), which "Not now" in the runner falls back to, so
-  the lift is still trained that day.
-- **At the heaviest weight (N7).** While a lift sits at the heaviest load its location has, the plan
-  offers a harder variation — the same work one difficulty step up, a squat may step to a split
-  squat (``LoadGuidance/harderVariation``) — as the plan editor's first swap; more reps, then a set,
-  stays the plan. The set is one set (w7, 2026-11-10): the session after it the lift has topped out
-  (`LoadChange.toppedOut`) and the note names the next harder variation instead of "one more set"
-  again — or says plainly that there is none — and after that it holds with nothing more said
-  (`LoadChange.heldAtTop`). A bodyweight lift at the top of its range does the same. The guided runner's lighter and heavier buttons step through the loads the location
-  owns (``LoadGuidance/loads``, ``LoadLadder/window(around:count:)``; R6): those around the
-  suggestion, or for a lift with no history the lightest it owns, so a first-time lift starts at the
-  empty bar or the lightest dumbbell and opens upward (w1, 2026-11-10).
-- **Weights on hand (2026-10-20).** A location can list the dumbbell pairs, kettlebells, bar and
-  plate pairs it has (``WorkoutWeightInventory``, presets in ``WorkoutWeightPresets``); every weight
-  the load pass prescribes there — the range, the easier session, the calibration's sets — is then a
-  load it can make (``LoadLadder``). Last time's weight from another space is placed on the nearest
-  load, but never up past the guard: it rounds down instead (30 lb onto 10, 20 and 35 is 20; w6,
-  `WorkoutLoadEngine.placed`). The light-load guard holds with or without them: when the next
-  load is more than `WorkoutLoadEngine.lightLoadGuardRatio` (10 %) heavier, or there is none, the
-  lift adds reps up to three past the range, then a set, then takes the jump (``LoadCap``,
-  ``LoadChange/repsFirst``, ``LoadChange/setFirst``). The weights sync at the settings blob's top
-  level (`workoutLocationWeights`), where an older build's key parking keeps them; ``WorkoutLocation``
-  itself now parks a newer build's equipment tokens and keys, and writes `equipmentListVersion`
-  (optional and additive: a location without it is one saved before 2026-11-10).
-- **Warm-up sets.** ``WorkoutWarmUpSets`` puts two or three lighter sets in front of the session's
-  FIRST heavy main lift — a compound main lift on a barbell or dumbbells — when it has a suggested
-  weight; when that lift can't ramp, no later lift does. A barbell ramp is the empty bar × 8, then
-  about 60 % × 5 and 80 % × 3; a dumbbell ramp is about 40 % × 8, 60 % × 5 and 80 % × 3 on the
-  dumbbells the location owns (its ``LoadLadder``), else 5 lb or 2 kg steps. It runs when
-  ``WorkoutLoadContext/warmUpSets`` is on (the synced `FernletSettings.workoutWarmUpSets`, defaulting
-  on for intermediate and advanced lifters) and the day is not light. Each is a single-set step tagged
-  `.ramp` like the calibration's, so the log writes "(ramp-up)" and no estimate, plateau check or
-  weekly count reads it; `LoadGuidance.warmUp` tells it apart for a time budget to cut to one set.
-  Barbell warm-ups land on loads the plates make: ``PlateCalculator`` over a ``BarbellPlateSet`` (the
-  standard 45 lb / 20 kg bar and plates, or the location's own bar and plates) says which plates go on
-  each side, or the closest load it can make.
-- **One finishing pass for every plan** (the owner's fix s1, 2026-11-10; ``WorkoutPlanFinisher``). The
-  48-hour guard's lighter sets and the time budget run in one place,
-  `WorkoutPlanFinisher.settle(_:goal:recentHard:budgetMinutes:)`, which the planner's tail calls for
-  its own sessions and every edit calls again. "Adjust with AI"
-  (``WorkoutPlanFinisher/adjusted(_:picks:request:pool:others:context:)``) and the plan editor's rows
-  (``WorkoutPlanFinisher/finish(_:previous:others:origin:context:)``) first put the lifts in the state a
-  planner's pick arrives in: a timed movement carries a real `holdSeconds` however its text read
-  ("30 sec"), a lift that loads a mild area is accessory work (never ramped, never a strength check, and
-  — for a lift that is new to the session — on the accessory sets and reps), an adjustment repeats
-  neither the activation move nor a lift of another of today's sessions, a kept lift at the same reps
-  keeps its guidance and any other catalog lift is prescribed from its history on the location's weights
-  at the person's training age, and the warm-up ramp stands before the first heavy main lift when the
-  setting is on and the day isn't light — never before an assisted lift. Then the same trim and the
-  same budget run, and the note is rebuilt from what the pass did: a session's note is carried as
-  ``WorkoutNotePart``s (`SessionSuggestion.noteParts`), so the pass keeps the lines still true, rewrites
-  the budget's and the 48-hour guard's, drops a line about a lift that no longer stands as it did, and
-  adds "Adjusted to your note." once. **Invariants:** a session the pass has finished comes back from it
-  untouched (`WorkoutPlanFinisherTests` finishes generated plans over every split day and a dozen
-  profiles); an AI reply that leaves fewer than ``WorkoutProgram/minimumLifts`` lifts in a session that
-  had more is refused; in a hand edit the rows are the person's — none is dropped and no number they
-  kept is changed; the parts are not written to today's plan file, so a session read back from it has
-  its note rebuilt from nothing on its next edit. What a request rules out is read in code
-  (``WorkoutAdjustmentRequest``: "no barbell", "dumbbells only"; English, frozen words) and enforced on
-  the candidates and on the reply. ``WorkoutAdjustedLoad`` is the pass with no limits, window or budget
-  in play.
+**Estimate and range.** ``WorkoutLoadEngine`` estimates a one-rep max by Epley with the reps left in
+the tank added back (sets of 12 or fewer, three sessions in eight weeks weighted 3:2:1) and sets a
+``WeightPrescription`` whose width follows ``EstimateConfidence``: ±10 % low, ±5 % medium, one step
+at high, on the equipment's steps. A true single — one rep with nothing left — is its own max, not
+Epley's 3.3 % more (w6, 2026-11-10). A session's working weight is the weight most of its sets were
+done at (`WorkoutLoadEngine.mostUsedWeight`, w2; a tie goes to the heavier): one mistyped or one
+deliberately heavier set never becomes the next suggestion, a set done lighter still keeps the
+session from counting as completed, and a top set before back-off sets reads at the back-off weight.
+Of several hand-written lines of one lift on one day, the one with the most sets is the session.
+
+**Next session.** Completed → one more rep, or at the top of the range a fixed step heavier and back
+to the bottom ("add weight now"; G4: one equipment step on an upper-body lift, one or two on a
+lower-body one, landing on the location's own weights) — as often as the lift's training age allows
+(G3, ``TrainingTier``: after every successful session in the first six months, after two in a row
+from six months to two years (`LoadChange.confirming`), once per four-week block past that
+(`LoadChange.blockHold`, whose note says the day the block is up — ``LiftPlan/holdUntil``, w8)). The training age is Workout setup's "How long have you lifted
+regularly?" — the existing ``ExperienceLevel``, nothing new stored — raised per lift by how long that
+lift has been logged (``WorkoutLoadContext/trainingAge(for:)``); "under 6 months" keeps the trend's
+age inferred. Tough or a miss → repeat; a second miss in a row on days with no sleep or
+readiness flag → lighter; a third → lighter and a set fewer. A flagged miss (``WorkoutSessionFlag``)
+always holds the load and never counts toward a cut (G10, 2026-10-20; `LoadChange.heldAfterFlag`,
+its note said as what happened alongside it). A travel day is the flag's third reason
+(World-Airports-Spec §13.4, 2026-10-31: `WorkoutSessionFlag.travelDay`, the light day's trims): the
+app passes only a per-day yes/no, never a flight, an airport, a time or a place. Two overrides the same way,
+or a "too heavy / too light" answer, re-center the estimate on the lifter's picks; a third override
+in five sessions asks why once (``OverrideReason``).
+
+**The trend (G1, 2026-10-20).** ``WorkoutTrend`` fits a robust weighted line through each lift's
+session scores in log units (``WorkoutTrend/sessionScore(of:in:bodyWeightKg:)``: the top one or two sets with
+reps plus reps in reserve at 10 or fewer, 12 at most, averaged; a true single at its weight) and
+judges its slope against the person's expected linear-log curve, b about 10 % from an untrained
+start and 2.5 % from a trained one (``TrainingTier``, ``TrainingAge``, ``LifterTraits``; zero for a
+long-trained lifter over 60, so a steady line there is success). The noise starts at the tier's
+prior and becomes the person's own scatter after ten clean sessions. ``TrendState``: progressing,
+slowing (a soft note), stalled (the upper 80 % bound of the slope under 1 % per four weeks and
+clearly under the expected curve, on three readings in a row), dipping (two clean sessions more
+than two typical errors under the line) or too early. A session after a short night, on a light
+day or on a travel day (``WorkoutSessionFlags``: 6 h or less, or 90 minutes under the 14-night median) counts at half
+weight when it falls short and never toward a stall. The trend restarts when the rep scheme moves
+or after four weeks away. A seeded Monte Carlo (`WorkoutPlateauSimulationTests`) holds false
+plateaus to 5 % or fewer of histories over 12 weeks, against nearly all of them for the rule it
+replaced.
+
+**Plateau (G5).** ``WorkoutPlateau`` reads the trend into a ``PlateauStatus`` — not when overrides
+explain it or the lift is on a break — and a stall walks ``PlateauStage`` in order: a fair retest
+(the lift first, at least three minutes' rest), a loading change (a short heavier block, or a set
+more), a variant beside the lift (which stays, a set lighter), then holding steady with calm,
+goal-appropriate options. A dip gets a deload instead: half the sets at the kept load, once. The old
+helper-muscle support step is gone; the old ladder's tokens resolve to the nearest new step
+(``PlateauStage/resolve(token:parkedToken:)``). The session note gives at most two context lines and
+always a plain training option, and names every lift the trend changed today: the first with its
+story, a second with what changes on it, the rest as a count (w9, 2026-11-10).
+
+**Assisted machines (w3, 2026-11-10).** On an assisted pull-up or assisted dip the number is help.
+``WorkoutAssistedLifts`` is the one list (frozen catalogue names, held to the catalogue by
+`WorkoutAssistedLiftTests`); its answer travels as a flag (``LiftExposure/assisted``,
+``LiftPlan/assisted``). For such a lift a good session takes one step of help away and misses give
+one back (two after a third miss or a long break), with no light-load guard; the least help the
+machine gives is the cap (``LoadCap/leastHelp(bottom:)``); the notes say "less help" and "more
+help"; the engine keeps no one-rep-max estimate (so no strength check, heavier block or warm-up
+ramp); and the trend scores body weight less the help
+(``WorkoutAssistedLifts/effectiveLoad(help:unit:bodyWeightKg:)``), so less help reads as stronger.
+
+**A marked deload week (w5, 2026-11-10).** When the person has marked this week as a deload on the
+Bodybuilding calendar (``WorkoutLoadContext/deloadWeek``, read by the app only while Bodybuilding is
+the goal), every lift repeats last time's weight and reps at about half the sets
+(`WorkoutLoadEngine.deloadWeekSets`, `LoadChange.deloadWeek`), nothing steps up, no plateau response
+or strength check runs, and each lift with a history is flagged an easier session, so the week
+never anchors the next one or reads as the trend. ``BodybuildingDeloadRule`` counts only lifting
+sessions toward a hard week (``BodybuildingDeloadRule/isLifting(_:)``).
+
+**What each goal hears (G7, 2026-10-20).** ``PlateauTracking``: wellness, mental health, recovery
+and exploring get no plateau notes and no monthly strength test — they track minutes and sessions;
+weight management hears only a quiet "strength held" check
+(``WorkoutPlateau/strengthHeldStatus(of:unit:today:profile:)``, ``WorkoutTrend/hasEased(_:profile:)``:
+weeks of a line falling beyond noise, said as something a calorie deficit can bring, never a push to
+eat more); strength and sports prep follow their main lifts' full trend and keep the test.
+
+**Food, as context only (G11–G13, 2026-10-20).** Workout setup's "Use food logs in workout notes"
+(``WorkoutLoadContext/foodAware``, the synced `FernletSettings.workoutFoodAware`, on until switched
+off) lets the trend story mention food once the logs can be read; food never cuts a weight or speeds
+progress, and missing logs say nothing. Protein (``RecoverySummary``) is read against a fixed floor
+of about 1.2 g per kg a day, allowing for self-logged intake running about a fifth low, only with
+meals on five or more days in each of the last two weeks, beside a stall, a dip or a slowing, never
+to weight management, with a doctor caveat for older lifters and kidney concerns. Body weight is
+not read: the planner keeps no weigh-in log, and the body-weight trend that once claimed to feed the
+notes (G13) was never given a weigh-in and was removed (w10, 2026-11-10; ``BodyWeightSample`` stays
+for the Bodybuilding calendar). Before a long, high-volume session the runner may ask one optional
+"Eaten in the last few hours?" (``WorkoutFuelCheck``); a "no" holds a shortfall in the later sets
+rather than counting it (`LoadChange.heldUnfueled`, ``ExerciseResult/unfueled``) and the trend
+scores the top set alone.
+
+**Training focus (G6).** ``WorkoutStrengthFocus``, a synced Workout setup choice: Strength (main
+lifts 3–5 reps), Size (6–10 main, 10–15 the rest, a set more past six months on a lift and two past
+two years) or Both — the default, the goal's own mix. A Size focus never follows the blocks.
+
+**Age-adjusted copy (G9).** For a lifter of 60 or more the slowing and holding-steady notes say
+that holding strength is progress, and a long-trained lifter past 60 expects a steady line.
+
+**Blocks (G2, 2026-10-20).** A trained Strength lifter's main lifts follow ``WorkoutBlocks``: four
+weeks of volume (``BlockPhase/volume``, 4 × 6) then four heavier (``BlockPhase/heavier``, 5 × 3),
+counted from one fixed Monday so every device agrees (``BlockWeek``). The engine rebaselines each
+lift from its estimate at a switch, the session note names the block and its week, and the plateau
+trend reads both phases as one line — the backup to the plan.
+
+**Calibration.** ``WorkoutCalibration`` turns the main lift into a submaximal test about every four
+weeks for people without a coach plan, a one-set strength check when the estimate is already
+trusted, or — opt-in, trained lifters only (`WorkoutProfile.oneRepMaxTesting`) — a true max. On a
+day whose time budget can't hold it (under 30 minutes, or the block with the check's rests over the
+budget), the check waits for a roomier day and the note says so (N3) — for
+``WorkoutCalibration/roomWaitDays`` (14) at most since it fell due
+(``WorkoutCalibration/dueSince(_:history:)``); after that a short session takes it anyway and the
+time budget trims the rest around it (owner, 2026-12-01). A check can be put off (w4,
+2026-11-10): ``CalibrationSettings/askAgainFrom`` — the app's device-local "Not now", written by the
+runner's button, a run finished with its test skipped, or the due lift logged by hand — keeps
+`WorkoutCalibration.isDue` false until that day, and no check is ever planned within
+`WorkoutCalibration.minimumGapDays` (7) of the last. Every step of a planned check carries the
+lift's usual working sets (``LoadGuidance/usual``), which "Not now" in the runner falls back to, so
+the lift is still trained that day.
+
+**At the heaviest weight (N7).** While a lift sits at the heaviest load its location has, the plan
+offers a harder variation — the same work one difficulty step up, a squat may step to a split
+squat (``LoadGuidance/harderVariation``) — as the plan editor's first swap; more reps, then a set,
+stays the plan. The set is one set (w7, 2026-11-10): the session after it the lift has topped out
+(`LoadChange.toppedOut`) and the note names the next harder variation instead of "one more set"
+again — or says plainly that there is none — and after that it holds with nothing more said
+(`LoadChange.heldAtTop`). A bodyweight lift at the top of its range does the same. The guided runner's lighter and heavier buttons step through the loads the location
+owns (``LoadGuidance/loads``, ``LoadLadder/window(around:count:)``; R6): those around the
+suggestion, or for a lift with no history the lightest it owns, so a first-time lift starts at the
+empty bar or the lightest dumbbell and opens upward (w1, 2026-11-10).
+
+**Weights on hand (2026-10-20).** A location can list the dumbbell pairs, kettlebells, bar and
+plate pairs it has (``WorkoutWeightInventory``, presets in ``WorkoutWeightPresets``); every weight
+the load pass prescribes there — the range, the easier session, the calibration's sets — is then a
+load it can make (``LoadLadder``). Last time's weight from another space is placed on the nearest
+load, but never up past the guard: it rounds down instead (30 lb onto 10, 20 and 35 is 20; w6,
+`WorkoutLoadEngine.placed`). The light-load guard holds with or without them: when the next
+load is more than `WorkoutLoadEngine.lightLoadGuardRatio` (10 %) heavier, or there is none, the
+lift adds reps up to three past the range, then a set, then takes the jump (``LoadCap``,
+``LoadChange/repsFirst``, ``LoadChange/setFirst``). The weights sync at the settings blob's top
+level (`workoutLocationWeights`), where an older build's key parking keeps them; ``WorkoutLocation``
+itself now parks a newer build's equipment tokens and keys, and writes `equipmentListVersion`
+(optional and additive: a location without it is one saved before 2026-11-10).
+
+**Warm-up sets.** ``WorkoutWarmUpSets`` puts two or three lighter sets in front of the session's
+FIRST heavy main lift — a compound main lift on a barbell or dumbbells — when it has a suggested
+weight; when that lift can't ramp, no later lift does. A barbell ramp is the empty bar × 8, then
+about 60 % × 5 and 80 % × 3; a dumbbell ramp is about 40 % × 8, 60 % × 5 and 80 % × 3 on the
+dumbbells the location owns (its ``LoadLadder``), else 5 lb or 2 kg steps. It runs when
+``WorkoutLoadContext/warmUpSets`` is on (the synced `FernletSettings.workoutWarmUpSets`, defaulting
+on for intermediate and advanced lifters) and the day is not light. Each is a single-set step tagged
+`.ramp` like the calibration's, so the log writes "(ramp-up)" and no estimate, plateau check or
+weekly count reads it; `LoadGuidance.warmUp` tells it apart for a time budget to cut to one set.
+Barbell warm-ups land on loads the plates make: ``PlateCalculator`` over a ``BarbellPlateSet`` (the
+standard 45 lb / 20 kg bar and plates, or the location's own bar and plates) says which plates go on
+each side, or the closest load it can make.
+
+**One finishing pass for every plan** (the owner's fix s1, 2026-11-10; ``WorkoutPlanFinisher``). The
+48-hour guard's lighter sets and the time budget run in one place,
+`WorkoutPlanFinisher.settle(_:goal:recentHard:budgetMinutes:)`, which the planner's tail calls for
+its own sessions and every edit calls again. "Adjust with AI"
+(``WorkoutPlanFinisher/adjusted(_:picks:request:pool:others:context:)``) and the plan editor's rows
+(``WorkoutPlanFinisher/finish(_:previous:others:origin:context:)``) first put the lifts in the state a
+planner's pick arrives in: a timed movement carries a real `holdSeconds` however its text read
+("30 sec"), a lift that loads a mild area is accessory work (never ramped, never a strength check, and
+— for a lift that is new to the session — on the accessory sets and reps), an adjustment repeats
+neither the activation move nor a lift of another of today's sessions, a kept lift at the same reps
+keeps its guidance and any other catalog lift is prescribed from its history on the location's weights
+at the person's training age, and the warm-up ramp stands before the first heavy main lift when the
+setting is on and the day isn't light — never before an assisted lift. Then the same trim and the
+same budget run, and the note is rebuilt from what the pass did: a session's note is carried as
+``WorkoutNotePart``s (`SessionSuggestion.noteParts`), so the pass keeps the lines still true, rewrites
+the budget's and the 48-hour guard's, drops a line about a lift that no longer stands as it did, and
+adds "Adjusted to your note." once. **Invariants:** a session the pass has finished comes back from it
+untouched (`WorkoutPlanFinisherTests` finishes generated plans over every split day and a dozen
+profiles); an AI reply that leaves fewer than ``WorkoutProgram/minimumLifts`` lifts in a session that
+had more is refused; in a hand edit the rows are the person's — none is dropped and no number they
+kept is changed; the parts are not written to today's plan file, so a session read back from it has
+its note rebuilt from nothing on its next edit. What a request rules out is read in code
+(``WorkoutAdjustmentRequest``: "no barbell", "dumbbells only"; English, frozen words) and enforced on
+the candidates and on the reply. ``WorkoutAdjustedLoad`` is the pass with no limits, window or budget
+in play.
 
 The guided runner prescribes from ``LoadGuidance`` and records an ``ExerciseResult`` per lift on
 ``Workout``'s additive `exerciseResults` (nil means "completed as prescribed" was never recorded; the

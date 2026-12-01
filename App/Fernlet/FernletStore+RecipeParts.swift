@@ -186,7 +186,7 @@ extension FernletStore {
 
     /// Whether a row's amount can be counted against what its sub-recipe makes: there is no amount
     /// (the whole batch is meant), or both are masses or both volumes. When it cannot, the row falls
-    /// back to the whole batch (``AIProviders/PlannedRecipeUse/servings(ofBatchServings:makes:)``),
+    /// back to the whole batch (`AIProviders/PlannedRecipeUse/servings(ofBatchServings:makes:)`),
     /// which the person must check.
     static func measures(_ amount: RecipeYield?, against makes: RecipeYield?) -> Bool {
         guard let amount = amount?.validated else { return true }

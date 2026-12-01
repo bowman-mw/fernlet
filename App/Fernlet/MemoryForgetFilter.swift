@@ -10,7 +10,7 @@ import FernletDomainModel
 /// what a row SHOWS (`displayText`, the sentence an emotion-only memory is drawn as) and the stored
 /// category token, case- and diacritic-insensitively, as the page's search always has. The date range is
 /// by calendar day and inclusive at both ends; either end may be left open. A memory's feeling is its
-/// category read as a ``FeelingTag`` (a journal memory keeps its feeling token as its category even
+/// category read as a `FeelingTag` (a journal memory keeps its feeling token as its category even
 /// after a summary fills its text).
 ///
 /// A pure value: matching never deletes. The page lists the matches as a ticked checklist, and only the

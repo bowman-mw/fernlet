@@ -122,7 +122,9 @@ struct RecipeServingCard: View {
         FernletCard {
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel("Each serving gives")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+                // Not lazy: every tile is built at every text size, and keeps its identity when the
+                // columns change (``EqualColumnGrid``), so the audit's text-size pass can follow it.
+                EqualColumnGrid(columns: columns, horizontalSpacing: 8, verticalSpacing: 8) {
                     tile(WorldSprites.drumstick, value: Text("+\(perServing.protein)g"), name: Text("Protein"))
                     tile(WorldSprites.wheat, value: Text("+\(perServing.carbs)g"), name: Text("Carbs"))
                     tile(WorldSprites.fatDrop, value: Text("+\(perServing.fat)g"), name: Text("Fat"))
@@ -149,8 +151,7 @@ struct RecipeServingCard: View {
             name
                 .font(FernletFramedFont.rowDetail)
                 .foregroundStyle(look?.dim ?? Color.slate)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 7)
@@ -164,40 +165,54 @@ struct RecipeServingCard: View {
 /// The page's three secondaries under Start cooking (`b2-recipe-detail`): Log it (the meal-type menu),
 /// Share and Edit, each a framed button with its pixel icon.
 ///
-/// Three equal thirds while the widest word fits a third; then the same thirds without the icons (a
-/// longer language, "Registrarlo"); then one above the other, as at the accessibility sizes. Never a
-/// word cut off inside a button.
+/// Three equal thirds while the widest word fits a third, each button dropping its icon where the
+/// third holds only the word (a longer language, "Registrarlo"); then one above the other, as at the
+/// accessibility sizes. Never a word cut off inside a button.
+///
+/// One layout over the same three buttons at every size (`EqualColumnsOrStackLayout`), and only the
+/// decorative icon comes and goes: the buttons and their words keep their identity, so the audit's
+/// text-size pass follows them instead of finding them gone (it reported "Log it", "Share" and "Edit"
+/// as clipped and not scaling while three `ViewThatFits` branches swapped them, 2026-11-30).
 struct RecipePageActions: View {
     let onLog: (MealType) -> Void
     let onShare: () -> Void
     let onEdit: () -> Void
 
+    /// What a button gives back by dropping its icon: the 18-pt sprite and the 7-pt gap.
+    static let iconWidth: CGFloat = 25
+
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            EqualColumnGrid(columns: 3, horizontalSpacing: 8) { buttons(icons: true) }
-            EqualColumnGrid(columns: 3, horizontalSpacing: 8) { buttons(icons: false) }
-            VStack(spacing: 8) { buttons(icons: true) }
+        EqualColumnsOrStackLayout(spacing: 8, shrinkableWidth: Self.iconWidth) {
+            RecipeLogMenu(title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
+                          showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog)
+            Button(action: onShare) { label(Text("Share"), sprite: WorldSprites.share) }
+                .accessibilityIdentifier("recipeDetail.share")
+            Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }
+                .accessibilityIdentifier("recipeDetail.edit")
         }
         .buttonStyle(ActionPillButtonStyle(.secondary))
     }
 
-    @ViewBuilder private func buttons(icons: Bool) -> some View {
-        RecipeLogMenu(title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
-                      showsPlus: icons, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog)
-        Button(action: onShare) { label(Text("Share"), sprite: icons ? WorldSprites.share : nil) }
-            .accessibilityIdentifier("recipeDetail.share")
-        Button(action: onEdit) { label(Text("Edit"), sprite: icons ? WorldSprites.pen : nil) }
-            .accessibilityIdentifier("recipeDetail.edit")
-    }
-
-    private func label(_ title: Text, sprite: WorldSprite?) -> some View {
+    private func label(_ title: Text, sprite: WorldSprite) -> some View {
         HStack(spacing: 7) {
-            if let sprite {
-                WorldSpriteView(sprite: sprite, scale: 2)
-            }
-            title.lineLimit(1)
+            RecipeDroppableIcon { WorldSpriteView(sprite: sprite, scale: 2) }
+            title.fixedSize()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// A button's decorative icon, drawn while the button has room for it beside its word and left out
+/// where it does not. The word stays outside, so it keeps one identity at every width.
+struct RecipeDroppableIcon<Icon: View>: View {
+    @ViewBuilder let icon: Icon
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            icon
+            Color.clear.frame(width: 0, height: 0)
+        }
+        .accessibilityHidden(true)
     }
 }
 

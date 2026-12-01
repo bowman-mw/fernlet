@@ -141,7 +141,7 @@ nonisolated enum RecipePostClient {
     }
 
     /// Fetches a video's spoken-words file as text. TikTok labels the file `video/mp4`; it is WEBVTT
-    /// text, which ``AIProviders/RecipePostCaption/spokenWords(fromWebVTT:)`` checks for, so nothing
+    /// text, which `AIProviders/RecipePostCaption/spokenWords(fromWebVTT:)` checks for, so nothing
     /// but that text is ever read from it.
     ///
     /// - Throws: as ``picture(_:transport:)``; ``RecipePostFailure/unreachable`` for bytes that are not text.

@@ -215,11 +215,23 @@ nonisolated public enum FernletStepperMath {
 }
 
 /// A framed stepper (`.stepper`): − and + on raised paper in one 2-pt ink frame split by ink rules, with
-/// the value between them when given. The label is its name, not drawn (the row says it). VoiceOver and
-/// Voice Control get the system stepper it stands for (swipe up or down to adjust).
+/// the value between them when given. The label is its name, not drawn. VoiceOver and Voice Control get
+/// the system stepper it stands for (swipe up or down to adjust).
+///
+/// A row that shows its words ("Bottle: 24 oz") hands them to ``titled(_:)``, which draws them before the
+/// control INSIDE the stepper's one accessibility element. Drawn beside the stepper and hidden from
+/// accessibility instead, the words sat outside every element (the audit's "Potentially inaccessible
+/// text"), and the stand-in system stepper laid its own copy of the name out in the control's narrow
+/// frame, where it truncated and ran off the screen's edge ("Text clipped", 2026-11-30).
 public struct FernletStepper: View {
     let label: Text
     let value: Text?
+    /// The row's drawn words, before the control, when the row shows them (``titled(_:)``).
+    var title: AnyView?
+    /// The drawn row's height, measured, for the stand-in system stepper: laid out on its own it took
+    /// the row's width but its own height, so at large text sizes its frame stopped short of the
+    /// wrapped words (and overlapped the next row's) while the rows grew.
+    @State private var drawnHeight: CGFloat?
     let onDecrement: () -> Void
     let onIncrement: () -> Void
     var canDecrement: Bool
@@ -247,14 +259,40 @@ public struct FernletStepper: View {
                   onIncrement: { value.wrappedValue = FernletStepperMath.stepped(value.wrappedValue, by: step, in: range) })
     }
 
+    /// The same stepper with `title` drawn before the control, inside its accessibility element: the
+    /// row's words, styled by the caller, wrapping at large text sizes with the control at the end.
+    public func titled<Title: View>(_ title: Title) -> FernletStepper {
+        var titled = self
+        titled.title = AnyView(title)
+        return titled
+    }
+
     public var body: some View {
-        if let look {
-            framed(look)
-                .accessibilityRepresentation { system }
-        } else {
-            HStack(spacing: 10) {
-                if let value { value.font(.fernlet(.stat)).foregroundStyle(Color.bark) }
-                system.labelsHidden()
+        // The element is the whole drawn row: the system stepper stands in for it at the row's own size,
+        // its label hidden from the layout (still its accessibility name), so the name is never laid out
+        // in, and cut off by, the width of the −/+ alone.
+        drawn
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { drawnHeight = $0 }
+            .accessibilityRepresentation {
+                system.labelsHidden().frame(maxWidth: .infinity).frame(height: drawnHeight)
+            }
+    }
+
+    /// The title when there is one, then the framed control under the look, or the value and the system
+    /// stepper without it.
+    private var drawn: some View {
+        HStack(spacing: 12) {
+            if let title {
+                title.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+            }
+            if let look {
+                framed(look)
+            } else {
+                HStack(spacing: 10) {
+                    if let value { value.font(.fernlet(.stat)).foregroundStyle(Color.bark) }
+                    system.labelsHidden()
+                }
             }
         }
     }

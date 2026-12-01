@@ -77,7 +77,7 @@ recipe's `components` partition when a payload carries one. The recipe builder h
 recipes, 2026-09-24). ``ExchangeRecipePayloadBuilder/payload(for:foodItems:)`` is what EVERY build can
 read: byte-identical to earlier builds for a one-part recipe, and a multipart recipe comes out flattened
 (whole recipe, section-labelled steps, no `components` key) — what an older reader makes of a multipart
-share; no shipping wire sends it any more. ``ExchangeRecipePayloadBuilder/componentPayload(for:foodItems:)``
+share; no shipping wire sends it any more. ``ExchangeRecipePayloadBuilder/componentPayload(for:foodItems:subRecipeIndex:)``
 adds the partition. It is the form for the paste text, the mesh, and ``RecipeExchangePacket``, which
 versions its own hash (above). It also carries an ingredient's fractional grams
 (`SharedRecipeIngredient.preciseMacros`, 2026-09-29) when its food has them, written at tenths of a
@@ -140,6 +140,31 @@ say why; now anything too large is refused up front with ``ExchangePacketError/t
 is still unmeasured on hardware — the first item of `Docs/MessagesExtensionReleaseChecklist.md` —
 and raising it needs that measurement, never the file limits (64 KiB recipes, the coach-plan paste
 limit for plans).
+
+### Too long for a card: the file attachment
+
+Since 2026-11-30 an item the envelope refuses for size travels as a **file** in the conversation
+instead (the owner's "Messages FILE attachment", approved 2026-11-13). ``ExchangeMessageFile`` is that
+file: the packet's own encoded bytes as a `.fernletrecipe` (`com.mbo.fernlet.recipe`) or
+`.fernletplan` (`com.mbo.fernlet.workout-plan`) — the existing exchange formats, byte for byte what the
+Shortcuts export writes, so there is no new format or version and an older build imports it through
+Shortcuts. Its bounds are the file bounds (64 KiB for a recipe, the plan paste limit for a plan), and
+its name is the item's own, made safe by ``ExchangeMessageFile/filename(for:pathExtension:)`` — the
+one rule the Shortcuts export now uses too. A one-day plan carries the sender's day inside it
+(`startPolicy` `.fixedDate`), so its review opens on that day as a card's does.
+
+The iMessage app writes it to ``FernletMessagesOutgoingFileStore`` — one slot in the App Group's
+`FernletMessages/Outgoing/`, emptied before every write and by the app's wipe — and inserts it with
+`MSConversation.insertAttachment`; the app's "Send in Messages" adds it to its Messages draft.
+
+``FernletExchangeFileItem`` is the receiving half and the file-borne twin of
+``FernletMessagesReceivedItem``: total and never throwing, it resolves a file's bytes and extension to
+the recipe or plan review record, or ``FernletExchangeFileItem/invalid``. Its records come from
+``FernletMessagesInboxRecord/init(openedFile:receivedAt:)`` and
+``FernletMessagesWorkoutInboxRecord/init(openedFile:receivedAt:)``, bounded by the FILE limits rather
+than the inbox's card-sized ``FernletMessagesInboxLimits/maxPacketBytes``. They are never enqueued —
+the app holds one in memory for its review — so the inbox's cap, and the invariant that every card that
+opens fits it, are unchanged. `MessagesFileAttachmentTests` pins all of it.
 
 ### Opening a card
 
@@ -221,6 +246,12 @@ coordination, not from an actor — the other writer is a different process.
 - ``ExchangePacketKind``
 - ``ExchangeLimits``
 - ``FernletMessagesReceivedItem``
+
+### The file attachment
+
+- ``ExchangeMessageFile``
+- ``FernletExchangeFileItem``
+- ``FernletMessagesOutgoingFileStore``
 
 ### The App Group catalog
 

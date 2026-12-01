@@ -11,7 +11,7 @@
 import Foundation
 import FernletDomainModel
 
-/// Formats a recipe step's tags (``RecipeStep/method``, its time and ``RecipeStep/heat``).
+/// Formats a recipe step's tags (`RecipeStep/method`, its time and `RecipeStep/heat`).
 ///
 /// One rule for every surface: method, then time, then heat, joined by " · ", each part left out when
 /// the step has none, nil when it has nothing. Time uses the recipe page's `Duration` style (hours,

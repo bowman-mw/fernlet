@@ -202,7 +202,7 @@ struct FoodCatalogMatchRow: View {
 }
 
 /// The person's own saved recipe under "What did you eat?", first above the catalog matches, when
-/// the typed words are its full name (F15's whole-text rule, ``SavedRecipeMatch``): "Your recipe:
+/// the typed words are its full name (F15's whole-text rule, `SavedRecipeMatch`): "Your recipe:
 /// Chicken noodle soup", the servings when a count was typed, and the framed + (a ✓ once chosen).
 /// Without it a catalog dish of the same name was the only row to tap, and a tap logged that dish.
 struct FoodRecipeMatchRow: View {
