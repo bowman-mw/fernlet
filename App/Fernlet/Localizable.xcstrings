@@ -20924,6 +20924,23 @@
         }
       }
     },
+    "Fernlet couldn't save that change on this iPhone, so it may switch back next time Fernlet opens." : {
+      "comment" : "Privacy & Data and Health access: the iPhone refused to save a privacy switch; the switch still shows the new choice, which may revert after Fernlet restarts.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido guardar ese cambio en este iPhone, así que puede que vuelva a como estaba la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardar ese cambio en este iPhone, así que puede regresar a como estaba la próxima vez que abras Fernlet."
+          }
+        }
+      }
+    },
     "Fernlet couldn't seal this photo to your private timeline. Please try again." : {
       "localizations" : {
         "es" : {
@@ -49135,6 +49152,22 @@
         }
       }
     },
+    "Start a new timeline" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una línea de tiempo nueva"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una nueva línea de tiempo"
+          }
+        }
+      }
+    },
     "Start activity" : {
       "localizations" : {
         "es" : {
@@ -53393,6 +53426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este iPhone no puede abrir la copia del pasaporte en iCloud. Una copia nueva la reemplaza para siempre, para cada iPhone que la usa. Si su clave aún no llegó por el Llavero de iCloud, espérala: suele llegar, aunque ya no tengas el iPhone que la guardó. Empieza de cero solo si restableciste el Llavero de iCloud o la copia está dañada."
+          }
+        }
+      }
+    },
+    "This iPhone can't open your earlier progress photos, often after moving to a new iPhone without a photo backup. A new timeline lets you keep adding photos. The old one is set aside, not deleted." : {
+      "comment" : "Move tab: a progress photo couldn't be saved because this iPhone can't open the existing photo timeline; offers to start a new one.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una línea de tiempo nueva puedes seguir añadiendo fotos. La anterior se guarda aparte, no se borra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una nueva línea de tiempo puedes seguir agregando fotos. La anterior se guarda aparte, no se borra."
           }
         }
       }
@@ -62010,6 +62060,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu estante de fotos está casi lleno"
+          }
+        }
+      }
+    },
+    "Your photo timeline can't be opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
           }
         }
       }
