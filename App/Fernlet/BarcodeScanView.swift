@@ -454,8 +454,15 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
 /// found product PREFILLS this screen (`applyOnlineImport(_:)`) rather than saving anything, so the
 /// screen's own review gate — the fix-1.14 plausibility and completeness nudges on "Remember this
 /// food" — runs over Open Food Facts' values exactly as over a scanned label. Remembering then saves
-/// a `.openFoodFacts` user food (`rememberOnlineImport(_:)`); rescanning the label first hands the
-/// numbers back to the user, and the save is an ordinary `.manual` food.
+/// a `.openFoodFacts` user food (`rememberOnlineImport(_:confirmedAlcoholGrams:)`); rescanning the
+/// label first hands the numbers back to the user, and the save is an ordinary `.manual` food.
+///
+/// **Alcohol (owner's choice, 2026-11-30).** A drink's calories sit above what its protein, carbs
+/// and fat add up to. A product record that states its strength is checked, and saved, with that
+/// alcohol counted, and nothing is asked. Otherwise "Remember this food" asks "Is this an alcoholic
+/// drink?" in place of the warning the gap used to draw, and only "Yes, count the alcohol" stores
+/// the grams. They are never shown. Which dialog a tap leads to is ``RememberProductSaveGate``'s
+/// decision, so it is tested without this screen.
 struct BarcodeNotFoundView: View {
     var store: FernletStore
     let barcode: String
@@ -479,6 +486,19 @@ struct BarcodeNotFoundView: View {
     /// the OCR lost — or, more softly, when a value trips the outer ceiling guard. Same contract as
     /// the empty-macro nudge: offer a rescan, never hard-block.
     @State private var showingPlausibilityReview = false
+    /// The question asked in place of either nudge when the calories sit well above what the grams
+    /// add up to, by an amount alcohol would explain: "Is this an alcoholic drink?". Same contract
+    /// again: nothing is blocked, and "Remember it anyway" saves the food as it always was saved.
+    @State private var showingAlcoholQuestion = false
+    /// The whole grams of alcohol the person confirmed with "Yes, count the alcohol", for the
+    /// numbers now on screen. Counted in the review gate's facts and stored on the saved food;
+    /// never shown. Cleared when the numbers change (a rescan, an online lookup), because the
+    /// figure was worked out from the old ones.
+    @State private var confirmedAlcoholGrams: Int?
+    /// Set by "Yes, count the alcohol" when something else about the numbers still needs a look, and
+    /// consumed once the question has gone away: a dialog opened from inside a dismissing dialog's
+    /// button is the same trap as ``pendingLabelScan`` describes, so the review dialog waits too.
+    @State private var pendingPlausibilityReview = false
     /// Set by a dialog button that wants the label scanner, and consumed once the dialog has actually
     /// gone away. Assigning `showingLabelScanner` from INSIDE a dismissing confirmation dialog is this
     /// project's documented covered-destination trap: the push is swallowed and the button does
@@ -574,7 +594,50 @@ struct BarcodeNotFoundView: View {
         }
     }
 
+    /// The naming screen with everything a tap on "Remember this food" can lead to. Split in three
+    /// (``namingStack``, ``namingStackWithNudges``, this) so each stays inside the 60-line body
+    /// budget (R4).
     private var namingScreen: some View {
+        namingStackWithNudges
+            .confirmationDialog(
+                "Is this an alcoholic drink?",
+                isPresented: $showingAlcoholQuestion,
+                titleVisibility: .visible
+            ) {
+                alcoholQuestionButtons
+            } message: {
+                Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
+            }
+            // Every dialog hands the label scanner over through `pendingLabelScan`, consumed once
+            // the dialog is gone (see the flag's declaration), and the question hands the review
+            // dialog over through `pendingPlausibilityReview` the same way. Every binding is watched
+            // because whichever of "the action ran" and "the dialog dismissed" happens second is
+            // what completes the handoff.
+            .onChange(of: pendingLabelScan) { _, _ in consumePendingLabelScan() }
+            .onChange(of: showingEmptyMacroNudge) { _, _ in consumePendingLabelScan() }
+            .onChange(of: showingPlausibilityReview) { _, _ in consumePendingLabelScan() }
+            .onChange(of: showingAlcoholQuestion) { _, _ in
+                consumePendingLabelScan()
+                consumePendingPlausibilityReview()
+            }
+            .onChange(of: pendingPlausibilityReview) { _, _ in consumePendingPlausibilityReview() }
+            .navigationDestination(isPresented: $showingLabelScanner) {
+                NutritionLabelCameraSheet(showCalories: store.settings.showCalories,
+                                          backTitle: String(localized: "Remember")) { result in
+                    scanResult = result
+                    // The user's own scan replaces Open Food Facts' numbers, so the save is theirs,
+                    // and a "Yes" about the old numbers says nothing about the new ones.
+                    onlineImport = nil
+                    confirmedAlcoholGrams = nil
+                    if trimmedName.isEmpty, let servingSize = result.servingSize, servingSize.isEmpty == false {
+                        name = ScannedItemName.prefill(servingSize: servingSize)
+                    }
+                }
+            }
+    }
+
+    /// The form, the line a failed save leaves, and the save bar.
+    private var namingStack: some View {
         VStack(spacing: 0) {
             namingFormBody
 
@@ -585,61 +648,89 @@ struct BarcodeNotFoundView: View {
             }
 
             SheetSaveBar(label: "Remember this food", disabled: trimmedName.isEmpty) {
-                // Saving here also logs the meal (via `onCreated`), so an all-zero food would quietly
-                // log a meal that counts for nothing. Nudge to add macros first — softly, not a wall.
-                if macrosAreEmpty {
-                    showingEmptyMacroNudge = true
-                } else if !reviewFindings.isEmpty {
-                    // The numbers are present but disagree with each other (fix 1.14). Same softness:
-                    // offer a rescan, and let "Remember it anyway" through untouched.
-                    showingPlausibilityReview = true
-                } else {
-                    rememberFood()
-                }
+                attemptSave()
             }
         }
-        .confirmationDialog(
-            "No macros yet",
-            isPresented: $showingEmptyMacroNudge,
-            titleVisibility: .visible
-        ) {
-            Button("Scan the nutrition label") { pendingLabelScan = true }
-            Button("Remember it anyway") { rememberFood() }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text(verbatim: emptyMacroMessage)
-        }
-        .confirmationDialog(
-            reviewTitle,
-            isPresented: $showingPlausibilityReview,
-            titleVisibility: .visible
-        ) {
-            Button("Rescan the nutrition label") { pendingLabelScan = true }
-            Button("Remember it anyway") { rememberFood() }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            // Already-localized copy from the gate's findings, so it goes through verbatim rather
-            // than being looked up a second time as a key.
-            Text(verbatim: reviewMessage)
-        }
-        // Both nudges hand the label scanner over through `pendingLabelScan`, consumed once the
-        // dialog is gone — see the flag's declaration. All three bindings are watched because
-        // whichever of "the action ran" and "the dialog dismissed" happens second is what completes
-        // the handoff.
-        .onChange(of: pendingLabelScan) { _, _ in consumePendingLabelScan() }
-        .onChange(of: showingEmptyMacroNudge) { _, _ in consumePendingLabelScan() }
-        .onChange(of: showingPlausibilityReview) { _, _ in consumePendingLabelScan() }
-        .navigationDestination(isPresented: $showingLabelScanner) {
-            NutritionLabelCameraSheet(showCalories: store.settings.showCalories,
-                                      backTitle: String(localized: "Remember")) { result in
-                scanResult = result
-                // The user's own scan replaces Open Food Facts' numbers, so the save is theirs.
-                onlineImport = nil
-                if trimmedName.isEmpty, let servingSize = result.servingSize, servingSize.isEmpty == false {
-                    name = ScannedItemName.prefill(servingSize: servingSize)
-                }
+    }
+
+    /// ``namingStack`` with the two older nudges: "No macros yet" and the plausibility review.
+    private var namingStackWithNudges: some View {
+        namingStack
+            .confirmationDialog(
+                "No macros yet",
+                isPresented: $showingEmptyMacroNudge,
+                titleVisibility: .visible
+            ) {
+                Button("Scan the nutrition label") { pendingLabelScan = true }
+                Button("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text(verbatim: emptyMacroMessage)
             }
+            .confirmationDialog(
+                reviewTitle,
+                isPresented: $showingPlausibilityReview,
+                titleVisibility: .visible
+            ) {
+                Button("Rescan the nutrition label") { pendingLabelScan = true }
+                // After "Yes, count the alcohol" this is the food WITH its alcohol: the person
+                // answered that question, and this dialog is about what else is wrong.
+                Button("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                // Already-localized copy from the gate's findings, so it goes through verbatim rather
+                // than being looked up a second time as a key.
+                Text(verbatim: reviewMessage)
+            }
+    }
+
+    /// The four answers to "Is this an alcoholic drink?". "No" is the review dialog's own rescan,
+    /// and "Remember it anyway" is the save as it was before the question existed: no alcohol.
+    @ViewBuilder private var alcoholQuestionButtons: some View {
+        Button("Yes, count the alcohol") { countConfirmedAlcohol() }
+        Button("No, rescan the nutrition label") { pendingLabelScan = true }
+        Button("Remember it anyway") { rememberFood(countingAlcohol: nil) }
+        Button("Cancel", role: .cancel) { }
+    }
+
+    /// A tap on "Remember this food". Saving here also logs the meal (via `onCreated`), so the
+    /// numbers are looked at first, softly: every dialog offers a rescan and none is a wall
+    /// (``RememberProductSaveGate`` says which applies).
+    private func attemptSave() {
+        switch saveDecision {
+        case .noMacrosNudge:
+            // An all-zero food would quietly log a meal that counts for nothing.
+            showingEmptyMacroNudge = true
+        case .alcoholQuestion:
+            // The figure is worked out again on "Yes" (`countConfirmedAlcohol`), from the numbers
+            // on screen at that moment; it is never shown, so nothing is held for the dialog.
+            showingAlcoholQuestion = true
+        case .review:
+            // The numbers are present but disagree with each other (fix 1.14).
+            showingPlausibilityReview = true
+        case .save:
+            rememberFood(countingAlcohol: confirmedAlcoholGrams)
         }
+    }
+
+    /// "Yes, count the alcohol": keeps the proposed grams for the numbers on screen, then saves,
+    /// unless something else about them still needs a look. In that case the review dialog follows
+    /// (once the question has gone, through `pendingPlausibilityReview`) instead of a silent save.
+    private func countConfirmedAlcohol() {
+        // Nothing to count if the numbers changed under the dialog (an online lookup landing):
+        // the next tap on "Remember this food" decides afresh.
+        guard case .alcoholQuestion(let grams) = saveDecision else { return }
+        confirmedAlcoholGrams = grams
+        // Decided from the figure itself, not from the state just written.
+        let counted = Self.reviewFacts(scan: scanResult, imported: onlineImport, confirmedAlcoholGrams: grams)
+        let next = RememberProductSaveGate.decision(
+            for: counted, servingMilliliters: reviewServingMilliliters, macrosAreEmpty: macrosAreEmpty
+        )
+        guard next == .review else {
+            rememberFood(countingAlcohol: grams)
+            return
+        }
+        pendingPlausibilityReview = true
     }
 
     /// The one-line header beside a small companion (draft 2: "We haven't met this one").
@@ -731,8 +822,67 @@ struct BarcodeNotFoundView: View {
     /// The fix-1.14 plausibility + completeness report for the current scan, computed over the OCR
     /// result with its optionals INTACT — a label line the scanner never read stays `nil` here
     /// instead of becoming a claim that the product contains none of that nutrient.
+    ///
+    /// Taken from ``reviewFacts(scan:imported:confirmedAlcoholGrams:)``, which is the scan's own
+    /// facts plus the alcohol the food is known to carry, so a drink whose alcohol is counted is
+    /// not told its calories disagree with its grams.
     private var plausibility: NutritionPlausibilityReport {
-        Self.plausibility(ofScan: scanResult)
+        NutritionPlausibility.report(for: reviewFacts)
+    }
+
+    /// The numbers the save gate checks, for what is on screen now.
+    private var reviewFacts: NutritionFacts {
+        Self.reviewFacts(scan: scanResult, imported: onlineImport, confirmedAlcoholGrams: confirmedAlcoholGrams)
+    }
+
+    /// The serving the proposed alcohol must fit in, when the numbers on screen are a product
+    /// record's.
+    private var reviewServingMilliliters: Double? {
+        Self.reviewServingMilliliters(scan: scanResult, imported: onlineImport)
+    }
+
+    /// Which dialog, if any, a tap on "Remember this food" leads to right now.
+    private var saveDecision: RememberProductSaveGate.Decision {
+        RememberProductSaveGate.decision(
+            for: reviewFacts, servingMilliliters: reviewServingMilliliters, macrosAreEmpty: macrosAreEmpty
+        )
+    }
+
+    /// The numbers the save gate checks: the facts of what is about to be saved, with its alcohol.
+    ///
+    /// * **An Open Food Facts product whose values are still the lookup's** (the save that keeps
+    ///   its provenance, ``savesAsOnlineImport(scan:imported:)``) is checked from
+    ///   `OpenFoodFactsProduct.nutritionFacts`. Those are the scan model's numbers plus the one
+    ///   thing the scan model cannot carry: the grams of alcohol the record's stated strength
+    ///   gives, which the saved food gets too. Checking the scan model instead told a lager that
+    ///   states 5.5 % vol that its numbers "don't add up".
+    /// * **Anything else** (a label the camera read, or one scanned again after a lookup) is
+    ///   checked from the scan itself and carries no alcohol. A rescan makes the numbers the
+    ///   label's, on the label's serving, which is not the basis the record's grams were worked
+    ///   out for, so the record's alcohol is not carried across; if the label's calories show the
+    ///   gap, the question is asked about it. A missing scan is an empty one, as in
+    ///   ``plausibility(ofScan:)``.
+    ///
+    /// `confirmedAlcoholGrams`, the person's "Yes, count the alcohol", is then counted in place of
+    /// whatever the facts carried, exactly as the save stores it.
+    static func reviewFacts(
+        scan: NutritionLabelResult?,
+        imported: OpenFoodFactsProduct?,
+        confirmedAlcoholGrams: Int? = nil
+    ) -> NutritionFacts {
+        let scanned = (scan ?? NutritionLabelResult()).nutritionFacts
+        guard let imported, savesAsOnlineImport(scan: scan, imported: imported) else {
+            return RememberProductSaveGate.counting(confirmedAlcoholGrams, in: scanned)
+        }
+        return RememberProductSaveGate.counting(confirmedAlcoholGrams, in: imported.nutritionFacts ?? scanned)
+    }
+
+    /// The size of the serving the numbers describe, in millilitres, for the fit test on the
+    /// proposed alcohol: the record's, while the values on screen are still an Open Food Facts
+    /// product's; nil for a label the camera read, whose serving line is free text.
+    static func reviewServingMilliliters(scan: NutritionLabelResult?, imported: OpenFoodFactsProduct?) -> Double? {
+        guard let imported, savesAsOnlineImport(scan: scan, imported: imported) else { return nil }
+        return imported.servingMilliliters
     }
 
     /// The same report for a scan that MAY NOT HAVE HAPPENED YET, which on this screen is the
@@ -758,9 +908,9 @@ struct BarcodeNotFoundView: View {
     /// ceiling guard, so they are shown alone when present; a ceiling on its own gets the softer
     /// wording instead. (`allReportedValuesZero` never reaches here — every reported value being
     /// zero implies empty macros, which `macrosAreEmpty` catches first with copy written for it.)
+    /// The rule itself lives with the gate, which decides from the same list whether to show it.
     private var reviewFindings: [NutritionPlausibilityFinding] {
-        let contradictions = plausibility.contradictions.filter { $0 != .allReportedValuesZero }
-        return contradictions.isEmpty ? plausibility.advisories : contradictions
+        RememberProductSaveGate.reviewFindings(in: plausibility)
     }
 
     /// The dialog's title, which must match the CLASS of finding being shown: a curve-fitted ceiling
@@ -822,40 +972,46 @@ struct BarcodeNotFoundView: View {
     ///
     /// Deliberately order-independent: SwiftUI does not promise whether a confirmation dialog's
     /// button action runs before or after its `isPresented` binding flips, so this is watched from
-    /// all three bindings and simply fires on whichever change makes both conditions true.
+    /// the flag and every dialog's binding and simply fires on whichever change makes all the
+    /// conditions true.
     private func consumePendingLabelScan() {
-        guard pendingLabelScan, !showingEmptyMacroNudge, !showingPlausibilityReview else { return }
+        guard pendingLabelScan, !showingEmptyMacroNudge, !showingPlausibilityReview,
+              !showingAlcoholQuestion else { return }
         pendingLabelScan = false
         showingLabelScanner = true
     }
 
+    /// Shows the review dialog once "Yes, count the alcohol" has asked for it AND the question has
+    /// gone. Order-independent for the same reason as ``consumePendingLabelScan()``.
+    private func consumePendingPlausibilityReview() {
+        guard pendingPlausibilityReview, !showingAlcoholQuestion else { return }
+        pendingPlausibilityReview = false
+        showingPlausibilityReview = true
+    }
+
     /// Persist the named product as a user `FoodItem` and hand off to the "Remembered" confirmation
-    /// (whose "Done" fires `onCreated`, logging the meal). Shared by the save bar and the empty-macro
-    /// "Remember it anyway" path so the create logic stays in one place.
-    private func rememberFood() {
+    /// (whose "Done" fires `onCreated`, logging the meal). Shared by the save bar and every dialog's
+    /// "Remember it anyway" so the create logic stays in one place.
+    ///
+    /// - Parameter alcoholGrams: the alcohol the person confirmed with "Yes, count the alcohol",
+    ///   stored on the food and counted in its calories; nil when they did not (the food is then
+    ///   saved as it always was: a scanned label with none, a product record with its own).
+    private func rememberFood(countingAlcohol alcoholGrams: Int?) {
         // Open Food Facts' numbers, still unchanged since the lookup, are saved with their provenance
         // (and their licence notice) rather than as a hand-entered food.
         if let onlineImport, Self.savesAsOnlineImport(scan: scanResult, imported: onlineImport) {
-            rememberOnlineImport(onlineImport)
+            rememberOnlineImport(onlineImport, confirmedAlcoholGrams: alcoholGrams)
             return
         }
-        // The `?? 0`s below are the collapse the gate exists to warn about — and they stay, because
+        // The `?? 0`s in `manualInput` are the collapse the gate exists to warn about — and they stay, because
         // `ManualRecipeIngredientInput` and `Macros` store the macros as non-optional grams (the scan
         // itself reads whole grams) and this round does not change that schema. What the gate buys is that the collapse is no longer
         // SILENT: whichever nudge applies has already named the fields about to be stored as zero
         // (`missingMacrosMessage`) and the user chose "Remember it anyway". Naming-then-storing is
         // what §26 asks for; making absence representable all the way to disk is a schema question
         // for the ledger, not a change to make behind a save button.
-        let micros = scanResult?.micronutrients()
-        let input = ManualRecipeIngredientInput(
-            name: trimmedName,
-            quantity: 1,
-            unit: RecipeUnit.serving.rawValue,
-            protein: Double(scanResult?.protein ?? 0),
-            carbs: Double(scanResult?.carbs ?? 0),
-            fat: Double(scanResult?.fat ?? 0),
-            scannedMicronutrients: micros?.hasAnyValue == true ? micros : nil,
-            barcode: barcode
+        let input = Self.manualInput(
+            named: trimmedName, scan: scanResult, barcode: barcode, confirmedAlcoholGrams: alcoholGrams
         )
         guard let item = store.saveCustomIngredient(input) else {
             // Recovery: tell the user rather than swallowing the failed save silently.
@@ -871,6 +1027,33 @@ struct BarcodeNotFoundView: View {
         reportRemembered(item)
     }
 
+    /// The hand-entered food a scanned label is saved as: one serving with the label's three
+    /// macros, its micronutrients, the barcode, and the alcohol the person confirmed, if any.
+    ///
+    /// The alcohol rides as the row's unseen grams (`ManualRecipeIngredientInput.alcohol`), which
+    /// the saved food counts in its calories at 7 kcal a gram and shows nowhere. Without it a beer
+    /// label that reads 150 kcal is saved as the 60 its carbohydrate and protein add up to. A
+    /// figure below zero counts as none.
+    static func manualInput(
+        named name: String,
+        scan: NutritionLabelResult?,
+        barcode: String,
+        confirmedAlcoholGrams: Int?
+    ) -> ManualRecipeIngredientInput {
+        let micros = scan?.micronutrients()
+        return ManualRecipeIngredientInput(
+            name: name,
+            quantity: 1,
+            unit: RecipeUnit.serving.rawValue,
+            protein: Double(scan?.protein ?? 0),
+            carbs: Double(scan?.carbs ?? 0),
+            fat: Double(scan?.fat ?? 0),
+            scannedMicronutrients: micros?.hasAnyValue == true ? micros : nil,
+            barcode: barcode,
+            alcohol: Double(max(confirmedAlcoholGrams ?? 0, 0))
+        )
+    }
+
     // MARK: Optional online lookup (tracker §3.3)
 
     /// Prefills the screen from a product Open Food Facts knows: its name when the user has not typed
@@ -883,14 +1066,21 @@ struct BarcodeNotFoundView: View {
         }
         if let imported = product.labelResult() {
             scanResult = imported
+            // A "Yes" given about the numbers this replaces says nothing about the record's.
+            confirmedAlcoholGrams = nil
         }
     }
 
     /// Saves the reviewed Open Food Facts product under the name on screen, as a `.openFoodFacts`
     /// user food, and hands off to the "Remembered" confirmation (whose "Done" leads to the serving
     /// step — the meal is logged only there).
-    private func rememberOnlineImport(_ product: OpenFoodFactsProduct) {
-        guard let item = store.saveOpenFoodFactsFood(product, named: trimmedName) else {
+    ///
+    /// `confirmedAlcoholGrams` is the person's "Yes, count the alcohol" for a record that states no
+    /// strength; nil keeps the alcohol the record's own strength gives (none, for most products).
+    private func rememberOnlineImport(_ product: OpenFoodFactsProduct, confirmedAlcoholGrams: Int?) {
+        guard let item = store.saveOpenFoodFactsFood(
+            product, named: trimmedName, confirmedAlcoholGrams: confirmedAlcoholGrams
+        ) else {
             reportSaveFailure(String(localized: "barcode.onlineImport.saveFailed",
                                      defaultValue: "Fernlet couldn't save that food — give it a name and try again.",
                                      comment: "Shown under the barcode naming screen when saving a product found on Open Food Facts failed."))

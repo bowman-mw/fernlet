@@ -51,7 +51,12 @@ struct SavedRecipeMatchTests {
         ("grandmas goulash", "Grandma's Goulash ×1"),
         ("7 layer dip", "7 layer dip ×1"),
         ("2 7 layer dip", "7 layer dip ×2"),
-        ("cup noodles", "Cup noodles ×1")
+        ("cup noodles", "Cup noodles ×1"),
+        ("chicken n waffles", "Chicken and waffles ×1"),
+        ("chicken 'n' waffles", "Chicken and waffles ×1"),
+        ("chicken n' waffles", "Chicken and waffles ×1"),
+        ("Chicken \u{2019}n\u{2019} Waffles", "Chicken and waffles ×1"),
+        ("2 chicken n waffles", "Chicken and waffles ×2")
     ])
     func theWholeTextNamesTheRecipe(typed: String, read: String) {
         #expect(Self.reading(typed) == read, "\(typed) => \(Self.reading(typed))")
@@ -148,6 +153,8 @@ struct SavedRecipeMatchTests {
         #expect(one.meals.first?.mealSource == .recipe)
         #expect(await Self.answer("chicken and waffles", store: kitchen.store) == "logged: \(serving)")
         #expect(await Self.answer("chicken waffles", store: kitchen.store) == "logged: \(serving)")
+        #expect(await Self.answer("chicken n waffles", store: kitchen.store) == "logged: \(serving)")
+        #expect(await Self.answer("chicken 'n' waffles", store: kitchen.store) == "logged: \(serving)")
         #expect(await Self.answer("2 chicken and waffles", store: kitchen.store)
                 == "logged: \(kitchen.chicken.name) × 300 g + \(kitchen.waffles.name) × 200 g")
         #expect(await Self.answer("chicken and waffles and 1 cup rice", store: kitchen.store)

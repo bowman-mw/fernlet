@@ -101,19 +101,34 @@ struct MealBuilder {
         foodItems: [FoodItem],
         servings: Double = 1
     ) -> Meal? {
-        let divisor = max(recipe.servings, 1)
-        guard servings.isFinite, servings > 0,
-              let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: divisor, servings: servings),
-              components.isEmpty == false else { return nil }
-        let componentTotals = totals(for: components)
+        guard let weighed = weighedMealFromRecipe(recipe, mealType: mealType, foodItems: foodItems, servings: servings),
+              weighed.unweighedLines.isEmpty else { return nil }
+        return weighed.meal
+    }
+
+    /// `servings` of `recipe` built from the lines that can be weighed, with the lines that cannot
+    /// named ("Chicken and waffles: 150 g Waffle, NFS") for the review (F15 re-run, 2026-11-30).
+    /// ``mealFromRecipe(_:mealType:foodItems:servings:)`` rejects such a recipe outright, and a typed
+    /// meal then fell through to the catalog's reading of the name at high confidence, with no word
+    /// that the recipe was skipped. Same meal as that function when every line weighs; nil only for
+    /// a recipe with no lines or an invalid `servings`.
+    static func weighedMealFromRecipe(
+        _ recipe: RecipeDefinition,
+        mealType: MealType,
+        foodItems: [FoodItem],
+        servings: Double = 1
+    ) -> (meal: Meal, unweighedLines: [String])? {
+        guard servings.isFinite, servings > 0, !recipe.ingredients.isEmpty else { return nil }
+        let weighed = weighedComponents(for: recipe, foodItems: foodItems, divisor: max(recipe.servings, 1), servings: servings)
+        let componentTotals = totals(for: weighed.snapshots)
         let perServing = componentTotals.macros.macros
-        return Meal(
+        let meal = Meal(
             name: recipe.name,
             mealType: mealType,
             macros: perServing,
             macroSnapshot: perServing,
             micronutrientSnapshot: componentTotals.micronutrients,
-            componentSnapshots: components,
+            componentSnapshots: weighed.snapshots,
             mealSource: .recipe,
             isAIFallback: false,
             quality: perServing.protein >= Macros.goodProteinThreshold ? .good : .ok,
@@ -121,6 +136,17 @@ struct MealBuilder {
             note: "Logged from saved recipe.",
             source: mealLogSource(for: recipe, foodItems: foodItems)
         )
+        let lines = weighed.unweighed.map { unweighedLine($0, of: recipe, foodItems: foodItems) }
+        return (meal, lines)
+    }
+
+    /// One unweighed recipe line as the review names it: "Recipe: 150 g Food". A food that is no
+    /// longer there is named as such.
+    private static func unweighedLine(_ ingredient: RecipeIngredient, of recipe: RecipeDefinition, foodItems: [FoodItem]) -> String {
+        let food = foodItems.first(where: { $0.id == ingredient.foodItemId })?.name
+            ?? String(localized: "mealReview.unweighed.missingFood", defaultValue: "a food that is no longer saved",
+                      comment: "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.")
+        return "\(recipe.name): \(RecipeQuantityDisplay.display(ingredient.quantity)) \(ingredient.unit) \(food)"
     }
 
     /// A meal assembled directly from resolved (ingredient, food item) pairs, with component
@@ -271,10 +297,26 @@ struct MealBuilder {
         divisor: Int,
         servings: Double = 1
     ) -> [MealComponentSnapshot]? {
+        let weighed = weighedComponents(for: recipe, foodItems: foodItems, divisor: divisor, servings: servings)
+        return weighed.unweighed.isEmpty ? weighed.snapshots : nil
+    }
+
+    /// The snapshots of a recipe's lines that resolve and weigh, and the lines that do not (their
+    /// food is gone, or no conversion holds for the amount). R2: one pass over the recipe's lines.
+    private static func weighedComponents(
+        for recipe: RecipeDefinition,
+        foodItems: [FoodItem],
+        divisor: Int,
+        servings: Double
+    ) -> (snapshots: [MealComponentSnapshot], unweighed: [RecipeIngredient]) {
         var snapshots: [MealComponentSnapshot] = []
+        var unweighed: [RecipeIngredient] = []
         for ingredient in recipe.ingredients {
             guard let foodItem = foodItems.first(where: { $0.id == ingredient.foodItemId }),
-                  let conversion = ingredient.servingConversion(using: foodItem) else { return nil }
+                  let conversion = ingredient.servingConversion(using: foodItem) else {
+                unweighed.append(ingredient)
+                continue
+            }
             let scale = servings / Double(max(divisor, 1))
             snapshots.append(MealComponentSnapshot(
                 foodItemId: foodItem.id,
@@ -285,7 +327,7 @@ struct MealBuilder {
                 micronutrients: conversion.scaledMicronutrients(for: foodItem).scaled(by: scale)
             ))
         }
-        return snapshots
+        return (snapshots, unweighed)
     }
 
     /// Whole-recipe macro totals from the same component conversions used for a logged recipe.

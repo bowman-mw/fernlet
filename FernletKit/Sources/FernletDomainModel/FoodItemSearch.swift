@@ -524,7 +524,9 @@ public nonisolated enum FoodItemSearch {
     /// when too few ranked rows say the head whole for it to be a finished word
     /// (``FoodIngredientIdentity/QueryHead/sharesHead(_:)``). A row whose name does not say a head
     /// noun as a whole word is never parsed, which keeps a broad prefix's cost to one set test per row.
-    /// `isBrandQuery` withholds the compound level (a brand query's tier already leads).
+    /// `isBrandQuery` withholds the compound level (a brand query's tier already leads). A meat-free
+    /// stand-in (``FoodIngredientIdentity/meatFreeWords``) keeps 0, so it sorts below the rows that
+    /// are the ingredient, unless the query typed one of those words.
     /// R2: two bounded passes over `rows`.
     fileprivate static func markingIdentity(
         _ rows: [RankedRow], query: SearchQuery, ranking: FoodSearchRanking, isBrandQuery: Bool
@@ -532,8 +534,11 @@ public nonisolated enum FoodItemSearch {
         guard ranking == .ingredientIdentity, !rows.isEmpty,
               let head = FoodIngredientIdentity.QueryHead(searchTokens: query.tokens, normalizedQuery: query.normalized),
               head.sharesHead(rows.map(\.nameTokens)) else { return rows }
+        let meatFree = FoodIngredientIdentity.meatFreeWords
+        let typesMeatFree = query.normalized.split(separator: " ").contains { meatFree.contains(String($0)) }
         return rows.map { row in
-            guard head.isSaid(in: row.nameTokens) else { return row }
+            guard head.isSaid(in: row.nameTokens),
+                  typesMeatFree || row.nameTokens.isDisjoint(with: meatFree) else { return row }
             var marked = row
             marked.identity = head.level(of: row.foodItem, brandQuery: isBrandQuery)
             return marked

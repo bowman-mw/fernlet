@@ -1267,9 +1267,13 @@ above); this section holds the module-level helpers that have no other home.
 separator with no grouping, so every prefill parses back to the value it came from.
 ``RecipeQuantityDisplay`` writes the quantity or serving size beside those grams in the same
 separator (up to two decimal places), so an es/fr/de row never mixes "1.5" with "3,4".
+``AlcoholStrength`` is the "Alcohol %" rule for a hand-made drink (2026-11-30): the strength
+printed on the bottle becomes grams of alcohol for the row's amount, which only add to the food's
+calories and are never shown.
 
 - ``LocaleTolerantNumber``
 - ``MacroGramEntry``
+- ``AlcoholStrength``
 - ``RecipeQuantityDisplay``
 
 ### Languages (localization Phase 3)

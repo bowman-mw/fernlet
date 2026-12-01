@@ -196,6 +196,12 @@ nonisolated struct OpenFoodFactsProduct: Equatable, Sendable {
     let transFat: Double?
     /// The micronutrients OFF reports, in Fernlet's units.
     let micronutrients: Micronutrients
+    /// The drink's strength in % vol (alcohol by volume: 5.5 for a 5.5 % beer), when the record
+    /// states one; `nil` for everything else. A percent, NOT grams, and NOT on ``basis``: Open Food
+    /// Facts keeps the same percent under `alcohol_100g` and `alcohol_serving`, so it is never
+    /// scaled by the serving (checked on four real records, 2026-11-30). ``alcoholGrams`` turns it
+    /// into the grams ``basis`` holds. Never shown: it only makes the saved food's calories right.
+    let alcoholStrengthPercent: Double?
 
     /// Whether any energy or macro value survived the import bounds.
     var hasNutrition: Bool {
@@ -304,6 +310,11 @@ nonisolated enum OpenFoodFactsProductParser {
     static let unknownServingFatCeiling = 500.0
     /// See ``unknownServingProteinCeiling``.
     static let unknownServingCalorieCeiling = 5_000.0
+    /// The strongest drink believed, in % vol: rectified spirit is sold at 95 to 96 %, and nothing
+    /// is stronger. A larger "strength" is a slip in the crowd data (grams, or a lost decimal
+    /// point) and is read as not stated.
+    /// The same ceiling the typed "Alcohol %" accepts (`AlcoholStrength.maxPercent`).
+    static let maxAlcoholStrengthPercent = AlcoholStrength.maxPercent
 
     /// Parses `data` for `barcode`.
     static func parse(_ data: Data, barcode: OpenFoodFactsBarcode) -> OpenFoodFactsLookupOutcome {
@@ -338,7 +349,8 @@ nonisolated enum OpenFoodFactsProductParser {
             carbsMayExcludeFiber: totalCarbs == nil && labelCarbs != nil,
             fat: reader.macro("fat", unknownServingCeiling: unknownServingFatCeiling),
             transFat: reader.grams("trans-fat"),
-            micronutrients: reader.micronutrients
+            micronutrients: reader.micronutrients,
+            alcoholStrengthPercent: reader.alcoholStrengthPercent
         )
     }
 
@@ -459,6 +471,27 @@ nonisolated struct OpenFoodFactsNutrientReader {
         ).sanitizedForImport()
     }
 
+    /// The drink's stated strength in % vol, or `nil` when the record states none this code can
+    /// believe.
+    ///
+    /// Read differently from every other nutrient, because it is a different kind of number: a
+    /// percent of the drink's volume, not grams on the basis. Open Food Facts stores it under
+    /// `alcohol_100g` and repeats the SAME percent under `alcohol_serving`, so `alcohol_100g` is
+    /// read whatever the basis, with `alcohol_serving` as the fallback, and neither is ever
+    /// multiplied by the serving. Zero ("0 % vol", an alcohol-free beer) and anything above
+    /// ``OpenFoodFactsProductParser/maxAlcoholStrengthPercent`` count as not stated; a negative or
+    /// non-numeric value never gets past ``OpenFoodFactsProductParser/number(_:)``. Nothing is read
+    /// without a basis, like every other value here.
+    var alcoholStrengthPercent: Double? {
+        guard basis != nil else { return nil }
+        let stated = OpenFoodFactsProductParser.number(nutriments["alcohol_100g"])
+            ?? OpenFoodFactsProductParser.number(nutriments["alcohol_serving"])
+        guard let stated, stated > 0, stated <= OpenFoodFactsProductParser.maxAlcoholStrengthPercent else {
+            return nil
+        }
+        return stated
+    }
+
     /// The raw value of `key` on this basis, before any bound.
     private func raw(_ key: String) -> Double? {
         guard let suffix else { return nil }
@@ -476,7 +509,14 @@ nonisolated extension OpenFoodFactsProduct {
     /// A macro OFF did not report is stored as 0 — `Macros` has no absent state. That collapse is
     /// never silent: the naming screen's plausibility gate runs over this product's optional-typed
     /// values first and names every missing field before the user can choose "Remember it anyway".
-    func foodItem(named name: String, verifiedAt: Date) -> FoodItem? {
+    ///
+    /// The food carries the drink's alcohol (`Macros.alcohol`, counted in its calories and shown
+    /// nowhere): ``alcoholGrams``, from the record's stated strength, unless the caller passes
+    /// `confirmedAlcoholGrams`. That is for a record that states no strength whose calories the
+    /// person has just confirmed are a drink's (the naming screen's "Is this an alcoholic drink?",
+    /// with the grams from `NutritionPlausibility.alcoholGramsExplainingEnergy`); it then replaces
+    /// the record's own figure. `nil`, the default, keeps the record's.
+    func foodItem(named name: String, verifiedAt: Date, confirmedAlcoholGrams: Int? = nil) -> FoodItem? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let basis, hasNutrition else { return nil }
         let serving = Self.servingShape(for: basis)
@@ -488,7 +528,8 @@ nonisolated extension OpenFoodFactsProduct {
             macros: Macros(
                 protein: Macros.clampedInt(protein ?? 0),
                 carbs: Macros.clampedInt(carbs ?? 0),
-                fat: Macros.clampedInt(fat ?? 0)
+                fat: Macros.clampedInt(fat ?? 0),
+                alcohol: confirmedAlcoholGrams ?? alcoholGrams
             ),
             micronutrients: micronutrients,
             category: "packaged product",
@@ -511,12 +552,123 @@ nonisolated extension OpenFoodFactsProduct {
     }
 }
 
+// MARK: - Alcohol (a stated strength makes the calories right; it is never shown)
+
+nonisolated extension OpenFoodFactsProduct {
+    /// The size of ``basis`` in millilitres, when Open Food Facts knows it: the serving's quantity,
+    /// or 100 for a per-100 record. A basis measured in grams counts gram for millilitre, the one
+    /// rule all of the alcohol arithmetic uses (see
+    /// `NutritionPlausibility.ethanolGramsPerMilliliter` for what that costs). `nil` for a serving
+    /// of unknown size, and without a basis.
+    ///
+    /// Both alcohol questions need it: ``alcoholGrams`` multiplies the stated strength by it, and
+    /// the naming screen passes it to `NutritionPlausibility.alcoholGramsExplainingEnergy` as the
+    /// serving the proposed grams must fit in.
+    var servingMilliliters: Double? {
+        guard let quantity = basis?.referenceQuantity, quantity.isFinite, quantity > 0 else { return nil }
+        return quantity
+    }
+
+    /// Whole grams of alcohol in one ``basis`` of this product, worked out from the strength the
+    /// record states: `millilitres × strength ÷ 100 × 0.789` (ethanol's density), rounded as
+    /// `Macros` stores it, then held under ``alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)``.
+    ///
+    /// 0 whenever there is nothing to work from: no stated strength (so every product that is not
+    /// an alcoholic drink is exactly as before), no usable nutrition, or a serving whose size Open
+    /// Food Facts does not know. Nothing is guessed from the calories here; that is a question for
+    /// the person (`NutritionPlausibility.alcoholGramsExplainingEnergy`).
+    ///
+    /// The macros and calories the ceiling reads are the whole numbers the saved food and the
+    /// review gate use (``nutritionFacts``), so the three always agree.
+    var alcoholGrams: Int {
+        guard hasNutrition, let strength = alcoholStrengthPercent, let milliliters = servingMilliliters else {
+            return 0
+        }
+        let stated = milliliters * strength / 100 * NutritionPlausibility.ethanolGramsPerMilliliter
+        return Self.alcoholWithinStatedCalories(
+            estimate: Macros.clampedInt(stated),
+            statedCalories: calories.map { Double(Macros.clampedInt($0)) },
+            protein: Macros.clampedInt(protein ?? 0),
+            carbs: Macros.clampedInt(carbs ?? 0),
+            fat: Macros.clampedInt(fat ?? 0)
+        )
+    }
+
+    /// `estimate` grams of alcohol, held under what the record's own stated calories can hold.
+    ///
+    /// The strength is crowd data like every other value, and one slip in it (55 for 5.5) would
+    /// otherwise invent ten times the alcohol, and its calories, on a food the person cannot see
+    /// the alcohol of. So the record's energy is the ceiling, the same idea as
+    /// `RecipeWebImporter.alcoholWithinStatedCalories`: the alcohol may not lift
+    /// `4P + 4C + 9F + 7A` above the stated calories by more than the label check's own tolerance
+    /// (`NutritionPlausibility.energyToleranceKcal`). That leaves it
+    /// `max(0, kcal + tolerance − (4P + 4C + 9F))` kilocalories, at 7 a gram, rounded down. A drink
+    /// whose strength is right fits well inside (its calories are its macros plus its alcohol). A
+    /// record held at the ceiling keeps `4P + 4C + 9F + 7A` inside the check's window around its
+    /// calories, so the slip costs a few grams and adds no warning. A record whose calories are
+    /// already more than the tolerance below its macros gets no alcohol at all.
+    /// A record that states no energy has no ceiling to give, and the strength is used as it is.
+    ///
+    /// - Returns: `estimate`, or the ceiling when that is lower; never negative.
+    static func alcoholWithinStatedCalories(
+        estimate: Int, statedCalories: Double?, protein: Int, carbs: Int, fat: Int
+    ) -> Int {
+        let estimate = max(estimate, 0)
+        guard let stated = statedCalories, stated.isFinite, stated >= 0 else { return estimate }
+        // R5: the grams are record-controlled whole numbers of any size, so the sum is taken in Double.
+        let fromGrams = NutritionPlausibility.kcalPerGramProtein * Double(protein)
+            + NutritionPlausibility.kcalPerGramCarb * Double(carbs)
+            + NutritionPlausibility.kcalPerGramFat * Double(fat)
+        let tolerance = NutritionPlausibility.energyToleranceKcal(
+            declaredCalories: stated, protein: Double(protein), carbs: Double(carbs), fat: Double(fat)
+        )
+        let allowedKcal = max(0, stated + tolerance - fromGrams)
+        let ceiling = (allowedKcal / Double(Macros.kcalPerGramAlcohol)).rounded(.down)
+        // Converted only when it is under `estimate`, so no record figure can trap the conversion.
+        guard ceiling < Double(estimate) else { return estimate }
+        return Int(ceiling)
+    }
+
+    /// This product as the review gate's input: the same numbers ``labelResult()`` hands the naming
+    /// screen (energy and macros as the whole numbers the saved food stores, optionals left
+    /// optional), plus the one thing that scan model cannot carry, the drink's ``alcoholGrams``.
+    /// `nil` without usable nutrition, like ``labelResult()``.
+    ///
+    /// The naming screen must report from THIS for an Open Food Facts product, not from the scan
+    /// model: a beer's 112 kcal sit far above its 9 g of carbohydrate, and without the alcohol the
+    /// gate says "These numbers don't add up" about a record that is right.
+    var nutritionFacts: NutritionFacts? {
+        guard let basis, hasNutrition else { return nil }
+        let micros = micronutrients
+        let whole = { (value: Double) in Double(Macros.clampedInt(value)) }
+        let servingLine = basis.servingDescription?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return NutritionFacts(
+            calories: calories.map(whole),
+            protein: protein.map(whole),
+            carbs: carbs.map(whole),
+            fat: fat.map(whole),
+            saturatedFat: micros.saturatedFat,
+            transFat: transFat,
+            fiber: micros.fiber,
+            sugar: micros.sugar,
+            sodium: micros.sodium,
+            cholesterol: micros.cholesterol,
+            hasServingSize: servingLine?.isEmpty == false,
+            carbsMayExcludeFiber: carbsMayExcludeFiber,
+            alcohol: Double(alcoholGrams)
+        )
+    }
+}
+
 #if canImport(UIKit)
 nonisolated extension OpenFoodFactsProduct {
     /// The product as the naming screen's scan model, so the screen's existing review gate — the
     /// fix-1.14 plausibility and completeness report, the empty-macro nudge — runs over OFF's values
     /// exactly as it runs over a label the user scanned. Optionals stay optional; `nil` without
     /// usable nutrition.
+    ///
+    /// The scan model has nowhere to put alcohol, so a drink's ``alcoholGrams`` are not in it: the
+    /// gate's report for a product must be taken from ``nutritionFacts``, which carries them.
     func labelResult() -> NutritionLabelResult? {
         guard let basis, hasNutrition else { return nil }
         let micros = micronutrients

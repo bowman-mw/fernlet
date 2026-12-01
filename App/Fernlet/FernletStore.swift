@@ -2888,6 +2888,18 @@ final class FernletStore {
         await mealResolutionService.resolveMeals(from: description, type: type, date: date)
     }
 
+    /// The saved recipe all of `description` names in full (F15's whole-text rule), or nil: what
+    /// Log meal's "Your recipe" row offers, and what Save would read from the same words.
+    func namedRecipePick(for description: String) -> SavedRecipeMatch.Pick? {
+        mealResolutionService.namedRecipePick(for: description)
+    }
+
+    /// The unsaved resolution for a recipe picked from Log meal's "Your recipe" row; nil when the
+    /// recipe cannot be built. Committed or reviewed like any typed meal.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType? = nil) -> MealResolution? {
+        mealResolutionService.recipeResolution(for: pick, type: type)
+    }
+
     /// Commits a resolved meal set to the diary: mints the recipes the person confirmed in the pre-log
     /// review (`createdRecipes`, which only the review fills), appends each meal, and queues a background
     /// AI retry for fabricated fallback meals. A resolution's OFFERED recipes (`suggestedRecipe`,
@@ -6528,7 +6540,10 @@ final class FernletStore {
                 macros: Macros(
                     protein: min(max(savedPayload.protein, 0), SharedRecipeLimits.maxMacroGrams),
                     carbs: min(max(savedPayload.carbs, 0), SharedRecipeLimits.maxMacroGrams),
-                    fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams)
+                    fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams),
+                    // The serving's alcohol, when the sender's recipe has some (absent from older
+                    // peers): clamped like the three grams, counted in calories, shown nowhere.
+                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
                 ),
                 micronutrients: savedPayload.micronutrients.sanitizedForImport(),
                 // A mesh-received recipe must never web-fetch: the wire carries no image URL
@@ -6630,9 +6645,12 @@ final class FernletStore {
                 brandSource: "Imported recipe",
                 servingSize: quantity,
                 servingUnit: unit,
+                // The line's alcohol rides with its three grams (absent from older senders and from
+                // every line without any), so the imported recipe counts the sender's calories.
                 macros: Macros(protein: max(ingredient.protein, 0),
                                carbs: max(ingredient.carbs, 0),
-                               fat: max(ingredient.fat, 0)),
+                               fat: max(ingredient.fat, 0),
+                               alcohol: max(ingredient.alcohol ?? 0, 0)),
                 micronutrients: Micronutrients(),
                 category: "recipe ingredient",
                 source: .manual,
