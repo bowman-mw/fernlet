@@ -943,7 +943,10 @@ estimate — so the same history always builds the same plan.
   weeks for people without a coach plan, a one-set strength check when the estimate is already
   trusted, or — opt-in, trained lifters only (`WorkoutProfile.oneRepMaxTesting`) — a true max. On a
   day whose time budget can't hold it (under 30 minutes, or the block with the check's rests over the
-  budget), the check waits for a roomier day and the note says so (N3). A check can be put off (w4,
+  budget), the check waits for a roomier day and the note says so (N3) — for
+  ``WorkoutCalibration/roomWaitDays`` (14) at most since it fell due
+  (``WorkoutCalibration/dueSince(_:history:)``); after that a short session takes it anyway and the
+  time budget trims the rest around it (owner, 2026-12-01). A check can be put off (w4,
   2026-11-10): ``CalibrationSettings/askAgainFrom`` — the app's device-local "Not now", written by the
   runner's button, a run finished with its test skipped, or the due lift logged by hand — keeps
   `WorkoutCalibration.isDue` false until that day, and no check is ever planned within

@@ -163,7 +163,7 @@ extension WorkoutProgram {
         if calibrationOpen, !load.deloadWeek {
             var trial = loaded
             if let calibration = expandCalibration(&trial, inputs: inputs, load: load) {
-                if calibrationFits(trial, inputs: inputs) {
+                if calibrationFits(trial, inputs: inputs) || calibrationHasWaited(trial, load: load) {
                     loaded = trial
                     calibrationOpen = false
                     notes = [calibration]
@@ -595,7 +595,8 @@ extension WorkoutProgram {
     /// 2026-10-20): a budget of at least ``calibrationMinimumMinutes``, and the block — counting the
     /// rests between the check's single sets, which the session clock leaves out — with room for a
     /// short warm-up. When it doesn't, the strength check waits: it stays due, so it comes on the next
-    /// day with more time, rather than squeezing today.
+    /// day with more time, rather than squeezing today — for ``WorkoutCalibration/roomWaitDays`` at
+    /// most (``calibrationHasWaited(_:load:)``).
     static func calibrationFits(_ loaded: [LoadedPick], inputs: SlotInputs) -> Bool {
         guard let budget = inputs.options.length.minutes else { return true }
         guard budget >= calibrationMinimumMinutes else { return false }
@@ -604,6 +605,18 @@ extension WorkoutProgram {
             .reduce(0) { $0 + ($1.restSecondsOverride ?? 0) }
         let seconds = WorkoutSessionTime.seconds(of: steps, goal: inputs.goal) + checkRests
         return seconds + WorkoutSessionBlocks.shortWarmUpSeconds <= budget * 60
+    }
+
+    /// Whether the check in `loaded` has waited ``WorkoutCalibration/roomWaitDays`` for a day with room
+    /// (``WorkoutCalibration/hasWaitedForRoom(_:history:today:)``, owner 2026-12-01): once it has, a
+    /// session ``calibrationFits(_:inputs:)`` turns down takes it anyway. The main lift stays the
+    /// check, and the time budget (``WorkoutSessionBudget``, which never drops a main lift) trims the
+    /// rest of the session around it. False when `loaded` holds no check.
+    static func calibrationHasWaited(_ loaded: [LoadedPick], load: WorkoutLoadContext) -> Bool {
+        guard let lift = loaded.first(where: { $0.exercise.guidance?.calibration != nil }) else { return false }
+        return WorkoutCalibration.hasWaitedForRoom(
+            load.calibration, history: load.history(for: lift.target.name), today: load.today
+        )
     }
 
     /// One calibration set as its own single-set step at a fixed weight.

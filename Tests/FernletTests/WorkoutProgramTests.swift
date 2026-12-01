@@ -542,13 +542,32 @@ struct WorkoutProgramTests {
         #expect(stale > end)                       // a live 0:00 is never treated as stale
     }
 
-    /// While working, the activity stays fresh for the working cap measured from when it was posted —
-    /// long enough never to clip a real set, short enough a dead process can't haunt the Lock Screen.
-    @Test func staleDateWhileWorkingIsPostingTimePlusTheCap() {
+    /// While working, the activity stays fresh for the set's own time plus the working cap measured
+    /// from when it was posted — long enough never to clip a real set, short enough a dead process
+    /// can't haunt the Lock Screen.
+    @Test func staleDateWhileWorkingIsPostingTimePlusTheSetPlusTheCap() {
         let run = makeRun([ex("Squat", sets: 3, reps: "5")])   // → working
         let posted = Date(timeIntervalSince1970: 5_000)
         #expect(run.staleDate(postedAt: posted)
-                == posted.addingTimeInterval(GuidedWorkoutRunState.Staleness.workingCap))
+                == posted.addingTimeInterval(45 + GuidedWorkoutRunState.Staleness.workingCap))
+        #expect(GuidedWorkoutRunState.workSecondsPerSet == WorkoutSessionTime.workSecondsPerSet)
+    }
+
+    /// State-map risk `guided-workout-run#1` (owner, 2026-12-01): a descriptor line walked as one step
+    /// stays live for the minutes it names plus the cap — "45 min" goes paused 75 minutes in, not 30 —
+    /// and a rest stays live half an hour past its end, so a long over-rest keeps its buttons.
+    @Test func aLongUntimedStepOrALongOverRestStaysLive() throws {
+        let walk = makeRun([ex("Gentle mobility + walk - 45 min", sets: 0, role: .accessory, reps: "", fromCatalog: false)])
+        let posted = Date(timeIntervalSince1970: 5_000)
+        #expect(walk.staleDate(postedAt: posted) == posted.addingTimeInterval(75 * 60))
+        let unnamed = makeRun([ex("Easy cardio", sets: 0, role: .accessory, reps: "", fromCatalog: false)])
+        #expect(unnamed.staleDate(postedAt: posted) == posted.addingTimeInterval(35 * 60), "five minutes without a named length")
+
+        var rest = makeRun([ex("Squat", sets: 3, reps: "5")], restSeconds: 90)
+        rest.markSetDone(now: fixedNow)
+        let end = try #require(rest.restEndsAt)
+        #expect(rest.staleDate(postedAt: fixedNow) == end.addingTimeInterval(30 * 60))
+        #expect(rest.staleDate(postedAt: fixedNow) > end.addingTimeInterval(12 * 60), "a 12-minute over-rest is still live")
     }
 
     /// Defensive: a resting snapshot that is somehow missing its window falls back to the working cap
@@ -558,7 +577,7 @@ struct WorkoutProgramTests {
         run.phase = .resting                       // resting but the window is somehow missing
         let posted = Date(timeIntervalSince1970: 5_000)
         #expect(run.staleDate(postedAt: posted)
-                == posted.addingTimeInterval(GuidedWorkoutRunState.Staleness.workingCap))
+                == posted.addingTimeInterval(45 + GuidedWorkoutRunState.Staleness.workingCap))
     }
 
     // MARK: Move-root "Start today's workout" card availability

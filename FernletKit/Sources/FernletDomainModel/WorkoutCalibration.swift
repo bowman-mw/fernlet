@@ -14,6 +14,10 @@
 // `WorkoutCalibrationDeferral`), which arrives here as ``CalibrationSettings/askAgainFrom``. No check
 // is planned before it, and none ever within ``WorkoutCalibration/minimumGapDays`` of the last one.
 //
+// A check that a short session has no room for waits for a roomier day (N3, 2026-10-20), but only
+// for ``WorkoutCalibration/roomWaitDays``: after that a short session takes it anyway, and the time
+// budget trims the rest of the session around it (owner, 2026-12-01).
+//
 // Deterministic: the same estimate, profile and day always build the same sets.
 
 import Foundation
@@ -71,6 +75,10 @@ public nonisolated enum WorkoutCalibration {
     public static let minimumGapDays = 7
     /// Regular weighted sessions a lift needs before its first calibration.
     public static let minimumSessions = 2
+    /// Days a due check waits for a session with room for it (a limited session length too short for
+    /// it, N3) before a short session takes it anyway (owner, 2026-12-01: state-map gap
+    /// `strength-check#0`, a lifter who always picks 20 minutes was never checked).
+    public static let roomWaitDays = 14
     /// The submaximal test's target reps.
     public static let testReps = 5
     /// The submaximal ramp, as fractions of the test weight.
@@ -93,6 +101,30 @@ public nonisolated enum WorkoutCalibration {
         guard let last = settings.lastCalibration else { return true }
         let since = WorkoutLoadEngine.days(from: last, to: today)
         return since >= minimumGapDays && since >= intervalDays
+    }
+
+    /// The day the check fell due for a lift with this history: four weeks after the last check; for a
+    /// first check, the day of the lift's second regular weighted session (when it became eligible,
+    /// ``isEligible(_:)``); and never before the day a "Not now" asks again (w4). Nil when the history
+    /// never made the lift eligible. Bounded by the history's length.
+    public static func dueSince(_ settings: CalibrationSettings, history: [LiftExposure]) -> Date? {
+        let base: Date?
+        if let last = settings.lastCalibration {
+            base = last.addingTimeInterval(TimeInterval(max(intervalDays, minimumGapDays)) * 86_400)
+        } else {
+            let regular = history.filter { $0.weight != nil && $0.calibration == nil && !$0.easierSession }
+                .map(\.date).sorted()
+            base = regular.count >= minimumSessions ? regular[minimumSessions - 1] : nil
+        }
+        guard let base else { return nil }
+        return settings.askAgainFrom.map { max(base, $0) } ?? base
+    }
+
+    /// Whether a due check has waited ``roomWaitDays`` since it fell due (``dueSince(_:history:)``),
+    /// so a session too short for it takes it anyway rather than moving it again.
+    public static func hasWaitedForRoom(_ settings: CalibrationSettings, history: [LiftExposure], today: Date) -> Bool {
+        guard let since = dueSince(settings, history: history) else { return false }
+        return WorkoutLoadEngine.days(from: since, to: today) >= roomWaitDays
     }
 
     /// A lift can be calibrated once it has two regular weighted sessions to ramp from.
