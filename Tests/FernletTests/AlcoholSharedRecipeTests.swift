@@ -83,7 +83,8 @@ struct AlcoholSharedRecipeTests {
         return Sent(recipe: recipe, foodItems: [chicken(), redWine(alcohol: wineAlcohol)])
     }
 
-    /// The whole dish as the sender counts it.
+    /// The whole dish uncooked: every gram of its lines, the wine's 40 g of alcohol in full (what the
+    /// lines carry on the wire; the recipe's own steps then cook part of it off, `CookedAlcohol`).
     static let dish = MacroTotals(protein: 120, carbs: 12, fat: 48, alcohol: 40)
 
     static func packet(_ sent: Sent, includesNotes: Bool = true) throws -> RecipeExchangePacket {
@@ -444,8 +445,10 @@ struct AlcoholSharedRecipeTests {
     func theFriendsCopyCountsTheSendersCalories(inParts: Bool) throws {
         let sent = Self.coqAuVin(inParts: inParts)
         let senders = MealBuilder.macroTotals(for: sent.recipe, foodItems: sent.foodItems)
-        #expect(senders == Self.dish)
-        #expect(senders.calories == 1240, "960 from protein, carbs and fat, 280 from 40 g of alcohol")
+        // The wine simmers 40 minutes (the step's timer), so about 32 % of its 40 g counts
+        // (`CookedAlcohol`, 2026-11-30): 13 g, 91 kcal beside the three grams' 960.
+        #expect(senders == MacroTotals(protein: 120, carbs: 12, fat: 48, alcohol: 13))
+        #expect(senders.calories == 1051)
 
         // The card, the file and the Shortcut: the packet's recipe is handed to the import as JSON
         // (`ExchangeIntentService.importRecipe`).
@@ -466,7 +469,7 @@ struct AlcoholSharedRecipeTests {
         #expect(try meshStore.importProximityRecipeShare(received) == .imported(name: Self.recipeName))
         let byMesh = try #require(meshStore.recipes.first)
         #expect(meshStore.macroTotals(for: byMesh) == senders)
-        #expect(meshStore.macroTotals(for: byMesh).calories == 1240)
+        #expect(meshStore.macroTotals(for: byMesh).calories == senders.calories)
     }
 
     /// A food with fractional grams AND alcohol: the fraction rides `preciseMacros` (three grams, as
@@ -569,8 +572,9 @@ struct AlcoholSharedRecipeTests {
         let sent = Self.coqAuVin()
         let local = RecipeShareCodec.proximityPayload(for: sent.recipe, foodItems: sent.foodItems).recipe
         let localTotal = try #require(ProximityRecipeShareReviewSheet.sharedMacroTotals(of: local))
-        #expect(localTotal == Self.dish)
-        #expect(localTotal.calories == 1240)
+        // What the import counts: the wine simmered 40 minutes leaves 13 of its 40 g (`CookedAlcohol`).
+        #expect(localTotal == MealBuilder.macroTotals(for: sent.recipe, foodItems: sent.foodItems))
+        #expect(localTotal == MacroTotals(protein: 120, carbs: 12, fat: 48, alcohol: 13))
 
         let saved = RecipeShareCodec.proximityPayload(for: Self.bourguignon(alcohol: 9), foodItems: []).recipe
         let savedTotal = try #require(ProximityRecipeShareReviewSheet.sharedMacroTotals(of: saved))

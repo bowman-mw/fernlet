@@ -267,9 +267,11 @@ struct RecipeStepTagsTests {
         #expect(Self.tags(imported.steps) == Self.tags(RecipeStepReader.filled(stripped)))
     }
 
-    // MARK: - The hash-covered exchange packet: bytes and hash as before tags, every scheme
+    // MARK: - The hash-covered exchange packet: bytes and hash as before tags under schemes 1 and 2
 
-    @Test(arguments: [(false, 0, 1), (true, 0, 2), (false, 10, 3), (true, 10, 3)])
+    /// Schemes 1 and 2 send steps as a build before tags does. Scheme 3 (a recipe with alcohol, never
+    /// written by such a build) carries them: `CookedAlcoholTests.schemeThreeCarriesTheStepTagsAndTheCopyCooksTheSame`.
+    @Test(arguments: [(false, 0, 1), (true, 0, 2)])
     func aPacketWithTaggedStepsIsByteForByteThePacketWithout(inParts: Bool, wineAlcohol: Int, version: Int) throws {
         let sent = AlcoholSharedRecipeTests.coqAuVin(inParts: inParts, wineAlcohol: wineAlcohol)
         let plain = try RecipeExchangePacket(recipe: sent.recipe, foodItems: sent.foodItems, includesNotes: true)

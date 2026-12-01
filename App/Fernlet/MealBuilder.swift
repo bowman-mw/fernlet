@@ -276,12 +276,15 @@ struct MealBuilder {
             guard let foodItem = foodItems.first(where: { $0.id == ingredient.foodItemId }),
                   let conversion = ingredient.servingConversion(using: foodItem) else { return nil }
             let scale = servings / Double(max(divisor, 1))
+            // A drink cooked in the recipe keeps only the share of its alcohol the steps leave
+            // (`CookedAlcohol`); every other line, and a drink no step heats, is unchanged.
+            let share = CookedAlcohol.share(forFood: foodItem, steps: recipe.steps)
             snapshots.append(MealComponentSnapshot(
                 foodItemId: foodItem.id,
                 name: foodItem.name,
                 quantity: conversion.componentQuantity * scale,
                 unit: conversion.componentUnit,
-                macros: conversion.scaledMacros(for: foodItem).scaled(by: scale),
+                macros: CookedAlcohol.cooked(conversion.scaledMacros(for: foodItem), share: share).scaled(by: scale),
                 micronutrients: conversion.scaledMicronutrients(for: foodItem).scaled(by: scale)
             ))
         }

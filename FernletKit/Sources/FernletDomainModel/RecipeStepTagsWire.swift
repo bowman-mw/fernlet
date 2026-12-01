@@ -6,9 +6,10 @@ import Foundation
 //
 // - The hash-covered exchange packet (a file, a Shortcut, a Messages card): an older reader re-hashes
 //   the steps it decoded, without the keys it does not know, so a packet with tags would read as
-//   corrupt. It carries no tags under any scheme for now (``SharedRecipePayload/droppingStepTags()``),
-//   so every packet's bytes and hash are what they were before tags; the receiver reads them again
-//   from the words.
+//   corrupt. Schemes 1 and 2 carry no tags (``SharedRecipePayload/droppingStepTags()``), so those
+//   packets' bytes and hash are what they were before tags and the receiver reads them again from the
+//   words. Scheme 3 (a recipe with alcohol, never sent by a build before tags) carries them, timers of
+//   up to two days included, so the friend's copy cooks its alcohol off as the sender's does.
 // - A build before tags refuses a whole `.local` recipe (nearby share, pasted share text) with any step
 //   timer over four hours (`ExchangeRecipePayloadValidator`, reached through its import), and a step's
 //   time can now be up to two days. That route sends every tag but drops such a timer
@@ -28,6 +29,13 @@ extension RecipeStep {
 }
 
 extension SharedRecipePayload {
+    /// True when any step, here or in a sub-recipe sent along, carries a tag or a timer only a build
+    /// that reads tags accepts (over four hours).
+    public var carriesStepTags: Bool {
+        (steps ?? []).contains { $0.hasTags || ($0.durationSeconds ?? 0) > RecipeStep.legacyMaxTimerSeconds }
+            || (subRecipes ?? []).contains { $0.carriesStepTags }
+    }
+
     /// This payload with every step, here and in its sub-recipes, as a build before step tags sends it
     /// (``RecipeStep/strippedOfTags``): text and timer only, a timer over four hours dropped. The form
     /// the hash-covered exchange packet carries under every scheme, so its bytes and hash stay those

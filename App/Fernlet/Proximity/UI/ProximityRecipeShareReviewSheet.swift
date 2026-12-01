@@ -308,16 +308,27 @@ struct ProximityRecipeShareReviewSheet: View {
     static func sharedMacroTotals(of recipe: ProximitySharedRecipe) -> MacroTotals? {
         switch recipe.kind {
         case .local:
-            guard let ingredients = recipe.local?.ingredients else { return nil }
+            guard let local = recipe.local else { return nil }
+            let ingredients = local.ingredients
+            let steps = Array((local.steps ?? []).prefix(SharedRecipeLimits.maxSteps))
             return MacroTotals(protein: boundedMacroSum(ingredients, \.protein),
                                carbs: boundedMacroSum(ingredients, \.carbs),
                                fat: boundedMacroSum(ingredients, \.fat),
-                               alcohol: boundedMacroSum(ingredients, { $0.alcohol ?? 0 }))
+                               alcohol: boundedMacroSum(ingredients, { cookedAlcohol(of: $0, steps: steps) }))
         case .saved:
             guard let saved = recipe.saved else { return nil }
             return MacroTotals(protein: boundedMacro(saved.protein), carbs: boundedMacro(saved.carbs),
                                fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0))
         }
+    }
+
+    /// A shared line's alcohol as the import will count it: the share its recipe's steps leave once
+    /// cooked (`CookedAlcohol`, 2026-11-30); a sub-recipe line keeps the figure it came with.
+    static func cookedAlcohol(of ingredient: SharedRecipeIngredient, steps: [RecipeStep]) -> Int {
+        let grams = boundedMacro(ingredient.alcohol ?? 0)
+        guard grams > 0, ingredient.subRecipeIndex == nil else { return grams }
+        let share = CookedAlcohol.share(forWords: CookedAlcohol.stepWords(forFoodNamed: ingredient.name), steps: steps)
+        return CookedAlcohol.cooked(Macros(protein: 0, carbs: 0, fat: 0, alcohol: grams), share: share).alcohol
     }
 
     /// Sums a peer's per-ingredient macros without trusting them: every term is clamped into

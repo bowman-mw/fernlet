@@ -201,7 +201,7 @@ public nonisolated enum ExchangeRecipePayloadValidator {
 
     private static func stepsAreValid(_ steps: [RecipeStep]) -> Bool {
         steps.allSatisfy { step in
-            step.text.count <= 2_000 && (step.durationSeconds ?? 0) <= 240 * 60
+            step.text.count <= 2_000 && (step.durationSeconds ?? 0) <= RecipeStep.maxDurationSeconds
         }
     }
 }
@@ -266,13 +266,15 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
 /// text and the mesh keep the fraction. Sub-recipes are stripped and refused the same way in every
 /// version.
 ///
-/// **No step tags, for now (2026-11-30).** A step's method, time range and heat are optional keys an
-/// older reader's step does not know, so inside the hash they have the fractional grams' problem. The
-/// initializer sends every step as a build before tags does (`RecipeStep/strippedOfTags`: text and
-/// timer, a timer over the 240 minutes ``ExchangeRecipePayloadValidator`` accepts dropped), under every
-/// scheme, so each packet's bytes and hash are what they were before tags. The receiving app reads the
-/// tags again from the step's words (`RecipeStepReader`); only a person's own corrections stay home.
-/// A later change may carry them under scheme 3.
+/// **Step tags only under scheme 3 (2026-11-30).** A step's method, time range and heat are optional
+/// keys an older reader's step does not know, so inside the hash they have the fractional grams'
+/// problem. Under schemes 1 and 2 the initializer sends every step as a build before tags does
+/// (`RecipeStep/strippedOfTags`: text and timer, a timer over four hours dropped), so those packets'
+/// bytes and hash are what they were before tags, and the receiving app reads the tags again from the
+/// step's words (`RecipeStepReader`); ``decode(_:)`` refuses a scheme 1 or 2 packet that carries them.
+/// Scheme 3 (a recipe with alcohol) was never written by a build before tags, so it carries them,
+/// timers of up to two days included, and the friend's copy cooks its alcohol off exactly as the
+/// sender's does (owner 2026-11-30).
 public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.recipe"
     /// A one-part recipe: every packet written before 2026-09-24, and every one-part recipe since.
@@ -292,10 +294,13 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public var contentHash: String
 
     public init(recipe definition: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool) throws {
-        // Fractional grams and step tags are stripped BEFORE hashing: `RecipeHashInput` is frozen, and
-        // an older reader re-hashes the payload it decoded — without the keys it does not know.
+        // Fractional grams are stripped BEFORE hashing: `RecipeHashInput` is frozen, and an older reader
+        // re-hashes the payload it decoded — without the keys it does not know. Step tags too, except
+        // under scheme 3 (a recipe with alcohol), which only builds that read tags understand: there
+        // they travel so the friend's copy cooks its alcohol off exactly as the sender's does.
         var payload = ExchangeRecipePayloadBuilder.componentPayload(for: definition, foodItems: foodItems)
-            .droppingPreciseMacros().droppingSubRecipes().droppingStepTags()
+            .droppingPreciseMacros().droppingSubRecipes()
+        if !payload.carriesAlcohol { payload = payload.droppingStepTags() }
         if !includesNotes { payload.notes = "" }
         format = Self.format
         formatVersion = Self.version(carrying: payload)
@@ -351,6 +356,7 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     /// writes, and refusing them leaves each recipe one valid encoding.
     private var carriesItsVersionsShape: Bool {
         formatVersion == Self.version(carrying: recipe)
+            && (formatVersion == Self.alcoholFormatVersion || !recipe.carriesStepTags)
     }
 
     private static func hash(

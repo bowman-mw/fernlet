@@ -37,8 +37,9 @@ public nonisolated struct ImportedRecipe: Equatable {
     /// Per-serving grams of alcohol the ingredient lines carry (a braise's wine, a sauce's brandy),
     /// counted from the catalog drinks the lines bind (`Macros.alcohol`); 0 for a recipe made with
     /// none. It rides into the recipe's `RecipeWebImport.macros` so the calories count it, and is
-    /// never shown as a number of its own. The whole amount counts: nothing is taken off for cooking
-    /// (the owner's decision, 2026-11-30). When the page states its own nutrition, the lines' alcohol
+    /// never shown as a number of its own. A drink the page's steps cook counts only the share of its
+    /// alcohol those steps leave (``CookedAlcohol``, owner 2026-11-30, replacing the same morning's
+    /// "count the whole bottle"). When the page states its own nutrition, the lines' alcohol
     /// is added under the page's calories as a ceiling
     /// (`RecipeWebImporter.alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)`).
     public var alcohol: Int
@@ -855,11 +856,11 @@ public enum RecipeWebImporter {
             // A page states protein, carbohydrate and fat and no alcohol, so the wine in its lines
             // is counted from the lines, under the page's own calories as a ceiling.
             alcohol = alcoholWithinStatedCalories(
-                estimate: ingredientEstimate(ingredients, servings: servings, catalog: catalog)?.alcohol ?? 0,
+                estimate: ingredientEstimate(ingredients, servings: servings, catalog: catalog, steps: steps)?.alcohol ?? 0,
                 statedCalories: statedCalories(from: dictionary),
                 protein: protein, carbs: carbs, fat: fat)
         } else {
-            guard let estimate = ingredientEstimate(ingredients, servings: servings, catalog: catalog) else {
+            guard let estimate = ingredientEstimate(ingredients, servings: servings, catalog: catalog, steps: steps) else {
                 return nil
             }
             (protein, carbs, fat) = (estimate.protein, estimate.carbs, estimate.fat)
@@ -1016,7 +1017,13 @@ public enum RecipeWebImporter {
     /// - Important: one catalog search per line, on the main actor. Callers cap `ingredients` at
     ///   ``maxImportedIngredients`` where the page's list enters (R3); do not hand it an uncapped
     ///   page-controlled array.
-    nonisolated static func ingredientEstimate(_ ingredients: [String], servings: Int, catalog: FoodCatalog) -> IngredientMacroEstimate? {
+    ///
+    /// A drink line's alcohol counts only the share the page's `steps` leave once cooked
+    /// (``CookedAlcohol``, owner 2026-11-30): the steps that name it ("wine", "vino") and the heat after
+    /// them. With no steps, or none naming it, it counts in full.
+    nonisolated static func ingredientEstimate(
+        _ ingredients: [String], servings: Int, catalog: FoodCatalog, steps: [RecipeStep] = []
+    ) -> IngredientMacroEstimate? {
         var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0, totalAlcohol = 0.0
         var counted = 0
         var uncounted = 0
@@ -1035,7 +1042,7 @@ public enum RecipeWebImporter {
             totalProtein += Double(macros.protein)
             totalCarbs += Double(macros.carbs)
             totalFat += Double(macros.fat)
-            totalAlcohol += Double(macros.alcohol)
+            totalAlcohol += Double(macros.alcohol) * cookedShare(forLineNamed: line.name, alcohol: macros.alcohol, steps: steps)
         }
         guard counted > 0 else { return nil }
         let d = max(Double(servings), 1.0)
@@ -1047,6 +1054,14 @@ public enum RecipeWebImporter {
             uncountedLines: uncounted,
             estimatedLines: estimated
         )
+    }
+
+    /// The share of a line's alcohol its recipe's `steps` leave (``CookedAlcohol``): 1 for a line with
+    /// none, or when no step names the drink the line's words say it is.
+    nonisolated static func cookedShare(forLineNamed name: String, alcohol: Int, steps: [RecipeStep]) -> Double {
+        guard alcohol > 0, !steps.isEmpty else { return 1 }
+        return max(CookedAlcohol.share(forWords: CookedAlcohol.stepWords(forFoodNamed: name), steps: steps),
+                   CookedAlcohol.floor)
     }
 
     /// Kilocalories of slack the page's calories always leave for alcohol: the floor under the

@@ -540,6 +540,12 @@ retypes a step (a tag they changed is kept), and ``RecipeStepReader/mention(of:i
 does to an ingredient it names (off the heat, flamed, sealed, heated time) — the cooked-alcohol rule's
 input. The words are never changed.
 
+A cooked recipe counts only the alcohol its steps leave (owner 2026-11-30): ``CookedAlcohol`` finds the
+steps that name a drink line ("wine", "vino") and the heat after them, and reads the share left from
+USDA's Table of Nutrient Retention Factors, Release 6 (2007), between its rows, never below 10 %; a drink
+no step names counts in full, and a drink logged on its own is never cooked.
+
+- ``CookedAlcohol``
 - ``RecipeDefinition``
 - ``RecipeIngredient``
 - ``RecipeFood``

@@ -2048,15 +2048,28 @@ struct RecipeSheet: View {
         rows.filter { !$0.trimmedName.isEmpty }.allSatisfy { $0.hasResolvedMacros(foodItems: resolved) }
     }
 
+    /// The draft's per-serving totals, a drink its steps cook counting only what is left
+    /// (`CookedAlcohol`), as the saved recipe will be logged.
     private var perServingTotals: MacroTotals {
         let rows = allIngredientInputs
         let resolved = store.foodCatalog.items(ids: rows.compactMap(\.selectedFoodItemId))
+        let draftSteps = partsDraft.isMultipart ? partsDraft.parts.flatMap(\.steps) : steps
         let totals = rows.reduce(into: MacroTotals()) { partial, ingredient in
             guard !ingredient.trimmedName.isEmpty,
                   let macros = ingredient.resolvedMacros(foodItems: resolved) else { return }
-            partial.add(macros)
+            partial.add(Self.cooked(macros, row: ingredient, foods: resolved, steps: draftSteps))
         }
         return totals.dividedPerServing(by: Double(servings))
+    }
+
+    /// `macros` of `row` with its alcohol cut to the share `steps` leave: by its bound food, or for an
+    /// unbound row by the name typed (the name the saved food will carry).
+    private static func cooked(_ macros: Macros, row: ManualRecipeIngredientInput, foods: [FoodItem],
+                               steps: [RecipeStep]) -> Macros {
+        guard macros.alcohol > 0, !steps.isEmpty else { return macros }
+        let share = row.selectedFoodItem(in: foods).map { CookedAlcohol.share(forFood: $0, steps: steps) }
+            ?? CookedAlcohol.share(forWords: CookedAlcohol.stepWords(forFoodNamed: row.trimmedName), steps: steps)
+        return CookedAlcohol.cooked(macros, share: share)
     }
 
     /// F5 manual cooking-step editor: an ordered add / reorder (move up-down) / delete list plus an
