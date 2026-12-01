@@ -109,10 +109,9 @@ public nonisolated struct ProximityRecipeSharePayload: Codable, Equatable, Ident
             .prefix(SharedRecipeLimits.maxIngredients)
             .map { String($0.prefix(SharedRecipeLimits.maxNameCharacters)) }
         if let steps = saved.steps {
+            // `withText` keeps the step's tags (method, time range, heat) while the text is bounded.
             saved.steps = steps.prefix(SharedRecipeLimits.maxSteps).map {
-                RecipeStep(id: $0.id,
-                           text: String($0.text.prefix(SharedRecipeLimits.maxNotesCharacters)),
-                           durationSeconds: $0.durationSeconds)
+                $0.withText(String($0.text.prefix(SharedRecipeLimits.maxNotesCharacters)))
             }
         }
         var copy = self

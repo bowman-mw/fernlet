@@ -5940,7 +5940,7 @@ final class FernletStore {
             syncActivity { await CookingActivityBridge.end() }
             return
         }
-        if Date().timeIntervalSince(fileState.updatedAt) > CookingRunState.abandonedAfter {
+        if fileState.isAbandoned(at: Date()) {
             cookingRunState = nil
             clearCookingRunStateFile()
             syncActivity { await CookingActivityBridge.end() }
@@ -6037,6 +6037,30 @@ final class FernletStore {
 
     /// Device-local: the recipe book still owes "Your recipe parts are now their own recipes."
     private static let recipePartsMigratedNoteKey = "recipeBook.partsMigratedNotePending"
+
+    /// Device-local latch: this device has read the steps of the recipes saved before step tags.
+    static let recipeStepTagsReadKey = "recipeBook.stepTagsRead.v1"
+
+    /// Reads the steps of every saved recipe once per device (step tags, 2026-11-30): the recipe book's
+    /// and the saved web recipes', each through `RecipeStepTagsMigration` (which fills only the tags a
+    /// step lacks), saving only the recipes whose steps changed, each by its normal route (the snapshot
+    /// save, the saved recipe's own row), `updatedAt` untouched. Logged meals are never touched.
+    /// `reading` is the step reader; a test may pass another.
+    func readRecipeStepTagsOnce(reading: ([RecipeStep]) -> [RecipeStep] = RecipeStepReader.filled) {
+        guard !webImageAttemptDefaults.bool(forKey: Self.recipeStepTagsReadKey) else { return }
+        let book = RecipeStepTagsMigration.migrated(recipes, reading: reading)
+        if !book.changed.isEmpty {
+            batchSnapshotPersistence { recipes = book.recipes }
+        }
+        let saved = RecipeStepTagsMigration.migrated(savedRecipeService.savedRecipes, reading: reading)
+        for recipe in saved.changed {
+            savedRecipeService.update(recipe)
+        }
+        webImageAttemptDefaults.set(true, forKey: Self.recipeStepTagsReadKey)
+        FernletAuditLog.log("recipe.stepTags.read", context: [
+            "book": String(book.changed.count), "saved": String(saved.changed.count)
+        ])
+    }
 
     /// Whether the recipe book shows the one-time note about converted parts (pick P07a).
     var showsRecipePartsMigratedNote: Bool {
@@ -6666,8 +6690,10 @@ final class FernletStore {
     /// Normalizes cooking steps arriving over a share/mesh wire (F5) via the shared domain sanitizer:
     /// trims text, drops blank steps, clamps a non-positive duration to nil, and yields nil when nothing
     /// survives — so a peer that sent no (or only empty) steps produces a stepless recipe, not an empty `[]`.
+    /// Then fills each tag a step arrived without (method, time, heat; 2026-11-30) from its words
+    /// (`RecipeStepReader.filled`): an older peer sends none, and a tag the sender set is kept.
     static func sanitizedSharedSteps(_ steps: [RecipeStep]?) -> [RecipeStep]? {
-        RecipeStepSanitizer.sanitized(steps)
+        RecipeStepSanitizer.sanitized(steps).map(RecipeStepReader.filled)
     }
 
     @discardableResult func importRecipe(
@@ -6757,6 +6783,9 @@ final class FernletStore {
             layout = Self.droppingSubRecipeParts(
                 layout, named: Set(subs.map { RecipeComponentNaming.normalized($0.name, position: 0) }))
         }
+        // Step tags (2026-11-30): the exchange packet and older senders carry none, so each tag a step
+        // lacks is read from its words; one the sender set is kept. Ids are kept, so parts still match.
+        layout.steps = layout.steps.map(RecipeStepReader.filled)
         return RecipeDefinition(
             id: id,
             name: payload.name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -8666,6 +8695,8 @@ final class FernletStore {
     /// call sites (the 24 MB JSON parse + 13k-struct hydration they used to drive is gone).
     func loadBundledFoodItemsForLaunch() async {
         await diary.loadBundledFoodItemsForLaunch()
+        // Step tags first, so parts converted next carry them and recipe foods follow both.
+        readRecipeStepTagsOnce()
         // Launch is when an update first meets this device's multipart recipes and stale recipe foods.
         migrateRecipePartsAndSync()
     }

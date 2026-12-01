@@ -83,7 +83,9 @@ struct RecipeStepsTests {
         ]
         let steps = RecipeWebImporter.orderedSteps(from: value)
         #expect(steps.map(\.text) == ["Preheat the oven", "Mix the batter", "Bake for 20 minutes"])
-        #expect(steps.allSatisfy { $0.durationSeconds == nil })
+        // The timer is what the step's words read (step tags, 2026-11-30), never a page-supplied value.
+        let read = RecipeStepReader.filled(steps.map { RecipeStep(text: $0.text) })
+        #expect(steps.map(\.durationSeconds) == read.map(\.durationSeconds))
     }
 
     @Test func webImportHowToSectionFlattensSectionBySectionInOrder() {

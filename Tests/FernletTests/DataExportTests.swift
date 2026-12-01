@@ -196,7 +196,7 @@ final class DataExportTests: XCTestCase {
         let export = store.buildDataExport()
 
         let exportedRecipe = try XCTUnwrap(export.recipes.first { $0.name == "Ragù" })
-        XCTAssertEqual(exportedRecipe.steps, ["Chop the onion", "Simmer gently (10 min timer)"],
+        XCTAssertEqual(exportedRecipe.steps, ["Chop the onion", "Simmer gently (10 min)"],
                        "authored cooking steps (with timers) must survive the export")
 
         let plannedDay = try XCTUnwrap(export.days.first { $0.day == store.todayKey })
