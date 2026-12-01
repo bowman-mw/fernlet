@@ -5417,6 +5417,9 @@ final class FernletStore {
         state.plannedWorkoutID = plan?.plannedWorkoutID
         // G12: the Ready screen's optional "no" to "Eaten in the last few hours?", for the results.
         state.unfueled = unfueled ? true : nil
+        // The form the background rest-over alert is worded in when a Lock Screen tap cold-launches the
+        // app before this profile is loaded (state-map risk `guided-workout-run#0`).
+        state.addressRaw = GuidedRunCuePlan.addressToken(for: effectiveUserProfile.sex.termOfAddress)
         state.phase = .working
         state.setStartedAt = Date()
         // The session's start, for the logged duration: the run carries it, so it survives a relaunch.
@@ -5652,9 +5655,7 @@ final class FernletStore {
         // A heart-rate session HealthKit kept alive across a crash is ended here, once per launch.
         guidedZones.retireRecoveredSessionIfNeeded()
         guard let fileState = guidedRunStateStore.read() else {
-            // No backing run: retire any activity left on screen (an in-app finish whose immediate
-            // end() didn't land, or an orphan from a prior build). No-op when nothing is live.
-            syncActivity { await GuidedWorkoutActivityBridge.end() }
+            keepOrRetireGuidedActivityWithoutFile()
             return
         }
         if fileState.isDone {
@@ -5675,6 +5676,28 @@ final class FernletStore {
             return
         }
         guidedRunState = fileState
+    }
+
+    /// Reconcile's branch for a run file that cannot be read.
+    ///
+    /// A live run this process still holds keeps its Live Activity (state-map risk
+    /// `guided-workout-run#2`): the file went missing under it — a write at Start that failed, a read
+    /// that failed for a moment — not the run. So the file is written again from memory, the card is
+    /// updated, and it is requested again if none is on screen (later moves only ever update one).
+    /// With no live run in memory, any activity still on screen is an orphan (an in-app finish whose
+    /// immediate end() didn't land, or one from a prior build) and is retired; no-op when nothing is
+    /// live.
+    private func keepOrRetireGuidedActivityWithoutFile() {
+        guard let live = guidedRunState, !live.isDone else {
+            syncActivity { await GuidedWorkoutActivityBridge.end() }
+            return
+        }
+        mirrorGuidedRunState(live)
+        let zone = guidedZones.zone(for: live)
+        syncActivity {
+            await WorkoutLiveActivityController.startIfNoneOnScreen(live)
+            await GuidedWorkoutActivityBridge.sync(to: live, zone: zone)
+        }
     }
 
     /// Log a finished guided run from its run state (works even after a cold launch, when the domain
@@ -8057,6 +8080,9 @@ final class FernletStore {
                 MainActor.assumeIsolated { self?.reconcileGuidedRunFromAppGroup() }
             }
         }
+        // From here this store's cue director re-arms the background cue for every Lock Screen move,
+        // so the launch-time armer (state-map risk `guided-workout-run#0`) stands down.
+        GuidedRunIntentCueArmer.shared.storeTookOver()
         processPendingWidgetActions()
     }
 

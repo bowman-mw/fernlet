@@ -37,4 +37,15 @@ enum WorkoutLiveActivityController {
         let title = WorkoutSessionNames.drawn(state.title)
         LiveActivityStarter.start(state, attributes: WorkoutActivityAttributes(workoutTitle: title))
     }
+
+    /// Requests the activity again for a live run whose card is gone (``start(_:)``) — none active or
+    /// stale on screen — and does nothing while one is. The store's reconcile calls it when the run
+    /// outlived its app-group file (state-map risk `guided-workout-run#2`).
+    static func startIfNoneOnScreen(_ state: GuidedWorkoutRunState) {
+        let showing = Activity<WorkoutActivityAttributes>.activities.contains {
+            $0.activityState == .active || $0.activityState == .stale
+        }
+        guard !showing, !state.isDone else { return }
+        start(state)
+    }
 }
