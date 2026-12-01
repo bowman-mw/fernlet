@@ -133,7 +133,7 @@ extension FernletStore {
         let members = Set(trip.memberIDs)
         let others = meshNetworkManager.sessionParticipants.filter { !$0.isLocal }
         guard others.allSatisfy({ members.contains(RoadTripMembers.id($0.fingerprint)) }) else { return }
-        await meshNetworkManager.leaveSessionAfterNotifyingPeers()
+        await meshNetworkManager.leaveHangout()
     }
 
     /// Re-decides who Home's note asks about (`rt-catchup`, ask once): `isFrontmost` is Home in front of an open app.

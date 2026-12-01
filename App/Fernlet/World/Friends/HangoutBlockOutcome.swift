@@ -84,7 +84,7 @@ struct HangoutBlockNoticeAlert: ViewModifier {
         ) { _ in
             Button(role: .destructive) {
                 store.hangoutBlockNotice = nil
-                Task { await manager.leaveSessionAfterNotifyingPeers() }
+                Task { await manager.leaveHangout() }
             } label: {
                 Text(HangoutBlockNoticeCopy.leave)
             }

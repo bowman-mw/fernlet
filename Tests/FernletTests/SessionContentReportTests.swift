@@ -177,10 +177,15 @@ struct SessionContentReportTests {
                 "and the door list leaves the blocked tap match out")
         #expect(!store.tapToConnect.meshDialProofKeys(friends: store.trustedProximityPeers).contains(anaAgreement),
                 "and the dial proof leaves them out too: a block names only the signing key")
+        #expect(!store.meshNetworkManager.barredSigningPublicKeys.contains(Self.peer(42).key), "only the blocked are barred")
+        #expect(store.meshNetworkManager.barredSigningPublicKeys.contains(ana.key),
+                "and ProximityKit 0.2.1 refuses them at the channel introduction even as a member of the mesh held")
     }
 
     /// Who a mid-hangout block asks to remove: nobody outside a live hangout; with just the two of
-    /// you the hangout ends; with three or more they stay until someone else agrees.
+    /// you the hangout ends; with three or more they stay until someone else agrees (and, since
+    /// ProximityKit 0.2.1, `askHangoutToRemoveBlockedPerson` drops them from this phone at once through
+    /// `removeLocally(_:)` — the order is pinned by the source cell below).
     @Test func aMidHangoutBlockEndsAPairAndWaitsForASecondInALargerHangout() {
         let me = MeshSessionParticipant(fingerprint: "me-0000000000000", displayName: "Me", isLocal: true)
         let ana = MeshSessionParticipant(fingerprint: "ana-000000000000", displayName: "Ana", isLocal: false)
@@ -208,6 +213,21 @@ struct SessionContentReportTests {
             #expect(code.contains("HangoutBlockNoticeAlert("), "\(path) shows the stays-until-agreed notice")
         }
         #expect(store.hangoutBlockNotice == nil, "no hangout, no notice")
+    }
+
+    /// ProximityKit 0.2.1: in a hangout of three or more, the removal is asked for FIRST and only then is
+    /// the person dropped from this phone; a pair is never removed locally (its proposal is the ending,
+    /// and the signed termination needs the link).
+    @Test func aLargerHangoutAsksForTheRemovalThenDropsThePersonHere() throws {
+        let code = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+HangoutBlock.swift"))
+        let stays = try #require(code.range(of: "case .staysUntilSomeoneAgrees"))
+        let pair = try #require(code.range(of: "case .hangoutEnds"))
+        let staysArm = String(code[stays.upperBound...].prefix(400))
+        let proposed = try #require(staysArm.range(of: "manager.proposeRemoval(of: participant)"))
+        let removed = try #require(staysArm.range(of: "manager.removeLocally(participant)"))
+        #expect(proposed.lowerBound < removed.lowerBound, "the proposal goes out before the link is cut")
+        let pairArm = String(code[pair.upperBound..<stays.lowerBound])
+        #expect(!pairArm.contains("removeLocally"), "a pair's ending keeps its link for the termination")
     }
 
     // MARK: - Photos
