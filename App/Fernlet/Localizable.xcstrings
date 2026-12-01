@@ -62033,6 +62033,75 @@
         }
       }
     },
+    "Your workout is already finished, so there's no rest to change." : {
+      "comment" : "Siri / Shortcuts: spoken when '+15 s' or '−15 s' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que cambiar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no rest to skip." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Skip rest' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to skip."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que omitir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que omitir."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no set to finish." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Done set' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no set to finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay serie que terminar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
+          }
+        }
+      }
+    },
     "Your world" : {
       "comment" : "Sprout's passport: page 2's name",
       "localizations" : {
