@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is already done. Open Fernlet to log it." : {
+      "comment" : "Siri's reply to a cooking command after the cook finished. The name is the recipe's.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya has terminado %@. Abre Fernlet para registrarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya terminaste %@. Abre Fernlet para registrarlo."
+          }
+        }
+      }
+    },
     "%lld bpm · aim %lld–%lld" : {
       "comment" : "Guided cardio, Live Activity and runner: the live heart rate in beats per minute and the target range to aim for, e.g. '118 bpm · aim 110–125'. Gentle: 'aim', never a limit.",
       "localizations" : {
@@ -401,6 +418,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cocinando"
+          }
+        }
+      }
+    },
+    "Couldn't update your cooking just now. Please try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
           }
         }
       }
@@ -1397,6 +1430,38 @@
         }
       }
     },
+    "Nothing's cooking right now, so there's no step to move to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay ningún paso al que pasar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay ningún paso siguiente."
+          }
+        }
+      }
+    },
+    "Nothing's cooking right now, so there's no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        }
+      }
+    },
     "Open Fernlet" : {
       "localizations" : {
         "es" : {
@@ -2101,6 +2166,29 @@
         }
       }
     },
+    "Step %lld of %lld: %@" : {
+      "comment" : "Siri's reply to 'next step' while cooking: the new step's number, the step count, then the step's own words, read aloud.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        }
+      }
+    },
     "Suggested weight %@" : {
       "comment" : "VoiceOver, Live Activity: the weight Fernlet suggests for this set, e.g. 'Suggested weight 105 pounds'.",
       "localizations" : {
@@ -2255,6 +2343,23 @@
         }
       }
     },
+    "That was the last step. Open Fernlet to log %@." : {
+      "comment" : "Siri's reply when 'next step' finished the cook. The name is the recipe's; cooking never logs on its own.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        }
+      }
+    },
     "The new tiles your drive uncovers, or Sprout when you're not driving." : {
       "comment" : "The small drive widget's description in the widget gallery",
       "localizations" : {
@@ -2274,6 +2379,39 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Las casillas nuevas que descubre tu trayecto, o Sprout cuando no manejas."
+          }
+        }
+      }
+    },
+    "This step has no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        }
+      }
+    },
+    "Timer restarted: %@." : {
+      "comment" : "Siri's reply to 'repeat step' while cooking: the step's timer started again. The value is its length in words, e.g. '5 minutes'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
           }
         }
       }
@@ -2769,6 +2907,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu descanso está a punto de terminar, así que no hay nada que quitar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no rest to change." : {
+      "comment" : "Siri / Shortcuts: spoken when '+15 s' or '−15 s' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que cambiar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no rest to skip." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Skip rest' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to skip."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que omitir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que omitir."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no set to finish." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Done set' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no set to finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay serie que terminar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
           }
         }
       }

@@ -20,7 +20,8 @@
 //  * `RecipeShareRadioCustody` / `RecipeShareRadioHandBack` — the drain rule: after a successful
 //    send the radio is kept for the hand back's delay whatever the sheet does, so a Done tapped the
 //    moment the panel appears cannot stop it early; then the hand back stands it down for its own
-//    share only, and restarts passive listening only when it is wanted.
+//    share only, and hands it back to the run policy, which restarts passive listening when its
+//    verdict wants it (state map `recipe-share-sheet#0`: the sheet's own lock gate is gone).
 //
 // The manager half (which outcome each path publishes) is in ProximityRecipeShareCapTests.
 
@@ -244,7 +245,7 @@ struct RecipeShareConfirmationTests {
     // that moment, so the sheet's disappearance must not be what stops the radio inside the window.
 
     /// The sheet holds custody from appear, so a cancel (Done before any send) still stops the radio
-    /// and restarts passive listening, exactly as before.
+    /// and hands it back to the run policy.
     @Test func theSheetStopsTheRadioOnDisappearUntilASendSucceeds() {
         let custody = RecipeShareRadioCustody.sheet
 
@@ -275,18 +276,35 @@ struct RecipeShareConfirmationTests {
         #expect(RecipeShareRadioHandBack.delay >= .milliseconds(1_400))
     }
 
-    /// When the delay has passed: stop, then listen again only when it is wanted, for the share it
-    /// followed; a newer share (its outcome cleared or replaced) or a delete-all is left alone.
-    @Test func theHandBackActsOnlyForItsOwnShareAndListensOnlyWhenWanted() {
+    /// When the delay has passed: hand the radio back for the share it followed; a newer share (its
+    /// outcome cleared or replaced) or a delete-all is left alone. Whether listening comes back is
+    /// the run policy's call, never the hand back's (state map `recipe-share-sheet#0`).
+    @Test func theHandBackActsOnlyForItsOwnShare() {
         let own = UUID()
         let handBack = RecipeShareRadioHandBack(outcomeID: own)
 
-        #expect(handBack.step(currentOutcomeID: own, listeningWanted: true) == .stopAndListen)
-        #expect(handBack.step(currentOutcomeID: own, listeningWanted: false) == .stop,
-                "not wanted (backgrounded, opted out, locked, off a recipe tab): stand down, start nothing")
-        #expect(handBack.step(currentOutcomeID: nil, listeningWanted: true) == .leaveAlone,
+        #expect(handBack.step(currentOutcomeID: own) == .handBack)
+        #expect(handBack.step(currentOutcomeID: nil) == .leaveAlone,
                 "a newer share cleared the outcome, or a delete-all did: its owner has the radio")
-        #expect(handBack.step(currentOutcomeID: UUID(), listeningWanted: true) == .leaveAlone,
+        #expect(handBack.step(currentOutcomeID: UUID()) == .leaveAlone,
                 "a newer share's outcome: stopping now would cut THAT share's drain")
+    }
+
+    /// State map `recipe-share-sheet#0` (2026-12-01): both of the sheet's hand-back paths (closing
+    /// the sheet, and the post-send hand back) give the radio to the store's run policy, and the
+    /// sheet keeps no lock gate of its own — `.locked` is a configured passcode's resting state, and
+    /// the old gate left the listener off for everyone with a passcode.
+    @Test func theSheetHandsTheRadioBackThroughTheRunPolicy() throws {
+        let source = try RepoRoot.source("App/Fernlet/Proximity/UI/ProximityRecipeShareSheet.swift")
+        let handBack = try #require(source.range(of: "private static func handRadioBack("),
+                                    "the sheet's one hand-back helper")
+        let helper = String(source[handBack.lowerBound...].prefix(260))
+        #expect(helper.contains("manager.stop()"), "the helper stops the sheet's radio")
+        #expect(helper.contains("store.reapplyProximityRunPolicy()"), "and hands it to the run policy")
+        #expect(source.components(separatedBy: "Self.handRadioBack(manager, to: store)").count == 3,
+                "closing the sheet and the post-send hand back both go through the helper")
+        #expect(!source.contains("allowsListening"), "no lock gate of the sheet's own")
+        #expect(!source.contains("lockService"), "the sheet reads no app lock")
+        #expect(!source.contains("thenListen"), "the sheet never decides to restart the listener itself")
     }
 }

@@ -24,6 +24,21 @@ extension FernletStore {
         return Self.goldHeartEnds(arrivals: heartLedger.goldHeartArrivals(at: date), at: date).map(Self.wholeSecond)
     }
 
+    /// The band the widget draws with each number of gold hearts still showing (state map
+    /// `companion-state-band#0`): index 0 is the day's own band and score, index `n` the band lifted by `n`
+    /// gold hearts, up to the hearts in ``widgetGoldHeartEnds(at:)``. The widget counts the ends still ahead
+    /// of each entry's date and draws that index, so the lift fades with the hearts with the app closed.
+    /// Only the day's own band in a decoy, which publishes no ends.
+    ///
+    /// - Parameter date: The moment the hearts are counted at.
+    /// - Returns: One band per heart count, 1...3 of them.
+    func widgetBandsByGoldHearts(at date: Date = Date()) -> [WidgetSnapshot.Band] {
+        let count = min(widgetGoldHeartEnds(at: date).count, GoldHeartRules.maxActive)
+        return (0...count).map {
+            WidgetSnapshot.Band(stateRaw: liveCompanionState(goldHearts: $0).rawValue, score: liveCareScore(goldHearts: $0))
+        }
+    }
+
     /// `date` cut to its whole second, as the snapshot file's ISO 8601 dates keep it: a fraction would
     /// make every published snapshot differ from the one read back, and the background refresh would
     /// reload the widgets each time (`WidgetSnapshot.contentEquals`; found by lane 5c's full run on a

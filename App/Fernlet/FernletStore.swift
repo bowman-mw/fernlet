@@ -2323,6 +2323,14 @@ final class FernletStore {
     /// search on any tab. Memory-only: a relaunch holds no links, so there is nothing to remember.
     @ObservationIgnored var meshSearchHeldInBackground = false
 
+    /// Whether the Friends search found nobody for five minutes and gave up, with no "Look again" and no
+    /// tab change since (state map `discovery-radio#0`). Friends nearby reads it to say "Stopped
+    /// looking" instead of "Looking for nearby friends…" over dark radios, and the policy reads it as
+    /// ``ProximityRunPolicy/Input/nearbySearchGaveUp``. Set by the tab's timeout and by the funnel when a
+    /// wanted search went down under it; cleared by ``lookForNearbyFriendsAgain()``, a fresh search and
+    /// any other tab. Observed (the page repaints on it) and memory-only: nothing persisted.
+    var nearbySearchGaveUp = false
+
     /// The three scene-side facts of the last edge, retained so the view's and the store's own edges
     /// can re-run the policy without a scene (P7 item 3).
     @ObservationIgnored private var proximityEdgeFacts: ProximityEdgeFacts?
@@ -2427,6 +2435,13 @@ final class FernletStore {
     ///
     /// - Parameter now: The instant the gate's re-entry pass is judged against.
     /// - Returns: The verdict, also kept in ``proximityRunVerdict``.
+    /// Friends nearby's "Look again": another five-minute search after one gave up — a real edge back
+    /// into the search, since the given-up fact lowered the Friends row (state map `discovery-radio#0`).
+    func lookForNearbyFriendsAgain() {
+        nearbySearchGaveUp = false
+        reapplyProximityRunPolicy()
+    }
+
     @discardableResult
     func reapplyProximityRunPolicy(now: Date = Date()) -> ProximityRunPolicy.Verdict {
         let facts = proximityEdgeFacts ?? .beforeFirstEdge(duressSessionActive: duressSessionActive)
@@ -2461,6 +2476,7 @@ final class FernletStore {
     /// radios are driven by (and kept) is decided over a second one taken after its pass; the two
     /// verdicts' gates are equal, because the gate reads none of what the pass can move.
     private func runProximityPolicy(_ facts: ProximityEdgeFacts, now: Date) -> ProximityRunPolicy.Verdict {
+        settleNearbySearchGaveUp()
         func sampledInput() -> ProximityRunPolicy.Input {
             ProximityRunPolicy.Input(
                 scenePhase: facts.scenePhase,
@@ -2483,7 +2499,8 @@ final class FernletStore {
                 tapHangoutPending: tapToConnect.isHangoutPending,
                 // Ended sessions are owed nothing: a search that gave up, or a session past its
                 // ceiling, must not be revived by a foreground return.
-                searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive
+                searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive,
+                nearbySearchGaveUp: nearbySearchGaveUp
             )
         }
         let gate = ProximityRunPolicy.verdict(for: sampledInput()).routedAccessGate
@@ -2511,6 +2528,21 @@ final class FernletStore {
         // that just tore the session down finds it dead here and stands the timer down at once.
         syncSessionPoller()
         return verdict
+    }
+
+    /// Keeps ``nearbySearchGaveUp`` true to the radios before the policy reads it (state map
+    /// `discovery-radio#0`). Any tab but Friends clears it — the next Friends visit is a fresh search, as
+    /// it always was. On Friends, a search the last verdict wanted up that is down now with no hangout
+    /// held went down under the policy (the manager's own give-up clock, or the tab's timeout), so it is
+    /// recorded as given up rather than left behind a "Looking…" line.
+    private func settleNearbySearchGaveUp() {
+        guard selectedTab == .social else {
+            nearbySearchGaveUp = false
+            return
+        }
+        guard !nearbySearchGaveUp, proximityRunVerdict?.discovery == .foregroundOnly,
+              !meshNetworkManager.isSearching, !meshNetworkManager.isInSession else { return }
+        nearbySearchGaveUp = true
     }
 
     /// Toggle sharing a fuzzy wellbeing vibe + avatar with kept friends in person (Phase 4). Turning it
@@ -2669,6 +2701,11 @@ final class FernletStore {
         proximityTrustVault.isBlockedFingerprint(fingerprint)
     }
 
+    /// "They stay until someone else in the hangout agrees" after a block or report of a member of a
+    /// hangout of three or more (state-map finding friend-record#1), until Leave or Stay answers it.
+    /// Observable and memory-only: it names a mesh that no launch restores.
+    var hangoutBlockNotice: HangoutBlockNotice?
+
     func blockProximityPeer(signingPublicKey: Data) {
         proximityTrustVault.block(signingPublicKey: signingPublicKey)
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
@@ -2677,6 +2714,7 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
@@ -2700,6 +2738,7 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
@@ -5417,6 +5456,9 @@ final class FernletStore {
         state.plannedWorkoutID = plan?.plannedWorkoutID
         // G12: the Ready screen's optional "no" to "Eaten in the last few hours?", for the results.
         state.unfueled = unfueled ? true : nil
+        // The form the background rest-over alert is worded in when a Lock Screen tap cold-launches the
+        // app before this profile is loaded (state-map risk `guided-workout-run#0`).
+        state.addressRaw = GuidedRunCuePlan.addressToken(for: effectiveUserProfile.sex.termOfAddress)
         state.phase = .working
         state.setStartedAt = Date()
         // The session's start, for the logged duration: the run carries it, so it survives a relaunch.
@@ -5652,9 +5694,7 @@ final class FernletStore {
         // A heart-rate session HealthKit kept alive across a crash is ended here, once per launch.
         guidedZones.retireRecoveredSessionIfNeeded()
         guard let fileState = guidedRunStateStore.read() else {
-            // No backing run: retire any activity left on screen (an in-app finish whose immediate
-            // end() didn't land, or an orphan from a prior build). No-op when nothing is live.
-            syncActivity { await GuidedWorkoutActivityBridge.end() }
+            keepOrRetireGuidedActivityWithoutFile()
             return
         }
         if fileState.isDone {
@@ -5675,6 +5715,28 @@ final class FernletStore {
             return
         }
         guidedRunState = fileState
+    }
+
+    /// Reconcile's branch for a run file that cannot be read.
+    ///
+    /// A live run this process still holds keeps its Live Activity (state-map risk
+    /// `guided-workout-run#2`): the file went missing under it — a write at Start that failed, a read
+    /// that failed for a moment — not the run. So the file is written again from memory, the card is
+    /// updated, and it is requested again if none is on screen (later moves only ever update one).
+    /// With no live run in memory, any activity still on screen is an orphan (an in-app finish whose
+    /// immediate end() didn't land, or one from a prior build) and is retired; no-op when nothing is
+    /// live.
+    private func keepOrRetireGuidedActivityWithoutFile() {
+        guard let live = guidedRunState, !live.isDone else {
+            syncActivity { await GuidedWorkoutActivityBridge.end() }
+            return
+        }
+        mirrorGuidedRunState(live)
+        let zone = guidedZones.zone(for: live)
+        syncActivity {
+            await WorkoutLiveActivityController.startIfNoneOnScreen(live)
+            await GuidedWorkoutActivityBridge.sync(to: live, zone: zone)
+        }
     }
 
     /// Log a finished guided run from its run state (works even after a cold launch, when the domain
@@ -5759,7 +5821,21 @@ final class FernletStore {
     /// after the app is suspended or terminated. Observable so the cooking walker and the Food-root
     /// resume card reflect every transition, whether it came from the in-app buttons or the Live
     /// Activity. Session-scoped; never part of the synced blob. Directly mirrors `guidedRunState`.
-    private(set) var cookingRunState: CookingRunState?
+    ///
+    /// Every assignment re-files the step timer's background notification (``cookingTimerCue``), so a
+    /// timer started in the app, from Siri or the Lock Screen still says when it ends while the phone
+    /// is locked, and the notification goes the moment the step moves, the cook ends or is wiped.
+    private(set) var cookingRunState: CookingRunState? = nil {
+        didSet { cookingTimerCue.runChanged(to: cookingRunState) }
+    }
+    /// The step timer's background notification (state-map `cooking-run#2`, owner 2026-12-01): one
+    /// pending "Timer's up" for the running step timer. Its body describes the user ("when you're
+    /// ready"), so it is filed with the effective profile's term of address, which only the store has.
+    @ObservationIgnored lazy var cookingTimerCue = CookingTimerCueScheduler(schedule: { [weak self] fireAt, sound in
+        // The store owns the scheduler, so it outlives every schedule; the fallback is unreachable.
+        let address = self?.effectiveUserProfile.sex.termOfAddress ?? .masculine
+        await NotificationService.replaceCookingTimerCue(endingAt: fireAt, soundFileName: sound, addressing: address)
+    })
     // On the shared `appGroupDirectory` seam with its guided twin and the widget queue. Production
     // leaves it nil (the real app-group container); isolating it per test stops a parallel suite's
     // `deleteAllData`/cooking-wipe from racing the file this store is reading.
@@ -5886,18 +5962,44 @@ final class FernletStore {
     }
 
     /// Shared handling after an in-app cooking transition: mirror to the group + reflect onto the
-    /// activity. On a finish the group file is cleared FIRST (so a racing foreground reconcile can't
-    /// resurrect a done run) and the activity ended; the in-memory state is kept so the walker can show
-    /// its finish screen. There is no automatic meal log — logging is the cook's explicit choice.
+    /// activity. A finish is written too (marked finished) and the activity ended: the file now keeps
+    /// the "Log this meal" offer until the cook logs it or says Not now (`endCookingRun`), so an app
+    /// killed on the finish screen still offers it on Food (state-map `cooking-run#0`). There is no
+    /// automatic meal log — logging is the cook's explicit choice.
     private func applyCookingTransition(_ state: CookingRunState) {
         cookingRunState = state
         if state.isFinished {
-            clearCookingRunStateFile()
+            mirrorCookingRunState(state)
             syncActivity { await CookingActivityBridge.end() }
         } else {
             mirrorCookingRunState(state)
             syncActivity { await CookingActivityBridge.sync(to: state) }
         }
+    }
+
+    /// Ends the cooking run only when it is `recipeID`'s, or when there is none in memory (which still
+    /// clears an orphan file or activity). Cooking mode's Close, Not now and Log this meal call this:
+    /// a recipe opened in cooking mode while ANOTHER recipe's cook is live must leave that cook, its
+    /// Live Activity and its place in the steps alone (state-map `cooking-run#1`).
+    ///
+    /// - Returns: Whether the run was ended (false: it belongs to another recipe and was kept).
+    @discardableResult
+    func endCookingRun(ifFor recipeID: UUID) -> Bool {
+        if let run = cookingRunState, run.recipeID != recipeID { return false }
+        endCookingRun()
+        return true
+    }
+
+    /// The finished cook whose "Log this meal" offer is still open, for the Food tab's card: a cook
+    /// finished from the Lock Screen or Siri while Fernlet was closed never reached the in-app finish
+    /// screen (state-map `cooking-run#0`, owner 2026-12-01). Nil when there is no finished run, when
+    /// its recipe is gone (nothing to log), or once the run is abandoned
+    /// (``CookingRunState/isAbandoned(at:)``: ``CookingRunState/abandonedAfter`` since the finish; the
+    /// reconcile then retires it).
+    var finishedCookingRunAwaitingLog: CookingRunState? {
+        guard let run = cookingRunState, run.isFinished, recipeForActiveCookingRun() != nil,
+              !run.isAbandoned(at: Date()) else { return nil }
+        return run
     }
 
     /// End the active cooking run (the walker's Close, a completed-and-logged session, or the resume
@@ -5916,33 +6018,36 @@ final class FernletStore {
 
     /// Reconcile the in-memory cooking run with the app-group file — call on foreground and at launch so
     /// a step advance made entirely from the Live Activity / Siri is picked up, and so a resume card can
-    /// appear after a cold launch. A finished run is retired (cleared + activity ended — cooking never
-    /// auto-logs); a recently-touched active run is adopted so the walker/card resume it; a run the
-    /// process merely outlived (untouched for hours) is retired. No file at all → retire any orphan
-    /// activity. Mirrors `reconcileGuidedRunFromAppGroup`.
+    /// appear after a cold launch. A run the process merely outlived (untouched for hours, finished or
+    /// not) is retired; a finished run is adopted with its file KEPT, so the walker's finish screen or
+    /// the Food tab's "You finished cooking" card can offer the log (cooking never auto-logs); a
+    /// recently-touched active run is adopted so the walker/card resume it. No file at all → retire any
+    /// orphan activity. Mirrors `reconcileGuidedRunFromAppGroup`.
     func reconcileCookingRunFromAppGroup() {
         guard let fileState = cookingRunStateStore.read() else {
             syncActivity { await CookingActivityBridge.end() }
             return
         }
-        if fileState.isFinished {
-            // Clear the file BEFORE anything else so a crash can't re-surface a done run (mirrors the
-            // guided finish path; a lost log beats a duplicate — though cooking's log is never automatic).
+        // Abandonment first, for finished runs too: `isAbandoned` counts from the last write or, when
+        // later, a step timer's end (a run waiting on an overnight chill is not abandoned, bcde2506); a
+        // finished run has no timer, so its "Log this meal" offer lasts `abandonedAfter` from the finish.
+        if fileState.isAbandoned(at: Date()) {
+            cookingRunState = nil
             clearCookingRunStateFile()
+            syncActivity { await CookingActivityBridge.end() }
+            return
+        }
+        if fileState.isFinished {
             // ADOPT the finished state (don't nil it) — exactly as the guided path keeps a completed run
             // so the sheet can show its done screen. A Finish tapped from the Live Activity / Siri while
             // the walker is foregrounded must land the cook on the finish/log screen (via
             // `syncStageWithRun`), not `dismiss()` it: nil-ing here strands the meal-type/log step and,
             // with it, the run's authoritative `startedDayKey` (a wrong day after a midnight rollover).
-            // The finished run is retired when the finish screen closes/logs (`endCookingRun`); the
-            // Food-root resume card is gated on `!isFinished`, so this never resurrects a resume card.
+            // The FILE is kept too (state-map `cooking-run#0`): the intent that finished the cook may
+            // have launched this process in the background, which the system can end before the cook
+            // ever opens Fernlet, and clearing here lost the offer. It is retired when the cook logs
+            // or says Not now (`endCookingRun`), when a new cook starts, or after `abandonedAfter`.
             cookingRunState = fileState
-            syncActivity { await CookingActivityBridge.end() }
-            return
-        }
-        if fileState.isAbandoned(at: Date()) {
-            cookingRunState = nil
-            clearCookingRunStateFile()
             syncActivity { await CookingActivityBridge.end() }
             return
         }
@@ -7612,7 +7717,13 @@ final class FernletStore {
         // The widget's app-group files, LAST — after the cancel, so the debounced save's
         // `publishWidgetSnapshot` can't write the file back moments later. Until this runs the user's
         // score, water and macros keep rendering on the Home and Lock Screen.
-        if let widgetSnapshotMirror, !widgetSnapshotMirror.clear() {
+        // Cleared whether or not THIS launch wired the bridge, like the Messages catalog below (state map
+        // `widget-companion#0`): the file is whatever a previous launch published, and a duress wipe fired
+        // at the lock screen can run before `activateWidgetBridge()` has. A transient mirror over the same
+        // path, never installed: installing one here would hand a cold background wake reloads its diff
+        // never saw (`publishedWidgetSnapshot()`).
+        let widgetSnapshotMirror = self.widgetSnapshotMirror ?? WidgetSnapshotMirror(directory: appGroupDirectory)
+        if !widgetSnapshotMirror.clear() {
             outcome.incompleteStores.append("widget data")
         }
         // The Messages catalog carries recipe and planned-workout metadata in the same App Group.
@@ -8023,8 +8134,8 @@ final class FernletStore {
         // The recipe book's pending "Your recipe parts are now their own recipes" note: the recipes it
         // speaks of are gone with the wipe.
         webImageAttemptDefaults.removeObject(forKey: Self.recipePartsMigratedNoteKey)
-        // The step-tags latch: post-wipe the one-time step reading simply runs once more over an
-        // empty recipe book.
+        // The step-tags read latch (2026-11-30): the recipes it read are gone with the wipe; a later
+        // read finds an empty book, and recipes saved afterwards get their tags on their own route.
         webImageAttemptDefaults.removeObject(forKey: Self.recipeStepTagsReadKey)
     }
 
@@ -8098,6 +8209,9 @@ final class FernletStore {
                 MainActor.assumeIsolated { self?.reconcileGuidedRunFromAppGroup() }
             }
         }
+        // From here this store's cue director re-arms the background cue for every Lock Screen move,
+        // so the launch-time armer (state-map risk `guided-workout-run#0`) stands down.
+        GuidedRunIntentCueArmer.shared.storeTookOver()
         processPendingWidgetActions()
     }
 
@@ -8215,6 +8329,8 @@ final class FernletStore {
     /// - Returns: The snapshot.
     func currentWidgetSnapshot() -> WidgetSnapshot {
         let macros = macroTotals
+        // One clock for the hearts, so the ends and the bands per heart count always agree.
+        let heartsAt = Date()
         // The live pair: gold hearts lift what the widget shows, as they lift the World Home
         // (`FernletStore+GoldHearts.swift`); the saved day score never sees the boost.
         return WidgetSnapshot(
@@ -8229,12 +8345,15 @@ final class FernletStore {
             ),
             dateKey: todayKey,
             computedAt: Date(),
-            companionEmotionTimeline: widgetEmotionTimeline(),
+            companionEmotionTimeline: widgetEmotionTimeline(
+                band: liveCompanionState(goldHearts: widgetGoldHeartEnds(at: heartsAt).count),
+                bandChanges: goldHeartBandChanges(at: heartsAt)),
             companionName: widgetCompanionName,
             companionLook: widgetCompanionLook,
-            goldHeartEnds: widgetGoldHeartEnds(),
+            goldHeartEnds: widgetGoldHeartEnds(at: heartsAt),
             stamps: widgetStamps(),
-            macroTargets: widgetMacroTargets()
+            macroTargets: widgetMacroTargets(),
+            bandsByGoldHearts: widgetBandsByGoldHearts(at: heartsAt)
         )
     }
 

@@ -55,7 +55,8 @@ extension FernletStore {
                 if meshNetworkManager.hasCommittedPeer { break }
                 tapToConnect.commitPendingSlot(in: meshNetworkManager)
             }
-            self?.tapToConnect.endHandOff()
+            guard let self else { return }
+            tapToConnect.endHandOff(linked: meshNetworkManager.hasCommittedPeer)
         }
     }
 }

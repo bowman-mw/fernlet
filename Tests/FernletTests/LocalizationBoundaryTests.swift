@@ -6824,6 +6824,14 @@ struct LocalizationBoundaryTests {
             path: "App/Fernlet/FernletStore.swift", line: "let address = self?.effectiveUserProfile.sex.termOfAddress ?? .masculine",
             reason: "The store owns the cue director, so it outlives every schedule; the fallback cannot run, and reads as an unanswered profile."),
         MasculineDefault(
+            path: "App/Fernlet/GuidedRunIntentCueArmer.swift",
+            line: "address == .feminine ? GuidedWorkoutRunState.AddressToken.feminine : GuidedWorkoutRunState.AddressToken.masculine",
+            reason: "Saving the profile's own term into the run file at Start: anything but feminine is the male answer or an unanswered profile."),
+        MasculineDefault(
+            path: "App/Fernlet/GuidedRunIntentCueArmer.swift",
+            line: "token == GuidedWorkoutRunState.AddressToken.feminine ? .feminine : .masculine",
+            reason: "Reading the term the run saved at Start back for a cold-launched rest-over alert, before any profile is loaded; a run saved before the token existed reads as an unanswered profile."),
+        MasculineDefault(
             path: "FernletKit/Sources/AIContext/AIPromptLanguage.swift",
             line: "if address == .masculine { return \"When a word describes the person, use its masculine form.\" }",
             reason: "A comparison, not a default: the prompt line spells out the term the caller passed, which every prose call site reads from effectiveUserProfile.sex."),

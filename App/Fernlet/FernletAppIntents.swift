@@ -196,12 +196,17 @@ struct ControlCookingIntent: AppIntent {
     @Parameter(title: "Action", default: .nextStep)
     var action: CookingShortcutAction
 
-    func perform() async throws -> some IntentResult {
+    /// Says what happened, through the runner's own lines (state-map `cooking-run#3`): a bare
+    /// `.result()` made "no cook", "already done" and a failed write all sound like success.
+    func perform() async throws -> some IntentResult & ProvidesDialog {
         switch action {
-        case .nextStep: await CookingIntentRunner.advance()
-        case .repeatStep: await CookingIntentRunner.repeatStep()
+        case .nextStep:
+            let outcome = await CookingIntentRunner.advance()
+            return .result(dialog: CookingIntentRunner.advanceDialog(for: outcome))
+        case .repeatStep:
+            let outcome = await CookingIntentRunner.repeatStep()
+            return .result(dialog: CookingIntentRunner.repeatDialog(for: outcome))
         }
-        return .result()
     }
 }
 

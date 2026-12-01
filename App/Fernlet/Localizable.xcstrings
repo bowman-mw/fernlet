@@ -546,6 +546,23 @@
         }
       }
     },
+    "%@ is already done. Open Fernlet to log it." : {
+      "comment" : "Siri's reply to a cooking command after the cook finished. The name is the recipe's.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya has terminado %@. Abre Fernlet para registrarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya terminaste %@. Abre Fernlet para registrarlo."
+          }
+        }
+      }
+    },
     "%@ is already saved, so it isn't offered again." : {
       "localizations" : {
         "es" : {
@@ -15637,7 +15654,24 @@
         }
       }
     },
+    "Blocking %@ hides their content from you and yours from them. With just the two of you, the hangout ends; otherwise they stay until someone else agrees." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Si solo estáis los dos, la quedada termina; si no, seguirá hasta que otra persona esté de acuerdo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Si solo están ustedes dos, el convivio termina; si no, seguirá hasta que otra persona esté de acuerdo."
+          }
+        }
+      }
+    },
     "Blocking %@ will hide their content from you and yours from them, and drop them from this hangout." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21226,6 +21260,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo activar tu copia de seguridad cifrada de fotos, así que sigue desactivada y tus fotos no están en iCloud. Toca Reintentar para intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "Couldn't update your cooking just now. Please try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo actualizar lo que estás cocinando justo ahora. Inténtalo de nuevo en un momento."
           }
         }
       }
@@ -49660,6 +49710,38 @@
         }
       }
     },
+    "Nothing's cooking right now, so there's no step to move to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay ningún paso al que pasar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay ningún paso siguiente."
+          }
+        }
+      }
+    },
+    "Nothing's cooking right now, so there's no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En este momento no estás cocinando nada, así que no hay temporizador que reiniciar."
+          }
+        }
+      }
+    },
     "Notice body tension" : {
       "localizations" : {
         "es" : {
@@ -69056,6 +69138,29 @@
         }
       }
     },
+    "Step %lld of %lld: %@" : {
+      "comment" : "Siri's reply to 'next step' while cooking: the new step's number, the step count, then the step's own words, read aloud.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %1$lld de %2$lld: %3$@"
+          }
+        }
+      }
+    },
     "Step %lld. %@" : {
       "localizations" : {
         "en" : {
@@ -71345,6 +71450,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa fue la última serie: tu entrenamiento terminó."
+          }
+        }
+      }
+    },
+    "That was the last step. Open Fernlet to log %@." : {
+      "comment" : "Siri's reply when 'next step' finished the cook. The name is the recipe's; cooking never logs on its own.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ese era el último paso. Abre Fernlet para registrar %@."
           }
         }
       }
@@ -75048,6 +75170,22 @@
         }
       }
     },
+    "This step has no timer to restart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este paso no tiene temporizador que reiniciar."
+          }
+        }
+      }
+    },
     "This tunes suggestions without locking you into rules." : {
       "localizations" : {
         "es" : {
@@ -75475,6 +75613,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temporizador"
+          }
+        }
+      }
+    },
+    "Timer restarted: %@." : {
+      "comment" : "Siri's reply to 'repeat step' while cooking: the step's timer started again. The value is its length in words, e.g. '5 minutes'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temporizador reiniciado: %@."
           }
         }
       }
@@ -79215,6 +79370,22 @@
         }
       }
     },
+    "Want to log it as a meal?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quieres registrarlo como comida?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quieres registrarlo como comida?"
+          }
+        }
+      }
+    },
     "Wardrobe" : {
       "comment" : "Wardrobe page title: the companion's closet of designed items",
       "localizations" : {
@@ -82776,6 +82947,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No necesitas verificar tu identidad para borrar lo que Fernlet tiene guardado. También funciona con las entradas que Fernlet guarda cifradas."
+          }
+        }
+      }
+    },
+    "You finished cooking %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Has terminado de cocinar %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminaste de cocinar %@"
           }
         }
       }
@@ -86686,6 +86873,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código de verificación, como código QR para que lo escanee la persona con la que te conectas"
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no rest to change." : {
+      "comment" : "Siri / Shortcuts: spoken when '+15 s' or '−15 s' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que cambiar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no rest to skip." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Skip rest' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no rest to skip."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay descanso que omitir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay descanso que omitir."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's no set to finish." : {
+      "comment" : "Siri / Shortcuts: spoken when 'Done set' ran after the workout had already finished (a finish from the Lock Screen that Fernlet has not opened since).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout is already finished, so there's no set to finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay serie que terminar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
           }
         }
       }
@@ -100129,6 +100385,30 @@
         }
       }
     },
+    "friends.nearby.lookAgain" : {
+      "comment" : "Friends nearby button after the search stopped: looks for nearby friends for another five minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Look again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar de nuevo"
+          }
+        }
+      }
+    },
     "friends.nearby.moveCloser" : {
       "comment" : "A nearby-friend row's status while the phones are too far apart to connect. %lld is the distance in centimetres.",
       "extractionState" : "extracted_with_value",
@@ -100155,6 +100435,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acércate más: estás a %lld cm"
+          }
+        }
+      }
+    },
+    "friends.nearby.photosFirst" : {
+      "comment" : "Friends nearby, while photos from the last in-person hangout still wait to be kept or deleted; no new hangout starts until then. A Choose photos button follows",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose what to keep from your last hangout first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Primero elige qué guardar de tu última quedada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Primero elige qué guardar de tu último convivio."
+          }
+        }
+      }
+    },
+    "friends.nearby.stoppedLooking" : {
+      "comment" : "Friends nearby, after five minutes of looking for nearby friends found nobody and the search stopped. A Look again button follows",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stopped looking. Nobody turned up nearby."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda detenida: no ha aparecido nadie cerca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda detenida: no apareció nadie cerca."
           }
         }
       }
@@ -101051,6 +101379,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ sigue en curso. Si empiezas este, se descartarán las series que ya hiciste ahí."
+          }
+        }
+      }
+    },
+    "hangout.blockNotice.leave" : {
+      "comment" : "Destructive alert button: leave the in-person hangout now, after blocking someone in it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leave hangout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salir de la quedada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salir del convivio"
+          }
+        }
+      }
+    },
+    "hangout.blockNotice.message" : {
+      "comment" : "Alert message after blocking someone in an in-person hangout of three or more: the blocked person stays in the hangout until another member agrees to remove them; the person can leave the hangout now.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "They stay until someone else in the hangout agrees. You can leave now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguirá en la quedada hasta que otra persona esté de acuerdo. Puedes salir ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguirá en el convivio hasta que otra persona esté de acuerdo. Puedes salir ahora."
+          }
+        }
+      }
+    },
+    "hangout.blockNotice.stay" : {
+      "comment" : "Cancel alert button: stay in the in-person hangout after blocking someone in it (they stay until another member agrees).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme"
+          }
+        }
+      }
+    },
+    "hangout.blockNotice.title" : {
+      "comment" : "Alert title after blocking or reporting someone who is in the person's current in-person hangout of three or more people. The name is the blocked person's first name, or 'Someone nearby'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is blocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Has bloqueado a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloqueaste a %@"
           }
         }
       }
@@ -115343,7 +115767,7 @@
       }
     },
     "passport.photo.a11y" : {
-      "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state, e.g. 'Sprout, thriving.'",
+      "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state (or 'Asleep' while it sleeps), e.g. 'Sprout, thriving.'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -132963,6 +133387,30 @@
         }
       }
     },
+    "tapToConnect.sprout.couldNotConnect" : {
+      "comment" : "World Home, the companion's speech once when both people said yes (or a road-trip catch-up was asked for) but the two phones did not link within a minute. Gentle; no blame",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn't connect. Try tapping again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido conectar. Vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo conectar. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
     "tapToConnect.sprout.declined" : {
       "comment" : "World Home, the companion's speech once after the person met by tapping phones said Not now. Gentle; no blame",
       "extractionState" : "extracted_with_value",
@@ -147648,7 +148096,7 @@
       }
     },
     "worldToday.companion.line" : {
-      "comment" : "World Today panel, companion card: the companion's state, then how else to customize it (holding it on the map)",
+      "comment" : "World Today panel, companion card: the companion's state (or 'Asleep' while it sleeps), then how else to customize it (holding it on the map)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

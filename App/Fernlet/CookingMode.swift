@@ -40,6 +40,26 @@ enum CookingModeAvailability {
     }
 }
 
+/// Which cooking run a cooking-mode cover may read and drive (state-map `cooking-run#1`).
+///
+/// The store holds ONE shared run, but cooking mode can open on any recipe while another recipe's
+/// cook is live. Reading that run without checking its recipe made a no-steps recipe's walker show
+/// the other recipe's step, move its run and Lock Screen card on Next, and log under its start day.
+/// UIKit-free so a test can check the rule directly.
+enum CookingRunOwnership {
+    /// `run` when it is `recipeID`'s, else nil.
+    static func run(_ run: CookingRunState?, for recipeID: UUID) -> CookingRunState? {
+        guard let run, run.recipeID == recipeID else { return nil }
+        return run
+    }
+
+    /// Whether a cooking-mode cover reopened from the Food tab (`resuming`) opens on the finish screen:
+    /// the recipe's own run already finished (the "You finished cooking" card, `cooking-run#0`).
+    static func opensOnFinish(resuming: Bool, run: CookingRunState?, for recipeID: UUID) -> Bool {
+        resuming && Self.run(run, for: recipeID)?.isFinished == true
+    }
+}
+
 /// One structured ingredient line as the recipe page and mise en place draw it: "118 g · Bananas,
 /// raw". The amount and the food's name are data (the unit stays its token, as the recipe page shows
 /// it); only the stand-in for a food the catalog can no longer resolve is copy, and it used to be an
@@ -343,8 +363,15 @@ struct CookingModeView: View {
         // Carry the recipe detail's "Cook for N" into mise en place so the cook doesn't re-enter it; clamp
         // to the scaler's range, and fall back to the recipe's base yield when none was passed (or resume).
         _cookYield = State(initialValue: RecipeScaling.clampedYield(initialYield ?? max(recipe.servings, 1)))
-        _stage = State(initialValue: resuming ? .cooking : .mise)
+        let opensOnFinish = CookingRunOwnership.opensOnFinish(resuming: resuming, run: store.cookingRunState, for: recipe.id)
+        _stage = State(initialValue: opensOnFinish ? .finished : (resuming ? .cooking : .mise))
         _recipeStepsForTags = State(initialValue: store.cookingSteps(for: recipe).map(\.step))
+    }
+
+    /// The shared run when it is THIS recipe's, else nil: another recipe's live cook is never read,
+    /// moved or ended from here (state-map `cooking-run#1`).
+    private var run: CookingRunState? {
+        CookingRunOwnership.run(store.cookingRunState, for: recipe.id)
     }
 
     /// The steps the walker renders. While a run is active (including a resume), the AUTHORITATIVE walk is
@@ -354,9 +381,10 @@ struct CookingModeView: View {
     /// worst case a since-shortened recipe shows "Step 1 of 0" while the run still walks its snapshot.
     /// Before a run exists (the mise screen) there is nothing frozen yet, so fall back to the recipe.
     private var steps: [RecipeStep] {
-        if let runSteps = store.cookingRunState?.steps {
+        if let runSteps = run?.steps {
             // The run's frozen words and timers, with each step's tags looked up from the recipe by
-            // position (`CookingStepTags`): the persisted run carries text and timer only.
+            // position (`CookingStepTags`): the persisted run carries text and timer only. `run` is this
+            // recipe's run only, so the tags always come from the recipe the run walks.
             return CookingStepTags.steps(runSteps, recipeSteps: recipeStepsForTags)
         }
         // Making order (a multipart recipe's first part, then the next), exactly what a run will walk.
@@ -374,13 +402,13 @@ struct CookingModeView: View {
     /// The current cursor, driven by the shared run so a Live Activity / Siri advance moves the walker.
     /// Falls back to 0 before the run exists (mise) and clamps into range defensively.
     private var stepIndex: Int {
-        guard let index = store.cookingRunState?.stepIndex else { return 0 }
+        guard let index = run?.stepIndex else { return 0 }
         return min(max(index, 0), max(steps.count - 1, 0))
     }
 
     /// The FIXED per-step timer window from the shared run (nil when no timer is running).
-    private var timerStartedAt: Date? { store.cookingRunState?.timerStartedAt }
-    private var timerEndsAt: Date? { store.cookingRunState?.timerEndsAt }
+    private var timerStartedAt: Date? { run?.timerStartedAt }
+    private var timerEndsAt: Date? { run?.timerEndsAt }
 
     /// Ingredients as shown on the mise screen — scaled to the cook-for yield for structured recipes,
     /// or the stored quantities otherwise. Empty for web imports (they render free-text lines instead).
@@ -410,11 +438,14 @@ struct CookingModeView: View {
         }
         .onAppear {
             if startDayKey == nil { startDayKey = store.todayKey }
+            // This screen signals a step timer's end itself, so the background cue stays out of its
+            // way while it is open (`FernletNotificationDelegate.foregroundPresentation`).
+            FernletNotificationDelegate.shared.isCookingScreenOpen = true
             // A resume can land after the Live Activity finished the cook while the app was gone; pick
             // that up and re-arm the local haptic to the run's live timer window.
             store.reconcileCookingRunFromAppGroup()
             syncStageWithRun()
-            armHaptic(for: store.cookingRunState)
+            armHaptic(for: run)
         }
         // The Live Activity "Next" / Siri "next step" advances the shared run in the background; on
         // foreground, reconcile then re-derive stage + haptic so the walker re-renders in step.
@@ -422,22 +453,24 @@ struct CookingModeView: View {
             guard newPhase == .active else { return }
             store.reconcileCookingRunFromAppGroup()
             syncStageWithRun()
-            armHaptic(for: store.cookingRunState)
+            armHaptic(for: run)
         }
         // Discrete run transitions (in-app OR Live Activity, while foregrounded): keep stage + haptic
         // in step. The run changes only on step/timer transitions — never per second — so this is cheap.
-        .onChange(of: store.cookingRunState) { _, newRun in
+        .onChange(of: run) { _, newRun in
             syncStageWithRun()
             armHaptic(for: newRun)
         }
-        .onDisappear { timerTask?.cancel() }
+        .onDisappear {
+            timerTask?.cancel()
+            FernletNotificationDelegate.shared.isCookingScreenOpen = false
+        }
     }
 
     /// Reflect the shared run's terminal + liveness into the local stage: a run finished from the Live
     /// Activity flips the walker to its finish screen; a run retired out from under an active walk (aged
     /// out, or replaced by another recipe's cook) closes this cover so we never render an empty step.
     private func syncStageWithRun() {
-        let run = store.cookingRunState
         if run?.isFinished == true {
             if stage == .cooking { withAnimation(.easeInOut(duration: 0.3)) { stage = .finished } }
         } else if run == nil, stage == .cooking {
@@ -587,7 +620,7 @@ struct CookingModeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let step = currentStep {
-                    if let part = store.cookingRunState?.currentPart {
+                    if let part = run?.currentPart {
                         // Which part of a multipart recipe this step belongs to ("make the dressing
                         // first"). Read as part of the step's own label below, so hidden here.
                         Text("Part \(part.position) of \(part.count) · \(part.name)")
@@ -618,7 +651,7 @@ struct CookingModeView: View {
                             .accessibilityIdentifier("cookingMode.stepTags")
                     }
 
-                    if store.cookingRunState?.canSkipPart == true {
+                    if run?.canSkipPart == true {
                         // A sub-recipe made earlier (yesterday's sauce) is not cooked twice.
                         Button("Already made? Skip") { store.cookingSkipPart() }
                             .buttonStyle(ActionPillButtonStyle(.secondary))
@@ -662,7 +695,7 @@ struct CookingModeView: View {
     /// step's tags follow its words ("…. Bake, 50 to 60 minutes, 350 degrees Fahrenheit").
     private func stepAccessibilityLabel(_ step: RecipeStep) -> Text {
         let words = RecipeStepTagText.spokenStep(step)
-        guard let part = store.cookingRunState?.currentPart else {
+        guard let part = run?.currentPart else {
             return Text("Step \(stepIndex + 1) of \(steps.count). \(words)")
         }
         return Text("\(part.name), part \(part.position) of \(part.count). Step \(stepIndex + 1) of \(steps.count). \(words)")
@@ -858,15 +891,16 @@ struct CookingModeView: View {
     // MARK: Navigation
 
     private func beginCooking() {
-        if hasSteps {
-            // Start the shared run FIRST (mirrors to the app group + requests the Live Activity), then
-            // flip the walker in. The run's cursor drives `stepIndex` from here on.
-            store.startCookingRun(recipe, startDayKey: startDayKey ?? store.todayKey)
+        // Start the shared run FIRST (mirrors to the app group + requests the Live Activity), then
+        // flip the walker in, but only when a run really started: entering the walker without one
+        // showed whatever run the store held, another recipe's included (state-map `cooking-run#1`).
+        if hasSteps, store.startCookingRun(recipe, startDayKey: startDayKey ?? store.todayKey) != nil {
             withAnimation(.easeInOut(duration: 0.3)) { stage = .cooking }
         } else {
             // Mise-only recipe (ingredients but no steps): a single done screen, per §6.4. No run, no
-            // Live Activity — there is nothing to walk. "I'm ready" is this cook's whole walk, so the
-            // "All done." screen gets the same one `done` as a walked cook's Finish.
+            // Live Activity — there is nothing to walk — and another recipe's live cook is left as it
+            // is. "I'm ready" is this cook's whole walk, so the "All done." screen gets the same one
+            // `done` as a walked cook's Finish.
             withAnimation(.easeInOut(duration: 0.3)) { stage = .finished }
             FernletFeedback.system.play(.done)
         }
@@ -875,13 +909,13 @@ struct CookingModeView: View {
     private func goNext() {
         // Advance the shared run (clears its timer, advances the cursor, or finishes on the last step).
         // A finish flips `stage` via `syncStageWithRun` on the resulting run change.
-        let before = store.cookingRunState
+        let before = run
         withAnimation(.easeInOut(duration: 0.3)) { store.cookingAdvanceStep() }
         playWalkerCue(from: before)
     }
 
     private func goBack() {
-        let before = store.cookingRunState
+        let before = run
         if stepIndex > 0 {
             withAnimation(.easeInOut(duration: 0.3)) { store.cookingGoBack() }
         } else {
@@ -889,7 +923,7 @@ struct CookingModeView: View {
             // BEFORE ending the run, so the run→nil change doesn't trip `syncStageWithRun`'s
             // "retired mid-walk" dismiss.
             withAnimation(.easeInOut(duration: 0.3)) { stage = .mise }
-            store.endCookingRun()
+            store.endCookingRun(ifFor: recipe.id)
         }
         playWalkerCue(from: before)
     }
@@ -900,7 +934,7 @@ struct CookingModeView: View {
     /// reconciled later — neither is a tap under the cook's thumb, and a `done` at that reconcile
     /// would arrive minutes late.
     private func playWalkerCue(from before: CookingRunState?) {
-        guard let event = Self.walkerCue(before: before, after: store.cookingRunState) else { return }
+        guard let event = Self.walkerCue(before: before, after: run) else { return }
         FernletFeedback.system.play(event)
     }
 
@@ -919,14 +953,15 @@ struct CookingModeView: View {
     private func logMeal(_ mealType: MealType) {
         // A run's own `startedDayKey` is authoritative (survives a midnight rollover); the local
         // `startDayKey` is the fallback for the mise-only path that never started a run.
-        let day = store.cookingRunState?.startedDayKey ?? startDayKey ?? store.todayKey
+        let day = run?.startedDayKey ?? startDayKey ?? store.todayKey
         onLogToDay(mealType, day)
-        store.endCookingRun()
+        store.endCookingRun(ifFor: recipe.id)
         dismiss()
     }
 
-    /// Header Close / finish "Not now": end the shared run (clear the app-group file + the Live Activity)
-    /// so no orphan resume card or activity lingers, then dismiss.
+    /// Header Close / finish "Not now": end this recipe's run (clear the app-group file + the Live
+    /// Activity) so no orphan resume card or activity lingers, then dismiss. Another recipe's live
+    /// cook is left alone (`FernletStore.endCookingRun(ifFor:)`).
     ///
     /// Mid-walk it asks first — closing there throws away the cook's place in the steps, which is the
     /// same thing the Move tab's workout runner confirms before doing. Mise en place and the finish
@@ -946,7 +981,7 @@ struct CookingModeView: View {
     }
 
     private func endRunAndDismiss() {
-        store.endCookingRun()
+        store.endCookingRun(ifFor: recipe.id)
         dismiss()
     }
 

@@ -109,8 +109,21 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         showReceivedItem(from: message)
     }
 
+    /// Redraws the composer for its new size, and takes an opened card back to the composer when the
+    /// panel collapses.
+    ///
+    /// State map `messages-panel#0` (owner pick 2026-12-01): a received card stayed on screen after
+    /// the panel collapsed to compact, with no Recipes / Workouts picker and no way back until
+    /// Messages deactivated the extension. Collapsing now returns to the composer (its catalog read
+    /// through `renderComposer`'s own `loadCatalogIfNeeded`); tapping the bubble again opens the card
+    /// through `didSelect`. `.opening` is still left alone, so a transition Messages delivers before
+    /// the activation has decided cannot put the composer in front of a card.
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.didTransition(to: presentationStyle)
+        if presentationStyle == .compact, panelState == .received {
+            renderComposer()
+            return
+        }
         guard panelState == .composer else { return }
         renderComposer()
     }

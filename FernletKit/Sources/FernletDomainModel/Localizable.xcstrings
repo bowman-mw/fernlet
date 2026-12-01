@@ -74754,6 +74754,78 @@
         }
       }
     },
+    "friendVibe.okay" : {
+      "comment" : "Friend list: how a friend's companion was doing when you last met (one of three vibes). Okay",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Okay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bien"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bien"
+          }
+        }
+      }
+    },
+    "friendVibe.struggling" : {
+      "comment" : "Friend list: how a friend's companion was doing when you last met (one of three vibes). Gentle, never alarming: a tired, unwell or resting day all read this way",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Struggling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le cuesta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le cuesta"
+          }
+        }
+      }
+    },
+    "friendVibe.thriving" : {
+      "comment" : "Friend list: how a friend's companion was doing when you last met (one of three vibes). Thriving",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Thriving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radiante"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radiante"
+          }
+        }
+      }
+    },
     "goal.balanced.nutrition" : {
       "comment" : "Goal card: how the Wellness, Mental Health and Exploring goals set daily nutrition",
       "extractionState" : "extracted_with_value",

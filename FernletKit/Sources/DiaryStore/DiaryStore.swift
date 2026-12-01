@@ -323,6 +323,18 @@ public final class DiaryStore {
         if let stored = dailyScores.first(where: { $0.dateKey == dateKey }) {
             return stored
         }
+        return freshDailyHealthScore(for: dateKey, day: targetDay)
+    }
+
+    /// A `DailyHealthScore` for `dateKey` worked out from `targetDay` as it is now — score, companion
+    /// state, weights, period-phase label and health context — with no day summary. Not stored.
+    ///
+    /// - Parameters:
+    ///   - dateKey: The day's key.
+    ///   - targetDay: The day's content.
+    /// - Returns: The row.
+    func freshDailyHealthScore(for dateKey: String, day targetDay: FernletDay) -> DailyHealthScore {
+        assert(!dateKey.isEmpty, "date key required")
         let sick = isSick(on: targetDay.date)
         let breakdown = scoreBreakdown(for: targetDay)
         return DailyHealthScore(
@@ -397,11 +409,19 @@ public final class DiaryStore {
     /// Clears the cached day summary for `dateKey` — on the score row and in this device's
     /// day-summary store — so it regenerates after the day's content changes (called by every
     /// meal/workout append and removal).
+    ///
+    /// The stored row's score and companion state are worked out again from the day as it is now
+    /// (state map `companion-state-band#2`, owner's pick 2026-12-01): a row is minted once, by the launch
+    /// backfill, so without this an Edit day change to a past day's meals or workouts kept the old score
+    /// in Journal, the data export and the Coach export forever. Same computation as the mint
+    /// (``freshDailyHealthScore(for:day:)``); the row keeps its id.
     public func invalidateDaySummary(for dateKey: String) {
         assert(!dateKey.isEmpty, "date key required")
         recordDeviceDaySummary(nil, for: dateKey)
         guard let index = dailyScores.firstIndex(where: { $0.dateKey == dateKey }) else { return }
-        dailyScores[index].daySummaryText = nil
+        var rescored = freshDailyHealthScore(for: dateKey, day: loadDay(for: dateKey))
+        rescored.id = dailyScores[index].id
+        dailyScores[index] = rescored
         scheduleSnapshotSave()
     }
 

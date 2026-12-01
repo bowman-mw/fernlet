@@ -265,30 +265,78 @@ struct MeshContinuationTaskHostTests {
         #expect(card?.kind == .refused, "and item 7's card is the refusal's own")
     }
 
-    /// The per-session submission cap is a real bound (Power of 10, R2) — item 4's
-    /// `running + appForegrounded → requested` row re-arms on every foreground return, and a
-    /// Control-Centre peek is one of those (the fix round's F5, recorded as device row F12) — **and
-    /// reaching it is a refusal, not a silence** (the fix round's F4).
+    /// The per-session submission cap is a real bound (Power of 10, R2) — **and reaching it is a
+    /// refusal, not a silence** (the fix round's F4). Since state map `mesh-continuation-claim#0`
+    /// (2026-12-01) a return refunds its submission, so what reaches the cap is the first request
+    /// plus a re-arm after every EXPIRY: the asks the system did not simply see out.
     ///
     /// The loop delivers only while a request is actually in, because the system delivers a task
     /// only against a request that was submitted; past the cap there is none.
-    @Test func theSubmissionCapBoundsOneSessionAndRefusesOutLoud() {
+    @Test func theSubmissionCapBoundsOneSessionAndRefusesOutLoud() throws {
         let (host, scheduler, _) = hostWithARequestIn()
 
         // R2: bounded by the cap plus the overrun this asserts.
         for _ in 0..<(MeshContinuationTaskHost.maxSubmissionsPerSession + 2) {
             guard host.driver.state == .requested else { continue }
-            scheduler.deliver(FakeContinuationTaskHandle())
+            let handle = FakeContinuationTaskHandle()
+            host.appForegroundDidChange(false)
+            scheduler.deliver(handle)
+            let expire = try #require(handle.expirationHandler, "the host installed no expiration handler")
+            expire()
             host.appForegroundDidChange(true)
         }
 
         #expect(scheduler.submitted.count == MeshContinuationTaskHost.maxSubmissionsPerSession,
-                "a person switching in and out of Fernlet all afternoon cannot submit without bound")
+                "a session whose background time keeps expiring cannot ask without bound")
         #expect(host.submissions == MeshContinuationTaskHost.maxSubmissionsPerSession,
                 "and the per-session counter agrees with what was asked")
         #expect(host.driver.state == .refused,
                 "the asking stops OUT LOUD: the claim leaves `requested`, so item 7's card has something to say")
         #expect(store.meshContinuationLastAudit == .refused, "named by the refusal's own frozen token")
+    }
+
+    /// State map `mesh-continuation-claim#0` (2026-12-01): a person switching in and out of Fernlet
+    /// never spends the session's background claim. Each real return (dark, then lit) completes the
+    /// task it held and asks again, and that completed task refunds its own submission — so nine
+    /// round trips, one more than the cap, still end with a request in and nothing refused.
+    @Test func returnsNeverSpendTheSubmissionCap() {
+        let (host, scheduler, _) = hostWithARequestIn()
+        let rounds = MeshContinuationTaskHost.maxSubmissionsPerSession + 1
+        var handles: [FakeContinuationTaskHandle] = []
+
+        // R2: bounded by `rounds`.
+        for _ in 0..<rounds {
+            let handle = FakeContinuationTaskHandle()
+            handles.append(handle)
+            scheduler.deliver(handle)
+            host.appForegroundDidChange(false)
+            host.appForegroundDidChange(true)
+        }
+
+        let everyTaskSucceededOnce = handles.allSatisfy { $0.completions == [true] }
+        #expect(everyTaskSucceededOnce, "each return completed the task it held, once, as a success")
+        #expect(scheduler.submitted.count == rounds + 1, "every return asked again: the first request plus one per return")
+        #expect(host.submissions == 1, "and only the request now in is counted")
+        #expect(host.driver.state == .requested, "the claim is still in — never refused for coming back")
+    }
+
+    /// State map `mesh-continuation-claim#0` (2026-12-01): a lit push after a lit one is not the
+    /// person coming back. A Control-Centre peek returns to `.active` without ever going dark, and
+    /// the protected-data, duress and appear pushes repeat the same lit fact, so with a task in hand
+    /// none of them completes it or asks again.
+    @Test func aLitPushAfterALitOneCompletesNothingAndSubmitsNothing() {
+        let (host, scheduler, _) = hostWithARequestIn()
+        let handle = FakeContinuationTaskHandle()
+        scheduler.deliver(handle)
+        #expect(host.isHoldingTask && scheduler.submitted.count == 1, "a task delivered while the app is on screen")
+
+        host.appForegroundDidChange(true)
+        host.appForegroundDidChange(true)
+
+        #expect(handle.completions.isEmpty, "a lit push after a lit one completes nothing")
+        #expect(host.isHoldingTask, "the task is still in hand")
+        #expect(scheduler.submitted.count == 1, "and nothing was asked again")
+        #expect(host.driver.state == .running, "the claim stays running")
     }
 
     // MARK: Delivery, expiry and the one completion
@@ -305,6 +353,7 @@ struct MeshContinuationTaskHostTests {
         #expect(host.driver.state == .running, "and the claim says so")
         #expect(store.meshContinuationState == .running, "as does the run policy's input")
 
+        host.appForegroundDidChange(false)
         host.appForegroundDidChange(true)
         #expect(handle.completions == [true],
                 "the session was carried to the foreground, so the task succeeded")

@@ -72,8 +72,11 @@ struct SessionInfoSheet: View {
             }
             Button("Cancel", role: .cancel) { participantToBlock = nil }
         } message: { participant in
-            Text("Blocking \(shownName(participant)) will hide their content from you and yours from them, and drop them from this hangout.")
+            // State-map finding friend-record#1: Block asks the hangout to remove them, which ends a
+            // hangout of two at once and otherwise waits for someone else to agree — never an instant drop.
+            Text("Blocking \(shownName(participant)) hides their content from you and yours from them. With just the two of you, the hangout ends; otherwise they stay until someone else agrees.")
         }
+        .modifier(HangoutBlockNoticeAlert(store: store, isActive: participantToBlock == nil && !renamingMesh))
         .fernletSheet()
         .accessibilityIdentifier("sessionInfo.sheet")
     }

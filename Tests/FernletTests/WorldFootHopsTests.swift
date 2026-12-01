@@ -127,12 +127,14 @@ struct WorldFootHopsTests {
         #expect(!WorldFootHopper.isOnFoot(glides: false, riding: false, fix: walk), "Reduce Motion or a panel: no hops")
     }
 
-    /// The hop clock runs a thirtieth of a second apart until its end, then stops.
+    /// The hop clock runs a thirtieth of a second apart until its end, draws once AT its end (state map
+    /// `map-foot-hops#1`), then stops.
     @Test func theHopClockStops() {
         let start = Date(timeIntervalSinceReferenceDate: 0)
         let schedule = WorldHopSchedule(until: start.addingTimeInterval(1))
         let entries = Array(schedule.entries(from: start, mode: .normal).prefix(100))
-        #expect((30...31).contains(entries.count))
+        #expect((31...32).contains(entries.count))
+        #expect(entries.last == start.addingTimeInterval(1))
         let past = WorldHopSchedule(until: start.addingTimeInterval(-1))
         #expect(Array(past.entries(from: start, mode: .normal).prefix(10)).count == 1)
     }

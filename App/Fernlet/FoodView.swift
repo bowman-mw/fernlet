@@ -257,14 +257,25 @@ struct FoodView: View {
     /// A cooking session in progress takes precedence — it stays resumable even after an app kill
     /// (the run survives in the app group though this view's state doesn't), so this is driven by
     /// `cookingRunState` alone. Mirrors the Move-root Resume card.
+    ///
+    /// A cook finished from the Lock Screen or Siri while Fernlet was closed never reached the finish
+    /// screen, so the same slot then offers its log instead (state-map `cooking-run#0`, owner pick
+    /// 2026-12-01): "Log this meal" reopens the cover on "All done." and its meal menu; "Not now" ends
+    /// the run. It goes on either tap, when another cook starts, or 6 hours after the finish.
     @ViewBuilder private var cookingResumeSection: some View {
         if let run = store.cookingRunState, !run.isFinished {
             CookingResumeCard(
                 recipeName: run.recipeName,
-                stepNumber: run.stepNumber,
-                stepCount: run.stepCount,
+                progress: .inProgress(stepNumber: run.stepNumber, stepCount: run.stepCount),
                 onResume: { resumeCookingRun() },
                 onDiscard: { confirmDiscardCookingRun(named: run.recipeName) }
+            )
+        } else if let finished = store.finishedCookingRunAwaitingLog {
+            CookingResumeCard(
+                recipeName: finished.recipeName,
+                progress: .finished,
+                onResume: { resumeCookingRun() },
+                onDiscard: { store.endCookingRun() }
             )
         }
     }
@@ -652,11 +663,20 @@ private struct CookingResumeTarget: Identifiable {
 ///
 /// Appears whenever a cooking run survives in the app group (including after an app kill), offering
 /// Resume (re-open the walker at the saved step) and Discard (drop the run + any orphan Live
-/// Activity). The a11y ids live on the buttons, not a wrapping container, so they aren't overridden.
+/// Activity). For a cook finished away from the app (``Progress/finished``) the same card offers
+/// Log this meal and Not now. The a11y ids live on the buttons, not a wrapping container, so they
+/// aren't overridden.
 private struct CookingResumeCard: View {
+    /// Where the cook is.
+    enum Progress: Equatable {
+        /// Mid-walk, at this step of that many.
+        case inProgress(stepNumber: Int, stepCount: Int)
+        /// Finished from the Lock Screen or Siri; its log is still on offer.
+        case finished
+    }
+
     let recipeName: String
-    let stepNumber: Int
-    let stepCount: Int
+    let progress: Progress
     var onResume: () -> Void
     var onDiscard: () -> Void
 
@@ -692,11 +712,11 @@ private struct CookingResumeCard: View {
                 }
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Pick up where you left off")
+                    title
                         .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fernletWrappingText()
-                    Text("\(recipeName) · step \(stepNumber) of \(stepCount)")
+                    detail
                         .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                         .foregroundStyle(look?.dim ?? Color.slate)
                         .fernletWrappingText()
@@ -704,6 +724,22 @@ private struct CookingResumeCard: View {
                 Spacer(minLength: 0)
             }
             buttons
+        }
+    }
+
+    /// The card's heading: an invitation back to the walk, or the finished cook by name.
+    private var title: Text {
+        switch progress {
+        case .inProgress: Text("Pick up where you left off")
+        case .finished: Text("You finished cooking \(recipeName)")
+        }
+    }
+
+    /// The line under it: the recipe and step, or the log offer.
+    private var detail: Text {
+        switch progress {
+        case let .inProgress(stepNumber, stepCount): Text("\(recipeName) · step \(stepNumber) of \(stepCount)")
+        case .finished: Text("Want to log it as a meal?")
         }
     }
 
@@ -716,20 +752,28 @@ private struct CookingResumeCard: View {
     }
 
     /// Ends the cook: today's Discard, renamed by the design. It still confirms ("Stop cooking …?").
+    /// For a finished cook it is "Not now", which ends it straight away: only the offer is lost.
     private var doneButton: some View {
         Button(action: onDiscard) {
-            Text("Done cooking").frame(maxWidth: .infinity)
+            Group {
+                if progress == .finished { Text("Not now") } else { Text("Done cooking") }
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(ActionPillButtonStyle(.secondary))
-        .accessibilityIdentifier("cooking.discard")
+        .accessibilityIdentifier(progress == .finished ? "cooking.finished.notNow" : "cooking.discard")
     }
 
+    /// Resume, or "Log this meal" for a finished cook (opens its "All done." screen).
     private var resumeButton: some View {
         Button(action: onResume) {
-            Text("Resume").frame(maxWidth: .infinity)
+            Group {
+                if progress == .finished { Text("Log this meal") } else { Text("Resume") }
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(ActionPillButtonStyle(.primary))
-        .accessibilityIdentifier("cooking.resume")
+        .accessibilityIdentifier(progress == .finished ? "cooking.finished.log" : "cooking.resume")
     }
 }
 
@@ -4456,6 +4500,8 @@ private struct FoodProductPageImportView: View {
     @State private var isLoading = false
     @State private var showingProductReview = false
     @State private var didStartInitialLookup = false
+    /// One lookup at a time; leaving the screen cancels it (state-map `product-web-search#0`).
+    @State private var lookupRun = ProductLookupRun()
 
     init(store: FernletStore, initialLookup: String = "", onLogAsTyped: (() -> Void)? = nil, onSaved: @escaping (ImportedFoodProduct) -> Void) {
         self.store = store
@@ -4505,6 +4551,12 @@ private struct FoodProductPageImportView: View {
             guard !initialLookup.isEmpty, !didStartInitialLookup else { return }
             didStartInitialLookup = true
             loadPreview()
+        }
+        // Back to Log meal: the lookup's result has nowhere to land, so it stops (its audit entry
+        // keeps the provisional outcome it was recorded with).
+        .onDisappear {
+            lookupRun.cancel()
+            isLoading = false
         }
     }
 
@@ -4613,7 +4665,10 @@ private struct FoodProductPageImportView: View {
         .accessibilityIdentifier("productImport.find")
     }
 
+    /// Runs the lookup for `lookupText`: the Find button, the field's Return and the screen's own first
+    /// search all come here, and ``ProductLookupRun`` refuses a second while one is running.
     private func loadPreview() {
+        guard !lookupRun.isRunning else { return }
         guard store.allowsWebNutritionLookup else {
             notice = webNutritionLookupDisabledMessage
             return
@@ -4624,7 +4679,7 @@ private struct FoodProductPageImportView: View {
         }
         isLoading = true
         notice = nil
-        Task {
+        lookupRun.start {
             // `.webNutritionLookup.leavesDevice == true`: the meal description egresses to the search /
             // import provider the moment this lookup begins, so the audit entry is recorded at DISPATCH
             // (provisional `.fellBack`) — a kill/crash mid-lookup must still leave a "what left my device"
@@ -4638,7 +4693,8 @@ private struct FoodProductPageImportView: View {
                 } else {
                     preview = try await FoodProductWebSearch.preview(for: lookupText)
                 }
-                if let preview {
+                // A lookup cancelled by leaving the screen opens no review over a page that is gone.
+                if let preview, !Task.isCancelled {
                     var product = try await FoodProductWebImporter.importProduct(from: preview, gate: store.aiGate)
                     product.lookupQuery = lookupText
                     importedProduct = product

@@ -19,12 +19,13 @@ import ProximityKit
 /// Inputs over the tap row's facts, everything else at a neutral value.
 private func tapInput(
     phase: ScenePhase = .active, tab: FernletTab = .home, session: ProximitySessionPresence = .absent,
-    allow: Bool = true, lowPower: Bool = false, homeFront: Bool = true, pending: Bool = false, duress: Bool = false
+    allow: Bool = true, lowPower: Bool = false, homeFront: Bool = true, pending: Bool = false, duress: Bool = false,
+    photoBlock: Bool = false
 ) -> ProximityRunPolicy.Input {
     ProximityRunPolicy.Input(
         scenePhase: phase, selectedTab: tab, duressSessionActive: duress, protectedDataAvailable: true,
         belowMinimumAge: false, deleteAllInProgress: false, continuation: .notRequested, session: session,
-        allowNearbyPresence: false, allowNearbyRecipeShares: false, sessionPhotoReviewBlocksDiscovery: false,
+        allowNearbyPresence: false, allowNearbyRecipeShares: false, sessionPhotoReviewBlocksDiscovery: photoBlock,
         allowConnectByTapping: allow, lowPowerMode: lowPower, homeIsFrontmost: homeFront, tapHangoutPending: pending
     )
 }
@@ -78,6 +79,18 @@ struct TapToConnectRunPolicyTests {
         #expect(pending.discovery == .foregroundOnly && pending.tapRendezvous == .stop)
         #expect(committed.discovery == .hold)
         #expect(!background.discovery.isRunning && !food.discovery.isRunning && !none.discovery.isRunning)
+    }
+
+    /// State map `tap-to-connect#0` (owner 2026-12-01: "let the tap through"): photos from an ended hangout
+    /// still waiting after "Not now" no longer lower the hand-off's search, so a tap both people said yes to —
+    /// or a road trip's one-tap catch-up — starts its hangout. Everything else the block lowers stays lowered.
+    @Test func aHandOffSearchesThroughThePhotoReviewBlock() {
+        let handOff = ProximityRunPolicy.verdict(for: tapInput(pending: true, photoBlock: true))
+        let friendsTab = ProximityRunPolicy.verdict(for: tapInput(tab: .social, photoBlock: true))
+        let heldMesh = ProximityRunPolicy.verdict(for: tapInput(session: .meshHeld, pending: true, photoBlock: true))
+        #expect(handOff.discovery == .foregroundOnly, "a hand-off searches even while old photos wait")
+        #expect(friendsTab.discovery == .stop, "the block still keeps the Friends search from starting")
+        #expect(heldMesh.discovery == .stop, "a held ended mesh is never resumed through the block")
     }
 
     @Test func theSeamsStartAndStopTheRendezvousOnEveryEdgeAndReconcileAStrayListener() {
@@ -145,8 +158,22 @@ struct TapToConnectControllerTests {
         #expect(controller.isHangoutPending)
         clock = clock.addingTimeInterval(TapToConnectController.handOffSeconds + 1)
         #expect(!controller.isHangoutPending)
-        controller.endHandOff()
+        controller.endHandOff(linked: false)
         #expect(controller.pendingHangout == nil)
+    }
+
+    /// State map `tap-to-connect#0`: a hand-off that runs out of time is counted once, so Home says
+    /// "Couldn't connect." — and one that linked, or an end with no hand-off, counts nothing.
+    @Test func aHandOffThatRunsOutIsToldOnceAndALinkedOneIsNot() {
+        let store = makeStore("tap-failed")
+        let controller = store.tapToConnect
+        controller.recordMatch(signingPublicKey: Data(repeating: 5, count: 32), fingerprint: "00112233445566aa")
+        controller.endHandOff(linked: true)
+        #expect(controller.presentation.handOffFailedCount == 0, "a linked hand-off is no failure")
+        controller.recordMatch(signingPublicKey: Data(repeating: 6, count: 32), fingerprint: "00112233445566bb")
+        controller.endHandOff(linked: false)
+        controller.endHandOff(linked: false)
+        #expect(controller.presentation.handOffFailedCount == 1, "one expiry, told once")
     }
 
     @Test func theTapProfileIsItsOwnModeOnThePairRow() {

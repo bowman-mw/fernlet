@@ -92,6 +92,10 @@ struct FernletApp: App {
         // App Intents resolve this dependency before any scene exists. Registering it at process
         // startup gives background file exchange the same main-process store access as the UI.
         ExchangeIntentService.registerAppDependency()
+        // A Lock Screen "Done set" can cold-launch Fernlet in the background with no scene, so no
+        // store: this arms the rest-over alert from the run file until the store takes over
+        // (state-map risk `guided-workout-run#0`).
+        GuidedRunIntentCueArmer.shared.register()
         #if DEBUG
         // The phase-one Network.framework spike is the only continued-processing registration
         // until physical-device validation approves a production mesh coordinator.

@@ -178,12 +178,14 @@ enum ProximityRunPolicyProduct {
     }
 
     /// The discovery rule as an `if` chain. The session-photo review's block turns the one running
-    /// row — foreground on the Friends tab — into what every other tab gets.
+    /// row — foreground on the Friends tab — into a committed peer's hold or a stop; off the Friends
+    /// tab a foreground mesh, held or linked, keeps its radios as they are (state map `discovery-radio#1`).
     static func expectedDiscovery(_ r: ProximityRunPolicy.Input) -> ProximityRunState {
         if hardStop(r) { return .stop }
         let keep: ProximityRunState = r.session == .peerCommitted ? .hold : .stop
         if foreground(r) {
-            return r.selectedTab == .social && !r.sessionPhotoReviewBlocksDiscovery ? .foregroundOnly : keep
+            if r.selectedTab == .social { return r.sessionPhotoReviewBlocksDiscovery ? keep : .foregroundOnly }
+            return r.session == .absent ? .stop : .hold
         }
         if r.continuation == .running { return .stop }
         return keep
@@ -306,8 +308,8 @@ enum ProximityRunPolicyProduct {
         #expect(fresh.recipeShare == .stop, "recipe does not")
 
         let blipOffTab = Product.verdict(Product.row(tab: .home, session: .meshHeld))
-        #expect(blipOffTab.discovery == .stop,
-                "a mesh that outlived its links stands its radios down off-tab — nothing is dropped")
+        #expect(blipOffTab.discovery == .hold,
+                "a mesh that outlived its links keeps its search off-tab, so the phones can re-link (discovery-radio#1)")
         #expect(blipOffTab.mesh == .foregroundOnly, "and the held mesh is never torn down by a tab")
 
         let committedOffTab = Product.verdict(Product.row(tab: .home, session: .peerCommitted))
@@ -568,6 +570,9 @@ enum ProximityRunPolicyProduct {
         var wrong = 0
         // R2: bounded by the product.
         for r in rows {
+            // Unreachable pairs: the owed fact needs a live session and the review's block a session that
+            // is not live (`SessionPhotoReviewCoordinator.blocksDiscovery`), so no edge feeds both.
+            if r.sessionPhotoReviewBlocksDiscovery { continue }
             let before = Product.verdict(r)
             let after = Product.verdict(Self.owedItsSearch(r))
             let named = Product.foreground(r) && !Product.hardStop(r) && r.selectedTab != .social
@@ -582,7 +587,7 @@ enum ProximityRunPolicyProduct {
         #expect(wrong == 0, "the fact moves discovery on the named rows and nothing anywhere else")
         #expect(raised == 2 * 4 * 4 * 2 * 8, "2 foreground phases × 4 tabs × 4 task states × 2 held sessions × protected data × the 4 opt-in pairs")
         let home = Product.row(tab: .home, continuation: .expired, session: .meshHeld)
-        #expect(Product.verdict(home).discovery == .stop, "the row the phones were stranded on: Home, task expired, links gone")
+        #expect(Product.verdict(home).discovery == .hold, "the row the phones were stranded on: Home, task expired, links gone — now kept as it is")
         #expect(Product.verdict(Self.owedItsSearch(home)).discovery == .foregroundOnly, "and the same row once the hold is remembered")
         let background = Product.row(phase: .background, tab: .home, continuation: .running, session: .peerCommitted)
         #expect(Product.verdict(Self.owedItsSearch(background)).discovery == .stop,
@@ -706,6 +711,45 @@ struct ProximityRunPolicyFunnelTests {
             proximitySupportDirectory: proximity,
             heartDropKeychainService: uniqueHeartDropKeychainService()
         )
+    }
+
+    /// State map `discovery-radio#0`: a Friends search that gave up stays down — so the page can say
+    /// "Stopped looking" — until "Look again" starts another, and any other tab clears the fact.
+    @Test func aGivenUpFriendsSearchStaysDownUntilLookAgain() {
+        let store = makeStore("run-policy-gave-up")
+        let manager = store.meshNetworkManager
+        defer { if manager.isSearching { manager.stopJoin() } }
+        store.selectedTab = .social
+        store.nearbySearchGaveUp = true
+        let down = store.applyProximityRunPolicy(
+            scenePhase: .active, protectedDataAvailable: true, duressSessionActive: false, now: Self.epoch
+        )
+        #expect(down.discovery == .stop && !manager.isSearching, "a given-up search is not restarted by an edge")
+        store.lookForNearbyFriendsAgain()
+        #expect(!store.nearbySearchGaveUp, "Look again clears the fact")
+        #expect(store.proximityRunVerdict?.discovery == .foregroundOnly && manager.isSearching,
+                "and searches again")
+        store.nearbySearchGaveUp = true
+        store.selectedTab = .home
+        _ = store.reapplyProximityRunPolicy(now: Self.epoch)
+        #expect(!store.nearbySearchGaveUp, "another tab clears it: the next Friends visit is fresh")
+    }
+
+    /// State map `discovery-radio#0`: a wanted Friends search that went down under the policy (the
+    /// manager's own give-up clock) is recorded as given up at the next edge, not left behind "Looking…".
+    @Test func aWantedSearchThatWentDownIsRecordedAsGivenUp() {
+        let store = makeStore("run-policy-dropped")
+        let manager = store.meshNetworkManager
+        defer { if manager.isSearching { manager.stopJoin() } }
+        store.selectedTab = .social
+        let up = store.applyProximityRunPolicy(
+            scenePhase: .active, protectedDataAvailable: true, duressSessionActive: false, now: Self.epoch
+        )
+        #expect(up.discovery == .foregroundOnly && manager.isSearching && !store.nearbySearchGaveUp,
+                "precondition: a fresh Friends visit searches")
+        manager.stopJoin()   // stands in for the manager's own give-up
+        let after = store.reapplyProximityRunPolicy(now: Self.epoch)
+        #expect(store.nearbySearchGaveUp && after.discovery == .stop, "the drop is recorded and the verdict agrees")
     }
 
     /// The manager holds exactly the gate the policy decided, on every edge, and the verdict is kept.

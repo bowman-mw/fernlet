@@ -278,11 +278,12 @@ struct RecipeShareOutcomeLatch: Equatable {
 ///
 /// ## What it does when the delay has passed
 ///
-/// ``step(currentOutcomeID:listeningWanted:)``: nothing if the manager has moved on to a newer share
-/// (or a delete-all cleared it), since that share's own sheet owns the radio now; otherwise stop,
-/// and start passive listening again only when it is wanted, which is the go-dark-after-share fix.
-/// "Wanted" is decided by the caller from live sources only: the store's run-policy verdict (the
-/// same authority that starts the listener on every scene and tab edge), the opt-in, and the lock.
+/// ``step(currentOutcomeID:)``: nothing if the manager has moved on to a newer share (or a delete-all
+/// cleared it), since that share's own sheet owns the radio now; otherwise hand the radio back —
+/// stop it and re-run the store's run policy, which restarts passive listening exactly when its
+/// verdict wants it (the go-dark-after-share fix). Whether listening is wanted is the policy's call
+/// alone: the sheet's own lock gate left the listener off for every passcode user (state map
+/// `recipe-share-sheet#0`, 2026-12-01).
 ///
 /// Pure value, no clock, no radio, so every rule is a unit-test cell.
 struct RecipeShareRadioHandBack: Equatable {
@@ -295,19 +296,20 @@ struct RecipeShareRadioHandBack: Equatable {
     enum Step: Equatable {
         /// A newer share has begun (or a delete-all cleared the outcome): its owner has the radio.
         case leaveAlone
-        /// Stand the radio down; passive listening is not wanted now, so the next policy edge decides.
-        case stop
-        /// Stand the radio down and start passive listening again.
-        case stopAndListen
+        /// Stand the radio down and hand it back to the store's run policy, which decides whether
+        /// passive listening comes back.
+        case handBack
     }
 
     /// The outcome of the successful send this hand back follows.
     let outcomeID: UUID
 
-    /// The step for the manager's current outcome and whether passive listening is wanted now.
-    func step(currentOutcomeID: UUID?, listeningWanted: Bool) -> Step {
-        guard currentOutcomeID == outcomeID else { return .leaveAlone }
-        return listeningWanted ? .stopAndListen : .stop
+    /// The step for the manager's current outcome.
+    ///
+    /// - Parameter currentOutcomeID: `ProximityRecipeShareManager.lastShareOutcome?.id` now.
+    /// - Returns: ``Step/handBack`` for this hand back's own share, else ``Step/leaveAlone``.
+    func step(currentOutcomeID: UUID?) -> Step {
+        currentOutcomeID == outcomeID ? .handBack : .leaveAlone
     }
 }
 
@@ -316,12 +318,12 @@ struct RecipeShareRadioHandBack: Equatable {
 /// Who gives the recipe radio back when the share sheet is done with it: the sheet itself, or the
 /// post-send ``RecipeShareRadioHandBack``.
 ///
-/// The sheet starts the radio on appear and, while it holds custody, stops it (and restarts passive
-/// listening) on disappear. A successful send moves custody to a hand back, once, and from then on
+/// The sheet starts the radio on appear and, while it holds custody, stops it (and hands it back to
+/// the run policy, which restarts passive listening when its verdict wants it) on disappear. A successful send moves custody to a hand back, once, and from then on
 /// the sheet's disappearance leaves the radio alone: that is what keeps a Done tapped the moment
 /// the confirmation appears from cutting an undrained frame.
 enum RecipeShareRadioCustody: Equatable {
-    /// The sheet: its disappearance runs the gated stop-and-restart.
+    /// The sheet: its disappearance stops the radio and hands it back to the run policy.
     case sheet
     /// The hand back after a successful send; the sheet's disappearance does not touch the radio.
     case handBack(RecipeShareRadioHandBack)

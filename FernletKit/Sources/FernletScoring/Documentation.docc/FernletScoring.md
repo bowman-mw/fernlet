@@ -67,7 +67,11 @@ turns the same rules into a time-stable, whole-second timeline for the widget (o
 moment, each moment scoped to its own local day), built from ``CompanionEmotionInputs/widgetSafe``
 inputs so the body-signal, heart and petting emotions never leave the app. Nothing here is persisted
 or synced; the emotion never reaches the friend wire, an export, or `DailyHealthScore`. Pinned by
-`CompanionEmotionEngineTests`.
+`CompanionEmotionEngineTests`. The band the feeling reads is the DRAWN one (owner's pick 2026-12-01): a
+friend's gold heart lifts it while it lasts, so
+``CompanionEmotionEngine/timeline(for:dayContaining:bandChanges:calendar:)`` follows each
+``CompanionBandChange`` — a heart fading drops the band, and the feeling with it, at that instant
+(`SproutStateMapFixesTests`).
 
 The module's governing invariant is **identity-preserving determinism**: every optional
 refinement (HealthKit sleep stages and activity, nutrient gaps, period adjustment, stress
@@ -160,6 +164,7 @@ whose values six gates compare). Pinned by `LocalizationBoundaryTests.frozenFall
 - ``CompanionEmotionInputs``
 - ``CompanionEmotionRule``
 - ``CompanionEmotionMoment``
+- ``CompanionBandChange``
 - ``CompanionSleepWindow``
 - ``CompanionBodySignal``
 

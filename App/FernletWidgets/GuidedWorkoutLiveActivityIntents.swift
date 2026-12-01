@@ -142,6 +142,10 @@ enum GuidedWorkoutIntentRunner {
         /// A run exists but is in another phase: a double-tap, a tap that raced the app's own
         /// transition, or a phrase spoken at the wrong moment ("skip rest" mid-set).
         case wrongPhase
+        /// The run on disk has finished (a Lock Screen finish the app has not reconciled yet): there is
+        /// nothing left to advance, and saying "you're resting" would be wrong (state-map risk
+        /// `guided-workout-run#3`).
+        case runFinished
         /// The transition was computed but the app-group write did not land, so nothing advanced.
         case notSaved
     }
@@ -158,12 +162,15 @@ enum GuidedWorkoutIntentRunner {
         case noRunInProgress
         /// A run exists but is not resting.
         case wrongPhase
+        /// The run on disk has finished, as ``Outcome/runFinished``.
+        case runFinished
         /// The adjustment was computed but the app-group write did not land.
         case notSaved
     }
 
     /// Complete the current set (rest / next exercise / finish, per the pure transition) and reflect
-    /// the result onto the activity. Guarded on `.working`; any other phase reports `.wrongPhase`.
+    /// the result onto the activity. Guarded on `.working`: a finished run reports `.runFinished`, a
+    /// resting one `.wrongPhase`.
     ///
     /// - Parameter directory: nil → the real app-group container. A test passes the directory its
     ///   `FernletStore` reads, so the intent and the store share one isolated file (the cooking
@@ -171,18 +178,20 @@ enum GuidedWorkoutIntentRunner {
     static func markSetDone(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read() else { return .noRunInProgress }
+        guard !state.isDone else { return .runFinished }
         guard state.phase == .working else { return .wrongPhase }
         state.markSetDone(now: Date())
         return await apply(state, store: store)
     }
 
     /// End the rest early and resume the next set, then reflect the result onto the activity.
-    /// Guarded on `.resting`; any other phase reports `.wrongPhase`.
+    /// Guarded on `.resting`: a finished run reports `.runFinished`, a working one `.wrongPhase`.
     ///
     /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
     static func skipRest(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read() else { return .noRunInProgress }
+        guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
         state.skipRest()
         return await apply(state, store: store)
@@ -200,6 +209,7 @@ enum GuidedWorkoutIntentRunner {
     static func adjustRest(bySeconds seconds: Int, directory: URL? = nil) async -> RestAdjustOutcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
         guard var state = store.read() else { return .noRunInProgress }
+        guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
         guard state.adjustRest(by: seconds, now: Date()) else { return .atLimit }
         return await apply(state, store: store) == .notSaved ? .notSaved : .adjusted
@@ -223,6 +233,7 @@ enum GuidedWorkoutIntentRunner {
         case .applied(.done): return "That was the last set — your workout is finished."
         case .noRunInProgress: return "No workout is running, so there's no set to finish."
         case .wrongPhase: return "You're resting right now, so there's no set to finish yet."
+        case .runFinished: return "Your workout is already finished, so there's no set to finish."
         case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
         }
     }
@@ -236,6 +247,7 @@ enum GuidedWorkoutIntentRunner {
         case .applied(.done): return "Rest skipped — your workout is finished."
         case .noRunInProgress: return "No workout is running, so there's no rest to skip."
         case .wrongPhase: return "You're not resting right now, so there's nothing to skip."
+        case .runFinished: return "Your workout is already finished, so there's no rest to skip."
         case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
         }
     }
@@ -247,6 +259,7 @@ enum GuidedWorkoutIntentRunner {
         case .atLimit: return "Your rest is already at its 10-minute limit."
         case .noRunInProgress: return "No workout is running, so there's no rest to change."
         case .wrongPhase: return "You're not resting right now, so there's no rest to change."
+        case .runFinished: return "Your workout is already finished, so there's no rest to change."
         case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
         }
     }
@@ -258,6 +271,7 @@ enum GuidedWorkoutIntentRunner {
         case .atLimit: return "Your rest is nearly over, so there's nothing to take off."
         case .noRunInProgress: return "No workout is running, so there's no rest to change."
         case .wrongPhase: return "You're not resting right now, so there's no rest to change."
+        case .runFinished: return "Your workout is already finished, so there's no rest to change."
         case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
         }
     }

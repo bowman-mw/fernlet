@@ -82,7 +82,7 @@ struct CookingRunStoreTests {
 
     // MARK: Advance → finish (file cleared, no resume)
 
-    @Test func advancingToTheLastStepFinishesAndClearsTheFile() {
+    @Test func advancingToTheLastStepFinishesAndKeepsTheLogOffer() throws {
         clearSharedRun()
         defer { clearSharedRun() }
         let store = makeStore()
@@ -95,10 +95,19 @@ struct CookingRunStoreTests {
         store.cookingAdvanceStep()   // Next on the last step finishes
         #expect(store.cookingRunState?.isFinished == true)
 
-        // A finished run clears the app-group file, so a fresh store's reconcile surfaces NO resume card.
+        // State-map `cooking-run#0` (2026-12-01): the finished run's file is KEPT, so an app killed on
+        // the finish screen still offers "Log this meal" — a fresh store adopts it as finished (no
+        // resume card: that is gated on `!isFinished`) — until the cook logs it or says Not now.
         let relaunched = makeStore()
         relaunched.reconcileCookingRunFromAppGroup()
-        #expect(relaunched.cookingRunState == nil)
+        let adopted = try #require(relaunched.cookingRunState)
+        #expect(adopted.isFinished == true)
+        #expect(store.finishedCookingRunAwaitingLog?.recipeID == recipe.id)
+
+        store.endCookingRun()   // Log this meal / Not now
+        let afterLog = makeStore()
+        afterLog.reconcileCookingRunFromAppGroup()
+        #expect(afterLog.cookingRunState == nil)
     }
 
     // MARK: A Live-Activity / Siri Finish leaves the file finished — reconcile ADOPTS it (finish screen)
@@ -107,7 +116,8 @@ struct CookingRunStoreTests {
     /// KEEPS the file marked `finished` (it can't retire it — only the app can). A subsequent reconcile
     /// must ADOPT that finished state (not nil it) so the foregrounded walker flips to its finish/log
     /// screen instead of dismissing — and so the run's authoritative `startedDayKey` survives for the log.
-    /// The file is still retired (clear-BEFORE), and the resume card stays gated off (`!isFinished`).
+    /// The file is now KEPT (state-map `cooking-run#0`: the intent may have launched a background process
+    /// the system ends before the cook opens Fernlet), and the resume card stays gated off (`!isFinished`).
     @Test func aFinishedRunLeftInTheFileIsAdoptedSoTheWalkerCanReachItsFinishScreen() throws {
         clearSharedRun()
         defer { clearSharedRun() }
@@ -130,7 +140,9 @@ struct CookingRunStoreTests {
         let run = try #require(store.cookingRunState)   // adopted, NOT dropped
         #expect(run.isFinished == true)
         #expect(run.startedDayKey == "2026-07-20")      // day-key anchor preserved for a post-midnight log
-        #expect(shared.read() == nil)                   // file retired (clear-BEFORE invariant)
+        #expect(shared.read()?.isFinished == true)      // file kept: the log offer survives a kill
+        // Its recipe is not in this store's book, so there is nothing to log and no card.
+        #expect(store.finishedCookingRunAwaitingLog == nil)
     }
 
     // MARK: Resume after kill — a recent run is adopted at its saved step, day key preserved

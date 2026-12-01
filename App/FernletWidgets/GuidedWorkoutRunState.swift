@@ -401,6 +401,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// answered "yes", or in a run persisted before the question existed — which decodes unchanged.
     var unfueled: Bool?
 
+    /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
+    /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
+    /// profile is loaded (state-map risk `guided-workout-run#0`, owner 2026-12-01). Kept only in the
+    /// run's app-group file on this phone and cleared with it. Nil in a run persisted before it
+    /// existed, which then reads as an unanswered profile does (masculine).
+    var addressRaw: String?
+
+    /// The frozen tokens of ``addressRaw``. Persisted in the run file: never localized or renamed.
+    enum AddressToken {
+        static let feminine = "feminine"
+        static let masculine = "masculine"
+    }
+
     // MARK: Cursor
 
     /// 0-based index into `exercises`.
@@ -1095,13 +1108,17 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// Named stale-date budgets (mirrors the old ContentState.Staleness).
     ///
     /// Generous enough that a real long rest or set never trips them — they exist only to retire an
-    /// orphaned activity.
+    /// orphaned activity. Owner, 2026-12-01 (state-map risk `guided-workout-run#1`): a step goes stale
+    /// only this long after its own expected time — a "45 min" walk line 75 minutes in, not 30 — and a
+    /// rest this long after its end (it was ten minutes, which a long over-rest reached).
     enum Staleness {
-        static let restGrace: TimeInterval = 10 * 60
+        static let restGrace: TimeInterval = 30 * 60
         static let workingCap: TimeInterval = 30 * 60
     }
 
-    /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted.
+    /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted: a
+    /// rest's end, a hold's end, or the working step's own expected time from the posting (a
+    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace.
     func staleDate(postedAt now: Date) -> Date {
         if phase == .resting, let end = restEndsAt {
             return end.addingTimeInterval(Staleness.restGrace)
@@ -1109,6 +1126,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         if let hold = holdWindow {
             return hold.upperBound.addingTimeInterval(Staleness.restGrace)
         }
-        return now.addingTimeInterval(Staleness.workingCap)
+        return now.addingTimeInterval(TimeInterval(expectedStepSeconds) + Staleness.workingCap)
+    }
+
+    /// A rep-counted set's working time, as the time-left estimate counts it (the domain's
+    /// `WorkoutSessionTime.workSecondsPerSet`).
+    nonisolated static let workSecondsPerSet = 45
+
+    /// How long the current working step is expected to take: a descriptor line (`sets == 0`) the
+    /// minutes it names (``descriptorSeconds(named:fallback:)``, five without), any other step one
+    /// set's ``workSecondsPerSet``. Zero with no step.
+    var expectedStepSeconds: Int {
+        guard let exercise = currentExercise else { return 0 }
+        guard exercise.sets < 1 else { return Self.workSecondsPerSet }
+        return Self.descriptorSeconds(named: exercise.name, fallback: 300)
     }
 }

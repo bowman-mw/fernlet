@@ -132,6 +132,9 @@ struct ContentView: View {
     /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
     /// dismiss handler knows which share to remove from the inbox.
     @State private var reviewedSharedRecipeID: UUID?
+    /// True while a share waits for a tab's full-screen view to close (`SharedRecipeReviewGate`); its
+    /// `.task(id:)` re-checks until the view is gone, then opens the review.
+    @State private var shareWaitsForCover = false
     private let messagesRecipeInbox = FernletMessagesRecipeInboxCoordinator()
     /// Set by the stress explainer's First Aid link; consumed by `handleActiveSheetDismiss`
     /// (the same dismiss-then-represent chaining the recipe editors use).
@@ -212,9 +215,10 @@ struct ContentView: View {
             .onChange(of: privateHubSection) { _, newSection in
                 handlePrivateHubSectionChange(newSection)
             }
-            .onChange(of: scenePhase) { _, phase in
-                handleScenePhaseChange(phase)
-            }
+            .onChange(of: scenePhase) { _, phase in handleScenePhaseChange(phase) }
+            // Local midnight with the app in front (state map `companion-state-band#3`): the system posts
+            // this at the day change (and on a time-zone or clock change), so the band rolls on time.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in rollDayIfNeeded() }
             .onReceive(NotificationCenter.default.publisher(for: FernletNotificationDelegate.pendingSheetRequestNotification)) { _ in
                 consumePendingNotificationSheet()
             }
@@ -338,6 +342,7 @@ struct ContentView: View {
             .sharedRecipeReview(
                 $sharedRecipeReview, store: store, onMealsLogged: mealLogReporter,
                 onRequest: presentWaitingSharedRecipe, onDismiss: handleSharedRecipeReviewDismiss)
+            .task(id: shareWaitsForCover) { await recheckSharedRecipeWhileCovered() }
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
                 MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesImportGateway) {
                     messagesWorkoutPlanImport = nil
@@ -361,6 +366,11 @@ struct ContentView: View {
             .modifier(KeepFriendsPromptHost(
                 store: store, isRootSheetUp: rootPresentationOtherThanKeepPromptIsUp, launchComplete: launcher.isDone,
                 isCoverUp: isWorldCameraOpen || isAlbumCoverUp, keepFriendsPromptPresented: $isKeepFriendsPromptUp
+            ))
+            // A friend asking to join is asked about on any tab, once nothing is on screen, and declined
+            // after five minutes unanswered (state-map finding hangout-session#1, owner 2026-12-01).
+            .modifier(SessionAdmissionPromptHost(
+                store: store, isRootSheetUp: rootSheetIsCoveringTabs, launchComplete: launcher.isDone
             ))
     }
 
@@ -464,6 +474,20 @@ struct ContentView: View {
         )
     }
 
+    /// Rolls the store over to the current day if local midnight has passed — on foreground, and at the
+    /// day change itself while the app stays in front (`significantTimeChangeNotification`, state map
+    /// `companion-state-band#3`) — then refreshes what reads the day: the silly-stat pick and, once launch
+    /// has wired it, the body reading (`StressService.refreshIfNeeded`, debounced, and always fresh on a
+    /// new day: state map `body-signal-state#0`).
+    private func rollDayIfNeeded() {
+        if store.refreshCurrentDayIfNeeded() {
+            // A new day may be a silly-stat day: the launch pick was made for yesterday.
+            Task { await store.refreshSillyStats() }
+        }
+        guard launcher.isDone else { return }
+        Task { await stressService.refreshIfNeeded() }
+    }
+
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         if phase == .active {
             // World W-09 (i): back in front, the map's location runs again, whatever is over the map.
@@ -471,10 +495,7 @@ struct ContentView: View {
             // If the app stayed resident across local midnight, roll the store over to the new
             // day FIRST (flushes yesterday under its own key, re-keys "today") so the widget/
             // coin refreshers below and any subsequent logging operate on the correct day.
-            if store.refreshCurrentDayIfNeeded() {
-                // A new day may be a silly-stat day: the launch pick was made for yesterday.
-                Task { await store.refreshSillyStats() }
-            }
+            rollDayIfNeeded()
             Task { await store.processSharedRecipeImportQueue() }
             presentWaitingSharedRecipe()
             // Apply widget "+1 water" taps that arrived while backgrounded (also refreshes
@@ -2206,14 +2227,43 @@ struct ContentView: View {
 
     /// Opens the review for the newest thing shared to Fernlet, if one is waiting and nothing else is
     /// in front. Never in a decoy session, which must show and change nothing of the real one's.
+    ///
+    /// While a tab's full-screen view (cooking mode, a workout, the camera) is up the share waits for it
+    /// to close (state-map `shared-recipe-review#0`): presenting over it failed and left the review stuck.
     private func presentWaitingSharedRecipe() {
-        guard launcher.isDone, !rootSheetIsCoveringTabs, sharedRecipeReview == nil,
-              !store.duressSessionActive else { return }
+        let decision = SharedRecipeReviewGate.decide(
+            launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
+            reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs)
+        // Only a share waiting on a full-screen view is re-checked; a hold has its own next ask.
+        guard decision != .hold else {
+            shareWaitsForCover = false
+            return
+        }
         let inbox = store.sharedRecipeInbox
         inbox.purgeExpired()
-        guard let waiting = inbox.records().last else { return }
+        let waiting = inbox.records().last
+        shareWaitsForCover = waiting != nil && decision == .waitForCover
+        guard let waiting, decision == .present else { return }
         reviewedSharedRecipeID = waiting.id
         sharedRecipeReview = waiting
+    }
+
+    /// While a share waits on a full-screen view, checks every couple of seconds (bounded) whether it
+    /// has closed, then asks again. A no-op when nothing waits.
+    private func recheckSharedRecipeWhileCovered() async {
+        guard shareWaitsForCover else { return }
+        for _ in 0..<SharedRecipeReviewGate.coverRecheckLimit {
+            do {
+                try await Task.sleep(for: SharedRecipeReviewGate.coverRecheckInterval)
+            } catch {
+                return
+            }
+            guard !SharedRecipeReviewGate.somethingCoversTheTabs else { continue }
+            presentWaitingSharedRecipe()
+            guard shareWaitsForCover else { return }
+        }
+        shareWaitsForCover = false
     }
 
     /// The review closed, saved or cancelled: its share leaves the inbox, and the next one opens.

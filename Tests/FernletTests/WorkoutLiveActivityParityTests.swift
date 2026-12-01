@@ -495,6 +495,24 @@ private final class RestCueRecorder {
         #expect(file.restEndsAt == capEnd, "a refused adjustment leaves the file as it was")
     }
 
+    /// State-map risk `guided-workout-run#3`: a run finished from the Lock Screen stays on disk as
+    /// `.done` until the app reconciles. Every intent then says the workout is finished — never
+    /// "you're resting" — and leaves the file alone.
+    @Test func everyIntentSaysAFinishedRunIsFinished() async throws {
+        let directory = uniqueAppGroupDirectory()
+        var finished = Self.run([Self.lift("Bench press", sets: 1)])
+        finished.markSetDone(now: Self.wholeSecondNow())
+        #expect(finished.isFinishedNaturally)
+        #expect(GuidedWorkoutRunStateStore(directory: directory).write(finished))
+
+        #expect(await GuidedWorkoutIntentRunner.markSetDone(directory: directory) == .runFinished)
+        #expect(await GuidedWorkoutIntentRunner.skipRest(directory: directory) == .runFinished)
+        #expect(await GuidedWorkoutIntentRunner.adjustRest(bySeconds: 15, directory: directory) == .runFinished)
+        #expect(await GuidedWorkoutIntentRunner.adjustRest(bySeconds: -15, directory: directory) == .runFinished)
+        let file = try #require(GuidedWorkoutRunStateStore(directory: directory).read())
+        #expect(file.isFinishedNaturally && file.finishedAt == finished.finishedAt, "the file is left as it was")
+    }
+
     // MARK: The cues follow the new end
 
     /// The runner's own "+15 s": mirrored for the Lock Screen, the estimate moves, and the rest-end cue

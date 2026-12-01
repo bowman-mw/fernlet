@@ -58,16 +58,20 @@
 // Fernlet is on screen". Each arm now audits AND moves the claim through
 // ``MeshContinuationDriver/taskWasRefused()``.
 //
-// **``appForegroundDidChange(_:)`` is LEVEL-triggered, and a Control-Centre peek is a foreground
-// edge** (the fix round's F5, recorded rather than fixed). `FernletStore` feeds it from every edge
-// carrying a foreground phase — the `.active` scene change, which includes coming back from the
-// app switcher or a Control-Centre pull, the launch push and the duress observer. Each one with a
-// task in hand completes it `succeeded` and re-submits, spending one of the eight
-// ``maxSubmissionsPerSession``; eight peeks in one six-hour session and the mesh spends its
-// background claim, lands on `refused` and says so on the Friends card. That is honest but
-// wasteful, and whether it happens in practice is a measurement, not an argument: it is §15.3's
-// device row F12 in `Docs/Mesh-P7-Physical-Device-Test-Plan-2026-09-18.md`. A rising-edge latch
-// ("a foreground push that follows a background one") is the fix if the soak shows churn.
+// **``appForegroundDidChange(_:)`` completes a held task only on a RISING edge, and a return costs
+// nothing** (the fix round's F5; fixed 2026-12-01 as state map `mesh-continuation-claim#0`).
+// `FernletStore` feeds it from every edge carrying a phase — the `.active` scene change (a
+// Control-Centre or notification-shade peek is an `.active` edge that never went dark), the
+// protected-data notifications, the duress observer and the ready view's appear. Until the fix
+// each one with a task in hand completed it `succeeded` and re-submitted, spending one of the eight
+// ``maxSubmissionsPerSession``: eight peeks or returns in one six-hour session and the mesh spent
+// its background claim and landed on `refused` for the rest of it. Now a lit push completes the
+// task only when the last fact was DARK (a real return from the background); a lit push after a lit
+// one finds nothing to do. And the return's completion refunds its submission: the cap counts the
+// tasks the system took back (expiries) and refused, never the returns of a person switching in and
+// out — at most one request is ever outstanding, and each re-submission needs the person to leave
+// and come back. Device row F12 in `Docs/Mesh-P7-Physical-Device-Test-Plan-2026-09-18.md` still owes
+// the measurement of how a real return and a peek reach this door.
 //
 // **What the mesh's suppressed Live Activity does and does not buy** (the fix round's F1). Passing
 // `NoopProximityForegroundAnchor()` at the mesh's channel-ready door removes up to five doomed
@@ -110,8 +114,10 @@ final class MeshContinuationTaskHost {
     /// How many times one mesh may ask the system for a task (Power of 10, R2).
     ///
     /// Item 4's `running + appForegrounded → requested` row re-arms a submission on every foreground
-    /// return, so a person switching in and out of Fernlet all afternoon would otherwise submit
-    /// without bound. The counter resets when a new mesh starts, never on a foreground.
+    /// return; that return's completed task hands its submission back (state map
+    /// `mesh-continuation-claim#0`), so what this bounds is the first request, every re-arm after an
+    /// expiry and every refusal — the asks the system did not simply see out. The counter resets when
+    /// a new mesh starts, never on a foreground.
     static let maxSubmissionsPerSession = 8
 
     /// How many distinct identifiers one process may register (R2). `BGTaskScheduler.register`
@@ -300,13 +306,17 @@ final class MeshContinuationTaskHost {
     /// ``MeshContinuationDriver/sceneDidGoDark()`` is idempotent, which is what makes this
     /// level-triggered call safe.
     ///
-    /// **Lit**, with a task in hand: item 4's `running + appForegrounded → requested` row completes
-    /// the task `succeeded` and re-arms the claim, so this also submits again, under
-    /// ``maxSubmissionsPerSession``. It is idempotent for the opposite reason — the second call
-    /// finds no held task. See the header on F5: a Control-Centre peek is one of these.
+    /// **Lit after dark**, with a task in hand: item 4's `running + appForegrounded → requested` row
+    /// completes the task `succeeded` and re-arms the claim, so this also submits again. The task it
+    /// completed refunds its own submission, so a return never spends ``maxSubmissionsPerSession``.
+    ///
+    /// **Lit after lit** does nothing to a held task (state map `mesh-continuation-claim#0`): a
+    /// Control-Centre peek never went dark, and the protected-data, duress and appear pushes carry
+    /// the same lit fact again — none of them is the person coming back. See the header on F5.
     ///
     /// - Parameter isForeground: Whether the scene is not backgrounded.
     func appForegroundDidChange(_ isForeground: Bool) {
+        let wasDark = sceneIsDark
         sceneIsDark = !isForeground
         guard heldTask != nil else {
             // The re-arm (owner 2026-11-13): a lit return after a delivered task EXPIRED submits
@@ -322,11 +332,21 @@ final class MeshContinuationTaskHost {
             driver.sceneDidGoDark()
             return
         }
+        guard wasDark else { return }
         let before = driver.state
         driver.taskDidEnd(.appForegrounded)
         completeHeldTask()
+        refundReturnedSubmission()
         submitOnEntry(from: before)
         feedStore()
+    }
+
+    /// Hands back the submission whose task the person's return just completed: the system saw that
+    /// task out, so it is not one of the asks ``maxSubmissionsPerSession`` bounds (state map
+    /// `mesh-continuation-claim#0`). Never below zero.
+    private func refundReturnedSubmission() {
+        guard submissions > 0 else { return }
+        submissions -= 1
     }
 
     /// The one session poller ticked: advance the bar and re-render the card.
