@@ -1888,16 +1888,10 @@ struct RecipeSheet: View {
 
     private var servingsField: some View {
         FernletCard {
-            HStack(spacing: 10) {
-                Text("Servings")
-                    .font(FernletFramedFont.rowTitleBold)
-                    .foregroundStyle(WorldPalette.bark)
-                    .accessibilityHidden(true)
-                Spacer(minLength: 8)
-                FernletStepper("Servings", value: $servings, in: 1...RecipeLimits.maxServings, step: 1,
-                               display: Text("\(servings)"))
-                    .accessibilityIdentifier("recipeEditor.servings")
-            }
+            FernletStepper("Servings", value: $servings, in: 1...RecipeLimits.maxServings, step: 1,
+                           display: Text("\(servings)"))
+                .titled(Text("Servings").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+                .accessibilityIdentifier("recipeEditor.servings")
         }
     }
 
@@ -4250,7 +4244,7 @@ struct MealSheet: View {
     #endif
 }
 
-/// One logged meal on Journal's Edit day: the Food tab's own meal card (``MealRow``), so a meal
+/// One logged meal on Journal's Edit day: the Food tab's own meal card (`MealRow`), so a meal
 /// there reads and acts as it does on Food. Tap opens Adjust; the ✕ asks before removing it.
 struct DayEditMealCard: View {
     var store: FernletStore
@@ -6570,18 +6564,13 @@ struct RecipeDetailView: View {
     /// ingredient lines with no quantities to rescale, so faking a scale would be a lie. Everything
     /// here is view state: nothing is written to the store, and leaving the page discards it.
     private var cookForStepper: some View {
-        HStack(spacing: 8) {
-            Text("Cook for")
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(WorldPalette.bark)
-                .accessibilityHidden(true)
-            FernletStepper("Cook for", value: Binding(get: { effectiveYield }, set: { cookYield = $0 }),
-                           in: RecipeScaling.yieldRange, step: 1, display: Text("\(effectiveYield)"))
-                .accessibilityIdentifier("recipeDetail.cookForYield")
-        }
-        // Its ideal width, never squeezed: where the label and the stepper don't fit beside
-        // "Ingredients", the card's header stacks them instead (a squeezed "Cook for" broke per letter).
-        .fixedSize()
+        FernletStepper("Cook for", value: Binding(get: { effectiveYield }, set: { cookYield = $0 }),
+                       in: RecipeScaling.yieldRange, step: 1, display: Text("\(effectiveYield)"))
+            .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+            .accessibilityIdentifier("recipeDetail.cookForYield")
+            // Its ideal width, never squeezed: where the label and the stepper don't fit beside
+            // "Ingredients", the card's header stacks them instead (a squeezed "Cook for" broke per letter).
+            .fixedSize()
     }
 
     /// The scaled-view note and its reset, under the ingredients while Cook for differs from the
@@ -6612,16 +6601,11 @@ struct RecipeDetailView: View {
     private var ingredientsCard: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        SectionLabel("Ingredients")
-                        Spacer(minLength: 8)
-                        if RecipeScaling.isScalable(recipe) { cookForStepper }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        SectionLabel("Ingredients")
-                        if RecipeScaling.isScalable(recipe) { cookForStepper }
-                    }
+                // Cook for beside the label while both fit, else under it, the same two views either way
+                // (`SpreadOrStackLayout`), so the audit's text-size pass can follow them.
+                SpreadOrStackLayout(spacing: 8, minimumGap: 8) {
+                    SectionLabel("Ingredients")
+                    if RecipeScaling.isScalable(recipe) { cookForStepper }
                 }
                 ingredientRows
                 yieldNote

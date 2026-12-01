@@ -160,7 +160,8 @@ struct RecipeWoodButtonStyle: ButtonStyle {
                 .font(RecipeType.woodButton)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(WorldPalette.bark)
+        // The wood's own label ink: bark on the light woods, cream on Walnut, where bark would be lost.
+        .foregroundStyle(WorldPalette.onWood)
         .frame(maxWidth: .infinity, minHeight: 52)
         .padding(.vertical, 4)
         .background(WorldPalette.wood, in: shape)
@@ -195,8 +196,14 @@ struct RecipeLogMenu: View {
             }
         } label: {
             HStack(spacing: 7) {
-                if showsPlus { FernletIcon(.plus, scale: 2) }
-                title.lineLimit(1).minimumScaleFactor(0.8)
+                if fillsWidth {
+                    // The recipe page's third: the word whole at every text size, the + where it fits.
+                    if showsPlus { RecipeDroppableIcon { FernletIcon(.plus, scale: 2) } }
+                    title.fixedSize()
+                } else {
+                    if showsPlus { FernletIcon(.plus, scale: 2) }
+                    title.lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
             .frame(maxWidth: fillsWidth ? .infinity : nil)
         }
