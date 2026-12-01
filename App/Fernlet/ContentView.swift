@@ -129,6 +129,9 @@ struct ContentView: View {
     /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
     /// dismiss handler knows which share to remove from the inbox.
     @State private var reviewedSharedRecipeID: UUID?
+    /// True while a share waits for a tab's full-screen view to close (`SharedRecipeReviewGate`); its
+    /// `.task(id:)` re-checks until the view is gone, then opens the review.
+    @State private var shareWaitsForCover = false
     private let messagesRecipeInbox = FernletMessagesRecipeInboxCoordinator()
     /// Set by the stress explainer's First Aid link; consumed by `handleActiveSheetDismiss`
     /// (the same dismiss-then-represent chaining the recipe editors use).
@@ -335,6 +338,7 @@ struct ContentView: View {
             .sharedRecipeReview(
                 $sharedRecipeReview, store: store, onMealsLogged: mealLogReporter,
                 onRequest: presentWaitingSharedRecipe, onDismiss: handleSharedRecipeReviewDismiss)
+            .task(id: shareWaitsForCover) { await recheckSharedRecipeWhileCovered() }
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
                 MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesRecipeInbox) {
                     messagesWorkoutPlanImport = nil
@@ -2174,14 +2178,43 @@ struct ContentView: View {
 
     /// Opens the review for the newest thing shared to Fernlet, if one is waiting and nothing else is
     /// in front. Never in a decoy session, which must show and change nothing of the real one's.
+    ///
+    /// While a tab's full-screen view (cooking mode, a workout, the camera) is up the share waits for it
+    /// to close (state-map `shared-recipe-review#0`): presenting over it failed and left the review stuck.
     private func presentWaitingSharedRecipe() {
-        guard launcher.isDone, !rootSheetIsCoveringTabs, sharedRecipeReview == nil,
-              !store.duressSessionActive else { return }
+        let decision = SharedRecipeReviewGate.decide(
+            launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
+            reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs)
+        // Only a share waiting on a full-screen view is re-checked; a hold has its own next ask.
+        guard decision != .hold else {
+            shareWaitsForCover = false
+            return
+        }
         let inbox = store.sharedRecipeInbox
         inbox.purgeExpired()
-        guard let waiting = inbox.records().last else { return }
+        let waiting = inbox.records().last
+        shareWaitsForCover = waiting != nil && decision == .waitForCover
+        guard let waiting, decision == .present else { return }
         reviewedSharedRecipeID = waiting.id
         sharedRecipeReview = waiting
+    }
+
+    /// While a share waits on a full-screen view, checks every couple of seconds (bounded) whether it
+    /// has closed, then asks again. A no-op when nothing waits.
+    private func recheckSharedRecipeWhileCovered() async {
+        guard shareWaitsForCover else { return }
+        for _ in 0..<SharedRecipeReviewGate.coverRecheckLimit {
+            do {
+                try await Task.sleep(for: SharedRecipeReviewGate.coverRecheckInterval)
+            } catch {
+                return
+            }
+            guard !SharedRecipeReviewGate.somethingCoversTheTabs else { continue }
+            presentWaitingSharedRecipe()
+            guard shareWaitsForCover else { return }
+        }
+        shareWaitsForCover = false
     }
 
     /// The review closed, saved or cancelled: its share leaves the inbox, and the next one opens.

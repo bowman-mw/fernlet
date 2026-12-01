@@ -49,6 +49,54 @@
         }
       }
     },
+    "notification.cookingTimer.ended.body" : {
+      "comment" : "Body of the cooking timer notification. Calm, never a hurry: nothing moves on until the person taps Next.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your cooking timer is done. Tap Next when you're ready."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu temporizador de cocina ha terminado. Toca Siguiente cuando estés ^[listo](inflect: true)."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu temporizador de cocina terminó. Toca Siguiente cuando estés ^[listo](inflect: true)."
+          }
+        }
+      }
+    },
+    "notification.cookingTimer.ended.title" : {
+      "comment" : "Title of the notification delivered when a cooking step's timer reaches zero while Fernlet is in the background or the phone is locked. Names no recipe.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Timer's up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se acabó el tiempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se acabó el tiempo"
+          }
+        }
+      }
+    },
     "notification.dailyCheckIn.body" : {
       "comment" : "Body of the once-a-day reminder notification. Must stay unconditional — care counts regardless of how the day went.",
       "extractionState" : "extracted_with_value",

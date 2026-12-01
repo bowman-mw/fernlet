@@ -198,6 +198,12 @@ its part's name (``CookingRunState``'s optional `partName` key, absent on runs p
 existed), and the content state's step text leads with it ("Lemon dressing · Whisk the oil…"). That
 puts the part on the Lock Screen without a new content-state field or a widget-view change.
 
+The two cooking intents speak what they did (state-map `cooking-run#3`, 2026-12-01): ``CookingIntentRunner``
+returns an outcome — moved (Siri reads the new step), finished, no cook, already finished, no timer, or not
+saved — that the intent turns into its dialog, the guided runner's shape. A finished run's file is kept
+until the app logs it or the cook says Not now, so the app can offer "Log this meal" after a Lock Screen
+finish (`cooking-run#0`).
+
 - ``CookingActivityAttributes``
 - ``CookingLiveActivity``
 - ``CookingRunState``
