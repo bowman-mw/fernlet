@@ -26,7 +26,10 @@ struct RicherScoringInputsTests {
 
     // MARK: - Fixtures
 
-    private static func session(_ level: WorkoutIntensity, minutes: Int? = 60, rpe: Double? = nil,
+    /// A strength session logged by hand. Its RPE is 7 unless a test says otherwise, so its level is
+    /// one somebody set (`DayScoringInputs.levelWasSet`); 7 is also the readiness load's neutral
+    /// value, so the load is what it would be with no RPE.
+    private static func session(_ level: WorkoutIntensity, minutes: Int? = 60, rpe: Double? = 7,
                                 healthKitUUID: UUID? = nil, authored: Bool? = nil) -> Workout {
         Workout(name: "Session", type: .fullBody, exercises: "Squat", rpe: rpe, notes: "", duration: minutes,
                 healthKitUUID: healthKitUUID, healthKitAuthored: authored, intensity: level)
@@ -228,7 +231,7 @@ struct RicherScoringInputsTests {
         var newerToken = Self.session(.moderate, minutes: 30)
         newerToken.unknownIntensityToken = "extreme"
         #expect(imported.isHealthImported)
-        #expect(DayScoringInputs.exerciseSessions(for: [imported, authored, noLength, newerToken]) == [
+        #expect(DayScoringInputs.exerciseSessions(for: [imported, authored, noLength, newerToken], goal: .strength) == [
             ExerciseSessionReading(level: nil, minutes: 45),
             ExerciseSessionReading(level: .hard, minutes: 50),
             ExerciseSessionReading(level: .hard, minutes: nil),
@@ -265,6 +268,154 @@ struct RicherScoringInputsTests {
         // Any session of 15 minutes or more is a full day for a general goal.
         store.settings.selectedGoal = .wellness
         #expect(store.scoreBreakdown(for: store.day).components["workout"] == 1.0)
+    }
+
+    // MARK: - A length for a session logged without one (owner's pick 2026-12-01, option 3)
+
+    /// A strength session with `lines` and no minutes, at a level somebody set.
+    private static func lifted(_ lines: [String], level: WorkoutIntensity = .moderate, minutes: Int? = nil) -> Workout {
+        Workout(name: "Session", type: .fullBody, exercises: lines.joined(separator: "\n"), rpe: 7, notes: "",
+                duration: minutes, intensity: level)
+    }
+
+    private static func minutes(of workout: Workout, goal: GoalType = .strength) -> Double? {
+        DayScoringInputs.exerciseSessions(for: [workout], goal: goal).first?.minutes
+    }
+
+    @Test func aSessionWithNoMinutesTakesItsLengthFromItsSets() throws {
+        // Squat is a hinge-or-squat lift (180 s between sets under a strength goal), bench press a
+        // push (120 s as an accessory), a name the catalog does not know rests 90 s.
+        // 3 x 45 + 2 x 180 = 495 s; 3 x 45 + 2 x 120 = 375 s; 3 x 45 + 2 x 90 = 315 s; two changeovers.
+        let nine = Self.lifted(["Back squat - 3 x 5 @ 185 lb", "Bench press 3x8 @135", "Cable thing - 3 x 12"])
+        let estimate = try #require(Self.minutes(of: nine))
+        #expect(abs(estimate - Double(495 + 375 + 315 + 120) / 60) < 0.001)
+
+        // Five sets across two lifts: 495 + (2 x 45 + 120) + 60 = 765 s, under fifteen minutes, so no
+        // length at all. A guess never turns a session into "movement".
+        #expect(Self.minutes(of: Self.lifted(["Back squat - 3 x 5", "Bench press - 2 x 5"])) == nil)
+
+        // Nothing to read: a name alone, a treadmill line, no lines.
+        #expect(Self.minutes(of: Self.lifted(["Leg day"])) == nil)
+        #expect(Self.minutes(of: Self.lifted(["Treadmill 3.5 mph 5% incline"])) == nil)
+        #expect(Self.minutes(of: Self.lifted([])) == nil)
+
+        // Minutes on the row always win, short ones included.
+        #expect(Self.minutes(of: Self.lifted(["Back squat - 9 x 5"], minutes: 8)) == 8)
+        #expect(Self.minutes(of: Self.lifted(["Leg day"], minutes: 50)) == 50)
+    }
+
+    @Test func theEstimateReadsWhatWasDoneHoldsAndNamedMinutes() throws {
+        // "(did …)" is what happened: two sets, not the four the line planned. 2 x 45 + 180 = 270 s.
+        let done = WorkoutSessionTime.estimatedMinutes(
+            ofLogged: Self.lifted(["Back squat - 4 x 5 @ 185 lb (did 5 @ 185, 4 @ 185)"]), goal: .strength)
+        #expect(done == 270.0 / 60)
+        // A hold counts its own seconds and the lead-in: 3 x (30 + 5) + 2 x 90 = 285 s.
+        let hold = WorkoutSessionTime.estimatedMinutes(ofLogged: Self.lifted(["Mystery hold - 3 x 30 s"]), goal: .strength)
+        #expect(hold == 285.0 / 60)
+        // A line that names its minutes counts them, and "3 sets" with no reps counts three sets.
+        let mixed = WorkoutSessionTime.estimatedMinutes(
+            ofLogged: Self.lifted(["Rowing machine - 20 min", "Cable thing 3 sets"]), goal: .strength)
+        #expect(mixed == Double(1200 + 315 + 60) / 60)
+        // The goal's own rests: the same nine sets are shorter under a recovery goal.
+        let nine = Self.lifted(["Back squat - 3 x 5", "Bench press - 3 x 8", "Cable thing - 3 x 12"])
+        let strength = try #require(WorkoutSessionTime.estimatedMinutes(ofLogged: nine, goal: .strength))
+        let recovery = try #require(WorkoutSessionTime.estimatedMinutes(ofLogged: nine, goal: .recovery))
+        #expect(recovery < strength)
+        // Bounded: a line cannot claim more than twenty sets, a row more than sixty-four lines.
+        let huge = Self.lifted(Array(repeating: "Cable thing - 99 x 5", count: 200))
+        let capped = try #require(WorkoutSessionTime.estimatedMinutes(ofLogged: huge, goal: .strength))
+        #expect(capped == Double(64 * (20 * 45 + 19 * 90) + 63 * 60) / 60)
+    }
+
+    @Test func aSessionLoggedWithoutMinutesReachesTheGoalTable() throws {
+        let store = makeTestStore()
+        store.settings.selectedGoal = .strength
+        store.addJournal(text: "Steady.", tag: .neutral, date: try Self.key(store, daysBack: 1))
+        store.addJournal(text: "Steady.", tag: .neutral)
+        #expect(store.diary.exerciseDayCall(for: store.day) == .moderate)
+        let nineSets = ["Back squat - 3 x 5", "Bench press - 3 x 8", "Barbell row - 3 x 8"]
+
+        // "Already did this — log it": the plan's lines at the plan's level, no minutes.
+        var alreadyDone = Workout(name: "Full body", type: .fullBody, exercises: nineSets.joined(separator: "\n"),
+                                  rpe: nil, notes: "", duration: nil, loggedFromGuidedSession: true, intensity: .moderate)
+        var day = store.day
+        day.workouts = [alreadyDone]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 1.0, "fits the day")
+        #expect(store.scoreBreakdown(for: day).components[FernletScoring.legacyWorkoutComponentKey] == 0.9)
+        alreadyDone.intensity = .light
+        day.workouts = [alreadyDone]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 0.80, "lighter than the day called for")
+
+        // By hand with an RPE: the table. Five sets: as before, never "movement".
+        day.workouts = [Self.lifted(nineSets)]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 1.0)
+        day.workouts = [Self.lifted(["Back squat - 3 x 5", "Bench press - 2 x 5"])]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 0.9)
+        day.workouts = [Self.lifted(["Leg day"], level: .hard)]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 0.9, "no sets to read: as before")
+
+        // A general goal takes any full session as a full day.
+        store.settings.selectedGoal = .wellness
+        day.workouts = [Self.lifted(nineSets, level: .hard)]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 1.0)
+    }
+
+    // MARK: - A level nobody set (owner's pick 2026-12-01: it scores as before)
+
+    @Test func aLevelNobodySetIsUnknownWhereTheLevelIsRead() {
+        let byHandNoRPE = Self.session(.moderate, minutes: 45, rpe: nil)
+        let byHandWithRPE = Self.session(.moderate, minutes: 45, rpe: 6)
+        var ticked = Self.session(.moderate, minutes: 45, rpe: nil)
+        ticked.plannedWorkoutID = UUID()
+        var planRun = ticked
+        planRun.loggedFromGuidedSession = true
+        var planEditedToHard = ticked
+        planEditedToHard.intensity = .hard
+        var guided = Self.session(.moderate, minutes: 45, rpe: nil)
+        guided.loggedFromGuidedSession = true
+        let lightByHand = Self.session(.light, minutes: 45, rpe: nil)
+        let trackedRun = Workout(name: "Run", type: .cardio, mode: .activity, activityType: .running, exercises: "",
+                                 rpe: nil, notes: "", duration: 30, intensity: .moderate)
+        let rows = [byHandNoRPE, byHandWithRPE, ticked, planRun, planEditedToHard, guided, lightByHand, trackedRun]
+        let known: [WorkoutIntensity?] = [nil, .moderate, nil, nil, .hard, .moderate, .light, .moderate]
+        for goal in [GoalType.strength, .sportsPrep, .bodybuilding, .recovery] {
+            #expect(DayScoringInputs.exerciseSessions(for: rows, goal: goal).map(\.level) == known, "\(goal)")
+        }
+        // A general goal never reads the level, so an unset one is passed as saved and costs nothing.
+        for goal in [GoalType.wellness, .exploring, .mentalHealth, .weightManagement] {
+            #expect(DayScoringInputs.exerciseSessions(for: rows, goal: goal).map(\.level) == rows.map(\.intensity), "\(goal)")
+        }
+    }
+
+    @Test func aLevelNobodySetScoresAsBeforeThroughTheStore() throws {
+        let store = makeTestStore()
+        store.settings.selectedGoal = .strength
+        // Two hard sessions make today a rest day: a moderate session is harder than it called for.
+        store.diary.appendWorkout(Self.session(.hard), date: try Self.key(store, daysBack: 2))
+        store.diary.appendWorkout(Self.session(.hard), date: try Self.key(store, daysBack: 1))
+        var day = store.day
+        let active = HealthDailyContext(activity: HealthActivitySummary(steps: 12_000))
+
+        day.workouts = [Self.session(.moderate, minutes: 45, rpe: 6)]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 0.90, "a level somebody set: the table")
+        day.healthContext = active
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 0.90, "the table number is flat")
+
+        var ticked = Self.session(.moderate, minutes: 45, rpe: nil)
+        ticked.plannedWorkoutID = UUID()
+        for unset in [Self.session(.moderate, minutes: 45, rpe: nil), ticked] {
+            day.healthContext = nil
+            day.workouts = [unset]
+            #expect(store.scoreBreakdown(for: day).components["workout"] == 0.9, "as before")
+            day.healthContext = active
+            #expect(store.scoreBreakdown(for: day).components["workout"] == 1.0, "as before, activity bonus included")
+        }
+
+        // Under a general goal the same rows are a full day, as they were before this rule.
+        store.settings.selectedGoal = .wellness
+        day.healthContext = nil
+        day.workouts = [ticked]
+        #expect(store.scoreBreakdown(for: day).components["workout"] == 1.0)
     }
 
     // MARK: - Meals: which data counts

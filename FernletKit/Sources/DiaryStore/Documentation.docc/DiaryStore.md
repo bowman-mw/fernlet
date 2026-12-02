@@ -121,8 +121,12 @@ returned as it was saved.
   changes what its day called for. A light call is an *earned rest* only when it comes from training
   (two hard sessions or a heavy load) or from resting heart rate and HRV, never from low energy
   alone. A week marked as a deload week never calls for more than light
-  (``DayScoringInputs/dayCall(_:inDeloadWeek:)``). ``DayScoringInputs/exerciseSessions(for:)`` passes
-  each session's level and minutes; an Apple Health import has no level, so it scores as before.
+  (``DayScoringInputs/dayCall(_:inDeloadWeek:)``). ``DayScoringInputs/exerciseSessions(for:goal:)``
+  passes each session's level and minutes. An Apple Health import has no level, and nor does a level
+  nobody set under a goal that reads it (a strength session logged by hand with no RPE, a planned
+  workout), so those score as before. A session saved with no minutes takes the time its own lines
+  add up to (`WorkoutSessionTime.estimatedMinutes(ofLogged:goal:)`) when that is a full session,
+  and otherwise has no minutes; the estimate is never stored or drawn.
   The two days before today are remembered between reads (Home scores on every draw) and dropped by
   `invalidateExerciseDayCall()`, which the facade calls whenever it rebuilds the derived signals, by
   a past-day edit and by the day rolling over. `restingTodayCounts` (an earned rest day, no session

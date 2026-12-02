@@ -131,9 +131,12 @@ enum PlannedWorkoutRun {
     /// not the run's record. A run that crossed local midnight files under the plan's day at noon, as
     /// every guided log does.
     ///
-    /// MERGE NOTE (2026-10-20): the History lane's idea 14 logs a guided run's wall-clock length from the
-    /// run's own start and finish in `finishGuidedRunLogging`. A planned run logs here instead, so give
-    /// it the same length at merge (ahead of the plan's own `duration`, after the held minutes).
+    /// The length: timed cardio and stretching's held minutes first, then the minutes written on the
+    /// plan, and for a plan with none the run's own wall clock from its start to its finish
+    /// (`GuidedRunDuration`, as `finishGuidedRunLogging` logs every other guided run; owner's pick
+    /// 2026-12-01: the clock only fills in). A run left open past the three-hour cap logs no length:
+    /// the notes must stay the plan's completion note, word for word (a removal reads it to put the
+    /// plan back as a coach's), so there is nowhere to say that three hours would be a ceiling.
     static func loggedWorkout(for planned: PlannedWorkout, run state: GuidedWorkoutRunState, todayKey: String) -> Workout {
         var workout = planned.completedWorkout
         workout.loggedFromGuidedSession = true
@@ -142,7 +145,13 @@ enum PlannedWorkoutRun {
             workout.exercises = log.text
             workout.exerciseResults = log.results.isEmpty ? nil : log.results
         }
-        if let held = GuidedRunTimedLog.heldMinutes(for: state) { workout.duration = held }
+        if let held = GuidedRunTimedLog.heldMinutes(for: state) {
+            workout.duration = held
+        } else if workout.duration == nil,
+                  let timing = GuidedRunDuration.minutes(startedAt: state.startedAt, finishedAt: state.finishedAt),
+                  !timing.capped {
+            workout.duration = timing.minutes
+        }
         if workout.mode == .activity, workout.activityType == nil {
             workout.activityType = GuidedRunTimedLog.activityType(for: state)
         }
