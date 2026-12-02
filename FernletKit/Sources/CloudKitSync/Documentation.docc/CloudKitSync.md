@@ -39,7 +39,18 @@ turn comes; ``PersistenceController/isReloading`` stays up until the last one is
 ``PersistenceController/lastReloadFailed`` whether the last attempt failed, so
 ``PersistenceController/syncSwitchUnfinished(chosen:)`` can name a sync choice the stack never
 reached; the app retries it on every foreground and Privacy & Data shows it with a Try again
-(risk `persistence-icloud-reload#1`). Persistent history is always on (remote-change notifications need it), but
+(risk `persistence-icloud-reload#1`). Every reload also passes the **iCloud account gate** (risk
+`persistence-icloud-reload#2`, owner picks 2026-12-01): ``ICloudAccountTag`` is a one-way 16-byte
+tag of the signed-in account (SHA-256 of the archived `ubiquityIdentityToken`, kept device-local as
+`fernlet.iCloud.accountTag`), and ``AccountSwitchGate/decide(storedTag:currentTag:syncChosen:)``
+answers ``AccountSwitchDecision/attach``, ``AccountSwitchDecision/pauseForChoice`` or
+``AccountSwitchDecision/localOnly``. Under a DIFFERENT account with sync chosen the store loads
+local-only and ``PersistenceController/accountSwitchPaused`` says so, until Privacy & Data's "Sync to
+this account" (``PersistenceController/syncToCurrentAccount(preferences:)``) or "Keep on this iPhone
+only" (``PersistenceController/recordCurrentAccountTag()`` and sync off); the same account and a
+signed-out phone behave as before, and a first launch only records the tag.
+``PersistenceController/accountSwitchPending()`` reads the same answer live for the Sealed backup
+passes, and the app's photo and v2 backups key their own bookkeeping on the same tag. Persistent history is always on (remote-change notifications need it), but
 only a mirroring delegate ever consumes it — so a store loaded *without* CloudKit options prunes
 history older than `PersistenceController.localOnlyHistoryRetention` (7 days) on every successful
 load, best-effort on a background context; a mirrored store is never pruned by the app. A store
@@ -182,6 +193,10 @@ invalidation up to the store layer.
 - ``CoreDataFernletRepository``
 - ``StoreLocalDefaults``
 - ``InMemoryStoreLocalDefaults``
+- ``AccountSwitchGate``
+- ``AccountSwitchDecision``
+- ``ICloudAccountTag``
+- ``ICloudAccountComparison``
 
 ### Per-row synced stores
 

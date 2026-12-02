@@ -341,6 +341,14 @@ struct PersistedSurfaceWipeBoundaryTests {
         // about — the deliberate mirror-image of `mediaAtRestFormatMigrationComplete`'s kept row,
         // whose subject (the local media files) outlives the wipe.
         "fernlet.sealedPhoto.hashVersionMigrationComplete": .cleared(token: "deleteOwnPhotoEscrowBackups"),
+        // The iCloud account the photo ledgers belong to, and the upload hold for a different one
+        // (`OwnPhotoAccountBinding`, state-map risk `own-photo-backup#2`): they go with the ledgers.
+        "fernlet.sealedPhoto.accountTag": .cleared(token: "deleteOwnPhotoEscrowBackups"),
+        "fernlet.sealedPhoto.accountHold": .cleared(token: "deleteOwnPhotoEscrowBackups"),
+        // The iCloud account the v2 bookkeeping belongs to (same risk, the v2 half).
+        "fernlet.sealedBackup.accountTag": .cleared(token: "sealedBackupBookkeeping.clearAccountTagForWipe"),
+        // The iCloud account the synced store last attached CloudKit under (`persistence-icloud-reload#2`).
+        "fernlet.iCloud.accountTag": .cleared(token: "PersistenceController.shared.clearAccountTagForWipe"),
         "fernlet.workout.tombstones": .cleared(token: "workoutTombstones.clearAll"),
         "sensitiveVisibilityResolved": .cleared(token: "clearSensitiveVisibilityResolution"),
         "sensitiveVisibilityResolvedPeriodVisible": .cleared(token: "clearSensitiveVisibilityResolution"),

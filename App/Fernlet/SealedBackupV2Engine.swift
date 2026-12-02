@@ -108,6 +108,9 @@ nonisolated enum SealedBackupV2GateFailure: Equatable, Sendable {
     case storeUnhealthy
     /// The app-lock reset's owner hold stopped a restore (R1).
     case heldForOwner
+    /// iCloud sync is paused because this iPhone is now signed in to a different iCloud account and the
+    /// person has not yet chosen what to do (state-map risk `persistence-icloud-reload#2`).
+    case syncPausedForAccount
 }
 
 /// What one pass did — what the coordinator's façades report to their callers.
@@ -192,6 +195,15 @@ final class SealedBackupV2Engine {
     let writerTag: () -> String?
     let now: () -> Date
     let backgroundTasks: any SealedBackupBackgroundTaskAsserting
+    /// The tag of the iCloud account signed in now (``ICloudAccountTag/current()`` in the app).
+    let accountTag: () -> String?
+    /// Whether iCloud sync is paused for the person's account choice (the synced store's account gate,
+    /// `PersistenceController.accountSwitchPending()` in the app). While it is, G fails with
+    /// ``SealedBackupV2GateFailure/syncPausedForAccount``: no set moves to an account nobody chose.
+    let accountSyncPaused: () -> Bool
+    /// The account the pass in flight checked at its start — recorded beside the bookkeeping when its
+    /// head commits (``finishCommit``). One pass runs at a time, so one value is enough.
+    var passAccountTag: String?
 
     /// The current status per payload (mirrored on the host for the UI).
     private(set) var status: [SealedBackupPayloadType: SealedBackupV2Status] = [:]
@@ -240,7 +252,9 @@ final class SealedBackupV2Engine {
         preferences: @escaping () -> StoragePreferences,
         writerTag: @escaping () -> String?,
         now: @escaping () -> Date,
-        backgroundTasks: any SealedBackupBackgroundTaskAsserting
+        backgroundTasks: any SealedBackupBackgroundTaskAsserting,
+        accountTag: @escaping () -> String?,
+        accountSyncPaused: @escaping () -> Bool
     ) {
         self.host = host
         self.adapters = adapters
@@ -250,6 +264,8 @@ final class SealedBackupV2Engine {
         self.writerTag = writerTag
         self.now = now
         self.backgroundTasks = backgroundTasks
+        self.accountTag = accountTag
+        self.accountSyncPaused = accountSyncPaused
     }
 
     /// The worker does not outlive the engine (memory-lifecycle wall ML1): it captures the engine
@@ -436,6 +452,7 @@ final class SealedBackupV2Engine {
         guard prefs.iCloudSyncEnabled, prefs.isSealedBackupEnabled(for: payload), !disabling.contains(payload) else {
             return .backupOff
         }
+        guard !accountSyncPaused() else { return .syncPausedForAccount }
         return nil
     }
 
@@ -497,6 +514,8 @@ final class SealedBackupV2Engine {
             report.stopped = failure == .wiping || failure == .workStopped
             return report
         }
+        // Before any CloudKit call: which account is this pass working for (`own-photo-backup#2`)?
+        passAccountTag = reconcileAccount()
         var followThrough = false
         if phases.contains(.restore), restoreIsDue(adapter.payload, trigger: trigger) {
             let restore = await restorePhase(adapter, trigger: trigger, epoch: epoch)
@@ -516,6 +535,12 @@ final class SealedBackupV2Engine {
             report.restoreOutcome = .skippedStoreNotEmpty
         }
         guard phases.contains(.export) else { return report }
+        // A switch of iCloud account since the pass began: export nothing; the next pass resets for it.
+        guard accountTag() == passAccountTag else {
+            report.gateFailure = .workStopped
+            report.stopped = true
+            return report
+        }
         let export = await exportPhase(adapter, trigger: trigger, epoch: epoch, followThrough: followThrough)
         report.exportStatus = export.status
         report.gateFailure = report.gateFailure ?? export.gateFailure

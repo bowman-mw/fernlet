@@ -144,6 +144,25 @@ nonisolated public final class PersistenceController {
     /// since changed (state-map risk `persistence-icloud-reload#1`).
     public private(set) var lastReloadFailed = false
 
+    /// Whether the live container was loaded local-only because sync is chosen but this iPhone is now
+    /// signed in to a different iCloud account than the one the store last synced under
+    /// (``AccountSwitchDecision/pauseForChoice``, state-map risk `persistence-icloud-reload#2`, owner pick
+    /// 2026-12-01). Observable: Privacy & Data shows the paused note with "Sync to this account"
+    /// (``syncToCurrentAccount()``) and "Keep on this iPhone only" (``recordCurrentAccountTag()`` plus
+    /// turning sync off). Set by every successful reload, so a reload under the same account, after a
+    /// choice, or with sync off clears it.
+    public private(set) var accountSwitchPaused = false
+
+    /// The account decision the last successful reload applied (nil until the first reload). Lets a
+    /// test, and the audit trail, tell a paused load from an attached one without CloudKit.
+    public private(set) var lastAccountDecision: AccountSwitchDecision?
+
+    /// The FROZEN `UserDefaults` key holding the tag (``ICloudAccountTag``) of the iCloud account this
+    /// store last attached CloudKit under. Lives in ``localDefaults`` — `UserDefaults.standard` for the
+    /// app's own store, a private in-memory surface for a test or preview store. Device-local, never
+    /// synced; wiped by Delete everything (``clearAccountTagForWipe()``).
+    static let accountTagKey = "fernlet.iCloud.accountTag"
+
     /// Whether the iCloud sync choice `chosen` never reached the stack: the last reload failed and the
     /// container still runs the other choice. Privacy & data says so with a Try again, and the app
     /// retries each time it comes to the foreground (owner pick 2026-11-30). A failed compaction or
@@ -218,6 +237,10 @@ nonisolated public final class PersistenceController {
     /// When non-nil, overrides the real `FileManager.ubiquityIdentityToken` check. Injected by tests
     /// so CloudKit configuration logic can be exercised without a real iCloud account present.
     private let iCloudAvailabilityOverride: Bool?
+    /// Reads the tag of the iCloud account signed in now (``ICloudAccountTag/current()`` for the app's
+    /// own store; a test injects one, and an in-memory or explicit-URL store with none injected reads
+    /// nil — signed out — so it behaves exactly as before the account gate).
+    @ObservationIgnored private let currentAccountTag: @MainActor () -> String?
     @ObservationIgnored private let remoteChangeSubject = PassthroughSubject<Notification, Never>()
     @ObservationIgnored private var remoteChangeCancellable: AnyCancellable?
     @ObservationIgnored private var mirrorEventCancellable: AnyCancellable?
@@ -230,15 +253,20 @@ nonisolated public final class PersistenceController {
     ///   - preferences: decides CloudKit mirroring and backup exclusion at load time.
     ///   - storeURL: optional explicit store location (tests).
     ///   - iCloudAvailable: overrides the real ubiquity-token check (tests).
+    ///   - currentAccountTag: overrides the signed-in account's tag the reload's account gate reads
+    ///     (tests); nil reads ``ICloudAccountTag/current()`` for the app's own store and "signed out" for
+    ///     an in-memory or explicit-URL one.
     public init(
         inMemory: Bool = false,
         preferences: StoragePreferences = StoragePreferences(),
         storeURL: URL? = nil,
-        iCloudAvailable: Bool? = nil
+        iCloudAvailable: Bool? = nil,
+        currentAccountTag: (@MainActor () -> String?)? = nil
     ) {
         self.inMemory = inMemory
         self.storeURL = storeURL
         self.iCloudAvailabilityOverride = iCloudAvailable
+        self.currentAccountTag = currentAccountTag ?? Self.defaultAccountTagReader(inMemory: inMemory, storeURL: storeURL)
         self.loadedPreferences = preferences
         self.remoteChangePublisher = remoteChangeSubject.eraseToAnyPublisher()
         self.localDefaults = Self.makeLocalDefaults(inMemory: inMemory, storeURL: storeURL)
@@ -266,6 +294,13 @@ nonisolated public final class PersistenceController {
     private static func makeLocalDefaults(inMemory: Bool, storeURL: URL?) -> any StoreLocalDefaults {
         guard !inMemory, storeURL == nil else { return InMemoryStoreLocalDefaults() }
         return UserDefaults.standard
+    }
+
+    /// The account-tag reader for a controller built with these arguments: the real signed-in account
+    /// only for the default on-disk store, "signed out" for everything else (the ``localDefaults`` rule).
+    private static func defaultAccountTagReader(inMemory: Bool, storeURL: URL?) -> @MainActor () -> String? {
+        guard !inMemory, storeURL == nil else { return { nil } }
+        return { ICloudAccountTag.current() }
     }
 
     /// The ordinary reload — every caller outside the wipe funnel. Forwards without compaction.
@@ -397,6 +432,11 @@ nonisolated public final class PersistenceController {
                 print("[Fernlet] Persistence reload took \(String(format: "%.2f", duration)) seconds")
             }
         }
+        let account = accountGateInput(for: preferences)
+        // A paused load attaches nothing: CloudKit is configured from a copy with sync off, while the
+        // chosen preferences (sync still on) are what `loadedPreferences` records.
+        var effective = preferences
+        if account.decision == .pauseForChoice { effective.iCloudSyncEnabled = false }
 
         do {
             let oldContainer = container
@@ -405,26 +445,112 @@ nonisolated public final class PersistenceController {
 
             let configuration = Self.makeContainer(
                 inMemory: inMemory,
-                preferences: preferences,
+                preferences: effective,
                 storeURL: reloadStoreURL,
                 iCloudAvailabilityOverride: iCloudAvailabilityOverride,
                 compacting: compacting
             )
             try await Self.loadPersistentStoresAsync(
                 for: configuration.container,
-                preferences: preferences,
+                preferences: effective,
                 inMemory: inMemory,
                 historyRetention: reloadHistoryRetention
             )
             swapIn(configuration.container, replacing: oldContainer)
             loadedPreferences = preferences
             lastReloadFailed = false
+            noteAccountDecision(account.decision, currentTag: account.currentTag)
             FernletAuditLog.log("persistence.reload.completed")
         } catch {
             lastReloadFailed = true
             FernletAuditLog.log("persistence.reload.failed", context: ["errorType": "\(type(of: error))"])
             throw error
         }
+    }
+
+    // MARK: - iCloud account switch (state-map risk `persistence-icloud-reload#2`)
+
+    /// The tag of the account this store last attached CloudKit under, or nil when none is recorded.
+    public var storedAccountTag: String? {
+        localDefaults.data(forKey: Self.accountTagKey).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    /// Whether the account gate would pause sync for the app's own store right now: this iPhone is
+    /// signed in to an iCloud account other than the one recorded (``AccountSwitchDecision/pauseForChoice``
+    /// for a sync-on reload). Read live from `UserDefaults.standard` (the app store's ``localDefaults``)
+    /// and the signed-in account — unlike ``accountSwitchPaused``, which a reload sets — so the Sealed
+    /// backup passes that run beside the store hold off from launch, before the first reload has looked,
+    /// and without building ``shared``.
+    public static func accountSwitchPending() -> Bool {
+        let stored = UserDefaults.standard.data(forKey: Self.accountTagKey).flatMap { String(data: $0, encoding: .utf8) }
+        return AccountSwitchGate.decide(storedTag: stored, currentTag: ICloudAccountTag.current(), syncChosen: true)
+            == .pauseForChoice
+    }
+
+    /// The account gate's inputs and answer for a reload of `preferences`, read once the reload holds
+    /// the slot (so it sees the account and the choice as they stand when its turn comes).
+    @MainActor
+    private func accountGateInput(for preferences: StoragePreferences) -> (decision: AccountSwitchDecision, currentTag: String?) {
+        let currentTag = currentAccountTag()
+        let decision = AccountSwitchGate.decide(
+            storedTag: storedAccountTag,
+            currentTag: currentTag,
+            syncChosen: preferences.iCloudSyncEnabled
+        )
+        return (decision, currentTag)
+    }
+
+    /// Records what a successful reload applied: the paused flag, the decision, and — on an attach
+    /// under an account seen for the first time — that account's tag (the same account rewrites
+    /// nothing; a signed-out phone and a local-only load leave the stored tag as it is).
+    @MainActor
+    private func noteAccountDecision(_ decision: AccountSwitchDecision, currentTag: String?) {
+        lastAccountDecision = decision
+        accountSwitchPaused = decision == .pauseForChoice
+        if decision == .pauseForChoice {
+            FernletAuditLog.log("cloudkit.account.syncPausedForChoice")
+        }
+        guard decision == .attach, let currentTag, storedAccountTag == nil else { return }
+        localDefaults.set(Data(currentTag.utf8), forKey: Self.accountTagKey)
+    }
+
+    /// Records the account signed in now as the one this store syncs under — the person's choice:
+    /// "Sync to this account", "Keep on this iPhone only", or turning iCloud sync on. A no-op when
+    /// nobody is signed in (there is no account to name).
+    @MainActor
+    public func recordCurrentAccountTag() {
+        guard let currentTag = currentAccountTag() else { return }
+        localDefaults.set(Data(currentTag.utf8), forKey: Self.accountTagKey)
+        FernletAuditLog.log("cloudkit.account.tagRecorded")
+    }
+
+    /// Privacy & Data's "Sync to this account": records the signed-in account, then reloads with the
+    /// saved choice, so the account gate now attaches CloudKit.
+    ///
+    /// - Parameter preferences: The choice to reload with, read when the reload's turn comes — the
+    ///   saved preferences unless a test passes its own.
+    /// - Throws: The reload's error (see ``reloadLatest(compacting:preferences:)``); the tag stays
+    ///   recorded, so the app's next reload attaches.
+    @MainActor
+    public func syncToCurrentAccount(
+        preferences: @MainActor () -> StoragePreferences = { StoragePreferencesStore.currentPreferences() }
+    ) async throws {
+        recordCurrentAccountTag()
+        try await reloadLatest(preferences: preferences)
+    }
+
+    /// Delete everything's leg for the account tag — cleared ONLY while the account signed in now is
+    /// the one recorded. Delete everything keeps the sync choice, so a tag cleared while another account
+    /// (or none) is signed in would let the next reload read "first launch" and attach CloudKit under an
+    /// account nobody chose — exporting any rows a failed purge left behind. Kept then, the pause stands
+    /// until the person answers. Device-local bookkeeping only; nothing in iCloud is touched.
+    @MainActor
+    public func clearAccountTagForWipe() {
+        guard let stored = storedAccountTag, stored == currentAccountTag() else {
+            FernletAuditLog.log("cloudkit.account.tagKeptByWipe")
+            return
+        }
+        localDefaults.removeObject(forKey: Self.accountTagKey)
     }
 
     /// Makes a freshly loaded `container` the live one and detaches `oldContainer`'s stores.

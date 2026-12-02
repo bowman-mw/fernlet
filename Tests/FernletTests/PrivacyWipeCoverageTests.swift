@@ -63,6 +63,11 @@ struct PrivacyWipeCoverageTests {
         // The Sealed backup v2 observed foreign heads (design 2026-09-30, §4.3, §9): they name sets
         // the same leg deletes. The markers and accepted heads are KEPT (deliberate exceptions).
         "sealedBackupBookkeeping.clearObservedHeadsForWipe",
+        // The iCloud account tags (state-map risks `persistence-icloud-reload#2`, `own-photo-backup#2`,
+        // 2026-12-01): the v2 bookkeeping's, beside the observed heads, and the synced store's, in the
+        // ContentView main-store hook after the compaction's reload.
+        "sealedBackupBookkeeping.clearAccountTagForWipe",
+        "PersistenceController.shared.clearAccountTagForWipe",
         // The own-photo escrow route (Phase 5, step 5b). Its own token because it is NOT a
         // `SealedBackupPayloadType`: the `allCases` loop above cannot reach it, and a route the
         // manifest does not name is a backup "delete everything" would leave in iCloud.

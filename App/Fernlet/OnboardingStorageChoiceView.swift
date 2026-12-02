@@ -176,6 +176,9 @@ struct OnboardingStorageChoiceView: View {
     private func storageCard(choice: OnboardingStorageChoice, title: LocalizedStringKey, copy: Text, sprite: WorldSprite, tileFill: Color?) -> some View {
         Button {
             FernletFeedback.system.select(choice, in: &selectedStorage)
+            // Choosing iCloud here is the person's choice of the account signed in now, so the reload
+            // attaches it instead of pausing for a choice already made (`persistence-icloud-reload#2`).
+            if choice == .icloud { PersistenceController.shared.recordCurrentAccountTag() }
             storagePreferencesStore.update { preferences in
                 preferences.iCloudSyncEnabled = choice == .icloud
                 preferences.cloudCopyKept = choice == .localOnly && existingDataSummary?.hasData == true

@@ -102,6 +102,16 @@ struct SealedBackupGenerationStore {
         resetPhotoNamespace()
     }
 
+    /// Clears the marks of `payloads` only — the Sealed backup v2 engine's reset when this iPhone is
+    /// signed in to a different iCloud account (state-map risk `own-photo-backup#2`): the old account's
+    /// floors would make the new account's sets look like rollbacks. The photo namespace is the photo
+    /// route's own (``resetPhotoNamespace()``).
+    mutating func resetPayloads(_ payloads: [SealedBackupPayloadType]) {
+        for payloadType in payloads {
+            defaults.removeObject(forKey: Self.key(for: payloadType))
+        }
+    }
+
     /// Clears only the own-photo corpora's marks. Split out so tearing down the photo route (the
     /// "turn it off" ceremony) does not also forget the chunked payloads' history, which is still
     /// live at that moment — while "delete everything" calls ``reset()`` and gets both.

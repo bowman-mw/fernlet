@@ -14982,6 +14982,29 @@
         }
       }
     },
+    "Back up" : {
+      "comment" : "Privacy & Data, photo backup account question: button that backs up this iPhone's photos to the iCloud account it is signed in to now.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer copia de seguridad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer copia de seguridad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer copia de seguridad"
+          }
+        }
+      }
+    },
     "Back up your photos?" : {
       "localizations" : {
         "es" : {
@@ -39993,6 +40016,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantenlo o desactívalo. En cualquier caso, puedes cambiarlo después."
+          }
+        }
+      }
+    },
+    "Keep on this iPhone only" : {
+      "comment" : "Privacy & Data, paused iCloud sync note: button that turns iCloud sync off and keeps this iPhone's Fernlet data only on this iPhone.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener solo en este iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener solo en este iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener solo en este iPhone"
           }
         }
       }
@@ -70600,6 +70646,29 @@
         }
       }
     },
+    "Sync to this account" : {
+      "comment" : "Privacy & Data, paused iCloud sync note: button that starts syncing this iPhone's Fernlet data with the iCloud account it is signed in to now.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sincronizar con esta cuenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sincronizar con esta cuenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sincronizar con esta cuenta"
+          }
+        }
+      }
+    },
     "TRANSIT" : {
       "comment" : "Sprout's passport: printed on a layover's airport stamp where the city goes (capitals; Spanish TRÁNSITO)",
       "localizations" : {
@@ -74667,6 +74736,52 @@
         }
       }
     },
+    "This iPhone is now signed in to a different iCloud account. Back up your photos to this account?" : {
+      "comment" : "Privacy & Data, under the encrypted photo backup switch while it is OFF: turning the photo backup on did not finish under the earlier Apple Account, and this iPhone is now signed in to a different one. Back up turns the photo backup on for this account; Turn off leaves it off.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone ha iniciado sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        }
+      }
+    },
+    "This iPhone is now signed in to a different iCloud account. Fernlet has paused syncing so your data doesn't move between accounts." : {
+      "comment" : "Privacy & Data: iCloud sync is on, but the iPhone is now signed in to a different Apple Account than the one Fernlet synced with, so syncing is paused until the person chooses.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone ha iniciado sesión con otra cuenta de iCloud. Fernlet ha pausado la sincronización para que tus datos no pasen de una cuenta a otra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. Fernlet pausó la sincronización para que tus datos no pasen de una cuenta a otra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. Fernlet pausó la sincronización para que tus datos no pasen de una cuenta a otra."
+          }
+        }
+      }
+    },
     "This iPhone isn't signed in to iCloud, so nothing can sync yet. If you choose Sync to iCloud, your logs stay on this iPhone and start syncing once you sign in to iCloud in the Settings app." : {
       "comment" : "Onboarding storage step: shown when no iCloud account is signed in on this device.",
       "localizations" : {
@@ -77199,6 +77314,7 @@
       }
     },
     "Turn off" : {
+      "comment" : "Privacy & Data, photo backup account question: button that turns the encrypted photo backup off without deleting any backup in iCloud.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -86541,6 +86657,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus registros personales se quedan en tu propio almacenamiento, a menos que elijas sincronizar con iCloud."
+          }
+        }
+      }
+    },
+    "Your photo backup is on, but this iPhone is now signed in to a different iCloud account. Back up your photos to this account?" : {
+      "comment" : "Privacy & Data, under the encrypted photo backup switch: the iPhone is now signed in to a different Apple Account, so photo uploads are held until the person chooses Back up or Turn off.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La copia de seguridad de tus fotos está activada, pero este iPhone ha iniciado sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La copia de seguridad de tus fotos está activada, pero este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La copia de seguridad de tus fotos está activada, pero este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
           }
         }
       }

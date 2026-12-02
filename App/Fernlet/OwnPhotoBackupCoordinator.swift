@@ -33,6 +33,11 @@ protocol OwnPhotoBackupContext: AnyObject {
     /// exactly the gap a verification pass exists to find. Zero clears the state. Called only for
     /// full passes — an ambient pass reads almost nothing, so it has no verdict to record.
     func recordOwnPhotoBackupVerifiedUnreadable(_ count: Int)
+
+    /// Records whether uploads are held because this iPhone is now signed in to a different iCloud
+    /// account than the one the backup's bookkeeping belongs to (``OwnPhotoAccountBinding``, state-map
+    /// risk `own-photo-backup#2`). Privacy & Data then asks "Back up your photos to this account?".
+    func recordOwnPhotoBackupAccountHold(_ held: Bool)
 }
 
 /// The opt-in own-photo escrow backup: policy, gating and ordering around
@@ -104,6 +109,10 @@ final class OwnPhotoBackupCoordinator {
     private let cloudFactory: (() -> CloudKitDataService)?
     /// Backs the photo-namespaced rollback high-water marks; tests inject an isolated suite.
     private let defaults: UserDefaults
+    /// Reads the tag of the iCloud account signed in now. Injectable ONLY so tests can switch accounts
+    /// (as `identityFactory` and `cloudFactory` are injected); production leaves it nil and reads
+    /// ``ICloudAccountTag/current()``.
+    private let accountTag: (() -> String?)?
     /// In-memory teardown counter, incremented as the FIRST statement of ``tearDownForDeleteAll()``.
     /// `synchronizeFullyVerified` snapshots it before its migration run and its pass closure
     /// re-checks it per funded pass, so a delete-all that lands between funded passes turns every
@@ -146,13 +155,15 @@ final class OwnPhotoBackupCoordinator {
         documentsDirectory: URL,
         identityFactory: (() -> IdentityService)? = nil,
         cloudFactory: (() -> CloudKitDataService)? = nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        accountTag: (() -> String?)? = nil
     ) {
         self.host = host
         self.documentsDirectory = documentsDirectory
         self.identityFactory = identityFactory
         self.cloudFactory = cloudFactory
         self.defaults = defaults
+        self.accountTag = accountTag
     }
 
     // MARK: - Corpus access
@@ -354,6 +365,9 @@ final class OwnPhotoBackupCoordinator {
                 FernletAuditLog.log("sealedPhoto.notProvisioned")
                 return false
             }
+            // Turning the backup on is the person's answer for the account signed in now: any
+            // bookkeeping kept under another account is reset first, and nothing is held.
+            acceptCurrentAccount()
             // Enabling is a FULL pass: every photo's bytes are read and hashed, so the first upload
             // is complete rather than id-set-shaped. Routed through the Phase 2.1 migration
             // wrapper, whose merge semantics keep this contract exactly the pre-2.1 single-pass
@@ -433,6 +447,8 @@ final class OwnPhotoBackupCoordinator {
         // A teardown that lands while this pass runs stops it at the next corpus, and the pass then
         // records nothing: its manifest and ledger facts describe a backup that is being deleted.
         let epoch = teardownEpoch
+        // Before any CloudKit call: which account is this pass working for (`own-photo-backup#2`)?
+        let accountTag = reconcileAccount()
 
         if fullVerification { pass.verifiedUnreadable = 0 }
         var restoredTotal = 0
@@ -440,7 +456,9 @@ final class OwnPhotoBackupCoordinator {
         var verdicts: [SealedPhotoCorpusFormatVerdict] = []
         for corpus in SealedPhotoCorpus.allCases {
             guard teardownEpoch == epoch else { break }
-            let result = await synchronize(corpus: corpus, fullVerification: fullVerification, epoch: epoch)
+            let result = await synchronize(
+                corpus: corpus, fullVerification: fullVerification, epoch: epoch, accountTag: accountTag
+            )
             if case .restored(let count) = result.outcome { restoredTotal += count }
             // First corpus that needs the user's attention speaks for the pass — one switch, one
             // status line. The audit log keeps the per-corpus detail.
@@ -514,6 +532,17 @@ final class OwnPhotoBackupCoordinator {
         }
         passInFlight = true
         defer { passInFlight = false }
+        // Before the latch is read: a different account resets it with the rest of the bookkeeping
+        // (only while the backup is on — an off switch keeps its bookkeeping for `enableUnfinished`).
+        // While uploads are held nothing can commit, so the migration loop has nothing to fund — one
+        // plain full pass restores what the account holds and uploads nothing.
+        if preferenceOverride || StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled {
+            _ = reconcileAccount()
+        }
+        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld else {
+            lastFullPassBlockedOnlyByOtherDevices = false
+            return await synchronize(preferenceOverride: preferenceOverride, fullVerification: true)
+        }
         let latch = SealedPhotoBackupMigrationLatch(defaults: defaults)
         guard !latch.isComplete else {
             // The migration has done its part on this device; the user's tap still buys the real
@@ -699,7 +728,8 @@ final class OwnPhotoBackupCoordinator {
     private func synchronize(
         corpus: SealedPhotoCorpus,
         fullVerification: Bool,
-        epoch: Int
+        epoch: Int,
+        accountTag: String?
     ) async -> CorpusResult {
         let access = access(for: corpus)
         var result = CorpusResult()
@@ -760,6 +790,14 @@ final class OwnPhotoBackupCoordinator {
             result.committed = false
             return result
         }
+        // Held for "Back up your photos to this account?" (`own-photo-backup#2`): the restore above may
+        // run, nothing is uploaded or pruned, and nothing is committed (so the binding gate stays shut).
+        // ...and the account must still be the one the pass checked: a switch mid-pass waits for the
+        // next pass, which resets and holds before anything goes to the new account.
+        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld, currentAccountTag() == accountTag else {
+            result.committed = false
+            return result
+        }
         guard let localIDs = access.ids() else {
             FernletAuditLog.log("sealedPhoto.reconcileSkippedUnlistableCorpus", context: ["corpus": corpus.rawValue])
             result.uploadFailed = true
@@ -771,7 +809,8 @@ final class OwnPhotoBackupCoordinator {
             ids: localIDs,
             access: access,
             fullVerification: fullVerification,
-            epoch: epoch
+            epoch: epoch,
+            accountTag: accountTag
         )
         result.uploadFailed = !upload.committed
         result.committed = upload.committed
@@ -955,14 +994,18 @@ final class OwnPhotoBackupCoordinator {
     /// minima) stop being silently discarded. A nil summary means the reconcile never committed
     /// (skipped or thrown), so nothing about the manifest was proven.
     ///
-    /// - Parameter ids: The corpus's local id set, resolved by the caller — which is also where
-    ///   an unlistable directory (nil ids) is turned into an indeterminate skip before this runs.
+    /// - Parameters:
+    ///   - ids: The corpus's local id set, resolved by the caller — which is also where an
+    ///     unlistable directory (nil ids) is turned into an indeterminate skip before this runs.
+    ///   - accountTag: The iCloud account the pass checked at its start, recorded beside the ledger
+    ///     when the manifest commits (``OwnPhotoAccountBinding``).
     private func reconcile(
         corpus: SealedPhotoCorpus,
         ids: [UUID],
         access: CorpusAccess,
         fullVerification: Bool,
-        epoch: Int
+        epoch: Int,
+        accountTag: String?
     ) async -> (committed: Bool, summary: SealedPhotoUploadSummary?) {
         guard let prepared = makeIdentity(escrowMode: .forSealing) else {
             FernletAuditLog.log("sealedPhoto.reconcileNotProvisioned", context: ["corpus": corpus.rawValue])
@@ -998,6 +1041,8 @@ final class OwnPhotoBackupCoordinator {
             // that landed during the commit: it is about to reset this ledger with the backup.
             guard teardownEpoch == epoch else { return (committed: false, summary: nil) }
             ledger.recordUploaded(ids, for: corpus)
+            // The account this manifest was committed to, beside the ledger that now describes it.
+            OwnPhotoAccountBinding(defaults: defaults).record(accountTag)
             return (committed: true, summary: summary)
         } catch {
             FernletAuditLog.log("sealedPhoto.reconcileFailed", context: ["corpus": corpus.rawValue])
@@ -1119,6 +1164,16 @@ final class OwnPhotoBackupCoordinator {
         lastFullPassVerdicts = nil
         lastFullPassCompletedAt = nil
         #endif
+        // Held for a different iCloud account (`own-photo-backup#2`): the backup this call could reach
+        // is the NEW account's — possibly someone else's — and nothing here was chosen for it. The
+        // switch's turn-off and Delete everything both end as the prompt's "Turn off": this phone's
+        // bookkeeping goes, nothing is deleted in either account.
+        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld else {
+            resetRouteBookkeeping()
+            dropAccountBinding()
+            FernletAuditLog.log("sealedPhoto.teardownHeldForAccount.deletedNothing")
+            return true
+        }
         let cloud = makeCloudService()
         var allCleared = true
         for corpus in SealedPhotoCorpus.allCases {
@@ -1129,6 +1184,16 @@ final class OwnPhotoBackupCoordinator {
                 FernletAuditLog.log("sealedPhoto.teardownFailed", context: ["corpus": corpus.rawValue])
             }
         }
+        resetRouteBookkeeping()
+        // ...and the account the bookkeeping belonged to, with any hold on it (`own-photo-backup#2`).
+        dropAccountBinding()
+        return allCleared
+    }
+
+    /// The device-local half of teardown: everything the route keeps about the backup in iCloud, and
+    /// nothing in iCloud itself. Shared by ``tearDownForDeleteAll()`` and the account switch
+    /// (``reconcileAccount()``), which resets exactly this and deletes nothing in either account.
+    private func resetRouteBookkeeping() {
         // The rollback high-water marks die with the records they describe: keeping them would make
         // the user's own next backup (which mints generation 1 again) look like a rollback attack.
         var generationStore = SealedBackupGenerationStore(defaults: defaults)
@@ -1150,7 +1215,89 @@ final class OwnPhotoBackupCoordinator {
         // own corpora emptied and friend wall intact — outlives the wipe in a state the latch's
         // claim still describes. Docs/PrivacyWipeCoverage.md + PersistedSurfaceWipeBoundaryTests.)
         SealedPhotoBackupMigrationLatch(defaults: defaults).reset()
-        return allCleared
+    }
+
+    // MARK: - iCloud account switch (state-map risk `own-photo-backup#2`)
+
+    /// The tag of the iCloud account signed in now (the injected reader in tests).
+    private func currentAccountTag() -> String? {
+        accountTag?() ?? ICloudAccountTag.current()
+    }
+
+    /// The start of every pass: compares the account the bookkeeping belongs to with the one signed in
+    /// now, before any CloudKit call, and returns the current tag for the pass to record at commit.
+    ///
+    /// - **Same:** carry on. **Signed out:** nothing changes (the pass's CloudKit calls fail on their
+    ///   own). **First seen:** record it.
+    /// - **Different:** reset exactly what teardown resets for the photo route — the upload, repair and
+    ///   commit ledgers, the photo generation marks and the format latch — WITHOUT deleting anything in
+    ///   either account, record the new account and HOLD uploads (owner pick 2026-12-01). The phone then
+    ///   reads as new to that account: a restore of its set may run (around this phone's own photos),
+    ///   and nothing uploads until "Back up" (``acceptCurrentAccount()``).
+    func reconcileAccount() -> String? {
+        let current = currentAccountTag()
+        let binding = OwnPhotoAccountBinding(defaults: defaults)
+        switch ICloudAccountTag.compare(stored: binding.storedTag, current: current) {
+        case .signedOut, .same:
+            break
+        case .firstSeen:
+            binding.record(current)
+        case .different:
+            resetRouteBookkeeping()
+            lastFullPassBlockedOnlyByOtherDevices = false
+            if let current { binding.hold(for: current) }
+            // The host hears only a change of the hold (here, and when it lifts): the common pass
+            // never touches it, and the store reads the persisted hold when it is built.
+            host.recordOwnPhotoBackupAccountHold(true)
+            FernletAuditLog.log("sealedPhoto.accountSwitched.heldForChoice")
+        }
+        return current
+    }
+
+    /// Drops the account binding and its hold (teardown, and "Turn off" from the prompt), telling the
+    /// host only when a hold was standing.
+    private func dropAccountBinding() {
+        let binding = OwnPhotoAccountBinding(defaults: defaults)
+        let wasHeld = binding.isHeld
+        binding.reset()
+        if wasHeld { host.recordOwnPhotoBackupAccountHold(false) }
+    }
+
+    /// Whether uploads are held for the account question (the persisted hold, in this coordinator's
+    /// defaults).
+    var isHoldingUploadsForAccount: Bool {
+        OwnPhotoAccountBinding(defaults: defaults).isHeld
+    }
+
+    /// Retry's check before it re-runs an unfinished enable: compares the account (resetting and holding
+    /// under a different one) and answers whether uploads are now held. A Retry is not an answer to
+    /// "Back up your photos to this account?" — only turning the switch on and "Back up" are.
+    func holdsUploadsForAccountSwitch() -> Bool {
+        _ = reconcileAccount()
+        return OwnPhotoAccountBinding(defaults: defaults).isHeld
+    }
+
+    /// "Back up" (and turning the backup on): the account signed in now is the one to back up to.
+    /// Resets first if the bookkeeping still belongs to another account, then lifts the hold.
+    func acceptCurrentAccount() {
+        _ = reconcileAccount()
+        let binding = OwnPhotoAccountBinding(defaults: defaults)
+        guard binding.isHeld else { return }
+        binding.releaseHold()
+        host.recordOwnPhotoBackupAccountHold(false)
+    }
+
+    /// "Turn off" from the account-switch prompt: stops any pass, then drops this phone's bookkeeping
+    /// and the hold. Unlike ``tearDownForDeleteAll()`` it deletes NOTHING in iCloud — the earlier
+    /// account's backup is out of reach, and the account signed in now may hold someone else's — so the
+    /// caller saves the switch off without the destructive ceremony.
+    func turnOffAfterAccountSwitch() async {
+        teardownEpoch += 1
+        lastFullPassBlockedOnlyByOtherDevices = false
+        await waitForPassToFinish()
+        resetRouteBookkeeping()
+        dropAccountBinding()
+        FernletAuditLog.log("sealedPhoto.accountSwitched.turnedOff")
     }
 }
 

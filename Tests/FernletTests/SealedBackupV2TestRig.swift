@@ -67,6 +67,8 @@ final class PeriodBackupDevice {
     ///     Nil: a fresh keychain for this iPhone holding a copy of the cloud's escrow key.
     ///   - preferences: The storage preferences the coordinator reads.
     ///   - clock: The engine's clock (spacing tests).
+    ///   - accountTag: The signed-in iCloud account's tag (account-switch tests); nil reads the real one.
+    ///   - accountSyncPaused: Whether sync is paused for an account choice; nil reads the real gate.
     init(
         cloud: FakeSealedBackupCloud,
         writer name: String,
@@ -74,7 +76,9 @@ final class PeriodBackupDevice {
         database: (any CloudKitRecordDatabase)? = nil,
         keychainService: String? = nil,
         preferences: StoragePreferences = PeriodBackupDevice.backupOn,
-        clock: (() -> Date)? = nil
+        clock: (() -> Date)? = nil,
+        accountTag: (() -> String?)? = nil,
+        accountSyncPaused: (() -> Bool)? = nil
     ) {
         self.cloud = cloud
         let host = FakeSealedBackupHost()
@@ -108,7 +112,9 @@ final class PeriodBackupDevice {
             periodRecordStore: records,
             writerTagProvider: { writer },
             clock: clock,
-            backgroundTasks: tasks
+            backgroundTasks: tasks,
+            accountTagProvider: accountTag,
+            accountSyncPausedProvider: accountSyncPaused
         )
         if resolved { host.sealedBackupBookkeeping.markRestoreResolved(.periodData) }
         host.periodEngine = coordinator.engine
