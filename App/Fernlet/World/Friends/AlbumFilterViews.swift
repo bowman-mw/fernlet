@@ -1,5 +1,6 @@
 import FernletConnections
 import FernletDomainModel
+import FernletSocial
 import ProximityKit
 import FernletUI
 import SwiftUI
