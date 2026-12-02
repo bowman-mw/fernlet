@@ -1364,7 +1364,13 @@ import Testing
     /// launch before the first unlock showed onboarding to someone who had finished it.
     /// 612 → 613 on 2026-11-30 for `MessagesFileAttachmentTests`, which joined `messages-envelope`:
     /// an item too long for a Messages card goes as its `.fernletrecipe` / `.fernletplan`.
-    static let measuredInventoryRows = 613
+    /// 613 → 614 on 2026-12-02 for `LiveAircraftTests` (on no line), which has had no row since the live
+    /// planes landed (#198). The file's rule is that a new suite *needs* a row only when a line names it;
+    /// it never forbade a row for a suite on no line, as `IntimacyHealthWriteTests` and
+    /// `OnboardingLaunchGateTests` already show. The owner chose on 2026-12-02 to add this one, so the
+    /// inventory names every suite that guards the live-aircraft cell and a rename or deletion of the suite
+    /// is red here (rule I4) instead of silent.
+    static let measuredInventoryRows = 614
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three
