@@ -68,6 +68,20 @@ struct RecipeStepReaderTests {
         #expect(Self.read("Wash under cool running water.").method == nil)
     }
 
+    /// "Golden brown" is a colour the food reaches, not the fry method: a step that broils until the
+    /// top is golden brown was tagged "Fry" (owner's import, 2026-12-01).
+    @Test func goldenBrownIsAColourNotTheFryMethod() {
+        let broil = Self.read("Scatter the rest of the cheese over the top. Broil on Lo until the crust is golden brown (about 4 minutes, keep an eye on it)")
+        #expect(broil.method == .grill)
+        #expect(broil.durationSeconds == 240)
+        #expect(Self.read("Bake until golden brown, about 20 minutes.") == Reading(method: .bake, durationSeconds: 1200))
+        #expect(Self.read("Bake until deep golden-brown, 25 to 30 minutes.").method == .bake)
+        #expect(Self.read("Toast the crumbs until light brown.").method == nil)
+        // The method itself still reads.
+        #expect(Self.read("Brown the butter for 4 minutes.") == Reading(method: .fry, durationSeconds: 240))
+        #expect(Self.read("Cook the sausage until golden, then brown the onions 5 minutes.").method == .fry)
+    }
+
     @Test func aHeatedMethodBeatsNoHeatAndMixComesLast() {
         #expect(Self.read("Bake 50 minutes. Cool for 4 hours.") == Reading(method: .bake, durationSeconds: 3000))
         #expect(Self.read("Whisk the cream, then chill 1 hour.") == Reading(method: .chill, durationSeconds: 3600))
