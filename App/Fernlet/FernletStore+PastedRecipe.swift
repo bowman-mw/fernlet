@@ -60,6 +60,8 @@ struct PastedRecipeSeed {
     var rowNotes: [UUID: RowNote]
     /// The text was read line by line (AI off, resting or failed).
     let readLineByLine: Bool
+    /// Why the on-device model did not read it, when the reader says (owner pick 5, 2026-12-02).
+    let helperMiss: PastedRecipeDraft.HelperMiss?
     /// The text was longer than the reader takes and was cut.
     let wasShortened: Bool
     /// Where a shared recipe came from (``SharedRecipeSource``); nil for pasted text.
@@ -98,19 +100,18 @@ struct PastedRecipeSeed {
         }
         rowNotes = notesByRow
         readLineByLine = draft.reader == .lineByLine
+        helperMiss = draft.reader == .lineByLine ? draft.helperMiss : nil
         wasShortened = draft.wasShortened
         self.shared = shared
     }
 
-    /// Replaces the steps with ones read from the words spoken in the post's video, for a caption that
-    /// gave none (owner pick 2026-12-02), each filled in as a written step is, and has the source say
-    /// so (``SharedRecipeSource/stepsAreSpokenWords``) for the editor's note.
-    mutating func setSpokenSteps(_ texts: [String]) {
-        let kept = texts.prefix(RecipeWebImporter.maxImportedSteps).map { RecipeStep(text: $0) }
+    /// Replaces the steps with ones written from the words spoken in the post's video (owner picks
+    /// 2026-12-02), each filled in as a written step is, and has the source say so
+    /// (``SharedRecipeSource/noting(_:said:)``) for the editor's note and its "What was said" row.
+    mutating func setSpokenSteps(_ spoken: SpokenSteps, said: [String]) {
+        let kept = spoken.steps.prefix(RecipeWebImporter.maxImportedSteps).map { RecipeStep(text: $0) }
         steps = RecipeStepReader.filled(Array(kept))
-        var source = shared ?? SharedRecipeSource()
-        source.stepsAreSpokenWords = true
-        shared = source
+        shared = (shared ?? SharedRecipeSource()).noting(spoken, said: said)
     }
 
     /// The editor's notes for a shared recipe: the draft's own, then the page's address on its own line,
@@ -171,12 +172,22 @@ struct PastedReadNote: Equatable {
     let isSpokenWords: Bool
     /// Only the steps were read from the words spoken in a video (the caption gave the ingredients).
     let stepsAreSpokenWords: Bool
+    /// The on-device model wrote at least one of the steps read from the spoken words.
+    let stepsWrittenByHelper: Bool
+    /// What was said in the video where the steps came from, one sentence each: the review's
+    /// "What was said" row. Empty when no step came from speech.
+    let spokenWords: [String]
+    /// Why the on-device model did not read the text, when the reader says.
+    let helperMiss: PastedRecipeDraft.HelperMiss?
 
     init?(seed: PastedRecipeSeed) {
         let host = seed.shared?.displayHost
         let label = seed.shared?.label
         isSpokenWords = seed.shared?.isSpokenWords == true
         stepsAreSpokenWords = seed.shared?.stepsAreSpokenWords == true
+        stepsWrittenByHelper = seed.shared?.stepsWrittenByHelper == true
+        spokenWords = seed.shared?.spokenWords ?? []
+        helperMiss = seed.helperMiss
         guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil
                 || isSpokenWords || stepsAreSpokenWords else { return nil }
         readLineByLine = seed.readLineByLine
@@ -195,23 +206,53 @@ struct PastedReadNote: Equatable {
             lines.append(String(localized: "I read this from the words spoken in the video, so check every ingredient and amount."))
         }
         if stepsAreSpokenWords {
-            lines.append(String(localized: "The caption has no steps, so I took them from the words spoken in the video. Check each one."))
+            lines.append(stepsWrittenByHelper
+                ? String(localized: "The caption has no steps, so I wrote them from the words spoken in the video and left out the chat. Check each one.")
+                : String(localized: "The caption has no steps, so I took them from the words spoken in the video and left out the chat. Check each one."))
         }
         if let label, let line = Self.labelSentence(label) {
             lines.append(line)
             lines.append(String(localized: "The numbers below are worked out from the ingredients."))
         }
+        lines.append(contentsOf: readerSentences)
+        return lines
+    }
+
+    /// What the note says about who read the text: the reason the helper did not (owner pick 5,
+    /// 2026-12-02) and that it was read line by line, and/or that a long text was cut.
+    private var readerSentences: [String] {
         switch (readLineByLine, wasShortened) {
         case (true, true):
-            lines.append(String(localized: "The quiet helper is off or resting, so I read this line by line, and only its first part because it was long. Check the name, ingredients and steps."))
+            guard let reason = Self.missSentence(helperMiss) else {
+                return [String(localized: "The quiet helper is off or resting, so I read this line by line, and only its first part because it was long. Check the name, ingredients and steps.")]
+            }
+            return [reason, String(localized: "So I read this line by line, and only its first part because it was long. Check the name, ingredients and steps.")]
         case (true, false):
-            lines.append(String(localized: "The quiet helper is off or resting, so I read this line by line. Check the name, ingredients and steps."))
+            guard let reason = Self.missSentence(helperMiss) else {
+                return [String(localized: "The quiet helper is off or resting, so I read this line by line. Check the name, ingredients and steps.")]
+            }
+            return [reason, String(localized: "So I read this line by line. Check the name, ingredients and steps.")]
         case (false, true):
-            lines.append(String(localized: "The text was long, so I read only its first part. Check that nothing is missing."))
+            return [String(localized: "The text was long, so I read only its first part. Check that nothing is missing.")]
         case (false, false):
-            break
+            return []
         }
-        return lines
+    }
+
+    /// Why the quiet helper did not read the text, as the note's sentence; nil when the reader gave
+    /// no reason (a reading in parts), which keeps the older "off or resting" sentence.
+    static func missSentence(_ miss: PastedRecipeDraft.HelperMiss?) -> String? {
+        switch miss {
+        case nil: nil
+        case .off: String(localized: "The quiet helper is off.")
+        case .resting: String(localized: "The quiet helper is resting until tomorrow.")
+        case .couldNotRead: String(localized: "The quiet helper couldn't read this one.")
+        case .notAvailable(.appleIntelligenceNotEnabled): String(localized: "Apple Intelligence is off.")
+        case .notAvailable(.modelNotReady): String(localized: "Apple Intelligence is still getting ready.")
+        case .notAvailable(.deviceNotEligible): String(localized: "This iPhone can't run the quiet helper.")
+        case .notAvailable(.languageNotSupported): String(localized: "The quiet helper can't read in this language yet.")
+        case .notAvailable(.available), .notAvailable(.unavailable): String(localized: "The quiet helper isn't available right now.")
+        }
     }
 
     var text: Text { Text(verbatim: sentences.joined(separator: " ")) }

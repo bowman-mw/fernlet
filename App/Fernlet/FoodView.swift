@@ -2122,6 +2122,10 @@ struct RecipeSheet: View {
                     )
                 }
                 addStepButton
+                // Steps written from a shared video's spoken words keep what was said one tap away.
+                if let spoken = pastedReadNote?.spokenWords, !spoken.isEmpty {
+                    RecipeSpokenWordsRow(sentences: spoken)
+                }
             }
         }
     }
