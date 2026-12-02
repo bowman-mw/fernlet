@@ -3030,16 +3030,18 @@ struct HygieneCard: View {
         .accessibilityIdentifier("home.hygiene.task.\(task.id)")
     }
 
-    /// A task's name and icon: in the framed look the care task's pixel sprite (``CareTaskSprite``,
-    /// one-colour sprites in the look's ink), otherwise its SF Symbol. The words are the same either way.
+    /// A task's name and icon: in the framed look the care task's pixel sprite (``PersonalCareSprites``, the
+    /// set the pin board and Settings draw; one-colour sprites in the look's ink), otherwise its SF Symbol.
+    /// The words are the same either way.
     @ViewBuilder
     private func taskLabel(_ task: PersonalCareTask) -> some View {
         if let framedLook {
-            let sprite = CareTaskSprite.sprite(forSystemImage: task.systemImage)
+            let sprite = PersonalCareSprites.sprite(forSymbol: task.systemImage)
+            let tint = PersonalCareSprites.tint(forSymbol: task.systemImage) ?? (sprite.isMonoInk ? framedLook.text : nil)
             Label {
                 Text(task.displayLabel)
             } icon: {
-                WorldInlineSprite(sprite: sprite, tint: sprite.isMonoInk ? framedLook.text : nil, relativeTo: .subheadline)
+                WorldInlineSprite(sprite: sprite, tint: tint, relativeTo: .subheadline)
             }
         } else {
             Label(task.displayLabel, systemImage: task.systemImage)

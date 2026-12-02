@@ -31,10 +31,12 @@ enum WorldPromptArt {
 }
 
 extension View {
-    /// Hands the root's logged-strip presenter and Sprout's prompt art to everything below, sheets included.
+    /// Hands the root's logged-strip presenter, Sprout's prompt art, and the store the panel plates and the
+    /// logging sheets draw Sprout from (game feel item 1) to everything below, sheets included.
     func worldSharedPieces(toasts: FernletToastPresenter, store: FernletStore) -> some View {
         environment(\.fernletToastPresenter, toasts)
             .environment(\.fernletPromptArt, WorldPromptArt.renderer(store: store))
+            .environment(\.worldPlateStore, store)
     }
 }
 

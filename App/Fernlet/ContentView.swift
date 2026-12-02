@@ -184,10 +184,9 @@ struct ContentView: View {
             // Every passcode setup sheet, wherever it is presented from, asks the same coordinator
             // before it mints a fresh key over sealed entries (period-data design §4.4 step 2).
             .environment(\.fernletPrivateHubOpener, privateHubOpener)
-            // Game feel item 2: the logged strip's presenter, and Sprout beside an everyday prompt.
+            // Game feel items 1 and 2: the logged strip's presenter, Sprout beside an everyday prompt, and
+            // the store every panel's plate and every logging sheet draws Sprout from.
             .worldSharedPieces(toasts: toastPresenter, store: store)
-            // Game feel item 1: every panel's plate, and the logging sheets, draw Sprout from this store.
-            .environment(\.worldPlateStore, store)
             // World build: the one design language (b1-language) on every screen and every sheet the
             // root presents: framed cards, chips, buttons and switches (`FernletFramedLook`).
             .worldDesignLanguage()
