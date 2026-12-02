@@ -195,28 +195,34 @@ final class VoiceControlNameInventoryUITests: XCTestCase {
         app.launchEnvironment["FERNLET_UI_TEST_DISABLE_CLOUD_DETECTION"] = "1"
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Welcome to Fernlet"].waitForExistence(timeout: 8))
+        // The walk's order since 2026-12-02: Sprout is made first, then says hello. The inventory's
+        // screen names are unchanged; each is recorded once its step's heading is showing.
+        OnboardingUIStep.starter.waitUntilShowing(in: app, timeout: 8)
+        try VoiceControlNameInventory.record(app, "Onboarding · Starter", in: self)
+        app.buttons["Continue"].tap()
+
+        OnboardingUIStep.welcome.waitUntilShowing(in: app)
         try VoiceControlNameInventory.record(app, "Onboarding · Welcome", in: self)
         app.buttons["Continue"].tap()
 
-        XCTAssertTrue(app.staticTexts["Protect private spaces"].waitForExistence(timeout: 4))
+        OnboardingUIStep.lock.waitUntilShowing(in: app)
         try VoiceControlNameInventory.record(app, "Onboarding · Lock", in: self)
         app.buttons["onboarding.lock.skip"].tap()
 
-        XCTAssertTrue(app.staticTexts["Choose where logs live"].waitForExistence(timeout: 4))
+        OnboardingUIStep.storage.waitUntilShowing(in: app)
         try VoiceControlNameInventory.record(app, "Onboarding · Storage", in: self)
         app.buttons["onboarding.storage.local"].tap()
         app.buttons["Continue"].tap()
 
-        let steps: [(String, String, String)] = [
-            ("Plan your goals", "Onboarding · Goals", "Continue"),
-            ("Make Sprout yours", "Onboarding · Starter", "Continue"),
-            ("Add personal details", "Onboarding · Personal details", "Continue"),
-            ("Pick an eating pattern", "Onboarding · Eating pattern", "Continue"),
-            ("Permissions when needed", "Onboarding · Permissions", "Start Fernlet"),
+        let steps: [(OnboardingUIStep, String, String)] = [
+            (.goal, "Onboarding · Goals", "Continue"),
+            (.personal, "Onboarding · Personal details", "Continue"),
+            (.diet, "Onboarding · Eating pattern", "Continue"),
+            (.permissions, "Onboarding · Permissions", "Start Fernlet"),
         ]
-        for (title, screen, next) in steps {
-            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 4), "[\(screen)] never appeared")
+        for (step, screen, next) in steps {
+            let heading = step.heading(in: app)
+            XCTAssertTrue(heading.waitForExistence(timeout: 4), "[\(screen)] never appeared")
             try VoiceControlNameInventory.record(app, screen, in: self)
             app.buttons[next].tap()
         }

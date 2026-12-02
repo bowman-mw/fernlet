@@ -957,6 +957,35 @@
         }
       }
     },
+    "%@ says: %@" : {
+      "comment" : "Onboarding, VoiceOver: the companion's name tag and its line read as one. Arguments: the companion's name, then the heading it says.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ says: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dice: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dice: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dice: %2$@"
+          }
+        }
+      }
+    },
     "%@ sent you some warmth — a friend is thinking of you." : {
       "localizations" : {
         "es" : {
@@ -9200,6 +9229,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una línea, no una meta: está para leerla, nunca para batirla."
+          }
+        }
+      }
+    },
+    "A little about you." : {
+      "comment" : "Onboarding step 6 (name and body profile) heading, said by the companion under its name tag.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco sobre ti."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco sobre ti."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco sobre ti."
           }
         }
       }
@@ -34399,6 +34451,29 @@
         }
       }
     },
+    "Go through setup again. Your passcode stays, and Private still opens with it. Nothing is erased." : {
+      "comment" : "Onboarding, the already-set-up screen: the line under 'Set up as a new person'. 'Private' is the name of the app's locked area.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a pasar por la configuración. Tu código se mantiene y Privado se sigue abriendo con él. No se borra nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a pasar por la configuración. Tu código se mantiene y Privado se sigue abriendo con él. No se borra nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a pasar por la configuración. Tu código se mantiene y Privado se sigue abriendo con él. No se borra nada."
+          }
+        }
+      }
+    },
     "Go — easy." : {
       "comment" : "VoiceOver, guided cardio: spoken when the 'Get ready' lead-in ends and an easy part's time starts.",
       "localizations" : {
@@ -36123,6 +36198,35 @@
         }
       }
     },
+    "Hi, I'm %@. %@." : {
+      "comment" : "Onboarding step 2 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hi, I'm %1$@. %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola, soy %1$@. %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola, soy %1$@. %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola, soy %1$@. %2$@."
+          }
+        }
+      }
+    },
     "Hidden" : {
       "localizations" : {
         "es" : {
@@ -36653,6 +36757,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo lo sentiste?"
+          }
+        }
+      }
+    },
+    "How do you like to eat?" : {
+      "comment" : "Onboarding step 7 (eating pattern) heading, said by the companion under its name tag.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo te gusta comer?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo te gusta comer?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo te gusta comer?"
           }
         }
       }
@@ -41079,6 +41206,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soltarlo"
+          }
+        }
+      }
+    },
+    "Let's pick a home for your logs." : {
+      "comment" : "Onboarding step 4 (where logs are stored: this iPhone or iCloud) heading, said by the companion under its name tag.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busquemos un hogar para tus registros."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busquemos un hogar para tus registros."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busquemos un hogar para tus registros."
           }
         }
       }
@@ -65299,6 +65449,29 @@
         }
       }
     },
+    "Set up as a new person" : {
+      "comment" : "Onboarding, the screen shown when this iPhone already holds a Fernlet passcode: the second choice's title, beside 'Continue to Fernlet'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar como una persona nueva"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar como una persona nueva"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar como una persona nueva"
+          }
+        }
+      }
+    },
     "Set up lock" : {
       "localizations" : {
         "es" : {
@@ -79736,6 +79909,29 @@
         }
       }
     },
+    "Want a lock on your private spaces?" : {
+      "comment" : "Onboarding step 3 (lock setup) heading, said by the companion under its name tag.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ponemos un bloqueo a tus espacios privados?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ponemos un bloqueo a tus espacios privados?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ponemos un bloqueo a tus espacios privados?"
+          }
+        }
+      }
+    },
     "Want to log it as a meal?" : {
       "localizations" : {
         "es" : {
@@ -81582,6 +81778,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué teléfono es este?"
+          }
+        }
+      }
+    },
+    "Which way suits you?" : {
+      "comment" : "Onboarding step 5 (goal and training focus) heading, said by the companion under its name tag.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué camino va contigo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué camino va contigo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué camino va contigo?"
           }
         }
       }
@@ -114478,6 +114697,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de %lld g"
+          }
+        }
+      }
+    },
+    "onboarding.heading.ready" : {
+      "comment" : "Onboarding step 8 heading, said by the companion before Start Fernlet (Spanish: Cuando quieras, empezamos.)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ready when you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, empezamos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, empezamos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, empezamos."
           }
         }
       }

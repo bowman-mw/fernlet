@@ -1,6 +1,86 @@
 import XCTest
 import FernletDomainModel
 
+/// The eight onboarding steps in the order a first run meets them (the walk, 2026-12-02: Sprout is
+/// made first, then says hello), with what XCUITest finds each one by. Shared by every UI suite that
+/// walks onboarding, so the order and the headings are written down once.
+///
+/// Every step's heading carries the identifier ``headingIdentifier``; what tells the steps apart is
+/// its spoken label. Where Sprout speaks, the name tag and the line are one element ("Sprout says:
+/// …", with the default name); the first step is in the app's own voice, so its label is the plain title.
+enum OnboardingUIStep: Int, CaseIterable {
+    case starter, welcome, lock, storage, goal, personal, diet, permissions
+
+    /// The identifier every step's heading carries (`OnboardingScreenContainer`).
+    static let headingIdentifier = "onboarding.heading"
+    /// The "3 of 8" chip over the map (`OnboardingPanelCountChip`).
+    static let countIdentifier = "onboarding.step"
+    /// The Back chip over the map (`OnboardingBackButton`); absent on the first step.
+    static let backIdentifier = "onboarding.back"
+
+    /// The step's container identifier.
+    var screenIdentifier: String {
+        switch self {
+        case .starter: "onboarding.starter"
+        case .welcome: "onboarding.welcome"
+        case .lock: "onboarding.lock"
+        case .storage: "onboarding.storage"
+        case .goal: "onboarding.goal"
+        case .personal: "onboarding.personal"
+        case .diet: "onboarding.diet"
+        case .permissions: "onboarding.permissions"
+        }
+    }
+
+    /// The heading as VoiceOver and XCUITest read it, with the default companion name.
+    var headingLabel: String {
+        switch self {
+        case .starter: "Make Sprout yours"
+        case .welcome: "Sprout says: Hi, I'm Sprout. Welcome to Fernlet."
+        case .lock: "Sprout says: Want a lock on your private spaces?"
+        case .storage: "Sprout says: Let's pick a home for your logs."
+        case .goal: "Sprout says: Which way suits you?"
+        case .personal: "Sprout says: A little about you."
+        case .diet: "Sprout says: How do you like to eat?"
+        case .permissions: "Sprout says: Ready when you are."
+        }
+    }
+
+    /// The count chip's text on this step: "1 of 8" … "8 of 8".
+    var countLabel: String { "\(rawValue + 1) of \(Self.allCases.count)" }
+
+    /// This step's heading: the one static text with the heading identifier and this step's label.
+    @MainActor
+    func heading(in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label == %@", Self.headingIdentifier, headingLabel)
+        ).firstMatch
+    }
+
+    /// The count chip while it shows this step's count.
+    @MainActor
+    func countChip(in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label == %@", Self.countIdentifier, countLabel)
+        ).firstMatch
+    }
+
+    /// Waits for this step: its heading, and something carrying its container identifier.
+    ///
+    /// - Returns: The heading, for a caller that goes on to measure it.
+    @MainActor
+    @discardableResult
+    func waitUntilShowing(in app: XCUIApplication, timeout: TimeInterval = 4,
+                          file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let shown = heading(in: app)
+        XCTAssertTrue(shown.waitForExistence(timeout: timeout),
+                      "onboarding never showed step \(rawValue + 1), \"\(headingLabel)\"", file: file, line: line)
+        XCTAssertTrue(app.descendants(matching: .any)[screenIdentifier].firstMatch.exists,
+                      "\"\(headingLabel)\" is showing, but nothing carries \(screenIdentifier)", file: file, line: line)
+        return shown
+    }
+}
+
 final class OnboardingFlowUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -10,15 +90,20 @@ final class OnboardingFlowUITests: XCTestCase {
     func testFullHappyPathThroughAllEightScreens() throws {
         let app = launchOnboardingApp()
 
-        XCTAssertTrue(app.staticTexts["Welcome to Fernlet"].waitForExistence(timeout: 4))
+        // Sprout is made first; the step has no Back, because there is nowhere to go back to.
+        show(.starter, app: app, timeout: Self.firstStepTimeout)
+        XCTAssertFalse(app.buttons[OnboardingUIStep.backIdentifier].exists, "step 1 drew a Back chip")
         app.buttons["Continue"].tap()
 
-        XCTAssertTrue(app.staticTexts["Protect private spaces"].waitForExistence(timeout: 2))
+        show(.welcome, app: app)
+        XCTAssertTrue(app.buttons[OnboardingUIStep.backIdentifier].exists, "step 2 has no Back chip")
+        app.buttons["Continue"].tap()
+
+        show(.lock, app: app)
         tapButton("onboarding.lock.biometrics", app: app)
 
         chooseStorage("Just on this device", app: app)
         continueFromGoal(app)
-        continueFromStarter(app)
         continueFromPersonalDetails(app)
         continueFromDiet(app)
         finishPermissions(app)
@@ -32,8 +117,7 @@ final class OnboardingFlowUITests: XCTestCase {
     func testSkipLockPathCompletesOnboarding() throws {
         let app = launchOnboardingApp()
 
-        app.buttons["Continue"].tap()
-        XCTAssertTrue(app.staticTexts["Protect private spaces"].waitForExistence(timeout: 2))
+        continueToLockStep(app)
         tapButton("onboarding.lock.skip", app: app)
 
         chooseStorage("Just on this device", app: app)
@@ -48,29 +132,29 @@ final class OnboardingFlowUITests: XCTestCase {
     func testICloudSelectionContinuesFlow() throws {
         let app = launchOnboardingApp()
 
-        app.buttons["Continue"].tap()
+        continueToLockStep(app)
         tapButton("onboarding.lock.biometrics", app: app)
 
         chooseStorage("Sync to iCloud", app: app)
-        XCTAssertTrue(app.staticTexts["Plan your goals"].waitForExistence(timeout: 2))
+        show(.goal, app: app)
     }
 
     @MainActor
     func testLocalOnlySelectionContinuesFlow() throws {
         let app = launchOnboardingApp()
 
-        app.buttons["Continue"].tap()
+        continueToLockStep(app)
         tapButton("onboarding.lock.biometrics", app: app)
 
         chooseStorage("Just on this device", app: app)
-        XCTAssertTrue(app.staticTexts["Plan your goals"].waitForExistence(timeout: 2))
+        show(.goal, app: app)
     }
 
     @MainActor
     func testExistingDataRestorePathUsesDetectedSummary() throws {
         let app = launchOnboardingApp(existingCloudData: true)
 
-        app.buttons["Continue"].tap()
+        continueToLockStep(app)
         tapButton("onboarding.lock.biometrics", app: app)
 
         XCTAssertTrue(app.staticTexts["Restore from iCloud"].waitForExistence(timeout: 4))
@@ -78,6 +162,9 @@ final class OnboardingFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '3 journal entries'")).firstMatch.exists)
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '2 workouts'")).firstMatch.exists)
     }
+
+    /// The first step also waits out the launch overlay.
+    private static let firstStepTimeout: TimeInterval = 8
 
     @MainActor
     private func launchOnboardingApp(existingCloudData: Bool = false) -> XCUIApplication {
@@ -94,9 +181,29 @@ final class OnboardingFlowUITests: XCTestCase {
         return app
     }
 
+    /// Asserts `step` is the one showing: its heading (so its words), its container, and its place in
+    /// the count ("3 of 8").
+    @MainActor
+    private func show(_ step: OnboardingUIStep, app: XCUIApplication, timeout: TimeInterval = 2,
+                      file: StaticString = #filePath, line: UInt = #line) {
+        step.waitUntilShowing(in: app, timeout: timeout, file: file, line: line)
+        XCTAssertTrue(step.countChip(in: app).waitForExistence(timeout: 2),
+                      "\"\(step.headingLabel)\" does not show \(step.countLabel)", file: file, line: line)
+    }
+
+    /// Make Sprout yours, then Sprout's hello, to the lock step.
+    @MainActor
+    private func continueToLockStep(_ app: XCUIApplication) {
+        show(.starter, app: app, timeout: Self.firstStepTimeout)
+        app.buttons["Continue"].tap()
+        show(.welcome, app: app)
+        app.buttons["Continue"].tap()
+        show(.lock, app: app)
+    }
+
     @MainActor
     private func chooseStorage(_ title: String, app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Choose where logs live"].waitForExistence(timeout: 4))
+        show(.storage, app: app, timeout: 4)
         let identifier = title == "Sync to iCloud" ? "onboarding.storage.icloud" : "onboarding.storage.local"
         tapButton(identifier, app: app)
         app.buttons["Continue"].tap()
@@ -111,38 +218,33 @@ final class OnboardingFlowUITests: XCTestCase {
 
     @MainActor
     private func continueFromGoal(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Plan your goals"].waitForExistence(timeout: 2))
-        app.buttons["Continue"].tap()
-    }
-
-    @MainActor
-    private func continueFromStarter(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Make Sprout yours"].waitForExistence(timeout: 2))
+        show(.goal, app: app)
         app.buttons["Continue"].tap()
     }
 
     @MainActor
     private func continueFromPersonalDetails(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Add personal details"].waitForExistence(timeout: 2))
+        show(.personal, app: app)
         app.buttons["Continue"].tap()
     }
 
     @MainActor
     private func continueFromDiet(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Pick an eating pattern"].waitForExistence(timeout: 2))
+        show(.diet, app: app)
         app.buttons["Continue"].tap()
     }
 
+    /// "Start Fernlet" slides the paper away before the app takes over (about half a second, none
+    /// with Reduce Motion), so the caller's wait for Home covers the slide.
     @MainActor
     private func finishPermissions(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Permissions when needed"].waitForExistence(timeout: 2))
+        show(.permissions, app: app)
         app.buttons["Start Fernlet"].tap()
     }
 
     @MainActor
     private func finishRemainingScreens(_ app: XCUIApplication) {
         continueFromGoal(app)
-        continueFromStarter(app)
         continueFromPersonalDetails(app)
         continueFromDiet(app)
         finishPermissions(app)

@@ -11,10 +11,8 @@ import FernletUI
 /// daily check-in on grant. The live planes row (owner 2026-11-19: the opt-in is asked during onboarding)
 /// shows the approved disclosure and turns "Live planes nearby" on with one tap; left alone it stays off,
 /// and Settings → Home map has the same switch. Every other row is informational only. "Start Fernlet" runs
-/// `finishAction`, which is the coordinator model's `complete()`.
+/// `finishAction`: the coordinator slides the paper away, then runs the model's `complete()` once.
 struct OnboardingPermissionsView: View {
-    var stepText: String
-    var backAction: (() -> Void)?
     var finishAction: () -> Void
 
     /// Tri-state for the notifications row: `undecided` shows the "Turn on" button, `on`/`off`
@@ -30,10 +28,12 @@ struct OnboardingPermissionsView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Permissions when needed",
+                // Its own key: the breathing pacer already owns the bare sentence as a key, with a
+                // shorter Spanish line than the one approved for Sprout here.
+                title: Text(LocalizedStringResource("onboarding.heading.ready", defaultValue: "Ready when you are.",
+                                                    comment: "Onboarding step 8 heading, said by the companion before Start Fernlet (Spanish: Cuando quieras, empezamos.)")),
                 subtitle: "Fernlet asks at first use where practical, so you can start without granting everything now.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 VStack(spacing: 10) {
                     permissionRow(WorldSprites.heartSm, title: "Health", body: "Asked the first time you log a workout or open a health feature.")

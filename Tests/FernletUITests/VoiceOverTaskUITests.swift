@@ -357,35 +357,53 @@ final class VoiceOverTaskUITests: XCTestCase {
         app.launch()
         let walk = VoiceOverWalk(app, task: "Onboarding", in: self)
 
-        walk.element("onboarding.welcome")
+        // The walk's order since 2026-12-02: Sprout is made first, then says hello. Each step's
+        // heading is one element with its name tag ("Sprout says: …"), the first thing VoiceOver reads.
+        hearHeading(of: .starter, walk)
+        try walk.audit("onboarding.starter")
+        walk.press("Continue")
+        hearHeading(of: .welcome, walk)
         try walk.audit("Welcome")
         walk.press("Continue")
-        walk.element("onboarding.lock")
+        hearHeading(of: .lock, walk)
         try walk.audit("Lock setup")
         walk.press("onboarding.lock.skip")
-        walk.element("onboarding.storage")
+        hearHeading(of: .storage, walk)
         let local = walk.button("onboarding.storage.local")
         walk.activate(local)
         XCTAssertTrue(local.wait(for: \.isSelected, toEqual: true, timeout: 4))
         try walk.audit("Storage choice")
         walk.press("Continue")
-        for screen in ["onboarding.goal", "onboarding.starter", "onboarding.personal"] {
-            walk.element(screen)
-            try walk.audit(screen)
+        for step in [OnboardingUIStep.goal, .personal] {
+            hearHeading(of: step, walk)
+            try walk.audit(step.screenIdentifier)
             walk.press("Continue")
         }
-        walk.element("onboarding.diet")
+        hearHeading(of: .diet, walk)
         let diet = walk.button("onboarding.diet.higherProtein")
         walk.activate(diet)
         XCTAssertTrue(diet.wait(for: \.isSelected, toEqual: true, timeout: 4),
                       "the chosen eating pattern does not read as selected")
         try walk.audit("Dietary pattern")
         walk.press("Continue")
-        walk.element("onboarding.permissions")
+        hearHeading(of: .permissions, walk)
         try walk.audit("Permissions")
         walk.press("Start Fernlet")
         // Home is the World map; its status plate (which opens Today) is the first control it hands over.
         walk.button("world.statusPlate", timeout: 10)
+    }
+
+    /// An onboarding step is showing and its heading reads as VoiceOver hears it: the step's
+    /// container is in the tree, and the heading speaks the step's words (`OnboardingUIStep`).
+    @MainActor
+    private func hearHeading(of step: OnboardingUIStep, _ walk: VoiceOverWalk,
+                             file: StaticString = #file, line: UInt = #line) {
+        walk.element(step.screenIdentifier, file: file, line: line)
+        let heading = step.heading(in: walk.app)
+        guard !heading.waitForExistence(timeout: 4) else { return }
+        let shown = walk.app.staticTexts[OnboardingUIStep.headingIdentifier].firstMatch
+        XCTFail("[Onboarding] step \(step.rawValue + 1)'s heading reads '\(shown.exists ? shown.label : "nothing")', "
+                + "not '\(step.headingLabel)'", file: file, line: line)
     }
 
     // MARK: - Fundamentals: changing a setting

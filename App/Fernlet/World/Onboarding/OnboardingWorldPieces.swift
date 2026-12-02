@@ -2,52 +2,25 @@ import SwiftUI
 import FernletDomainModel
 import FernletUI
 
-/// Where an onboarding step sits in the flow, for the framed progress segments under its caption
-/// (designs `b2-onb-1` … `b2-onb-8`). The coordinator sets it; a step's own page reads it through
-/// ``OnboardingScreenContainer``.
-struct OnboardingStepPosition: Equatable, Sendable {
-    /// Zero-based.
-    let index: Int
-    let count: Int
-}
-
-extension EnvironmentValues {
-    /// The onboarding step on screen, or nil outside onboarding.
-    @Entry var onboardingStepPosition: OnboardingStepPosition? = nil
-}
-
-/// The framed progress segments: one per step, moss up to and including this one, paper after it.
-/// Decorative: the “2 of 8” caption beside Back says the same.
-struct OnboardingStepProgress: View {
-    let position: OnboardingStepPosition
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<max(position.count, 1), id: \.self) { step in
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(step <= position.index ? WorldPalette.moss : WorldPalette.paperLight)
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(WorldPalette.ink, lineWidth: 2))
-                    .frame(height: 12)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// The onboarding Back (design `b2-onb-2`): the pixel arrow and “Back”, at least 44 pt.
+/// The onboarding Back: the pixel arrow and “Back” on a paper chip in the map's top left corner, in
+/// the same place on every step, with a hit target of at least 44 pt. ``OnboardingCoordinator`` draws
+/// it only where there is somewhere to go back to.
 struct OnboardingBackButton: View {
+    /// Where Back goes from the screen showing (`OnboardingCoordinatorModel.currentBackAction`).
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 WorldSpriteView(sprite: WorldSprites.chevL, scale: 2)
                 Text("Back")
-                    .font(FernletFramedFont.back)
+                    .font(FernletFramedFont.buttonSmall)
                     .foregroundStyle(WorldPalette.bark)
+                    .lineLimit(1)
+                    .fixedSize()
             }
-            .frame(minHeight: 44)
+            .onboardingPaperChip()
+            .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -153,15 +126,12 @@ enum OnboardingArt {
                                   palette: ["k": 0x4A2E1C, "y": 0xF2C14E])
 }
 
-/// The pixel companion close up and, beside it, as it stands on the map (designs `b2-onb-1`,
-/// `b2-onb-5`). Decorative.
+/// The pixel companion close up (the launch screen, and inside ``OnboardingCloseUpTile``). Decorative.
 struct OnboardingPixelCompanion: View {
     var appearance: CompanionAppearance = .standard
     var state: CompanionState = .thriving
     /// Points per pixel close up.
     var scale: CGFloat = 7
-    /// Whether the small map version sits beside it.
-    var showsMap = false
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
@@ -169,21 +139,26 @@ struct OnboardingPixelCompanion: View {
         let grid = WorldCompanionPainter.paint(state: state, look: look,
                                                pose: WorldCompanionPose(breathIn: false, settled: false, asleep: false),
                                                increasedContrast: contrast == .increased)
-        HStack(alignment: .bottom, spacing: 30) {
-            canvas(grid, scale: scale)
-            if showsMap {
-                canvas(grid, scale: 3)
-                    .frame(width: 80, height: 80)
-                    .background(WorldPalette.adaptive(light: 0xE7E2D4, dark: 0x2A2017), in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WorldPalette.ink, lineWidth: 3))
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
-    }
-
-    private func canvas(_ grid: WorldCompanionGrid, scale: CGFloat) -> some View {
         WorldCompanionCanvas(grid: grid, scale: scale)
             .frame(width: CGFloat(WorldCompanionGrid.width) * scale, height: CGFloat(WorldCompanionGrid.height) * scale)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The first step's close-up of the companion being made: a framed 140-pt tile, because the Sprout
+/// on the map above is small. It follows the colour picker as it is tapped. Decorative.
+struct OnboardingCloseUpTile: View {
+    /// The look being picked: the standard companion in the chosen colour.
+    let appearance: CompanionAppearance
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 13)
+        OnboardingPixelCompanion(appearance: appearance, scale: 5)
+            .frame(width: 140, height: 140)
+            .background(WorldPalette.adaptive(light: 0xE7E2D4, dark: 0x2A2017), in: shape)
+            .overlay(shape.strokeBorder(WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
+            .background { shape.fill(WorldPalette.ink).offset(y: 2) }
+            .accessibilityHidden(true)
     }
 }
