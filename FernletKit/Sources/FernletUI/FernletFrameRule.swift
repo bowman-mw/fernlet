@@ -105,6 +105,9 @@ public extension EnvironmentValues {
     /// ``SwiftUICore/View/fernletSheet()``, ``FernletFocusedFlow`` and the framed Form clear it, since a sheet
     /// presented from inside a card inherits the card's environment.
     @Entry var fernletInFramedSection: Bool = false
+    /// The least height of a row in a framed section: 54 pt everywhere, except where a screen has to show a
+    /// whole list at once and sets a tighter one (onboarding's "A little about you"). Never under 44 pt.
+    @Entry var fernletFramedRowMinHeight: CGFloat = 54
 }
 
 public extension View {

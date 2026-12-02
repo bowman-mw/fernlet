@@ -1117,8 +1117,8 @@ private struct OnboardingPersonalDetailsScreen: View {
     /// (the owner's note, 2026-12-02).
     private var bodyProfileField: some View {
         FernletFramedSection {
-            nameRow
-            ageRow
+            nameRow.padding(.vertical, 2)
+            ageRow.padding(.vertical, 2)
             measureRow("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
                        range: BodyMeasurementEntry.weightRange(), text: { OnboardingMeasureText.weight($0, imperial: $1) })
             measureRow("Height", value: BodyMeasurementEntry.heightBinding($profile.heightInches),
@@ -1131,6 +1131,9 @@ private struct OnboardingPersonalDetailsScreen: View {
                 Text(level.label)
             }
         }
+        // Tighter rows than a section's usual 54 pt, still 44 pt or more, so the list and the note under it
+        // show whole.
+        .environment(\.fernletFramedRowMinHeight, 44)
     }
 
     /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**", then the framed −/+ at the end.

@@ -93,6 +93,7 @@ struct FernletFramedRows<Content: View>: View {
     let content: Content
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.fernletInFramedSection) private var inSection
+    @Environment(\.fernletFramedRowMinHeight) private var rowMinHeight
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -108,7 +109,7 @@ struct FernletFramedRows<Content: View>: View {
                     if row.id != rows.first?.id { separator }
                     row
                         .padding(.horizontal, nested ? 0 : 16)
-                        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: max(rowMinHeight, 44), alignment: .leading)
                 }
             }
         }
