@@ -6291,10 +6291,11 @@ struct LocalizationBoundaryTests {
     /// that stops resolving fails instead of passing over nothing.
     static let minimumInflectionFilesScanned = 500
 
-    /// A `String(localized:)` call (never `AttributedString(localized:)`) whose key was a literal.
+    /// A `String(localized:)` call (never `AttributedString(localized:)`): one whose key was a
+    /// literal, or (``isLiteral`` false) one that resolves a caller-built resource.
     struct BareStringKeySite: Hashable, Sendable {
-        /// Repo-relative path, filled in by the discovery pass.
-        let path: String
+        /// Repo-relative path, filled in by the discovery pass through ``located(at:)``.
+        var path: String
         /// 1-based line of the call's head.
         let line: Int
         /// The key literal's text with each `\(…)` collapsed to `{}`; for a resource resolution
@@ -6305,6 +6306,18 @@ struct LocalizationBoundaryTests {
         /// Whether the first argument is a string literal (a key). False is a caller-built
         /// `LocalizedStringResource` resolved straight to a `String`.
         var isLiteral = true
+
+        /// This site with its path filled in and every other field as the scanner recorded it.
+        ///
+        /// The discovery pass must go through here. It used to rebuild each site field by field
+        /// and never passed ``isLiteral``, so every resource resolution came back marked as a
+        /// literal key and ``noShippingCodeResolvesAResourceStraightToAString()`` had nothing to
+        /// see from the day it was written (2026-10-21) until 2026-12-02. A copy cannot drop a field.
+        func located(at path: String) -> BareStringKeySite {
+            var site = self
+            site.path = path
+            return site
+        }
     }
 
     /// A catalog key whose text carries automatic-grammar-agreement markup (`](inflect:`) in the
@@ -6355,6 +6368,12 @@ struct LocalizationBoundaryTests {
         #expect(sites.map(\.line) == [1, 4])
         #expect(sites.last?.call.contains("](inflect:") == true)
         #expect(all.filter { !$0.isLiteral }.map(\.key) == ["resource"], "a resource resolution is recorded as one")
+        let located = all.map { $0.located(at: "App/Fernlet/Fixture.swift") }
+        #expect(located.map(\.path) == Array(repeating: "App/Fernlet/Fixture.swift", count: 3))
+        #expect(
+            located.filter { !$0.isLiteral }.map(\.key) == ["resource"],
+            "the discovery pass keeps a resource resolution marked as one, or the resource wall sees nothing")
+        #expect(located.map(\.line) == all.map(\.line) && located.map(\.call) == all.map(\.call))
         #expect(Self.literalKey("Made {} times", matches: "Made %lld times"))
         #expect(Self.literalKey("{}, {} time", matches: "%1$@, %2$lld time"))
         #expect(Self.literalKey("Made ^[{} time](inflect: true).", matches: "Made ^[%lld time](inflect: true)."))
@@ -6441,8 +6460,8 @@ struct LocalizationBoundaryTests {
         return marked
     }
 
-    /// Scans every shipping `.swift` file under ``inflectionScanRoots`` for literal-key
-    /// `String(localized:)` calls.
+    /// Scans every shipping `.swift` file under ``inflectionScanRoots`` for `String(localized:)`
+    /// calls: literal-key ones and resource resolutions, told apart by ``BareStringKeySite/isLiteral``.
     static func scanForBareStringKeys() throws -> (sites: [BareStringKeySite], filesScanned: Int) {
         var sites: [BareStringKeySite] = []
         var filesScanned = 0
@@ -6455,9 +6474,7 @@ struct LocalizationBoundaryTests {
                 let source = try String(contentsOf: url, encoding: .utf8)
                 filesScanned += 1
                 let path = url.path.replacingOccurrences(of: RepoRoot.url.path + "/", with: "")
-                sites += bareStringKeys(in: source).map {
-                    BareStringKeySite(path: path, line: $0.line, key: $0.key, call: $0.call)
-                }
+                sites += bareStringKeys(in: source).map { $0.located(at: path) }
             }
         }
         return (sites, filesScanned)
