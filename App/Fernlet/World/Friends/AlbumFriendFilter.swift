@@ -77,7 +77,7 @@ enum AlbumFriendFilter {
     }
 
     /// The row's order: the newest photo first; then A to Z; then by fingerprint, so equal names keep one order.
-    static func rowOrder(_ lhs: AlbumFriend, _ rhs: AlbumFriend) -> Bool {
+    nonisolated static func rowOrder(_ lhs: AlbumFriend, _ rhs: AlbumFriend) -> Bool {
         if lhs.latest != rhs.latest { return lhs.latest > rhs.latest }
         let byName = lhs.rawName.localizedStandardCompare(rhs.rawName)
         if byName != .orderedSame { return byName == .orderedAscending }

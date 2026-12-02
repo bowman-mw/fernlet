@@ -108,7 +108,7 @@ struct AlbumFriendFilterTests {
             .post(Self.post([Self.photo(Self.sam, "Sam", Self.at(2026, 11, 2))])),
             .post(Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 8, 9))])),
         ]
-        let months = AlbumFriendFilter.months(entries, date: AlbumFriendFilter.date(of:), heldTileAt: nil, calendar: Self.calendar)
+        let months = AlbumFriendFilter.months(entries, date: { AlbumFriendFilter.date(of: $0) }, heldTileAt: nil, calendar: Self.calendar)
         #expect(months.map(\.id) == ["2026-11", "2026-08"])
         #expect(months.map(\.entries.count) == [2, 1])
         #expect(months.allSatisfy { !$0.leadsWithHeldTile })
@@ -116,18 +116,18 @@ struct AlbumFriendFilterTests {
 
     @Test func tonightLeadsThisMonthOrGetsItsOwnOnTop() {
         let november: [FriendsAlbumEntry<FriendPhotoWallPost>] = [.post(Self.post([Self.photo(Self.sam, "Sam", Self.at(2026, 11, 2))]))]
-        let same = AlbumFriendFilter.months(november, date: AlbumFriendFilter.date(of:), heldTileAt: Self.at(2026, 11, 20),
+        let same = AlbumFriendFilter.months(november, date: { AlbumFriendFilter.date(of: $0) }, heldTileAt: Self.at(2026, 11, 20),
                                             calendar: Self.calendar)
         #expect(same.map(\.id) == ["2026-11"])
         #expect(same.first?.leadsWithHeldTile == true)
 
-        let later = AlbumFriendFilter.months(november, date: AlbumFriendFilter.date(of:), heldTileAt: Self.at(2026, 12, 2),
+        let later = AlbumFriendFilter.months(november, date: { AlbumFriendFilter.date(of: $0) }, heldTileAt: Self.at(2026, 12, 2),
                                              calendar: Self.calendar)
         #expect(later.map(\.id) == ["2026-12", "2026-11"])
         #expect(later.first?.entries.isEmpty == true)
         #expect(later.first?.leadsWithHeldTile == true)
 
-        let nothingElse = AlbumFriendFilter.months([FriendsAlbumEntry<FriendPhotoWallPost>](), date: AlbumFriendFilter.date(of:),
+        let nothingElse = AlbumFriendFilter.months([FriendsAlbumEntry<FriendPhotoWallPost>](), date: { AlbumFriendFilter.date(of: $0) },
                                                    heldTileAt: Self.at(2026, 12, 2), calendar: Self.calendar)
         #expect(nothingElse.map(\.id) == ["2026-12"])
     }

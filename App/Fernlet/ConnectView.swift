@@ -760,7 +760,7 @@ struct FriendsView: View {
     /// photos are held and the filter and search keep it.
     private var albumMonths: [AlbumMonth<FriendPhotoWallPost>] {
         let showsHeld = soloAlbum.heldCount > 0 && SoloAlbum.matches(sessionSearchText) && effectiveAlbumFilter.showsHeldTile
-        return AlbumFriendFilter.months(albumEntries, date: AlbumFriendFilter.date(of:),
+        return AlbumFriendFilter.months(albumEntries, date: { AlbumFriendFilter.date(of: $0) },
                                         heldTileAt: showsHeld ? .now : nil, calendar: .current)
     }
 
