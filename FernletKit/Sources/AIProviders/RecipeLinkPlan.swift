@@ -234,7 +234,7 @@ nonisolated enum RecipeLinkPlanner {
         let draft = PastedRecipeDraft(
             name: part.title ?? "", servings: part.servings ?? 1, ingredients: lines.map(\.line),
             steps: Array(part.steps.prefix(RecipeWebImporter.maxImportedSteps)),
-            reader: part.reader, notes: part.notes, wasShortened: part.wasShortened)
+            reader: part.reader, notes: part.notes, wasShortened: part.wasShortened, helperMiss: part.helperMiss)
         return PlannedRecipe(
             id: part.id, isDish: false, draft: draft, uses: uses,
             partIDs: [part.id], pictureIndexes: part.pictureIndexes)
@@ -272,7 +272,8 @@ nonisolated enum RecipeLinkPlanner {
             steps: Array(steps.prefix(RecipeWebImporter.maxImportedSteps)),
             reader: parts.contains { $0.reader == .model } ? .model : .lineByLine,
             notes: String(notes.prefix(PastedRecipeReader.maxNoteCharacters)),
-            wasShortened: parts.contains(where: \.wasShortened))
+            wasShortened: parts.contains(where: \.wasShortened),
+            helperMiss: parts.lazy.compactMap(\.helperMiss).first)
         return PlannedRecipe(
             id: RecipeLinkPlan.dishID, isDish: true, draft: draft, uses: uses,
             partIDs: parts.map(\.id), pictureIndexes: parts.flatMap(\.pictureIndexes))

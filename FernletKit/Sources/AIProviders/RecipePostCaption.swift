@@ -74,6 +74,10 @@ public nonisolated enum RecipePostCaption {
         (#"(?i)(?<![\p{L}\p{N}])(ingredients|ingredientes)\s+(?=[\d¼½¾⅓⅔⅛])"#, "\n$1:\n"),
         // "Method 1. Heat the oven" / "Instructions Heat the oven": a capitalised steps heading.
         (#"(?<![\p{L}\p{N}])(Method|Instructions|Directions|Preparation|Steps|Instrucciones|Preparación|Elaboración|Pasos)\s+(?=\d{1,2}[.)]\s|(?!Time\b)\p{Lu})"#, "\n$1:\n"),
+        // "Method👇 Heat the oil" / "Method -fry the chicken": a capitalised steps heading with an emoji or
+        // a dash where its colon would be (owner pick 2026-12-02; before it, the heading was the first
+        // words of step 1 and the last ingredient was glued to it).
+        (#"(?<![\p{L}\p{N}])(Method|Instructions|Directions|Preparation|Steps|Instrucciones|Preparación|Elaboración|Pasos)\s*(?:\p{Extended_Pictographic}[\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}]*\s*|\s-\s*)(?=\p{L})"#, "\n$1:\n"),
         // List bullets.
         (#"\s*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
         // An emoji straight in front of an amount is a bullet too ("🧄 4 cloves garlic").
@@ -155,21 +159,45 @@ public nonisolated enum RecipePostCaption {
         let units = unitWords(languages: languages)
         var lines: [String] = []
         var underIngredients = false
+        var underSteps = false
         for raw in text.split(whereSeparator: \.isNewline).prefix(maxLines) {
             let line = raw.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty else { continue }
             let folded = LanguagePack.folded(line.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
             if PastedRecipeReader.ingredientHeadings.contains(folded) {
                 underIngredients = true
+                underSteps = false
                 lines.append(line)
             } else if PastedRecipeReader.stepHeadings.contains(folded) {
                 underIngredients = false
+                underSteps = true
                 lines.append(line)
+            } else if underSteps {
+                lines.append(contentsOf: dashSteps(line))
             } else {
                 lines.append(contentsOf: amountLines(line, units: units, underIngredients: underIngredients))
             }
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// Where a dash-bulleted step starts on a line of steps: a dash with a space before it and a
+    /// letter straight after ("…on each side) -take the chicken out"), or at the line's start. A FROZEN
+    /// matching input.
+    static let dashStepStart = #"(?:^|\s+)-(?=\p{L})"#
+    /// The mark a dash-bulleted line is cut at, which no caption holds.
+    static let dashStepCut = "\u{1E}"
+
+    /// A line under a steps heading, cut into its dash-bulleted steps ("-fry the chicken -take it out
+    /// -add the pasta" is three), each a line of its own (owner pick 2026-12-02: the phone page runs
+    /// them together, and they were read as one step of several instructions). A line with no such
+    /// dash, and the dash of a range or of a hyphenated word ("low-medium", "15 - 20 minutes"), comes
+    /// back whole. Only under a steps heading: among ingredients a dash sets off a note ("-chopped").
+    static func dashSteps(_ line: String) -> [String] {
+        let cut = line.replacingOccurrences(of: dashStepStart, with: dashStepCut, options: .regularExpression)
+        let steps = cut.split(separator: Character(dashStepCut), maxSplits: maxNumberedSteps, omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return steps.count >= 2 ? steps : [line]
     }
 
     /// Every one-word unit spelling in `languages` ("cup", "tbsp", "g", "taza"), lowercased.

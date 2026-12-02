@@ -795,6 +795,50 @@ struct RecipePostFetchTests {
         #expect(RecipePostTally.budget(for: .tiktok, in: defaults, now: now).used == 1, "one post, whatever it took to read")
     }
 
+    // MARK: - Written steps that arrive run together (owner pick 2026-12-02)
+
+    @Test func dashBulletedStepsAreOneStepEach() throws {
+        // Made up, in the shape of a phone-page caption: dashes for bullets, "Method" with no colon.
+        let caption = "Bean bake for a cold night  Ingredients  2 cans beans  1 onion (chopped)  Salt & Pepper Method -fry the onion in some oil until soft (about 5 mins) -add the beans and a splash of water  -cover and simmer for 15 - 20 mins, stirring now and then -season to taste"
+        let draft = try #require(PastedRecipeReader.readLineByLine(RecipePostCaption.lines(fromRunOn: caption)))
+        #expect(draft.steps == [
+            "fry the onion in some oil until soft (about 5 mins)", "add the beans and a splash of water",
+            "cover and simmer for 15 - 20 mins, stirring now and then", "season to taste"
+        ], "four steps, and the dash of a range stays in its step")
+        #expect(draft.ingredients.map(\.original).contains("Salt & Pepper"), "the last ingredient is not glued to the heading")
+        #expect(draft.ingredients.count == 3)
+    }
+
+    @Test func aStepsHeadingFollowedByAnEmojiIsAHeading() throws {
+        let caption = "Bean bake  Ingredients👇 2 cans beans 1 onion  Method👇 Fry the onion until soft. Add the beans.  Simmer for 15 minutes and serve."
+        let draft = try #require(PastedRecipeReader.readLineByLine(RecipePostCaption.lines(fromRunOn: caption)))
+        #expect(draft.steps == ["Fry the onion until soft. Add the beans.", "Simmer for 15 minutes and serve."],
+                "the heading is not the first words of step 1, and the writer's own grouping of sentences stays")
+        #expect(draft.ingredients.count == 2)
+    }
+
+    @Test func aDashAmongTheIngredientsOrInAWordIsLeftAlone() {
+        #expect(RecipePostCaption.dashSteps("Cook on a low-medium heat until soft") == ["Cook on a low-medium heat until soft"])
+        #expect(RecipePostCaption.dashSteps("Simmer for 15 - 20 minutes") == ["Simmer for 15 - 20 minutes"])
+        let lined = RecipePostCaption.lines(fromRunOn: "Bean bake\nIngredients:\n2 onions -chopped\n1 can beans\nMethod:\nFry the onions.")
+        #expect(lined.contains("2 onions -chopped"), "under the ingredients a dash sets off a note")
+    }
+
+    @Test func aRecipeReadInPartsSaysWhyTheHelperDidNotRead() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.steplessPartsCaption, spoken: nil)
+        let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])
+        guard case .parts(let parts) = reading else {
+            Issue.record("a caption with two part headings reads as parts")
+            return
+        }
+        let allSay = parts.reading.parts.allSatisfy { $0.helperMiss == .off }
+        #expect(allSay, "each part carries the reader's reason")
+        let dish = try #require(parts.reading.plan().dish)
+        #expect(dish.draft.helperMiss == .off)
+        let note = try #require(PastedReadNote(seed: PastedRecipeSeed(draft: dish.draft, rows: [])))
+        #expect(note.sentences.contains("The quiet helper is off."), "the dish's review names the reason, not \"off or resting\"")
+    }
+
     @Test func aPostIsNamedAfterItsDishFromItsTagsAndTheSpeech() async throws {
         // Made up: a first line that is a sentence about the dish, the dish only in a tag and in the speech.
         let caption = "You are not ready for how good this weeknight dinner is going to be\n\nIngredients:\n200 g ramen\n2 cloves garlic\n1 tbsp soy sauce\n\n#ramen #garlicramen #dinner"
@@ -805,6 +849,27 @@ struct RecipePostFetchTests {
         let unnamed = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
         #expect(unnamed.name.isEmpty, "a sentence about the dish is not its name")
         #expect(SharedRecipeReviewSheet.needsName(unnamed), "so the review asks for one")
+    }
+
+    @Test func aCaptionWhoseOnlyStepAsksToBeFollowedStillTakesItsStepsFromTheSpokenWords() async throws {
+        // Made up: the caption's last line is not a step, and the line-by-line reader reads it as one.
+        let caption = "Garlic Ramen\n\nIngredients:\n200 g ramen\n2 cloves garlic\n1 tbsp soy sauce\n\nNow all that is left is to tag me when you try it\n\n#ramen"
+        let transport = try Self.tiktokTransport(caption: caption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(transport.addresses == [Self.tiktokVideo, Self.spokenFile], "the spoken words are asked for")
+        #expect(seed.steps.count == 4 && seed.shared?.stepsAreSpokenWords == true, "and their steps replace the leftover line")
+    }
+
+    @Test func aWrittenMethodInALanguageTheStepWordsDoNotCoverIsNeverReplacedByTheSpeech() async throws {
+        // Made up, in French: three written steps with no number, none of which the step words know.
+        let caption = "Soupe de ramen\n\nIngrédients:\n200 g ramen\n2 gousses d'ail\n1 cuillère de sauce soja\n\nPréparation:\nMettre les nouilles dans une casserole.\nMélanger délicatement avec un fouet.\nVerser dans un bol et déguster.\n\n#ramen"
+        let transport = try Self.tiktokTransport(caption: caption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(transport.addresses == [Self.tiktokVideo], "the spoken words are not asked for")
+        #expect(seed.steps.map(\.text) == [
+            "Mettre les nouilles dans une casserole.", "Mélanger délicatement avec un fouet.", "Verser dans un bol et déguster."
+        ], "the written method stays")
+        #expect(seed.shared?.stepsAreSpokenWords == false)
     }
 
     @Test func partsWithNoStepsGetTheSpokenMethodAsTheDishsSteps() async throws {

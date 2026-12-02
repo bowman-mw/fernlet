@@ -126,6 +126,12 @@ listed below.
   rewrite only when every word of it was said and no amount, time or heat was lost or changed. The
   review shows what was actually said under "What was said". That text is not saved with the recipe.
   The recipe is named after its dish from the caption's own tags. No new host, and no new request.
+- *Names and written steps from a caption.* A recipe from an Instagram or TikTok caption is named by
+  the title the caption opens with, when it has one, before a tag or the helper's own name is
+  considered; a name the helper gives is used only when every word of it is in the caption. Steps a
+  caption writes with dashes for bullets are read as one step each, and a "Method" heading followed
+  by an emoji is read as a heading. Written steps are otherwise left as the writer wrote them. A
+  recipe read in parts now says why the helper did not read it, as a single recipe does.
 - *The helper no longer writes steps a caption does not have.* For a caption that lists only
   ingredients, the on-device helper could write a whole method with times and heats nobody stated.
   Steps it gives are now checked against the text and dropped when they were not read from it.
