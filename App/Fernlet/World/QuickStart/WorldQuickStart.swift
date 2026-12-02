@@ -128,6 +128,17 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// The latest loop from the person's door (a saved walk or run starting and ending near a home), in
     /// metres: "Around the block again".
     var loopMetres: Double?
+    /// The kept place whose building was tapped to open this card (owner's pick C1, 2026-12-01): the card ends
+    /// with "Customize this place" for it. Nil when the blue button opened the card.
+    var customizes: Customizes?
+
+    /// The place a card opened from its building can customize: its marker's id, its name, and whether it's a
+    /// place to eat (else a place to train).
+    struct Customizes: Equatable, Sendable {
+        let markerID: UUID
+        let name: String
+        let isEatingPlace: Bool
+    }
 }
 
 /// A saved walk line of the person's own that starts where they stand (`FernletStore.worldSavedLine`):
@@ -204,6 +215,9 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     case rideKind(WornRideLabel?)
     /// One of the three: says the drive is a train, a bus or a boat; the `chosen` one, tapped again, makes it a car.
     case rideIs(WornRideLabel, chosen: Bool)
+    /// "Customize this place" (owner's pick C1, 2026-12-01): last on a card opened from a place's building; opens the
+    /// Customize sheet for it.
+    case customizePlace
 }
 
 /// The choices the blue button offers at a restaurant or gym the person arrived at (owner's picks, 2026-11-27). No
@@ -359,9 +373,14 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
 nonisolated enum WorldQuickStart {
     /// The card for `context`, or nil when the button has nothing to offer.
     static func card(for context: WorldQuickStartContext) -> WorldQuickStartCard? {
-        let card = rule(for: context)
-        guard let card, !card.options.isEmpty else { return nil }
-        return card
+        let card = rule(for: context).flatMap { $0.options.isEmpty ? nil : $0 }
+        guard let place = context.customizes, !context.isDecoy else { return card }
+        // C1: a card opened from a place's building ends with Customize; alone, under the place's own name.
+        guard let card else {
+            return WorldQuickStartCard(heading: place.isEatingPlace ? .eatingPlace(place.name) : .space(place.name), note: nil,
+                                       options: [.customizePlace])
+        }
+        return WorldQuickStartCard(heading: card.heading, note: card.note, options: card.options + [.customizePlace])
     }
 
     /// The button's icon, or nil when it hides.

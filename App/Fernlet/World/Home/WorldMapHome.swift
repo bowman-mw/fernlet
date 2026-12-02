@@ -97,6 +97,11 @@ struct WorldMapHome: View {
     /// the front, and the one whose photos are open.
     @State private var photoPlaces: [WorldPhotoPlace] = []
     @State private var openPhotoPlace: WorldPhotoPlace?
+    /// The kept place whose building opened the photos now open (P1: their Customize button), and the place whose
+    /// Customize sheet is open or waits for the photos to close (owner-approved 2026-12-01).
+    @State private var photoMarker: WorldMapMarker?
+    @State private var customizing: WorldMapMarker?
+    @State private var pendingCustomize: WorldMapMarker?
     /// Where road trip photos were taken, this iPhone's and friends' (`rt-map`, World-RoadTrip-Spec PR 3), read with
     /// the places and whenever the trip roll changes, and the print whose photos are open.
     @State private var tripPhotoPlaces: [WorldPhotoPlace] = []
@@ -185,8 +190,10 @@ struct WorldMapHome: View {
         .worldDisposableCamera(store: store, mode: $cameraMode)
         // The map intro, once, before iOS asks (`b1-loc-intro`).
         .modifier(WorldLocationIntroPresenter(store: store, isFrontmost: isFrontmost, isUp: $isLocationIntroUp))
-        // A photo place's marker opens the photos taken there (World build step 5c).
-        .modifier(WorldPhotoPlacePresenter(store: store, place: $openPhotoPlace))
+        // A photo place's marker opens the photos taken there (World build step 5c); Customize a place
+        // (owner-approved 2026-12-01) opens from a building's long press, its card or its photos.
+        .modifier(WorldCustomizeHooks(store: store, openPhotoPlace: $openPhotoPlace, photoMarker: photoMarker,
+                                      customizing: $customizing, pendingCustomize: $pendingCustomize) { if isFrontmost { readPlaces() } })
         // Road trip photos (World-RoadTrip-Spec PR 3, `rt-map`): a trip print opens its photos with their caption.
         .modifier(RoadTripPhotoPresenter(store: store, place: $openTripPhotos))
         .onChange(of: store.roadTripPhotos.revision) { if isFrontmost { readTripPhotos() } }
@@ -354,13 +361,17 @@ struct WorldMapHome: View {
             if let corner = shownCorner, let home = cornerHome {
                 WorldCornerLayer(cell: corner, home: home, viewport: viewport, size: size) { panToCorner(corner) }
             }
+            let tagged = WorldNameTagLayout.shown(shownMarkers.map { marker in
+                (marker.id, viewport.screenPoint(for: marker.point, in: size), store.worldShownName(of: marker))
+            })
             ForEach(shownMarkers) { marker in
-                WorldMapMarkerView(marker: marker, resolvedName: store.worldPlaces.eatingNames[marker.id]) { open(marker) }
+                WorldMapMarkerView(marker: marker, resolvedName: store.worldPlaces.eatingNames[marker.id], showsTag: tagged.contains(marker.id),
+                                   onOpen: { open(marker) }, onCustomize: { customizing = marker })
                     .fixedSize()
                     .position(viewport.screenPoint(for: marker.point, in: size))
             }
             ForEach(shownPhotoPlaces) { place in
-                WorldPhotoMarkerView(place: place) { openPhotoPlace = place }
+                WorldPhotoMarkerView(place: place) { photoMarker = nil; openPhotoPlace = place }
                     .fixedSize()
                     .position(viewport.screenPoint(for: place.point, in: size))
             }
@@ -802,6 +813,7 @@ struct WorldMapHome: View {
     /// A kept place's icon (`ref-places-map`): the photos taken there when it holds any, else its card.
     private func open(_ marker: WorldMapMarker) {
         if let photos = marker.photos {
+            photoMarker = marker
             openPhotoPlace = photos
             return
         }
@@ -810,6 +822,9 @@ struct WorldMapHome: View {
         case .eatingPlace: openCard(spaceID: nil, eatingID: marker.id)
         case .keptGym: openCard(spaceID: nil)
         }
+        // C1: the card ends with "Customize this place" for the building tapped.
+        cardContext?.customizes = WorldQuickStartContext.Customizes(markerID: marker.id, name: store.worldShownName(of: marker),
+                                                                    isEatingPlace: marker.kind.isEatingPlace)
     }
 
     /// Reads the saved walk that starts where the person stands now (a precise reading only; none while
@@ -828,8 +843,10 @@ struct WorldMapHome: View {
         let spaceID = cardContext?.space?.id ?? cardContext?.homeSpace?.id
         let placeName = cardContext?.space?.name ?? cardContext?.homeSpace?.name
         let eatingID = cardContext?.eatingPlace?.id
+        let customizeID = cardContext?.customizes?.markerID
         closeCard()
         switch option {
+        case .customizePlace: customizing = markers.first { $0.id == customizeID }
         case .logUsual:
             // The usual, logged again in one tap; it reaches the toast like any meal log.
             guard let eatingID, let usual = store.worldUsualMeal(at: eatingID) else { return }
@@ -885,13 +902,17 @@ struct WorldMapHome: View {
         case .endRide:
             store.worldLocation.endDriveByHand()
         case .rideKind:
-            // One row opening the three (owner's pick, 2026-11-30): the card again, with Train, Bus and Boat.
-            var context = staged(store.worldQuickStartContext(spaceID: nil, includingPlans: false))
-            context.picksRideKind = true
-            cardContext = context
+            openRideKinds()
         case .rideIs(let label, let chosen):
             store.labelWorldRide(chosen ? nil : label)
         }
+    }
+
+    /// One row opening the three (owner's pick, 2026-11-30): the card again, with Train, Bus and Boat.
+    private func openRideKinds() {
+        var context = staged(store.worldQuickStartContext(spaceID: nil, includingPlans: false))
+        context.picksRideKind = true
+        cardContext = context
     }
 
     /// A choice at a restaurant or gym the person arrived at (owner's picks N2-A and N3-A, 2026-11-27). The offer
@@ -1074,6 +1095,10 @@ extension WorldMapHome {
         photoPlaces = placed.loosePhotos
         uncovered = store.worldUncoveredCells(markers: placed.markers)
         if let greeting = store.takeWorldHomeGreeting() { homeGreeting = greeting }
+        // DEBUG `customize` / `customizeGym`: the Customize sheet open on the first place to eat or remembered gym.
+        if customizing == nil, let kind = testScenes.contains("customizeGym") ? "gym" : testScenes.contains("customize") ? "eat" : nil {
+            customizing = placed.markers.first { kind == "gym" ? $0.kind == .keptGym : $0.kind.isEatingPlace }
+        }
         Task { await store.worldPlaces.resolveEatingNames() }
         readTripPhotos()
     }
@@ -1279,6 +1304,7 @@ extension WorldMapHome {
         let here = store.worldLocation.latest?.point ?? WorldPlacesTestScenes.laurelhurst
         if scenes.contains("tagSheet") { placeSheet = .remember(start: here, kind: .place) }
         if scenes.contains("homeSheet") { placeSheet = .remember(start: here, kind: .home) }
+        if scenes.contains("gymSheet") { placeSheet = .remember(start: here, kind: .gym) }
         if scenes.contains("photoSheet") { placeSheet = .photo(id: UUID(), start: here, takenAt: Date()) }
     }
 

@@ -219,7 +219,7 @@ enum UITestSupport {
     /// companion as a photo marker, display only, and only where a photo taken there would keep its place),
     /// `namesOffline` (Private's Places page gets no place
     /// names back, as offline), and round 6's places scenes (`homes`, `hotel`, `greeting`, `asleep`, `places`,
-    /// `restaurant`, `refused`, `where`, `tagSheet`, `homeSheet`, `photoSheet`; ``WorldPlacesTestScenes``, display
+    /// `restaurant`, `refused`, `where`, `tagSheet`, `homeSheet`, `gymSheet`, `photoSheet`, `customize`, `customizeGym`; ``WorldPlacesTestScenes``, display
     /// only), and the road trip's (`roadTrip`, `roadTripPassenger`; ``RoadTripTestScenes``, written to the vault like
     /// a real trip). Consumed by `WorldMapHome`, `WorldMapCompanion`,
     /// `WorldLocationIntroPresenter`, the blue button's label and `FernletStore+WorldPlaces`;

@@ -171,20 +171,27 @@ struct SoloPhotoFeedView: View {
     /// with no "‹ Album".
     let fromMap: Bool
     let onDismiss: () -> Void
+    /// Opened from a kept place's building (owner's pick P1, 2026-12-01): the place's name with a Customize button
+    /// above the photos; nil anywhere else.
+    let placeBar: WorldPhotoPlaceBar?
 
     @State private var visibleSetID: String?
 
     /// The feed over `album`'s sets, opened at `initialSetID`.
-    init(album: SoloAlbumModel, initialSetID: String?, fromMap: Bool = false, onDismiss: @escaping () -> Void) {
+    init(album: SoloAlbumModel, initialSetID: String?, fromMap: Bool = false, placeBar: WorldPhotoPlaceBar? = nil,
+         onDismiss: @escaping () -> Void) {
         self.album = album
         self.initialSetID = initialSetID
         self.fromMap = fromMap
+        self.placeBar = placeBar
         self.onDismiss = onDismiss
     }
 
     var body: some View {
         WorldPanelFrame(panel: .friends, title: String(localized: "Just you", comment: "The name of a set of photos taken with the camera on your own"),
                         backTitle: fromMap ? nil : WorldPanel.friends.title, onBack: fromMap ? nil : onDismiss, onClose: onDismiss) {
+            VStack(spacing: 0) {
+            if let placeBar { placeBar }
             GeometryReader { geometry in
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 0) {
@@ -198,6 +205,7 @@ struct SoloPhotoFeedView: View {
                 .scrollIndicators(.hidden)
                 .scrollPosition(id: $visibleSetID, anchor: .top)
                 .onAppear { visibleSetID = initialSetID ?? album.sets.first?.id }
+            }
             }
         }
         .onChange(of: album.sets.isEmpty) { _, isEmpty in

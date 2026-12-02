@@ -10,8 +10,8 @@ import WorldMapStore
 /// place of the person's own, with a crisp name tag. Since the place buildings (draft 3, owner-approved
 /// 2026-12-01) it stands as a little building of its kind (``building``, drawn as ``look``): a restaurant,
 /// noodle bar, café, pizza place, bakery, bar or ice cream shop; a gym, boxing gym, yoga studio or pool; or a
-/// workout space made from the home, apartment or hotel preset as that preset's sprite. The map widget keeps
-/// the cream tile (``WorldPlaceIconTile``).
+/// workout space made from the home, apartment or hotel preset as that preset's sprite. The map widget draws
+/// the same buildings (owner, 2026-12-01).
 ///
 /// The markers the phone has data for: the person's **workout spaces**, at the pins set at their first
 /// guided workout there (`SpacePinStore`), drawn as a dumbbell, and their **favourite places to eat** (three
@@ -49,6 +49,8 @@ nonisolated struct WorldMapMarker: Equatable, Identifiable, Sendable {
     /// How it's drawn: its building in the colours its neighbours leave it, or a space's preset sprite; nil
     /// until dressed (``FernletStore/worldDressedMarkers(_:)``).
     var look: WorldMarkerLook? = nil
+    /// How it would stand with none of the person's picks (the Customize sheet's Automatic).
+    var automaticLook: WorldMarkerLook? = nil
 
     /// The space whose marker is nearest a precise `fix` within the pins' match radius (100 m), or nil.
     /// In memory, over markers already read: the blue button asks on every map update.
@@ -95,8 +97,10 @@ extension FernletStore {
                            name: place.label ?? worldPlaces.eatingNames[place.id] ?? "", point: place.point,
                            building: place.standingBuilding)
         }
-        var markers = worldSpaceMarkers(near: nil) + eating
-        markers += worldKeptPlaceMarkers(besides: eating)
+        let spaces = worldSpaceMarkers(near: nil)
+        var markers = spaces + eating
+        // L4 (owner-approved 2026-12-01): a remembered gym standing at one of the person's spaces folds into it.
+        markers += worldKeptPlaceMarkers(besides: eating).filter { !$0.foldsIntoSpace(among: spaces) }
         // DEBUG scene `places` (`ref-places-map`): three kept places round the person, display only.
         if WorldPlacesTestScenes.scenes.contains("places") {
             markers += WorldPlacesTestScenes.markers(near: worldLocation.latest?.point ?? WorldPlacesTestScenes.laurelhurst)
@@ -134,51 +138,44 @@ extension FernletStore {
 
 /// One kept place on the map (`ref-places-map`, buildings from draft 3): its building, the photos taken
 /// there on its board as a small print with a count when there are more than one, and its name tag
-/// underneath, one button. Tapping it opens those photos when there are any, else its card. VoiceOver:
-/// "Hoshi Noodle Bar, a noodle bar. 3 of your photos." / "Full gym, a gym".
+/// underneath, one button. Tapping it opens those photos when there are any, else its card; a long press
+/// opens Customize straight away (owner's pick C2, 2026-12-01), as does VoiceOver's "Customize" action. Where
+/// tags would overlap, the tag hides until the map is zoomed in enough for it (``WorldNameTagLayout``); its
+/// space stays, so the building doesn't jump. VoiceOver: "Hoshi Noodle Bar, a noodle bar. 3 of your photos." /
+/// "Full gym, a gym".
 struct WorldMapMarkerView: View {
     let marker: WorldMapMarker
     /// A place to eat's name as Apple Maps gave it again (in memory), when the person hasn't named it.
     var resolvedName: String? = nil
+    /// Whether its name tag has room to show.
+    var showsTag = true
     let onOpen: () -> Void
+    var onCustomize: (() -> Void)? = nil
 
     var body: some View {
-        Button(action: onOpen) {
-            VStack(spacing: 4) {
-                WorldPlaceBuildingView(marker: marker)
-                if !name.isEmpty { WorldNameTag(name: name) }
+        VStack(spacing: 4) {
+            WorldPlaceBuildingView(marker: marker)
+            if !name.isEmpty {
+                WorldNameTag(name: name)
+                    .opacity(showsTag ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: showsTag)
             }
         }
-        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+        .onLongPressGesture(minimumDuration: 0.45) { onCustomize?() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: WorldPlaceIconCopy.spoken(marker, name: name)))
+        .accessibilityInputLabels(name.isEmpty ? [] : [Text(verbatim: name)])
+        .accessibilityAction { onOpen() }
+        .accessibilityAction(named: Text(WorldCustomizeCopy.open)) { onCustomize?() }
         .accessibilityIdentifier(marker.kind.isEatingPlace ? "world.marker.eating" : "world.marker.space")
     }
 
     /// The tag's name: the marker's own, else the one Apple Maps gave again.
     private var name: String {
         marker.name.isEmpty ? (resolvedName ?? "") : marker.name
-    }
-}
-
-/// The cream tile with the place's icon and, on its corner, the photos taken there: the map widget's
-/// picture of a kept place (the live map draws ``WorldPlaceBuildingView``).
-struct WorldPlaceIconTile: View {
-    let marker: WorldMapMarker
-
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            WorldSpriteView(sprite: marker.kind.isEatingPlace ? WorldPlaceSprites.bowl : WorldPlaceSprites.dumbbell, scale: 2)
-                .frame(width: 34, height: 34)
-                .background(WorldPalette.paperLight, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WorldPalette.ink, lineWidth: 3))
-                .shadow(color: WorldPalette.ink.opacity(0.3), radius: 0, x: 0, y: 3)
-            if let photos = marker.photos, !photos.photoIDs.isEmpty {
-                WorldMiniPrint(count: photos.photoIDs.count)
-                    .offset(x: 16, y: -18)
-            }
-        }
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
     }
 }
 

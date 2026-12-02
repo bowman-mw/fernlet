@@ -223,8 +223,11 @@ public nonisolated struct PlaceLog: Codable, Equatable, Sendable {
 /// The place buildings (2026-12-01) add ``trainingVotes``: what each workout logged at a kept gym or a
 /// workout space says about which building it stands as (``PlaceBuilding``), so the map can refine it.
 ///
+/// The Customize sheet (2026-12-01) adds ``buildingChoices``: the person's own building and colour picks
+/// for a kept place, which always win over the automatic ones.
+///
 /// Frozen at rest: `schemaVersion`, `known`, `pending`, `newPlaces`, `homes`, `restaurants`,
-/// `undoneOutings` and `trainingVotes` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
+/// `undoneOutings`, `trainingVotes` and `buildingChoices` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
 /// with those dropped and is sealed again at once (``PlaceLogStore/deviceState()``).
 public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// The format this build writes.
@@ -256,10 +259,13 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     public var undoneOutings: [UUID]?
     /// The workouts logged at each kept gym or workout space (2026-12-01), for its building; nil until one is.
     public var trainingVotes: [TrainingPlaceVotes]?
+    /// The person's own building and colour picks per place (2026-12-01); nil until one is made.
+    public var buildingChoices: [PlaceBuildingChoice]?
 
     /// A device state in the current format.
     public init(known: [KnownPlace], pending: [PlaceStop], newPlaces: [PlaceRecord], homes: HomeBook? = nil,
-                restaurants: [EatingPlace]? = nil, trainingVotes: [TrainingPlaceVotes]? = nil) {
+                restaurants: [EatingPlace]? = nil, trainingVotes: [TrainingPlaceVotes]? = nil,
+                buildingChoices: [PlaceBuildingChoice]? = nil) {
         self.schemaVersion = Self.currentSchema
         self.known = known
         self.pending = pending
@@ -267,11 +273,12 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         self.homes = homes
         self.restaurants = restaurants
         self.trainingVotes = trainingVotes
+        self.buildingChoices = buildingChoices
     }
 
     /// The field names at rest (frozen).
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, known, pending, newPlaces, homes, restaurants, undoneOutings, trainingVotes
+        case schemaVersion, known, pending, newPlaces, homes, restaurants, undoneOutings, trainingVotes, buildingChoices
     }
 
     /// A sealed device side, read with any waiting stop this build can't read skipped (`LossyStops`),
@@ -286,6 +293,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         restaurants = try container.decodeIfPresent([EatingPlace].self, forKey: .restaurants)
         undoneOutings = try container.decodeIfPresent([UUID].self, forKey: .undoneOutings)
         trainingVotes = try container.decodeIfPresent([TrainingPlaceVotes].self, forKey: .trainingVotes)
+        buildingChoices = try container.decodeIfPresent([PlaceBuildingChoice].self, forKey: .buildingChoices)
     }
 
     /// The homes and hotel (empty when none was ever marked).
@@ -348,6 +356,21 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         }
         var next = self
         next.trainingVotes = all
+        return next
+    }
+
+    /// This state with `choice` as the person's picks for its place (in place of any earlier ones; removed when
+    /// everything is automatic again). A new place's picks are kept up to ``PlaceBuildingChoice/maxChoices``.
+    public func choosingBuilding(_ choice: PlaceBuildingChoice) -> PlaceDeviceState {
+        var all = buildingChoices ?? []
+        let existed = all.contains { $0.id == choice.id }
+        all.removeAll { $0.id == choice.id }
+        if !choice.isAutomatic {
+            guard existed || all.count < PlaceBuildingChoice.maxChoices else { return self }
+            all.append(choice)
+        }
+        var next = self
+        next.buildingChoices = all.isEmpty ? nil : all
         return next
     }
 
@@ -429,7 +452,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// This state after a fold: nothing waits; the known points, the homes and the places to eat stay.
     public var folded: PlaceDeviceState {
         PlaceDeviceState(known: known, pending: [], newPlaces: [], homes: homes, restaurants: restaurants,
-                         trainingVotes: trainingVotes)
+                         trainingVotes: trainingVotes, buildingChoices: buildingChoices)
     }
 
     /// This state without the known places in `ids` (a day's delete emptied them), nor their meals out.
@@ -441,6 +464,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         next.pending.removeAll { $0.placeID.map(ids.contains) ?? false }
         next.restaurants?.removeAll { ids.contains($0.id) }
         next.trainingVotes?.removeAll { ids.contains($0.id) }
+        next.buildingChoices?.removeAll { ids.contains($0.id) }
         return next
     }
 

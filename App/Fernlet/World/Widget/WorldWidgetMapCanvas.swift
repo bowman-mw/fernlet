@@ -123,8 +123,11 @@ struct WorldWidgetMapCanvas: View {
             // Apple's "Maps" logo, which the snapshot draws bottom left, stays clear of the fog and the
             // lines (MapKit terms), as on the live map.
             ground.mask { WorldMapCreditClearance(bottomInset: 0, active: true) }
+            // The kept places as the map draws them (owner 2026-12-01: "give the widget the buildings too"), at the
+            // picture's own 3× scale.
             ForEach(content.places) { place in
-                WorldPlaceIconTile(marker: place)
+                WorldPlaceBuildingView(marker: place)
+                    .environment(\.displayScale, WorldWidgetMap.pictureScale)
                     .fixedSize()
                     .position(viewport.screenPoint(for: place.point, in: size))
             }

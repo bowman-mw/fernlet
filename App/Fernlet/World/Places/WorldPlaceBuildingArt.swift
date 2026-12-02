@@ -7,8 +7,8 @@ import WorldMapStore
 /// the board's ink emblems (`S`, centred as `emblem()` does), and each kind's wall and awning (`KINDS`,
 /// `WALL`, `AWN`). Awning stripes are two pixels wide.
 nonisolated enum WorldPlaceBuildingArt {
-    /// A building's wall colour (`WALL`).
-    enum Wall: CaseIterable, Sendable {
+    /// A building's wall colour (`WALL`). The raw values are frozen tokens (the person's picks keep them).
+    enum Wall: String, CaseIterable, Sendable {
         case cream, sage, butter, rose, sky, stone
 
         /// The colour, as `0xRRGGBB`.
@@ -24,8 +24,8 @@ nonisolated enum WorldPlaceBuildingArt {
         }
     }
 
-    /// A shop's awning colour (`AWN`); the stripes between are cream.
-    enum Awning: CaseIterable, Sendable {
+    /// A shop's awning colour (`AWN`); the stripes between are cream. The raw values are frozen tokens.
+    enum Awning: String, CaseIterable, Sendable {
         case red, green, blue, gold, pink, plum
 
         /// The colour, as `0xRRGGBB`.
