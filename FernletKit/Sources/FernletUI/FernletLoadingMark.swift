@@ -125,9 +125,12 @@ public struct FernletLoadingMark: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label ?? Text(verbatim: ""))
+        .accessibilityLabel(label ?? Self.noName)
         .accessibilityHidden(label == nil)
     }
+
+    /// A mark with no label is hidden from VoiceOver, so its name is never read: no words at all.
+    private static let noName = Text(verbatim: String())
 
     /// The leaves' two greens: the mark's own in each mode, or the tint and a softer tint.
     private var leafInks: (blade: Color, vein: Color) {
