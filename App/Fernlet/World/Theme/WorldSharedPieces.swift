@@ -45,9 +45,16 @@ nonisolated enum MealTypeSprite {
     static let sunrise = WorldSprite(rows: ["....y....", ".y.....y.", "...yyy...", "..yyyyy..", "kkkkkkkkk"],
                                      palette: ["y": 0xD9962A, "k": WorldSprite.ink])
     /// The moon in ink (the shared one is cream, for the night sky, and all but vanishes on paper): Dinner.
-    static let moon = WorldSprite(rows: WorldSprites.moon.rows, palette: ["m": WorldSprite.ink])
+    /// Drawn with the one ink key, so it takes the ink token in dark mode (`WorldSprite.isMonoInk`).
+    static let moon = inked(WorldSprites.moon, from: "m")
     /// The dumbbell in ink (the shared one is white, for the blue button): Post-workout.
-    static let dumbbell = WorldSprite(rows: WorldSprites.dumbbell.rows, palette: ["w": WorldSprite.ink])
+    static let dumbbell = inked(WorldSprites.dumbbell, from: "w")
+
+    /// `sprite` redrawn in the one ink: its `key` pixels become the ink key, which is what makes a
+    /// sprite a one-colour ink icon that follows light and dark.
+    private static func inked(_ sprite: WorldSprite, from key: String) -> WorldSprite {
+        WorldSprite(rows: sprite.rows.map { $0.replacingOccurrences(of: key, with: "k") }, palette: ["k": WorldSprite.ink])
+    }
 
     /// The meal type's icon.
     static func sprite(for type: MealType) -> WorldSprite {
