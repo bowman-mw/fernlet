@@ -65,4 +65,17 @@ struct WorldShellTests {
                 "the Private hub's lock and capture gates still key off the tab")
         #expect(content.contains("if newTab != .home { worldOverlay = nil }"), "a card that opens a tab leaves the overlay")
     }
+
+    /// Every panel opens and closes with the app's own cross-fade (owner, 2026-12-01): built with the iOS 27 SDK a
+    /// tab switch no longer fades by itself (TestFlight build 578), so the open and the close must both go through
+    /// ``WorldPanelCrossfade``, and the fade stays short.
+    @Test func panelsOpenAndCloseWithTheAppsOwnCrossfade() throws {
+        let content = try RepoRoot.source("App/Fernlet/ContentView.swift")
+        for function in ["private func openWorldPanel(", "private func closeWorldPanel("] {
+            let body = try #require(content.range(of: function).map { String(content[$0.lowerBound...].prefix(900)) },
+                                    "\(function) is gone")
+            #expect(body.contains("WorldPanelCrossfade.perform {"), "\(function) no longer fades")
+        }
+        #expect(WorldPanelCrossfade.duration > 0 && WorldPanelCrossfade.duration <= 0.3, "the fade is a quick dissolve")
+    }
 }
