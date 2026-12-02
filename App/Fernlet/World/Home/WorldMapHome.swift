@@ -791,12 +791,14 @@ struct WorldMapHome: View {
         return WorldMapMarker.space(near: store.worldLocation.latest, in: markers)
     }
 
-    /// The button: opens the card for where the person stands, or closes it.
+    /// The button: opens the card for where the person stands, or closes it. Opening is felt, and with
+    /// Game sounds on heard (game feel item 10); closing adds nothing.
     private func toggleCard() {
         guard cardContext == nil else {
             closeCard()
             return
         }
+        FernletFeedback.system.play(.quickStart)
         openCard(spaceID: hereSpaceID)
     }
 

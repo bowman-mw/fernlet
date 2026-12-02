@@ -87,7 +87,7 @@ struct CompanionCustomizationPage: View {
                 .foregroundStyle(WorldPalette.dim)
                 .fernletWrappingText()
             Spacer(minLength: 8)
-            CustomizeCoinPill(balance: store.coinBalance)
+            CustomizeCoinPill(balance: store.coinBalance, countsUp: !store.duressSessionActive)
         }
     }
 

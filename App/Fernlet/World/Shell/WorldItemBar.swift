@@ -1,3 +1,4 @@
+import FernletUI
 import SwiftUI
 
 /// The item bar over the map: today's tabs as a wooden bar, Food, Move, Log (raised, in the middle),
@@ -47,7 +48,12 @@ struct WorldItemBar: View {
     private func slot(_ panel: WorldPanel) -> some View {
         let accessibility = dynamicTypeSize.isAccessibilitySize
         let scale = theme.scale(accessibilitySize: accessibility)
-        return Button { onOpen(panel) } label: {
+        // Game feel item 10: a tick and, with Game sounds on, the wooden knock — the same for every
+        // tab, Private included, so it never tells the room which one was opened.
+        return Button {
+            FernletFeedback.system.play(.itemBarTab)
+            onOpen(panel)
+        } label: {
             VStack(spacing: 4) {
                 if panel == .log {
                     WorldSpriteView(sprite: theme.icon(for: panel), scale: scale)

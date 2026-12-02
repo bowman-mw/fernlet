@@ -105,8 +105,9 @@ struct WorldHomeHookTests {
     /// sheet and the map's own petting are gone (page 1's photo pets).
     @Test func homesSproutOpensThePassport() throws {
         let companion = try RepoRoot.source("App/Fernlet/World/Home/WorldMapCompanion.swift")
-        #expect(companion.contains(".onTapGesture { activate() }"))
-        #expect(companion.contains("FernletFeedback.system.play(.held)\n                activate()"))
+        #expect(companion.contains(".onTapGesture { tapped() }"))
+        #expect(companion.contains("FernletFeedback.system.play(.sproutTapped)\n        activate()"))
+        #expect(companion.contains("FernletFeedback.system.play(.sproutHeld)\n                activate()"))
         #expect(companion.contains("onOpenPassport(spriteCentre)"))
         #expect(!companion.contains("worldCompanionCloseUp") && !companion.contains("Edit your companion"))
         let home = try RepoRoot.source("App/Fernlet/World/Home/WorldMapHome.swift")

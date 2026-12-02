@@ -113,7 +113,7 @@ struct FriendShopView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            FriendsCoinPill(balance: store.coinBalance)
+            FriendsCoinPill(balance: store.coinBalance, countsUp: !store.duressSessionActive)
                 .accessibilityIdentifier("friendShop.coinBalance")
         }
     }

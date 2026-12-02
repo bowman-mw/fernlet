@@ -163,10 +163,12 @@ struct PassportLandingStamp: View {
         } catch {
             return
         }
+        // Game feel item 10: the thunk (and the stamp's sound with Game sounds on) as it hits the page,
+        // under Reduce Motion too, where the stamp only appears.
+        FernletFeedback.system.play(.stampLanded)
         if reduceMotion {
             withAnimation(.easeIn(duration: 0.3)) { settled = true }
         } else {
-            FernletFeedback.system.play(.held)
             withAnimation(.spring(duration: 0.4, bounce: 0.25)) { settled = true }
             withAnimation(.easeOut(duration: 0.4)) { burst = true }
         }

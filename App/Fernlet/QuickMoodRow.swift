@@ -61,7 +61,7 @@ struct QuickMoodRow: View {
                         let after = (count: store.todayJournals.count, tag: store.todayJournals.last?.tag)
                         if after != before {
                             // A9: felt at once, while the announcement waits for its moment.
-                            FernletFeedback.system.play(.logged)
+                            FernletFeedback.system.play(.logLanded)
                             TaskConfirmation.moodLogged.announce()
                         }
                     } label: {

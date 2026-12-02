@@ -56,7 +56,9 @@ enum GuidedRunSpokenCue {
         // app-wide events (sounds-and-haptics pass) never come from the run's clock.
         case .setLogged, .blockChanged, .workoutFinished, .zoneDrift, .tick, .logged, .limit, .moved,
              .held, .captured, .done, .caveat, .failed, .friendHere, .phonesTapped, .pace, .timerEnded,
-             .messageIn, .windDetent, .wound, .shutter:
+             .messageIn, .windDetent, .wound, .shutter, .itemBarTab, .panelClosed, .switchFlipped, .plateBack,
+             .quickStart, .stampLanded, .stampEarned, .coinsArrived, .logLanded, .mealLanded, .sproutTapped,
+             .sproutHeld, .sproutPetted:
             return nil
         }
     }

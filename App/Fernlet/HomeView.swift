@@ -1093,13 +1093,13 @@ struct HomeView: View {
         syncCompanionSettled()
     }
 
-    /// What one pet feels like (report B5), felt with the bounce it answers: `logged` on a playful
-    /// bounce, one `pace` as the companion settles, and NOTHING while it is settled. The governor
-    /// exists to slow compulsive petting, so its settled period is never rewarded with a tap
-    /// (report §3.8, rule 9).
+    /// What one pet feels like (report B5), felt with the bounce it answers: `sproutPetted` (the soft
+    /// tap, and the tweet with Game sounds on; game feel item 10) on a playful bounce, one `pace` as
+    /// the companion settles, and NOTHING while it is settled. The governor exists to slow compulsive
+    /// petting, so its settled period is never rewarded with a tap (report §3.8, rule 9).
     static func petFeedbackEvent(for response: PetInteractionGovernor.Response) -> FernletFeedbackEvent? {
         switch response {
-        case .bounce: .logged
+        case .bounce: .sproutPetted
         case .settling: .pace
         case .calmIdle: nil
         }
@@ -1672,11 +1672,12 @@ struct HomeView: View {
         return short ? Text(verbatim: "\(count)") : Text(verbatim: phrase(count))
     }
 
-    /// What Home's one-tap "+1 bottle" feels like: `logged` when the count went up, `limit` when it
+    /// What Home's one-tap "+1 bottle" feels like: `logLanded` (the soft tap, kept on Fewer, and the
+    /// pop with Game sounds on; game feel item 10) when the count went up, `limit` when it
     /// could not (the store holds the day at 30). Never a goal cue: reaching the water target feels
     /// like any other bottle (the report's "never" list).
     static func waterQuickAddEvent(before: Int, after: Int) -> FernletFeedbackEvent {
-        after > before ? .logged : .limit
+        after > before ? .logLanded : .limit
     }
 
     private func waterState(short: Bool) -> Text {

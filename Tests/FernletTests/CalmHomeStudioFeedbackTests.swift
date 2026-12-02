@@ -89,9 +89,10 @@ private final class CueRecorder {
 
     /// A calm-idle pet plays nothing: the governor's settled period exists to slow petting, and a
     /// tap there would reward exactly what it slows. Driven through the real governor: four bounces
-    /// (`logged`), the settling pet (`pace`), then settled pets that play nothing at all.
+    /// (`sproutPetted`, the soft tap and the tweet), the settling pet (`pace`), then settled pets that
+    /// play nothing at all.
     @Test func aCalmIdlePetPlaysNothing() throws {
-        #expect(HomeView.petFeedbackEvent(for: .bounce) == .logged)
+        #expect(HomeView.petFeedbackEvent(for: .bounce) == .sproutPetted)
         #expect(HomeView.petFeedbackEvent(for: .settling) == .pace)
         #expect(HomeView.petFeedbackEvent(for: .calmIdle(showsSettledLine: true)) == nil)
         #expect(HomeView.petFeedbackEvent(for: .calmIdle(showsSettledLine: false)) == nil)
@@ -109,7 +110,8 @@ private final class CueRecorder {
         }
         #expect(Array(responses.prefix(5)) == [.bounce, .bounce, .bounce, .bounce, .settling])
         #expect(responses.dropFirst(5).allSatisfy { if case .calmIdle = $0 { true } else { false } })
-        #expect(recorder.events == [.logged, .logged, .logged, .logged, .pace], "a settled pet played a cue")
+        #expect(recorder.events == [.sproutPetted, .sproutPetted, .sproutPetted, .sproutPetted, .pace],
+                "a settled pet played a cue")
     }
 
     /// The pet's cue comes from the governor's answer and nowhere else: one play in the pet handler,

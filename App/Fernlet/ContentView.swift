@@ -109,6 +109,9 @@ struct ContentView: View {
     /// presenter, preserving its post-import calendar refresh.
     @State private var trainerExportLaunchAction: TrainerExportLaunchAction?
     @State private var mealLogNotification: MealLogNotification?
+    /// The Silly stats stamp whose banner was last felt (game feel item 10): its thunk plays once, not again
+    /// when a sheet covered the banner and it came back.
+    @State private var feltStampBanner: SillyStatKind?
     /// True while VoiceOver's cursor is on the meal-logged toast, which then waits rather than
     /// vanishing from under it (see ``showMealLogNotification(_:loggedTo:landedWithCaveat:)``).
     @State private var isMealToastUnderCursor = false
@@ -1091,11 +1094,11 @@ struct ContentView: View {
                          isCameraOpen: $isWorldCameraOpen,
                          onMealsLogged: mealLogReporter)
                 .tabPage(.home)
-            WorldPanelFrame(panel: .food, onClose: closeWorldPanel) {
+            WorldPanelFrame(panel: .food, onClose: closeWorldPanelByHand) {
                 FoodView(store: store, onMealsLogged: mealLogReporter, activeSheet: $activeSheet, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .food))
             }
             .tabPage(.food)
-            WorldPanelFrame(panel: .move, onClose: closeWorldPanel) {
+            WorldPanelFrame(panel: .move, onClose: closeWorldPanelByHand) {
                 MoveView(
                     store: store,
                     activeSheet: $activeSheet,
@@ -1108,7 +1111,7 @@ struct ContentView: View {
             // The Album (b4-mem-root): just the album, the same in a session. Home's buttons push its pages
             // (Friends nearby, Activities, Friend shops), and a session started from Friends nearby closes
             // it back to Home.
-            WorldPanelFrame(panel: .friends, onClose: closeWorldPanel) {
+            WorldPanelFrame(panel: .friends, onClose: closeWorldPanelByHand) {
                 SocialHubView(store: store, activeSheet: $activeSheet, isTabBarCompact: $isHomeTabBarCompact,
                               tabResetToken: resetTokenBinding(for: .social), requestedRoute: $pendingFriendsRoute,
                               onFinished: closeWorldPanel, keepFriendsPromptIsUp: isKeepFriendsPromptUp,
@@ -1120,10 +1123,12 @@ struct ContentView: View {
             // invisibly) while an unprotected sheet — Settings, Trends, First Aid from a
             // notification tap, an incoming recipe share — fully covers the Personal tab. The
             // protected sheets claim the nudge themselves, visibly, via their own attachments.
-            WorldPanelFrame(panel: .personal, onClose: closeWorldPanel) {
+            WorldPanelFrame(panel: .personal, onClose: closeWorldPanelByHand) {
                 PrivateHubView(store: store, periodStore: periodStore, intimacyStore: intimacyStore, healthKitService: healthKitService, periodContext: periodContext, worryBox: worryBoxService, activeSheet: $activeSheet, section: $privateHubSection, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .personal), isActive: selectedTab == .personal, isFrontmost: selectedTab == .personal && !rootSheetIsCoveringTabs, privateHubOpener: privateHubOpener)
                     // Sprout stays quiet in Private: every prompt raised here is plain (Game feel item 2).
                     .fernletPlainPrompts()
+                    // Game feel item 10: Private never makes a sound, whatever Game sounds says.
+                    .fernletQuietSounds()
             }
             .tabPage(.personal)
         }
@@ -1188,7 +1193,7 @@ struct ContentView: View {
     @ViewBuilder
     private var worldOverlayPanel: some View {
         if let panel = worldOverlay {
-            WorldPanelFrame(panel: panel, onClose: closeWorldPanel) {
+            WorldPanelFrame(panel: panel, onClose: closeWorldPanelByHand) {
                 if panel == .settings {
                     SettingsSheet(store: store, onClose: closeWorldPanel)
                         .environment(lockService)
@@ -1235,6 +1240,14 @@ struct ContentView: View {
     private func openFriends(_ route: FriendsRoute) {
         pendingFriendsRoute = route
         openWorldPanel(.friends)
+    }
+
+    /// Done or ✕ on a panel's plate (game feel item 10): the paper slide with Game sounds on, then the
+    /// close. Closing Private is silent. Every other close (a session starting, a passport city) goes
+    /// straight to ``closeWorldPanel()`` and is not heard.
+    private func closeWorldPanelByHand() {
+        FernletFeedback.system.play(.panelClosed, quiet: worldOverlay == nil && selectedTab == .personal)
+        closeWorldPanel()
     }
 
     /// Closes whatever panel is open and returns to the map. Closing Settings does what dismissing
@@ -1312,6 +1325,7 @@ struct ContentView: View {
                 .fernletSheetChrome(anchor: "sheet.journal", detents: [.large])
                 .fernletPlainPrompts()
                 .environment(captureProtection)
+                .fernletQuietSounds()
         case .workout:
             // [.medium, .large] per artboards 1f/3b (2026-08-21): Kind, Recent and the search sit
             // above the medium line, so the quick path from the Home Move tile is never a sheet
@@ -1402,6 +1416,8 @@ struct ContentView: View {
                 .fernletSheetChrome(anchor: "sheet.firstAid", detents: [.large])
                 .fernletPlainPrompts()
                 .environment(storagePreferencesStore)
+                // Game feel item 10: First aid never makes a sound, whatever Game sounds says.
+                .fernletQuietSounds()
         default:
             EmptyView()
         }
@@ -1420,6 +1436,7 @@ struct ContentView: View {
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
+                .fernletQuietSounds()
         case .logIntimacy:
             LogIntimacySheet(intimacyStore: intimacyStore)
                 .fernletSheetChrome(anchor: "sheet.logIntimacy", detents: [.large])
@@ -1427,6 +1444,7 @@ struct ContentView: View {
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
+                .fernletQuietSounds()
         default:
             EmptyView()
         }
@@ -2206,6 +2224,12 @@ struct ContentView: View {
             assistive: FernletDismissalWindow.assistiveActionWindow)
         do {
             try await Task.sleep(for: pause)
+            // Game feel item 10: the stamp's thunk, felt once with its words (never heard: it comes
+            // without a tap).
+            if feltStampBanner != kind {
+                feltStampBanner = kind
+                FernletFeedback.system.play(.stampEarned)
+            }
             FernletAnnouncer.system.announce(.status, resolved: SillyStampCopy.announcement(for: kind))
             try await Task.sleep(for: window)
         } catch {
@@ -2488,9 +2512,10 @@ struct MealLogNotification: Identifiable, Equatable {
     }
 
     /// The one notification haptic the toast lands with (B9): `caveat` for a log that kept something
-    /// to read, `done` otherwise. Never both: back to back in one instant they blur into one buzz.
+    /// to read, `mealLanded` otherwise (the success tap, and the pop with Game sounds on; game feel item
+    /// 10). Never both: back to back in one instant they blur into one buzz.
     var landingEvent: FernletFeedbackEvent {
-        landedWithCaveat ? .caveat : .done
+        landedWithCaveat ? .caveat : .mealLanded
     }
 
     /// The one logged meal when exactly one was logged (a multi-meal log has no single meal to

@@ -113,6 +113,13 @@ struct WorldMapCompanion: View, Equatable {
         onOpenPassport(spriteCentre)
     }
 
+    /// A tap on Sprout (or VoiceOver's activate): the tick and, with Game sounds on, the tweet (game
+    /// feel item 10), then the passport.
+    private func tapped() {
+        FernletFeedback.system.play(.sproutTapped)
+        activate()
+    }
+
     /// The bubble over the sprite, and the sprite.
     private func figure(now: WorldCompanionNow) -> some View {
         VStack(spacing: 12) {
@@ -134,9 +141,9 @@ struct WorldMapCompanion: View, Equatable {
                 return CGPoint(x: frame.midX, y: frame.midY)
             } action: { spriteCentre = $0 }
             // World-Passport-Spec §1 (`ps-open`): a tap or a hold opens Sprout's passport.
-            .onTapGesture { activate() }
+            .onTapGesture { tapped() }
             .onLongPressGesture(minimumDuration: 0.45) {
-                FernletFeedback.system.play(.held)
+                FernletFeedback.system.play(.sproutHeld)
                 activate()
             }
             .accessibilityElement(children: .ignore)
@@ -144,7 +151,7 @@ struct WorldMapCompanion: View, Equatable {
             .accessibilityValue(CompanionEmotion.accessibilityValue(state: now.state, emotion: now.emotion))
             .accessibilityCustomContent("Thought", Text(verbatim: spokenThought))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { activate() }
+            .accessibilityAction { tapped() }
             .accessibilityHint(Text(WorldCompanionHint.opensPassport(name: name)))
             .accessibilityInputLabels([Text(verbatim: name), Text(PassportBookCopy.passport)])
             .accessibilityIdentifier("world.companion")

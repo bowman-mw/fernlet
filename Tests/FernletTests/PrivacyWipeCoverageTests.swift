@@ -210,6 +210,8 @@ struct PrivacyWipeCoverageTests {
         "WorldPlateVoice.clearAll",
         // G8 (2026-11-15): the gentle reminders' device-local record (calm finish dates, card schedule).
         "AmbientReminderMemory.clearAll",
+        // Game feel item 10 (2026-12-02): the coin count last shown.
+        "CoinArrivalMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.
         "RecipePostTally.clearAll",
         "LaunchPreparationService.clearDaySummaryRunMarker",

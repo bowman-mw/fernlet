@@ -389,6 +389,8 @@ struct SleepSheet: View {
 
     private func save() {
         store.setSleep(hours: validatedHours, quality: quality, note: note)
+        // Game feel item 10: sleep lands like water, a soft tap and the pop with Game sounds on.
+        FernletFeedback.system.play(.logLanded)
         dismiss()
     }
 
