@@ -78,9 +78,21 @@ struct SettingsTimeRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHidden(true)
                 chip
             }
+            // One element for the whole row, name and chip together, so the drawn name sits inside the
+            // element that speaks it. Hidden, with the chip alone carrying it, the name was text on
+            // screen that no element held (2026-12-02, Settings › Appearance's audit).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(verbatim: time))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { toggle() }
+            .accessibilityAdjustableAction { direction in
+                minutes = SettingsClock.step(minutes, by: direction == .increment ? 5 : -5)
+            }
+            .accessibilityInputLabels([Text(title)] + inputLabels)
+            .accessibilityIdentifier(identifier)
             if isOpen {
                 SettingsTimeTray(minutes: $minutes) { toggle() }
                     .transition(.opacity)
@@ -89,19 +101,15 @@ struct SettingsTimeRow: View {
         .padding(.vertical, 8)
     }
 
+    /// The time as the chip writes it and VoiceOver says it.
+    private var time: String { SettingsClock.text(minutes) }
+
+    /// The chip a finger taps. The row above is its accessibility element.
     private var chip: some View {
-        let time = SettingsClock.text(minutes)
-        return Button(action: toggle) {
+        Button(action: toggle) {
             Text(verbatim: time)
         }
         .buttonStyle(SettingsTimeChipStyle(isOpen: isOpen))
-        .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(verbatim: time))
-        .accessibilityAdjustableAction { direction in
-            minutes = SettingsClock.step(minutes, by: direction == .increment ? 5 : -5)
-        }
-        .accessibilityInputLabels([Text(title)] + inputLabels)
-        .accessibilityIdentifier(identifier)
     }
 
     private func toggle() {

@@ -95,6 +95,14 @@ struct WorldPanelFrame<Content: View>: View {
         }
     }
 
+    /// Whether a pushed page's Back gives up its word for Sprout. With Sprout on the plate the row (Back's word,
+    /// the title, Sprout, the ✕) has about 2 pt to spare at the standard text size, measured on Food › Recipe
+    /// book › Recipe on an iPhone 17; one text size up, something was cut. So above the standard size the Back
+    /// keeps its arrow alone, as it already does for a long title, and still speaks its destination.
+    private var backYieldsToSprout: Bool {
+        plateStore != nil && icon == nil && dynamicTypeSize > .large
+    }
+
     /// How far Sprout's layout drops below the plate's row, so its shadow rests on the dark edge.
     private static var sproutDrop: CGFloat { 6 + WorldPlateSprite.scale }
 
@@ -123,7 +131,8 @@ struct WorldPanelFrame<Content: View>: View {
     private var plate: some View {
         HStack(spacing: 10) {
             if let page = navigation.top {
-                FernletBackButton(verbatim: navigation.topBackTitle, compact: FernletBackButton.isCompact(title: page.title)) {
+                FernletBackButton(verbatim: navigation.topBackTitle,
+                                  compact: FernletBackButton.isCompact(title: page.title) || backYieldsToSprout) {
                     navigation.popTop()
                 }
                     .disabled(navigation.isHeld)

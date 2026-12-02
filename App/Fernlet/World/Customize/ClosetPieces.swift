@@ -175,7 +175,10 @@ struct ClosetPieceArt: View {
     @State private var image: CGImage?
 
     var body: some View {
-        Group {
+        // A stack, not a `Group`: a designed item has nothing to draw until its picture is made below, and
+        // modifiers on a `Group` with nothing in it apply to nothing. The frame and the `onChange` that
+        // makes the picture were never installed, so the tile stayed empty and had no size.
+        ZStack {
             if case .starter(let starter) = piece.id {
                 WorldSpriteView(sprite: ClosetSprites.art(for: starter), scale: 3)
             } else if let image {
