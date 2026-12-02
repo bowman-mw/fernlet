@@ -67,21 +67,21 @@ struct PeriodSensitiveSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Period")
             VStack(alignment: .leading, spacing: 14) {
-                hubToggle("Period tracking", isOn: periodTrackingVisibleBinding)
+                hubToggle("Period tracking", sprite: WorldSprites.flag, isOn: periodTrackingVisibleBinding)
                     .accessibilityIdentifier("settings.period.visible")
                 // Cosmetic sub-options: these still read cycle data, so they only make sense — and
                 // are only offered — while the hard gate above is on.
                 if store.isPeriodTrackingVisible {
                     advancedTrackingToggle
-                    hubToggle("Hide predictions", isOn: Binding(
+                    hubToggle("Hide predictions", sprite: WorldSprites.eye, isOn: Binding(
                         get: { store.settings.hidePredictions },
                         set: { store.setHidePredictions($0) }
                     ))
-                    hubToggle("Hide fertile window", isOn: Binding(
+                    hubToggle("Hide fertile window", sprite: WorldSprites.leaf, isOn: Binding(
                         get: { store.settings.hideFertileWindow },
                         set: { store.setHideFertileWindow($0) }
                     ))
-                    hubToggle("Period-aware care", isOn: Binding(
+                    hubToggle("Period-aware care", sprite: WorldSprites.heart, isOn: Binding(
                         get: { store.settings.periodAwareScoringEnabled },
                         set: { store.setPeriodAwareScoringEnabled($0) }
                     ))
@@ -103,16 +103,17 @@ struct PeriodSensitiveSettingsView: View {
                 CyclePreferences.setAdvancedTracking(newValue, duressSessionActive: store.duressSessionActive)
             }
         )) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Advanced period tracking")
+            // Game feel, item 3: the diary before the name; the page's bold name and dim line stay as they were.
+            SettingsIconRowLabel(
+                sprite: WorldSprites.diary,
+                title: Text("Advanced period tracking")
                     .font(FernletFramedFont.rowTitleBold)
-                    .foregroundStyle(WorldPalette.bark)
-                Text("Log every symptom, cervical mucus, ovulation tests, basal temperature and spotting between periods.",
-                     comment: "Settings › Period & sensitive content: the line under the Advanced period tracking switch, saying what it adds to Log period.")
+                    .foregroundStyle(WorldPalette.bark),
+                detail: Text("Log every symptom, cervical mucus, ovulation tests, basal temperature and spotting between periods.",
+                             comment: "Settings › Period & sensitive content: the line under the Advanced period tracking switch, saying what it adds to Log period.")
                     .font(FernletFramedFont.rowDetail)
                     .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-            }
+            )
         }
         .accessibilityIdentifier("settings.period.advanced")
     }
@@ -138,7 +139,7 @@ struct PeriodSensitiveSettingsView: View {
             SectionLabel("Intimacy")
             VStack(alignment: .leading, spacing: 14) {
                 if store.isIntimateLoggingAllowed {
-                    hubToggle("Intimacy tracking", isOn: intimacyTrackingVisibleBinding)
+                    hubToggle("Intimacy tracking", sprite: WorldSprites.heartSm, isOn: intimacyTrackingVisibleBinding)
                         .accessibilityIdentifier("settings.intimacy.visible")
                     settingsFootnote(Text(intimacyFooter))
                 } else {
@@ -254,12 +255,16 @@ struct PeriodSensitiveSettingsView: View {
 
     /// A switch in the app's type system — the same shape as the hub's `hubToggle`, local to this
     /// page (`LocalizedStringKey`, never `String`: a `String` parameter silently opts call sites
-    /// out of localization).
-    private func hubToggle(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+    /// out of localization). Its pixel icon (`sprite`) sits before the name (game feel, item 3);
+    /// the name keeps the page's bold ink and stays the switch's VoiceOver label.
+    private func hubToggle(_ title: LocalizedStringKey, sprite: WorldSprite, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
-            Text(title)
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(WorldPalette.bark)
+            SettingsIconRowLabel(
+                sprite: sprite,
+                title: Text(title)
+                    .font(FernletFramedFont.rowTitleBold)
+                    .foregroundStyle(WorldPalette.bark)
+            )
         }
     }
 }

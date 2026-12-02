@@ -46,7 +46,9 @@ struct CookingSoundSwitch: View {
             title: "Cooking timer sound",
             footnote: "A quiet chime when a step's timer runs out. It follows your ring/silent switch.",
             isOn: $sounds,
-            identifier: "settings.soundsHaptics.cookingSounds"
+            identifier: "settings.soundsHaptics.cookingSounds",
+            sprite: WorldSprites.clock,
+            shortFootnote: "A quiet chime when a step's timer runs out."
         )
     }
 }

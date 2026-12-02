@@ -24,15 +24,16 @@ struct HomeMapCarSection: View {
             carRows
             if let device = cars.offerable {
                 Button { mark(device) } label: {
-                    FernletRowLabel(title: Text(HomeMapCarCopy.use(device.name)))
+                    SettingsIconRowLabel(sprite: WorldSprites.rideCar, title: Text(HomeMapCarCopy.use(device.name)))
                 }
                 .buttonStyle(FernletRowButtonStyle(showsChevron: true))
                 .accessibilityIdentifier("settings.homeMap.car.use")
             }
-            FernletRowLabel("Driving Focus",
-                            detail: "Add Fernlet's \"Map my drive\" filter to Driving in Settings › Focus, so the map starts when you drive.")
+            SettingsIconRowLabel(sprite: SettingsShortcutSprite.inkMoon, title: Text("Driving Focus"),
+                                 detail: Text("Add Fernlet's \"Map my drive\" filter to Driving in Settings › Focus, so the map starts when you drive."))
                 .accessibilityElement(children: .combine)
-            FernletRowLabel("Shortcuts", detail: "\"Start a drive\" and \"End a drive\" can run when your car connects.")
+            SettingsIconRowLabel(sprite: SettingsTileArt.wand, title: Text("Shortcuts"),
+                                 detail: Text("\"Start a drive\" and \"End a drive\" can run when your car connects."))
                 .accessibilityElement(children: .combine)
         }
         .fernletPrompt(Text(HomeMapCarCopy.forgetTitle(forgetting?.name ?? "")), isPresented: isForgetting,
@@ -48,7 +49,8 @@ struct HomeMapCarSection: View {
     @ViewBuilder private var carRows: some View {
         let known = cars.visibleCars
         if known.isEmpty {
-            FernletRowLabel(title: Text("My car"), detail: Text(HomeMapCarCopy.noneYet), value: Text(HomeMapCarCopy.none))
+            SettingsIconRowLabel(sprite: WorldSprites.rideCar, title: Text("My car"), detail: Text(HomeMapCarCopy.noneYet),
+                                 value: Text(HomeMapCarCopy.none))
                 .accessibilityElement(children: .combine)
         }
         ForEach(Array(known.enumerated()), id: \.element.id) { index, car in
@@ -68,7 +70,8 @@ struct HomeMapCarSection: View {
         let name = Text(verbatim: car.name)
         let large = dynamicTypeSize.isAccessibilitySize
         let detail = explains ? Text("Fernlet knows you're driving when your iPhone connects to it.") : nil
-        return FernletRowLabel(title: Text("My car"), detail: large ? name : detail, value: large ? nil : name)
+        return SettingsIconRowLabel(sprite: WorldSprites.rideCar, title: Text("My car"), detail: large ? name : detail,
+                                    value: large ? nil : name)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("settings.homeMap.car")
     }

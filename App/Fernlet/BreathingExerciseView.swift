@@ -736,7 +736,8 @@ struct BreathingHapticsSwitch: View {
             title: "Breathing haptics",
             footnote: "Soft taps as you breathe in and one as you breathe out, in First aid › Slow breathing.",
             isOn: $haptics,
-            identifier: "settings.soundsHaptics.breathingHaptics"
+            identifier: "settings.soundsHaptics.breathingHaptics",
+            sprite: WorldSprites.breathe
         )
     }
 }

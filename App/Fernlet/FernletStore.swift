@@ -887,6 +887,12 @@ final class FernletStore {
         }
         return keeper
     }()
+    /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
+    /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
+    private(set) var worldLocationStarted = false
+    /// ``worldLocation`` once something else has started it, else nil; never starts it (Settings' Home map
+    /// tile; Log meal's usual meals, `FernletStore+MealPlaces`, which may use a reading already taken).
+    var worldLocationIfStarted: WorldLocationSource? { worldLocationStarted ? worldLocation : nil }
     /// The World map's location (`WorldLocationSource`), following the permission the person gave.
     /// Lazy, so nothing asks CoreLocation for anything until the launch screen lifts (the map's location runs
     /// while Fernlet is open, W-09 (i)), or, with background mapping on, until the store loads
@@ -896,6 +902,7 @@ final class FernletStore {
     /// or listen carries on, and its car book reads the disk again now the phone allows it. A road trip's passenger
     /// traces no drive (`wireWorldRoadTrip(to:adopted:)`, owner-approved 2026-11-10).
     @ObservationIgnored private(set) lazy var worldLocation: WorldLocationSource = {
+        worldLocationStarted = true
         let adopted = WorldLockedMapping.shared.handOver()
         let source = adopted ?? WorldLocationSource()
         if adopted != nil {
@@ -920,13 +927,8 @@ final class FernletStore {
         source.diary.mayWrite = { [weak self] in !(self?.duressSessionActive ?? true) }
         worldFog.onCleared = { [weak source] in source?.diary.forget() }
         wireWorldRoadTrip(to: source, adopted: adopted != nil)
-        worldLocationIfStarted = source
         return source
     }()
-    /// ``worldLocation`` if something has already built it, else nil: a peek that never builds the source
-    /// (reading ``worldLocation`` does), for code that may use a reading already taken but must never start
-    /// location or ask for it (Log meal's usual meals, `FernletStore+MealPlaces`).
-    @ObservationIgnored private(set) var worldLocationIfStarted: WorldLocationSource?
     /// "Where you've been"'s capture (`WorldPlacesKeeper`; `FernletStore+WorldPlaces`): the stops the map
     /// notes, waiting in the same vault as the fog until Private folds them under its hub key. Lazy, like
     /// the fog, and it follows the decoy.

@@ -13,7 +13,8 @@ struct LivePlanesSwitch: View {
     var body: some View {
         Toggle(isOn: binding) {
             VStack(alignment: .leading, spacing: 4) {
-                FernletRowLabel(title: Text(LiveAircraftCopy.title), detail: Text(LiveAircraftCopy.disclosure))
+                SettingsIconRowLabel(sprite: WorldSprites.plane, title: Text(LiveAircraftCopy.title),
+                                     detail: Text(LiveAircraftCopy.disclosure))
                 if isOn && isSpent {
                     Text(LiveAircraftCopy.resting)
                         .font(.fernlet(.labelSmall))

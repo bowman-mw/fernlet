@@ -710,14 +710,19 @@ struct PrivacyDataSettingsView: View {
     private var exportDataCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             // One literal, not a `+`: a concatenation is a `String`, which binds `Text`'s verbatim
-            // initializer and never reaches the catalog (the T2-1 class). Same rendered words.
-            Text("""
-                Export a readable copy of your own Fernlet data as a JSON file. It leaves out your \
-                sealed period, intimate, and sensitive-memory data, and your photos.
-                """)
-                .font(.fernlet(.bodySmall))
-                .foregroundStyle(Color.slate)
-                .fernletWrappingText()
+            // initializer and never reaches the catalog (the T2-1 class). Same rendered words. A short
+            // line with More (game feel, item 3), the share icon before it.
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                PrivacyRowIcon(sprite: WorldSprites.share)
+                SettingsMoreText(
+                    short: "Export a readable copy of your own Fernlet data as a JSON file.",
+                    full: """
+                        Export a readable copy of your own Fernlet data as a JSON file. It leaves out your \
+                        sealed period, intimate, and sensitive-memory data, and your photos.
+                        """,
+                    font: .fernlet(.bodySmall)
+                )
+            }
 
             // The framed primary button (the same one as the entry check's): it fades while the
             // export is being prepared.
@@ -839,10 +844,16 @@ struct PrivacyDataSettingsView: View {
                         .accessibilityHidden(true)
                     SectionLabel("Photo protection")
                 }
-                Text("Photos are sealed on this device. Locking them means a future iCloud backup can never carry them off it.")
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(Color.slate)
-                    .fernletWrappingText()
+                // The intro: a short line with More (game feel, item 3), the photo icon before it. The
+                // lock's own explanations under the button stay whole.
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    PrivacyRowIcon(sprite: WorldSprites.photo)
+                    SettingsMoreText(
+                        short: "Photos are sealed on this device.",
+                        full: "Photos are sealed on this device. Locking them means a future iCloud backup can never carry them off it.",
+                        font: .fernlet(.bodySmall)
+                    )
+                }
                 ownPhotoDeviceBindingRow
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -861,7 +872,8 @@ struct PrivacyDataSettingsView: View {
         FernletFramedSection("Backups") {
             Toggle(isOn: iCloudBinding) {
                 // A two-line row takes the kit's row padding above and below its words.
-                FernletRowLabel("Sync to iCloud", detail: "Private database sync for daily logs across your Fernlet devices.")
+                SettingsIconRowLabel(sprite: SettingsTileArt.cloud, title: Text("Sync to iCloud"),
+                                     detail: Text("Private database sync for daily logs across your Fernlet devices."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.icloud.toggle")
@@ -878,18 +890,19 @@ struct PrivacyDataSettingsView: View {
             // it on, confirm a disclosure promising an encrypted upload, and be told it succeeded while
             // nothing was ever uploaded. Don't offer a backup for a feature that is switched off.
             if store?.isPeriodTrackingVisible ?? true {
-                Toggle("Sealed backup for period data", isOn: sealedPeriodBinding)
+                PrivacyIconToggle("Sealed backup for period data", sprite: WorldSprites.diary, isOn: sealedPeriodBinding)
             } else {
                 backupNote(Text("Sealed backup for period data is unavailable while period tracking is turned off. Your existing backup is kept."))
             }
 
-            Toggle("Sealed backup for journal entries", isOn: sealedJournalBinding)
+            PrivacyIconToggle("Sealed backup for journal entries", sprite: WorldSprites.pen, isOn: sealedJournalBinding)
 
             // The World passport's own switch (round 7, owner 2026-10-29: "Have it's own switch"):
             // every place first visited, sealed like the journal. No hide switch, so always offered.
             Toggle(isOn: sealedPassportBinding) {
                 // A two-line row takes the kit's row padding above and below its words.
-                FernletRowLabel(Self.passportBackupTitle, detail: "Every place your passport keeps, sealed so only your devices can read it.")
+                SettingsIconRowLabel(sprite: WorldSprites.stampMed, title: Text(Self.passportBackupTitle),
+                                     detail: Text("Every place your passport keeps, sealed so only your devices can read it."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.sealedBackup.passport")
@@ -899,7 +912,7 @@ struct PrivacyDataSettingsView: View {
             // the iCloud backup, making "hide" destructive), and that skip is silent — so a live toggle
             // here would promise an upload that never happens.
             if store?.isIntimacyTrackingVisible ?? true {
-                Toggle("Sealed backup for intimate logs", isOn: sealedIntimacyBinding)
+                PrivacyIconToggle("Sealed backup for intimate logs", sprite: WorldSprites.heartSm, isOn: sealedIntimacyBinding)
             } else {
                 backupNote(Text("Sealed backup for intimate logs is unavailable while intimacy tracking is turned off. Your existing backup is kept."))
             }
@@ -910,7 +923,7 @@ struct PrivacyDataSettingsView: View {
             // attached to the switch rather than buried in the confirm dialog, because photos are
             // the one backup whose cost the user pays in iCloud storage.
             VStack(alignment: .leading, spacing: 0) {
-                Toggle("Sealed backup for your photos", isOn: ownPhotoBackupBinding)
+                PrivacyIconToggle("Sealed backup for your photos", sprite: WorldSprites.photo, isOn: ownPhotoBackupBinding)
                     .accessibilityIdentifier("privacy.sealedBackup.ownPhotos")
                 backupNote(Text(Self.ownPhotoBackupSizeDisclosure), padded: false)
                     .padding(.bottom, 14)
@@ -2130,8 +2143,8 @@ struct PrivacyDataSettingsView: View {
     private var localBackupCard: some View {
         FernletFramedSection("Local backup") {
             Toggle(isOn: localBackupIncludedBinding) {
-                FernletRowLabel("Include local data in iOS backup",
-                                detail: "When off, your local Fernlet data is excluded from iOS and iCloud device backups.")
+                SettingsIconRowLabel(sprite: WorldSprites.box, title: Text("Include local data in iOS backup"),
+                                     detail: Text("When off, your local Fernlet data is excluded from iOS and iCloud device backups."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.localBackup.toggle")
@@ -3097,5 +3110,37 @@ struct StoragePreferencesUnsavedNote: View {
     /// Saves the shown choice again; the outcome is felt either way, and the note stays while it fails.
     private func retry() {
         FernletFeedback.system.play(storagePreferencesStore.retryPersist() ? .done : .failed)
+    }
+}
+
+/// A Privacy & data row's pixel icon at the leading edge (game feel, item 3), lined up with the first
+/// line of the words beside it, as ``SettingsIconRowLabel`` draws it. Decoration: VoiceOver skips it.
+private struct PrivacyRowIcon: View {
+    let sprite: WorldSprite
+
+    var body: some View {
+        WorldSpriteView(sprite: sprite, scale: 2)
+            .frame(minWidth: 22)
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+    }
+}
+
+/// A one-line backup switch with its pixel icon before its name (game feel, item 3). The name is the
+/// same catalog key the plain `Toggle(_:isOn:)` used, and it stays the switch's VoiceOver label.
+private struct PrivacyIconToggle: View {
+    let title: LocalizedStringKey
+    let sprite: WorldSprite
+    @Binding var isOn: Bool
+
+    init(_ title: LocalizedStringKey, sprite: WorldSprite, isOn: Binding<Bool>) {
+        self.title = title
+        self.sprite = sprite
+        _isOn = isOn
+    }
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            SettingsIconRowLabel(sprite: sprite, title: Text(title))
+        }
     }
 }

@@ -570,6 +570,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": .kept(
             reason: "@AppStorage(FernletHapticsLevel.storageKey) — the app-wide Haptics level `fernlet.feedback.haptics`, the Sounds & haptics page's picker. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
         ),
+        "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SettingsSheet.swift": .kept(
+            reason: "@AppStorage(FernletHapticsLevel.storageKey) — the app-wide Haptics level `fernlet.feedback.haptics`, read by Settings' first page for the Sounds & haptics tile's value (game feel, item 3) and never written there. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
+        ),
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/BreathingExerciseView.swift": .kept(
             reason: "@AppStorage(FernletHapticsLevel.storageKey) — the app-wide Haptics level `fernlet.feedback.haptics`, read by the breathing screen for its \"haptics are off\" note and never written there. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
         ),
@@ -656,6 +659,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/SettingsSheet.swift": 1,
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/BreathingExerciseView.swift": 1,
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": 1,
+        "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SettingsSheet.swift": 1,
         "unresolved:FernletThemeDefaults.customDarkBackgroundKey@App/Fernlet/ContentView.swift": 1,
         "unresolved:FernletThemeDefaults.customDarkBackgroundKey@App/Fernlet/World/Customize/AppColorsPage.swift": 2,
         "unresolved:FernletThemeDefaults.customLightBackgroundKey@App/Fernlet/ContentView.swift": 1,

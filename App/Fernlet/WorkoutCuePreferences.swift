@@ -145,19 +145,22 @@ struct WorkoutCueSwitches: View {
                 title: "Workout haptics",
                 footnote: "A tap when a rest or a hold ends.",
                 isOn: $haptics,
-                identifier: "settings.soundsHaptics.workoutHaptics"
+                identifier: "settings.soundsHaptics.workoutHaptics",
+                sprite: SettingsTileArt.dumbbell
             )
             SoundsHapticsSwitchRow(
                 title: "Workout sounds",
                 footnote: "A quiet chime that follows your ring/silent switch.",
                 isOn: $sounds,
-                identifier: "settings.soundsHaptics.workoutSounds"
+                identifier: "settings.soundsHaptics.workoutSounds",
+                sprite: OnboardingArt.bell
             )
             SoundsHapticsSwitchRow(
                 title: "Spoken cues",
                 footnote: "Says the next exercise, and when a rest or a hold ends.",
                 isOn: $spoken,
-                identifier: "settings.soundsHaptics.spokenCues"
+                identifier: "settings.soundsHaptics.spokenCues",
+                sprite: WorldSprites.bubble
             )
         }
     }

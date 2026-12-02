@@ -102,7 +102,8 @@ struct HomeMapSettingsView: View {
             Button(action: openLocation) {
                 // At the accessibility sizes the value takes the second line, so the name never breaks mid-word.
                 let value = Text(HomeMapCopy.permission(store.worldLocation.permission))
-                FernletRowLabel(title: Text(HomeMapCopy.location), detail: isLarge ? value : nil, value: isLarge ? nil : value)
+                SettingsIconRowLabel(sprite: WorldSprites.pin, title: Text(HomeMapCopy.location),
+                                     detail: isLarge ? value : nil, value: isLarge ? nil : value)
             }
             .buttonStyle(FernletRowButtonStyle(showsChevron: true))
             .accessibilityIdentifier("settings.homeMap.location")
@@ -118,17 +119,21 @@ struct HomeMapSettingsView: View {
     /// The map: uncovering, saving routes, showing worn paths, logging bike rides, the routes stored and their delete.
     private var mapSection: some View {
         FernletFramedSection("The map") {
-            Toggle(isOn: $uncovers) { FernletRowLabel("Uncover the map as you go").padding(.vertical, 7) }
+            Toggle(isOn: $uncovers) {
+                SettingsIconRowLabel(sprite: WorldSprites.eye, title: Text("Uncover the map as you go")).padding(.vertical, 7)
+            }
                 .onChange(of: uncovers) { _, on in WorldMapPreferences.setUncoverAsYouGo(on) }
                 .accessibilityIdentifier("settings.homeMap.uncover")
             Toggle(isOn: $savesRoutes) {
-                FernletRowLabel("Save new routes", detail: "Walk and run lines, on this iPhone.").padding(.vertical, 7)
+                SettingsIconRowLabel(sprite: WorldSprites.shoe, title: Text("Save new routes"),
+                                     detail: Text("Walk and run lines, on this iPhone.")).padding(.vertical, 7)
             }
             .onChange(of: savesRoutes) { _, on in WorldMapPreferences.setSaveNewRoutes(on) }
             .accessibilityIdentifier("settings.homeMap.saveRoutes")
             Toggle(isOn: $showsWornPaths) {
-                FernletRowLabel("Show worn paths",
-                                detail: "The paths and roads you use most. To stop counting drives, turn off background mapping.").padding(.vertical, 7)
+                SettingsIconRowLabel(sprite: FriendsSprites.prints, title: Text("Show worn paths"),
+                                     detail: Text("The paths and roads you use most. To stop counting drives, turn off background mapping."))
+                    .padding(.vertical, 7)
             }
             .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
             .accessibilityIdentifier("settings.homeMap.wornPaths")
@@ -137,7 +142,8 @@ struct HomeMapSettingsView: View {
                 bikeRidesLabel.padding(.vertical, 7)
             }
             .accessibilityIdentifier("settings.homeMap.bikeRides")
-            FernletRowLabel("Routes stored on this iPhone", value: Text(routeCount, format: .number))
+            SettingsIconRowLabel(sprite: FriendsSprites.stack, title: Text("Routes stored on this iPhone"),
+                                 value: Text(routeCount, format: .number))
                 .accessibilityElement(children: .combine)
             Button { confirming = .routes } label: {
                 FernletRowLabel("Delete all stored routes", destructive: true)
@@ -153,25 +159,27 @@ struct HomeMapSettingsView: View {
     private var placesSection: some View {
         FernletFramedSection("Places") {
             Toggle(isOn: $remembersSpaces) {
-                FernletRowLabel("Remember where my workout spaces are").padding(.vertical, 7)
+                SettingsIconRowLabel(sprite: SettingsTileArt.dumbbell, title: Text("Remember where my workout spaces are"))
+                    .padding(.vertical, 7)
             }
             .onChange(of: remembersSpaces) { _, on in WorldMapPreferences.setRememberSpaces(on) }
             .accessibilityIdentifier("settings.homeMap.rememberSpaces")
             Toggle(isOn: $remembersPlaces) {
-                FernletRowLabel("Remember places I stop at", detail: "For Where you've been, in Private.").padding(.vertical, 7)
+                SettingsIconRowLabel(sprite: WorldStampArt.signpost, title: Text("Remember places I stop at"),
+                                     detail: Text("For Where you've been, in Private.")).padding(.vertical, 7)
             }
             .onChange(of: remembersPlaces) { _, on in WorldMapPreferences.setRemembersPlaces(on) }
             .accessibilityIdentifier("settings.homeMap.rememberPlaces")
             Toggle(isOn: $remembersEatingOut) {
-                FernletRowLabel("Remember places I eat out").padding(.vertical, 7)
+                SettingsIconRowLabel(sprite: WorldSprites.bowlInk, title: Text("Remember places I eat out")).padding(.vertical, 7)
             }
             .onChange(of: remembersEatingOut) { _, on in WorldMapPreferences.setRemembersEatingOut(on) }
             .accessibilityIdentifier("settings.homeMap.rememberEatingOut")
-            FernletRowLabel(title: Text("Places Fernlet can name"),
-                            detail: isLarge ? Text("Food, drink, gyms, parks") : Text("Never doctors, lawyers or therapists."),
-                            value: isLarge ? nil : Text("Food, drink, gyms, parks"))
+            SettingsIconRowLabel(sprite: WorldSprites.pen, title: Text("Places Fernlet can name"),
+                                 detail: isLarge ? Text("Food, drink, gyms, parks") : Text("Never doctors, lawyers or therapists."),
+                                 value: isLarge ? nil : Text("Food, drink, gyms, parks"))
                 .accessibilityElement(children: .combine)
-            FernletRowLabel("Places pinned", value: Text(pinCount, format: .number))
+            SettingsIconRowLabel(sprite: WorldSprites.pin, title: Text("Places pinned"), value: Text(pinCount, format: .number))
                 .accessibilityElement(children: .combine)
             Button { confirming = .spaces } label: {
                 FernletRowLabel("Forget workout-space locations", destructive: true)
