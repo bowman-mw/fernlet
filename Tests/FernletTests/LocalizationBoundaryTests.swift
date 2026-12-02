@@ -1665,8 +1665,6 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/FoodView.swift", "let prefix = StoredFoodNote.matchedFromFoodSelectionPrefix", 1, "MealRow's legacy breakdown"),
             ("App/Fernlet/FoodView.swift", "Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))", 2,
              "the Food page's saved-recipe row and recipe row"),
-            ("App/Fernlet/World/Recipes/RecipeBookCards.swift", "Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))", 1,
-             "the recipe book's card (World b2-recipe-book)"),
             ("App/Fernlet/FoodView.swift", "RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes)", 1,
              "the recipe page's Notes card (World b3-recipe-notes), edited in place"),
             ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: typed, stored: recipe.notes)", 1,

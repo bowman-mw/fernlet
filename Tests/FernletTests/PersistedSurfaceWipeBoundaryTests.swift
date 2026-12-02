@@ -383,6 +383,11 @@ struct PersistedSurfaceWipeBoundaryTests {
         // Step tags (2026-11-30): the one-time "saved recipes' steps were read" latch. The recipes it
         // read go with the wipe, so the latch does too (Delete everything "really means everything").
         "recipeBook.stepTagsRead.v1": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        // The recipe book's filter (game-feel item 5, 2026-12-02): Show, Sort and the folded groups,
+        // `@AppStorage` in `RecipeBookSheet`. A trace of how the book was used, cleared with its recipes.
+        "recipeBook.show": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        "recipeBook.sort": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        "recipeBook.foldedGroups": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
         // ── Survives by design ───────────────────────────────────────────────────────────────────
         // The settings keeper's marker (owner bug 2026-12-01): one bit, "this view of UserDefaults is

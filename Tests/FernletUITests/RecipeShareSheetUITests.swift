@@ -19,8 +19,14 @@ final class RecipeShareSheetUITests: XCTestCase {
         XCTAssertTrue(scrollIntoClearView(recipeBook, in: app), "Recipe book button not reachable on Food")
         recipeBook.tap()
 
-        let share = app.buttons["Share recipe"].firstMatch
-        XCTAssertTrue(share.waitForExistence(timeout: 6), "no recipe row offers Share in the book")
+        // Game-feel item 5: the book's recipes are tiles; holding one raises the card with Share.
+        let tile = app.buttons["recipeBook.recipe"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 6), "no recipe tile in the book")
+        tile.press(forDuration: 0.9)
+        let card = app.descendants(matching: .any)["recipeBook.holdCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 4), "holding a tile raised no card")
+        let share = card.buttons["Share recipe"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 4), "the hold card offers no Share")
         share.tap()
 
         // World (`b3-recipe-share` draft 2): the Include notes switch moved to Settings › Sharing,
