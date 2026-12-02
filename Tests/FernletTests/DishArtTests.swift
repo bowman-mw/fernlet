@@ -70,7 +70,7 @@ struct DishArtTests {
     }
 
     /// Every icon has art and a tile colour; one-colour roof signs stay ink so they turn cream on dark.
-    @Test func everyIconHasArt() {
+    @MainActor @Test func everyIconHasArt() {
         for icon in DishArt.Icon.allCases {
             #expect(icon.sprite.rows.isEmpty == false, "\(icon) has no art")
             #expect(icon.tint.light != icon.tint.dark)

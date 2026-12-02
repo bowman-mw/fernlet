@@ -46,8 +46,8 @@ nonisolated enum DishArt {
         case pizza, noodles, fruitSalad, soup, salad, drink, bakery, cookie, iceCream, cocktail, rice, egg
         case oats, yogurt, berries, meat, banana, greens, grain, fat, dish
 
-        /// The pixel art.
-        var sprite: WorldSprite {
+        /// The pixel art. Main actor: the stamp sprites it borrows live there.
+        @MainActor var sprite: WorldSprite {
             switch self {
             case .pizza: WorldStampArt.pizza
             case .noodles: DishArt.roofSign(.noodles)
