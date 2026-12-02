@@ -94153,6 +94153,36 @@
         }
       }
     },
+    "crisis.blurb.lineaDeLaVida" : {
+      "comment" : "SAFETY COPY. Crisis card body in Mexico, naming the Línea de la Vida (keep the name). It does not say free: the operator's page does not state it. The owner reviews every translation before ship.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Some moments are bigger than any app. You deserve real support — the Línea de la Vida is kind, and there around the clock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay momentos más grandes que cualquier app. Mereces apoyo de verdad: la Línea de la Vida es amable y atiende día y noche."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay momentos más grandes que cualquier app. Mereces apoyo de verdad: la Línea de la Vida es amable y atiende día y noche."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay momentos más grandes que cualquier app. Mereces apoyo de verdad: la Línea de la Vida es amable y atiende día y noche."
+          }
+        }
+      }
+    },
     "crisis.blurb.needToTalk1737" : {
       "comment" : "SAFETY COPY. Crisis card body in New Zealand, naming the 1737 line. The owner reviews every translation before ship.",
       "extractionState" : "extracted_with_value",

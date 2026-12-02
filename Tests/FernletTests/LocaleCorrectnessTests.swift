@@ -76,7 +76,7 @@ struct MonthGridWeekStartTests {
 /// needs 024. Anywhere Fernlet has no verified line, the row must show no number at all rather
 /// than a plausible-looking one that fails to dial.
 struct CrisisResourceTests {
-    private let listedRegions = ["US", "CA", "GB", "IE", "ES", "FR", "DE", "AU", "NZ"]
+    private let listedRegions = ["US", "CA", "GB", "IE", "ES", "MX", "FR", "DE", "AU", "NZ"]
 
     @Test func listedRegionsEachOfferAtLeastOneWorkingAction() {
         for identifier in listedRegions {
@@ -91,7 +91,7 @@ struct CrisisResourceTests {
     @Test func actionURLsAreDialableAndNeverDropped() {
         // Actions are built through a failable URL path, so a typo would silently vanish; the
         // counts below turn that into a test failure instead of a dead button.
-        let expectedActionCount = ["US": 2, "CA": 2, "NZ": 2, "GB": 1, "IE": 1, "ES": 1, "FR": 1, "DE": 1, "AU": 1]
+        let expectedActionCount = ["US": 2, "CA": 2, "NZ": 2, "GB": 1, "IE": 1, "ES": 1, "MX": 1, "FR": 1, "DE": 1, "AU": 1]
         for (identifier, count) in expectedActionCount {
             let resource = CrisisResources.resource(for: Locale.Region(identifier))
 
@@ -113,10 +113,23 @@ struct CrisisResourceTests {
         #expect(dialedNumbers(for: "GB") == ["116123"])
         #expect(dialedNumbers(for: "IE") == ["116123"])
         #expect(dialedNumbers(for: "ES") == ["024"])
+        #expect(dialedNumbers(for: "MX") == ["8009112000"])
         #expect(dialedNumbers(for: "FR") == ["3114"])
         #expect(dialedNumbers(for: "DE") == ["08001110111"])
         #expect(dialedNumbers(for: "AU") == ["131114"])
         #expect(dialedNumbers(for: "NZ") == ["1737", "1737"])
+    }
+
+    @Test func mexicoOffersOnlyACallAndNeverPromisesFree() {
+        // gob.mx/lineadelavida lists calling only and does not say the line is free (2026-12-01).
+        let resource = CrisisResources.resource(for: Locale.Region("MX"))
+
+        #expect(resource.name == "Línea de la Vida")
+        #expect(resource.actions.map(\.id) == ["call"])
+        #expect(resource.actions.first?.url.absoluteString == "tel:8009112000")
+        #expect(resource.actions.first?.title.contains("800 911 2000") == true)
+        #expect(resource.blurb.localizedCaseInsensitiveContains("free") == false)
+        #expect(resource.blurb.localizedCaseInsensitiveContains("gratuit") == false)
     }
 
     @Test func unlistedRegionsAndNilFallBackToNoNumberAtAll() {
