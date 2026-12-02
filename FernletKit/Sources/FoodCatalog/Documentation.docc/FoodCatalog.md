@@ -170,6 +170,10 @@ independent of the context: the recipe editor's typeahead (typed) and the swap s
 ingredient first (`FoodIngredientIdentity`, in `FernletDomainModel`), while every other caller keeps
 the `.standard` default. It re-ranks rows the gate and floors admitted, before the one-row-per-name
 collapse and the alias; ``FoodCatalog/scoredResults(for:limit:stripsStopwords:)`` has no ranking.
+A hand-picked recipe default (`FoodPlainness.recipeDefaults`, the owner, 2026-12-01) leads the catalog
+rows that are the ingredient for a query that is exactly its word: a bare "flour" answers "Flour, wheat,
+all-purpose, enriched, bleached" and a bare "mozzarella" "Cheese, mozzarella, whole milk", where the
+shortest name ("Flour, 00", the nonfat cheese) led before. A person's own or logged food still comes first.
 
 The module also owns the ambient nutrient-nudge data path: ``CuratedNutrientSources``
 loads the hand-authored good-sources table (`Resources/CuratedNutrientSources.json`,
