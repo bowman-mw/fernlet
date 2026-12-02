@@ -301,6 +301,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         // person gave in the recipe editor in place of a USDA typical size. Device-local, never synced,
         // written only on a recipe save, capped at 200 entries.
         "fernlet.recipePortionGrams.v1": .cleared(token: "RecipePortionGramsMemory.clearAll"),
+        // Log meal's usuals (2026-12-02): the folded names of the meals taken off the row with "Don't
+        // show here". Device-local, never synced, capped at 200 entries.
+        "fernlet.mealUsuals.hidden": .cleared(token: "MealUsualsHiddenMemory.clearAll"),
         // The un-consumed Messages deep-link request: which queue a shared card landed in, and the
         // record id inside it. `consume()` removes them on the happy path; this token is the wipe's
         // unconditional removal, added because the pointer otherwise outlives the record it names.

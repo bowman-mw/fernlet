@@ -23,6 +23,9 @@ import Foundation
 /// "Delete all of it" keeps the homes and hotel, which go in Settings › Home map, with the map history, in
 /// every wipe and with an app-lock reset.
 /// A file from the first format, which held those, is read with them dropped and sealed again at once.
+/// Since 2026-12-02 the device side also holds the names of the meals logged at a home, a hotel, a
+/// remembered place or a workout space (``PlaceMealBook``; no time, day or coordinate): they go with their
+/// place, with "Delete all of it" (the homes stay, their meals do not), and with everything above.
 ///
 /// Both go with the vault: Delete everything, the silent wipe and the recovery lock remove the folder and
 /// its keys together. Nothing here is synced, backed up, exported, shared, given to the AI or sent anywhere.

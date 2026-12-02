@@ -4213,6 +4213,10 @@ struct LocalizationBoundaryTests {
         // Ferry and train paths (2026-11-16): the worn way sheet's header, which would read "used 1 times".
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "wornWay.sheet.used",
                      source: "The worn way sheet's header: the trips along the path ('used 1 time')"),
+        // The Log panel's Care tile (2026-12-02): "3 stamped" where it read "3 of 8". English says the
+        // same word at one and at many; Spanish agrees the participle with the count.
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "%lld stamped",
+                     source: "the Log panel's Care tile, HomeView.careState"),
     ]
 
     /// Every count-bearing key carries real plural variations.

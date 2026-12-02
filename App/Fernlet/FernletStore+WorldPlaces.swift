@@ -126,9 +126,11 @@ extension FernletStore {
         }
     }
 
-    /// "Forget workout-space locations": every space's pin; the spaces stay. Nothing real in a decoy.
+    /// "Forget workout-space locations": every space's pin, and the meals logged at each; the spaces stay.
+    /// Nothing real in a decoy.
     func forgetAllWorkoutSpacePins() -> Bool {
         guard !duressSessionActive else { return true }
+        worldPlaces.forgetPlaceMeals(at: Set(settings.workoutLocations.map(\.id)))
         return worldSpacePins.removeAll()
     }
 

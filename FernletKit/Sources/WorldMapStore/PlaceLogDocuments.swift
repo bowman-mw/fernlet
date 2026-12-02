@@ -226,8 +226,12 @@ public nonisolated struct PlaceLog: Codable, Equatable, Sendable {
 /// The Customize sheet (2026-12-01) adds ``buildingChoices``: the person's own building and colour picks
 /// for a kept place, which always win over the automatic ones.
 ///
+/// The meal sheet's usual meals (owner-approved 2026-12-02) add ``placeMeals``: the names of the meals
+/// logged at a home, the hotel of a stay, a remembered place or a workout space (``PlaceMealBook``), with no
+/// time, day or coordinate. Like the places to eat's meals, they are never folded into the log.
+///
 /// Frozen at rest: `schemaVersion`, `known`, `pending`, `newPlaces`, `homes`, `restaurants`,
-/// `undoneOutings`, `trainingVotes` and `buildingChoices` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
+/// `undoneOutings`, `trainingVotes`, `buildingChoices` and `placeMeals` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
 /// with those dropped and is sealed again at once (``PlaceLogStore/deviceState()``).
 public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// The format this build writes.
@@ -261,11 +265,13 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     public var trainingVotes: [TrainingPlaceVotes]?
     /// The person's own building and colour picks per place (2026-12-01); nil until one is made.
     public var buildingChoices: [PlaceBuildingChoice]?
+    /// The meals logged at each known place that is not a place to eat (2026-12-02); nil until one is noted.
+    public var placeMeals: PlaceMealBook?
 
     /// A device state in the current format.
     public init(known: [KnownPlace], pending: [PlaceStop], newPlaces: [PlaceRecord], homes: HomeBook? = nil,
                 restaurants: [EatingPlace]? = nil, trainingVotes: [TrainingPlaceVotes]? = nil,
-                buildingChoices: [PlaceBuildingChoice]? = nil) {
+                buildingChoices: [PlaceBuildingChoice]? = nil, placeMeals: PlaceMealBook? = nil) {
         self.schemaVersion = Self.currentSchema
         self.known = known
         self.pending = pending
@@ -274,11 +280,13 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         self.restaurants = restaurants
         self.trainingVotes = trainingVotes
         self.buildingChoices = buildingChoices
+        self.placeMeals = placeMeals
     }
 
     /// The field names at rest (frozen).
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, known, pending, newPlaces, homes, restaurants, undoneOutings, trainingVotes, buildingChoices
+        case placeMeals
     }
 
     /// A sealed device side, read with any waiting stop this build can't read skipped (`LossyStops`),
@@ -294,6 +302,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         undoneOutings = try container.decodeIfPresent([UUID].self, forKey: .undoneOutings)
         trainingVotes = try container.decodeIfPresent([TrainingPlaceVotes].self, forKey: .trainingVotes)
         buildingChoices = try container.decodeIfPresent([PlaceBuildingChoice].self, forKey: .buildingChoices)
+        placeMeals = try container.decodeIfPresent(PlaceMealBook.self, forKey: .placeMeals)
     }
 
     /// The homes and hotel (empty when none was ever marked).
@@ -302,11 +311,13 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// The places to eat (none until a meal was noted at one).
     public var eatingPlaces: [EatingPlace] { restaurants ?? [] }
 
-    /// This state with `book` as the homes and hotel.
+    /// This state with `book` as the homes and hotel. A home or hotel that no longer stands in `book` (removed,
+    /// replaced, or a stay that ended) takes the meals logged there with it (``placeMeals``).
     public func withHomes(_ book: HomeBook) -> PlaceDeviceState {
         var next = self
         next.homes = book
-        return next
+        let gone = Set(homeBook.bases.map(\.id)).subtracting(book.bases.map(\.id))
+        return gone.isEmpty ? next : next.forgettingPlaceMeals(at: gone)
     }
 
     /// This state with `meal` noted at the place to eat `id` (Apple's reference `placeID`, the person's
@@ -449,10 +460,11 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         !pending.isEmpty || !newPlaces.isEmpty || !(undoneOutings ?? []).isEmpty
     }
 
-    /// This state after a fold: nothing waits; the known points, the homes and the places to eat stay.
+    /// This state after a fold: nothing waits; the known points, the homes, the places to eat and the meals
+    /// logged at the known places stay.
     public var folded: PlaceDeviceState {
         PlaceDeviceState(known: known, pending: [], newPlaces: [], homes: homes, restaurants: restaurants,
-                         trainingVotes: trainingVotes, buildingChoices: buildingChoices)
+                         trainingVotes: trainingVotes, buildingChoices: buildingChoices, placeMeals: placeMeals)
     }
 
     /// This state without the known places in `ids` (a day's delete emptied them), nor their meals out.
@@ -465,7 +477,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         next.restaurants?.removeAll { ids.contains($0.id) }
         next.trainingVotes?.removeAll { ids.contains($0.id) }
         next.buildingChoices?.removeAll { ids.contains($0.id) }
-        return next
+        return next.forgettingPlaceMeals(at: ids)
     }
 
     /// This state without the deleted `places` (W-14): forgotten for matching and no longer waiting, and
@@ -480,7 +492,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     }
 
     /// What "Delete all of it" leaves: the homes and hotel alone, which stay until they are removed in
-    /// Settings › Home map (the approved policy sentence).
+    /// Settings › Home map (the approved policy sentence). The meals logged at them go with the rest.
     public var keepingOnlyHomes: PlaceDeviceState {
         PlaceDeviceState(known: [], pending: [], newPlaces: [], homes: homes)
     }

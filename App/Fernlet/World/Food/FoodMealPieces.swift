@@ -6,6 +6,9 @@ import SwiftUI
 /// The meal-type dropdown every meal screen shares (Batch 3 draft 2, the owner's "meal type is one
 /// dropdown"): Auto first, stating what it would choose ("Auto · Dinner"), then the six slots. Nil is
 /// Auto. It replaced the seven chips on Log meal.
+///
+/// Under the World look Log meal now draws the five meal cells in its place (``MealTypeSection``, owner
+/// 2026-12-02), on the same `selection` and `inferred`; the dropdown stays for the sheet without the look.
 struct FoodMealTypeDropdown: View {
     @Binding var selection: MealType?
     /// The slot Auto would file the meal under now (`MealParser.classifyMealType`). Nil when Auto

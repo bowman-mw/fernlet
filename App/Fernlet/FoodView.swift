@@ -3281,6 +3281,15 @@ struct MealSheet: View {
     /// Set when a repeat was logged FROM the Recent surface, so that sheet's dismissal also closes
     /// this composer — the same deferred-exit pattern as `pendingScannedFood`'s onDismiss.
     @State private var didLogFromRecent = false
+    /// Every meal cell's usuals (``MealUsuals``), worked out once when the sheet opens and again after
+    /// "Don't show here". Never from the typed text: the row for the chosen cell is read from this, so
+    /// nothing is ranked or written on a keystroke (see ``MealFieldPick``).
+    @State private var usuals = MealUsualsBoard()
+    /// Where the usuals lean (a known place the person is at, or after a workout), read once when the
+    /// sheet opens for today; nil for another day's meal. Never read while typing.
+    @State private var usualsLean: MealUsualsContext?
+    /// Set when a usual was logged, so a second tap while the sheet closes logs nothing more.
+    @State private var didLogUsual = false
     /// Stacks the three helpers at accessibility sizes (the meal-type dropdown stacks itself).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The World's framed look; nil draws today's sheet.
@@ -3334,6 +3343,8 @@ struct MealSheet: View {
                     flowDestination(for: destination)
                 }
         }
+        // A pushed page (scanner, search, import) gets the whole sheet, not one fitted to the composer.
+        .logSheetFullHeight(when: !path.isEmpty)
         .foodSheetBackground()
         #if canImport(UIKit)
         // T1-4, the caller's half: while the veil reads the photo, the sheet under it is out of
@@ -3357,6 +3368,8 @@ struct MealSheet: View {
             store.markLaunchScreenDismissed()
             store.ensureBundledFoodItemsSeeded()
             applySeed()
+            usualsLean = dateKey == nil ? store.mealUsualsContext() : nil
+            usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
         }
     }
 
@@ -3745,6 +3758,11 @@ struct MealSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     photoAndIdentifySection
 
+                    // World look (owner, 2026-12-02): the five meal cells lead, in place of the dropdown.
+                    if look != nil {
+                        MealTypeSection(selection: $mealType, inferred: inferredMealType)
+                    }
+
                     FoodSheetField("What did you eat?") {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .top, spacing: 10) {
@@ -3755,7 +3773,9 @@ struct MealSheet: View {
                         }
                     }
 
-                    FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+                    if look == nil {
+                        FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+                    }
                     if needsMealTypePick {
                         mealTypePickPrompt
                     }
@@ -3770,11 +3790,15 @@ struct MealSheet: View {
 
                     helperButtons
 
+                    usualsSection
+
                     noticeSection
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
                 .padding(.bottom, 10)
+                // The sheet is as tall as this content (gf-log-sheets); the presenter turns the fitting on.
+                .logSheetFitHeight()
             }
 
             // Hidden once the meal has logged (photo-save failure notice): the sheet is then
@@ -4085,6 +4109,41 @@ struct MealSheet: View {
         case .askFirst: asksImportConsent = true
         case .explainAIOff: explainsImportOff = true
         }
+    }
+
+    /// The chosen meal cell: the person's pick, else the cell Auto reads from the words and the clock;
+    /// nil while the sheet asks for one ("Pick a meal").
+    private var chosenMealCell: MealType? {
+        mealType ?? inferredMealType
+    }
+
+    /// The chosen cell's usuals under the helpers (owner, 2026-12-02), in the World look. Not drawn
+    /// while no cell is chosen, or once the meal has logged and the sheet only holds its notice.
+    @ViewBuilder private var usualsSection: some View {
+        if look != nil, !didLogMeal, let cell = chosenMealCell {
+            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean,
+                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual)
+                // Skipped while typing: equal on the cell and its row, whatever the closures.
+                .equatable()
+                .disabled(isResolvingMeal)
+        }
+    }
+
+    /// A tap on a usual: Recent's Log without the trip. The meal as it was last time is filed under
+    /// the chosen cell on the sheet's day and goes to the toast (with its Undo), and the sheet closes.
+    private func logUsual(_ usual: MealUsual, as cell: MealType) {
+        guard !didLogUsual, !didLogMeal, !isResolvingMeal else { return }
+        didLogUsual = true
+        let copiedMeal = store.copyMeal(usual.meal, mealType: cell, date: dateKey)
+        logReporter([copiedMeal])
+        dismiss()
+    }
+
+    /// "Don't show here": the name leaves the usuals on this iPhone and the rows are worked out
+    /// again. The meal stays in the log and in Recent.
+    private func hideUsual(_ usual: MealUsual) {
+        store.hideMealUsual(usual)
+        usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
     }
 
     /// The three by-hand macro rows (`b3-meal-macros`). Editable always; a label scan that reached
