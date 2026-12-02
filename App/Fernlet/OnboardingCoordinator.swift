@@ -175,8 +175,9 @@ struct OnboardingCloudDataDetectorFactory {
 /// own view. `@MainActor` + `@Observable`: SwiftUI reads it on the main actor and re-renders on
 /// mutation; the store and completion callback are `@ObservationIgnored` since they never change.
 ///
-/// The flow is drawn as one walk (owner-approved 2026-12-02): Sprout is made first, then stands on a
-/// stone per step on the map above the paper. ``furthestStep`` remembers how far the walk has gone,
+/// The flow is drawn as one walk (owner-approved 2026-12-02): Sprout says hello first, then is made the
+/// person's own (the owner's note on the merged app, 2026-12-02), and stands on a stone per step on the map
+/// above the paper. ``furthestStep`` remembers how far the walk has gone,
 /// so the map's mist and props stay put on Back; it is on-screen memory only, never saved. On a phone
 /// that already holds a Fernlet passcode the flow opens on a screen of its own before step 1
 /// (``isShowingExistingSetup``), and "Start Fernlet" finishes through ``beginFinishing()`` and
@@ -188,6 +189,10 @@ struct OnboardingCloudDataDetectorFactory {
 /// answer is draft state too, committed by ``complete()`` through the same setter the Settings
 /// toggle uses. Under-16 and undetermined users never see the page and their setting is never
 /// touched.
+///
+/// The goal step has a second page too (the owner's note, 2026-12-02): the goal cards fill a screen, so
+/// the level, interests and constraints that used to sit under them were easy to leave unseen. They are
+/// a page of their own now (``isShowingGoalDetails``), reached by the goal page's Continue.
 @MainActor
 @Observable
 final class OnboardingCoordinatorModel {
@@ -196,8 +201,8 @@ final class OnboardingCoordinatorModel {
     /// `rawValue` order is the flow order — ``advance()`` walks `rawValue + 1` and completes the
     /// flow after the final case — so reordering cases reorders the screens.
     enum Step: Int, CaseIterable {
-        case starterCustomization
         case welcome
+        case starterCustomization
         case lockSetup
         case storageChoice
         case goal
@@ -216,10 +221,10 @@ final class OnboardingCoordinatorModel {
     }
 
     /// The page currently on screen. Moved only by ``advance()`` and ``back()``.
-    private(set) var step: Step = .starterCustomization
+    private(set) var step: Step = .welcome
     /// The furthest step reached. Raised by ``advance()`` and never lowered by ``back()``: the map's
     /// mist and props stay as far as the person has been (owner's pick 2026-12-02). Never saved.
-    private(set) var furthestStep: Step = .starterCustomization
+    private(set) var furthestStep: Step = .welcome
     /// Whether the screen before step 1 is showing: "Fernlet is already set up on this iPhone", with
     /// its two choices. True from the start when ``existingSetup`` is, lowered by ``startNewSetup()``
     /// and raised again by step 1's Back (``returnToExistingSetup()``). Always false otherwise.
@@ -247,6 +252,9 @@ final class OnboardingCoordinatorModel {
     /// Whether the personal-details step is showing its second page, the intimacy choice. Raised
     /// only by ``ageCheckFinished()`` for a user the 16+ gate admits.
     private(set) var isShowingIntimacyChoice = false
+    /// Whether the goal step is showing its second page: level, interests and constraints. Raised only
+    /// by ``goalChosen()``.
+    private(set) var isShowingGoalDetails = false
 
     @ObservationIgnored private let store: FernletStore
     @ObservationIgnored private let onComplete: () -> Void
@@ -317,12 +325,14 @@ final class OnboardingCoordinatorModel {
     ///
     /// - the already-set-up screen: nothing;
     /// - the intimacy page: back to the personal-details form (``leaveIntimacyChoice()``);
+    /// - the goal step's second page: back to the goal cards (``leaveGoalDetails()``);
     /// - step 1: nothing, except after "Set up as a new person", when it returns to the
     ///   already-set-up screen (``returnToExistingSetup()``);
     /// - every other step: ``back()``.
     var currentBackAction: (() -> Void)? {
         guard !isShowingExistingSetup, !isFinishing else { return nil }
         if isShowingIntimacyChoice { return { self.leaveIntimacyChoice() } }
+        if isShowingGoalDetails { return { self.leaveGoalDetails() } }
         if canGoBack { return { self.back() } }
         guard existingSetup else { return nil }
         return { self.returnToExistingSetup() }
@@ -411,6 +421,25 @@ final class OnboardingCoordinatorModel {
         defaults.set(false, forKey: OnboardingDefaults.lockSetupDeferredKey)
         FernletAuditLog.log("onboarding.lock.chosen", context: ["method": method])
         advance()
+    }
+
+    // MARK: - The goal step's second page
+
+    /// The goal page's Continue: on to the step's second page (level, interests, constraints), so nobody
+    /// passes them unseen under the goal cards. The count and Sprout's stone stay where they are.
+    func goalChosen() {
+        isShowingGoalDetails = true
+    }
+
+    /// The second page's Continue: moves the flow on. What was typed is draft state, as before.
+    func confirmGoalDetails() {
+        isShowingGoalDetails = false
+        advance()
+    }
+
+    /// The second page's Back: returns to the goal cards, keeping what was typed.
+    func leaveGoalDetails() {
+        isShowingGoalDetails = false
     }
 
     // MARK: - Intimacy tracking choice (right after the age gate)
@@ -601,6 +630,7 @@ struct OnboardingCoordinator: View {
                 .animation(OnboardingPanelMetrics.stepChange, value: model.step)
                 // The personal-details step's second page swaps in with the same spring as a step change.
                 .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingIntimacyChoice)
+                .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingGoalDetails)
                 .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingExistingSetup)
                 .offset(y: isSlidingAway ? screenHeight - mapHeight : 0)
                 .disabled(model.isFinishing)
@@ -704,18 +734,18 @@ struct OnboardingCoordinator: View {
     @ViewBuilder
     private var stepScreen: some View {
         switch model.step {
+        case .welcome:
+            OnboardingWelcomeView(continueAction: model.advance)
+                // R8: the App Review demo build's one extra button, under Continue (`ReviewDemo`).
+                #if FERNLET_DEMO
+                .safeAreaInset(edge: .bottom, spacing: 0) { ReviewDemoStartLink(start: model.startReviewDemo) }
+                #endif
         case .starterCustomization:
             OnboardingStarterScreen(
                 starterName: $model.starterName,
                 starterColor: $model.starterColor,
                 continueAction: model.advance
             )
-                // R8: the App Review demo build's one extra button, under Continue (`ReviewDemo`).
-                #if FERNLET_DEMO
-                .safeAreaInset(edge: .bottom, spacing: 0) { ReviewDemoStartLink(start: model.startReviewDemo) }
-                #endif
-        case .welcome:
-            OnboardingWelcomeView(continueAction: model.advance)
         case .lockSetup:
             OnboardingLockSetupView(
                 setPasscodeAction: { model.markLockSetupChosen(via: "passcode") },
@@ -725,19 +755,30 @@ struct OnboardingCoordinator: View {
         case .storageChoice:
             OnboardingStorageChoiceView(detector: detector, continueAction: model.advance)
         case .goal:
-            OnboardingGoalScreen(
-                goal: $model.goal,
-                level: $model.goalPlanningLevel,
-                interests: $model.goalPlanningInterests,
-                constraints: $model.goalPlanningConstraints,
-                continueAction: model.advance
-            )
+            goalStep
         case .personalDetails:
             personalDetailsStep
         case .dietaryPattern:
             OnboardingDietaryPatternScreen(preferences: $model.nutritionPreferences, continueAction: model.advance)
         case .permissions:
             OnboardingPermissionsView(finishAction: startFernlet)
+        }
+    }
+
+    /// The goal step: the goal cards, then its second page (level, interests, constraints). The page
+    /// belongs to this step, as the intimacy page belongs to the next one: the same "5 of 8", Sprout on the
+    /// same stone, and its Back returns to the cards (``OnboardingCoordinatorModel/currentBackAction``).
+    @ViewBuilder
+    private var goalStep: some View {
+        if model.isShowingGoalDetails {
+            OnboardingGoalDetailsScreen(
+                level: $model.goalPlanningLevel,
+                interests: $model.goalPlanningInterests,
+                constraints: $model.goalPlanningConstraints,
+                continueAction: model.confirmGoalDetails
+            )
+        } else {
+            OnboardingGoalScreen(goal: $model.goal, continueAction: model.goalChosen)
         }
     }
 
@@ -820,8 +861,10 @@ struct OnboardingScreenContainer<Content: View>: View {
     }
 
     var body: some View {
+        // The paddings are kept small on purpose (the owner's note, 2026-12-02): on an iPhone 17 the lock,
+        // storage, personal-details and eating steps, and the first two, show whole without scrolling.
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     heading
                     if let subtitle {
@@ -834,10 +877,12 @@ struct OnboardingScreenContainer<Content: View>: View {
                 content
             }
             .padding(.horizontal, OnboardingPanelMetrics.gutter)
-            .padding(.top, 14)
-            .padding(.bottom, 24)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
             .frame(maxWidth: 620, alignment: .leading)
         }
+        // A step that fits does not rubber-band; one that does not (the largest text sizes, a small phone) scrolls.
+        .scrollBounceBehavior(.basedOnSize)
         .onAppear { isHeaderFocused = true }
     }
 
@@ -874,13 +919,39 @@ struct OnboardingScreenContainer<Content: View>: View {
     }
 }
 
-/// Onboarding step for picking a goal preset and sketching how training should fit the user's life.
+/// Onboarding's goal step, first page: picking a goal preset.
 ///
 /// Reuses ``GoalPresetCards`` from Settings so the goal choice shows the same paired nutrition and
-/// training summaries in both places. All four bindings point into the coordinator model's draft
-/// state; nothing is saved until the flow's `complete()`.
+/// training summaries in both places. The binding points into the coordinator model's draft state;
+/// nothing is saved until the flow's `complete()`. Continue goes to the step's second page
+/// (``OnboardingGoalDetailsScreen``).
 private struct OnboardingGoalScreen: View {
     @Binding var goal: GoalType
+    var continueAction: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            OnboardingScreenContainer(
+                title: "Which way suits you?",
+                subtitle: "Choose a focus.",
+                voice: .sprout
+            ) {
+                // Reuse the Settings preset cards so the moment the goal is actually chosen shows the
+                // same paired nutrition + training summaries, not just displayName + tagline. The
+                // binding is onboarding's `@State`; it persists on `complete()`, so no per-tap save.
+                GoalPresetCards(selectedGoal: $goal)
+            }
+            SheetSaveBar(label: "Continue") { continueAction() }
+        }
+        .accessibilityIdentifier("onboarding.goal")
+    }
+}
+
+/// Onboarding's goal step, second page: how training should fit the person's life (their level, what
+/// they like, what gets in the way). A page of its own since 2026-12-02 (the owner's note): under the
+/// goal cards these three sat below the fold, and Continue was easy to tap without ever seeing them.
+/// The three bindings point into the coordinator model's draft state.
+private struct OnboardingGoalDetailsScreen: View {
     @Binding var level: String
     @Binding var interests: String
     @Binding var constraints: String
@@ -889,16 +960,11 @@ private struct OnboardingGoalScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                title: "Which way suits you?",
-                subtitle: "Choose a focus and outline how movement should fit your life.",
+                title: "How should movement fit your life?",
+                subtitle: nil,
                 voice: .sprout
             ) {
-                VStack(alignment: .leading, spacing: 16) {
-                    // Reuse the Settings preset cards so the moment the goal is actually chosen shows the
-                    // same paired nutrition + training summaries, not just displayName + tagline. The
-                    // binding is onboarding's `@State`; it persists on `complete()`, so no per-tap save.
-                    GoalPresetCards(selectedGoal: $goal)
-
+                VStack(alignment: .leading, spacing: 14) {
                     SheetField("Current level") {
                         FlowLayout(spacing: 8) {
                             // `level` holds the frozen token (`WorkoutPlanner.defaultGoals` and
@@ -931,13 +997,13 @@ private struct OnboardingGoalScreen: View {
             }
             SheetSaveBar(label: "Continue") { continueAction() }
         }
-        .accessibilityIdentifier("onboarding.goal")
+        .accessibilityIdentifier("onboarding.goal.details")
     }
 }
 
-/// The first onboarding step: naming the companion and choosing its starter body color, with a live
-/// close-up. Sprout has not spoken yet, so this is the one step in the app's own voice; the wooden
-/// tag over the heading and the Sprout on the map above follow the field and the picker as they change.
+/// The second onboarding step, after Sprout's hello: naming the companion and choosing its starter body
+/// color, with a live close-up. Its heading speaks about Sprout, so it stays in the app's own voice; the
+/// wooden tag over the heading and the Sprout on the map above follow the field and the picker as they change.
 ///
 /// The color is a typed `CompanionAssetColor` end to end — picker, preview, and the eventual write
 /// in the model's `complete()` all read the same binding, which is what keeps the previewed color
@@ -1046,9 +1112,12 @@ private struct OnboardingPersonalDetailsScreen: View {
         )
     }
 
-    /// Age, weight, height, and the two labelled pickers that feed nutrition targets.
+    /// One framed list: the name friends see, then age, weight, height, and the two labelled pickers that
+    /// feed nutrition targets. One list with no caption of its own, so the whole step shows on one screen
+    /// (the owner's note, 2026-12-02).
     private var bodyProfileField: some View {
-        FernletFramedSection("Body profile") {
+        FernletFramedSection {
+            nameRow
             ageRow
             measureRow("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
                        range: BodyMeasurementEntry.weightRange(), text: { OnboardingMeasureText.weight($0, imperial: $1) })
@@ -1085,6 +1154,23 @@ private struct OnboardingPersonalDetailsScreen: View {
         }
     }
 
+    /// The name friends see: the field's word, then the framed field filling the row. The word is drawn
+    /// for the eye; the field carries it as its name for VoiceOver and Voice Control.
+    private var nameRow: some View {
+        HStack(spacing: 12) {
+            Text("Your name")
+                .font(FernletFramedFont.rowTitle)
+                .foregroundStyle(WorldPalette.bark)
+                .fixedSize()
+                .accessibilityHidden(true)
+            TextField("How friends will see you", text: $displayName, prompt: .fieldPrompt("How friends will see you"))
+                .textInputAutocapitalization(.words)
+                .sheetTextInput(font: .fernlet(.label))
+                .accessibilityLabel("Your name")
+                .accessibilityIdentifier("onboarding.displayName")
+        }
+    }
+
     /// Age: typed, with a framed −/+ beside it for one-year nudges.
     private var ageRow: some View {
         HStack(spacing: 12) {
@@ -1111,20 +1197,16 @@ private struct OnboardingPersonalDetailsScreen: View {
                 subtitle: "These are optional except age. Fernlet never asks for weight goals.",
                 voice: .sprout
             ) {
-                SheetField("Your name") {
-                    TextField("How friends will see you", text: $displayName, prompt: .fieldPrompt("How friends will see you"))
-                        .textInputAutocapitalization(.words)
-                        .sheetTextInput()
-                        .accessibilityLabel("Your name")
-                        .accessibilityIdentifier("onboarding.displayName")
-                }
                 bodyProfileField
                 // The age above feeds nutrition targets and nothing else. Two features have real age
                 // requirements — intimacy tracking (16+) and messaging friends nearby (13+) — and those
                 // read Apple's answer, not this field, so say so before the system sheet appears.
                 Text("Next, iPhone will ask whether you want to share your age range with Fernlet. It's used only to unlock messaging friends nearby (13+) and intimacy tracking (16+). Fernlet never sees your birthday, and the answer stays on this device.")
-                    .font(.fernlet(.bodySmall))
+                    // The framed list's note type, as a section's closing line is drawn everywhere else.
+                    .font(FernletFramedFont.note)
                     .foregroundStyle(WorldPalette.dim)
+                    .fernletWrappingText()
+                    .padding(.horizontal, 6)
                     .accessibilityIdentifier("onboarding.profile.ageRangeExplainer")
             }
             SheetSaveBar(

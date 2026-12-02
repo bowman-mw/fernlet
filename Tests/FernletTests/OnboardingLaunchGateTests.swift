@@ -236,12 +236,12 @@ struct OnboardingLaunchGateTests {
         model.startNewSetup()
         #expect(model.skipsLockSetup)
         model.advance()
-        #expect(model.step == .welcome)
+        #expect(model.step == .starterCustomization)
         model.advance()
         #expect(model.step == .storageChoice, "the lock step was offered over an existing passcode")
         #expect(model.furthestStep == .storageChoice)
         model.back()
-        #expect(model.step == .welcome, "Back landed on the lock step")
+        #expect(model.step == .starterCustomization, "Back landed on the lock step")
         #expect(model.furthestStep == .storageChoice)
 
         let fresh = OnboardingCoordinatorModel(store: makeTestStore(), defaults: isolatedDefaults(),
@@ -268,15 +268,16 @@ struct OnboardingLaunchGateTests {
         model.currentBackAction != nil
     }
 
-    /// Sprout is made first, then says hello; the rest keep the order they had.
-    @Test func theStepsStartAtMakeSproutYoursAndRunInTheApprovedOrder() {
-        let approved: [Step] = [.starterCustomization, .welcome, .lockSetup, .storageChoice, .goal,
+    /// Sprout says hello first, then is made the person's own (the owner's note, 2026-12-02); the rest keep
+    /// the order they had.
+    @Test func theStepsStartAtSproutsHelloAndRunInTheApprovedOrder() {
+        let approved: [Step] = [.welcome, .starterCustomization, .lockSetup, .storageChoice, .goal,
                                 .personalDetails, .dietaryPattern, .permissions]
         #expect(Step.allCases == approved)
 
         let model = freshModel()
-        #expect(model.step == .starterCustomization)
-        #expect(model.furthestStep == .starterCustomization)
+        #expect(model.step == .welcome)
+        #expect(model.furthestStep == .welcome)
         #expect(!model.canGoBack)
         #expect(!model.isShowingExistingSetup)
         #expect(!model.isFinishing)
@@ -302,7 +303,7 @@ struct OnboardingLaunchGateTests {
 
         model.back()
         model.back()
-        #expect(model.step == .welcome)
+        #expect(model.step == .starterCustomization)
         #expect(model.furthestStep == .storageChoice, "Back lowered the furthest step")
 
         model.advance()
@@ -316,9 +317,37 @@ struct OnboardingLaunchGateTests {
 
         // Back is a no-op on the first step, whichever step that is.
         for _ in Step.allCases { model.back() }
-        #expect(model.step == .starterCustomization)
+        #expect(model.step == .welcome)
         #expect(!model.canGoBack)
         #expect(model.furthestStep == .goal)
+    }
+
+    /// The goal step's second page (the owner's note, 2026-12-02): the goal cards' Continue shows level,
+    /// interests and constraints on a page of their own, still step 5; its Back returns to the cards with
+    /// what was typed kept, and its Continue moves on.
+    @Test func theGoalStepShowsItsSecondPageBeforeMovingOn() {
+        let model = freshModel()
+        while model.step != .goal { model.advance() }
+        #expect(!model.isShowingGoalDetails)
+
+        model.goalChosen()
+        #expect(model.isShowingGoalDetails)
+        #expect(model.step == .goal, "the second page is not a step of its own")
+        model.goalPlanningInterests = "running"
+
+        model.currentBackAction?()
+        #expect(!model.isShowingGoalDetails, "Back on the second page did not return to the goal cards")
+        #expect(model.step == .goal)
+        #expect(model.goalPlanningInterests == "running")
+
+        model.goalChosen()
+        model.confirmGoalDetails()
+        #expect(model.step == .personalDetails)
+        #expect(!model.isShowingGoalDetails)
+
+        model.back()
+        #expect(model.step == .goal)
+        #expect(!model.isShowingGoalDetails, "Back from the next step landed past the goal cards")
     }
 
     /// A phone that already holds a passcode opens on the already-set-up screen; "Set up as a new
@@ -331,11 +360,11 @@ struct OnboardingLaunchGateTests {
         let model = OnboardingCoordinatorModel(store: store, defaults: defaults, existingSetup: true,
                                                marker: marker, onComplete: { completed += 1 })
         #expect(model.isShowingExistingSetup)
-        #expect(model.step == .starterCustomization)
+        #expect(model.step == .welcome)
 
         model.startNewSetup()
         #expect(!model.isShowingExistingSetup)
-        #expect(model.step == .starterCustomization, "Set up as a new person skipped a step")
+        #expect(model.step == .welcome, "Set up as a new person skipped a step")
 
         model.returnToExistingSetup()
         #expect(model.isShowingExistingSetup, "step 1 could not return to the already-set-up screen")
@@ -345,7 +374,7 @@ struct OnboardingLaunchGateTests {
         model.advance()
         model.returnToExistingSetup()
         #expect(!model.isShowingExistingSetup, "a later step returned to the already-set-up screen")
-        #expect(model.step == .welcome)
+        #expect(model.step == .starterCustomization)
 
         #expect(!store.settings.hasCompletedOnboarding)
         #expect(!defaults.bool(forKey: OnboardingDefaults.hasCompletedOnboardingKey))
@@ -360,7 +389,7 @@ struct OnboardingLaunchGateTests {
         model.startNewSetup()
         model.returnToExistingSetup()
         #expect(!model.isShowingExistingSetup)
-        #expect(model.step == .starterCustomization)
+        #expect(model.step == .welcome)
     }
 
     /// The one Back decision for a new person: no chip on step 1, `back()` everywhere after it.
@@ -371,13 +400,13 @@ struct OnboardingLaunchGateTests {
         model.advance()
         #expect(hasBack(model))
         model.currentBackAction?()
-        #expect(model.step == .starterCustomization)
+        #expect(model.step == .welcome)
         #expect(!hasBack(model))
 
         model.advance()
         model.advance()
         model.currentBackAction?()
-        #expect(model.step == .welcome)
+        #expect(model.step == .starterCustomization)
     }
 
     /// The one Back decision over an existing passcode: none on the already-set-up screen, back to
@@ -391,13 +420,13 @@ struct OnboardingLaunchGateTests {
         #expect(hasBack(model), "step 1 after Set up as a new person has no way back")
         model.currentBackAction?()
         #expect(model.isShowingExistingSetup)
-        #expect(model.step == .starterCustomization)
+        #expect(model.step == .welcome)
         #expect(!hasBack(model))
 
         model.startNewSetup()
         model.advance()
         model.currentBackAction?()
-        #expect(model.step == .starterCustomization, "Back from step 2 did not go back a step")
+        #expect(model.step == .welcome, "Back from step 2 did not go back a step")
         #expect(!model.isShowingExistingSetup, "Back from step 2 jumped to the already-set-up screen")
     }
 

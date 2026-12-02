@@ -113,11 +113,11 @@ struct OnboardingMapLayoutTests {
     @Test func propsFollowTheFurthestStone() {
         let layout = Self.normal
         #expect(layout.props(for: Self.state(step: 0, furthest: 0)).isEmpty)
-        #expect(layout.props(for: Self.state(step: 1, furthest: 1)).map(\.kind) == [.flowers])
-        #expect(layout.props(for: Self.state(step: 1, furthest: 5)).map(\.kind) == [.flowers, .board, .gateOpen, .house, .sign])
-        #expect(layout.props(for: Self.state(step: 6, furthest: 6)).map(\.kind) == [.flowers, .board, .gateOpen, .house, .sign, .mailbox])
+        #expect(layout.props(for: Self.state(step: 1, furthest: 1)).map(\.kind) == [.board])
+        #expect(layout.props(for: Self.state(step: 1, furthest: 5)).map(\.kind) == [.board, .flowers, .gateOpen, .house, .sign])
+        #expect(layout.props(for: Self.state(step: 6, furthest: 6)).map(\.kind) == [.board, .flowers, .gateOpen, .house, .sign, .mailbox])
         let end = layout.props(for: Self.state(step: 7, furthest: 7))
-        #expect(end.map(\.kind) == [.flowers, .board, .gateOpen, .house, .sign, .mailbox, .basket, .flag])
+        #expect(end.map(\.kind) == [.board, .flowers, .gateOpen, .house, .sign, .mailbox, .basket, .flag])
         #expect(end.map(\.stone) == [0, 1, 2, 3, 4, 5, 6, 7])
         #expect(Set(end.map(\.id)).count == end.count)
     }
@@ -127,12 +127,12 @@ struct OnboardingMapLayoutTests {
     @Test func theGateAndTheCloudFollowTheTwoChoices() {
         let layout = Self.normal
         let both = layout.props(for: Self.state(step: 4, furthest: 4, passcodeSet: true, syncsToICloud: true))
-        #expect(both.map(\.kind) == [.flowers, .board, .gateShut, .house, .cloud])
+        #expect(both.map(\.kind) == [.board, .flowers, .gateShut, .house, .cloud])
         let neither = layout.props(for: Self.state(step: 4, furthest: 4))
-        #expect(neither.map(\.kind) == [.flowers, .board, .gateOpen, .house])
+        #expect(neither.map(\.kind) == [.board, .flowers, .gateOpen, .house])
         let early = layout.props(for: Self.state(step: 3, furthest: 3, passcodeSet: true, syncsToICloud: true))
-        #expect(early.map(\.kind) == [.flowers, .board, .gateShut], "the house waits for the storage step to be finished")
-        #expect(layout.props(for: Self.state(step: 2, furthest: 2, passcodeSet: true)).map(\.kind) == [.flowers, .board])
+        #expect(early.map(\.kind) == [.board, .flowers, .gateShut], "the house waits for the storage step to be finished")
+        #expect(layout.props(for: Self.state(step: 2, furthest: 2, passcodeSet: true)).map(\.kind) == [.board, .flowers])
     }
 
     /// With room above, a prop stands with its middle column on its stone's and its bottom edge 16 art pixels above

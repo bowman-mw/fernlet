@@ -2,19 +2,21 @@ import SwiftUI
 import FernletDomainModel
 import FernletUI
 
-/// The second onboarding step, where Sprout says hello: "Hi, I'm Pip. Welcome to Fernlet." over
+/// The first onboarding step, where Sprout says hello: "Hi, I'm Sprout. Welcome to Fernlet." over
 /// Fernlet's three privacy pillars (private by default, no shame loops, share only what you choose).
+/// It comes before "Make Sprout yours" (the owner's note, 2026-12-02), so Sprout introduces itself by
+/// its own name here; a person who comes Back after naming it hears the name they chose.
 ///
 /// Purely informational — the only interaction is Continue, which advances the
 /// ``OnboardingCoordinatorModel``. Sets the tone before any question is asked. Sprout itself is on the
-/// map above, on the second stone.
+/// map above, on the first stone.
 struct OnboardingWelcomeView: View {
     var continueAction: () -> Void
     /// The term of address onboarding derives from the profile it is editing: masculine here, early in
     /// the flow, because the Sex question has not been asked yet (an unanswered profile's own
     /// default), and it follows the answer if the person comes back.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
-    /// The name Sprout introduces itself by: the one typed on the first step.
+    /// The name Sprout introduces itself by: "Sprout" until one is typed on the next step.
     @Environment(\.onboardingCompanionName) private var companionName
 
     var body: some View {
@@ -40,7 +42,7 @@ struct OnboardingWelcomeView: View {
     private var hello: Text {
         let welcome = Text(AddressedCopy.attributed("Welcome to Fernlet", addressing: termOfAddress))
         return Text("Hi, I'm \(Text(verbatim: companionName)). \(welcome).",
-                    comment: "Onboarding step 2 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).")
+                    comment: "Onboarding step 1 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).")
     }
 
     /// One privacy pillar. `LocalizedStringKey`, not `String`: every caller passes authored literals,

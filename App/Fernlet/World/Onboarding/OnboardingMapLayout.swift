@@ -48,8 +48,10 @@ nonisolated struct OnboardingMapLayout: Equatable, Sendable {
     static let art: CGFloat = 4
     /// The stones of the walk, one per onboarding step.
     static let stoneCount = 8
-    /// The map's share of the screen's height on a step.
-    static let heightShare: CGFloat = 0.345
+    /// The map's share of the screen's height on a step. 34.5 % as first drawn; the owner asked for a smaller
+    /// map on the merged app (2026-12-02), and at 26 % the steps' words fit under it without scrolling. At this
+    /// height the walk uses the short strip's lines (``isShortStrip``), so Sprout's head clears the chips.
+    static let heightShare: CGFloat = 0.26
     /// The map's share of the screen's height at accessibility text sizes (the short strip).
     static let shortStripShare: CGFloat = 0.26
     /// From the view's side to the first and last stones' centres: room for Sprout's 56-pt body.
@@ -208,7 +210,8 @@ nonisolated extension OnboardingMapLayout {
     /// flag by the last stone as soon as it is reached.
     func props(furthest: Int, passcodeSet: Bool, syncsToICloud: Bool) -> [OnboardingMapProp] {
         let reached = Self.stone(for: furthest)
-        let finished: [OnboardingMapPropKind] = [.flowers, .board, passcodeSet ? .gateShut : .gateOpen, .house, .sign, .mailbox, .basket]
+        // Stone 0 is Sprout's hello (the notice board), stone 1 "Make Sprout yours" (the flowers in its colour).
+        let finished: [OnboardingMapPropKind] = [.board, .flowers, passcodeSet ? .gateShut : .gateOpen, .house, .sign, .mailbox, .basket]
         var props: [OnboardingMapProp] = []
         for (stone, kind) in finished.enumerated() where stone < reached {
             let cloud = kind == .house && syncsToICloud

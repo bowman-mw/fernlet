@@ -71,7 +71,7 @@ can reach anyone.
 
 ## What the demo does
 
-- **Starts** only from onboarding's first step, Make Sprout yours, on a fresh install (`OnboardingCoordinatorModel.startReviewDemo`): sets
+- **Starts** only from onboarding's first step, Sprout's hello (Welcome), on a fresh install (`OnboardingCoordinatorModel.startReviewDemo`): sets
   the demo passcode for the Private hub, commits a demo persona (30, female, so the cycle section is
   on as it is for anyone who answers Female), plants the sample data and the pretend friend
   (`FernletStore.seedReviewDemo`, `seedReviewDemoFriend`), closes the hub and opens the app.

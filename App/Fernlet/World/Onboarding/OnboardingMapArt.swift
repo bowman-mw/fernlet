@@ -2,9 +2,9 @@ import Foundation
 
 /// One thing a finished onboarding step leaves on the map, behind its stone (the review page's props).
 nonisolated enum OnboardingMapPropKind: Int, CaseIterable, Sendable {
-    /// Stone 0: three flowers in Sprout's body colour.
+    /// Stone 1 ("Make Sprout yours"): three flowers in Sprout's body colour.
     case flowers
-    /// Stone 1: a notice board.
+    /// Stone 0 (Sprout's hello): a notice board.
     case board
     /// Stone 2 with a passcode: the gate shut, a gold lock on it.
     case gateShut
@@ -31,7 +31,7 @@ nonisolated enum OnboardingMapArt {
     /// The design's ink, every prop's outline.
     static let ink: UInt32 = 0x4A2E1C
 
-    /// The flowers by stone 0, their petals in `body` (Sprout's body colour, `0xRRGGBB`).
+    /// The flowers by stone 1, their petals in `body` (Sprout's body colour, `0xRRGGBB`).
     static func flowers(body: UInt32) -> WorldSprite {
         WorldSprite(rows: [".C...C...C.", "CyC.CyC.CyC", ".C...C...C.", ".g...g...g.", ".g...g...g."],
                     palette: ["C": body, "g": 0x3D6B39, "y": 0xF2C14E])

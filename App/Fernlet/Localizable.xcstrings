@@ -19164,6 +19164,29 @@
         }
       }
     },
+    "Choose a focus." : {
+      "comment" : "Onboarding step 5, first page: the line under the companion's heading 'Which way suits you?', over the goal cards.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige un enfoque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige un enfoque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige un enfoque."
+          }
+        }
+      }
+    },
     "Choose a lock type for your new passcode." : {
       "localizations" : {
         "es" : {
@@ -38212,6 +38235,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto rinde la receta entera, para que otras recetas puedan usarla por tazas o gramos."
+          }
+        }
+      }
+    },
+    "How should movement fit your life?" : {
+      "comment" : "Onboarding step 5, second page heading, said by the companion, over Current level, Interests and Constraints.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo quieres que el movimiento encaje en tu vida?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo quieres que el movimiento encaje en tu vida?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo quieres que el movimiento encaje en tu vida?"
           }
         }
       }
