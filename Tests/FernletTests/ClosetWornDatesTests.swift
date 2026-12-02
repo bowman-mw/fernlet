@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import FernletPersistence
 import LocalPersistence
 import CloudKitSync
 import DiaryStore
