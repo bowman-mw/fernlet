@@ -410,7 +410,7 @@ struct CycleTrackerView: View {
         )
         return PrivateBookBar(
             title: Text(verbatim: month.title),
-            detail: isPast ? Text(verbatim: "· \(String(localized: CycleBookCopy.today))") : nil,
+            detail: isPast ? Text(verbatim: "· \(AddressedCopy.plain(CycleBookCopy.today))") : nil,
             previousLabel: CycleBookCopy.previousMonth,
             onPrevious: monthOffset > CycleBookMonth.earliestOffset ? { turnMonth(by: -1) } : nil,
             nextLabel: CycleBookCopy.nextMonth,

@@ -170,7 +170,7 @@ struct ClosetLookSheet: View {
     }
 
     private func tile(_ summary: CustomizeSlotSummary) -> some View {
-        let title = String(localized: summary.slot.title)
+        let title = AddressedCopy.plain(summary.slot.title)
         let look = store.duressSessionActive ? CompanionAppearance.standard : store.settings.companionAppearance
         return Button { openSlot = summary.slot } label: {
             PassportSproutButtonFace(label: title, value: summary.value) {

@@ -37,7 +37,7 @@ private struct FlightyImportHost: ViewModifier {
     @ViewBuilder
     private var toast: some View {
         if showsToast, let added = flow.added {
-            WorldLoggedNote(words: String(localized: FlightyImportCopy.addedToast(added.count)), identifier: .flights) { flow.undo() }
+            WorldLoggedNote(words: AddressedCopy.plain(FlightyImportCopy.addedToast(added.count)), identifier: .flights) { flow.undo() }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
                 .transition(.opacity)

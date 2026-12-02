@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 
@@ -116,8 +117,8 @@ struct PlacesBookPageName {
     var string: String {
         switch page {
         case .day(let day): WorldPlacesCopy.dayName(day)
-        case .nothingYet: String(localized: WorldPlacesCopy.title)
-        case .returnedTo: String(localized: WorldPlacesCopy.returnedTitle)
+        case .nothingYet: AddressedCopy.plain(WorldPlacesCopy.title)
+        case .returnedTo: AddressedCopy.plain(WorldPlacesCopy.returnedTitle)
         }
     }
 

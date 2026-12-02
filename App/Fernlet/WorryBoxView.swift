@@ -9,6 +9,7 @@
 //  never sync, never feed memories, and are deliberately absent from SealedBackup.
 //
 
+import FernletDomainModel
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -668,7 +669,7 @@ struct WorryBoxView: View {
         PrivateBookBar(
             title: Text(verbatim: "\(leaf.number)"),
             detail: Text(PassportBookCopy.of(WorryBookLeaf.count)),
-            tail: Text(verbatim: "· \(String(localized: leaf.name))"),
+            tail: Text(verbatim: "· \(AddressedCopy.plain(leaf.name))"),
             previousLabel: PassportBookCopy.previousPage,
             onPrevious: holdsBoxPage ? nil : leaf.previous.map { target in { turn(to: target) } },
             nextLabel: PassportBookCopy.nextPage,
@@ -690,9 +691,10 @@ struct WorryBoxView: View {
         // The field leaves with its page; the keyboard goes with it.
         isComposeFocused = false
         leaf = target
-        let name = String(localized: target.name)
+        // The page's name is copy, resolved once and escaped for the reader's Markdown parse.
+        let name = AddressedCopy.argument(AddressedCopy.plain(target.name))
         let words = PassportBookCopy.turned(target.number, of: WorryBookLeaf.count, named: name)
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: words))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(words))
     }
 
     /// Seals the page's words, surfacing a gentle retry line when the sealed write fails.

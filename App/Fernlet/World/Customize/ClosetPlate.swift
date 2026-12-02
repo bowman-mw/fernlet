@@ -1,3 +1,4 @@
+import FernletDomainModel
 import SwiftUI
 import FernletUI
 
@@ -35,7 +36,7 @@ private struct ClosetPageModifier: ViewModifier {
                 .navigationTitle(Text(title))
                 .toolbar(.hidden, for: .navigationBar)
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    ClosetPlate(backTitle: String(localized: backTitle), title: String(localized: title),
+                    ClosetPlate(backTitle: AddressedCopy.plain(backTitle), title: AddressedCopy.plain(title),
                                 onBack: { if isGuarded { onBlockedBack() } else { dismiss() } },
                                 trailing: trailing)
                 }

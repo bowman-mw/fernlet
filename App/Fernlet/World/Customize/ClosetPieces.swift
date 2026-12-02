@@ -113,16 +113,18 @@ struct ClosetSortRow: View {
     private var field: some View {
         HStack(spacing: 8) {
             FernletIcon(.search, scale: 2)
-            TextField(text: $query, prompt: .fieldPrompt(verbatim: String(localized: ClosetCopy.searchPrompt(tab)))) {
+            TextField(text: $query, prompt: .fieldPrompt(verbatim: AddressedCopy.plain(ClosetCopy.searchPrompt(tab)))) {
                 Text(ClosetCopy.searchPrompt(tab))
             }
                 .font(.fernlet(.body))
                 .focused($isFieldFocused)
                 .submitLabel(.search)
                 .accessibilityIdentifier("closet.search.field")
-            Button(String(localized: ClosetCopy.cancel)) {
+            Button {
                 query = ""
                 isSearching = false
+            } label: {
+                Text(ClosetCopy.cancel)
             }
             .font(.fernlet(.label))
             .foregroundStyle(WorldPalette.mossInk)
@@ -146,7 +148,7 @@ struct ClosetSign: View {
     var body: some View {
         Button(action: toggle) {
             HStack(spacing: 8) {
-                Text(verbatim: "\(String(localized: ClosetCopy.tab(ClosetTab(slot: slot)))) · \(count)")
+                Text(verbatim: "\(AddressedCopy.plain(ClosetCopy.tab(ClosetTab(slot: slot)))) · \(count)")
                     .font(.fernlet(.labelSmall)).textCase(.uppercase)
                     .foregroundStyle(appColors.wood.tones.label)
                     .padding(.horizontal, 9).padding(.vertical, 3)
@@ -215,7 +217,7 @@ struct ClosetTile: View {
     }
 
     private var stateWords: String {
-        [piece.isWorn ? String(localized: ClosetCopy.worn) : nil, piece.isListed ? String(localized: ClosetCopy.inShop) : nil]
+        [piece.isWorn ? AddressedCopy.plain(ClosetCopy.worn) : nil, piece.isListed ? AddressedCopy.plain(ClosetCopy.inShop) : nil]
             .compactMap { $0 }.joined(separator: ", ")
     }
 

@@ -29,7 +29,7 @@ extension WardrobeView {
     /// Who made it, as VoiceOver reads it after the name.
     func provenance(_ piece: ClosetPiece) -> String {
         guard let item = item(for: piece) else {
-            return String(localized: ClosetCopy.cameWith(CustomizeNightCopy.companionName(store)))
+            return AddressedCopy.plain(ClosetCopy.cameWith(AddressedCopy.argument(CustomizeNightCopy.companionName(store))))
         }
         return store.isSelfDesigned(item) ? String(localized: "designed by you")
             : String(localized: "Designed by \(store.designerDisplayName(for: item))")
@@ -54,7 +54,11 @@ extension WardrobeView {
         let line = piece.isWorn ? ClosetCopy.tookOff(name) : ClosetCopy.nowWearing(name)
         note = line
         noteID = UUID()
-        AccessibilityNotification.Announcement(String(localized: line)).post()
+        // Spoken through the addressed reader, which parses Markdown: the item's name, which a person typed,
+        // goes in escaped (the drawn line above is a `Text` and needs none).
+        let spokenName = AddressedCopy.argument(name)
+        let spoken = piece.isWorn ? ClosetCopy.tookOff(spokenName) : ClosetCopy.nowWearing(spokenName)
+        AccessibilityNotification.Announcement(AddressedCopy.plain(spoken)).post()
     }
 
     func design(_ slot: ItemSlot?) {
@@ -243,7 +247,7 @@ extension WardrobeView {
                 Text(ClosetCopy.emptyTabTitle).font(.fernlet(.headerMedium)).foregroundStyle(WorldPalette.bark)
                 Text(ClosetCopy.emptyTabDetail).font(.fernlet(.bodySmall)).foregroundStyle(WorldPalette.dim)
                     .fernletWrappingText()
-                Button(String(localized: ClosetCopy.designNew(slot))) { design(slot) }
+                Button { design(slot) } label: { Text(ClosetCopy.designNew(slot)) }
                     .buttonStyle(ActionPillButtonStyle(.primary))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,10 +262,10 @@ extension WardrobeView {
                     .fernletWrappingText()
                 HStack(spacing: 8) {
                     if tab != .all {
-                        Button(String(localized: ClosetCopy.searchEverything)) { tab = .all }
+                        Button { tab = .all } label: { Text(ClosetCopy.searchEverything) }
                             .buttonStyle(ActionPillButtonStyle(.secondary))
                     }
-                    Button(String(localized: ClosetCopy.designNew(tab.slot))) { design(tab.slot) }
+                    Button { design(tab.slot) } label: { Text(ClosetCopy.designNew(tab.slot)) }
                         .buttonStyle(ActionPillButtonStyle(.primary))
                 }
             }

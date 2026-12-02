@@ -203,8 +203,9 @@ extension WorldPlacesPage {
         page = target
         remember(target, in: book)
         let name = PlacesBookPageName(page: book.page(at: target)).string
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: PassportBookCopy.turned(target + 1, of: book.pageCount,
-                                                                                                    named: name)))
+        // The page's name can be a date or a place's words: escaped for the reader's Markdown parse.
+        let words = PassportBookCopy.turned(target + 1, of: book.pageCount, named: AddressedCopy.argument(name))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(words))
     }
 
     /// Shows `next` and sets the book down where the reader should be, with no turn: on the page they were on
