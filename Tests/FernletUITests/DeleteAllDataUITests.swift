@@ -70,11 +70,13 @@ final class DeleteAllDataUITests: XCTestCase {
         confirm.tap()
 
         // A clean wipe raises the success prompt; a failed one raises the failure prompt instead. Both are
-        // the framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text.
+        // the framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text. The
+        // paper carries the modal trait, which XCUITest reports as an Alert and not an Other, so it is
+        // looked up by identifier alone, whatever type this Xcode gives it.
         XCTAssertFalse(app.staticTexts["Couldn't delete everything"].waitForExistence(timeout: 3),
                        "the wipe reported a failure")
         if app.staticTexts["Everything deleted"].waitForExistence(timeout: 8) {
-            app.otherElements["fernletPrompt"].buttons["Done"].tap()
+            app.descendants(matching: .any)["fernletPrompt"].firstMatch.buttons["Done"].tap()
         }
 
         assertMealAbsent(in: app, context: "immediately after deleting")

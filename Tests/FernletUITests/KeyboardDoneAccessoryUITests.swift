@@ -127,8 +127,10 @@ final class KeyboardDoneAccessoryUITests: XCTestCase {
         search.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { search.tap() }
         search.typeText("2 eggs and zzqqxx")
-        let save = app.buttons["Save"].firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 4), "the meal composer has no Save button")
+        // A meal described in words turns the save pill's word to "Build my meal" (`MealSheet.saveLabel`,
+        // since 2026-11-29); "Save" is its word for one food or by-hand macros.
+        let save = app.buttons["Build my meal"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 4), "the meal composer has no Build my meal button")
         save.tap()
         XCTAssertTrue(app.staticTexts["Check this meal"].waitForExistence(timeout: 20),
                       "a partly matched meal did not pause at the review sheet")

@@ -37,8 +37,9 @@ final class WorkoutLocationUITests: XCTestCase {
         deleteButtons.element(boundBy: 1).tap()
 
         // The framed prompt (Game feel item 2): its paper is `fernletPrompt`; the title is its first text
-        // and the message its second.
-        let alert = app.otherElements["fernletPrompt"]
+        // and the message its second. The paper carries the modal trait, which XCUITest reports as an Alert
+        // and not an Other, so it is looked up by identifier alone, whatever type this Xcode gives it.
+        let alert = app.descendants(matching: .any)["fernletPrompt"].firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "delete fired with no confirmation")
         XCTAssertTrue(alert.staticTexts.element(boundBy: 1).label.contains("equipment"),
                       "the confirm doesn't say the equipment goes with it")

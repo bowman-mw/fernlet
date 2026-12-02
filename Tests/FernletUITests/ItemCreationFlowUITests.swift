@@ -57,8 +57,10 @@ final class ItemCreationFlowUITests: XCTestCase {
         save.tap()
 
         // The refusal must surface here, on the topmost screen — not be swallowed by the covered editor.
-        // The framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text.
-        let alert = app.otherElements["fernletPrompt"]
+        // The framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text. The
+        // paper carries the modal trait, which XCUITest reports as an Alert and not an Other, so it is
+        // looked up by identifier alone, whatever type this Xcode gives it.
+        let alert = app.descendants(matching: .any)["fernletPrompt"].firstMatch
         XCTAssertTrue(app.staticTexts["Pick a friendlier name"].waitForExistence(timeout: 6),
                       "flagged-name alert must present on the confirmation screen")
 
