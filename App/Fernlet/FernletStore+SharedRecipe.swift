@@ -49,6 +49,25 @@ struct SharedRecipeSource: Equatable {
     /// video because its caption gave none (owner pick 2026-12-02). The ingredients are the caption's,
     /// so no row is marked for it; the review says where the steps came from.
     var stepsAreSpokenWords = false
+    /// Whether the on-device model wrote at least one of the steps read from the spoken words
+    /// (owner pick 1B, 2026-12-02); the review's sentence says "wrote" then, and "took" otherwise.
+    var stepsWrittenByHelper = false
+    /// The method's stretch of the video's speech as it was said, one sentence each, for the review's
+    /// "What was said" row (owner pick 2A, 2026-12-02). Shown on the review only: never saved with
+    /// the recipe, and gone when the review closes.
+    var spokenWords: [String] = []
+
+    /// This source saying that the recipe's steps were written from the words spoken in the video:
+    /// what was said, and whether the helper wrote any of them. A recipe read whole from the speech
+    /// (``isSpokenWords``) already says so, so only a caption's recipe is marked
+    /// ``stepsAreSpokenWords``.
+    func noting(_ spoken: SpokenSteps, said: [String]) -> SharedRecipeSource {
+        var source = self
+        source.stepsAreSpokenWords = !isSpokenWords
+        source.stepsWrittenByHelper = spoken.writtenByHelper > 0
+        source.spokenWords = said
+        return source
+    }
 
     /// The host as a person names it ("seriouseats.com"), or nil.
     var displayHost: String? {
@@ -148,26 +167,59 @@ enum SharedRecipeReading {
         }
     }
 
-    /// This reading with `steps`, read from the words spoken in the post's video, as its steps, and
-    /// its source saying so (``SharedRecipeSource/stepsAreSpokenWords``). Parts get them as the whole
+    /// This reading with `spoken`, written from the words spoken in the post's video, as its steps,
+    /// and its source saying so (``SharedRecipeSource/noting(_:said:)``). Parts get them as the whole
     /// dish's steps, since speech does not say which part a sentence belongs to. Unchanged when
-    /// `steps` is empty, and for a gap.
-    func withSpokenSteps(_ steps: [String]) -> SharedRecipeReading {
-        guard !steps.isEmpty else { return self }
+    /// `spoken` holds no step, and for a gap.
+    ///
+    /// - Parameter said: The sentences the steps were written from, as spoken, for "What was said".
+    func withSpokenSteps(_ spoken: SpokenSteps, said: [String]) -> SharedRecipeReading {
+        guard !spoken.steps.isEmpty else { return self }
         switch self {
         case .recipe(var seed):
-            seed.setSpokenSteps(steps)
+            seed.setSpokenSteps(spoken, said: said)
             return .recipe(seed)
         case .parts(let seed):
             var reading = seed.reading
-            reading.dishSteps = Array(steps.prefix(RecipeWebImporter.maxImportedSteps))
-            var source = seed.source ?? SharedRecipeSource()
-            source.stepsAreSpokenWords = true
+            reading.dishSteps = Array(spoken.steps.prefix(RecipeWebImporter.maxImportedSteps))
+            let source = (seed.source ?? SharedRecipeSource()).noting(spoken, said: said)
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: seed.pictures, source: source))
         case .gap:
             return self
         }
     }
+
+    /// This reading named after its dish (owner pick 4A, 2026-12-02): the name
+    /// `AIProviders/SpokenStepText/dishName(caption:spokenWords:)` finds in the post's caption and
+    /// speech. When it finds none, a recipe keeps the name it was read with only when that name can
+    /// be one: a line-by-line reading's when it is at most six words (a caption's first line is
+    /// otherwise a sentence about the dish), the model's when every word of it is in the caption or
+    /// the speech. Any other name is emptied, and the review asks for one. Parts keep their title
+    /// unless a name is found.
+    func namedAsDish(caption: String, spokenWords: String) -> SharedRecipeReading {
+        let found = SpokenStepText.dishName(caption: caption, spokenWords: spokenWords)
+        switch self {
+        case .recipe(var seed):
+            if let found {
+                seed.name = found
+            } else if seed.readLineByLine {
+                if seed.name.split(whereSeparator: \.isWhitespace).count > Self.mostWordsInAName { seed.name = "" }
+            } else if !SpokenStepText.isNamed(seed.name, in: caption + "\n" + spokenWords) {
+                seed.name = ""
+            }
+            return .recipe(seed)
+        case .parts(let seed):
+            guard let found else { return self }
+            var reading = seed.reading
+            reading.dishTitle = found
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: seed.pictures, source: seed.source))
+        case .gap:
+            return self
+        }
+    }
+
+    /// The most words a line-by-line reading's name may have and still be taken for a dish's name.
+    static let mostWordsInAName = 6
 }
 
 /// Reads a share into the recipe editor's seed. See the file header for the order.
@@ -272,24 +324,13 @@ struct SharedRecipeReader {
         return Self.isGap(page) ? reading : page
     }
 
-    /// The heading the spoken words go under when the on-device model reads them into steps. A FROZEN
-    /// matching input (one of ``AIProviders/PastedRecipeReader``'s step headings), never display copy.
-    static let spokenMethodHeading = "Method:"
-
-    /// The steps the on-device model reads from the words spoken in a post's video, for a caption that
-    /// gave none (owner pick 2026-12-02): speech is chatty, and the model turns it into steps.
-    ///
-    /// The model is given the caption, then `spoken` under a steps heading, as one pasted recipe; only
-    /// the steps it comes back with are used. Nil when the quiet helper is off or resting, when the
-    /// two texts together are longer than the reader takes (the end of the method would be cut off
-    /// unseen), or when the model finds no step: the caller then keeps the speech's own sentences.
-    func spokenSteps(inSpokenWords spoken: String, caption: String) async -> [String]? {
-        guard aiEnabled else { return nil }
-        let text = caption + "\n\n" + Self.spokenMethodHeading + "\n" + spoken
-        guard text.count <= PastedRecipeReader.maxPastedCharacters,
-              let draft = await PastedRecipeReader.read(text, aiEnabled: true, gate: gate, promptLanguage: promptLanguage),
-              draft.reader == .model, !draft.steps.isEmpty else { return nil }
-        return Array(draft.steps.prefix(RecipePostCaption.maxSpokenSteps))
+    /// The steps written from `sentences`, the method's stretch of the words spoken in a post's video
+    /// (owner picks 2026-12-02): the sentences that are steps, with the talk taken off their fronts,
+    /// each written short by the on-device model when the quiet helper can run and what it writes
+    /// passes the check against its sentence (`AIProviders/SpokenStepWriter`). One charge against the
+    /// day's helper budget for the whole reading.
+    func spokenSteps(from sentences: [String]) async -> SpokenSteps {
+        await SpokenStepWriter.steps(from: sentences, aiEnabled: aiEnabled, gate: gate)
     }
 
     /// Reads shared or pasted text (a caption): the pasted-recipe reader, plus the text's own stated

@@ -98,13 +98,14 @@ struct RecipePostReader {
         progress: SharedRecipeReader.Progress?
     ) async -> SharedRecipeReading {
         if let reading = await captionReading(content.caption, source: source, reader: reader) {
-            return await addingSpokenSteps(to: reading, caption: content.caption, from: content.spokenWordsURL, reader: reader)
+            let spoken = await addingSpokenSteps(to: reading, from: content.spokenWordsURL, reader: reader)
+            return spoken.reading.namedAsDish(caption: content.caption, spokenWords: spoken.words)
         }
         if let reading = await creatorSiteReading(content.caption, source: source, reader: reader) { return reading }
         if let reading = await picturesReading(post: post, content: content, source: source, reader: reader, progress: progress) {
             return reading
         }
-        if let reading = await spokenWordsReading(content.spokenWordsURL, source: source, reader: reader) { return reading }
+        if let reading = await spokenWordsReading(content, source: source, reader: reader) { return reading }
         return .gap(.postNoRecipe(post.site), source)
     }
 
@@ -196,8 +197,11 @@ struct RecipePostReader {
 
     /// The video's spoken words as text, read as one recipe with every row marked Check: speech is
     /// transcribed by TikTok and heard amounts are easy to get wrong.
-    private func spokenWordsReading(_ address: URL?, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
-        guard let address else { return nil }
+    ///
+    /// Its steps are written from the speech as a caption's missing steps are (owner picks
+    /// 2026-12-02), and it is named after its dish when the caption's tags or the speech show one.
+    private func spokenWordsReading(_ content: RecipePostContent, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
+        guard let address = content.spokenWordsURL else { return nil }
         let words: String
         do {
             words = try await spokenWords(at: address)
@@ -210,7 +214,10 @@ struct RecipePostReader {
         // Speech has no lines of its own: it is broken at the same marks as a run-on caption.
         let text = RecipePostCaption.lines(fromRunOn: words)
         let reading = await reader.read(text: text, source: spoken, allowsParts: false)
-        return Self.holdsRecipe(reading) ? reading : nil
+        guard Self.holdsRecipe(reading) else { return nil }
+        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: words)
+        let written = sentences.isEmpty ? SpokenSteps(steps: [], writtenByHelper: 0) : await reader.spokenSteps(from: sentences)
+        return reading.withSpokenSteps(written, said: sentences).namedAsDish(caption: content.caption, spokenWords: words)
     }
 
     /// The words in the spoken-words file at `address`, one sentence to a line (one request). Empty
@@ -225,26 +232,27 @@ struct RecipePostReader {
     /// `reading` (the caption's) with the method spoken in the video as its steps, when the caption
     /// gave none and the post has a spoken-words file. See the file header.
     ///
-    /// With the quiet helper on, the on-device model reads the speech into steps; without it, or when
-    /// it comes back with nothing, the steps are the speech's own sentences
-    /// (`AIProviders/RecipePostCaption/spokenSteps(inSpokenWords:)`). A refused file starts TikTok's
+    /// The method's stretch of the speech (`AIProviders/RecipePostCaption/spokenSteps(inSpokenWords:)`)
+    /// is written as steps by `AIProviders/SpokenStepWriter`: the sentences that are steps, with the
+    /// talk off their fronts, each written short by the on-device model when the quiet helper can
+    /// run and its step passes the check (owner picks 2026-12-02). A refused file starts TikTok's
     /// hour of rest as any refusal does, and the caption's recipe still opens.
+    ///
+    /// - Returns: The reading, and the spoken words when the file was read (for the dish's name).
     private func addingSpokenSteps(
-        to reading: SharedRecipeReading, caption: String, from address: URL?, reader: SharedRecipeReader
-    ) async -> SharedRecipeReading {
-        guard let address, reading.lacksSteps else { return reading }
+        to reading: SharedRecipeReading, from address: URL?, reader: SharedRecipeReader
+    ) async -> (reading: SharedRecipeReading, words: String) {
+        guard let address, reading.lacksSteps else { return (reading, "") }
         let words: String
         do {
             words = try await spokenWords(at: address)
         } catch {
             if error == .refused { RecipePostTally.recordRefusal(for: .tiktok, in: defaults, now: now()) }
-            return reading
+            return (reading, "")
         }
-        guard !words.isEmpty else { return reading }
         let sentences = RecipePostCaption.spokenSteps(inSpokenWords: words)
-        let helped = await reader.spokenSteps(
-            inSpokenWords: sentences.isEmpty ? words : sentences.joined(separator: "\n"),
-            caption: RecipePostCaption.lines(fromRunOn: caption.trimmingCharacters(in: .whitespacesAndNewlines)))
-        return reading.withSpokenSteps(helped ?? sentences)
+        guard !sentences.isEmpty else { return (reading, words) }
+        let written = await reader.spokenSteps(from: sentences)
+        return (reading.withSpokenSteps(written, said: sentences), words)
     }
 }

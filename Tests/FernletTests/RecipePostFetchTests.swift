@@ -778,9 +778,14 @@ struct RecipePostFetchTests {
         #expect(transport.addresses == [Self.tiktokVideo, Self.spokenFile], "the post, then its spoken-words file; never the video")
         #expect(seed.name == "Garlic Ramen" && seed.ingredients.count == 3, "the name and ingredients stay the caption's")
         #expect(seed.steps.map(\.text) == [
+            "Boil the ramen for four minutes.", "While that goes, mince the garlic.",
+            "A little soy sauce goes in next.", "Toss everything together in the pan."
+        ], "the method's sentences with the talk off their fronts (the helper is off here)")
+        #expect(seed.shared?.spokenWords == [
             "First we are going to boil the ramen for four minutes.", "While that goes, mince the garlic.",
             "A little soy sauce goes in next.", "Then toss everything together in the pan."
-        ])
+        ], "what was said, for the review's row")
+        #expect(seed.shared?.stepsWrittenByHelper == false)
         #expect(seed.shared?.stepsAreSpokenWords == true)
         #expect(seed.shared?.isSpokenWords == false, "the rows were read from the caption: not every one is marked Check")
         #expect(seed.rowNotes.count < seed.ingredients.count)
@@ -788,6 +793,18 @@ struct RecipePostFetchTests {
         #expect(note.stepsAreSpokenWords)
         #expect(note.sentences.contains { $0.contains("words spoken in the video") })
         #expect(RecipePostTally.budget(for: .tiktok, in: defaults, now: now).used == 1, "one post, whatever it took to read")
+    }
+
+    @Test func aPostIsNamedAfterItsDishFromItsTagsAndTheSpeech() async throws {
+        // Made up: a first line that is a sentence about the dish, the dish only in a tag and in the speech.
+        let caption = "You are not ready for how good this weeknight dinner is going to be\n\nIngredients:\n200 g ramen\n2 cloves garlic\n1 tbsp soy sauce\n\n#ramen #garlicramen #dinner"
+        let spoken = try Self.tiktokTransport(caption: caption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let named = try #require(Self.seed(await Self.reader(spoken, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(named.name == "Garlic Ramen", "the tag #garlicramen, found as words in what is said first")
+        let silent = try Self.tiktokTransport(caption: caption, spoken: nil)
+        let unnamed = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(unnamed.name.isEmpty, "a sentence about the dish is not its name")
+        #expect(SharedRecipeReviewSheet.needsName(unnamed), "so the review asks for one")
     }
 
     @Test func partsWithNoStepsGetTheSpokenMethodAsTheDishsSteps() async throws {

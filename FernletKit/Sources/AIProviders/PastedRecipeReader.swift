@@ -53,11 +53,28 @@ public nonisolated struct PastedRecipeDraft: Equatable, Sendable {
         case pageData
     }
 
+    /// Why the on-device model did not read a text that was then read line by line, so the review
+    /// can say which it was (owner pick 5, 2026-12-02) and not "off or resting" for all of them.
+    public enum HelperMiss: Equatable, Sendable {
+        /// Fernlet's own AI switch is off.
+        case off
+        /// The day's helper calls are used up.
+        case resting
+        /// This iPhone cannot run the on-device model right now, and why.
+        case notAvailable(OnDeviceModelAvailability)
+        /// The model was asked and gave nothing usable: an error, a refusal, the time limit, or an
+        /// answer with no ingredient in it.
+        case couldNotRead
+    }
+
     public var name: String
     public var servings: Int
     public var ingredients: [PastedIngredientLine]
     public var steps: [String]
     public var reader: Reader
+    /// Why the model did not read this text; nil when it did, when the reading is a page's own data,
+    /// and for a line-by-line reading whose caller never asked the model.
+    public var helperMiss: HelperMiss?
     /// Prose the line-by-line reader found before the first ingredient (a recipe's description); it
     /// pre-fills the editor's notes. Empty from the model.
     public var notes: String
@@ -66,13 +83,14 @@ public nonisolated struct PastedRecipeDraft: Equatable, Sendable {
 
     public init(
         name: String, servings: Int, ingredients: [PastedIngredientLine], steps: [String],
-        reader: Reader, notes: String = "", wasShortened: Bool = false
+        reader: Reader, notes: String = "", wasShortened: Bool = false, helperMiss: HelperMiss? = nil
     ) {
         self.name = name
         self.servings = servings
         self.ingredients = ingredients
         self.steps = steps
         self.reader = reader
+        self.helperMiss = helperMiss
         self.notes = notes
         self.wasShortened = wasShortened
     }
@@ -116,13 +134,50 @@ public enum PastedRecipeReader {
     ) async -> PastedRecipeDraft? {
         let (bounded, wasShortened) = boundedText(text)
         guard !bounded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        if aiEnabled, var draft = await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages) {
-            draft.wasShortened = wasShortened
-            return draft
+        var miss = PastedRecipeDraft.HelperMiss.off
+        if aiEnabled {
+            switch await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages) {
+            case .read(var draft):
+                draft.wasShortened = wasShortened
+                return draft
+            case .missed(let why):
+                miss = why
+            }
         }
         guard var draft = readLineByLine(bounded, languages: languages) else { return nil }
         draft.wasShortened = wasShortened
+        draft.helperMiss = miss
         return draft
+    }
+
+    /// What asking the model for a reading came to.
+    enum ModelReading: Equatable {
+        /// The model's reading.
+        case read(PastedRecipeDraft)
+        /// No reading, and why.
+        case missed(PastedRecipeDraft.HelperMiss)
+    }
+
+    /// Why the gate sent a reading to the line-by-line reader.
+    nonisolated static func miss(for reason: AIDeterministicReason, availability: OnDeviceModelAvailability) -> PastedRecipeDraft.HelperMiss {
+        switch reason {
+        case .aiOff: .off
+        case .resting, .sleepy: .resting
+        case .deviceIncapable: .notAvailable(availability)
+        default: .couldNotRead
+        }
+    }
+
+    /// `draft`, the model's reading of `text`, with its steps kept only when they were read from the
+    /// text. For a caption that lists only ingredients the model writes a whole method all the same,
+    /// with times and heats nobody stated (checked on the on-device model, 2026-12-02); such steps are
+    /// replaced by the ones the line-by-line reader finds in the same text, which may be none. A
+    /// caption left with no steps is what sends a post's reading on to the video's spoken words.
+    nonisolated static func keepingReadSteps(_ draft: PastedRecipeDraft, from text: String, languages: InputLanguages) -> PastedRecipeDraft {
+        guard !draft.steps.isEmpty, !SpokenStepText.areRead(draft.steps, from: text) else { return draft }
+        var kept = draft
+        kept.steps = readLineByLine(text, languages: languages)?.steps ?? []
+        return kept
     }
 
     /// `text` cut to ``maxPastedCharacters``, and whether it was cut.
@@ -131,28 +186,32 @@ public enum PastedRecipeReader {
         return (String(text.prefix(maxPastedCharacters)), true)
     }
 
-    /// The model's reading, or nil when the gate falls back, the model throws, or it finds no
-    /// ingredient. Every dispatched call is recorded in `AIAuditLog` with the character count only.
+    /// The model's reading, or why there is none: the gate falls back, the model throws, or it finds
+    /// no ingredient. Every dispatched call is recorded in `AIAuditLog` with the character count only.
     static func readWithModel(
         _ text: String, gate: FernletAIGate, promptLanguage: AIPromptLanguage, languages: InputLanguages
-    ) async -> PastedRecipeDraft? {
+    ) async -> ModelReading {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
+            let destination: AIDestination
+            switch gate.resolveRoute(tier: .standard, userInvoked: true) {
+            case .destination(let chosen): destination = chosen
+            case .deterministicFallback(let reason): return .missed(miss(for: reason, availability: gate.onDeviceAvailability))
+            }
             let payload = RecipeTextParsePayload(pastedTextCharCount: text.count, promptLanguage: promptLanguage)
             let session = LanguageModelSession(instructions: instructions(for: promptLanguage))
             do {
                 let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
                     try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
                 }
-                let draft = response.content.draft(languages: languages)
+                let draft = response.content.draft(languages: languages).map { keepingReadSteps($0, from: text, languages: languages) }
                 await AIAuditLog.shared.record(
                     payloadKind: payload.payloadKind, destination: destination,
                     modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
                     includedFields: payload.includedFieldNames,
                     outcome: draft == nil ? .fellBack : .succeeded
                 )
-                return draft
+                return draft.map(ModelReading.read) ?? .missed(.couldNotRead)
             } catch {
                 await AIAuditLog.shared.record(
                     payloadKind: payload.payloadKind, destination: destination,
@@ -160,11 +219,11 @@ public enum PastedRecipeReader {
                     includedFields: payload.includedFieldNames,
                     outcome: AIAuditOutcome.fromModelError(error)
                 )
-                return nil
+                return .missed(.couldNotRead)
             }
         }
         #endif
-        return nil
+        return .missed(.notAvailable(.deviceNotEligible))
     }
 
     /// The model's instructions: read, never estimate. Food names stay English (code searches the

@@ -14976,6 +14976,50 @@
         }
       }
     },
+    "Apple Intelligence is off." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence está desactivado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence está desactivado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence está desactivado."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence todavía se está preparando."
+          }
+        }
+      }
+    },
     "Apple Private Cloud Compute" : {
       "localizations" : {
         "es" : {
@@ -70018,6 +70062,50 @@
         }
       }
     },
+    "So I read this line by line, and only its first part because it was long. Check the name, ingredients and steps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que he leído esto línea por línea, y solo la primera parte porque era largo. Revisa el nombre, los ingredientes y los pasos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que leí esto línea por línea, y solo la primera parte porque era largo. Revisa el nombre, los ingredientes y los pasos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que leí esto línea por línea, y solo la primera parte porque era largo. Revisa el nombre, los ingredientes y los pasos."
+          }
+        }
+      }
+    },
+    "So I read this line by line. Check the name, ingredients and steps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que he leído esto línea por línea. Revisa el nombre, los ingredientes y los pasos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que leí esto línea por línea. Revisa el nombre, los ingredientes y los pasos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que leí esto línea por línea. Revisa el nombre, los ingredientes y los pasos."
+          }
+        }
+      }
+    },
     "Sodium" : {
       "localizations" : {
         "es" : {
@@ -74994,24 +75082,46 @@
         }
       }
     },
-    "The caption has no steps, so I took them from the words spoken in the video. Check each one." : {
+    "The caption has no steps, so I took them from the words spoken in the video and left out the chat. Check each one." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La descripción no tiene pasos, así que los he sacado de lo que se dice en el vídeo. Revisa cada uno."
+            "value" : "La descripción no tiene pasos, así que los he sacado de lo que se dice en el vídeo y he dejado fuera la charla. Revisa cada uno."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video. Revisa cada uno."
+            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video y dejé fuera la plática. Revisa cada uno."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video. Revisa cada uno."
+            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video y dejé fuera la plática. Revisa cada uno."
+          }
+        }
+      }
+    },
+    "The caption has no steps, so I wrote them from the words spoken in the video and left out the chat. Check each one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los he escrito a partir de lo que se dice en el vídeo y he dejado fuera la charla. Revisa cada uno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los escribí a partir de lo que se dice en el video y dejé fuera la plática. Revisa cada uno."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los escribí a partir de lo que se dice en el video y dejé fuera la plática. Revisa cada uno."
           }
         }
       }
@@ -75871,6 +75981,50 @@
         }
       }
     },
+    "The quiet helper can't read in this language yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso todavía no lee en este idioma."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso todavía no lee en este idioma."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso todavía no lee en este idioma."
+          }
+        }
+      }
+    },
+    "The quiet helper couldn't read this one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no ha podido leer esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no pudo leer esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no pudo leer esto."
+          }
+        }
+      }
+    },
     "The quiet helper is off or resting, so I read this line by line, and only its first part because it was long. Check the name, ingredients and steps." : {
       "localizations" : {
         "es" : {
@@ -75911,6 +76065,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El ayudante silencioso está apagado o descansando, así que leí esto línea por línea. Revisa el nombre, los ingredientes y los pasos."
+          }
+        }
+      }
+    },
+    "The quiet helper is off." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso está apagado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso está apagado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso está apagado."
+          }
+        }
+      }
+    },
+    "The quiet helper is resting until tomorrow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso descansa hasta mañana."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso descansa hasta mañana."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso descansa hasta mañana."
+          }
+        }
+      }
+    },
+    "The quiet helper isn't available right now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no está disponible por ahora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no está disponible por ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante silencioso no está disponible por ahora."
           }
         }
       }
@@ -77379,6 +77599,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una nueva línea de tiempo puedes seguir agregando fotos. La anterior se guarda aparte, no se borra."
+          }
+        }
+      }
+    },
+    "This iPhone can't run the quiet helper." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no puede usar el ayudante silencioso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no puede usar el ayudante silencioso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no puede usar el ayudante silencioso."
           }
         }
       }
@@ -83856,6 +84098,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qué hacer"
+          }
+        }
+      }
+    },
+    "What was said" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se dijo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se dijo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se dijo"
           }
         }
       }

@@ -214,7 +214,14 @@ phone layout's; a numbered step stays whole, and the run of tags a caption ends 
 finds a caption's link to the creator's own website, takes the words out of a WEBVTT
 spoken-words file, and, for a caption that lists the ingredients and gives no steps, keeps the
 stretch of that speech that is the method, sentence by sentence
-(``RecipePostCaption/spokenSteps(inSpokenWords:)``, owner pick 2026-12-02). Comments are never read (neither page carries any) and the video is never
+(``RecipePostCaption/spokenSteps(inSpokenWords:)``, owner pick 2026-12-02). Those sentences are
+written as steps by ``SpokenStepWriter`` (owner picks 2026-12-02): ``SpokenStepText`` keeps the ones
+that name a cooking action, an amount, a time or a heat and takes the talk off their fronts, the
+on-device model writes each one short when the quiet helper can run (``SpokenStepPrompt``, one
+sentence at a time), and a step it writes is used only when it passes the check against its own
+sentence (``SpokenStepText/refusal(of:for:context:)``); otherwise the trimmed sentence stands.
+``SpokenStepText/dishName(caption:spokenWords:)`` names the dish from the caption's tags with no
+model. Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.
 
@@ -223,6 +230,10 @@ text and shared pictures do.
 - ``RecipePostPage``
 - ``RecipePostContent``
 - ``RecipePostCaption``
+- ``SpokenStepText``
+- ``SpokenStepPrompt``
+- ``SpokenStepWriter``
+- ``SpokenSteps``
 
 ### A recipe in several pictures, as linked recipes
 

@@ -44,6 +44,15 @@ listed below.
   fetch the text of what is said in it. When a TikTok caption lists the ingredients and gives no steps,
   Fernlet fetches that text too and takes the steps from it. A post you share from Safari is read the
   same way as one shared from the Instagram or TikTok app. Until now Fernlet never contacted either site.
+- *Steps from what is said.* Those steps leave out the talk between the cooking (a sentence stays only
+  when it names a cooking action, an amount, a time or a heat). When the on-device helper can run, it
+  rewrites each kept sentence as a short step, on your iPhone, one sentence at a time; Fernlet uses a
+  rewrite only when every word of it was said and no amount, time or heat was lost or changed. The
+  review shows what was actually said under "What was said". That text is not saved with the recipe.
+  The recipe is named after its dish from the caption's own tags. No new host, and no new request.
+- *The helper no longer writes steps a caption does not have.* For a caption that lists only
+  ingredients, the on-device helper could write a whole method with times and heats nobody stated.
+  Steps it gives are now checked against the text and dropped when they were not read from it.
 - *Egress allowlist.* One host is added to the list of hosts Fernlet itself chooses to contact:
   `www.instagram.com`, for a shared photo post's embed page, which names the post's pictures. The
   shared post's own address is yours and is asked for as you shared it, with everything after the `?`
