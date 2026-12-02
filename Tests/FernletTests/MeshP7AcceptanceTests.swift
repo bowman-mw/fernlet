@@ -337,7 +337,11 @@ struct MeshP7RadioSeamsAcceptanceTests {
         #expect(MeshP7Acceptance.homes(of: ".resumeSearchingForPartitionedMesh(", in: sources) == [seams], "the resume: the seams once")
         #expect(MeshP7Acceptance.homes(of: ".holdCommittedLinks(", in: sources) == [seams],
                 "P8 item 3's hold: the seams once — this clause counts every radio verb, so a new one joins it")
-        #expect(MeshP7Acceptance.homes(of: ".leaveSession()", in: sources) == [seams], "the silent teardown: the seams once")
+        #expect(MeshP7Acceptance.homes(of: ".leaveSession()", in: sources).sorted() == ["FernletStore+HangoutBlock.swift", seams],
+                """
+                the silent teardown: the seams once, and `MeshNetworkManager.leaveHangout()` once for a session a \
+                record already ended (ProximityKit 0.2.1, #264) — the same two homes ProximityRunSeamsTests names
+                """)
         let listeners = ["presenceManager.start(", "presenceManager.stop(", "recipeShareManager.start(", "recipeShareManager.stop("]
         let noQualifiedListenerCall = listeners.allSatisfy { MeshP7Acceptance.homes(of: $0, in: sources).isEmpty }
         #expect(noQualifiedListenerCall, "no listener is started or stopped by a qualified call anywhere")
