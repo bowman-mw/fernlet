@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import ProximityKit
 @testable import Fernlet
 
 /// World Friends, the settings switch and Home's friend rules (`Docs/Handoff/World-Friends-Spec.md` §1.1,
@@ -220,23 +221,15 @@ struct WorldFriendsHomeTests {
 
     // MARK: Join requests on every tab (state-map finding hangout-session#1, owner 2026-12-01)
 
-    /// A join request nobody answers expires five minutes after it was first seen; one that left the
-    /// queue is forgotten, so asking again starts a fresh five minutes.
-    @Test func anUnansweredJoinRequestExpiresAfterFiveMinutes() {
-        let start = Date(timeIntervalSince1970: 50_000)
-        let sam = Data(repeating: 1, count: 32)
-        let rae = Data(repeating: 2, count: 32)
-        var expiry = SessionAdmissionExpiry()
-        expiry.observe([sam], now: start)
-        expiry.observe([sam, rae], now: start.addingTimeInterval(120))
-        #expect(expiry.nextDeadline == start.addingTimeInterval(300), "the oldest request sets the deadline")
-        #expect(expiry.expired(now: start.addingTimeInterval(299)).isEmpty, "not before five minutes")
-        #expect(expiry.expired(now: start.addingTimeInterval(300)) == [sam], "Sam's five minutes are up, Rae's are not")
-        expiry.observe([rae], now: start.addingTimeInterval(300))
-        expiry.observe([rae, sam], now: start.addingTimeInterval(310))
-        #expect(expiry.firstSeen[sam] == start.addingTimeInterval(310), "asking again starts afresh")
-        expiry.observe([], now: start.addingTimeInterval(320))
-        #expect(expiry.nextDeadline == nil, "an empty queue has no deadline")
+    /// A join request nobody answers is declined five minutes after it was first seen — by ProximityKit
+    /// itself since 0.2.1, which stamps every request when it reaches `pendingAdmissionRequests` and
+    /// declines it at `admissionRequestLifetime` (its own `MeshSessionFollowupsTests` drive the clock).
+    /// This pins the owner's number to the package's and that the app keeps no second clock.
+    @Test func anUnansweredJoinRequestExpiresAfterFiveMinutes() throws {
+        #expect(MeshNetworkManager.admissionRequestLifetime == 300, "the owner's five minutes")
+        let host = try RepoRoot.source("App/Fernlet/World/Friends/SessionAdmissionPromptHost.swift")
+        #expect(!host.contains("declineWhenDue") && !host.contains("struct SessionAdmissionExpiry"),
+                "the root host declines nothing on a clock of its own")
     }
 
     /// The root asks only with a request for a held mesh, after the launch, outside a decoy, while no

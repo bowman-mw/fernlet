@@ -14,52 +14,10 @@ import SwiftUI
 //   * ``SessionAdmissionPromptHost`` — the root's own join question, asked only while none of those
 //     three surfaces is the one on screen (they report through ``SessionAdmissionHostRegistry``) and
 //     nothing is presented, so exactly one presenter asks at a time and none asks over a sheet.
-//   * ``SessionAdmissionExpiry`` — a request nobody answers is declined after five minutes, so a stale
-//     one never pops up much later.
-
-// MARK: - SessionAdmissionExpiry
-
-/// When each pending join request was first seen, and which have waited past their lifetime.
-///
-/// A value, not a timer: the host feeds it the queue's keys and the time, and declines what it names.
-///
-/// Concurrency: an immutable-by-value `Sendable` struct.
-nonisolated struct SessionAdmissionExpiry: Equatable, Sendable {
-
-    /// How long a join request waits for an answer before it is declined (owner 2026-12-01).
-    static let lifetime: TimeInterval = 300
-
-    /// The first time each requester's key was seen in the queue.
-    private(set) var firstSeen: [Data: Date] = [:]
-
-    /// Records the queue as it stands: a new key starts its clock at `now`; a key that left the
-    /// queue (answered, declined, or the mesh left) is forgotten, so asking again starts afresh.
-    ///
-    /// - Parameters:
-    ///   - keys: The pending requests' signing keys, in queue order.
-    ///   - now: The instant of this observation.
-    mutating func observe(_ keys: [Data], now: Date) {
-        let present = Set(keys)
-        firstSeen = firstSeen.filter { present.contains($0.key) }
-        // R2: bounded by the queue, which ProximityKit caps.
-        for key in keys where firstSeen[key] == nil {
-            firstSeen[key] = now
-        }
-    }
-
-    /// The keys that have waited at least ``lifetime`` by `now`.
-    ///
-    /// - Parameter now: The instant judged.
-    /// - Returns: The expired keys, in no particular order.
-    func expired(now: Date) -> [Data] {
-        firstSeen.filter { now.timeIntervalSince($0.value) >= Self.lifetime }.map(\.key)
-    }
-
-    /// The soonest instant a request expires, or nil with none pending.
-    var nextDeadline: Date? {
-        firstSeen.values.min().map { $0.addingTimeInterval(Self.lifetime) }
-    }
-}
+//   * the five-minute decline — a request nobody answers is declined after five minutes, so a stale one
+//     never pops up much later. ProximityKit does this itself since 0.2.1
+//     (`MeshNetworkManager.admissionRequestLifetime`, 300 s, the owner's number), so the app keeps no
+//     clock of its own; the request simply leaves `pendingAdmissionRequests` and the question with it.
 
 // MARK: - SessionAdmissionRootPrompt
 
@@ -147,7 +105,7 @@ struct SessionAdmissionSheet: View {
 
 // MARK: - SessionAdmissionPromptHost
 
-/// The root's join question and the five-minute decline, hung once on ContentView's root beside
+/// The root's join question, hung once on ContentView's root beside
 /// ``KeepFriendsPromptHost``. It also provides the ``SessionAdmissionHostRegistry`` the three surface
 /// hosts report to.
 struct SessionAdmissionPromptHost: ViewModifier {
@@ -158,7 +116,6 @@ struct SessionAdmissionPromptHost: ViewModifier {
     var launchComplete: Bool
 
     @State private var registry = SessionAdmissionHostRegistry()
-    @State private var expiry = SessionAdmissionExpiry()
     /// The root asked and its sheet is (or is being) presented.
     @State private var asking = false
     @State private var windowAnchor = KeepFriendsWindowAnchor()
@@ -184,10 +141,8 @@ struct SessionAdmissionPromptHost: ViewModifier {
             .environment(registry)
             .background { KeepFriendsWindowReader(anchor: windowAnchor).frame(width: 0, height: 0) }
             .onChange(of: requestKeys, initial: true) { _, keys in
-                expiry.observe(keys, now: Date())
                 if keys.isEmpty { asking = false }
             }
-            .task(id: expiry.nextDeadline) { await declineWhenDue() }
             .task(id: askCheckKey) { await askWhenClear() }
             .sheet(isPresented: Binding(
                 get: { asking && !manager.pendingAdmissionRequests.isEmpty && manager.currentMesh != nil },
@@ -228,23 +183,5 @@ struct SessionAdmissionPromptHost: ViewModifier {
                 return   // what the wait watches changed; a new wait replaced this one (R7)
             }
         }
-    }
-
-    /// Sleeps until the soonest request's deadline, then declines every request past its lifetime.
-    private func declineWhenDue() async {
-        guard let deadline = expiry.nextDeadline else { return }
-        let wait = max(0, deadline.timeIntervalSinceNow)
-        do {
-            try await Task.sleep(for: .seconds(wait))
-        } catch {
-            return   // the queue changed; a new deadline replaced this one (R7)
-        }
-        let expired = Set(expiry.expired(now: Date()))
-        let stale = manager.pendingAdmissionRequests.filter { expired.contains($0.requesterSigningPublicKey) }
-        // R2: bounded by the queue.
-        for request in stale {
-            manager.declineAdmission(request)
-        }
-        FernletAuditLog.log("mesh.admission.expired", context: ["count": String(stale.count)])
     }
 }

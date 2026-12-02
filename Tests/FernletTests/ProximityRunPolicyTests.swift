@@ -752,6 +752,27 @@ struct ProximityRunPolicyFunnelTests {
         #expect(store.nearbySearchGaveUp && after.discovery == .stop, "the drop is recorded and the verdict agrees")
     }
 
+    /// ProximityKit 0.2.1: the give-up is the package's own answer (`sessionSearchGaveUp`), raised by door
+    /// 3 and lowered only by the next search. The funnel records it, and Look again answers it: the
+    /// package's flag, still up until the new search starts, does not raise the page's fact again.
+    @Test func thePackagesGiveUpIsRecordedAndLookAgainAnswersIt() {
+        let store = makeStore("run-policy-package-gave-up")
+        let manager = store.meshNetworkManager
+        defer { if manager.isSearching { manager.stopJoin() } }
+        store.selectedTab = .social
+        _ = store.applyProximityRunPolicy(
+            scenePhase: .active, protectedDataAvailable: true, duressSessionActive: false, now: Self.epoch
+        )
+        #expect(manager.isSearching && !manager.sessionSearchGaveUp, "precondition: a fresh Friends visit searches")
+        manager.endSessionAfterDiscoveryTimeout()
+        #expect(manager.sessionSearchGaveUp && !manager.isSearching, "the package's door 3 gave up")
+        let after = store.reapplyProximityRunPolicy(now: Self.epoch)
+        #expect(store.nearbySearchGaveUp && after.discovery == .stop, "the funnel records the package's answer")
+        store.lookForNearbyFriendsAgain()
+        #expect(!store.nearbySearchGaveUp && manager.isSearching, "Look again searches again")
+        #expect(!manager.sessionSearchGaveUp, "and the new search lowers the package's flag")
+    }
+
     /// The manager holds exactly the gate the policy decided, on every edge, and the verdict is kept.
     @Test func theFunnelWritesTheGateItDecided() {
         let store = makeStore("run-policy-funnel")

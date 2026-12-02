@@ -553,8 +553,12 @@ import ProximityKit
                 "the resume seam is spoken by the seams once")
         #expect(Self.homes(of: ".holdCommittedLinks(", in: sources) == [seams],
                 "P8 item 3's hold is spoken by the seams once — and by no continuation coordinator")
-        #expect(Self.homes(of: ".leaveSession()", in: sources) == [seams],
-                "the silent teardown is spoken by the seams once — user endings go through `leaveSessionAfterNotifyingPeers()`")
+        #expect(Self.homes(of: ".leaveSession()", in: sources).sorted() == ["FernletStore+HangoutBlock.swift", seams],
+                """
+                the silent teardown is spoken by the seams once, and by `MeshNetworkManager.leaveHangout()` once for \
+                a session a record already ended (ProximityKit 0.2.1's `endedSessionState`) — every other user \
+                ending goes through `leaveSessionAfterNotifyingPeers()`
+                """)
         #expect(Self.homes(of: ".endSessionAfterDiscoveryTimeout(", in: sources) == [seams],
                 "door 3's tab half fires from the seams' timeout once")
         let listenerVerbs = ["presenceManager.start(", "presenceManager.stop(",

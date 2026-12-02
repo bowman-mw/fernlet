@@ -129,7 +129,11 @@ unless `ProximityPairSession.setNameDisclosure(toEveryone:friendTags:)` says so 
 `resolveFriendName`; the mesh dial proof runs before the hello (`MeshNetworkManager.dialProofPeerKeyAgreementKeys`,
 `IdentityService.meshDialProofKey(with:)`, the namespace's `KeyDerivation.meshDialProofV1`, introduction
 protocol version 2, so 0.1.x and 0.2.0 phones do not meet on the mesh); the mesh `sid` rotates with the posture;
-and the `recipe.quic.*` tokens are `pair.quic.*`. So "that tag" is `0.2.0`.
+and the `recipe.quic.*` tokens are `pair.quic.*`. **2026-12-01:** Fernlet pins `0.2.1` (additive; 0.2.0 and
+0.2.1 phones meet): `MeshNetworkManager.sessionSearchGaveUp` is public, `endedSessionState` says how a session
+ended (`MeshNetworkManager.leaveHangout()` leaves an ended one quietly), join requests expire in the package
+(`admissionRequestLifetime`), and `removeLocally(_:)` plus `barredSigningPublicKeys` drop a blocked member from
+this phone. So "that tag" is `0.2.1`.
 
 > **Dangling reference, do not go looking:** twenty source files and test suites in this subsystem
 > cite `Docs/Proximity-Mesh-Redesign-2026-07-10.md` for the phase numbering ("Phase 2 friend

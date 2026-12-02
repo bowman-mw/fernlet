@@ -176,7 +176,7 @@ enum UITestSupport {
     /// whole app: every framed primitive, no store load. Consumed by `FernletApp`.
     static var worldFoundationGallery: String? { env["FERNLET_UI_TEST_WORLD_GALLERY"] }
 
-    /// `FERNLET_UI_TEST_FOOD_SCREEN=meal|macros|review|adjust|serving|recent|targets|chooser|veil|camera|cameraOff|remember|remembered|labelScan|productReview|mealPhoto`
+    /// `FERNLET_UI_TEST_FOOD_SCREEN=meal|macros|review|adjust|serving|recent|targets|chooser|veil|camera|cameraOff|remember|remembered|labelScan|productReview|mealPhoto|rememberDrink|productReviewDrink|recipeLabelScan`
     /// — open that Food screen over the Food panel with fixtures (`FoodLaneScreen`): the World build's
     /// screenshots of sheets a simulator cannot reach by tapping. Consumed by `FoodView`.
     static var foodLaneScreen: String? { env["FERNLET_UI_TEST_FOOD_SCREEN"] }

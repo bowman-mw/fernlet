@@ -337,9 +337,10 @@ extension FernletStore {
     /// arms the same interval itself at the slot-loss doors; this arm exists because a search that
     /// never had a peer never loses one, so the manager's edge never fires for it.
     ///
-    /// A search it ends is recorded as given up (``FernletStore/nearbySearchGaveUp``) and the policy
-    /// re-run, so Friends nearby says "Stopped looking" rather than "Looking…" over dark radios and
-    /// its "Look again" has an edge to start from (state map `discovery-radio#0`).
+    /// A search it ends raises ProximityKit's `sessionSearchGaveUp` (public since 0.2.1), and the policy
+    /// is re-run so the funnel records it (``FernletStore/nearbySearchGaveUp``): Friends nearby says
+    /// "Stopped looking" rather than "Looking…" over dark radios and its "Look again" has an edge to
+    /// start from (state map `discovery-radio#0`).
     private func armDiscoveryTimeout() {
         discoveryTimeoutTask?.cancel()
         discoveryTimeoutTask = Task { @MainActor [weak self] in
@@ -353,12 +354,11 @@ extension FernletStore {
         }
     }
 
-    /// The five minutes ran out: end the search (refused while a peer is committed), and if it did
-    /// go down, say so and let the policy record it.
+    /// The five minutes ran out: end the search (ProximityKit refuses while a peer is committed, and
+    /// says whether it gave up through `sessionSearchGaveUp`), then let the policy record it.
     private func discoveryTimeoutDidFire() {
         meshNetworkManager.endSessionAfterDiscoveryTimeout()
-        guard !meshNetworkManager.isSearching else { return }
-        nearbySearchGaveUp = true
+        guard meshNetworkManager.sessionSearchGaveUp else { return }
         reapplyProximityRunPolicy()
     }
 
