@@ -1043,7 +1043,7 @@ struct UXScreenProbe {
     /// failed the way the grep-wall's allowlist fails one, and an entry whose control is deleted
     /// stays here silently. Re-measure the list whenever a gallery screen changes its accents.
     static let auditExemptions: [AuditExemption] = mossTextExemptions + approvedTypeCapExemptions
-        + drawnWholeClipExemptions + [
+        + drawnWholeClipExemptions + privateBookMonthExemptions + [
         AuditExemption(
             auditType: .contrast, descriptionContains: "Contrast", elementLabel: "Home",
             reason: """
@@ -1208,6 +1208,25 @@ struct UXScreenProbe {
                            """),
     ]
 
+    /// The month at the right of a Private book's header, on the four probes that show one. Owner's call
+    /// 2026-12-02: exempt it on each screen, for the clip check alone.
+    static let privateBookMonthExemptions: [AuditExemption] = [
+        "Private · Journal", "Private · Cycle (both halves)", "Private · Cycle (period only)",
+        "Private · Cycle (intimacy only)",
+    ].map { screen in
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "<date-word> #", screen: screen,
+                       reason: """
+                           THE BOOK HEADER'S MONTH, DRAWN WHOLE AT EVERY TEXT SIZE. Measured 2026-12-02 on iPhone 17 \
+                           (light) from the run's own recording of the audit's text-size pass: macOS Vision OCR reads \
+                           "DECEMBER 2026" whole at each size it stepped through, smallest to largest (the cap height \
+                           grows from 7 pt to 32 pt), beside the page's name while both fit and under it when they \
+                           do not. The text has no line limit and a vertical `fixedSize`, and the header lays it out \
+                           with `SpreadOrStackLayout`, which keeps its identity; neither moved the finding. Delete \
+                           the entry if a screenshot ever shows the month cut, or if the finding stops reporting.
+                           """)
+    }
+
     /// The shared reason for every ``mossTextExemptions`` entry.
     static let mossIncreaseContrastRoute = """
         MOSS-FAMILY TEXT, PASSING ON THE INCREASE CONTRAST ROUTE. Plain `moss` text measures 3.74:1 \
@@ -1241,6 +1260,7 @@ struct UXScreenProbe {
         ("world.status.todayTab", "THE TODAY TAB UNDER THE STATUS PLATE. 13.5 pt, then 17 pt at accessibility sizes, as the approved plate draws it (`WorldTodayTab`); hidden from VoiceOver, since the plate says \"Opens Today\"."),
         ("world.notice.line", "A MAP NOTICE'S LINES. They grow to AX2 and stop (`WorldMapNotice`), so at the largest sizes a notice still leaves the map visible; VoiceOver reads them in full."),
         ("privateDateTime.words", "LOG INTIMACY'S DATE AND TIME BUTTON. Its words grow to about 19 pt (xxLarge) and stop, as approved (`ref-int-date`, `PrivateDateTimeButton`); the pickers it opens are iOS's own, at iOS's size, and VoiceOver reads each half's name and value."),
+        ("privateBook.bar.words", "THE WORDS IN A PRIVATE BOOK'S BAR (owner 2026-12-02). They grow to AX2 and stop where the passport's page bar does (`PrivateBookBar`), on one line between the two arrows; text recognition reads them whole at every size, and VoiceOver reads the bar's own label and value."),
         ("world.speech", "SPROUT'S SPEECH BUBBLE ON THE MAP. It grows to AX1 and stops (`WorldSpeechBubble.typeCap`), so the bubble never covers the map at the largest sizes; VoiceOver reads it in full."),
     ].map { identifier, reason in
         AuditExemption(auditType: .dynamicType, descriptionContains: "Dynamic Type font sizes are partially unsupported",
