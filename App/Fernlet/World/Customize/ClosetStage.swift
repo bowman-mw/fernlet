@@ -26,7 +26,7 @@ struct ClosetStage: View {
         .padding(10)
         .background(WorldPalette.paper, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WorldPalette.ink, lineWidth: 2))
-        .background(WorldPalette.ink.offset(y: 3), in: RoundedRectangle(cornerRadius: 10))
+        .background { RoundedRectangle(cornerRadius: 10).fill(WorldPalette.ink).offset(y: 3) }
     }
 
     private var center: some View {
