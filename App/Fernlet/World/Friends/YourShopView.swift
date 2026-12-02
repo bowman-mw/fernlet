@@ -74,7 +74,7 @@ struct YourShopView: View {
         .fernletPageBackground()
         .alert(item: $shopAlert) { $0.alert(in: .wardrobe) }
         .navigationDestination(isPresented: $isDesigningNewItem) {
-            CreationStudioView(store: store, onExit: { isDesigningNewItem = false })
+            CreationStudioView(store: store, onExit: { isDesigningNewItem = false }, backTitle: "Your shop")
         }
     }
 

@@ -268,7 +268,7 @@ struct CustomizeSlotItems: View {
                 }
             }
             NavigationLink {
-                WardrobeView(store: store, studioDraftIsDirty: $isStudioDraftDirty)
+                WardrobeView(store: store, studioDraftIsDirty: $isStudioDraftDirty, backTitle: ClosetCopy.back)
             } label: {
                 CustomizeLinkCard(sprite: WorldSprites.face, title: Text("Design & recolor in Wardrobe"),
                                   detail: Text("Open the closet"))

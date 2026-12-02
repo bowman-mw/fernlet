@@ -193,7 +193,8 @@ struct PassportSproutPage: View {
         case .wardrobe:
             WardrobeView(store: store, studioDraftIsDirty: $isStudioDraftDirty, showsWearing: true)
         case .creationStudio:
-            CreationStudioView(store: store, draftIsDirty: $isStudioDraftDirty, onExit: { self.route = nil })
+            CreationStudioView(store: store, draftIsDirty: $isStudioDraftDirty, onExit: { self.route = nil },
+                               backTitle: PassportBookCopy.passport)
         case .yourShop:
             YourShopView(store: store)
                 .fernletPushedPage("Your shop")
