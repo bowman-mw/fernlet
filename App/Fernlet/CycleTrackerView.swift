@@ -185,13 +185,19 @@ extension CycleDayEntry {
     }
 }
 
-/// The Private hub's merged Cycle page: ONE layered month calendar carrying both period flow
-/// tints and a distinct intimacy marker, with the period predictions/trends cards below and a
-/// single plus-menu that can log either kind of event.
+/// The Private hub's Cycle book (owner, 2026-12-02): ONE page per month, each a layered month
+/// calendar carrying both period flow tints and a distinct intimacy marker, with the forecast above
+/// it and the trends, recent events and averages below on this month's page, and a single Log
+/// control pinned at the page's foot that can log either kind of event.
 ///
-/// Replaces the separate Period and Intimacy pages. Each half renders only when its own derived
-/// gate allows (`isPeriodTrackingVisible` / `isIntimacyTrackingVisible`), the page itself exists
-/// only while at least one is visible (``PrivateHubView`` owns that), and the hidden half gets NO
+/// The book is ``PrivateBook`` in the Cycle cover. Its page number is the month's offset from this
+/// month (``CycleBookMonth``): the bar under it and a sideways swipe turn a month, forward stops at
+/// this month, and the bar's middle comes back to it. A page is drawn by ``CycleBookPage`` from a
+/// value worked out for its own month (``CycleBookPageContent``), because the book asks for two
+/// months during a turn. Private locking returns the book to this month.
+///
+/// Each half renders only when its own derived gate allows (`isPeriodTrackingVisible` /
+/// `isIntimacyTrackingVisible`), the book itself exists only while at least one is visible (``PrivateHubView`` owns that), and the hidden half gets NO
 /// on-page mention — Settings' AgeGateNotice owns the true reason.
 ///
 /// Data rules:
@@ -203,15 +209,15 @@ extension CycleDayEntry {
 ///   2026-09-30, §9.1): drain the held entries, run the legacy import, then load. There is no
 ///   Apple Health prompt here (owner question Q4): cycle sharing is turned on in Settings › Health.
 /// - Intimacy presence max-merges the sealed `IntimacyLogStore` funnel with HealthKit per-day
-///   counts, and the view-level guard in `loadIntimacyCalendar` both SKIPS the HealthKit read
-///   while hidden (the sealed seam never covered that read) and scrubs the decrypted @State the
-///   moment the derived gate flips off.
-/// Day taps push ``CycleDayDetailView`` with both halves, each gated the same way; the header
-/// plus-menu routes through ``FernletSheet`` `.logPeriod` / `.logIntimacy` so the sheets own the
+///   counts (read a month at a time, as each month is turned to), and the view-level guard in
+///   `loadIntimacyCalendar` both SKIPS the HealthKit read while hidden (the sealed seam never
+///   covered that read) and scrubs the decrypted @State the moment the derived gate flips off.
+/// Day taps push ``CycleDayDetailView`` with both halves, each gated the same way; the Log
+/// control routes through ``FernletSheet`` `.logPeriod` / `.logIntimacy` so the sheets own the
 /// logging writes, while the day's Delete and its two Apple Health actions run here. Earlier cycle
-/// notes the legacy import could not open are named on a card (§8.2) and removed only on its
-/// Remove tap. The optional `PeriodContextBridge` is refreshed after loads and deletes so cached
-/// phase trends never outlive the entries they were computed from.
+/// notes the legacy import could not open are named on a note of this month's page (§8.2) and
+/// removed only on its Remove tap. The optional `PeriodContextBridge` is refreshed after loads and
+/// deletes so cached phase trends never outlive the entries they were computed from.
 struct CycleTrackerView: View {
     var store: FernletStore
     var periodStore: PeriodTrackerStore
@@ -223,17 +229,28 @@ struct CycleTrackerView: View {
     var periodContext: PeriodContextBridge? = nil
     @Binding var activeSheet: FernletSheet?
     var isInHub: Bool = false
+    /// The floating tab bar's compaction. The book is a fixed page with no root scroll view to drive
+    /// it, so this is no longer written here; the hub still hands it to every section.
     @Binding var isTabBarCompact: Bool
     @Binding var tabResetToken: Int
     @Environment(FernletLockService.self) private var lockService
     @State private var selectedDay: SelectedCycleDay?
-    /// The root page's own scroll-to-top token; `tabReselect` bumps it only when no day is pushed.
+    /// `tabReselect`'s scroll-to-top token, bumped only when no day is pushed. The book's page scrolls
+    /// inside the book and starts at its top on every turn, so nothing reads it.
     @State private var scrollToTopToken = 0
-    @State private var displayedMonth: Date = .now
-    /// Merged per-day intimacy event counts (sealed logs max-merged with HealthKit). Plaintext-
-    /// adjacent view state: scrubbed the moment the derived intimacy gate flips off.
-    @State private var intimacyEventsByDay: [String: Int] = [:]
-    /// Decrypted intimacy logs resident for the day detail. Scrubbed with `intimacyEventsByDay`.
+    /// Where the hub remembers this book open while Private is open (``PrivateBookMemory``); nil outside
+    /// the hub (the unit tests that build this view directly).
+    @Environment(PrivateBookMemory.self) private var bookMemory: PrivateBookMemory?
+    /// The month turned to since this view appeared: months from this month (0, or negative for an earlier
+    /// month). Kept here, above the book, so it survives a turn. Nil until the first turn; read and written
+    /// through ``monthOffset``.
+    @State private var turnedMonth: Int?
+    /// Apple Health's per-day intimacy counts for each month turned to in this visit, by month
+    /// offset. Kept per month because the book draws two months during a turn. Plaintext-adjacent
+    /// view state: scrubbed with `intimacyLogs`, and dropped when Private locks.
+    @State private var healthIntimacyByMonth: [Int: [String: Int]] = [:]
+    /// Decrypted intimacy logs resident for the calendar and the day detail (every month's; the sealed
+    /// store has no month read). Scrubbed the moment the derived intimacy gate flips off.
     @State private var intimacyLogs: [IntimacyLog] = []
     /// Set when a day delete failed, so the detail stays open with an honest message instead of
     /// popping as though the entry were gone.
@@ -241,9 +258,9 @@ struct CycleTrackerView: View {
     /// Set when a day action landed with something to say (Fernlet's copy is gone but Apple Health's
     /// is not), or one of the Apple Health actions failed.
     @State private var dayNoticeMessage: String?
-    /// "Not now" on the earlier-notes card hides it for this visit; nothing is removed.
+    /// "Not now" on the earlier-notes note hides it for this visit; nothing is removed.
     @State private var earlierNotesCardDismissed = false
-    /// Single-flight for the card's Remove.
+    /// Single-flight for the note's Remove.
     @State private var isRemovingEarlierNotes = false
 
     /// Identity for the page's load task: any change restarts it. Folds the DERIVED
@@ -281,110 +298,92 @@ struct CycleTrackerView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                pageContent
-                    .fernletTabBarBottomClearance()
-            }
-            .fernletTabBarCompaction($isTabBarCompact, resetToken: $scrollToTopToken)
-            .fernletPageBackground()
-            .toolbar(isInHub ? .hidden : .visible, for: .navigationBar)
-            .navigationDestination(item: $selectedDay) { day in
-                dayDetail(for: day)
-            }
-            // Keyed on the DERIVED visibility gates alongside the lock state so un-hiding a half
-            // while the page stays mounted (it survives via the other half) restarts the load —
-            // every writer of the derived value (Settings toggle, profile edit, a multi-device
-            // settings sync) is covered by construction, never just the setter. Without this the
-            // just-un-hidden period half would render affirmatively wrong empty states over
-            // existing data until a re-appearance or lock cycle happened to restart the task.
-            .task(id: LoadTrigger(
-                lockState: lockService.state,
-                visibility: store.sensitiveSurfaceVisibility
-            )) {
-                await loadPeriodIfUnlocked()
-                await loadIntimacyCalendar()
-            }
-            // Month navigation changes only the month-scoped intimacy merge. Reloading the full
-            // 240-day period feed here caused five new HealthKit queries per calendar swipe.
-            .onChange(of: displayedMonth) {
-                Task { await loadIntimacyCalendar() }
-            }
-            // Period entries reload on `.logPeriod` dismiss globally in ContentView (the sheet can
-            // also be opened from Home); the month-scoped intimacy merge is this view's own.
-            .onChange(of: activeSheet?.id) { oldValue, newValue in
-                guard newValue == nil else { return }
-                if oldValue == "logPeriod" { Task { await loadPeriodIfUnlocked() } }
-                if oldValue == "logIntimacy" { Task { await loadIntimacyCalendar() } }
-            }
-            // Hiding must drop plaintext already on screen, not just refuse the next load — this
-            // view holds decrypted logs in @State for as long as it stays in the hierarchy. Keyed
-            // on the DERIVED value so every writer (Settings toggle, profile edit, age change,
-            // HealthKit import) is covered by construction.
-            .onChange(of: store.isIntimacyTrackingVisible) { _, visible in
-                if !visible { scrubIntimacyState() }
-            }
-            .alert("Couldn't delete this day",
-                   isPresented: Binding(get: { deleteErrorMessage != nil },
-                                        set: { if !$0 { deleteErrorMessage = nil } })) {
-                Button("OK", role: .cancel) { deleteErrorMessage = nil }
-            } message: {
-                Text(deleteErrorMessage ?? "")
-            }
-            .alert("About this day",
-                   isPresented: Binding(get: { dayNoticeMessage != nil },
-                                        set: { if !$0 { dayNoticeMessage = nil } })) {
-                Button("OK", role: .cancel) { dayNoticeMessage = nil }
-            } message: {
-                Text(dayNoticeMessage ?? "")
-            }
+            book
+                .fernletPageBackground()
+                .toolbar(isInHub ? .hidden : .visible, for: .navigationBar)
+                .navigationDestination(item: $selectedDay) { day in
+                    dayDetail(for: day)
+                }
+                // Keyed on the DERIVED visibility gates alongside the lock state so un-hiding a half
+                // while the page stays mounted (it survives via the other half) restarts the load —
+                // every writer of the derived value (Settings toggle, profile edit, a multi-device
+                // settings sync) is covered by construction, never just the setter. Without this the
+                // just-un-hidden period half would render affirmatively wrong empty states over
+                // existing data until a re-appearance or lock cycle happened to restart the task.
+                .task(id: LoadTrigger(
+                    lockState: lockService.state,
+                    visibility: store.sensitiveSurfaceVisibility
+                )) {
+                    await loadPeriodIfUnlocked()
+                    await loadIntimacyCalendar()
+                }
+                // A page turn reads only the month-scoped Apple Health half of the intimacy merge.
+                // Reloading the full 240-day period feed here caused five new HealthKit queries per
+                // month, and the sealed logs already cover every month.
+                .onChange(of: monthOffset) { _, offset in
+                    Task { await loadHealthIntimacy(for: CycleBookMonth(offset: offset)) }
+                }
+                // Period entries reload on `.logPeriod` dismiss globally in ContentView (the sheet can
+                // also be opened from Home); the intimacy merge is this view's own.
+                .onChange(of: activeSheet?.id) { oldValue, newValue in
+                    guard newValue == nil else { return }
+                    if oldValue == "logPeriod" { Task { await loadPeriodIfUnlocked() } }
+                    if oldValue == "logIntimacy" { Task { await loadIntimacyCalendar() } }
+                }
+                // Hiding must drop plaintext already on screen, not just refuse the next load — this
+                // view holds decrypted logs in @State for as long as it stays in the hierarchy. Keyed
+                // on the DERIVED value so every writer (Settings toggle, profile edit, age change,
+                // HealthKit import) is covered by construction.
+                .onChange(of: store.isIntimacyTrackingVisible) { _, visible in
+                    if !visible { scrubIntimacyState() }
+                }
+                .onChange(of: lockService.state) { _, state in
+                    if !state.isUnlocked(for: .privateHub) { returnToThisMonthForLock() }
+                }
+                .alert("Couldn't delete this day",
+                       isPresented: Binding(get: { deleteErrorMessage != nil },
+                                            set: { if !$0 { deleteErrorMessage = nil } })) {
+                    Button("OK", role: .cancel) { deleteErrorMessage = nil }
+                } message: {
+                    Text(deleteErrorMessage ?? "")
+                }
+                .alert("About this day",
+                       isPresented: Binding(get: { dayNoticeMessage != nil },
+                                            set: { if !$0 { dayNoticeMessage = nil } })) {
+                    Button("OK", role: .cancel) { dayNoticeMessage = nil }
+                } message: {
+                    Text(dayNoticeMessage ?? "")
+                }
         }
-        // Re-tapping Private pops the day detail back to the Cycle page; at the page it scrolls up.
+        // Re-tapping Private pops the day detail back to the Cycle book.
         .tabReselect(token: $tabResetToken, scrollToTopToken: $scrollToTopToken, isAtRoot: { selectedDay == nil }) {
             selectedDay = nil
         }
     }
 
-    /// The scrolling page: header, the period-only cards, the calendar, and the privacy banner
-    /// (R4: `body` keeps only the NavigationStack and its modifiers).
-    private var pageContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            header
-            // The calendar is what a daily user comes for, so nothing optional sits above it: the
-            // one-time primer moved below, and an empty predictions card (a whole FernletCard
-            // holding one "log 3 cycles" line) is now a single slate line under the grid.
-            if store.isPeriodTrackingVisible {
-                if showsPrediction, let prediction = periodStore.prediction {
-                    PredictionsCard(prediction: prediction)
-                }
-                phaseTrendsCard
-            }
-            if store.isPeriodTrackingVisible {
-                earlierNotesCard
-            }
-            CycleCalendarCard(
-                displayedMonth: $displayedMonth,
-                entriesByKey: entriesByKey,
-                intimacyDayKeys: intimacyDayKeys,
-                todayKey: FernletDate.dayKey(for: Date()),
-                prediction: store.isPeriodTrackingVisible && showsPrediction ? periodStore.prediction : nil,
-                showsFlowLegend: store.isPeriodTrackingVisible,
-                showsIntimacyLegend: store.isIntimacyTrackingVisible,
-                onDayTapped: { date in selectedDay = SelectedCycleDay(date: date) }
-            )
-            if store.isPeriodTrackingVisible {
-                predictionHint
-                periodAwarePrimer
-            }
-            privacyBanner
-            if store.isPeriodTrackingVisible {
-                recentEvents
-                if showsPrediction, let prediction = periodStore.prediction {
-                    TrendsCard(prediction: prediction)
-                }
-            }
+    // MARK: - The book
+
+    /// The book's page: months from this month (0, or negative for an earlier month); each page is drawn
+    /// from its own offset. Until a month is turned to here it is the month the hub remembers, so a tab
+    /// change comes back to the month left. Every write is noted in the hub's memory.
+    private var monthOffset: Int {
+        get { turnedMonth ?? CycleBookMonth.bounded(bookMemory?.cycleMonthOffset ?? 0) }
+        nonmutating set {
+            turnedMonth = newValue
+            bookMemory?.cycleMonthOffset = newValue
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+    }
+
+    /// The book under the hub's tabs: the page of the month turned to, and the bar that turns the
+    /// month (R4: `body` keeps only the NavigationStack and its modifiers). A swipe turns a month too.
+    private var book: some View {
+        PrivateBook(cover: .cycle, page: monthOffset, onSwipe: { swipe in
+            turnMonth(by: swipe == .next ? 1 : -1)
+        }) {
+            monthBar
+        } content: { offset in
+            page(at: offset)
+        }
         #if DEBUG
         // World screenshots of `b2-cycle-day` (FERNLET_UI_TEST_PRIVATE_DAY): push today's day once.
         .task {
@@ -393,16 +392,104 @@ struct CycleTrackerView: View {
         #endif
     }
 
-    /// The "not enough cycles yet" line, under the calendar. A card's worth of chrome for one
-    /// sentence used to push the grid — and today's cell — off the bottom of the screen.
-    @ViewBuilder
-    private var predictionHint: some View {
-        if showsPrediction, periodStore.prediction == nil {
-            Text("Log at least 3 cycles to see predictions.")
-                .font(FernletFramedFont.body)
-                .foregroundStyle(WorldPalette.dim)
-                .fernletWrappingText()
+    /// The bar under the book: ‹, the month and year, ›. On this month the middle is plain words and
+    /// › is off. On a past month the middle is a button back to this month, with a quiet "· Today"
+    /// after the month and the calendar title's own spoken names ("November 2026. Back to this
+    /// month"; "Today", "This month").
+    private var monthBar: PrivateBookBar {
+        let month = CycleBookMonth(offset: monthOffset)
+        let isPast = !month.isThisMonth
+        // No ▾: the middle opens nothing, it comes back to this month.
+        let back = PrivateBookBarMenu(
+            label: Text(CycleBookCopy.backToThisMonth(month.title)),
+            inputLabels: [CycleBookCopy.today, CycleBookCopy.thisMonth],
+            showsChevron: false,
+            action: { showMonth(0) }
+        )
+        return PrivateBookBar(
+            title: Text(verbatim: month.title),
+            detail: isPast ? Text(verbatim: "· \(String(localized: CycleBookCopy.today))") : nil,
+            previousLabel: CycleBookCopy.previousMonth,
+            onPrevious: monthOffset > CycleBookMonth.earliestOffset ? { turnMonth(by: -1) } : nil,
+            nextLabel: CycleBookCopy.nextMonth,
+            onNext: isPast ? { turnMonth(by: 1) } : nil,
+            menu: isPast ? back : nil
+        )
+    }
+
+    /// Turns the book `step` months (-1 back, 1 forward). Forward stops at this month.
+    private func turnMonth(by step: Int) {
+        showMonth(CycleBookMonth.offset(monthOffset, turnedBy: step))
+    }
+
+    /// Turns the book to the month at `offset` and says its name: the book reports a swipe (and
+    /// VoiceOver's three-finger scroll) but leaves the saying to its page.
+    private func showMonth(_ offset: Int) {
+        let next = CycleBookMonth.bounded(offset)
+        guard next != monthOffset else { return }
+        monthOffset = next
+        FernletAnnouncer.system.announce(.status, resolved: CycleBookMonth(offset: next).title)
+    }
+
+    /// Private locked: the book goes back to this month's page, and the other months' Apple Health
+    /// counts are dropped. The load task, keyed on the lock state, re-reads this month as it always has.
+    private func returnToThisMonthForLock() {
+        monthOffset = 0
+        healthIntimacyByMonth.removeAll(keepingCapacity: false)
+    }
+
+    /// One month's page. The book asks for the page left and the page reached during a turn, so
+    /// everything on it comes from `offset`, never from the month on screen.
+    private func page(at offset: Int) -> some View {
+        CycleBookPage(content: pageContent(for: CycleBookMonth(offset: offset)), actions: pageActions) {
+            logButton
         }
+    }
+
+    /// What `month`'s page draws. Every condition that showed or hid a piece before the book still
+    /// decides it (``CycleBookConditions``); each list is empty while its half is hidden, the same
+    /// view-seam back-stop as ``entriesByKey``.
+    private func pageContent(for month: CycleBookMonth) -> CycleBookPageContent {
+        let showsPeriod = store.isPeriodTrackingVisible
+        let prediction = showsPeriod && showsPrediction ? periodStore.prediction : nil
+        let trends = month.isThisMonth ? reportableTrends : []
+        let unopenableNotes = periodStore.unopenableLegacyNarrativeIDs.count
+        let monthEvents = showsPeriod && !month.isThisMonth
+            ? CycleBookEvents.logged(in: month.date, entries: periodStore.entries) : []
+        let conditions = CycleBookConditions(
+            isThisMonth: month.isThisMonth, showsPeriod: showsPeriod,
+            showsIntimacy: store.isIntimacyTrackingVisible, hidesPredictions: !showsPrediction,
+            hasPrediction: prediction != nil, periodAwareScoring: store.settings.periodAwareScoringEnabled,
+            primerSeen: store.settings.periodContextPrimerSeen, trendCount: trends.count,
+            unopenableNotes: unopenableNotes, notesDismissed: earlierNotesCardDismissed,
+            monthEventCount: monthEvents.count
+        )
+        return CycleBookPageContent(
+            month: month, headline: headline(for: month), parts: conditions.parts,
+            grid: CycleMonthModel(
+                date: month.date, entriesByKey: entriesByKey, intimacyDayKeys: intimacyDayKeys,
+                todayKey: FernletDate.dayKey(for: Date()), prediction: prediction
+            ),
+            prediction: prediction, unopenableNotes: unopenableNotes, isRemovingNotes: isRemovingEarlierNotes,
+            trendLines: trends.map(phaseTrendSentence),
+            recentEvents: showsPeriod && month.isThisMonth ? CycleBookEvents.recent(periodStore.entries) : [],
+            monthEvents: monthEvents, privacy: privacySentence
+        )
+    }
+
+    /// What the page's controls do: every tap comes back here, where the stores and the pushed day
+    /// page live.
+    private var pageActions: CycleBookActions {
+        CycleBookActions(
+            openDay: { date in selectedDay = SelectedCycleDay(date: date) },
+            removeNotes: removeEarlierNotes,
+            hideNotes: { earlierNotesCardDismissed = true },
+            turnOnPeriodAwareCare: {
+                store.setPeriodAwareScoringEnabled(true)
+                store.markPeriodContextPrimerSeen()
+            },
+            dismissPrimer: { store.markPeriodContextPrimerSeen() }
+        )
     }
 
     /// The pushed day detail for a tapped calendar day, with both halves gated the same way the
@@ -486,23 +573,9 @@ struct CycleTrackerView: View {
         }
     }
 
-    /// Earlier cycle notes the legacy import could not open on this iPhone (§8.2): named by count,
-    /// removed only on "Remove them"; "Not now" hides the card for this visit and removes nothing.
-    @ViewBuilder
-    private var earlierNotesCard: some View {
-        let count = periodStore.unopenableLegacyNarrativeIDs.count
-        if count > 0, !earlierNotesCardDismissed {
-            FernletUnopenableEntriesCard(
-                counts: FernletUnopenableEntryCounts(cycleEntries: count),
-                isWorking: isRemovingEarlierNotes,
-                wording: .earlierCycleNotes,
-                onRemove: removeEarlierNotes,
-                onNotNow: { earlierNotesCardDismissed = true }
-            )
-        }
-    }
-
-    /// The card's Remove: deletes exactly the notes it named (keyless), single-flight.
+    /// "Remove them" on the earlier-notes note (§8.2: earlier cycle notes the legacy import could not
+    /// open on this iPhone, named by count; "Not now" hides the note for this visit and removes
+    /// nothing): deletes exactly the notes it named (keyless), single-flight.
     private func removeEarlierNotes() {
         guard !isRemovingEarlierNotes else { return }
         isRemovingEarlierNotes = true
@@ -521,29 +594,26 @@ struct CycleTrackerView: View {
         !store.settings.hidePredictions
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            ScreenHeader(title: Text("Cycle"), subtitle: headerSubtitle, identifier: "screen.cycle")
-            Spacer(minLength: 0)
-            logButton
-        }
-    }
-
-    /// Phase-aware while period is visible; a neutral line otherwise (never mentions the hidden half).
+    /// A page's title. On this month it is the line the old header carried under "Cycle":
+    /// phase-aware while period is visible, a neutral line otherwise (never mentions the hidden half).
+    /// On a past month it is that month's name.
     ///
-    /// Typed `Text` rather than `String` because the three branches are not the same kind of
-    /// string: two are authored copy that should translate, while the phase name is the app-target
-    /// ``CyclePhase/displayName`` fork, already resolved. Only `Text` can carry both without
-    /// feeding a runtime value into a catalog lookup that could never match it.
-    private var headerSubtitle: Text {
+    /// Typed `Text` rather than `String` because the branches are not the same kind of string: two
+    /// are authored copy that should translate, while the phase name is the app-target
+    /// ``CyclePhase/displayName`` fork and the month's name comes from the date formatter, both
+    /// already resolved. Only `Text` can carry both without feeding a runtime value into a catalog
+    /// lookup that could never match it.
+    private func headline(for month: CycleBookMonth) -> Text {
+        guard month.isThisMonth else { return Text(verbatim: month.name) }
         guard store.isPeriodTrackingVisible else { return Text("Your private calendar.") }
         return periodStore.currentPhase == .unknown
             ? Text("Your cycle, at a glance.")
             : Text(verbatim: periodStore.currentPhase.displayName)
     }
 
-    /// ONE plus button for the whole page: a menu when both halves can log, a direct button when
-    /// only one is visible. The hidden half's option simply doesn't exist — no explanation.
+    /// ONE Log control for the whole book, pinned at each page's foot: a menu when both halves can
+    /// log, a direct button when only one is visible. The hidden half's option simply doesn't exist
+    /// — no explanation.
     @ViewBuilder
     private var logButton: some View {
         if store.isPeriodTrackingVisible && store.isIntimacyTrackingVisible {
@@ -559,80 +629,34 @@ struct CycleTrackerView: View {
                     Label("Log intimacy", systemImage: "heart.fill")
                 }
             } label: {
-                // World (b2-cycle): "+ Log" as the framed moss primary, as Journal's "+ Write".
-                PrivateActionLabel(title: "Log")
+                // "+ Log" as the books' small moss pill, as Journal's "+ Write" (``PrivateBookPillLabel``).
+                PrivateBookPillLabel(sprite: WorldSprites.plus, onAccent: true, title: Text("Log"))
             }
             .menuStyle(.button)
-            .buttonStyle(ActionPillButtonStyle(.primary))
-            .frame(maxWidth: 200)
+            .buttonStyle(ActionPillButtonStyle(.primary, size: .small))
             .accessibilityLabel("Log")
         } else if store.isPeriodTrackingVisible {
-            PrivatePageActionButton(title: "Log", accessibilityLabel: "Log period") {
-                activeSheet = .logPeriod(targetDate: nil, editingRecord: nil)
-            }
+            logPill(spoken: "Log period") { activeSheet = .logPeriod(targetDate: nil, editingRecord: nil) }
         } else if store.isIntimacyTrackingVisible {
-            PrivatePageActionButton(title: "Log", accessibilityLabel: "Log intimacy") { activeSheet = .logIntimacy }
+            logPill(spoken: "Log intimacy") { activeSheet = .logIntimacy }
         }
     }
 
-    /// One-time first-use primer explaining period-aware care + the opt-in. Dismissal persists via
-    /// `settings.periodContextPrimerSeen`.
-    @ViewBuilder
-    private var periodAwarePrimer: some View {
-        if !store.settings.periodContextPrimerSeen {
-            FernletCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    // World (b2-cycle): the pixel star beside a Fraunces title.
-                    HStack(spacing: 10) {
-                        WorldSpriteView(sprite: WorldSprites.star, scale: 3)
-                            .accessibilityHidden(true)
-                        Text("Period-aware care")
-                            .font(FernletFramedFont.sheetTitle)
-                            .foregroundStyle(WorldPalette.bark)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    Text("Once you've logged a few cycles, Fernlet can gently soften your daily score on the phases that tend to be harder for you, and show a cycle chip and outlook on Home. It's optional, stays on this device, and never leaves the app.")
-                        .font(FernletFramedFont.field)
-                        .foregroundStyle(WorldPalette.dim)
-                        .fernletWrappingText()
-                    HStack(spacing: 10) {
-                        Button("Turn on") {
-                            store.setPeriodAwareScoringEnabled(true)
-                            store.markPeriodContextPrimerSeen()
-                        }
-                        .buttonStyle(ActionPillButtonStyle(.primary, size: .small))
-                        Button("Not now") {
-                            store.markPeriodContextPrimerSeen()
-                        }
-                        .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-                    }
-                }
-            }
+    /// "+ Log" when only one half can log: a direct button. VoiceOver hears the fuller name ("Log period");
+    /// Voice Control answers to the drawn word first.
+    private func logPill(spoken: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            PrivateBookPillLabel(sprite: WorldSprites.plus, onAccent: true, title: Text("Log"))
         }
+        .buttonStyle(ActionPillButtonStyle(.primary, size: .small))
+        .accessibilityLabel(Text(spoken))
+        .accessibilityInputLabels([Text("Log"), Text(spoken)])
     }
 
-    /// Per-phase wellbeing trends from the bridge — shown only when the user opted into period-aware care,
-    /// isn't hiding predictions, and there are medium/high-confidence trends to report. Abstract phrasing
-    /// only (no numbers): "Sleep tends to dip during your luteal phase."
-    @ViewBuilder
-    private var phaseTrendsCard: some View {
-        let trends = reportableTrends
-        if store.settings.periodAwareScoringEnabled, !store.settings.hidePredictions, !trends.isEmpty {
-            FernletCard {
-                VStack(alignment: .leading, spacing: 8) {
-                    SectionLabel("How your phases tend to go")
-                    ForEach(Array(trends.enumerated()), id: \.offset) { index, trend in
-                        Text(phaseTrendSentence(trend))
-                            .font(.fernlet(.body))
-                            .foregroundStyle(Color.bark)
-                            .fernletWrappingText()
-                        if index < trends.count - 1 { FernletRowDivider() }
-                    }
-                }
-            }
-        }
-    }
-
+    /// The per-phase wellbeing trends worth a line under "How your phases tend to go": medium or
+    /// high confidence, at most four, the surest first. The page shows them only when the user opted
+    /// into period-aware care and isn't hiding predictions (``CycleBookConditions``). Abstract
+    /// phrasing only (no numbers): "Sleep tends to dip during your luteal phase."
     private var reportableTrends: [PeriodHealthTrend] {
         (periodContext?.currentTrends ?? [])
             .filter { $0.direction != .neutral && $0.confidence >= .medium && $0.phase != .unknown }
@@ -687,22 +711,17 @@ struct CycleTrackerView: View {
     /// Three whole sentences. It used to interpolate an English subject ("Your period data stays")
     /// into one key, so the catalog held "%@ on this device, behind your app lock." and the subject
     /// could never be translated — nor agree with its verb in another language.
-    private var privacyBanner: some View {
-        let sentence: Text
+    private var privacySentence: Text {
         if store.isPeriodTrackingVisible && store.isIntimacyTrackingVisible {
-            sentence = Text("Your period and intimacy data stay on this device, behind your app lock.")
-        } else if store.isIntimacyTrackingVisible {
-            sentence = Text("Your intimacy data stays on this device, behind your app lock.")
-        } else {
-            sentence = Text("Your period data stays on this device, behind your app lock.")
+            return Text("Your period and intimacy data stay on this device, behind your app lock.")
         }
-        return sentence
-            .font(.fernlet(.bubble))
-            .foregroundStyle(Color.slate)
-            .fernletWrappingText()
+        if store.isIntimacyTrackingVisible {
+            return Text("Your intimacy data stays on this device, behind your app lock.")
+        }
+        return Text("Your period data stays on this device, behind your app lock.")
     }
 
-    /// Flow-tint inputs for the calendar card, keyed by day key. Empty while the period half is
+    /// Flow-tint inputs for the month grid, keyed by day key. Empty while the period half is
     /// hidden — a view-seam BACK-STOP mirroring the intimacy half's gated inputs in the day-detail
     /// push. The authoritative enforcement stays `PeriodTrackerStore`'s fail-closed `isVisible`
     /// seam plus ContentView's value-keyed scrub, but a non-setter writer can flip the derived
@@ -721,39 +740,15 @@ struct CycleTrackerView: View {
         Set(intimacyEventsByDay.filter { $0.value > 0 }.keys)
     }
 
-    private var recentEvents: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionLabel("Recent events")
-            FernletCard {
-                let events = periodStore.entries.filter(\.hasObservedEvent).reversed().prefix(10)
-                if events.isEmpty {
-                    EmptyState(text: "No cycle events in the last 90 days.")
-                } else {
-                    // One stack, so the card frames the whole list: a bare ForEach here hands the
-                    // card one child per row and divider, and each was framed as its own card.
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(events.enumerated()), id: \.element.id) { index, entry in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(entry.date.formatted(.dateTime.month(.abbreviated).day()))
-                                    .font(.fernlet(.label))
-                                    .foregroundStyle(Color.bark)
-                                HStack(spacing: 6) {
-                                    Text(verbatim: entry.flowDisplayName)
-                                    ForEach(entry.symptomFlags) { symptom in
-                                        Text(verbatim: symptom.displayName)
-                                    }
-                                }
-                                .font(.fernlet(.labelSmall))
-                                .foregroundStyle(Color.slate)
-                                .lineLimit(2)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            if index < events.count - 1 { FernletRowDivider() }
-                        }
-                    }
-                }
-            }
+    /// Per-day intimacy event counts: the sealed logs max-merged with Apple Health's counts for every
+    /// month turned to in this visit. Day keys never repeat across months, so one map serves the page
+    /// left, the page reached and the day detail. Empty once the state is scrubbed.
+    private var intimacyEventsByDay: [String: Int] {
+        var counts = Dictionary(grouping: intimacyLogs, by: \.dayKey).mapValues(\.count)
+        for monthCounts in healthIntimacyByMonth.values {
+            counts.merge(monthCounts) { max($0, $1) }
         }
+        return counts
     }
 
     /// The period half's load after an unlock, in the fixed order of §9.1: drain the entries held
@@ -779,7 +774,7 @@ struct CycleTrackerView: View {
     /// Drops the intimacy plaintext held in view state. Safe to call when already empty.
     private func scrubIntimacyState() {
         intimacyLogs.removeAll(keepingCapacity: false)
-        intimacyEventsByDay.removeAll(keepingCapacity: false)
+        healthIntimacyByMonth.removeAll(keepingCapacity: false)
     }
 
     private func loadIntimacyCalendar() async {
@@ -793,26 +788,35 @@ struct CycleTrackerView: View {
             return
         }
         let contentKey = lockService.contentKey(for: .privateHub)
-        let localLogs: [IntimacyLog]
         do {
-            localLogs = try intimacyStore.logs(contentKey: contentKey)
+            intimacyLogs = try intimacyStore.logs(contentKey: contentKey)
         } catch {
             // Fail closed (no plaintext fallback), but audited: without this line a failed decrypt
             // renders as "no intimacy events this month", which is affirmatively wrong.
             FernletAuditLog.log("intimacy.read.failed", context: [:])
-            localLogs = []
+            intimacyLogs = []
         }
-        intimacyLogs = localLogs
-        let localEventsByDay = Dictionary(grouping: localLogs, by: \.dayKey).mapValues(\.count)
+        await loadHealthIntimacy(for: CycleBookMonth(offset: monthOffset))
+    }
+
+    /// The month-scoped Apple Health half of the intimacy merge, for `month`'s page: per-day counts,
+    /// kept under the month's offset. Skipped while intimacy is hidden. With the capability off, or
+    /// when the read fails, the page shows the sealed logs alone, as it always has.
+    private func loadHealthIntimacy(for month: CycleBookMonth) async {
+        guard store.isIntimacyTrackingVisible else { return }
         guard healthKitService.isCapabilityRequestedAndEnabled(.intimateLogging) else {
-            intimacyEventsByDay = localEventsByDay
+            healthIntimacyByMonth.removeAll(keepingCapacity: false)
             return
         }
         do {
-            let healthEventsByDay = try await healthKitService.loadIntimacyEventsByDay(for: displayedMonth)
-            intimacyEventsByDay = healthEventsByDay.merging(localEventsByDay) { max($0, $1) }
+            let counts = try await healthKitService.loadIntimacyEventsByDay(for: month.date)
+            // Hidden while the read was in flight: the scrub already ran and must not be undone. And a
+            // month turned away from before Private locked stays dropped.
+            guard store.isIntimacyTrackingVisible else { return }
+            guard month.offset == monthOffset || lockService.isUnlocked(for: .privateHub) else { return }
+            healthIntimacyByMonth[month.offset] = counts
         } catch {
-            intimacyEventsByDay = localEventsByDay
+            healthIntimacyByMonth[month.offset] = nil
         }
     }
 
@@ -833,173 +837,6 @@ struct CycleTrackerView: View {
     }
 }
 
-// MARK: - Prediction Cards
-
-/// Card showing the likely next-period date range, a confidence chip, and the cycles-tracked count.
-///
-/// Rendered by ``CycleTrackerView`` only when the period half is visible, predictions aren't hidden
-/// in settings, and `PeriodTrackerStore` actually produced a `CyclePrediction`. Before that the page
-/// carries a single "log at least 3 cycles" line under the calendar instead — a card holding one
-/// sentence pushed the grid below the fold.
-private struct PredictionsCard: View {
-    var prediction: CyclePrediction
-
-    var body: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Likely next period")
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(Color.slate)
-                        Text(formattedRange(prediction.likelyStartRange))
-                            .font(.fernlet(.stat))
-                            .foregroundStyle(Color.bark)
-                    }
-                    Spacer(minLength: 8)
-                    Text(confidenceLabel(for: prediction.confidence))
-                        .font(.fernlet(.labelSmall))
-                        .foregroundStyle(Color.bark)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(Color.moss.opacity(0.14), in: Capsule())
-                }
-
-                Text("Cycles tracked: \(prediction.cyclesObserved)")
-                    .font(.fernlet(.stat))
-                    .foregroundStyle(Color.slate)
-            }
-        }
-    }
-
-    /// The likely start window, each end already localized by `formatted`. The range is a key so a
-    /// translator owns the dash and the order; it used to be an English-assembled `String`.
-    private func formattedRange(_ range: ClosedRange<Date>) -> String {
-        let start = range.lowerBound.formatted(.dateTime.month(.abbreviated).day())
-        if Calendar.current.isDate(range.lowerBound, inSameDayAs: range.upperBound) {
-            return start
-        }
-        let end = range.upperBound.formatted(.dateTime.month(.abbreviated).day())
-        return String(localized: "cycle.prediction.range", defaultValue: "\(start) – \(end)",
-                      comment: "Predictions card: the likely window for the next period, e.g. 'Oct 3 – Oct 7'. Arguments: the first and last day.")
-    }
-
-    /// The confidence chip. Resolved here: the chip draws it with `Text(String)`, which never
-    /// looks a `String` up, so the three literals used to render in English in every language.
-    private func confidenceLabel(for confidence: Double) -> String {
-        if confidence < 0.4 {
-            return String(localized: "cycle.prediction.confidence.low", defaultValue: "Low confidence",
-                          comment: "Predictions card chip: the next-period prediction is uncertain")
-        }
-        if confidence < 0.7 {
-            return String(localized: "cycle.prediction.confidence.building", defaultValue: "Building confidence",
-                          comment: "Predictions card chip: the prediction is getting more reliable as cycles are logged")
-        }
-        return String(localized: "cycle.prediction.confidence.high", defaultValue: "High confidence",
-                      comment: "Predictions card chip: the next-period prediction is reliable")
-    }
-}
-
-/// Card summarizing average cycle length and typical day-to-day variation.
-///
-/// The statistical companion to ``PredictionsCard``, shown at the bottom of ``CycleTrackerView``
-/// once a prediction exists (and the period half + predictions are visible).
-private struct TrendsCard: View {
-    var prediction: CyclePrediction
-
-    var body: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Average cycle length: \(prediction.averageCycleLength) days")
-                    .font(.fernlet(.stat))
-                    .foregroundStyle(Color.bark)
-                // Automatic grammar agreement: a 1-day variation read "±1 days" in English.
-                Text("Your cycles vary by about ±^[\(prediction.variationDays) day](inflect: true).")
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(Color.slate)
-                    .fernletWrappingText()
-            }
-        }
-    }
-}
-
-// MARK: - Calendar Card
-
-/// The layered month-grid calendar card: flow-tinted day cells, projected-period shading, a
-/// distinct intimacy marker per day, month paging, and a per-half legend.
-///
-/// Builds a ``CycleMonthModel`` per render and forwards day taps (past/today only — future cells
-/// are disabled) back to ``CycleTrackerView`` via `onDayTapped`. Each legend half appears only
-/// when its surface is visible, so a hidden half leaves no trace on the card. The card chrome and
-/// paging (forward past the current month disabled) come from the shared ``MonthCalendarCard``.
-private struct CycleCalendarCard: View {
-    @Binding var displayedMonth: Date
-    var entriesByKey: [String: CycleDayEntry]
-    var intimacyDayKeys: Set<String>
-    var todayKey: String
-    var prediction: CyclePrediction?
-    var showsFlowLegend: Bool
-    var showsIntimacyLegend: Bool
-    var onDayTapped: (Date) -> Void
-    /// The World look: the legend's framed swatches and the pixel heart.
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        let model = CycleMonthModel(
-            date: displayedMonth,
-            entriesByKey: entriesByKey,
-            intimacyDayKeys: intimacyDayKeys,
-            todayKey: todayKey,
-            prediction: prediction
-        )
-        MonthCalendarCard(displayedMonth: $displayedMonth, todayKey: todayKey) { gridDay in
-            let cell = model.cell(for: gridDay)
-            CycleCalendarCell(cell: cell) {
-                if let date = cell.date, !cell.isFuture {
-                    onDayTapped(date)
-                }
-            }
-        } footer: {
-            legend
-        }
-    }
-
-    /// The flow/intimacy key under the grid. Wraps onto new rows rather than shrinking: the old
-    /// `lineLimit(1)` + `minimumScaleFactor(0.7)` row shrank to "Med…"/"Intim…" at larger text sizes.
-    private var legend: some View {
-        FlowLayout(spacing: 12) {
-            if showsFlowLegend {
-                // The swatch names come from the flow fork the cells and the log sheet use; as
-                // `(Color, String)` literals they reached `Text` as Strings and never localized.
-                ForEach([
-                    (Color.dustyRose.opacity(0.22), PeriodFlowLevel.light),
-                    (Color.dustyRose.opacity(0.40), PeriodFlowLevel.medium),
-                    (Color.dustyRose.opacity(0.60), PeriodFlowLevel.heavy)
-                ], id: \.1) { color, level in
-                    // World (b2-cycle): framed square swatches, as on the Journal legend.
-                    PrivateLegendSwatch(fill: color, label: Text(verbatim: level.displayName))
-                }
-            }
-            if showsIntimacyLegend {
-                HStack(spacing: 4) {
-                    if look != nil {
-                        WorldSpriteView(sprite: WorldSprites.heartSm, scale: 2)
-                            .accessibilityHidden(true)
-                    } else {
-                        Image(systemName: "heart.fill")
-                            .font(.system(size: 8))
-                            .foregroundStyle(Color.terracotta)
-                    }
-                    Text("Intimacy")
-                        .font(look != nil ? FernletFramedFont.rowDetail.weight(.medium) : .fernlet(.labelSmall))
-                        .foregroundStyle(look?.dim ?? Color.slate)
-                }
-                .fixedSize(horizontal: true, vertical: false)
-            }
-        }
-    }
-}
-
 // MARK: - Calendar Cell
 
 /// A single tappable day cell in the layered cycle calendar grid.
@@ -1008,8 +845,8 @@ private struct CycleCalendarCard: View {
 /// dimming, intimacy flag, and accessibility label; the cell just draws them — the intimacy
 /// marker is a tiny terracotta heart pinned to the cell's bottom edge, deliberately NOT the
 /// dusty-rose flow tint so the two layers can never be confused — and disables itself for blanks
-/// and future days.
-private struct CycleCalendarCell: View {
+/// and future days. Laid out seven to a row by ``CycleBookMonthGrid`` on the Cycle book's page.
+struct CycleCalendarCell: View {
     var cell: CycleMonthCell
     var onTap: () -> Void
     /// The intimacy heart's point size, scaled with Dynamic Type (review T2-11).
@@ -1157,8 +994,8 @@ struct CycleMonthCell: Identifiable {
 
     /// The opening clause of every sentence above: which day this cell is.
     ///
-    /// The grid's weekday-initial header is deliberately hidden from VoiceOver (see the grid in
-    /// `MonthCalendarCard`), on the contract that each cell names its own weekday —
+    /// The grid's weekday-initial header is deliberately hidden from VoiceOver (see
+    /// ``CycleBookMonthGrid``, as in `MonthCalendarCard`), on the contract that each cell names its own weekday —
     /// otherwise a swipe through the month is 30 cells of "Day 1", "Day 2" with no way to tell
     /// which column, i.e. which weekday, any of them is. The weekday comes from
     /// ``longWeekdayText`` ("Wed"), never the narrow symbol the header draws, which is read out as
@@ -1221,8 +1058,6 @@ struct CycleMonthModel {
     let weekdaySymbols: [String]
     let cells: [CycleMonthCell]
 
-    private let cellsByDay: [Int: CycleMonthCell]
-
     init(
         date: Date,
         entriesByKey: [String: CycleDayEntry],
@@ -1257,16 +1092,6 @@ struct CycleMonthModel {
             )
         }
         self.cells = blanks + days
-        self.cellsByDay = Dictionary(uniqueKeysWithValues: zip(grid.days.map(\.day), days))
-    }
-
-    /// Returns the cell for one shared-grid slot: the blank pad cell for `nil`, else the computed
-    /// cell for that day of the month.
-    func cell(for gridDay: MonthGridDay?) -> CycleMonthCell {
-        guard let gridDay, let cell = cellsByDay[gridDay.day] else {
-            return CycleMonthCell(day: nil, date: nil, dateKey: nil, entry: nil, projectedLevel: nil, hasIntimacyEvent: false, isToday: false, isFuture: false)
-        }
-        return cell
     }
 
     private static func projectedLevelsByDay(for prediction: CyclePrediction?, calendar: Calendar) -> [String: PredictedFlowLevel] {

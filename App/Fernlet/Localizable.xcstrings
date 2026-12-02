@@ -9664,6 +9664,7 @@
       }
     },
     "A small record of being." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -38076,6 +38077,29 @@
         }
       }
     },
+    "In the box" : {
+      "comment" : "Worry box book: the name of its second page, which lists the worries the box is keeping",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la caja"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la caja"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la caja"
+          }
+        }
+      }
+    },
     "In use" : {
       "localizations" : {
         "es" : {
@@ -42704,6 +42728,29 @@
         }
       }
     },
+    "Logged in %@" : {
+      "comment" : "Cycle book, a past month's page: the heading over what was logged that month. The argument is the month's name, e.g. 'November'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado en %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado en %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado en %@"
+          }
+        }
+      }
+    },
     "Logged once" : {
       "localizations" : {
         "es" : {
@@ -46832,6 +46879,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente paso de la receta"
+          }
+        }
+      }
+    },
+    "Next day" : {
+      "comment" : "Journal book: VoiceOver and Voice Control name of the arrow that turns to the day after",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día siguiente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día siguiente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día siguiente"
           }
         }
       }
@@ -51939,6 +52009,29 @@
         }
       }
     },
+    "Opens the month" : {
+      "comment" : "Journal book: VoiceOver hint on the middle of the bar under the book, which shows the day and opens the month calendar",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el mes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el mes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el mes"
+          }
+        }
+      }
+    },
     "Opens this year's flights." : {
       "comment" : "VoiceOver hint: a year's row on the passport's Flights page",
       "localizations" : {
@@ -55795,6 +55888,7 @@
       }
     },
     "Previous" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -55835,6 +55929,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continente anterior"
+          }
+        }
+      }
+    },
+    "Previous day" : {
+      "comment" : "Journal book: VoiceOver and Voice Control name of the arrow that turns to the day before",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día anterior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día anterior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día anterior"
           }
         }
       }
@@ -65189,6 +65306,29 @@
         }
       }
     },
+    "Set down %@" : {
+      "comment" : "Worry box book: under a kept worry, when it was written. The placeholder is a relative date such as '2 days ago' or 'yesterday'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejada a un lado %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejada a un lado %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejada a un lado %@"
+          }
+        }
+      }
+    },
     "Set duress code" : {
       "localizations" : {
         "es" : {
@@ -65229,6 +65369,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déjalo a un lado por un rato."
+          }
+        }
+      }
+    },
+    "Set one down" : {
+      "comment" : "Worry box book: the name of its first page, where a worry is written",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja una a un lado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja una a un lado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja una a un lado"
           }
         }
       }
@@ -71969,6 +72132,7 @@
       }
     },
     "That's a good thing. Write one above whenever something feels heavy." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -71986,6 +72150,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eso es bueno. Escribe una arriba cuando algo te pese."
+          }
+        }
+      }
+    },
+    "That's a good thing. Write one whenever something feels heavy." : {
+      "comment" : "Worry box book, second page: under 'The box is empty right now.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es bueno. Escribe una cuando algo te pese."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es bueno. Escribe una cuando algo te pese."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es bueno. Escribe una cuando algo te pese."
           }
         }
       }
@@ -73716,6 +73903,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Aquí el peso es ayuda. Elige la ayuda que te deje unas 2 repeticiones de margen."
+          }
+        }
+      }
+    },
+    "The whole day" : {
+      "comment" : "Journal book: the link at the foot of a day's page that opens that whole day (score, meals, movement, water, rest, care)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día completo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día completo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día completo"
           }
         }
       }
@@ -117622,7 +117832,7 @@
     },
     "privatePlaces.deleteDay" : {
       "comment" : "Private, Places: the row that opens the list of days to delete",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -118204,6 +118414,36 @@
         }
       }
     },
+    "privatePlaces.deleteThisDay" : {
+      "comment" : "Private, Places: the link at the foot of a day's page that deletes that day, after a confirmation",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete this day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar este día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar este día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar este día"
+          }
+        }
+      }
+    },
     "privatePlaces.empty" : {
       "comment" : "Private, Places: the day card before anything is collected",
       "extractionState" : "extracted_with_value",
@@ -118416,7 +118656,7 @@
     },
     "privatePlaces.lastDays" : {
       "comment" : "Private, Places: the row that opens every day's card",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

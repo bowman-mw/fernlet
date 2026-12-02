@@ -95,6 +95,12 @@ struct PrivateHubView: View {
     @Environment(FernletLockService.self) private var lockService
     /// The World panel's plate navigation: while a day page is pushed, the section tabs step aside.
     @Environment(\.fernletPlateNavigation) private var plateNavigation
+    /// Counts the moments the page under the tabs lands on `section` with no book motion
+    /// (``PrivateBookShelf``): the hub appearing, a section that stopped being available, the hub locking.
+    @State private var bookSettles = 0
+    /// Where each book lies open, so a tab change comes back to the page left (``PrivateBookMemory``). Page
+    /// positions only; forgotten when the hub locks and when it goes inactive.
+    @State private var bookMemory = PrivateBookMemory()
 
     var body: some View {
         let visibleSections = PrivateHubSection.visibleSections(visibility: store.sensitiveSurfaceVisibility)
@@ -126,7 +132,12 @@ struct PrivateHubView: View {
             }
             Group {
                 if isActive {
-                    sectionPage(visibleSections: visibleSections)
+                    // The tabs change `section` at once; the shelf's page follows it through the books'
+                    // tab change (the cover shuts, the book slides off, the next slides in and opens).
+                    PrivateBookShelf(section: section, settles: bookSettles) { shown in
+                        sectionPage(showing: shown, visibleSections: visibleSections)
+                    }
+                    .environment(bookMemory)
                 } else {
                     Color.clear
                 }
@@ -161,20 +172,35 @@ struct PrivateHubView: View {
             if let requested = UITestSupport.initialPrivateHubSection { section = requested }
             #endif
             resetUnavailableSectionIfNeeded()
+            // The section this appearance starts on is simply there: no book motion.
+            bookSettles &+= 1
         }
         .onChange(of: store.sensitiveSurfaceVisibility) { _, _ in
             resetUnavailableSectionIfNeeded()
+            bookSettles &+= 1
         }
         // World: a day page's Back names the tab it came from ("‹ Journal", "‹ Cycle"), not the panel.
         .task(id: section) { plateNavigation?.rootTitle = section.plateBackTitle }
+        // Locked, the book under the gate lies open and still on the section picked, and every book is
+        // back on its opening page: the pages remembered are forgotten.
+        .onChange(of: lockOverlayUp) { _, isUp in
+            guard isUp else { return }
+            bookSettles &+= 1
+            bookMemory.forget()
+        }
+        // Leaving the tab locks at once and takes the pages away with no gate up to say so.
+        .onChange(of: isActive) { _, active in
+            if !active { bookMemory.forget() }
+        }
     }
 
     /// Only the selected private page exists. The former nested page `TabView` retained Journal,
     /// Cycle, and Worry Box simultaneously, along with all three decrypted caches and navigation
     /// stacks. The picker is the section navigation, so offscreen private pages own nothing.
+    /// `shown` is the section the shelf is drawing: `section`, or during a tab change the one being left.
     @ViewBuilder
-    private func sectionPage(visibleSections: [PrivateHubSection]) -> some View {
-        let activeSection = visibleSections.contains(section) ? section : .journal
+    private func sectionPage(showing shown: PrivateHubSection, visibleSections: [PrivateHubSection]) -> some View {
+        let activeSection = visibleSections.contains(shown) ? shown : .journal
         switch activeSection {
         case .journal:
             JournalView(

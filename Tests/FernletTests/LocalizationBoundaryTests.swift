@@ -4504,7 +4504,9 @@ struct LocalizationBoundaryTests {
     /// `rawValue.capitalized`; every one compiles beside its fork and reads correctly in English, so a
     /// draw that drifts back to `title` is invisible to everything but a scan.
     @Test func theCycleSurfacesNeverDrawTheSealedTitles() throws {
-        let files = ["App/Fernlet/CycleTrackerView.swift", "App/Fernlet/CycleDayDetailView.swift", "App/Fernlet/LogPeriodSheet.swift"]
+        // The Cycle book's two page files (2026-12-02) draw the flow, symptom and phase words the screen's file drew.
+        let files = ["App/Fernlet/CycleTrackerView.swift", "App/Fernlet/CycleDayDetailView.swift", "App/Fernlet/LogPeriodSheet.swift",
+                     "App/Fernlet/World/Private/CycleBookPage.swift", "App/Fernlet/World/Private/CycleBookParts.swift"]
         let pattern = try NSRegularExpression(pattern: #"(?i:symptom|phase|level|quality|result)\??\.title\b"#)
         let fires = { (line: String) in pattern.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil }
         // Planted fixtures: the matcher must fire on the shapes it guards, and not on the forks.

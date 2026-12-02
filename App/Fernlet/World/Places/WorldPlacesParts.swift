@@ -2,123 +2,18 @@ import FernletUI
 import SwiftUI
 import WorldMapStore
 
-/// One day of "Where you've been" (`b2-where-been`'s top card): the day's name and "kept 30 days", its
-/// stops in time order, a sketch of the day, and (on the page's first card) the note on what is collected.
-/// With ``onDeleteStop``, a tap on a stop (or its VoiceOver action) asks to delete it (W-14, `ref-del-stop`).
-struct WorldPlacesDayCard: View {
-    let day: Date
-    let stops: [PlaceStop]
-    let places: [PlaceRecord]
-    /// The names Apple Maps gave again for this look, by place id.
-    let names: [UUID: WorldPlaceName]
-    var store: FernletStore
-    let showsNote: Bool
-    /// The homes and hotel, for the leaves and returns on the timeline (round 6, `ref-home-where`).
-    var homes: HomeBook = .empty
-    /// How long the person was out and about that day, when they left and got back.
-    var outAndAbout: TimeInterval? = nil
-    /// Deletes one stop, after its dialog; nil leaves the stops untappable.
-    var onDeleteStop: ((PlaceStop) -> Void)? = nil
-    /// The stop whose delete dialog is up.
-    @State private var deletingStop: PlaceStop?
-
-    var body: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(WorldPlacesCopy.dayName(day))
-                        .font(FernletFramedFont.cardTitle)
-                        .foregroundStyle(WorldPalette.bark)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    Text(WorldPlacesCopy.kept)
-                        .font(FernletFramedFont.rowDetail)
-                        .foregroundStyle(WorldPalette.dim)
-                }
-                if let outAndAbout { WorldOutAndAboutLine(duration: outAndAbout) }
-                ForEach(stops) { stop in
-                    FernletDottedRule()
-                    stopRow(stop)
-                }
-                WorldDaySketch(lines: lines, points: points)
-                    .frame(height: 130)
-                    .accessibilityHidden(true)
-                if showsNote {
-                    Text(WorldPlacesCopy.note)
-                        .font(FernletFramedFont.note)
-                        .foregroundStyle(WorldPalette.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .modifier(WorldStopDeleteDialog(stop: $deletingStop, title: title(of:), message: message(of:)) { onDeleteStop?($0) })
-    }
-
-    /// One stop: with ``onDeleteStop``, a button that asks to delete it, with the same VoiceOver action.
-    @ViewBuilder
-    private func stopRow(_ stop: PlaceStop) -> some View {
-        let row = WorldPlaceStopRow(stop: stop, title: title(of: stop), detail: detail(of: stop), spoken: spoken(of: stop))
-        if onDeleteStop != nil {
-            Button { deletingStop = stop } label: { row.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityAction(named: Text(WorldPlacesDeleteCopy.deleteStop)) { deletingStop = stop }
-        } else {
-            row
-        }
-    }
-
-    /// What deleting `stop` does, for its dialog.
-    private func message(of stop: PlaceStop) -> String? {
-        WorldPlacesDeleteCopy.stopMessage(stop, place: places.first { $0.id == stop.placeID }, name: title(of: stop), homes: homes)
-    }
-
-    /// The day's saved walk and run lines, as they are on this iPhone now.
-    private var lines: [[GeoPoint]] {
-        stops.compactMap { stop in stop.workoutID.flatMap { store.worldRoute(for: $0)?.map(\.point) } }
-            .filter { $0.count >= 2 }
-    }
-
-    /// The day's places' points.
-    private var points: [GeoPoint] {
-        stops.compactMap { stop in places.first { $0.id == stop.placeID }?.point }
-    }
-
-    /// A stop's bold line: a home's or hotel's own name for a leave or a return, else the place's.
-    private func title(of stop: PlaceStop) -> String {
-        guard stop.kind != .leftHome && stop.kind != .cameHome else {
-            let label = stop.placeID.flatMap(homes.place)?.label ?? ""
-            return label.isEmpty ? WorldHomeCopy.defaultHomeName : label
-        }
-        let place = places.first { $0.id == stop.placeID }
-        return WorldPlacesCopy.stopTitle(stop, place: place, name: place.flatMap { names[$0.id] })
-    }
-
-    /// The line under it (a bike ride's minutes from its cycling workout, `ref-ride-timeline`).
-    private func detail(of stop: PlaceStop) -> String {
-        let place = places.first { $0.id == stop.placeID }
-        return WorldPlacesCopy.stopDetail(stop, name: place.flatMap { names[$0.id] }, minutes: store.worldRideMinutes(for: stop))
-    }
-
-    /// What VoiceOver reads for a bike ride's row, in words; nil for every other stop (its parts combined).
-    private func spoken(of stop: PlaceStop) -> String? {
-        guard stop.kind == .ride else { return nil }
-        return WorldPlacesCopy.spokenRide(at: stop.at, title: title(of: stop), metres: stop.metres,
-                                          minutes: store.worldRideMinutes(for: stop))
-    }
-}
-
-/// "Out and about 9 h 40 min" under a day with a small house (`ref-home-where`), in the moss ink. VoiceOver
-/// reads it as "Out and about 9 hours 40 minutes".
+/// "Out and about 9 h 40 min" under a day's name with a small pixel house (`ref-home-where`), in the page's
+/// moss. VoiceOver reads it as "Out and about 9 hours 40 minutes".
 struct WorldOutAndAboutLine: View {
     let duration: TimeInterval
 
     var body: some View {
-        HStack(spacing: 8) {
-            WorldSpriteView(sprite: WorldPlaceSprites.house, scale: 2)
+        HStack(alignment: .center, spacing: 6) {
+            WorldSpriteView(sprite: PlacesBookSprites.house, scale: 2, tint: PassportBookPalette.moss)
                 .accessibilityHidden(true)
             Text(verbatim: WorldPlacesCopy.outAndAbout(duration, style: .condensedAbbreviated))
-                .font(FernletFramedFont.rowTitle)
-                .foregroundStyle(WorldPalette.mossInk)
+                .font(PassportBookType.rowName)
+                .foregroundStyle(PassportBookPalette.moss)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
@@ -126,8 +21,8 @@ struct WorldOutAndAboutLine: View {
     }
 }
 
-/// One stop: the time, then the place's name and its kind (when Apple Maps gave them again), or "A walk" /
-/// "A run" and its length.
+/// One stop on a day's page: the time, then the place's name and its kind (when Apple Maps gave them again),
+/// or "A walk" / "A run" and its length. At the accessibility text sizes the time sits above the name.
 struct WorldPlaceStopRow: View {
     let stop: PlaceStop
     /// The bold line (``WorldPlacesCopy/stopTitle(_:place:name:)``).
@@ -136,27 +31,31 @@ struct WorldPlaceStopRow: View {
     let detail: String
     /// What VoiceOver reads instead of the parts combined (a bike ride's, in words); nil for the parts.
     var spoken: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        layout {
             Text(stop.at, format: .dateTime.hour().minute())
-                .font(FernletFramedFont.rowValue)
-                .foregroundStyle(WorldPalette.dim)
+                .font(PassportBookType.rowSmall)
+                .foregroundStyle(PassportBookPalette.dim)
                 .monospacedDigit()
-                .frame(minWidth: 52, alignment: .leading)
+                .frame(minWidth: stacked ? nil : 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
-                    .font(FernletFramedFont.rowTitle)
-                    .foregroundStyle(WorldPalette.bark)
+                    .font(PassportBookType.rowName)
+                    .foregroundStyle(PassportBookPalette.text)
                 if !detail.isEmpty {
                     Text(verbatim: detail)
-                        .font(FernletFramedFont.rowDetail)
-                        .foregroundStyle(WorldPalette.dim)
+                        .font(PassportBookType.rowSmall)
+                        .foregroundStyle(PassportBookPalette.dim)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .modifier(WorldSpokenOverride(spoken: spoken))
     }
@@ -176,120 +75,9 @@ private struct WorldSpokenOverride: ViewModifier {
     }
 }
 
-/// "Places you return to": each place and its visit count, never a date. A tap renames it; its long-press
-/// menu and VoiceOver actions also open it in Apple Maps and delete it (W-14, `ref-del-menu`). A place shows
-/// the person's own name, else the name Apple Maps gave again by its reference, else "A place you return
-/// to" (offline, or no reference).
-struct WorldReturnedPlacesCard: View {
-    let places: [PlaceRecord]
-    /// The names Apple Maps gave again for this look, by place id.
-    let names: [UUID: WorldPlaceName]
-    /// Opens a place with Apple's reference in Apple Maps (form answer 53): the row's long-press menu
-    /// and VoiceOver action, beside the rename alert's button.
-    let onOpenInMaps: (PlaceRecord) -> Void
-    /// Asks to delete a place (its confirmation, `ref-del-confirm`).
-    let onDelete: (PlaceRecord) -> Void
-    let onRename: (PlaceRecord) -> Void
-
-    var body: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(WorldPlacesCopy.returnedTitle)
-                        .font(FernletFramedFont.cardTitle)
-                        .foregroundStyle(WorldPalette.bark)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    Text(WorldPlacesCopy.countNoDates)
-                        .font(FernletFramedFont.rowDetail)
-                        .foregroundStyle(WorldPalette.dim)
-                }
-                if places.isEmpty {
-                    Text(WorldPlacesCopy.noPlaces)
-                        .font(FernletFramedFont.body)
-                        .foregroundStyle(WorldPalette.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(places) { place in
-                    row(place)
-                }
-            }
-        }
-    }
-
-    /// One place: its name and visit count; a tap renames it. Its long-press menu (the row lifted on paper)
-    /// and its VoiceOver actions are ``WorldPlaceRowAction``'s: Open in Apple Maps with Apple's reference,
-    /// and Delete this place; VoiceOver's also Rename.
-    private func row(_ place: PlaceRecord) -> some View {
-        Button { onRename(place) } label: {
-            rowLabel(place)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text(WorldPlacesCopy.renameHint))
-        .contextMenu {
-            ForEach(WorldPlaceRowAction.menu(for: place), id: \.self) { action in
-                Button(role: action.isDestructive ? ButtonRole.destructive : nil) { perform(action, on: place) } label: {
-                    Label { Text(action.title) } icon: { Image(systemName: action.symbol ?? "ellipsis") }
-                }
-            }
-        } preview: {
-            // The row lifted on paper, so the page under the menu never shows through it.
-            rowLabel(place)
-                .padding(16)
-                .frame(width: 320)
-                .background(WorldPalette.paperLight)
-        }
-        .accessibilityActions {
-            ForEach(WorldPlaceRowAction.spoken(for: place), id: \.self) { action in
-                Button { perform(action, on: place) } label: { Text(action.title) }
-            }
-        }
-    }
-
-    /// Does `action` to `place`.
-    private func perform(_ action: WorldPlaceRowAction, on place: PlaceRecord) {
-        switch action {
-        case .rename: onRename(place)
-        case .openInMaps: onOpenInMaps(place)
-        case .delete: onDelete(place)
-        }
-    }
-
-    /// The place's name and its visit count.
-    private func rowLabel(_ place: PlaceRecord) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: WorldPlacesCopy.placeTitle(place, name: names[place.id])).font(FernletFramedFont.rowTitle)
-            Spacer(minLength: 8)
-            Text(verbatim: WorldPlacesCopy.visits(place.visits)).font(FernletFramedFont.button)
-        }
-        .foregroundStyle(WorldPalette.bark)
-    }
-}
-
-/// The card a day's place takes while nothing is collected yet (or in a decoy, or before Private opens it).
-struct WorldPlacesEmptyCard: View {
-    var body: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(WorldPlacesCopy.emptyTitle)
-                    .font(FernletFramedFont.cardTitle)
-                    .foregroundStyle(WorldPalette.bark)
-                    .accessibilityAddTraits(.isHeader)
-                Text(WorldPlacesCopy.note)
-                    .font(FernletFramedFont.note)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
 /// A day sketched by Fernlet alone: plain ground in a frame, the day's lines in the trail's green, and its
 /// places as small ink squares, fitted to the frame. No base map, so no one is asked for the area of a past
-/// day. Decoration: the stops above say the same in words.
+/// day. Decoration: the stops under it say the same in words.
 struct WorldDaySketch: View {
     let lines: [[GeoPoint]]
     let points: [GeoPoint]
@@ -366,12 +154,11 @@ nonisolated enum WorldPlacesCopy {
     static let noPlaces = LocalizedStringResource("privatePlaces.noPlaces",
                                                   defaultValue: "Food and drink, gyms, parks, beaches and campgrounds show here. Doctors, lawyers and therapists never do.",
                                                   comment: "Private, Places: the empty 'Places you return to' card")
-    static let lastDays = LocalizedStringResource("privatePlaces.lastDays", defaultValue: "The last 30 days",
-                                                  comment: "Private, Places: the row that opens every day's card")
-    static let deleteDay = LocalizedStringResource("privatePlaces.deleteDay", defaultValue: "Delete a day",
-                                                   comment: "Private, Places: the row that opens the list of days to delete")
     static let deleteAll = LocalizedStringResource("privatePlaces.deleteAll", defaultValue: "Delete all of it",
                                                    comment: "Private, Places: deletes the whole timeline and the places")
+    /// The link at the foot of a day's page (owner, 2026-12-02), which asks ``deleteDayTitle``.
+    static let deleteThisDay = LocalizedStringResource("privatePlaces.deleteThisDay", defaultValue: "Delete this day",
+                                                       comment: "Private, Places: the link at the foot of a day's page that deletes that day, after a confirmation")
     static let deleteDayTitle = LocalizedStringResource("privatePlaces.deleteDay.title", defaultValue: "Delete this day?",
                                                         comment: "Private, Places: confirming a day's delete")
     static let deleteDayNote = LocalizedStringResource("privatePlaces.deleteDay.note",
