@@ -78,6 +78,13 @@ struct SealedBackupAcceptedHead: Equatable, Sendable {
 ///   survives a "Delete everything" or turn-off delete must stay this install's own to overwrite,
 ///   never be merged back (R2-F11).
 ///
+/// - **Account tag** `fernlet.sealedBackup.accountTag` (one for every payload): the
+///   ``ICloudAccountTag`` of the iCloud account this bookkeeping belongs to, written at every head commit
+///   and compared at the start of every pass (state-map risk `own-photo-backup#2`'s v2 half). Under a
+///   different account the engine clears what ``clearForKeyLoss()`` clears plus the v2 payloads'
+///   rollback floors, and records the new account — never deleting anything in either account. Cleared
+///   by "Delete everything" (``clearAccountTagForWipe()``), so the next pass just records the account.
+///
 /// Every accessor is an exhaustive `switch` whose arms write their own key constant — never a key
 /// returned and written elsewhere — so the persisted-surface wall resolves every key (R2-F16e). No
 /// content: install tags, a counter and a salt prefix. Like the divergence latches it travels inside an
@@ -116,6 +123,9 @@ struct SealedBackupBookkeeping {
     static let passportObservedHeadKey = "fernlet.sealedBackup.passportObservedHead"
     /// The World passport in-flight generation's FROZEN key.
     static let passportInFlightKey = "fernlet.sealedBackup.passportInFlight"
+
+    /// The account tag's FROZEN key (one for every v2 payload).
+    static let accountTagKey = "fernlet.sealedBackup.accountTag"
 
     /// The payloads whose backup runs on the v2 engine in this build, in the order a hub settle asks
     /// for them.
@@ -384,6 +394,22 @@ struct SealedBackupBookkeeping {
             clearAcceptedHead(payload)
             clearObservedHead(payload)
         }
+    }
+
+    /// The tag of the iCloud account this bookkeeping belongs to, or nil when none is recorded.
+    var accountTag: String? {
+        defaults.string(forKey: Self.accountTagKey)
+    }
+
+    /// Records `tag` as the account this bookkeeping belongs to (a head commit, a first pass, or the
+    /// reset for a different account).
+    func recordAccountTag(_ tag: String) {
+        defaults.set(tag, forKey: Self.accountTagKey)
+    }
+
+    /// "Delete everything": the next pass records the account it finds, with nothing to reset.
+    func clearAccountTagForWipe() {
+        defaults.removeObject(forKey: Self.accountTagKey)
     }
 
     /// Whether any v2 bookkeeping is recorded (a `true` marker, an accepted head or an observation) —

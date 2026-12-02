@@ -636,6 +636,11 @@ struct FernletApp: App {
         .onChange(of: storagePreferencesStore.preferences) { old, new in
             let storageChanged = old.iCloudSyncEnabled != new.iCloudSyncEnabled
                 || old.localBackupExcludedFromiOSBackup != new.localBackupExcludedFromiOSBackup
+            // Sync turned on (onboarding's choice, or Privacy & Data's): the person chose the account
+            // signed in now, so the reload attaches it instead of pausing (`persistence-icloud-reload#2`).
+            if !old.iCloudSyncEnabled && new.iCloudSyncEnabled {
+                PersistenceController.shared.recordCurrentAccountTag()
+            }
             if storageChanged {
                 Task { await reloadPersistenceForPreferenceChange() }
             }
@@ -784,6 +789,9 @@ struct FernletApp: App {
     /// Re-loads the Core Data stack after the iCloud account changed, when sync is chosen — the same
     /// reload a sync toggle performs, so `Persistence` re-reads the account and attaches (or drops)
     /// CloudKit. With sync off there is nothing to attach, and the account change is only logged.
+    /// Under a DIFFERENT account than the store last synced under, the reload's account gate
+    /// (`AccountSwitchGate`) loads local-only and Privacy & Data asks which account to use
+    /// (state-map risk `persistence-icloud-reload#2`, owner pick 2026-12-01).
     @MainActor
     private func reloadPersistenceForICloudAccountChange() async {
         let current = storagePreferencesStore.preferences

@@ -349,6 +349,14 @@ final class SealedBackupCoordinator {
     /// The engine's clock (spacing and backoff). Injectable ONLY for the spacing tests.
     private let clock: (() -> Date)?
 
+    /// The signed-in iCloud account's tag. Injectable ONLY so tests can switch accounts; production
+    /// leaves it nil and reads ``ICloudAccountTag/current()`` (state-map risk `own-photo-backup#2`).
+    private let accountTagProvider: (() -> String?)?
+
+    /// Whether iCloud sync is paused for the person's account choice. Injectable ONLY for tests;
+    /// production leaves it nil and reads `PersistenceController.accountSwitchPending()`.
+    private let accountSyncPausedProvider: (() -> Bool)?
+
     /// The engine's background-task assertion. Injectable ONLY so tests need no UIKit app state.
     private let backgroundTasks: (any SealedBackupBackgroundTaskAsserting)?
 
@@ -374,7 +382,9 @@ final class SealedBackupCoordinator {
         writerTagProvider: (() -> String?)? = nil,
         clock: (() -> Date)? = nil,
         backgroundTasks: (any SealedBackupBackgroundTaskAsserting)? = nil,
-        recoveryEscrowCloud: (any RecoveryEscrowStoring)? = nil
+        recoveryEscrowCloud: (any RecoveryEscrowStoring)? = nil,
+        accountTagProvider: (() -> String?)? = nil,
+        accountSyncPausedProvider: (() -> Bool)? = nil
     ) {
         self.host = host
         self.identityFactory = identityFactory
@@ -387,6 +397,8 @@ final class SealedBackupCoordinator {
         self.clock = clock
         self.backgroundTasks = backgroundTasks
         self.recoveryEscrowCloud = recoveryEscrowCloud
+        self.accountTagProvider = accountTagProvider
+        self.accountSyncPausedProvider = accountSyncPausedProvider
         if let intimacyLogStore { attachIntimacyLogStore(intimacyLogStore) }
     }
 
@@ -447,7 +459,11 @@ final class SealedBackupCoordinator {
             preferences: { [weak self] in self?.currentPreferences() ?? StoragePreferences() },
             writerTag: { [writerTagProvider] in writerTagProvider?() ?? SealedBackupWriterTag.current() },
             now: clock ?? Date.init,
-            backgroundTasks: backgroundTasks ?? SealedBackupUIKitBackgroundTasks()
+            backgroundTasks: backgroundTasks ?? SealedBackupUIKitBackgroundTasks(),
+            accountTag: { [accountTagProvider] in accountTagProvider?() ?? ICloudAccountTag.current() },
+            accountSyncPaused: { [accountSyncPausedProvider] in
+                accountSyncPausedProvider?() ?? PersistenceController.accountSwitchPending()
+            }
         )
     }
 

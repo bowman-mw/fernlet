@@ -155,6 +155,8 @@ extension SealedBackupV2Engine {
         )
         host.sealedBackupBookkeeping.recordAcceptedHead(accepted, payload, installTag: set.writer)
         host.sealedBackupBookkeeping.clearObservedHead(payload)
+        // The account this head was committed to, beside the bookkeeping that now describes it.
+        if let passAccountTag { host.sealedBackupBookkeeping.recordAccountTag(passAccountTag) }
         if Self.waivesE1(trigger) { host.sealedBackupBookkeeping.markRestoreResolved(payload) }
         let clean = host.sealedBackupMutationEpoch(payload) == set.mutationsBefore
         if clean { host.recordSealedBackupReuploadDeferred(false, payloadType: payload) }

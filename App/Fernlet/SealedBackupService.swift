@@ -519,6 +519,13 @@ final class SealedBackupService {
     func recordCommittedOrAccepted(_ generation: Int64, for payloadType: SealedBackupPayloadType) {
         generationStore.recordAccepted(generation, for: payloadType)
     }
+
+    /// Clears the rollback floors of `payloads` — the one way a floor goes down outside a wipe: this
+    /// iPhone is now signed in to a different iCloud account, whose sets owe nothing to the old
+    /// account's numbers (state-map risk `own-photo-backup#2`, the Sealed backup v2 half).
+    func resetRollbackFloorsForAccountSwitch(_ payloads: [SealedBackupPayloadType]) {
+        generationStore.resetPayloads(payloads)
+    }
 }
 
 private extension AES.GCM.Nonce {

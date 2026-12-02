@@ -4714,6 +4714,40 @@ final class FernletStore {
         ownPhotoBackupVerifiedUnreadable = count
     }
 
+    /// Whether the photo backup is holding its uploads because this iPhone is now signed in to a
+    /// different iCloud account (state-map risk `own-photo-backup#2`, owner pick 2026-12-01). Read from
+    /// the persisted hold at construction and after every photo pass, toggle and teardown, and told of
+    /// every change by the coordinator; Privacy & Data asks "Back up your photos to this account?" while
+    /// it is true.
+    private(set) var ownPhotoBackupHeldForAccount = OwnPhotoAccountBinding().isHeld
+
+    /// Records the account hold (``OwnPhotoBackupContext``).
+    func recordOwnPhotoBackupAccountHold(_ held: Bool) {
+        ownPhotoBackupHeldForAccount = held
+    }
+
+    /// The account-switch prompt's "Back up": the account signed in now is the one to back up to, so
+    /// the hold lifts and a full pass runs — restore first, then upload (Retry's photo pass).
+    func backUpOwnPhotosToCurrentAccount() async {
+        ownPhotoBackupCoordinator.acceptCurrentAccount()
+        FernletAuditLog.log("sealedPhoto.accountSwitched.backUp")
+        #if DEBUG
+        mirrorOwnPhotoBackupDebugState(passInFlight: true)
+        #endif
+        _ = await ownPhotoBackupCoordinator.synchronizeFullyVerified()
+        refreshSealedPhotoHashMigrationState()
+    }
+
+    /// The account-switch prompt's "Turn off": drops this phone's photo-backup bookkeeping and the hold
+    /// without deleting anything in either iCloud account. The caller saves the switch off.
+    func turnOffOwnPhotoBackupAfterAccountSwitch() async {
+        await ownPhotoBackupCoordinator.turnOffAfterAccountSwitch()
+        recordOwnPhotoBackupUploadFailed(false)
+        recordOwnPhotoBackupVerifiedUnreadable(0)
+        ownPhotoBackupStatus = nil
+        refreshSealedPhotoHashMigrationState()
+    }
+
     /// Whether this device's sealed-photo-backup format check has latched (crypto-standardization
     /// Phase 2.1) — observable so Privacy & Data can render the pending nudge, following the
     /// `ownPhotoSweepComplete` pattern: initialized from the latch at construction and
@@ -4733,6 +4767,7 @@ final class FernletStore {
     /// this seam the observable would stay true until relaunch), and escrow-key adoption.
     private func refreshSealedPhotoHashMigrationState() {
         sealedPhotoHashMigrationComplete = SealedPhotoBackupMigrationLatch().isComplete
+        ownPhotoBackupHeldForAccount = OwnPhotoAccountBinding().isHeld
         sealedPhotoHashMigrationBlockedByOtherDevice =
             ownPhotoBackupCoordinator.lastFullPassBlockedOnlyByOtherDevices
         #if DEBUG
@@ -7677,6 +7712,9 @@ final class FernletStore {
         // are KEPT (design 2026-09-30 §9, R2-F11): a set that survived a failed delete is then this
         // install's own to the next export, which overwrites it and finishes the wipe.
         sealedBackupBookkeeping.clearObservedHeadsForWipe()
+        // The iCloud account the v2 bookkeeping belongs to (`own-photo-backup#2`): the next pass records
+        // the account it finds, with nothing to reset.
+        sealedBackupBookkeeping.clearAccountTagForWipe()
         recordSealedBackupV2StatusesCleared()
 
         // 2b. The "Stop syncing, keep cloud data" copy. Sync is OFF, so the per-row deletes below can't

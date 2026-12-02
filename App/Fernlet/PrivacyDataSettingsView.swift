@@ -859,6 +859,9 @@ struct PrivacyDataSettingsView: View {
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.icloud.toggle")
+            // Sync paused for a different iCloud account (`persistence-icloud-reload#2`): beside the
+            // switch it is about, with the person's two answers.
+            ICloudAccountSwitchSyncNote()
 
             // No switch for the retired sensitive-notes backup (owner decision 2026-09-23: Tier-2
             // memories never leave the device). A copy an earlier build uploaded is deleted quietly by
@@ -906,6 +909,9 @@ struct PrivacyDataSettingsView: View {
                 backupNote(Text(Self.ownPhotoBackupSizeDisclosure), padded: false)
                     .padding(.bottom, 14)
             }
+            // Photo uploads held for a different iCloud account (`own-photo-backup#2`): the question
+            // sits under the switch it is about.
+            if let store { OwnPhotoAccountSwitchPrompt(store: store) }
             foundBackupLines
 
             // The recovery code (G9-2): never in a duress session, where the decoy must not reveal,
@@ -1300,8 +1306,11 @@ struct PrivacyDataSettingsView: View {
     /// exactly who the nudge exists for.
     private var showsHashMigrationPending: Bool {
         guard let store else { return false }
+        // Not while uploads are held for a different iCloud account: the account question under the
+        // switch speaks for the route, and a Retry there could not latch anything.
         return storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled
             && !store.sealedPhotoHashMigrationComplete
+            && !store.ownPhotoBackupHeldForAccount
     }
 
     /// Whether anything at all is wrong with the encrypted backups. The banner is hidden entirely
@@ -2807,6 +2816,9 @@ struct PrivacyDataSettingsView: View {
         }
         #endif
         FernletAuditLog.log("privacy.icloud.syncEnabled")
+        // Turning sync on is the person's choice of the account signed in now, so the reload below
+        // attaches it rather than pausing for a choice already made (risk `persistence-icloud-reload#2`).
+        PersistenceController.shared.recordCurrentAccountTag()
         applyStoragePreferences { preferences in
             preferences.iCloudSyncEnabled = true
             // The live sync copy is now the cloud copy; the standalone "kept" marker no longer applies.

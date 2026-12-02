@@ -2976,6 +2976,8 @@ private final class RecordingOwnPhotoHost: OwnPhotoBackupContext {
     func recordOwnPhotoBackupVerifiedUnreadable(_ count: Int) {
         verifiedUnreadableCounts.append(count)
     }
+
+    func recordOwnPhotoBackupAccountHold(_ held: Bool) {}
 }
 
 /// Collects the audit trail for one test, so a "nothing silent" rule can be asserted rather than
