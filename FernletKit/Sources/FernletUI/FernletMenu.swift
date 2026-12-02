@@ -203,6 +203,8 @@ final class FernletAnchorBox {
 public struct FernletMenu<Label: View>: View {
     let rows: () -> [FernletMenuRow]
     let label: Label
+    /// The open state when something else can open the menu too; nil keeps it in `isOpen`.
+    private let shared: Binding<Bool>?
     @State private var isOpen = false
     @State private var anchor = FernletAnchorBox()
     @Environment(\.fernletFramedLook) private var look
@@ -213,13 +215,25 @@ public struct FernletMenu<Label: View>: View {
     public init(@FernletMenuRows rows: @escaping () -> [FernletMenuRow], @ViewBuilder label: () -> Label) {
         self.rows = rows
         self.label = label()
+        self.shared = nil
+    }
+
+    /// A menu something else can open too (a hint that points at it, the DEBUG gallery's screenshot):
+    /// `isPresented` is the paper menu's open state. Without the framed look the system menu opens
+    /// only by its own button.
+    public init(isPresented: Binding<Bool>, @FernletMenuRows rows: @escaping () -> [FernletMenuRow],
+                @ViewBuilder label: () -> Label) {
+        self.rows = rows
+        self.label = label()
+        self.shared = isPresented
     }
 
     public var body: some View {
         if look != nil {
-            Button { isOpen = true } label: { label }
+            let open = shared ?? $isOpen
+            Button { open.wrappedValue = true } label: { label }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor.frame = $0 }
-                .modifier(FernletClearCover(isPresented: $isOpen) { close in
+                .modifier(FernletClearCover(isPresented: open) { close in
                     FernletMenuCover(rows: rows(), anchor: anchor.frame, close: close)
                 })
         } else {
