@@ -408,7 +408,11 @@ struct MealPlacesBoundaryTests {
         #expect(!code.replacingOccurrences(of: "worldLocationIfStarted", with: "").contains("worldLocation"))
         #expect(!code.contains("worldHomes") && !code.contains("requestLocation") && !code.contains("startForeground"))
         let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
-        #expect(store.components(separatedBy: "worldLocationIfStarted = ").count == 2, "set once, where the source is built")
+        // The peek is the one the Settings branch built (game-feel integration, 2026-12-02): a flag raised once,
+        // where the source is built, and a read that hands the source over only after that.
+        #expect(store.components(separatedBy: "worldLocationStarted = true").count == 2, "raised once, where the source is built")
+        #expect(store.contains("var worldLocationIfStarted: WorldLocationSource? { worldLocationStarted ? worldLocation : nil }"),
+                "the peek no longer waits for the source to be built")
     }
 
     /// The names handed to the row's ranker are folded by the ranker's own fold, which is the Recent meals

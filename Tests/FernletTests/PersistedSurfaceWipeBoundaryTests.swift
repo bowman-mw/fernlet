@@ -400,6 +400,11 @@ struct PersistedSurfaceWipeBoundaryTests {
         "recipeBook.show": .cleared(token: "webImageAttemptDefaults.removeObject"),
         "recipeBook.sort": .cleared(token: "webImageAttemptDefaults.removeObject"),
         "recipeBook.foldedGroups": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        // The closet's sort and folded groups (game-feel item 4, 2026-12-02): `@AppStorage` in `WardrobeView`.
+        // A trace of how the closet was used, cleared with its items (declared at the integration: the
+        // Wardrobe branch never ran this suite).
+        "fernlet.closet.sort": .cleared(token: "webImageAttemptDefaults.removeObject"),
+        "fernlet.closet.folded": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
         // ── Survives by design ───────────────────────────────────────────────────────────────────
         // The settings keeper's marker (owner bug 2026-12-01): one bit, "this view of UserDefaults is

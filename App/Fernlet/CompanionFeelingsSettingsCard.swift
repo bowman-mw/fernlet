@@ -73,14 +73,14 @@ struct CompanionFeelingsSettingsCard: View {
                         .font(FernletFramedFont.rowTitle)
                         .foregroundStyle(look?.text ?? Color.bark)
                     SettingsMoreText(short: Text("Your companion can look a little hungry or thirsty after a while."),
-                                     full: Text(AddressedCopy.attributed(Self.appetiteCuesLine, addressing: termOfAddress)),
+                                     full: Text(Self.appetiteCuesLine(addressing: termOfAddress)),
                                      font: FernletFramedFont.rowDetail)
                 }
             }
             .padding(.vertical, 7)
         }
         .accessibilityLabel(Text("Hunger and thirst cues"))
-        .accessibilityCustomContent("Details", Text(AddressedCopy.attributed(Self.appetiteCuesLine, addressing: termOfAddress)))
+        .accessibilityCustomContent("Details", Text(Self.appetiteCuesLine(addressing: termOfAddress)))
         .accessibilityIdentifier("settings.companionFeelings.appetiteCues")
     }
 
@@ -100,8 +100,11 @@ struct CompanionFeelingsSettingsCard: View {
         .accessibilityIdentifier("settings.companionFeelings.plateLines")
     }
 
-    /// The cue switch's whole line, addressed to the person.
-    static let appetiteCuesLine: LocalizedStringResource = "When it's been a while since a meal or some water, your companion can look a little hungry or thirsty — only in waking hours, never when you're unwell. Turn this off and it never will."
+    /// The cue switch's whole line, addressed to the person. The literal sits inside the addressed reader, the one
+    /// shape `LocalizationBoundaryTests` can prove agrees with the profile's Sex in Spanish.
+    static func appetiteCuesLine(addressing term: TermOfAddress) -> AttributedString {
+        AddressedCopy.attributed("When it's been a while since a meal or some water, your companion can look a little hungry or thirsty — only in waking hours, never when you're unwell. Turn this off and it never will.", addressing: term)
+    }
 
     /// Bedtime: the moon, the name, and the time on a framed chip that opens the World wheel (pick P1),
     /// in place of the system's compact time picker.

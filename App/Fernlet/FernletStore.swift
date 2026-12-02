@@ -8397,6 +8397,10 @@ final class FernletStore {
         webImageAttemptDefaults.removeObject(forKey: "recipeBook.show")
         webImageAttemptDefaults.removeObject(forKey: "recipeBook.sort")
         webImageAttemptDefaults.removeObject(forKey: "recipeBook.foldedGroups")
+        // The closet's sort and folded groups (game-feel item 4, 2026-12-02), remembered on this iPhone
+        // (`@AppStorage` in `WardrobeView`). A trace of how the closet was used; a wiped install opens it as new.
+        webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.sort")
+        webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.folded")
     }
 
     /// The guided-workout leg of ``resetAll()``, split out of it for the 60-line rule (R4) when

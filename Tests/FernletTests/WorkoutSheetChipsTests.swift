@@ -150,7 +150,9 @@ struct WorkoutSheetChipsTests {
                 "the segmented control no longer ticks when a segment is chosen")
         #expect(WorkoutSessionLength.allCases.count == 5)
         #expect(Set(WorkoutSessionLength.allCases.map(\.displayName)).count == 5, "two chips would read the same")
-        #expect(move.contains("if !store.needsRestToday {\n            sessionLengthField"), "a rest day asks no length")
+        // "What kind?" (main, #285) sits in the same guard, before the length.
+        #expect(move.contains("if !store.needsRestToday {\n            workoutKindField\n            sessionLengthField"),
+                "a rest day asks no length")
     }
 
     // MARK: - Helpers

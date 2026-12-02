@@ -50,6 +50,7 @@ extension SettingsSearchSynonyms {
         "Sounds & haptics": ["sonidos y vibraciones", "sonidos", "sonido", "vibraciones", "vibración", "vibrar",
                              "toques", "háptica"],
         "Haptics": ["vibraciones", "vibración", "vibrar", "toques", "menos", "háptica"],
+        "Game sounds": ["sonidos de juego", "sonidos del juego", "sonidos", "sonido", "efectos", "monedas", "sellos"],
         "Workout haptics": ["vibraciones del entrenamiento", "temporizador de descanso", "vibración", "vibraciones"],
         "Workout sounds": ["sonidos del entrenamiento", "sonido", "sonidos", "campanita", "audio",
                            "temporizador de descanso"],

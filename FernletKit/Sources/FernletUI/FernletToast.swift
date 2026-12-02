@@ -268,6 +268,11 @@ public final class FernletToastPresenter {
 
     public init() {}
 
+    /// The strip's pending take-down ends with the presenter (the memory wall's ML1).
+    isolated deinit {
+        timer?.cancel()
+    }
+
     /// Shows `item`, replacing any strip already up: plays its landing haptic, speaks its sentence,
     /// and takes it down when its window ends.
     public func show(_ item: FernletToastItem) {
