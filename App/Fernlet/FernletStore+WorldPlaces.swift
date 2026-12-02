@@ -55,7 +55,9 @@ extension FernletStore {
         let on = WorldMapPreferences.alwaysLowPower()
         // The marker a locked launch reads follows the switch (owner 2026-11-09): an install from before it gets one.
         WorldMapPreferences.syncBackgroundMarker()
-        worldLocation.setLowPowerAlways(on && worldLocation.permission == .always)
+        // Before CoreLocation's first answer the permission is not known: the answer arms the mode or takes it (and the
+        // leaving fence iOS kept) down itself, by the same switch (`WorldLocationSource.apply(status:accuracy:observed:)`).
+        if worldLocation.hasAnswer { worldLocation.setLowPowerAlways(on && worldLocation.permission == .always) }
         worldLocation.rides.usesMotion = worldRidesReadMotion()
     }
 
