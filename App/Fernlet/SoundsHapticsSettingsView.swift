@@ -23,6 +23,9 @@ struct SoundsHapticsSettingsView: View {
     /// The app-wide level. The key's one reader for playing is `FernletHapticsLevel.current(in:)`;
     /// this binding is the page's writer.
     @AppStorage(FernletHapticsLevel.storageKey) private var level = FernletHapticsLevel.defaultLevel
+    /// The Game sounds switch (game feel item 10, 2026-12-02); its one reader for playing is
+    /// `FernletGameSounds.isOn(in:)`, inside the feedback seam's resolver.
+    @AppStorage(FernletGameSounds.storageKey) private var gameSounds = FernletGameSounds.defaultIsOn
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The World's framed look (`b2-settings-sounds`): the level as the framed segmented control on
@@ -38,6 +41,7 @@ struct SoundsHapticsSettingsView: View {
                     identifier: "screen.settings.soundsHaptics"
                 )
                 levelCard
+                gameSoundsSection
                 surfaceSection("During a workout",
                                whenOff: "Haptics are off for all of Fernlet, so Workout haptics won't play. Sounds and spoken cues keep their own switches.",
                                closing: "The same switches as Move › Workout setup.") { WorkoutCueSwitches() }
@@ -74,13 +78,27 @@ struct SoundsHapticsSettingsView: View {
                 .fernletWrappingText()
                 .accessibilityIdentifier("settings.soundsHaptics.levelFootnote")
             if !dynamicTypeSize.isAccessibilitySize {
-                Text("Sounds play only in a workout or a cook you started, and only if you turn them on. Your phone's own sound and haptics settings still apply.")
+                Text("Your phone's own sound and haptics settings still apply.")
                     .font(FernletFramedFont.note)
                     .foregroundStyle(look?.dim ?? Color.slate)
                     .fernletWrappingText()
             }
         }
         .settingsCard()
+    }
+
+    /// The Game sounds switch (game feel item 10, the owner's pick G2): off until turned on, under
+    /// Haptics because it is the page's other switch for all of Fernlet. Its closing line is kept at
+    /// every text size: it is the promise that Private and First aid are never heard.
+    private var gameSoundsSection: some View {
+        FernletFramedSection(header: Text("Around Fernlet"),
+                             footer: Text("Private pages and First aid stay quiet whatever this says.")) {
+            SoundsHapticsSwitchRow(
+                title: "Game sounds",
+                footnote: "Little sounds for taps, stamps and coins. They follow your ring/silent switch.",
+                isOn: $gameSounds,
+                identifier: "settings.soundsHaptics.gameSounds")
+        }
     }
 
     /// A level's name on its segment.

@@ -196,6 +196,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.companionFeelings.appetiteCues": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         // G8 (2026-11-15): the gentle reminders' calm finish dates and card schedule.
         "fernlet.ambientReminders.calmFinishes": .cleared(token: "AmbientReminderMemory.clearAll"),
+        // Game feel item 10 (2026-12-02): the coin count last shown, so coins that came in are counted
+        // in the next time the count is seen (CoinArrivalMemory, device-local).
+        "fernlet.coins.lastShown": .cleared(token: "CoinArrivalMemory.clearAll"),
         // Instagram / TikTok post reading (2026-11-30): per site, the day's count of posts asked for and the end of
         // a rest after a refusal. Nothing about which posts.
         "fernlet.recipePosts.tally": .cleared(token: "RecipePostTally.clearAll"),
@@ -437,6 +440,11 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.feedback.haptics": .kept(
             reason: "How the phone should feel, not a record: all, fewer or off. The breathing and workout switches' class — no content, nothing about any day — and clearing it would turn haptics back on for someone who turned them off."
         ),
+        // The Game sounds switch (game feel item 10, 2026-12-02): Settings › Sounds & haptics, device-local,
+        // declared and read in FernletKit's FernletFeedback.swift (`FernletGameSounds`).
+        "fernlet.feedback.gameSounds": .kept(
+            reason: "Whether Fernlet makes its little game sounds, not a record: one switch, off by default. The haptics level's class — no content, nothing about any day — and clearing it would only hand back the default (off)."
+        ),
         // The cooking timer's "Timer sound" switch (2026-10-20, report C1, CookingCuePreferences):
         // device-local, on Settings › Sounds & haptics and on a cooking step's timer card.
         "fernlet.cookingCues.sounds": .kept(
@@ -563,6 +571,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": .kept(
             reason: "@AppStorage(FernletHapticsLevel.storageKey) — the app-wide Haptics level `fernlet.feedback.haptics`, the Sounds & haptics page's picker. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
         ),
+        "unresolved:FernletGameSounds.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": .kept(
+            reason: "@AppStorage(FernletGameSounds.storageKey) — the Game sounds switch `fernlet.feedback.gameSounds`, the Sounds & haptics page's switch. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
+        ),
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/BreathingExerciseView.swift": .kept(
             reason: "@AppStorage(FernletHapticsLevel.storageKey) — the app-wide Haptics level `fernlet.feedback.haptics`, read by the breathing screen for its \"haptics are off\" note and never written there. Kept as a preference; the constant lives in FernletKit's FernletFeedback.swift."
         ),
@@ -647,6 +658,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/HomeView.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/FernletApp.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/SettingsSheet.swift": 1,
+        "unresolved:FernletGameSounds.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": 1,
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/BreathingExerciseView.swift": 1,
         "unresolved:FernletHapticsLevel.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": 1,
         "unresolved:FernletThemeDefaults.customDarkBackgroundKey@App/Fernlet/ContentView.swift": 1,

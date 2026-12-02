@@ -6,6 +6,8 @@ import FernletUI
 /// At accessibility text sizes the coin steps aside and the number stays.
 struct CustomizeCoinPill: View {
     let balance: Int
+    /// Whether the count counts up from the count last shown (``CoinCount``); off in a duress session.
+    var countsUp = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.fernletFramedLook) private var look
 
@@ -15,7 +17,7 @@ struct CustomizeCoinPill: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 WorldSpriteView(sprite: WorldSprites.coin, scale: 3)
             }
-            Text(balance, format: .number)
+            CoinCount(balance: balance, countsUp: countsUp)
                 .font(FernletFramedFont.button)
                 .foregroundStyle(look?.text ?? Color.bark)
         }

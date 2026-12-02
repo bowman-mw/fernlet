@@ -14205,6 +14205,28 @@
         }
       }
     },
+    "Around Fernlet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todo Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todo Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todo Fernlet"
+          }
+        }
+      }
+    },
     "Arrange Today" : {
       "localizations" : {
         "es" : {
@@ -34140,6 +34162,28 @@
         }
       }
     },
+    "Game sounds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
+          }
+        }
+      }
+    },
     "Gastrotrich Lifetimes" : {
       "comment" : "Silly stat title: how long the user has known the companion, in lifetimes of a tiny pond animal",
       "localizations" : {
@@ -41563,6 +41607,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo escucha con el Inicio en pantalla, y solo un teléfono a pocos centímetros. No envía tu nombre ni nada que te siga."
+          }
+        }
+      }
+    },
+    "Little sounds for taps, stamps and coins. They follow your ring/silent switch." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños sonidos al tocar, al sellar y con las monedas. Respetan el interruptor de tono/silencio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños sonidos al tocar, al sellar y con las monedas. Respetan el interruptor de tono/silencio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños sonidos al tocar, al sellar y con las monedas. Respetan el interruptor de tono/silencio."
           }
         }
       }
@@ -56260,6 +56326,28 @@
         }
       }
     },
+    "Private pages and First aid stay quiet whatever this says." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las páginas de Privado y Primeros auxilios siempre se quedan en silencio, diga lo que diga este ajuste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las páginas de Privado y Primeros auxilios siempre se quedan en silencio, diga lo que diga esta opción."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las páginas de Privado y Primeros auxilios siempre se quedan en silencio, diga lo que diga esta opción."
+          }
+        }
+      }
+    },
     "Private passcode: %@" : {
       "comment" : "App Review demo screen copy. Demo build only.",
       "extractionState" : "manual",
@@ -67949,28 +68037,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonidos y vibraciones"
-          }
-        }
-      }
-    },
-    "Sounds play only in a workout or a cook you started, and only if you turn them on. Your phone's own sound and haptics settings still apply." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los sonidos solo suenan durante un entrenamiento o una receta que hayas empezado, y solo si los activas. Los ajustes de sonido y vibración de tu móvil se siguen aplicando."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los sonidos solo suenan durante un entrenamiento o una receta que hayas empezado, y solo si los activas. La configuración de sonido y vibración de tu teléfono se sigue aplicando."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los sonidos solo suenan durante un entrenamiento o una receta que hayas empezado, y solo si los activas. La configuración de sonido y vibración de tu teléfono se sigue aplicando."
           }
         }
       }
@@ -86657,6 +86723,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus registros personales se quedan en tu propio almacenamiento, a menos que elijas sincronizar con iCloud."
+          }
+        }
+      }
+    },
+    "Your phone's own sound and haptics settings still apply." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ajustes de sonido y vibración de tu móvil se siguen aplicando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración de sonido y vibración de tu teléfono se sigue aplicando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración de sonido y vibración de tu teléfono se sigue aplicando."
           }
         }
       }
@@ -128674,6 +128762,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amigos y bloqueos"
+          }
+        }
+      }
+    },
+    "settings.search.title.gameSounds" : {
+      "comment" : "Settings search result: the name of a setting a search can find, on the Sounds & haptics page. Short, sentence case, like the row it leads to.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game sounds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de juego"
           }
         }
       }

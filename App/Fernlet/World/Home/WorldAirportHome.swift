@@ -145,7 +145,7 @@ struct WorldAirportHomeDriver: ViewModifier {
     private var bannerSlot: some View {
         if let banner = shownBanner {
             WorldAirportBanner(model: banner, onOpen: { open(banner) }, onShown: { shown(banner) },
-                               onAppear: { if state.takesHaptic(banner) { FernletFeedback.system.play(.held) } })
+                               onAppear: { if state.takesHaptic(banner) { FernletFeedback.system.play(.stampEarned) } })
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .frame(maxWidth: 352)
                 .padding(.horizontal, 16)

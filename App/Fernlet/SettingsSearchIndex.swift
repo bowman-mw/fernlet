@@ -424,6 +424,16 @@ nonisolated enum SettingsSearchIndex {
             breadcrumb: .soundsHaptics,
             route: .soundsHaptics
         ),
+        // Game sounds (game feel item 10, 2026-12-02): the app-wide switch under Haptics, off by default.
+        SettingsSearchEntry(
+            title: "Game sounds",
+            display: LocalizedStringResource(
+                "settings.search.title.gameSounds", defaultValue: "Game sounds",
+                comment: "Settings search result: the name of a setting a search can find, on the Sounds & haptics page. Short, sentence case, like the row it leads to."),
+            keywords: ["game sounds", "sounds", "sound", "clicks", "knock", "chirp", "coins", "stamp"],
+            breadcrumb: .soundsHaptics,
+            route: .soundsHaptics
+        ),
         SettingsSearchEntry(
             title: "Workout haptics",
             display: LocalizedStringResource(

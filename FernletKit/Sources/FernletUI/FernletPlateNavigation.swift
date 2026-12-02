@@ -115,6 +115,10 @@ public final class FernletPlateNavigation {
     /// never have been recorded (a stack opened deep).
     public func popTop() {
         guard !isHeld, let index = topIndex else { return }
+        // Game feel item 10: the plate's Back ticks (never heard). Here rather than in
+        // `FernletBackButton`, which the passport book shares and which already ticks its page turns;
+        // an edge swipe never comes through here.
+        FernletFeedback.system.play(.plateBack)
         pages[index].pop()
         if index == 0 { pages.remove(at: 0) }
     }

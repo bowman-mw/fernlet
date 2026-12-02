@@ -263,15 +263,16 @@ struct FriendsItemPreview: View {
 /// as "25 coins".
 struct FriendsCoinPill: View {
     let balance: Int
+    /// Whether the count counts up from the count last shown (``CoinCount``); off in a duress session.
+    var countsUp = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         HStack(spacing: 6) {
             WorldSpriteView(sprite: WorldSprites.coin, scale: 2)
-            Text(verbatim: balance.formatted(.number))
+            CoinCount(balance: balance, countsUp: countsUp)
                 .font(FernletFramedFont.button)
                 .foregroundStyle(WorldPalette.bark)
-                .contentTransition(.numericText())
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 40)
