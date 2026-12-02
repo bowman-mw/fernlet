@@ -245,7 +245,8 @@ struct HomeView: View {
     /// The World Today panel's pushed pages: Trends and Body signals (``WorldTodayPushedPages``).
     private var todayPushedPages: WorldTodayPushedPages {
         WorldTodayPushedPages(isShowingTrends: $isShowingTrends, isShowingBodySignals: $isShowingBodySignals,
-                              signals: store.derivedSignals, assessment: stressService?.assessment,
+                              signals: store.derivedSignals, dayProgress: store.signalDayProgress,
+                              assessment: stressService?.assessment,
                               activeSheet: $activeSheet)
     }
 
@@ -354,53 +355,13 @@ struct HomeView: View {
         return Button {
             isStampBookOpen = true
         } label: {
-            FernletCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Milestones")
-                            .font(.fernlet(.headerMedium))
-                            .foregroundStyle(Color.bark)
-                        Spacer()
-                        if coins > 0 {
-                            // Goldenrod-family text on the card's cream with a hairline goldenrod border
-                            // — the house coin style (MilestonesView), and the reason it isn't a
-                            // goldenrod fill: goldenrod-on-goldenrod-tint drops below the contrast floor
-                            // for 12pt text. T1-3: `goldenrodInk` (4.95:1), not plain `goldenrod`
-                            // (2.22:1) — the border stays the decorative accent.
-                            HStack(spacing: 4) {
-                                Image(systemName: "star.fill").font(.system(size: 9))
-                                Text(HomeCopy.coinsGiftedPill(coins)).font(.fernlet(.labelSmall))
-                            }
-                            .foregroundStyle(Color.goldenrodInk)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .overlay(Capsule().strokeBorder(Color.goldenrod.opacity(0.4), lineWidth: 1))
-                        }
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.slate)
-                    }
-                    if !kept.isEmpty {
-                        HStack(spacing: 10) {
-                            ForEach(kept.prefix(5)) { k in
-                                keepsakeTile(k)
-                            }
-                            if kept.count > 5 {
-                                Text("+\(kept.count - 5)")
-                                    .font(.fernlet(.labelSmall))
-                                    .foregroundStyle(Color.slate)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 5)
-                                    .background(Color.bark.opacity(0.06), in: Capsule())
-                            }
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    Text(summary)
-                        .font(.fernlet(.bodySmall))
-                        .foregroundStyle(Color.slate)
-                        .fernletWrappingText()
-                }
+            if let framedLook {
+                // Game feel item 8 (owner-approved 2026-12-02): the Stamp book's own medals and word.
+                let rows = MilestoneRowModel.rows(counts: counts, worriesLetGo: worries)
+                TodayKeepsakesFace(slots: StampBookShelfSlot.slots(rows: rows), coins: coins,
+                                   summary: summary, look: framedLook)
+            } else {
+                milestonesFace(kept: kept, coins: coins, summary: summary)
             }
         }
         .buttonStyle(.plain)
@@ -414,11 +375,65 @@ struct HomeView: View {
         // SECOND, traitless element beside the real one, so the card stops announcing as a button
         // and picks up a phantom swipe stop. The Button's own element already collapses its
         // children, which is all `.ignore` was ever wanted for here.
-        .accessibilityLabel("Milestones. \(summary)")
+        .accessibilityLabel(framedLook == nil ? Text("Milestones. \(summary)") : Text("Keepsakes. \(summary)"))
         // T2-12: the label above is a whole sentence, and a Voice Control user has to *say* a
         // control's name to tap it. Shortest first — that is the order Voice Control shows them in
         // its numbered overlay — and additive: the spoken label is unchanged.
-        .accessibilityInputLabels([Text("Milestones"), Text("Keepsakes")])
+        .accessibilityInputLabels(framedLook == nil ? [Text("Milestones"), Text("Keepsakes")]
+                                                    : [Text("Keepsakes"), Text("Milestones")])
+    }
+
+    /// The Milestones card's face outside the World look: soft tinted symbol tiles, the star coin pill
+    /// and the summary.
+    private func milestonesFace(kept: [Keepsake], coins: Int, summary: String) -> some View {
+        FernletCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Milestones")
+                        .font(.fernlet(.headerMedium))
+                        .foregroundStyle(Color.bark)
+                    Spacer()
+                    if coins > 0 {
+                        // Goldenrod-family text on the card's cream with a hairline goldenrod border
+                        // — the house coin style (MilestonesView), and the reason it isn't a
+                        // goldenrod fill: goldenrod-on-goldenrod-tint drops below the contrast floor
+                        // for 12pt text. T1-3: `goldenrodInk` (4.95:1), not plain `goldenrod`
+                        // (2.22:1) — the border stays the decorative accent.
+                        HStack(spacing: 4) {
+                            Image(systemName: "star.fill").font(.system(size: 9))
+                            Text(HomeCopy.coinsGiftedPill(coins)).font(.fernlet(.labelSmall))
+                        }
+                        .foregroundStyle(Color.goldenrodInk)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .overlay(Capsule().strokeBorder(Color.goldenrod.opacity(0.4), lineWidth: 1))
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.slate)
+                }
+                if !kept.isEmpty {
+                    HStack(spacing: 10) {
+                        ForEach(kept.prefix(5)) { k in
+                            keepsakeTile(k)
+                        }
+                        if kept.count > 5 {
+                            Text("+\(kept.count - 5)")
+                                .font(.fernlet(.labelSmall))
+                                .foregroundStyle(Color.slate)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(Color.bark.opacity(0.06), in: Capsule())
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                Text(summary)
+                    .font(.fernlet(.bodySmall))
+                    .foregroundStyle(Color.slate)
+                    .fernletWrappingText()
+            }
+        }
     }
 
     private func keepsakeTile(_ keepsake: Keepsake) -> some View {
@@ -1410,11 +1425,15 @@ struct HomeView: View {
         if shouldShowTodayIntentPrompt {
             FernletCard {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "sun.max")
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(Color.goldenrod)
-                        .frame(width: 34, height: 34)
-                        .background(Color.goldenrod.opacity(0.14), in: Circle())
+                    if let framedLook {
+                        WorldIconTile(sprite: WorldSprites.sun, look: framedLook)
+                    } else {
+                        Image(systemName: "sun.max")
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(Color.goldenrod)
+                            .frame(width: 34, height: 34)
+                            .background(Color.goldenrod.opacity(0.14), in: Circle())
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Today's intent")
                             .font(.fernlet(.headerMedium))
@@ -1428,11 +1447,15 @@ struct HomeView: View {
                     Button {
                         store.dismissTodayIntent()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.slate)
-                            .frame(width: 28, height: 28)
-                            .background(Color.slate.opacity(0.10), in: Circle())
+                        if let framedLook {
+                            WorldDismissMark(look: framedLook)
+                        } else {
+                            Image(systemName: "xmark")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.slate)
+                                .frame(width: 28, height: 28)
+                                .background(Color.slate.opacity(0.10), in: Circle())
+                        }
                     }
                     .buttonStyle(.plain)
                     // The 28pt disc keeps its look; the tap area around it grows to 44pt.
@@ -1996,8 +2019,8 @@ enum SignalPresentation {
     private static func stateValueLabel(for value: String, addressing address: TermOfAddress) -> String? {
         switch value {
         case "insufficient data":
-            String(localized: "signal.value.insufficientData", defaultValue: "Insufficient Data",
-                   comment: "Trends: a signal's value while there are too few logs to read it yet. Title case, like the other signal values.")
+            String(localized: "signal.value.insufficientData", defaultValue: "Not enough days yet",
+                   comment: "Trends: a signal's value while it has too few days of logs to read yet. Sentence case (not title case like the other signal values). Calm, no pressure.")
         case "needs gentleness":
             String(localized: "signal.value.needsGentleness", defaultValue: "Needs Gentleness",
                    comment: "Trends, Mood trend's value: recent journal moods have been harder. Gentle, never alarming. Title case.")
@@ -2289,8 +2312,9 @@ enum SignalPresentation {
     }
 }
 
-/// The Trends sheet (`FernletSheet.trends`): every current derived signal as a
-/// ``SignalDetailRow``, with an empty-state invitation when there isn't enough logged data.
+/// The Trends sheet (`FernletSheet.trends`): every ready derived signal as a
+/// ``SignalDetailRow``, then one gathering card for the signals still short of days
+/// (``TrendsSignalList``, shared with the World page).
 ///
 /// Read-only over the signals the store already computed — presenting it never triggers a
 /// recompute. Read-only means Done top-right is the whole exit under the 2026-08-21 sheet
@@ -2299,12 +2323,14 @@ enum SignalPresentation {
 struct TrendsModal: View {
     @Environment(\.dismiss) private var dismiss
     var signals: [DerivedSignalRecord]
+    /// How many days each signal has of the days it needs (the gathering card's squares).
+    var dayProgress: [SignalDayProgress]
     /// World (`b2-trends`): pushed under the Today panel's plate instead of presented as a sheet.
     var isPushed = false
 
     var body: some View {
         if isPushed {
-            WorldTrendsPage(signals: signals)
+            WorldTrendsPage(signals: signals, dayProgress: dayProgress)
         } else {
             sheetBody
         }
@@ -2322,13 +2348,7 @@ struct TrendsModal: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if signals.isEmpty {
-                        FernletCard { EmptyState(text: "More logs will make trends useful.") }
-                    } else {
-                        ForEach(signals) { signal in
-                            SignalDetailRow(signal: signal)
-                        }
-                    }
+                    TrendsSignalList(signals: signals, dayProgress: dayProgress)
                 }
                 .padding(20)
                 .padding(.bottom, 10)
@@ -2505,7 +2525,7 @@ struct HomeActionWidget: View {
         case .sleep: Text("Log rest.")
         case .water: Text("Update hydration.")
         case .hygiene: Text("Open care tasks.")
-        case .trends: Text("Review local signals.")
+        case .trends: Text("How your last two weeks went.", comment: "Today panel: the line under the Trends row. Trends read the last 14 days.")
         case .companion, .todaySummary, .todayIntent, .quickLog, .macros, .ambient, .milestones, .firstAid, .mealPhotos, .sillyStats:
             Text(verbatim: "")
         }
@@ -2637,7 +2657,15 @@ struct MacroCard: View {
                 }
                 HStack {
                     if showCalories {
-                        Label("\(totals.calories) / \(targets.calories) cal", systemImage: "flame")
+                        if framedBars {
+                            // World: the pixel flame, beside the same words, as the fiber leaf sits.
+                            HStack(spacing: 8) {
+                                WorldSpriteView(sprite: WorldSprites.flame, scale: 2)
+                                Text("\(totals.calories) / \(targets.calories) cal")
+                            }
+                        } else {
+                            Label("\(totals.calories) / \(targets.calories) cal", systemImage: "flame")
+                        }
                         Spacer()
                     }
                     if framedBars {
@@ -2902,6 +2930,9 @@ struct HygieneCard: View {
     /// minimum keep growing only pushes the layout around without changing what is drawn.
     private var clampedTaskTileMinimum: CGFloat { min(taskTileMinimum, 240) }
 
+    /// World build: each task wears its pixel sprite in place of the SF Symbol.
+    @Environment(\.fernletFramedLook) private var framedLook
+
     var body: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -2979,7 +3010,7 @@ struct HygieneCard: View {
             FernletFeedback.system.play(isDone ? .tick : .logged)
             store.togglePersonalCareTask(task)
         } label: {
-            Label(task.displayLabel, systemImage: task.systemImage)
+            taskLabel(task)
                 .font(.fernlet(.label))
                 .lineLimit(1)
                 .padding(.horizontal, 8)
@@ -2993,6 +3024,22 @@ struct HygieneCard: View {
         // `task.id` is the frozen persisted token (a `HygieneItem.rawValue` for a built-in), which is
         // exactly what an accessibility identifier is allowed to be: English, stable, never display.
         .accessibilityIdentifier("home.hygiene.task.\(task.id)")
+    }
+
+    /// A task's name and icon: in the framed look the care task's pixel sprite (``CareTaskSprite``,
+    /// one-colour sprites in the look's ink), otherwise its SF Symbol. The words are the same either way.
+    @ViewBuilder
+    private func taskLabel(_ task: PersonalCareTask) -> some View {
+        if let framedLook {
+            let sprite = CareTaskSprite.sprite(forSystemImage: task.systemImage)
+            Label {
+                Text(task.displayLabel)
+            } icon: {
+                WorldInlineSprite(sprite: sprite, tint: sprite.isMonoInk ? framedLook.text : nil, relativeTo: .subheadline)
+            }
+        } else {
+            Label(task.displayLabel, systemImage: task.systemImage)
+        }
     }
 }
 

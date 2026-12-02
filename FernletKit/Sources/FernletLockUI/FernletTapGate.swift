@@ -161,7 +161,7 @@ extension GateCopy {
         /// The honest line (owner question Q6): what the button is and is not.
         static var honesty: String {
             String(localized: "lock.tapGate.honesty",
-                   defaultValue: "No passcode is set, so anyone using your unlocked iPhone can open this page. Your entries stay encrypted on this iPhone. You can add a passcode in Settings.",
+                   defaultValue: "No passcode yet, so anyone holding your unlocked iPhone can open this. Add one in Settings.",
                    bundle: .module,
                    comment: "Small print on the Private tab's no-passcode unlock screen. It must stay literally true: the Unlock button needs no passcode, so it does not stop someone holding the unlocked phone. Never translate it into anything that sounds like the page is locked or protected.")
         }

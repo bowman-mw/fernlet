@@ -25,8 +25,33 @@ public struct DerivedSignalsRebuilder {
         windowDays: Int = FernletLimits.signalWindowDays,
         isSickToday: Bool = false
     ) -> [DerivedSignalRecord] {
+        DerivedSignalFactory.makeSignals(
+            from: trailingWindow(of: allDays, windowDays: windowDays), todayKey: todayKey, isSickToday: isSickToday
+        )
+    }
+
+    /// Recomputes the signal set and each signal's day progress from ONE trim of `allDays`, so
+    /// Trends' gathering card counts exactly the days the signals read.
+    ///
+    /// - Parameters: As ``rebuild(allDays:todayKey:windowDays:isSickToday:)``.
+    /// - Returns: The factory's signal records (empty for an empty history) and the seven
+    ///   ``SignalDayProgress`` rows (``DerivedSignalFactory/dayProgress(from:)``, all at 0 for an
+    ///   empty history).
+    public static func rebuildWithDayProgress(
+        allDays: [String: FernletDay],
+        todayKey: String,
+        windowDays: Int = FernletLimits.signalWindowDays,
+        isSickToday: Bool = false
+    ) -> (signals: [DerivedSignalRecord], dayProgress: [SignalDayProgress]) {
+        let recent = trailingWindow(of: allDays, windowDays: windowDays)
+        let signals = DerivedSignalFactory.makeSignals(from: recent, todayKey: todayKey, isSickToday: isSickToday)
+        return (signals, DerivedSignalFactory.dayProgress(from: recent))
+    }
+
+    /// The trailing `windowDays` days of `allDays`, oldest first (day keys are zero-padded
+    /// `yyyy-MM-dd`, so key order is date order).
+    private static func trailingWindow(of allDays: [String: FernletDay], windowDays: Int) -> [(String, FernletDay)] {
         let orderedDays = allDays.sorted { first, second in first.key < second.key }
-        let recent = Array(orderedDays.suffix(windowDays))
-        return DerivedSignalFactory.makeSignals(from: recent, todayKey: todayKey, isSickToday: isSickToday)
+        return orderedDays.suffix(max(windowDays, 0)).map { ($0.key, $0.value) }
     }
 }

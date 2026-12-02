@@ -25,6 +25,8 @@ import FernletUI
 struct CrisisSupportCard: View {
     /// The host's accessibility-identifier prefix; each button appends `.<action id>`.
     let identifierPrefix: String
+    /// World build: the call and text buttons' icons draw as pixel art in the framed look.
+    @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         let resource = CrisisResources.resource(for: Locale.current.region)
@@ -67,13 +69,34 @@ struct CrisisSupportCard: View {
     private func supportLink(_ action: CrisisResourceAction, filled: Bool) -> some View {
         Link(destination: action.url) {
             HStack(spacing: 8) {
-                Image(systemName: action.systemImage)
-                    .font(.subheadline.weight(.semibold))
+                supportIcon(action.systemImage, filled: filled)
                 Text(action.title)
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(ActionPillButtonStyle(filled ? .primary : .secondary))
         .accessibilityIdentifier("\(identifierPrefix).\(action.id)")
+    }
+
+    /// A button's icon: in the framed look the pixel handset or speech bubble, in the button's own
+    /// text ink (cream on the filled primary, the text ink on a secondary); otherwise, or for any other
+    /// symbol, the SF Symbol. Decorative: the button's words say what it does.
+    @ViewBuilder
+    private func supportIcon(_ systemImage: String, filled: Bool) -> some View {
+        if let look, let sprite = Self.sprite(forSystemImage: systemImage) {
+            WorldInlineSprite(sprite: sprite, tint: filled ? look.onAccent : look.text, relativeTo: .subheadline)
+        } else {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+        }
+    }
+
+    /// The pixel icon for a call or text action's symbol (``CrisisResources``), or nil to keep the SF Symbol.
+    static func sprite(forSystemImage name: String) -> WorldSprite? {
+        switch name {
+        case "phone": WorldSprites.phone
+        case "message": FriendsSprites.bubble
+        default: nil
+        }
     }
 }

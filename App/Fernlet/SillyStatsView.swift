@@ -212,6 +212,8 @@ struct SillyPizzaPie: View {
 struct SillyStatsHomeCard: View {
     var stats: SillyStatsService
     var onOpen: () -> Void
+    /// World build: the chevron and the stat's icon draw as pixel art in the framed look.
+    @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         let featured = Self.featured(in: stats.revealed, todayKey: FernletDate.dayKey(for: .now))
@@ -224,17 +226,14 @@ struct SillyStatsHomeCard: View {
                             .font(.fernlet(.headerMedium))
                             .foregroundStyle(Color.bark)
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.slate)
-                            .accessibilityHidden(true)
+                        chevron
                     }
                     if let text {
                         // The emoji apart from the headline, and drawn rather than set as text: in the
                         // headline it overran Instrument Serif's short line, and even alone in a
                         // system-font `Text` the audit reports an emoji's glyph as clipped text.
                         HStack(alignment: .center, spacing: 8) {
-                            SillyStatEmoji(emoji: text.emoji)
+                            statIcon(kind: featured, emoji: text.emoji)
                             Text(verbatim: text.headline)
                                 .font(.fernlet(.body))
                                 .foregroundStyle(Color.bark)
@@ -258,10 +257,50 @@ struct SillyStatsHomeCard: View {
         .accessibilityInputLabels([Text("Silly stats")])
     }
 
+    /// The card's chevron: the pixel chevron in the framed look, otherwise the SF one. Decorative.
+    @ViewBuilder
+    private var chevron: some View {
+        if let look {
+            WorldChevron(look: look)
+        } else {
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.slate)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The featured stat's picture beside its headline: in the framed look the stat's pixel art
+    /// (``StampBookArt/statIcon(for:)``, one-colour art in the look's ink), scaled with the text size
+    /// as the emoji is; otherwise the emoji.
+    @ViewBuilder
+    private func statIcon(kind: SillyStatKind?, emoji: String) -> some View {
+        if let look, let kind {
+            let sprite = StampBookArt.statIcon(for: kind)
+            SillyStatSprite(sprite: sprite, tint: sprite.isMonoInk ? look.text : nil)
+        } else {
+            SillyStatEmoji(emoji: emoji)
+        }
+    }
+
     /// The stat the card shows today: a day-seeded pick, so it is stable across relaunches.
     static func featured(in revealed: [SillyStatKind], todayKey: String) -> SillyStatKind? {
         guard !revealed.isEmpty else { return nil }
         return revealed[GentleOfferEngine.rotationSeed(dateKey: todayKey) % revealed.count]
+    }
+}
+
+/// A silly stat's pixel art on the World Today panel, in the emoji's own square (``SillyStatEmoji``'s
+/// Dynamic-Type-scaled side), so the headline beside it sits where it did. Decorative.
+private struct SillyStatSprite: View {
+    let sprite: WorldSprite
+    /// The look's ink for one-colour art; nil keeps the art's own colours.
+    let tint: Color?
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 22
+
+    var body: some View {
+        WorldInlineSprite(sprite: sprite, tint: tint)
+            .frame(width: side, height: side)
     }
 }
 

@@ -1347,7 +1347,7 @@ struct ContentView: View {
             )
             .fernletSheetChrome(anchor: "sheet.recipeBook", detents: [.large])
         case .trends:
-            TrendsModal(signals: store.derivedSignals)
+            TrendsModal(signals: store.derivedSignals, dayProgress: store.signalDayProgress)
                 .fernletSheetChrome(anchor: "sheet.trends", detents: [.large])
         case .milestones:
             // Artboard 3f: one rule for read-only destinations from Home — they present as large

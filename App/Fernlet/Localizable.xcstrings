@@ -17411,25 +17411,25 @@
         }
       }
     },
-    "Change the six tiles in Settings → Quick-log shortcuts." : {
-      "comment" : "World Log panel: the line under the quick-log tiles saying where to choose them. 'Quick-log shortcuts' is the Settings page's name.",
+    "Change these six tiles in Settings." : {
+      "comment" : "World Log panel: the line under the quick-log tiles saying the six tiles are chosen in Settings.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia las seis casillas en Ajustes → Atajos de registro."
+            "value" : "Cambia estas seis casillas en Ajustes."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia las seis casillas en Configuración → Atajos de registro."
+            "value" : "Cambia estas seis casillas en Configuración."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia las seis casillas en Configuración → Atajos de registro."
+            "value" : "Cambia estas seis casillas en Configuración."
           }
         }
       }
@@ -36929,6 +36929,29 @@
         }
       }
     },
+    "How your last two weeks went." : {
+      "comment" : "Today panel: the line under the Trends row. Trends read the last 14 days.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo te han ido las dos últimas semanas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo te fue en las últimas dos semanas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo te fue en las últimas dos semanas."
+          }
+        }
+      }
+    },
     "How your phases tend to go" : {
       "localizations" : {
         "es" : {
@@ -40268,6 +40291,7 @@
       }
     },
     "Keepsakes" : {
+      "comment" : "World Today panel: the title of the card showing the kinds of care kept, the Stamp book's word for them.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -40285,6 +40309,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuerdos"
+          }
+        }
+      }
+    },
+    "Keepsakes. %@" : {
+      "comment" : "VoiceOver label of the Keepsakes card on the World Today panel: the title, then its summary sentence ('4 kinds of care kept so far · 20 coins gifted.').",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerdos. %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerdos. %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerdos. %@"
           }
         }
       }
@@ -61723,28 +61770,6 @@
         }
       }
     },
-    "Review local signals." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa tus señales locales."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa tus señales locales."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa tus señales locales."
-          }
-        }
-      }
-    },
     "Review plan" : {
       "localizations" : {
         "es" : {
@@ -70665,6 +70690,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Sincronizar con esta cuenta"
+          }
+        }
+      }
+    },
+    "System follows your phone's light or dark setting." : {
+      "comment" : "Settings, Appearance: the note under the System / Light / Dark choice. 'System' is the option's name; keep it recognisable (Spanish keeps it in quotation marks).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Sistema” sigue el modo claro u oscuro de tu móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
           }
         }
       }
@@ -132352,31 +132400,31 @@
       }
     },
     "signal.value.insufficientData" : {
-      "comment" : "Trends: a signal's value while there are too few logs to read it yet. Title case, like the other signal values.",
+      "comment" : "Trends: a signal's value while it has too few days of logs to read yet. Sentence case (not title case like the other signal values). Calm, no pressure.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Insufficient Data"
+            "value" : "Not enough days yet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos insuficientes"
+            "value" : "Aún no hay días suficientes"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos insuficientes"
+            "value" : "Todavía no hay días suficientes"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos insuficientes"
+            "value" : "Todavía no hay días suficientes"
           }
         }
       }
@@ -136265,6 +136313,396 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "trends.gathering.count" : {
+      "comment" : "Trends, gathering card: how many days a trend has of the days it needs, e.g. '1 of 2'. Arguments: days it has, then days it needs.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.eatingPattern" : {
+      "comment" : "Trends, gathering card: what counts toward the Eating pattern. Follows a count like '1 of 2'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with a meal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con una comida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con una comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con una comida"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.energyTrend" : {
+      "comment" : "Trends, gathering card: what counts toward the Energy trend. Follows a count like '1 of 2'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with sleep, a mood or a workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con sueño, un estado de ánimo o un entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con sueño, un estado de ánimo o un entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con sueño, un estado de ánimo o un entrenamiento"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.intensityReadiness" : {
+      "comment" : "Trends, gathering card: what counts toward Readiness, which needs one day with anything logged among the last 3 days. Follows a count like '0 of 1'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a day with anything logged, in the last 3"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un día con algo registrado, en los últimos 3"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un día con algo registrado, en los últimos 3"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un día con algo registrado, en los últimos 3"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.micronutrients14Day" : {
+      "comment" : "Trends, gathering card: what counts toward 14-day nutrients: days among the last 14 whose meals carry vitamin and mineral details. Follows a count like '3 of 14'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with nutrient details, of the last 14"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 14"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 14"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 14"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.micronutrients7Day" : {
+      "comment" : "Trends, gathering card: what counts toward 7-day nutrients: days among the last 7 whose meals carry vitamin and mineral details. Follows a count like '3 of 7'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with nutrient details, of the last 7"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 7"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 7"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con detalles de nutrientes, de los últimos 7"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.moodTrend" : {
+      "comment" : "Trends, gathering card: what counts toward the Mood trend. Follows a count like '1 of 2'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with a journal mood"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un estado de ánimo en el diario"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un estado de ánimo en el diario"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un estado de ánimo en el diario"
+          }
+        }
+      }
+    },
+    "trends.gathering.counts.progressionTrend" : {
+      "comment" : "Trends, gathering card: what counts toward Progression. Follows a count like '1 of 2'. Lowercase.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "days with a workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con un entrenamiento"
+          }
+        }
+      }
+    },
+    "trends.gathering.notEnoughNutrientDetails" : {
+      "comment" : "Trends, gathering card: a nutrients row whose days are all there, but whose meals carry too few vitamin and mineral details to read yet. Calm, no pressure.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not enough nutrient details on these meals yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas comidas aún no tienen suficientes detalles de nutrientes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas comidas todavía no tienen suficientes detalles de nutrientes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas comidas todavía no tienen suficientes detalles de nutrientes."
+          }
+        }
+      }
+    },
+    "trends.gathering.row.accessibility" : {
+      "comment" : "Trends, gathering card, VoiceOver: one trend still gathering days, e.g. 'Mood trend, 1 of 2 days with a journal mood.' Arguments: the trend's title, days it has, days it needs, then what counts as a day (e.g. 'days with a journal mood').",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld of %3$lld %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld %4$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld %4$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld %4$@."
+          }
+        }
+      }
+    },
+    "trends.gathering.row.accessibilityNote" : {
+      "comment" : "Trends, gathering card, VoiceOver: a nutrients row whose days are all there but whose meals lack details. Arguments: the trend's title, days it has, days it needs, then the sentence 'Not enough nutrient details on these meals yet.'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld of %3$lld. %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld. %4$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld. %4$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld de %3$lld. %4$@"
+          }
+        }
+      }
+    },
+    "trends.gathering.subtitle" : {
+      "comment" : "Trends, gathering card: the line under its title. Each row has one small square per day a trend needs; when they all fill, the trend moves to a card of its own.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Each trend gets its own card once its squares fill."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tendencia tendrá su propia tarjeta cuando se llenen sus casillas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tendencia tendrá su propia tarjeta cuando se llenen sus cuadros."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tendencia tendrá su propia tarjeta cuando se llenen sus cuadros."
+          }
+        }
+      }
+    },
+    "trends.gathering.title" : {
+      "comment" : "Trends: title of the one card that gathers every trend still short of days. Calm, no pressure.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not enough days yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay días suficientes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay días suficientes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay días suficientes"
           }
         }
       }
@@ -154699,28 +155137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” no se envió a %2$@."
-          }
-        }
-      }
-    },
-    "“System” follows your phone's Light/Dark setting, the way onboarding already does." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Sistema” sigue el modo claro u oscuro de tu móvil, como ya hace la configuración inicial."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono, como ya lo hace la configuración inicial."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono, como ya lo hace la configuración inicial."
           }
         }
       }
