@@ -860,6 +860,18 @@ struct RecipePostFetchTests {
         #expect(seed.steps.count == 4 && seed.shared?.stepsAreSpokenWords == true, "and their steps replace the leftover line")
     }
 
+    @Test func aWrittenMethodInALanguageTheStepWordsDoNotCoverIsNeverReplacedByTheSpeech() async throws {
+        // Made up, in French: three written steps with no number, none of which the step words know.
+        let caption = "Soupe de ramen\n\nIngrédients:\n200 g ramen\n2 gousses d'ail\n1 cuillère de sauce soja\n\nPréparation:\nMettre les nouilles dans une casserole.\nMélanger délicatement avec un fouet.\nVerser dans un bol et déguster.\n\n#ramen"
+        let transport = try Self.tiktokTransport(caption: caption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(transport.addresses == [Self.tiktokVideo], "the spoken words are not asked for")
+        #expect(seed.steps.map(\.text) == [
+            "Mettre les nouilles dans une casserole.", "Mélanger délicatement avec un fouet.", "Verser dans un bol et déguster."
+        ], "the written method stays")
+        #expect(seed.shared?.stepsAreSpokenWords == false)
+    }
+
     @Test func partsWithNoStepsGetTheSpokenMethodAsTheDishsSteps() async throws {
         let transport = try Self.tiktokTransport(caption: Self.steplessPartsCaption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
         let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])

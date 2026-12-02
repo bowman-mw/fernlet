@@ -259,14 +259,21 @@ struct RecipePostReader {
 }
 
 private extension SharedRecipeReading {
+    /// The most lines a caption may leave under its ingredients and still be taken as leaving its
+    /// method to the video. A written method is longer than this.
+    static let mostLeftoverLines = 2
+
     /// Whether the caption's recipe leaves its method to the video: it has no step at all, or the
-    /// only "steps" read from the caption are leftover lines that ask to be tagged or followed
-    /// (found on a real post, 2026-12-02: one such line made the caption count as having steps, and
-    /// the spoken words were never read). A step counts when it names a cooking action, an amount, a
-    /// time or a heat (`AIProviders/SpokenStepText/isStep(_:)`); the spoken steps then replace the
-    /// leftover lines.
+    /// only "steps" read from the caption are one or two leftover lines that are not steps, such as a
+    /// line asking to be tagged or followed (found on a real post, 2026-12-02: one such line made the
+    /// caption count as having steps, and the spoken words were never read). A line is a step when it
+    /// names a cooking action, an amount, a time or a heat (`AIProviders/SpokenStepText/isStep(_:)`).
+    ///
+    /// Never more than ``mostLeftoverLines`` lines: `isStep` knows English and Spanish cooking words,
+    /// so a written method in French, Italian or German with no number in it fails that test line by
+    /// line, and a written method is never to be replaced by what is said in the video.
     var leavesStepsToTheVideo: Bool {
         guard case .recipe(let seed) = self else { return lacksSteps }
-        return !seed.steps.contains { SpokenStepText.isStep($0.text) }
+        return seed.steps.count <= Self.mostLeftoverLines && !seed.steps.contains { SpokenStepText.isStep($0.text) }
     }
 }
