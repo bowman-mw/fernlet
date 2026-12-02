@@ -388,7 +388,13 @@ private final class SpokenLog {
 
         let page = try RepoRoot.source("App/Fernlet/PrivacyDataSettingsView.swift")
         #expect(!page.contains(".fernletFeedback("), "a state-keyed cue would fire on a background pass")
-        let allowed: Set<String> = ["setOperationError", "retrySealedRestore", "resolveEscrowConflict", "confirmCloudDataDeleted"]
+        let allowed: Set<String> = [
+            "setOperationError", "retrySealedRestore", "resolveEscrowConflict", "confirmCloudDataDeleted",
+            // The "Try again" button under the unfinished iCloud switch note; the foreground retry is FernletApp's, and silent.
+            "retrySyncSwitch",
+            // The "Try again" button on `StoragePreferencesUnsavedNote`, its only caller.
+            "retry",
+        ]
         let players = try enclosingFunctions(of: "FernletFeedback.system.play(", in: page)
         #expect(!players.isEmpty && Set(players).isSubset(of: allowed), "Privacy & Data plays from \(players)")
     }

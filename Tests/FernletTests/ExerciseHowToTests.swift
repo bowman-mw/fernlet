@@ -390,8 +390,12 @@ struct ExerciseHowToTests {
     /// carries `es`, so the app bundle has an `es.lproj` and a device set to Spanish draws Spanish —
     /// the owner's in-app review of the drafts. It merges to `main` only when the owner says Spanish
     /// is ready (Docs/Localization-Plan-2026-07-19.md §4). Mexico's Spanish (`es-MX`) joined on 2026-11-01, as a
-    /// complete copy of `es` with Mexican wording wherever Mexico differs.
-    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX"]
+    /// complete copy of `es` with Mexican wording wherever Mexico differs. Latin America's Spanish
+    /// (`es-419`) joined on 2026-12-01 (PR #255; the owner's call of 2026-11-13,
+    /// Docs/Localization-es-MX.md): nobody writes it by hand, `Scripts/fill-es-mx-catalogs.py` copies
+    /// every `es-MX` entry into it and `LocalizationBoundaryTests.latinAmericanSpanishIsMexicosEntryForEntry`
+    /// holds the two equal, so it shows nothing `es-MX` does not already show.
+    static let switchedOnLanguages: Set<String> = ["en", "es", "es-MX", "es-419"]
 
     /// The domain catalog carries Spanish, French and German drafts of every exercise string. Only a
     /// language the APP is switched on in can show: a package's resource bundle resolves to the
