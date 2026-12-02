@@ -354,34 +354,3 @@ struct RecipePhotoThumb: View {
         }
     }
 }
-
-/// A recipe's sealed photo as a card's banner (`b2-recipe-book` draft 3: "a bigger photo in the same
-/// card", 182 pt): loaded once per card as a thumbnail, never the full image, so a long book stays
-/// light. Draws nothing for a recipe without a photo.
-struct RecipeCardPhoto: View {
-    let recipeID: UUID
-    let load: () -> Data?
-    var height: CGFloat = 182
-    @State private var image: UIImage?
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        Group {
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .accessibilityIgnoresInvertColors()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: height)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(look?.ink ?? Color.clear, lineWidth: 2))
-                    .accessibilityHidden(true)
-            }
-        }
-        .task(id: recipeID) {
-            guard let data = load() else { image = nil; return }
-            image = await UIImage(data: data)?.byPreparingThumbnail(ofSize: CGSize(width: 900, height: 600))
-        }
-    }
-}

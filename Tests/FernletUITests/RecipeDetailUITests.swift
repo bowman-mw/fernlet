@@ -15,6 +15,7 @@ final class RecipeDetailUITests: XCTestCase {
         XCTAssertTrue(scrollIntoClearView(recipeBook, in: app), "Recipe book button not reachable on Food")
         recipeBook.tap()
 
+        // A tile is one button whose label starts with the recipe's name (game-feel item 5).
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Overnight oats")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 6), "seeded recipe row not found in the book")
         row.tap()
@@ -38,7 +39,8 @@ final class RecipeDetailUITests: XCTestCase {
 
         openFoodPanel(in: app)
 
-        // The recipe row in the Food page's Recipes section (NOT the "Recipe book" button).
+        // The recipe tile in the Food page's Recipes row (NOT the "Recipe book" button): one button
+        // whose label starts with the name ("Overnight oats, your recipe, mostly carbs", game-feel item 5).
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Overnight oats")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 6), "seeded recipe row not found in the Food page Recipes section")
         XCTAssertTrue(scrollIntoClearView(row, in: app), "seeded recipe row not reachable on Food")

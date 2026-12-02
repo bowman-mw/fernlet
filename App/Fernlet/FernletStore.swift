@@ -8389,6 +8389,12 @@ final class FernletStore {
         // The step-tags read latch (2026-11-30): the recipes it read are gone with the wipe; a later
         // read finds an empty book, and recipes saved afterwards get their tags on their own route.
         webImageAttemptDefaults.removeObject(forKey: Self.recipeStepTagsReadKey)
+        // The recipe book's filter (game-feel item 5, 2026-12-02): what it shows, how it sorts and which
+        // groups are folded, remembered on this iPhone (`@AppStorage` in `RecipeBookSheet`). A trace of
+        // how the book was used; a wiped install opens the book as new, All by type, nothing folded.
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.show")
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.sort")
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.foldedGroups")
     }
 
     /// The guided-workout leg of ``resetAll()``, split out of it for the 60-line rule (R4) when
