@@ -151,6 +151,9 @@ struct FriendsView: View {
     /// The road trip set opened full screen, if any.
     @State private var openRoadTripSet: RoadTripAlbumSet?
     @State private var sessionSearchText = ""
+    /// The bubble picked in the row under the search (game feel item 14): All, Just you, or one friend's photos.
+    /// Back to All each time the Album closes.
+    @State private var albumFilter: AlbumFilter = .all
     @State private var cacheWarningDismissed = false
     /// P7 item 5: the restore card is dismissable for this instance of the surface; the value it
     /// presents is the manager's, sampled on appear.
@@ -206,7 +209,7 @@ struct FriendsView: View {
         }
         .fullScreenCover(isPresented: $selectedAlbumPostID.isPresent(), onDismiss: { feedOpenedFromWall = nil }) {
             FriendPhotoFeedView(
-                    posts: filteredPhotoWallPosts,
+                    posts: shownPhotoWallPosts,
                     initialPostID: selectedAlbumPostID,
                     initialPhotoID: feedOpenedFromWall,
                     photos: features.photos,
@@ -365,6 +368,7 @@ struct FriendsView: View {
             return
         }
         sessionSearchText = ""
+        albumFilter = .all
         path.removeAll()
         feedOpenedFromWall = photoID
         var instant = Transaction()
@@ -427,11 +431,12 @@ struct FriendsView: View {
                     albumHeader
                         .padding(.horizontal, 16)
                     if features.photos.meshPhotos.isEmpty && soloAlbum.isEmpty && roadTripSets.isEmpty {
-                        emptyAlbumView
-                            .padding(.horizontal, 16)
+                        // Game feel item 14: the grid it will fill, and a hint pointing at the blue button.
+                        AlbumEmptyGrid()
                     } else {
+                        albumBubbleRow
                         // Edge to edge, three across, 2-pt gaps (b2-friends-root draft 3), the
-                        // "Just you" sets among the hangouts (b4-mem-solo-revealed).
+                        // "Just you" sets among the hangouts (b4-mem-solo-revealed), under month signs.
                         photoGrid
                     }
                 }
@@ -487,8 +492,12 @@ struct FriendsView: View {
         }
         .onAppear { albumIsVisible = true }
         .onDisappear { albumIsVisible = false }
-        // A print on Home's photo wall opens its photo once the album is on screen (`ref-wall-photo`).
-        .onChange(of: albumIsVisible) { _, _ in openRequestedWallPhoto() }
+        // A print on Home's photo wall opens its photo once the album is on screen (`ref-wall-photo`); the bubble
+        // row starts on All again each time the Album closes (a photo opening over it is not a close).
+        .onChange(of: albumIsVisible) { _, visible in
+            if !visible && !albumCoverPresented { albumFilter = .all }
+            openRequestedWallPhoto()
+        }
     }
 
     /// When the pushed friend shop has to close: `nil` while the shop is not pushed. Keys the album's
@@ -679,32 +688,46 @@ struct FriendsView: View {
         GridItem(.flexible(), spacing: 2)
     ]
 
-    /// The album's tiles: while solo photos are held, the "Tonight" tile first (b4-mem-solo-waiting);
-    /// then the hangouts, the "Just you" sets (b4-mem-solo-revealed) and the road trips' sets (owner
-    /// 2026-11-10: "Yes, in the Album"), newest first.
-    private var photoGrid: some View {
-        LazyVGrid(columns: columns, spacing: 2) {
-            if soloAlbum.heldCount > 0, SoloAlbum.matches(sessionSearchText) {
-                SoloWaitingTile(count: soloAlbum.heldCount)
-            }
-            ForEach(albumEntries) { entry in
-                switch entry {
-                case .post(let post):
-                    postTile(post)
-                case .solo(let photoSet):
-                    Button {
-                        openSoloSetID = photoSet.id
-                    } label: {
-                        SoloSetTile(photoSet: photoSet, thumbnail: { soloAlbum.thumbnailData(for: $0) })
+    /// The album's tiles under their month signs (game feel item 14), the current month's sign pinned to the top while
+    /// you scroll through it: while solo photos are held, the "Tonight" tile leads this month (b4-mem-solo-waiting);
+    /// then the hangouts, the "Just you" sets (b4-mem-solo-revealed) and the road trips' sets (owner 2026-11-10: "Yes,
+    /// in the Album"), newest first. A filter or search that keeps nothing says so in one line.
+    @ViewBuilder private var photoGrid: some View {
+        let months = albumMonths
+        if months.isEmpty {
+            FriendsEmptyNote(text: noMatchLine)
+                .padding(.horizontal, 16)
+        } else {
+            LazyVGrid(columns: columns, spacing: 2, pinnedViews: [.sectionHeaders]) {
+                ForEach(months) { month in
+                    Section {
+                        if month.leadsWithHeldTile { SoloWaitingTile(count: soloAlbum.heldCount) }
+                        ForEach(month.entries) { albumTile($0) }
+                    } header: {
+                        AlbumMonthSign(title: AlbumFriendFilter.monthTitle(month.start, now: .now, calendar: .current))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(SoloSetTile.accessibilityLabel(for: photoSet))
-                    .accessibilityInputLabels(SoloSetTile.inputLabels)
-                    .accessibilityIdentifier("friends.soloSet")
-                case .roadTrip(let photoSet):
-                    roadTripTile(photoSet)
                 }
             }
+        }
+    }
+
+    /// One tile of the grid: a hangout's post, a "Just you" set or a road trip's set.
+    @ViewBuilder private func albumTile(_ entry: FriendsAlbumEntry<FriendPhotoWallPost>) -> some View {
+        switch entry {
+        case .post(let post):
+            postTile(post)
+        case .solo(let photoSet):
+            Button {
+                openSoloSetID = photoSet.id
+            } label: {
+                SoloSetTile(photoSet: photoSet, thumbnail: { soloAlbum.thumbnailData(for: $0) })
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(SoloSetTile.accessibilityLabel(for: photoSet))
+            .accessibilityInputLabels(SoloSetTile.inputLabels)
+            .accessibilityIdentifier("friends.soloSet")
+        case .roadTrip(let photoSet):
+            roadTripTile(photoSet)
         }
     }
 
@@ -722,13 +745,68 @@ struct FriendsView: View {
         .accessibilityIdentifier("friends.roadTripSet")
     }
 
-    /// The hangouts' posts, the "Just you" sets and the road trips' sets the search keeps, merged newest first.
+    /// The hangouts' posts, the "Just you" sets and the road trips' sets the search and the picked bubble keep,
+    /// merged newest first.
     private var albumEntries: [FriendsAlbumEntry<FriendPhotoWallPost>] {
-        let sets = SoloAlbum.matches(sessionSearchText) ? soloAlbum.sets : []
-        let trips = roadTripSets.filter { RoadTripAlbum.matches(sessionSearchText, set: $0) }
-        return SoloAlbum.merged(posts: filteredPhotoWallPosts,
+        let filter = effectiveAlbumFilter
+        let sets = filter.showsOwnSets && SoloAlbum.matches(sessionSearchText) ? soloAlbum.sets : []
+        let trips = filter.showsOwnSets ? roadTripSets.filter { RoadTripAlbum.matches(sessionSearchText, set: $0) } : []
+        return SoloAlbum.merged(posts: shownPhotoWallPosts,
                                 date: { $0.session?.startedAt ?? $0.coverPhoto.addedAt },
                                 sets: sets, trips: trips)
+    }
+
+    /// The grid's months: ``albumEntries`` in runs of one month, the "Tonight" tile leading this month while solo
+    /// photos are held and the filter and search keep it.
+    private var albumMonths: [AlbumMonth<FriendPhotoWallPost>] {
+        let showsHeld = soloAlbum.heldCount > 0 && SoloAlbum.matches(sessionSearchText) && effectiveAlbumFilter.showsHeldTile
+        return AlbumFriendFilter.months(albumEntries, date: { AlbumFriendFilter.date(of: $0) },
+                                        heldTileAt: showsHeld ? .now : nil, calendar: .current)
+    }
+
+    /// The hangouts' posts the search keeps, only the picked friend's hangouts when one is picked: what the grid
+    /// shows and what a tapped tile's feed pages through.
+    private var shownPhotoWallPosts: [FriendPhotoWallPost] {
+        AlbumFriendFilter.posts(filteredPhotoWallPosts, for: effectiveAlbumFilter)
+    }
+
+    /// Everyone who was at a hangout in the Album, never this phone (game feel item 14): the bubble row's friends.
+    private var albumFriends: [AlbumFriend] {
+        AlbumFriendFilter.friends(in: features.photos.photoWallPosts, excluding: manager.localFingerprint)
+    }
+
+    /// Whether the Album holds photos of your own: "Just you" sets, photos held until tonight, or road trips.
+    private var hasOwnAlbumPhotos: Bool {
+        !soloAlbum.isEmpty || !roadTripSets.isEmpty
+    }
+
+    /// The picked bubble, or All when what it named has gone.
+    private var effectiveAlbumFilter: AlbumFilter {
+        AlbumFriendFilter.effective(albumFilter, friends: albumFriends, hasOwnPhotos: hasOwnAlbumPhotos)
+    }
+
+    /// The bubble row (game feel item 14): only once a friend's photo is in the Album (owner pick, 2026-12-02).
+    @ViewBuilder private var albumBubbleRow: some View {
+        let friends = albumFriends
+        if !friends.isEmpty {
+            AlbumBubbleRow(friends: AlbumBubbleFriend.resolve(friends, store: store), showsJustYou: hasOwnAlbumPhotos,
+                           ownLook: WorldCompanionLook(appearance: store.settings.companionAppearance, state: .thriving,
+                                                       asleep: false,
+                                                       items: store.duressSessionActive ? [] : store.wornCustomItems),
+                           selection: Binding(get: { effectiveAlbumFilter }, set: { albumFilter = $0 }))
+        }
+    }
+
+    /// The line when the search and the picked bubble keep nothing: "No photos with Sam match “ski”." or "No photos
+    /// match “ski”.".
+    private var noMatchLine: Text {
+        let query = sessionSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if case .friend(let fingerprint) = effectiveAlbumFilter,
+           let friend = AlbumBubbleFriend.resolve(albumFriends.filter { $0.fingerprint == fingerprint }, store: store).first {
+            return Text("No photos with \(friend.name) match “\(query)”.",
+                        comment: "Album: a friend's bubble and the search together keep no photos; the friend's first name, then the search")
+        }
+        return Text("No photos match “\(query)”.", comment: "Album: the search keeps no photos; the search text")
     }
 
     /// One hangout's tile: a real Button, not a tap gesture on a colour — VoiceOver could neither name
@@ -806,14 +884,6 @@ struct FriendsView: View {
                         .padding(8)
                 }
             }
-    }
-
-    // MARK: - Empty state
-
-    private var emptyAlbumView: some View {
-        FriendsEmptyNote(text: Text("Photos from your hangouts will appear here."),
-                         systemImage: "photo.on.rectangle.angled")
-            .padding(.top, 24)
     }
 
     // MARK: - Helper

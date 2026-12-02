@@ -2461,6 +2461,123 @@
         }
       }
     },
+    "%@, %lld photos" : {
+      "comment" : "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos are from hangouts they were at",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@photos@"
+          },
+          "substitutions" : {
+            "photos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg photo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@photos@"
+          },
+          "substitutions" : {
+            "photos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg foto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg fotos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@photos@"
+          },
+          "substitutions" : {
+            "photos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg foto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg fotos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@photos@"
+          },
+          "substitutions" : {
+            "photos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg foto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg fotos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@, %lld meals: %@" : {
       "localizations" : {
         "en" : {
@@ -10465,6 +10582,36 @@
         }
       }
     },
+    "album.bubble.all" : {
+      "comment" : "Album: the first filter bubble, showing every photo",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        }
+      }
+    },
     "AM or PM" : {
       "comment" : "Settings game feel (item 3): Time wheel column on Settings: morning or afternoon (twelve-hour phones only).",
       "localizations" : {
@@ -13665,6 +13812,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los cinco océanos"
+          }
+        }
+      }
+    },
+    "All photos" : {
+      "comment" : "Album: VoiceOver name of the All filter bubble",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las fotos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las fotos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las fotos"
           }
         }
       }
@@ -49922,6 +50092,52 @@
         }
       }
     },
+    "No photos match “%@”." : {
+      "comment" : "Album: the search keeps no photos; the search text",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto coincide con “%@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto coincide con “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto coincide con “%@”."
+          }
+        }
+      }
+    },
+    "No photos with %@ match “%@”." : {
+      "comment" : "Album: a friend's bubble and the search together keep no photos; the friend's first name, then the search",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto de %1$@ coincide con “%2$@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto de %1$@ coincide con “%2$@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna foto de %1$@ coincide con “%2$@”."
+          }
+        }
+      }
+    },
     "No protection" : {
       "localizations" : {
         "es" : {
@@ -56224,24 +56440,25 @@
         }
       }
     },
-    "Photos from your hangouts will appear here." : {
+    "Photos start on the map" : {
+      "comment" : "Album: the empty album's hint card title",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí aparecerán las fotos de tus quedadas."
+            "value" : "Las fotos empiezan en el mapa"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí aparecerán las fotos de tus convivios."
+            "value" : "Las fotos empiezan en el mapa"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí aparecerán las fotos de tus convivios."
+            "value" : "Las fotos empiezan en el mapa"
           }
         }
       }
@@ -73255,6 +73472,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca una para corregir cualquier serie que haya salido distinta. Fernlet planea tus próximos pesos a partir de ellas."
+          }
+        }
+      }
+    },
+    "Tap the blue button on the map to find friends nearby or take photos on your own. They land here." : {
+      "comment" : "Album: the empty album's hint card line; the blue button is the map's teal button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el botón azul del mapa para buscar amigos cerca o hacer fotos por tu cuenta. Aparecerán aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el botón azul del mapa para buscar amigos cerca o tomar fotos por tu cuenta. Aparecerán aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el botón azul del mapa para buscar amigos cerca o tomar fotos por tu cuenta. Aparecerán aquí."
           }
         }
       }
