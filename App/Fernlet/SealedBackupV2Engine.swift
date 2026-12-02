@@ -535,6 +535,12 @@ final class SealedBackupV2Engine {
             report.restoreOutcome = .skippedStoreNotEmpty
         }
         guard phases.contains(.export) else { return report }
+        // A switch of iCloud account since the pass began: export nothing; the next pass resets for it.
+        guard accountTag() == passAccountTag else {
+            report.gateFailure = .workStopped
+            report.stopped = true
+            return report
+        }
         let export = await exportPhase(adapter, trigger: trigger, epoch: epoch, followThrough: followThrough)
         report.exportStatus = export.status
         report.gateFailure = report.gateFailure ?? export.gateFailure

@@ -172,6 +172,65 @@ struct ICloudAccountSwitchTests {
         #expect(persistence.storedAccountTag == "B")
     }
 
+    /// Review finding 1: the account tag is recorded only where a person CHOOSES sync — onboarding's
+    /// storage card, Privacy & Data's switch, the pause note — never from the preference watcher, where
+    /// a false→true change can be `refreshFromPersistedBlob()` after first unlock, not a choice.
+    @Test func onlyAChoiceRecordsTheAccountNeverARefresh() throws {
+        let allowed: Set<String> = [
+            "App/Fernlet/OnboardingStorageChoiceView.swift",
+            "App/Fernlet/PrivacyDataSettingsView.swift",
+            "App/Fernlet/ICloudAccountSwitchNotes.swift"
+        ]
+        let root = RepoRoot.url("App")
+        let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var callers: Set<String> = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            let source = try String(contentsOf: url, encoding: .utf8)
+            guard source.contains("recordCurrentAccountTag()") else { continue }
+            callers.insert(String(url.standardizedFileURL.path.dropFirst(RepoRoot.url.standardizedFileURL.path.count + 1)))
+        }
+        #expect(callers == allowed, "the account tag is recorded outside a choice site: \(callers.subtracting(allowed))")
+        let app = try String(contentsOf: RepoRoot.url("App/Fernlet/FernletApp.swift"), encoding: .utf8)
+        #expect(!app.contains("recordCurrentAccountTag()"), "the preference watcher must not record the account")
+    }
+
+    /// Review finding 1, the behaviour: sync read as on only after a refresh (no choice made) under a
+    /// different account still pauses — the reload never records the account by itself.
+    @Test func aRefreshDrivenSyncOnUnderANewAccountStillPauses() async throws {
+        let account = AccountBox("A")
+        let persistence = controller(account)
+        try await persistence.reload(with: Self.syncOn)
+        // A relaunch before first unlock reads defaults (sync off); unlock refreshes the blob to sync on.
+        account.value = "B"
+        try await persistence.reload(with: Self.syncOff)
+        try await persistence.reload(with: Self.syncOn)
+        #expect(persistence.accountSwitchPaused)
+        #expect(persistence.storedAccountTag == "A")
+    }
+
+    /// Review finding 2: Delete everything keeps sync on, so during a pause the wipe leg keeps the tag —
+    /// the wipe's own reload, and every later one, still pauses instead of attaching under the new
+    /// account. The leg's answer does not depend on the purge: rows a failed purge left are never
+    /// exported to an account nobody chose. Signed out keeps it too; the same account clears it.
+    @Test func theWipeLegKeepsThePauseWhetherOrNotThePurgeLanded() async throws {
+        let account = AccountBox("A")
+        let persistence = controller(account)
+        try await persistence.reload(with: Self.syncOn)
+        account.value = "B"
+        try await persistence.reload(with: Self.syncOn)
+        #expect(persistence.accountSwitchPaused)
+
+        persistence.clearAccountTagForWipe()
+        #expect(persistence.storedAccountTag == "A", "the pause outlives the wipe")
+        try await persistence.reload(with: Self.syncOn)
+        #expect(persistence.lastAccountDecision == .pauseForChoice)
+        #expect(persistence.activeStoreDescription?.cloudKitContainerOptions == nil)
+
+        account.value = nil
+        persistence.clearAccountTagForWipe()
+        #expect(persistence.storedAccountTag == "A", "signed out: kept, so the next sign-in is compared")
+    }
+
     // MARK: - 3. The photo backup
 
     /// One account per mock database; `account.value` says which is signed in.
@@ -405,6 +464,83 @@ struct ICloudAccountSwitchTests {
         #expect(host.holds.last == false)
         #expect(accounts.a.deleteCount == 0 && accounts.b.deleteCount == 0)
         #expect(accounts.a.records.count == recordsInA)
+    }
+
+    /// The new account's database holding another iPhone's photo, so a delete there would be seen.
+    private func seedAccountB(_ accounts: Accounts, identity: IdentityService) async throws -> (OwnPhotoBackupCoordinator, AccountHoldHost, URL) {
+        let otherPhone = temporaryDocumentsDirectory()
+        _ = try #require(mealStore(in: otherPhone).save(jpeg(.systemPink)))
+        accounts.account.value = "B"
+        let otherHost = AccountHoldHost()
+        let other = phone(accounts, device: otherPhone, identity: identity, defaults: isolatedDefaults(), host: otherHost)
+        #expect(await other.setEnabled(true))
+        return (other, otherHost, otherPhone)
+    }
+
+    /// Review finding 3: while uploads are held, the switch's own turn-off and Delete everything's
+    /// photo leg (both `tearDownForDeleteAll`) delete NOTHING in the new account — they end as the
+    /// prompt's "Turn off".
+    @Test func turningOffOrWipingWhileHeldDeletesNothingInTheNewAccount() async throws {
+        let (identity, keychain) = try plantedIdentity()
+        defer { KeychainItem.deleteAll(service: keychain) }
+        for wipe in [false, true] {
+            let accounts = Accounts()
+            let seeded = try await seedAccountB(accounts, identity: identity)
+            defer { try? FileManager.default.removeItem(at: seeded.2) }
+            accounts.account.value = "A"
+            let device = temporaryDocumentsDirectory()
+            defer { try? FileManager.default.removeItem(at: device) }
+            _ = try #require(mealStore(in: device).save(jpeg(.systemTeal)))
+            let defaults = isolatedDefaults()
+            let host = AccountHoldHost()
+            let coordinator = phone(accounts, device: device, identity: identity, defaults: defaults, host: host)
+            #expect(await coordinator.setEnabled(true))
+            accounts.account.value = "B"
+            _ = await coordinator.synchronize(preferenceOverride: true)
+            #expect(coordinator.isHoldingUploadsForAccount)
+            let recordsInB = accounts.b.records.count
+
+            let cleared = wipe ? await coordinator.tearDownForDeleteAll() : await coordinator.setEnabled(false)
+            #expect(cleared)
+            #expect(accounts.b.deleteCount == 0 && accounts.b.records.count == recordsInB,
+                    "the new account's photos were deleted (wipe: \(wipe))")
+            #expect(accounts.a.deleteCount == 0)
+            #expect(!coordinator.isHoldingUploadsForAccount)
+            #expect(OwnPhotoAccountBinding(defaults: defaults).storedTag == nil)
+        }
+    }
+
+    /// Review finding 4: Retry after an unfinished enable under A, now signed in to B, resets and holds
+    /// — it does not lift the hold or upload to B. Only turning the switch on and "Back up" accept.
+    @Test func retryOfAnUnfinishedEnableUnderANewAccountHoldsAndUploadsNothing() async throws {
+        let (identity, keychain) = try plantedIdentity()
+        defer { KeychainItem.deleteAll(service: keychain) }
+        let accounts = Accounts()
+        let defaults = isolatedDefaults()
+        let store = makeTestStore()
+        store.ownPhotoBackupCoordinatorFactory = { host in
+            OwnPhotoBackupCoordinator(
+                host: host,
+                documentsDirectory: host.photoDocumentsDirectory,
+                identityFactory: { identity },
+                cloudFactory: { self.makeCloud(accounts.current) },
+                defaults: defaults,
+                accountTag: { accounts.account.value }
+            )
+        }
+        defer { try? FileManager.default.removeItem(at: store.photoDocumentsDirectory) }
+        _ = try #require(mealStore(in: store.photoDocumentsDirectory).save(jpeg(.systemTeal)))
+        // The enable committed under A but the switch was never saved on: an unfinished enable.
+        #expect(await store.setOwnPhotoBackupEnabled(true))
+        #expect(!StoragePreferencesStore.currentPreferences().sealedBackupOwnPhotosEnabled, "precondition: switch off")
+        #expect(store.ownPhotoBackupEnableUnfinished(switchOn: false), "precondition: Retry would re-run the enable")
+
+        accounts.account.value = "B"
+        #expect(await store.retrySealedBackups() == nil, "Retry ran the enable under the new account")
+        #expect(accounts.b.saveCount == 0, "Retry uploaded to the new account without asking")
+        #expect(store.ownPhotoBackupHeldForAccount)
+        #expect(OwnPhotoAccountBinding(defaults: defaults).isHeld)
+        #expect(!store.ownPhotoBackupEnableFailed, "the account question speaks, not an enable failure")
     }
 
     /// A signed-out phone changes nothing: the ledgers and the recorded account stay.

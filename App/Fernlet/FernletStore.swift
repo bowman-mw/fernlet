@@ -4681,6 +4681,13 @@ final class FernletStore {
             return nil
         }
         await sealedBackupCoordinator.restoreSealedBackupsIfNeeded(userInitiated: true)
+        // A Retry never answers the account question (`own-photo-backup#2`): under a different
+        // account the bookkeeping resets and holds, and Privacy & Data asks "Back up" / "Turn off".
+        guard !ownPhotoBackupCoordinator.holdsUploadsForAccountSwitch() else {
+            ownPhotoBackupEnableFailed = false
+            refreshSealedPhotoHashMigrationState()
+            return nil
+        }
         return await setOwnPhotoBackupEnabled(true)
     }
 
@@ -4767,7 +4774,7 @@ final class FernletStore {
     /// this seam the observable would stay true until relaunch), and escrow-key adoption.
     private func refreshSealedPhotoHashMigrationState() {
         sealedPhotoHashMigrationComplete = SealedPhotoBackupMigrationLatch().isComplete
-        ownPhotoBackupHeldForAccount = OwnPhotoAccountBinding().isHeld
+        ownPhotoBackupHeldForAccount = ownPhotoBackupCoordinator.isHoldingUploadsForAccount
         sealedPhotoHashMigrationBlockedByOtherDevice =
             ownPhotoBackupCoordinator.lastFullPassBlockedOnlyByOtherDevices
         #if DEBUG

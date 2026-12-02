@@ -792,7 +792,9 @@ final class OwnPhotoBackupCoordinator {
         }
         // Held for "Back up your photos to this account?" (`own-photo-backup#2`): the restore above may
         // run, nothing is uploaded or pruned, and nothing is committed (so the binding gate stays shut).
-        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld else {
+        // ...and the account must still be the one the pass checked: a switch mid-pass waits for the
+        // next pass, which resets and holds before anything goes to the new account.
+        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld, currentAccountTag() == accountTag else {
             result.committed = false
             return result
         }
@@ -1162,6 +1164,16 @@ final class OwnPhotoBackupCoordinator {
         lastFullPassVerdicts = nil
         lastFullPassCompletedAt = nil
         #endif
+        // Held for a different iCloud account (`own-photo-backup#2`): the backup this call could reach
+        // is the NEW account's — possibly someone else's — and nothing here was chosen for it. The
+        // switch's turn-off and Delete everything both end as the prompt's "Turn off": this phone's
+        // bookkeeping goes, nothing is deleted in either account.
+        guard !OwnPhotoAccountBinding(defaults: defaults).isHeld else {
+            resetRouteBookkeeping()
+            dropAccountBinding()
+            FernletAuditLog.log("sealedPhoto.teardownHeldForAccount.deletedNothing")
+            return true
+        }
         let cloud = makeCloudService()
         var allCleared = true
         for corpus in SealedPhotoCorpus.allCases {
@@ -1249,6 +1261,20 @@ final class OwnPhotoBackupCoordinator {
         let wasHeld = binding.isHeld
         binding.reset()
         if wasHeld { host.recordOwnPhotoBackupAccountHold(false) }
+    }
+
+    /// Whether uploads are held for the account question (the persisted hold, in this coordinator's
+    /// defaults).
+    var isHoldingUploadsForAccount: Bool {
+        OwnPhotoAccountBinding(defaults: defaults).isHeld
+    }
+
+    /// Retry's check before it re-runs an unfinished enable: compares the account (resetting and holding
+    /// under a different one) and answers whether uploads are now held. A Retry is not an answer to
+    /// "Back up your photos to this account?" — only turning the switch on and "Back up" are.
+    func holdsUploadsForAccountSwitch() -> Bool {
+        _ = reconcileAccount()
+        return OwnPhotoAccountBinding(defaults: defaults).isHeld
     }
 
     /// "Back up" (and turning the backup on): the account signed in now is the one to back up to.

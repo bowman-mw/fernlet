@@ -636,11 +636,9 @@ struct FernletApp: App {
         .onChange(of: storagePreferencesStore.preferences) { old, new in
             let storageChanged = old.iCloudSyncEnabled != new.iCloudSyncEnabled
                 || old.localBackupExcludedFromiOSBackup != new.localBackupExcludedFromiOSBackup
-            // Sync turned on (onboarding's choice, or Privacy & Data's): the person chose the account
-            // signed in now, so the reload attaches it instead of pausing (`persistence-icloud-reload#2`).
-            if !old.iCloudSyncEnabled && new.iCloudSyncEnabled {
-                PersistenceController.shared.recordCurrentAccountTag()
-            }
+            // No account tag is recorded here (`persistence-icloud-reload#2`): a false→true change can be
+            // a refresh after first unlock (`refreshFromPersistedBlob`), not a choice. Only the choice
+            // sites record it — onboarding's storage card, Privacy & Data's switch, the pause note.
             if storageChanged {
                 Task { await reloadPersistenceForPreferenceChange() }
             }

@@ -78,8 +78,8 @@ struct ICloudAccountSwitchSyncNote: View {
 /// The photo backup's question after this iPhone signs in to a different iCloud account (state-map risk
 /// `own-photo-backup#2`, owner pick 2026-12-01: hold and ask).
 ///
-/// Shown under the photo backup's switch while ``FernletStore/ownPhotoBackupHeldForAccount`` holds and the
-/// switch is on. The bookkeeping was already reset (nothing deleted in either account) and uploads are
+/// Shown under the photo backup's switch while ``FernletStore/ownPhotoBackupHeldForAccount`` holds — with
+/// the switch on, or off after a Retry of an unfinished enable met the new account. The bookkeeping was already reset (nothing deleted in either account) and uploads are
 /// held; a restore of the new account's photos may already have run.
 /// - **Back up** lifts the hold and runs a full pass (``FernletStore/backUpOwnPhotosToCurrentAccount()``).
 /// - **Turn off** turns the photo backup off WITHOUT the usual delete: the earlier account's backup is
@@ -93,7 +93,7 @@ struct OwnPhotoAccountSwitchPrompt: View {
     @State private var isApplying = false
 
     var body: some View {
-        if store.ownPhotoBackupHeldForAccount, storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled {
+        if store.ownPhotoBackupHeldForAccount {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Your photo backup is on, but this iPhone is now signed in to a different iCloud account. Back up your photos to this account?",
                      comment: "Privacy & Data, under the encrypted photo backup switch: the iPhone is now signed in to a different Apple Account, so photo uploads are held until the person chooses Back up or Turn off.")
@@ -121,12 +121,19 @@ struct OwnPhotoAccountSwitchPrompt: View {
         }
     }
 
-    /// "Back up": the photos go to the account signed in now.
+    /// "Back up": the photos go to the account signed in now. With the switch off (a Retry of an
+    /// unfinished enable met the new account) "Back up" is that enable, and saves the switch on.
     private func backUp() {
         isApplying = true
         Task { @MainActor in
-            await store.backUpOwnPhotosToCurrentAccount()
-            FernletFeedback.system.play(store.ownPhotoBackupUploadFailed ? .failed : .done)
+            if storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled {
+                await store.backUpOwnPhotosToCurrentAccount()
+                FernletFeedback.system.play(store.ownPhotoBackupUploadFailed ? .failed : .done)
+            } else {
+                let enabled = await store.setOwnPhotoBackupEnabled(true)
+                if enabled { storagePreferencesStore.update { $0.sealedBackupOwnPhotosEnabled = true } }
+                FernletFeedback.system.play(enabled ? .done : .failed)
+            }
             isApplying = false
         }
     }

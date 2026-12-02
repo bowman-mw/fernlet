@@ -2422,6 +2422,11 @@ struct PrivacyDataSettingsView: View {
         )
         if enabled {
             pendingOwnPhotoBackupEnable = true
+        } else if store?.ownPhotoBackupHeldForAccount == true {
+            // Held for a different iCloud account (`own-photo-backup#2`): turning off deletes nothing in
+            // either account (the coordinator's teardown sees the hold), so the delete warning would be
+            // untrue — it turns off at once, like the account question's "Turn off".
+            applyOwnPhotoBackup(enabled: false)
         } else {
             pendingDestructiveAction = DestructiveConfirmation(
                 title: "Turn off encrypted photo backup?",

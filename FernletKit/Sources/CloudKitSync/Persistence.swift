@@ -539,10 +539,17 @@ nonisolated public final class PersistenceController {
         try await reloadLatest(preferences: preferences)
     }
 
-    /// Delete everything's leg for the account tag: the next reload records the account it finds
-    /// again, with no pause. Device-local bookkeeping only; nothing in iCloud is touched.
+    /// Delete everything's leg for the account tag — cleared ONLY while the account signed in now is
+    /// the one recorded. Delete everything keeps the sync choice, so a tag cleared while another account
+    /// (or none) is signed in would let the next reload read "first launch" and attach CloudKit under an
+    /// account nobody chose — exporting any rows a failed purge left behind. Kept then, the pause stands
+    /// until the person answers. Device-local bookkeeping only; nothing in iCloud is touched.
     @MainActor
     public func clearAccountTagForWipe() {
+        guard let stored = storedAccountTag, stored == currentAccountTag() else {
+            FernletAuditLog.log("cloudkit.account.tagKeptByWipe")
+            return
+        }
         localDefaults.removeObject(forKey: Self.accountTagKey)
     }
 

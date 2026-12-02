@@ -1777,7 +1777,8 @@ struct ContentView: View {
         store.mainStoreRebuildHook = {
             let compacted = (try? await PersistenceController.shared.compactStoreAfterWipe()) != nil
             // The iCloud account tag (`persistence-icloud-reload#2`) goes AFTER the compaction's own
-            // reload, so that reload still runs under the account gate the wipe started with.
+            // reload, so that reload still runs under the account gate the wipe started with — and only
+            // while the recorded account is signed in (a pause outlives the wipe, which keeps sync).
             PersistenceController.shared.clearAccountTagForWipe()
             return compacted
         }
