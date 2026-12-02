@@ -12,7 +12,8 @@ build 460, commit `0e8037ff` (PR #129, merged 2026-11-02). The changes of those 
 build and 2026-12-01 were gathered on 2026-12-01 from the change notes at the top of
 [Privacy-Policy.md](Privacy-Policy.md), [No-Tracking-Wall.md](No-Tracking-Wall.md),
 [PrivacyWipeCoverage.md](PrivacyWipeCoverage.md), [CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)
-and the code (PRs #130 to #255).
+and the code (PRs #130 to #255). PRs #256 to #289 were checked against the code on 2026-12-02 and their
+missing entries added.
 
 ## Next release (not yet tagged)
 
@@ -32,8 +33,83 @@ listed below.
 - *After a workout.* For two hours after a workout, meals you logged after earlier workouts come
   first. This reads the food and workout logs and keeps nothing new.
 - *Switches.* Each kind of place follows its own Home map switch. Nothing is kept or shown in a decoy.
+- *Your usuals.* When you take a meal off Log meal's row of usual meals, its name is kept in a list on
+  this iPhone (at most 200 names, never synced) so it stays off. Delete everything removes the list.
 - *Privacy policy.* §6's "Where you've been" paragraph gains three sentences on this. The policy's
   effective date is now December 2, 2026.
+
+**Fernlet reads how hard a workout was rated in Apple Health.**
+
+- *What changed.* A workout another app saved to Apple Health used to arrive as "moderate" every time.
+  Fernlet now reads the workout's effort rating (yours, or Apple Watch's estimate) and gives it a level
+  of light, moderate or hard. Without a rating, a cardio-type workout's level can come from its average
+  METs or its active energy.
+- *Apple Health.* Two new types Fernlet asks to read, with the workouts it already asks for: workout
+  effort and estimated workout effort. Both are read only. Nothing new is written to Apple Health.
+- *At-rest format.* The rating is not kept. An imported workout, which stays in the device-only Health
+  file and never syncs, gains one optional field naming the kind of reading its level came from.
+- *Privacy policy.* §3's list of what Fernlet reads adds the effort rating of a workout. Effective date
+  unchanged (December 1, 2026).
+
+**Settings no longer reset after Fernlet wakes on a locked iPhone.**
+
+- *What changed.* If iOS woke Fernlet while the iPhone was locked, its settings could go back to their
+  defaults. Fernlet's settings file can now be read once the iPhone has been unlocked after a restart,
+  and Fernlet puts back settings a launch could not read.
+- *At-rest format.* The app's default file protection (the `default-data-protection` entitlement) goes
+  from "complete" to "until first unlock". It decides the protection of a file that sets none of its
+  own, such as the settings file. Four writes that relied on the old default now set "complete"
+  themselves: the two upload files for encrypted backups, the cycle notes waiting for Private to open,
+  and the record of items already imported.
+- *At-rest format.* New file `Application Support/SettingsBackup/settings-backup.plist`: a copy of
+  Fernlet's whole settings file, refreshed when Fernlet goes to the background. It is protected until
+  first unlock, outside device backups, and never synced. Delete everything replaces it with a copy of
+  the cleared settings.
+
+**iCloud syncing pauses when this iPhone changes to another iCloud account.**
+
+- *What changed.* When the iPhone signs in to a different iCloud account, Fernlet pauses iCloud sync and
+  the encrypted backup, and holds photo backup uploads, until you choose. It deletes nothing in either
+  account.
+- *Kept on your iPhone.* A tag for the iCloud account: the first 16 bytes of a SHA-256 hash of the
+  account token iOS gives Fernlet. It can't be turned back into your Apple ID. It is kept beside iCloud
+  sync, the photo backup and the encrypted backup, with one more bit while photo uploads are held, and is
+  never synced.
+- *Delete everything.* Removes the tags and the bit, with one exception: iCloud sync's tag stays if the
+  iPhone is signed in to another iCloud account, or to none, so that syncing stays paused until you
+  choose. While photo uploads are held, Delete everything deletes no photo backup in either account.
+
+**Places you keep stand on the map as little buildings.**
+
+- *What changed.* Your favourite places to eat, the restaurants and gyms you remember, and your workout
+  spaces stand as small buildings. You can choose a place's building and colours, and stand a workout
+  space at a gym.
+- *Egress allowlist.* No new host. While Home's map is open, Fernlet asks Apple Maps about each favourite
+  place to eat and remembered restaurant or gym that has no building yet, including one you renamed. It
+  sends Apple's own reference to the place, not a location, and stops asking once the building is known.
+- *At-rest format.* `places-device.bin` and `places-marks.bin` keep Fernlet's own word for the building
+  (such as `cafe` or `gym`), taken from Apple's category, which is read and dropped. Apple's name and
+  category are never stored. `places-device.bin` also keeps, for a gym or workout space, the ids of up
+  to 30 workouts logged there and the building each points to (no time or day), and the building and
+  colours you pick. All of it is sealed with your places and never synced.
+- *Privacy policy.* §6's Apple Maps sentence now says Fernlet keeps its own word for the building, and a
+  new sentence says a workout logged at a remembered gym or a workout space is kept with that place. Both
+  describe what Fernlet already kept. Effective date unchanged (December 2, 2026).
+
+**The Wardrobe remembers when a piece was last put on.**
+
+- *What changed.* The Wardrobe can sort by "Worn lately".
+- *At-rest format.* Fernlet's settings gain a date for each piece you put on, under the piece's id or a
+  starter piece's name. With iCloud sync on, it goes with the rest of your settings to your own iCloud.
+  It is never sent to friends. Deleting a piece you made removes its date.
+
+**Logged days, workouts and scores gained small fields.**
+
+- *At-rest format.* Four optional fields, which go to your own iCloud with the rest when sync is on: a
+  logged food's plain group (such as `vegetables`), whether a workout was picked off your plan, whether
+  you have saved your body details, and which version of the scoring made a day's score. A day's stored
+  parts also keep what the earlier sleep, food and exercise scoring would have given. Older builds ignore
+  them.
 
 **Fernlet now reads a post you share from Instagram or TikTok.**
 
@@ -50,6 +126,12 @@ listed below.
   rewrite only when every word of it was said and no amount, time or heat was lost or changed. The
   review shows what was actually said under "What was said". That text is not saved with the recipe.
   The recipe is named after its dish from the caption's own tags. No new host, and no new request.
+- *Names and written steps from a caption.* A recipe from an Instagram or TikTok caption is named by
+  the title the caption opens with, when it has one, before a tag or the helper's own name is
+  considered; a name the helper gives is used only when every word of it is in the caption. Steps a
+  caption writes with dashes for bullets are read as one step each, and a "Method" heading followed
+  by an emoji is read as a heading. Written steps are otherwise left as the writer wrote them. A
+  recipe read in parts now says why the helper did not read it, as a single recipe does.
 - *The helper no longer writes steps a caption does not have.* For a caption that lists only
   ingredients, the on-device helper could write a whole method with times and heats nobody stated.
   Steps it gives are now checked against the text and dropped when they were not read from it.
@@ -143,7 +225,8 @@ listed below.
 
 **A friend search no longer shows strangers your phone's long-term key.**
 
-- *What changed.* Fernlet's nearby-friends component moved to ProximityKit 0.2.0. Before a friend
+- *What changed.* Fernlet's nearby-friends component moved to ProximityKit 0.2.1 (0.2.0 brought what is
+  described here; 0.2.1 only adds to it). Before a friend
   search sends your phone's long-term key, the other phone must first prove it is a friend you kept
   or the person you just tapped. The search's own names and identities change every 15 minutes
   instead of lasting until Fernlet closes. Nearby phones see your name before you share a recipe only
@@ -155,8 +238,8 @@ listed below.
   replaced every 15 minutes.
 - *What remains.* A nearby phone can still tell that a Fernlet is searching, and that it is the same
   one within one 15-minute window.
-- *Compatibility.* Phones on the older ProximityKit 0.1.x and phones on 0.2.0 do not meet in
-  hangouts. Update both phones.
+- *Compatibility.* Phones on the older ProximityKit 0.1.x and phones on 0.2.0 or 0.2.1 do not meet in
+  hangouts. Update both phones. Phones on 0.2.0 and 0.2.1 do meet.
 - *Privacy policy.* §6 adds "Sharing a recipe in person".
 
 **Recovery code for your encrypted backups.**
@@ -290,9 +373,10 @@ listed below.
 
 - *What changed.* Sprout's memory notes that a day was a travel day, so the AI on your iPhone can
   mention it.
-- *Kept on your iPhone.* A "travel day" memory in the device-only memory file. It names the city
-  only, never the airport, the times or where you were, and only while the AI runs on the iPhone.
-- *Privacy policy.* "Airports and flights" adds the sentence (November 15, 2026).
+- *Kept on your iPhone.* A "travel day" memory in the device-only memory file. It names only the city
+  and the day, never the airport, the times or where you were, and only while the AI runs on the iPhone.
+- *Privacy policy.* "Airports and flights" adds the sentence (November 15, 2026). On December 1, 2026 it
+  changed from "only the city" to "only the city and the day", which is what Fernlet already kept.
 
 **Flights from Calendar count as yours only once you take them.**
 

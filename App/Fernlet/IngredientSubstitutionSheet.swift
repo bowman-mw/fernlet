@@ -270,6 +270,7 @@ struct IngredientSubstitutionSheet: View {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionLabel("Whole recipe")
                         macroCompareRow(before: pending.beforeTotals, after: pending.afterTotals)
+                        WebImportEstimateNote(linesWithoutNutrition: pending.linesWithoutNutrition)
                     }
                 }
                 Text("Saving creates a NEW recipe — \(RecipeSubstitution.forkedName(from: recipe.name)) — and leaves \(recipe.name) exactly as it is.")
@@ -355,6 +356,7 @@ struct IngredientSubstitutionSheet: View {
             fork: fork,
             beforeTotals: store.macroTotals(for: recipe),
             afterTotals: store.macroTotals(for: fork),
+            linesWithoutNutrition: store.linesWithoutNutrition(in: fork),
             searchPick: searchPick(of: substitute, in: searchList)
         )
     }
@@ -384,6 +386,8 @@ struct IngredientSubstitutionSheet: View {
         let fork: RecipeDefinition
         let beforeTotals: MacroTotals
         let afterTotals: MacroTotals
+        /// Lines of the fork that add no nutrition, so its totals can say they are low.
+        let linesWithoutNutrition: Int
         /// The recipe pick this swap teaches when saved (F9b), or nil.
         let searchPick: FoodSearchCorrection?
     }

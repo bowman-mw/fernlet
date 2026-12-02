@@ -45,7 +45,8 @@ extension FernletStore {
             for: recipe,
             foodItems: foodCatalog.items(forRecipe: recipe),
             showCalories: settings.showCalories,
-            includesNotes: includesNotes
+            includesNotes: includesNotes,
+            linesWithoutNutrition: linesWithoutNutrition(in: recipe)
         )
     }
 

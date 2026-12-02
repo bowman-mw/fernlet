@@ -129,14 +129,23 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
         return payload
     }
 
+    /// Each line as the wire carries it. A line whose food cannot weigh its amount is sent with no
+    /// nutrition rather than left out (2026-12-02): the friend's copy keeps the ingredient, and counts
+    /// it as one without nutrition (`RecipeNutritionGaps`). Left out only when its food is gone, so it
+    /// has no name, or its amount is one the wire refuses (``canTravel(_:)``).
     private static func sharedIngredients(
         for ingredients: [RecipeIngredient],
         foodItems: [FoodItem],
         subRecipeIndex: [UUID: Int] = [:]
     ) -> [SharedRecipeIngredient] {
         ingredients.compactMap { ingredient in
-            guard let foodItem = foodItems.first(where: { $0.id == ingredient.foodItemId }),
-                  let conversion = ingredient.servingConversion(using: foodItem) else { return nil }
+            guard let foodItem = foodItems.first(where: { $0.id == ingredient.foodItemId }) else { return nil }
+            guard let conversion = ingredient.servingConversion(using: foodItem) else {
+                guard canTravel(ingredient) else { return nil }
+                return SharedRecipeIngredient(name: foodItem.name, quantity: ingredient.quantity, unit: ingredient.unit,
+                                              protein: 0, carbs: 0, fat: 0,
+                                              subRecipeIndex: subRecipeIndex[ingredient.foodItemId])
+            }
             let macros = conversion.scaledMacros(for: foodItem)
             return SharedRecipeIngredient(name: foodItem.name, quantity: ingredient.quantity, unit: ingredient.unit,
                                           protein: macros.protein, carbs: macros.carbs, fat: macros.fat,
@@ -144,6 +153,13 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
                                           subRecipeIndex: subRecipeIndex[ingredient.foodItemId],
                                           alcohol: macros.alcohol > 0 ? macros.alcohol : nil)
         }
+    }
+
+    /// Whether an unweighed line's amount is one every receiver accepts.
+    private static func canTravel(_ ingredient: RecipeIngredient) -> Bool {
+        ingredient.quantity.isFinite && ingredient.quantity > 0
+            && ingredient.quantity <= SharedRecipeLimits.maxQuantity
+            && ingredient.unit.count <= SharedRecipeLimits.maxUnitCharacters
     }
 
     /// The grams to send for one ingredient, at tenths of a gram: only when its food carries a fraction

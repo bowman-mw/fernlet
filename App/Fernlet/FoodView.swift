@@ -1913,7 +1913,8 @@ struct RecipeSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel("Per serving")
                 RecipeMacroTags(macros: perServingTotals, showsCalories: store.settings.showCalories)
-                WebImportEstimateNote(linesWithoutNutrition: RecipeNutritionGaps.rowsWithoutNutrition(allIngredientInputs))
+                WebImportEstimateNote(linesWithoutNutrition: RecipeNutritionGaps.rowsWithoutNutrition(
+                    allIngredientInputs, foodItems: store.recipeEditorFoods(for: allIngredientInputs)))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1979,8 +1980,12 @@ struct RecipeSheet: View {
     /// Create mode offers Save / Log & save; edit mode a single Done bar. Binding `editingRecipe`
     /// here is what lets the update call take the recipe by value instead of force-unwrapping it.
     @ViewBuilder private var saveBar: some View {
+        let block = saveBlock
+        if let block {
+            RecipeSaveBlockNote(block: block)
+        }
         if let editingRecipe {
-            SheetSaveBar(disabled: !canSave) {
+            SheetSaveBar(disabled: block != nil) {
                 let savedNotes = StoredFoodNote.savedRecipeNotes(editing: notes, stored: editingRecipe.notes)
                 if partsDraft.isMultipart {
                     store.updateRecipe(editingRecipe, name: name, servings: servings, notes: savedNotes, parts: partsDraft.parts)
@@ -1992,7 +1997,7 @@ struct RecipeSheet: View {
                 finishAfterSave(named: name)
             }
         } else {
-            createButtons
+            createButtons(canSave: block == nil)
         }
     }
 
@@ -2008,9 +2013,9 @@ struct RecipeSheet: View {
 
     /// Stacks at accessibility sizes — side by side, "Save recipe" / "Log & save" squeezed to the
     /// screen edge and broke mid-word.
-    private var createButtons: some View {
-        // b3-recipe-new: Save recipe and Log & save share the bottom, faded until there's a name and
-        // an ingredient.
+    private func createButtons(canSave: Bool) -> some View {
+        // b3-recipe-new: Save recipe and Log & save share the bottom, both faded until there's a name
+        // and an ingredient (`RecipeSaveBlockNote` above them says which is missing).
         AdaptiveStack(spacing: 10) {
             Button {
                 let recipe = addDraftRecipe()
@@ -2020,7 +2025,6 @@ struct RecipeSheet: View {
                 Text("Save recipe").frame(maxWidth: .infinity)
             }
             .buttonStyle(ActionPillButtonStyle(.secondary))
-            .opacity(canSave ? 1 : 0.55)
 
             Button {
                 let recipe = addDraftRecipe()
@@ -2037,6 +2041,7 @@ struct RecipeSheet: View {
             .buttonStyle(ActionPillButtonStyle(.primary))
         }
         .disabled(!canSave)
+        .opacity(canSave ? 1 : 0.55)
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(WorldPalette.paper)
@@ -2068,12 +2073,11 @@ struct RecipeSheet: View {
         expandedId = input.id
     }
 
-    private var canSave: Bool {
+    /// What keeps the draft from saving, or nil when it may be saved. An ingredient whose amount its
+    /// food cannot weigh does not: it saves with no nutrition and counts in "Totals are low".
+    private var saveBlock: RecipeSaveBlock? {
         let rows = allIngredientInputs
-        let resolved = store.recipeEditorFoods(for: rows)
-        return !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        rows.contains { !$0.trimmedName.isEmpty } &&
-        rows.filter { !$0.trimmedName.isEmpty }.allSatisfy { $0.hasResolvedMacros(foodItems: resolved) }
+        return RecipeSaveBlock.first(name: name, rows: rows, foodItems: store.recipeEditorFoods(for: rows))
     }
 
     /// The draft's per-serving totals, a drink its steps cook counting only what is left
@@ -5260,6 +5264,10 @@ private struct MealRow: View {
         }
         switch meal.mealSource {
         case .recipe, .mealDefinition:
+            // A recipe logged without some of its lines says which, beside the lines it did count.
+            if let lines = StoredFoodNote.displayedUncountedLines(in: meal.note) {
+                return Text("From your recipe. Not counted: \(lines)")
+            }
             return Text("From your recipe.")
         case .manual:
             guard matchedFromOwnFoods else {

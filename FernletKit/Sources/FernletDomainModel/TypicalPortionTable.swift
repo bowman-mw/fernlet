@@ -558,6 +558,13 @@ public nonisolated enum TypicalPortionTable {
             "biscuits", "chips", "puffs", "popcorn", "bites"
         ]), categories: cheeseCategories, [
             TypicalPortion("cup, shredded", 113, fdc: 173414, "cup, shredded")
+        ]),
+        // USDA states no cup of gouda. Its cubic inch is 17 g in the survey, cheddar's, so it takes
+        // cheddar's shredded cup (the owner, 2026-12-02; marked as an estimate like every entry).
+        TypicalPortionEntry("gouda", excluding: preparedWords.union([
+            "soup", "sauce", "crackers", "spread", "powder", "dip", "bread", "chips", "bites"
+        ]), categories: cheeseCategories, [
+            TypicalPortion("cup, shredded", 113, fdc: 173414, "cup, shredded")
         ])
     ]
 

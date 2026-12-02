@@ -1391,7 +1391,7 @@ struct LocalizationBoundaryTests {
             """)
         #expect(FoodPlainness.recipeDefaults.map(\.word) == [
             "flour", "mozzarella", "mozzarella cheese", "milk", "sugar", "mayonnaise", "sour cream", "yogurt", "ricotta",
-            "ricotta cheese"
+            "ricotta cheese", "pasta", "american cheese", "swiss", "swiss cheese"
         ], """
             The hand-picked recipe defaults changed. Each word is compared with the English food a \
             recipe line names and ranks one catalog row first on the recipe surfaces, so adding one \
@@ -1482,7 +1482,7 @@ struct LocalizationBoundaryTests {
             "baking powder", "vanilla extract", "olive oil", "vegetable oil", "canola oil", "coconut oil", "honey",
             "maple syrup", "molasses", "peanut butter", "cinnamon", "ketchup", "mayonnaise", "mustard",
             "balsamic vinegar", "vinegar", "soy sauce", "tomato paste", "chicken broth", "spinach", "chickpeas",
-            "lentils", "parmesan", "cheddar"
+            "lentils", "parmesan", "cheddar", "gouda"
         ], """
             The typical-size keys changed. Each is matched against the catalog's English names ("Avocado, \
             Hass, peeled, raw" is the avocado); a translated or re-spelled key matches nothing and the \
@@ -1580,6 +1580,39 @@ struct LocalizationBoundaryTests {
             #expect(english.contains(NSRegularExpression.escapedPattern(for: word)
                 .replacingOccurrences(of: " ", with: #"\s+"#)), "the line reader lost \(word)")
         }
+    }
+
+    /// A recipe line's measures by eye, and how it words a range, a choice and a variety (the owner's
+    /// picks of 2026-12-02). Matched against folded English and Spanish lines, never shown.
+    @Test func frozenSubjectiveMeasureWords() {
+        #expect(SubjectiveMeasure.words.keys.sorted() == [
+            "bunch", "bunches", "chorrito", "chorritos", "chorro", "chorros", "dash", "dashes", "dollop", "dollops",
+            "drizzle", "drizzles", "glug", "glugs", "handful", "handfuls", "knob", "knobs", "manojo", "manojos", "pat", "pats",
+            "pinch", "pinches", "pizca", "pizcas", "punado", "punados", "ramita", "ramitas", "splash", "splashes", "sprig",
+            "sprigs", "sprinkle", "sprinkles", "sprinkling", "squeeze", "squeezes"
+        ])
+        #expect(SubjectiveMeasure.verbWords == ["dash", "drizzle", "pat", "pinch", "splash", "sprinkle", "squeeze"])
+        #expect(SubjectiveMeasure.joiners == ["of", "de"])
+        #expect(SubjectiveMeasure.allCases.map { "\($0.rawValue)=\($0.weight)" }.count == 13)
+        #expect(SubjectiveMeasure.pinch.weight == .volume(1.0 / 16, .teaspoon), "the owner's figures (2026-12-02)")
+        #expect(SubjectiveMeasure.dash.weight == .volume(1.0 / 8, .teaspoon))
+        #expect(SubjectiveMeasure.drizzle.weight == .volume(1, .teaspoon) && SubjectiveMeasure.glug.weight == .volume(1, .tablespoon))
+    }
+
+    @Test func frozenRecipeLineWording() {
+        #expect(RecipeFoodWording.varieties.map(\.query) == [
+            "paprika", "cheddar cheese", "gouda cheese", "monterey cheese", "monterey cheese", "monterey cheese", "colby cheese",
+            "american cheese", "canola oil", "chicken broth", "chicken broth", "cayenne pepper", "olive oil", "canola oil",
+            "chicken broth"
+        ], "each query is a word the catalog's own English row says; adding one moves what a recipe binds: the owner's call")
+        #expect(RecipeFoodWording.cheddarWords == [
+            "mild", "medium", "sharp", "extra", "mature", "aged", "white", "yellow", "orange", "cheese", "and", "or"
+        ])
+        #expect(RecipeAssumedAmount.cheeseCategories == ["Cheese", "Dairy and Egg Products", "Survey (FNDDS) - Cheese"])
+        #expect(RecipeAssumedAmount.spiceCategories == ["Herbs & Spices", "Herbs/Spices/Extracts", "Spices and Herbs"])
+        #expect(RecipeAssumedAmount.oneOfThem == ["slice", "piece", "single", "each", "item"])
+        #expect(RecipeAssumedAmount.countedSliceWords == ["slice", "slices", "single", "singles"])
+        #expect(RecipeAssumedAmount.slicedWords == ["slice", "slices", "sliced", "single", "singles"])
     }
 
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).

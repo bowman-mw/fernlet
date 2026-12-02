@@ -324,6 +324,12 @@ public nonisolated enum FoodPlainness {
     ///     second row by that name (FDC 746766) whose 0.2 cup disagrees with its own cup, so no cup of
     ///     it weighs; the typed list's one-row-per-name collapse keeps the listed row
     ///     (`TypeaheadDuplicateCollapse`).
+    /// - the owner's picks of 2026-12-02 after an import that could not be saved:
+    ///   - pasta: "Pasta, dry, enriched" (SR Legacy, FDC 169736): any box of dry pasta is close to it;
+    ///   - american cheese: "Cheese, American" (FNDDS survey layer, FDC 2705764), a 21 g slice; the
+    ///     base row "Cheese, American, restaurant" states no portion at all;
+    ///   - swiss, swiss cheese: "Cheese, swiss" (SR Legacy, FDC 171251), its slice and cups; its newer
+    ///     twin (FDC 746767) states two slices and no cup.
     ///
     /// FROZEN ENGLISH MATCHING INPUTS; adding a word moves what a pasted or shared recipe binds for
     /// it, so each is the owner's call (`LocalizationBoundaryTests.frozenPlainFoodWords`).
@@ -337,7 +343,11 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "sour cream", targetID: "00000000-0000-5000-8000-000000171257"),
         NamedDefault(word: "yogurt", targetID: "00000000-0000-5000-8000-000000171284"),
         NamedDefault(word: "ricotta", targetID: "00000000-0000-5000-8000-000000170851"),
-        NamedDefault(word: "ricotta cheese", targetID: "00000000-0000-5000-8000-000000170851")
+        NamedDefault(word: "ricotta cheese", targetID: "00000000-0000-5000-8000-000000170851"),
+        NamedDefault(word: "pasta", targetID: "00000000-0000-5000-8000-000000169736"),
+        NamedDefault(word: "american cheese", targetID: "00000000-0000-5000-8000-000002705764"),
+        NamedDefault(word: "swiss", targetID: "00000000-0000-5000-8000-000000171251"),
+        NamedDefault(word: "swiss cheese", targetID: "00000000-0000-5000-8000-000000171251")
     ]
 
     /// The row ``recipeDefaults`` names for a query that is exactly one of its entries (a regular

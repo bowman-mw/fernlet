@@ -6799,14 +6799,17 @@ final class FernletStore {
         MealBuilder.macroTotals(for: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
     }
 
-    /// The recipe's own lines saved with no nutrition, which leave its totals low (owner decision
-    /// 2026-11-15; `RecipeNutritionGaps`).
+    /// The recipe's own lines that add no nutrition, which leave its totals low (owner decision
+    /// 2026-11-15; an amount that cannot be weighed since 2026-12-02; `RecipeNutritionGaps`).
     func linesWithoutNutrition(in recipe: RecipeDefinition) -> Int {
-        // A sub-recipe's own empty lines count too (recipes as building blocks, design §3).
+        // A sub-recipe's own empty lines count too (recipes as building blocks, design §3), read against
+        // the foods those lines point at: the built-in rows are not among the person's own foods.
         let all = allRecipesForNesting
-        let nested = RecipeNutritionGaps.subRecipeGaps(
-            in: recipe, graph: RecipeNestingGraph(recipes: all), recipesByID: recipesByIDForNesting(all),
-            foodItems: foodItems
+        let graph = RecipeNestingGraph(recipes: all)
+        let used = graph.descendants(of: recipe.id)
+        let nested = used.isEmpty ? 0 : RecipeNutritionGaps.subRecipeGaps(
+            in: recipe, graph: graph, recipesByID: recipesByIDForNesting(all),
+            foodItems: foodCatalog.items(forRecipes: all.filter { used.contains($0.id) })
         ).reduce(0) { $0 + $1.lines }
         return nested + RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
     }

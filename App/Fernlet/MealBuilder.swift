@@ -28,6 +28,8 @@ struct MealBuilder {
         /// The saved recipes an item was logged from while another fit its name equally well
         /// (`SavedRecipeMatch.Pick.isTied`); the resolution names them in the review.
         var tiedRecipeNames: [String] = []
+        /// The lines of those saved recipes that could not be weighed (``weighedMealFromRecipe(_:mealType:foodItems:servings:)``).
+        var unweighedRecipeLines: [String] = []
     }
 
     /// Builds meals from a candidate-constrained selection plan: each plan item logs via the SAVED
@@ -48,11 +50,13 @@ struct MealBuilder {
     ) -> PlanResult? {
         var offeredRecipes: [RecipeDefinition] = []
         var tiedRecipeNames: [String] = []
+        var unweighedLines: [String] = []
         var meals: [Meal] = []
         for item in plan.items {
             if let pick = SavedRecipeMatch.pick(for: item.name, in: recipes),
-               let meal = mealFromRecipe(pick.recipe, mealType: plan.mealType, foodItems: foodItems, servings: pick.servings) {
-                meals.append(meal)
+               let logged = weighedMealFromRecipe(pick.recipe, mealType: plan.mealType, foodItems: foodItems, servings: pick.servings) {
+                meals.append(logged.meal)
+                unweighedLines += logged.unweighedLines
                 if pick.isTied { tiedRecipeNames.append(pick.recipe.name) }
                 continue
             }
@@ -63,7 +67,8 @@ struct MealBuilder {
             if let recipe = result.offeredRecipe { offeredRecipes.append(recipe) }
         }
         return meals.isEmpty
-            ? nil : PlanResult(meals: meals, offeredRecipes: offeredRecipes, tiedRecipeNames: tiedRecipeNames)
+            ? nil : PlanResult(meals: meals, offeredRecipes: offeredRecipes, tiedRecipeNames: tiedRecipeNames,
+                               unweighedRecipeLines: unweighedLines)
     }
 
     /// One plan item's meal from its resolved foods — plus, when several foods back it, the recipe
@@ -95,24 +100,23 @@ struct MealBuilder {
 
     /// `servings` logged servings of `recipe` (one unless the person typed a count): component
     /// snapshots scaled to servings/yield, with macro and micronutrient totals summed from them and
-    /// the log source derived truthfully from the recipe's provenance.
+    /// the log source derived truthfully from the recipe's provenance. A line that cannot be weighed
+    /// adds nothing and is named in the meal's note (owner 2026-12-02; until then one such line refused
+    /// the whole recipe, and Log did nothing without a word).
     static func mealFromRecipe(
         _ recipe: RecipeDefinition,
         mealType: MealType,
         foodItems: [FoodItem],
         servings: Double = 1
     ) -> Meal? {
-        guard let weighed = weighedMealFromRecipe(recipe, mealType: mealType, foodItems: foodItems, servings: servings),
-              weighed.unweighedLines.isEmpty else { return nil }
-        return weighed.meal
+        weighedMealFromRecipe(recipe, mealType: mealType, foodItems: foodItems, servings: servings)?.meal
     }
 
     /// `servings` of `recipe` built from the lines that can be weighed, with the lines that cannot
-    /// named ("Chicken and waffles: 150 g Waffle, NFS") for the review (F15 re-run, 2026-11-30).
-    /// ``mealFromRecipe(_:mealType:foodItems:servings:)`` rejects such a recipe outright, and a typed
-    /// meal then fell through to the catalog's reading of the name at high confidence, with no word
-    /// that the recipe was skipped. Same meal as that function when every line weighs; nil only for
-    /// a recipe with no lines or an invalid `servings`.
+    /// named ("Chicken and waffles: 150 g Waffle, NFS") for the review (F15 re-run, 2026-11-30); a
+    /// seasoning is never named (``RecipeSeasonings``). The meal's note names every line that adds no
+    /// nutrition, weighed or not (`RecipeNutritionGaps.uncountedLines`). Nil only for a recipe with no
+    /// lines or an invalid `servings`.
     static func weighedMealFromRecipe(
         _ recipe: RecipeDefinition,
         mealType: MealType,
@@ -123,7 +127,7 @@ struct MealBuilder {
         let weighed = weighedComponents(for: recipe, foodItems: foodItems, divisor: max(recipe.servings, 1), servings: servings)
         let componentTotals = totals(for: weighed.snapshots)
         let perServing = componentTotals.macros.macros
-        let meal = Meal(
+        var meal = Meal(
             name: recipe.name,
             mealType: mealType,
             macros: perServing,
@@ -137,7 +141,11 @@ struct MealBuilder {
             note: "Logged from saved recipe.",
             source: mealLogSource(for: recipe, foodItems: foodItems)
         )
-        let lines = weighed.unweighed.map { unweighedLine($0, of: recipe, foodItems: foodItems) }
+        let uncounted = RecipeNutritionGaps.uncountedLines(in: recipe, foodItems: foodItems)
+        meal.note = StoredFoodNote.loggedFromRecipe(notCounting: uncounted, foodItems: foodItems)
+        let named = Set(uncounted.map(\.id))
+        let lines = weighed.unweighed.filter { named.contains($0.id) }
+            .map { unweighedLine($0, of: recipe, foodItems: foodItems) }
         return (meal, lines)
     }
 
@@ -290,19 +298,6 @@ struct MealBuilder {
         return snapshots
     }
 
-    /// Component snapshots for `servings` servings of a recipe: each ingredient resolved against
-    /// `foodItems` and scaled by `servings` over `divisor` (the recipe yield). Any unresolvable
-    /// ingredient rejects the meal.
-    private static func componentSnapshots(
-        for recipe: RecipeDefinition,
-        foodItems: [FoodItem],
-        divisor: Int,
-        servings: Double = 1
-    ) -> [MealComponentSnapshot]? {
-        let weighed = weighedComponents(for: recipe, foodItems: foodItems, divisor: divisor, servings: servings)
-        return weighed.unweighed.isEmpty ? weighed.snapshots : nil
-    }
-
     /// The snapshots of a recipe's lines that resolve and weigh, and the lines that do not (their
     /// food is gone, or no conversion holds for the amount). R2: one pass over the recipe's lines.
     private static func weighedComponents(
@@ -336,20 +331,16 @@ struct MealBuilder {
         return (snapshots, unweighed)
     }
 
-    /// Whole-recipe macro totals from the same component conversions used for a logged recipe.
+    /// Whole-recipe macro totals from the same component conversions used for a logged recipe: the
+    /// lines that weigh. Every screen that shows them can say how many lines they leave out
+    /// (`RecipeNutritionGaps`).
     static func macroTotals(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> MacroTotals {
-        guard let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: 1) else {
-            return MacroTotals()
-        }
-        return totals(for: components).macros
+        totals(for: weighedComponents(for: recipe, foodItems: foodItems, divisor: 1, servings: 1).snapshots).macros
     }
 
     /// Whole-recipe micronutrient totals from the same component conversions as `macroTotals`.
     static func micronutrientTotals(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> Micronutrients {
-        guard let components = componentSnapshots(for: recipe, foodItems: foodItems, divisor: 1) else {
-            return Micronutrients()
-        }
-        return totals(for: components).micronutrients
+        totals(for: weighedComponents(for: recipe, foodItems: foodItems, divisor: 1, servings: 1).snapshots).micronutrients
     }
 
     /// Whether a candidate food plausibly belongs to the named item — token overlap against the
@@ -392,6 +383,37 @@ nonisolated enum StoredFoodNote {
 
     /// The frozen start of the note `MealBuilder.mealFromIngredients` writes ahead of its component list.
     static let matchedFromFoodSelectionPrefix = "Matched locally from food selection: "
+
+    /// The frozen start of the note a meal logged from a recipe carries when some of its lines add no
+    /// nutrition; the lines follow, joined by ``uncountedLineSeparator``, as the recipe states them.
+    static let loggedFromRecipeNotCountingPrefix = "Logged from saved recipe. Not counted: "
+
+    /// The frozen text between two lines of that note.
+    static let uncountedLineSeparator = "; "
+
+    /// The frozen words that note uses for a line whose food is gone, drawn localized.
+    static let missingFoodToken = "a food that is no longer saved"
+
+    /// The note a meal logged from a recipe is stored with: plain when every line adds its nutrition,
+    /// else naming each of `lines` ("1 cup Cheese, gouda"), in the frozen English form above.
+    static func loggedFromRecipe(notCounting lines: [RecipeIngredient], foodItems: [FoodItem]) -> String {
+        guard !lines.isEmpty else { return "Logged from saved recipe." }
+        let posix = Locale(identifier: "en_US_POSIX")
+        let named = lines.map { line in
+            "\(line.amountText(locale: posix)) \(foodItems.first { $0.id == line.foodItemId }?.name ?? missingFoodToken)"
+        }
+        return loggedFromRecipeNotCountingPrefix + named.joined(separator: uncountedLineSeparator)
+    }
+
+    /// The lines a stored `note` says a logged recipe left out, ready to draw, or nil for any other note.
+    static func displayedUncountedLines(in note: String) -> String? {
+        guard note.hasPrefix(loggedFromRecipeNotCountingPrefix) else { return nil }
+        let lines = note.dropFirst(loggedFromRecipeNotCountingPrefix.count)
+        guard !lines.isEmpty else { return nil }
+        let missing = String(localized: "mealReview.unweighed.missingFood", defaultValue: "a food that is no longer saved",
+                             comment: "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.")
+        return lines.replacingOccurrences(of: missingFoodToken, with: missing)
+    }
 
     /// Every meal note drawn through ``displayedMealNote(_:)``: the frozen English and its display line.
     private static let mealNotes: [(frozen: String, display: LocalizedStringResource)] = [
@@ -464,6 +486,11 @@ nonisolated enum StoredFoodNote {
     /// The line a meal row draws for a stored `note`: the localized line for a note Fernlet writes or
     /// once wrote, else the note exactly as stored.
     static func displayedMealNote(_ note: String) -> String {
+        if let lines = displayedUncountedLines(in: note) {
+            return String(localized: "food.mealNote.loggedFromSavedRecipeNotCounted",
+                          defaultValue: "Logged from saved recipe. Not counted: \(lines)",
+                          comment: "Note under a logged meal that came from one of the person's recipes, when some of its ingredients could not be counted. The argument lists them, e.g. '1 cup Cheese, gouda; 2 lb pasta'.")
+        }
         let current = currentNote(note)
         guard let row = mealNotes.first(where: { $0.frozen == current }) else { return note }
         return AddressedCopy.plain(row.display)

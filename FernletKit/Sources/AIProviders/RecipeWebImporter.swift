@@ -146,6 +146,9 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// row itself states (`FoodPortionReader.bottleGrams(in:)`), and left out on a row that
         /// states none. No `RecipeUnit` is tried: a bottle is not one.
         case bottle
+        /// A measure by eye ("2 pinches of salt"; owner, 2026-12-02): the review estimates it and shows
+        /// the estimate (``PastedRecipeReader``); the web estimate leaves the line out, and says so.
+        case byEye(SubjectiveMeasure)
     }
 
     /// The leading amount.
@@ -167,7 +170,7 @@ nonisolated struct ParsedIngredientLine: Equatable {
         case .countWord: [RecipeUnit.each.rawValue]
         case .bareCount: Self.servingIsAnItem(row)
             ? [RecipeUnit.each.rawValue, RecipeUnit.serving.rawValue] : [RecipeUnit.each.rawValue]
-        case .bottle: []
+        case .bottle, .byEye: []
         }
     }
 
@@ -1239,9 +1242,11 @@ public enum RecipeWebImporter {
     nonisolated static func lineEstimate(
         for line: ParsedIngredientLine, catalog: FoodCatalog
     ) -> (macros: Macros, byTypicalSize: Bool)? {
-        guard let match = catalog.results(for: line.name, limit: 1, context: .machineGenerated).first else {
-            return nil
-        }
+        // The same wordings the reviewed imports read: "your pasta of choice" is pasta, "smoked paprika"
+        // paprika, "mild-medium cheddar" cheddar.
+        let named = RecipeFoodWording.openChoice(line.name) ?? line.name
+        let query = RecipeFoodWording.plainQuery(for: named) ?? named
+        guard let match = catalog.results(for: query, limit: 1, context: .machineGenerated).first else { return nil }
         if line.unitReading == .bottle {
             // The row's own bottle, in grams; a row that states none leaves the line out.
             guard let grams = bottleGrams(of: line, on: match),
@@ -1255,6 +1260,16 @@ public enum RecipeWebImporter {
             if let conversion = ingredient.servingConversion(using: match) {
                 return (conversion.scaledMacros(for: match), false)
             }
+        }
+        // An amount the row's own portions disagree on, read as a recipe means it: a cup of cheese is
+        // shredded (USDA's own unspecified cup). Counted as an estimate, like a typical size.
+        for unit in units {
+            guard let recipeUnit = RecipeUnit.normalized(unit),
+                  let grams = RecipeAssumedAmount.reading(
+                    quantity: line.quantity, unit: recipeUnit, line: line.name, food: match)?.grams(on: match),
+                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
+                    .servingConversion(using: match) else { continue }
+            return (conversion.scaledMacros(for: match), true)
         }
         for unit in units {
             guard let recipeUnit = RecipeUnit.normalized(unit),
@@ -1346,11 +1361,16 @@ public enum RecipeWebImporter {
     ) -> ParsedIngredientLine? {
         // "1 and 1/2 cup milk", "2 & ½ cups", "1 y 1/2 taza": a whole number joined to its fraction
         // by a word is one amount, read as "1 1/2".
-        let s = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let folded = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(
                 of: #"^(\d+)\s+(?:and|&|y)\s+(\d+/\d+)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
+        // A range is its low end: "3-4 cups milk" is 3 cups (owner, 2026-12-02). It read as 3 servings.
+        let s = RecipeAmountRange.lowEnd(of: folded) ?? RecipeAmountRange.droppingApproximateMark(folded)
         let units = unitAlternatives(languages: languages).joined(separator: "|")
         if let sized = sizedBottleLine(s, languages: languages) { return sized }
+        if startsWithAmount(s), let byEye = SubjectiveMeasure.reading(of: s) {
+            return byEyeLine(byEye, languages: languages)
+        }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
@@ -1377,6 +1397,17 @@ public enum RecipeWebImporter {
                 quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + name, unitReading: .bareCount)
         }
         return ParsedIngredientLine(quantity: quantity, unit: unit, name: name, unitReading: reading)
+    }
+
+    /// A measure by eye as a line: its count, the measure's own word as the unit (no `RecipeUnit`) and
+    /// the food's words cleaned. Nil when no food is named.
+    nonisolated static func byEyeLine(_ reading: SubjectiveMeasure.Reading, languages: InputLanguages) -> ParsedIngredientLine? {
+        var name = cleanFoodName(reading.food, languages: languages)
+        guard name.count >= 3 else { return nil }
+        // A squeeze is of the juice, whichever way the line words it.
+        if reading.measure == .squeeze, SubjectiveMeasure.squeezedFruits.contains(LanguagePack.folded(name)) { name += " juice" }
+        return ParsedIngredientLine(
+            quantity: reading.count, unit: reading.measure.rawValue, name: name, unitReading: .byEye(reading.measure))
     }
 
     /// Foods whose own name opens with "bottle": the word before one is part of the name. FROZEN
@@ -1443,7 +1474,7 @@ public enum RecipeWebImporter {
     /// a quantity of something, so when it cannot be read it is counted as left out rather than
     /// passed over like "salt to taste".
     nonisolated static func startsWithAmount(_ text: String) -> Bool {
-        text.trimmingCharacters(in: .whitespacesAndNewlines).first?.isNumber == true
+        RecipeAmountRange.droppingApproximateMark(text.trimmingCharacters(in: .whitespacesAndNewlines)).first?.isNumber == true
     }
 
     nonisolated private static func parseQuantity(_ text: String) -> Double? {

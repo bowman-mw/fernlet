@@ -11381,6 +11381,28 @@
         }
       }
     },
+    "Add a name to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade un nombre para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un nombre para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un nombre para guardar."
+          }
+        }
+      }
+    },
     "Add a note about this day…" : {
       "localizations" : {
         "es" : {
@@ -11601,6 +11623,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega un ejercicio que Fernlet no tenga, con sus músculos y su equipo. Se planea, se revisa según tu equipo y tus límites, y se registra como cualquier otro."
+          }
+        }
+      }
+    },
+    "Add an ingredient to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade un ingrediente para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un ingrediente para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un ingrediente para guardar."
           }
         }
       }
@@ -18892,6 +18936,28 @@
         }
       }
     },
+    "Check this match. The recipe says “%@”, so the amount is an estimate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
+          }
+        }
+      }
+    },
     "Check this match. The recipe says “%@”." : {
       "localizations" : {
         "es" : {
@@ -18910,6 +18976,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”."
+          }
+        }
+      }
+    },
+    "Check this match. You pasted “%@”, so the amount is an estimate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. Has pegado “%@”, así que la cantidad es una estimación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
           }
         }
       }
@@ -18954,6 +19042,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisa esta comida"
+          }
+        }
+      }
+    },
+    "Check “%@” to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa “%@” para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa “%@” para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa “%@” para guardar."
           }
         }
       }
@@ -35413,6 +35523,28 @@
         }
       }
     },
+    "From your recipe. Not counted: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. Sin contar: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. Sin contar: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. Sin contar: %@"
+          }
+        }
+      }
+    },
     "From your recipes" : {
       "comment" : "Button in the recipe editor that lists the person's saved recipes to add one as an ingredient; also that list's title",
       "localizations" : {
@@ -39793,34 +39925,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "In “%@”, the amount of %@ can't be added up. Open that recipe, check the amount and unit, then pick it again." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "In “%1$@”, the amount of %2$@ can't be added up. Open that recipe, check the amount and unit, then pick it again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En “%1$@”, la cantidad de %2$@ no se puede sumar. Abre esa receta, revisa la cantidad y la unidad, y vuelve a elegirla."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En “%1$@”, la cantidad de %2$@ no se puede sumar. Abre esa receta, revisa la cantidad y la unidad, y vuelve a elegirla."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En “%1$@”, la cantidad de %2$@ no se puede sumar. Abre esa receta, revisa la cantidad y la unidad, y vuelve a elegirla."
           }
         }
       }
@@ -104788,6 +104892,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se registró desde una receta guardada."
+          }
+        }
+      }
+    },
+    "food.mealNote.loggedFromSavedRecipeNotCounted" : {
+      "comment" : "Note under a logged meal that came from one of the person's recipes, when some of its ingredients could not be counted. The argument lists them, e.g. '1 cup Cheese, gouda; 2 lb pasta'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logged from saved recipe. Not counted: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se registró desde una receta guardada. Sin contar: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se registró desde una receta guardada. Sin contar: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         }
       }

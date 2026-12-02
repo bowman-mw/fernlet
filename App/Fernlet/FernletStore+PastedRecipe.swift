@@ -35,6 +35,10 @@ struct PastedRecipeSeed {
         /// the whole-batch row of a part no line names. See `FernletStore+RecipeParts.swift`.
         var linkedRecipeName: String?
 
+        /// The amount is Fernlet's estimate of a measure stated by eye ("a drizzle of oil"), which the
+        /// note says (owner, 2026-12-02).
+        var isEstimatedAmount = false
+
         /// Nothing matched the line: the row waits for a food.
         var isUnmatched: Bool { match == .noMatch }
 
@@ -96,7 +100,8 @@ struct PastedRecipeSeed {
         for row in rows where row.match != .confident || checkEveryRow {
             notesByRow[row.input.id] = RowNote(
                 match: row.match == .confident ? .check : row.match, original: row.original,
-                seededFoodItemId: row.input.selectedFoodItemId, isShared: shared != nil)
+                seededFoodItemId: row.input.selectedFoodItemId, isShared: shared != nil,
+                isEstimatedAmount: row.isEstimatedAmount)
         }
         rowNotes = notesByRow
         readLineByLine = draft.reader == .lineByLine
@@ -304,6 +309,10 @@ struct PastedRowNoteView: View {
         switch (note.match, note.isShared) {
         case (.noMatch, _):
             return Text("Pick a food for “\(note.original)”.")
+        case (_, true) where note.isEstimatedAmount:
+            return Text("Check this match. The recipe says “\(note.original)”, so the amount is an estimate.")
+        case (_, false) where note.isEstimatedAmount:
+            return Text("Check this match. You pasted “\(note.original)”, so the amount is an estimate.")
         case (_, true):
             return Text("Check this match. The recipe says “\(note.original)”.")
         case (_, false):

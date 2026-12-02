@@ -115,6 +115,9 @@ public nonisolated struct PastedIngredientRow: Equatable {
     public let match: PastedIngredientMatch
     /// The line as pasted, for the "Check this match" note.
     public let original: String
+    /// The amount is Fernlet's estimate of a measure stated by eye ("a drizzle of oil"), so the note
+    /// under the row says so (owner, 2026-12-02).
+    public var isEstimatedAmount = false
 }
 
 /// Reads pasted recipe text and binds its ingredients. See the file header.
@@ -308,6 +311,13 @@ public enum PastedRecipeReader {
                 if section == .none { section = .ingredients }
                 continue
             }
+            // A bare mark ("~" alone above its amount) names no food.
+            if section == .ingredients, !line.contains(where: \.isLetter) { continue }
+            if section == .ingredients, readsAsMethod(line) {
+                // "Drizzle the oil over the rice" under the ingredients is method, not food.
+                steps.append(String(line.prefix(RecipeWebImporter.maxImportedStepTextCharacters)))
+                continue
+            }
             if section == .ingredients, ingredients.count < RecipeWebImporter.maxImportedIngredients,
                let unparsed = unparsedIngredient(line) {
                 ingredients.append(unparsed)
@@ -333,6 +343,20 @@ public enum PastedRecipeReader {
             reader: .lineByLine,
             notes: String(notes.joined(separator: "\n").prefix(maxNoteCharacters))
         )
+    }
+
+    /// Words that make a cooking verb before them an instruction ("drizzle THE oil", "season WITH salt").
+    /// FROZEN matching inputs, English and Spanish.
+    nonisolated static let methodWords: Set<String> = [
+        "the", "with", "over", "on", "onto", "in", "into", "it", "them", "all", "your", "until", "con", "el", "la", "los", "las", "sobre"
+    ]
+
+    /// Whether an amount-less line opens with a cooking verb and goes on as an instruction ("Drizzle the
+    /// oil over the rice", "Season with salt"). "Roast beef" and "drizzle of oil" are foods.
+    nonisolated static func readsAsMethod(_ line: String) -> Bool {
+        let words = LanguagePack.folded(line).split(separator: " ")
+        guard words.count >= 3, let first = words.first, methodWords.contains(String(words[1])) else { return false }
+        return RecipeLineKind.cookingVerbs.contains(String(first))
     }
 
     /// A line under an ingredients heading that the ingredient parser did not read, as a line to pick a
@@ -419,13 +443,25 @@ public enum PastedRecipeReader {
         }
     }
 
+    /// What ends an amount-less line without being its food. FROZEN matching inputs, lower case.
+    nonisolated static let unamountedTails: [String] = [
+        " to taste", " to serve", " to garnish", " for garnish", " for serving", " for frying", " for drizzling", " for topping",
+        " as needed", " al gusto", " para servir", " para decorar", " para adornar"
+    ]
+    /// What opens an amount-less line without being its food. FROZEN matching inputs, lower case.
+    nonisolated static let unamountedLeads: [String] = ["some ", "a little ", "a bit of ", "un poco de "]
+
     /// The food an amount-less line names: no parenthetical, nothing after a comma, no "to taste",
     /// "to serve" or "for frying".
     nonisolated static func unamountedFood(_ line: String) -> String {
         var s = line.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
         if let comma = s.range(of: ",") { s = String(s[s.startIndex..<comma.lowerBound]) }
-        for tail in [" to taste", " to serve", " for serving", " for frying", " as needed", " al gusto", " para servir"] where s.lowercased().hasSuffix(tail) {
+        for tail in unamountedTails where s.lowercased().hasSuffix(tail) {
             s = String(s.dropLast(tail.count))
+        }
+        s = s.trimmingCharacters(in: .whitespaces)
+        if let lead = unamountedLeads.first(where: { s.lowercased().hasPrefix($0) }), s.count > lead.count + 2 {
+            s = String(s.dropFirst(lead.count))
         }
         return s.trimmingCharacters(in: .whitespaces)
     }
@@ -455,10 +491,16 @@ public enum PastedRecipeReader {
         let unbound = PastedIngredientRow(
             input: unboundInput(named: food.isEmpty ? line.original : food, amount: stated),
             match: .noMatch, original: line.original)
-        guard let parsed = stated, parsed.name.count >= FoodItemSearch.minimumQueryLength,
-              let match = catalog.results(
-                for: parsed.name, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first
+        guard let parsed = stated, parsed.name.count >= FoodItemSearch.minimumQueryLength else { return unbound }
+        let choice = RecipeFoodWording.openChoice(parsed.name)
+        let named = choice ?? parsed.name
+        guard let match = catalog.results(
+            for: RecipeFoodWording.plainQuery(for: named) ?? named, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first
         else { return unbound }
+        if case .byEye(let measure) = parsed.unitReading {
+            return byEyeRow(measure, count: parsed.quantity, match: match, unbound: unbound)
+        }
+        let mustCheck = choice != nil || RecipeAmountRange.lowEnd(of: RecipeWebImporter.foldingVulgarFractions(line.original)) != nil
 
         let grams = match.exactMacros
         func row(quantity: Double, unit: String, portion: RecipePortionOption?, _ result: PastedIngredientMatch) -> PastedIngredientRow {
@@ -477,11 +519,22 @@ public enum PastedRecipeReader {
             }
             return row(quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: nil, .check)
         }
-        let units = parsed.candidateUnits(on: match)
+        let units = triedUnits(for: parsed, on: match, original: line.original)
         for unit in units where RecipeIngredient(foodItemId: match.id, quantity: parsed.quantity, unit: unit)
             .servingConversion(using: match) != nil {
             return row(quantity: parsed.quantity, unit: unit, portion: nil,
-                       isConfident(match, query: parsed.name, catalog: catalog) ? .confident : .check)
+                       !mustCheck && isConfident(match, query: named, catalog: catalog) ? .confident : .check)
+        }
+        for unit in units {
+            guard let recipeUnit = RecipeUnit.normalized(unit),
+                  let assumed = RecipeAssumedAmount.reading(
+                    quantity: parsed.quantity, unit: recipeUnit, line: line.original, food: match) else { continue }
+            switch assumed {
+            case .portion(let option, let quantity): return row(quantity: quantity, unit: unit, portion: option, .check)
+            case .grams(let grams): return row(quantity: grams, unit: RecipeUnit.gram.rawValue, portion: nil, .check)
+            case .unit(let one, let quantity): return row(quantity: quantity, unit: one.rawValue, portion: nil, .check)
+            case .servings(let count): return row(quantity: count, unit: RecipeUnit.serving.rawValue, portion: nil, .check)
+            }
         }
         for unit in units {
             guard let recipeUnit = RecipeUnit.normalized(unit),
@@ -500,11 +553,19 @@ public enum PastedRecipeReader {
         return row(quantity: parsed.quantity, unit: parsed.unit, portion: nil, .check)
     }
 
+    /// The units a line is tried in on `match`. "2 american cheese slices" counts slices before anything
+    /// else one of the food may be.
+    private nonisolated static func triedUnits(for parsed: ParsedIngredientLine, on match: FoodItem, original: String) -> [String] {
+        let slices = parsed.unitReading == .bareCount && RecipeAssumedAmount.countsSlices(original)
+        return (slices ? [RecipeUnit.slice.rawValue] : []) + parsed.candidateUnits(on: match)
+    }
+
     /// The editor row for a line nothing matched: unbound, its food typed into the search, and the
     /// amount and unit the line states when it states them ("1 cup dragonfruit sauce" stays 1 cup), so
     /// "Make a recipe for it" opens with that amount as the new recipe's Makes and a food picked later
     /// keeps it. A line with no amount, or one out of range, keeps the editor's own default (1 serving).
     nonisolated static func unboundInput(named name: String, amount: ParsedIngredientLine?) -> ManualRecipeIngredientInput {
+        if let amount, case .byEye = amount.unitReading { return ManualRecipeIngredientInput(name: amount.name) }
         guard let amount, amount.quantity.isFinite, amount.quantity > 0,
               amount.quantity <= SharedRecipeLimits.maxQuantity else {
             return ManualRecipeIngredientInput(name: name)
@@ -515,12 +576,72 @@ public enum PastedRecipeReader {
     /// `line` as the importer's parser reads it: the model's amount, unit and food recomposed, else the
     /// original line. Nil when neither states an amount.
     nonisolated static func parsedLine(_ line: PastedIngredientLine) -> ParsedIngredientLine? {
+        // A bare count ("2 american cheese slices", "2 eggs") travels as "serving": read back from its
+        // parts it would be servings of 100 g, so the line itself says what it is (2026-12-02).
+        if line.unit == RecipeUnit.serving.rawValue, let own = RecipeWebImporter.parseIngredientLine(line.original),
+           own.unitReading == .bareCount, own.quantity == line.quantity {
+            return own
+        }
         if let quantity = line.quantity, quantity.isFinite, quantity > 0 {
             let amount = quantity == quantity.rounded() ? String(Int(quantity)) : String(quantity)
             let composed = [amount, line.unit ?? "", line.food].filter { !$0.isEmpty }.joined(separator: " ")
             if let parsed = RecipeWebImporter.parseIngredientLine(composed) { return parsed }
         }
-        return RecipeWebImporter.parseIngredientLine(line.original)
+        if let parsed = RecipeWebImporter.parseIngredientLine(line.original) { return parsed }
+        return SubjectiveMeasure.reading(of: line.original)
+            .flatMap { RecipeWebImporter.byEyeLine($0, languages: .current) }
+    }
+
+    /// The row of a measure by eye ("a drizzle of oil"): the food bound, its amount the agreed estimate
+    /// and marked as one, always a row to check. A spoon the food cannot weigh keeps the estimate in
+    /// spoons; a measure with no estimate for this food ("a bunch of cilantro" on a row with no bunch)
+    /// leaves the line unbound, with no amount, as "salt to taste" is.
+    nonisolated static func byEyeRow(
+        _ measure: SubjectiveMeasure, count: Double, match: FoodItem, unbound: PastedIngredientRow
+    ) -> PastedIngredientRow {
+        func row(quantity: Double, unit: RecipeUnit, portion: RecipePortionOption?) -> PastedIngredientRow {
+            let grams = match.exactMacros
+            return PastedIngredientRow(
+                input: ManualRecipeIngredientInput(
+                    name: match.name, selectedFoodItemId: match.id, quantity: quantity, unit: unit.rawValue,
+                    protein: grams.protein, carbs: grams.carbs, fat: grams.fat, portion: portion),
+                match: .check, original: unbound.original, isEstimatedAmount: true)
+        }
+        switch measure.weight {
+        case .volume(let each, let unit):
+            return spoonRow(quantity: each * count, unit: unit, match: match, row: row)
+        case .cupOfGreens:
+            guard greensCategories.contains(match.category) else { return unbound }
+            return spoonRow(quantity: count, unit: .cup, match: match, row: row)
+        case .ownPortion:
+            let own = RecipePortionPicker.usdaOptions(for: match).first {
+                $0.dimension == .count && FoodItemSearch.normalized($0.label).split(separator: " ").first.map(String.init) == measure.rawValue
+            }
+            guard let own else { return unbound }
+            return row(quantity: count, unit: .each, portion: own)
+        }
+    }
+
+    /// The categories whose handful is a cup: vegetables and fresh herbs. FROZEN, compared exactly.
+    nonisolated static let greensCategories: Set<String> = [
+        "Pre-Packaged Fruit & Vegetables", "Spices and Herbs", "Vegetables and Vegetable Products"
+    ]
+
+    /// `quantity` `unit` of `match`: on its own data, else as an assumed or typical size, else as it is.
+    private nonisolated static func spoonRow(
+        quantity: Double, unit: RecipeUnit, match: FoodItem,
+        row: (Double, RecipeUnit, RecipePortionOption?) -> PastedIngredientRow
+    ) -> PastedIngredientRow {
+        if RecipeIngredient(foodItemId: match.id, quantity: quantity, unit: unit.rawValue).servingConversion(using: match) != nil {
+            return row(quantity, unit, nil)
+        }
+        switch RecipeAssumedAmount.reading(quantity: quantity, unit: unit, line: match.name, food: match) {
+        case .portion(let option, let amount)?: return row(amount, unit, option)
+        case .grams(let grams)?: return row(grams, .gram, nil)
+        case .unit?, .servings?, nil: break
+        }
+        if let grams = TypicalPortionTable.grams(quantity: quantity, unit: unit, for: match) { return row(grams, .gram, nil) }
+        return row(quantity, unit, nil)
     }
 
     /// The meal-review confidence rule on one bind: the row's cold score for `query` reaches

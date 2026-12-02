@@ -355,9 +355,7 @@ struct RecipeFoodRefusalAlert: ViewModifier {
         switch gap {
         case .noIngredients:
             Text("“\(name)” has no ingredients to add up. Add its ingredients, then pick it again.")
-        case .unresolvedLine(let foodName?):
-            Text("In “\(name)”, the amount of \(FoodNames.shown(foodName)) can't be added up. Open that recipe, check the amount and unit, then pick it again.")
-        case .unresolvedLine(nil):
+        case .missingFood:
             Text("One of the ingredients in “\(name)” is missing. Open that recipe, check its ingredients, then pick it again.")
         case nil:
             Text("Fernlet couldn't add up “\(name)”. Open that recipe, check its ingredients, then pick it again.")
