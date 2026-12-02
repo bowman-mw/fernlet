@@ -62,6 +62,19 @@ nonisolated struct WorldMapMarker: Equatable, Identifiable, Sendable {
             .filter { $0.metres <= SpacePinStore.matchRadius }
             .min { $0.metres < $1.metres }?.id
     }
+
+    /// The space standing at the gym the person arrived at (owner, 2026-12-02): the one whose marker is nearest
+    /// the gym within the pins' match radius (100 m), so a gym linked to a space shows that space's card from as
+    /// far as the arrival offer reaches, not only within 100 m of the pin. Nil for a restaurant, no offer, or no
+    /// space that near. In memory, over markers already read.
+    @MainActor
+    static func space(atArrival offer: WorldArrivalOffer?, in markers: [WorldMapMarker]) -> UUID? {
+        guard let offer, offer.kind == .gym else { return nil }
+        return markers.filter { $0.kind == .space }
+            .map { (id: $0.id, metres: $0.point.distance(to: offer.point)) }
+            .filter { $0.metres <= SpacePinStore.matchRadius }
+            .min { $0.metres < $1.metres }?.id
+    }
 }
 
 extension FernletStore {

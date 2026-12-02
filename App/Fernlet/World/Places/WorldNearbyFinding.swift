@@ -15,8 +15,10 @@ nonisolated enum WorldNearbyCategory: String, CaseIterable, Sendable {
     case station
 }
 
-/// One place an Apple Maps lookup returned: its kind, Apple's name for it and where it is. Plain values, held in
-/// memory only and never written; nothing else of Apple's comes with it.
+/// One place an Apple Maps lookup returned: its kind, Apple's name for it, where it is and Apple's reference to
+/// it. Plain values, held in memory only; the name and the point are never written. The reference is the one part
+/// Apple's terms let an app keep, and it is kept only for a restaurant, once a meal is logged from its offer
+/// (``WorldPlacesKeeper/noteArrivalMeals(_:placeID:at:)``).
 nonisolated struct WorldNearbyPlace: Equatable, Sendable {
     /// Which of the asked-for kinds it is.
     let category: WorldNearbyCategory
@@ -24,6 +26,8 @@ nonisolated struct WorldNearbyPlace: Equatable, Sendable {
     let name: String
     /// Where it is.
     let point: GeoPoint
+    /// Apple's reference to it (`MKMapItem.identifier`), nil when Apple gave none.
+    var placeID: String? = nil
 }
 
 /// Asks what is near a point (owner, 2026-11-15, the hotel check-in). Only the point, the radius and the kinds go

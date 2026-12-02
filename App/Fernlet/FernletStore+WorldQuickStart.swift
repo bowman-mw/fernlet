@@ -17,9 +17,11 @@ import WorldMapStore
 /// buzzes or notifications on arrival.
 extension FernletStore {
     /// What the blue button sees now. `spaceID` is the person's space they stand at (or whose marker they
-    /// tapped), nil for none; `includingPlans` also builds today's plan preview (for the gentle stretch),
-    /// which the card needs and the button's icon does not.
-    func worldQuickStartContext(spaceID: UUID?, includingPlans: Bool) -> WorldQuickStartContext {
+    /// tapped), nil for none; `arrivalSpaceID` is the space standing at the gym they arrived at
+    /// (``WorldMapMarker/space(atArrival:in:)``), used only with no `spaceID` and while that gym's offer stands;
+    /// `includingPlans` also builds today's plan preview (for the gentle stretch), which the card needs and the
+    /// button's icon does not.
+    func worldQuickStartContext(spaceID: UUID?, arrivalSpaceID: UUID? = nil, includingPlans: Bool) -> WorldQuickStartContext {
         var context = WorldQuickStartContext()
         context.canWalk = worldWalkIsAvailable
         context.isDecoy = duressSessionActive
@@ -47,6 +49,13 @@ extension FernletStore {
         context.hotelOffer = context.base == nil ? worldHotelOffer?.name : nil
         // A restaurant or gym just arrived at (owner 2026-11-27): its kind only (`FernletStore+WorldArrivalOffer`).
         context.arrival = context.base == nil ? worldArrivalOffer?.kind : nil
+        // A gym arrived at that stands at one of the person's spaces (the #276 link; owner 2026-12-02): that
+        // space's card, with its equipment and its plan, from as far as the offer reaches.
+        if context.space == nil, context.arrival == .gym, let arrivalSpaceID,
+           let location = settings.workoutLocations.first(where: { $0.id == arrivalSpaceID }) {
+            context.space = Self.quickStartSpace(location)
+            context.spaceFromArrival = true
+        }
         if includingPlans, context.base?.isHotel == false {
             context.homeSpace = worldHomeSpace(at: worldLocation.latest, standingAt: context.space?.id)
         }

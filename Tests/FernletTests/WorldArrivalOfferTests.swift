@@ -323,6 +323,226 @@ struct WorldArrivalOfferTests {
         #expect(gym.isSpent(mealsLoggedAt: [], workoutsLoggedAt: [Self.now.addingTimeInterval(60)]))
     }
 
+    // MARK: A gym that stands at one of the person's spaces (owner, 2026-12-02)
+
+    /// The gym arrived at is the space whose pin is within 100 m of it, the nearest of them; a restaurant, no offer
+    /// or no space that near is none, and a remembered gym's own marker is never a space.
+    @Test func aGymStandingAtASpaceIsThatSpace() {
+        let near = WorldMapMarker(id: UUID(), kind: .space, name: "Full gym", point: Self.end.offset(east: 80, north: 0))
+        let nearer = WorldMapMarker(id: UUID(), kind: .space, name: "Studio", point: Self.end.offset(east: 30, north: 0))
+        let far = WorldMapMarker(id: UUID(), kind: .space, name: "Home setup", point: Self.end.offset(east: 900, north: 0))
+        let kept = WorldMapMarker(id: UUID(), kind: .keptGym, name: "Iron Works", point: Self.end)
+        #expect(WorldMapMarker.space(atArrival: Self.offer(.gym), in: [far, kept, near]) == near.id)
+        #expect(WorldMapMarker.space(atArrival: Self.offer(.gym), in: [near, far, nearer]) == nearer.id, "the nearest")
+        #expect(WorldMapMarker.space(atArrival: Self.offer(.gym), in: [far, kept]) == nil, "none within 100 m")
+        #expect(WorldMapMarker.space(atArrival: Self.offer(.restaurant), in: [near]) == nil, "a restaurant has no space")
+        #expect(WorldMapMarker.space(atArrival: nil, in: [near]) == nil)
+    }
+
+    /// Its card is the space's own: today's plan there when one is due, else Move's suggestion for its equipment,
+    /// gently on a resting day. A favourite place to eat the person stands at still wins over it, as it never does
+    /// over a space they stand at.
+    @Test func aGymAtASpaceShowsTheSpacesCard() throws {
+        var context = WorldQuickStartContext()
+        context.canWalk = true
+        context.arrival = .gym
+        context.space = WorldQuickStartContext.Space(id: UUID(), name: "Full gym", equipment: "Free weights", itemCount: 12)
+        context.spaceFromArrival = true
+        let free = try #require(WorldQuickStart.card(for: context))
+        #expect(free.heading == .space("Full gym") && free.note == .nothingPlanned(items: 12))
+        #expect(free.options.first == .suggestWorkout(space: "Full gym", equipment: "Free weights", gentle: false))
+        #expect(!free.options.contains(.arrival(.logWorkout)) && free.arrivalKind == nil, "not the plain gym card")
+        context.plannedSession = "Upper body"
+        #expect(WorldQuickStart.card(for: context)?.options.first == .todaysPlan(space: "Full gym", session: "Upper body"))
+        #expect(WorldQuickStart.glyph(for: context) == .space)
+
+        context.isResting = true
+        let resting = try #require(WorldQuickStart.card(for: context))
+        #expect(resting.heading == .space("Full gym") && resting.note == .restingCounts)
+        context.isResting = false
+
+        context.eatingPlace = WorldQuickStartContext.EatingOut(id: UUID(), name: "Hoshi", meals: 4, usual: "Ramen")
+        #expect(WorldQuickStart.card(for: context)?.heading == .eatingPlace("Hoshi"), "a favourite stood at wins")
+        context.spaceFromArrival = false
+        #expect(WorldQuickStart.card(for: context)?.heading == .space("Full gym"), "a space stood at wins, as before")
+    }
+
+    /// The store stands the space in only while the gym's offer stands and the person stands at no space of their
+    /// own: never for a restaurant's offer, with no offer, or in a decoy.
+    @Test func theStoreStandsTheSpaceInOnlyWhileTheGymOfferStands() {
+        let store = makeTestStore()
+        let gym = WorkoutLocation(name: "Riverside Gym", ownedEquipment: [])
+        let home = WorkoutLocation(name: "Garage", ownedEquipment: [])
+        store.setWorkoutLocations([gym, home], activeID: home.id)
+        func context(standingAt spaceID: UUID? = nil) -> WorldQuickStartContext {
+            store.worldQuickStartContext(spaceID: spaceID, arrivalSpaceID: gym.id, includingPlans: false)
+        }
+        #expect(context().space == nil && !context().spaceFromArrival, "no offer")
+        store.worldLocation.hotelOffers.arrive(Self.offer(.gym))
+        #expect(context().arrival == .gym && context().space?.id == gym.id && context().spaceFromArrival)
+        #expect(WorldQuickStart.card(for: context())?.heading == .space(gym.displayedName))
+        #expect(context(standingAt: home.id).space?.id == home.id && !context(standingAt: home.id).spaceFromArrival,
+                "the space stood at wins")
+        #expect(store.worldQuickStartContext(spaceID: nil, includingPlans: false).space == nil, "no space at the gym")
+        store.worldLocation.hotelOffers.arrive(Self.offer(.restaurant))
+        #expect(context().space == nil, "a restaurant's offer stands no space in")
+        store.worldLocation.hotelOffers.arrive(Self.offer(.gym))
+        store.duressSessionActive = true
+        #expect(context().space == nil && context().arrival == nil, "nothing in a decoy")
+        store.duressSessionActive = false
+    }
+
+    // MARK: A meal logged from a drive-end restaurant's offer (owner, 2026-12-02)
+
+    /// The drive-end offer carries Apple's reference for a restaurant only, in memory; a gym's carries none, and
+    /// neither does an offer the foreground lookup hands on (its own visit counts the meal).
+    @Test func theDriveEndOfferCarriesTheRestaurantsReference() async throws {
+        let keeper = WorldHotelOfferKeeper()
+        let finder = ArrivalNearbyFinder()
+        keeper.finder = finder
+        keeper.mayLook = { _ in true }
+        keeper.categories = { [.hotel, .restaurant, .gym] }
+        finder.answer = [WorldNearbyPlace(category: .restaurant, name: "Hoshi", point: Self.end.offset(east: 40, north: 0), placeID: "I-hoshi")]
+        keeper.driveEnded(at: Self.end, now: Self.now)
+        await keeper.lookup?.value
+        #expect(keeper.arrival?.kind == .restaurant && keeper.arrival?.placeID == "I-hoshi")
+
+        finder.answer = [WorldNearbyPlace(category: .gym, name: "Iron Works", point: Self.end.offset(east: 40, north: 0), placeID: "I-iron")]
+        keeper.driveEnded(at: Self.end, now: Self.now)
+        await keeper.lookup?.value
+        #expect(keeper.arrival?.kind == .gym && keeper.arrival?.placeID == nil, "nothing of a gym's is kept")
+
+        let stop = try Self.known(placeID: "I-hoshi", names: ["I-hoshi": Self.hoshi], places: true, eatsOut: true)
+        _ = await stop.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(stop.handed.offers.map(\.kind) == [.restaurant] && stop.handed.offers.first?.placeID == nil,
+                "the foreground lookup's offer carries none")
+        let kept = try Self.known(placeID: "I-hoshi", places: false, eatsOut: true, kept: .eat)
+        _ = await kept.keeper.stayed(at: Self.endFix, until: Self.now)
+        #expect(kept.handed.offers.count == 1 && kept.handed.offers.first?.placeID == nil, "nor a kept place's")
+    }
+
+    /// A meal logged from the offer counts at that place to eat: only Apple's reference, the person's own point
+    /// and the meal are kept, each meal once, with no request; the third makes it a favourite. Nothing with
+    /// "Remember places I eat out" off, in a decoy, or without a reference.
+    @Test func aMealLoggedFromTheOfferCountsAtThatRestaurant() throws {
+        var eatsOut = true
+        let lookup = KnownPlaceLookup(names: [:])
+        let keeper = WorldPlacesKeeper(vault: WorldMapVault.ephemeral(), lookup: lookup, remembersPlaces: { false },
+                                       remembersEatingOut: { eatsOut })
+        let meals = (0..<4).map { WorldLoggedMeal(id: UUID(), name: $0 == 3 ? "Gyoza" : "Ramen", loggedAt: Self.now) }
+        #expect(keeper.noteArrivalMeals([meals[0]], placeID: "I-hoshi", at: Self.end))
+        let first = try #require(keeper.eatingPlaces.first)
+        #expect(keeper.eatingPlaces.count == 1 && first.placeID == "I-hoshi" && first.point == Self.end)
+        #expect(first.mealCount == 1 && !first.isFavourite)
+        #expect(!keeper.noteArrivalMeals([meals[0]], placeID: "I-hoshi", at: Self.end), "each meal once")
+
+        #expect(keeper.noteArrivalMeals([meals[1], meals[2]], placeID: "I-hoshi", at: Self.end.offset(east: 60, north: 0)))
+        let third = try #require(keeper.eatingPlaces.first)
+        #expect(keeper.eatingPlaces.count == 1 && third.id == first.id && third.point == Self.end, "the place keeps its id and point")
+        #expect(third.mealCount == 3 && third.isFavourite)
+        #expect(lookup.nearbyCalls == 0 && lookup.nameCalls == 0, "no request")
+
+        #expect(!keeper.noteArrivalMeals([meals[3]], placeID: "", at: Self.end), "no reference, nowhere to count it")
+        #expect(!keeper.noteArrivalMeals([], placeID: "I-hoshi", at: Self.end))
+        eatsOut = false
+        #expect(!keeper.noteArrivalMeals([meals[3]], placeID: "I-hoshi", at: Self.end), "Remember places I eat out is off")
+        eatsOut = true
+        keeper.setDecoy(true)
+        #expect(!keeper.noteArrivalMeals([meals[3]], placeID: "I-hoshi", at: Self.end), "nothing in a decoy")
+        keeper.setDecoy(false)
+        #expect(keeper.eatingPlaces.first?.mealCount == 3)
+    }
+
+    /// A meal the visit under way at another place to eat covers is left to that visit: the stop the map saw
+    /// outranks the nearest restaurant to where the car stopped. A visit at the same place counts it once.
+    @Test func aVisitUnderWayElsewhereCountsTheMealInstead() throws {
+        let keeper = WorldPlacesKeeper(vault: WorldMapVault.ephemeral(), lookup: KnownPlaceLookup(names: [:]),
+                                       remembersPlaces: { false }, remembersEatingOut: { true })
+        keeper.startEatingVisit("I-taco", at: Self.end, now: Self.now)
+        let meal = WorldLoggedMeal(id: UUID(), name: "Tacos", loggedAt: Self.now.addingTimeInterval(120))
+        #expect(!keeper.noteArrivalMeals([meal], placeID: "I-pizza", at: Self.end), "left to the visit next door")
+        #expect(keeper.eatingPlaces.isEmpty)
+        #expect(keeper.noteMeals([meal], now: Self.now.addingTimeInterval(180)))
+        #expect(keeper.eatingPlaces.map(\.placeID) == ["I-taco"])
+
+        let later = WorldLoggedMeal(id: UUID(), name: "Flan", loggedAt: Self.now.addingTimeInterval(240))
+        #expect(keeper.noteArrivalMeals([later], placeID: "I-taco", at: Self.end), "the same place: counted from the offer")
+        #expect(!keeper.noteMeals([later], now: Self.now.addingTimeInterval(300)), "and not again by the visit")
+        #expect(keeper.eatingPlaces.count == 1 && keeper.eatingPlaces.first?.mealCount == 2)
+    }
+
+    /// Where the meal counts is the person's own point: the latest precise reading, else where the drive ended;
+    /// never Apple's point for the restaurant, and nowhere without a restaurant's reference.
+    @Test func theMealPlaceIsThePersonsOwnPoint() throws {
+        let apple = Self.end.offset(east: 40, north: 0)
+        let offer = WorldArrivalOffer(kind: .restaurant, name: "Hoshi", point: apple, anchor: Self.end, since: Self.now, placeID: "I-hoshi")
+        let table = Self.end.offset(east: 35, north: 10)
+        let precise = WorldFix(point: table, accuracy: 10, at: Self.now, isPrecise: true)
+        let coarse = WorldFix(point: table, accuracy: 3_000, at: Self.now, isPrecise: false)
+        #expect(WorldArrivalMealPlace(offer: offer, latest: precise) == WorldArrivalMealPlace(placeID: "I-hoshi", point: table))
+        #expect(WorldArrivalMealPlace(offer: offer, latest: coarse)?.point == Self.end, "an approximate reading: the drive's end")
+        #expect(WorldArrivalMealPlace(offer: offer, latest: nil)?.point == Self.end)
+        #expect(WorldArrivalMealPlace(offer: offer, latest: nil)?.point != apple)
+        #expect(WorldArrivalMealPlace(offer: Self.offer(.restaurant), latest: precise) == nil, "no reference")
+        #expect(WorldArrivalMealPlace(offer: nil, latest: precise) == nil)
+        let gym = WorldArrivalOffer(kind: .gym, name: "Iron Works", point: apple, anchor: Self.end, since: Self.now, placeID: "I-iron")
+        #expect(WorldArrivalMealPlace(offer: gym, latest: precise) == nil, "never a gym")
+    }
+
+    /// The meal sheet opened from the offer reports through a reporter that counts the meal at the restaurant
+    /// before the toast hears of it; a sheet opened any other way counts nothing.
+    @Test func theOffersMealSheetCountsWhatItLogs() throws {
+        let store = makeTestStore()
+        let place = WorldArrivalMealPlace(placeID: "I-hoshi", point: Self.end)
+        let meal = Meal(name: "Ramen", mealType: .dinner, macros: Macros(protein: 20, carbs: 60, fat: 20), quality: .ok,
+                        confidence: MealConfidence.foodMatch.token, note: "", source: "test")
+        var toasted: [UUID] = []
+        let toast = MealLogReporter { meals, _, _ in toasted += meals.map(\.id) }
+        WorldMenuSearch(seed: store.worldArrivalMealSeed()).reporter(toast, store: store)([meal])
+        #expect(toasted == [meal.id] && store.worldPlaces.eatingPlaces.isEmpty, "no offer behind the sheet: nothing counted")
+        WorldMenuSearch(seed: store.worldArrivalMealSeed(), countsAt: place).reporter(toast, store: store)([meal])
+        #expect(toasted == [meal.id, meal.id], "the toast still hears of it")
+        #expect(store.worldPlaces.eatingPlaces.map(\.placeID) == ["I-hoshi"] && store.worldPlaces.eatingPlaces.first?.mealCount == 1)
+    }
+
+    /// At a place Fernlet already knows by the same reference, the meal counts under that place's own id and point.
+    @Test func aMealAtAKnownPlaceKeepsThatPlacesIdAndPoint() throws {
+        let stop = try Self.known(placeID: "I-hoshi", places: true, eatsOut: true)
+        let meal = WorldLoggedMeal(id: UUID(), name: "Ramen", loggedAt: Self.now)
+        #expect(stop.keeper.noteArrivalMeals([meal], placeID: "I-hoshi", at: Self.end.offset(east: 70, north: 0)))
+        let place = try #require(stop.keeper.eatingPlaces.first)
+        #expect(place.id == stop.placeID && place.point == Self.end && place.mealCount == 1)
+    }
+
+    /// The store names where the meal counts only for a restaurant's offer that carries a reference, by the
+    /// person's own point (where the drive ended, with no reading), and counts only a meal logged to today.
+    @Test func theStoreCountsOnlyTodaysMealAtTheOffersRestaurant() throws {
+        let store = makeTestStore()
+        #expect(store.worldArrivalMealPlace() == nil, "no offer")
+        store.worldLocation.hotelOffers.arrive(Self.offer(.restaurant))
+        #expect(store.worldArrivalMealPlace() == nil, "an offer with no reference (the foreground lookup's)")
+        store.worldLocation.hotelOffers.arrive(WorldArrivalOffer(kind: .gym, name: "Iron Works", point: Self.end, anchor: Self.end,
+                                                                 since: Self.now, placeID: "I-iron"))
+        #expect(store.worldArrivalMealPlace() == nil, "never a gym")
+        store.worldLocation.hotelOffers.arrive(WorldArrivalOffer(kind: .restaurant, name: "Hoshi", point: Self.end.offset(east: 40, north: 0),
+                                                                 anchor: Self.end, since: Self.now, placeID: "I-hoshi"))
+        let place = try #require(store.worldArrivalMealPlace())
+        #expect(place == WorldArrivalMealPlace(placeID: "I-hoshi", point: Self.end), "the person's own point, not Apple's")
+
+        let meal = Meal(name: "Ramen", mealType: .dinner, macros: Macros(protein: 20, carbs: 60, fat: 20), quality: .ok,
+                        confidence: MealConfidence.foodMatch.token, note: "", source: "test")
+        store.noteWorldArrivalMeals([meal], loggedTo: "1999-01-01", at: place)
+        #expect(store.worldPlaces.eatingPlaces.isEmpty, "a meal logged to another day wasn't eaten here now")
+        store.duressSessionActive = true
+        store.noteWorldArrivalMeals([meal], loggedTo: nil, at: place)
+        store.duressSessionActive = false
+        #expect(store.worldPlaces.eatingPlaces.isEmpty, "nothing in a decoy")
+        store.noteWorldArrivalMeals([meal], loggedTo: nil, at: place)
+        #expect(store.worldPlaces.eatingPlaces.map(\.placeID) == ["I-hoshi"] && store.worldPlaces.eatingPlaces.first?.mealCount == 1)
+        store.noteWorldArrivalMeals([meal], loggedTo: store.todayKey, at: place)
+        #expect(store.worldPlaces.eatingPlaces.first?.mealCount == 1, "each meal once")
+    }
+
     /// An offer of `kind` found at the drive's end at ``now``.
     private static func offer(_ kind: WorldArrivalKind) -> WorldArrivalOffer {
         WorldArrivalOffer(kind: kind, name: "Somewhere", point: end, anchor: end, since: now)

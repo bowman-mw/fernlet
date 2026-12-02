@@ -122,6 +122,14 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// its kind only, never its name (N4-B). Nil at a home or hotel, once used or left, with its switch off, and in
     /// a decoy.
     var arrival: WorldArrivalKind?
+    /// Whether ``space`` is there because the gym the person arrived at stands at it (its pin within 100 m of the
+    /// gym; owner, 2026-12-02), not because they stand within 100 m of the pin themselves. A favourite place to
+    /// eat they stand at still wins over it.
+    var spaceFromArrival = false
+    /// The space the card and its choices act at: ``space``, but none while a favourite place to eat the person
+    /// stands at leads over a space that is there only from the gym arrived at, so that card's camera and
+    /// choices never carry the gym's space.
+    var actingSpace: Space? { spaceFromArrival && eatingPlace != nil ? nil : space }
     /// A workout space the person set up at that home (its pin near the home, or the space they stand
     /// at): "Suggest today's workout · Home space" leads the home card only with one (draft 2's note).
     var homeSpace: Space?
@@ -351,7 +359,11 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
 ///    favourite place to eat (6a wins there): "Eating out", Log a meal first, Find the menu second. **At a gym just
 ///    arrived at**, after the resting day's card: "At the gym", Start today's plan when a plan is due, else Log a
 ///    workout and Suggest a workout. No place name on either (N4-B); a hotel's check-in (6c) and a home (6h) win.
-/// 6a. **At a favourite place to eat** (away from a pinned space, round 6: `b1-qs-food`, `b3-qs-food-camera`)
+///    A gym that stands at one of the person's spaces (its pin within 100 m of the gym, the #276 link; owner,
+///    2026-12-02) is that space instead: rule 7's card, or rule 6's at the space on a resting day, from as far as
+///    the offer reaches.
+/// 6a. **At a favourite place to eat** (away from a pinned space the person stands at, round 6: `b1-qs-food`,
+///    `b3-qs-food-camera`; a space there only from a gym arrived at doesn't count)
 ///    its name: Log your usual, the disposable camera on your own, Find its menu; on a resting day too. The
 ///    button shows the bowl, never badges or buzzes on arrival.
 /// 6. **On a resting or unwell day** "Resting counts today" first, the gentle stretch leading, and the
@@ -471,7 +483,7 @@ nonisolated enum WorldQuickStart {
         if let hotel = context.hotelOffer {
             return WorldQuickStartCard(heading: .hotel(hotel), note: nil, options: [.checkIn(hotel: hotel)] + walk)
         }
-        if context.space == nil, let place = context.eatingPlace { return eating(place, context) }
+        if context.actingSpace == nil, let place = context.eatingPlace { return eating(place, context) }
         if context.space == nil, context.arrival == .restaurant { return arrivedToEat() }
         if context.isResting { return resting(context, walk: walk) }
         if context.space == nil, context.arrival == .gym { return arrivedAtGym(plannedSession: context.plannedSession) }
