@@ -62,19 +62,42 @@ public struct FernletPromptButton {
     ///   - role: The way out, a removal, the main answer, or one answer of several.
     ///   - identifier: The button's automation identifier.
     ///   - action: Runs after the prompt has closed.
-    ///   - icon: A pixel icon before the words, for a list of choices ("Take photo").
-    public init<Icon: View>(_ title: Text, role: FernletPromptRole = .plain, identifier: String? = nil,
-                            action: @escaping () -> Void = {}, @ViewBuilder icon: () -> Icon = { EmptyView() }) {
+    public init(_ title: Text, role: FernletPromptRole = .plain, identifier: String? = nil,
+                action: @escaping () -> Void = {}) {
         self.title = title
         self.role = role
-        self.icon = Icon.self == EmptyView.self ? nil : AnyView(icon())
+        self.icon = nil
         self.identifier = identifier
         self.action = action
     }
 
     /// The localizing form: `title` is harvested into the calling target's string catalog.
-    public init<Icon: View>(_ title: LocalizedStringKey, role: FernletPromptRole = .plain, identifier: String? = nil,
-                            action: @escaping () -> Void = {}, @ViewBuilder icon: () -> Icon = { EmptyView() }) {
+    public init(_ title: LocalizedStringKey, role: FernletPromptRole = .plain, identifier: String? = nil,
+                action: @escaping () -> Void = {}) {
+        self.init(Text(title), role: role, identifier: identifier, action: action)
+    }
+
+    /// A button with a pixel icon before its words, for a list of choices ("Take photo"). The action
+    /// is asked for here, so a lone trailing closure always means the action and never the icon.
+    ///
+    /// - Parameters:
+    ///   - title: The button's words, already a `Text`.
+    ///   - role: The way out, a removal, the main answer, or one answer of several.
+    ///   - identifier: The button's automation identifier.
+    ///   - action: Runs after the prompt has closed.
+    ///   - icon: The pixel icon.
+    public init(_ title: Text, role: FernletPromptRole = .plain, identifier: String? = nil,
+                action: @escaping () -> Void, @ViewBuilder icon: () -> some View) {
+        self.title = title
+        self.role = role
+        self.icon = AnyView(icon())
+        self.identifier = identifier
+        self.action = action
+    }
+
+    /// The localizing form of the button with an icon.
+    public init(_ title: LocalizedStringKey, role: FernletPromptRole = .plain, identifier: String? = nil,
+                action: @escaping () -> Void, @ViewBuilder icon: () -> some View) {
         self.init(Text(title), role: role, identifier: identifier, action: action, icon: icon)
     }
 }
