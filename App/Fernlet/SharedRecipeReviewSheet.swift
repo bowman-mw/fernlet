@@ -123,7 +123,7 @@ struct SharedRecipeReviewSheet: View {
     private var readingPage: some View {
         NavigationStack {
             VStack(spacing: 14) {
-                ProgressView()
+                FernletLoadingMark(size: .large)
                 Self.readingText(progress)
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.bark)

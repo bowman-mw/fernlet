@@ -529,9 +529,9 @@ private struct OneRepMaxOptIn: View {
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()
         }
-        .alert("Test a true max?", isPresented: $confirming) {
-            Button("Turn on") { isOn = true }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt("Test a true max?", isPresented: $confirming, tone: .serious) {
+            FernletPromptButton("Turn on") { isOn = true }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: {
             // An alert's message takes a `Text`, not a view, so this is AddressedCopy rather than AddressedText.
             Text(AddressedCopy.attributed("Only with a spotter or safety arms. Stop if your form breaks, and skip it when you're sore, sick or short on sleep.", addressing: termOfAddress))

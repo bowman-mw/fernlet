@@ -137,11 +137,11 @@ struct WorldRememberPlaceSheet: View {
             SheetHeader(title: Text(verbatim: title), onCancel: onClose)
         }
         .fernletSheet()
-        .confirmationDialog(Text(WorldHomeCopy.replaceTitle), isPresented: $choosesReplacement, titleVisibility: .visible) {
-            ForEach(store.worldHomes.homes) { home in
-                Button { saveHome(replacing: home.id) } label: { Text(verbatim: home.label) }
+        .fernletPrompt(Text(WorldHomeCopy.replaceTitle), isPresented: $choosesReplacement, tone: .ask) {
+            for home in store.worldHomes.homes {
+                FernletPromptButton(Text(verbatim: home.label)) { saveHome(replacing: home.id) }
             }
-            Button("Cancel", role: .cancel) {}
+            FernletPromptButton("Cancel", role: .cancel)
         }
         .onChange(of: kind) { _, picked in kindChanged(picked) }
         .modifier(WorldSpaceMoveConfirm(ask: $moveAsk) { saveGym(moving: true) })

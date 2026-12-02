@@ -268,34 +268,56 @@ struct FernletPromptCover: View {
     let buttons: [FernletPromptButton]
     let close: FernletCoverClose
     @State private var hasAppeared = false
+    /// What the prompt showed while it had something to show. A prompt about an item loses the item
+    /// the moment a button is used; it keeps drawing these until it has left, as a system alert does.
+    @State private var held: Held?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.fernletPromptsArePlain) private var isPlainHere
+
+    /// A prompt's words and buttons, held while it closes.
+    private struct Held {
+        let title: Text
+        let message: Text?
+        let buttons: [FernletPromptButton]
+    }
 
     /// The tone as drawn: serious wherever prompts are plain.
     private var shownTone: FernletPromptTone { isPlainHere ? .serious : tone }
 
+    /// The words and buttons to draw: the caller's, or the last it gave once it gives none.
+    private var shown: Held {
+        let live = Held(title: title, message: message, buttons: buttons)
+        return buttons.isEmpty ? (held ?? live) : live
+    }
+
     var body: some View {
+        let shown = shown
+        let buttons = shown.buttons
         ZStack {
             Color.black.opacity(0.45)
                 .ignoresSafeArea()
-                .onTapGesture { use(FernletPromptArrangement.outsideTap(buttons.map(\.role), tone: shownTone)) }
+                .onTapGesture { use(FernletPromptArrangement.outsideTap(buttons.map(\.role), tone: shownTone), in: buttons) }
                 .accessibilityHidden(true)
-            FernletPromptPanel(title: title, message: message, tone: shownTone, field: field, buttons: buttons, close: close)
+            FernletPromptPanel(title: shown.title, message: shown.message, tone: shownTone, field: field, buttons: buttons, close: close)
                 .frame(maxWidth: 360)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 16)
                 .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.94)
                 .opacity(hasAppeared ? 1 : 0)
         }
-        .accessibilityAction(.escape) { use(FernletPromptArrangement.wayOut(buttons.map(\.role))) }
+        .accessibilityAction(.escape) { use(FernletPromptArrangement.wayOut(buttons.map(\.role)), in: buttons) }
         .onAppear {
+            held = Held(title: title, message: message, buttons: self.buttons)
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.14)) { hasAppeared = true }
+        }
+        .onChange(of: self.buttons.count) { _, count in
+            if count > 0 { held = Held(title: title, message: message, buttons: self.buttons) }
         }
     }
 
-    /// Closes the prompt as button `index` would.
-    private func use(_ index: Int?) {
-        guard let index else { return }
+    /// Closes the prompt as button `index` of `buttons` would.
+    private func use(_ index: Int?, in buttons: [FernletPromptButton]) {
+        guard let index, buttons.indices.contains(index) else { return }
         close(then: buttons[index].action)
     }
 }
@@ -354,13 +376,11 @@ struct FernletPromptPanel: View {
                     .fernletWrappingText()
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($isTitleFocused)
-                    .accessibilityIdentifier("fernletPrompt.title")
                 if let message {
                     message
                         .font(FernletFramedFont.body)
                         .foregroundStyle(look?.dim ?? Color.slate)
                         .fernletWrappingText()
-                        .accessibilityIdentifier("fernletPrompt.message")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -399,7 +419,7 @@ struct FernletPromptPanel: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(FernletPromptButtonStyle(role: button.role, isMain: FernletPromptArrangement.isMain(index, in: roles)))
-                .accessibilityIdentifier(button.identifier ?? "fernletPrompt.button.\(index)")
+                .fernletIdentifier(button.identifier)
             }
         }
     }

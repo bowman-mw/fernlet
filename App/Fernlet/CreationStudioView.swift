@@ -662,7 +662,8 @@ struct CreationStudioView: View {
         // `dismiss()` (the user stays to rename and retry). An alert anchored to the editor — by then the
         // covered middle of the stack (Wardrobe → editor → confirmation) — is not reliably presented, so
         // the refusal read as an inert Save button while the item was quietly saved-but-unlisted.
-        .alert(item: $shopAlert) { $0.alert(in: .studioConfirmation) }
+        .fernletPrompt(shopAlert?.title ?? Text(verbatim: ""), isPresented: $shopAlert.isPresent(), presenting: shopAlert,
+                       tone: .problem) { _ in FernletPromptButton("OK") } message: { $0.message(in: .studioConfirmation) }
     }
 
     private var shopSection: some View {

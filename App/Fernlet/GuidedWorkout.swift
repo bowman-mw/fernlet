@@ -1015,20 +1015,20 @@ private struct GuidedRunnerAlerts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("End this session?", isPresented: $showEndConfirm) {
-                Button("Keep going", role: .cancel) {}
-                Button("End without logging", role: .destructive, action: onEndWithoutLogging)
+            .fernletPrompt("End this session?", isPresented: $showEndConfirm, tone: .ask) {
+                FernletPromptButton("Keep going", role: .cancel)
+                FernletPromptButton("End without logging", role: .destructive, action: onEndWithoutLogging)
             } message: {
                 Text("You can always come back and start again — no pressure.")
             }
             // Starting here would throw away a live run for a different session. Name what's at
             // stake, and let "Go back to it" close the sheet onto the Move-root Resume card that
             // resumes the other run.
-            .alert("You have a workout in progress", isPresented: $showReplaceConfirm) {
-                Button("Go back to it", role: .cancel, action: onGoBackToActiveRun)
-                Button("Start this one instead", role: .destructive, action: onReplaceActiveRun)
+            .fernletPrompt("You have a workout in progress", isPresented: $showReplaceConfirm, tone: .ask) {
+                FernletPromptButton("Go back to it", role: .cancel, action: onGoBackToActiveRun)
+                FernletPromptButton("Start this one instead", role: .destructive, action: onReplaceActiveRun)
             } message: {
-                Text(replaceConfirmMessage)
+                Text(verbatim: replaceConfirmMessage)
             }
     }
 }

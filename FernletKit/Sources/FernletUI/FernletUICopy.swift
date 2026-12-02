@@ -135,6 +135,12 @@ public enum FernletUICopy {
                comment: "Button on the note that appears after something is logged (a meal, a walk). Removes what was just logged.")
     }
 
+    /// What VoiceOver reads for a loading mark that stands alone, with no words beside it.
+    public static var loading: String {
+        String(localized: "ui.loading", defaultValue: "Loading", bundle: .module,
+               comment: "VoiceOver label for a loading indicator shown by itself while something opens (for example a picture).")
+    }
+
     // MARK: Coin pill
 
     /// VoiceOver label for the coin balance pill, e.g. "12 coins".

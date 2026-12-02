@@ -276,12 +276,12 @@ struct ContentView: View {
             // One-time "first kept friend" presence offer (Phase 4a). Attached to the stable
             // root — not the Social-tab layout (which is destroyed in the same transaction as
             // session teardown, the Phase-2 lesson) — and driven by observable store state.
-            .alert("Turn on Nearby Friends?", isPresented: presenceEnablePromptBinding) {
-                Button("Turn on") {
+            .fernletPrompt("Turn on Nearby Friends?", isPresented: presenceEnablePromptBinding, tone: .serious) {
+                FernletPromptButton("Turn on") {
                     // The setter re-runs the run policy, which starts the radio (P7 item 3).
                     store.setAllowNearbyPresence(true)
                 }
-                Button("Not now", role: .cancel) {}
+                FernletPromptButton("Not now", role: .cancel)
             } message: {
                 Text("See when friends you've kept are nearby. Fernlet broadcasts only rotating tags that your friends' devices can recognize — never your name or a stable ID — and only while the app is open. You can change this anytime in Settings.")
             }
@@ -354,8 +354,8 @@ struct ContentView: View {
                 }
                 .fernletSheetChrome(anchor: "sheet.messagesWorkoutPlanImport", detents: [.medium, .large])
             }
-            .alert("Couldn't open Messages item", isPresented: messagesRecipeImportErrorBinding) {
-                Button("OK", role: .cancel) { messagesRecipeImportError = nil }
+            .fernletPrompt("Couldn't open Messages item", isPresented: messagesRecipeImportErrorBinding, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel) { messagesRecipeImportError = nil }
             } message: {
                 Text(messagesRecipeImportError ?? "")
             }
@@ -1120,6 +1120,8 @@ struct ContentView: View {
             // protected sheets claim the nudge themselves, visibly, via their own attachments.
             WorldPanelFrame(panel: .personal, onClose: closeWorldPanel) {
                 PrivateHubView(store: store, periodStore: periodStore, intimacyStore: intimacyStore, healthKitService: healthKitService, periodContext: periodContext, worryBox: worryBoxService, activeSheet: $activeSheet, section: $privateHubSection, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .personal), isActive: selectedTab == .personal, isFrontmost: selectedTab == .personal && !rootSheetIsCoveringTabs, privateHubOpener: privateHubOpener)
+                    // Sprout stays quiet in Private: every prompt raised here is plain (Game feel item 2).
+                    .fernletPlainPrompts()
             }
             .tabPage(.personal)
         }
@@ -1303,6 +1305,7 @@ struct ContentView: View {
             // card, and at accessibility sizes the editor and Save were entirely off-screen.
             JournalSheet(store: store)
                 .fernletSheetChrome(anchor: "sheet.journal", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(captureProtection)
         case .workout:
             // [.medium, .large] per artboards 1f/3b (2026-08-21): Kind, Recent and the search sit
@@ -1384,6 +1387,7 @@ struct ContentView: View {
         case .firstAid(let tool):
             FirstAidView(store: store, worryBox: worryBoxService, initialTool: tool)
                 .fernletSheetChrome(anchor: "sheet.firstAid", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(storagePreferencesStore)
         default:
             EmptyView()
@@ -1398,12 +1402,14 @@ struct ContentView: View {
         case .logPeriod(let targetDate, let editingRecord):
             LogPeriodSheet(periodStore: periodStore, targetDate: targetDate, editingRecord: editingRecord)
                 .fernletSheetChrome(anchor: "sheet.logPeriod", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
         case .logIntimacy:
             LogIntimacySheet(intimacyStore: intimacyStore)
                 .fernletSheetChrome(anchor: "sheet.logIntimacy", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)

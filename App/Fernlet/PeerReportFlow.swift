@@ -182,15 +182,15 @@ private struct PeerReportFlowModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(
+            .fernletPrompt(
                 subject?.title ?? "Report this person?",
                 isPresented: $subject.isPresent(),
-                presenting: subject
+                presenting: subject, tone: .serious
             ) { shown in
-                ForEach(ReportReason.allCases) { reason in
-                    Button(reason.label, role: .destructive) { file(shown, reason: reason) }
+                for reason in ReportReason.allCases {
+                    FernletPromptButton(Text(verbatim: reason.label), role: .destructive) { file(shown, reason: reason) }
                 }
-                Button("Cancel", role: .cancel) { subject = nil }
+                FernletPromptButton("Cancel", role: .cancel) { subject = nil }
             } message: { shown in
                 Text(shown.explanation)
             }
@@ -200,14 +200,14 @@ private struct PeerReportFlowModifier: ViewModifier {
     /// The "Reported" note: who is now blocked, and the developer contact route.
     private var reportedNote: some View {
         Color.clear
-            .alert("Reported", isPresented: $reported.isPresent(), presenting: reported) { _ in
+            .fernletPrompt("Reported", isPresented: $reported.isPresent(), presenting: reported, tone: .serious) { _ in
                 if let contact = SafetyReportingView.contactURL {
-                    Button("Email the developer") {
+                    FernletPromptButton("Email the developer") {
                         reported = nil
                         openURL(contact)
                     }
                 }
-                Button("Done", role: .cancel) { reported = nil }
+                FernletPromptButton("Done", role: .cancel) { reported = nil }
             } message: { shown in
                 Text("\(shown.displayName) is blocked on this phone. If something needs more than a report, you can email the developer.")
             }

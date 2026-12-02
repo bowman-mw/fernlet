@@ -1257,7 +1257,8 @@ struct SettingsSheet: View {
             title: "Remove \(task.displayLabel)?",
             message: "It comes off your personal care list. Days you've already ticked it stay as they are.",
             confirmLabel: "Remove",
-            auditEvent: "settings.personalCare.removeConfirmed"
+            auditEvent: "settings.personalCare.removeConfirmed",
+            tone: .ask
         ) {
             store.removePersonalCareTask(task)
         }
@@ -2065,24 +2066,25 @@ struct AppLockSettingsView: View {
             // An alert, deliberately: on iOS 26 a `.confirmationDialog` renders as a popover that
             // SUPPRESSES the `.cancel`-role button, so this — which makes sealed notes permanently
             // unreadable — showed a lone red "Reset app lock" and no visible way out.
-            .alert(
+            .fernletPrompt(
                 "Reset app lock?",
-                isPresented: $showResetConfirm
+                isPresented: $showResetConfirm,
+                tone: .serious
             ) {
-                Button("Cancel", role: .cancel) { }
-                Button("Reset app lock", role: .destructive) { resetAppLock() }
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Reset app lock", role: .destructive) { resetAppLock() }
             } message: {
                 Text(Self.resetMessage)
             }
-            .alert("App lock reset", isPresented: $showResetRebuildFailure) {
-                Button("OK", role: .cancel) { dismiss() }
+            .fernletPrompt("App lock reset", isPresented: $showResetRebuildFailure, tone: .serious) {
+                FernletPromptButton("OK", role: .cancel) { dismiss() }
             } message: {
                 Text("Your app lock and its notes were destroyed, but the sealed store could not be rebuilt. Please relaunch Fernlet.")
             }
             // Not destructive-red: turning the passcode off deletes nothing (design §10.3).
-            .alert("Turn off the passcode?", isPresented: $showTurnOffConfirm) {
-                Button("Cancel", role: .cancel) { }
-                Button("Turn off passcode") {
+            .fernletPrompt("Turn off the passcode?", isPresented: $showTurnOffConfirm, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Turn off passcode") {
                     verifyTurnsOffPasscode = true
                     showPasscodeVerify = true
                 }

@@ -232,14 +232,21 @@ public extension View {
     /// Opens the paper menu when this view is held, in place of the system context menu. The rows
     /// are also VoiceOver actions on the view, so nobody has to hold. Without the framed look it is
     /// the system `contextMenu`.
-    func fernletContextMenu(@FernletMenuRows rows: @escaping () -> [FernletMenuRow]) -> some View {
-        modifier(FernletContextMenuModifier(rows: rows))
+    ///
+    /// - Parameters:
+    ///   - addsActions: Pass false where the view already declares the same VoiceOver actions itself,
+    ///     so each is offered once.
+    ///   - rows: The menu's rows, read each time it opens.
+    func fernletContextMenu(addsActions: Bool = true,
+                            @FernletMenuRows rows: @escaping () -> [FernletMenuRow]) -> some View {
+        modifier(FernletContextMenuModifier(rows: rows, addsActions: addsActions))
     }
 }
 
 /// Implements ``SwiftUICore/View/fernletContextMenu(rows:)``.
 struct FernletContextMenuModifier: ViewModifier {
     let rows: () -> [FernletMenuRow]
+    let addsActions: Bool
     @State private var isOpen = false
     @State private var anchor = FernletAnchorBox()
     @Environment(\.fernletFramedLook) private var look
@@ -259,7 +266,9 @@ struct FernletContextMenuModifier: ViewModifier {
                     FernletFeedback.system.play(.held)
                     isOpen = true
                 })
-                .accessibilityActions { FernletSystemMenuRows(rows: rows().filter { $0.button != nil }) }
+                .accessibilityActions {
+                    if addsActions { FernletSystemMenuRows(rows: rows().filter { $0.button != nil }) }
+                }
                 .modifier(FernletClearCover(isPresented: $isOpen) { close in
                     FernletMenuCover(rows: rows(), anchor: anchor.frame, close: close)
                 })
@@ -398,7 +407,7 @@ struct FernletMenuPanel: View {
             }
             .buttonStyle(FernletMenuRowStyle())
             .accessibilityAddTraits(button.isSelected ? .isSelected : [])
-            .accessibilityIdentifier(button.identifier ?? "fernletMenu.row.\(index)")
+            .fernletIdentifier(button.identifier)
             .accessibilityFocused($focusedRow, equals: index)
         case .header(let text):
             text

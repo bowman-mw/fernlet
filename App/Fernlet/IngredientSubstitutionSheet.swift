@@ -139,8 +139,8 @@ struct IngredientSubstitutionSheet: View {
 
                 if isLoadingAI {
                     HStack(spacing: 8) {
-                        // The sentence beside it is the label; the clock is decoration.
-                        WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                        // The sentence beside it is the label; the mark is decoration.
+                        FernletLoadingMark()
                         Text("Thinking of swaps…")
                             .font(FernletFramedFont.note)
                             .foregroundStyle(WorldPalette.dim)

@@ -440,16 +440,16 @@ struct LogPeriodSheet: View {
                 // renders the localized fork, so leaving the SETTER on tokens showed a French user
                 // "Egg White" here and the translation there.
                 observationRow("Cervical mucus", value: mucusQuality?.displayName ?? noneObservationName) {
-                    Button(noneObservationName) { mucusQuality = nil }
-                    ForEach(CervicalMucusQuality.allCases) { quality in
-                        Button(quality.displayName) { mucusQuality = quality }
+                    FernletMenuButton(Text(verbatim: noneObservationName), isSelected: mucusQuality == nil) { mucusQuality = nil }
+                    for quality in CervicalMucusQuality.allCases {
+                        FernletMenuButton(Text(verbatim: quality.displayName), isSelected: mucusQuality == quality) { mucusQuality = quality }
                     }
                 }
                 FernletDottedRule()
                 observationRow("Ovulation test", value: ovulationResult?.displayName ?? noneObservationName) {
-                    Button(noneObservationName) { ovulationResult = nil }
-                    ForEach(OvulationTestResult.allCases) { result in
-                        Button(result.displayName) { ovulationResult = result }
+                    FernletMenuButton(Text(verbatim: noneObservationName), isSelected: ovulationResult == nil) { ovulationResult = nil }
+                    for result in OvulationTestResult.allCases {
+                        FernletMenuButton(Text(verbatim: result.displayName), isSelected: ovulationResult == result) { ovulationResult = result }
                     }
                 }
             }
@@ -480,10 +480,10 @@ struct LogPeriodSheet: View {
     /// round's other display forks were made. `value` stays a `String` deliberately: it arrives
     /// already resolved from `CycleDayEntry`'s display forks (`mucusQuality?.displayName`) or from
     /// ``noneObservationName``, so it must be rendered verbatim rather than looked up a second time.
-    private func observationRow<Options: View>(
+    private func observationRow(
         _ title: LocalizedStringKey,
         value: String,
-        @ViewBuilder options: () -> Options
+        @FernletMenuRows options: @escaping () -> [FernletMenuRow]
     ) -> some View {
         HStack(spacing: 12) {
             Text(title)
@@ -491,7 +491,7 @@ struct LogPeriodSheet: View {
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Menu {
+            FernletMenu {
                 options()
             } label: {
                 // World: the value as a framed dropdown face with the pixel chevron.

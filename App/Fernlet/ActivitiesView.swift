@@ -62,22 +62,23 @@ struct ActivitiesView: View {
                 )
             }
         }
-        .alert("Activities", isPresented: errorBinding) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("Activities", isPresented: errorBinding, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel)
         } message: { Text(manager.activityError ?? "") }
-        .alert("End activity?", isPresented: endBinding) {
-            Button("End", role: .destructive) { if let id = pendingEnd { manager.endHosting(activityID: id) }; pendingEnd = nil }
-            Button("Cancel", role: .cancel) { pendingEnd = nil }
-        } message: { Text("You'll stop hosting it for everyone here.") }
-        .alert("Remove member?", isPresented: removalBinding) {
-            Button("Remove", role: .destructive) {
-                if let t = pendingRemoval { manager.removeParticipant(activityID: t.activityID, fingerprint: t.fingerprint) }
+        // `presenting:` hands each button the pending value, so no action reads state the prompt's binding clears.
+        .fernletPrompt("End activity?", isPresented: endBinding, presenting: pendingEnd, tone: .ask) { id in
+            FernletPromptButton("End", role: .destructive) { manager.endHosting(activityID: id); pendingEnd = nil }
+            FernletPromptButton("Cancel", role: .cancel) { pendingEnd = nil }
+        } message: { _ in Text("You'll stop hosting it for everyone here.") }
+        .fernletPrompt("Remove member?", isPresented: removalBinding, presenting: pendingRemoval, tone: .serious) { t in
+            FernletPromptButton("Remove", role: .destructive) {
+                manager.removeParticipant(activityID: t.activityID, fingerprint: t.fingerprint)
                 pendingRemoval = nil
             }
-            Button("Cancel", role: .cancel) { pendingRemoval = nil }
-        } message: {
+            FernletPromptButton("Cancel", role: .cancel) { pendingRemoval = nil }
+        } message: { target in
             // A `Text` key, not a mapped `String`: `Text(String)` is the verbatim overload.
-            if let target = pendingRemoval { Text("Remove \(target.name) from this activity?") }
+            Text("Remove \(target.name) from this activity?")
         }
     }
 

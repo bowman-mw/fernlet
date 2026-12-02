@@ -846,9 +846,11 @@ struct CookingModeView: View {
     /// quiet Not now.
     private var finishFooter: some View {
         VStack(spacing: 6) {
-            Menu {
-                ForEach(MealType.allCases) { mealType in
-                    Button { logMeal(mealType) } label: { Text(verbatim: mealType.displayName) }
+            FernletMenu {
+                for mealType in MealType.allCases {
+                    FernletMenuButton(Text(verbatim: mealType.displayName)) { logMeal(mealType) } icon: {
+                        MealTypeIcon(type: mealType)
+                    }
                 }
             } label: {
                 primaryButtonLabel(Text("Log this meal"))
@@ -976,6 +978,7 @@ struct CookingModeView: View {
             message: "Your place in the steps is forgotten and the Live Activity is cleared. The recipe itself is untouched.",
             confirmLabel: "Stop cooking",
             auditEvent: "cooking.run.closeConfirmed",
+            tone: .ask,
             perform: { endRunAndDismiss() }
         )
     }

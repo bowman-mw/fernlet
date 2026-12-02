@@ -10,14 +10,17 @@
 
 import SwiftUI
 
-/// Closes a clear cover, then runs `then` once the cover is really gone.
+/// Lowers a clear cover, then runs `then` once the cover is really gone, then tells the owner.
 ///
-/// A row or button that opens something else (a sheet, the camera, another prompt) must wait for
-/// the cover to leave first: two presentations cannot start in the same instant.
+/// The order is a system alert's, on purpose. The answer's action runs while the owner's
+/// `isPresented` is still true, so state the owner clears when the flag goes false (a pending item
+/// held by the binding's setter) is still there for the action to read. And it runs after the cover
+/// has left the screen, so an answer that opens something else (a sheet, the camera, another
+/// prompt) never starts a second presentation in the same instant.
 public struct FernletCoverClose {
     let run: (_ then: (() -> Void)?) -> Void
 
-    /// Closes the cover and, after it has left the screen, runs `then`.
+    /// Lowers the cover and, after it has left the screen, runs `then`; the owner's flag goes false last.
     public func callAsFunction(then: (() -> Void)? = nil) {
         run(then)
     }
@@ -34,7 +37,8 @@ final class FernletCoverAfterwards {
 struct FernletClearCover<Cover: View>: ViewModifier {
     @Binding var isPresented: Bool
     @ViewBuilder let cover: (FernletCoverClose) -> Cover
-    /// What the cover is really doing; follows `isPresented` inside a transaction with no animation.
+    /// What the cover is really doing: raised when `isPresented` turns true, lowered by a row or
+    /// button of its own (or by `isPresented` turning false), always inside a transaction with no animation.
     @State private var isShown = false
     @State private var afterwards = FernletCoverAfterwards()
 
@@ -43,15 +47,11 @@ struct FernletClearCover<Cover: View>: ViewModifier {
             .fullScreenCover(isPresented: $isShown, onDismiss: finish) {
                 cover(FernletCoverClose { then in
                     afterwards.action = then
-                    isPresented = false
+                    show(false)
                 })
                 .presentationBackground(.clear)
             }
             .onChange(of: isPresented, initial: true) { _, wanted in show(wanted) }
-            .onChange(of: isShown) { _, shown in
-                // The system took the cover down itself (the escape gesture): tell the owner.
-                if !shown, isPresented { isPresented = false }
-            }
     }
 
     /// Raises or lowers the cover without the system's slide.
@@ -62,11 +62,30 @@ struct FernletClearCover<Cover: View>: ViewModifier {
         withTransaction(transaction) { isShown = wanted }
     }
 
-    /// The cover has left: run what its row or button asked for.
+    /// The cover has left: run what its row or button asked for, then tell the owner it is down.
     private func finish() {
         let action = afterwards.action
         afterwards.action = nil
         action?()
+        if isPresented { isPresented = false }
+        // The owner may still want a prompt up (a second notice queued behind the first, a flag only
+        // the owner can lower): follow its flag once the answer has settled, as a system alert does.
+        Task { @MainActor in
+            if isPresented { show(true) }
+        }
+    }
+}
+
+extension View {
+    /// Sets an automation identifier only when there is one, so a row or a button with none is still
+    /// found by its words (as a system menu row or alert button is).
+    @ViewBuilder
+    func fernletIdentifier(_ identifier: String?) -> some View {
+        if let identifier {
+            accessibilityIdentifier(identifier)
+        } else {
+            self
+        }
     }
 }
 

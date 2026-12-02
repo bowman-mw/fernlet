@@ -163,9 +163,9 @@ struct OpenFoodFactsLookupCard: View {
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .alert("Look products up online?", isPresented: $showingConsent) {
-            Button("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
-            Button("Allow online lookup") {
+        .fernletPrompt("Look products up online?", isPresented: $showingConsent, tone: .serious) {
+            FernletPromptButton("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
+            FernletPromptButton("Allow online lookup") {
                 store.acceptWebNutritionLookupConsent()
                 startLookup()
             }
@@ -191,7 +191,7 @@ struct OpenFoodFactsLookupCard: View {
         switch phase {
         case .looking:
             HStack(spacing: 8) {
-                ProgressView().accessibilityHidden(true)
+                FernletLoadingMark()
                 Text("Checking Open Food Facts…")
             }
             .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)

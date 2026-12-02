@@ -217,7 +217,7 @@ struct WorldReturnedPlacesCard: View {
         }
     }
 
-    /// One place: its name and visit count; a tap renames it. Its long-press menu (the row lifted on paper)
+    /// One place: its name and visit count; a tap renames it. Its long-press menu (the paper menu)
     /// and its VoiceOver actions are ``WorldPlaceRowAction``'s: Open in Apple Maps with Apple's reference,
     /// and Delete this place; VoiceOver's also Rename.
     private func row(_ place: PlaceRecord) -> some View {
@@ -228,18 +228,17 @@ struct WorldReturnedPlacesCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text(WorldPlacesCopy.renameHint))
-        .contextMenu {
-            ForEach(WorldPlaceRowAction.menu(for: place), id: \.self) { action in
-                Button(role: action.isDestructive ? ButtonRole.destructive : nil) { perform(action, on: place) } label: {
-                    Label { Text(action.title) } icon: { Image(systemName: action.symbol ?? "ellipsis") }
+        .fernletContextMenu(addsActions: false) {
+            if WorldPlaceRowAction.menu(for: place).contains(.openInMaps) {
+                FernletMenuButton(Text(WorldPlaceRowAction.openInMaps.title)) { perform(.openInMaps, on: place) } icon: {
+                    WorldSpriteView(sprite: WorldSprites.pin, scale: 2)
                 }
             }
-        } preview: {
-            // The row lifted on paper, so the page under the menu never shows through it.
-            rowLabel(place)
-                .padding(16)
-                .frame(width: 320)
-                .background(WorldPalette.paperLight)
+            FernletMenuSection {
+                FernletMenuButton(Text(WorldPlaceRowAction.delete.title), role: .destructive) { perform(.delete, on: place) } icon: {
+                    WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                }
+            }
         }
         .accessibilityActions {
             ForEach(WorldPlaceRowAction.spoken(for: place), id: \.self) { action in

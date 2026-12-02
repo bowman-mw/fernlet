@@ -69,11 +69,13 @@ final class DeleteAllDataUITests: XCTestCase {
         XCTAssertTrue(confirm.isEnabled, "typing the word did not arm the confirm button")
         confirm.tap()
 
-        // A clean wipe raises the success alert; a failed one raises the failure alert instead.
-        XCTAssertFalse(app.alerts["Couldn't delete everything"].waitForExistence(timeout: 3),
+        // A clean wipe raises the success prompt; a failed one raises the failure prompt instead. Both are
+        // the framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text.
+        XCTAssertFalse(app.staticTexts["Couldn't delete everything"].waitForExistence(timeout: 3),
                        "the wipe reported a failure")
-        let successDone = app.alerts["Everything deleted"].buttons["Done"]
-        if successDone.waitForExistence(timeout: 8) { successDone.tap() }
+        if app.staticTexts["Everything deleted"].waitForExistence(timeout: 8) {
+            app.otherElements["fernletPrompt"].buttons["Done"].tap()
+        }
 
         assertMealAbsent(in: app, context: "immediately after deleting")
         app.terminate()

@@ -232,13 +232,12 @@ private struct ReportableMessageRow: ViewModifier {
     func body(content: Content) -> some View {
         if let subject {
             content
-                .contextMenu {
-                    Button(role: .destructive) {
+                .fernletContextMenu(addsActions: false) {
+                    FernletMenuButton("Report…", role: .destructive, identifier: "session.chat.report") {
                         report(subject)
-                    } label: {
-                        Label("Report…", systemImage: "flag")
+                    } icon: {
+                        WorldSpriteView(sprite: FriendsSprites.flag, scale: 2, tint: Color.terracottaInk)
                     }
-                    .accessibilityIdentifier("session.chat.report")
                 }
                 .accessibilityAction(named: "Report…") { report(subject) }
         } else {

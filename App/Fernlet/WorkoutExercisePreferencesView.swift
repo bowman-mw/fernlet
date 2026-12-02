@@ -190,6 +190,7 @@ struct WorkoutExercisePreferencesSheet: View {
             message: "Fernlet stops planning it and it leaves your exercise list. Workouts you've already logged with it stay in your history.",
             confirmLabel: "Delete",
             auditEvent: "workout.customExercise.deleteConfirmed",
+            tone: .ask,
             perform: { store.deleteCustomExercise(named: name) }
         )
     }

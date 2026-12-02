@@ -229,14 +229,14 @@ private struct InjuryAreaRow: View {
                 .fernletWrappingText()
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
-            Picker(selection: $severity) {
-                Text("None", comment: "Injury picker option: no limit for this body area").tag(InjurySeverity?.none)
-                Text("Mild", comment: "Injury picker option: train around this body area, lighter").tag(InjurySeverity?.some(.mild))
-                Text("Severe", comment: "Injury picker option: leave this body area's exercises out").tag(InjurySeverity?.some(.severe))
-            } label: {
-                Text(area.displayName)
+            FernletDropdown("\(area.displayName)", selection: $severity, options: [nil, .mild, .severe],
+                            showsLabel: false) { option in
+                switch option {
+                case .none: Text("None", comment: "Injury picker option: no limit for this body area")
+                case .some(.mild): Text("Mild", comment: "Injury picker option: train around this body area, lighter")
+                case .some(.severe): Text("Severe", comment: "Injury picker option: leave this body area's exercises out")
+                }
             }
-            .pickerStyle(.menu)
             .labelsHidden()
             // A menu picker draws its value in the tint; the sheet's `moss` measures 3.74:1 on
             // parchment, under the 4.5:1 text floor, so the value takes the moss text token.

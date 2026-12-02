@@ -477,15 +477,9 @@ private struct ReportablePhotoTile: ViewModifier {
     func body(content: Content) -> some View {
         if isReportable {
             content
-                .contextMenu {
-                    Button(role: .destructive, action: report) {
-                        Label {
-                            Text(verbatim: FernletProximityUICopy.Review.report)
-                        } icon: {
-                            Image(systemName: "flag")
-                        }
-                    }
-                    .accessibilityIdentifier("friends.review.report")
+                .fernletContextMenu(addsActions: false) {
+                    FernletMenuButton(Text(verbatim: FernletProximityUICopy.Review.report), role: .destructive,
+                                      identifier: "friends.review.report", action: report)
                 }
                 .accessibilityAction(named: Text(verbatim: FernletProximityUICopy.Review.report), report)
         } else {
@@ -654,16 +648,16 @@ extension View {
         failure: Binding<PhotoSaveFailure?>
     ) -> some View {
         fernletFeedback(.failed, trigger: failure.wrappedValue) { _, arrived in arrived != nil }
-            .alert(title, isPresented: failure.isPresent()) {
+            .fernletPrompt(title, isPresented: failure.isPresent(), tone: .problem) {
                 if failure.wrappedValue?.offersSettings == true {
-                    Button(FernletProximityUICopy.SaveFailure.openSettings) {
+                    FernletPromptButton(Text(verbatim: FernletProximityUICopy.SaveFailure.openSettings)) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
                         failure.wrappedValue = nil
                     }
                 }
-                Button(FernletProximityUICopy.SaveFailure.ok, role: .cancel) { failure.wrappedValue = nil }
+                FernletPromptButton(Text(verbatim: FernletProximityUICopy.SaveFailure.ok), role: .cancel) { failure.wrappedValue = nil }
             } message: {
                 // `verbatim:` because `PhotoSaveFailure.message` is a caller-supplied, already-final
                 // sentence — the hosts assemble it. The label also states that plainly, which is what

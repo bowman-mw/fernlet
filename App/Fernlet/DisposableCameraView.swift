@@ -727,8 +727,8 @@ struct DisposableCameraView: View {
             tripFilm = store.roadTripCameraFilm()
         }
         .sheet(isPresented: $reviewPresented, onDismiss: resumeCameraAfterCancelledReview) { reviewSheet }
-        .alert("Couldn't keep that photo. Try again.", isPresented: $soloShotFailed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("Couldn't keep that photo. Try again.", isPresented: $soloShotFailed, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel)
         }
         // The session's prompts only in a session: alone, a stale mesh notice is not this camera's.
         .modifier(SessionPromptsModifier(

@@ -1,3 +1,4 @@
+import FernletUI
 import SwiftUI
 import WorldMapStore
 
@@ -12,9 +13,9 @@ struct WorldPlaceDeleteConfirmation: ViewModifier {
     let onDelete: (PlaceRecord) -> Void
 
     func body(content: Content) -> some View {
-        content.alert(Text(verbatim: title), isPresented: isPresented, presenting: place) { place in
-            Button("Cancel", role: .cancel) {}
-            Button(role: .destructive) { onDelete(place) } label: { Text(WorldPlacesDeleteCopy.confirmDelete) }
+        content.fernletPrompt(Text(verbatim: title), isPresented: isPresented, presenting: place, tone: .serious) { place in
+            FernletPromptButton("Cancel", role: .cancel)
+            FernletPromptButton(Text(WorldPlacesDeleteCopy.confirmDelete), role: .destructive) { onDelete(place) }
         } message: { place in
             Text(verbatim: WorldPlacesDeleteCopy.deletePlaceMessage(visits: place.visits))
         }
@@ -43,12 +44,12 @@ struct WorldStopDeleteDialog: ViewModifier {
     let onDelete: (PlaceStop) -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(Text(verbatim: dialogTitle), isPresented: isPresented, titleVisibility: .visible,
-                                   presenting: stop) { stop in
-            Button(role: .destructive) { onDelete(stop) } label: { Text(WorldPlacesDeleteCopy.deleteStop) }
-            Button("Cancel", role: .cancel) {}
+        content.fernletPrompt(Text(verbatim: dialogTitle), isPresented: isPresented, presenting: stop,
+                              tone: .serious) { stop in
+            FernletPromptButton(Text(WorldPlacesDeleteCopy.deleteStop), role: .destructive) { onDelete(stop) }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { stop in
-            if let message = message(stop) { Text(verbatim: message) }
+            message(stop).map { Text(verbatim: $0) }
         }
     }
 

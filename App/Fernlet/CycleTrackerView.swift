@@ -323,17 +323,19 @@ struct CycleTrackerView: View {
             .onChange(of: store.isIntimacyTrackingVisible) { _, visible in
                 if !visible { scrubIntimacyState() }
             }
-            .alert("Couldn't delete this day",
-                   isPresented: Binding(get: { deleteErrorMessage != nil },
-                                        set: { if !$0 { deleteErrorMessage = nil } })) {
-                Button("OK", role: .cancel) { deleteErrorMessage = nil }
+            .fernletPrompt("Couldn't delete this day",
+                           isPresented: Binding(get: { deleteErrorMessage != nil },
+                                                set: { if !$0 { deleteErrorMessage = nil } }),
+                           tone: .serious) {
+                FernletPromptButton("OK", role: .cancel) { deleteErrorMessage = nil }
             } message: {
                 Text(deleteErrorMessage ?? "")
             }
-            .alert("About this day",
-                   isPresented: Binding(get: { dayNoticeMessage != nil },
-                                        set: { if !$0 { dayNoticeMessage = nil } })) {
-                Button("OK", role: .cancel) { dayNoticeMessage = nil }
+            .fernletPrompt("About this day",
+                           isPresented: Binding(get: { dayNoticeMessage != nil },
+                                                set: { if !$0 { dayNoticeMessage = nil } }),
+                           tone: .serious) {
+                FernletPromptButton("OK", role: .cancel) { dayNoticeMessage = nil }
             } message: {
                 Text(dayNoticeMessage ?? "")
             }
@@ -547,16 +549,16 @@ struct CycleTrackerView: View {
     @ViewBuilder
     private var logButton: some View {
         if store.isPeriodTrackingVisible && store.isIntimacyTrackingVisible {
-            Menu {
-                Button {
+            FernletMenu {
+                FernletMenuButton("Log period") {
                     activeSheet = .logPeriod(targetDate: nil, editingRecord: nil)
-                } label: {
-                    Label("Log period", systemImage: "drop.fill")
+                } icon: {
+                    WorldSpriteView(sprite: WorldSprites.drop, scale: 2)
                 }
-                Button {
+                FernletMenuButton("Log intimacy") {
                     activeSheet = .logIntimacy
-                } label: {
-                    Label("Log intimacy", systemImage: "heart.fill")
+                } icon: {
+                    WorldSpriteView(sprite: WorldSprites.heart, scale: 2)
                 }
             } label: {
                 // World (b2-cycle): "+ Log" as the framed moss primary, as Journal's "+ Write".

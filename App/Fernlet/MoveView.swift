@@ -2450,7 +2450,7 @@ struct WorkoutSuggestionSheet: View {
                 Button(action: startSuggesting) {
                     HStack(spacing: 8) {
                         if isSuggesting {
-                            ProgressView().controlSize(.small).accessibilityHidden(true)
+                            FernletLoadingMark(size: .small, tint: suggestLook?.onAccent)
                         } else if let suggestLook {
                             WorldSpriteView(sprite: MoveSprites.wand, scale: 2, tint: suggestLook.onAccent)
                         }
@@ -2470,8 +2470,7 @@ struct WorkoutSuggestionSheet: View {
                         if isSuggesting {
                             // The button's own label already changes while it runs; the spinner is the
                             // visual half of the same fact and has nothing of its own to say.
-                            ProgressView().controlSize(.small).tint(Color.onMoss)
-                                .accessibilityHidden(true)
+                            FernletLoadingMark(size: .small, tint: Color.onMoss)
                         }
                         suggestLabel
                             .font(.fernlet(.label))
@@ -2733,7 +2732,7 @@ struct WorkoutSuggestionSheet: View {
                 } label: {
                     HStack(spacing: 8) {
                         // "Adjusting…" below is the spoken half; the spinner is the drawn one.
-                        if isAdjusting { ProgressView().controlSize(.small).accessibilityHidden(true) }
+                        if isAdjusting { FernletLoadingMark(size: .small) }
                         Image(systemName: "wand.and.stars")
                             .font(.caption.weight(.semibold))
                         Text(isAdjusting ? "Adjusting…" : "Adjust with AI")
@@ -3355,14 +3354,14 @@ struct WorkoutRow: View {
         // SUPPRESSES the `.cancel` button (leaving a lone red Remove) and anchors to the view root
         // rather than the row, so its arrow pointed at a different workout. The title names the
         // workout, so there is no doubt which one is about to go.
-        .alert(removeAlertTitle, isPresented: $showRemoveConfirm) {
-            Button(Self.keepItLabel, role: .cancel) {}
-            Button("Remove", role: .destructive) { removeTapped() }
+        .fernletPrompt(removeAlertTitle, isPresented: $showRemoveConfirm, tone: .ask) {
+            FernletPromptButton(Text(verbatim: Self.keepItLabel), role: .cancel)
+            FernletPromptButton("Remove", role: .destructive) { removeTapped() }
         } message: {
-            Text(removeConfirmMessage)
+            Text(verbatim: removeConfirmMessage)
         }
-        .alert("This one lives in Apple Health", isPresented: $showHealthRefusalAlert) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("This one lives in Apple Health", isPresented: $showHealthRefusalAlert, tone: .fact) {
+            FernletPromptButton("OK", role: .cancel)
         } message: {
             Text("It came from Health, so manage it in the Health app.")
         }
@@ -3550,7 +3549,11 @@ struct EditWorkoutSheet: View {
                         WorkoutExerciseRow(exercise: line)
                             .accessibilityIdentifier("workout.edit.addedLine")
                             .accessibilityAction(named: Text("Remove")) { removeAddedLine(at: index) }
-                            .contextMenu { Button("Remove", role: .destructive) { removeAddedLine(at: index) } }
+                            .fernletContextMenu(addsActions: false) {
+                                FernletMenuButton("Remove", role: .destructive, action: { removeAddedLine(at: index) }, icon: {
+                                    WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                                })
+                            }
                     }
                 }
             }
@@ -3669,8 +3672,8 @@ struct EditWorkoutSheet: View {
         .interactiveDismissDisabled(isDirty)
         .discardConfirmation(isPresented: $showDiscardConfirm) { dismiss() }
         .setWeightQuestion($weightQuestion, onKeep: saveEdits)
-        .alert("This one lives in Apple Health", isPresented: $showHealthRefusalAlert) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("This one lives in Apple Health", isPresented: $showHealthRefusalAlert, tone: .fact) {
+            FernletPromptButton("OK", role: .cancel)
         } message: {
             Text("It came from Health, so manage it in the Health app.")
         }
@@ -5720,6 +5723,7 @@ struct PlannedWorkoutRow: View {
             message: "It won't be logged — you can plan it again any time.",
             confirmLabel: "Remove",
             auditEvent: "workout.plan.deleteConfirmed",
+            tone: .ask,
             perform: { onDelete() }
         )
     }
@@ -6312,14 +6316,14 @@ private struct ProgressPhotoSaveAlerts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("Couldn't save this photo", isPresented: $showSaveFailed) {
-                Button("OK", role: .cancel) {}
+            .fernletPrompt("Couldn't save this photo", isPresented: $showSaveFailed, tone: .serious) {
+                FernletPromptButton("OK", role: .cancel)
             } message: {
                 Text("Fernlet couldn't seal this photo to your private timeline. Please try again.")
             }
-            .alert("Your photo timeline can't be opened", isPresented: $showUnreadableTimeline) {
-                Button("Start a new timeline") { startNewTimeline() }
-                Button("Not now", role: .cancel) { notNow() }
+            .fernletPrompt("Your photo timeline can't be opened", isPresented: $showUnreadableTimeline, tone: .serious) {
+                FernletPromptButton("Start a new timeline") { startNewTimeline() }
+                FernletPromptButton("Not now", role: .cancel) { notNow() }
             } message: {
                 Text("This iPhone can't open your earlier progress photos, often after moving to a new iPhone without a photo backup. A new timeline lets you keep adding photos. The old one is set aside, not deleted.",
                      comment: "Move tab: a progress photo couldn't be saved because this iPhone can't open the existing photo timeline; offers to start a new one.")

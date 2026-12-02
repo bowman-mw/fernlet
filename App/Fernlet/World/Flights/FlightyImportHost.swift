@@ -24,10 +24,10 @@ private struct FlightyImportHost: ViewModifier {
             .sheet(item: $flow.found) { found in
                 FlightImportSummarySheet(content: found.content, onAdd: { flow.confirm() }, onCancel: { flow.found = nil })
             }
-            .alert(Text(FlightyImportCopy.problemTitle), isPresented: problemShown) {
-                Button("OK", role: .cancel) { flow.problem = nil }
+            .fernletPrompt(Text(FlightyImportCopy.problemTitle), isPresented: problemShown, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel) { flow.problem = nil }
             } message: {
-                if let problem = flow.problem { Text(FlightyImportCopy.message(problem)) }
+                flow.problem.map { problem in Text(FlightyImportCopy.message(problem)) }
             }
             .overlay(alignment: .bottom) { toast }
     }
@@ -69,10 +69,10 @@ private struct CalendarFlightsHost: ViewModifier {
             .sheet(item: $flow.found) { found in
                 FlightImportSummarySheet(content: found.content, onAdd: { flow.confirm() }, onCancel: { flow.found = nil })
             }
-            .alert(Text(CalendarFlightsCopy.problemTitle), isPresented: problemShown) {
-                Button("OK", role: .cancel) { flow.problem = nil }
+            .fernletPrompt(Text(CalendarFlightsCopy.problemTitle), isPresented: problemShown, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel) { flow.problem = nil }
             } message: {
-                if let problem = flow.problem { Text(CalendarFlightsCopy.message(problem)) }
+                flow.problem.map { problem in Text(CalendarFlightsCopy.message(problem)) }
             }
     }
 

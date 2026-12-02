@@ -108,7 +108,7 @@ struct RecipePartsReviewFlow: View {
     @ViewBuilder private var page: some View {
         if model.savedCount > 0 {
             VStack(spacing: 14) {
-                ProgressView()
+                FernletLoadingMark(size: .large)
                 Text("Saved \(model.savedCount) of \(model.savingCount) recipes.")
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.bark)
@@ -196,10 +196,10 @@ struct RecipePartsStopHereAlert: ViewModifier {
     let onBack: () -> Void
 
     func body(content: Content) -> some View {
-        content.alert("Stop here?", isPresented: Binding(get: { isPresented }, set: { _ in })) {
-            Button("Keep what's saved", action: onKeep)
-            Button("Remove what's saved", role: .destructive, action: onRemove)
-            Button("Back to the recipe", role: .cancel, action: onBack)
+        content.fernletPrompt("Stop here?", isPresented: Binding(get: { isPresented }, set: { _ in }), tone: .ask) {
+            FernletPromptButton("Keep what's saved", action: onKeep)
+            FernletPromptButton("Remove what's saved", role: .destructive, action: onRemove)
+            FernletPromptButton("Back to the recipe", role: .cancel, action: onBack)
         } message: {
             Text("You saved \(savedCount) of \(plannedCount) recipes. Keep what's saved, or remove it?")
         }
@@ -561,7 +561,7 @@ struct RecipePartPictureSheet: View {
                             .accessibilityIgnoresInvertColors()
                             .accessibilityLabel(Text("Picture \(item.number)"))
                     } else {
-                        ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                        FernletLoadingMark(size: .large, label: Text(verbatim: FernletUICopy.loading)).frame(maxWidth: .infinity, minHeight: 200)
                     }
                 }
                 .padding(18)

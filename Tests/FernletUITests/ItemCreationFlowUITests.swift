@@ -57,8 +57,9 @@ final class ItemCreationFlowUITests: XCTestCase {
         save.tap()
 
         // The refusal must surface here, on the topmost screen — not be swallowed by the covered editor.
-        let alert = app.alerts["Pick a friendlier name"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 6),
+        // The framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text.
+        let alert = app.otherElements["fernletPrompt"]
+        XCTAssertTrue(app.staticTexts["Pick a friendlier name"].waitForExistence(timeout: 6),
                       "flagged-name alert must present on the confirmation screen")
 
         try UXScreenProbe(app, "Studio · Confirmation (flagged name)", in: self).capture()

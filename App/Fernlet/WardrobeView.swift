@@ -66,7 +66,8 @@ struct WardrobeView: View {
         // The coin balance moved to the customization sheet's leading header slot (3e /
         // XCUT-14): the wallet now greets the user one screen EARLIER on the same stack, so
         // the closet no longer needs its own copy in the toolbar.
-        .alert(item: $shopAlert) { $0.alert(in: .wardrobe) }
+        .fernletPrompt(shopAlert?.title ?? Text(verbatim: ""), isPresented: $shopAlert.isPresent(), presenting: shopAlert,
+                       tone: .problem) { _ in FernletPromptButton("OK") } message: { $0.message(in: .wardrobe) }
         .destructiveConfirmation($pendingDelete)
         .navigationDestination(isPresented: $isDesigningNewItem) {
             CreationStudioView(store: store,
@@ -321,6 +322,7 @@ struct WardrobeView: View {
             message: "It leaves your closet and your companion. This can't be undone.",
             confirmLabel: "Delete",
             auditEvent: "wardrobe.customItem.deleted",
+            tone: .ask,
             perform: { store.deleteCustomItem(id: item.id) }
         )
     }

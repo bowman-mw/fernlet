@@ -5,7 +5,7 @@ import FernletDomainModel
 ///
 /// In every case the item itself was already saved (just left unlisted) — the alerts say so.
 /// Shared by ``CreationStudioView``'s confirmation step and ``WardrobeView``'s swipe-to-sell
-/// path; the per-screen copy differences live in ``ShopAlert/alert(in:)``, keyed by
+/// path; the per-screen copy differences live in ``ShopAlert/message(in:)``, keyed by
 /// ``ShopAlertContext``.
 enum ShopAlert: Identifiable {
     /// The chosen shop name failed moderation; the item stays saved but unlisted.
@@ -17,7 +17,7 @@ enum ShopAlert: Identifiable {
     /// reopens (tracker §3.5 — it used to say "after a while").
     case storeBanned(remainingSeconds: Double)
 
-    /// Stable identity for `.alert(item:)` presentation.
+    /// Stable identity for the refusal prompt's presentation.
     var id: Int {
         switch self {
         case .nameFlagged: 0
@@ -40,45 +40,34 @@ enum ShopAlertContext {
 }
 
 extension ShopAlert {
-    /// The alert for this refusal as presented from `context`, with the exact per-screen copy
+    /// The refusal's title, the same on every screen.
+    var title: Text {
+        switch self {
+        case .nameFlagged: Text("Pick a friendlier name")
+        case .capReached: Text("Your shop is full")
+        case .storeBanned: Text("Your shop is closed")
+        }
+    }
+
+    /// The message for this refusal as presented from `context`, with the exact per-screen copy
     /// each screen has always shown (full string literals, so the `LocalizedStringKey` `Text`
     /// init is preserved).
-    func alert(in context: ShopAlertContext) -> Alert {
+    func message(in context: ShopAlertContext) -> Text {
         switch (self, context) {
         case (.nameFlagged, .studioConfirmation):
-            return Alert(
-                title: Text("Pick a friendlier name"),
-                message: Text("This name can't be used in your shop. Your item is saved — rename it and try listing again. (Private items can be named anything.)"),
-                dismissButton: .default(Text("OK"))
-            )
+            return Text("This name can't be used in your shop. Your item is saved — rename it and try listing again. (Private items can be named anything.)")
         case (.nameFlagged, .wardrobe):
-            return Alert(
-                title: Text("Pick a friendlier name"),
-                message: Text("This name can't be used in your shop. Rename it in the editor, then list it again. (Private items can be named anything.)"),
-                dismissButton: .default(Text("OK"))
-            )
+            return Text("This name can't be used in your shop. Rename it in the editor, then list it again. (Private items can be named anything.)")
         case (.capReached, .studioConfirmation):
-            return Alert(
-                title: Text("Your shop is full"),
-                message: Text("You can list up to \(ClothingShopLimits.maxListedItems) items at once. Unlist one to make room. Your item is saved and ready whenever you are."),
-                dismissButton: .default(Text("OK"))
-            )
+            return Text("You can list up to \(ClothingShopLimits.maxListedItems) items at once. Unlist one to make room. Your item is saved and ready whenever you are.")
         case (.capReached, .wardrobe):
-            return Alert(
-                title: Text("Your shop is full"),
-                message: Text("You can list up to \(ClothingShopLimits.maxListedItems) items at once. Unlist one to make room."),
-                dismissButton: .default(Text("OK"))
-            )
+            return Text("You can list up to \(ClothingShopLimits.maxListedItems) items at once. Unlist one to make room.")
         case (.storeBanned(let remainingSeconds), _):
             // The duration arrives already localized by `ShopBanRemainingTime`; interpolating it
             // into the literal keeps the whole SENTENCE a catalog key (`… in %@ — …`), so
             // translators own the word order around it.
             let reopensIn = ShopBanRemainingTime.text(seconds: remainingSeconds)
-            return Alert(
-                title: Text("Your shop is closed"),
-                message: Text("Your shop is paused because items you shared were reported. It reopens automatically in \(reopensIn) — your items are still saved."),
-                dismissButton: .default(Text("OK"))
-            )
+            return Text("Your shop is paused because items you shared were reported. It reopens automatically in \(reopensIn) — your items are still saved.")
         }
     }
 }

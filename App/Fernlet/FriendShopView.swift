@@ -20,6 +20,9 @@ struct FriendShopView: View {
     var shop: MeshClothingShop
 
     @State private var feedback: String?
+    /// How the "Shop" note is dressed: a purchase result is an everyday fact, the thanks after a
+    /// report is serious.
+    @State private var feedbackTone: FernletPromptTone = .fact
     @State private var reportTarget: ReportTarget?
     /// The shop the row picked; nil shows the newest, which is where Friend shops opens.
     @State private var selectedShopID: String?
@@ -56,15 +59,15 @@ struct FriendShopView: View {
         // Restarts whenever the next closing moment changes: a shop closed, or the row changed.
         .task(id: shops.map(\.window.expiresAt).min()) { await closeShopsAsTheyLapse() }
         .task(id: closedNote) { await holdClosedNote() }
-        .alert("Shop", isPresented: $feedback.isPresent()) {
-            Button("OK", role: .cancel) { feedback = nil }
+        .fernletPrompt("Shop", isPresented: $feedback.isPresent(), tone: feedbackTone) {
+            FernletPromptButton("OK", role: .cancel) { feedback = nil }
         } message: {
             Text(feedback ?? "")
         }
-        .confirmationDialog(
+        .fernletPrompt(
             "Report this item?",
             isPresented: $reportTarget.isPresent(),
-            presenting: reportTarget
+            presenting: reportTarget, tone: .serious
         ) { target in
             reportButtons(target)
         } message: { _ in
@@ -116,13 +119,14 @@ struct FriendShopView: View {
     }
 
     /// The report reasons, each filing the report and saying what happened.
-    @ViewBuilder
-    private func reportButtons(_ target: ReportTarget) -> some View {
-        ForEach(ReportReason.allCases) { reason in
-            Button(reason.label, role: .destructive) {
+    @FernletPromptButtons
+    private func reportButtons(_ target: ReportTarget) -> [FernletPromptButton] {
+        for reason in ReportReason.allCases {
+            FernletPromptButton(Text(verbatim: reason.label), role: .destructive) {
                 store.reportClothingItem(target.item, sellerFingerprint: target.sellerFingerprint,
                                          sellerSigningPublicKey: target.sellerSigningPublicKey, reason: reason)
                 reportTarget = nil
+                feedbackTone = .serious
                 // Disclosure (L21): the row we relay is SIGNED by this device and goes to friends
                 // we meet in person — including the person reported, who is the only party that
                 // can act on it as a self-ban. Saying only "on your device" understated that.
@@ -132,7 +136,7 @@ struct FriendShopView: View {
                     comment: "Alert after reporting an item in a friend's shop: what happened, and who the signed report is shared with")
             }
         }
-        Button("Cancel", role: .cancel) { reportTarget = nil }
+        FernletPromptButton("Cancel", role: .cancel) { reportTarget = nil }
     }
 
     /// Your own shop (b2-shop-editor), one tap away from the friends' shops.
@@ -246,12 +250,12 @@ struct FriendShopView: View {
     /// The ••• menu on a tile: the App Store UGC report path, so it has to be both reachable and
     /// nameable.
     private func reportMenu(_ item: CustomizationItem, catalog: ProximityClothingCatalog) -> some View {
-        Menu {
-            Button(role: .destructive) {
+        FernletMenu {
+            FernletMenuButton("Report item…", role: .destructive) {
                 reportTarget = ReportTarget(item: item, sellerFingerprint: catalog.senderFingerprint,
                                             sellerSigningPublicKey: catalog.senderSigningPublicKey)
-            } label: {
-                Label("Report item…", systemImage: "flag")
+            } icon: {
+                WorldSpriteView(sprite: FriendsSprites.flag, scale: 2, tint: Color.terracottaInk)
             }
         } label: {
             Text(verbatim: "···")
@@ -334,6 +338,7 @@ struct FriendShopView: View {
         let label = item.name.isEmpty ? item.slot.label : item.name
         // B25: the alert below is the result, and this is its feel.
         FernletFeedback.system.play(Self.purchaseEvent(for: result))
+        feedbackTone = .fact
         switch result {
         case .bought:
             feedback = String(localized: "shop.purchase.bought", defaultValue: "Added “\(label)” to your closet.",

@@ -190,9 +190,11 @@ struct RecipeLogMenu: View {
     let onLog: (MealType) -> Void
 
     var body: some View {
-        Menu {
-            ForEach(MealType.allCases) { mealType in
-                Button { onLog(mealType) } label: { Text(verbatim: mealType.displayName) }
+        FernletMenu {
+            for mealType in MealType.allCases {
+                FernletMenuButton(Text(verbatim: mealType.displayName)) { onLog(mealType) } icon: {
+                    MealTypeIcon(type: mealType)
+                }
             }
         } label: {
             HStack(spacing: 7) {

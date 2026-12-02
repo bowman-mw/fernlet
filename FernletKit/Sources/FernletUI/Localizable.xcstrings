@@ -498,6 +498,36 @@
         }
       }
     },
+    "ui.loading" : {
+      "comment" : "VoiceOver label for a loading indicator shown by itself while something opens (for example a picture).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loading"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        }
+      }
+    },
     "ui.menu.close" : {
       "comment" : "VoiceOver label for the area around an open menu. Activating it closes the menu without choosing anything.",
       "extractionState" : "extracted_with_value",

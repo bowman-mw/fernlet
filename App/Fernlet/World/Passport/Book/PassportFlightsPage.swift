@@ -429,10 +429,10 @@ struct PassportFlightSourcePicker: ViewModifier {
     let onCalendar: () -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(Text(FlightyImportCopy.addPastFlights), isPresented: $isPresented, titleVisibility: .visible) {
-            Button { onFile() } label: { Text(PassportFlightsCopy.fromFile) }
-            Button { onCalendar() } label: { Text(PassportFlightsCopy.fromCalendar) }
-            Button("Cancel", role: .cancel) {}
+        content.fernletPrompt(Text(FlightyImportCopy.addPastFlights), isPresented: $isPresented, tone: .ask) {
+            FernletPromptButton(Text(PassportFlightsCopy.fromFile)) { onFile() }
+            FernletPromptButton(Text(PassportFlightsCopy.fromCalendar)) { onCalendar() }
+            FernletPromptButton("Cancel", role: .cancel)
         }
     }
 }

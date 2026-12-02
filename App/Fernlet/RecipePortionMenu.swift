@@ -17,9 +17,9 @@ import FernletDomainModel
 import FernletUI
 #endif
 
-/// The unit menu of a recipe ingredient row bound to a catalog food: a `Menu` holding one inline
-/// `Picker` over `RecipePortionPicker/Choices`, sectioned into the food's own portions, the person's
-/// own sizes, USDA typical sizes (estimates) and units.
+/// The unit menu of a recipe ingredient row bound to a catalog food: the paper menu (`FernletMenu`)
+/// with one row per choice in `RecipePortionPicker/Choices`, the held one checked, sectioned into the
+/// food's own portions, the person's own sizes, USDA typical sizes (estimates) and units.
 ///
 /// The row holds a choice one of two ways (`ManualRecipeIngredientInput/portion`): a unit — including
 /// a portion that is one of a unit, such as a banana's "medium" for "each", held as that unit so the
@@ -36,26 +36,24 @@ struct RecipePortionMenu: View {
     @Binding var askingGramsFor: String?
 
     var body: some View {
-        Menu {
-            Picker("Unit", selection: selection) {
-                ForEach(sections) { section in
-                    Section {
-                        ForEach(section.options) { option in
-                            RecipePortionMenuItem(option: option).tag(option.id)
-                        }
-                    } header: {
-                        if section.source == .typicalSize {
-                            Text("USDA typical size, estimate")
-                        } else if section.source == .personal {
-                            Text("Your size")
+        FernletMenu {
+            for section in sections {
+                FernletMenuSection(header(for: section.source)) {
+                    for option in section.options {
+                        FernletMenuButton(RecipePortionMenuItem.title(for: option),
+                                          isSelected: option.id == selection.wrappedValue) {
+                            selection.wrappedValue = option.id
                         }
                     }
                 }
             }
             if offersGramsForOne {
-                Section {
-                    Button("How many grams is one?") { askingGramsFor = RecipePortionPicker.gramsForOneLabel }
-                        .accessibilityIdentifier("recipeIngredient.askGramsForOne")
+                FernletMenuSection {
+                    FernletMenuButton("How many grams is one?", identifier: "recipeIngredient.askGramsForOne") {
+                        askingGramsFor = RecipePortionPicker.gramsForOneLabel
+                    } icon: {
+                        WorldSpriteView(sprite: WorldStampArt.weight, scale: 2)
+                    }
                 }
             }
         } label: {
@@ -72,6 +70,15 @@ struct RecipePortionMenu: View {
         .accessibilityValue(RecipePortionMenuItem.spokenValue(for: currentOption, heldUnit: ingredient.unit))
         .accessibilityIdentifier("recipeIngredient.unit")
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A section's heading: typical sizes and the person's own sizes have one, the others none.
+    private func header(for source: RecipePortionOption.Source) -> Text? {
+        switch source {
+        case .typicalSize: return Text("USDA typical size, estimate")
+        case .personal: return Text("Your size")
+        case .unit, .usdaPortion: return nil
+        }
     }
 
     /// Rung E: nothing on the menu counts, and the row is not already counted in the person's own size.
@@ -148,11 +155,15 @@ struct RecipePortionMenuItem: View {
     let option: RecipePortionOption
 
     var body: some View {
-        if let unit = option.unit {
-            Text(unit.label)
-        } else if let grams = option.gramsPerOne {
-            Text("1 \(option.label) (\(grams, format: .number.precision(.fractionLength(0...1))) g)")
-        }
+        Self.title(for: option)
+    }
+
+    /// The item's words as a `Text`, for a row of the paper menu. An option with neither a unit nor
+    /// grams has no words.
+    static func title(for option: RecipePortionOption) -> Text {
+        if let unit = option.unit { return Text(unit.label) }
+        guard let grams = option.gramsPerOne else { return Text(verbatim: "") }
+        return Text("1 \(option.label) (\(grams, format: .number.precision(.fractionLength(0...1))) g)")
     }
 
     /// What VoiceOver reads as the closed menu's value (fix round 1, findings s2-C-F4B-C5 and

@@ -23,7 +23,7 @@ struct ReviewDemoStartLink: View {
                 begin()
             } label: {
                 HStack(spacing: 8) {
-                    if isStarting { ProgressView() }
+                    if isStarting { FernletLoadingMark(.leaves, size: .small) }
                     Text("Look around with sample data")
                         .font(.fernlet(.body))
                         .underline()
@@ -95,7 +95,7 @@ struct ReviewDemoSettingsSection: View {
                 } label: {
                     HStack {
                         Text("Leave demo and start fresh")
-                        if isLeaving { Spacer(); ProgressView() }
+                        if isLeaving { Spacer(); FernletLoadingMark(.ring, size: .small) }
                     }
                     .foregroundStyle(Color.terracotta)
                 }

@@ -101,8 +101,9 @@ struct SubwayHopDetail: View {
             stations = await SubwayHopStations.look(for: hop, finder: finder)
             looked = true
         }
-        .confirmationDialog(Text(WornWayCopy.forgetRideTitle), isPresented: $forgetting, titleVisibility: .visible) {
-            Button(role: .destructive) { forget() } label: { Text(WornWayCopy.forgetRideConfirm) }
+        .fernletPrompt(Text(WornWayCopy.forgetRideTitle), isPresented: $forgetting, tone: .ask) {
+            FernletPromptButton(Text(WornWayCopy.forgetRideConfirm), role: .destructive) { forget() }
+            FernletPromptButton(Text(verbatim: FernletUICopy.cancel), role: .cancel)
         } message: {
             Text(WornWayCopy.forgetRideBody)
         }

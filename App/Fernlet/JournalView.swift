@@ -2009,8 +2009,8 @@ struct DayEditSheet: View {
             flowSheet(flow)
         }
         .destructiveConfirmation($pendingMealRemoval)
-        .alert("Couldn't remove this", isPresented: $removeFailed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("Couldn't remove this", isPresented: $removeFailed, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel) {}
         } message: {
             Text("It's still on this day. Try again in a moment.")
         }
@@ -2166,6 +2166,7 @@ struct DayEditSheet: View {
             message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
             confirmLabel: "Remove",
             auditEvent: "meal.deleteConfirmed",
+            tone: .ask,
             perform: { removeMeal(meal) }
         )
     }

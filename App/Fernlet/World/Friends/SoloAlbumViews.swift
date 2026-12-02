@@ -254,10 +254,10 @@ struct SoloPhotoPostView: View {
             // A deleted photo leaves the selection on a missing page: re-anchor to one that is left.
             if !ids.contains(selectedPhotoID), let first = ids.first { selectedPhotoID = first }
         }
-        .alert("Delete this picture?", isPresented: $pendingDeletePhotoID.isPresent()) {
-            Button("Delete", role: .destructive) { deletePending() }
-            Button("Cancel", role: .cancel) { pendingDeletePhotoID = nil }
-        } message: {
+        .fernletPrompt("Delete this picture?", isPresented: $pendingDeletePhotoID.isPresent(), presenting: pendingDeletePhotoID, tone: .ask) { id in
+            FernletPromptButton("Delete", role: .destructive) { deletePending(id) }
+            FernletPromptButton("Cancel", role: .cancel) { pendingDeletePhotoID = nil }
+        } message: { _ in
             Text("This removes it from this device. It can't be undone.")
         }
         .photoSaveFailureAlert("Couldn't Save Photo", failure: $saveFailure)
@@ -352,9 +352,9 @@ struct SoloPhotoPostView: View {
         }
     }
 
-    /// Deletes the photo the alert asked about from the sealed corpus.
-    private func deletePending() {
-        if let id = pendingDeletePhotoID, !album.delete(id) {
+    /// Deletes the photo the alert asked about, `id`, from the sealed corpus.
+    private func deletePending(_ id: UUID) {
+        if !album.delete(id) {
             FernletAuditLog.log("soloCamera.deleteNotApplied")
         }
         pendingDeletePhotoID = nil
