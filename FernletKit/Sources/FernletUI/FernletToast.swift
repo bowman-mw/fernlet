@@ -61,11 +61,12 @@ public struct FernletToastItem: Identifiable {
     ///     button at accessibility text sizes. A tap needs one.
     ///   - tapIdentifier: The tap's automation identifier; nil is `identifier` plus ".tap".
     ///   - onTap: The follow-up a tap on the strip opens; nil makes the strip plain words.
-    ///   - icon: The strip's pixel icon.
+    ///   - icon: The strip's pixel icon. Asked for, so a lone trailing closure is always the icon and
+    ///     never Undo or the tap; `EmptyView()` draws none.
     public init<Icon: View>(title: Text, detail: Text? = nil, chips: [FernletToastChip] = [], spoken: String? = nil,
                             identifier: String = "fernletToast", landing: FernletFeedbackEvent? = .done,
                             onUndo: (() -> Void)? = nil, tapLabel: Text? = nil, tapIdentifier: String? = nil,
-                            onTap: (() -> Void)? = nil, @ViewBuilder icon: () -> Icon = { EmptyView() }) {
+                            onTap: (() -> Void)? = nil, @ViewBuilder icon: () -> Icon) {
         self.icon = Icon.self == EmptyView.self ? nil : AnyView(icon())
         self.title = title
         self.detail = detail

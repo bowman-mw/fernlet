@@ -306,8 +306,9 @@ struct WorldFoundationTests {
         let chips = (1...5).map { FernletToastChip(Text(verbatim: "+\($0)")) }
         var taps = 0
         let named = FernletToastItem(title: Text(verbatim: "Snack logged"), chips: chips, landing: nil,
-                                     tapLabel: Text(verbatim: "Adjust"), onTap: { taps += 1 })
-        let unnamed = FernletToastItem(title: Text(verbatim: "Snack logged"), landing: nil, onTap: { taps += 1 })
+                                     tapLabel: Text(verbatim: "Adjust"), onTap: { taps += 1 }, icon: { EmptyView() })
+        let unnamed = FernletToastItem(title: Text(verbatim: "Snack logged"), landing: nil, onTap: { taps += 1 },
+                                       icon: { EmptyView() })
         #expect(named.chips.count == 3)
         #expect(named.onTap != nil && unnamed.onTap == nil, "a tap nobody can name is not offered")
         var closed = 0
