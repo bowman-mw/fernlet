@@ -112,6 +112,12 @@ public nonisolated enum PictureRecipeText {
         guard !usable.isEmpty else { return PictureRecipeLines(lines: []) }
         let mainHeight = mainTextHeight(of: usable)
         let kept = usable.filter { !isClutter($0, mainHeight: mainHeight) }
+        // A slide set in columns is read column by column (`PictureRecipeColumns`), never across.
+        let shortEnds = PictureRecipeColumns.shortEnds(
+            among: usable.filter { isClutter($0, mainHeight: mainHeight) }, under: kept, mainHeight: mainHeight)
+        if let columns = PictureRecipeColumns.split(kept + shortEnds, mainHeight: mainHeight) {
+            return PictureRecipeColumns.read(columns, mainHeight: mainHeight)
+        }
         let rows = rowsInReadingOrder(kept)
         guard !rows.isEmpty else { return PictureRecipeLines(lines: []) }
         let edge = TextBlockEdge(rows: rows, mainHeight: mainHeight)
