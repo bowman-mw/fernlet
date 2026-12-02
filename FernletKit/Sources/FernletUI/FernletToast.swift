@@ -253,6 +253,7 @@ public struct FernletToast: View {
 /// a logging sheet calls ``show(_:)`` after Save. A newer strip replaces an older one. The strip
 /// stays five seconds, the stretched action window under VoiceOver or Switch Control, and longer
 /// still while VoiceOver's cursor is on it.
+@MainActor
 @Observable
 public final class FernletToastPresenter {
     /// The strip on screen, if any.
