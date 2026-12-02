@@ -252,6 +252,9 @@ struct PrivacyWipeCoverageTests {
         // user can still see the results of.
         "syncCustomExerciseCatalog",
         "ageAssurance.clear",
+        // The settings backup (owner bug 2026-12-01): a copy of the whole UserDefaults domain, which
+        // still holds what every defaults leg above cleared until it is replaced.
+        "keeper.replaceBackupAfterWipe",
         "repository.purgeAllPersistedData",
         // Widget / AI runtime
         "widgetSnapshotMirror",
@@ -373,7 +376,10 @@ struct PrivacyWipeCoverageTests {
         "func clearGuidedWorkoutStateForWipe()",
         // A sub-leg of `resetAll` (G3, 2026-11-13), split out for the 60-line rule: the
         // companion-feelings settings and the three run markers that used to be open gaps.
-        "func clearSettingsAndRunMarkersForWipe()"
+        "func clearSettingsAndRunMarkersForWipe()",
+        // A sub-leg of `resetAll` (owner bug 2026-12-01), split out for the 60-line rule when the
+        // settings backup's replacement joined the device-local facts' clears.
+        "func clearDeviceFactsAndSettingsBackupForWipe() -> [String]"
     ]
 
     /// The `ContentView` half of the wipe path: five real clears live inside the hook closures

@@ -78,6 +78,11 @@ final class FernletStoreAccess: @unchecked Sendable {
         if let loadingStore { return attaching(healthKitService, to: try await loadingStore.value) }
         let task = Task { @MainActor [weak self] () throws -> FernletStore in
             guard let self else { throw ExchangeIntentServiceError.storeUnavailable }
+            // Before anything the load runs can write a setting: a view of `UserDefaults` that came
+            // back empty on a locked wake gets its settings back first (owner bug 2026-12-01).
+            SettingsDefaultsKeeper.settleStandard(
+                protectedDataAvailable: UIApplication.shared.isProtectedDataAvailable, trigger: "storeLoad"
+            )
             await Self.reopenStoresRefusedWhileLocked()
             let store = try await FernletStore.load(
                 healthKitService: healthKitService,
