@@ -271,6 +271,7 @@ struct PastedRecipeReaderTests {
 
     @Test func rowsAndLinesWithNoNutritionAreCounted() {
         let rows = [
+            ManualRecipeIngredientInput(name: "dragonfruit sauce"),
             ManualRecipeIngredientInput(name: "salt and pepper to taste"),
             ManualRecipeIngredientInput(name: "olive oil", fat: 14),
             ManualRecipeIngredientInput(name: ""),
@@ -294,7 +295,8 @@ struct PastedRecipeReaderTests {
             name: "Bowl", servings: 2,
             ingredients: [salt, oil, water, shared].map { RecipeIngredient(foodItemId: $0.id, quantity: 1, unit: "serving") },
             source: "manual", createdAt: .now, updatedAt: .now)
-        #expect(RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: [salt, oil, water, shared]) == 2)
+        #expect(RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: [salt, oil, water, shared]) == 1,
+                "the shared sauce; salt and pepper never leave a recipe's totals low (owner 2026-12-02)")
     }
 
     // MARK: - Editor seed

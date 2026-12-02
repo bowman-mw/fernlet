@@ -43,9 +43,10 @@ extension FoodItem {
 public nonisolated enum RecipeFood {
     /// The recipe food for `recipe`, given the foods its own lines point at (recipe foods included).
     ///
-    /// Returns nil when a structured line cannot be resolved against `foodItems` (the caller keeps the
-    /// recipe food it already has rather than writing zeros over it), or when the recipe has no
-    /// nutrition source at all (no lines and no web import).
+    /// Returns nil when a structured line's food is not in `foodItems` (the caller keeps the recipe food
+    /// it already has rather than writing zeros over it), or when the recipe has no nutrition source at
+    /// all (no lines and no web import). A line whose food cannot weigh its amount adds nothing, and the
+    /// recipe that uses this one counts it (``RecipeNutritionGaps/subRecipeGaps(in:graph:recipesByID:foodItems:)``).
     public static func make(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> FoodItem? {
         guard let batch = batchNutrition(of: recipe, foodItems: foodItems) else { return nil }
         return FoodItem(
@@ -62,8 +63,8 @@ public nonisolated enum RecipeFood {
     }
 
     /// The whole batch's macros and micronutrients: the sum of each line's own conversion, as
-    /// `MealBuilder` sums them (a drink the steps cook keeping only its ``CookedAlcohol`` share), or a
-    /// web import's per-serving nutrition times its servings.
+    /// `MealBuilder` sums them (a drink the steps cook keeping only its ``CookedAlcohol`` share, a line
+    /// no conversion weighs adding nothing), or a web import's per-serving nutrition times its servings.
     public static func batchNutrition(
         of recipe: RecipeDefinition, foodItems: [FoodItem]
     ) -> (macros: Macros, micronutrients: Micronutrients)? {
@@ -76,9 +77,8 @@ public nonisolated enum RecipeFood {
         var total = Macros.zero
         var micronutrients = Micronutrients()
         for line in recipe.ingredients {
-            guard let food = byID[line.foodItemId], let conversion = line.servingConversion(using: food) else {
-                return nil
-            }
+            guard let food = byID[line.foodItemId] else { return nil }
+            guard let conversion = line.servingConversion(using: food) else { continue }
             let share = CookedAlcohol.share(forFood: food, steps: recipe.steps)
             total = total.adding(CookedAlcohol.cooked(conversion.scaledMacros(for: food), share: share))
             micronutrients.add(conversion.scaledMicronutrients(for: food))
@@ -94,8 +94,7 @@ public nonisolated enum RecipeFood {
         guard !recipe.ingredients.isEmpty else { return .noIngredients }
         let byID = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for line in recipe.ingredients {
-            guard let food = byID[line.foodItemId] else { return .unresolvedLine(foodName: nil) }
-            guard line.servingConversion(using: food) != nil else { return .unresolvedLine(foodName: food.name) }
+            guard byID[line.foodItemId] != nil else { return .missingFood }
         }
         return nil
     }
@@ -111,9 +110,9 @@ public nonisolated enum RecipeFood {
 public nonisolated enum RecipeFoodGap: Equatable, Sendable {
     /// The recipe has no ingredient lines and no web import, so there is nothing to add up.
     case noIngredients
-    /// A line cannot be added up: its food is missing (`foodName` nil), or its amount does not
-    /// convert for that food (`foodName` is the food's name).
-    case unresolvedLine(foodName: String?)
+    /// A line's food is missing. (A line whose food cannot weigh its amount is no gap: it adds nothing
+    /// and is counted, 2026-12-02.)
+    case missingFood
 }
 
 /// The "uses" graph over a set of saved recipes: which recipe lines point at which other recipes.
@@ -244,7 +243,8 @@ public nonisolated enum RecipeNestingRefusal: Equatable, Sendable {
 
 extension RecipeNutritionGaps {
     /// The sub-recipes of `recipe` (through `graph`, in making order) that have lines with no
-    /// nutrition of their own, each with its count, so the parent's note can name them.
+    /// nutrition of their own, each with its count, so the parent's note can name them. `foodItems` must
+    /// hold every food the sub-recipes' lines point at, catalog rows included.
     public static func subRecipeGaps(
         in recipe: RecipeDefinition, graph: RecipeNestingGraph,
         recipesByID: [UUID: RecipeDefinition], foodItems: [FoodItem]
