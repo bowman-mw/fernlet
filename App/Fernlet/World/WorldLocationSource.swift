@@ -125,8 +125,8 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   (``init(backgroundMapping:)``); the store's own source is that one once the phone unlocks.
 /// - **Never waiting on CoreLocation at start (the launch hang of 2026-12-02):** building the source asks CoreLocation
 ///   nothing. Reading the manager's permission before CoreLocation has answered is a synchronous call to iOS's
-///   location service on the main thread, and with that service slow the launch sat on "Getting Fernlet ready…"
-///   for good. The permission comes from ``locationManagerDidChangeAuthorization(_:)``, which iOS calls once the
+///   location service on the main thread, and launches of a build in the simulator were sampled waiting in it on
+///   "Getting Fernlet ready…". The permission comes from ``locationManagerDidChangeAuthorization(_:)``, which iOS calls once the
 ///   manager exists; that first answer counts as the answer at start, not a change (``answer(status:accuracy:)``).
 ///   Until it comes ``permission`` reads `.notAsked`, ``awaitsAnswer`` is true (Home shows the first day's map, no
 ///   intro), and a start asked for meanwhile (``startForeground()``, a listen) waits and runs when it comes.
@@ -1175,6 +1175,29 @@ final class WorldLocationSource: NSObject {
             let left = pending.until.timeIntervalSinceNow
             if left > 0 { startListening(for: left, because: pending.reason) }
         }
+    }
+
+    /// How long a drive hint waits for CoreLocation's first answer, at most, in seconds.
+    nonisolated static let answerWait: TimeInterval = 3
+    /// How often a wait for the first answer looks, in seconds.
+    nonisolated static let answerStep: TimeInterval = 0.05
+
+    /// Waits for CoreLocation's first answer, at most `limit` seconds: at once when it has come. A drive hint on a cold
+    /// background launch waits here before its action returns, since iOS may suspend Fernlet once it has and the listen
+    /// that waits for the answer (``startListening(for:because:)``) would start late or never. The main thread is never
+    /// held. Whether the answer came.
+    @discardableResult
+    func waitForAnswer(atMost limit: TimeInterval = WorldLocationSource.answerWait) async -> Bool {
+        // Bounded: one look each step until the limit.
+        for _ in 0..<max(0, Int((limit / Self.answerStep).rounded(.up))) {
+            guard !hasAnswer else { return true }
+            do {
+                try await Task.sleep(for: .seconds(Self.answerStep))
+            } catch {
+                return hasAnswer
+            }
+        }
+        return hasAnswer
     }
 
     /// Records the permission and accuracy CoreLocation reports; `observed` when it is a change reported
