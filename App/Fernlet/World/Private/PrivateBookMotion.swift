@@ -42,41 +42,53 @@ nonisolated struct PrivateBookShelfInput<Section: Hashable>: Equatable {
 
 /// The Private hub's page under its tabs, changing books as the tab changes.
 ///
-/// `section` is the tab picked; it changes at once. The page drawn is the shelf's own `shown`, which follows it
-/// through the tab change: the cover swings shut (``PrivateBookMotion/swing``), the closed book slides off the
-/// left, the page is swapped while nothing of it shows, the next book slides in from the right and opens. Only
-/// one page exists at a time, as before. A second tab change during the motion jumps straight to the end. With
-/// Reduce Motion there is no swing and no slide: the pages cross-fade (``PrivateBookMotion/fade``; both exist
-/// for that long).
+/// `section` is the tab picked; it changes at once, and the app drops the old section's decrypted data in that
+/// same update. So the old section's page goes at that moment too, its loads cancelled with it: for the rest
+/// of the change the shelf draws `closing`, the old book with nothing on its paper (``PrivateBookShell``). That
+/// book's cover swings shut (``PrivateBookMotion/swing``), it slides off the left, the next book's page is
+/// made off the right, slides in and opens. Only one page exists at a time, and never one whose section is not
+/// the one picked. A second tab change during the motion jumps straight to the end, on a page made new. With
+/// Reduce Motion there is no swing and no slide: the empty book fades to the next page
+/// (``PrivateBookMotion/fade``).
 ///
 /// A change of `settles` lands on `section` with no motion: the hub's first appearance (its DEBUG start
 /// section), a section that stopped being available, and the hub locking. The shelf starts open and still.
-struct PrivateBookShelf<Section: Hashable, Page: View>: View {
+struct PrivateBookShelf<Section: Hashable, Page: View, Closing: View>: View {
     private let section: Section
     private let settles: Int
     private let page: (Section) -> Page
-    /// The section whose page is drawn.
+    private let closing: (Section) -> Closing
+    /// The section whose book is drawn: its page while it is the one picked, its empty book while it leaves.
     @State private var shown: Section
     @State private var motion = PrivateBookMotion.open
     /// Counts tab changes, so a step of an older change that finishes late does nothing.
     @State private var run = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(section: Section, settles: Int, @ViewBuilder page: @escaping (Section) -> Page) {
+    init(section: Section, settles: Int, @ViewBuilder page: @escaping (Section) -> Page,
+         @ViewBuilder closing: @escaping (Section) -> Closing) {
         self.section = section
         self.settles = settles
         self.page = page
+        self.closing = closing
         _shown = State(initialValue: section)
     }
 
     var body: some View {
-        // One place for the two pages of a cross-fade to lie over each other.
+        // One place for the empty book and the next page to lie over each other in the Reduce Motion fade.
         ZStack {
-            page(shown)
-                // The page swapped in mid-change appears closed, off the right: its first frame starts the way in.
-                .onAppear { arrive() }
-                .id(shown)
-                .transition(reduceMotion ? .opacity : .identity)
+            if shown == section {
+                page(shown)
+                    // The page made mid-change appears closed, off the right: its first frame starts the way in.
+                    .onAppear { arrive() }
+                    .id(shown)
+                    // Always gone at once, whatever animation the tab's own change carries.
+                    .transition(.asymmetric(insertion: reduceMotion ? .opacity : .identity, removal: .identity))
+            } else {
+                closing(shown)
+                    .id(shown)
+                    .transition(.asymmetric(insertion: .identity, removal: reduceMotion ? .opacity : .identity))
+            }
         }
         .environment(\.privateBookMotion, motion)
         .onChange(of: PrivateBookShelfInput(section: section, settles: settles)) { old, new in
@@ -117,7 +129,7 @@ struct PrivateBookShelf<Section: Hashable, Page: View>: View {
         }
     }
 
-    /// The cover is shut: the closed book slides off the left, then the page is swapped off the right.
+    /// The cover is shut: the closed book slides off the left, then the next book's page is made off the right.
     private func slideAway(_ id: Int, to target: Section) {
         guard id == run else { return }
         withAnimation(.easeIn(duration: PrivateBookMotion.slideHalf)) { motion.slide = -1 } completion: {

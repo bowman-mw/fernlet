@@ -97,4 +97,16 @@ struct WorryBookTests {
         #expect(WorryBookRowFit.ruledRows(height: 19.5, pitch: 27) == 1, "a field that ignored the line height still gets a line")
         #expect(WorryBookRowFit.ruledRows(height: 300, pitch: 0) == 1, "no pitch, no division")
     }
+
+    /// "Keep it" is the only way back from a permanent delete and its strip is on the box's page only, so
+    /// while a release can still be undone the book does not turn away from that page: not by a swipe, not by
+    /// ‹, and not by Private locking. Pins the source of the three ways off the page.
+    @Test func theBookStaysOnTheBoxWhileAReleaseCanBeUndone() throws {
+        let view = try RepoRoot.source("App/Fernlet/WorryBoxView.swift")
+        #expect(view.contains("private var holdsBoxPage: Bool { releasingWorry != nil || pendingRelease != nil }"))
+        #expect(view.contains("guard !isComposeFocused, !holdsBoxPage, let target = leaf.turned(by: swipe) else { return }"))
+        #expect(view.contains("onPrevious: holdsBoxPage ? nil : leaf.previous.map"))
+        #expect(view.contains("if !holdsBoxPage { leaf = .write }"))
+        #expect(view.components(separatedBy: "leaf = .write").count == 3, "the lock, and the window ending under it")
+    }
 }

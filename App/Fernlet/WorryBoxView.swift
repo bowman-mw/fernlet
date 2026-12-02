@@ -607,12 +607,23 @@ struct WorryBoxView: View {
         }
         // Private locked: the book is back on the page to write on, as every Private book returns to its
         // opening page. The list empties with the service; the words being written stay, as they always did.
+        // A release still in its "Keep it" window holds the book on the box's page (see `holdsBoxPage`):
+        // unlocked again in time, the strip is where it was, as when the box was one screen.
         .onChange(of: lockService.state) { _, state in
             guard !state.isUnlocked(for: .privateHub) else { return }
             isComposeFocused = false
-            leaf = .write
+            if !holdsBoxPage { leaf = .write }
+        }
+        .onChange(of: holdsBoxPage) { _, holds in
+            // The window ended under the lock: the book goes back to its opening page now.
+            if !holds, !lockService.state.isUnlocked(for: .privateHub) { leaf = .write }
         }
     }
+
+    /// Whether a release is under way or still in its "Keep it" window. The strip is on the box's page only,
+    /// and it is the only way back from a permanent delete, so the book stays on that page until the window
+    /// ends: ‹ is off and a swipe does not turn.
+    private var holdsBoxPage: Bool { releasingWorry != nil || pendingRelease != nil }
 
     /// The book itself over the panel's dotted page, from the tabs down, with its bar under it.
     private var book: some View {
@@ -659,7 +670,7 @@ struct WorryBoxView: View {
             detail: Text(PassportBookCopy.of(WorryBookLeaf.count)),
             tail: Text(verbatim: "· \(String(localized: leaf.name))"),
             previousLabel: PassportBookCopy.previousPage,
-            onPrevious: leaf.previous.map { target in { turn(to: target) } },
+            onPrevious: holdsBoxPage ? nil : leaf.previous.map { target in { turn(to: target) } },
             nextLabel: PassportBookCopy.nextPage,
             onNext: leaf.next.map { target in { turn(to: target) } })
     }
@@ -667,7 +678,7 @@ struct WorryBoxView: View {
     /// A sideways swipe on the page. While a worry is being written a drag across the words moves the
     /// caret or selects, so it never turns the page: the keyboard's Done comes first.
     private func turn(by swipe: PrivateBookSwipe) {
-        guard !isComposeFocused, let target = leaf.turned(by: swipe) else { return }
+        guard !isComposeFocused, !holdsBoxPage, let target = leaf.turned(by: swipe) else { return }
         turn(to: target)
     }
 

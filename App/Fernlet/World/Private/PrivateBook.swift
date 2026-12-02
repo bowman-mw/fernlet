@@ -125,3 +125,23 @@ struct PrivateBook<Page: View, Bar: View>: View {
         turn = nil
     }
 }
+
+/// A Private book with nothing on its paper and no bar: what ``PrivateBookShelf`` draws for the book being
+/// left, from the moment its tab is left until it has slid away. The section's own page is gone by then (its
+/// decrypted data is dropped the instant the tab changes), so this shows only the cover and blank paper, in
+/// the same place and size as the page's book. Hidden from assistive technology.
+struct PrivateBookShell: View {
+    let cover: PrivateBookCover
+
+    var body: some View {
+        PrivateBook(cover: cover, page: 0) {
+            // Holds the bar's height, so the book does not grow as its page goes.
+            PrivateBookBar(title: Text(verbatim: " "), previousLabel: PrivateBookCopy.pages, onPrevious: nil,
+                           nextLabel: PrivateBookCopy.pages, onNext: nil)
+                .hidden()
+        } content: { _ in
+            Color.clear
+        }
+        .accessibilityHidden(true)
+    }
+}

@@ -26,6 +26,16 @@ enum PrivateHubSection: String, CaseIterable, Hashable, Identifiable {
     case places = "Places"
     var id: String { rawValue }
 
+    /// This section's book: its cover colour (``PrivateBookCover``).
+    var bookCover: PrivateBookCover {
+        switch self {
+        case .journal: .journal
+        case .cycle: .cycle
+        case .worryBox: .worryBox
+        case .places: .places
+        }
+    }
+
     /// The page's name for the World plate's Back on a page pushed from it (`b2-journal-day`:
     /// "‹ Journal"), resolved from the catalog: the raw value is a token.
     var plateBackTitle: String {
@@ -132,10 +142,14 @@ struct PrivateHubView: View {
             }
             Group {
                 if isActive {
-                    // The tabs change `section` at once; the shelf's page follows it through the books'
-                    // tab change (the cover shuts, the book slides off, the next slides in and opens).
+                    // The tabs change `section` at once, and the old section's page goes with it; the shelf
+                    // plays the books' tab change (the old book's cover shuts on blank paper, it slides
+                    // off, the next slides in and opens on its page).
                     PrivateBookShelf(section: section, settles: bookSettles) { shown in
                         sectionPage(showing: shown, visibleSections: visibleSections)
+                    } closing: { left in
+                        // The page left is gone with its data; only its empty book finishes the change.
+                        PrivateBookShell(cover: left.bookCover)
                     }
                     .environment(bookMemory)
                 } else {

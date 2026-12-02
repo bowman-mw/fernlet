@@ -79,4 +79,23 @@ struct PrivateBookMemoryTests {
         #expect(PlacesBookModel.empty.reopening(at: nil) == 0)
         #expect(PlacesBookModel.empty.remembered(0) == nil)
     }
+
+    /// The app drops a section's decrypted data the instant its tab is left, so the shelf may never keep that
+    /// section's page past that moment (it would draw scrubbed content, and its loads would go on under the
+    /// next tab). Pins the source: the page is made in one place only, under `shown == section`, and the book
+    /// being left is the empty shell.
+    @Test func theShelfNeverKeepsThePageOfASectionThatWasLeft() throws {
+        let shelf = try RepoRoot.source("App/Fernlet/World/Private/PrivateBookMotion.swift")
+        #expect(shelf.components(separatedBy: "page(shown)").count == 2, "the page is made in one place")
+        let gate = try #require(shelf.range(of: "if shown == section {"))
+        let made = try #require(shelf.range(of: "page(shown)"))
+        let other = try #require(shelf.range(of: "} else {\n                closing(shown)"))
+        #expect(gate.upperBound < made.lowerBound && made.upperBound < other.lowerBound)
+
+        let hub = try RepoRoot.source("App/Fernlet/PrivateHubView.swift")
+        #expect(hub.contains("PrivateBookShell(cover: left.bookCover)"), "the book being left is drawn empty")
+        for section in PrivateHubSection.allCases {
+            #expect(String(describing: section.bookCover) == String(describing: section), "each tab closes in its own colour")
+        }
+    }
 }
