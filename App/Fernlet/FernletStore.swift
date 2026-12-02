@@ -887,6 +887,11 @@ final class FernletStore {
         }
         return keeper
     }()
+    /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
+    /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
+    private(set) var worldLocationStarted = false
+    /// ``worldLocation`` once something else has started it, else nil; never starts it.
+    var worldLocationIfStarted: WorldLocationSource? { worldLocationStarted ? worldLocation : nil }
     /// The World map's location (`WorldLocationSource`), following the permission the person gave.
     /// Lazy, so nothing asks CoreLocation for anything until the launch screen lifts (the map's location runs
     /// while Fernlet is open, W-09 (i)), or, with background mapping on, until the store loads
@@ -896,6 +901,7 @@ final class FernletStore {
     /// or listen carries on, and its car book reads the disk again now the phone allows it. A road trip's passenger
     /// traces no drive (`wireWorldRoadTrip(to:adopted:)`, owner-approved 2026-11-10).
     @ObservationIgnored private(set) lazy var worldLocation: WorldLocationSource = {
+        worldLocationStarted = true
         let adopted = WorldLockedMapping.shared.handOver()
         let source = adopted ?? WorldLocationSource()
         if adopted != nil {

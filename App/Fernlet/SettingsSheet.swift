@@ -615,9 +615,12 @@ struct SettingsSheet: View {
         dailyCheckInEnabled ? Text(verbatim: dailyCheckInTime.formatted(date: .omitted, time: .shortened)) : Text("Off")
     }
 
-    /// What iOS allows Fernlet: "Location: While using".
-    private var homeMapTileValue: Text {
-        Text("Location: \(Text(HomeMapCopy.permission(store.worldLocation.permission)))")
+    /// What iOS allows Fernlet: "Location: While using". Read only once the map's location has started: the
+    /// store keeps CoreLocation untouched until the launch screen lifts, and this page can draw under it
+    /// (measured 2026-12-02: reading `worldLocation` here blocked launch on a synchronous call to iOS).
+    private var homeMapTileValue: Text? {
+        guard let location = store.worldLocationIfStarted else { return nil }
+        return Text("Location: \(Text(HomeMapCopy.permission(location.permission)))")
     }
 
     /// The kept friends, or "No friends yet" (the name you appear as stays on the page).
