@@ -239,7 +239,8 @@ struct WorldPlateSproutTests {
         for line in WorldPlateLines.all {
             let text = Self.english(line)
             #expect(text.count <= 44, "\(line.key): \(text.count)")
-            #expect(!text.contains(where: \.isNumber), "\(line.key)")
+            let hasNumber = text.contains { $0.isNumber }
+            #expect(!hasNumber, "\(line.key)")
             for word in banned { #expect(!text.lowercased().contains(word), "\(line.key) says \(word)") }
         }
     }
