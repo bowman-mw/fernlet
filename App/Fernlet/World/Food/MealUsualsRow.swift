@@ -143,6 +143,13 @@ struct MealUsualSlot: View {
             .accessibilityInputLabels([Text(verbatim: usual.meal.name)])
     }
 
+    /// The meal's dish icon by the Recipe book's rules (``DishArt``): a word in its name, then its main
+    /// ingredient, then the plain dish. The same icon the meal wears on today's tray.
+    private var dishSprite: WorldSprite {
+        let lines = usual.meal.componentSnapshots.map { (name: $0.name, macros: $0.macros) }
+        return DishArt.icon(forDishNamed: usual.meal.name, mainIngredient: DishArt.mainIngredient(of: lines)).sprite
+    }
+
     /// The tile over the name, or the art before the name inside one frame. The art and the name are
     /// the same two views either way; only where the frame is drawn changes.
     private var face: some View {
@@ -150,7 +157,7 @@ struct MealUsualSlot: View {
         let layout = stacked ? AnyLayout(HStackLayout(alignment: .center, spacing: 10))
                              : AnyLayout(VStackLayout(alignment: .center, spacing: 5))
         return layout {
-            WorldSpriteView(sprite: RecipeIngredientArt.sprite(forIngredientNamed: usual.meal.name), scale: 3)
+            WorldSpriteView(sprite: dishSprite, scale: 3)
                 .frame(width: stacked ? Self.stackedArtWidth : nil)
                 .frame(maxWidth: stacked ? nil : .infinity)
                 .frame(height: stacked ? nil : Self.tileHeight)
