@@ -229,6 +229,8 @@ nonisolated enum RecipeLineKind: Equatable {
         "simmer", "slice", "spoon", "sprinkle", "squeeze", "stir", "store", "strain", "taste", "toss",
         "transfer", "whisk", "anadir", "batir", "cocer", "cortar", "hornear", "mezclar", "servir"
     ]
+    /// The word that makes a cooking verb before it a measure ("drizzle of"). A FROZEN matching input.
+    static let measureJoiner = "of"
     /// Words a "makes" line opens with, and the hedges that may follow. FROZEN matching inputs.
     static let makesPattern = #"^(makes|yields?|rinde)\s*:?\s+(about|approximately|approx\.?|around|roughly|unos|unas|aprox\.?)?\s*"#
 
@@ -268,10 +270,12 @@ nonisolated enum RecipeLineKind: Equatable {
 
     /// Whether an amount-less line is step text rather than a title or an ingredient: it ends a
     /// sentence, runs longer than an ingredient does, or opens with a cooking verb and goes on.
+    /// A verb with "of" straight after it is a measure, not a verb ("drizzle of olive oil", "squeeze
+    /// of lime", "pat of butter"): that line names a food.
     static func readsAsStep(_ line: String, folded: String) -> Bool {
         let words = folded.split(separator: " ")
         if !PastedRecipeReader.looksLikeIngredient(line) || line.hasSuffix("!") || line.hasSuffix("?") { return true }
-        guard words.count >= 2, let first = words.first else { return false }
+        guard words.count >= 2, let first = words.first, words[1] != measureJoiner else { return false }
         return cookingVerbs.contains(String(first))
     }
 }
