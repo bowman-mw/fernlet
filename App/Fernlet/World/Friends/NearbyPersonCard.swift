@@ -60,8 +60,8 @@ struct NearbyPersonCard: View {
                 pendingScanMatched = matched
             }
         }
-        .alert("That code didn't match", isPresented: $verifyMissed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("That code didn't match", isPresented: $verifyMissed, tone: .serious) {
+            FernletPromptButton("OK", role: .cancel)
         } message: {
             Text("Ask your friend to show their code again — codes expire after a few minutes — and make sure you're scanning the person shown in this row.")
         }
@@ -117,7 +117,7 @@ struct NearbyPersonCard: View {
                 .buttonStyle(ChipButtonStyle(selected: true))
                 .accessibilityIdentifier("friends.forceConnect.\(slot.id)")
         case .awaitingManualCommit:
-            Menu { codeExchangeButtons } label: { Text("Verify") }
+            FernletMenu { codeExchangeButtons } label: { Text("Verify") }
                 .menuStyle(.button)
                 .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
                 .accessibilityIdentifier("friends.verifyQR.menu.\(slot.id)")
@@ -127,17 +127,17 @@ struct NearbyPersonCard: View {
     }
 
     /// Show my code / Scan their code.
-    @ViewBuilder
-    private var codeExchangeButtons: some View {
-        Button {
+    @FernletMenuRows
+    private var codeExchangeButtons: [FernletMenuRow] {
+        FernletMenuButton("Show my code") {
             verifyQRURL = onMakeVerifyQR()
-        } label: {
-            Label("Show my code", systemImage: "qrcode")
+        } icon: {
+            WorldSpriteView(sprite: FoodSprites.barcode, scale: 2)
         }
-        Button {
+        FernletMenuButton("Scan their code") {
             showVerifyScanner = true
-        } label: {
-            Label("Scan their code", systemImage: "qrcode.viewfinder")
+        } icon: {
+            WorldSpriteView(sprite: FoodSprites.camera, scale: 2)
         }
     }
 

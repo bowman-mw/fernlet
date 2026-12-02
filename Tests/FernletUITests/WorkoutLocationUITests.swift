@@ -36,7 +36,9 @@ final class WorkoutLocationUITests: XCTestCase {
 
         deleteButtons.element(boundBy: 1).tap()
 
-        let alert = app.alerts.firstMatch
+        // The framed prompt (Game feel item 2): its paper is `fernletPrompt`; the title is its first text
+        // and the message its second.
+        let alert = app.otherElements["fernletPrompt"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "delete fired with no confirmation")
         XCTAssertTrue(alert.staticTexts.element(boundBy: 1).label.contains("equipment"),
                       "the confirm doesn't say the equipment goes with it")

@@ -96,15 +96,15 @@ struct FriendListView: View {
         }
         // Catch a name edited right up to a navigation/tab change that never resigned focus.
         .onDisappear { commitDisplayName() }
-        .alert("Block peer?", isPresented: $blockConfirmShown) {
+        .fernletPrompt("Block peer?", isPresented: $blockConfirmShown, tone: .serious) {
             blockAlertActions
         } message: {
             blockAlertMessage
         }
-        .alert(
+        .fernletPrompt(
             peerToRemove.map { "Remove \(shownName($0))?" } ?? "Remove friend?",
             isPresented: $peerToRemove.isPresent(),
-            presenting: peerToRemove
+            presenting: peerToRemove, tone: .serious
         ) { peer in
             removeAlertActions(peer)
         } message: { _ in
@@ -308,35 +308,34 @@ struct FriendListView: View {
     /// Confirm/cancel for the remove alert. Removing revokes trust and forgets the friend's cached
     /// state, so it asks first — the most destructive of the three row actions used to be the only
     /// one that fired silently.
-    @ViewBuilder
-    private func removeAlertActions(_ peer: ProximityTrustedPeerRecord) -> some View {
-        Button("Remove", role: .destructive) {
+    @FernletPromptButtons
+    private func removeAlertActions(_ peer: ProximityTrustedPeerRecord) -> [FernletPromptButton] {
+        FernletPromptButton("Remove", role: .destructive) {
             store.revokeTrustedProximityPeer(signingPublicKey: peer.signingPublicKey)
             if selected?.id == peer.id { selected = nil }
             peerToRemove = nil
         }
-        Button("Cancel", role: .cancel) { peerToRemove = nil }
+        FernletPromptButton("Cancel", role: .cancel) { peerToRemove = nil }
     }
 
     /// Confirm/cancel for the block alert.
-    @ViewBuilder
-    private var blockAlertActions: some View {
-        Button("Block", role: .destructive) {
+    @FernletPromptButtons
+    private var blockAlertActions: [FernletPromptButton] {
+        FernletPromptButton("Block", role: .destructive) {
             if let peer = peerToBlock {
                 store.blockProximityPeer(signingPublicKey: peer.signingPublicKey)
                 if selected?.id == peer.id { selected = nil }
             }
             peerToBlock = nil
         }
-        Button("Cancel", role: .cancel) {
+        FernletPromptButton("Cancel", role: .cancel) {
             peerToBlock = nil
         }
     }
 
-    /// The block alert's explanatory line (empty when no peer is pending).
-    @ViewBuilder
-    private var blockAlertMessage: some View {
-        if let peer = peerToBlock {
+    /// The block alert's explanatory line (nil when no peer is pending).
+    private var blockAlertMessage: Text? {
+        peerToBlock.map { peer in
             Text("Blocking \(shownName(peer)) will hide their content from you and yours from them.")
         }
     }
@@ -641,22 +640,21 @@ struct FriendListView: View {
         .buttonStyle(.plain)
         .disabled(onCooldown || sending)
         .accessibilityIdentifier("friends.sendHeart")
-        .alert(
+        // `presenting:` hands the button the friend, so the action reads no state the prompt's binding clears.
+        .fernletPrompt(
             "Deliver hearts later?",
-            isPresented: $awayConsentPeer.isPresent()
-        ) {
-            Button("Turn on") {
-                if let consented = awayConsentPeer {
-                    store.setHeartsAwayDelivery(true)
-                    recordAwayOutcome(
-                        store.heartDropService.queueHeart(to: consented),
-                        firstName: shownFirstName(consented)
-                    )
-                }
+            isPresented: $awayConsentPeer.isPresent(), presenting: awayConsentPeer, tone: .serious
+        ) { consented in
+            FernletPromptButton("Turn on") {
+                store.setHeartsAwayDelivery(true)
+                recordAwayOutcome(
+                    store.heartDropService.queueHeart(to: consented),
+                    firstName: shownFirstName(consented)
+                )
                 awayConsentPeer = nil
             }
-            Button("Not now", role: .cancel) { awayConsentPeer = nil }
-        } message: {
+            FernletPromptButton("Not now", role: .cancel) { awayConsentPeer = nil }
+        } message: { _ in
             Text("When a friend isn't nearby, Fernlet seals the heart end-to-end and leaves it in a shared iCloud drop-off under a rotating tag only that friend's device can recognize — never a name. It's delivered when they next open Fernlet.\n\nThis is separate from iCloud Sync: only hearts go there, never your own data, and it works whether or not you sync Fernlet. It's the only nearby feature that uses the network, and you can turn it off any time in Settings — which also deletes the hearts still waiting there.")
         }
     }
@@ -938,10 +936,7 @@ struct SendGoodVibesLabel: View {
             if state == .sending {
                 // `label` below already reads "Sending…"; the spinner is the drawn half of the
                 // same state and would otherwise be an empty leaf in front of it.
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(Color.parchment)
-                    .accessibilityHidden(true)
+                FernletLoadingMark(.leaves, size: .small, tint: Color.parchment)
             } else {
                 Image(systemName: state == .cooldown ? "checkmark" : "heart.fill")
                     .font(.subheadline.weight(.semibold))

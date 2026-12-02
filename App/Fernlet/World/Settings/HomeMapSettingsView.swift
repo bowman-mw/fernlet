@@ -81,9 +81,10 @@ struct HomeMapSettingsView: View {
         .task { reload() }
         .onChange(of: store.worldLocation.permission) { _, permission in permissionChanged(permission) }
         .onChange(of: scenePhase) { _, phase in alwaysPromptPhase(phase) }
-        .alert(Text(confirming?.title ?? HomeMapDeletion.history.title), isPresented: isConfirming, presenting: confirming) { deletion in
-            Button("Delete", role: .destructive) { delete(deletion) }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(confirming?.title ?? HomeMapDeletion.history.title), isPresented: isConfirming,
+                       presenting: confirming, tone: .serious) { deletion in
+            FernletPromptButton("Delete", role: .destructive) { delete(deletion) }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { deletion in
             Text(deletion.message)
         }

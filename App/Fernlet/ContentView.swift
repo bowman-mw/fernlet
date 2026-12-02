@@ -112,6 +112,9 @@ struct ContentView: View {
     /// True while VoiceOver's cursor is on the meal-logged toast, which then waits rather than
     /// vanishing from under it (see ``showMealLogNotification(_:loggedTo:landedWithCaveat:)``).
     @State private var isMealToastUnderCursor = false
+    /// Shows the logged strip for everything but meals (a logging sheet's Save, Game feel item 2), in
+    /// the meal toast's slot; whichever of the two was logged last holds the slot.
+    @State private var toastPresenter = FernletToastPresenter()
     /// The just-logged meal the toast's "Adjust" action opens the correction sheet for — a local
     /// `.sheet(item:)` slot beside the `activeSheet` router (the toast fires only after the logging
     /// sheet has dismissed, so the two slots never race).
@@ -178,6 +181,8 @@ struct ContentView: View {
             // Every passcode setup sheet, wherever it is presented from, asks the same coordinator
             // before it mints a fresh key over sealed entries (period-data design §4.4 step 2).
             .environment(\.fernletPrivateHubOpener, privateHubOpener)
+            // Game feel item 2: the logged strip's presenter, and Sprout beside an everyday prompt.
+            .worldSharedPieces(toasts: toastPresenter, store: store)
             // World build: the one design language (b1-language) on every screen and every sheet the
             // root presents: framed cards, chips, buttons and switches (`FernletFramedLook`).
             .worldDesignLanguage()
@@ -271,12 +276,12 @@ struct ContentView: View {
             // One-time "first kept friend" presence offer (Phase 4a). Attached to the stable
             // root — not the Social-tab layout (which is destroyed in the same transaction as
             // session teardown, the Phase-2 lesson) — and driven by observable store state.
-            .alert("Turn on Nearby Friends?", isPresented: presenceEnablePromptBinding) {
-                Button("Turn on") {
+            .fernletPrompt("Turn on Nearby Friends?", isPresented: presenceEnablePromptBinding, tone: .serious) {
+                FernletPromptButton("Turn on") {
                     // The setter re-runs the run policy, which starts the radio (P7 item 3).
                     store.setAllowNearbyPresence(true)
                 }
-                Button("Not now", role: .cancel) {}
+                FernletPromptButton("Not now", role: .cancel)
             } message: {
                 Text("See when friends you've kept are nearby. Fernlet broadcasts only rotating tags that your friends' devices can recognize — never your name or a stable ID — and only while the app is open. You can change this anytime in Settings.")
             }
@@ -349,8 +354,8 @@ struct ContentView: View {
                 }
                 .fernletSheetChrome(anchor: "sheet.messagesWorkoutPlanImport", detents: [.medium, .large])
             }
-            .alert("Couldn't open Messages item", isPresented: messagesRecipeImportErrorBinding) {
-                Button("OK", role: .cancel) { messagesRecipeImportError = nil }
+            .fernletPrompt("Couldn't open Messages item", isPresented: messagesRecipeImportErrorBinding, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel) { messagesRecipeImportError = nil }
             } message: {
                 Text(messagesRecipeImportError ?? "")
             }
@@ -999,6 +1004,10 @@ struct ContentView: View {
             worldOverlayPanel
             mealLogToastOverlay
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            FernletToastHost(toastPresenter)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8 + mealLogToastLift)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             sillyStampBannerOverlay
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             // Round 7: a passport stamp earned just now, in the same slot and by the same rules
@@ -1111,6 +1120,8 @@ struct ContentView: View {
             // protected sheets claim the nudge themselves, visibly, via their own attachments.
             WorldPanelFrame(panel: .personal, onClose: closeWorldPanel) {
                 PrivateHubView(store: store, periodStore: periodStore, intimacyStore: intimacyStore, healthKitService: healthKitService, periodContext: periodContext, worryBox: worryBoxService, activeSheet: $activeSheet, section: $privateHubSection, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .personal), isActive: selectedTab == .personal, isFrontmost: selectedTab == .personal && !rootSheetIsCoveringTabs, privateHubOpener: privateHubOpener)
+                    // Sprout stays quiet in Private: every prompt raised here is plain (Game feel item 2).
+                    .fernletPlainPrompts()
             }
             .tabPage(.personal)
         }
@@ -1294,6 +1305,7 @@ struct ContentView: View {
             // card, and at accessibility sizes the editor and Save were entirely off-screen.
             JournalSheet(store: store)
                 .fernletSheetChrome(anchor: "sheet.journal", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(captureProtection)
         case .workout:
             // [.medium, .large] per artboards 1f/3b (2026-08-21): Kind, Recent and the search sit
@@ -1375,6 +1387,7 @@ struct ContentView: View {
         case .firstAid(let tool):
             FirstAidView(store: store, worryBox: worryBoxService, initialTool: tool)
                 .fernletSheetChrome(anchor: "sheet.firstAid", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(storagePreferencesStore)
         default:
             EmptyView()
@@ -1389,12 +1402,14 @@ struct ContentView: View {
         case .logPeriod(let targetDate, let editingRecord):
             LogPeriodSheet(periodStore: periodStore, targetDate: targetDate, editingRecord: editingRecord)
                 .fernletSheetChrome(anchor: "sheet.logPeriod", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
         case .logIntimacy:
             LogIntimacySheet(intimacyStore: intimacyStore)
                 .fernletSheetChrome(anchor: "sheet.logIntimacy", detents: [.large])
+                .fernletPlainPrompts()
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
@@ -2035,6 +2050,9 @@ struct ContentView: View {
         // over whichever tab the log started from; jumping to Home meant a meal logged from Food
         // landed the user on another tab and cost them a tab switch to check the match.
         mealLogNotification = notification
+        // One strip in the slot: a meal takes it from any other logged strip, and the other way round.
+        toastPresenter.dismiss()
+        toastPresenter.onShow = { mealLogNotification = nil }
         // A8: the meal landed — often after a "Matching…" wait. Felt at once, not after the sheet's
         // settle the announcement below waits for. B9: one haptic, `caveat` when the log kept
         // something to read, never `done` and then `caveat` (the sheet plays nothing of its own).
@@ -2496,6 +2514,7 @@ struct MealLogNotificationView: View {
     /// Adjust pill renders (single-meal logs to today).
     var onAdjust: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.fernletFramedLook) private var look
     /// Which of the toast's three elements VoiceOver's cursor is on, if any. Read, never written:
     /// the toast does not take focus — the announcement says where it is — it only notices it.
     @AccessibilityFocusState private var cursor: ToastPart?
@@ -2506,6 +2525,16 @@ struct MealLogNotificationView: View {
     }
 
     var body: some View {
+        if look != nil {
+            // Game feel item 2: the framed strip, with Adjust as a tap on it.
+            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust), isUnderCursor: $isUnderCursor)
+        } else {
+            plainCard
+        }
+    }
+
+    /// The pre-World card, kept for a screen with no framed look.
+    private var plainCard: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Group {
             if dynamicTypeSize.isAccessibilitySize {

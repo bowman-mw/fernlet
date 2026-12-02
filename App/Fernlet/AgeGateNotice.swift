@@ -56,9 +56,9 @@ struct AgeGateNotice: View {
         }
         .accessibilityIdentifier("ageGate.\(gate.minimumAge).notice")
         .requestsAgeRange(when: $isRequestingAgeRange, into: ageAssurance)
-        .alert("Confirm your age", isPresented: $isConfirmingAge) {
-            Button("Cancel", role: .cancel) { }
-            Button("I'm \(gate.minimumAge) or older") { ageAssurance.selfAttest(gate) }
+        .fernletPrompt("Confirm your age", isPresented: $isConfirmingAge, tone: .serious) {
+            FernletPromptButton("Cancel", role: .cancel)
+            FernletPromptButton("I'm \(gate.minimumAge) or older") { ageAssurance.selfAttest(gate) }
         } message: {
             Text(verbatim: feature.selfAttestationWarning(minimumAge: gate.minimumAge))
         }

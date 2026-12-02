@@ -434,8 +434,7 @@ struct DuressRecoveryEnrollmentSheet: View {
             // Alone on screen while the coordinator is built, so it carries its own label: this is
             // a security ceremony, and an empty screen with nothing spoken is the one impression
             // it must never give.
-            ProgressView().tint(Color.moss)
-                .accessibilityLabel("Setting up the recovery ceremony")
+            FernletLoadingMark(.ring, size: .large, label: Text("Setting up the recovery ceremony"))
         }
     }
 
@@ -518,8 +517,7 @@ struct DuressRecoveryReturnSheet: View {
                 } else {
                     // This is the RECOVER surface, not the enrol one — the sheet above it says
                     // "Recover this phone". Same shape as the enrolment spinner, different words.
-                    ProgressView().tint(Color.moss)
-                        .accessibilityLabel("Preparing to recover this phone")
+                    FernletLoadingMark(.ring, size: .large, label: Text("Preparing to recover this phone"))
                 }
             }
             // Cancel top left and the title inside the sheet (`b3-recovery-return`).

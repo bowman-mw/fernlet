@@ -59,9 +59,9 @@ struct NearbyFriendsSettingsView: View {
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
         .fernletPushedPage("Nearby friends")
-        .alert("Turn on Nearby Friends?", isPresented: $offerPresenceForHearts) {
-            Button("Turn on") { store.setAllowNearbyPresence(true) }
-            Button("Not now", role: .cancel) {}
+        .fernletPrompt("Turn on Nearby Friends?", isPresented: $offerPresenceForHearts, tone: .serious) {
+            FernletPromptButton("Turn on") { store.setAllowNearbyPresence(true) }
+            FernletPromptButton("Not now", role: .cancel)
         } message: {
             Text("Hearts are sent in person over Nearby Friends. Turn it on so you can see when friends are close by and send them a heart. Fernlet broadcasts only rotating tags your friends can recognize — never your name.")
         }

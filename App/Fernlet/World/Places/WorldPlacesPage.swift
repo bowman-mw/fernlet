@@ -68,22 +68,13 @@ struct WorldPlacesPage: View {
         // the hub key exists, so the first read finds nothing until the person unlocks.
         .task(id: lockService.state) { reload() }
         .task(id: log) { await resolveNames() }
-        .alert(Text(WorldPlacesCopy.renameTitle), isPresented: isRenaming, presenting: renaming) { place in
-            TextField("Place name", text: $newName, prompt: .fieldPrompt("Place name"))
-            Button("Save") { rename(place) }
-            // Round 6 (`ref-home-set`): a place you return to can become a home or your hotel.
-            Button { homeSheet = .remember(start: place.point, kind: .home) } label: { Text(WorldHomeCopy.makeHome) }
-            // Round 6b (form answer 53): the place in Apple Maps, by its reference.
-            if WorldPlaceRenameButton.order(for: place).contains(.openInMaps) {
-                Button { openInMaps(place) } label: { Text(WorldPlacesCopy.openInMaps) }
-            }
-            // W-14 (`ref-del-alert`): its confirmation follows.
-            Button(role: .destructive) { deletingPlace = place } label: { Text(WorldPlacesDeleteCopy.deletePlace) }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(WorldPlacesCopy.renameTitle), isPresented: isRenaming, tone: .serious, text: $newName,
+                       fieldPrompt: Text("Place name")) {
+            if let renaming { renameButtons(renaming) }
         }
         .modifier(WorldPlaceDeleteConfirmation(place: $deletingPlace, names: names, onDelete: deletePlace))
-        .alert(Text(WorldPlacesCopy.openInMapsFailed), isPresented: $mapsFailed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt(Text(WorldPlacesCopy.openInMapsFailed), isPresented: $mapsFailed, tone: .serious) {
+            FernletPromptButton("OK", role: .cancel)
         }
         .sheet(item: $homeSheet) { mode in
             WorldRememberPlaceSheet(store: store, mode: mode) {
@@ -91,13 +82,29 @@ struct WorldPlacesPage: View {
                 reload()
             }
         }
-        .alert(Text(WorldPlacesCopy.deleteAllTitle), isPresented: $confirmsDeleteAll) {
-            Button("Delete", role: .destructive) { deleteAll() }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(WorldPlacesCopy.deleteAllTitle), isPresented: $confirmsDeleteAll, tone: .serious) {
+            FernletPromptButton("Delete", role: .destructive) { deleteAll() }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: {
             Text(WorldPlacesCopy.deleteAllMessage)
         }
         .accessibilityIdentifier("private.places")
+    }
+
+    /// The rename prompt's buttons for `place`, which each button keeps: the prompt has closed, and
+    /// `renaming` is nil again, by the time a button's action runs.
+    @FernletPromptButtons
+    private func renameButtons(_ place: PlaceRecord) -> [FernletPromptButton] {
+        FernletPromptButton("Save", role: .main) { rename(place) }
+        // Round 6 (`ref-home-set`): a place you return to can become a home or your hotel.
+        FernletPromptButton(Text(WorldHomeCopy.makeHome)) { homeSheet = .remember(start: place.point, kind: .home) }
+        // Round 6b (form answer 53): the place in Apple Maps, by its reference.
+        if WorldPlaceRenameButton.order(for: place).contains(.openInMaps) {
+            FernletPromptButton(Text(WorldPlacesCopy.openInMaps)) { openInMaps(place) }
+        }
+        // W-14 (`ref-del-alert`): its confirmation follows.
+        FernletPromptButton(Text(WorldPlacesDeleteCopy.deletePlace), role: .destructive) { deletingPlace = place }
+        FernletPromptButton("Cancel", role: .cancel)
     }
 
     /// The latest day's card, or the empty one.
@@ -290,12 +297,13 @@ struct WorldPlacesDeleteDayPage: View {
         .fernletPageBackground()
         .fernletPushedPage(verbatim: String(localized: WorldPlacesCopy.deleteDay))
         .onAppear { days = log.days() }
-        .alert(Text(WorldPlacesCopy.deleteDayTitle), isPresented: isConfirming, presenting: confirming) { day in
-            Button("Delete", role: .destructive) {
+        .fernletPrompt(Text(WorldPlacesCopy.deleteDayTitle), isPresented: isConfirming, presenting: confirming,
+                       tone: .serious) { day in
+            FernletPromptButton("Delete", role: .destructive) {
                 onDelete(day)
                 days.removeAll { $0 == day }
             }
-            Button("Cancel", role: .cancel) {}
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { _ in
             Text(WorldPlacesCopy.deleteDayNote)
         }

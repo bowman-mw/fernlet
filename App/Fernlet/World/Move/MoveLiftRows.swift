@@ -123,8 +123,10 @@ private struct MoveLiftRemoveAction: ViewModifier {
         if let onRemove {
             content
                 .accessibilityAction(named: Text("Remove")) { onRemove() }
-                .contextMenu {
-                    Button("Remove \(name)", role: .destructive, action: onRemove)
+                .fernletContextMenu(addsActions: false) {
+                    FernletMenuButton("Remove \(name)", role: .destructive, action: onRemove, icon: {
+                        WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                    })
                 }
         } else {
             content

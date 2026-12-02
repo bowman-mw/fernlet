@@ -13,8 +13,8 @@ import SwiftUI
 // MARK: - Dropdown
 
 /// A framed dropdown (`.fld` with the ⌄ chevron, Batch 3's meal-type control): the chosen value on
-/// raised paper in a 2-pt ink frame; a tap opens the system menu with every option and a check by the
-/// chosen one. With `showsLabel` the label sits before it as a section label (the meal sheet's
+/// raised paper in a 2-pt ink frame; a tap opens the paper menu (``FernletMenu``) with every option and
+/// a pixel check by the chosen one. ``optionIcon(_:)`` gives each option a pixel icon (the meal types). With `showsLabel` the label sits before it as a section label (the meal sheet's
 /// "MEAL TYPE  [Dinner ⌄]" row); `fullWidth` spreads it across the row (`.fld` space-between).
 ///
 /// ```swift
@@ -30,6 +30,7 @@ public struct FernletDropdown<Value: Hashable>: View {
     var showsLabel: Bool
     var fullWidth: Bool
     let title: (Value) -> Text
+    var icon: ((Value) -> AnyView)?
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -62,7 +63,7 @@ public struct FernletDropdown<Value: Hashable>: View {
                     SectionLabel(label).accessibilityHidden(true)
                     if !fullWidth && !stacked { Spacer(minLength: 0) }
                 }
-                Menu { picker } label: { chrome(look, wide: fullWidth || stacked) }
+                FernletMenu { rows } label: { chrome(look, wide: fullWidth || stacked) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(label)
                     .accessibilityValue(title(selection))
@@ -72,7 +73,29 @@ public struct FernletDropdown<Value: Hashable>: View {
         }
     }
 
-    /// The options, with a check by the chosen one.
+    /// The dropdown with a pixel icon on each option's row in its menu.
+    public func optionIcon<Icon: View>(_ icon: @escaping (Value) -> Icon) -> FernletDropdown {
+        var copy = self
+        copy.icon = { AnyView(icon($0)) }
+        return copy
+    }
+
+    /// The options as the paper menu's rows, the chosen one checked.
+    @FernletMenuRows private var rows: [FernletMenuRow] {
+        for option in options {
+            if let icon {
+                FernletMenuButton(title(option), isSelected: option == selection) {
+                    ticking.wrappedValue = option
+                } icon: {
+                    icon(option)
+                }
+            } else {
+                FernletMenuButton(title(option), isSelected: option == selection) { ticking.wrappedValue = option }
+            }
+        }
+    }
+
+    /// The options as the system picker (no framed look), with a check by the chosen one.
     private var picker: some View {
         Picker(selection: ticking) {
             ForEach(options, id: \.self) { option in

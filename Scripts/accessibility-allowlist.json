@@ -127,18 +127,6 @@
  },
  {
   "rule": "A9-INPUT-LABELS",
-  "path": "App/Fernlet/DuressRecoveryCeremonyViews.swift",
-  "line_contains": "\"Setting up the recovery ceremony\"",
-  "reason": "Not actionable, so Voice Control never names it. A bare indeterminate `ProgressView` shown alone while the ceremony coordinator is built; a spinner has no action, and the label exists only so VoiceOver does not meet a silent screen during a security ceremony."
- },
- {
-  "rule": "A9-INPUT-LABELS",
-  "path": "App/Fernlet/DuressRecoveryCeremonyViews.swift",
-  "line_contains": "\"Preparing to recover this phone\"",
-  "reason": "Not actionable, so Voice Control never names it. The recover sheet's twin of the enrolment spinner: a bare indeterminate `ProgressView`, no gesture, no trait, shown only until the coordinator exists. The sheet's one control on this screen is the toolbar's Cancel, named by its drawn text."
- },
- {
-  "rule": "A9-INPUT-LABELS",
   "path": "App/Fernlet/FoodView.swift",
   "line_contains": "\"Photo on your other device\"",
   "reason": "Not actionable, so Voice Control never names it. The meal-photo thumbnail's placeholder when the photo bytes live on another device: a filled `RoundedRectangle` with an SF Symbol overlay and no gesture of its own. The row it sits in is named by the meal, and that name is what a Voice Control user says."

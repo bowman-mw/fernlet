@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import SwiftUI
+import FernletUI
 import PhotosUI
 import ImageIO
 import os
@@ -60,10 +61,14 @@ struct PhotoCaptureControl<Label: View>: View {
             label()
         }
         .buttonStyle(.plain)
-        .confirmationDialog("Add a photo", isPresented: $showingSourceChooser, titleVisibility: .visible) {
-            Button("Take photo") { showingCamera = true }
-            Button("Choose from library") { isLibraryPickerActive = true }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt("Add a photo", isPresented: $showingSourceChooser, tone: .ask) {
+            FernletPromptButton("Take photo") { showingCamera = true } icon: {
+                WorldSpriteView(sprite: FoodSprites.camera, scale: 2)
+            }
+            FernletPromptButton("Choose from library") { isLibraryPickerActive = true } icon: {
+                WorldSpriteView(sprite: WorldSprites.photo, scale: 2)
+            }
+            FernletPromptButton("Cancel", role: .cancel) {}
         }
         .photoCapturePlumbing(
             showingCamera: $showingCamera,

@@ -209,11 +209,11 @@ struct WorldSpaceMoveConfirm: ViewModifier {
     let onMove: () -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(Text(verbatim: ask.map { WorldGymLinkCopy.moveTitle($0.spaceName) } ?? ""),
-                                   isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }),
-                                   titleVisibility: .visible, presenting: ask) { _ in
-            Button { onMove() } label: { Text(WorldGymLinkCopy.move) }
-            Button("Cancel", role: .cancel) {}
+        content.fernletPrompt(Text(verbatim: ask.map { WorldGymLinkCopy.moveTitle($0.spaceName) } ?? ""),
+                              isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }),
+                              presenting: ask, tone: .ask) { _ in
+            FernletPromptButton(Text(WorldGymLinkCopy.move)) { onMove() }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { shown in
             Text(verbatim: WorldGymLinkCopy.moveMessage(shown.metres))
         }

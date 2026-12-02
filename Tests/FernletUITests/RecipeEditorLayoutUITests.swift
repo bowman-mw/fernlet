@@ -67,7 +67,7 @@ final class RecipeEditorLayoutUITests: XCTestCase {
         // The typed name makes the draft dirty, so a tap that reached anything but Save could raise
         // the discard prompt. Save is still disabled (no ingredient yet): landing on it does nothing.
         app.buttons["Save recipe"].tap()
-        XCTAssertFalse(app.alerts["Discard your changes?"].waitForExistence(timeout: 2),
+        XCTAssertFalse(app.staticTexts["Discard your changes?"].waitForExistence(timeout: 2),
                        "a tap on Save recipe raised the discard prompt")
         XCTAssertTrue(waitForPushedPage("New recipe", in: app, timeout: 2), "a tap on Save recipe left the editor")
     }

@@ -124,10 +124,10 @@ struct RoadTripPhotoViewer: View {
         }
         .onAppear(perform: read)
         .onChange(of: store.duressSessionActive) { _, _ in read() }
-        .alert("Delete this picture?", isPresented: $pendingDeleteID.isPresent()) {
-            Button("Delete", role: .destructive) { deletePending() }
-            Button("Cancel", role: .cancel) { pendingDeleteID = nil }
-        } message: {
+        .fernletPrompt("Delete this picture?", isPresented: $pendingDeleteID.isPresent(), presenting: pendingDeleteID, tone: .ask) { id in
+            FernletPromptButton("Delete", role: .destructive) { deletePending(id) }
+            FernletPromptButton("Cancel", role: .cancel) { pendingDeleteID = nil }
+        } message: { _ in
             Text("This removes it from this device. It can't be undone.")
         }
         .photoSaveFailureAlert("Couldn't Save Photo", failure: $saveFailure)
@@ -250,9 +250,9 @@ struct RoadTripPhotoViewer: View {
         read()
     }
 
-    /// Deletes the photo the alert asked about from this iPhone; the viewer shows the next one, or closes.
-    private func deletePending() {
-        if let id = pendingDeleteID, !store.deleteRoadTripPhoto(id) {
+    /// Deletes the photo the alert asked about, `id`, from this iPhone; the viewer shows the next one, or closes.
+    private func deletePending(_ id: UUID) {
+        if !store.deleteRoadTripPhoto(id) {
             FernletAuditLog.log("roadTrip.photoDeleteNotApplied")
         }
         pendingDeleteID = nil

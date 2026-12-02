@@ -69,8 +69,8 @@ struct ConnectionInspectorHistoryView: View {
                 exportPayload = nil
             }
         }
-        .alert("Couldn't export", isPresented: $exportError.isPresent()) {
-            Button("OK") { exportError = nil }
+        .fernletPrompt("Couldn't export", isPresented: $exportError.isPresent(), tone: .problem) {
+            FernletPromptButton("OK") { exportError = nil }
         } message: {
             Text(exportError ?? "")
         }

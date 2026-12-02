@@ -995,25 +995,27 @@ private struct FriendPhotoCarouselPostView: View {
         // An `alert`, not a `confirmationDialog`: on iOS 26 the dialog renders as a popover that
         // suppresses the `.cancel`-role button, so the user saw a lone red "Delete" and no way out —
         // and the popover anchored to the view root rather than the picture being deleted.
-        .alert(
+        .fernletPrompt(
             "Delete this picture?",
-            isPresented: $pendingDeletePhotoID.isPresent()
-        ) {
-            deleteConfirmationButtons
-        } message: {
+            isPresented: $pendingDeletePhotoID.isPresent(),
+            presenting: pendingDeletePhotoID,
+            tone: .ask
+        ) { id in
+            deleteConfirmationButtons(for: id)
+        } message: { _ in
             Text("This removes it from this device. It can't be undone.")
         }
         .photoSaveFailureAlert("Couldn't Save Photo", failure: $saveErrorMessage)
     }
 
-    /// Actions of the per-photo delete confirmation dialog.
-    @ViewBuilder
-    private var deleteConfirmationButtons: some View {
-        Button("Delete", role: .destructive) {
-            if let id = pendingDeletePhotoID { photos.deletePhoto(id) }
+    /// Actions of the per-photo delete confirmation dialog, for the photo `id` the prompt is about.
+    @FernletPromptButtons
+    private func deleteConfirmationButtons(for id: UUID) -> [FernletPromptButton] {
+        FernletPromptButton("Delete", role: .destructive) {
+            photos.deletePhoto(id)
             pendingDeletePhotoID = nil
         }
-        Button("Cancel", role: .cancel) { pendingDeletePhotoID = nil }
+        FernletPromptButton("Cancel", role: .cancel) { pendingDeletePhotoID = nil }
     }
 
     /// The paper card under the photo: the friend's name and the date, then Save, Favorite, Delete and

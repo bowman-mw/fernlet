@@ -149,10 +149,11 @@ struct WornWayDetail: View {
         .navigationTitle(Text(WornWayCopy.title(key.kind)))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
-        .confirmationDialog(Text(confirmTitle), isPresented: isConfirming, titleVisibility: .visible) {
-            Button(role: .destructive) { forgetConfirmed() } label: { Text(confirmButton) }
-            Button(role: .cancel) { forgetting = nil } label: { Text("Cancel") }
-        } message: {
+        // `presenting:` hands the button what to forget, so the action reads no state the prompt's binding clears.
+        .fernletPrompt(Text(confirmTitle), isPresented: isConfirming, presenting: forgetting, tone: .ask) { what in
+            FernletPromptButton(Text(confirmButton), role: .destructive) { forgetConfirmed(what) }
+            FernletPromptButton(Text("Cancel"), role: .cancel) { forgetting = nil }
+        } message: { _ in
             Text(confirmBody)
         }
     }
@@ -175,9 +176,11 @@ struct WornWayDetail: View {
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: 16) {
-                Menu {
-                    ForEach(WornWayCopy.otherKinds(than: trip.kind), id: \.self) { kind in
-                        Button { change(trip.id, to: kind) } label: { Text(WornWayCopy.thisWas(kind)) }
+                FernletMenu {
+                    for kind in WornWayCopy.otherKinds(than: trip.kind) {
+                        FernletMenuButton(Text(WornWayCopy.thisWas(kind))) { change(trip.id, to: kind) } icon: {
+                            WorldSpriteView(sprite: sprite(for: kind), scale: 2, tint: WorldPalette.iconInk)
+                        }
                     }
                 } label: {
                     Text(WornWayCopy.change).frame(minHeight: 44)
@@ -191,6 +194,15 @@ struct WornWayDetail: View {
             .buttonStyle(.borderless)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The pixel icon beside "This was a road", "This was a train" or "This was a ferry".
+    private func sprite(for kind: WornWayKind) -> WorldSprite {
+        switch kind {
+        case .road: WorldDriveSprites.car
+        case .rail, .subway: WorldDriveSprites.train
+        case .ferry: WorldDriveSprites.boat
+        }
     }
 
     private var isConfirming: Binding<Bool> {
@@ -231,8 +243,7 @@ struct WornWayDetail: View {
     }
 
     /// Forgets what the confirmation named.
-    private func forgetConfirmed() {
-        guard let forgetting else { return }
+    private func forgetConfirmed(_ forgetting: Forgetting) {
         self.forgetting = nil
         switch forgetting {
         case .path:

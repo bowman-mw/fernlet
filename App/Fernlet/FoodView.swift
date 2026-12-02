@@ -288,6 +288,7 @@ struct FoodView: View {
             message: "Your place in the steps is forgotten and the Live Activity is cleared. The recipe itself is untouched.",
             confirmLabel: "Stop cooking",
             auditEvent: "cooking.run.discardConfirmed",
+            tone: .ask,
             perform: { store.endCookingRun() }
         )
     }
@@ -300,6 +301,7 @@ struct FoodView: View {
             message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
             confirmLabel: "Remove",
             auditEvent: "meal.deleteConfirmed",
+            tone: .ask,
             perform: { store.deleteMeal(meal) }
         )
     }
@@ -936,8 +938,11 @@ private struct RecipeImportSheet: View {
             importFromPasteboardURL()
         } label: {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: isImportingURL ? WorldSprites.clock : WorldSprites.box, scale: 2,
-                                tint: WorldPalette.onAccent)
+                if isImportingURL {
+                    FernletLoadingMark(size: .small, tint: WorldPalette.onAccent)
+                } else {
+                    WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
+                }
                 if isImportingURL { Text("Importing URL") } else { Text("Paste URL") }
             }
             .frame(maxWidth: .infinity)
@@ -1345,6 +1350,7 @@ struct SavedRecipeNotesSheet: View {
                 message: "The saved recipe, its notes and any photo of it are removed from this device. Meals you already logged from it stay in your diary. Fernlet can't undo this.",
                 confirmLabel: "Delete",
                 auditEvent: "savedRecipe.deleteConfirmed",
+                tone: .ask,
                 perform: {
                     store.deleteSavedRecipe(recipe)
                     dismiss()
@@ -1940,6 +1946,7 @@ struct RecipeSheet: View {
             message: "The part's ingredients and steps are taken out of this recipe.",
             confirmLabel: "Remove part",
             auditEvent: "recipe.partRemoveConfirmed",
+            tone: .ask,
             perform: { removePart(partID) }
         )
     }
@@ -1996,6 +2003,7 @@ struct RecipeSheet: View {
                         : RecipeDeleteUsersText.message(users: users),
                     confirmLabel: "Delete",
                     auditEvent: "recipe.deleteConfirmed",
+                    tone: .ask,
                     perform: {
                         store.deleteRecipe(editingRecipe)
                         // Deleting is not saving: close this editor and leave the host where it is,
@@ -2295,15 +2303,15 @@ struct LabelScanAlcoholQuestion: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(
+            .fernletPrompt(
                 "Is this an alcoholic drink?",
                 isPresented: $showing,
-                titleVisibility: .visible,
-                presenting: question
+                presenting: question,
+                tone: .serious
             ) { asked in
-                Button("Yes, count the alcohol") { onCount(asked) }
-                Button("No, rescan the nutrition label") { pendingRescan = true }
-                Button("Cancel", role: .cancel) { }
+                FernletPromptButton("Yes, count the alcohol") { onCount(asked) }
+                FernletPromptButton("No, rescan the nutrition label") { pendingRescan = true }
+                FernletPromptButton("Cancel", role: .cancel) { }
             } message: { _ in
                 Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
             }
@@ -3520,9 +3528,9 @@ struct MealSheet: View {
             }) {
                 recentMealsSurface
             }
-            .alert("Search the web for nutrition?", isPresented: webNutritionConsentPresented) {
-                Button("Continue locally", role: .cancel, action: declineWebNutritionLookup)
-                Button("Allow web lookup", action: acceptWebNutritionLookup)
+            .fernletPrompt("Search the web for nutrition?", isPresented: webNutritionConsentPresented, tone: .serious) {
+                FernletPromptButton("Continue locally", role: .cancel, action: declineWebNutritionLookup)
+                FernletPromptButton("Allow web lookup", action: acceptWebNutritionLookup)
             } message: {
                 Text("Fernlet will send the typed product search to DuckDuckGo’s private HTML search. It sends no account identifier, cookies, or health data. Fernlet may then open a product page from the result to read its nutrition label. You can revoke this in Settings at any time. Each web lookup is recorded only on this device in Connection history.")
             }
@@ -4055,17 +4063,17 @@ struct MealSheet: View {
             .accessibilityInputLabels([Text("By hand"), Text("Enter macros by hand")])
         }
         // The same disclosure the typed product search shows before its first lookup.
-        .alert("Search the web for nutrition?", isPresented: $asksImportConsent) {
-            Button("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
-            Button("Allow web lookup") {
+        .fernletPrompt("Search the web for nutrition?", isPresented: $asksImportConsent, tone: .serious) {
+            FernletPromptButton("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
+            FernletPromptButton("Allow web lookup") {
                 store.acceptWebNutritionLookupConsent()
                 path.append(.productPageImport)
             }
         } message: {
             Text("Fernlet will send the typed product search to DuckDuckGo’s private HTML search. It sends no account identifier, cookies, or health data. Fernlet may then open a product page from the result to read its nutrition label. You can revoke this in Settings at any time. Each web lookup is recorded only on this device in Connection history.")
         }
-        .alert(Text(FoodImportTap.aiOffNotice), isPresented: $explainsImportOff) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt(Text(FoodImportTap.aiOffNotice), isPresented: $explainsImportOff, tone: .fact) {
+            FernletPromptButton("OK", role: .cancel) {}
         }
     }
 
@@ -4656,8 +4664,8 @@ private struct FoodProductPageImportView: View {
     private var loadingRow: some View {
         FernletCard {
             HStack(spacing: 10) {
-                // The clock is decoration; the status text carries the changing, localized operation.
-                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                // The mark is decoration; the status text carries the changing, localized operation.
+                FernletLoadingMark()
                 Group {
                     if importedProduct == nil && preview != nil {
                         Text("Reading nutrition label...")
@@ -4888,14 +4896,14 @@ struct FoodProductReviewSheet: View {
             }
         }
         .foodSheetBackground()
-        .confirmationDialog(
+        .fernletPrompt(
             "Is this an alcoholic drink?",
             isPresented: $showingAlcoholQuestion,
-            titleVisibility: .visible
+            tone: .serious
         ) {
-            Button("Yes, count the alcohol") { confirm(countingAlcohol: proposedAlcoholGrams) }
-            Button("No, save as it is") { confirm(countingAlcohol: nil) }
-            Button("Cancel", role: .cancel) { }
+            FernletPromptButton("Yes, count the alcohol") { confirm(countingAlcohol: proposedAlcoholGrams) }
+            FernletPromptButton("No, save as it is") { confirm(countingAlcohol: nil) }
+            FernletPromptButton("Cancel", role: .cancel) { }
         } message: {
             Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
         }
@@ -5404,6 +5412,7 @@ struct MealCorrectionSheet: View {
                         FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
                             Text(verbatim: $0.displayName)
                         }
+                        .optionIcon { MealTypeIcon(type: $0) }
 
                         if store.isBathroomTileAvailable {
                             FreeMealTagRow(isFreeMeal: $isFreeMeal)
@@ -5825,13 +5834,13 @@ private struct CatalogCustomFoodEditor: View {
                     .accessibilityIdentifier("catalogSearch.saveCustomFood")
             }
         }
-        .confirmationDialog(
+        .fernletPrompt(
             reviewTitle,
             isPresented: $showingPlausibilityReview,
-            titleVisibility: .visible
+            tone: .serious
         ) {
-            Button("Save anyway", action: savePendingReview)
-            Button("Keep editing", role: .cancel) { }
+            FernletPromptButton("Save anyway", action: savePendingReview)
+            FernletPromptButton("Keep editing", role: .cancel) { }
         } message: {
             Text(verbatim: reviewMessage)
         }
@@ -6181,6 +6190,7 @@ struct MealReviewSheet: View {
         FernletDropdown("Meal type", selection: meal.mealType, options: MealType.allCases) {
             Text(verbatim: $0.displayName)
         }
+        .optionIcon { MealTypeIcon(type: $0) }
         if meal.wrappedValue.components.isEmpty {
             FoodSheetField("Macros") {
                 MealMacroEditorRows(protein: meal.protein, carbs: meal.carbs, fat: meal.fat)
@@ -7038,6 +7048,7 @@ struct RecipeDetailView: View {
             message: message,
             confirmLabel: "Re-import",
             auditEvent: "recipe.reimport.confirmed",
+            tone: .ask,
             perform: { reimportFromSource() }
         )
     }
@@ -7105,6 +7116,7 @@ struct RecipeDetailView: View {
             message: "This removes your photo of this recipe from your device. Fernlet can't undo this.",
             confirmLabel: "Delete",
             auditEvent: "recipe.photo.deleteConfirmed",
+            tone: .ask,
             perform: { remove() }
         )
     }

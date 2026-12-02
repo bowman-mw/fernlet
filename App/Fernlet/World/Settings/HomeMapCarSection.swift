@@ -35,9 +35,10 @@ struct HomeMapCarSection: View {
             FernletRowLabel("Shortcuts", detail: "\"Start a drive\" and \"End a drive\" can run when your car connects.")
                 .accessibilityElement(children: .combine)
         }
-        .alert(Text(HomeMapCarCopy.forgetTitle(forgetting?.name ?? "")), isPresented: isForgetting, presenting: forgetting) { car in
-            Button("Forget", role: .destructive) { forget(car) }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(HomeMapCarCopy.forgetTitle(forgetting?.name ?? "")), isPresented: isForgetting,
+                       presenting: forgetting, tone: .ask) { car in
+            FernletPromptButton("Forget", role: .destructive) { forget(car) }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { _ in
             Text(HomeMapCarCopy.forgetMessage)
         }

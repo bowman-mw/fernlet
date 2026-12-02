@@ -41,15 +41,15 @@ struct PrivacyAirportsFlightsCard: View {
         }
         .flightyImport(flow, showsToast: false)
         .calendarFlightsImport(calendar)
-        .confirmationDialog(Text(FlightyImportCopy.removeTitle), isPresented: $confirmsRemove, titleVisibility: .visible) {
-            Button(role: .destructive) { remove() } label: { Text(FlightyImportCopy.removeConfirm) }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(FlightyImportCopy.removeTitle), isPresented: $confirmsRemove, tone: .serious) {
+            FernletPromptButton(Text(FlightyImportCopy.removeConfirm), role: .destructive) { remove() }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: {
             Text(FlightyImportCopy.removeBody)
         }
-        .confirmationDialog(Text(CalendarFlightsCopy.forgetTitle), isPresented: $confirmsForget, titleVisibility: .visible) {
-            Button(role: .destructive) { forget() } label: { Text(CalendarFlightsCopy.forgetConfirm) }
-            Button(role: .cancel) {} label: { Text(CalendarFlightsCopy.forgetKeep) }
+        .fernletPrompt(Text(CalendarFlightsCopy.forgetTitle), isPresented: $confirmsForget, tone: .serious) {
+            FernletPromptButton(Text(CalendarFlightsCopy.forgetConfirm), role: .destructive) { forget() }
+            FernletPromptButton(Text(CalendarFlightsCopy.forgetKeep), role: .cancel)
         } message: {
             Text(CalendarFlightsCopy.forgetBody)
         }

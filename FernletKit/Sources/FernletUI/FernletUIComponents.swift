@@ -749,10 +749,13 @@ public extension View {
     ///   `.cancel`-role button**, so the user saw a lone red "Discard" and no visible way back; the
     ///   popover also anchors to the view root rather than the control that raised it. An `alert`
     ///   always renders both buttons, anchored to the screen.
+    ///
+    /// Under the framed look it is the framed prompt with Sprout asking (Game feel item 2: an everyday
+    /// question); a sheet on a Private page or First Aid draws it plain (``fernletPlainPrompts()``).
     func discardConfirmation(isPresented: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
-        self.alert(FernletUICopy.Discard.title, isPresented: isPresented) {
-            Button(FernletUICopy.Discard.keepEditing, role: .cancel) {}
-            Button(FernletUICopy.Discard.discard, role: .destructive, action: onDiscard)
+        self.fernletPrompt(Text(verbatim: FernletUICopy.Discard.title), isPresented: isPresented, tone: .ask) {
+            FernletPromptButton(Text(verbatim: FernletUICopy.Discard.keepEditing), role: .cancel)
+            FernletPromptButton(Text(verbatim: FernletUICopy.Discard.discard), role: .destructive, action: onDiscard)
         } message: {
             Text(verbatim: FernletUICopy.Discard.message)
         }
@@ -778,6 +781,8 @@ public extension View {
     ///   - message: Name the exact data affected and whether anything survives. Already localized.
     ///   - confirmLabel: The destructive button, e.g. "Delete all 12". Already localized.
     ///   - cancelLabel: Overrides the shared "Cancel"; already localized when passed.
+    ///   - tone: How the framed prompt is dressed: an everyday question by default (Sprout asks);
+    ///     `.serious` for one on the owner's serious list.
     ///   - onConfirm: The mutation, run only when the destructive button is tapped.
     func confirmDestructive(
         _ title: String,
@@ -785,13 +790,14 @@ public extension View {
         message: String,
         confirmLabel: String,
         cancelLabel: String? = nil,
+        tone: FernletPromptTone = .ask,
         onConfirm: @escaping () -> Void
     ) -> some View {
-        self.alert(title, isPresented: isPresented) {
-            Button(cancelLabel ?? FernletUICopy.cancel, role: .cancel) {}
-            Button(confirmLabel, role: .destructive, action: onConfirm)
+        self.fernletPrompt(Text(verbatim: title), isPresented: isPresented, tone: tone) {
+            FernletPromptButton(Text(verbatim: cancelLabel ?? FernletUICopy.cancel), role: .cancel)
+            FernletPromptButton(Text(verbatim: confirmLabel), role: .destructive, action: onConfirm)
         } message: {
-            Text(message)
+            Text(verbatim: message)
         }
     }
 

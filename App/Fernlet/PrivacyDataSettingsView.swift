@@ -310,13 +310,16 @@ struct PrivacyDataSettingsView: View {
     /// marked destructive. Its words are the kind's own (never a spliced noun).
     private func v2RestoreAlert(_ content: some View) -> some View {
         content
-            .alert(pendingV2RestoreTitle, isPresented: $pendingV2Restore.isPresent()) {
-                Button("Cancel", role: .cancel) { pendingV2Restore = nil }
-                Button("Restore") {
-                    if let pending = pendingV2Restore { runV2BackupChoice(pending.choice, payload: pending.payload) }
+            // `presenting:` hands the pending restore to the buttons: a framed prompt closes (which
+            // clears `pendingV2Restore`) before the button's action runs.
+            .fernletPrompt(pendingV2RestoreTitle, isPresented: $pendingV2Restore.isPresent(),
+                           presenting: pendingV2Restore, tone: .serious) { pending in
+                FernletPromptButton("Cancel", role: .cancel) { pendingV2Restore = nil }
+                FernletPromptButton("Restore") {
+                    runV2BackupChoice(pending.choice, payload: pending.payload)
                     pendingV2Restore = nil
                 }
-            } message: {
+            } message: { _ in
                 pendingV2RestoreMessage
             }
     }
@@ -341,8 +344,7 @@ struct PrivacyDataSettingsView: View {
 
     /// The v2 restore confirmation's body: the journal's names its fork rule (an entry changed on both
     /// iPhones shows both versions) and that deleted entries may come back (design §10.1, Q-B6).
-    @ViewBuilder
-    private var pendingV2RestoreMessage: some View {
+    private var pendingV2RestoreMessage: Text {
         switch (pendingV2Restore?.payload, pendingV2RestoreIsAnyway) {
         case (.journalNarratives?, true):
             Text("Its entries are added here. If an entry was changed on both iPhones, you'll see both versions. Entries deleted since that backup was made may come back. After this, this iPhone backs up your journal.",
@@ -370,24 +372,27 @@ struct PrivacyDataSettingsView: View {
     /// they stay in the same order and position in the modifier chain as before.
     private func consentAlerts(_ content: some View) -> some View {
         content
-            .alert("Turn on iCloud sync?", isPresented: $isShowingEnableConfirmation) {
-                Button("Cancel", role: .cancel) { }
-                Button("Turn on") { enableICloudSync() }
+            .fernletPrompt("Turn on iCloud sync?", isPresented: $isShowingEnableConfirmation, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Turn on") { enableICloudSync() }
             } message: {
                 Text("Your local data will upload to iCloud and sync to your other Fernlet devices.")
             }
-            .alert("Turn on encrypted backup?", isPresented: $pendingSealedBackupEnable.isPresent()) {
-                Button("Cancel", role: .cancel) { pendingSealedBackupEnable = nil }
-                Button("Encrypt & back up") {
-                    if let payload = pendingSealedBackupEnable { applySealedBackup(payload, enabled: true) }
+            // `presenting:` for the same reason as the restore prompt above: the payload is cleared
+            // before the button's action runs.
+            .fernletPrompt("Turn on encrypted backup?", isPresented: $pendingSealedBackupEnable.isPresent(),
+                           presenting: pendingSealedBackupEnable, tone: .serious) { payload in
+                FernletPromptButton("Cancel", role: .cancel) { pendingSealedBackupEnable = nil }
+                FernletPromptButton("Encrypt & back up") {
+                    applySealedBackup(payload, enabled: true)
                     pendingSealedBackupEnable = nil
                 }
-            } message: {
-                Text(sealedBackupDisclosure(for: pendingSealedBackupEnable))
+            } message: { payload in
+                Text(sealedBackupDisclosure(for: payload))
             }
-            .alert("Restore the cycle backup here?", isPresented: $isConfirmingPeriodRestoreHere) {
-                Button("Cancel", role: .cancel) { }
-                Button("Restore") {
+            .fernletPrompt("Restore the cycle backup here?", isPresented: $isConfirmingPeriodRestoreHere, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Restore") {
                     if let head = periodRestoreHereHead {
                         runPeriodBackupChoice { await $0.restorePeriodBackupHere(head) }
                     }
@@ -395,9 +400,9 @@ struct PrivacyDataSettingsView: View {
             } message: {
                 Text("Fernlet adds the entries from the backup in iCloud to this iPhone's cycle history the next time you open the Cycle page in Private. Entries you deleted on this iPhone since that backup was made may come back.")
             }
-            .alert("Back up your photos?", isPresented: $pendingOwnPhotoBackupEnable) {
-                Button("Cancel", role: .cancel) { pendingOwnPhotoBackupEnable = false }
-                Button("Encrypt & back up") { applyOwnPhotoBackup(enabled: true) }
+            .fernletPrompt("Back up your photos?", isPresented: $pendingOwnPhotoBackupEnable, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel) { pendingOwnPhotoBackupEnable = false }
+                FernletPromptButton("Encrypt & back up") { applyOwnPhotoBackup(enabled: true) }
             } message: {
                 Text(Self.ownPhotoBackupSizeDisclosure + "\n\n" + sealedBackupDisclosure(for: nil)
                      + "\n\n" + Self.ownPhotoBackupBindingDisclosure)
@@ -780,7 +785,8 @@ struct PrivacyDataSettingsView: View {
                 Your meals, recipes and everything else stay exactly as they are.
                 """,
             confirmLabel: "Forget",
-            auditEvent: "privacy.searchCorrections.forgetConfirmed"
+            auditEvent: "privacy.searchCorrections.forgetConfirmed",
+            tone: .ask
         ) {
             store?.forgetAllFoodSearchCorrections()
             rememberedSearchCorrections = store?.foodSearchCorrectionCount ?? 0
@@ -2215,9 +2221,7 @@ struct PrivacyDataSettingsView: View {
         VStack(spacing: 12) {
             Spacer()
             // See ``storageSpinner`` — the sentence below is the label.
-            ProgressView()
-                .tint(Color.moss)
-                .accessibilityHidden(true)
+            FernletLoadingMark(.ring, size: .large)
             Text("Updating storage settings…")
                 .font(.fernlet(.body))
                 .foregroundStyle(Color.bark)
@@ -2302,8 +2306,7 @@ struct PrivacyDataSettingsView: View {
             SectionLabel("Cloud records")
             if isDetectingCloudData {
                 HStack(spacing: 8) {
-                    ProgressView()
-                        .accessibilityHidden(true)
+                    FernletLoadingMark(.ring)
                     Text("Checking iCloud")
                         .font(.fernlet(.labelSmall))
                         .foregroundStyle(Color.slate)

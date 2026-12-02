@@ -1609,12 +1609,8 @@ public struct FernletLockView: View {
     private func pinInput(total: Int) -> some View {
         VStack(spacing: 24) {
             if isUnlocking {
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(Color.moss)
-                    .scaleEffect(1.2)
+                FernletLoadingMark(.ring, label: Text(verbatim: FernletLockCopy.Unlock.checkingPasscode))
                     .frame(height: 28)
-                    .accessibilityLabel(FernletLockCopy.Unlock.checkingPasscode)
             } else {
                 pinDotsRow(current: passcode, total: total)
             }
@@ -1639,10 +1635,7 @@ public struct FernletLockView: View {
                 actionButton(FernletLockCopy.Action.unlock) { attemptUnlock() }
                     .opacity(isUnlocking ? 0 : 1)
                 if isUnlocking {
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                        .tint(Color.moss)
-                        .accessibilityLabel(FernletLockCopy.Unlock.checkingPasscode)
+                    FernletLoadingMark(.ring, label: Text(verbatim: FernletLockCopy.Unlock.checkingPasscode))
                 }
             }
             .animation(.easeInOut(duration: 0.15), value: isUnlocking)

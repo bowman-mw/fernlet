@@ -144,7 +144,7 @@ struct RoadTripHomeNotes: View {
                     RoadTripCatchUpQuestion(name: name, onCatchUp: { catchUp(member) }, onClose: state.clearQuestion)
                 }
                 if let note = state.caughtUp {
-                    WorldLoggedNote(line: Text(verbatim: RoadTripCopy.caughtUpLine(note)), identifier: .roadTripCaughtUp, onUndo: nil)
+                    WorldLoggedNote(words: RoadTripCopy.caughtUpLine(note), identifier: .roadTripCaughtUp, onUndo: nil)
                         .task(id: note.id) { await hold(note) }
                 }
             }

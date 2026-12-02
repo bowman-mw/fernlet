@@ -119,8 +119,8 @@ struct GuidedWorkoutEditorSheet: View {
         .keyboardDoneToolbar()
         .interactiveDismissDisabled(isDirty)
         .discardConfirmation(isPresented: $showDiscardConfirm) { dismiss() }
-        .alert("Couldn't save those changes", isPresented: $showCouldNotSave) {
-            Button("OK", role: .cancel) { }
+        .fernletPrompt("Couldn't save those changes", isPresented: $showCouldNotSave, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel)
         } message: {
             Text("That workout has already started or changed. Close this and open it again to edit.")
         }

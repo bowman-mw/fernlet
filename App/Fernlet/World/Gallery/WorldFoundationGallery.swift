@@ -29,6 +29,9 @@ struct WorldFoundationGallery: View {
         // The passport's stamp kinds (round 7, lane explore-ui) have their own board.
         if PassportStampGallery.scenes.contains(scene) {
             PassportStampGallery(scene: scene)
+        } else if WorldSharedPiecesGallery.scenes.contains(scene) {
+            // The paper menu, the framed prompt, the logged strip and the loading mark (Game feel item 2).
+            WorldSharedPiecesGallery(scene: scene)
         } else {
             foundation
         }

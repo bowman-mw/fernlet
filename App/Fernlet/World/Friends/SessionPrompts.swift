@@ -62,7 +62,7 @@ struct SessionPromptsModifier: ViewModifier {
             }
             .onChange(of: isActive, initial: true) { _, active in admissionHosts?.setActive(hostID, active) }
             .onDisappear { admissionHosts?.setActive(hostID, false) }
-            .alert(RoutedShareRefusalCopy.title, isPresented: Binding(
+            .fernletPrompt(RoutedShareRefusalCopy.title, isPresented: Binding(
                 get: { isActive && (manager.meshError != nil || manager.routedShareRefusal != nil) },
                 set: { isPresented in
                     // Dismiss only the notice that was on screen (the refusal shows ahead of a
@@ -75,8 +75,8 @@ struct SessionPromptsModifier: ViewModifier {
                         manager.meshError = nil
                     }
                 }
-            )) {
-                Button("OK", role: .cancel) {}
+            ), tone: .problem) {
+                FernletPromptButton("OK", role: .cancel)
             } message: {
                 sessionAlertMessage
             }
@@ -100,29 +100,29 @@ struct SessionRemovalPromptsModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(
+            .fernletPrompt(
                 activeRemovalProposal.map {
                     "Remove \(PeerNameDisplay.shown($0.targetDisplayName, fingerprint: $0.targetFingerprint, in: .fernlet))?"
                 } ?? "Remove participant?",
                 isPresented: Binding(get: { isActive && activeRemovalProposal != nil },
                                      set: { if !$0 { activeRemovalProposal = nil } }),
-                presenting: activeRemovalProposal
+                presenting: activeRemovalProposal, tone: .serious
             ) { proposal in
                 if manager.canSecondRemoval(proposal) {
-                    Button("Second Removal", role: .destructive) {
+                    FernletPromptButton("Second Removal", role: .destructive) {
                         manager.secondRemoval(proposal)
                         activeRemovalProposal = nil
                     }
                 }
-                Button("Not Now", role: .cancel) {
+                FernletPromptButton("Not Now", role: .cancel) {
                     activeRemovalProposal = nil
                 }
             } message: { proposal in
                 Text("\(PeerNameDisplay.shown(proposal.proposerDisplayName, fingerprint: proposal.proposerFingerprint, in: .fernlet)) asked to remove \(PeerNameDisplay.shown(proposal.targetDisplayName, fingerprint: proposal.targetFingerprint, in: .fernlet)) from this hangout. A different participant must second the decision.")
             }
-            .alert("End hangout?", isPresented: $leaveSessionConfirm) {
-                Button("End hangout", role: .destructive) { onConfirmEnd() }
-                Button("Cancel", role: .cancel) {}
+            .fernletPrompt("End hangout?", isPresented: $leaveSessionConfirm, tone: .ask) {
+                FernletPromptButton("End hangout", role: .destructive) { onConfirmEnd() }
+                FernletPromptButton("Cancel", role: .cancel)
             } message: {
                 Text("You will stop sharing with everyone in this hangout.")
             }

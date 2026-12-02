@@ -47,8 +47,7 @@ struct OnboardingStorageChoiceView: View {
                 // existing iCloud data and surface the stronger warning below.
                 if isDetecting {
                     HStack(spacing: 10) {
-                        ProgressView()
-                            .accessibilityHidden(true)
+                        FernletLoadingMark(.ring)
                         Text("Checking iCloud for Fernlet data")
                             .font(.fernlet(.labelSmall))
                             .foregroundStyle(WorldPalette.dim)

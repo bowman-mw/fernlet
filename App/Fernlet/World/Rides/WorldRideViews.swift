@@ -130,7 +130,7 @@ struct WorldRideNote: View {
 
     var body: some View {
         if let ride = store.worldLocation.rides.loggedRide {
-            WorldLoggedNote(line: Text(verbatim: WorldRideCopy.logged(ride)), identifier: .ride) { undo(ride) }
+            WorldLoggedNote(words: WorldRideCopy.logged(ride), identifier: .ride) { undo(ride) }
                 .padding(.horizontal, 16)
                 .padding(.bottom, WorldWalkToast.bottomLift)
                 .frame(maxWidth: .infinity)

@@ -337,12 +337,13 @@ struct RecipeFoodRefusalAlert: ViewModifier {
     let gap: (RecipeDefinition) -> RecipeFoodGap?
 
     func body(content: Content) -> some View {
-        content.alert(
+        content.fernletPrompt(
             "This recipe can't be an ingredient yet",
             isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } }),
-            presenting: refused
+            presenting: refused,
+            tone: .problem
         ) { _ in
-            Button("OK", role: .cancel) {}
+            FernletPromptButton("OK", role: .cancel) {}
         } message: { recipe in
             Self.message(name: recipe.name, gap: gap(recipe))
         }

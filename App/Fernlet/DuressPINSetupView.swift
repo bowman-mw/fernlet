@@ -302,36 +302,39 @@ struct DuressPINSetupView: View {
         // Alerts, not confirmation dialogs: on iOS 26 a `.confirmationDialog` renders as a popover
         // that SUPPRESSES the `.cancel`-role button, which on this screen meant arming an
         // irreversible response with no visible way back.
-        .alert(
-            pendingDestructiveMode.flatMap(DuressModeCopy.armConfirmationTitle) ?? "",
+        .fernletPrompt(
+            Text(verbatim: pendingDestructiveMode.flatMap(DuressModeCopy.armConfirmationTitle) ?? ""),
             isPresented: Binding(
                 get: { pendingDestructiveMode != nil },
                 set: { if !$0 { pendingDestructiveMode = nil } }
-            )
+            ),
+            tone: .serious
         ) {
-            Button("Cancel", role: .cancel) { pendingDestructiveMode = nil }
-            Button("I understand — continue", role: .destructive) {
+            FernletPromptButton("Cancel", role: .cancel) { pendingDestructiveMode = nil }
+            FernletPromptButton("I understand — continue", role: .destructive) {
                 pendingDestructiveMode = nil
                 showEntrySheet = true
             }
         } message: {
             Text(pendingDestructiveMode.map(DuressModeCopy.detail) ?? "")
         }
-        .alert(
+        .fernletPrompt(
             "Remove duress code?",
-            isPresented: $showRemoveConfirm
+            isPresented: $showRemoveConfirm,
+            tone: .serious
         ) {
-            Button("Cancel", role: .cancel) { }
-            Button("Remove duress code", role: .destructive) { removeDuress() }
+            FernletPromptButton("Cancel", role: .cancel)
+            FernletPromptButton("Remove duress code", role: .destructive) { removeDuress() }
         } message: {
             Text("Your duress code stops working. Your passcode and your data are untouched.")
         }
-        .alert(
+        .fernletPrompt(
             "Remove recovery device?",
-            isPresented: $showRecoveryRemoveConfirm
+            isPresented: $showRecoveryRemoveConfirm,
+            tone: .serious
         ) {
-            Button("Cancel", role: .cancel) { }
-            Button("Remove recovery device", role: .destructive) { removeRecoveryCustodian() }
+            FernletPromptButton("Cancel", role: .cancel)
+            FernletPromptButton("Remove recovery device", role: .destructive) { removeRecoveryCustodian() }
         } message: {
             Text("That phone can no longer recover this one. Your data is untouched — but if you arm the recovery lock again you will need to enrol a device first.")
         }
