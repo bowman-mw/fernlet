@@ -1114,11 +1114,12 @@ private struct OnboardingPersonalDetailsScreen: View {
 
     /// One framed list: the name friends see, then age, weight, height, and the two labelled pickers that
     /// feed nutrition targets. One list with no caption of its own, so the whole step shows on one screen
-    /// (the owner's note, 2026-12-02).
+    /// (the owner's note, 2026-12-02). The paragraph that used to follow it, announcing iPhone's age-range
+    /// question, was removed on the owner's word the same day: the system sheet explains itself.
     private var bodyProfileField: some View {
         FernletFramedSection {
-            nameRow.padding(.vertical, 2)
-            ageRow.padding(.vertical, 2)
+            nameRow
+            ageRow
             measureRow("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
                        range: BodyMeasurementEntry.weightRange(), text: { OnboardingMeasureText.weight($0, imperial: $1) })
             measureRow("Height", value: BodyMeasurementEntry.heightBinding($profile.heightInches),
@@ -1131,9 +1132,6 @@ private struct OnboardingPersonalDetailsScreen: View {
                 Text(level.label)
             }
         }
-        // Tighter rows than a section's usual 54 pt, still 44 pt or more, so the list and the note under it
-        // show whole.
-        .environment(\.fernletFramedRowMinHeight, 44)
     }
 
     /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**", then the framed −/+ at the end.
@@ -1201,16 +1199,6 @@ private struct OnboardingPersonalDetailsScreen: View {
                 voice: .sprout
             ) {
                 bodyProfileField
-                // The age above feeds nutrition targets and nothing else. Two features have real age
-                // requirements — intimacy tracking (16+) and messaging friends nearby (13+) — and those
-                // read Apple's answer, not this field, so say so before the system sheet appears.
-                Text("Next, iPhone will ask whether you want to share your age range with Fernlet. It's used only to unlock messaging friends nearby (13+) and intimacy tracking (16+). Fernlet never sees your birthday, and the answer stays on this device.")
-                    // The framed list's note type, as a section's closing line is drawn everywhere else.
-                    .font(FernletFramedFont.note)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-                    .padding(.horizontal, 6)
-                    .accessibilityIdentifier("onboarding.profile.ageRangeExplainer")
             }
             SheetSaveBar(
                 label: "Continue",
@@ -1218,7 +1206,7 @@ private struct OnboardingPersonalDetailsScreen: View {
             ) { isRequestingAgeRange = true }
         }
         .accessibilityIdentifier("onboarding.personal")
-        // Ask on Continue rather than on appear, so the system sheet lands after the explainer has been
+        // Ask on Continue rather than on appear, so the system sheet lands after the form has been
         // on screen rather than ambushing the step. `onFinish` advances whatever the answer was — a
         // declined or unavailable range is recorded as undetermined and never blocks onboarding.
         .requestsAgeRange(when: $isRequestingAgeRange, into: ageAssurance, onFinish: continueAction)
