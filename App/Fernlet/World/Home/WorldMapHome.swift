@@ -573,7 +573,7 @@ struct WorldMapHome: View {
     /// answers (the intro still to come, or iOS's prompt up) it is the first day's map, not the off scene.
     private var presence: WorldMapPresence {
         let location = store.worldLocation
-        let awaits = !WorldMapPreferences.locationIntroAnswered() || location.isAsking
+        let awaits = !WorldMapPreferences.locationIntroAnswered() || location.awaitsAnswer
         let real = WorldMapPresence.make(permission: location.permission, isPrecise: location.isPrecise, awaitsAnswer: awaits)
         guard real != .off, testScenes.contains("approx") else { return real }
         return .approximate
@@ -1201,7 +1201,7 @@ extension WorldMapHome {
         guard !UITestSupport.isTestHarnessActive || asked else { return false }
         return WorldCompanionHint.isDue(alreadyShown: WorldMapPreferences.companionHintShown(),
                                         introAnswered: WorldMapPreferences.locationIntroAnswered() || asked,
-                                        permission: store.worldLocation.permission, isAsking: store.worldLocation.isAsking,
+                                        permission: store.worldLocation.permission, isAsking: store.worldLocation.awaitsAnswer,
                                         stampBannerShowing: stampBannerShowing || isRiding,
                                         isFrontmost: isFrontmost && scenePhase == .active && !isLocationIntroUp,
                                         isDecoy: store.duressSessionActive)
