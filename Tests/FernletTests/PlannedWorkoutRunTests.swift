@@ -439,6 +439,42 @@ import FernletFoundation
         #expect(Calendar.current.component(.hour, from: workout.completedAt) == 12)
     }
 
+    @Test func aPlanWithNoMinutesLogsTheRunsOwnLength() throws {
+        // Owner's pick 2026-12-01: the runner's clock fills in, and only when the plan names no minutes.
+        var noMinutes = Self.plan(["Bench press - 3 x 8"])
+        noMinutes.duration = nil
+        let todayKey = FernletDate.dayKey(for: .now)
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        func run(of planned: PlannedWorkout, minutes: Double?) -> GuidedWorkoutRunState {
+            var state = GuidedWorkoutRunState(
+                sessionID: UUID(), committedDayKey: todayKey, intensityRaw: WorkoutIntensity.moderate.rawValue,
+                title: planned.displayedName, suggestionExercisesText: planned.exercises, suggestionNotes: planned.notes,
+                sessionKindRaw: SessionKind.strength.rawValue,
+                exercises: [GuidedWorkoutRunState.Exercise(name: "Bench press", sets: 3, reps: "8", roleRaw: "main",
+                                                           fromCatalog: true, restSeconds: 120)]
+            )
+            if let minutes {
+                state.startedAt = start
+                state.finishedAt = start.addingTimeInterval(minutes * 60)
+            }
+            return state
+        }
+        let timed = PlannedWorkoutRun.loggedWorkout(for: noMinutes, run: run(of: noMinutes, minutes: 38), todayKey: todayKey)
+        #expect(timed.duration == 38, "the run's own start to finish")
+        #expect(timed.notes == WorkoutPlanSource.coach.completionNote, "the completion note is read word for word")
+
+        let planned = Self.plan(["Bench press - 3 x 8"])
+        let kept = PlannedWorkoutRun.loggedWorkout(for: planned, run: run(of: planned, minutes: 38), todayKey: todayKey)
+        #expect(kept.duration == 45, "minutes written on the plan are kept")
+
+        let noClock = PlannedWorkoutRun.loggedWorkout(for: noMinutes, run: run(of: noMinutes, minutes: nil), todayKey: todayKey)
+        #expect(noClock.duration == nil, "a run with no recorded start logs no length, as before")
+
+        let leftOpen = PlannedWorkoutRun.loggedWorkout(for: noMinutes, run: run(of: noMinutes, minutes: 600), todayKey: todayKey)
+        #expect(leftOpen.duration == nil, "a run left open past the cap logs no length")
+        #expect(leftOpen.notes == WorkoutPlanSource.coach.completionNote)
+    }
+
     // MARK: A plan's run beside the generated plan
 
     @Test func aSameNamedPlanNeitherMarksTheGeneratedSessionLoggedNorPinsThePlan() throws {

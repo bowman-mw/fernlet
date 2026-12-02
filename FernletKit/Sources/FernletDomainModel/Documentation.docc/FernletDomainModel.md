@@ -742,7 +742,9 @@ minutes of it, a subset in its order chosen for the day's worked areas,
 cool-down; and ``WorkoutSessionLength`` sets a 20, 30, 45 or 60-minute budget. ``WorkoutSessionTime``
 times a session by the guided runner's own rule — the plan card's estimate and the run's countdown start
 equal, and both count about a minute of changeover before each exercise after the first
-(``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none) — and
+(``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none); for a row
+logged with no minutes, ``WorkoutSessionTime/estimatedMinutes(ofLogged:goal:)`` adds up the row's own
+lines the same way, as a floor the exercise score reads and nothing stores or draws — and
 ``WorkoutSessionBudget`` fits each session into the budget in the owner's order: the short
 warm-up, cool-down stretches down to two, accessory work (the jumps, the accessory lifts from the last,
 the balance drill), accessory sets, the warm-up ramp cut to its one set nearest 60 % (never to none), then
