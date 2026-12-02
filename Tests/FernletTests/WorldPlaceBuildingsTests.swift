@@ -1,6 +1,7 @@
 import FernletDomainModel
 import Foundation
 import Testing
+import UIKit
 import WorldMapStore
 @testable import Fernlet
 
@@ -223,5 +224,150 @@ struct WorldPlaceBuildingsTests {
         let far = reaches.max() ?? 0
         #expect(far <= 500 * LumpyClearing.maxReach + 25)
         #expect(far > 500 * 1.05)
+    }
+
+    // MARK: - The Customize sheet's picks (owner-approved 2026-12-01)
+
+    @Test func picksAreKeptAndDropWhenAutomaticAgain() throws {
+        let id = UUID()
+        var state = PlaceDeviceState.empty.choosingBuilding(PlaceBuildingChoice(id: id, building: "cafe", wall: "sky"))
+        #expect(state.buildingChoices?.first?.building == "cafe")
+        state = state.choosingBuilding(PlaceBuildingChoice(id: id, building: "bakery"))
+        #expect(state.buildingChoices?.count == 1 && state.buildingChoices?.first?.wall == nil)
+        let read = try JSONDecoder().decode(PlaceDeviceState.self, from: JSONEncoder().encode(state))
+        #expect(read == state)
+        #expect(state.choosingBuilding(PlaceBuildingChoice(id: id)).buildingChoices == nil)
+        #expect(state.forgetting([id]).buildingChoices?.isEmpty ?? true)
+    }
+
+    @Test func aPickWinsWithinItsFamilyOnly() {
+        let cafe = WorldMapMarker(id: UUID(), kind: .eatingPlace(placeID: "I-x"), name: "Lune", point: Self.here, building: .cafe)
+        #expect(WorldBuildingPicks.applyingBuilding(PlaceBuildingChoice(id: cafe.id, building: "bakery"), to: cafe).building == .bakery)
+        #expect(WorldBuildingPicks.applyingBuilding(PlaceBuildingChoice(id: cafe.id, building: "yoga"), to: cafe).building == .cafe)
+        #expect(WorldBuildingPicks.applyingBuilding(PlaceBuildingChoice(id: cafe.id, building: "home-setup"), to: cafe).look == nil)
+        let space = WorldMapMarker(id: UUID(), kind: .space, name: "Garage", point: Self.here, building: .gym)
+        let house = WorldBuildingPicks.applyingBuilding(PlaceBuildingChoice(id: space.id, building: "home-setup"), to: space)
+        #expect(house.look == .space(templateID: "home-setup") && house.building == nil)
+        #expect(WorldBuildingPicks.applyingBuilding(PlaceBuildingChoice(id: space.id, building: "spaceship"), to: space) == space)
+    }
+
+    @Test func theSheetOffersTheOwnFamily() {
+        #expect(WorldBuildingPicks.offered(for: .eatingPlace(placeID: "I-x")).count == 7)
+        let training = WorldBuildingPicks.offered(for: .keptGym)
+        #expect(training.count == 7)
+        #expect(training.contains(.space(templateID: "hotel-gym")))
+    }
+
+    @Test func pickedColoursPaintOverTheNeighbourColours() {
+        let a = WorldMapMarker(id: UUID(), kind: .eatingPlace(placeID: "I-a"), name: "A", point: Self.here, building: .cafe)
+        let b = WorldMapMarker(id: UUID(), kind: .eatingPlace(placeID: "I-b"), name: "B", point: Self.here.offset(east: 50, north: 0),
+                               building: .cafe)
+        let choice = PlaceBuildingChoice(id: a.id, wall: "rose", awning: "plum")
+        let dressed = WorldBuildingPicks.dressed([a, b], choices: [a.id: choice])
+        let first = dressed.first { $0.id == a.id }
+        guard case .building(.cafe, let wall, let awning)? = first?.look else { Issue.record("no look"); return }
+        #expect(wall == .rose && awning == .plum)
+        #expect(first?.automaticLook != first?.look)
+        #expect(dressed.first { $0.id == b.id }?.automaticLook == dressed.first { $0.id == b.id }?.look)
+    }
+
+    @Test func aCardFromABuildingEndsWithCustomize() {
+        var context = WorldQuickStartContext()
+        context.canWalk = true
+        context.customizes = .init(markerID: UUID(), name: "Hoshi", isEatingPlace: true)
+        #expect(WorldQuickStart.card(for: context)?.options.last == .customizePlace)
+        context.isDecoy = true
+        #expect(WorldQuickStart.card(for: context)?.options.contains(.customizePlace) == false)
+        var bare = WorldQuickStartContext()
+        bare.customizes = .init(markerID: UUID(), name: "Ironworks", isEatingPlace: false)
+        #expect(WorldQuickStart.card(for: bare)?.options == [.customizePlace])
+    }
+
+    // MARK: - Name tags with room (owner 2026-12-01)
+
+    @Test func overlappingTagsWaitForRoom() {
+        let a = UUID(), b = UUID(), c = UUID()
+        let crowded = WorldNameTagLayout.shown([(a, CGPoint(x: 100, y: 100), "Hoshi Noodle Bar"),
+                                                (b, CGPoint(x: 130, y: 110), "Morning Owl"),
+                                                (c, CGPoint(x: 400, y: 400), "Lupin")])
+        #expect(crowded.contains(c))
+        #expect(!(crowded.contains(a) && crowded.contains(b)))
+        // Zoomed in, the same places are far apart: every tag shows.
+        let roomy = WorldNameTagLayout.shown([(a, CGPoint(x: 100, y: 100), "Hoshi Noodle Bar"),
+                                              (b, CGPoint(x: 300, y: 300), "Morning Owl"),
+                                              (c, CGPoint(x: 500, y: 500), "Lupin")])
+        #expect(roomy == [a, b, c])
+    }
+
+    @Test func theNearestPlaceKeepsItsTag() {
+        let near = UUID(), far = UUID()
+        let shown = WorldNameTagLayout.shown([(near, CGPoint(x: 100, y: 100), "Near"), (far, CGPoint(x: 105, y: 100), "Far")])
+        #expect(shown == [near])
+    }
+
+    // MARK: - The map widget (owner 2026-12-01: "give the widget the buildings too")
+
+    /// The one-colour picture draws a building as its ink alone over its clear ring: an ink cell is lit, a wall
+    /// cell inside it is clear.
+    @Test func theTintedWidgetDrawsABuildingsInkAlone() throws {
+        let size = WorldWidgetMap.pictureSize, scale = WorldWidgetMap.pictureScale
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        let base = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor(red: 248 / 255, green: 248 / 255, blue: 242 / 255, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        let viewport = MapViewport.around(Self.here, heightMetres: Double(size.height) * WorldWidgetMap.metresPerPoint, size: size)
+        var place = WorldMapMarker(id: UUID(), kind: .eatingPlace(placeID: "I-x"), name: "", point: Self.here, building: .cafe)
+        place.look = .standard(.cafe)
+        var content = WorldWidgetMapContent()
+        content.places = [place]
+        let png = try #require(WorldWidgetMonoCanvas.png(base: base, viewport: viewport, content: content, size: size, scale: scale))
+        let image = try #require(UIImage(data: png)?.cgImage)
+        let bytes = try #require(WidgetMapMonoTests.rgba(image))
+        let alphaAt = { (x: Double, y: Double) -> UInt8 in bytes[(Int(y) * image.width + Int(x)) * 4 + 3] }
+        // The building's top-left corner in pixels: centred on the picture's middle, 7 pixels a cell.
+        let left = Double(image.width) / 2 - 19 * 7 / 2, top = Double(image.height) / 2 - 27 * 7 / 2
+        #expect(alphaAt(left + 3.5 * 7, top + 0.5 * 7) > 200, "the board's frame, in ink")
+        #expect(alphaAt(left + 1.5 * 7, top + 14.5 * 7) == 0, "the wall, cleared")
+        let colour = WorldWidgetMapCanvas.png(base: base, viewport: viewport, content: content, dark: false, size: size, scale: scale)
+        #expect(colour != nil)
+    }
+
+    // MARK: - Gyms and your spaces (owner-approved 2026-12-01: L1 both sheets, L2 ask, L3 new space, L4 fold)
+
+    @Test func aRememberedGymAtASpaceFoldsIntoIt() {
+        let space = WorldMapMarker(id: UUID(), kind: .space, name: "Full gym", point: Self.here)
+        let gym = WorldMapMarker(id: UUID(), kind: .keptGym, name: "Ironworks", point: Self.here.offset(east: 60, north: 0))
+        let far = WorldMapMarker(id: UUID(), kind: .keptGym, name: "Other", point: Self.here.offset(east: 400, north: 0))
+        let cafe = WorldMapMarker(id: UUID(), kind: .eatingPlace(placeID: "I-x"), name: "Lune", point: Self.here)
+        #expect(gym.foldsIntoSpace(among: [space]))
+        #expect(!far.foldsIntoSpace(among: [space]))
+        #expect(!cafe.foldsIntoSpace(among: [space]))
+        #expect(!gym.foldsIntoSpace(among: []))
+    }
+
+    @Test func linkingStandsTheSpaceHereAndAsksOnlyWhenItMovesFar() {
+        let store = makeTestStore()
+        let space = WorkoutLocation(name: "Riverside Gym", ownedEquipment: [])
+        store.setWorkoutLocations([space], activeID: space.id)
+        #expect(store.worldSpacePinDistance(space.id, from: Self.here) == nil, "no spot yet: nothing to ask")
+        #expect(store.worldSpacesToLink(near: Self.here).first?.metresAway == nil)
+        #expect(store.worldLinkSpace(space.id, at: Self.here))
+        #expect(store.worldSpacePin(for: space.id) == Self.here)
+        #expect(store.worldSpacePinDistance(space.id, from: Self.here.offset(east: 40, north: 0)) == nil, "already here")
+        let away = store.worldSpacePinDistance(space.id, from: Self.here.offset(east: 3_000, north: 0)) ?? 0
+        #expect(away > 2_900 && away < 3_100)
+        #expect(!store.worldLinkSpace(UUID(), at: Self.here), "only a space of the person's own")
+        store.duressSessionActive = true
+        #expect(!store.worldLinkSpace(space.id, at: Self.here.offset(east: 500, north: 0)))
+        store.duressSessionActive = false
+    }
+
+    @Test func theSpaceListSaysWhereEachStands() {
+        #expect(WorldGymLinkCopy.whereItIs(nil) == String(localized: WorldGymLinkCopy.noSpot))
+        #expect(WorldGymLinkCopy.whereItIs(40) == String(localized: WorldGymLinkCopy.standsHere))
+        #expect(WorldGymLinkCopy.whereItIs(3_200).contains("away"))
+        #expect(WorldTagKind.allCases.last == .gym)
     }
 }

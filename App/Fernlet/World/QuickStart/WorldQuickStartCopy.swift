@@ -151,6 +151,8 @@ nonisolated enum WorldQuickStartCopy {
         case .loopFromDoor:
             return String(localized: "worldQuickStart.loopFromDoor", defaultValue: "Around the block again",
                           comment: "World Home quick start at home: walk or run the latest loop from the person's door again (Spanish: Otra vuelta a la manzana)")
+        case .customizePlace:
+            return String(localized: WorldCustomizeCopy.cardRow)
         case .cookSomething:
             return String(localized: "worldQuickStart.cookSomething", defaultValue: "Cook something",
                           comment: "World Home quick start at home: opens the recipe book (Spanish: Cocinar algo)")
@@ -222,10 +224,16 @@ nonisolated enum WorldQuickStartCopy {
                                    comment: "World Home quick start at a hotel on a resting day: under 'Suggest a room workout'")
                 : String(localized: "worldQuickStart.roomWorkout.detail", defaultValue: "No equipment · nothing to set up",
                          comment: "World Home quick start at a hotel: under 'Suggest a room workout'; the workout needs no equipment and no workout space")
-        case .checkIn: return checkInDetail
+        case .checkIn, .customizePlace: return placeDetail(option)
         case .arrival(let choice): return WorldArrivalCopy.detail(choice)
         case .endRide, .rideKind, .rideIs: return WorldDriveCopy.detail(option)
         }
+    }
+
+    /// The line under "Check in at the Ace", or under "Customize this place".
+    static func placeDetail(_ option: WorldQuickStartOption) -> String {
+        if case .checkIn = option { return checkInDetail }
+        return String(localized: WorldCustomizeCopy.cardDetail)
     }
 
     /// The line under "Check in at the Ace".

@@ -62,10 +62,13 @@ struct WorkoutLocationSetupView: View {
     /// World build: the sheet's paper and framed rows.
     @Environment(\.fernletFramedLook) private var look
 
-    init(store: FernletStore) {
+    /// The sheet over `store`'s spaces; `startsAdding` opens it at the add step (the World map's "+ New space
+    /// here", owner-approved 2026-12-01).
+    init(store: FernletStore, startsAdding: Bool = false) {
         self.store = store
         _locations = State(initialValue: store.settings.workoutLocations)
         _activeID = State(initialValue: store.settings.activeWorkoutLocation.id)
+        _step = State(initialValue: startsAdding ? .add : .location)
     }
 
     /// Two cards or tiles to a row (`comp-space-add`, `comp-space-equip`); one at the accessibility sizes,

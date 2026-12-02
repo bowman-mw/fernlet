@@ -54,9 +54,10 @@ struct CrisisResource {
 /// Regions with a verified national line get that line; every other region gets
 /// ``fallback``, which names no number. The table is deliberately small and hand-verified rather
 /// than generated: each number below was checked against the operator's or health ministry's own
-/// page (sources in the case comments), and all listed lines are free and staffed 24/7 — which is
-/// what lets every line's sentence promise "free" and "there around the clock". A future entry that
-/// is not both needs copy that says what it is instead.
+/// page (sources in the case comments), and all listed lines are staffed 24/7. Every line but Mexico's
+/// is also free by its operator's own word, which is what lets those sentences promise "free" and
+/// "there around the clock". Mexico's operator page does not say "free", so its sentence promises only
+/// what the page does. A future entry needs copy that says exactly what its operator publishes.
 ///
 /// **Copy:** each line's blurb is one whole catalog sentence (`crisis.blurb.*`), never a shared
 /// sentence with the line's name spliced in: in Spanish "free" and "kind" agree with the line's
@@ -110,6 +111,18 @@ enum CrisisResources {
                           defaultValue: "Some moments are bigger than any app. You deserve real support — the 024 line is free, kind, and there around the clock.",
                           comment: "SAFETY COPY. Crisis card body in Spain, naming the Línea 024. The owner reviews every translation before ship."),
             actions: actions(call: "024")
+        ),
+
+        // MX: Línea de la Vida, run by CONASAMA (Comisión Nacional de Salud Mental y Adicciones):
+        // calls only, 24 hours, 365 days a year. The operator's page does not say "free", so the copy
+        // does not promise it. Source: gob.mx/lineadelavida (banner "LÍNEA DE LA VIDA 800 911 2000 …
+        // LAS 24 HORAS | LOS 365 DÍAS DEL AÑO"), read 2026-12-01. Owner picked this copy 2026-12-01.
+        "MX": CrisisResource(
+            name: "Línea de la Vida",
+            blurb: String(localized: "crisis.blurb.lineaDeLaVida",
+                          defaultValue: "Some moments are bigger than any app. You deserve real support — the Línea de la Vida is kind, and there around the clock.",
+                          comment: "SAFETY COPY. Crisis card body in Mexico, naming the Línea de la Vida (keep the name). It does not say free: the operator's page does not state it. The owner reviews every translation before ship."),
+            actions: actions(call: "8009112000", printed: "800 911 2000")
         ),
 
         // FR: 3114, numéro national de prévention du suicide — free, 24/7, nationwide,

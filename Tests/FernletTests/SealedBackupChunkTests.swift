@@ -244,6 +244,8 @@ struct SealedBackupChunkTests {
 
     /// E3, the undecided half: a record whose install-binding read did not answer fails the export
     /// (retried, backed off) and writes nothing; it is never called unopenable, and the switch stays on.
+    /// Privacy & Data names it as an upload that did not finish and will try again (state-map risk
+    /// `period-backup-export-state#0`, 2026-11-30: a failed export used to show nothing at all).
     @MainActor
     @Test func theV2ExportDefersOnARecordItCouldNotDecide() async throws {
         let cloud = try PeriodBackupDevice.makeCloud()
@@ -257,7 +259,7 @@ struct SealedBackupChunkTests {
 
         #expect(enabled)
         #expect(cloud.sealedRecords.isEmpty)
-        #expect(phone.host.periodExportState == .clear, "undecided is never named as unopenable")
+        #expect(phone.host.periodExportState == .failed, "undecided is named as not finished, never as unopenable")
         #expect(phone.host.v2Status[.periodData] == .failed)
         #expect(phone.host.reuploadDeferrals[.periodData] == true)
     }

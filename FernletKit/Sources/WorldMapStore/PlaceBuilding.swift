@@ -170,3 +170,36 @@ public nonisolated struct TrainingPlaceVotes: Codable, Equatable, Identifiable, 
         return next
     }
 }
+
+/// The person's own picks for how one kept place stands on the map (the Customize sheet, owner-approved
+/// 2026-12-01): a building, a wall and an awning, each nil for automatic. Their pick always wins over the
+/// automatic one. Fernlet's own tokens only, kept on this iPhone beside the place.
+///
+/// Frozen at rest: `id`, `building`, `wall` and `awning` are field names. `building` holds a
+/// ``PlaceBuilding`` raw value or a workout-space preset's id (`home-setup`, `apartment-gym`, `hotel-gym`);
+/// `wall` and `awning` hold the app's colour tokens. All are plain strings, so a token this build doesn't
+/// know reads as a string and is drawn as automatic.
+public nonisolated struct PlaceBuildingChoice: Codable, Equatable, Identifiable, Sendable {
+    /// The most places with a pick kept.
+    public static let maxChoices = 400
+
+    /// The kept place's, place to eat's or workout space's id.
+    public let id: UUID
+    /// The building picked, as a token; nil for automatic.
+    public var building: String?
+    /// The wall colour picked, as a token; nil for automatic.
+    public var wall: String?
+    /// The awning colour picked, as a token; nil for automatic.
+    public var awning: String?
+
+    /// The picks for place `id`.
+    public init(id: UUID, building: String? = nil, wall: String? = nil, awning: String? = nil) {
+        self.id = id
+        self.building = building
+        self.wall = wall
+        self.awning = awning
+    }
+
+    /// Whether everything is automatic again (nothing to keep).
+    public var isAutomatic: Bool { building == nil && wall == nil && awning == nil }
+}

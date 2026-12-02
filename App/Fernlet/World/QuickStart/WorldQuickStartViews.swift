@@ -197,6 +197,7 @@ struct WorldQuickStartOptionRow: View {
         case .logUsual, .findMenu: WorldSprites.bowl
         case .loopFromDoor: WorldSprites.shoe
         case .cookSomething: WorldSprites.bowlInk
+        case .customizePlace: WorldSprites.pen
         case .roomWorkout: WorldPlaceSprites.suitcase
         case .checkIn: WorldPlaceSprites.hotel
         case .arrival(let choice): Self.sprite(for: choice)
@@ -235,6 +236,7 @@ struct WorldQuickStartOptionRow: View {
         case .findMenu: "findMenu"
         case .loopFromDoor: "loopFromDoor"
         case .cookSomething: "cookSomething"
+        case .customizePlace: "customizePlace"
         case .roomWorkout: "roomWorkout"
         case .checkIn: "checkIn"
         case .arrival(.logMeal): "arrival.logMeal"
