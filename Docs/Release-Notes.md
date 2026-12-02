@@ -92,6 +92,9 @@ listed below.
   category are never stored. `places-device.bin` also keeps, for a gym or workout space, the ids of up
   to 30 workouts logged there and the building each points to (no time or day), and the building and
   colours you pick. All of it is sealed with your places and never synced.
+- *Privacy policy.* §6's Apple Maps sentence now says Fernlet keeps its own word for the building, and a
+  new sentence says a workout logged at a remembered gym or a workout space is kept with that place. Both
+  describe what Fernlet already kept. Effective date unchanged (December 2, 2026).
 
 **The Wardrobe remembers when a piece was last put on.**
 

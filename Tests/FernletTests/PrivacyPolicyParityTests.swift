@@ -117,8 +117,10 @@ struct PrivacyPolicyParityTests {
     ///
     /// The two markers added in World build round 5 (owner-approved the same day, word for word) pin:
     /// - `anywhere else, it keeps no place` — a solo photo keeps its place only at the everyday places;
-    /// - `keeps only Apple's reference to it, never its details` — the Apple Maps lookups and what a place
-    ///   you return to keeps of Apple's answer (its name is asked for again when you look).
+    /// - `its own word for the kind of building to draw, such as café or gym, never Apple's name or details` and
+    ///   `by that reference, when you look at your places or your map` — the Apple Maps lookups and what a place
+    ///   you return to keeps of Apple's answer (reworded with the place buildings, owner-approved word for word,
+    ///   2026-12-02; before that `keeps only Apple's reference to it, never its details`).
     ///
     /// The four markers added in World build round 6 (both additions owner-approved word for word) pin:
     /// - `Any other place is kept only if you add it yourself` — a place outside the allowlist is kept only
@@ -233,7 +235,8 @@ struct PrivacyPolicyParityTests {
         "therapists are never named for you",
         "so the photo can sit on your map",
         "anywhere else, it keeps no place",
-        "keeps only Apple's reference to it, never its details",
+        "its own word for the kind of building to draw, such as café or gym, never Apple's name or details",
+        "by that reference, when you look at your places or your map",
         "Any other place is kept only if you add it yourself",
         "By itself, Fernlet keeps only everyday places",
         "You can put a photo on the map yourself.",
@@ -293,7 +296,9 @@ struct PrivacyPolicyParityTests {
         "Fernlet never does this in the background",
         // Meals kept with a known place (2026-12-02, owner's option A; the wording as proposed on the review page).
         "it keeps the meal's name with that place so it can offer the meal there again",
-        "It keeps no time or day with it"
+        "It keeps no time or day with it",
+        // Place buildings (2026-12-02, owner-approved word for word): the workouts noted at a gym or workout space.
+        "it keeps which workout it was, so the map can pick that place's building"
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.

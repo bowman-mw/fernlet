@@ -284,7 +284,20 @@
      with it, and "Delete all of it", the app-lock reset, Delete map history and every wipe remove
      them. The lean for two hours after a workout keeps nothing new: it reads the food and workout
      logs. Something new is kept, so the effective date moves to December 2, 2026; nothing leaves
-     the iPhone and no promise is weakened under §13. -->
+     the iPhone and no promise is weakened under §13.
+     2026-12-02 (place buildings, shipped in #267 and #276 on 2026-12-01 without a policy change; the owner
+     approved both sentences word for word on 2026-12-02): §6's Apple Maps sentence said "keeps only Apple's
+     reference to it, never its details, and asks Apple Maps for its name again when you look at your places".
+     Since #267 Fernlet also keeps its own building key for a favourite place to eat or a remembered restaurant
+     or gym (`EatingPlace.building`, `WorldKeptPlace.building`), taken from Apple's category, which is read and
+     dropped; Apple's name and category are never stored. The sentence now says so, and that the place is asked
+     about again by its reference when the person looks at their places or their map (the map has asked for
+     favourite places to eat's names since World build round 6). And after "It keeps no time or day with it." one
+     sentence adds that a workout logged at a remembered gym or a workout space is kept with that place
+     (`TrainingPlaceVotes` in `places-device.bin`: the workout's id and the building it points to, at most 30 a
+     place), so the map can pick its building; it says nothing of time, because the workout it names has one in
+     the log. A description of what the code already keeps, sealed on this iPhone; nothing new leaves the iPhone,
+     no promise is weakened under §13, and the effective date stays December 2, 2026. -->
 
 **Effective date:** December 2, 2026
 **Developer:** Michael Bowman Olay
@@ -654,13 +667,14 @@ encrypted on this iPhone only and never in a backup, to uncover the map around i
 you back when you return; it stays until you remove it in Settings › Home map.
 When you log a meal at a place Fernlet already knows, such as your home, a place you asked it to remember, a place you eat or a workout space, it keeps the meal's name with that place so it can offer the meal there again.
 It keeps no time or day with it.
+When you log a workout at a gym you asked it to remember or at a workout space, it keeps which workout it was, so the map can pick that place's building.
 Like the rest of your places, this stays sealed on this iPhone and is never synced, backed up, exported, shared, given to the AI or sent to us.
 If you add the map widget, Fernlet gives it a picture of the map around you, with your marked places, saved trails, and the paths and roads you use most, on this iPhone only and never in a backup; the history of where you've been stays sealed in Private, apart from that small summary for Home, and the widget's copy is deleted whenever you delete your map history.
 
 To name a place you stop at, or to offer a meal or a workout where you've stopped, or to check where
 a photo you take on your own was taken, Fernlet asks Apple Maps what is near you, only while Fernlet is open. For a place you return to, Fernlet
-keeps only Apple's reference to it, never its details, and asks Apple Maps for its name again when
-you look at your places.
+keeps Apple's reference to it and, for a place to eat or a gym, its own word for the kind of building to draw, such as café or gym, never Apple's name or details.
+It asks Apple Maps about the place again, by that reference, when you look at your places or your map.
 When a drive ends, Fernlet asks Apple Maps which places are nearby, so it can offer things like checking in at a hotel, logging a meal at a restaurant or starting a workout at a gym; only that location is sent, with nothing about you attached. When you tap a subway ride on your map, Fernlet asks Apple Maps for the stations near its two ends, in the same way.
 
 **Airports and flights.** With Airports and flights on, Fernlet notes the airports you visit and the flights you take from your location, and keeps them in your passport, encrypted on this iPhone and carried only in the passport's own sealed backup if you use it.
