@@ -123,8 +123,17 @@ struct WorldMapCompanion: View, Equatable {
     /// The bubble over the sprite, and the sprite.
     private func figure(now: WorldCompanionNow) -> some View {
         VStack(spacing: 12) {
+            // The hidden copy keeps the bubble's room, so the sprite never moves. A bubble held down (`isQuiet`)
+            // is not in the tree at all: an `opacity(0)` one is still an element, over the notice it yields to.
             WorldSpeechBubble(text: thought)
-                .opacity((isThoughtVisible || hint) && !isQuiet ? 1 : 0)
+                .hidden()
+                .overlay {
+                    if !isQuiet {
+                        WorldSpeechBubble(text: thought)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .opacity(isThoughtVisible || hint ? 1 : 0)
+                    }
+                }
                 .animation(.easeInOut(duration: 0.3), value: hint)
                 .offset(x: 8)
                 .accessibilityHidden(true)

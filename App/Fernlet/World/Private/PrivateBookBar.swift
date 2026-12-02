@@ -69,15 +69,22 @@ struct PrivateBookBar: View {
         }
     }
 
+    /// The identifier on the middle's words, which stop growing where the passport's bar does (the text size cap
+    /// on ``body``). The UI audit names these words by it.
+    private static let wordsIdentifier = "privateBook.bar.words"
+
     /// The middle's words, with the ▾ when they open a list.
     private func words(opens: Bool) -> some View {
         HStack(spacing: 6) {
             title.font(PassportBookType.bar)
+                .accessibilityIdentifier(Self.wordsIdentifier)
             if let detail {
                 detail.font(PassportBookType.barQuiet).foregroundStyle(WorldPalette.dim)
+                    .accessibilityIdentifier(Self.wordsIdentifier)
             }
             if let tail {
                 tail.font(PassportBookType.bar)
+                    .accessibilityIdentifier(Self.wordsIdentifier)
             }
             if opens {
                 WorldSpriteView(sprite: WorldSprites.chevD, scale: 2, tint: WorldPalette.iconInk)

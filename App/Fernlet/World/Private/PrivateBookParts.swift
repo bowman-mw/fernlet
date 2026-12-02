@@ -10,6 +10,9 @@ nonisolated enum PrivateBookType {
     /// A framed note's first line ("The box is empty right now.", "Period-aware care"): DM Sans bold 16.5,
     /// scaling with the body.
     static let noteTitle = Font.custom(FernletFontName.dmSansBold, size: 16.5, relativeTo: .body)
+    /// A page's header row, the passport's small capitals: its 11 pt DM Sans Bold, but scaling with the caption
+    /// rather than the second caption, which iOS holds at one size from the smallest text to the standard one.
+    static let header = Font.custom(FernletFontName.dmSansBold, size: 11, relativeTo: .caption)
 }
 
 /// A page's big title on the paper (a day's date, the phase, "Set it down for a while.", "Places you return

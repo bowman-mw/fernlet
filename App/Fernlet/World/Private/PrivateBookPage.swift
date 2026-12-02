@@ -1,3 +1,4 @@
+import FernletUI
 import SwiftUI
 
 /// The inside of a Private book's page (owner, 2026-12-02): a header row in the passport's small capitals (the
@@ -45,20 +46,18 @@ struct PrivateBookPage<Content: View, Foot: View>: View {
         .padding(EdgeInsets(top: 12, leading: 23, bottom: 12, trailing: 12))
     }
 
-    /// The header row and its hairline; side by side, or stacked at the accessibility sizes.
+    /// The header row and its hairline; side by side while both fit, else stacked. One child set in one layout,
+    /// so a text-size change keeps each text's identity.
     private var header: some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return VStack(spacing: 6) {
-            layout {
+        VStack(spacing: 6) {
+            SpreadOrStackLayout(spacing: 4, minimumGap: 12) {
                 title.foregroundStyle(PassportBookPalette.moss).tracking(1.5)
-                if !stacked { Spacer(minLength: 4) }
+                    .fernletWrappingText()
                 detail?.foregroundStyle(PassportBookPalette.dim).tracking(0.9)
-                    .multilineTextAlignment(stacked ? .leading : .trailing)
+                    .fernletWrappingText()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .font(PassportBookType.header)
+            .font(PrivateBookType.header)
             .textCase(.uppercase)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)

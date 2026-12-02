@@ -98,7 +98,8 @@ struct FoodTrayGridLayout: Layout {
 ///
 /// The whole slot is one button. VoiceOver reads "Lunch, 2 meals: Chicken rice bowl, Leftover lentil
 /// soup", "Breakfast: Greek yogurt with berries" or "Dinner, empty" with the hint "Logs dinner"; Voice
-/// Control takes the type's name. Names wrap in full at accessibility sizes.
+/// Control takes the type's name. Names take two lines at the standard text size and below, and wrap in
+/// full at every larger one, where two lines of a quarter-width cell would cut an ordinary name short.
 struct FoodTraySlotTile: View {
     let slot: FoodTraySlots.Slot
     let loadPhoto: (UUID) -> Data?
@@ -152,7 +153,7 @@ struct FoodTraySlotTile: View {
             }
             .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowDetail)
             .foregroundStyle(look?.dim ?? Color.slate)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .lineLimit(dynamicTypeSize > .large ? nil : 2)
             .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -173,8 +173,8 @@ struct RecipeTile: View {
     }
 }
 
-/// The tile's drawing: the square picture, the name (two lines, then "…"; whole at accessibility
-/// sizes) and the three macro squares.
+/// The tile's drawing: the square picture, the name (two lines, then "…"; whole at every text size above
+/// the standard one) and the three macro squares.
 struct RecipeTileFace: View {
     let model: RecipeTileModel
     var loadPhoto: (() -> Data?)?
@@ -188,7 +188,7 @@ struct RecipeTileFace: View {
                 .font(RecipeTileType.name)
                 .foregroundStyle(look?.text ?? WorldPalette.bark)
                 .multilineTextAlignment(.leading)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .lineLimit(dynamicTypeSize > .large ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
             RecipeTileMacroSquares(lead: model.lead)
         }

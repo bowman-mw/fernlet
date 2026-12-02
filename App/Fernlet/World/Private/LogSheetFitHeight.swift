@@ -59,12 +59,26 @@ nonisolated enum LogSheetFit {
         return (measure.content + sheetHeight - viewport).rounded(.up)
     }
 
-    /// The sheet's detents. At the accessibility text sizes: full height only, as today. Otherwise the
+    /// How much shorter than full height a fitted height has to be to be one. Closer than this the two detents are
+    /// as good as one: the sheet would stop just short of full height, inset from the screen's edges, and could not
+    /// be pulled the rest of the way.
+    static let leastRise: CGFloat = 44
+
+    /// Whether a sheet `fitHeight` tall is nearly full height (`fullHeight`, what a full-height sheet has inside its
+    /// safe area) or taller than it. Never before both are known.
+    static func fillsScreen(fitHeight: CGFloat?, fullHeight: CGFloat?) -> Bool {
+        guard let fitHeight, let fullHeight, fullHeight > 0 else { return false }
+        return fitHeight > fullHeight - leastRise
+    }
+
+    /// The sheet's detents. At the accessibility text sizes, and when the content fills the screen
+    /// (``fillsScreen(fitHeight:fullHeight:)``): full height only, as every sheet was. Otherwise the
     /// fitted height and full height, resting at full height once the person pulled it up or the keyboard
     /// came up. Before the first measure the fitted detent is the half sheet, so the sheet never opens
     /// full height only to shrink.
-    static func plan(fitHeight: CGFloat?, isExpanded: Bool, isAccessibilitySize: Bool) -> LogSheetFitPlan {
-        guard !isAccessibilitySize else { return LogSheetFitPlan(detents: [.large], selection: .large) }
+    static func plan(fitHeight: CGFloat?, isExpanded: Bool, isAccessibilitySize: Bool,
+                     fullHeight: CGFloat? = nil) -> LogSheetFitPlan {
+        guard !isAccessibilitySize, !fillsScreen(fitHeight: fitHeight, fullHeight: fullHeight) else { return LogSheetFitPlan(detents: [.large], selection: .large) }
         let fitted = fitHeight.map { PresentationDetent.height($0) } ?? PresentationDetent.medium
         return LogSheetFitPlan(detents: [fitted, .large], selection: isExpanded ? .large : fitted)
     }
@@ -173,12 +187,16 @@ private struct LogSheetFitDetents: ViewModifier {
     @State private var fitHeight: CGFloat?
     /// Whether the sheet rests at full height: the person pulled it up, or the keyboard came up.
     @State private var isExpanded = false
+    /// Whether the sheet has been at an accessibility text size since it opened. It is full height there, and stays
+    /// so if the text is made smaller while it is open: it never shrinks under the person's hands.
+    @State private var staysFullHeight = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
         let candidate = LogSheetFit.height(measure: measure, sheetHeight: sheetHeight)
         let plan = LogSheetFit.plan(fitHeight: fitHeight, isExpanded: isExpanded,
-                                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize || staysFullHeight,
+                                    fullHeight: Self.fullHeight)
         content
             .environment(\.logSheetFitMeasure, $measure)
             .environment(\.logSheetFitExpanded, $isExpanded)
@@ -188,6 +206,9 @@ private struct LogSheetFitDetents: ViewModifier {
                 if fitHeight == nil { fitHeight = newValue }
             }
             .task(id: candidate) { await settle(on: candidate) }
+            .onChange(of: dynamicTypeSize.isAccessibilitySize, initial: true) { _, isAccessibilitySize in
+                if isAccessibilitySize { staysFullHeight = true }
+            }
             // A field must never sit under the keyboard in a short sheet: full height, as today.
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 isExpanded = true
@@ -196,6 +217,13 @@ private struct LogSheetFitDetents: ViewModifier {
                 get: { plan.selection },
                 set: { isExpanded = $0 == .large }
             ))
+    }
+
+    /// What a full-height sheet has inside its safe area: the window's height inside its own. Nil with no window yet.
+    private static var fullHeight: CGFloat? {
+        UIApplication.shared.connectedScenes.lazy
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow?.safeAreaLayoutGuide.layoutFrame.height }
+            .first
     }
 
     /// Fits the sheet to `candidate` once it has held for the settle time. A newer height cancels this

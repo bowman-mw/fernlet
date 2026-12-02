@@ -100,6 +100,20 @@ struct LogSheetFitHeightTests {
         }
     }
 
+    /// Content that fills the screen, or comes within a target's height of it, opens at full height: a fitted
+    /// detent there stops just short of it, inset, and cannot be pulled up.
+    @Test func contentThatFillsTheScreenIsFullHeight() {
+        for fit in [5_000, 778, 740] as [CGFloat] {
+            let plan = LogSheetFit.plan(fitHeight: fit, isExpanded: false, isAccessibilitySize: false, fullHeight: 778)
+            #expect(plan.detents == [.large])
+            #expect(plan.selection == .large)
+        }
+        let fitted = LogSheetFit.plan(fitHeight: 700, isExpanded: false, isAccessibilitySize: false, fullHeight: 778)
+        #expect(fitted.detents == [.height(700), .large])
+        #expect(!LogSheetFit.fillsScreen(fitHeight: nil, fullHeight: 778))
+        #expect(!LogSheetFit.fillsScreen(fitHeight: 900, fullHeight: nil))
+    }
+
     /// A new height has to hold a moment, but not so long the sheet lags its content.
     @Test func theSettleTimeIsShort() {
         #expect((50...250).contains(LogSheetFit.settleMilliseconds))
