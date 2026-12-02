@@ -42,6 +42,7 @@ enum RecipeShareText {
         foodItems: [FoodItem],
         showCalories: Bool,
         includesNotes: Bool,
+        linesWithoutNutrition: Int? = nil,
         locale: Locale = .autoupdatingCurrent
     ) -> String {
         let style = Style(showCalories: showCalories, locale: locale)
@@ -49,7 +50,9 @@ enum RecipeShareText {
         if let webImport = recipe.webImport {
             blocks = webBlocks(recipe, webImport: webImport, includesNotes: includesNotes, style: style)
         } else {
-            blocks = localBlocks(recipe, foodItems: foodItems, includesNotes: includesNotes, style: style)
+            let uncounted = linesWithoutNutrition ?? RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: foodItems)
+            blocks = localBlocks(recipe, foodItems: foodItems, linesWithoutNutrition: uncounted,
+                                 includesNotes: includesNotes, style: style)
         }
         return blocks.filter { !$0.isEmpty }
             .map { $0.joined(separator: "\n") }
@@ -65,7 +68,7 @@ enum RecipeShareText {
     // MARK: - A recipe the person made
 
     private static func localBlocks(
-        _ recipe: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool, style: Style
+        _ recipe: RecipeDefinition, foodItems: [FoodItem], linesWithoutNutrition: Int, includesNotes: Bool, style: Style
     ) -> [[String]] {
         let names = Dictionary(foodItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         let totals = MealBuilder.macroTotals(for: recipe, foodItems: foodItems)
@@ -78,7 +81,8 @@ enum RecipeShareText {
             }
             ingredientParts.append((part.name, lines))
         }
-        var blocks = [header(recipe, perServing: perServing, uncountedLines: nil, style: style)]
+        var blocks = [header(recipe, perServing: perServing, uncountedLines: nil,
+                             linesWithoutNutrition: linesWithoutNutrition, style: style)]
         blocks += section(title: sectionTitle(.ingredients, style), parts: ingredientParts)
         if includesNotes {
             let stepParts = parts.map { part in (name: part.name, lines: numberedSteps(part.steps, style: style)) }
@@ -120,9 +124,11 @@ enum RecipeShareText {
     // MARK: - Shared pieces
 
     /// The name, the servings, the per-serving line (when anything is known) and, for a web
-    /// estimate that left lines out, how many — so a partial estimate never reads as a whole one.
+    /// estimate or a recipe of the person's own that left lines out, how many — so a partial total never
+    /// reads as a whole one.
     private static func header(
-        _ recipe: RecipeDefinition, perServing: MacroTotals, uncountedLines: Int?, style: Style
+        _ recipe: RecipeDefinition, perServing: MacroTotals, uncountedLines: Int?,
+        linesWithoutNutrition: Int = 0, style: Style
     ) -> [String] {
         let servings = recipe.servings
         var lines = [
@@ -137,6 +143,13 @@ enum RecipeShareText {
         if let uncountedLines, uncountedLines > 0 {
             let note = AttributedString(
                 localized: "^[\(uncountedLines) ingredient](inflect: true) not counted in this estimate",
+                locale: style.locale
+            )
+            lines.append(String(note.characters))
+        }
+        if linesWithoutNutrition > 0 {
+            let note = AttributedString(
+                localized: "Totals are low: no nutrition yet for ^[\(linesWithoutNutrition) ingredient](inflect: true).",
                 locale: style.locale
             )
             lines.append(String(note.characters))

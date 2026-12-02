@@ -101,13 +101,13 @@ struct RecipeCatalogStandInTests {
         let missing = RecipeDefinition(name: "Ghost", servings: 1,
                                        ingredients: [RecipeIngredient(foodItemId: UUID(), quantity: 1, unit: "g")],
                                        source: "manual", createdAt: Self.now, updatedAt: Self.now)
-        #expect(RecipeFood.gap(in: missing, foodItems: [oil]) == .unresolvedLine(foodName: nil))
+        #expect(RecipeFood.gap(in: missing, foodItems: [oil]) == .missingFood)
         let fine = RecipeDefinition(name: "Oil", servings: 1,
                                     ingredients: [RecipeIngredient(foodItemId: oil.id, quantity: 10, unit: "g")],
                                     source: "manual", createdAt: Self.now, updatedAt: Self.now)
         #expect(RecipeFood.gap(in: fine, foodItems: [oil]) == nil)
         let store = makeTestStore(bundledFoodItems: [oil])
         #expect(store.recipeFoodGap(for: fine) == nil)
-        #expect(store.recipeFoodGap(for: missing) == .unresolvedLine(foodName: nil))
+        #expect(store.recipeFoodGap(for: missing) == .missingFood)
     }
 }

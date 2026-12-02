@@ -5,6 +5,10 @@
 // pasted line nothing matched ("salt and pepper to taste", "1 cup dragonfruit sauce") saves as a
 // custom ingredient with zero macros, and the recipe's totals say they are low until every such line
 // has a food or its own macros. Counted from what is already stored — no new field travels.
+//
+// Since 2026-12-02 (owner) a line bound to a food that cannot weigh its amount ("1 cup gouda" on a row
+// with no cup) saves too, adds nothing to the totals and counts here, as does a line whose food is gone.
+// Herbs, spices, salt and pepper never count (`RecipeSeasonings`).
 
 import Foundation
 
@@ -23,25 +27,58 @@ extension FoodItem {
     }
 }
 
+extension RecipeIngredient {
+    /// Whether `foodItem` can weigh this line's amount, so the line adds its nutrition to the recipe.
+    public func isWeighed(by foodItem: FoodItem) -> Bool {
+        servingConversion(using: foodItem) != nil
+    }
+}
+
 /// Counts a recipe's lines that carry no nutrition yet, so its totals can say they are low: stored
-/// lines whose food is a zero-macro custom or shared-in ingredient, and editor rows that would save
-/// that way. Pure counting over what is already stored; nothing new is persisted or sent.
+/// lines whose food is a zero-macro custom or shared-in ingredient, is gone, or cannot weigh the amount,
+/// and editor rows that would save that way. Seasonings never count (``RecipeSeasonings``). Pure
+/// counting over what is already stored; nothing new is persisted or sent.
 public nonisolated enum RecipeNutritionGaps {
-    /// Lines of `recipe` whose food is a custom ingredient with no nutrition. `foodItems` is the
-    /// recipe's own foods (`FoodCatalog.items(forRecipe:)`).
-    public static func linesWithoutNutrition(in recipe: RecipeDefinition, foodItems: [FoodItem]) -> Int {
-        let empty = Set(foodItems.filter(\.isCustomIngredientWithoutNutrition).map(\.id))
-        return recipe.ingredients.reduce(0) { count, line in count + (empty.contains(line.foodItemId) ? 1 : 0) }
+    /// The lines of `recipe` that add no nutrition to its totals, in their stored order. `foodItems` is
+    /// the recipe's own foods (`FoodCatalog.items(forRecipe:)`); a line whose food is not among them
+    /// counts, because nothing is added for it. Empty for a web import, whose numbers are its page's.
+    public static func uncountedLines(in recipe: RecipeDefinition, foodItems: [FoodItem]) -> [RecipeIngredient] {
+        guard recipe.webImport == nil else { return [] }
+        let byID = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return recipe.ingredients.filter { line in
+            guard let food = byID[line.foodItemId] else { return true }
+            return leavesTotalsLow(food, isWeighed: line.isWeighed(by: food))
+        }
     }
 
-    /// Recipe-editor rows that would save that way: named, bound to no food, no macros typed and no
-    /// alcohol carried (``ManualRecipeIngredientInput/alcohol``).
-    public static func rowsWithoutNutrition(_ rows: [ManualRecipeIngredientInput]) -> Int {
-        rows.reduce(0) { count, row in
-            let grams = row.preciseMacros
-            let empty = !row.trimmedName.isEmpty && row.selectedFoodItemId == nil
-                && grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0 && grams.alcohol <= 0
-            return count + (empty ? 1 : 0)
+    /// How many lines of `recipe` add no nutrition (``uncountedLines(in:foodItems:)``).
+    public static func linesWithoutNutrition(in recipe: RecipeDefinition, foodItems: [FoodItem]) -> Int {
+        uncountedLines(in: recipe, foodItems: foodItems).count
+    }
+
+    /// Recipe-editor rows that would save without nutrition. A named row bound to no food counts when no
+    /// macros are typed and no alcohol is carried (``ManualRecipeIngredientInput/alcohol``); a row bound
+    /// to one of `foodItems` counts as its saved line will. A row bound to a food that is not among them
+    /// is not counted: it cannot be saved (``RecipeSaveBlock``).
+    public static func rowsWithoutNutrition(_ rows: [ManualRecipeIngredientInput], foodItems: [FoodItem] = []) -> Int {
+        rows.reduce(0) { count, row in count + (isWithoutNutrition(row, foodItems: foodItems) ? 1 : 0) }
+    }
+
+    /// Whether one editor row would save without nutrition (``rowsWithoutNutrition(_:foodItems:)``).
+    private static func isWithoutNutrition(_ row: ManualRecipeIngredientInput, foodItems: [FoodItem]) -> Bool {
+        guard !row.trimmedName.isEmpty else { return false }
+        if row.selectedFoodItemId != nil {
+            guard let food = row.selectedFoodItem(in: foodItems) else { return false }
+            return leavesTotalsLow(food, isWeighed: row.recipeLine(for: food).isWeighed(by: food))
         }
+        let grams = row.preciseMacros
+        return grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0 && grams.alcohol <= 0
+            && !RecipeSeasonings.isSeasoning(named: row.trimmedName)
+    }
+
+    /// Whether a line of `food` leaves the totals low: it is not weighed, or its food has no nutrition
+    /// to add, and it is not a seasoning.
+    private static func leavesTotalsLow(_ food: FoodItem, isWeighed: Bool) -> Bool {
+        (!isWeighed || food.isCustomIngredientWithoutNutrition) && !RecipeSeasonings.isSeasoning(food)
     }
 }

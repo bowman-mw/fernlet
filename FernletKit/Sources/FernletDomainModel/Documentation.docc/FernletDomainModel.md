@@ -436,6 +436,8 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``FoodBrandLexicon``
 - ``CustomIngredientUpsert``
 - ``RecipeNutritionGaps``
+- ``RecipeSaveBlock``
+- ``RecipeSeasonings``
 
 ### Food plausibility and completeness
 

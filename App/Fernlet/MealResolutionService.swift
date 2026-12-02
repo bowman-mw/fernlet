@@ -561,7 +561,8 @@ final class MealResolutionService {
             isFallback: false,
             unmatchedItems: unmatchedItems,
             offeredRecipes: result.offeredRecipes,
-            tiedRecipeNames: result.tiedRecipeNames
+            tiedRecipeNames: result.tiedRecipeNames,
+            unweighedRecipeLines: result.unweighedRecipeLines
         )
     }
 
