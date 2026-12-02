@@ -103,7 +103,9 @@ struct SoundsHapticsSettingsView: View {
                 title: "Game sounds",
                 footnote: "Little sounds for taps, stamps and coins. They follow your ring/silent switch.",
                 isOn: $gameSounds,
-                identifier: "settings.soundsHaptics.gameSounds")
+                identifier: "settings.soundsHaptics.gameSounds",
+                // The coin, as every other row on this page wears an icon (game feel item 3).
+                sprite: WorldSprites.coin)
         }
     }
 

@@ -93,24 +93,37 @@ extension WardrobeView {
 
     // MARK: - The long press
 
-    /// The piece's menu: today's system menu until gf-shared's World menu lands (listed in the ledger).
-    @ViewBuilder
-    func menu(for piece: ClosetPiece) -> some View {
-        Button(String(localized: piece.isWorn ? ClosetCopy.takeOff : ClosetCopy.wear)) { tap(piece) }
+    /// The piece's held menu (the paper menu): wear or take off, then what its kind allows. Delete sits under
+    /// a rule with the bin, as a removing row does on every menu.
+    @FernletMenuRows
+    func menu(for piece: ClosetPiece) -> [FernletMenuRow] {
+        FernletMenuButton(Text(piece.isWorn ? ClosetCopy.takeOff : ClosetCopy.wear)) { tap(piece) }
         if let item = item(for: piece) {
-            Button(String(localized: ClosetCopy.editDrawing)) { editingItemID = item.id }
-            Button(String(localized: ClosetCopy.rename)) {
+            FernletMenuButton(Text(ClosetCopy.editDrawing)) { editingItemID = item.id }
+            FernletMenuButton(Text(ClosetCopy.rename)) {
                 renameText = item.name
                 renaming = item
             }
             // Only your own designs can be listed (provenance: no reselling).
             if store.isSelfDesigned(item) {
-                Button(String(localized: item.isShareable ? ClosetCopy.unlist : ClosetCopy.list)) { toggleListing(item) }
+                FernletMenuButton(Text(item.isShareable ? ClosetCopy.unlist : ClosetCopy.list)) { toggleListing(item) }
             }
-            Button(String(localized: ClosetCopy.delete), role: .destructive) { pendingDelete = deleteConfirmation(for: item) }
+            FernletMenuSection {
+                FernletMenuButton(Text(ClosetCopy.delete), role: .destructive) { pendingDelete = deleteConfirmation(for: item) } icon: {
+                    WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                }
+            }
         } else if case .starter(let starter) = piece.id {
-            Button(String(localized: ClosetCopy.changeColor)) { openSlot = Self.colorPage(for: starter) }
+            FernletMenuButton(Text(ClosetCopy.changeColor)) { openSlot = Self.colorPage(for: starter) }
         }
+    }
+
+    /// The Rename prompt's buttons for `item`, which each button keeps: `renaming` may be nil again by the
+    /// time a button's action runs.
+    @FernletPromptButtons
+    func renameButtons(_ item: CustomizationItem) -> [FernletPromptButton] {
+        FernletPromptButton(Text(ClosetCopy.cancel), role: .cancel) { renaming = nil }
+        FernletPromptButton(Text(ClosetCopy.save), role: .main) { commitRename(item) }
     }
 
     /// The slot page holding a starter piece's colors.
@@ -128,8 +141,8 @@ extension WardrobeView {
 
     /// Saves the new name through the Studio's own rules: sanitized and capped; a listed item whose new
     /// name fails the shop's check keeps its old name and shows today's "name flagged" alert.
-    func commitRename() {
-        guard var item = renaming else { return }
+    func commitRename(_ renamed: CustomizationItem) {
+        var item = renamed
         renaming = nil
         let name = ItemNameModeration.sanitizedName(renameText)
         if item.isShareable, !ItemNameModeration.isAllowedForListing(name) {

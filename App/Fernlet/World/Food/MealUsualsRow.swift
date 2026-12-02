@@ -132,8 +132,9 @@ struct MealUsualSlot: View {
     var body: some View {
         Button(action: onLog) { face }
             .buttonStyle(MealUsualPressStyle())
-            .contextMenu {
-                Button("Don't show here", action: onHide)
+            // The paper menu; VoiceOver's action is declared below, so the menu adds none.
+            .fernletContextMenu(addsActions: false) {
+                FernletMenuButton("Don't show here", action: onHide)
             }
             .accessibilityLabel("Log \(usual.meal.name) again")
             .accessibilityValue(mark == nil ? Text(verbatim: "") : Text(markValue ?? ""))

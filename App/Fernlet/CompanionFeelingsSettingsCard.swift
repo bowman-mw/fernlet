@@ -21,12 +21,17 @@ import FernletDomainModel
 /// the World wheel (``SettingsTimeRow``) in place of the system pickers, and the long lines show a short
 /// version with More.
 struct CompanionFeelingsSettingsCard: View {
+    /// The companion's name as every screen says it, for the "talks in panels" switch.
+    var companionName: String = CompanionName.standard
     /// Called after any change, so the widget's emotion timeline is republished at once.
     var onChange: () -> Void = {}
 
     @AppStorage(CompanionEmotionPreferences.appetiteCuesKey) private var appetiteCuesEnabled = true
     @AppStorage(CompanionEmotionPreferences.bedtimeMinuteKey) private var bedtimeMinute = CompanionSleepWindow.standard.bedtimeMinute
     @AppStorage(CompanionEmotionPreferences.wakeMinuteKey) private var wakeMinute = CompanionSleepWindow.standard.wakeMinute
+    /// Whether the companion says a line on a panel's plate (game feel item 1, the owner-reviewed pick W1):
+    /// `WorldPlateVoice`'s device-local switch, on until turned off. The plate reads it each time it would speak.
+    @AppStorage(WorldPlateVoice.enabledKey) private var plateLinesEnabled = true
 
     /// The person's term of address, for the cue switch's line.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
@@ -42,6 +47,7 @@ struct CompanionFeelingsSettingsCard: View {
                 .padding(.horizontal, 4)
             FernletFramedSection(header: nil) {
                 appetiteCuesRow
+                plateLinesRow
                 bedtimeRow
                 wakeRow
             }
@@ -76,6 +82,22 @@ struct CompanionFeelingsSettingsCard: View {
         .accessibilityLabel(Text("Hunger and thirst cues"))
         .accessibilityCustomContent("Details", Text(AddressedCopy.attributed(Self.appetiteCuesLine, addressing: termOfAddress)))
         .accessibilityIdentifier("settings.companionFeelings.appetiteCues")
+    }
+
+    /// "Sprout talks in panels": the speech bubble and the name. Off, the companion still stands on every
+    /// panel's plate and still reacts; it only stops saying its line.
+    private var plateLinesRow: some View {
+        Toggle(isOn: $plateLinesEnabled) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                WorldSpriteView(sprite: FriendsSprites.bubble, scale: 2)
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                Text("\(companionName) talks in panels")
+                    .font(FernletFramedFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+            }
+            .padding(.vertical, 7)
+        }
+        .accessibilityIdentifier("settings.companionFeelings.plateLines")
     }
 
     /// The cue switch's whole line, addressed to the person.

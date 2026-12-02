@@ -162,11 +162,13 @@ struct MealTypeCells: View {
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
-    /// More: a menu with the two workout meals. The shared World menu will take its place.
+    /// More: the paper menu with the two workout meals, each with its meal type's icon.
     private func moreCell(stacked: Bool) -> some View {
-        Menu {
-            ForEach(Self.moreTypes) { type in
-                Button { onPick(type) } label: { Text(verbatim: type.displayName) }
+        FernletMenu {
+            for type in Self.moreTypes {
+                FernletMenuButton(Text(verbatim: type.displayName), isSelected: chosen == type) { onPick(type) } icon: {
+                    MealTypeIcon(type: type)
+                }
             }
         } label: {
             face(sprite: LogSheetSprites.dots, name: Text("More"), isChosen: moreIsChosen, stacked: stacked)

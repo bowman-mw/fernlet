@@ -75,12 +75,9 @@ struct WardrobeView: View {
         .fernletPrompt(shopAlert?.title ?? Text(verbatim: ""), isPresented: $shopAlert.isPresent(), presenting: shopAlert,
                        tone: .problem) { _ in FernletPromptButton("OK") } message: { $0.message(in: .wardrobe) }
         .destructiveConfirmation($pendingDelete)
-        .alert(Text(ClosetCopy.renameTitle(renaming.map(displayName) ?? "")), isPresented: isRenaming) {
-            TextField(String(localized: ClosetCopy.renameField), text: $renameText,
-                      prompt: .fieldPrompt(verbatim: String(localized: ClosetCopy.renameField)))
-                .accessibilityIdentifier("closet.rename.field")
-            Button(String(localized: ClosetCopy.cancel), role: .cancel) { renaming = nil }
-            Button(String(localized: ClosetCopy.save)) { commitRename() }
+        .fernletPrompt(Text(ClosetCopy.renameTitle(renaming.map(displayName) ?? "")), isPresented: isRenaming, tone: .ask,
+                       text: $renameText, fieldPrompt: Text(ClosetCopy.renameField)) {
+            if let renaming { renameButtons(renaming) }
         }
         .sheet(isPresented: $isShowingLook) {
             ClosetLookSheet(store: store, isStudioDraftDirty: studioDraftIsDirty ?? .constant(false))
@@ -173,8 +170,8 @@ struct WardrobeView: View {
             ClosetPlusTile(slot: slot, side: side) { design(slot) }
         case .piece(let piece):
             ClosetTile(piece: piece, texture: item(for: piece)?.texture, provenance: provenance(piece), side: side) { tap(piece) }
-                .contextMenu { menu(for: piece) }
-                .accessibilityActions { menu(for: piece) }
+                // The paper menu; it adds its rows as VoiceOver actions itself.
+                .fernletContextMenu { menu(for: piece) }
         }
     }
 }

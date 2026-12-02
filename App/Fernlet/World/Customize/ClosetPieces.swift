@@ -57,8 +57,8 @@ struct ClosetTabBar: View {
     }
 }
 
-/// The thin row under the tabs: the sort (today's system menu until gf-shared's World menu lands) and the
-/// search icon, or the search field with Cancel while searching.
+/// The thin row under the tabs: the sort (the paper menu, a row per sort with the pixel tick on the one in
+/// use) and the search icon, or the search field with Cancel while searching.
 struct ClosetSortRow: View {
     let tab: ClosetTab
     @Binding var sort: ClosetSort
@@ -74,10 +74,10 @@ struct ClosetSortRow: View {
     }
 
     private var sortMenu: some View {
-        Menu {
-            Picker(selection: $sort) {
-                ForEach(ClosetSort.choices(for: tab)) { Text(ClosetCopy.sort($0)).tag($0) }
-            } label: { Text(ClosetCopy.sortTitle) }
+        FernletMenu {
+            for choice in ClosetSort.choices(for: tab) {
+                FernletMenuButton(Text(ClosetCopy.sort(choice)), isSelected: choice == sort.effective(on: tab)) { sort = choice }
+            }
         } label: {
             HStack(spacing: 5) {
                 WorldSpriteView(sprite: ClosetSprites.sort, scale: 2)
@@ -89,6 +89,7 @@ struct ClosetSortRow: View {
             .background(WorldPalette.paperLight, in: RoundedRectangle(cornerRadius: 7))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(WorldPalette.ink, lineWidth: 2))
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(ClosetCopy.sortTitle))
         .accessibilityValue(Text(ClosetCopy.sort(sort.effective(on: tab))))
         .accessibilityIdentifier("closet.sort")

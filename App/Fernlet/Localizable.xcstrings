@@ -1106,6 +1106,29 @@
         }
       }
     },
+    "%@ talks in panels" : {
+      "comment" : "Settings, Companion feelings: a switch. The placeholder is the companion's name (Sprout). On, the companion says one short line on a panel's title plate.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ habla en los paneles"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ habla en los paneles"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ habla en los paneles"
+          }
+        }
+      }
+    },
     "%@ total" : {
       "localizations" : {
         "es" : {

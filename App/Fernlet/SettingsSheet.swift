@@ -934,7 +934,8 @@ struct SettingsSheet: View {
             appearanceModeCard
             SectionLabel("Companion feelings")
             // A change re-derives the widget's emotion timeline, so republish it at once.
-            CompanionFeelingsSettingsCard(onChange: { store.publishWidgetSnapshot() })
+            CompanionFeelingsSettingsCard(companionName: store.settings.companionDisplayName,
+                                          onChange: { store.publishWidgetSnapshot() })
             // `b2-settings-appearance` (redrawn with `b2-colors`): today's two background pickers
             // moved into App colors (Paper, with Wood and Accent), one row here that pushes it.
             SectionLabel("Colors")

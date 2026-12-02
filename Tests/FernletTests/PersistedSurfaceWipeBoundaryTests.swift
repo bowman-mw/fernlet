@@ -216,6 +216,8 @@ struct PersistedSurfaceWipeBoundaryTests {
         // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch, and the day with the panels Sprout
         // has already spoken on. Nothing about what was logged.
         "fernlet.worldPlate.linesEnabled": .cleared(token: "WorldPlateVoice.clearAll"),
+        // The same key through Settings' "talks in panels" switch (game feel integration, 2026-12-02).
+        "unresolved:WorldPlateVoice.enabledKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": .cleared(token: "WorldPlateVoice.clearAll"),
         "fernlet.worldPlate.spokenToday": .cleared(token: "WorldPlateVoice.clearAll"),
         // The three former open gaps (G3, 2026-11-13): traces of use the wipe now reaches.
         "fernlet.daySummary.lastRunKey": .cleared(token: "LaunchPreparationService.clearDaySummaryRunMarker"),
@@ -671,6 +673,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:CompanionEmotionPreferences.bedtimeMinuteKey@App/Fernlet/HomeView.swift": 1,
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": 1,
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/HomeView.swift": 1,
+        "unresolved:WorldPlateVoice.enabledKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/FernletApp.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/SettingsSheet.swift": 1,
         "unresolved:FernletGameSounds.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": 1,

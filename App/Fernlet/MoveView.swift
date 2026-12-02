@@ -2367,6 +2367,8 @@ struct WorkoutSuggestionSheet: View {
             }
             Button {
                 store.approveTodaysGuidedPlan()
+                // Sprout's line on the Move plate once this sheet has closed (game feel item 1).
+                WorldPlateMoments.post(.planSuggested)
                 dismiss()
             } label: {
                 (savesForLater ? Text("Save for later") : Text("Save")).frame(maxWidth: .infinity)
@@ -2410,6 +2412,8 @@ struct WorkoutSuggestionSheet: View {
                 }
                 Button {
                     store.approveTodaysGuidedPlan()
+                    // Sprout's line on the Move plate once this sheet has closed (game feel item 1).
+                    WorldPlateMoments.post(.planSuggested)
                     dismiss()
                 } label: {
                     Text("Save for later").frame(maxWidth: .infinity)
