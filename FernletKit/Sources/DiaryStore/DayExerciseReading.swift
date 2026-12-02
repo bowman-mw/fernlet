@@ -13,10 +13,12 @@ import LocalPersistence
 extension DayScoringInputs {
     /// A day's logged sessions as the exercise score reads them: the level and the minutes.
     ///
-    /// A workout imported from Apple Health has no level: the import stamps every one "moderate",
-    /// which says nothing about the session, so it is passed as unknown and scores as it did under
-    /// the earlier formula. The same goes for a row whose level is a token this build does not know,
-    /// and for a level nobody set (``levelWasSet(_:)``) under a goal that reads the level.
+    /// A workout imported from Apple Health carries the level Apple Health's own readings gave it
+    /// (the effort rating, else the energy a cardio-type workout took: `HealthWorkoutLevel`). When
+    /// nothing could be read, the import's "moderate" is only a placeholder that says nothing about
+    /// the session (``Workout/healthLevelIsUnmeasured``), so it is passed as unknown and scores as it
+    /// did under the earlier formula. The same goes for a row whose level is a token this build does
+    /// not know, and for a level nobody set (``levelWasSet(_:)``) under a goal that reads the level.
     ///
     /// A workout logged with no length takes the time its own lines add up to, when that is a full
     /// session (``sessionMinutes(of:goal:)``); otherwise it has no minutes and scores as before.
@@ -25,7 +27,7 @@ extension DayScoringInputs {
         // and an unset one costs nothing.
         let levelIsRead = ExerciseGoalFamily(goal: goal) != .general
         return workouts.prefix(FernletScoring.maximumScoredSessions).map { workout in
-            var levelIsKnown = !workout.isHealthImported && workout.unknownIntensityToken == nil
+            var levelIsKnown = !workout.healthLevelIsUnmeasured && workout.unknownIntensityToken == nil
             if levelIsRead, !levelWasSet(workout) { levelIsKnown = false }
             return ExerciseSessionReading(level: levelIsKnown ? workout.intensity : nil,
                                           minutes: sessionMinutes(of: workout, goal: goal))
@@ -41,8 +43,10 @@ extension DayScoringInputs {
     ///
     /// An activity row is left as it is: a tracked run or ride is moderate because the tracker says
     /// so, and the row cannot tell that from an activity logged by hand with no effort typed.
+    ///
+    /// A level Apple Health's readings gave an import was set by those readings, "moderate" included.
     static func levelWasSet(_ workout: Workout) -> Bool {
-        guard workout.intensity == .moderate else { return true }
+        guard workout.intensity == .moderate, workout.healthLevelSource == nil else { return true }
         if workout.plannedWorkoutID != nil || workout.isPlanRun { return false }
         if workout.loggedFromGuidedSession == true { return true }
         guard workout.mode == .strengthTraining else { return true }

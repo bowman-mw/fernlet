@@ -216,8 +216,9 @@ struct RicherExerciseScoringTests {
 
     // MARK: - Unknown counts as before
 
-    /// A workout whose level or length is unknown (an Apple Health import) scores exactly as the
-    /// earlier formula did, activity bonus included, whatever the goal or the day's call.
+    /// A workout whose level or length is unknown (an Apple Health import nothing could be read
+    /// for) scores exactly as the earlier formula did, activity bonus included, whatever the day's
+    /// call. The one exception is ``aFullSessionOfUnknownLevelCountsUnderTheGeneralGoals()``.
     @Test func anUnknownWorkoutScoresAsBefore() {
         let unknown: [[(WorkoutIntensity?, Double?)]] = [
             [(nil, 40)], [(.moderate, nil)], [(nil, nil)], [(.hard, 0)], [(.hard, -5)], [(.hard, .nan)], []
@@ -227,7 +228,8 @@ struct RicherExerciseScoringTests {
                 for steps in [nil, 0, 6_000, 10_000] as [Int?] {
                     let earlier = FernletScoring.exerciseIntensityScore(workoutCount: 1, steps: steps)
                     for sessions in unknown {
-                        #expect(Self.score(family, call, sessions, workouts: 1, steps: steps) == earlier,
+                        let countsInFull = family == .general && sessions.first?.0 == nil && sessions.first?.1 == 40
+                        #expect(Self.score(family, call, sessions, workouts: 1, steps: steps) == (countsInFull ? 1.0 : earlier),
                                 "\(family) \(call) \(String(describing: steps)) \(sessions)")
                     }
                 }
@@ -235,6 +237,21 @@ struct RicherExerciseScoringTests {
         }
         #expect(abs(FernletScoring.exerciseIntensityScore(workoutCount: 1, steps: 6_000) - 0.95) < 1e-9)
         #expect(FernletScoring.exerciseIntensityScore(workoutCount: 1, steps: 10_000) == 1.0)
+    }
+
+    /// Owner 2026-12-01: the general goals never read the level, so a session of 15 minutes or more
+    /// counts in full even when its level is unknown, as the same session logged by hand does. Under
+    /// 15 minutes it keeps the earlier score: with no level it is never lowered to movement. The
+    /// training and recovery goals still need the level.
+    @Test func aFullSessionOfUnknownLevelCountsUnderTheGeneralGoals() {
+        for call in ExerciseDayCall.allCases.map(Optional.some) + [nil] {
+            #expect(Self.score(.general, call, [(nil, 15)]) == 1.0, "\(String(describing: call))")
+            #expect(Self.score(.general, call, [(nil, 40)]) == 1.0, "\(String(describing: call))")
+            #expect(Self.score(.general, call, [(nil, 14.9)]) == 0.90, "\(String(describing: call))")
+            #expect(Self.score(.general, call, [(nil, 14.9)], steps: 10_000) == 1.0)
+            #expect(Self.score(.training, call, [(nil, 40)]) == 0.90, "\(String(describing: call))")
+            #expect(Self.score(.recovery, call, [(nil, 40)]) == 0.90, "\(String(describing: call))")
+        }
     }
 
     /// The two activity tiers are the earlier formula's own: 0.45, 0.60 and 0.70 with no workout.

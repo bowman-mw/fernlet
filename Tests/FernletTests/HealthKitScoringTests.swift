@@ -12,6 +12,7 @@ import Foundation
 import LocalPersistence
 import Testing
 import FernletDomainModel
+import HealthKitGateway
 import FernletScoring
 import FernletPersistence
 @testable import Fernlet

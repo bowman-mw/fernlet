@@ -135,7 +135,8 @@ extension FernletScoring {
     ///   score (0.45 plus the activity bonus), except that a very active day is 0.85 for the general
     ///   goals and a walk-level day is 0.90 for the recovery goal.
     /// - A session whose level or length is unknown: the earlier score, activity bonus included. The
-    ///   same for a training goal's session on a day whose call is unknown.
+    ///   same for a training goal's session on a day whose call is unknown. One exception: under the
+    ///   general goals a session of 15 minutes or more counts in full whatever its level, known or not.
     /// - A session under 15 minutes: 0.60, or the day's activity score when that is higher.
     /// - Otherwise by goal family, see ``fullSessionExerciseScore(level:reading:)``.
     /// - With several sessions the best one counts, so one more session never lowers the day.
@@ -181,12 +182,19 @@ extension FernletScoring {
         return min(max(score, 0), 1)
     }
 
-    /// One logged session's score. Unknown level or length: `earlier`. Under 15 minutes: movement.
+    /// One logged session's score. Unknown length: `earlier`. Unknown level: `earlier`, except that
+    /// a general goal never reads the level, so a session of 15 minutes or more counts in full there
+    /// (owner 2026-12-01: an Apple Health import counts like a session logged by hand). A session
+    /// of unknown level under 15 minutes keeps `earlier`: with no level it is never lowered to
+    /// movement. Known level, under 15 minutes: movement.
     static func sessionExerciseScore(
         _ session: ExerciseSessionReading, earlier: Double, moved: Double, reading: ExerciseScoringReading
     ) -> Double {
-        guard let level = session.level, let minutes = session.minutes,
-              minutes.isFinite, minutes > 0 else { return earlier }
+        guard let minutes = session.minutes, minutes.isFinite, minutes > 0 else { return earlier }
+        guard let level = session.level else {
+            let countsInFull = reading.goalFamily == .general && minutes >= fullSessionMinutes
+            return countsInFull ? 1 : earlier
+        }
         guard minutes >= fullSessionMinutes else { return max(moved, shortSessionScore) }
         return fullSessionExerciseScore(level: level, reading: reading) ?? earlier
     }

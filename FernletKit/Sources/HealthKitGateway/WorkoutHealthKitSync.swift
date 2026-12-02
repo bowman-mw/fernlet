@@ -33,6 +33,29 @@ public protocol WorkoutSyncContext: AnyObject {
     /// Removes the local row mirroring a Health sample that was deleted in the Health app. Must NOT
     /// restore a planned row or touch guided/progression bookkeeping — an external deletion is not an undo.
     func removeWorkoutByHealthKitUUID(_ hkUUID: UUID)
+    /// The person's weight in kilograms when Fernlet really has one (typed in, or imported from
+    /// Apple Health), else nil. Read only to turn an imported workout's active energy into a level;
+    /// a default nobody entered must come back as nil.
+    var knownBodyWeightKilograms: Double? { get }
+    /// Writes the level Apple Health's readings gave an imported workout onto its local mirror row on
+    /// `date` (nil puts the "not measured" placeholder back). Only ever touches an Apple Health
+    /// import, which lives on this device alone. See `Workout.applyHealthLevel` for `keepingEffortLevel`.
+    /// - Returns: Whether a row changed.
+    func setImportedWorkoutLevel(
+        _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
+    ) -> Bool
+}
+
+public extension WorkoutSyncContext {
+    /// Test-double compatibility: no weight, so the energy fallback is simply not read.
+    var knownBodyWeightKilograms: Double? { nil }
+
+    /// Test-double compatibility: a context that keeps no levels changes nothing.
+    func setImportedWorkoutLevel(
+        _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
+    ) -> Bool {
+        false
+    }
 }
 
 /// The read-only surface of a Health workout sample that reconciliation needs.
@@ -131,6 +154,10 @@ public final class WorkoutHealthKitSync {
     /// R3: bounds task fan-out to one in-flight delete per id, so a batch that redelivers the same
     /// resurrected samples (HealthKit replays until the anchor advances) cannot re-issue deletes.
     private var inFlightTombstoneDeletes: Set<UUID> = []
+    /// Whether a pass over the imported workouts' levels is running, and whether another was asked
+    /// for meanwhile. R3: at most one pass runs and one waits, however many batches Health delivers.
+    private var isRefreshingImportedLevels = false
+    private var importedLevelRefreshIsQueued = false
     /// This app's bundle identifier — the value an inbound sample's ``HealthWorkoutSample/sourceBundleID``
     /// must equal before its `fernlet.*` metadata is believed. Injectable so the FOREIGN case is testable
     /// without depending on what `Bundle.main` resolves to under the test host.
@@ -185,6 +212,9 @@ public final class WorkoutHealthKitSync {
             try await service.startObservingWorkouts { [weak self] workouts, deletedHealthKitUUIDs in
                 self?.reconcileWorkouts(workouts)
                 self?.reconcileDeletedWorkouts(deletedHealthKitUUIDs)
+                // Every batch, the first (possibly empty) one included: a rating given after the
+                // workout was imported arrives with no new workout to announce it.
+                self?.scheduleImportedLevelRefresh()
             }
         } catch {
             FernletAuditLog.log("healthkit.workouts.refresh.failed", context: ["error": error.localizedDescription])
@@ -398,6 +428,121 @@ public final class WorkoutHealthKitSync {
     /// ``reconcileWorkouts(_:)`` when it notices the integration was switched off elsewhere).
     public func stopObservation() {
         service.stopObservingWorkouts()
+    }
+
+    // MARK: - The level of an imported workout (owner's pick 2026-12-01)
+
+    /// R3: the most samples one level pass reads, and the most passes one refresh runs.
+    static let maximumLevelSamples = 2_000
+    static let maximumLevelPasses = 2
+
+    /// Shows Apple Health's sheet when the "Workouts & activity" kind has gained read types this
+    /// person was never asked about (the workout effort ratings, added 2026-12-01). Only for someone
+    /// who already shares workouts with Fernlet, and only when HealthKit itself says a sheet would
+    /// appear; the sheet then lists just the new rows. A conformer that cannot tell answers
+    /// `.unknown`, which never asks.
+    ///
+    /// - Returns: Whether the sheet was shown and answered (HealthKit never says what the answer was).
+    public func requestNewWorkoutReadsIfNeeded() async -> Bool {
+        guard service.isCapabilityRequestedAndEnabled(.workoutLogging) else { return false }
+        guard await service.authorizationRequestStatus(for: .workoutLogging) == .shouldRequest else { return false }
+        do {
+            // The outcome lists write statuses only; nothing here is written, and HealthKit never
+            // says whether a read was granted.
+            _ = try await service.requestAuthorization(for: .workoutLogging)
+            return true
+        } catch {
+            FernletAuditLog.log("healthkit.workouts.newReadsRequest.failed", context: ["errorType": "\(type(of: error))"])
+            return false
+        }
+    }
+
+    /// Starts a level pass without holding up the batch that asked for it.
+    private func scheduleImportedLevelRefresh() {
+        Task { [weak self] in await self?.refreshImportedWorkoutLevels() }
+    }
+
+    /// Reads, for the workouts of the trailing 30 days, what Apple Health says about how hard each
+    /// one was, and writes the level onto the imported rows (``applyImportedWorkoutLevels(_:efforts:)``).
+    /// A call made while a pass is running queues one more pass instead of starting a second.
+    public func refreshImportedWorkoutLevels(referenceDate: Date = .now) async {
+        guard service.isCapabilityRequestedAndEnabled(.workoutLogging) else { return }
+        guard !isRefreshingImportedLevels else {
+            importedLevelRefreshIsQueued = true
+            return
+        }
+        isRefreshingImportedLevels = true
+        defer { isRefreshingImportedLevels = false }
+        for _ in 0..<Self.maximumLevelPasses {
+            importedLevelRefreshIsQueued = false
+            await runImportedLevelPass(referenceDate: referenceDate)
+            guard importedLevelRefreshIsQueued else { break }
+        }
+    }
+
+    /// One pass: the window's workout samples, their effort ratings, then the levels.
+    private func runImportedLevelPass(referenceDate: Date) async {
+        do {
+            let samples = try await service.backfillWorkoutsFromHealth(referenceDate: referenceDate)
+            let efforts = await service.recentWorkoutEffortRatings(referenceDate: referenceDate)
+            let changed = applyImportedWorkoutLevels(samples, efforts: efforts)
+            if changed > 0 {
+                FernletAuditLog.log("healthkit.workoutLevels.updated", context: ["count": "\(changed)"])
+            }
+        } catch {
+            FernletAuditLog.log("healthkit.workoutLevels.refresh.failed", context: ["errorType": "\(type(of: error))"])
+        }
+    }
+
+    /// Gives each imported workout among `samples` the level Apple Health's readings say it had:
+    /// the effort rating first, then, for a cardio-type workout, the METs on the sample or its
+    /// active energy over the person's weight (`HealthWorkoutLevel`). A workout nothing can be read
+    /// for goes back to "not measured". Samples Fernlet wrote are skipped: their level is the one
+    /// the person logged.
+    ///
+    /// - Parameter efforts: The ratings by sample UUID, or nil when they could not be read, in which
+    ///   case a level that came from a rating is left as it is.
+    /// - Returns: How many rows changed.
+    public func applyImportedWorkoutLevels(
+        _ samples: [some HealthWorkoutSample], efforts: [UUID: WorkoutEffortRatings]?
+    ) -> Int {
+        guard let context else { return 0 }
+        guard service.currentAuthorizationSnapshot().isAvailable else { return 0 }
+        let weight = context.knownBodyWeightKilograms
+        var changed = 0
+        for sample in samples.prefix(Self.maximumLevelSamples) {
+            guard Self.ownWorkoutID(from: sample, ownBundleID: ownBundleID) == nil else { continue }
+            let reading = Self.levelReading(for: sample, effort: efforts?[sample.uuid], bodyWeightKilograms: weight)
+            let didChange = context.setImportedWorkoutLevel(
+                HealthWorkoutLevel.level(from: reading), healthKitUUID: sample.uuid,
+                date: FernletDate.dayKey(for: sample.endDate), keepingEffortLevel: efforts == nil)
+            if didChange { changed += 1 }
+        }
+        return changed
+    }
+
+    /// What one Health sample, its effort ratings and the person's weight say about how hard the
+    /// workout was. Energy speaks only for the activity types `levelReadsFromEnergy` names.
+    static func levelReading(
+        for sample: some HealthWorkoutSample, effort: WorkoutEffortRatings?, bodyWeightKilograms: Double?
+    ) -> HealthWorkoutLevelReading {
+        let activity = ActivityTypeCatalog.fernletType(for: sample.workoutActivityType)
+        let energy = sample.sumQuantity(for: HKQuantityType(.activeEnergyBurned))?.doubleValue(for: .kilocalorie())
+        return HealthWorkoutLevelReading(
+            effortRating: effort?.rating, estimatedEffort: effort?.estimate,
+            averageMETs: averageMETs(in: sample.metadata), activeEnergyKilocalories: energy,
+            durationMinutes: sample.duration.isFinite ? sample.duration / 60 : nil,
+            bodyWeightKilograms: bodyWeightKilograms, energySpeaksForIt: activity.levelReadsFromEnergy)
+    }
+
+    /// The average METs a sample's metadata carries (`HKMetadataKeyAverageMETs`, which Apple Watch
+    /// writes), or nil. The key rides in metadata any app can write, so a value that is not a
+    /// quantity in kcal per kg per hour is ignored: asking a quantity for a unit it cannot give raises.
+    static func averageMETs(in metadata: [String: Any]?) -> Double? {
+        guard let quantity = metadata?[HKMetadataKeyAverageMETs] as? HKQuantity else { return nil }
+        let unit = HKUnit.kilocalorie().unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .hour()))
+        guard quantity.is(compatibleWith: unit) else { return nil }
+        return quantity.doubleValue(for: unit)
     }
 
     /// Folds a batch of observed/backfilled Health workout samples into local rows: re-stamps rows
