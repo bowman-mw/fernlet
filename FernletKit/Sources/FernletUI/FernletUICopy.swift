@@ -121,6 +121,20 @@ public enum FernletUICopy {
         }
     }
 
+    // MARK: Menu and logged strip
+
+    /// VoiceOver's name for the area outside an open paper menu: a tap there closes it.
+    public static var closeMenu: String {
+        String(localized: "ui.menu.close", defaultValue: "Close menu", bundle: .module,
+               comment: "VoiceOver label for the area around an open menu. Activating it closes the menu without choosing anything.")
+    }
+
+    /// The logged strip's button that takes back what was just logged.
+    public static var undo: String {
+        String(localized: "ui.toast.undo", defaultValue: "Undo", bundle: .module,
+               comment: "Button on the note that appears after something is logged (a meal, a walk). Removes what was just logged.")
+    }
+
     // MARK: Coin pill
 
     /// VoiceOver label for the coin balance pill, e.g. "12 coins".

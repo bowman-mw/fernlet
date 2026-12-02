@@ -121,6 +121,7 @@ extension WorldSprites {
         case .check: check
         case .search: search
         case .lock: lock
+        case .pen: penInk
         }
     }
 }

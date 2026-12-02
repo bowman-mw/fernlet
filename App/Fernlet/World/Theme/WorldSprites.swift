@@ -108,6 +108,10 @@ nonisolated enum WorldSprites {
                                   palette: ["k": 0x4A2E1C, "w": 0xFFF6E2])
     static let pen = WorldSprite(rows: ["......kk", ".....kgk", "....kgk.", "...kgk..", "..kgk...", ".kgk....", "kkk.....", "kk......"],
                                   palette: ["g": 0xD2973B, "k": 0x4A2E1C])
+    /// The pen in one ink, for the framed primitives (the logged strip's "tap to adjust" hint): it takes the
+    /// ink token in dark mode, where the wooden pen's dark outline would sink into the paper.
+    static let penInk = WorldSprite(rows: pen.rows.map { $0.replacingOccurrences(of: "g", with: "k") },
+                                    palette: ["k": WorldSprite.ink])
     static let bandage = WorldSprite(rows: [".kkkkkkk.", "kpppppppk", "kpwpkpwpk", "kpppppppk", ".kkkkkkk."],
                                   palette: ["k": 0x4A2E1C, "p": 0xE8A3A0, "w": 0xFFF6E2])
     static let grip = WorldSprite(rows: ["kkkkkkk", ".......", "kkkkkkk", ".......", "kkkkkkk"],

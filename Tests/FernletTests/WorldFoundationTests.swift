@@ -1,13 +1,14 @@
 import Foundation
 import Testing
-import FernletUI
+@testable import FernletUI
 import SwiftUI
 @testable import Fernlet
 
 /// The World build's foundation (lane "foundation"): the plate that pushed pages hand their title and
 /// Back to, the Back's long-title rule, the stepper's arithmetic, the tile grid's columns, the pixel
-/// icons behind FernletUI's framed primitives, and the one-colour icons that take the ink token in dark
-/// mode.
+/// icons behind FernletUI's framed primitives, the one-colour icons that take the ink token in dark
+/// mode, and the pure rules of the shared pieces (Game feel item 2): where the paper menu opens, how a
+/// framed prompt orders its buttons, how the loading marks step, and what the logged strip keeps.
 @MainActor
 struct WorldFoundationTests {
 
@@ -228,5 +229,99 @@ struct WorldFoundationTests {
         #expect(theme.contains(".environment(\\.fernletIconRenderer, WorldTheme.iconRenderer)"))
         let frame = try RepoRoot.source("App/Fernlet/World/Shell/WorldPanelFrame.swift")
         #expect(frame.contains(".environment(\\.fernletPlateNavigation, showsPlate ? navigation : nil)"))
+    }
+
+    // MARK: Shared pieces (Game feel item 2)
+
+    /// The paper menu opens under its button, above it when only that fits, and stays whole in the room.
+    @Test func thePaperMenuOpensUnderItsButtonOrAboveWhenThereIsNoRoom() {
+        let room = CGRect(x: 8, y: 8, width: 377, height: 800)
+        let size = CGSize(width: 200, height: 264)
+        let high = FernletMenuPlacement.frame(anchor: CGRect(x: 300, y: 100, width: 70, height: 44), size: size, in: room)
+        #expect(high.minY == 144 + FernletMenuPlacement.gap, "under the button")
+        #expect(high.maxX == 370, "a button in the trailing half lines up trailing edges")
+        let low = FernletMenuPlacement.frame(anchor: CGRect(x: 20, y: 720, width: 350, height: 48), size: size, in: room)
+        #expect(low.maxY == 720 - FernletMenuPlacement.gap, "above the button when below does not fit")
+        #expect(low.minX == 20, "a wide button lines up leading edges")
+        let tall = CGSize(width: 377, height: 800)
+        let squeezed = FernletMenuPlacement.frame(anchor: CGRect(x: 20, y: 400, width: 100, height: 44), size: tall, in: room)
+        #expect(squeezed == room, "a menu as big as the room fills it")
+        let edge = FernletMenuPlacement.frame(anchor: CGRect(x: 0, y: 100, width: 40, height: 44), size: size, in: room)
+        #expect(edge.minX == room.minX, "never off the leading edge")
+    }
+
+    /// A section opens with its rule and its heading; an empty section draws nothing.
+    @Test func aMenuSectionBringsItsRuleAndHeading() {
+        @FernletMenuRows func rows(showsSizes: Bool) -> [FernletMenuRow] {
+            FernletMenuButton(Text(verbatim: "Grams"), isSelected: true) {}
+            FernletMenuSection(Text(verbatim: "Your size")) {
+                if showsSizes { FernletMenuButton(Text(verbatim: "1 lunchbox")) {} }
+            }
+            for unit in ["Cups", "Ounces"] { FernletMenuButton(Text(verbatim: unit)) {} }
+        }
+        #expect(rows(showsSizes: true).count == 6, "a choice, the rule, the heading, the size, two units")
+        #expect(rows(showsSizes: false).count == 3, "an empty section leaves no rule and no heading")
+        #expect(rows(showsSizes: true).first?.button?.isSelected == true)
+    }
+
+    /// Side by side the way out is on the left; stacked it is last; a serious prompt always stacks and
+    /// closes only by a button.
+    @Test func aPromptOrdersItsButtonsAndKnowsItsWayOut() {
+        let pair: [FernletPromptRole] = [.destructive, .cancel]
+        #expect(FernletPromptArrangement.isSideBySide(count: 2, tone: .ask, isAccessibilitySize: false))
+        #expect(!FernletPromptArrangement.isSideBySide(count: 2, tone: .serious, isAccessibilitySize: false))
+        #expect(!FernletPromptArrangement.isSideBySide(count: 2, tone: .ask, isAccessibilitySize: true))
+        #expect(!FernletPromptArrangement.isSideBySide(count: 3, tone: .ask, isAccessibilitySize: false))
+        #expect(FernletPromptArrangement.order(pair, sideBySide: true) == [1, 0])
+        #expect(FernletPromptArrangement.order([.cancel, .destructive, .destructive], sideBySide: false) == [1, 2, 0])
+        #expect(FernletPromptArrangement.outsideTap(pair, tone: .ask) == 1)
+        #expect(FernletPromptArrangement.outsideTap(pair, tone: .serious) == nil, "a serious prompt needs a button")
+        #expect(FernletPromptArrangement.wayOut(pair) == 1, "the scrub is the way out even on a serious prompt")
+        #expect(FernletPromptArrangement.wayOut([.plain]) == 0, "a note's only button")
+        #expect(FernletPromptArrangement.wayOut([.plain, .destructive]) == nil)
+        #expect(FernletPromptArrangement.isMain(0, in: [.plain, .cancel]), "a lone answer is the main one")
+        #expect(!FernletPromptArrangement.isMain(0, in: [.plain, .plain, .cancel]), "choices of equal weight are paper")
+        #expect(FernletPromptArrangement.isMain(0, in: [.main, .plain, .cancel]))
+        #expect(!FernletPromptArrangement.isMain(1, in: [.plain, .cancel]))
+    }
+
+    /// The leaves light left to right and the ring's tail fades behind its head; Reduce Motion holds both.
+    @Test func theLoadingMarksStepAndHoldStill() {
+        #expect(FernletLoadingMath.leafOpacity(leaf: 0, phase: 0) == 1)
+        #expect(FernletLoadingMath.leafOpacity(leaf: 2, phase: 0) == 0.55, "the leaf lit one step ago")
+        #expect(FernletLoadingMath.leafOpacity(leaf: 1, phase: 0) == 0.22)
+        #expect(FernletLoadingMath.leafOpacity(leaf: 1, phase: 1) == 1)
+        #expect(FernletLoadingMath.ring.count == 8)
+        #expect(FernletLoadingMath.ringOpacity(cell: 3, head: 3) == 1)
+        #expect(FernletLoadingMath.ringOpacity(cell: 7, head: 0) == 0.75, "the tail wraps from the first cell to the last")
+        #expect(FernletLoadingMath.ringOpacity(cell: 4, head: 3) == 0.15)
+        let later = Date(timeIntervalSinceReferenceDate: 10.5)
+        #expect(FernletLoadingMath.step(at: later, every: 0.4, count: 3, isStill: false) == 26 % 3)
+        #expect(FernletLoadingMath.step(at: later, every: 0.4, count: 3, isStill: true) == 0)
+        #expect(FernletLoadingMath.leaf.allSatisfy { $0.count == 7 } && FernletLoadingMath.leaf.count == 6)
+    }
+
+    /// The logged strip draws at most three chips, a tap needs a name, and a presenter shows one strip at a time.
+    @Test func theLoggedStripKeepsThreeChipsAndOneStripAtATime() {
+        let chips = (1...5).map { FernletToastChip(Text(verbatim: "+\($0)")) }
+        var taps = 0
+        let named = FernletToastItem(title: Text(verbatim: "Snack logged"), chips: chips, landing: nil,
+                                     tapLabel: Text(verbatim: "Adjust"), onTap: { taps += 1 })
+        let unnamed = FernletToastItem(title: Text(verbatim: "Snack logged"), landing: nil, onTap: { taps += 1 })
+        #expect(named.chips.count == 3)
+        #expect(named.onTap != nil && unnamed.onTap == nil, "a tap nobody can name is not offered")
+        var closed = 0
+        named.closing { closed += 1 }.onTap?()
+        #expect(closed == 1 && taps == 1, "a hosted strip leaves before its tap runs")
+        let presenter = FernletToastPresenter()
+        var cleared = 0
+        presenter.onShow = { cleared += 1 }
+        presenter.show(named)
+        presenter.show(unnamed)
+        #expect(presenter.current?.id == unnamed.id && cleared == 2)
+        presenter.dismiss(named.id)
+        #expect(presenter.current?.id == unnamed.id, "an older strip's timer cannot take a newer strip down")
+        presenter.dismiss()
+        #expect(presenter.current == nil)
     }
 }

@@ -13,11 +13,11 @@ import SwiftUI
 // MARK: - Icons
 
 /// The one-colour icons the framed primitives draw (✕, the back arrow, chevrons, plus, check, search,
-/// lock). The World build draws them as pixel art through the renderer it installs
+/// lock, pen). The World build draws them as pixel art through the renderer it installs
 /// (``SwiftUICore/EnvironmentValues/fernletIconRenderer``), so its sprites stay in one place and take the ink token
 /// in dark mode; without a renderer each falls back to its SF Symbol.
 nonisolated public enum FernletFramedIcon: Sendable, CaseIterable {
-    case close, back, chevron, chevronDown, plus, check, search, lock
+    case close, back, chevron, chevronDown, plus, check, search, lock, pen
 
     /// The SF Symbol drawn when no renderer is installed.
     public var systemName: String {
@@ -30,6 +30,7 @@ nonisolated public enum FernletFramedIcon: Sendable, CaseIterable {
         case .check: "checkmark"
         case .search: "magnifyingglass"
         case .lock: "lock.fill"
+        case .pen: "pencil"
         }
     }
 }
