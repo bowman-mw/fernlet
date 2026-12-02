@@ -204,11 +204,16 @@ struct HealthWorkoutLevelTests {
         let unmeasured = Self.imported()
         let rated = Self.imported(.hard, minutes: 50, source: .effortRating)
         let fromEnergy = Self.imported(.light, minutes: 30, source: .averageMETs)
-        #expect(DayScoringInputs.exerciseSessions(for: [unmeasured, rated, fromEnergy]) == [
-            ExerciseSessionReading(level: nil, minutes: 45),
-            ExerciseSessionReading(level: .hard, minutes: 50),
-            ExerciseSessionReading(level: .light, minutes: 30)
-        ])
+        let measuredModerate = Self.imported(.moderate, minutes: 40, source: .effortRating, mode: .strengthTraining)
+        for goal in [GoalType.strength, .wellness, .recovery] {
+            #expect(DayScoringInputs.exerciseSessions(for: [unmeasured, rated, fromEnergy, measuredModerate], goal: goal) == [
+                ExerciseSessionReading(level: nil, minutes: 45),
+                ExerciseSessionReading(level: .hard, minutes: 50),
+                ExerciseSessionReading(level: .light, minutes: 30),
+                // A strength import rated moderate has no RPE, but its level was set by the rating.
+                ExerciseSessionReading(level: .moderate, minutes: 40)
+            ], "\(goal)")
+        }
     }
 
     /// The owner's table through the store: on a day that called for moderate, a strength goal's

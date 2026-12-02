@@ -18,14 +18,51 @@ extension DayScoringInputs {
     /// nothing could be read, the import's "moderate" is only a placeholder that says nothing about
     /// the session (``Workout/healthLevelIsUnmeasured``), so it is passed as unknown and scores as it
     /// did under the earlier formula. The same goes for a row whose level is a token this build does
-    /// not know.
-    /// A workout logged with no length has no minutes, and scores as before for the same reason.
-    public static func exerciseSessions(for workouts: [Workout]) -> [ExerciseSessionReading] {
-        workouts.prefix(FernletScoring.maximumScoredSessions).map { workout in
-            let levelIsKnown = !workout.healthLevelIsUnmeasured && workout.unknownIntensityToken == nil
+    /// not know, and for a level nobody set (``levelWasSet(_:)``) under a goal that reads the level.
+    ///
+    /// A workout logged with no length takes the time its own lines add up to, when that is a full
+    /// session (``sessionMinutes(of:goal:)``); otherwise it has no minutes and scores as before.
+    public static func exerciseSessions(for workouts: [Workout], goal: GoalType) -> [ExerciseSessionReading] {
+        // A general goal takes any full session as a full day, so the level is never read there
+        // and an unset one costs nothing.
+        let levelIsRead = ExerciseGoalFamily(goal: goal) != .general
+        return workouts.prefix(FernletScoring.maximumScoredSessions).map { workout in
+            var levelIsKnown = !workout.healthLevelIsUnmeasured && workout.unknownIntensityToken == nil
+            if levelIsRead, !levelWasSet(workout) { levelIsKnown = false }
             return ExerciseSessionReading(level: levelIsKnown ? workout.intensity : nil,
-                                          minutes: workout.duration.map(Double.init))
+                                          minutes: sessionMinutes(of: workout, goal: goal))
         }
+    }
+
+    /// Whether anyone chose a workout's level (owner's pick 2026-12-01: a level nobody set scores as
+    /// before). "Moderate" is what a row is saved with when nothing was chosen, so any other level
+    /// was set. A moderate row was set when it is a guided run of Fernlet's own plan (the level the
+    /// plan was built for) or a strength session logged with an RPE. It was NOT set on a planned
+    /// workout ticked done or run (always saved as moderate) or on a strength session logged by hand
+    /// with the RPE left empty.
+    ///
+    /// An activity row is left as it is: a tracked run or ride is moderate because the tracker says
+    /// so, and the row cannot tell that from an activity logged by hand with no effort typed.
+    ///
+    /// A level Apple Health's readings gave an import was set by those readings, "moderate" included.
+    static func levelWasSet(_ workout: Workout) -> Bool {
+        guard workout.intensity == .moderate, workout.healthLevelSource == nil else { return true }
+        if workout.plannedWorkoutID != nil || workout.isPlanRun { return false }
+        if workout.loggedFromGuidedSession == true { return true }
+        guard workout.mode == .strengthTraining else { return true }
+        return workout.rpe != nil
+    }
+
+    /// A workout's length as the score reads it: the minutes on the row, else the time its own lines
+    /// add up to (`WorkoutSessionTime.estimatedMinutes(ofLogged:goal:)`) when that reaches a full
+    /// session (owner's pick 2026-12-01: an estimate that can only confirm). An estimate under
+    /// ``FernletScoring/fullSessionMinutes`` is no length at all, so a guess never turns a session
+    /// into "movement". The estimate is not stored and not drawn.
+    static func sessionMinutes(of workout: Workout, goal: GoalType) -> Double? {
+        if let duration = workout.duration { return Double(duration) }
+        guard let estimate = WorkoutSessionTime.estimatedMinutes(ofLogged: workout, goal: goal),
+              estimate.isFinite, estimate >= FernletScoring.fullSessionMinutes else { return nil }
+        return estimate
     }
 
     /// The day call inside a week marked as a deload week ("Lighter week"): never more than light.
@@ -68,7 +105,8 @@ extension DiaryStore {
     func exerciseScoringReading(for targetDay: FernletDay) -> ExerciseScoringReading {
         ExerciseScoringReading(dayCall: exerciseDayCall(for: targetDay),
                                goalFamily: ExerciseGoalFamily(goal: settings.selectedGoal),
-                               sessions: DayScoringInputs.exerciseSessions(for: targetDay.workouts))
+                               sessions: DayScoringInputs.exerciseSessions(for: targetDay.workouts,
+                                                                           goal: settings.selectedGoal))
     }
 
     /// Whether resting today counts: today called for rest because of training (or the watch says

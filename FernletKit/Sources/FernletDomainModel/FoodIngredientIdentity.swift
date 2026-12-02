@@ -177,6 +177,12 @@ public nonisolated enum FoodIngredientIdentity {
     /// it after history and source, so it never lifts a USDA row over a person's own or logged food.
     public static let compoundLevel = 2
 
+    /// The identity of the one row a hand-picked recipe default names for the typed word
+    /// (`FoodPlainness.recipeDefaults`: a bare "flour" is all-purpose wheat flour). Read where
+    /// ``compoundLevel`` is, after history and source, so it leads the other catalog rows that are the
+    /// ingredient and never a person's own or logged food.
+    public static let namedLevel = 3
+
     /// The completeness gate: the head is a finished word when at least one ranked row in this many
     /// says it whole.
     public static let completenessDivisor = 10

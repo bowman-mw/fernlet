@@ -360,6 +360,14 @@ entry point defaults to ``FoodSearchRanking/standard``, and
 meal composer, Adjust meal, the resolver and every confidence gate never read the identity key. The key is
 off, and the order standard, while the head noun is still being typed.
 
+Among the rows that are the ingredient that order ends on the score, which favours the shortest name, so
+a recipe's bare "flour" led with "Flour, 00" (a row with no cup or spoon) and "mozzarella" with the nonfat
+cheese. A short hand-picked list, `FoodPlainness.recipeDefaults` (the owner, 2026-12-01), names the row
+such a word means: all-purpose wheat flour and whole-milk mozzarella. That row is
+``FoodIngredientIdentity/namedLevel`` for a query that is exactly the listed word, so it leads the other
+catalog rows that are the ingredient, below a person's own or logged food. The standard order does not
+read the list, and each word on it is the owner's call.
+
 The standard order puts the plain food first for a typed food word (2026-11-29, food search review
 finding F1). Data type used to sort above the score, and the base catalog's survey rows are almost all
 mixed dishes, so "rice" led with fried rice, "egg" with an egg burrito, "beer" with Beerwurst and
@@ -746,7 +754,9 @@ minutes of it, a subset in its order chosen for the day's worked areas,
 cool-down; and ``WorkoutSessionLength`` sets a 20, 30, 45 or 60-minute budget. ``WorkoutSessionTime``
 times a session by the guided runner's own rule — the plan card's estimate and the run's countdown start
 equal, and both count about a minute of changeover before each exercise after the first
-(``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none) — and
+(``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none); for a row
+logged with no minutes, ``WorkoutSessionTime/estimatedMinutes(ofLogged:goal:)`` adds up the row's own
+lines the same way, as a floor the exercise score reads and nothing stores or draws — and
 ``WorkoutSessionBudget`` fits each session into the budget in the owner's order: the short
 warm-up, cool-down stretches down to two, accessory work (the jumps, the accessory lifts from the last,
 the balance drill), accessory sets, the warm-up ramp cut to its one set nearest 60 % (never to none), then

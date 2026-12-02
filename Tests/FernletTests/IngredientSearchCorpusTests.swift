@@ -219,13 +219,15 @@ struct IngredientSearchCorpusTests {
     /// ("Milk, whole" 4 → 1, "Oil, olive" 2 → 1), and a branded product whose first segment is only a
     /// flavor is no longer the ingredient ("Tater Chips, Milk Chocolate" left #1 for real milk
     /// chocolate chips, 2 → 1). No pin moved down.
-    static let measuredBaseline = (plainAtOne: 139, plainVisible: 151)
+    /// 140 / 152 with the hand-picked recipe defaults (owner 2026-12-01, `FoodPlainness.recipeDefaults`):
+    /// "flour" from out of view to #1, "Flour, wheat, all-purpose, enriched, bleached". No other pin moved.
+    static let measuredBaseline = (plainAtOne: 140, plainVisible: 152)
 
     /// The names-only baseline beside it — the report's §4.1 table (97 at #1, 132 visible on
     /// cf46b8eb), which judged names without nutrition. Kept so the gap between the two is visible.
     /// 113 / 145 before F5, 137 / 152 with it, 140 / 152 with its fix round 1 (the gap is still white
-    /// chocolate chips).
-    static let nameOnlyBaseline = (plainAtOne: 140, plainVisible: 152)
+    /// chocolate chips). 141 / 153 with the recipe defaults ("flour").
+    static let nameOnlyBaseline = (plainAtOne: 141, plainVisible: 153)
 
     /// Count-noun queries whose first plausible plain VISIBLE row takes "1 each". Zero on cf46b8eb:
     /// the report's §4.3 "1 of 26" counted "1 each" OR "1 piece" on the first plain row of the top
@@ -270,7 +272,8 @@ struct IngredientSearchCorpusTests {
     /// CNF layer rows filled places flavor-last products had held. 464 with the F15 re-run's meat-free
     /// rule (2026-11-30): a row saying "meatless", "vegetarian", "vegan" or "veggie" is no longer the
     /// ingredient unless one is typed, so bacon 5 → 4 and rice 6 → 5 with a second plain row in the six.
-    static let plainRowsInSixBaseline = 464
+    /// 465 with the recipe defaults (2026-12-01): flour 0 → 1.
+    static let plainRowsInSixBaseline = 465
 
     /// The description `BundledRowCorrection.rebasingBrandedNutrients` gives a branded label serving
     /// it keeps as the row's count portion — a serving, not an item.
@@ -506,7 +509,7 @@ struct IngredientSearchCorpusTests {
 
     static let pins: [IngredientCorpusPin] = [
         .init("all-purpose flour", 1, 1, plain: 6),
-        .init("flour", nil, nil, plain: 0),
+        .init("flour", 1, 1, plain: 1),
         .init("bread flour", 1, 1, plain: 3),
         .init("whole wheat flour", 1, 1, plain: 4),
         .init("sugar", 4, 4, plain: 1),

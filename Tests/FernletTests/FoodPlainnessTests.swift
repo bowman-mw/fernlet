@@ -371,6 +371,40 @@ struct FoodPlainnessTests {
                 != "Beverages, carbonated, cola, regular", "the recipe order is untouched")
     }
 
+    /// The hand-picked recipe defaults (owner 2026-12-01): a recipe's bare "flour" is all-purpose
+    /// wheat flour and its bare "mozzarella" the whole-milk cheese. The list names a row only for a
+    /// query that is exactly one of its entries, ranks it first on the recipe surfaces only, and
+    /// never above a person's own food.
+    @Test func aRecipeDefaultLeadsTheRecipeOrderOnly() throws {
+        let flour = UUID(uuidString: "00000000-0000-5000-8000-000000789890")
+        let mozzarella = UUID(uuidString: "00000000-0000-5000-8000-000000170845")
+        #expect(FoodPlainness.recipeDefaultID(for: ["flour"]) == flour)
+        #expect(FoodPlainness.recipeDefaultID(for: ["flours"]) == flour, "a regular plural apart")
+        #expect(FoodPlainness.recipeDefaultID(for: ["mozzarella"]) == mozzarella)
+        #expect(FoodPlainness.recipeDefaultID(for: ["mozzarella", "cheese"]) == mozzarella)
+        for other in [["almond", "flour"], ["bread", "flour"], ["flour", "tortillas"], ["mozzarella", "sticks"], ["milk"], []] {
+            #expect(FoodPlainness.recipeDefaultID(for: other) == nil, "\(other) names no default")
+        }
+
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        func recipe(_ query: String, _ context: FoodSearchContext) -> FoodItem? {
+            catalog.results(for: query, limit: 1, context: context, ranking: .ingredientIdentity).first
+        }
+        for context in [FoodSearchContext.userTyped, .machineGenerated] {
+            #expect(recipe("flour", context)?.name == "Flour, wheat, all-purpose, enriched, bleached")
+            #expect(recipe("mozzarella", context)?.name == "Cheese, mozzarella, whole milk")
+            #expect(recipe("mozzarella cheese", context)?.name == "Cheese, mozzarella, whole milk")
+            #expect(recipe("almond flour", context)?.name == "Flour, almond", "a named variety keeps its row")
+        }
+        #expect(catalog.results(for: "flour", limit: 1, context: .machineGenerated).first?.name == "Flour, 00",
+                "the standard order does not read the list")
+
+        let own = FoodSearchHistoryRankingTests.food("Flour", source: .manual, dataType: .branded)
+        catalog.setUserItems([own])
+        #expect(recipe("flour", .userTyped)?.id == own.id, "a person's own flour still leads")
+    }
+
     /// A drink no row is named for leads with the USDA row that covers it, in the typed list, the
     /// automatic bind and the recipe order alike; its score is the row's own for the word its name
     /// says, so a row that opens with that word ("Whiskey", "Liqueur, cream") binds without a review

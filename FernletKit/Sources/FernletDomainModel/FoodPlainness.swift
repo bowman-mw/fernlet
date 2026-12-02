@@ -291,6 +291,34 @@ public nonisolated enum FoodPlainness {
         return (id, saidAs)
     }
 
+    /// Bare words a recipe means one plain variety by, where the recipe order's own keys cannot find
+    /// that row (the owner's import of 2026-12-01). Among the rows that ARE the typed ingredient the
+    /// recipe order ends on the score, which favours the shortest name: "flour" led with "Flour, 00",
+    /// a row with no cup or spoon, so "2 tbsp flour" could not be weighed, and "mozzarella" with
+    /// "Cheese, mozzarella, nonfat". Each row's own name says the word, so the ordinary gate retrieves
+    /// it; the list only ranks it first, on the recipe surfaces only (``recipeDefaultID(for:)``). The
+    /// standard order does not read it.
+    ///
+    /// - flour: "Flour, wheat, all-purpose, enriched, bleached" (FDC 789890), the row a typed
+    ///   "all-purpose flour" leads with; USDA's typical cup of 125 g weighs its cups and spoons.
+    /// - mozzarella, mozzarella cheese: "Cheese, mozzarella, whole milk" (SR Legacy, FDC 170845).
+    ///
+    /// FROZEN ENGLISH MATCHING INPUTS; adding a word moves what a pasted or shared recipe binds for
+    /// it, so each is the owner's call (`LocalizationBoundaryTests.frozenPlainFoodWords`).
+    static let recipeDefaults: [NamedDefault] = [
+        NamedDefault(word: "flour", targetID: "00000000-0000-5000-8000-000000789890"),
+        NamedDefault(word: "mozzarella", targetID: "00000000-0000-5000-8000-000000170845"),
+        NamedDefault(word: "mozzarella cheese", targetID: "00000000-0000-5000-8000-000000170845")
+    ]
+
+    /// The row ``recipeDefaults`` names for a query that is exactly one of its entries (a regular
+    /// plural apart), or nil: "flour" and "flours", never "almond flour". `searchTokens` are
+    /// `FoodItemSearch.searchTokens`.
+    public static func recipeDefaultID(for searchTokens: [String]) -> UUID? {
+        guard !searchTokens.isEmpty, searchTokens.count <= maxQueryWords else { return nil }
+        return recipeDefaults.first { $0.names(searchTokens) }.flatMap { UUID(uuidString: $0.targetID) }
+    }
+
     /// The most comma segments of a name the bare reading takes; a longer name is not bare.
     static let maxSegments = 8
     /// The most query words the key reads; a longer query is a description, not a food word.

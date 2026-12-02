@@ -1389,6 +1389,13 @@ struct LocalizationBoundaryTests {
             query and names one catalog row; adding one moves what an automatic log binds for that \
             word, so it is the owner's call (2026-11-29) and is measured, never translated.
             """)
+        #expect(FoodPlainness.recipeDefaults.map(\.word) == ["flour", "mozzarella", "mozzarella cheese"], """
+            The hand-picked recipe defaults changed. Each word is compared with the English food a \
+            recipe line names and ranks one catalog row first on the recipe surfaces, so adding one \
+            moves what a pasted or shared recipe binds for that word: the owner's call (2026-12-01), \
+            measured, never translated.
+            """)
+        #expect(FoodPlainness.recipeDefaults.allSatisfy { $0.saidAs == nil }, "each row's own name says its word")
         #expect(FoodPlainness.namedDefaults.dropLast(FoodPlainness.drinkNames.count).compactMap(\.saidAs) == ["cola"],
                 "the word a default's own name uses: soda's row says cola")
         #expect(Array(FoodPlainness.namedDefaults.suffix(FoodPlainness.drinkNames.count)) == FoodPlainness.drinkNames)

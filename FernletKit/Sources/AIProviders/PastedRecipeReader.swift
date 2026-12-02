@@ -384,7 +384,8 @@ public enum PastedRecipeReader {
     /// The amount is read by the importer's own line parser (``RecipeWebImporter/parseIngredientLine(_:languages:)``)
     /// so a count word, a bare count and a stated unit mean what they mean on a web import. The food
     /// binds the catalog's first `.machineGenerated` row in the recipe editor's ingredient-identity order
-    /// — the row the editor's own search would show first for those words. Confident only when the
+    /// — the row the editor's own search would show first for those words (so a bare "flour" binds
+    /// all-purpose wheat flour, `FoodPlainness.recipeDefaults`). Confident only when the
     /// amount converts on that row's own data AND the row clears the meal-review rule
     /// (`FoodItemSearch.confidentBindScore`, and its name states the food as words); a typical size or
     /// an amount the row cannot weigh is a row to check, and a line with no amount is left unbound.
