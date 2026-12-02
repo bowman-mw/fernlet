@@ -151090,6 +151090,66 @@
         }
       }
     },
+    "worldWalk.precise.off" : {
+      "comment" : "World Home walk bar: precise location is off (declined, or switched off in Settings), so the walk under way records nothing",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Precise location is off · this walk isn't recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · este paseo no se está registrando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta caminata no se está registrando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta caminata no se está registrando"
+          }
+        }
+      }
+    },
+    "worldWalk.precise.off.run" : {
+      "comment" : "World Home walk bar during a run: precise location is off (declined, or switched off in Settings), so the run under way records nothing",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Precise location is off · this run isn't recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        }
+      }
+    },
     "worldWalk.precise.run" : {
       "comment" : "World Home walk bar during a run: precise location is used for this run only",
       "extractionState" : "extracted_with_value",
@@ -151236,6 +151296,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminando juntos, %@"
+          }
+        }
+      }
+    },
+    "worldWalk.spoken.off" : {
+      "comment" : "World Home walk bar, VoiceOver, while precise location is off during a walk: the walk so far, then that it isn't recording",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walking together, %@. Precise location is off, so this walk isn't recording."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que este paseo no se está registrando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que esta caminata no se está registrando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que esta caminata no se está registrando."
+          }
+        }
+      }
+    },
+    "worldWalk.spoken.off.run" : {
+      "comment" : "World Home walk bar, VoiceOver, while precise location is off during a run: the run so far, then that it isn't recording",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Running, %@. Precise location is off, so this run isn't recording."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
           }
         }
       }

@@ -8,7 +8,8 @@ import WorldMapStore
 /// Owned by `WorldLocationSource` (`flights`), so the foreground, Always mode's low-power readings and a traced
 /// drive or followed ride all pass through it.
 ///
-/// - **Home reads** ``isFlying`` (the plane in place of the map, §6.2, the UI lane's), ``layoverAirport`` and
+/// - **Home reads** ``isFlying`` (the plane in place of the map, §6.2, the UI lane's; not past
+///   ``isFlightOverdue(at:)``, and never with location off, `WorldFlyingHome.shows`), ``layoverAirport`` and
 ///   ``layoverStart`` (the layover counter, §5), ``currentAirport`` (the tag "At the airport · PDX"),
 ///   ``isOnTrip`` and ``showsTravelLook`` (Sprout's suitcase and mask, §5), and ``latestFind`` (the airport
 ///   banners and Sprout's landing lines, §3, §6.3). DEBUG `FERNLET_UI_TEST_AIRPORT` stands a made-up state in for
@@ -196,6 +197,11 @@ final class WorldFlightKeeper {
     /// `FernletStore+WorldTravelDay`); read when asked, never observed.
     var tripStartedAt: Date? { detector.tripStartedAt }
     var flightDeparted: Date? { detector.flightDeparted }
+
+    /// Whether the flight under way is past the detector's longest flight by the clock at `now`
+    /// (`FlightDetector.isFlightOverdue(at:)`): Home stops showing the plane then, with no reading needed. The
+    /// flight still ends at the next reading. A DEBUG scene's made-up flight has no take-off and is never overdue.
+    func isFlightOverdue(at now: Date) -> Bool { detector.isFlightOverdue(at: now) }
 
     /// How long since the landing, while still inside the grounds (the layover counter, §5); nil when not landed.
     func layoverDuration(at now: Date) -> TimeInterval? {

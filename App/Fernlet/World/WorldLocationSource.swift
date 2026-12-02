@@ -188,7 +188,8 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   mapping after its explainer); nothing here asks on its own.
 /// - **A walk or run** (``startWalk()`` / ``stopWalk()``, plan step 5b): updates keep running while a walk
 ///   or run the person started records, even when the map leaves the screen. With approximate location it
-///   asks for precise location for this walk only (temporary full accuracy, purpose `WorldWalk`), and it
+///   asks for precise location for this walk only (temporary full accuracy, purpose `WorldWalk`; asked once, at the
+///   start: while ``isPrecise`` is false the walk bar says the walk isn't recording, owner 2026-12-01), and it
 ///   holds a background activity session (the `location` background mode) so a walk with the phone in a
 ///   pocket keeps its line. Both Info.plist halves ship with the approved strings (step 5c); a build
 ///   without one skips it, never crashes into it.

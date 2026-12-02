@@ -134,7 +134,8 @@ public nonisolated struct FlightVerdict: Equatable, Sendable {
 ///   is on the ground (under ``groundSpeed``, or with no speed and no reading in the ``pairTime`` before it
 ///   implying more): a landing, which finds that airport at once. Or it ends after readings under
 ///   ``groundSpeed`` span ``slowEndTime`` (5 minutes) with no fast one between, or at a reading more than
-///   ``longestFlight`` after take-off: ended without an airport.
+///   ``longestFlight`` after take-off: ended without an airport. Every one of these needs a reading; with none,
+///   ``isFlightOverdue(at:)`` tells the screens by the clock that the flight is past ``longestFlight``.
 /// - **Landed:** while readings stay inside the grounds it's a layover (``layoverDuration(at:)``). Flying on
 ///   makes it a transit; a reading outside the grounds that is surely slow (its speed, or the pace implied
 ///   from the last placed reading, under ``groundSpeed``) makes it an arrival.
@@ -324,6 +325,16 @@ public nonisolated struct FlightDetector: Codable, Equatable, Sendable {
     public var flightDeparted: Date? {
         if case .flying(let flight) = phase { return flight.departed }
         return nil
+    }
+
+    /// Whether the flight under way is past ``longestFlight`` by the clock at `now`: no flight lasts that long, so
+    /// whoever shows it (Home's plane) stops, even with no reading to end it (state map `flight-phase#0`: location
+    /// turned off after take-off, or a phone that hears nothing). Reading only: the flight itself still ends at the
+    /// next reading, which tries a landing first, so a late reading inside an airport's grounds keeps its airport
+    /// and its flight. False when no flight is under way.
+    public func isFlightOverdue(at now: Date) -> Bool {
+        guard case .flying(let flight) = phase else { return false }
+        return now.timeIntervalSince(flight.departed) > Self.longestFlight
     }
 
     /// The airport landed at, while the person is still inside its grounds.
