@@ -175,6 +175,13 @@ struct OnboardingCloudDataDetectorFactory {
 /// own view. `@MainActor` + `@Observable`: SwiftUI reads it on the main actor and re-renders on
 /// mutation; the store and completion callback are `@ObservationIgnored` since they never change.
 ///
+/// The flow is drawn as one walk (owner-approved 2026-12-02): Sprout is made first, then stands on a
+/// stone per step on the map above the paper. ``furthestStep`` remembers how far the walk has gone,
+/// so the map's mist and props stay put on Back; it is on-screen memory only, never saved. On a phone
+/// that already holds a Fernlet passcode the flow opens on a screen of its own before step 1
+/// (``isShowingExistingSetup``), and "Start Fernlet" finishes through ``beginFinishing()`` and
+/// ``finishOnce()`` so the paper can slide away before ``complete()`` runs, exactly once.
+///
 /// The personal-details step exits through ``ageCheckFinished()`` rather than ``advance()``: for a
 /// user the 16+ intimacy gate admits, the age check is followed by ``OnboardingIntimacyChoiceScreen``
 /// — keep intimacy tracking (the default) or turn it off — as a second page of that same step. The
@@ -189,19 +196,19 @@ final class OnboardingCoordinatorModel {
     /// `rawValue` order is the flow order — ``advance()`` walks `rawValue + 1` and completes the
     /// flow after the final case — so reordering cases reorders the screens.
     enum Step: Int, CaseIterable {
+        case starterCustomization
         case welcome
         case lockSetup
         case storageChoice
         case goal
-        case starterCustomization
         case personalDetails
         case dietaryPattern
         case permissions
 
         /// The "3 of 8" progress caption shown at the top of every onboarding screen.
         ///
-        /// Resolved here because ``OnboardingScreenContainer`` draws it with `Text(String)`, which never
-        /// looks a `String` up — it read "3 of 8" in every language.
+        /// Resolved here because ``OnboardingPanelCountChip`` draws the `String` it is given as it is,
+        /// never looking it up — drawn unresolved, it read "3 of 8" in every language.
         var indexText: String {
             String(localized: "onboarding.step.index", defaultValue: "\(rawValue + 1) of \(Self.allCases.count)",
                    comment: "Onboarding progress caption, e.g. '3 of 8'. Arguments: this step's number, then the number of steps.")
@@ -209,7 +216,19 @@ final class OnboardingCoordinatorModel {
     }
 
     /// The page currently on screen. Moved only by ``advance()`` and ``back()``.
-    private(set) var step: Step = .welcome
+    private(set) var step: Step = .starterCustomization
+    /// The furthest step reached. Raised by ``advance()`` and never lowered by ``back()``: the map's
+    /// mist and props stay as far as the person has been (owner's pick 2026-12-02). Never saved.
+    private(set) var furthestStep: Step = .starterCustomization
+    /// Whether the screen before step 1 is showing: "Fernlet is already set up on this iPhone", with
+    /// its two choices. True from the start when ``existingSetup`` is, lowered by ``startNewSetup()``
+    /// and raised again by step 1's Back (``returnToExistingSetup()``). Always false otherwise.
+    private(set) var isShowingExistingSetup: Bool
+    /// Whether "Start Fernlet" has been tapped (``beginFinishing()``): the paper is sliding away, and
+    /// every button is off until ``finishOnce()`` hands over to the app.
+    private(set) var isFinishing = false
+    /// Whether ``finishOnce()`` has run ``complete()``; it never runs it twice.
+    @ObservationIgnored private var didFinish = false
     var goal: GoalType
     var profile: UserNutritionProfile
     var nutritionPreferences: UserNutritionPreferences
@@ -261,6 +280,7 @@ final class OnboardingCoordinatorModel {
         self.defaults = defaults
         self.marker = marker
         self.existingSetup = existingSetup
+        self.isShowingExistingSetup = existingSetup
         self.onComplete = onComplete
         self.goal = store.settings.selectedGoal
         self.profile = store.settings.userProfile
@@ -275,6 +295,7 @@ final class OnboardingCoordinatorModel {
         }
         if skipsLockSetup && next == .lockSetup, let after = Step(rawValue: next.rawValue + 1) { next = after }
         step = next
+        if next.rawValue > furthestStep.rawValue { furthestStep = next }
     }
 
     /// Returns to the previous ``Step``; a no-op on the first one.
@@ -288,13 +309,69 @@ final class OnboardingCoordinatorModel {
         step = previous
     }
 
-    /// Whether there is a step to go back to — drives the Back button's presence.
-    var canGoBack: Bool { step != .welcome }
+    /// Whether there is a step to go back to. False on the first step, whichever step that is.
+    var canGoBack: Bool { Step(rawValue: step.rawValue - 1) != nil }
 
-    /// The Back handler each step passes to ``OnboardingScreenContainer``; `nil` on the first step.
-    var backActionIfAvailable: (() -> Void)? {
-        guard canGoBack else { return nil }
-        return { self.back() }
+    /// What the Back chip on the map does on the screen showing now, or `nil` where there is nowhere
+    /// to go back to (no chip is drawn then). The one place that decides it:
+    ///
+    /// - the already-set-up screen: nothing;
+    /// - the intimacy page: back to the personal-details form (``leaveIntimacyChoice()``);
+    /// - step 1: nothing, except after "Set up as a new person", when it returns to the
+    ///   already-set-up screen (``returnToExistingSetup()``);
+    /// - every other step: ``back()``.
+    var currentBackAction: (() -> Void)? {
+        guard !isShowingExistingSetup, !isFinishing else { return nil }
+        if isShowingIntimacyChoice { return { self.leaveIntimacyChoice() } }
+        if canGoBack { return { self.back() } }
+        guard existingSetup else { return nil }
+        return { self.returnToExistingSetup() }
+    }
+
+    /// "Set up as a new person" on the already-set-up screen: on to step 1, with nothing written.
+    /// The passcode stays and nothing is erased; the lock step is skipped as before (``skipsLockSetup``).
+    func startNewSetup() {
+        guard existingSetup else { return }
+        isShowingExistingSetup = false
+    }
+
+    /// Step 1's Back after "Set up as a new person": returns to the already-set-up screen. Does
+    /// nothing anywhere else, so a plain first run can never reach that screen.
+    func returnToExistingSetup() {
+        guard existingSetup, !canGoBack else { return }
+        isShowingExistingSetup = true
+    }
+
+    /// The name on the paper's wooden tag: the saved companion's on the already-set-up screen, else
+    /// the name being typed on step 1; "Sprout" when either is empty.
+    var tagName: String {
+        isShowingExistingSetup ? store.settings.companionDisplayName : CompanionName.displayed(starterName)
+    }
+
+    /// How Sprout is drawn on the map: in the look this iPhone already holds on the already-set-up
+    /// screen, else the standard companion in the colour picked on step 1.
+    var mapAppearance: CompanionAppearance {
+        if isShowingExistingSetup { return store.settings.companionAppearance }
+        var appearance = CompanionAppearance.standard
+        appearance.bodyColor = starterColor
+        return appearance
+    }
+
+    /// "Start Fernlet" was tapped. True the first time only: the caller then slides the paper away
+    /// and calls ``finishOnce()`` when the slide ends (at once with Reduce Motion). A second tap, or
+    /// a tap while the slide runs, gets false and does nothing.
+    func beginFinishing() -> Bool {
+        guard !isFinishing else { return false }
+        isFinishing = true
+        return true
+    }
+
+    /// The end of Start Fernlet's slide: runs ``complete()`` exactly once, however many times the
+    /// animation reports it has ended, and never before ``beginFinishing()``.
+    func finishOnce() {
+        guard isFinishing, !didFinish else { return }
+        didFinish = true
+        complete()
     }
 
     /// "Continue to Fernlet" on a phone that already holds a Fernlet passcode
@@ -445,15 +522,38 @@ final class OnboardingCoordinatorModel {
     }
 }
 
-/// Root view of first-run onboarding: renders whichever screen matches the model's current step.
+/// Root view of first-run onboarding: one frame for every step (owner-approved 2026-12-02).
 ///
 /// Presented by `FernletApp` when `OnboardingDefaults.hasCompletedOnboardingKey` is unset. Owns the
 /// ``OnboardingCoordinatorModel`` as `@State` and threads its bindings and callbacks into each step
-/// view; the injected ``ExistingCloudDataDetecting`` goes to the storage step. Step changes animate
-/// with a shared spring so every transition feels the same.
+/// view; the injected ``ExistingCloudDataDetecting`` goes to the storage step.
+///
+/// **The frame.** The drawn map (``OnboardingMapScene``) sits on top, edge to edge under the status
+/// bar, at the same height on every step; the paper panel (``OnboardingPanelFrame``) fills the rest
+/// and holds whichever step is showing. The map is one view for the whole flow, so Sprout can hop
+/// from stone to stone; only the paper's contents swap, with the shared spring. Back and "3 of 8"
+/// are paper chips in the map's top corners. The map never resizes for the keyboard: the paper
+/// shrinks instead, and its scroll view keeps the focused field in view.
+///
+/// **The ending.** "Start Fernlet" slides the paper down and off while the map's frame grows to the
+/// whole screen, and only then runs `complete()`; with Reduce Motion it runs at once.
 struct OnboardingCoordinator: View {
     @State private var model: OnboardingCoordinatorModel
     private let detector: any ExistingCloudDataDetecting
+    /// Whether a passcode exists: the map's gate is drawn shut or open. Injected by `FernletApp`.
+    @Environment(FernletLockService.self) private var lockService
+    /// Whether logs sync to iCloud: the map's house has a cloud over it or not. Injected by `FernletApp`.
+    @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
+    /// With Reduce Motion, Start Fernlet has no slide and the landing tick does not wait for a hop.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// At the accessibility text sizes the map is the short strip, so the words get the room.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Raised inside Start Fernlet's animation: the paper is off the screen and the map fills it.
+    @State private var isSlidingAway = false
+    /// The stone Sprout is hopping onto after `advance()`; nil after Back, so no tick is owed.
+    @State private var landingStep: OnboardingCoordinatorModel.Step?
+    /// The bottom edge of the chips, measured inside the map, so the map draws its walk below them.
+    @State private var chipsBottom: CGFloat = 0
 
     init(
         store: FernletStore,
@@ -468,18 +568,12 @@ struct OnboardingCoordinator: View {
     }
 
     var body: some View {
-        ZStack {
-            // The dotted page of the one design language (designs `b2-onb-1` … `b2-onb-8`).
-            FernletDottedPage().ignoresSafeArea()
-            currentScreen
+        GeometryReader { proxy in
+            layout(in: proxy)
         }
-        .environment(\.onboardingStepPosition,
-                     OnboardingStepPosition(index: model.step.rawValue, count: OnboardingCoordinatorModel.Step.allCases.count))
+        .environment(\.onboardingCompanionName, model.tagName)
         // Onboarding comes before ContentView, which sets the look for everything else.
         .worldDesignLanguage()
-        .animation(.spring(response: 0.34, dampingFraction: 0.88), value: model.step)
-        // The personal-details step's second page swaps in with the same spring as a step change.
-        .animation(.spring(response: 0.34, dampingFraction: 0.88), value: model.isShowingIntimacyChoice)
         // Copy that describes the user follows the Sex picker as it changes, before the profile is
         // saved (AddressedCopy); masculine until it is answered, like the profile's own default.
         .environment(\.fernletTermOfAddress, model.profile.sex.termOfAddress)
@@ -487,70 +581,163 @@ struct OnboardingCoordinator: View {
         // The coordinator is the window's root view, with no stack and no sheet chrome around it, and
         // the steps it swaps in all share its host, so they must not declare a second one.
         .keyboardDoneToolbar()
+        .onChange(of: model.step) { old, new in
+            landingStep = new.rawValue > old.rawValue ? new : nil
+        }
+        .task(id: landingStep) { await playLandingTick() }
     }
 
+    /// The map over the paper. The map's height is a share of the WHOLE screen (the safe-area insets
+    /// are added back, the keyboard's included), so it is the same on every step and never moves when
+    /// the keyboard comes up.
+    private func layout(in proxy: GeometryProxy) -> some View {
+        let insets = proxy.safeAreaInsets
+        let screenHeight = proxy.size.height + insets.top + insets.bottom
+        let share = dynamicTypeSize.isAccessibilitySize ? OnboardingMapLayout.shortStripShare : OnboardingMapLayout.heightShare
+        let mapHeight = (screenHeight * share).rounded()
+        return VStack(spacing: 0) {
+            mapStrip(height: mapHeight, screenHeight: screenHeight, safeTop: insets.top)
+            OnboardingPanelFrame { currentScreen }
+                .animation(OnboardingPanelMetrics.stepChange, value: model.step)
+                // The personal-details step's second page swaps in with the same spring as a step change.
+                .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingIntimacyChoice)
+                .animation(OnboardingPanelMetrics.stepChange, value: model.isShowingExistingSetup)
+                .offset(y: isSlidingAway ? screenHeight - mapHeight : 0)
+                .disabled(model.isFinishing)
+        }
+        .ignoresSafeArea(.container, edges: .top)
+    }
+
+    /// The map's place in the frame, with the chips over its top corners. The scene is an overlay of
+    /// a strip of fixed height, so on Start Fernlet its own frame can grow to the whole screen (under
+    /// the paper as it slides away) without the layout moving; the walk keeps the strip's height.
+    private func mapStrip(height: CGFloat, screenHeight: CGFloat, safeTop: CGFloat) -> some View {
+        Color.clear
+            .frame(height: height)
+            .overlay(alignment: .top) {
+                OnboardingMapScene(state: mapState, walkHeight: height, topInset: max(chipsBottom, safeTop))
+                    .frame(height: isSlidingAway ? screenHeight : height)
+                    // Decoration: nothing on the map is read or tapped.
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
+            .overlay(alignment: .top) { chips(safeTop: safeTop) }
+            .coordinateSpace(.named(OnboardingPanelMetrics.mapSpace))
+    }
+
+    /// Back (top left, where there is somewhere to go back to) and the count (top right), just below
+    /// the status bar. The count keeps its place on the already-set-up screen, unseen and unread, so
+    /// the map's walk sits at the same height there as on the eight steps.
+    private func chips(safeTop: CGFloat) -> some View {
+        HStack(spacing: 12) {
+            if let back = model.currentBackAction {
+                OnboardingBackButton(action: back)
+            }
+            Spacer(minLength: 0)
+            OnboardingPanelCountChip(text: model.step.indexText)
+                .onGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.frame(in: .named(OnboardingPanelMetrics.mapSpace)).maxY
+                } action: { chipsBottom = $0 }
+                .opacity(model.isShowingExistingSetup ? 0 : 1)
+                .accessibilityHidden(true, isEnabled: model.isShowingExistingSetup)
+        }
+        .frame(minHeight: 44)
+        .padding(.horizontal, OnboardingPanelMetrics.gutter)
+        .padding(.top, safeTop)
+        .animation(OnboardingPanelMetrics.stepChange, value: model.currentBackAction == nil)
+        .opacity(isSlidingAway ? 0 : 1)
+        .disabled(model.isFinishing)
+    }
+
+    /// What the map draws, from the model and the two stores the lock and storage steps write. Over
+    /// an existing passcode the lock step is skipped, so the gate is shut from the start.
+    private var mapState: OnboardingMapState {
+        OnboardingMapState(
+            step: model.isShowingExistingSetup ? 0 : model.step.rawValue,
+            furthest: model.isShowingExistingSetup ? 0 : model.furthestStep.rawValue,
+            appearance: model.mapAppearance,
+            passcodeSet: lockService.isLockConfigured || model.existingSetup,
+            syncsToICloud: storagePreferencesStore.preferences.iCloudSyncEnabled
+        )
+    }
+
+    /// The light tick as Sprout lands on a new stone: once per `advance()`, after the hop (at once
+    /// with Reduce Motion, which has no hop), never on Back. A second step change before it lands
+    /// cancels it, so quick taps tick once.
+    private func playLandingTick() async {
+        guard landingStep != nil else { return }
+        if !reduceMotion {
+            // The hop over a skipped lock step crosses two stones and is in the air longer.
+            let stones = model.skipsLockSetup && landingStep == .storageChoice ? 2 : 1
+            do { try await Task.sleep(for: .seconds(OnboardingMapHop.airtime(stones: stones))) } catch { return }
+        }
+        FernletFeedback.system.play(.tick)
+    }
+
+    /// "Start Fernlet" with no cut: the paper slides down and off, the map's frame grows to the whole
+    /// screen, and then `complete()` hands over to the app. With Reduce Motion there is no slide. The
+    /// model lets this through once, and runs `complete()` once.
+    private func startFernlet() {
+        guard model.beginFinishing() else { return }
+        guard !reduceMotion else {
+            model.finishOnce()
+            return
+        }
+        withAnimation(OnboardingPanelMetrics.slideAway) { isSlidingAway = true } completion: { model.finishOnce() }
+    }
+
+    /// The paper's page: the already-set-up screen before step 1, else the step showing.
     @ViewBuilder
     private var currentScreen: some View {
+        if model.isShowingExistingSetup {
+            OnboardingExistingSetupScreen(
+                continueAction: model.continueWithExistingSetup,
+                setUpNewAction: model.startNewSetup
+            )
+        } else {
+            stepScreen
+        }
+    }
+
+    /// The step showing, wired to the model's draft state and its ways forward. Back is not passed
+    /// down: it is the chip on the map.
+    @ViewBuilder
+    private var stepScreen: some View {
         switch model.step {
-        case .welcome:
-            OnboardingWelcomeView(stepText: model.step.indexText, continueAction: model.advance)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    if model.existingSetup {
-                        OnboardingExistingSetupNotice(continueAction: model.continueWithExistingSetup)
-                    }
-                }
+        case .starterCustomization:
+            OnboardingStarterScreen(
+                starterName: $model.starterName,
+                starterColor: $model.starterColor,
+                continueAction: model.advance
+            )
                 // R8: the App Review demo build's one extra button, under Continue (`ReviewDemo`).
                 #if FERNLET_DEMO
                 .safeAreaInset(edge: .bottom, spacing: 0) { ReviewDemoStartLink(start: model.startReviewDemo) }
                 #endif
+        case .welcome:
+            OnboardingWelcomeView(continueAction: model.advance)
         case .lockSetup:
             OnboardingLockSetupView(
-                stepText: model.step.indexText,
-                backAction: model.backActionIfAvailable,
                 setPasscodeAction: { model.markLockSetupChosen(via: "passcode") },
                 laterAction: model.deferLockSetup,
                 skipAction: model.deferLockSetup
             )
         case .storageChoice:
-            OnboardingStorageChoiceView(
-                stepText: model.step.indexText,
-                detector: detector,
-                backAction: model.backActionIfAvailable,
-                continueAction: model.advance
-            )
+            OnboardingStorageChoiceView(detector: detector, continueAction: model.advance)
         case .goal:
             OnboardingGoalScreen(
-                stepText: model.step.indexText,
                 goal: $model.goal,
                 level: $model.goalPlanningLevel,
                 interests: $model.goalPlanningInterests,
                 constraints: $model.goalPlanningConstraints,
-                backAction: model.backActionIfAvailable,
-                continueAction: model.advance
-            )
-        case .starterCustomization:
-            OnboardingStarterScreen(
-                stepText: model.step.indexText,
-                starterName: $model.starterName,
-                starterColor: $model.starterColor,
-                backAction: model.backActionIfAvailable,
                 continueAction: model.advance
             )
         case .personalDetails:
             personalDetailsStep
         case .dietaryPattern:
-            OnboardingDietaryPatternScreen(
-                stepText: model.step.indexText,
-                preferences: $model.nutritionPreferences,
-                backAction: model.backActionIfAvailable,
-                continueAction: model.advance
-            )
+            OnboardingDietaryPatternScreen(preferences: $model.nutritionPreferences, continueAction: model.advance)
         case .permissions:
-            OnboardingPermissionsView(
-                stepText: model.step.indexText,
-                backAction: model.backActionIfAvailable,
-                finishAction: model.complete
-            )
+            OnboardingPermissionsView(finishAction: startFernlet)
         }
     }
 
@@ -559,115 +746,131 @@ struct OnboardingCoordinator: View {
     ///
     /// Continue on the form exits through ``OnboardingCoordinatorModel/ageCheckFinished()`` rather
     /// than `advance`, because the age answer decides whether the choice page comes first. The page
-    /// belongs to THIS step (same "N of 8" caption) rather than being a ninth one, so the count
-    /// never depends on an age answer and nobody the gate refuses meets a step that isn't there for
-    /// them. Its Back returns to the form, not to the previous step.
+    /// belongs to THIS step (same "N of 8" count, Sprout on the same stone) rather than being a ninth
+    /// one, so the count never depends on an age answer and nobody the gate refuses meets a step that
+    /// isn't there for them. Its Back returns to the form, not to the previous step
+    /// (``OnboardingCoordinatorModel/currentBackAction``).
     @ViewBuilder
     private var personalDetailsStep: some View {
         if model.isShowingIntimacyChoice {
             OnboardingIntimacyChoiceScreen(
-                stepText: model.step.indexText,
                 keepsIntimacyTracking: model.keepsIntimacyTracking,
-                backAction: model.leaveIntimacyChoice,
                 continueAction: model.confirmIntimacyTrackingChoice(keep:)
             )
         } else {
             OnboardingPersonalDetailsScreen(
-                stepText: model.step.indexText,
                 profile: $model.profile,
                 displayName: $model.proximityDisplayName,
                 ageAssurance: model.ageAssurance,
-                backAction: model.backActionIfAvailable,
                 continueAction: model.ageCheckFinished
             )
         }
     }
 }
 
-/// Shared chrome for every onboarding screen: the "N of M" caption (with the Back affordance), a
-/// `ScreenHeader`, and the step's own content in a scrolling column capped at 620pt.
+/// The scrolling page of an onboarding step inside the paper panel: the wooden name tag, the
+/// heading, the step's subtitle, then the step's own content, in a column capped at 620pt.
 ///
-/// Every step view wraps its body in this so spacing, padding, and the step caption's
-/// accessibility identifier stay identical across the flow; the save/continue bar sits outside it.
+/// Every step view wraps its body in this so the tag, the heading's type and the spacing stay
+/// identical across the flow; the step's save/continue bar sits outside it, pinned below. The count
+/// and Back are not here: they are chips on the map (``OnboardingCoordinator``).
 struct OnboardingScreenContainer<Content: View>: View {
-    var stepText: String
-    /// The header's title. Callers pass an authored literal through the `LocalizedStringKey`
-    /// initializer, which is what lets it extract into the string catalog (a `String` here would
-    /// silently opt the whole onboarding flow out of localization); Welcome passes a `Text` it
-    /// resolved for the user, since "Welcome" agrees with them in Spanish (*Bienvenida*).
+    /// The heading. Callers pass an authored literal through the `LocalizedStringKey` initializer,
+    /// which is what lets it extract into the string catalog (a `String` here would silently opt the
+    /// whole onboarding flow out of localization); Welcome passes a `Text` it resolved for the user,
+    /// since it carries the companion's name and "Welcome" agrees with them in Spanish (*Bienvenida*).
     var title: Text
-    /// Authored copy, so `LocalizedStringKey` rather than `String`, for the same reason.
-    var subtitle: LocalizedStringKey
-    /// The step's way back. Every step past Welcome passes ``OnboardingCoordinatorModel/back()``;
-    /// `nil` (the first step) draws no button, since there is nowhere to go. Without this the flow
-    /// was strictly forward, so a mis-tapped "Skip for now" or storage card could not be undone.
-    var backAction: (() -> Void)? = nil
+    /// Authored copy, so `LocalizedStringKey` rather than `String`, for the same reason. The
+    /// already-set-up screen has none.
+    var subtitle: LocalizedStringKey?
+    /// Whether the heading is Sprout's line or the app's plain title: it decides what VoiceOver reads.
+    var voice: OnboardingHeadingVoice
     @ViewBuilder var content: Content
-    /// VoiceOver's cursor, moved to the header when a step appears. The coordinator swaps steps in
+    /// VoiceOver's cursor, moved to the heading when a step appears. The coordinator swaps steps in
     /// place — no push, no sheet — so nothing told VoiceOver the screen had changed: the cursor
     /// stayed wherever the old step's Continue had been and could land on the next step's Continue,
     /// skipping a whole screen unheard. Every step builds a fresh container, so `onAppear` fires
-    /// once per step and the new title is the first thing spoken.
+    /// once per step and the new heading is the first thing spoken.
     @AccessibilityFocusState private var isHeaderFocused: Bool
+    /// The name on the tag (the coordinator sets it; it follows the name field on step 1).
+    @Environment(\.onboardingCompanionName) private var companionName
+    /// The framed look's inks for the heading and the subtitle.
+    @Environment(\.fernletFramedLook) private var look
 
-    /// The localizing initializer, for an authored title: every step but Welcome.
+    /// The localizing initializer, for an authored heading: every step but Welcome and the last.
     init(
-        stepText: String, title: LocalizedStringKey, subtitle: LocalizedStringKey,
-        backAction: (() -> Void)? = nil, @ViewBuilder content: () -> Content
+        title: LocalizedStringKey, subtitle: LocalizedStringKey?, voice: OnboardingHeadingVoice,
+        @ViewBuilder content: () -> Content
     ) {
-        self.init(stepText: stepText, title: Text(title), subtitle: subtitle, backAction: backAction, content: content)
+        self.init(title: Text(title), subtitle: subtitle, voice: voice, content: content)
     }
 
-    /// The `Text`-taking initializer, for a title the caller resolved (Welcome's, agreed with the
-    /// profile being edited through `AddressedCopy`). `Text` is not expressible by a literal, so this
+    /// The `Text`-taking initializer, for a heading the caller resolved: Welcome's, which names the
+    /// companion and is agreed with the profile being edited through `AddressedCopy`, and the last
+    /// step's, which has a catalog key of its own. `Text` is not expressible by a literal, so this
     /// can never take a call site that meant to localize.
     init(
-        stepText: String, title: Text, subtitle: LocalizedStringKey,
-        backAction: (() -> Void)? = nil, @ViewBuilder content: () -> Content
+        title: Text, subtitle: LocalizedStringKey?, voice: OnboardingHeadingVoice,
+        @ViewBuilder content: () -> Content
     ) {
-        self.stepText = stepText
         self.title = title
         self.subtitle = subtitle
-        self.backAction = backAction
+        self.voice = voice
         self.content = content()
     }
 
-    /// Where this step sits in the flow, for the framed segments (the coordinator sets it).
-    @Environment(\.onboardingStepPosition) private var position
-
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        stepRow
-                        if let position { OnboardingStepProgress(position: position) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    heading
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(FernletFramedFont.body)
+                            .foregroundStyle(look?.dim ?? WorldPalette.dim)
+                            .fernletWrappingText()
                     }
-                    ScreenHeader(title: title, subtitle: Text(subtitle))
-                        .accessibilityFocused($isHeaderFocused)
-                    content
                 }
-                .padding(20)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 620, alignment: .leading)
+                content
             }
+            .padding(.horizontal, OnboardingPanelMetrics.gutter)
+            .padding(.top, 14)
+            .padding(.bottom, 24)
+            .frame(maxWidth: 620, alignment: .leading)
         }
         .onAppear { isHeaderFocused = true }
     }
 
-    /// Back at the start (design `b2-onb-2`), and the step's “2 of 8” at the end in moss.
-    private var stepRow: some View {
-        HStack(spacing: 12) {
-            if let backAction {
-                OnboardingBackButton(action: backAction)
-            }
-            Spacer(minLength: 0)
-            Text(stepText)
-                .font(FernletFramedFont.buttonSmall)
-                .foregroundStyle(WorldPalette.mossInk)
-                .accessibilityIdentifier("onboarding.step")
+    /// The tag over the heading. To VoiceOver they are one element, the heading's: "Pip says: Ready
+    /// when you are." where Sprout speaks, the plain title where it does not. The tag is hidden and
+    /// its name folded into that label, so the name is never read twice.
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            OnboardingPanelNameTag(name: companionName)
+                .accessibilityHidden(true)
+            title
+                .font(OnboardingPanelMetrics.heading)
+                .foregroundStyle(look?.text ?? WorldPalette.bark)
+                .fernletWrappingText()
+                .accessibilityLabel(spokenHeading)
+                // The step's title, the top of the Headings rotor, as `ScreenHeader` was.
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHeading(.h1)
+                .accessibilityFocused($isHeaderFocused)
+                .accessibilityIdentifier("onboarding.heading")
         }
-        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// What VoiceOver reads for the tag and the heading together.
+    private var spokenHeading: Text {
+        switch voice {
+        case .sprout:
+            Text("\(Text(verbatim: companionName)) says: \(title)",
+                 comment: "Onboarding, VoiceOver: the companion's name tag and its line read as one. Arguments: the companion's name, then the heading it says.")
+        case .app:
+            title
+        }
     }
 }
 
@@ -677,21 +880,18 @@ struct OnboardingScreenContainer<Content: View>: View {
 /// training summaries in both places. All four bindings point into the coordinator model's draft
 /// state; nothing is saved until the flow's `complete()`.
 private struct OnboardingGoalScreen: View {
-    var stepText: String
     @Binding var goal: GoalType
     @Binding var level: String
     @Binding var interests: String
     @Binding var constraints: String
-    var backAction: (() -> Void)?
     var continueAction: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Plan your goals",
+                title: "Which way suits you?",
                 subtitle: "Choose a focus and outline how movement should fit your life.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 VStack(alignment: .leading, spacing: 16) {
                     // Reuse the Settings preset cards so the moment the goal is actually chosen shows the
@@ -735,16 +935,16 @@ private struct OnboardingGoalScreen: View {
     }
 }
 
-/// Onboarding step for naming the companion and choosing its starter body color, with a live preview.
+/// The first onboarding step: naming the companion and choosing its starter body color, with a live
+/// close-up. Sprout has not spoken yet, so this is the one step in the app's own voice; the wooden
+/// tag over the heading and the Sprout on the map above follow the field and the picker as they change.
 ///
 /// The color is a typed `CompanionAssetColor` end to end — picker, preview, and the eventual write
 /// in the model's `complete()` all read the same binding, which is what keeps the previewed color
 /// and the persisted one from drifting (see the property comments below for the history).
 private struct OnboardingStarterScreen: View {
-    var stepText: String
     @Binding var starterName: String
     @Binding var starterColor: CompanionAssetColor
-    var backAction: (() -> Void)?
     var continueAction: () -> Void
 
     /// A curated starter subset of `CompanionAssetColor` — the wardrobe offers the full set later.
@@ -765,15 +965,14 @@ private struct OnboardingStarterScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
                 title: "Make Sprout yours",
                 subtitle: "Pick a starter name and color. You can change these later.",
-                backAction: backAction
+                voice: .app
             ) {
                 // Decorative: a live preview of the colour being picked below, at a fixed
-                // `.thriving`, close up and as it will stand on the map (design `b2-onb-5`).
+                // `.thriving`, close up in a framed tile; the map above shows it as it will stand.
                 VStack(spacing: 8) {
-                    OnboardingPixelCompanion(appearance: previewAppearance, scale: 8, showsMap: true)
+                    OnboardingCloseUpTile(appearance: previewAppearance)
                     Text("Close up, and on the map")
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(WorldPalette.dim)
@@ -816,11 +1015,9 @@ private struct OnboardingStarterScreen: View {
 /// ``OnboardingCoordinatorModel/ageCheckFinished()``, which shows users the 16+ gate admits the
 /// step's second page, ``OnboardingIntimacyChoiceScreen``.
 private struct OnboardingPersonalDetailsScreen: View {
-    var stepText: String
     @Binding var profile: UserNutritionProfile
     @Binding var displayName: String
     var ageAssurance: AgeAssuranceStore
-    var backAction: (() -> Void)?
     var continueAction: () -> Void
 
     /// Flipped by Continue to run the system age-range request; the modifier flips it back and advances.
@@ -910,10 +1107,9 @@ private struct OnboardingPersonalDetailsScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Add personal details",
+                title: "A little about you.",
                 subtitle: "These are optional except age. Fernlet never asks for weight goals.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 SheetField("Your name") {
                     TextField("How friends will see you", text: $displayName, prompt: .fieldPrompt("How friends will see you"))
@@ -951,18 +1147,15 @@ private struct OnboardingPersonalDetailsScreen: View {
 /// Writes only `preferences.dietaryPattern` on the coordinator model's draft; the subtitle copy is
 /// deliberately gentle — the pattern tunes suggestions without imposing rules.
 private struct OnboardingDietaryPatternScreen: View {
-    var stepText: String
     @Binding var preferences: UserNutritionPreferences
-    var backAction: (() -> Void)?
     var continueAction: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Pick an eating pattern",
+                title: "How do you like to eat?",
                 subtitle: "This tunes suggestions without locking you into rules.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 VStack(spacing: 10) {
                     ForEach(DietaryPattern.allCases) { pattern in
@@ -1031,12 +1224,12 @@ nonisolated enum OnboardingMeasureText {
 // R8: the one custom condition — the App Review demo build only (`ReviewDemo`).
 #if FERNLET_DEMO
 extension OnboardingCoordinatorModel {
-    /// Welcome's "Look around with sample data": commits the demo persona the way ``complete()``
+    /// The first step's "Look around with sample data": commits the demo persona the way ``complete()``
     /// commits a real answer set, plants the sample data under the demo passcode, and hands over to
     /// the app. Nothing here exists in a normal build.
     ///
     /// - Returns: false when the demo passcode could not be set up; nothing is committed then, and the
-    ///   person stays on Welcome.
+    ///   person stays on the first step.
     func startReviewDemo(lockService: FernletLockService) async -> Bool {
         // First, before the passcode or a single sample row (state-map risk `review-demo#1`).
         ReviewDemo.markActiveBeforeSeeding()

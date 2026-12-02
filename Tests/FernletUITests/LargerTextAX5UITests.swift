@@ -138,6 +138,10 @@ final class LargerTextAX5UITests: XCTestCase {
         app.launch()
         let continueButton = app.buttons["Continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 20), "onboarding did not start")
+        // Sprout is made first since 2026-12-02 (the walk); Welcome, the screen probed here, is step 2.
+        OnboardingUIStep.starter.waitUntilShowing(in: app)
+        continueButton.tap()
+        OnboardingUIStep.welcome.waitUntilShowing(in: app, timeout: 6)
         try UXScreenProbe(app, "AX5 · Onboarding · Welcome", in: self).capture()
         continueButton.tap()
         let biometrics = app.buttons["onboarding.lock.biometrics"]

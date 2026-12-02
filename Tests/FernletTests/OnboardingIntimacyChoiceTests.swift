@@ -226,6 +226,29 @@ struct OnboardingIntimacyChoiceTests {
         #expect(model.intimacyTrackingDraft == nil, "Back recorded an answer")
     }
 
+    /// The Back chip on the map (2026-12-02) reads the model's one Back decision: on the choice page
+    /// it returns to the personal-details form, and only from the form does it go back a step.
+    @Test func theBackChipLeavesTheChoiceBeforeItLeavesTheStep() {
+        let store = makeTestStore()
+        seedSixteenPlus(store)
+        let model = modelAtPersonalDetails(store)
+        #expect(model.furthestStep == .personalDetails)
+
+        model.ageCheckFinished()
+        #expect(model.isShowingIntimacyChoice)
+        let choiceHasBack = model.currentBackAction != nil
+        #expect(choiceHasBack, "the choice page drew no Back")
+        model.currentBackAction?()
+
+        #expect(!model.isShowingIntimacyChoice, "Back on the choice page did not return to the form")
+        #expect(model.step == .personalDetails, "Back on the choice page left the step")
+        #expect(model.intimacyTrackingDraft == nil, "Back recorded an answer")
+
+        model.currentBackAction?()
+        #expect(model.step == .goal, "Back on the form did not go back a step")
+        #expect(model.furthestStep == .personalDetails)
+    }
+
     // MARK: - Off hides, never deletes
 
     /// A sealed intimacy row, gated the way `ContentView` wires the store. Turning intimacy off in

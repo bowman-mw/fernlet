@@ -42,10 +42,14 @@ struct WorldCustomizeOnboardingTests {
         #expect(Set(all).count == all.count)
     }
 
-    @Test func theProgressSegmentsFollowTheStep() {
-        let position = OnboardingStepPosition(index: OnboardingCoordinatorModel.Step.storageChoice.rawValue,
-                                              count: OnboardingCoordinatorModel.Step.allCases.count)
-        #expect(position.index == 2)
-        #expect(position.count == 8)
+    /// The count chip's place in the walk: the storage step is the fourth of eight since Sprout is
+    /// made first (2026-12-02). The landing tick waits out the hop, which is longer over the two
+    /// stones crossed when the lock step is skipped.
+    @Test func theCountFollowsTheStep() {
+        #expect(OnboardingCoordinatorModel.Step.storageChoice.rawValue + 1 == 4)
+        #expect(OnboardingCoordinatorModel.Step.allCases.count == 8)
+        #expect(OnboardingCoordinatorModel.Step.allCases.map(\.rawValue) == Array(0..<8))
+        #expect(OnboardingMapHop.airtime(stones: 1) > 0)
+        #expect(OnboardingMapHop.airtime(stones: 2) > OnboardingMapHop.airtime(stones: 1))
     }
 }

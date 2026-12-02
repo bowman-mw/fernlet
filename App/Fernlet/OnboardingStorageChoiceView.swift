@@ -17,9 +17,7 @@ import FernletUI
 /// is device-only, so a new iPhone starts with all of them off and nothing else would mention it (bug
 /// confirmation 2026-10-15 §2).
 struct OnboardingStorageChoiceView: View {
-    var stepText: String
     let detector: any ExistingCloudDataDetecting
-    var backAction: (() -> Void)?
     var continueAction: () -> Void
 
     @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
@@ -37,10 +35,9 @@ struct OnboardingStorageChoiceView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Choose where logs live",
+                title: "Let's pick a home for your logs.",
                 subtitle: "You can change this later in Settings.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 // Show ONLY the spinner while detecting, then reveal the choices — so the user can't pick
                 // "just on this device" (and see the softer copy) before detection has had a chance to find

@@ -7,7 +7,9 @@ import FernletUI
 /// The second page of the personal-details step, shown only when
 /// ``OnboardingCoordinatorModel/ageCheckFinished()`` finds the gate open. It is not a ninth step: it
 /// carries the step's own "N of 8" caption, so the count never depends on an age answer, and a user
-/// who is under 16 or undetermined never meets a page that isn't there for them. It swaps in inside
+/// who is under 16 or undetermined never meets a page that isn't there for them. Sprout stays on the
+/// same stone and says nothing: the title is the plain one (owner's pick that serious prompts stay
+/// plain), with the name tag kept in its place so nothing jumps. It swaps in inside
 /// the flow's own view tree rather than being presented as a sheet, because it appears the moment
 /// the SYSTEM age-range sheet returns — see the model's note on why a presentation there can fail.
 ///
@@ -16,14 +18,12 @@ import FernletUI
 /// (`intimacyTrackingVisible` defaults on for users the gate admits).
 ///
 /// Draft semantics, like the rest of onboarding: the selection is local `@State` until Continue
-/// hands it to ``OnboardingCoordinatorModel/confirmIntimacyTrackingChoice(keep:)``. Back returns to
-/// the personal-details form with nothing recorded. The answer lands in the same setting the
+/// hands it to ``OnboardingCoordinatorModel/confirmIntimacyTrackingChoice(keep:)``. Back (the chip on
+/// the map, ``OnboardingCoordinatorModel/currentBackAction``) returns to the personal-details form
+/// with nothing recorded. The answer lands in the same setting the
 /// Settings toggle drives, and turning it off HIDES the feature — it never deletes anything; the
 /// copy says both.
 struct OnboardingIntimacyChoiceScreen: View {
-    var stepText: String
-    /// Back to the personal-details form (``OnboardingCoordinatorModel/leaveIntimacyChoice()``).
-    var backAction: () -> Void
     /// Receives the selection on Continue: `true` keeps intimacy tracking.
     var continueAction: (Bool) -> Void
 
@@ -31,19 +31,13 @@ struct OnboardingIntimacyChoiceScreen: View {
     /// sees the answer they gave last time.
     @State private var keepsIntimacyTracking: Bool
 
-    /// - Parameter stepText: The step counter text shown at the top of the page.
     /// - Parameter keepsIntimacyTracking: The selection to open on — the model's draft once answered,
     ///   else the setting as it stands.
-    /// - Parameter backAction: Goes back to the personal-details form.
     /// - Parameter continueAction: Receives the selection on Continue: `true` keeps intimacy tracking.
     init(
-        stepText: String,
         keepsIntimacyTracking: Bool,
-        backAction: @escaping () -> Void,
         continueAction: @escaping (Bool) -> Void
     ) {
-        self.stepText = stepText
-        self.backAction = backAction
         self.continueAction = continueAction
         _keepsIntimacyTracking = State(initialValue: keepsIntimacyTracking)
     }
@@ -51,10 +45,9 @@ struct OnboardingIntimacyChoiceScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
                 title: "Intimacy tracking",
                 subtitle: "Keep it, or turn it off. Either way, you can change it later.",
-                backAction: backAction
+                voice: .app
             ) {
                 choiceContent
             }

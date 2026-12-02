@@ -145,13 +145,14 @@ final class KeyboardDoneAccessoryUITests: XCTestCase {
         app.launchArguments = ["-resetOnboarding"]
         app.launchEnvironment["FERNLET_UI_TEST_DISABLE_CLOUD_DETECTION"] = "1"
         app.launch()
-        continueOnboarding(in: app, waitingFor: "Welcome to Fernlet")
+        // The walk's order since 2026-12-02: Sprout is made first, then says hello.
+        continueOnboarding(in: app, waitingFor: .starter)
+        continueOnboarding(in: app, waitingFor: .welcome)
         tapOnboardingChoice("onboarding.lock.biometrics", in: app)
         tapOnboardingChoice("onboarding.storage.local", in: app)
-        continueOnboarding(in: app, waitingFor: "Choose where logs live")
-        continueOnboarding(in: app, waitingFor: "Plan your goals")
-        continueOnboarding(in: app, waitingFor: "Make Sprout yours")
-        XCTAssertTrue(app.staticTexts["Add personal details"].waitForExistence(timeout: 6),
+        continueOnboarding(in: app, waitingFor: .storage)
+        continueOnboarding(in: app, waitingFor: .goal)
+        XCTAssertTrue(OnboardingUIStep.personal.heading(in: app).waitForExistence(timeout: 6),
                       "onboarding did not reach its personal details")
         // By label as well as id: the screen's container id can stand in for its children's.
         let age = app.textFields.matching(
@@ -306,12 +307,13 @@ final class KeyboardDoneAccessoryUITests: XCTestCase {
         XCTAssertTrue(element.exists && element.isHittable, "\(element) never scrolled into reach", file: file, line: line)
     }
 
-    /// Waits for an onboarding step's title, then taps its Continue once it is enabled.
+    /// Waits for an onboarding step's heading, then taps its Continue once it is enabled.
     @MainActor
-    private func continueOnboarding(in app: XCUIApplication, waitingFor title: String,
+    private func continueOnboarding(in app: XCUIApplication, waitingFor step: OnboardingUIStep,
                                     file: StaticString = #filePath, line: UInt = #line) {
+        let title = step.headingLabel
         // Long: the first step waits out the launch overlay too.
-        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 30), "onboarding never showed \(title)",
+        XCTAssertTrue(step.heading(in: app).waitForExistence(timeout: 30), "onboarding never showed \(title)",
                       file: file, line: line)
         let next = app.buttons["Continue"]
         XCTAssertTrue(next.waitForExistence(timeout: 5), "\(title) has no Continue", file: file, line: line)

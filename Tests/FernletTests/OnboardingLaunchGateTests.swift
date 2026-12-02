@@ -19,6 +19,10 @@
 //   * Owner, 2026-11-29 (it still showed "randomly throughout"): a third witness, the
 //     `OnboardingCompletionMarker` file, is written at every finish and healed from the others;
 //     any one of the three shows the app, and onboarding shows only when all three agree.
+//   * Owner, 2026-12-02 (the onboarding walk): the steps start at "Make Sprout yours", the furthest
+//     step reached is never lowered by Back, a phone that already holds a passcode opens on a screen
+//     of its own before step 1, the one Back decision (`currentBackAction`), and "Start Fernlet"
+//     finishing exactly once (`beginFinishing()` / `finishOnce()`).
 //
 // Filter at SUITE level (`-only-testing:FernletTests/OnboardingLaunchGateTests`).
 
@@ -224,18 +228,237 @@ struct OnboardingLaunchGateTests {
         #expect(!marker.isPresent)
     }
 
-    /// Over an existing passcode the lock step is skipped both ways, so it can never be offered.
+    /// Over an existing passcode the lock step is skipped both ways, so it can never be offered, and
+    /// the furthest step follows the skip.
     @Test func theLockStepIsSkippedOverAnExistingPasscode() {
         let model = OnboardingCoordinatorModel(store: makeTestStore(), defaults: isolatedDefaults(),
                                                existingSetup: true, marker: isolatedMarker(), onComplete: {})
+        model.startNewSetup()
+        #expect(model.skipsLockSetup)
         model.advance()
-        #expect(model.step == .storageChoice)
-        model.back()
         #expect(model.step == .welcome)
+        model.advance()
+        #expect(model.step == .storageChoice, "the lock step was offered over an existing passcode")
+        #expect(model.furthestStep == .storageChoice)
+        model.back()
+        #expect(model.step == .welcome, "Back landed on the lock step")
+        #expect(model.furthestStep == .storageChoice)
 
         let fresh = OnboardingCoordinatorModel(store: makeTestStore(), defaults: isolatedDefaults(),
                                             marker: isolatedMarker(), onComplete: {})
+        #expect(!fresh.skipsLockSetup)
+        fresh.advance()
         fresh.advance()
         #expect(fresh.step == .lockSetup)
+        #expect(fresh.furthestStep == .lockSetup)
+    }
+
+    // MARK: - The walk (2026-12-02)
+
+    private typealias Step = OnboardingCoordinatorModel.Step
+
+    /// A new person's flow, writing only to throwaway places.
+    private func freshModel(onComplete: @escaping () -> Void = {}) -> OnboardingCoordinatorModel {
+        OnboardingCoordinatorModel(store: makeTestStore(), defaults: isolatedDefaults(),
+                                   marker: isolatedMarker(), onComplete: onComplete)
+    }
+
+    /// Whether the Back chip is drawn on the screen showing now.
+    private func hasBack(_ model: OnboardingCoordinatorModel) -> Bool {
+        model.currentBackAction != nil
+    }
+
+    /// Sprout is made first, then says hello; the rest keep the order they had.
+    @Test func theStepsStartAtMakeSproutYoursAndRunInTheApprovedOrder() {
+        let approved: [Step] = [.starterCustomization, .welcome, .lockSetup, .storageChoice, .goal,
+                                .personalDetails, .dietaryPattern, .permissions]
+        #expect(Step.allCases == approved)
+
+        let model = freshModel()
+        #expect(model.step == .starterCustomization)
+        #expect(model.furthestStep == .starterCustomization)
+        #expect(!model.canGoBack)
+        #expect(!model.isShowingExistingSetup)
+        #expect(!model.isFinishing)
+
+        var visited = [model.step]
+        for _ in approved.dropFirst() {
+            model.advance()
+            visited.append(model.step)
+        }
+        #expect(visited == approved, "advance() no longer walks the steps in order")
+        #expect(model.canGoBack)
+    }
+
+    /// The map keeps what the walk has reached: Back never lowers the furthest step, and going
+    /// forward again raises it only past where it already was.
+    @Test func theFurthestStepIsRaisedByAdvanceAndNeverLoweredByBack() {
+        let model = freshModel()
+        model.advance()
+        model.advance()
+        model.advance()
+        #expect(model.step == .storageChoice)
+        #expect(model.furthestStep == .storageChoice)
+
+        model.back()
+        model.back()
+        #expect(model.step == .welcome)
+        #expect(model.furthestStep == .storageChoice, "Back lowered the furthest step")
+
+        model.advance()
+        #expect(model.step == .lockSetup)
+        #expect(model.furthestStep == .storageChoice, "walking forward again under the furthest step moved it")
+
+        model.advance()
+        model.advance()
+        #expect(model.step == .goal)
+        #expect(model.furthestStep == .goal)
+
+        // Back is a no-op on the first step, whichever step that is.
+        for _ in Step.allCases { model.back() }
+        #expect(model.step == .starterCustomization)
+        #expect(!model.canGoBack)
+        #expect(model.furthestStep == .goal)
+    }
+
+    /// A phone that already holds a passcode opens on the already-set-up screen; "Set up as a new
+    /// person" goes on to step 1 with nothing written, and only step 1's Back returns to it.
+    @Test func theAlreadySetUpScreenComesBeforeStepOneAndWritesNothing() {
+        let store = makeTestStore()
+        let defaults = isolatedDefaults()
+        let marker = isolatedMarker()
+        var completed = 0
+        let model = OnboardingCoordinatorModel(store: store, defaults: defaults, existingSetup: true,
+                                               marker: marker, onComplete: { completed += 1 })
+        #expect(model.isShowingExistingSetup)
+        #expect(model.step == .starterCustomization)
+
+        model.startNewSetup()
+        #expect(!model.isShowingExistingSetup)
+        #expect(model.step == .starterCustomization, "Set up as a new person skipped a step")
+
+        model.returnToExistingSetup()
+        #expect(model.isShowingExistingSetup, "step 1 could not return to the already-set-up screen")
+
+        // Past step 1 there is a step to go back to, so the screen is out of reach.
+        model.startNewSetup()
+        model.advance()
+        model.returnToExistingSetup()
+        #expect(!model.isShowingExistingSetup, "a later step returned to the already-set-up screen")
+        #expect(model.step == .welcome)
+
+        #expect(!store.settings.hasCompletedOnboarding)
+        #expect(!defaults.bool(forKey: OnboardingDefaults.hasCompletedOnboardingKey))
+        #expect(!marker.isPresent)
+        #expect(completed == 0)
+    }
+
+    /// A plain first run can never reach the already-set-up screen.
+    @Test func aNewPersonNeverSeesTheAlreadySetUpScreen() {
+        let model = freshModel()
+        #expect(!model.isShowingExistingSetup)
+        model.startNewSetup()
+        model.returnToExistingSetup()
+        #expect(!model.isShowingExistingSetup)
+        #expect(model.step == .starterCustomization)
+    }
+
+    /// The one Back decision for a new person: no chip on step 1, `back()` everywhere after it.
+    @Test func backIsMissingOnStepOneAndGoesBackAStepAfterIt() {
+        let model = freshModel()
+        #expect(!hasBack(model), "step 1 drew a Back with nowhere to go")
+
+        model.advance()
+        #expect(hasBack(model))
+        model.currentBackAction?()
+        #expect(model.step == .starterCustomization)
+        #expect(!hasBack(model))
+
+        model.advance()
+        model.advance()
+        model.currentBackAction?()
+        #expect(model.step == .welcome)
+    }
+
+    /// The one Back decision over an existing passcode: none on the already-set-up screen, back to
+    /// that screen from step 1, and a plain step back from every later step.
+    @Test func backOverAnExistingPasscodeReturnsToTheAlreadySetUpScreenOnlyFromStepOne() {
+        let model = OnboardingCoordinatorModel(store: makeTestStore(), defaults: isolatedDefaults(),
+                                               existingSetup: true, marker: isolatedMarker(), onComplete: {})
+        #expect(!hasBack(model), "the already-set-up screen drew a Back")
+
+        model.startNewSetup()
+        #expect(hasBack(model), "step 1 after Set up as a new person has no way back")
+        model.currentBackAction?()
+        #expect(model.isShowingExistingSetup)
+        #expect(model.step == .starterCustomization)
+        #expect(!hasBack(model))
+
+        model.startNewSetup()
+        model.advance()
+        model.currentBackAction?()
+        #expect(model.step == .starterCustomization, "Back from step 2 did not go back a step")
+        #expect(!model.isShowingExistingSetup, "Back from step 2 jumped to the already-set-up screen")
+    }
+
+    /// "Start Fernlet" is let through once, hands over once however often the slide reports its end,
+    /// and never before the tap; Back is off while the paper slides away.
+    @Test func startFernletBeginsOnceAndFinishesOnce() {
+        let store = makeTestStore()
+        let defaults = isolatedDefaults()
+        let marker = isolatedMarker()
+        var completed = 0
+        let model = OnboardingCoordinatorModel(store: store, defaults: defaults, marker: marker,
+                                               onComplete: { completed += 1 })
+        model.advance()
+        #expect(hasBack(model))
+
+        model.finishOnce()
+        #expect(completed == 0, "finishOnce() ran before Start Fernlet was tapped")
+        #expect(!store.settings.hasCompletedOnboarding)
+        #expect(!defaults.bool(forKey: OnboardingDefaults.hasCompletedOnboardingKey))
+        #expect(!marker.isPresent)
+        #expect(!model.isFinishing)
+
+        #expect(model.beginFinishing())
+        #expect(model.isFinishing)
+        #expect(!model.beginFinishing(), "a second tap was let through")
+        #expect(!hasBack(model), "Back stayed on while finishing")
+        #expect(completed == 0, "beginFinishing() handed over before the slide ended")
+        #expect(!store.settings.hasCompletedOnboarding)
+
+        model.finishOnce()
+        model.finishOnce()
+        #expect(completed == 1, "the hand-over to the app ran \(completed) times")
+        #expect(store.settings.hasCompletedOnboarding)
+        #expect(defaults.bool(forKey: OnboardingDefaults.hasCompletedOnboardingKey))
+        #expect(marker.isPresent)
+        #expect(!model.beginFinishing())
+    }
+
+    /// The name tag and the map's Sprout show the saved companion on the already-set-up screen, and
+    /// the one being made on the steps.
+    @Test func theTagAndTheMapShowTheSavedCompanionThenTheOneBeingMade() {
+        let store = makeTestStore()
+        store.setCompanionName("Bramble")
+        var saved = store.settings.companionAppearance
+        saved.bodyColor = .rose
+        store.setCompanionAppearance(saved)
+        let model = OnboardingCoordinatorModel(store: store, defaults: isolatedDefaults(), existingSetup: true,
+                                               marker: isolatedMarker(), onComplete: {})
+        #expect(model.tagName == "Bramble")
+        #expect(model.mapAppearance == saved)
+
+        model.startNewSetup()
+        #expect(model.tagName == CompanionName.standard)
+        model.starterName = "  Pip "
+        #expect(model.tagName == "Pip")
+        model.starterName = ""
+        #expect(model.tagName == CompanionName.standard, "an emptied name left the tag blank")
+
+        model.starterColor = .moss
+        var made = CompanionAppearance.standard
+        made.bodyColor = .moss
+        #expect(model.mapAppearance == made)
     }
 }

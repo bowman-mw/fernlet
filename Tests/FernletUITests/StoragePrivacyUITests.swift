@@ -36,7 +36,7 @@ final class StoragePrivacyUITests: XCTestCase {
         app.launchEnvironment["FERNLET_UI_TEST_EXISTING_CLOUD_DATA"] = "1"
         app.launch()
 
-        // Navigate through welcome → lock setup → arrive at storage choice
+        // Navigate through Make Sprout yours → welcome → lock setup → arrive at storage choice
         skipToStorageChoiceStep(app)
 
         // Storage choice screen: iCloud card with detected data should show restore prompt
@@ -295,12 +295,17 @@ final class StoragePrivacyUITests: XCTestCase {
     /// Tap through welcome and lock-setup screens to reach the storage choice step.
     @MainActor
     private func skipToStorageChoiceStep(_ app: XCUIApplication) {
-        // Wait for welcome screen
+        // Make Sprout yours, then Sprout's hello (the walk's order since 2026-12-02): each has a
+        // Continue. Matched on the whole label, so the already-set-up screen's "Continue to Fernlet"
+        // (which would finish onboarding) can never be the one tapped.
         let continueButton = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] 'Continue' OR label CONTAINS[c] 'Get started'")
+            NSPredicate(format: "label ==[c] 'Continue' OR label CONTAINS[c] 'Get started'")
         ).firstMatch
-        if continueButton.waitForExistence(timeout: 5) {
-            continueButton.tap()
+        for step in [OnboardingUIStep.starter, .welcome] {
+            _ = step.heading(in: app).waitForExistence(timeout: 5)
+            if continueButton.waitForExistence(timeout: 5) {
+                continueButton.tap()
+            }
         }
 
         // Lock setup: skip if present

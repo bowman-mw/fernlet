@@ -522,7 +522,7 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``OnboardingCoordinatorModel``
 - ``OnboardingLaunchGate``
 - ``SettingsDefaultsKeeper``
-- ``OnboardingExistingSetupNotice``
+- ``OnboardingExistingSetupScreen``
 - ``OnboardingCoordinator``
 - ``ExistingCloudDataDetecting``
 - ``OnboardingStorageChoiceView``
