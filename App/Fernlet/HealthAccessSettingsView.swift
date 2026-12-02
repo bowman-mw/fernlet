@@ -193,8 +193,8 @@ struct HealthAccessSettingsView: View {
             FernletFramedSection(header: nil) {
                 Toggle(isOn: masterBinding) {
                     // 5d·AX3: the master switch keeps its card and loses its sub-line.
-                    FernletRowLabel(title: Text("Share with Health"),
-                                    detail: dynamicTypeSize.isAccessibilitySize ? nil : Text(masterSubline))
+                    SettingsIconRowLabel(sprite: WorldSprites.heart, title: Text("Share with Health"),
+                                         detail: dynamicTypeSize.isAccessibilitySize ? nil : Text(masterSubline))
                         .padding(.vertical, 7)
                 }
                 .accessibilityLabel(Text("Share with Health"))

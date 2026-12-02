@@ -17,14 +17,14 @@ struct SharingSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 FernletFramedSection("Recipes you share") {
-                    switchRow("Include notes", detail: "Your notes go along with the recipe.",
+                    switchRow("Include notes", sprite: WorldSprites.doc, detail: "Your notes go along with the recipe.",
                               isOn: binding(\.recipeShareIncludesNotes), identifier: "settings.sharing.recipeNotes")
-                    switchRow("Include picture", detail: "The recipe's photo goes along, if it has one.",
+                    switchRow("Include picture", sprite: WorldSprites.photo, detail: "The recipe's photo goes along, if it has one.",
                               isOn: binding(\.recipeShareIncludesPicture), identifier: "settings.sharing.recipePicture")
                 }
                 FernletFramedSection("Manual plan exchange",
                                      footer: "Copied text leaves Fernlet when you paste it elsewhere. Pasted plans are not from a verified coach, so Fernlet shows every day for review before adding anything.") {
-                    switchRow("Manual plan exchange",
+                    switchRow("Manual plan exchange", sprite: WorldSprites.swap,
                               detail: "Lets you copy a training summary and prompt for an AI assistant, then paste its workout plan back into Fernlet.",
                               isOn: binding(\.coachExchangeEnabled), identifier: "settings.sharing.planExchange")
                 }
@@ -46,30 +46,31 @@ struct SharingSettingsView: View {
             Text("Also include in trainer summaries")
                 .font(FernletFramedFont.rowDetailBold)
                 .foregroundStyle(WorldPalette.dim)
-            switchRow("Your goal", isOn: binding(\.trainerExportIncludesGoal))
-            switchRow("Hydration", isOn: binding(\.trainerExportIncludesHydration))
-            switchRow("Sleep summaries", isOn: binding(\.trainerExportIncludesSleep))
-            switchRow("Days you were unwell", isOn: binding(\.trainerExportIncludesSickness))
-            switchRow("Wellbeing score", isOn: binding(\.trainerExportIncludesWellbeing))
+            switchRow("Your goal", sprite: WorldSprites.target, isOn: binding(\.trainerExportIncludesGoal))
+            switchRow("Hydration", sprite: WorldSprites.drop, isOn: binding(\.trainerExportIncludesHydration))
+            switchRow("Sleep summaries", sprite: SettingsShortcutSprite.inkMoon, isOn: binding(\.trainerExportIncludesSleep))
+            switchRow("Days you were unwell", sprite: WorldSprites.bandage, isOn: binding(\.trainerExportIncludesSickness))
+            switchRow("Wellbeing score", sprite: WorldSprites.star, isOn: binding(\.trainerExportIncludesWellbeing))
         }
     }
 
-    /// One switch row: the name, an optional line under it, and the framed switch the root's toggle
-    /// style draws. `LocalizedStringKey`, so every call site's literals reach the catalog.
-    private func switchRow(_ title: LocalizedStringKey, detail: LocalizedStringKey? = nil, isOn: Binding<Bool>,
-                           identifier: String? = nil) -> some View {
+    /// One switch row: its pixel icon (`sprite`, game feel item 3), the name, an optional line under it,
+    /// and the framed switch the root's toggle style draws. `LocalizedStringKey`, so every call site's
+    /// literals reach the catalog. The name and line keep the page's bold and dim inks.
+    private func switchRow(_ title: LocalizedStringKey, sprite: WorldSprite, detail: LocalizedStringKey? = nil,
+                           isOn: Binding<Bool>, identifier: String? = nil) -> some View {
         Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+            SettingsIconRowLabel(
+                sprite: sprite,
+                title: Text(title)
                     .font(FernletFramedFont.rowTitleBold)
-                    .foregroundStyle(WorldPalette.bark)
-                if let detail {
-                    Text(detail)
+                    .foregroundStyle(WorldPalette.bark),
+                detail: detail.map {
+                    Text($0)
                         .font(FernletFramedFont.rowDetail)
                         .foregroundStyle(WorldPalette.dim)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
+            )
         }
         .accessibilityIdentifier(identifier ?? "settings.sharing.toggle")
     }
