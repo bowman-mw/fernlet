@@ -66,9 +66,7 @@ struct WardrobeView: View {
             }
         }
         .fernletPageBackground()
-        .closetPage(Self.title, back: backTitle) {
-            CustomizeCoinPill(balance: store.coinBalance)
-        }
+        .closetPage(Self.title, back: backTitle, trailing: { CustomizeCoinPill(balance: store.coinBalance) })
         .task(id: noteID) {
             // A newer change restarts the wait (cancelling this one), so a cancelled wait leaves the line be.
             do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
