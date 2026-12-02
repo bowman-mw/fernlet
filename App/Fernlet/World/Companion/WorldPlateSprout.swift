@@ -74,7 +74,7 @@ struct WorldPlateSprout: View {
 
     /// The companion as every World picture draws it now.
     private var now: WorldCompanionNow {
-        WorldCompanionLook.current(store: store, at: Date(), night: .map)
+        WorldCompanionLook.current(store: store, at: WorldPlateCopy.clock, night: .map)
     }
 
     /// Whether Sprout speaks at all here: not on Private.
@@ -251,6 +251,13 @@ enum WorldPlateCopy {
 
     /// DEBUG screenshots (`plateLine`) keep a line up; the scene list is empty in Release.
     static var holdsLinesForTests: Bool { UITestSupport.worldHomeScenes.contains("plateLine") }
+
+    /// The moment Sprout is drawn for: now, or noon today under the DEBUG screenshot scene `plateNoon`, so a
+    /// picture taken at night can show Sprout awake with its line. Display only; always now in Release.
+    static var clock: Date {
+        guard UITestSupport.worldHomeScenes.contains("plateNoon") else { return Date() }
+        return Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+    }
 }
 
 /// Sprout on a sheet's title line (Game feel item 1): company on the everyday logging sheets, dozing on Sleep,
@@ -270,7 +277,7 @@ struct WorldSheetSprout: View {
     var body: some View {
         if let store {
             TimelineView(WorldMoodSchedule(isRunning: true)) { _ in
-                WorldPlateSprite(now: WorldCompanionLook.current(store: store, at: Date(), night: .map), play: play)
+                WorldPlateSprite(now: WorldCompanionLook.current(store: store, at: WorldPlateCopy.clock, night: .map), play: play)
             }
             // The sprite keeps a row under its shadow; the header stands it on the title's baseline.
             .offset(y: WorldPlateSprite.scale)

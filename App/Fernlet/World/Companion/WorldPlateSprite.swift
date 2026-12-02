@@ -66,8 +66,8 @@ struct WorldPlateSprite: View {
     }
 }
 
-/// The doze's "z"s by Sprout's head: a small one, then a bigger one past the frame's top right corner. Drawn in
-/// the text colour, so they read on wood and on paper in both modes.
+/// The doze's "z"s by Sprout's head: a small one, then a bigger one over the frame's top right corner, kept
+/// inside a sheet's side margin. Drawn in the text colour, so they read on wood and on paper in both modes.
 struct WorldPlateZees: View {
     /// One, or both.
     let count: Int
@@ -75,9 +75,9 @@ struct WorldPlateZees: View {
     let scale: CGFloat
 
     /// The small z, 3 × 3, and where it sits from the body's top-left cell.
-    static let small = (rows: ["kkk", ".k.", "kkk"], x: 18, y: 3)
+    static let small = (rows: ["kkk", ".k.", "kkk"], x: 16, y: 3)
     /// The big z, 5 × 5 (the widget's asleep "z"), and where it sits.
-    static let big = (rows: ["kkkkk", "...k.", "..k..", ".k...", "kkkkk"], x: 21, y: -3)
+    static let big = (rows: ["kkkkk", "...k.", "..k..", ".k...", "kkkkk"], x: 18, y: -3)
 
     var body: some View {
         Canvas { context, _ in
