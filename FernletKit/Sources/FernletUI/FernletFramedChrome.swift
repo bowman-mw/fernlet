@@ -250,6 +250,9 @@ struct FernletSheetModifier: ViewModifier {
         }
         .presentationDetents([.large])
         .modifier(FernletSheetPresentationChrome(fallbackIndicator: .visible))
+        // A panel's companion holds its reaction until the sheet that caused it has closed.
+        .onAppear { FernletSheetPresence.shared.sheetAppeared() }
+        .onDisappear { FernletSheetPresence.shared.sheetDisappeared() }
     }
 }
 

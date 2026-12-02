@@ -145,6 +145,8 @@ struct WorldDesignLanguage: ViewModifier {
         content
             .environment(\.fernletFramedLook, WorldTheme.framedLook(for: appColors))
             .environment(\.fernletIconRenderer, WorldTheme.iconRenderer)
+            // Sprout on a sheet's title line (Game feel item 1), where a sheet asks for it.
+            .environment(\.fernletSheetCompanionRenderer, WorldSheetSprout.renderer)
             .toggleStyle(FernletFramedToggleStyle())
             .formStyle(FernletFormStyle())
     }

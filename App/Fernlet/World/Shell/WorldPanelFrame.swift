@@ -22,6 +22,11 @@ import SwiftUI
 ///
 /// VoiceOver lands on the title when a panel opens and again when a page is pushed or popped, so it
 /// hears the screen's name first (the approved frame's accessibility note).
+///
+/// **Sprout** (Game feel item 1, approved 2026-12-02) stands on the plate beside the ✕ at the map's size
+/// (``WorldPlateSprout``), its feet on the plate's dark edge and its leaf rising into the wood above the row, so
+/// the plate is no taller for it. Its line hangs under the plate over the page's top right corner, takes no
+/// touches and moves nothing. A frame with an icon of its own (the map intro) has no Sprout.
 struct WorldPanelFrame<Content: View>: View {
     let panel: WorldPanel
     /// The title on the plate, when it is not the panel's own (Arrange Today).
@@ -48,6 +53,10 @@ struct WorldPanelFrame<Content: View>: View {
     @AccessibilityFocusState private var isTitleFocused: Bool
     /// The pages pushed under this plate (their titles and Backs).
     @State private var navigation = FernletPlateNavigation()
+    /// The store Sprout is drawn from (the app's root hands it down); nil draws no Sprout.
+    @Environment(\.worldPlateStore) private var plateStore
+    /// The line in Sprout's bubble, or nil while it is quiet.
+    @State private var sproutLine: WorldPlateSaying?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,14 +67,53 @@ struct WorldPanelFrame<Content: View>: View {
                 // The plate names the panel, so its root page draws only its subtitle (ScreenHeader).
                 .environment(\.fernletTitleOnPlate, showsPlate)
                 .environment(\.fernletPlateNavigation, showsPlate ? navigation : nil)
+                .overlay(alignment: .topTrailing) { sproutBubble }
         }
         .background { WorldPageBackground().ignoresSafeArea() }
         .onAppear {
             navigation.rootTitle = plateTitle
             isTitleFocused = showsPlate
         }
-        .onChange(of: navigation.top?.id) { _, _ in isTitleFocused = showsPlate }
+        .onChange(of: navigation.top?.id) { _, _ in
+            isTitleFocused = showsPlate
+            sproutLine = nil
+        }
     }
+
+    /// Whether this frame is a panel's own first page: no title, Back or Done of its own, and nothing pushed.
+    private var isPanelRoot: Bool {
+        title == nil && backTitle == nil && !closesWithDone && navigation.top == nil
+    }
+
+    /// Sprout on the plate: 60 pt wide in the 44-pt row, its shadow on the plate's dark edge 6 pt under the row.
+    @ViewBuilder
+    private var sprout: some View {
+        if let plateStore, icon == nil {
+            WorldPlateSprout(store: plateStore, panel: panel, isRootPage: isPanelRoot, saying: $sproutLine)
+                .offset(y: Self.sproutDrop)
+                .frame(height: 44, alignment: .bottom)
+        }
+    }
+
+    /// How far Sprout's layout drops below the plate's row, so its shadow rests on the dark edge.
+    private static var sproutDrop: CGFloat { 6 + WorldPlateSprite.scale }
+
+    /// Sprout's line (the map's bubble, its tail pointing up at Sprout): 14 pt under the plate, in line with the
+    /// ✕'s edge. Decoration to VoiceOver, which hears the line as an announcement.
+    @ViewBuilder
+    private var sproutBubble: some View {
+        if let sproutLine, showsPlate {
+            WorldSpeechBubble(text: sproutLine.text, tailUpFromTrailing: Self.sproutFromTrailing)
+                .padding(.top, 14)
+                .padding(.trailing, 12)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .transition(.opacity)
+        }
+    }
+
+    /// Sprout's middle from the bubble's trailing edge: the ✕ (44), the row's gap (10) and half of Sprout (30).
+    private static var sproutFromTrailing: CGFloat { 44 + 10 + WorldPlateSprite.size().width / 2 }
 
     /// The panel's own title on the plate.
     private var plateTitle: String { title ?? panel.title }
@@ -92,6 +140,7 @@ struct WorldPanelFrame<Content: View>: View {
                 plateText(plateTitle)
             }
             Spacer(minLength: 8)
+            sprout
             if closesWithDone {
                 WorldDoneButton(action: onClose)
             } else {
