@@ -2462,8 +2462,11 @@ struct LocalizationBoundaryTests {
         let counted = ["1 possible gap", "3 possible gaps", "1 covered", "5 covered"]
         let values = Self.frozenSignalValueVocabulary.filter { !$0.contains("{}") }.sorted() + counted
         #expect(values.count == 22, "the frozen vocabulary changed size; extend this expansion with it")
+        // The one value whose words changed on purpose (game feel, owner-approved 2026-12-02):
+        // "insufficient data" reads "Not enough days yet", no longer its token in title case.
+        let reworded = ["insufficient data": "Not enough days yet"]
         for value in values {
-            #expect(SignalPresentation.valueLabel(for: value, addressing: .masculine) == value.capitalized,
+            #expect(SignalPresentation.valueLabel(for: value, addressing: .masculine) == (reworded[value] ?? value.capitalized),
                     "Trends draws \"\(value)\" as \"\(SignalPresentation.valueLabel(for: value, addressing: .masculine))\" — the value has no display key")
         }
         let unknown = "a token from a newer build"
