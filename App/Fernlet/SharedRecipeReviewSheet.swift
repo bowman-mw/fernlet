@@ -6,7 +6,10 @@
 // pre-filled and unsaved, exactly as pasted recipe text opens it. A share that reads as several parts
 // (several pictures, or a caption with part headings) becomes the parts flow instead
 // (``RecipePartsReviewFlow``): the parts screen, then one editor per recipe, each in its own sheet
-// over this one. When the share could not be read into a recipe it says why and offers two ways on:
+// over this one. A share whose pictures hold several separate recipes becomes the list of recipes
+// (``RecipeDishesReviewFlow``, owner picks 2026-12-02): tick the ones to keep, then each is checked
+// in turn; "These are parts of one dish" reads the same pictures again as one dish, on the reading
+// page. When the share could not be read into a recipe it says why and offers two ways on:
 // paste the caption or recipe text, or pick screenshots (up to 20, in the order picked), both read on
 // the phone. A link to an Instagram or TikTok post is read while this sheet shows "Reading the
 // recipe…" (``RecipePostReader``, owner picks 2026-11-30); when the site refuses, or the recipe is in
@@ -16,7 +19,8 @@
 // Closing the sheet ends the review: the root removes the share and its pictures from the inbox
 // whether the recipe was saved or the editor was cancelled, so a share is never asked about twice.
 // The parts flow closes this sheet only when it is over (the dish saved, or stopped by the person),
-// and cannot be swiped away, so the share stays in the inbox until its last editor is done.
+// and cannot be swiped away, so the share stays in the inbox until its last editor is done. The list
+// of recipes does the same: it closes this sheet after its last ticked recipe is saved, or on Cancel.
 
 import AIProviders
 import AppServices
@@ -61,7 +65,8 @@ extension View {
 }
 
 /// The review of one share: reading, then the pre-filled recipe editor, the parts flow for a share
-/// read as several parts, or the page that asks for the caption when there was nothing to read.
+/// read as several parts, the list of recipes for a share that holds several, or the page that asks
+/// for the caption when there was nothing to read.
 struct SharedRecipeReviewSheet: View {
     let store: FernletStore
     let record: SharedRecipeInboxRecord
@@ -78,6 +83,8 @@ struct SharedRecipeReviewSheet: View {
         case editor(PastedRecipeSeed)
         /// The share read as parts: the parts screen, then one editor per recipe.
         case parts(SharedRecipePartsSeed)
+        /// The share's pictures hold several separate recipes: the list of them, then each one's check.
+        case dishes(SharedRecipeDishesSeed)
         /// Nothing could be read into a recipe; the source is kept for a pasted caption.
         case gap(SharedRecipeGap, SharedRecipeSource)
     }
@@ -107,6 +114,10 @@ struct SharedRecipeReviewSheet: View {
                     onMealsLogged: onMealsLogged)
             case .parts(let parts):
                 RecipePartsReviewFlow(store: store, parts: parts, onMealsLogged: onMealsLogged) { _ in dismiss() }
+            case .dishes(let dishes):
+                RecipeDishesReviewFlow(
+                    store: store, seed: dishes, onMealsLogged: onMealsLogged,
+                    onReadAsOneDish: { readAsOneDish(dishes) }, onFinished: { _ in dismiss() })
             case .gap(let gap, let source):
                 gapPage(gap, source: source)
             }
@@ -161,7 +172,24 @@ struct SharedRecipeReviewSheet: View {
         switch reading {
         case .recipe(let seed): open(seed)
         case .parts(let parts): phase = .parts(parts)
+        case .dishes(let dishes): phase = .dishes(dishes)
         case .gap(let gap, let source): phase = .gap(gap, source)
+        }
+    }
+
+    /// "These are parts of one dish" (or the question's "One dish"): reads the same pictures again
+    /// as ONE dish, on the reading page so its progress shows, and shows what that comes to (parts,
+    /// one recipe, or the page that says why nothing was read). Nothing was saved before this.
+    private func readAsOneDish(_ dishes: SharedRecipeDishesSeed) {
+        guard !isReadingAgain else { return }
+        isReadingAgain = true
+        progress = nil
+        phase = .reading
+        Task {
+            defer { isReadingAgain = false }
+            show(await store.sharedRecipeReader().readAsOneDish(
+                lines: dishes.lines, pictures: dishes.pictures, source: dishes.source,
+                progress: { progress = $0 }))
         }
     }
 

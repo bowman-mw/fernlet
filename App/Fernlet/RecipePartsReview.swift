@@ -152,10 +152,15 @@ struct RecipePartsReviewModel {
     /// The plan being saved, from Continue until the flow ends or returns to the parts screen.
     private(set) var save: LinkedRecipeSave?
 
-    init(parts: SharedRecipePartsSeed) {
+    /// - Parameter initialPhoto: The picture the parts screen opens with already chosen as the dish's
+    ///   photo (one recipe of a share that holds several comes with a proposal, owner pick
+    ///   2026-12-02). Only a picture the photo offer lists is taken, so the person always sees the
+    ///   choice and can clear it; nil, the default, opens with none chosen.
+    init(parts: SharedRecipePartsSeed, initialPhoto: Int? = nil) {
         reading = parts.reading
         pictures = parts.pictures
         source = parts.source
+        if let initialPhoto, photoCandidates.contains(initialPhoto) { photoIndex = initialPhoto }
     }
 
     // MARK: - What the parts screen shows
