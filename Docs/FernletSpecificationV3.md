@@ -10,6 +10,8 @@ This document captures the product and architecture requirements from the v3 spe
 
 **Edits of 2026-12-01** (the owner's review sitting, every line approved by the owner that day): Weight Management's deficit (Sections 1, 6, 15 and the Guardrails Recap), the journal score line, the Resting and Sick names, avatar emotions, the sick-day weights, recipes made in parts and recipes as ingredients, the Messages card format, and Section 14's creature shapes, unlock rule and coins. The food, exercise and sleep formula lines are unchanged: that call is still open.
 
+**Edits of 2026-12-02** (the owner's review of the richer-scoring text, every passage approved as written that day): the sleep quality derivation (Section 5), the food, exercise and sleep component notes and two new bullets on the period comparison and the stored day's formula version (Section 6), and one sentence each on how the care score reads energy in the design axioms, the Weight Management paragraph and the Guardrails Recap. They describe the richer scores shipped in #262, #271, #274 and #278.
+
 ## 0. Prototype Decision Layer
 
 The production specification remains privacy-first and module-enforced. Current prototype and web proof-of-concept builds may use a narrower feature set and simpler storage so the product shape can be tested quickly. Prototype exceptions must be labeled as such and must not silently become production privacy policy.
@@ -80,7 +82,7 @@ Core thesis: Fernlet is a small persistent character whose state reflects how th
 Design axioms:
 - Enough, not everything.
 - No streaks. Unlocks must be cumulative and non-resettable.
-- No target weight, body composition, or aesthetic goals; calorie targets only as Weight Management's gentle, floored deficit (Section 6).
+- No target weight, body composition, or aesthetic goals; calorie targets only as Weight Management's gentle, floored deficit (Section 6). The care score reads the day's energy only to see that enough was eaten; it shows no calorie number and never rewards eating less.
 - Privacy by architecture, enforced through module boundaries and types.
 - Friends see fuzzy vibes, never numbers.
 - Gentle gamification: the tamagotchi reacts but does not punish.
@@ -257,9 +259,13 @@ Workout sync:
 - Settings include a HealthKit write-back toggle.
 - Turning one kind off in Settings › Health ("Stop sharing") stops Fernlet reading that kind at once, background reads included; it never waits for a relaunch (2026-12-01).
 
-Sleep quality derivation:
-- With stages: weighted total of sleep duration, deep ratio, REM ratio, and awakening penalty.
-- Without stages: fallback to total sleep hours divided by age target.
+Sleep quality derivation (since 2026-12-01; how the night felt comes first):
+- The person's rating: great 1.0, good 0.8, ok 0.6, poor 0.35.
+- The tracked score measures the night's hours against the band for the person's age: 8 to 10 h under 18, 7 to 9 h from 18 to 64 (and when the age is unknown), 7 to 8 h from 65. Inside the band 1.0; short of it, hours ÷ the band's lower edge, never under 0.3; up to an hour over 0.9; beyond that 0.75.
+- With stages, the tracked score is 70% hours, 15% deep sleep (deep share ÷ 13%, capped) and 15% REM sleep (REM share ÷ 20%, capped), less a small amount for time awake beyond 45 minutes, rising to at most 0.05 at 1 h 45. Nothing comes off on a night rated good or great, or on a sick day.
+- With a rating and hours: 60% the rating, 40% the tracked score. With hours and no rating: the tracked score alone. With no hours at all: the earlier formula.
+- Hours typed by hand count when Apple Health has none.
+- A night never scores lower than it did under the earlier formula (70% rating and 30% hours, plus a small stage bonus), which also stays as the sleep reading Move's readiness line uses.
 
 WeatherKit is used only for gentle mood-recovery prompts and can use coarse location.
 
@@ -351,7 +357,7 @@ Goal weight vectors (each row sums to 1.0). The source of truth is `GoalWeights.
 
 Bodybuilding is hypertrophy on purpose with planned deload weeks, and is the only goal that turns on Move's day calendar.
 
-The Weight Management goal applies a calorie deficit of 10% below estimated maintenance by default, which the user can change from none to 20% in 5% steps on the Nutrition targets card. Whatever they choose, the target never goes below 1,200 kcal (female) / 1,500 kcal (male) (1,200 kcal when no sex is set) or the estimated resting metabolic rate, and never above maintenance, and a calorie target the user sets outranks it. The rule is the same at every age. The goal also raises protein (1.5 g/kg). The goal card states the deficit in effect; no weight-loss rate, target weight, or streak is ever shown. User goal is persisted at storage key `user-goal`, default `wellness`.
+The Weight Management goal applies a calorie deficit of 10% below estimated maintenance by default, which the user can change from none to 20% in 5% steps on the Nutrition targets card. Whatever they choose, the target never goes below 1,200 kcal (female) / 1,500 kcal (male) (1,200 kcal when no sex is set) or the estimated resting metabolic rate, and never above maintenance, and a calorie target the user sets outranks it. The rule is the same at every age. The goal also raises protein (1.5 g/kg). The goal card states the deficit in effect; no weight-loss rate, target weight, or streak is ever shown. The care score never measures against this reduced target: its "enough food" mark is 70% of estimated maintenance. User goal is persisted at storage key `user-goal`, default `wellness`.
 
 Avatar states:
 - Thriving: >= 0.75.
@@ -368,12 +374,13 @@ Sprout's state on screen (2026-12-01 state-map fixes, owner's picks):
 - **The day rolls at midnight** even with the app left open, so Sprout's band and the Today card match the widget. Opt-in body signals are read again at midnight and on every return to the front, never carried over from yesterday.
 
 Component score notes:
-- Food uses macros, variety, healthiness, sufficiency, and micronutrient coverage. Overshooting macros does not punish. Micronutrient signals: a day where logged meals cover ≥50% RDI across most tracked micronutrients provides a soft positive nudge to the food score. A rolling 7-day window where a specific micronutrient is consistently below 25% RDI on days with micronutrient data produces a soft negative signal after 7 days and surfaces a dismissible preventive-care thought bubble after 14 days. Neither signal fires when fewer than 50% of the day's logged meals have micronutrient data, to avoid penalizing incomplete records. RDI reference values use standard adult FDA values; personalization by age, sex, or goal is a future enhancement. No clinical language is ever used in micronutrient nudges.
-- Exercise gives a baseline floor for any movement and adjusts intensity match by goal and recovery context.
-- Sleep uses derived quality score.
+- Food scores eating enough first, then what was eaten. Enough (up to 0.75) is whichever is higher: the meals logged (1 meal 0.25, 2 meals 0.60, 3 or more 0.75) or 0.75 × the day's energy against 70% of the energy target (of maintenance, under Weight Management), capped. The energy part is read only once a body profile has been saved or Apple Health supplied one. Quality (up to 0.25) is protein against 80% of the protein target (0.10), variety by six plain food groups stamped when a food is logged, four for a full mark (0.08), and plants and fibre: fibre against 80% of its target together with whether a vegetable or fruit was eaten (0.07). A part is known when at least half the day's meals carry its data; an unknown part counts as 0.6, so a day typed by name scores 0.40, 0.75 or 0.90 for one, two or three meals, as before. Eating less never scores below the meals logged, overshooting never punishes, and no calorie number is shown for any of it. Micronutrient signals: a day where logged meals cover ≥50% RDI across most tracked micronutrients provides a soft positive nudge to the food score. A rolling 7-day window where a specific micronutrient is consistently below 25% RDI on days with micronutrient data produces a soft negative signal after 7 days and surfaces a dismissible preventive-care thought bubble after 14 days. Neither signal fires when fewer than 50% of the day's logged meals have micronutrient data, to avoid penalizing incomplete records. RDI reference values use standard adult FDA values; personalization by age, sex, or goal is a future enhancement. No clinical language is ever used in micronutrient nudges.
+- Exercise is scored by goal family and by what the day called for (Move's readiness line, read as the day stood before its own sessions; never more than light in a deload week). Strength, Sports Prep and Bodybuilding need a session at that level: 1.0 when it fits, 0.90 harder, 0.80 lighter. Wellness, Exploring, Mental Health and Weight Management take any session of 15 minutes or more as 1.0, whatever its level, and a very active day with no session (10,000 steps, 500 active kcal or 30 exercise minutes) as 0.85. Recovery takes a light session, or any session on a day that called for rest or light, as 1.0 (otherwise 0.90), and a walk-level day with no session as 0.90. A session under 15 minutes counts as movement: 0.60, or the day's activity score when that is higher. A rest day counts (0.85, or 0.95 with a walk-level day) only when the day called for rest because of training (two hard sessions or a heavy load in the last three days) or because resting heart rate and HRV say recover; Move then shows one plain line, "Resting today is part of training.", with no number (not on a day marked sick, when exercise carries no weight). A workout whose level or length is unknown scores as before, 0.90 plus the activity bonus; a level nobody set (a strength session logged with no RPE, a planned workout ticked done) counts as unknown. A session saved with no minutes takes the time its own sets add up to when that reaches 15 minutes. A workout from Apple Health takes its level from its effort rating (1–3 light, 4–6 moderate, 7–10 hard; the person's own, else Apple Watch's estimate), else, for cardio-type workouts, from its average METs or its active energy over weight and time (under 3 light, 3 to under 6 moderate, 6 or more hard). With several sessions the best one counts. A day with no session and no earned rest scores as before: 0.45 plus the activity bonus.
+- Sleep puts how the night felt first and reads tracked hours, stages and time awake under it (Section 5, "Sleep quality derivation"); missing data never lowers a night.
 - Hydration uses container units over daily target; sickness and period signals may adjust target.
 - Hygiene component score is `completedToggles / totalToggles`.
 - Journal: any written entry earns the full journal component (1.0), whatever its feeling tag. A day whose only entries are one-tap mood check-ins earns half the credit above not journaling, 0.775 (0.55 + 0.45 ÷ 2), so a check-in always scores above writing nothing; a written entry the same day still earns the full 1.0. A day with no entry scores 0.55. The tag never lowers the score — it is kept only as an unweighted mood reading used by the period bridge.
+- The cycle-phase comparison (`PeriodContextBridge`) keeps reading the earlier food, exercise and sleep formulas, kept beside each day's score as unweighted readings that never enter it, so phases are never compared across two scales.
 
 `FoodItem` verification policy:
 - `.never`: USDA bundle commodity ingredients (flour, oil, eggs, common produce). Nutritional profiles are stable; these are never flagged.
@@ -398,6 +405,7 @@ Snapshot rules:
 - If app is closed, fire on next open with intended timestamp.
 - First-day limited history uses a high-but-not-perfect seed.
 - A past day's stored score and band are worked out again when Edit day changes its meals or workouts (owner's pick, 2026-12-01), so Journal, the data export and the trainer export read the new score. Live-only boosts such as gold hearts still never reach a stored day.
+- Each stored day records which formulas made it (`formulaVersion`: 3 since 2026-12-01, the richer food, exercise and sleep scores). A stored day is not rescored when the formulas change.
 
 ## 6a. Derived Signals
 
@@ -1296,6 +1304,7 @@ These temporary decisions applied to the test/prototype line. Status as of 2026-
 
 - No streaks.
 - No aggressive deficits or calorie goals: Weight Management's deficit is 10% by default, adjustable up to 20%, and never below the 1,200/1,500 kcal and resting-rate floors.
+- The food score's "enough" part is one-sided: it never rewards eating less, and eating more changes nothing.
 - Fuzzy friend visibility only.
 - Hearts one per friend per day.
 - Period data walled off by module boundary.
