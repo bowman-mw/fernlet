@@ -342,7 +342,8 @@ struct MoveTrailPiecesTests {
         let strip = MoveTrailStripGeometry(count: 16, available: 362)
         #expect(strip.scrolls)
         #expect(strip.pitch == 22)
-        #expect(strip.width == 16 * 22 + 18)
+        let sixteenStopsAndTheFlag: CGFloat = 16 * 22 + 18
+        #expect(strip.width == sixteenStopsAndTheFlag)
     }
 
     @Test func aStripWithNoStopsIsOnlyTheFlag() {
