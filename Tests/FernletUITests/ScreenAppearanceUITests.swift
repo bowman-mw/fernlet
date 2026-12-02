@@ -195,8 +195,16 @@ final class ScreenAppearanceUITests: XCTestCase {
     @MainActor
     private func probeSheet(_ id: String, _ name: String) throws {
         let app = UXTestApp.launch(openSheet: id)
-        try UXScreenProbe(app, name, in: self)
-            .assertOnScreen("sheet.\(id)")
-            .capture()
+        let probe = UXScreenProbe(app, name, in: self)
+        if Self.fittedSheets.contains(id) {
+            try UXScreenProbe(app, name + " (at rest)", in: self, passes: UXScreenProbe.restingSheetPasses)
+                .assertOnScreen("sheet.\(id)")
+                .capture()
+            probe.pullSheetToFullHeight("sheet.\(id)")
+        }
+        try probe.assertOnScreen("sheet.\(id)").capture()
     }
+
+    /// The sheets that open as tall as their content (`LogSheetFitHeight.swift`, owner 2026-12-02).
+    private static let fittedSheets: Set<String> = ["meal", "sleep", "goals", "hygiene", "workoutSuggestion"]
 }

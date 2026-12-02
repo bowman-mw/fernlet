@@ -176,10 +176,15 @@ struct UXScreenProbe {
     /// Frame-math slack (pt) to absorb rounding / antialiasing.
     private let tolerance: CGFloat = 1.0
 
-    init(_ app: XCUIApplication, _ name: String, in test: XCTestCase) {
+    /// The audit passes this probe runs: every one (``auditPasses``) unless it was made with fewer.
+    private let passes: [XCUIAccessibilityAuditType]
+
+    init(_ app: XCUIApplication, _ name: String, in test: XCTestCase,
+         passes: [XCUIAccessibilityAuditType]? = nil) {
         self.app = app
         self.name = name
         self.test = test
+        self.passes = passes ?? Self.auditPasses
     }
 
     var window: XCUIElement { app.windows.firstMatch }
@@ -309,6 +314,33 @@ struct UXScreenProbe {
         return self
     }
 
+    /// The passes for a sheet resting at the height of its content (``pullSheetToFullHeight(_:file:line:)``
+    /// audits the same sheet with all of them): contrast, names and traits, not the ones that judge frames.
+    ///
+    /// **Why, measured 2026-12-02.** iOS 26 draws a sheet at a partial detent inset and scaled to 386 of the
+    /// screen's 402 pt (0.96), so every frame the audit reads there is 4 % smaller than the text laid out in
+    /// it and the target built to 44 pt. On Log meal, Sleep, Plan goals, Personal care and Suggest workout the
+    /// full audit reported whole captions and titles as clipped at rest, and none of them once the same sheet
+    /// was at full height, where it is drawn one to one.
+    static let restingSheetPasses: [XCUIAccessibilityAuditType] = [.contrast, [.sufficientElementDescription, .trait]]
+
+    /// Pulls a sheet that opens only as tall as its content up to full height, as a person would: a drag on its
+    /// top edge. Fails when the sheet does not go there.
+    @discardableResult
+    func pullSheetToFullHeight(_ identifier: String, file: StaticString = #file, line: UInt = #line) -> Self {
+        let sheet = element(identifier).firstMatch
+        func isFullHeight() -> Bool { sheet.frame.width >= window.frame.width - tolerance }
+        guard !isFullHeight() else { return self }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let grab = origin.withOffset(CGVector(dx: window.frame.midX, dy: sheet.frame.minY + 12))
+        grab.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: window.frame.midX, dy: 40)))
+        let deadline = Date().addingTimeInterval(6)
+        while !isFullHeight(), Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
+        XCTAssertTrue(isFullHeight(), "[\(name)] the sheet did not go to full height: its frame is \(sheet.frame)",
+                      file: file, line: line)
+        return self
+    }
+
     // MARK: Accessibility audit — the runtime half of the §4.5 wall
 
     /// The audit types run on every screen: all of them, `.contrast` included since 2026-10-18.
@@ -415,7 +447,7 @@ struct UXScreenProbe {
         sweep.occluded.insert(contentsOf: ["pinned header: \(header?.summary ?? "none")",
                                            "pinned footer: \(footer?.summary ?? "none")",
                                            "keyboard: \(keyboard?.summary ?? "none")"], at: 0)
-        for pass in Self.auditPasses {
+        for pass in passes {
             try app.performAccessibilityAudit(for: pass) { issue in
                 if let exemption = Self.exemption(for: issue, on: name) {
                     // Listed, never silent: an exemption is a decision someone should be able to
