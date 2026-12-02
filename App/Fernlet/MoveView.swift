@@ -193,7 +193,8 @@ struct MoveView: View {
     /// primary opens the Suggest flow directly from the root — one sheet, not three.
     @ViewBuilder private var guidedEntryCard: some View {
         if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
-            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title), isResting: activeRun.isResting) {
+            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title), isResting: activeRun.isResting,
+                              trail: activeRun.trailProgress) {
                 if let session = store.guidedSessionForResume() { guidedSession = session }
             }
         } else if let guidedCardState {
@@ -204,6 +205,7 @@ struct MoveView: View {
                 readyIsTimed: guidedReadyIsTimed,
                 travelDay: cardTravelDay,
                 readyIsTravelReset: store.isTodaysPlanTravelDayReset,
+                readyStopCount: guidedReadyStopCount,
                 onStart: startTodaysGuidedWorkout
             )
         } else {
@@ -259,6 +261,15 @@ struct MoveView: View {
         guard case .ready(let id) = guidedCardState,
               let session = store.currentGuidedWorkoutPlan?.sessions.first(where: { $0.id == id }) else { return false }
         return !session.exercises.contains { $0.fromCatalog && $0.sets >= 1 }
+    }
+
+    /// How many stops the trail of the session the card would start has, for the card's strip: the
+    /// count the runner's strip shows once the run starts (`FernletStore.trailStopCount(for:)`). 0 in
+    /// every other state of the card, which draws no strip.
+    private var guidedReadyStopCount: Int {
+        guard case .ready(let id) = guidedCardState,
+              let session = store.currentGuidedWorkoutPlan?.sessions.first(where: { $0.id == id }) else { return 0 }
+        return store.trailStopCount(for: session)
     }
 
     /// The name of today's guided session that is already accounted for, so the done card can say
@@ -750,9 +761,15 @@ enum GuidedWorkoutCardState: Equatable {
 /// Driven purely by the persisted run state (not the in-memory committed plan), so a workout
 /// interrupted by an app kill can still be picked back up in-app, not only from the Live Activity.
 /// ``MoveView`` gives it precedence over ``StartTodaysWorkoutCard``.
+///
+/// World build (the Move trail review, approved 2026-12-02): the run's trail lies between the words
+/// and the button as a strip with a blue dot on the current stop (no Sprout: the panel has its own),
+/// and Resume is the blue Start, since it leads into the runner.
 struct ResumeWorkoutCard: View {
     var title: String
     var isResting: Bool
+    /// The run as a trail, for the strip; nil, or a run with no stops, draws no strip.
+    var trail: MoveTrailProgress? = nil
     var onResume: () -> Void
     @Environment(\.fernletFramedLook) private var look
 
@@ -785,16 +802,20 @@ struct ResumeWorkoutCard: View {
                     Spacer(minLength: 0)
                 }
 
+                if look != nil, let trail, trail.count > 0 {
+                    MoveTrailStrip(count: trail.count, current: trail.current, currentName: trail.currentName,
+                                   marker: .dot, store: nil)
+                }
                 resumeButton
             }
         }
     }
 
-    /// Resume: the framed primary under the World look, today's moss bar without it.
+    /// Resume: the blue Start under the World look, today's moss bar without it.
     @ViewBuilder private var resumeButton: some View {
         if look != nil {
-            Button(action: onResume) { Text("Resume workout").frame(maxWidth: .infinity) }
-                .buttonStyle(ActionPillButtonStyle(.primary))
+            Button(action: onResume) { MoveStartLabel("Resume workout") }
+                .buttonStyle(MoveStartButtonStyle())
                 .accessibilityIdentifier("workout.resume")
         } else {
             Button(action: onResume) {
@@ -883,6 +904,11 @@ struct MoveEarnedRestLine: View {
 /// logged it shows a done state, never a restart. Renders whatever ``GuidedWorkoutCardState`` its
 /// parent resolved. At accessibility sizes the body line and button label shorten so the primary
 /// holds one line inside its height instead of wrapping (1a·AX3).
+///
+/// World build (the Move trail review, approved 2026-12-02): the `.ready` card lays the session's
+/// trail between its words and its button as a strip with a blue dot on the first stop (no Sprout:
+/// the panel has its own), and its Start is the blue Start, since it leads into the runner. The
+/// other states are unchanged, and "Suggest today's workout" stays green.
 struct StartTodaysWorkoutCard: View {
     var state: GuidedWorkoutCardState
     /// The session already logged today, when there is one — the done copy names it rather than
@@ -900,6 +926,8 @@ struct StartTodaysWorkoutCard: View {
     var travelDay: WorkoutTravelDayKind? = nil
     /// The `.ready` session is the Travel-day reset, so its line is the travel line too.
     var readyIsTravelReset: Bool = false
+    /// How many stops the `.ready` session's run will have, for the trail strip; 0 draws no strip.
+    var readyStopCount: Int = 0
     /// Opens the runner (`.ready`) or the Suggest flow (`.noPlan`) — the parent decides.
     var onStart: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -924,6 +952,9 @@ struct StartTodaysWorkoutCard: View {
                     Spacer(minLength: 0)
                 }
 
+                if look != nil, isReady, readyStopCount > 0 {
+                    MoveTrailStrip(count: readyStopCount, current: 0, currentName: nil, marker: .dot, store: nil)
+                }
                 if showsPrimary {
                     primaryButton
                 }
@@ -978,7 +1009,15 @@ struct StartTodaysWorkoutCard: View {
 
     /// One button geometry for both actionable states — only label and identifier differ.
     @ViewBuilder private var primaryButton: some View {
-        if look != nil {
+        if look != nil, isReady {
+            // World build (the Move trail review): the blue Start, as it leads into the runner. The
+            // words are ``primaryLabel``'s for this state, shortened at accessibility sizes (1a·AX3).
+            Button(action: onStart) {
+                MoveStartLabel(dynamicTypeSize.isAccessibilitySize ? "Start workout" : "Start today's workout")
+            }
+            .buttonStyle(MoveStartButtonStyle())
+            .accessibilityIdentifier("workout.startToday")
+        } else if look != nil {
             // World build: the framed primary, full width, the word alone (`b2-move-root`).
             Button(action: onStart) { primaryLabel.frame(maxWidth: .infinity) }
                 .buttonStyle(ActionPillButtonStyle(.primary))
@@ -2226,16 +2265,15 @@ struct WorkoutSuggestionSheet: View {
     /// logged yet (`store.canReworkTodaysGuidedPlan`). Tapping clears the committed plan, which drops
     /// this sheet back to its configurator — so a plan committed by an exploratory tap (or one built
     /// before an equipment change) isn't an irreversible same-day pin.
+    ///
+    /// World build (the Move trail review, approved 2026-12-02): a framed link card like "Equipment &
+    /// limits", the explanation as its second line. Today: the cream pill with the line under it.
     @ViewBuilder private var reworkPlanAffordance: some View {
-        if store.canReworkTodaysGuidedPlan {
+        if suggestLook != nil {
+            framedReworkCard
+        } else if store.canReworkTodaysGuidedPlan {
             VStack(alignment: .leading, spacing: 6) {
-                Button {
-                    // R7: the button is only shown while `canReworkTodaysGuidedPlan`, so a refusal
-                    // means the plan changed under us — name it rather than dropping it.
-                    if !store.reworkTodaysGuidedPlan() {
-                        FernletAuditLog.log("workout.guided.reworkRefused", context: ["site": "reworkPlanAffordance"])
-                    }
-                } label: {
+                Button(action: reworkPlan) {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.caption.weight(.semibold))
@@ -2257,16 +2295,44 @@ struct WorkoutSuggestionSheet: View {
                 .disabled(isAdjusting)
                 .accessibilityIdentifier("workout.reworkPlan")
 
-                Text(isAdjusting
-                    ? "Hang on — we'll finish your adjustment first, then you can rework it."
-                    // "Nothing's logged yet" read as false whenever anything else was logged today:
-                    // it means nothing of THIS plan.
-                    : "None of this plan is logged yet, so you can still rebuild it — adjust your intensity, notes, or equipment.")
+                reworkExplanation
                     .font(.fernlet(.bubble))
                     .foregroundStyle(Color.slate)
                     .fernletWrappingText()
             }
             .opacity(isAdjusting ? 0.5 : 1)
+        }
+    }
+
+    /// Clears the committed plan, which drops the sheet back to its configurator.
+    private func reworkPlan() {
+        // R7: the button is only shown while `canReworkTodaysGuidedPlan`, so a refusal
+        // means the plan changed under us — name it rather than dropping it.
+        if !store.reworkTodaysGuidedPlan() {
+            FernletAuditLog.log("workout.guided.reworkRefused", context: ["site": "reworkPlanAffordance"])
+        }
+    }
+
+    /// Why the plan can still be reworked, or why Rework is held for a moment.
+    private var reworkExplanation: Text {
+        Text(isAdjusting
+            ? "Hang on — we'll finish your adjustment first, then you can rework it."
+            // "Nothing's logged yet" read as false whenever anything else was logged today:
+            // it means nothing of THIS plan.
+            : "None of this plan is logged yet, so you can still rebuild it — adjust your intensity, notes, or equipment.")
+    }
+
+    /// World build: "Rework today's plan" as a link card with the cycle icon, its explanation
+    /// wrapping under the title; shown, like today's pill, only while nothing of the plan is logged.
+    /// Held, and faded, while an adjustment is in flight, as the pill is.
+    @ViewBuilder private var framedReworkCard: some View {
+        if store.canReworkTodaysGuidedPlan {
+            MoveLinkCard(title: Text("Rework today's plan"), sprite: MoveSprites.rework, detail: reworkExplanation,
+                         inksSprite: true, identifier: "workout.reworkPlan", action: reworkPlan)
+                .disabled(isAdjusting)
+                // Voice Control: the card's name is its title, not the sentence under it.
+                .accessibilityInputLabels([Text("Rework today's plan")])
+                .opacity(isAdjusting ? 0.5 : 1)
         }
     }
 
@@ -2276,7 +2342,8 @@ struct WorkoutSuggestionSheet: View {
     /// retroactive "Already did this — log it" keeps its moss-tint capsule between them.
     ///
     /// 1d·AX3: Edit and Save for later unstack to full width (``AdaptiveStack``), and the
-    /// "Already did this" tertiary and the one-line caption move below the primary.
+    /// "Already did this" tertiary moves below the primary. The one-line "what happens next" caption
+    /// is gone (the Move trail review, 2026-12-02): "Save for later" on the button says it.
     @ViewBuilder private func committedPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
         if suggestLook != nil {
             framedPlanActionBar(dayPlan)
@@ -2287,8 +2354,11 @@ struct WorkoutSuggestionSheet: View {
 
     /// World build (`b3-suggest-plan` draft 2): Edit and Start now side by side, then Save full width.
     /// "Already did this — log it" is gone (the owner's note on draft 1); the gentle stretch stays.
+    /// The Move trail review (approved 2026-12-02): Start now is the blue Start, and Save reads
+    /// "Save for later" while there is a session to start; with none left it keeps today's word.
     private func framedPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
         let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first
+        let savesForLater = guidableSession(in: dayPlan) != nil
         return VStack(spacing: 10) {
             gentleStretchButton(in: dayPlan)
             AdaptiveStack(spacing: 10) {
@@ -2306,11 +2376,12 @@ struct WorkoutSuggestionSheet: View {
                 store.approveTodaysGuidedPlan()
                 dismiss()
             } label: {
-                Text("Save").frame(maxWidth: .infinity)
+                (savesForLater ? Text("Save for later") : Text("Save")).frame(maxWidth: .infinity)
             }
             .buttonStyle(ActionPillButtonStyle(.secondary))
+            // Voice Control: the short word still presses it.
+            .accessibilityInputLabels(savesForLater ? [Text("Save for later"), Text("Save")] : [Text("Save")])
             .accessibilityIdentifier("workout.approvePlan")
-            if dynamicTypeSize.isAccessibilitySize { startOrSaveCaption }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -2377,8 +2448,11 @@ struct WorkoutSuggestionSheet: View {
     /// The rest day's optional gentle stretch (``GuidedWorkoutAvailability/optionalStretch(in:excluding:loggedGuidedWorkoutNames:)``),
     /// about eight minutes on the floor — a quiet tint like "Already did this", never the screen's green:
     /// on a day the person said they are unwell a stretch is offered, not pushed, and the plan stays rest.
+    /// World build (the Move trail review, approved 2026-12-02): the framed secondary button.
     @ViewBuilder private func gentleStretchButton(in dayPlan: WorkoutProgram.DayPlan) -> some View {
-        if let session = GuidedWorkoutAvailability.optionalStretch(
+        if suggestLook != nil {
+            framedGentleStretchButton(in: dayPlan)
+        } else if let session = GuidedWorkoutAvailability.optionalStretch(
             in: dayPlan, excluding: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday
         ) {
             Button {
@@ -2395,6 +2469,22 @@ struct WorkoutSuggestionSheet: View {
                     .background(Color.moss.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .buttonStyle(.plain)
+            // Voice Control: the drawn line is long; its first words, or the plain name, are enough.
+            .accessibilityInputLabels([Text("Gentle stretch"), Text("Guide me through a gentle stretch")])
+            .accessibilityIdentifier("workout.startGentleStretch")
+        }
+    }
+
+    /// World build: the gentle stretch as the framed secondary button, with today's words, Voice
+    /// Control names and identifier; offered on the same days.
+    @ViewBuilder private func framedGentleStretchButton(in dayPlan: WorkoutProgram.DayPlan) -> some View {
+        if let session = GuidedWorkoutAvailability.optionalStretch(
+            in: dayPlan, excluding: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday
+        ) {
+            Button { guidedSession = session } label: {
+                Text("Guide me through a gentle stretch, about 8 minutes").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(ActionPillButtonStyle(.secondary))
             // Voice Control: the drawn line is long; its first words, or the plain name, are enough.
             .accessibilityInputLabels([Text("Gentle stretch"), Text("Guide me through a gentle stretch")])
             .accessibilityIdentifier("workout.startGentleStretch")
@@ -2545,17 +2635,20 @@ struct WorkoutSuggestionSheet: View {
             sessionMetaLine(session)
                 .font(suggestLook == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
                 .foregroundStyle(suggestLook?.dim ?? Color.slate)
-            // World build (`b3-suggest-plan`): a dotted rule above every row, compact rows, and the
-            // small "i" (`.controlSize(.small)` is what ExerciseHowToButton reads for it).
-            Group(subviews: sessionRows(session)) { rows in
-                VStack(alignment: .leading, spacing: suggestLook == nil ? 8 : 0) {
-                    ForEach(rows) { row in
-                        if suggestLook != nil { FernletDottedRule().padding(.vertical, 4) }
-                        row.frame(minHeight: suggestLook == nil ? nil : 36)
+            if suggestLook != nil {
+                // World build (the Move trail review, approved 2026-12-02): the rows are stops on a trail.
+                sessionTrail(session)
+            } else {
+                Group(subviews: sessionRows(session)) { rows in
+                    VStack(alignment: .leading, spacing: suggestLook == nil ? 8 : 0) {
+                        ForEach(rows) { row in
+                            if suggestLook != nil { FernletDottedRule().padding(.vertical, 4) }
+                            row.frame(minHeight: suggestLook == nil ? nil : 36)
+                        }
                     }
                 }
+                .controlSize(suggestLook == nil ? .regular : .small)
             }
-            .controlSize(suggestLook == nil ? .regular : .small)
             if !session.suggestion.notes.isEmpty {
                 Text(CoachPlanNoteStamp.displayedNotes(session.suggestion.notes))
                     .font(.fernlet(.bubble))
@@ -2569,23 +2662,63 @@ struct WorkoutSuggestionSheet: View {
         .modifier(MoveInsetCardFrame(cornerRadius: suggestLook == nil ? 14 : 12))
     }
 
-    /// The session's rows, top to bottom: the warm-up, each movement, the cool-down.
+    /// The session's rows as stops on a trail (the Move trail review, approved 2026-12-02): a round
+    /// stop before each row on a dotted line, a flag at the end, no rules between rows, and the small
+    /// "i" (`.controlSize(.small)` is what ExerciseHowToButton reads for it). The sheet's one Sprout
+    /// stands where ``sessionTrailStanding(_:)`` puts it. A session with no rows draws no trail.
+    @ViewBuilder private func sessionTrail(_ session: WorkoutProgram.SessionSuggestion) -> some View {
+        if !session.exercises.isEmpty {
+            let standing = sessionTrailStanding(session)
+            MoveTrailStack(current: standing.current, allDone: standing.allDone,
+                           showsCompanion: standing.showsCompanion, store: store) {
+                // Room between one wrapped row and the next: the trail draws no rules and no gaps.
+                sessionRows(session).padding(.vertical, 4)
+            }
+            .controlSize(.small)
+        }
+    }
+
+    /// How `session`'s card draws its trail, among the plan's sessions that have rows: Sprout on the
+    /// first stop of the first one not yet logged, every stop ticked on a logged one, and Sprout at
+    /// the flag of the last card once all are logged (``MoveTrailStanding``). One Sprout for the sheet.
+    private func sessionTrailStanding(_ session: WorkoutProgram.SessionSuggestion) -> MoveTrailStanding {
+        let sessions = (dayPlan?.sessions ?? []).filter { !$0.exercises.isEmpty }
+        let logged = sessions.map {
+            GuidedWorkoutAvailability.isAlreadyLogged(
+                $0, completed: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday
+            )
+        }
+        return MoveTrailStanding.standing(at: sessions.firstIndex { $0.id == session.id } ?? -1, logged: logged)
+    }
+
+    /// The session's rows, top to bottom: the warm-up, each movement, the cool-down. Each is tagged
+    /// with the kind of trail stop it is (`moveTrailStop(_:)`), which only ``MoveTrailStack`` reads.
     @ViewBuilder private func sessionRows(_ session: WorkoutProgram.SessionSuggestion) -> some View {
         let warmUp = session.exercises.filter { $0.block == .warmUp }
         let coolDown = session.exercises.filter { $0.block == .coolDown }
         if !warmUp.isEmpty {
             blockSummaryRow(Text("Warm-up · \(warmUp.count) stretches"), minutes: WorkoutSessionBlocks.minutes(of: warmUp))
+                .moveTrailStop(.warmUp)
         }
-        // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets").
-        ForEach(GuidedPlanRow.rows(session.exercises.filter { $0.block != .warmUp && $0.block != .coolDown })) { row in
-            if row.warmUpCount > 0 {
-                GuidedWarmUpPlanRow(name: row.step.name, count: row.warmUpCount)
-            } else {
-                sessionExerciseRow(row.step)
+        // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); on the trail that
+        // row and the lift's own are one stop, as they are on the runner's strip.
+        let rows = GuidedPlanRow.rows(session.exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
+        ForEach(MoveTrailPlanStop.stops(rows, folded: suggestLook != nil)) { stop in
+            VStack(alignment: .leading, spacing: 8) {
+                if let warmUps = stop.warmUps {
+                    GuidedWarmUpPlanRow(name: warmUps.step.name, count: warmUps.warmUpCount)
+                }
+                if stop.row.warmUpCount > 0 {
+                    GuidedWarmUpPlanRow(name: stop.row.step.name, count: stop.row.warmUpCount)
+                } else {
+                    sessionExerciseRow(stop.row.step)
+                }
             }
+            .moveTrailStop(stop.kind)
         }
         if !coolDown.isEmpty {
             blockSummaryRow(Text("Cool-down · \(coolDown.count) stretches"), minutes: WorkoutSessionBlocks.minutes(of: coolDown))
+                .moveTrailStop(.coolDown)
         }
     }
 
@@ -2686,19 +2819,15 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
-    /// "Start now" — the screen's ONE green, and the only route into the runner (MOVE-17/MOVE-01).
-    /// Lives in the bottom bar; the explanation is the single italic line in the scroll content.
+    /// "Start now" — the screen's one filled primary, and the only route into the runner
+    /// (MOVE-17/MOVE-01). Lives in the bottom bar. World build (the Move trail review, approved
+    /// 2026-12-02): the blue Start with its pixel flag, since it begins what the map's blue button
+    /// begins; today's look keeps the green.
     @ViewBuilder private func startNowButton(_ guidable: WorkoutProgram.SessionSuggestion) -> some View {
-        if let look = suggestLook {
-            Button { startNow(guidable) } label: {
-                HStack(spacing: 8) {
-                    WorldSpriteView(sprite: MoveSprites.flag, scale: 2, tint: look.onAccent)
-                    Text("Start now")
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(ActionPillButtonStyle(.primary))
-            .accessibilityIdentifier("workout.startGuided")
+        if suggestLook != nil {
+            Button { startNow(guidable) } label: { MoveStartLabel("Start now") }
+                .buttonStyle(MoveStartButtonStyle())
+                .accessibilityIdentifier("workout.startGuided")
         } else {
             Button { startNow(guidable) } label: {
                 HStack(spacing: 8) {
@@ -2771,8 +2900,8 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
-    /// The committed-plan reading pane (1d): session cards, the context and explanation lines,
-    /// then adjust / equipment / rework. The split eyebrow lives in the pinned header, not here,
+    /// The committed-plan reading pane (1d): session cards, the context line, then adjust /
+    /// equipment / rework. The split eyebrow lives in the pinned header, not here,
     /// and no controls compete with the bottom bar's single green (MOVE-17) — Start now lives there.
     @ViewBuilder private func committedPlanContent(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
         planUpdatedLine
@@ -2802,7 +2931,8 @@ struct WorkoutSuggestionSheet: View {
     private func travelPlanContent(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(dayPlan.sessions) { session in
-                TravelDaySessionCard(session: session, onHowTo: { howTo = ExerciseHowToRequest(name: $0) }) {
+                TravelDaySessionCard(session: session, trail: sessionTrailStanding(session), store: store,
+                                     onHowTo: { howTo = ExerciseHowToRequest(name: $0) }) {
                     if store.liftInsteadOnTravelDay() == nil {
                         FernletAuditLog.log("workout.travel.liftInsteadRefused")
                     }
@@ -2820,9 +2950,9 @@ struct WorkoutSuggestionSheet: View {
             }
 
             committedContextLine
-            // 1d·AX3: at accessibility sizes the caption moves below the primary bar
-            // (with the "Already did this" tertiary) instead of sitting in the scroll content.
-            if !dynamicTypeSize.isAccessibilitySize {
+            // 1d·AX3: at accessibility sizes the caption moves below the primary bar. The World build
+            // has no caption (the Move trail review): its bar says "Save for later".
+            if suggestLook == nil, !dynamicTypeSize.isAccessibilitySize {
                 startOrSaveCaption
             }
 
@@ -2838,8 +2968,9 @@ struct WorkoutSuggestionSheet: View {
         .task { await store.watchAIDeviceAvailability() }
     }
 
-    /// The one italic "what happens next" line of the committed plan (1d); rendered in the scroll
-    /// content at default sizes and below the primary bar at accessibility sizes (1d·AX3).
+    /// The one italic "what happens next" line of the committed plan (1d), in the plain look only;
+    /// rendered in the scroll content at default sizes and below the primary bar at accessibility
+    /// sizes (1d·AX3).
     private var startOrSaveCaption: some View {
         Text("Start it now, or save it and it'll be waiting on the Move root.")
             .font(.fernlet(.bubble))

@@ -97,6 +97,8 @@ struct GuidedWorkoutSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            // World build (the Move trail, section B): the trail strip, pinned; it draws nothing on Ready.
+            GuidedRunTrailStrip(run: run, store: store)
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     phaseContent
@@ -348,7 +350,8 @@ struct GuidedWorkoutSheet: View {
                 .fernletWrappingText()
 
             // A planned workout lists its lines as written; the app's own sessions, their steps.
-            GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:])
+            GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:],
+                            store: store)
 
             // G12: one optional tap before a long, high-volume session, when food logs may be used.
             if WorkoutFuelCheck.asks(session.exercises, goal: store.settings.selectedGoal,
@@ -362,16 +365,13 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
-    /// The pinned Start under the World look (`b3-runner-ready`): the framed primary with a pixel flag.
+    /// The pinned Start under the World look (`b3-runner-ready`; the Move trail, `b1`): the blue Start
+    /// with a pixel flag, the size of the run's own primary.
     private var readyBar: some View {
         Button(action: startTapped) {
-            HStack(spacing: 8) {
-                WorldSpriteView(sprite: MoveSprites.flag, scale: 2, tint: look?.onAccent)
-                Text("Start")
-            }
-            .frame(maxWidth: .infinity, minHeight: 34)
+            MoveStartLabel("Start").frame(minHeight: 34)
         }
-        .buttonStyle(ActionPillButtonStyle(.primary))
+        .buttonStyle(MoveStartButtonStyle())
         .accessibilityIdentifier("workout.guided.start")
         .padding(.horizontal, 20)
         .padding(.top, 10)
@@ -719,10 +719,15 @@ struct GuidedWorkoutSheet: View {
             if look == nil {
                 primaryButton("Done", identifier: "workout.guided.close", action: finishDone)
                     .padding(.top, 8)
+            } else if let run {
+                // The Move trail, `b7`: the trail the run walked, under the message.
+                GuidedDoneTrailCard(run: run)
+                    .padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, look == nil ? 30 : 110)
+        // Under the look the pinned strip sits above, so the medal starts close beneath it.
+        .padding(.top, look == nil ? 30 : 8)
     }
 
     /// The finish's leaf: World build, a pixel leaf on a sage medal in a 3-pt ink frame (`b3-runner-done`).
@@ -1302,61 +1307,67 @@ private struct GuidedReadyList: View {
     /// A planned workout's lines exactly as written, by step id — listed in place of the step's own line,
     /// so a coach's weights and cues read as the coach wrote them. Empty for the app's own sessions.
     var writtenLines: [UUID: String] = [:]
+    /// Where the trail's Sprout reads its look (World build).
+    var store: FernletStore?
 
     var body: some View {
-        VStack(spacing: 8) {
-            let warmUp = exercises.filter { $0.block == .warmUp }
-            let coolDown = exercises.filter { $0.block == .coolDown }
-            if !warmUp.isEmpty {
-                row(Text("Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"))
-            }
-            // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
-            // own written line comes first, else the step's line in the user's language.
-            ForEach(GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })) { item in
-                row(item.warmUpCount > 0
-                    ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
-                    : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine))
-            }
-            if !coolDown.isEmpty {
-                row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"))
-            }
+        if look != nil {
+            // The Move trail, `b1`: one framed card, the plan as the standing trail.
+            GuidedReadyTrailCard(store: store) { rows }
+        } else {
+            VStack(spacing: 8) { rows }
         }
     }
 
-    /// World build (`b3-runner-ready`): "Each step of the plan is a framed row with a moss marker."
+    /// The list's rows in order, each tagged with the kind of trail stop it is.
+    @ViewBuilder private var rows: some View {
+        let warmUp = exercises.filter { $0.block == .warmUp }
+        let coolDown = exercises.filter { $0.block == .coolDown }
+        if !warmUp.isEmpty {
+            row(Text("Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
+        }
+        // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
+        // own written line comes first, else the step's line in the user's language.
+        // On the trail the warm-up sets and their lift are one stop, as on the runner's strip.
+        let planRows = GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
+        ForEach(MoveTrailPlanStop.stops(planRows, folded: look != nil)) { stop in
+            let item = stop.row
+            row(item.warmUpCount > 0
+                ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
+                : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine),
+                above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
+                kind: stop.kind)
+        }
+        if !coolDown.isEmpty {
+            row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
+        }
+    }
+
+    /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
 
-    private func row(_ text: Text) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            if look != nil {
-                MoveSwatch(color: WorldPalette.moss, size: 14)
-                    .padding(.top, 3)
-            } else {
+    /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
+    @ViewBuilder private func row(_ text: Text, above: Text? = nil, kind: MoveTrailStopKind) -> some View {
+        if look != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                if let above { GuidedTrailRowText(text: above) }
+                GuidedTrailRowText(text: text)
+            }
+            .moveTrailStop(kind)
+        } else {
+            HStack(alignment: .top, spacing: 10) {
                 Circle()
                     .fill(Color.moss.opacity(0.5))
                     .frame(width: 7, height: 7)
                     .padding(.top, 7)
                     .accessibilityHidden(true)
+                text
+                    .font(.fernlet(.body))
+                    .foregroundStyle(Color.bark)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            text
-                .font(look == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
-                .foregroundStyle(look?.text ?? Color.bark)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(look == nil ? 12 : 14)
-        .modifier(RunnerReadyRowFrame(isFramed: look != nil))
-    }
-}
-
-/// A Ready-list row's card: framed paper under the World look, today's plain cream card otherwise.
-private struct RunnerReadyRowFrame: ViewModifier {
-    let isFramed: Bool
-
-    func body(content: Content) -> some View {
-        if isFramed {
-            content.modifier(MoveInsetCardFrame(cornerRadius: 10))
-        } else {
-            content.background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
+            .padding(12)
+            .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
         }
     }
 }
