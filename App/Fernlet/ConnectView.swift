@@ -764,13 +764,13 @@ struct FriendsView: View {
                                         heldTileAt: showsHeld ? .now : nil, calendar: .current)
     }
 
-    /// The hangouts' posts the search keeps, cut to the picked friend's photos when one is picked: what the grid
+    /// The hangouts' posts the search keeps, only the picked friend's hangouts when one is picked: what the grid
     /// shows and what a tapped tile's feed pages through.
     private var shownPhotoWallPosts: [FriendPhotoWallPost] {
         AlbumFriendFilter.posts(filteredPhotoWallPosts, for: effectiveAlbumFilter)
     }
 
-    /// Everyone who took a photo in the Album, never this phone (game feel item 14): the bubble row's friends.
+    /// Everyone who was at a hangout in the Album, never this phone (game feel item 14): the bubble row's friends.
     private var albumFriends: [AlbumFriend] {
         AlbumFriendFilter.friends(in: features.photos.photoWallPosts, excluding: manager.localFingerprint)
     }

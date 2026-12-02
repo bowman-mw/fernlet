@@ -2357,7 +2357,7 @@
       }
     },
     "%@, %lld photos" : {
-      "comment" : "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos they took",
+      "comment" : "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos are from hangouts they were at",
       "localizations" : {
         "en" : {
           "stringUnit" : {

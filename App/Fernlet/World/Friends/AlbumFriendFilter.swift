@@ -3,16 +3,16 @@ import FernletDomainModel
 import FernletSocial
 
 /// Which photos the Album's grid shows (game feel item 14, approved by the owner on 2026-12-02): every tile, your
-/// own, or the photos one friend took.
+/// own, or the hangouts one friend was at.
 ///
-/// A friend's photos are the ones they TOOK, by the photo's verified sender (owner, 2026-12-02: "we can filter by who
-/// took the photo, not whos in the photo"). Who is in a photo is never worked out.
+/// A friend's bubble keeps every hangout they were at, whoever took the photos (owner, 2026-12-02: "i prefer the
+/// hangouts they were at over who took the photos"). Who is IN a photo is never worked out.
 nonisolated enum AlbumFilter: Hashable, Sendable {
     /// Every tile.
     case all
     /// Your own photos: the "Just you" sets, the road trips and the "Tonight" tile.
     case justYou
-    /// The photos the friend with this fingerprint took.
+    /// The hangouts the friend with this fingerprint was at.
     case friend(String)
 
     /// Whether the "Tonight" tile (solo photos still held) shows under this filter.
@@ -25,26 +25,27 @@ nonisolated enum AlbumFilter: Hashable, Sendable {
     var showsOwnSets: Bool { showsHeldTile }
 }
 
-/// One friend in the Album's bubble row: someone who took at least one photo in the Album, never you.
+/// One friend in the Album's bubble row: someone who was at a hangout in the Album, never you.
 ///
 /// Worked out afresh from the photos the Album already holds each time the page draws; nothing here is stored.
 nonisolated struct AlbumFriend: Identifiable, Equatable, Sendable {
-    /// The friend's fingerprint: their identity, and how a photo's sender is matched.
+    /// The friend's fingerprint: their identity, and how a hangout's people are matched.
     let fingerprint: String
-    /// The name on their newest photo, as it came (untrusted wire text; the row resolves it before showing it).
+    /// The name they had at their newest hangout, as it came (untrusted wire text; the row resolves it before
+    /// showing it).
     let rawName: String
-    /// When their newest photo was added: their place in the row.
+    /// When their newest hangout in the Album happened: their place in the row.
     let latest: Date
-    /// How many of the Album's photos they took.
+    /// How many of the Album's photos come from hangouts they were at.
     let photoCount: Int
 
     var id: String { fingerprint }
 
-    /// The same friend with one more photo counted; a newer photo also brings its name and date.
-    func adding(_ photo: FriendPhotoPayload) -> AlbumFriend {
-        let newer = photo.addedAt > latest
-        return AlbumFriend(fingerprint: fingerprint, rawName: newer ? photo.senderName : rawName,
-                           latest: newer ? photo.addedAt : latest, photoCount: photoCount + 1)
+    /// The same friend with one more hangout counted: its photos added, and a newer hangout's name and date.
+    func adding(name: String, at date: Date, photos: Int) -> AlbumFriend {
+        let newer = date > latest
+        return AlbumFriend(fingerprint: fingerprint, rawName: newer ? name : rawName, latest: newer ? date : latest,
+                           photoCount: photoCount + photos)
     }
 }
 
@@ -63,20 +64,42 @@ struct AlbumMonth<Post: Identifiable>: Identifiable where Post.ID == UUID {
 /// The Album's friend bubbles and month signs as pure values (game feel item 14): who gets a bubble and in what
 /// order, what a filter keeps, and how the tiles fall into months. Pure, so the tests pin it.
 enum AlbumFriendFilter {
-    /// Everyone who took a photo in `posts`, never `local` (this phone) and never a photo with no verified sender:
-    /// newest photo first, ties by name and then fingerprint.
+    /// Everyone who was at a hangout in `posts`, never `local` (this phone): newest hangout first, ties by name and
+    /// then fingerprint.
     static func friends(in posts: [FriendPhotoWallPost], excluding local: String) -> [AlbumFriend] {
         var found: [String: AlbumFriend] = [:]
-        // R2: bounded by the Album's photos (the photo shelf's cap).
-        for photo in posts.flatMap(\.photos) {
-            guard let fingerprint = photo.senderFingerprint, !fingerprint.isEmpty, fingerprint != local else { continue }
-            found[fingerprint] = found[fingerprint]?.adding(photo)
-                ?? AlbumFriend(fingerprint: fingerprint, rawName: photo.senderName, latest: photo.addedAt, photoCount: 1)
+        // R2: bounded by the Album's posts and each hangout's people (at most 32).
+        for post in posts {
+            let date = postDate(post)
+            for person in people(in: post) where person.fingerprint != local {
+                found[person.fingerprint] = found[person.fingerprint]?.adding(name: person.displayName, at: date,
+                                                                              photos: post.photos.count)
+                    ?? AlbumFriend(fingerprint: person.fingerprint, rawName: person.displayName, latest: date,
+                                   photoCount: post.photos.count)
+            }
         }
         return found.values.sorted(by: rowOrder)
     }
 
-    /// The row's order: the newest photo first; then A to Z; then by fingerprint, so equal names keep one order.
+    /// Who was at a post's hangout: its people as the session recorded them, then anyone who sent one of its photos
+    /// and is not on that list (a post from before sessions were recorded has only its senders). Each once, never a
+    /// blank fingerprint.
+    static func people(in post: FriendPhotoWallPost) -> [FriendPhotoSessionParticipant] {
+        let senders = post.photos.compactMap { photo in
+            photo.senderFingerprint.map { FriendPhotoSessionParticipant(fingerprint: $0, displayName: photo.senderName) }
+        }
+        var seen = Set<String>()
+        return ((post.session?.participants ?? []) + senders).filter { person in
+            !person.fingerprint.isEmpty && seen.insert(person.fingerprint).inserted
+        }
+    }
+
+    /// When a hangout's post happened: the session's start, else its cover photo's.
+    static func postDate(_ post: FriendPhotoWallPost) -> Date {
+        post.session?.startedAt ?? post.coverPhoto.addedAt
+    }
+
+    /// The row's order: the newest hangout first; then A to Z; then by fingerprint, so equal names keep one order.
     nonisolated static func rowOrder(_ lhs: AlbumFriend, _ rhs: AlbumFriend) -> Bool {
         if lhs.latest != rhs.latest { return lhs.latest > rhs.latest }
         let byName = lhs.rawName.localizedStandardCompare(rhs.rawName)
@@ -84,26 +107,17 @@ enum AlbumFriendFilter {
         return lhs.fingerprint < rhs.fingerprint
     }
 
-    /// The hangouts' posts a filter keeps: all of them, none of them ("Just you"), or each post cut to the photos one
-    /// friend took, dropping a post they took none of.
+    /// The hangouts' posts a filter keeps: all of them, none of them ("Just you"), or every hangout one friend was
+    /// at, whole.
     static func posts(_ posts: [FriendPhotoWallPost], for filter: AlbumFilter) -> [FriendPhotoWallPost] {
         switch filter {
         case .all: posts
         case .justYou: []
-        case .friend(let fingerprint): posts.compactMap { post($0, takenBy: fingerprint) }
+        case .friend(let fingerprint): posts.filter { post in people(in: post).contains { $0.fingerprint == fingerprint } }
         }
     }
 
-    /// `post` with only the photos `fingerprint` took, its cover kept when it is one of theirs and else their first;
-    /// nil when they took none.
-    static func post(_ post: FriendPhotoWallPost, takenBy fingerprint: String) -> FriendPhotoWallPost? {
-        let theirs = post.photos.filter { $0.senderFingerprint == fingerprint }
-        guard let first = theirs.first else { return nil }
-        let cover = theirs.contains { $0.id == post.coverPhoto.id } ? post.coverPhoto : first
-        return FriendPhotoWallPost(id: post.id, session: post.session, photos: theirs, coverPhoto: cover)
-    }
-
-    /// The filter actually applied: `filter`, or All when what it names has gone (the friend's photos were deleted,
+    /// The filter actually applied: `filter`, or All when what it names has gone (the friend's hangouts were deleted,
     /// or there are no photos of your own any more).
     static func effective(_ filter: AlbumFilter, friends: [AlbumFriend], hasOwnPhotos: Bool) -> AlbumFilter {
         switch filter {
@@ -117,7 +131,7 @@ enum AlbumFriendFilter {
     /// "Just you" day's newest photo, a road trip's newest photo.
     static func date(of entry: FriendsAlbumEntry<FriendPhotoWallPost>) -> Date {
         switch entry {
-        case .post(let post): post.session?.startedAt ?? post.coverPhoto.addedAt
+        case .post(let post): postDate(post)
         case .solo(let photoSet): photoSet.date
         case .roadTrip(let photoSet): photoSet.date
         }

@@ -12,7 +12,7 @@ struct AlbumBubbleFriend: Identifiable, Equatable {
     let fingerprint: String
     /// Their first name, already resolved for display (never a fingerprint).
     let name: String
-    /// How many of the Album's photos they took.
+    /// How many of the Album's photos come from hangouts they were at.
     let photoCount: Int
     /// Their companion as their phone last shared it ("Share your vibe", kept 30 days); nil when none is known.
     let look: WorldCompanionLook?
@@ -39,7 +39,7 @@ struct AlbumBubbleFriend: Identifiable, Equatable {
 }
 
 /// The row of round bubbles under the Album's search field (game feel item 14): All, Just you (when there are photos
-/// of your own), then each friend who took a photo here. Tapping one filters the grid; tapping the picked one again
+/// of your own), then each friend who was at a hangout here. Tapping one filters the grid; tapping the picked one again
 /// goes back to All. The row scrolls sideways and scrolls away with the page.
 struct AlbumBubbleRow: View {
     let friends: [AlbumBubbleFriend]
@@ -92,7 +92,7 @@ struct AlbumBubbleRow: View {
             Text(verbatim: friend.name)
         }
         .accessibilityLabel(Text("\(friend.name), \(friend.photoCount) photos",
-                                 comment: "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos they took"))
+                                 comment: "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos are from hangouts they were at"))
         .accessibilityInputLabels([Text(verbatim: friend.name)])
         .accessibilityIdentifier("album.bubble.friend")
     }

@@ -5,8 +5,9 @@ import FernletSocial
 @testable import Fernlet
 
 /// The Album's friend bubbles and month signs (game feel item 14, approved by the owner on 2026-12-02): a friend's
-/// bubble keeps the photos that friend TOOK ("we can filter by who took the photo"), the row never shows this phone,
-/// the order is newest photo first, and the tiles fall into one run per month with "Tonight" leading this month.
+/// bubble keeps every hangout that friend was at, whole ("i prefer the hangouts they were at over who took the
+/// photos"), the row never shows this phone, the order is newest hangout first, and the tiles fall into one run per
+/// month with "Tonight" leading this month.
 @MainActor
 struct AlbumFriendFilterTests {
 
@@ -31,57 +32,60 @@ struct AlbumFriendFilterTests {
         FriendPhotoPayload(imageData: Data(), addedAt: date, senderName: name, senderFingerprint: sender, session: session)
     }
 
-    private static func post(_ photos: [FriendPhotoPayload], cover: Int = 0, startedAt: Date? = nil) -> FriendPhotoWallPost {
+    private static func post(_ photos: [FriendPhotoPayload], cover: Int = 0, startedAt: Date? = nil,
+                             people: [(String, String)] = []) -> FriendPhotoWallPost {
+        let participants = people.map { FriendPhotoSessionParticipant(fingerprint: $0.0, displayName: $0.1) }
         let session = startedAt.map {
-            FriendPhotoSessionMetadata(id: UUID(), meshID: nil, meshName: "Picnic", startedAt: $0, participants: [])
+            FriendPhotoSessionMetadata(id: UUID(), meshID: nil, meshName: "Picnic", startedAt: $0, participants: participants)
         }
         return FriendPhotoWallPost(id: UUID(), session: session, photos: photos, coverPhoto: photos[cover])
     }
 
     // MARK: Who gets a bubble
 
-    @Test func rowHoldsEveryoneWhoTookAPhotoButThisPhone() {
+    @Test func rowHoldsEveryoneAtAHangoutButThisPhone() {
         let posts = [
-            Self.post([Self.photo(Self.sam, "Sam Reyes", Self.at(2026, 11, 3)), Self.photo(Self.me, "Me", Self.at(2026, 11, 3)),
-                       Self.photo(nil, "Old", Self.at(2026, 11, 3))]),
-            Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 10, 1)), Self.photo(Self.sam, "Sammy", Self.at(2026, 12, 1))]),
+            // Ana was there and took nothing; Sam took both photos; this phone is on the list too.
+            Self.post([Self.photo(Self.sam, "Sam", Self.at(2026, 11, 3)), Self.photo(Self.sam, "Sam", Self.at(2026, 11, 3))],
+                      startedAt: Self.at(2026, 11, 3), people: [(Self.me, "Me"), (Self.sam, "Sam Reyes"), (Self.ana, "Ana")]),
+            Self.post([Self.photo(Self.sam, "Sammy", Self.at(2026, 12, 1))], startedAt: Self.at(2026, 12, 1),
+                      people: [(Self.me, "Me"), (Self.sam, "Sammy")]),
         ]
         let friends = AlbumFriendFilter.friends(in: posts, excluding: Self.me)
         #expect(friends.map(\.fingerprint) == [Self.sam, Self.ana])
-        #expect(friends.first?.photoCount == 2)
+        #expect(friends.first?.photoCount == 3)
         #expect(friends.first?.rawName == "Sammy")
         #expect(friends.first?.latest == Self.at(2026, 12, 1))
+        #expect(friends.last?.photoCount == 2)
+    }
+
+    @Test func aPostWithNoRecordedSessionCountsItsSenders() {
+        let old = Self.post([Self.photo(Self.sam, "Sam", Self.at(2026, 9, 1)), Self.photo(nil, "Old", Self.at(2026, 9, 1))])
+        let people = AlbumFriendFilter.people(in: old)
+        #expect(people.map(\.fingerprint) == [Self.sam])
     }
 
     @Test func rowTiesGoAToZThenByFingerprint() {
         let day = Self.at(2026, 11, 3)
-        let posts = [Self.post([Self.photo("fp-z", "Zoe", day), Self.photo("fp-b", "Ben", day), Self.photo("fp-a", "Ben", day)])]
+        let posts = [Self.post([Self.photo(Self.me, "Me", day)], startedAt: day,
+                               people: [("fp-z", "Zoe"), ("fp-b", "Ben"), ("fp-a", "Ben")])]
         #expect(AlbumFriendFilter.friends(in: posts, excluding: Self.me).map(\.fingerprint) == ["fp-a", "fp-b", "fp-z"])
     }
 
     // MARK: What a bubble keeps
 
-    @Test func friendBubbleKeepsOnlyThePhotosTheyTook() throws {
-        let samFirst = Self.photo(Self.sam, "Sam", Self.at(2026, 11, 3))
-        let anaCover = Self.photo(Self.ana, "Ana", Self.at(2026, 11, 3))
-        let samSecond = Self.photo(Self.sam, "Sam", Self.at(2026, 11, 4))
-        let hangout = Self.post([anaCover, samFirst, samSecond], cover: 0)
-        let anaOnly = Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 10, 1))])
+    @Test func friendBubbleKeepsEveryHangoutTheyWereAtWhole() {
+        let picnic = Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 11, 3)), Self.photo(Self.me, "Me", Self.at(2026, 11, 3))],
+                               startedAt: Self.at(2026, 11, 3), people: [(Self.me, "Me"), (Self.sam, "Sam"), (Self.ana, "Ana")])
+        let anaOnly = Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 10, 1))], startedAt: Self.at(2026, 10, 1),
+                                people: [(Self.me, "Me"), (Self.ana, "Ana")])
 
-        let kept = AlbumFriendFilter.posts([hangout, anaOnly], for: .friend(Self.sam))
-        let only = try #require(kept.first)
-        #expect(kept.count == 1)
-        #expect(only.id == hangout.id)
-        #expect(only.photos.map(\.id) == [samFirst.id, samSecond.id])
-        // Ana's cover isn't Sam's, so the tile shows Sam's first photo.
-        #expect(only.coverPhoto.id == samFirst.id)
-    }
-
-    @Test func friendBubbleKeepsTheCoverWhenItIsTheirs() throws {
-        let samCover = Self.photo(Self.sam, "Sam", Self.at(2026, 11, 3))
-        let hangout = Self.post([Self.photo(Self.ana, "Ana", Self.at(2026, 11, 3)), samCover], cover: 1)
-        let kept = try #require(AlbumFriendFilter.posts([hangout], for: .friend(Self.sam)).first)
-        #expect(kept.coverPhoto.id == samCover.id)
+        let kept = AlbumFriendFilter.posts([picnic, anaOnly], for: .friend(Self.sam))
+        // Sam took none of the picnic's photos but was there: the whole hangout shows, cover and all.
+        #expect(kept.map(\.id) == [picnic.id])
+        #expect(kept.first?.photos.count == 2)
+        #expect(kept.first?.coverPhoto.id == picnic.coverPhoto.id)
+        #expect(AlbumFriendFilter.posts([picnic, anaOnly], for: .friend(Self.ana)).map(\.id) == [picnic.id, anaOnly.id])
     }
 
     @Test func allKeepsEveryPostAndJustYouKeepsNone() {
