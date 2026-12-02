@@ -8,7 +8,7 @@ This document captures the product and architecture requirements from the v3 spe
 
 **Last updated 2026-11-12** against `main` (`5a61baeb`). This pass reconciles the spec with what is built (the World live-map Home, gold hearts, the workout engine, food additions, localization, and the smaller surfaces in Section 12a) and adds the future direction (Section 20). Earlier dated notes are kept as the record of when each decision was made.
 
-**Edits of 2026-12-01** (the owner's review sitting, every line approved by the owner that day): Weight Management's deficit (Sections 1, 6, 15 and the Guardrails Recap), the journal score line, the Resting and Sick names, avatar emotions, the sick-day weights, recipes made in parts and recipes as ingredients, the Messages card format, and Section 14's creature shapes, unlock rule and coins. The food, exercise and sleep formula lines are unchanged: that call is still open.
+**Edits of 2026-12-01** (the owner's review sitting, every line approved by the owner that day): Weight Management's deficit (Sections 1, 6, 15 and the Guardrails Recap), the journal score line, the Resting and Sick names, avatar emotions, the sick-day weights, recipes made in parts and recipes as ingredients, the Messages card format, and Section 14's creature shapes, unlock rule and coins. The food, exercise and sleep formula lines were not changed that day; they were rewritten on 2026-12-02 (see the next note).
 
 **Edits of 2026-12-02** (the owner's review of the richer-scoring text, every passage approved as written that day): the sleep quality derivation (Section 5), the food, exercise and sleep component notes and two new bullets on the period comparison and the stored day's formula version (Section 6), and one sentence each on how the care score reads energy in the design axioms, the Weight Management paragraph and the Guardrails Recap. They describe the richer scores shipped in #262, #271, #274 and #278.
 
@@ -81,7 +81,7 @@ Core thesis: Fernlet is a small persistent character whose state reflects how th
 
 Design axioms:
 - Enough, not everything.
-- No streaks. Unlocks must be cumulative and non-resettable.
+- No streaks. Unlocks must be cumulative and non-resettable, except by the user's own Delete everything.
 - No target weight, body composition, or aesthetic goals; calorie targets only as Weight Management's gentle, floored deficit (Section 6). The care score reads the day's energy only to see that enough was eaten; it shows no calorie number and never rewards eating less.
 - Privacy by architecture, enforced through module boundaries and types.
 - Friends see fuzzy vibes, never numbers.
