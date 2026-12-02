@@ -1328,11 +1328,15 @@ private struct GuidedReadyList: View {
         }
         // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
         // own written line comes first, else the step's line in the user's language.
-        ForEach(GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })) { item in
+        // On the trail the warm-up sets and their lift are one stop, as on the runner's strip.
+        let planRows = GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
+        ForEach(MoveTrailPlanStop.stops(planRows, folded: look != nil)) { stop in
+            let item = stop.row
             row(item.warmUpCount > 0
                 ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
                 : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine),
-                kind: MoveTrailStopKind.kind(for: item.step))
+                above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
+                kind: stop.kind)
         }
         if !coolDown.isEmpty {
             row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
@@ -1342,9 +1346,14 @@ private struct GuidedReadyList: View {
     /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
 
-    @ViewBuilder private func row(_ text: Text, kind: MoveTrailStopKind) -> some View {
+    /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
+    @ViewBuilder private func row(_ text: Text, above: Text? = nil, kind: MoveTrailStopKind) -> some View {
         if look != nil {
-            GuidedTrailRowText(text: text).moveTrailStop(kind)
+            VStack(alignment: .leading, spacing: 0) {
+                if let above { GuidedTrailRowText(text: above) }
+                GuidedTrailRowText(text: text)
+            }
+            .moveTrailStop(kind)
         } else {
             HStack(alignment: .top, spacing: 10) {
                 Circle()

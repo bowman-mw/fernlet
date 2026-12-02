@@ -68964,6 +68964,28 @@
         }
       }
     },
+    "Start it now, or save it and it'll be waiting on the Move root." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
+          }
+        }
+      }
+    },
     "Start new backup" : {
       "localizations" : {
         "es" : {
@@ -114350,6 +114372,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Meta"
+          }
+        }
+      }
+    },
+    "moveTrail.stop.skipped" : {
+      "comment" : "Finished workout, VoiceOver: read after the name of one stop on the list of the workout's stops when that stop was skipped or not reached. One stop, singular.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omitida"
           }
         }
       }

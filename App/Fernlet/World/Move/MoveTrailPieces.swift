@@ -61,6 +61,11 @@ nonisolated enum MoveTrailCopy {
     static let finish = LocalizedStringResource(
         "moveTrail.finish", defaultValue: "Finish",
         comment: "Workout trail: labels the flag at the end of the workout trail, after the last exercise")
+    /// What VoiceOver adds to a stop of the finished run's trail that was skipped or never reached,
+    /// where the eye sees a stop with no tick.
+    static let skipped = LocalizedStringResource(
+        "moveTrail.stop.skipped", defaultValue: "Skipped",
+        comment: "Finished workout, VoiceOver: read after the name of one stop on the list of the workout's stops when that stop was skipped or not reached. One stop, singular.")
     /// The strip's name for VoiceOver.
     static let stripLabel = LocalizedStringResource(
         "moveTrail.strip.label", defaultValue: "Trail",

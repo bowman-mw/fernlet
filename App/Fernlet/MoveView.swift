@@ -2432,6 +2432,10 @@ struct WorkoutSuggestionSheet: View {
             if dynamicTypeSize.isAccessibilitySize, !remainingSessions.isEmpty {
                 logAlreadyDoneButton(remainingSessions)
             }
+            if dynamicTypeSize.isAccessibilitySize {
+                // 1d·AX3: the caption follows the tertiary below the primary bar.
+                startOrSaveCaption
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -2692,15 +2696,21 @@ struct WorkoutSuggestionSheet: View {
             blockSummaryRow(Text("Warm-up · \(warmUp.count) stretches"), minutes: WorkoutSessionBlocks.minutes(of: warmUp))
                 .moveTrailStop(.warmUp)
         }
-        // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets").
-        ForEach(GuidedPlanRow.rows(session.exercises.filter { $0.block != .warmUp && $0.block != .coolDown })) { row in
-            if row.warmUpCount > 0 {
-                GuidedWarmUpPlanRow(name: row.step.name, count: row.warmUpCount)
-                    .moveTrailStop(.sets)
-            } else {
-                sessionExerciseRow(row.step)
-                    .moveTrailStop(MoveTrailStopKind.kind(for: row.step))
+        // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); on the trail that
+        // row and the lift's own are one stop, as they are on the runner's strip.
+        let rows = GuidedPlanRow.rows(session.exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
+        ForEach(MoveTrailPlanStop.stops(rows, folded: suggestLook != nil)) { stop in
+            VStack(alignment: .leading, spacing: 8) {
+                if let warmUps = stop.warmUps {
+                    GuidedWarmUpPlanRow(name: warmUps.step.name, count: warmUps.warmUpCount)
+                }
+                if stop.row.warmUpCount > 0 {
+                    GuidedWarmUpPlanRow(name: stop.row.step.name, count: stop.row.warmUpCount)
+                } else {
+                    sessionExerciseRow(stop.row.step)
+                }
             }
+            .moveTrailStop(stop.kind)
         }
         if !coolDown.isEmpty {
             blockSummaryRow(Text("Cool-down · \(coolDown.count) stretches"), minutes: WorkoutSessionBlocks.minutes(of: coolDown))
@@ -2936,6 +2946,11 @@ struct WorkoutSuggestionSheet: View {
             }
 
             committedContextLine
+            // 1d·AX3: at accessibility sizes the caption moves below the primary bar. The World build
+            // has no caption (the Move trail review): its bar says "Save for later".
+            if suggestLook == nil, !dynamicTypeSize.isAccessibilitySize {
+                startOrSaveCaption
+            }
 
             if aiAdjustAvailable {
                 aiAdjustField
@@ -2947,6 +2962,17 @@ struct WorkoutSuggestionSheet: View {
         // ai-availability#1: re-check the on-device model while the plan is on screen, so "Adjust with
         // AI" appears once a download finishes rather than on the next unrelated redraw.
         .task { await store.watchAIDeviceAvailability() }
+    }
+
+    /// The one italic "what happens next" line of the committed plan (1d), in the plain look only;
+    /// rendered in the scroll content at default sizes and below the primary bar at accessibility
+    /// sizes (1d·AX3).
+    private var startOrSaveCaption: some View {
+        Text("Start it now, or save it and it'll be waiting on the Move root.")
+            .font(.fernlet(.bubble))
+            .italic()
+            .foregroundStyle(Color.slate)
+            .fernletWrappingText()
     }
 
     /// "Full gym · built for a hard day" — where and at what intensity the plan was built.

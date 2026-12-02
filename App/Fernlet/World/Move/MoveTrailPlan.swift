@@ -33,6 +33,36 @@ nonisolated struct MoveTrailStanding: Equatable, Sendable {
     }
 }
 
+/// One stop of a plan's standing trail: a movement's row, with its warm-up sets row above it when
+/// the lift has one, so the plan lists the stops the runner's strip walks (a lift's warm-up sets and
+/// the lift are one stop there, ``GuidedWorkoutRunState/trailProgress``).
+struct MoveTrailPlanStop: Identifiable {
+    /// The first row's id.
+    let id: UUID
+    /// The lift's warm-up sets row ("Back squat · 3 warm-up sets"); nil when the stop has none.
+    let warmUps: GuidedPlanRow?
+    /// The movement's row. A warm-up sets row with no lift after it stands here by itself.
+    let row: GuidedPlanRow
+
+    /// The picture in the stop's node.
+    var kind: MoveTrailStopKind { row.warmUpCount > 0 ? .sets : MoveTrailStopKind.kind(for: row.step) }
+
+    /// `rows` as stops, in order. With `folded`, a warm-up sets row joins the row after it when that
+    /// is the same lift's; without, every row is its own stop (the plain look's list). Bounded by `rows`.
+    static func stops(_ rows: [GuidedPlanRow], folded: Bool) -> [MoveTrailPlanStop] {
+        var stops: [MoveTrailPlanStop] = []
+        for row in rows {
+            if folded, let last = stops.last, last.warmUps == nil, last.row.warmUpCount > 0,
+               row.warmUpCount == 0, last.row.step.name == row.step.name {
+                stops[stops.count - 1] = MoveTrailPlanStop(id: last.id, warmUps: last.row, row: row)
+            } else {
+                stops.append(MoveTrailPlanStop(id: row.id, warmUps: nil, row: row))
+            }
+        }
+        return stops
+    }
+}
+
 /// A session that has not started, counted as the trail its run will walk.
 enum MoveTrailPlan {
     /// How many stops a run of `steps` has: the steps folded exactly as a run in progress folds them

@@ -87,8 +87,9 @@ struct GuidedReadyTrailCard<Rows: View>: View {
     }
 }
 
-/// The finished screen's "Your trail" card: the trail the run walked, every stop ticked but a skipped
-/// one, and the time the session took. Nothing to beat: the names, the ticks and the one time.
+/// The finished screen's "Your trail" card: the trail the run walked, every stop ticked but one that
+/// was skipped or never reached (``MoveTrailProgress/skipped``; VoiceOver reads "Skipped" on those),
+/// and the minutes the run logs. Nothing to beat: the names, the ticks and the one time.
 struct GuidedDoneTrailCard: View {
     /// The finished run.
     let run: GuidedWorkoutRunState
@@ -100,8 +101,9 @@ struct GuidedDoneTrailCard: View {
             header
             MoveTrailStack(current: trail.count, skipped: trail.skipped, showsCompanion: false, store: nil) {
                 // Bounded: a run's stops, fixed once it is done.
-                ForEach(Array(trail.stops.enumerated()), id: \.offset) { _, stop in
-                    GuidedTrailRowText(text: Self.words(for: stop), side: GuidedSideLabel(raw: firstStep(of: stop)?.sideRaw)?.text)
+                ForEach(Array(trail.stops.enumerated()), id: \.offset) { index, stop in
+                    GuidedTrailRowText(text: Self.words(for: stop), side: secondLine(of: stop))
+                        .accessibilityValue(trail.skipped.contains(index) ? Text(MoveTrailCopy.skipped) : Text(verbatim: ""))
                         .moveTrailStop(kind(of: stop))
                 }
             }
@@ -112,14 +114,16 @@ struct GuidedDoneTrailCard: View {
         .modifier(MoveInsetCardFrame())
     }
 
-    /// "Your trail", and at the trailing edge the minutes the run logged (``GuidedRunDuration``); no
-    /// time for a run that recorded no start.
+    /// "Your trail", and at the trailing edge the minutes the run logs: the time held for a timed
+    /// cardio or stretch run (`GuidedRunTimedLog.heldMinutes(for:)`), else start to finish
+    /// (``GuidedRunDuration``), the log's own choice. No time for a run that recorded neither.
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        let timed = GuidedRunDuration.minutes(startedAt: run.startedAt, finishedAt: run.finishedAt)?.minutes
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
             SectionLabel("Your trail")
             Spacer(minLength: 8)
-            if let timing = GuidedRunDuration.minutes(startedAt: run.startedAt, finishedAt: run.finishedAt) {
-                Text("\(timing.minutes) min")
+            if let minutes = GuidedRunTimedLog.heldMinutes(for: run) ?? timed {
+                Text("\(minutes) min")
                     .font(MoveFont.rowValue)
                     .foregroundStyle(look?.text ?? Color.bark)
             }
@@ -129,6 +133,16 @@ struct GuidedDoneTrailCard: View {
     /// The stop's first run step; nil only for a stop that names steps outside the run.
     private func firstStep(of stop: MoveTrailProgress.Stop) -> GuidedWorkoutRunState.Exercise? {
         run.exercises.indices.contains(stop.steps.lowerBound) ? run.exercises[stop.steps.lowerBound] : nil
+    }
+
+    /// The quiet line under a stop's name: its side ("Left side"), or an interval round's place
+    /// ("Round 3 of 8"), so eight rounds of one line do not read as eight copies.
+    private func secondLine(of stop: MoveTrailProgress.Stop) -> Text? {
+        let first = firstStep(of: stop)
+        if let round = first?.segment?.round, let rounds = first?.segment?.rounds {
+            return Text("Round \(round) of \(rounds)")
+        }
+        return GuidedSideLabel(raw: first?.sideRaw)?.text
     }
 
     /// A stop's words: the warm-up and the cool-down as their stretch counts, any other stop by name.

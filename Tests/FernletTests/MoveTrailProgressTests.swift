@@ -162,6 +162,40 @@ struct MoveTrailProgressTests {
         #expect(run.trailProgress.skipped.isEmpty)
     }
 
+    /// "Finish early" ends the run where it stands: the stops after that one were never walked.
+    @Test func aRunEndedEarlyLeavesTheStopsAfterItSkipped() {
+        var steps = (1...5).map { Self.hold("Stretch \($0)", block: "mobility") }
+        steps[0].heldSeconds = 20
+        steps[1].heldSeconds = 6
+        var run = Self.run(steps, at: 1)
+        run.end()
+        #expect(run.trailProgress.current == 5)
+        #expect(run.trailProgress.skipped == [2, 3, 4])
+
+        var strength = Self.run(Self.strengthSteps(), at: 8)
+        strength.end()
+        #expect(strength.trailProgress.skipped == [5, 6])
+    }
+
+    /// A timed cardio round left behind with no time held was jumped ("Skip cardio"); one that held
+    /// any time was walked. A run that recorded no held time at all is not judged.
+    @Test func aTimedStopLeftWithNothingHeldIsSkipped() {
+        var steps = [
+            Self.cardio("steady", round: nil, descriptor: "Easy cardio - 5 min"),
+            Self.cardio("hard", round: 1, of: 3), Self.cardio("easy", round: 1, of: 3),
+            Self.cardio("hard", round: 2, of: 3), Self.cardio("easy", round: 2, of: 3),
+            Self.cardio("hard", round: 3, of: 3), Self.cardio("easy", round: 3, of: 3),
+            Self.hold("Child's pose", block: "coolDown"),
+        ]
+        #expect(Self.run(steps, at: 7).trailProgress.skipped.isEmpty)
+        for index in 0...2 { steps[index].heldSeconds = 60 }
+        // Round 2 held nothing and round 3 a few seconds of its hard part; the cool-down is where the run is.
+        steps[5].heldSeconds = 4
+        #expect(Self.run(steps, at: 7).trailProgress.skipped == [2])
+        // The stop the run is on is never judged.
+        #expect(Self.run(steps, at: 3).trailProgress.skipped.isEmpty)
+    }
+
     // MARK: Cardio and stretch runs
 
     /// An interval run: a part with no round is its own stop, then one stop per round.

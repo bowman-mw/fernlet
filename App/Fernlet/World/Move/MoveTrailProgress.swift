@@ -23,9 +23,11 @@ nonisolated struct MoveTrailProgress: Equatable, Sendable {
     let current: Int
     /// The current step's drawn name; empty once the run is done, or when it has no steps.
     let currentName: String
-    /// The stops that were skipped: every working step of the stop is marked skipped. Only a lift the
-    /// planner prescribed a load for carries that mark, so a skipped stretch, hold or cardio part is
-    /// never in here.
+    /// The stops the run did not do, as far as it recorded: a lift whose every working set is marked
+    /// skipped (only a lift the planner prescribed a load for carries that mark); a timed cardio round
+    /// or a stretch-session stretch left behind with no time held; and, once the run is done, every
+    /// stop after the one it ended on ("Finish early"). A warm-up, a cool-down or an unloaded hold
+    /// that was skipped past is not in here: the run keeps no mark for those.
     let skipped: Set<Int>
 
     /// How many stops the trail has.
@@ -50,7 +52,8 @@ extension GuidedWorkoutRunState {
             start = index
         }
         if !exercises.isEmpty { stops.append(trailStop(start..<exercises.count)) }
-        let skipped = Set(stops.indices.filter { isTrailStopSkipped(stops[$0].steps) })
+        let recordsHolds = exercises.contains { $0.heldSeconds != nil }
+        let skipped = Set(stops.indices.filter { isTrailStopSkipped(stops[$0].steps, recordsHolds: recordsHolds) })
         guard !isDone, !exercises.isEmpty else {
             return MoveTrailProgress(stops: stops, current: stops.count, currentName: "", skipped: skipped)
         }
@@ -84,12 +87,22 @@ extension GuidedWorkoutRunState {
         return MoveTrailProgress.Stop(steps: steps, block: first.block, name: first.displayedName)
     }
 
-    /// Whether the stop made of `steps` was skipped: each of its working steps is marked skipped (its
-    /// warm-up sets do not count, unless it has nothing else).
-    private func isTrailStopSkipped(_ steps: Range<Int>) -> Bool {
+    /// Whether the stop made of `steps` was not done (``MoveTrailProgress/skipped``): the run ended
+    /// before it; or each of its working steps is marked skipped (its warm-up sets do not count,
+    /// unless it has nothing else); or it is a timed cardio or stretch-session stop the run has left
+    /// with no time held. The last is judged only in a run that `recordsHolds` (some step has held
+    /// time), so an older run that never recorded any reads as walked.
+    private func isTrailStopSkipped(_ steps: Range<Int>, recordsHolds: Bool) -> Bool {
+        let cursor = min(max(0, exerciseIndex), exercises.count - 1)
+        if isDone, steps.lowerBound > cursor { return true }
         let all = exercises[steps]
         let working = all.filter { !$0.isRampSet }
         let judged = working.isEmpty ? Array(all) : working
-        return !judged.isEmpty && judged.allSatisfy { $0.tracking?.skipped == true }
+        if !judged.isEmpty, judged.allSatisfy({ $0.tracking?.skipped == true }) { return true }
+        let block = all.first?.block
+        guard recordsHolds, isDone || steps.upperBound <= cursor,
+              block == BlockToken.cardio || block == BlockToken.mobility,
+              all.allSatisfy({ $0.holdSeconds != nil }) else { return false }
+        return all.allSatisfy { ($0.heldSeconds ?? 0) == 0 }
     }
 }
