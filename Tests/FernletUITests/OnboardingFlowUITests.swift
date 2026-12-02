@@ -45,6 +45,21 @@ enum OnboardingUIStep: Int, CaseIterable {
     /// The Back chip over the map (`OnboardingBackButton`); absent on the first step.
     static let backIdentifier = "onboarding.back"
 
+    /// What is on screen in place of an expected step, for a failure message. A `-resetOnboarding`
+    /// launch that opens Home, or the already-set-up screen (a Fernlet passcode left on the
+    /// simulator), is a launch-state fault, not a step out of order, and the message says which.
+    @MainActor
+    static func showingInstead(in app: XCUIApplication) -> String {
+        if app.buttons["world.statusPlate"].firstMatch.exists {
+            return "Home is showing, so this launch did not open onboarding"
+        }
+        if app.buttons["onboarding.existingSetup.new"].firstMatch.exists {
+            return "the already-set-up screen is showing, so a Fernlet passcode exists on this simulator"
+        }
+        let heading = app.staticTexts[headingIdentifier].firstMatch
+        return heading.exists ? "the heading reads \"\(heading.label)\"" : "no onboarding heading is showing"
+    }
+
     /// The step's container identifier.
     var screenIdentifier: String {
         switch self {
@@ -101,7 +116,8 @@ enum OnboardingUIStep: Int, CaseIterable {
                           file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let shown = heading(in: app)
         XCTAssertTrue(shown.waitForExistence(timeout: timeout),
-                      "onboarding never showed step \(rawValue + 1), \"\(headingLabel)\"", file: file, line: line)
+                      "onboarding never showed step \(rawValue + 1), \"\(headingLabel)\": \(Self.showingInstead(in: app))",
+                      file: file, line: line)
         XCTAssertTrue(app.descendants(matching: .any)[screenIdentifier].firstMatch.exists,
                       "\"\(headingLabel)\" is showing, but nothing carries \(screenIdentifier)", file: file, line: line)
         return shown
@@ -138,6 +154,14 @@ final class OnboardingFlowUITests: XCTestCase {
         // Home is the World map; its status plate is the first control it hands over.
         XCTAssertTrue(app.buttons["world.statusPlate"].firstMatch.waitForExistence(timeout: 10),
                       "onboarding did not finish on Home")
+
+        // A finished run stamps the store's own completion witness, which `-resetOnboarding` cannot
+        // drop (it runs before the store loads). The launch gate sets that witness aside on a reset
+        // launch (`OnboardingLaunchGate.Evidence.launchedToStartOver`); without that, every walk that
+        // ran after this test opened Home, and which tests failed depended on their order.
+        app.terminate()
+        let again = launchOnboardingApp()
+        show(.welcome, app: again, timeout: Self.firstStepTimeout)
     }
 
     @MainActor

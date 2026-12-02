@@ -40,9 +40,10 @@ struct OnboardingLaunchGateTests {
         defaults: Bool = false, settings: Bool = false, unlocked: Bool = true, passcode: Bool = false,
         marker: Bool = false
     ) -> Gate.Evidence {
+        // `launchedToStartOver` is pinned off: its default reads this process's launch arguments.
         Gate.Evidence(defaultsSayFinished: defaults, settingsSayFinished: settings,
                       protectedDataAvailable: unlocked, passcodeConfigured: passcode,
-                      markerSaysFinished: marker)
+                      markerSaysFinished: marker, launchedToStartOver: false)
     }
 
     /// A marker in a directory of its own, so no test touches the app's real one.
@@ -62,6 +63,24 @@ struct OnboardingLaunchGateTests {
     @Test func lockedDefaultsReadWithFinishedStoreShowsTheApp() {
         #expect(Gate.decide(evidence(defaults: false, settings: true, unlocked: false)) == .app)
         #expect(Gate.decide(evidence(defaults: false, settings: true, unlocked: true)) == .app)
+    }
+
+    /// A launch asked to start over (the DEBUG `-resetOnboarding` flag) sets the store's witness aside, so a
+    /// reset after one finished run opens step 1 again; the device's own bit and marker still count, and
+    /// without the flag the store's witness decides as before. Found 2026-12-02: the onboarding UI tests that
+    /// ran after one finished run opened Home.
+    @Test func aLaunchAskedToStartOverSetsTheStoresWitnessAside() {
+        var startOver = evidence(settings: true)
+        startOver.launchedToStartOver = true
+        #expect(Gate.decide(startOver) == .onboarding(existingSetup: false))
+        startOver.passcodeConfigured = true
+        #expect(Gate.decide(startOver) == .onboarding(existingSetup: true))
+        startOver.defaultsSayFinished = true
+        #expect(Gate.decide(startOver) == .app, "the device's own bit no longer counts")
+        var marked = evidence(settings: true, marker: true)
+        marked.launchedToStartOver = true
+        #expect(Gate.decide(marked) == .app, "the marker no longer counts")
+        #expect(Gate.decide(evidence(settings: true)) == .app)
     }
 
     /// Either witness alone is enough.
