@@ -163,17 +163,25 @@ public enum DerivedSignalFactory {
         return DerivedSignalRecord(signalName: "eatingPattern", value: value, windowStart: start, windowEnd: end, sourceFields: ["meals.count", "meals.macros", "meals.calorieSnapshot"])
     }
 
-    /// Builds the `intensityReadiness` signal — the rest/light/moderate/hard training recommendation
-    /// — from the last 3 days' load, energy, fueling, and (when wearable data exists) HR/HRV
-    /// recovery. A day the user marked unwell is `"needs rest"` before any of that is consulted.
-    private static func intensityReadiness(
-        from days: [(String, FernletDay)],
-        start: String,
-        end: String,
-        isSickToday: Bool
-    ) -> DerivedSignalRecord {
-        assert(days.count <= FernletLimits.signalWindowDays, "too many days")
-        assert(!end.isEmpty, "end required")
+    /// What the readiness rules read from the last three days: the training load, the energy, the
+    /// meals, the hard sessions and, when a wearable supplied resting heart rate or HRV, the
+    /// autonomic recovery. Worked out once and read twice: by the `intensityReadiness` signal and
+    /// by ``exerciseDayCall(from:dayKey:isSick:)``, which also needs to know WHY a day reads light.
+    private struct ReadinessFacts {
+        var dayCount: Int
+        var load: Int
+        var energy: Double
+        var meals: Int
+        var hardCount: Int
+        var recovery: Double?
+
+        /// Whether light is called for BECAUSE OF TRAINING (two hard sessions or a heavy load in
+        /// these days) or because resting heart rate and HRV say recover. Low energy is not in it.
+        var restIsEarned: Bool { hardCount >= 2 || load >= 260 || (recovery ?? 1) < 0.4 }
+    }
+
+    /// The readiness facts for the last (up to) three of `days`.
+    private static func readinessFacts(from days: [(String, FernletDay)]) -> ReadinessFacts {
         let recentDays = Array(days.suffix(min(3, days.count)))
         let recentLoad = recentDays.map { dailyTrainingLoad($0.1) }.reduce(0, +)
         let recentEnergy = average(dailyEnergyScores(from: recentDays))
@@ -194,21 +202,81 @@ public enum DerivedSignalFactory {
             )
         }
         let recovery: Double? = recoveryScores.isEmpty ? nil : average(recoveryScores)
+        return ReadinessFacts(dayCount: recentDays.count, load: recentLoad, energy: recentEnergy,
+                              meals: recentMeals, hardCount: recentHardCount, recovery: recovery)
+    }
+
+    /// The frozen readiness token for `facts`. The rule chain is unchanged from before the facts
+    /// were split out (2026-12-01); six gates compare these exact strings, and
+    /// `LocalizationBoundaryTests` reads the assignments to `value` below to pin the vocabulary, so
+    /// they stay assignments.
+    private static func readinessValue(_ facts: ReadinessFacts, isSickToday: Bool) -> String {
         let value: String
         if isSickToday {
             // Spec §6a: sickness always forces `needs rest` — ahead of every behavioural heuristic,
             // including "insufficient data": an unwell day with nothing logged still needs rest.
             value = "needs rest"
-        } else if recentDays.isEmpty || (recentLoad == 0 && recentEnergy == 0 && recentMeals == 0) {
+        } else if facts.dayCount == 0 || (facts.load == 0 && facts.energy == 0 && facts.meals == 0) {
             value = "insufficient data"
-        } else if recentEnergy < 0.45 || recentHardCount >= 2 || recentLoad >= 260 || (recovery ?? 1) < 0.4 {
+        } else if facts.energy < 0.45 || facts.restIsEarned {
             // Poor autonomic recovery (low HRV / elevated resting HR) caps the recommendation at light.
             value = "ready for light"
-        } else if recentEnergy >= 0.72 && recentHardCount == 0 && recentMeals >= recentDays.count * 2 && (recovery ?? 1) >= 0.6 {
+        } else if facts.energy >= 0.72 && facts.hardCount == 0 && facts.meals >= facts.dayCount * 2 && (facts.recovery ?? 1) >= 0.6 {
             value = "ready for hard"
         } else {
             value = "ready for moderate"
         }
+        return value
+    }
+
+    /// What a day called for, for the exercise score (owner's picks 2026-12-01): the readiness rules
+    /// above with the reason kept, read as the day stood BEFORE its own sessions.
+    ///
+    /// `days` are the day being scored and the days just before it, oldest first; the last three
+    /// are read, as readiness reads them. The workouts of the day keyed `dayKey` are left out, so a
+    /// session never changes what its own day called for: the answer is what the Move readiness
+    /// line said before the session was logged.
+    ///
+    /// - `"ready for hard"` and `"ready for moderate"` are `.hard` and `.moderate`.
+    /// - `"ready for light"` is `.earnedRest` when it is because of training (two hard sessions or
+    ///   a heavy load in these days) or because resting heart rate and HRV say recover, and `.light`
+    ///   when it is for low energy alone.
+    /// - An unwell day (`"needs rest"`) is `.light`: exercise carries no weight on a sick day.
+    /// - `"insufficient data"` is nil: nothing is known about what the day called for.
+    ///
+    /// No cycle phase is read, and the `intensityReadiness` signal itself is untouched.
+    public static func exerciseDayCall(
+        from days: [(String, FernletDay)], dayKey: String, isSick: Bool
+    ) -> ExerciseDayCall? {
+        guard !days.isEmpty, !dayKey.isEmpty else { return nil }
+        let beforeItsOwnSessions = days.suffix(3).map { key, day -> (String, FernletDay) in
+            guard key == dayKey else { return (key, day) }
+            var bare = day
+            bare.workouts = []
+            return (key, bare)
+        }
+        let facts = readinessFacts(from: beforeItsOwnSessions)
+        switch readinessValue(facts, isSickToday: isSick) {
+        case "ready for hard": return .hard
+        case "ready for moderate": return .moderate
+        case "ready for light": return facts.restIsEarned ? .earnedRest : .light
+        case "needs rest": return .light
+        default: return nil
+        }
+    }
+
+    /// Builds the `intensityReadiness` signal — the rest/light/moderate/hard training recommendation
+    /// — from the last 3 days' load, energy, fueling, and (when wearable data exists) HR/HRV
+    /// recovery. A day the user marked unwell is `"needs rest"` before any of that is consulted.
+    private static func intensityReadiness(
+        from days: [(String, FernletDay)],
+        start: String,
+        end: String,
+        isSickToday: Bool
+    ) -> DerivedSignalRecord {
+        assert(days.count <= FernletLimits.signalWindowDays, "too many days")
+        assert(!end.isEmpty, "end required")
+        let value = readinessValue(readinessFacts(from: days), isSickToday: isSickToday)
         // Provenance for the Trends row: on an unwell day the flag alone decided the value, so the
         // row must not claim that workouts or sleep did.
         let sourceFields = isSickToday

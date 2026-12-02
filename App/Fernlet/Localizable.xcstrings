@@ -61204,6 +61204,28 @@
         }
       }
     },
+    "Resting today is part of training." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy forma parte del entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy es parte del entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy es parte del entrenamiento."
+          }
+        }
+      }
+    },
     "Resting today." : {
       "localizations" : {
         "es" : {

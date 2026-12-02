@@ -1199,7 +1199,7 @@ public nonisolated enum WorkoutActivityType: String, Codable, CaseIterable, Iden
 ///
 /// Adjusts prescribed set counts by ±1 in ``WorkoutGoalStyle``'s `adjustedSets`; decodes
 /// tolerantly on ``Workout``.
-public nonisolated enum WorkoutIntensity: String, Codable, CaseIterable, Identifiable {
+public nonisolated enum WorkoutIntensity: String, Codable, CaseIterable, Identifiable, Sendable {
     case light, moderate, hard
     public var id: String { rawValue }
 

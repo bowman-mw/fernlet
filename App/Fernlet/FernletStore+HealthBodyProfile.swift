@@ -46,6 +46,8 @@ extension FernletStore {
             recordDeviceBodyProfile(imported.removingFieldsEdited(from: before, to: edited))
         }
         settings.userProfile = DeviceHealthBodyProfile.typedProfile(settings.userProfile, editedFrom: before, to: edited)
+        // The editor saved a profile: the food score's energy reading may now measure against it.
+        diary.markBodyProfileSaved()
     }
 
     /// Drops the in-memory import after the HealthKit opt-out emptied the cache, so the typed profile

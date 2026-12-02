@@ -38,7 +38,7 @@ in `DiaryStore`, and the age never enters this module. Today's formula stays in 
 readers: it is the floor, it is the breakdown's unweighted `legacySleep` reading
 (`legacySleepComponentKey`) that the app's period bridge compares across cycle phases, so the bridge
 never mixes two scales, and it is what `recoveryReadinessScore` reads, so the Move readiness line
-does not shift. `formulaVersion` (now 2) is saved on each day's `DailyHealthScore`; saved days are
+does not shift. `formulaVersion` (now 3) is saved on each day's `DailyHealthScore`; saved days are
 kept as they are, never rescored. Pinned by `RicherSleepScoringTests`, every row of the plan's
 table included:
 
@@ -53,6 +53,84 @@ table included:
 | No rating, 5.5 h, 90 min awake | 0.61 | 0.74 |
 | Rated ok, typed 8 h by hand | 0.60 | 0.76 |
 | Rated good, nothing tracked or typed | 0.80 | 0.80 |
+
+**Food: enough first, then what it was** (owner's picks, 2026-12-01). When the caller passes a
+``FoodScoringReading``, the food part is `richerFoodScore(mealCount:reading:)` with the micronutrient
+nudge still on top:
+
+- **Enough** earns up to 0.75: whichever is higher of the meals logged (1 meal 0.25, 2 meals 0.60,
+  3 or more 0.75) and 0.75 × (the day's energy ÷ 70% of the energy target, capped at 1). Eating less
+  never scores below the meals reading, and going over changes nothing. The energy reading is off
+  (nil) until the app knows the body profile was entered, and under the Weight Management goal the
+  app passes the ratio to maintenance, not to the reduced target.
+- **Quality** earns the other 0.25: protein 0.10 (the day's protein ÷ 80% of the protein ring's
+  target, capped), variety 0.08 (distinct food groups ÷ 4, capped, over six plain groups) and plants
+  and fibre 0.07 (the average of fibre ÷ 80% of the fibre target, capped, and "a vegetable or a
+  fruit was in the day"; when one of the two is unknown, the other alone).
+- A part the app could not read is nil and counts as 0.6, so a day typed by name scores exactly what
+  it did: 0.25 × 0.6 is the 0.15 between the two meal ladders. A day with every part unknown is the
+  earlier ladder itself, to the last bit.
+- Every part is one-sided: more protein, more food groups, more fibre or more energy never lowers
+  the score. A day logged in detail but thin can score below the same day typed by name; the owner
+  accepted that.
+
+Only ratios and counts arrive here. The grams, the targets, the body profile and the food catalog
+stay in `DiaryStore`, and no calorie figure is drawn anywhere because of this. Pinned by
+`RicherFoodScoringTests`, every row of the plan's table included:
+
+| Day | Earlier formula | Richer |
+|---|---|---|
+| 3 meals, typed by name only | 0.90 | 0.90 |
+| 3 catalog meals: protein ring full, 4 food groups, plenty of plants | 0.90 | 1.00 |
+| 3 catalog meals: low protein, 1 food group, no plants | 0.90 | 0.80 |
+| 2 meals, both strong | 0.75 | 0.83 |
+| 2 meals, typed by name only | 0.75 | 0.75 |
+| 1 meal, strong | 0.40 | 0.39 |
+| 1 meal, typed by name only | 0.40 | 0.40 |
+
+**Exercise: by goal, by what the day called for, and rest counts when earned** (owner's picks,
+2026-12-01). When the caller passes an ``ExerciseScoringReading``, the exercise part is
+`richerExerciseScore(workoutCount:steps:activeEnergyKilocalories:exerciseMinutes:reading:)`:
+
+- The reading carries an ``ExerciseDayCall`` (earned rest, light, moderate, hard, or nil when
+  nothing is known), an ``ExerciseGoalFamily`` and one ``ExerciseSessionReading`` per session. The
+  app works the call out from its readiness rules; no cycle phase goes into it.
+- **No session.** On an earned rest day 0.85, or 0.95 with a walk-level day. Otherwise the earlier
+  score (0.45 plus the activity bonus), except that a very active day is 0.85 for the general goals
+  and a walk-level day is 0.90 for the recovery goal.
+- **A session under 15 minutes** reads as movement: 0.60, or the day's activity score when higher.
+- **A session of 15 minutes or more**, by family. Training goals (strength, sports prep,
+  bodybuilding): 1.0 at the level the day called for, 0.90 harder, 0.80 lighter. General goals
+  (wellness, exploring, mental health, weight management): 1.0. The recovery goal: 1.0 for a light
+  session or for any session on a rest or light day, otherwise 0.90.
+- **A session whose level or length is unknown** (an Apple Health import, a log with no minutes)
+  scores exactly as the earlier formula did, activity bonus included. So does a training goal's
+  session on a day with no call.
+- With several sessions the best one counts, so one more session never lowers the day. On a sick
+  day exercise still carries no weight.
+
+Pinned by `RicherExerciseScoringTests`, every row of the plan's table included:
+
+| Day | Earlier formula | Richer |
+|---|---|---|
+| Session at the level the day called for | 0.90 | 1.00 |
+| Same, plus an active day | 1.00 | 1.00 |
+| Hard session on a day that called for light | 0.90 | 0.90 |
+| Light session on a day that called for hard (training goal) | 0.90 | 0.80 |
+| 8-minute logged session | 0.90 | 0.60 |
+| Rest day after two hard sessions, quiet day | 0.45 | 0.85 |
+| Rest day after two hard sessions, went for a walk | 0.60 | 0.95 |
+| No session, nothing calling for rest, quiet day | 0.45 | 0.45 |
+| No session, 10,000 steps (general goal) | 0.70 | 0.85 |
+| Recovery goal, a walk-level day, no session | 0.60 | 0.90 |
+
+The earlier food and exercise formulas stay in the code, as the earlier sleep formula does: each is
+its part when no reading is passed, and each rides along as an unweighted entry (`legacyMeal`,
+`legacyWorkout`; `legacyMealComponentKey`, `legacyWorkoutComponentKey`) that the app's period bridge
+compares across cycle phases, so the bridge never mixes two scales. `formulaVersion` is 3 with all
+three richer parts. `RicherScoringInputsTests` pins what the app passes: the day call and its reason,
+which sessions have a known level, which meals carry data, the never-entered body profile, Weight
+Management against maintenance, and the bridge reading the earlier values.
 
 **Journaling is scored by habit, not by feeling** (owner decision, 2026-09-23). Any written journal
 entry earns the same journal component — `journalEntryScore`, the top of the retired tag scale —
@@ -114,7 +192,7 @@ friend's gold heart lifts it while it lasts, so
 
 The module's governing invariant is **identity-preserving determinism**: every optional
 refinement (HealthKit sleep stages and activity, nutrient gaps, period adjustment, stress
-modifier, sleep reading) defaults to an identity value, so a call supplying only the original inputs
+modifier, the sleep, food and exercise readings) defaults to an identity value, so a call supplying only the original inputs
 reproduces the original scores byte-for-byte, and every additive nudge is clamped so no single
 modifier can dominate the weighted sum. There is no I/O, no clock reads inside the math, no
 persistence, and no crypto here — callers assemble the inputs and persist the outputs
@@ -151,7 +229,8 @@ the bottom rung of the meal-analysis ladder), ``WorkoutPlanner`` (starter fitnes
 energy-matched session), ``WorkoutSuggestionLibrary`` (hand-written suggestion templates), and
 ``FernletVoice`` (the companion's consistent, gentle copy for every AI-degraded moment).
 The behavior is pinned by `FernletTests` — notably `PeriodAwareScoringTests`,
-`StressEngineTests`, `HealthKitScoringTests`, and `RicherSleepScoringTests`.
+`StressEngineTests`, `HealthKitScoringTests`, `RicherSleepScoringTests`, `RicherFoodScoringTests`,
+`RicherExerciseScoringTests` and `RicherScoringInputsTests`.
 
 **Localization** (Spanish round step 2, 2026-10-20). The module owns a `Localizable.xcstrings`, and
 every lookup passes `bundle: .module`. ``FernletVoice``'s lines are display copy (`fernletVoice.*`).
@@ -182,6 +261,11 @@ whose values six gates compare). Pinned by `LocalizationBoundaryTests.frozenFall
 - ``GoalWeights``
 - ``SleepScoringReading``
 - ``SleepHoursBand``
+- ``FoodScoringReading``
+- ``ExerciseScoringReading``
+- ``ExerciseSessionReading``
+- ``ExerciseDayCall``
+- ``ExerciseGoalFamily``
 
 ### Period-aware adjustment (sanctioned egress vocabulary)
 

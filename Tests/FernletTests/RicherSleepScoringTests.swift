@@ -477,7 +477,7 @@ struct RicherSleepScoringTests {
         store.setSleep(hours: 8, quality: .ok, note: "", date: past)
         store.storeDaySummary("A quiet day.", for: past)
         let row = try #require(store.dailyScores.first { $0.dateKey == past })
-        #expect(FernletScoring.formulaVersion == 2)
+        #expect(FernletScoring.formulaVersion == 3)
         #expect(row.formulaVersion == FernletScoring.formulaVersion)
         #expect(abs((row.componentScores?["sleep"] ?? -1) - 0.76) < 1e-9)
         #expect(row.componentScores?[FernletScoring.legacySleepComponentKey] == 0.6)
@@ -505,14 +505,14 @@ struct RicherSleepScoringTests {
                                    componentScores: ["sleep": 0.76, FernletScoring.legacySleepComponentKey: 0.6],
                                    formulaVersion: FernletScoring.formulaVersion)
         let decoded = try JSONDecoder().decode(DailyHealthScore.self, from: JSONEncoder().encode(row))
-        #expect(decoded.formulaVersion == 2)
+        #expect(decoded.formulaVersion == 3)
         #expect(decoded.componentScores == row.componentScores)
 
         let snapshot = FernletSnapshot(
             todayKey: "2026-12-01", day: FernletDay(date: "2026-12-01"), settings: FernletSettings(), recentMeals: [],
             previousJournals: [], memories: [], goals: [], workshop: WorkshopData(), dailyScores: [row])
         let stored = SanitizedSnapshot.sanitizing(snapshot, sealedJournalIDs: []).snapshot
-        #expect(stored.dailyScores.first?.formulaVersion == 2)
+        #expect(stored.dailyScores.first?.formulaVersion == 3)
         #expect(stored.dailyScores.first?.componentScores?[FernletScoring.legacySleepComponentKey] == 0.6)
     }
 

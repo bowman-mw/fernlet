@@ -65,7 +65,10 @@ extension FernletScoring {
     ///
     /// - 1 (a saved day with no number): the formulas up to 2026-12-01.
     /// - 2: the richer sleep score, ``feltFirstSleepScore(_:sleepHours:stages:reading:isSick:)``.
-    public static let formulaVersion = 2
+    /// - 3: also the richer food score, ``richerFoodScore(mealCount:reading:)``, and the richer
+    ///   exercise score,
+    ///   ``richerExerciseScore(workoutCount:steps:activeEnergyKilocalories:exerciseMinutes:reading:)``.
+    public static let formulaVersion = 3
 
     /// The key of the breakdown's unweighted reading of today's sleep formula
     /// (``sleepScore(_:sleepHours:stages:)``), present whenever the richer sleep score made the
