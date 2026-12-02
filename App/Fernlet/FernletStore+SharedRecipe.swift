@@ -11,7 +11,9 @@
 // text that holds a recipe (a video's caption); a shared photo or screenshot, read on the phone; and
 // last a bare link, which Fernlet fetches itself. A link to an Instagram or TikTok post is read in
 // tiers by ``RecipePostReader`` (owner picks 2026-11-30: caption, then the creator's own website,
-// then the post's pictures, then TikTok's spoken words); any other link is one page fetch.
+// then the post's pictures, then TikTok's spoken words); any other link is one page fetch. A post
+// shared from Safari is read by ``RecipePostReader`` too (owner pick 2026-12-02): the page Safari
+// loaded is a post's page, whose text is buttons and counts around a caption on one line.
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): a share's pictures are
 // each read into positioned lines (``SharedRecipeTextRecognizer``), cleaned and joined by
@@ -43,6 +45,10 @@ struct SharedRecipeSource: Equatable {
     /// Whether the recipe was read from the words spoken in a TikTok video (its spoken-words file),
     /// which marks every row Check and has the review say so.
     var isSpokenWords = false
+    /// Whether the recipe's steps, and only its steps, were read from the words spoken in a TikTok
+    /// video because its caption gave none (owner pick 2026-12-02). The ingredients are the caption's,
+    /// so no row is marked for it; the review says where the steps came from.
+    var stepsAreSpokenWords = false
 
     /// The host as a person names it ("seriouseats.com"), or nil.
     var displayHost: String? {
@@ -131,6 +137,37 @@ enum SharedRecipeReading {
     case parts(SharedRecipePartsSeed)
     /// Nothing to open the editor with; the source is kept so a pasted caption still carries the link.
     case gap(SharedRecipeGap, SharedRecipeSource)
+
+    /// Whether this is a recipe (or parts) with ingredients and not one step: a caption that leaves
+    /// the method to the video. Never true of a gap.
+    var lacksSteps: Bool {
+        switch self {
+        case .recipe(let seed): seed.steps.isEmpty
+        case .parts(let seed): seed.reading.dishSteps.isEmpty && seed.reading.parts.allSatisfy(\.steps.isEmpty)
+        case .gap: false
+        }
+    }
+
+    /// This reading with `steps`, read from the words spoken in the post's video, as its steps, and
+    /// its source saying so (``SharedRecipeSource/stepsAreSpokenWords``). Parts get them as the whole
+    /// dish's steps, since speech does not say which part a sentence belongs to. Unchanged when
+    /// `steps` is empty, and for a gap.
+    func withSpokenSteps(_ steps: [String]) -> SharedRecipeReading {
+        guard !steps.isEmpty else { return self }
+        switch self {
+        case .recipe(var seed):
+            seed.setSpokenSteps(steps)
+            return .recipe(seed)
+        case .parts(let seed):
+            var reading = seed.reading
+            reading.dishSteps = Array(steps.prefix(RecipeWebImporter.maxImportedSteps))
+            var source = seed.source ?? SharedRecipeSource()
+            source.stepsAreSpokenWords = true
+            return .parts(SharedRecipePartsSeed(reading: reading, pictures: seed.pictures, source: source))
+        case .gap:
+            return self
+        }
+    }
 }
 
 /// Reads a share into the recipe editor's seed. See the file header for the order.
@@ -160,10 +197,11 @@ struct SharedRecipeReader {
         let url = record.url.map(SharedRecipeSource.cleaned)
         let source = SharedRecipeSource(
             url: url, label: nil, imageURL: record.pageImageURLString.flatMap { URL(string: $0) })
-        if record.jsonLD != nil || record.pageText != nil {
-            return await readSafariPage(record, source: source)
-        }
         let post = url.flatMap(RecipePostLink.init)
+        if record.jsonLD != nil || record.pageText != nil {
+            guard let post, post.isPostAddress else { return await readSafariPage(record, source: source) }
+            return await readSafariPost(record, post: post, source: source, progress: progress)
+        }
         var thinText: SharedRecipeReading?
         if let text = record.text {
             let reading = await read(text: text, source: source)
@@ -215,6 +253,43 @@ struct SharedRecipeReader {
         kept.label = page.label
         kept.imageURL = page.imageURL ?? source.imageURL
         return .recipe(seed(page.draft, source: kept))
+    }
+
+    /// An Instagram or TikTok post shared from Safari (owner pick 2026-12-02): read by the post reader,
+    /// exactly as a link-only share of the same post is (one request to the site, under its pacing).
+    ///
+    /// Safari hands over the text of the page it loaded, but a post's page is the site's own buttons
+    /// and counts around a caption on one line, which the page reader finds no ingredient list in.
+    /// When the post reader ends in a gap (the site refused or is resting, the day's limit, no recipe
+    /// in the post), the page Safari loaded is still read, as it was before, with no request. When
+    /// that holds no recipe either, the post reader's gap is the one shown: it says why.
+    private func readSafariPost(
+        _ record: SharedRecipeInboxRecord, post: RecipePostLink, source: SharedRecipeSource, progress: Progress?
+    ) async -> SharedRecipeReading {
+        let reading = await postReader.read(post, source: source, with: self, progress: progress)
+        guard Self.isGap(reading) else { return reading }
+        let page = await readSafariPage(record, source: source)
+        return Self.isGap(page) ? reading : page
+    }
+
+    /// The heading the spoken words go under when the on-device model reads them into steps. A FROZEN
+    /// matching input (one of ``AIProviders/PastedRecipeReader``'s step headings), never display copy.
+    static let spokenMethodHeading = "Method:"
+
+    /// The steps the on-device model reads from the words spoken in a post's video, for a caption that
+    /// gave none (owner pick 2026-12-02): speech is chatty, and the model turns it into steps.
+    ///
+    /// The model is given the caption, then `spoken` under a steps heading, as one pasted recipe; only
+    /// the steps it comes back with are used. Nil when the quiet helper is off or resting, when the
+    /// two texts together are longer than the reader takes (the end of the method would be cut off
+    /// unseen), or when the model finds no step: the caller then keeps the speech's own sentences.
+    func spokenSteps(inSpokenWords spoken: String, caption: String) async -> [String]? {
+        guard aiEnabled else { return nil }
+        let text = caption + "\n\n" + Self.spokenMethodHeading + "\n" + spoken
+        guard text.count <= PastedRecipeReader.maxPastedCharacters,
+              let draft = await PastedRecipeReader.read(text, aiEnabled: true, gate: gate, promptLanguage: promptLanguage),
+              draft.reader == .model, !draft.steps.isEmpty else { return nil }
+        return Array(draft.steps.prefix(RecipePostCaption.maxSpokenSteps))
     }
 
     /// Reads shared or pasted text (a caption): the pasted-recipe reader, plus the text's own stated

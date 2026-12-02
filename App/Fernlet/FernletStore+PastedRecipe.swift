@@ -51,7 +51,8 @@ struct PastedRecipeSeed {
     var name: String
     let servings: Int
     let notes: String
-    let steps: [RecipeStep]
+    /// The recipe's steps. Set once more only by ``setSpokenSteps(_:)``.
+    private(set) var steps: [RecipeStep]
     /// The editor's rows. A `var` so the linked save can bind a row to a recipe saved a moment ago
     /// (`FernletStore+RecipeParts.swift`); a row keeps its id when it is re-bound.
     var ingredients: [ManualRecipeIngredientInput]
@@ -62,7 +63,7 @@ struct PastedRecipeSeed {
     /// The text was longer than the reader takes and was cut.
     let wasShortened: Bool
     /// Where a shared recipe came from (``SharedRecipeSource``); nil for pasted text.
-    let shared: SharedRecipeSource?
+    private(set) var shared: SharedRecipeSource?
     /// The "Makes" amount the editor's field opens with, or nil to leave it empty: set for a recipe
     /// that another recipe of the same reading uses by the millilitre or gram.
     var makes: RecipeYield?
@@ -99,6 +100,17 @@ struct PastedRecipeSeed {
         readLineByLine = draft.reader == .lineByLine
         wasShortened = draft.wasShortened
         self.shared = shared
+    }
+
+    /// Replaces the steps with ones read from the words spoken in the post's video, for a caption that
+    /// gave none (owner pick 2026-12-02), each filled in as a written step is, and has the source say
+    /// so (``SharedRecipeSource/stepsAreSpokenWords``) for the editor's note.
+    mutating func setSpokenSteps(_ texts: [String]) {
+        let kept = texts.prefix(RecipeWebImporter.maxImportedSteps).map { RecipeStep(text: $0) }
+        steps = RecipeStepReader.filled(Array(kept))
+        var source = shared ?? SharedRecipeSource()
+        source.stepsAreSpokenWords = true
+        shared = source
     }
 
     /// The editor's notes for a shared recipe: the draft's own, then the page's address on its own line,
@@ -157,12 +169,16 @@ struct PastedReadNote: Equatable {
     let label: SharedPageLabel?
     /// The recipe was read from the words spoken in a video, so every row is marked Check.
     let isSpokenWords: Bool
+    /// Only the steps were read from the words spoken in a video (the caption gave the ingredients).
+    let stepsAreSpokenWords: Bool
 
     init?(seed: PastedRecipeSeed) {
         let host = seed.shared?.displayHost
         let label = seed.shared?.label
         isSpokenWords = seed.shared?.isSpokenWords == true
-        guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil || isSpokenWords else { return nil }
+        stepsAreSpokenWords = seed.shared?.stepsAreSpokenWords == true
+        guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil
+                || isSpokenWords || stepsAreSpokenWords else { return nil }
         readLineByLine = seed.readLineByLine
         wasShortened = seed.wasShortened
         sourceHost = host
@@ -177,6 +193,9 @@ struct PastedReadNote: Equatable {
         }
         if isSpokenWords {
             lines.append(String(localized: "I read this from the words spoken in the video, so check every ingredient and amount."))
+        }
+        if stepsAreSpokenWords {
+            lines.append(String(localized: "The caption has no steps, so I took them from the words spoken in the video. Check each one."))
         }
         if let label, let line = Self.labelSentence(label) {
             lines.append(line)

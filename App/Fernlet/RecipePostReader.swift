@@ -17,6 +17,13 @@
 // 4. TikTok's spoken-words file for the video (text, never the video). Every row read from it is
 //    marked Check.
 //
+// One tier does not end the reading (owner pick 2026-12-02, "A: read transcript"): a TikTok caption
+// that lists the ingredients and gives no steps leaves the method to the video. Then the spoken-words
+// file is asked for too (one more request, the same file tier 4 reads) and the method spoken in it
+// becomes the recipe's steps, with the review saying where they came from. The ingredients stay the
+// caption's. A file that does not arrive, is refused or holds no method leaves the recipe as the
+// caption gave it.
+//
 // There is no comments tier: neither site serves comments to a plain request. A post whose recipe is
 // in the comments ends at the review's "paste it or pick a screenshot".
 //
@@ -90,7 +97,9 @@ struct RecipePostReader {
         post: RecipePostLink, content: RecipePostContent, source: SharedRecipeSource, reader: SharedRecipeReader,
         progress: SharedRecipeReader.Progress?
     ) async -> SharedRecipeReading {
-        if let reading = await captionReading(content.caption, source: source, reader: reader) { return reading }
+        if let reading = await captionReading(content.caption, source: source, reader: reader) {
+            return await addingSpokenSteps(to: reading, caption: content.caption, from: content.spokenWordsURL, reader: reader)
+        }
         if let reading = await creatorSiteReading(content.caption, source: source, reader: reader) { return reading }
         if let reading = await picturesReading(post: post, content: content, source: source, reader: reader, progress: progress) {
             return reading
@@ -189,13 +198,12 @@ struct RecipePostReader {
     /// transcribed by TikTok and heard amounts are easy to get wrong.
     private func spokenWordsReading(_ address: URL?, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
         guard let address else { return nil }
-        let file: String
+        let words: String
         do {
-            file = try await RecipePostClient.spokenWordsFile(address, transport: transport)
+            words = try await spokenWords(at: address)
         } catch {
             return error == .refused ? gap(for: .refused, site: .tiktok, source: source) : nil
         }
-        let words = RecipePostCaption.spokenWords(fromWebVTT: file)
         guard !words.isEmpty else { return nil }
         var spoken = source
         spoken.isSpokenWords = true
@@ -203,5 +211,40 @@ struct RecipePostReader {
         let text = RecipePostCaption.lines(fromRunOn: words)
         let reading = await reader.read(text: text, source: spoken, allowsParts: false)
         return Self.holdsRecipe(reading) ? reading : nil
+    }
+
+    /// The words in the spoken-words file at `address`, one sentence to a line (one request). Empty
+    /// when the file is not spoken words.
+    private func spokenWords(at address: URL) async throws(RecipePostFailure) -> String {
+        let file = try await RecipePostClient.spokenWordsFile(address, transport: transport)
+        return RecipePostCaption.spokenWords(fromWebVTT: file)
+    }
+
+    // MARK: - A caption with no steps: the method spoken in the video
+
+    /// `reading` (the caption's) with the method spoken in the video as its steps, when the caption
+    /// gave none and the post has a spoken-words file. See the file header.
+    ///
+    /// With the quiet helper on, the on-device model reads the speech into steps; without it, or when
+    /// it comes back with nothing, the steps are the speech's own sentences
+    /// (`AIProviders/RecipePostCaption/spokenSteps(inSpokenWords:)`). A refused file starts TikTok's
+    /// hour of rest as any refusal does, and the caption's recipe still opens.
+    private func addingSpokenSteps(
+        to reading: SharedRecipeReading, caption: String, from address: URL?, reader: SharedRecipeReader
+    ) async -> SharedRecipeReading {
+        guard let address, reading.lacksSteps else { return reading }
+        let words: String
+        do {
+            words = try await spokenWords(at: address)
+        } catch {
+            if error == .refused { RecipePostTally.recordRefusal(for: .tiktok, in: defaults, now: now()) }
+            return reading
+        }
+        guard !words.isEmpty else { return reading }
+        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: words)
+        let helped = await reader.spokenSteps(
+            inSpokenWords: sentences.isEmpty ? words : sentences.joined(separator: "\n"),
+            caption: RecipePostCaption.lines(fromRunOn: caption.trimmingCharacters(in: .whitespacesAndNewlines)))
+        return reading.withSpokenSteps(helped ?? sentences)
     }
 }

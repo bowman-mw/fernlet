@@ -14,6 +14,9 @@
 // 2. A caption that only points at the recipe ("full recipe at janeskitchen.com/tartare") names the
 //    creator's own website: ``creatorLink(in:)`` (owner pick 10).
 // 3. TikTok's spoken-words file is timed text (WEBVTT): ``spokenWords(fromWebVTT:)`` keeps the words.
+// 4. A caption that lists the ingredients and leaves the method to the video (owner pick 2026-12-02):
+//    ``spokenSteps(inSpokenWords:)`` keeps the stretch of that speech that is the method, sentence by
+//    sentence, as spoken.
 
 import Foundation
 import FernletDomainModel
@@ -40,6 +43,14 @@ public nonisolated enum RecipePostCaption {
     public static let maxSpokenCharacters = 12_000
     /// Most links looked at in one caption (R2).
     static let maxLinks = 12
+    /// Most steps kept from a video's spoken words (R2).
+    public static let maxSpokenSteps = 60
+    /// The fewest sentences naming a cooking action for speech to count as holding a method.
+    static let fewestSpokenActions = 2
+    /// A "sentence" longer than this many words is speech that arrived without its sentence marks.
+    static let longestSpokenSentence = 80
+    /// A sentence shorter than this that names no cooking action is an aside ("Trust me.").
+    static let shortestSpokenStepWords = 3
 
     // MARK: - A run-on caption
 
@@ -376,5 +387,76 @@ public nonisolated enum RecipePostCaption {
         }
         return words.joined(separator: " ")
             .replacingOccurrences(of: #"(?<=[.!?])\s+"#, with: "\n", options: .regularExpression)
+    }
+
+    // MARK: - Spoken steps
+
+    /// Words that name a cooking action when spoken. FROZEN matching inputs, never display copy.
+    ///
+    /// Narrower than `RecipeLineKind.cookingVerbs`, which reads the first word of a written line:
+    /// speech opens with "let me show you" and closes with "let me know", so everyday words (let, put,
+    /// leave, place, taste) are left out. Their forms are matched by ``namesAction(_:)``.
+    static let spokenActionVerbs: Set<String> = [
+        "add", "bake", "beat", "blend", "boil", "broil", "brown", "chop", "combine", "cook", "dice", "drain",
+        "drizzle", "fold", "fry", "garnish", "grate", "grill", "knead", "marinate", "mash", "melt", "mince",
+        "mix", "peel", "pour", "preheat", "roast", "saute", "sear", "season", "shred", "simmer", "slice",
+        "sprinkle", "steam", "stir", "strain", "toss", "whisk"
+    ]
+    /// How Spanish cooking verbs open in their spoken forms ("añadimos", "mezcla", "hornea"), folded.
+    /// FROZEN matching inputs.
+    static let spokenActionStems = [
+        "anad", "agreg", "cocin", "cort", "derret", "derrit", "herv", "hierv", "horne", "mezcl", "sazon"
+    ]
+    /// The endings an English verb is spoken with. FROZEN matching inputs.
+    static let spokenVerbEndings = ["ing", "ed", "es", "s"]
+
+    /// Whether one spoken word is a form of a cooking action: the verb itself, or the verb with an
+    /// ending ("melting", "added", "tosses"), with the spelling an ending brings ("stirring" doubles
+    /// its last letter, "baking" drops an e, "fried" turns a y).
+    static func namesAction(_ word: String) -> Bool {
+        let folded = LanguagePack.folded(word).filter(\.isLetter)
+        guard folded.count >= 3 else { return false }
+        if spokenActionVerbs.contains(folded) || spokenActionStems.contains(where: { folded.hasPrefix($0) }) { return true }
+        // R2: four endings.
+        for ending in spokenVerbEndings where folded.hasSuffix(ending) {
+            let base = String(folded.dropLast(ending.count))
+            if spokenActionVerbs.contains(base) || spokenActionVerbs.contains(base + "e") { return true }
+            if base.hasSuffix("i"), spokenActionVerbs.contains(String(base.dropLast()) + "y") { return true }
+            if let last = base.last, base.dropLast().last == last, spokenActionVerbs.contains(String(base.dropLast())) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// The method in a video's spoken words (``spokenWords(fromWebVTT:)``'s text, one sentence to a
+    /// line), for a caption that lists the ingredients and leaves the steps to the video.
+    ///
+    /// Speech is chatty, so only its middle is kept: every sentence from the first that names a cooking
+    /// action to the last that does, in order and as spoken. What comes before is the greeting and what
+    /// comes after is the goodbye. A sentence in between is kept even when it names no action ("a nice
+    /// splash of heavy cream" is part of the method); only a one- or two-word aside is dropped.
+    ///
+    /// Empty when fewer than ``fewestSpokenActions`` sentences name an action (the speech is not a
+    /// method, or is in a language these words do not cover), and when a kept "sentence" runs past
+    /// ``longestSpokenSentence`` words: that is speech with no sentence marks, which cannot be cut into
+    /// steps.
+    public static func spokenSteps(inSpokenWords words: String) -> [String] {
+        let sentences = words.split(whereSeparator: \.isNewline).prefix(maxLines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let acting = sentences.indices.filter { index in
+            sentences[index].split(separator: " ").prefix(maxTokens).contains { namesAction(String($0)) }
+        }
+        guard acting.count >= fewestSpokenActions, let first = acting.first, let last = acting.last else { return [] }
+        let actions = Set(acting)
+        var steps: [String] = []
+        // R2: at most `maxLines` sentences.
+        for index in first...last {
+            let count = PastedRecipeReader.wordCount(sentences[index])
+            guard count <= longestSpokenSentence else { return [] }
+            guard count >= shortestSpokenStepWords || actions.contains(index) else { continue }
+            steps.append(String(sentences[index].prefix(RecipeWebImporter.maxImportedStepTextCharacters)))
+        }
+        return Array(steps.prefix(maxSpokenSteps))
     }
 }

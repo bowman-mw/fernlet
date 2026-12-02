@@ -27,7 +27,9 @@ through November 9, 10, 15, 19, 20, 21, 29 and 30 to December 1, 2026. Each chan
   already include the recipe, Fernlet asks that site for the post, once, while you look at the review,
   and reads its caption. If the recipe is not there, it may read a link in the caption to the creator's
   own website, fetch the post's pictures (read on your phone, then discarded), or, for a TikTok video,
-  fetch the text of what is said in it. Until now Fernlet never contacted either site.
+  fetch the text of what is said in it. When a TikTok caption lists the ingredients and gives no steps,
+  Fernlet fetches that text too and takes the steps from it. A post you share from Safari is read the
+  same way as one shared from the Instagram or TikTok app. Until now Fernlet never contacted either site.
 - *Egress allowlist.* One host is added to the list of hosts Fernlet itself chooses to contact:
   `www.instagram.com`, for a shared photo post's embed page, which names the post's pictures. The
   shared post's own address is yours and is asked for as you shared it, with everything after the `?`

@@ -5,7 +5,9 @@
 // (the cleaned address, the iPhone Safari name, `Accept-Language: en`, nothing else), what counts as
 // a refusal, the pacing (40 posts a day per site, an hour's rest after a refusal, never a retry), how
 // the two sites' pages are read, how a run-on caption gets its lines back, and the tiers in order:
-// caption, the creator's own website, the post's pictures, TikTok's spoken words.
+// caption, the creator's own website, the post's pictures, TikTok's spoken words. Also (owner picks
+// 2026-12-02): a caption with ingredients and no steps takes its steps from the spoken words, and a
+// post shared from Safari is read by the post reader, as a link-only share is.
 //
 // Nothing here touches a network: every request goes to `CannedRecipePostTransport`. Every caption,
 // page and file below is a made-up look-alike; no creator's words or pictures are in this file.
@@ -80,6 +82,28 @@ struct RecipePostFetchTests {
     static let commentsCaption = "The creamiest ramen you will ever make, recipe in the comments! #ramen #easydinner"
     static let slideText = "Garlic Ramen\nIngredients:\n200 g ramen\n2 cloves garlic\n1 tbsp soy sauce\n1. Boil the ramen."
     static let webVTT = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nToday we are making garlic ramen.\n\n00:00:02.000 --> 00:00:05.000\nIngredients:\n\n00:00:05.000 --> 00:00:08.000\n200 g ramen\n\n00:00:08.000 --> 00:00:11.000\n2 cloves garlic\n\n00:00:11.000 --> 00:00:14.000\nBoil it all for four minutes.\n"
+    /// A caption that lists the ingredients and leaves the method to the video, and that video's speech.
+    static let steplessCaption = "Garlic Ramen\n\nIngredients:\n200 g ramen\n2 cloves garlic\n1 tbsp soy sauce\n\n#ramen #dinner"
+    static let steplessPartsCaption = "Garlic Ramen\n\nFor the broth:\n500 ml stock\n1 tbsp soy sauce\n\nFor the noodles:\n200 g ramen\n2 cloves garlic"
+    static let spokenMethod = [
+        "Hey everyone, welcome back to my kitchen.", "Today it is garlic ramen.",
+        "First we are going to boil the ramen for four minutes.", "While that goes, mince the garlic.",
+        "A little soy sauce goes in next.", "Okay.", "Then toss everything together in the pan.",
+        "And that is dinner, see you next time."
+    ]
+    /// `sentences` as a spoken-words file, one timed line each.
+    static func webVTT(of sentences: [String]) -> String {
+        "WEBVTT\n\n" + sentences.enumerated().map { "00:00:0\($0.offset).000 --> 00:00:0\($0.offset + 1).000\n\($0.element)\n" }
+            .joined(separator: "\n")
+    }
+    /// A spoken-words file's answer as TikTok's file host gives it.
+    static func spokenAnswer(_ file: String, status: Int = 200) -> RecipePostAnswer {
+        RecipePostAnswer(statusCode: status, finalURL: URL(string: spokenFile), mimeType: "video/mp4", body: Data(file.utf8))
+    }
+    /// What Safari hands over for a post's page: the site's buttons and counts around the caption on one line.
+    static let safariPageText = "Log in\nFor You\nExplore\nmade.up.cook\nFollow\n12.4K\n318\n"
+        + "Garlic Ramen  Ingredients: 200 g ramen 2 cloves garlic 1 tbsp soy sauce  #ramen #dinner\n"
+        + "original sound - made.up.cook\nYou may like\nLog in to comment"
     static let recipeJSONLD = """
     {"@type":"Recipe","name":"Garlic Ramen","recipeYield":"2",
      "recipeIngredient":["200 g ramen","2 cloves garlic"],"recipeInstructions":["Boil the ramen."]}
@@ -197,6 +221,19 @@ struct RecipePostFetchTests {
 
     private static func record(_ link: String, text: String? = nil) -> SharedRecipeInboxRecord {
         SharedRecipeInboxRecord(urlString: link, text: text)
+    }
+
+    /// A share from Safari: the address and what Safari read from the page it had loaded.
+    private static func safariRecord(_ link: String, jsonLD: [String]? = nil) -> SharedRecipeInboxRecord {
+        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD, pageText: safariPageText)
+    }
+
+    /// A transport that answers the made-up TikTok video with `caption` and its spoken-words file with `spoken`.
+    private static func tiktokTransport(caption: String, spoken: RecipePostAnswer?) throws -> CannedRecipePostTransport {
+        let page = try tiktokPage(item: ["desc": caption, "video": spokenWordsBlock()])
+        var answers = [tiktokVideo: CannedRecipePostTransport.page(page, at: tiktokVideo)]
+        if let spoken { answers[spokenFile] = spoken }
+        return CannedRecipePostTransport(answers)
     }
 
     // MARK: - The link
@@ -544,6 +581,7 @@ struct RecipePostFetchTests {
         #expect(transport.addresses == [Self.tiktokVideo], "the address without _r and _t, and no spoken-words request")
         #expect(seed.ingredients.count >= 4)
         #expect(seed.servings == 2)
+        #expect(!seed.steps.isEmpty && seed.shared?.stepsAreSpokenWords == false, "a caption with its own steps keeps them")
     }
 
     @Test func aShortLinkKeepsTheLongAddressItLedTo() async throws {
@@ -707,6 +745,156 @@ struct RecipePostFetchTests {
         ])
         let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])
         #expect(Self.gap(reading) == .postNoRecipe(.tiktok))
+    }
+
+    // MARK: - A caption with no steps: the method spoken in the video (owner pick 2026-12-02)
+
+    @Test func spokenStepsAreTheMiddleOfTheSpeechAsSpoken() {
+        let steps = RecipePostCaption.spokenSteps(inSpokenWords: Self.spokenMethod.joined(separator: "\n"))
+        #expect(steps == [
+            "First we are going to boil the ramen for four minutes.", "While that goes, mince the garlic.",
+            "A little soy sauce goes in next.", "Then toss everything together in the pan."
+        ], "from the first cooking action to the last; the greeting, the goodbye and a one-word aside are dropped")
+        for word in ["melting", "Added", "stirring", "baking,", "fried", "tosses", "sautéed", "whisk.", "añadimos", "mezcla"] {
+            #expect(RecipePostCaption.namesAction(word), "\(word)")
+        }
+        for word in ["let", "put", "taste", "cheese", "seasonal", "to", "an"] {
+            #expect(!RecipePostCaption.namesAction(word), "\(word)")
+        }
+        #expect(RecipePostCaption.spokenSteps(inSpokenWords: "Welcome back.\nBoil the ramen.\nSee you soon.").isEmpty,
+                "one sentence with a cooking action is not a method")
+        #expect(RecipePostCaption.spokenSteps(inSpokenWords: "Welcome back to my kitchen.\nThis song is my favourite.").isEmpty)
+        let endless = "boil the ramen " + String(repeating: "and then stir it some more ", count: 20) + "\nthen toss it all together"
+        #expect(RecipePostCaption.spokenSteps(inSpokenWords: endless).isEmpty, "speech with no sentence marks is not cut into steps")
+        let long = (0..<200).map { "Stir it again, time number \($0)." }.joined(separator: "\n")
+        #expect(RecipePostCaption.spokenSteps(inSpokenWords: long).count == RecipePostCaption.maxSpokenSteps)
+    }
+
+    @Test func aCaptionWithIngredientsAndNoStepsTakesItsStepsFromTheSpokenWords() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.steplessCaption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let defaults = try Self.scratchDefaults()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: defaults, now: now).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(transport.addresses == [Self.tiktokVideo, Self.spokenFile], "the post, then its spoken-words file; never the video")
+        #expect(seed.name == "Garlic Ramen" && seed.ingredients.count == 3, "the name and ingredients stay the caption's")
+        #expect(seed.steps.map(\.text) == [
+            "First we are going to boil the ramen for four minutes.", "While that goes, mince the garlic.",
+            "A little soy sauce goes in next.", "Then toss everything together in the pan."
+        ])
+        #expect(seed.shared?.stepsAreSpokenWords == true)
+        #expect(seed.shared?.isSpokenWords == false, "the rows were read from the caption: not every one is marked Check")
+        #expect(seed.rowNotes.count < seed.ingredients.count)
+        let note = try #require(PastedReadNote(seed: seed))
+        #expect(note.stepsAreSpokenWords)
+        #expect(note.sentences.contains { $0.contains("words spoken in the video") })
+        #expect(RecipePostTally.budget(for: .tiktok, in: defaults, now: now).used == 1, "one post, whatever it took to read")
+    }
+
+    @Test func partsWithNoStepsGetTheSpokenMethodAsTheDishsSteps() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.steplessPartsCaption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])
+        guard case .parts(let parts) = reading else {
+            Issue.record("a caption with two part headings reads as parts")
+            return
+        }
+        #expect(transport.addresses == [Self.tiktokVideo, Self.spokenFile])
+        #expect(parts.reading.parts.count == 2)
+        #expect(parts.reading.dishSteps.count == 4 && parts.reading.parts.allSatisfy(\.steps.isEmpty))
+        #expect(parts.source?.stepsAreSpokenWords == true)
+        #expect(parts.reading.plan().dish?.draft.steps.count == 4, "the dish's editor opens with them")
+    }
+
+    @Test func aRefusedSpokenWordsFileKeepsTheCaptionsRecipeAndStartsTheRest() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.steplessCaption, spoken: Self.spokenAnswer("", status: 403))
+        let defaults = try Self.scratchDefaults()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: defaults, now: now).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(seed.ingredients.count == 3 && seed.steps.isEmpty, "the caption's recipe still opens")
+        #expect(seed.shared?.stepsAreSpokenWords == false)
+        #expect(PastedReadNote(seed: seed)?.stepsAreSpokenWords == false)
+        #expect(transport.requests.count == 2, "never retried")
+        #expect(RecipePostTally.standing(for: .tiktok, in: defaults, now: now) == .resting, "a refusal is a refusal")
+    }
+
+    @Test func spokenWordsThatDoNotArriveOrHoldNoMethodLeaveTheRecipeAsTheCaptionGaveIt() async throws {
+        let chatter = Self.webVTT(of: ["Hey everyone, welcome back to my kitchen.", "This one is my favourite dinner.", "See you next time."])
+        let notWords = RecipePostAnswer(statusCode: 200, finalURL: URL(string: Self.spokenFile), mimeType: "video/mp4", body: Data([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]))
+        // R2: three answers.
+        for spoken in [nil, Self.spokenAnswer(chatter), notWords] {
+            let transport = try Self.tiktokTransport(caption: Self.steplessCaption, spoken: spoken)
+            let defaults = try Self.scratchDefaults()
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            let seed = try #require(Self.seed(await Self.reader(transport, defaults: defaults, now: now).read(Self.record(Self.tiktokVideo), photos: [])))
+            #expect(seed.ingredients.count == 3 && seed.steps.isEmpty)
+            #expect(seed.shared?.stepsAreSpokenWords == false)
+            #expect(RecipePostTally.standing(for: .tiktok, in: defaults, now: now) == .open, "not a refusal: no rest")
+        }
+    }
+
+    @Test func anInstagramCaptionWithNoStepsAsksForNothingMore() async throws {
+        let transport = CannedRecipePostTransport([
+            Self.instagramReel: CannedRecipePostTransport.page(Self.instagramPage(caption: Self.steplessCaption), at: Self.instagramReel)
+        ])
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.instagramReel), photos: [])))
+        #expect(transport.addresses == [Self.instagramReel], "Instagram serves no spoken words")
+        #expect(seed.steps.isEmpty && seed.shared?.stepsAreSpokenWords == false)
+    }
+
+    // MARK: - A post shared from Safari (owner pick 2026-12-02)
+
+    @Test func aPostSharedFromSafariIsReadByThePostReader() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.linedCaption, spoken: nil)
+        let defaults = try Self.scratchDefaults()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let reading = await Self.reader(transport, defaults: defaults, now: now).read(
+            Self.safariRecord("https://www.tiktok.com/@made.up.cook/video/7700000000000000001?is_from_webapp=1&sender_device=pc"), photos: [])
+        let seed = try #require(Self.seed(reading))
+        #expect(transport.addresses == [Self.tiktokVideo], "one request, to the post's address with its query cut")
+        #expect(seed.name == "Garlic Ramen" && seed.ingredients.count == 3 && seed.steps.count == 2)
+        #expect(seed.shared?.url?.absoluteString == Self.tiktokVideo)
+        #expect(RecipePostTally.budget(for: .tiktok, in: defaults, now: now).used == 1, "counted as any post is")
+
+        let instagram = CannedRecipePostTransport([
+            Self.instagramReel: CannedRecipePostTransport.page(Self.instagramPage(caption: Self.linedCaption), at: Self.instagramReel)
+        ])
+        let reel = await Self.reader(instagram, defaults: try Self.scratchDefaults()).read(Self.safariRecord(Self.instagramReel), photos: [])
+        #expect(Self.seed(reel)?.ingredients.count == 3)
+        #expect(instagram.addresses == [Self.instagramReel])
+    }
+
+    @Test func aSafariShareOfAPostTakesItsStepsFromTheSpokenWordsToo() async throws {
+        let transport = try Self.tiktokTransport(caption: Self.steplessCaption, spoken: Self.spokenAnswer(Self.webVTT(of: Self.spokenMethod)))
+        let seed = try #require(Self.seed(await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.safariRecord(Self.tiktokVideo), photos: [])))
+        #expect(transport.addresses == [Self.tiktokVideo, Self.spokenFile])
+        #expect(seed.steps.count == 4 && seed.shared?.stepsAreSpokenWords == true)
+    }
+
+    @Test func aSafariShareOfAPostThatCannotBeReadFallsBackToThePageSafariLoaded() async throws {
+        let wall = "<html><head><title>TikTok</title></head><body>Verify to continue</body></html>"
+        let refusing = CannedRecipePostTransport([Self.tiktokVideo: CannedRecipePostTransport.page(wall, at: Self.tiktokVideo)])
+        let defaults = try Self.scratchDefaults()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let reader = Self.reader(refusing, defaults: defaults, now: now)
+        #expect(Self.gap(await reader.read(Self.safariRecord(Self.tiktokVideo), photos: [])) == .postRefused(.tiktok),
+                "nothing in the page either: the gap says the site refused, not that the page held no recipe")
+        #expect(RecipePostTally.standing(for: .tiktok, in: defaults, now: now) == .resting)
+        // During the rest nothing is asked, and a page that does hold a recipe is still read.
+        let withData = Self.safariRecord(Self.tiktokVideo, jsonLD: [Self.recipeJSONLD])
+        let seed = try #require(Self.seed(await reader.read(withData, photos: [])))
+        #expect(seed.name == "Garlic Ramen" && seed.ingredients.count == 2)
+        #expect(refusing.requests.count == 1, "no request during the rest")
+    }
+
+    @Test func aSafariShareOfAPageThatIsNotAPostAsksTheSitesForNothing() async throws {
+        let transport = CannedRecipePostTransport()
+        let reader = Self.reader(transport, defaults: try Self.scratchDefaults())
+        // R2: three addresses.
+        for address in ["https://www.tiktok.com/@made.up.cook", "https://www.instagram.com/a.made.up.cook/", "https://noodles.example.com/garlic-ramen"] {
+            #expect(Self.gap(await reader.read(Self.safariRecord(address), photos: [])) == .noRecipeOnPage, "\(address)")
+        }
+        #expect(transport.requests.isEmpty)
+        let page = Self.safariRecord("https://noodles.example.com/garlic-ramen", jsonLD: [Self.recipeJSONLD])
+        #expect(Self.seed(await reader.read(page, photos: []))?.name == "Garlic Ramen", "any other page Safari loaded is read as before")
     }
 
     // MARK: - Refusals and limits
