@@ -658,6 +658,78 @@ struct RecipePartsReaderTests {
         #expect(kind("Strain through a cloth") == .step && kind("Garnish") == .phrase && kind("Rye crisps") == .phrase)
     }
 
+    // MARK: - Misreads from one shared caption (owner's import, 2026-12-01)
+
+    /// "drizzle of olive oil" is an ingredient with no amount. "Drizzle" is also a verb a step opens
+    /// with, so the line read as a step, and every ingredient under it was filed as a step too.
+    @Test func aMeasureThatIsAlsoACookingVerbIsAnIngredientWhenOfFollowsIt() async {
+        func kind(_ line: String) -> RecipeLineKind { RecipeLineKind(line, languages: Self.english) }
+        for line in ["drizzle of sesame oil", "Squeeze of lime juice", "sprinkle of flaky salt", "- pat of butter"] {
+            #expect(kind(line) == .phrase, "\(line) names a food")
+        }
+        for line in ["Drizzle the oil over the rice", "Squeeze over the lime", "Sprinkle with flaky salt",
+                     "Drizzle of oil goes on last, then serve.", "Pat the fish dry"] {
+            #expect(kind(line) == .step, "\(line) is still a step")
+        }
+
+        let reading = await Self.read([RecipeTextBlock(lines: [
+            "2 cups cooked rice",
+            "drizzle of sesame oil",
+            "1 tbsp sesame seeds",
+            "Toss everything together while the rice is still warm."
+        ], pictureIndex: 0, heading: "Sesame rice")])
+        let part = reading.parts.first
+        #expect(part?.lines.map(\.line.original) == ["2 cups cooked rice", "drizzle of sesame oil", "1 tbsp sesame seeds"])
+        #expect(part?.steps == ["Toss everything together while the rice is still warm."])
+    }
+
+    private static let longNameCaption = """
+    The crispiest sheet pan gnocchi with burst tomatoes and whipped feta
+    Serves 4
+    Ready in half an hour.
+    For the whipped feta:
+    200 g feta
+    3 tbsp greek yogurt
+    For the gnocchi:
+    500 g potato gnocchi
+    300 g cherry tomatoes
+    Method:
+    1. Blend the feta with the yogurt.
+    2. Roast the gnocchi with the tomatoes.
+    """
+
+    /// The one-recipe reader takes a text's first line as the name whatever its length. On the parts
+    /// path a first line of more than eight words was a note, and the dish took its last part's name.
+    @Test func aCaptionsLongOpeningLineIsTheDishsNameAsInTheOneRecipeReader() async throws {
+        let name = "The crispiest sheet pan gnocchi with burst tomatoes and whipped feta"
+        let blocks = try #require(RecipePartsReader.blocks(fromText: Self.longNameCaption, languages: Self.english))
+        let reading = await Self.read(blocks)
+        #expect(reading.parts.map(\.title) == ["Whipped feta", "Gnocchi"])
+        #expect(reading.dishTitle == name)
+        #expect(reading.dishName == name && reading.servings == 4)
+        #expect(reading.dishNotes == "Ready in half an hour.", "the long line is the name, not a note")
+        #expect(reading.plan().dish?.draft.name == name)
+
+        // The same opening with no part headings: the one-recipe reader's name.
+        let plain = "\(name)\nServes 4\n200 g feta\n500 g potato gnocchi\nRoast everything together."
+        #expect(PastedRecipeReader.readLineByLine(plain, languages: Self.english)?.name == name)
+    }
+
+    /// Only a text's opening lines: a picture's long first line, a numbered step and the steps after a
+    /// steps heading are never a name.
+    @Test func aLongFirstLineIsANameOnlyInATextsOpening() {
+        func outline(_ block: RecipeTextBlock) -> RecipeBlockOutline { RecipeBlockOutline(block: block, languages: Self.english) }
+        let long = "Blitz the herbs with the oil on full speed for four minutes"
+        #expect(outline(RecipeTextBlock(lines: [long, "Strain through a cloth"], pictureIndex: 3)).title == nil)
+        #expect(outline(RecipeTextBlock(lines: [long, "Strain through a cloth"], isDishText: true)).title == long)
+        #expect(outline(RecipeTextBlock(lines: ["Serves 6", "- \(long):", "A note."], isDishText: true)).title == long)
+        #expect(outline(RecipeTextBlock(lines: ["1. \(long)", "Strain through a cloth"], isDishText: true)).title == nil)
+        #expect(outline(RecipeTextBlock(lines: ["Method:", long], isDishText: true)).title == nil)
+        #expect(outline(RecipeTextBlock(lines: ["200 g dill", long], isDishText: true)).title == nil)
+        let short = outline(RecipeTextBlock(lines: ["For the love of gnocchi", long], isDishText: true))
+        #expect(short.title == "Love of gnocchi", "a short opening line reads as it did")
+    }
+
     // MARK: - The parts screen's edits keep the plan valid
 
     @Test func turningALinkOffSendsThePartBackToTheDish() async throws {

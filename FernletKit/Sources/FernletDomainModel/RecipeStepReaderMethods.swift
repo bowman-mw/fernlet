@@ -141,6 +141,9 @@ nonisolated enum RecipeStepMethodExclusions {
     static let brownNouns: Set<String> = [
         "sugar", "rice", "bread", "ale", "onion", "onions", "paper", "lentils", "mushrooms", "stock", "butter", "bits",
     ]
+    /// Words before "brown" that make it a colour the food reaches, not the fry method: "until golden
+    /// brown", "deep golden-brown", "until the top is brown".
+    static let brownColourLeads: Set<String> = ["golden", "light", "dark", "deep", "pale", "is", "are", "turn", "turns"]
     /// Words before "chilled" / "cooled" that make it a description ("the cooled coffee").
     static let determiners: Set<String> = ["the", "a", "an", "your", "this", "that", "el", "la", "los", "las"]
     /// Words after "cool" that make it a description ("cool running water", "a cool place").
@@ -163,7 +166,7 @@ nonisolated enum RecipeStepMethodExclusions {
             return ovenIsAThing(tokens, start: start, next: next)
         case "baking": return bakingNouns.contains(next)
         case "fry", "frying": return next == "pan"
-        case "brown": return brownNouns.contains(next)
+        case "brown": return brownNouns.contains(next) || brownIsAColour(tokens, start: start)
         case "rest", "rests": return next == "of"
         case "stand": return next == "mixer"
         case "chilled", "cooled": return determiners.contains(word(tokens, start - 1))
@@ -172,6 +175,13 @@ nonisolated enum RecipeStepMethodExclusions {
         case "hirviendo": return boilingLiquids.contains(word(tokens, start - 1))
         default: return false
         }
+    }
+
+    /// "golden brown", "golden-brown", "the top is brown": the word before "brown" (a hyphen apart)
+    /// makes it a colour.
+    static func brownIsAColour(_ tokens: [RecipeStepToken], start: Int) -> Bool {
+        let before = word(tokens, start - 1) == "-" ? word(tokens, start - 2) : word(tokens, start - 1)
+        return brownColourLeads.contains(before)
     }
 
     /// "reduce the heat", "reduce to low", "reduce to 350", "the pressure to reduce".

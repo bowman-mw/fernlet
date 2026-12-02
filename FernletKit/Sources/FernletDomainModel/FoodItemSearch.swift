@@ -175,7 +175,10 @@ public nonisolated enum FoodBrandLexicon {
 ///    ``FoodSearchRanking/standard``). One row is added, as under 2a: a drink the query names by a
 ///    word its row never says ("bourbon" names "Whiskey", `FoodPlainness.drinkNames`) is fetched by
 ///    id, scored for the row's own word, and leads as the typed ingredient, below a row this person
-///    has logged (2026-11-30);
+///    has logged (2026-11-30). And one row may lead the catalog rows that are the ingredient: the
+///    row a hand-picked recipe default names for a query that is exactly its word (a bare "flour" is
+///    all-purpose wheat flour, `FoodPlainness.recipeDefaults`, 2026-12-01), read where the compound
+///    level is, so never above the person's own or logged food;
 /// 2. `sourcePriority` (manual > Open Food Facts > USDA > AI), then brand-aware `dataTypePriority`,
 ///    ABOVE the score.
 ///    A plain ingredient query therefore keeps generic USDA rows above commercial titles whose
@@ -526,7 +529,9 @@ public nonisolated enum FoodItemSearch {
     /// noun as a whole word is never parsed, which keeps a broad prefix's cost to one set test per row.
     /// `isBrandQuery` withholds the compound level (a brand query's tier already leads). A meat-free
     /// stand-in (``FoodIngredientIdentity/meatFreeWords``) keeps 0, so it sorts below the rows that
-    /// are the ingredient, unless the query typed one of those words.
+    /// are the ingredient, unless the query typed one of those words. The row a hand-picked recipe
+    /// default names for the query (`FoodPlainness.recipeDefaultID(for:)`, never in a brand query) is
+    /// ``FoodIngredientIdentity/namedLevel``, so it leads the other catalog rows that are the ingredient.
     /// R2: two bounded passes over `rows`.
     fileprivate static func markingIdentity(
         _ rows: [RankedRow], query: SearchQuery, ranking: FoodSearchRanking, isBrandQuery: Bool
@@ -536,11 +541,13 @@ public nonisolated enum FoodItemSearch {
               head.sharesHead(rows.map(\.nameTokens)) else { return rows }
         let meatFree = FoodIngredientIdentity.meatFreeWords
         let typesMeatFree = query.normalized.split(separator: " ").contains { meatFree.contains(String($0)) }
+        let named = isBrandQuery ? nil : FoodPlainness.recipeDefaultID(for: query.tokens)
         return rows.map { row in
             guard head.isSaid(in: row.nameTokens),
                   typesMeatFree || row.nameTokens.isDisjoint(with: meatFree) else { return row }
             var marked = row
-            marked.identity = head.level(of: row.foodItem, brandQuery: isBrandQuery)
+            marked.identity = row.foodItem.id == named
+                ? FoodIngredientIdentity.namedLevel : head.level(of: row.foodItem, brandQuery: isBrandQuery)
             return marked
         }
     }

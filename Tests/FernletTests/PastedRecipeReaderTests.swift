@@ -191,6 +191,37 @@ struct PastedRecipeReaderTests {
         }
     }
 
+    /// The owner's import of 2026-12-01: "2 tbsp flour" bound "Flour, 00", a row with no cup or spoon,
+    /// so the line showed "Conversion unavailable"; "2 oz mozzarella" bound the nonfat cheese. Among
+    /// the rows that are the food the shortest name led. A recipe's bare "flour" is all-purpose wheat
+    /// flour and its bare "mozzarella" the whole-milk cheese.
+    @Test func aBareFlourAndABareMozzarellaBindThePlainRowAndTheSpoonCanBeWeighed() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        func bound(_ original: String, _ quantity: Double, _ unit: String, _ food: String) throws -> (PastedIngredientRow, FoodItem) {
+            let row = PastedRecipeReader.bind(
+                PastedIngredientLine(original: original, quantity: quantity, unit: unit, food: food), catalog: catalog)
+            let item = try #require(row.input.selectedFoodItemId.flatMap { catalog.items(ids: [$0]).first })
+            return (row, item)
+        }
+
+        let (flour, flourItem) = try bound("2 tbsp flour", 2, "tbsp", "flour")
+        #expect(flourItem.name == "Flour, wheat, all-purpose, enriched, bleached")
+        let weighsOnItsOwnData = RecipeIngredient(
+            foodItemId: flourItem.id, quantity: flour.input.quantity, unit: flour.input.unit
+        ).servingConversion(using: flourItem) != nil
+        #expect(weighsOnItsOwnData || flour.input.portion?.source == .typicalSize, "two tablespoons of flour can be weighed")
+
+        let (mozzarella, mozzarellaItem) = try bound("2 oz mozzarella", 2, "oz", "mozzarella")
+        #expect(mozzarellaItem.name == "Cheese, mozzarella, whole milk")
+        #expect(mozzarella.input.quantity == 2 && mozzarella.input.unit == "oz")
+
+        // A line that names its variety keeps it.
+        #expect(try bound("1 cup almond flour", 1, "cup", "almond flour").1.name.lowercased().contains("almond"))
+        #expect(try bound("1 cup bread flour", 1, "cup", "bread flour").1.name.lowercased().contains("bread"))
+        #expect(try bound("2 oz part-skim mozzarella", 2, "oz", "part-skim mozzarella").1.name.lowercased().contains("part"))
+    }
+
     // MARK: - Lines with no nutrition
 
     @Test func rowsAndLinesWithNoNutritionAreCounted() {
