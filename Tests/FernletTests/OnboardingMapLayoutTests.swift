@@ -84,7 +84,9 @@ struct OnboardingMapLayoutTests {
     @Test func theShortStripKeepsLessGroundAndAFlatterZigZag() {
         let short = OnboardingMapLayout(width: 402, walkHeight: 219, topInset: 0)
         #expect(short.isShortStrip)
-        #expect(short.lowLine == 216 - 8 * 4)
+        // A typed value: `#expect` compares a CGFloat with a bare integer expression as unequal.
+        let ground: CGFloat = 216 - 8 * 4
+        #expect(short.lowLine == ground)
         #expect(short.highLine == short.lowLine - 4 * 4)
         #expect(!OnboardingMapLayout(width: 402, walkHeight: 220, topInset: 0).isShortStrip)
         #expect(!Self.normal.isShortStrip)
