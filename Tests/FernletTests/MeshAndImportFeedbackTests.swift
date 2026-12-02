@@ -256,6 +256,10 @@ private let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabl
 
     /// The extension's three feels are FernletUI's `tick`, `logged` and `failed`, copied; and the
     /// composer plays them at the pick, the insert that succeeded, and each failure.
+    ///
+    /// A card (`insert`) and an item too long for one (`insertFile`, 2026-11-30) both hand Messages
+    /// the one shared completion, `insertCompletion`, which holds the inserted haptic and the
+    /// "couldn't insert" failure. So the pin reads the completion, then pins that both inserts use it.
     @Test func theMessagesExtensionCopiesFernletsFeels() throws {
         let haptic = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesHaptic.swift")
         #expect(FernletFeedbackEvent.tick.haptic == .selection)
@@ -269,9 +273,18 @@ private let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabl
         let controller = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesViewController.swift")
         #expect(try MessagesExtensionBoundaryTests.body(of: "selectRecipe", in: controller)
             .contains("if selectedRecipeID != id { FernletMessagesHaptic.picked.play() }"))
-        let insert = try MessagesExtensionBoundaryTests.body(of: "insert", in: controller)
-        #expect(insert.contains("FernletMessagesHaptic.inserted.play()") && insert.contains("showComposerFailure(FernletMessagesCopy.insertFailed)"))
-        for name in ["insertSelectedRecipe", "insertSelectedWorkout"] {
+        let completion = try MessagesExtensionBoundaryTests.body(of: "insertCompletion", in: controller)
+        #expect(completion.contains("FernletMessagesHaptic.inserted.play()")
+            && completion.contains("showComposerFailure(FernletMessagesCopy.insertFailed)"))
+        #expect(completion.components(separatedBy: "showComposerStatus(").count == 2,
+                "the completion's one bare status line is the success, which the inserted haptic follows")
+        // `insertFile` is generic, so its declaration reads `func insertFile<Packet>(`.
+        for name in ["insert", "insertFile<Packet>"] {
+            let body = try MessagesExtensionBoundaryTests.body(of: name, in: controller)
+            #expect(body.contains("completionHandler: insertCompletion(success: success)"),
+                    "\(name) hands Messages a completion other than the shared one, so its result has no feel")
+        }
+        for name in ["insertSelectedRecipe", "insertSelectedWorkout", "insert", "insertFile<Packet>"] {
             let body = try MessagesExtensionBoundaryTests.body(of: name, in: controller)
             #expect(!body.contains("showComposerStatus("), "\(name) shows a refusal without its error haptic")
         }
