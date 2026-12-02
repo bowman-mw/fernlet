@@ -26,7 +26,11 @@ public nonisolated struct EatingMeal: Codable, Equatable, Sendable {
 /// is asked for again by the reference while Fernlet is open. Only food-and-drink places are ever noted
 /// (the allowlist), decided on the device at the moment of the visit.
 ///
-/// Frozen at rest: `id`, `placeID`, `label`, `point`, `meals` and `mealCount` are field names.
+/// The place buildings (owner-approved 2026-12-01) add ``building``: Fernlet's own key for the building it
+/// first stood as, seeded from the kind of place Apple Maps reported and never Apple's name or category; the
+/// meals logged here refine it on the map (``standingBuilding``).
+///
+/// Frozen at rest: `id`, `placeID`, `label`, `point`, `meals`, `mealCount` and `building` are field names.
 public nonisolated struct EatingPlace: Codable, Equatable, Identifiable, Sendable {
     /// How many meals make a place a favourite (owner: "after three meals at one place").
     public static let favouriteMeals = 3
@@ -49,16 +53,44 @@ public nonisolated struct EatingPlace: Codable, Equatable, Identifiable, Sendabl
     public var meals: [EatingMeal]
     /// How many meals were logged there in all.
     public var mealCount: Int
+    /// The building it was seeded with, from Apple's kind of place; nil until seeded (or for a token a newer
+    /// build wrote that this one doesn't know).
+    public var building: PlaceBuilding?
 
     /// A place to eat with no meals yet.
     public init(id: UUID = UUID(), placeID: String, label: String? = nil, point: GeoPoint,
-                meals: [EatingMeal] = [], mealCount: Int? = nil) {
+                meals: [EatingMeal] = [], mealCount: Int? = nil, building: PlaceBuilding? = nil) {
         self.id = id
         self.placeID = placeID
         self.label = label.flatMap(PlaceRecord.validLabel)
         self.point = point
         self.meals = Array(meals.suffix(Self.maxMeals))
         self.mealCount = max(mealCount ?? meals.count, meals.count)
+        self.building = building
+    }
+
+    /// The field names at rest (frozen).
+    private enum CodingKeys: String, CodingKey {
+        case id, placeID, label, point, meals, mealCount, building
+    }
+
+    /// Reads a place to eat, with a building token this build doesn't know read as none (so a newer
+    /// build's file never fails to read over it).
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        placeID = try container.decode(String.self, forKey: .placeID)
+        label = try container.decodeIfPresent(String.self, forKey: .label)
+        point = try container.decode(GeoPoint.self, forKey: .point)
+        meals = try container.decode([EatingMeal].self, forKey: .meals)
+        mealCount = try container.decode(Int.self, forKey: .mealCount)
+        building = PlaceBuilding.token(try container.decodeIfPresent(String.self, forKey: .building))
+    }
+
+    /// The building it stands as on the map: the seed, refined by the meals logged here
+    /// (``PlaceBuilding/refined(seed:family:votes:)``).
+    public var standingBuilding: PlaceBuilding {
+        PlaceBuilding.refined(seed: building, family: .food, votes: meals.map { PlaceBuilding.vote(forMeal: $0.name) })
     }
 
     /// Whether the blue button offers it and the map draws it.

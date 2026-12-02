@@ -112,6 +112,8 @@ final class WorldPlacesKeeper {
     var homes: HomeBook = .empty
     /// The places to eat as last read or saved (the map draws the favourites).
     var eatingPlaces: [EatingPlace] = []
+    /// The workouts noted at each kept gym and workout space, as last read or saved (their buildings).
+    var trainingVotes: [TrainingPlaceVotes] = []
     /// The place to eat the person is at now, while the map follows them (in memory only).
     @ObservationIgnored var eatingVisit: WorldEatingVisit?
     /// The favourite places to eat's names as Apple Maps gave them again by reference while the map was
@@ -260,6 +262,7 @@ final class WorldPlacesKeeper {
         eatsAt = [:]
         homes = .empty
         eatingPlaces = []
+        trainingVotes = []
         eatingNames = [:]
         lookup.forgetNames()
         onArrival?(nil)
@@ -370,6 +373,7 @@ final class WorldPlacesKeeper {
             guard save(next) else { return false }
             homes = next.homeBook
             eatingPlaces = next.eatingPlaces
+            trainingVotes = next.trainingVotes ?? []
             return true
         } catch {
             FernletAuditLog.log("worldMap.places.captureDeferred")
@@ -395,6 +399,7 @@ final class WorldPlacesKeeper {
             let state = try store.deviceState()
             homes = state.homeBook
             eatingPlaces = state.eatingPlaces
+            trainingVotes = state.trainingVotes ?? []
         } catch {
             FernletAuditLog.log("worldMap.places.readDeferred")
         }

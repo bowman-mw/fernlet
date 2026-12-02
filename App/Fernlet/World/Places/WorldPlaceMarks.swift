@@ -77,6 +77,14 @@ nonisolated struct WorldPlaceMarks: Codable, Equatable, Sendable {
         next.kept[index].label = label
         return next
     }
+
+    /// These marks with the remembered place `id` seeded with `building` when it has none yet.
+    func seedingBuilding(_ building: PlaceBuilding, at id: UUID) -> WorldPlaceMarks {
+        guard let index = kept.firstIndex(where: { $0.id == id }), kept[index].building == nil else { return self }
+        var next = self
+        next.kept[index].building = building
+        return next
+    }
 }
 
 /// A place the person remembered with "Remember this place" (round 7): its id in Where you've been, where
@@ -109,6 +117,28 @@ nonisolated struct WorldKeptPlace: Codable, Equatable, Identifiable, Sendable {
     let icon: Icon?
     /// The person's own name, only when they changed Apple's (or gave a spot with none).
     var label: String?
+    /// The building it was seeded with from Apple's kind of place (place buildings, 2026-12-01): Fernlet's
+    /// own key, never Apple's category; nil until seeded, or for a token this build doesn't know.
+    var building: PlaceBuilding? = nil
+
+    /// The field names at rest (frozen).
+    fileprivate enum CodingKeys: String, CodingKey {
+        case id, point, placeID, icon, label, building
+    }
+}
+
+nonisolated extension WorldKeptPlace {
+    /// Reads a remembered place, with a building token this build doesn't know read as none, so the marks
+    /// file never fails to read (and is never dropped) over a newer build's building.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        point = try container.decode(GeoPoint.self, forKey: .point)
+        placeID = try container.decodeIfPresent(String.self, forKey: .placeID)
+        icon = try container.decodeIfPresent(Icon.self, forKey: .icon)
+        label = try container.decodeIfPresent(String.self, forKey: .label)
+        building = PlaceBuilding.token(try container.decodeIfPresent(String.self, forKey: .building))
+    }
 }
 
 /// Seals ``WorldPlaceMarks`` in the map's vault (`WorldMapVault/File/placeMarks`: the device side's
