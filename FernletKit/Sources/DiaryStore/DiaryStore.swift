@@ -767,6 +767,14 @@ public final class DiaryStore {
     /// Equips `id` in `slot` (replacing whatever was there).
     public func equipCustomItem(id: UUID, slot: ItemSlot) {
         settings.equippedItemIDsBySlot[slot.rawValue] = id
+        settings.lastWornAtByItemID[id.uuidString] = Date()
+        scheduleSnapshotSave()
+    }
+
+    /// Records that a closet piece without an item row (a starter piece, keyed `"starter.<name>"`) was just
+    /// put on, for the Wardrobe's "Worn lately" sort. Items are stamped by ``equipCustomItem(id:slot:)``.
+    public func recordWorn(key: String, at date: Date = Date()) {
+        settings.lastWornAtByItemID[key] = date
         scheduleSnapshotSave()
     }
 
@@ -780,7 +788,8 @@ public final class DiaryStore {
     public func clearEquipReferences(forItemID itemID: UUID) {
         let before = settings.equippedItemIDsBySlot
         settings.equippedItemIDsBySlot = before.filter { $0.value != itemID }
-        if settings.equippedItemIDsBySlot.count != before.count {
+        let hadWornDate = settings.lastWornAtByItemID.removeValue(forKey: itemID.uuidString) != nil
+        if settings.equippedItemIDsBySlot.count != before.count || hadWornDate {
             scheduleSnapshotSave()
         }
     }
@@ -2287,6 +2296,7 @@ public final class DiaryStore {
     public func applyDiarySlice(_ snapshot: FernletSnapshot) {
         let existingOwnedDesignerIDs = settings.ownedDesignerIDs
         let existingLearnFrom = settings.tierTwoLearnFrom
+        let existingWornDates = settings.lastWornAtByItemID
         // The snapshot's day came from a row, which never carries HealthKit values; put this
         // device's back (a remote reload must not blank today's steps and sleep).
         day = withDeviceHealthKitValues(snapshot.day)
@@ -2298,6 +2308,8 @@ public final class DiaryStore {
         // G9-3: the Tier-2 learn-from date is newest-wins, not last-writer-wins: a stale blob from a
         // phone that never heard of "Forget patterns" must not move the date back.
         settings.tierTwoLearnFrom = Self.newerLearnFrom(existingLearnFrom, settings.tierTwoLearnFrom)
+        // The closet's worn dates are newest-wins per piece, so a stale blob can't move "Worn lately" back.
+        settings.lastWornAtByItemID.merge(existingWornDates) { remote, local in max(remote, local) }
         recentMeals = snapshot.recentMeals
         previousJournals = snapshot.previousJournals
         memories = snapshot.memories

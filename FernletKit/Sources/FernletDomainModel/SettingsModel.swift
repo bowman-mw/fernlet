@@ -34,6 +34,12 @@ public nonisolated struct FernletSettings: Codable {
     /// map (or pointing at a deleted item) renders nothing. The items themselves live in their own
     /// per-row store (`CustomItemService`), not here — only this tiny render-state map stays in settings.
     public var equippedItemIDsBySlot: [String: UUID] = [:]
+    /// When each closet piece was last put on, keyed by the item's `UUID.uuidString` or a starter piece's
+    /// `"starter.<name>"` key: what the Wardrobe's "Worn lately" sort reads (game feel item 4, 2026-12-02).
+    /// Kept here, NOT on `CustomizationItem`, because a listed item travels whole to friends' phones in the
+    /// shop catalogue and a worn date there would tell them when it was last worn. Newest-wins per key on a
+    /// sync (`DiaryStore.applyDiarySlice`); pruned when an item is deleted.
+    public var lastWornAtByItemID: [String: Date] = [:]
     /// This device's anonymous, stable designer id, stamped onto every item the user designs. Generated
     /// lazily on first use (see `DiaryStore.localDesignerID`). Not derived from any identity material.
     public var localDesignerID: UUID? = nil
@@ -476,6 +482,7 @@ public nonisolated struct FernletSettings: Codable {
         unknownConnectionInspectorModeToken = inspectorSplit.parkedToken
         companionAppearance = try container.decodeIfPresent(CompanionAppearance.self, forKey: .companionAppearance) ?? .standard
         equippedItemIDsBySlot = try container.decodeIfPresent([String: UUID].self, forKey: .equippedItemIDsBySlot) ?? [:]
+        lastWornAtByItemID = try container.decodeIfPresent([String: Date].self, forKey: .lastWornAtByItemID) ?? [:]
         localDesignerID = try container.decodeIfPresent(UUID.self, forKey: .localDesignerID)
         ownedDesignerIDs = try container.decodeIfPresent(Set<UUID>.self, forKey: .ownedDesignerIDs) ?? []
         knownDesignerNames = try container.decodeIfPresent([String: String].self, forKey: .knownDesignerNames) ?? [:]
@@ -799,7 +806,7 @@ public nonisolated struct FernletSettings: Codable {
         // `workoutExerciseAlternates` are the same kind: they carry `workoutExercisePreferences`, and
         // `workoutLocationWeights` carries each `workoutLocations` entry's weights.
         case bottleOz, hydrationTarget, showDeveloperNotes, connectionInspectorMode,
-             unknownConnectionInspectorModeToken, companionAppearance, equippedItemIDsBySlot,
+             unknownConnectionInspectorModeToken, companionAppearance, equippedItemIDsBySlot, lastWornAtByItemID,
              localDesignerID, ownedDesignerIDs, knownDesignerNames, selectedGoal,
              unknownSelectedGoalToken, sickDays, intentDismissedDays, nutrientBubbleDismissedUntil,
              aiStatus, unknownAIStatusToken, webNutritionLookupEnabled, webNutritionLookupConsent,
@@ -877,6 +884,7 @@ public nonisolated struct FernletSettings: Codable {
         try container.encodeIfPresent(unknownConnectionInspectorModeToken, forKey: .unknownConnectionInspectorModeToken)
         try container.encode(companionAppearance, forKey: .companionAppearance)
         try container.encode(equippedItemIDsBySlot, forKey: .equippedItemIDsBySlot)
+        try container.encode(lastWornAtByItemID, forKey: .lastWornAtByItemID)
         try container.encodeIfPresent(localDesignerID, forKey: .localDesignerID)
         try container.encode(ownedDesignerIDs, forKey: .ownedDesignerIDs)
         try container.encode(knownDesignerNames, forKey: .knownDesignerNames)
