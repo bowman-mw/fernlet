@@ -48,7 +48,7 @@ Legend: ✅ shipped · ⚠️ partial (residuals on the tracker) · ⏸ deferred
 | **15** — Wardrobe, backgrounds, milestones, Creation Studio | ⚠️ | Mostly done: wardrobe, shop and Creation Studio shipped, and Customize now opens from Sprout's passport. Residue: background slot, hair, eyes, skin. Plan of record: `e6a3b48:Docs/Custom-Clothing-Plan-2026-06-29.md`. |
 | **16** — Ambient features | ⚠️ | **Corrected 2026-08-20:** the `moodTrend` → First Aid nudge is BUILT, not pending — it shipped 2026-07-05 in the First Aid batch (`e3a3e1e`), two weeks *before* the decision round that queued it. See the Phase 16 section for what is and is not covered. |
 | **17** — Third-party AI via OHTTP | ⏸ | Superseded by [AI-Provider-Ladder-2026-07-23.md](AI-Provider-Ladder-2026-07-23.md) §8; no OHTTP stack will be built. Private Cloud Compute + BYOK are Roadmap Phase 2 ([AI-Alternate-Track-Plan-2026-08-23.md](AI-Alternate-Track-Plan-2026-08-23.md) Increments F–G). |
-| **18a** — iCloud sync + encrypted sealed backup | ✅ | Outstanding follow-up: BIP39 recovery codes — not started (no code). |
+| **18a** — iCloud sync + encrypted sealed backup | ✅ | Recovery codes built (G9-2, PR #176, 2026-11-15). An iCloud account switch pauses sync and holds photo uploads until the person chooses (PR #279, 2026-12-01). |
 | **18** — App Store readiness | ⚠️ | Code-side done. Remaining steps are **owner-only** in App Store Connect (hosted policy URL, support email, nutrition labels) plus promoting the `HeartDrop` record type to the CloudKit Production schema. The encryption flow was completed 2026-08-23: current non-France distribution needs no document; see `Export-Compliance-Encryption.md`. |
 | **Coach track** | ⏸ | Roadmap Phase 3. Fernlet Coach is a separate app planned in [Plan-FernletCoach-ProximityKit-2026-10-01.md](Plan-FernletCoach-ProximityKit-2026-10-01.md) (product spec: [FernletCoach-Specification-2026-07-19.md](FernletCoach-Specification-2026-07-19.md)), built over the external `ProximityKit` package. |
 | **Barcode lookup** | ✅ | Built through Open Food Facts (`OpenFoodFactsClient`, `OpenFoodFactsBarcodeLookup`), allowlisted in [No-Tracking-Wall.md](No-Tracking-Wall.md). |
@@ -411,7 +411,7 @@ Tasks:
   - Empty days show "Nothing logged this day." plus Log food and Log workout buttons.
     - Prototype status: complete.
 - Add overnight Foundation Models day summary batch: on first app open after midnight, generate `daySummaryText` (<50 words, Fernlet voice) for yesterday and any day in logged history missing a cached summary. Store on the `DailyHealthScore` record. Skip silently if Foundation Models is unavailable.
-  - Status (2026-11-12): **built** — `backfillDaySummaries` in `App/Fernlet/LaunchPreparationService.swift` runs once per calendar day, fills up to 10 missing days most-recent first, and leaves the slot empty when Foundation Models is unavailable. Summaries stay on the device that wrote them (2026-10-15).
+  - Status (2026-11-12): **built** — `backfillDaySummaries` in `App/Fernlet/LaunchPreparationService.swift` runs once per calendar day, fills up to 10 missing days most-recent first, and leaves the slot empty when Foundation Models is unavailable. Since 2026-11-30 (PR #251) it runs in the background after launch, never holding up the launch screen, and every try counts toward the 10, failures included. Summaries stay on the device that wrote them (2026-10-15).
 - Invalidate and re-queue a day's `daySummaryText` when new food or workout data is written for that date.
   - Prototype status: not complete.
 
@@ -829,8 +829,9 @@ Tasks:
 
 ### Deferred (future hardening phase)
 
-- Status (2026-11-12): not started; scheduled in Roadmap Phase 1.
-- Recovery code mechanism: generate a BIP39-style mnemonic, store an escrow key blob, build a recovery UI flow. Deferred until the encrypted backup path is proven stable in production.
+- ~~Status (2026-11-12): not started; scheduled in Roadmap Phase 1.~~
+- Recovery code mechanism: generate a BIP39-style mnemonic, store an escrow key blob, build a recovery UI flow.
+  - Status (2026-12-01): **built** in G9-2 (PR #176, 2026-11-15): 12 words that reopen the sealed backups, never a passcode (spec Section 19, "Key recovery").
 
 Exit criteria:
 - Core data syncs across two devices on the same Apple ID when sync is enabled.
@@ -919,7 +920,7 @@ code.
 **Privacy, safety and memory.**
 
 - **Memory controls:** natural-language forget/edit and the Sensitive-category UI (Phases P3 and 12).
-- **BIP39-style recovery codes** (Phase 18a's deferred hardening). Not started.
+- ~~**BIP39-style recovery codes** (Phase 18a's deferred hardening).~~ Built in G9-2 (PR #176, 2026-11-15).
 - **Privacy/safety tail:** ambient cards decrypt sealed journal text on an ungated Home; three
   `UserDefaults` keys survive Delete Everything; sync is whole-row last-writer-wins with no
   tombstones; a HeartShare keychain leak.
