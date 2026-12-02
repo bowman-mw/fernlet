@@ -294,21 +294,50 @@ public nonisolated enum FoodPlainness {
     /// Bare words a recipe means one plain variety by, where the recipe order's own keys cannot find
     /// that row (the owner's import of 2026-12-01). Among the rows that ARE the typed ingredient the
     /// recipe order ends on the score, which favours the shortest name: "flour" led with "Flour, 00",
-    /// a row with no cup or spoon, so "2 tbsp flour" could not be weighed, and "mozzarella" with
-    /// "Cheese, mozzarella, nonfat". Each row's own name says the word, so the ordinary gate retrieves
-    /// it; the list only ranks it first, on the recipe surfaces only (``recipeDefaultID(for:)``). The
-    /// standard order does not read it.
+    /// a row with no cup or spoon, so "2 tbsp flour" could not be weighed, "mozzarella" with
+    /// "Cheese, mozzarella, nonfat", "milk" with sheep's milk, "sugar" with turbinado, "mayonnaise"
+    /// with the tofu one, "sour cream" with the light one, "yogurt" with the low-fat one and "ricotta"
+    /// with part skim. Each row's own name says the word, so the ordinary gate retrieves it; the list
+    /// only ranks it first, on the recipe surfaces only (``recipeDefaultID(for:)``). The standard
+    /// order does not read the list.
     ///
-    /// - flour: "Flour, wheat, all-purpose, enriched, bleached" (FDC 789890), the row a typed
-    ///   "all-purpose flour" leads with; USDA's typical cup of 125 g weighs its cups and spoons.
+    /// Every target states its own cup or spoon (or an ounce, for mozzarella), so a recipe's usual
+    /// amounts weigh on the row's own data. A target may be a generic-layer row: the recipe order's
+    /// rule that base rows lead the layers (`FoodItemSearch.nonLayerLeadsLayer`) does not hold the
+    /// listed row back.
+    ///
+    /// - flour: "Wheat flour, white, all-purpose, enriched, bleached" (SR Legacy, FDC 168894), USDA's
+    ///   cup of 125 g (the owner, 2026-12-01: all-purpose). Its newer twin "Flour, wheat, all-purpose,
+    ///   enriched, bleached" (FDC 789890) states only a 30 g reference amount, so a spoon of it
+    ///   weighed by a typical size and was a row to check (2026-12-02).
     /// - mozzarella, mozzarella cheese: "Cheese, mozzarella, whole milk" (SR Legacy, FDC 170845).
+    /// - the owner's plain defaults of 2026-12-02, each USDA's regular full-fat row:
+    ///   - milk: "Milk, whole, 3.25% milkfat, with added vitamin D" (SR Legacy, FDC 171265), whole
+    ///     cow's milk with its cup, tablespoon and fluid ounce;
+    ///   - sugar: "Sugars, granulated" (SR Legacy, FDC 169655), white granulated sugar;
+    ///   - mayonnaise: "Mayonnaise, regular" (FNDDS survey layer, FDC 2710204); SR Legacy's regular
+    ///     row opens "Salad dressing", and "salad" is a carrier word the dish demotion sinks;
+    ///   - sour cream: "Cream, sour, cultured" (SR Legacy, FDC 171257), the regular one (USDA names
+    ///     the lighter ones "reduced fat" and "light");
+    ///   - yogurt: "Yogurt, plain, whole milk" (SR Legacy, FDC 171284);
+    ///   - ricotta, ricotta cheese: "Cheese, ricotta, whole milk" (SR Legacy, FDC 170851). USDA has a
+    ///     second row by that name (FDC 746766) whose 0.2 cup disagrees with its own cup, so no cup of
+    ///     it weighs; the typed list's one-row-per-name collapse keeps the listed row
+    ///     (`TypeaheadDuplicateCollapse`).
     ///
     /// FROZEN ENGLISH MATCHING INPUTS; adding a word moves what a pasted or shared recipe binds for
     /// it, so each is the owner's call (`LocalizationBoundaryTests.frozenPlainFoodWords`).
     static let recipeDefaults: [NamedDefault] = [
-        NamedDefault(word: "flour", targetID: "00000000-0000-5000-8000-000000789890"),
+        NamedDefault(word: "flour", targetID: "00000000-0000-5000-8000-000000168894"),
         NamedDefault(word: "mozzarella", targetID: "00000000-0000-5000-8000-000000170845"),
-        NamedDefault(word: "mozzarella cheese", targetID: "00000000-0000-5000-8000-000000170845")
+        NamedDefault(word: "mozzarella cheese", targetID: "00000000-0000-5000-8000-000000170845"),
+        NamedDefault(word: "milk", targetID: "00000000-0000-5000-8000-000000171265"),
+        NamedDefault(word: "sugar", targetID: "00000000-0000-5000-8000-000000169655"),
+        NamedDefault(word: "mayonnaise", targetID: "00000000-0000-5000-8000-000002710204"),
+        NamedDefault(word: "sour cream", targetID: "00000000-0000-5000-8000-000000171257"),
+        NamedDefault(word: "yogurt", targetID: "00000000-0000-5000-8000-000000171284"),
+        NamedDefault(word: "ricotta", targetID: "00000000-0000-5000-8000-000000170851"),
+        NamedDefault(word: "ricotta cheese", targetID: "00000000-0000-5000-8000-000000170851")
     ]
 
     /// The row ``recipeDefaults`` names for a query that is exactly one of its entries (a regular

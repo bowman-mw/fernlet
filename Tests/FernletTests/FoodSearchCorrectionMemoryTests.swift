@@ -649,7 +649,7 @@ struct FoodSearchCorrectionCatalogTests {
     /// "half half" and "half"), a fourth word (only three-word runs are searched) — and a picked row
     /// the dish demotion would sink ("salad" is a carrier word). Each pick is read off the live pool.
     static let swapPoolPickBank: [(query: String, picked: String)] = [
-        ("2% milk", "Milk, low sodium, fluid"),
+        ("2% milk", "Milk, buttermilk, fluid, whole"),
         ("half and half", "Half & Half"),
         ("low sodium chicken broth", "Low Sodium Chicken Broth, Chicken"),
         ("extra virgin olive oil", "Oil, olive, salad or cooking"),

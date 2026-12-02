@@ -371,18 +371,36 @@ struct FoodPlainnessTests {
                 != "Beverages, carbonated, cola, regular", "the recipe order is untouched")
     }
 
-    /// The hand-picked recipe defaults (owner 2026-12-01): a recipe's bare "flour" is all-purpose
-    /// wheat flour and its bare "mozzarella" the whole-milk cheese. The list names a row only for a
-    /// query that is exactly one of its entries, ranks it first on the recipe surfaces only, and
-    /// never above a person's own food.
+    /// The hand-picked recipe defaults (owner 2026-12-01 and 2026-12-02): a recipe's bare "flour" is
+    /// all-purpose wheat flour, "mozzarella" the whole-milk cheese, "milk" whole cow's milk, "sugar"
+    /// white granulated, "mayonnaise" and "sour cream" the regular ones, "yogurt" plain whole-milk and
+    /// "ricotta" whole-milk. The list names a row only for a query that is exactly one of its entries,
+    /// ranks it first on the recipe surfaces only, and never above a person's own food.
     @Test func aRecipeDefaultLeadsTheRecipeOrderOnly() throws {
-        let flour = UUID(uuidString: "00000000-0000-5000-8000-000000789890")
-        let mozzarella = UUID(uuidString: "00000000-0000-5000-8000-000000170845")
-        #expect(FoodPlainness.recipeDefaultID(for: ["flour"]) == flour)
-        #expect(FoodPlainness.recipeDefaultID(for: ["flours"]) == flour, "a regular plural apart")
-        #expect(FoodPlainness.recipeDefaultID(for: ["mozzarella"]) == mozzarella)
-        #expect(FoodPlainness.recipeDefaultID(for: ["mozzarella", "cheese"]) == mozzarella)
-        for other in [["almond", "flour"], ["bread", "flour"], ["flour", "tortillas"], ["mozzarella", "sticks"], ["milk"], []] {
+        let defaults: [(query: [String], id: String, name: String)] = [
+            (["flour"], "168894", "Wheat flour, white, all-purpose, enriched, bleached"),
+            (["mozzarella"], "170845", "Cheese, mozzarella, whole milk"),
+            (["mozzarella", "cheese"], "170845", "Cheese, mozzarella, whole milk"),
+            (["milk"], "171265", "Milk, whole, 3.25% milkfat, with added vitamin D"),
+            (["sugar"], "169655", "Sugars, granulated"),
+            (["mayonnaise"], "002710204", "Mayonnaise, regular"),
+            (["sour", "cream"], "171257", "Cream, sour, cultured"),
+            (["yogurt"], "171284", "Yogurt, plain, whole milk"),
+            (["ricotta"], "170851", "Cheese, ricotta, whole milk"),
+            (["ricotta", "cheese"], "170851", "Cheese, ricotta, whole milk")
+        ]
+        func id(_ fdc: String) -> UUID? { UUID(uuidString: "00000000-0000-5000-8000-" + String(repeating: "0", count: 12 - fdc.count) + fdc) }
+        for entry in defaults {
+            #expect(FoodPlainness.recipeDefaultID(for: entry.query) == id(entry.id), "\(entry.query)")
+        }
+        #expect(FoodPlainness.recipeDefaultID(for: ["flours"]) == id("168894"), "a regular plural apart")
+        #expect(FoodPlainness.recipeDefaultID(for: ["sugars"]) == id("169655"), "a regular plural apart")
+        let others = [
+            ["almond", "flour"], ["bread", "flour"], ["flour", "tortillas"], ["mozzarella", "sticks"], ["oat", "milk"],
+            ["coconut", "milk"], ["milk", "chocolate"], ["brown", "sugar"], ["powdered", "sugar"], ["light", "mayonnaise"],
+            ["light", "sour", "cream"], ["greek", "yogurt"], ["cream"], ["sour"], []
+        ]
+        for other in others {
             #expect(FoodPlainness.recipeDefaultID(for: other) == nil, "\(other) names no default")
         }
 
@@ -392,10 +410,14 @@ struct FoodPlainnessTests {
             catalog.results(for: query, limit: 1, context: context, ranking: .ingredientIdentity).first
         }
         for context in [FoodSearchContext.userTyped, .machineGenerated] {
-            #expect(recipe("flour", context)?.name == "Flour, wheat, all-purpose, enriched, bleached")
-            #expect(recipe("mozzarella", context)?.name == "Cheese, mozzarella, whole milk")
-            #expect(recipe("mozzarella cheese", context)?.name == "Cheese, mozzarella, whole milk")
+            for entry in defaults {
+                let query = entry.query.joined(separator: " ")
+                let first = recipe(query, context)
+                #expect(first?.id == id(entry.id) && first?.name == entry.name, "\(query) should lead with \(entry.name) (\(entry.id)), not \(first?.name ?? "nothing")")
+            }
             #expect(recipe("almond flour", context)?.name == "Flour, almond", "a named variety keeps its row")
+            #expect(recipe("brown sugar", context)?.name.lowercased().contains("brown") == true, "a named variety keeps its row")
+            #expect(recipe("greek yogurt", context)?.name.lowercased().contains("greek") == true, "a named variety keeps its row")
         }
         #expect(catalog.results(for: "flour", limit: 1, context: .machineGenerated).first?.name == "Flour, 00",
                 "the standard order does not read the list")

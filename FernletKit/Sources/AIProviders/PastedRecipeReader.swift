@@ -468,8 +468,13 @@ public enum PastedRecipeReader {
     /// `FoodItemSearch.confidentBindScore` and its name states `query` as words. Pasted recipes add one
     /// more (owner decision 2026-11-15): the name says nothing BUT the query and how it is prepared
     /// (``nameAddsOnlyPreparation(_:query:)``), so "300 g spaghetti" bound to "Spaghetti, spinach,
-    /// cooked" is a row to check, not a quiet match.
+    /// cooked" is a row to check, not a quiet match. The row a hand-picked recipe default names for a
+    /// food that is exactly its word (`FoodPlainness.recipeDefaults`: a bare "milk" is whole cow's
+    /// milk) is confident whatever else its USDA name says ("Milk, whole, 3.25% milkfat, with added
+    /// vitamin D"): it is the owner's plain food for exactly what was typed (2026-12-02), not a
+    /// variety the line never named. The amount must still convert on the row's own data.
     nonisolated static func isConfident(_ item: FoodItem, query: String, catalog: FoodCatalog) -> Bool {
+        if FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: query)) == item.id { return true }
         guard FoodItemSearch.nameStatesQueryAsWords(item.name, query: query),
               nameAddsOnlyPreparation(item.name, query: query),
               let score = catalog.scoredResults(for: query, limit: 25).first(where: { $0.item.id == item.id })?.score
