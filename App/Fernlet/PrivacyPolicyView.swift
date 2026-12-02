@@ -101,8 +101,9 @@
 //  account is the maintainer note in Docs/Privacy-Policy.md.
 //  Any material change to the policy must update the effective date below AND in Docs/Privacy-Policy.md AND
 //  Site/privacy/index.html, and be surfaced in the app per the policy's own terms.
-//  2026-12-01, DRAFT awaiting the owner's approval of the wording: "Apple Health (HealthKit)" adds the effort
-//  rating of a workout to what Fernlet reads; the account is the maintainer note in Docs/Privacy-Policy.md.
+//  Revised 2026-12-01 (wording approved by the owner as written the same day): "Apple Health (HealthKit)" adds
+//  the effort rating of a workout to what Fernlet reads; the account is the maintainer note in
+//  Docs/Privacy-Policy.md.
 //
 
 import SwiftUI

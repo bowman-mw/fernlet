@@ -260,8 +260,8 @@
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
      the effective date in all three.
-     2026-12-01, DRAFT awaiting the owner's approval of the wording (the owner approved the new
-     read itself on 2026-12-01, "option 3"): §3's read list adds the effort rating of a workout
+     2026-12-01 (the owner approved the new read, "option 3", and then the wording as written,
+     both on 2026-12-01): §3's read list adds the effort rating of a workout
      (`workoutEffortScore`, `estimatedWorkoutEffortScore`). It is read on the device to give a
      workout another app saved a level of light, moderate or hard; the rating is not stored, and
      the level stays in the device-only file with the imported workout. Nothing new leaves the
