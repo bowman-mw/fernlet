@@ -68,7 +68,8 @@ struct ClosetLayoutTests {
         let hats = ClosetLayout.sections(pieces, tab: .hats, sort: .newest, query: "RED", folded: [])
         #expect(names(hats) == [["Red cap"]])
         let nothing = ClosetLayout.sections(pieces, tab: .hats, sort: .newest, query: "dragon", folded: [])
-        #expect(nothing.allSatisfy(\.pieces.isEmpty))
+        let allEmpty = nothing.allSatisfy { $0.pieces.isEmpty }
+        #expect(allEmpty)
     }
 
     @Test func wornLatelyPutsWhatIsOnFirstThenTheLatestDateThenNewest() {
