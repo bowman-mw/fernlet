@@ -163,13 +163,13 @@ struct PassportBookScreen: View {
     private func topBar(_ book: PassportBookModel, flights: PassportFlightsModel?) -> some View {
         HStack(spacing: 10) {
             if detail != nil {
-                FernletBackButton(verbatim: String(localized: PassportBookCopy.index)) { stepDetail(nil) }
+                FernletBackButton(verbatim: AddressedCopy.plain(PassportBookCopy.index)) { stepDetail(nil) }
                     .accessibilityLabel(Text(PassportPageCopy.backToIndex))
             } else if openLog(flights) != nil {
-                FernletBackButton(verbatim: String(localized: PassportFlightsCopy.title)) { closeYear() }
+                FernletBackButton(verbatim: AddressedCopy.plain(PassportFlightsCopy.title)) { closeYear() }
                     .accessibilityLabel(Text(PassportFlightsCopy.backToFlights))
             } else if openRoadTripLog(roadTripsModel) != nil {
-                FernletBackButton(verbatim: String(localized: RoadTripCopy.passportTitle)) { closeRoadTripYear() }
+                FernletBackButton(verbatim: AddressedCopy.plain(RoadTripCopy.passportTitle)) { closeRoadTripYear() }
                     .accessibilityLabel(Text(RoadTripCopy.passportBack))
             } else if let landing, book.pageNumber(of: landing) == page, let kind = landing.stampKind {
                 PassportStatusChip(text: Text(PassportBookCopy.newStampChip(library.name(of: kind, onPage: true)))) {
@@ -227,7 +227,7 @@ struct PassportBookScreen: View {
                   let position = roadTrips.position(ofYear: log.year) {
             PassportFlightsYearBar(year: log.year, position: position, count: roadTrips.years.count) { stepRoadTripYear($0) }
         } else {
-            PassportPageBar(number: page, count: book.pageCount, name: String(localized: PassportBookCopy.name(of: book.page(at: page))),
+            PassportPageBar(number: page, count: book.pageCount, name: AddressedCopy.plain(PassportBookCopy.name(of: book.page(at: page))),
                             onPrevious: { step(-1, in: book) }, onContents: { showsContents.toggle() },
                             onNext: { step(1, in: book) })
         }
@@ -317,7 +317,7 @@ struct PassportBookScreen: View {
 
     /// "Sprout's passport, page 3 of 6, Stamps", or "…, Flights, 2024" (or "…, Road trips, 2026") in a year's log.
     private func pageLabel(_ book: PassportBookModel) -> LocalizedStringResource {
-        let name = String(localized: PassportBookCopy.name(of: book.page(at: page)))
+        let name = AddressedCopy.plain(PassportBookCopy.name(of: book.page(at: page)))
         return PassportBookCopy.page(page, of: book.pageCount, named: (flightsYear ?? roadTripsYear).map { "\(name), \($0)" } ?? name)
     }
 }

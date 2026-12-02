@@ -205,8 +205,13 @@ struct PrivacyWipeCoverageTests {
         // the three former open gaps — the day-summary backfill's day key and the journal scrub's
         // latch and retry counter.
         "CompanionEmotionPreferences.clearAll",
+        // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch and the day's record of
+        // which panels Sprout has already spoken on. Nothing about what was logged.
+        "WorldPlateVoice.clearAll",
         // G8 (2026-11-15): the gentle reminders' device-local record (calm finish dates, card schedule).
         "AmbientReminderMemory.clearAll",
+        // Game feel item 10 (2026-12-02): the coin count last shown.
+        "CoinArrivalMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.
         "RecipePostTally.clearAll",
         "LaunchPreparationService.clearDaySummaryRunMarker",
@@ -235,6 +240,8 @@ struct PrivacyWipeCoverageTests {
         // person gave for foods in place of a USDA typical size. Saved recipe lines carry their own
         // grams, so clearing it changes no recipe.
         "RecipePortionGramsMemory.clearAll",
+        // Log meal's usuals (2026-12-02): the names of the meals taken off the row ("Don't show here").
+        "MealUsualsHiddenMemory.clearAll",
         // The workout tombstone ring. Not only privacy: a surviving tombstone tells the workout
         // observer to DELETE a still-existing app-authored Health sample on the next re-enable,
         // which would override an explicit "keep my Health samples" answer at the wipe.

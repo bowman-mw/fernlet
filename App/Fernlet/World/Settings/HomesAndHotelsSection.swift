@@ -15,11 +15,11 @@ struct HomesAndHotelsSection: View {
         let book = store.worldHomes
         FernletFramedSection(header: Text(WorldHomeSettingsCopy.title), footer: Text(WorldHomeSettingsCopy.footnote)) {
             ForEach(book.homes) { home in
-                row(title: Text(verbatim: home.label), detail: Text(verbatim: WorldHomeSettingsCopy.houseHere(companion: store.worldCompanionName)),
+                row(sprite: YourSpacesSprites.house, title: Text(verbatim: home.label), detail: Text(verbatim: WorldHomeSettingsCopy.houseHere(companion: store.worldCompanionName)),
                     id: "settings.homeMap.home") { sheet = .edit(home) }
             }
             if book.homes.count < HomeBook.maxHomes {
-                row(title: Text(book.homes.isEmpty ? WorldHomeSettingsCopy.addHome : WorldHomeSettingsCopy.addSecondHome),
+                row(sprite: YourSpacesSprites.house, title: Text(book.homes.isEmpty ? WorldHomeSettingsCopy.addHome : WorldHomeSettingsCopy.addSecondHome),
                     detail: Text(WorldHomeSettingsCopy.upToTwo), id: "settings.homeMap.addHome") { add(.home) }
                     .disabled(startPoint == nil)
             }
@@ -36,19 +36,20 @@ struct HomesAndHotelsSection: View {
     private func hotelRow(_ hotel: HomePlace?) -> some View {
         if let hotel {
             let name = Text(verbatim: hotel.label)
-            row(title: Text(WorldHomeSettingsCopy.hotel), detail: Text(WorldHomeSettingsCopy.untilCheckOut),
+            row(sprite: YourSpacesSprites.hotel, title: Text(WorldHomeSettingsCopy.hotel), detail: Text(WorldHomeSettingsCopy.untilCheckOut),
                 value: dynamicTypeSize.isAccessibilitySize ? nil : name, id: "settings.homeMap.hotel") { sheet = .edit(hotel) }
         } else {
-            row(title: Text(WorldHomeSettingsCopy.checkIn), detail: Text(WorldHomeSettingsCopy.untilCheckOut),
+            row(sprite: YourSpacesSprites.hotel, title: Text(WorldHomeSettingsCopy.checkIn), detail: Text(WorldHomeSettingsCopy.untilCheckOut),
                 id: "settings.homeMap.checkIn") { add(.hotel) }
                 .disabled(startPoint == nil)
         }
     }
 
-    /// One row that opens the sheet.
-    private func row(title: Text, detail: Text, value: Text? = nil, id: String, action: @escaping () -> Void) -> some View {
+    /// One row that opens the sheet, its pixel icon (`sprite`) before its name.
+    private func row(sprite: WorldSprite, title: Text, detail: Text, value: Text? = nil, id: String,
+                     action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            FernletRowLabel(title: title, detail: detail, value: value)
+            SettingsIconRowLabel(sprite: sprite, title: title, detail: detail, value: value)
         }
         .buttonStyle(FernletRowButtonStyle(showsChevron: true))
         .accessibilityIdentifier(id)

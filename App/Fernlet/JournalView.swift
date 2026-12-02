@@ -4,33 +4,64 @@ import FernletDomainModel
 import FernletUI
 import FernletLock
 
-/// The Journal screen: a one-tap mood row, a feeling-tinted month calendar, today's entries, and
-/// the recent-previous list.
+/// The Journal screen: the Private hub's Journal book (owner, 2026-12-02), one page per day.
 ///
 /// Hosted inside ``PrivateHubView`` (behind the hub's lock gate) with `isInHub` hiding the nav
-/// bar. Reads entries from ``FernletStore`` — sealed journal text is already hydrated or stripped
-/// by ``JournalSealingCoordinator`` before it gets here — and reloads its `allDays` calendar cache
-/// on appear, on entry/meal count changes, and when an editor sheet dismisses. Calendar taps push
-/// ``DayDetailView`` by dateKey; row taps open ``JournalEntryEditorSheet``; the plus button raises
-/// the ``FernletSheet`` `.journal` compose sheet.
+/// bar. The root is a ``PrivateBook`` in the journal's cover whose page number is the day's
+/// distance from today (0 is today, negative is earlier): the bar's arrows and a swipe turn exactly
+/// one day, forward stopping at today, and the bar's middle opens the month
+/// (``JournalBookMonthSheet``), where a tap on a day turns the book there. Each page is a
+/// ``JournalBookDayPage``: the week strip, the date, on today the one-tap mood row, the day's
+/// entries on ruled lines, and a foot row whose "The whole day" pushes ``DayDetailView`` by dateKey.
+/// Row taps open ``JournalEntryEditorSheet``; Write raises the ``FernletSheet`` `.journal` compose
+/// sheet; a past day's "Edit day" opens ``DayEditSheet``.
+///
+/// Reads only through ``FernletStore``'s masked accessors — today's entries live from
+/// `todayJournals`, a past day's through `loadDayWithDecryptedJournals`, the week's and the month's
+/// fills through `journalMasked` — and keeps no more than the book draws (``JournalBookDays``). All
+/// of it is dropped when the hub re-locks, which also returns the book to today's page.
 struct JournalView: View {
     var store: FernletStore
     @Binding var activeSheet: FernletSheet?
     var isInHub: Bool = false
+    /// The hub's tab-bar compaction flag. The book does not scroll at its root (each page scrolls
+    /// inside the book), so nothing here compacts the bar; kept for the hub's call.
     @Binding var isTabBarCompact: Bool
     @Binding var tabResetToken: Int
     /// The injected capture-friction state, read here only to RE-INJECT into the sheets this
-    /// view presents (``JournalEntryEditorSheet``, and the DEBUG-only ``DayEditSheet``
-    /// presenter) — the explicit per-presentation-site convention, because a missing
-    /// environment object in a sheet is a runtime crash, not a compile error.
+    /// view presents (``JournalEntryEditorSheet``, ``DayEditSheet``) — the explicit
+    /// per-presentation-site convention, because a missing environment object in a sheet is a
+    /// runtime crash, not a compile error.
     @Environment(CaptureProtectionState.self) private var captureProtection
     @Environment(FernletLockService.self) private var lockService
+    /// Where the hub remembers this book open while Private is open (``PrivateBookMemory``); nil outside
+    /// the hub.
+    @Environment(PrivateBookMemory.self) private var bookMemory: PrivateBookMemory?
     @State private var path = NavigationPath()
-    /// The root page's own scroll-to-top token; `tabReselect` bumps it only when nothing is pushed.
+    /// The token `tabReselect` bumps when nothing is pushed. The book has no root scroll to send to
+    /// its top, so nothing reads it.
     @State private var scrollToTopToken = 0
+    /// The page the book is open at since this view appeared: days from today (0 is today, negative
+    /// is earlier). Kept here, above the book, so it survives a page turn. Nil only until the view has
+    /// appeared (`openWhereRemembered()`); read and written through ``dayOffset``.
+    @State private var openOffset: Int?
+    /// The page the last turn left, which the book still draws under the leaf while it swings.
+    @State private var leftOffset: Int?
+    /// Counts the times the book was set down at a page with no turn (a re-lock, midnight): the
+    /// book's identity, so no leaf swings for a page nobody turned.
+    @State private var seat = 0
+    /// Whether the month sheet is up over the book.
+    @State private var showsMonth = false
     @State private var displayedMonth: Date = .now
+    /// The days the week strips and the month sheet read their fills from, by day key: only the
+    /// keys ``JournalBookDays/wantedKeys(shown:left:month:todayKey:calendar:)`` names.
     @State private var allDays: [String: FernletDay] = [:]
+    /// The entries of the past day shown (and of the past day a turn is leaving), their words
+    /// opened, by day key. Today's are read live from the store instead.
+    @State private var dayEntries: [String: [JournalEntry]] = [:]
     @State private var editingJournal: JournalEntryEditTarget?
+    /// The past day whose ``DayEditSheet`` is up, from a page's "Edit day".
+    @State private var editingDay: JournalBookDayEdit?
     /// Coalesces lock hydration, store-count changes, and month navigation into one state write.
     /// Synchronous duplicates caused SwiftUI's NavigationRequestObserver to update twice per frame.
     @State private var calendarRefreshTask: Task<Void, Never>?
@@ -43,41 +74,45 @@ struct JournalView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                pageContent
-                    .fernletTabBarBottomClearance()
-            }
-            .fernletTabBarCompaction($isTabBarCompact, resetToken: $scrollToTopToken)
-            .fernletPageBackground()
-            .navigationTitle("")
-            .toolbar(isInHub ? .hidden : .visible, for: .navigationBar)
-            .navigationDestination(for: String.self) { dateKey in
-                DayDetailView(store: store, dateKey: dateKey)
-                    .onDisappear { scheduleCalendarRefresh() }
-            }
+            book
+                .overlay { if showsMonth { monthSheet } }
+                .fernletPageBackground()
+                .navigationTitle("")
+                .toolbar(isInHub ? .hidden : .visible, for: .navigationBar)
+                .navigationDestination(for: String.self) { dateKey in
+                    DayDetailView(store: store, dateKey: dateKey)
+                        .onDisappear { scheduleCalendarRefresh() }
+                }
         }
-        // Re-tapping Private pops a pushed day back to the Journal; at the Journal it scrolls up.
+        // Re-tapping Private pops a pushed day back to the Journal.
         .tabReselect(token: $tabResetToken, scrollToTopToken: $scrollToTopToken, isAtRoot: { path.isEmpty }) {
             path = NavigationPath()
         }
-        .onAppear { scheduleCalendarRefresh() }
+        .onAppear {
+            openWhereRemembered()
+            scheduleCalendarRefresh()
+        }
         .onChange(of: displayedMonth) { scheduleCalendarRefresh() }
         .onChange(of: store.todayJournals.count) { scheduleCalendarRefresh() }
         .onChange(of: store.day.meals.count) { scheduleCalendarRefresh() }
+        .onChange(of: store.todayKey) { old, new in dayRolledOver(from: old, to: new) }
         .onChange(of: lockService.state) { _, state in
             if state.isUnlocked(for: .privateHub) {
                 scheduleCalendarRefresh()
             } else {
-                calendarRefreshTask?.cancel()
-                allDays.removeAll(keepingCapacity: false)
-                if !path.isEmpty { path = NavigationPath() }
-                editingJournal = nil
+                closeBookForLock()
             }
         }
         .sheet(item: $editingJournal, onDismiss: { scheduleCalendarRefresh() }) { target in
             // `.large` only: at `.medium` the feeling chips and the character counter pushed the
             // editor itself under the fold, and at accessibility sizes it was off-screen entirely.
             JournalEntryEditorSheet(store: store, dateKey: target.dateKey, entry: target.entry)
+                .fernletSheet()
+                .environment(captureProtection)
+        }
+        .sheet(item: $editingDay, onDismiss: { scheduleCalendarRefresh() }) { target in
+            // What the day page's own "Edit day" presents, for the page's day.
+            DayEditSheet(store: store, dateKey: target.dateKey, initialDay: target.day)
                 .fernletSheet()
                 .environment(captureProtection)
         }
@@ -91,143 +126,243 @@ struct JournalView: View {
         #endif
     }
 
+    // MARK: The book
+
+    /// The page the book is open at: days from today (0 is today, negative is earlier). Before this
+    /// view has taken a page of its own it is the day the hub remembers, so the first frame after a
+    /// tab change already shows it. Every write is noted in the hub's memory by day key.
+    private var dayOffset: Int {
+        get { openOffset ?? rememberedOffset }
+        nonmutating set {
+            openOffset = newValue
+            bookMemory?.journalDayKey = newValue == 0 ? nil : JournalBookDays.key(at: newValue, todayKey: store.todayKey)
+        }
+    }
+
+    /// The page of the day the hub remembers for this book; today's with nothing remembered.
+    private var rememberedOffset: Int {
+        guard let key = bookMemory?.journalDayKey else { return 0 }
+        return JournalBookDays.offset(ofKey: key, todayKey: store.todayKey) ?? 0
+    }
+
+    /// The view appeared: takes the remembered page as its own, and reads a remembered past day at once
+    /// so its entries are on the page before the cover opens (a tab change inside an open hub; after a
+    /// lock nothing is remembered and this is today's page).
+    private func openWhereRemembered() {
+        guard openOffset == nil else { return }
+        openOffset = rememberedOffset
+        if rememberedOffset != 0 { loadBookIfUnlocked(reusingLoaded: true) }
+    }
+
+    /// The Journal book: a page per day, the bar under it. The book takes the whole page area and
+    /// pads itself, so it is neither padded nor scrolled here.
+    private var book: some View {
+        PrivateBook(cover: .journal, page: dayOffset, onSwipe: { swipe in
+            step(swipe == .next ? 1 : -1)
+        }) {
+            bar
+        } content: { offset in
+            page(at: offset)
+        }
+        .id(seat)
+    }
+
+    /// The date of the page shown (noon of its day).
+    private var shownDate: Date {
+        JournalBookDays.date(at: dayOffset, todayKey: store.todayKey)
+    }
+
+    /// One day's page. During a turn the book asks for the page just left as well; a day whose
+    /// entries are gone by then (a re-lock) simply draws without them.
+    private func page(at offset: Int) -> JournalBookDayPage {
+        let todayKey = store.todayKey
+        let key = JournalBookDays.key(at: offset, todayKey: todayKey)
+        // Today's entries stay live (a quick mood, a save); a past day's were read on the turn.
+        let entries = offset == 0 ? store.todayJournals : (dayEntries[key] ?? [])
+        return JournalBookDayPage(
+            store: store, offset: offset, todayKey: todayKey, days: allDays, entries: entries,
+            actions: JournalBookPageActions(
+                turnTo: { turn(toKey: $0) },
+                write: { activeSheet = .journal },
+                edit: { editingJournal = JournalEntryEditTarget(entry: $0, dateKey: key) },
+                wholeDay: { path.append(key) },
+                editDay: { editingDay = JournalBookDayEdit(dateKey: key, day: store.loadDayWithDecryptedJournals(for: key)) }
+            )
+        )
+    }
+
+    /// The bar under the book: ‹ a day back, the day shown (which opens the month), › a day on,
+    /// off on today. "Today · Dec 1" on today's page, "Sat, Nov 28" on another. VoiceOver reads the
+    /// middle as the day ("Today, December 1"; "Saturday, November 28") with the hint "Opens the month".
+    private var bar: PrivateBookBar {
+        let date = shownDate
+        let isToday = dayOffset == 0
+        let shown = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        return PrivateBookBar(
+            title: isToday ? Text(JournalBookCopy.today) : Text(verbatim: shown),
+            detail: isToday ? Text(verbatim: "· \(FernletDate.shortDate(for: date))") : nil,
+            previousLabel: JournalBookCopy.previousDay,
+            onPrevious: dayOffset > JournalBookDays.earliestOffset ? { step(-1) } : nil,
+            nextLabel: JournalBookCopy.nextDay,
+            onNext: isToday ? nil : { step(1) },
+            menu: PrivateBookBarMenu(
+                label: isToday ? Text(JournalBookCopy.today) : Text(verbatim: FernletDate.niceDate(for: date)),
+                value: isToday ? Text(verbatim: date.formatted(.dateTime.month(.wide).day())) : nil,
+                hint: JournalBookCopy.opensMonth,
+                inputLabels: [isToday ? JournalBookCopy.today : JournalBookCopy.shown(shown)],
+                action: { openMonth() }
+            )
+        )
+    }
+
+    /// The month over the book: the journal's calendar card on the shown day's month. A tap on a
+    /// day turns the book there and closes the sheet ("The whole day" is what pushes the day page).
+    private var monthSheet: some View {
+        JournalBookMonthSheet(
+            displayedMonth: $displayedMonth, allDays: allDays, todayKey: store.todayKey,
+            shownKey: JournalBookDays.key(at: dayOffset, todayKey: store.todayKey),
+            onPick: { key in
+                closeMonth()
+                turn(toKey: key)
+            },
+            onClose: { closeMonth() }
+        )
+    }
+
+    // MARK: Turning
+
+    /// One day on (`days` 1) or back (-1). Forward stops at today.
+    private func step(_ days: Int) {
+        turn(to: JournalBookDays.stepped(from: dayOffset, by: days))
+    }
+
+    /// Turns to the day `key` names (a week cell, a day in the month).
+    private func turn(toKey key: String) {
+        guard let offset = JournalBookDays.offset(ofKey: key, todayKey: store.todayKey) else { return }
+        turn(to: offset)
+    }
+
+    /// Turns the book to page `offset`. The new page's week and entries are read in this same
+    /// update, so the page under the leaf is already whole; the page left stays readable while the
+    /// leaf swings and is let go once the turn has settled. VoiceOver hears the new page's date. No
+    /// haptic and no sound: this is a Private page.
+    private func turn(to offset: Int) {
+        let target = JournalBookDays.clamped(offset)
+        guard target != dayOffset else { return }
+        leftOffset = dayOffset
+        dayOffset = target
+        loadBookIfUnlocked(reusingLoaded: true)
+        scheduleCalendarRefresh(after: Self.turnSettle)
+        let date = JournalBookDays.date(at: target, todayKey: store.todayKey)
+        FernletAnnouncer.system.announce(.status, resolved: FernletDate.niceDate(for: date))
+    }
+
+    /// Midnight (or a clock change) moved today. Page 0 is the new day; a past day's page keeps
+    /// its day, which now lies that much further back.
+    private func dayRolledOver(from oldTodayKey: String, to newTodayKey: String) {
+        if dayOffset != 0, let moved = JournalBookDays.offset(ofKey: oldTodayKey, todayKey: newTodayKey) {
+            leftOffset = nil
+            dayOffset = JournalBookDays.stepped(from: dayOffset, by: moved)
+            seat &+= 1
+        }
+        scheduleCalendarRefresh()
+    }
+
+    /// Opens the month on the shown day's month, its fills read in the same update.
+    private func openMonth() {
+        displayedMonth = shownDate
+        showsMonth = true
+        loadBookIfUnlocked(reusingLoaded: true)
+    }
+
+    /// Closes the month and lets its days go (the week strips keep theirs).
+    private func closeMonth() {
+        showsMonth = false
+        loadBookIfUnlocked(reusingLoaded: true)
+    }
+
+    /// Private re-locked: drops everything read, returns to today's page, closes the month, pops a
+    /// pushed day and closes the sheets.
+    private func closeBookForLock() {
+        calendarRefreshTask?.cancel()
+        allDays.removeAll(keepingCapacity: false)
+        dayEntries.removeAll(keepingCapacity: false)
+        showsMonth = false
+        leftOffset = nil
+        if dayOffset != 0 {
+            dayOffset = 0
+            seat &+= 1
+        }
+        displayedMonth = .now
+        if !path.isEmpty { path = NavigationPath() }
+        editingJournal = nil
+        editingDay = nil
+    }
+
+    // MARK: Reading
+
+    /// How long after a turn the page left is let go: the leaf's swing and a little more.
+    private static var turnSettle: Duration { .milliseconds(Int(PassportTurn.duration * 1000) + 200) }
+
     /// The sealing coordinator activates on the next UI turn after unlock. A short newest-wins
-    /// delay lets that activation land first and collapses all same-frame refresh triggers.
-    private func scheduleCalendarRefresh() {
+    /// delay lets that activation land first and collapses all same-frame refresh triggers. The
+    /// refresh also lets go of the page a turn left: by then its leaf has swung away.
+    private func scheduleCalendarRefresh(after delay: Duration = .milliseconds(40)) {
         calendarRefreshTask?.cancel()
         calendarRefreshTask = Task {
             do {
-                try await Task.sleep(for: .milliseconds(40))
+                try await Task.sleep(for: delay)
             } catch {
                 return
             }
-            refreshCalendarDaysIfUnlocked()
+            leftOffset = nil
+            loadBookIfUnlocked(reusingLoaded: false)
         }
     }
 
-    /// Retains only the displayed month. The former full-history snapshot duplicated every day in
-    /// the app store and, more importantly, kept hydrated journal strings after the hub re-locked.
-    private func refreshCalendarDaysIfUnlocked() {
-        guard lockService.isUnlocked(for: .privateHub),
-              let interval = Calendar.current.dateInterval(of: .month, for: displayedMonth) else {
+    /// Reads what the book draws and nothing more: the week of the page shown (and of the page a
+    /// turn is leaving), the month while its sheet is up, and the shown past day's entries. The
+    /// former full-history snapshot duplicated every day in the app store and, more importantly,
+    /// kept hydrated journal strings after the hub re-locked; anything no longer drawn is dropped
+    /// here, and everything is dropped while the hub is locked.
+    ///
+    /// - Parameter reusingLoaded: Keeps what is already held for a key still wanted (a page turn,
+    ///   where nothing was edited); `false` reads every key afresh (after an edit, an unlock).
+    private func loadBookIfUnlocked(reusingLoaded: Bool) {
+        guard lockService.isUnlocked(for: .privateHub) else {
             allDays.removeAll(keepingCapacity: false)
+            dayEntries.removeAll(keepingCapacity: false)
             return
         }
-        var monthDays: [String: FernletDay] = [:]
-        monthDays.reserveCapacity(31)
-        // A month has at most 31 days. Loading those keys directly avoids materializing and then
-        // filtering the app's entire uncapped day-history dictionary on every Journal entry.
-        for offset in 0..<31 {
-            guard let date = Calendar.current.date(byAdding: .day, value: offset, to: interval.start),
-                  date < interval.end else { break }
-            let key = FernletDate.dayKey(for: date)
-            // Masked: in a duress decoy the month shows the decoy's own entries, never the real ones.
+        let todayKey = store.todayKey
+        let wanted = JournalBookDays.wantedKeys(shown: dayOffset, left: leftOffset,
+                                                month: showsMonth ? displayedMonth : nil, todayKey: todayKey)
+        var days: [String: FernletDay] = [:]
+        days.reserveCapacity(wanted.count)
+        // At most 45 keys (two weeks and a month). Loading them directly avoids materializing and
+        // then filtering the app's entire uncapped day-history dictionary.
+        for key in wanted {
+            if reusingLoaded, let held = allDays[key] {
+                days[key] = held
+                continue
+            }
+            // Masked: in a duress decoy the book shows the decoy's own entries, never the real ones.
             let day = store.journalMasked(store.loadDay(for: key))
-            if day.hasLoggedContent { monthDays[key] = day }
+            if day.hasLoggedContent { days[key] = day }
         }
-        allDays = monthDays
-    }
-
-    /// The scrolling page: header row, the one-tap mood card, the month calendar, and the two
-    /// entry lists (R4: `body` keeps only the NavigationStack and its modifiers).
-    private var pageContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // World (b2-journal, draft 2): the plate names the panel, so the header keeps its
-            // subtitle, and Write is a framed primary beside it.
-            HStack(alignment: .center, spacing: 12) {
-                ScreenHeader(title: "Journal", subtitle: "A small record of being.", identifier: "screen.journal")
-                Spacer(minLength: 0)
-                PrivatePageActionButton(title: "Write", accessibilityLabel: "New journal entry") { activeSheet = .journal }
-            }
-            .padding(.top, 4)
-
-            // Draft 2, from the owner's note: the month comes first, then how today feels.
-            JournalCalendarCard(
-                displayedMonth: $displayedMonth,
-                allDays: allDays,
-                todayKey: store.todayKey,
-                onDayTapped: { key in path.append(key) }
-            )
-
-            // One-tap mood check-in — a tag-only entry, no writing required.
-            FernletCard {
-                QuickMoodRow(store: store)
-            }
-
-            todaySection
-            previousSection
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    /// Today's entries, newest first — the one just saved sits at the top.
-    ///
-    /// `store.day.journals` is append-ordered (oldest first), so the list is reversed here rather
-    /// than in the store, which other surfaces read in chronological order.
-    private var todayEntries: [JournalEntry] {
-        store.todayJournals.reversed()
-    }
-
-    /// The recent EARLIER entries, newest first.
-    ///
-    /// `store.previousJournals` deliberately front-inserts today's entries (it is the "recent
-    /// entries" pool feeding Home and the companion), so today has to be filtered out here — without
-    /// it every entry written today rendered twice on this page: once under Today and again under
-    /// Previous.
-    private var previousEntries: [JournalEntry] {
-        store.visiblePreviousJournals
-            .filter { FernletDate.dayKey(for: $0.date) != store.todayKey }
-            .prefix(10)
-            .map { $0 }
-    }
-
-    /// Today's entries, or the "How was today?" invitation when there are none.
-    @ViewBuilder
-    private var todaySection: some View {
-        FernletScrollSection("Today") {
-            let entries = todayEntries
-            if entries.isEmpty {
-                Button { activeSheet = .journal } label: {
-                    Text("How was today?")
-                        .font(.fernlet(.bubble))
-                        .foregroundStyle(Color.slate)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 10)
-                }
-                .buttonStyle(.plain)
-                .fernletTapTarget(minWidth: 0)
+        allDays = days
+        var entries: [String: [JournalEntry]] = [:]
+        // At most two days: the page shown and the page a turn is leaving.
+        for key in JournalBookDays.entryKeys(shown: dayOffset, left: leftOffset, todayKey: todayKey) {
+            if reusingLoaded, let held = dayEntries[key] {
+                entries[key] = held
             } else {
-                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                    Button { editingJournal = JournalEntryEditTarget(entry: entry, dateKey: store.todayKey) } label: {
-                        JournalRow(entry: entry)
-                    }
-                    .buttonStyle(.plain)
-                    if index < entries.count - 1 {
-                        FernletRowDivider()
-                    }
-                }
+                // The day page's own read: sealed words opened where the journal is open, the
+                // decoy's own entries in a decoy.
+                entries[key] = store.loadDayWithDecryptedJournals(for: key).journals
             }
         }
-    }
-
-    /// The ten most recent earlier entries; absent entirely when there are none.
-    @ViewBuilder
-    private var previousSection: some View {
-        let entries = previousEntries
-        if !entries.isEmpty {
-            FernletScrollSection("Previous") {
-                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                    Button { editingJournal = JournalEntryEditTarget(entry: entry, dateKey: FernletDate.dayKey(for: entry.date)) } label: {
-                        JournalRow(entry: entry, compact: true)
-                    }
-                    .buttonStyle(.plain)
-                    if index < entries.count - 1 {
-                        FernletRowDivider()
-                    }
-                }
-            }
-        }
+        dayEntries = entries
     }
 
     #if DEBUG
@@ -659,8 +794,8 @@ struct JournalEntryEditTarget: Identifiable {
 
 /// The edit sheet for an existing journal entry: feeling tag, capped text, and a delete action.
 ///
-/// The editing counterpart of ``JournalSheet``, opened via ``JournalEntryEditTarget`` from today's
-/// list, the previous list, or ``DayDetailView``. Saves through ``FernletStore/updateJournal(_:text:tag:date:)``
+/// The editing counterpart of ``JournalSheet``, opened via ``JournalEntryEditTarget`` from an entry on
+/// a Journal book page or on ``DayDetailView``. Saves through ``FernletStore/updateJournal(_:text:tag:date:)``
 /// (which re-seals the narrative when the entry is sealed) and deletes through
 /// ``FernletStore/deleteJournal(_:date:)``; shares the ``JournalContinuationDetector`` long-entry banner
 /// with the compose sheet. Chrome is the 2026-08-21 template: the draft-guard header carries
@@ -860,15 +995,18 @@ struct JournalEntryEditorSheet: View {
 /// The journal month-grid card: feeling-tinted day cells, month paging, and a tag legend.
 ///
 /// Builds a ``JournalMonthModel`` per render from the `allDays` cache and forwards day taps
-/// (by dateKey, past/today only) up to ``JournalView``, which pushes ``DayDetailView``. The card
-/// chrome and paging (forward past the current month disabled) come from the shared
-/// ``MonthCalendarCard``.
+/// (by dateKey, past/today only) up to its owner: the Journal book's month sheet
+/// (``JournalBookMonthSheet``), which turns the book to that day. The card chrome and paging
+/// (forward past the current month disabled) come from the shared ``MonthCalendarCard``.
 struct JournalCalendarCard: View {
     @Binding var displayedMonth: Date
     /// The user's term of address, which the legend's Quiet and Tired agree with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
     var allDays: [String: FernletDay]
     var todayKey: String
+    /// The day the Journal book is open at, ringed as the week strip rings it (today is already
+    /// outlined); nil marks none.
+    var shownKey: String? = nil
     var onDayTapped: (String) -> Void
 
     /// Read ONCE for the whole card and used only by ``tagLegend``; ``JournalCalendarCell`` reads
@@ -886,6 +1024,7 @@ struct JournalCalendarCard: View {
                     onDayTapped(key)
                 }
             }
+            .journalBookShownDay(cell.dateKey != nil && cell.dateKey == shownKey && !cell.isToday)
         } footer: {
             tagLegend
         }
@@ -1220,14 +1359,13 @@ struct JournalMonthModel {
 /// A single journal entry row: tag dot and label, the entry text (or an honest placeholder), and
 /// any emotion labels.
 ///
-/// Shared by today's list, the previous list (compact, with a date), and ``DayDetailView``. The
-/// empty-text branch is deliberately two-way: `isQuickMood` marks a genuine tag-only check-in,
-/// while empty text without that marker means the words are sealed and unavailable right now
-/// (locked, or synced ahead of the sealed narrative) — the row must never claim a sealed entry
-/// was "just a check-in".
+/// Drawn by ``DayDetailView``; the Journal book's pages draw the same entry on ruled lines
+/// (``JournalBookEntryLines``). The empty-text branch is deliberately two-way: `isQuickMood` marks
+/// a genuine tag-only check-in, while empty text without that marker means the words are sealed
+/// and unavailable right now (locked, or synced ahead of the sealed narrative) — the row must
+/// never claim a sealed entry was "just a check-in".
 struct JournalRow: View {
     var entry: JournalEntry
-    var compact = false
     /// The user's term of address, which the Quiet and Tired labels agree with.
     @Environment(\.fernletTermOfAddress) private var termOfAddress
     /// The World look: a framed swatch and the kit's type.
@@ -1246,9 +1384,6 @@ struct JournalRow: View {
                 Text(entry.tag.label(addressing: termOfAddress))
                     .font(look != nil ? FernletFramedFont.field : .fernlet(.labelSmall))
                     .foregroundStyle(look?.dim ?? Color.slate)
-                if compact {
-                    Text(FernletDate.shortDate(for: entry.date)).font(.fernlet(.labelSmall)).foregroundStyle(Color.slate)
-                }
             }
             if entry.text.isEmpty {
                 if entry.isQuickMood {
@@ -1268,7 +1403,6 @@ struct JournalRow: View {
                 Text(entry.text)
                     .font(look != nil ? FernletFramedFont.field : .fernlet(.body))
                     .foregroundStyle(look?.text ?? Color.bark)
-                    .lineLimit(compact ? 3 : nil)
             }
             if !entry.emotions.isEmpty {
                 Text(entry.emotions.joined(separator: ", "))
@@ -1285,7 +1419,7 @@ struct JournalRow: View {
 /// The full-day review screen for one dateKey: summary blurb and daily score, macros and
 /// micronutrients, meals, movement, water, sleep, journal entries, and the care checklist.
 ///
-/// Pushed from the journal calendar. Loads its day via
+/// Pushed from a Journal book page's "The whole day". Loads its day via
 /// ``FernletStore/loadDayWithDecryptedJournals(for:)``, so sealed journal text is hydrated when a key is
 /// active, and refreshes after its ``DayEditSheet`` or ``JournalEntryEditorSheet`` dismisses. The
 /// score card recomputes ``FernletStore/dailyHealthScore(for:day:)`` for the day; the sugar limit row
@@ -1884,7 +2018,8 @@ struct DayMicronutrientRow: View {
 /// The catch-up editor for a whole (usually past) day: add a journal entry, meals and workouts,
 /// and set water, sleep, and personal-care completion in one pass.
 ///
-/// Opened from ``DayDetailView``'s "Edit day" button. Meals and workouts go through the full Log meal
+/// Opened from ``DayDetailView``'s "Edit day" button and from a past day's page of the Journal book
+/// (its own "Edit day"). Meals and workouts go through the full Log meal
 /// and Log workout sheets (``MealSheet``, ``WorkoutSheet``) opened for this day (owner, 2026-11-30):
 /// Check this meal, barcode, exercises set by set and the rest, each logged on that sheet's own Save
 /// and listed here with a Remove (a workout for a past day is stamped noon there, as Log workout does).
@@ -2009,8 +2144,8 @@ struct DayEditSheet: View {
             flowSheet(flow)
         }
         .destructiveConfirmation($pendingMealRemoval)
-        .alert("Couldn't remove this", isPresented: $removeFailed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("Couldn't remove this", isPresented: $removeFailed, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel) {}
         } message: {
             Text("It's still on this day. Try again in a moment.")
         }
@@ -2166,6 +2301,7 @@ struct DayEditSheet: View {
             message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
             confirmLabel: "Remove",
             auditEvent: "meal.deleteConfirmed",
+            tone: .ask,
             perform: { removeMeal(meal) }
         )
     }

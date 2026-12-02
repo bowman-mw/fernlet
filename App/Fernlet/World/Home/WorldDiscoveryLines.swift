@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -176,11 +177,11 @@ enum WorldLinePicker {
         case .continent:
             guard let continent = AtlasContinent(rawValue: token) else { return nil }
             let all = completes(discovery, of: AtlasContinent.allCases.count, in: book)
-            return (all ? .allContinents : .continent, String(localized: continent.passportName))
+            return (all ? .allContinents : .continent, AddressedCopy.plain(continent.passportName))
         case .ocean:
             guard let ocean = AtlasOcean(rawValue: token) else { return nil }
             let all = completes(discovery, of: AtlasOcean.allCases.count, in: book)
-            return (all ? .allOceans : .ocean, String(localized: ocean.passportName))
+            return (all ? .allOceans : .ocean, AddressedCopy.plain(ocean.passportName))
         case .airport:
             // Sprout's new-airport lines (World-Airports-Spec §3): once per airport, taking turns; no name.
             return (.airport, "")

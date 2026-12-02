@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -163,10 +164,12 @@ struct PassportLandingStamp: View {
         } catch {
             return
         }
+        // Game feel item 10: the thunk (and the stamp's sound with Game sounds on) as it hits the page,
+        // under Reduce Motion too, where the stamp only appears.
+        FernletFeedback.system.play(.stampLanded)
         if reduceMotion {
             withAnimation(.easeIn(duration: 0.3)) { settled = true }
         } else {
-            FernletFeedback.system.play(.held)
             withAnimation(.spring(duration: 0.4, bounce: 0.25)) { settled = true }
             withAnimation(.easeOut(duration: 0.4)) { burst = true }
         }
@@ -175,8 +178,8 @@ struct PassportLandingStamp: View {
 
     private func announce() {
         guard let kind = entry.stampKind else { return }
-        let words = String(localized: PassportBookCopy.newStampAnnouncement(library.name(of: kind, onPage: true),
-                                                                             on: PassportDates.long(entry.date)))
+        let words = AddressedCopy.plain(PassportBookCopy.newStampAnnouncement(
+            AddressedCopy.argument(library.name(of: kind, onPage: true)), on: AddressedCopy.argument(PassportDates.long(entry.date))))
         FernletAnnouncer.system.announce(.status, resolved: words)
     }
 }

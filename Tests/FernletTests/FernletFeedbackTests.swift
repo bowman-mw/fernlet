@@ -48,9 +48,11 @@ private final class PlayedLog {
     /// The scopes are the table the "Fewer" level reads: touches are the small taps under the thumb.
     @Test func everyEventHasAScopeAndTheTouchesAreTheSmallTaps() {
         let touches = Set(FernletFeedbackEvent.allCases.filter { $0.scope == .touch })
-        #expect(touches == [.setLogged, .tick, .logged, .limit, .moved, .held])
+        #expect(touches == [.setLogged, .tick, .logged, .limit, .moved, .held, .itemBarTab, .panelClosed,
+                            .switchFlipped, .plateBack, .quickStart, .sproutTapped, .sproutHeld, .sproutPetted])
         let outcomes = Set(FernletFeedbackEvent.allCases.filter { $0.scope == .outcome })
-        #expect(outcomes == [.captured, .done, .caveat, .failed, .friendHere, .phonesTapped])
+        #expect(outcomes == [.captured, .done, .caveat, .failed, .friendHere, .phonesTapped,
+                             .stampLanded, .stampEarned, .coinsArrived, .logLanded, .mealLanded])
         // The report's feels for the app-wide events (§3.3), and "time's up" is one feel everywhere.
         #expect(FernletFeedbackEvent.tick.haptic == .selection)
         #expect(FernletFeedbackEvent.limit.haptic == .rigidLimit)
@@ -175,9 +177,9 @@ private final class PlayedLog {
 
     // MARK: Call sites
 
-    /// A7: water +1 at the cap plays `limit`, not `logged`.
+    /// A7: water +1 at the cap plays `limit`, not the landing (`logLanded` since game feel item 10).
     @Test func waterAtTheCapPlaysLimitNotLogged() {
-        #expect(HomeView.waterQuickAddEvent(before: 3, after: 4) == .logged)
+        #expect(HomeView.waterQuickAddEvent(before: 3, after: 4) == .logLanded)
         #expect(HomeView.waterQuickAddEvent(before: 30, after: 30) == .limit)
         let log = PlayedLog()
         log.feedback.play(HomeView.waterQuickAddEvent(before: 30, after: 30),

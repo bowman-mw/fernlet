@@ -32,6 +32,9 @@ struct WorldCompanionNow: Equatable {
     /// Whether the night hides part of the look: the eyes closed (so no glasses), and asleep, the mood
     /// colour resting.
     var isSleeping: Bool { pose.asleep || pose.drowsy }
+
+    /// Its state and feeling as VoiceOver says them ("Thriving, feeling happy"), for a picture that names it.
+    var spokenStatus: String { CompanionEmotion.accessibilityValue(state: state, emotion: emotion) }
 }
 
 extension WorldCompanionLook {

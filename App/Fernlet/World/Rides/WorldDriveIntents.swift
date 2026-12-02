@@ -37,11 +37,15 @@ enum WorldDriveSignal {
         return since < 0 || since > focusOffWindow
     }
 
-    /// Hands `on` to `source` when it passes (``passes(_:fromFocus:lastEnd:endedAt:now:)``).
-    private static func hand(_ on: Bool, fromFocus: Bool, to source: WorldLocationSource) {
+    /// Hands `on` to `source` when it passes (``passes(_:fromFocus:lastEnd:endedAt:now:)``). An on then waits a short
+    /// while for CoreLocation's first answer, so on a cold background launch its listen starts before the action returns
+    /// and iOS may suspend Fernlet (``WorldLocationSource/waitForAnswer(atMost:)``). Internal so tests can hand one.
+    static func hand(_ on: Bool, fromFocus: Bool, to source: WorldLocationSource) async {
         guard passes(on, fromFocus: fromFocus, lastEnd: source.rides.lastDriveEnd,
                      endedAt: source.rides.lastDriveEndedAt, now: Date()) else { return }
         source.hintDrive(on)
+        guard on else { return }
+        if await !source.waitForAnswer() { FernletAuditLog.log("worldMap.cars.hintUnanswered") }
     }
 
     /// Hands `on` to the map (`fromFocus`: from the Focus filter, not an action); how it went.
@@ -51,18 +55,18 @@ enum WorldDriveSignal {
         }
         if let loaded = FernletStoreAccess.shared.loaded {
             loaded.wireWorldRides()
-            hand(on, fromFocus: fromFocus, to: loaded.worldLocation)
+            await hand(on, fromFocus: fromFocus, to: loaded.worldLocation)
             return .delivered
         }
         if !UIApplication.shared.isProtectedDataAvailable {
             guard let early = WorldLockedMapping.shared.start() else { return .unavailable }
-            hand(on, fromFocus: fromFocus, to: early)
+            await hand(on, fromFocus: fromFocus, to: early)
             return .delivered
         }
         do {
             let store = try await FernletStoreAccess.shared.load()
             store.wireWorldRides()
-            hand(on, fromFocus: fromFocus, to: store.worldLocation)
+            await hand(on, fromFocus: fromFocus, to: store.worldLocation)
             return .delivered
         } catch {
             FernletAuditLog.log("worldMap.cars.hintUnavailable")

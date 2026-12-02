@@ -637,6 +637,7 @@ struct WorkoutLocationSetupView: View {
             message: Self.deleteMessage(equipmentCount: location.ownedEquipment.count),
             confirmLabel: "Delete",
             auditEvent: "workout.location.deleteConfirmed",
+            tone: .ask,
             perform: { removeLocation(index: index) }
         )
     }
@@ -747,11 +748,11 @@ private struct SavedSpaceRow: View {
         // T1-5: a hand-rolled selection row — "In use" is otherwise a badge in the label only,
         // not a state VoiceOver announces the way `.isSelected` does.
         .accessibilityAddTraits(isActive ? .isSelected : [])
-        .contextMenu {
+        .fernletContextMenu {
             if canDelete {
-                Button(role: .destructive, action: onDelete) {
-                    Label("Remove", systemImage: "trash")
-                }
+                FernletMenuButton("Remove", role: .destructive, action: onDelete, icon: {
+                    WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                })
             }
         }
     }

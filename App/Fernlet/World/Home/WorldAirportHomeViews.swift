@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -188,7 +189,7 @@ struct WorldLayoverPlate: View {
         } catch {
             return
         }
-        let detail = String(localized: WorldAirportCopy.layoverDetail)
+        let detail = AddressedCopy.plain(WorldAirportCopy.layoverDetail)
         FernletAnnouncer.system.announce(.status, resolved: WorldAirportCopy.spokenBanner(title: title, detail: detail))
     }
 }

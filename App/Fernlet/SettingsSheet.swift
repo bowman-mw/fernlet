@@ -75,6 +75,8 @@ struct SettingsSheet: View {
     /// `colorScheme` (nil for `.system`) to `preferredColorScheme`, so "System" really does follow
     /// the phone; the legacy Dark-mode Bool is migrated once at launch.
     @AppStorage(FernletAppearanceMode.storageKey) private var appearanceMode: FernletAppearanceMode = .system
+    /// The app-wide haptics level, for the Sounds & haptics tile's value (the page itself writes it).
+    @AppStorage(FernletHapticsLevel.storageKey) private var hapticsLevel = FernletHapticsLevel.defaultLevel
     /// This screen's own "delete everything" wipe state (busy / success / failure) plus the shared
     /// confirmation glue — deliberately per-screen, never shared with ``PrivacyDataSettingsView``'s.
     @State private var deleteFlow = DeleteEverythingFlow()
@@ -298,6 +300,8 @@ struct SettingsSheet: View {
     private var settingsContent: some View {
         if isSearching {
             searchResultsList
+        } else if framedLook != nil {
+            settingsTiles
         } else {
             settingsForm
         }
@@ -317,14 +321,23 @@ struct SettingsSheet: View {
             Section {
                 let results = SettingsSearchIndex.results(for: settingsSearch)
                 if results.isEmpty {
-                    Text("No matching settings")
-                        .font(framedLook == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
-                        .foregroundStyle(framedLook?.dim ?? Color.slate)
-                        .listRowBackground(Color.cream)
+                    HStack(spacing: 12) {
+                        if framedLook != nil { WorldSpriteView(sprite: WorldSprites.search, scale: 2) }
+                        Text("No matching settings")
+                            .font(framedLook == nil ? .fernlet(.body) : FernletFramedFont.rowTitle)
+                            .foregroundStyle(framedLook?.dim ?? Color.slate)
+                    }
+                    .listRowBackground(Color.cream)
                 } else {
                     ForEach(results) { entry in
                         NavigationLink(value: entry.route) {
-                            FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                            // Game feel, item 3: each result wears the icon of the tile it lives under.
+                            if framedLook != nil {
+                                SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
+                                                     title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                            } else {
+                                FernletRowLabel(title: Text(entry.displayTitle), detail: Text(entry.displayBreadcrumb))
+                            }
                         }
                         .listRowBackground(Color.cream)
                     }
@@ -418,6 +431,214 @@ struct SettingsSheet: View {
         // The Reminders sub-label mirrors the pending notification request; load it once per
         // visit so the hub can say "Daily check-in · 8:30 pm" without the page being opened.
         .task { await loadDailyCheckInState() }
+    }
+
+    // MARK: - Tile menu (game feel, item 3; owner, 2026-12-02: "Approve, my picks")
+
+    /// Settings' first page under the World look: each group's wooden sign over its sections as tiles,
+    /// each tile the section's pixel icon, name and current value. Same groups, order, routes and
+    /// identifiers as ``settingsForm`` (today's Form, still drawn without the look). The debug-only
+    /// Advanced group sits above Danger zone, so Delete everything is the last row in every build (Q6).
+    private var settingsTiles: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                #if FERNLET_DEMO
+                reviewDemoGroup
+                #endif
+                yourDayTiles
+                SettingsHubGroup("Home map") {
+                    tileRow(single: true) {
+                        hubTile("Home map", value: homeMapTileValue, .homeMap, wide: true)
+                            .accessibilityIdentifier("settings.row.homeMap")
+                    }
+                }
+                friendsAndSourcesTiles
+                privacyTiles
+                SettingsHubGroup("Private") {
+                    // No value on purpose (Q2): the menu never says whether period or intimacy tracking is on.
+                    tileRow(single: true) {
+                        hubTile("Period & sensitive content", value: nil, .periodSensitive, wide: true)
+                            .accessibilityIdentifier("settings.row.periodSensitive")
+                    }
+                    Text("Everything stays on your device unless you turn it on.")
+                        .font(FernletFramedFont.note)
+                        .foregroundStyle(framedLook?.dim ?? Color.slate)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 6)
+                }
+                #if DEBUG
+                advancedTiles
+                #endif
+                SettingsHubGroup("Danger zone") {
+                    FernletFramedSection(header: nil) { resetSection }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 30)
+        }
+        .scrollContentBackground(.hidden)
+        .fernletPageBackground()
+        // The Reminders tile shows the check-in time, so load it once per visit, as the Form does.
+        .task { await loadDailyCheckInState() }
+    }
+
+    /// Your day: six tiles, two to a row.
+    private var yourDayTiles: some View {
+        SettingsHubGroup("Your day") {
+            tileRow {
+                hubTile("Appearance", value: Text(verbatim: appearanceMode.label), .appearance)
+                    .accessibilityIdentifier("settings.row.appearance")
+                hubTile("Goal & nutrition", value: Text(verbatim: store.settings.selectedGoal.displayName), .goalNutrition)
+                    .accessibilityIdentifier("settings.row.goalNutrition")
+                hubTile("Reminders", value: remindersTileValue, .goalNutrition, sprite: OnboardingArt.bell)
+                    .accessibilityIdentifier("settings.row.reminders")
+                hubTile("Personal care tasks", value: personalCareRowSubtitle, .personalCare)
+                    .accessibilityIdentifier("settings.row.personalCare")
+                hubTile("Quick-log shortcuts", value: Text("6 tiles"), .layoutShortcuts)
+                    .accessibilityIdentifier("settings.row.quickLog")
+                hubTile("Sounds & haptics", value: Text("Haptics: \(SoundsHapticsSettingsView.levelName(hapticsLevel))"), .soundsHaptics)
+                    .accessibilityIdentifier("settings.row.soundsHaptics")
+            }
+        }
+    }
+
+    /// Friends, then Data & sources: two tiles each.
+    @ViewBuilder
+    private var friendsAndSourcesTiles: some View {
+        SettingsHubGroup("Friends") {
+            tileRow {
+                hubTile("Friends & Blocks", value: friendsTileValue, .friendsBlocks)
+                    .accessibilityIdentifier("settings.row.friendsBlocks")
+                hubTile("Nearby friends", value: nearbyFriendsRowSubtitle, .nearbyFriends)
+                    .accessibilityIdentifier("settings.row.nearbyFriends")
+            }
+        }
+        SettingsHubGroup("Data & sources") {
+            tileRow {
+                hubTile("AI & data sources", value: store.settings.aiStatus != .off ? Text("AI helper on") : Text("AI helper off"), .aiDataSources)
+                    .accessibilityIdentifier("settings.row.aiDataSources")
+                hubTile("Health", value: healthRowSubtitle, .health)
+                    .accessibilityIdentifier("settings.row.health")
+            }
+        }
+    }
+
+    /// Privacy & data: four tiles, then the three reading pages as slim rows with their icons.
+    private var privacyTiles: some View {
+        SettingsHubGroup("Privacy & data") {
+            tileRow {
+                hubTile("Privacy & Data", value: storagePreferencesStore.preferences.iCloudSyncEnabled ? Text("iCloud sync on") : Text("On this iPhone"), .privacyData)
+                    .accessibilityIdentifier("settings.row.privacyData")
+                hubTile("Sharing settings", value: Text("Recipes, plans"), .sharing)
+                    .accessibilityIdentifier("settings.row.sharing")
+                hubTile("App lock", value: appLockTileValue, .appLock)
+                    .accessibilityIdentifier("settings.row.appLock")
+                hubTile("Safety & reporting", value: Text("How to report"), .safetyReporting)
+                    .accessibilityIdentifier("settings.row.safety")
+            }
+            FernletFramedSection(header: nil) {
+                slimLink("Privacy Policy", .privacyPolicy)
+                    .accessibilityIdentifier("settings.row.privacyPolicy")
+                slimLink("Acknowledgments", .acknowledgments)
+                    .accessibilityIdentifier("settings.row.acknowledgments")
+                slimLink("AI activity log", .aiAuditLog)
+                    .accessibilityIdentifier("settings.aiAuditLog")
+            }
+        }
+    }
+
+    #if DEBUG
+    /// The debug-only Advanced group as slim rows (development pages; no tiles).
+    private var advancedTiles: some View {
+        SettingsHubGroup("Advanced") {
+            FernletFramedSection(header: nil) {
+                slimLink("Connection log", .connectionInspector,
+                         value: Text(verbatim: store.settings.connectionInspectorMode.title))
+                    .accessibilityIdentifier("settings.row.connectionLog")
+                NavigationLink {
+                    NetworkMeshFeasibilityProbeView()
+                        .fernletPushedPage("Mesh network feasibility")
+                } label: {
+                    SettingsIconRowLabel(sprite: WorldSprites.globe, title: Text("Mesh network feasibility"))
+                }
+                .buttonStyle(FernletRowButtonStyle())
+                .accessibilityIdentifier("settings.row.meshNetworkFeasibility")
+            }
+        }
+    }
+    #endif
+
+    #if FERNLET_DEMO
+    /// The App Review build's Demo section, drawn as the framed Form draws a section (label, framed rows).
+    private var reviewDemoGroup: some View {
+        ForEach(sections: ReviewDemoSettingsSection(store: store)) { section in
+            VStack(alignment: .leading, spacing: 6) {
+                section.header.padding(.horizontal, 4)
+                FernletFramedSection(header: nil) { section.content }
+                    .buttonStyle(FernletRowButtonStyle(showsChevron: false))
+            }
+        }
+    }
+    #endif
+
+    /// A group's tiles: two columns, one from the first accessibility text size (and for a group's only tile).
+    private func tileRow<Tiles: View>(single: Bool = false, @ViewBuilder tiles: () -> Tiles) -> some View {
+        SettingsTileLayout(columns: single || dynamicTypeSize.isAccessibilitySize ? 1 : 2) { tiles() }
+    }
+
+    /// One section as a tile. VoiceOver hears the name as the label and the value after it, as the rows
+    /// did; label lookups (`buttons["Goal & nutrition"]`) keep working.
+    private func hubTile(_ title: LocalizedStringKey, value: Text?, _ route: SettingsRoute,
+                         sprite: WorldSprite? = nil, wide: Bool = false) -> some View {
+        NavigationLink(value: route) {
+            SettingsTileFace(sprite: sprite ?? SettingsTileArt.sprite(for: route), title: Text(title), value: value,
+                             wide: wide || dynamicTypeSize.isAccessibilitySize)
+        }
+        .buttonStyle(SettingsTileButtonStyle())
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(value ?? Text(verbatim: ""))
+    }
+
+    /// A slim row with its icon: a reading page, or a development page.
+    private func slimLink(_ title: LocalizedStringKey, _ route: SettingsRoute, value: Text? = nil) -> some View {
+        NavigationLink(value: route) {
+            SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: route), title: Text(title), value: value)
+        }
+        .buttonStyle(FernletRowButtonStyle())
+    }
+
+    // MARK: - Tile values (the approved list, review page FEuduDjAvCxABD8EXhp9mf)
+
+    /// The check-in time, or Off.
+    private var remindersTileValue: Text {
+        dailyCheckInEnabled ? Text(verbatim: dailyCheckInTime.formatted(date: .omitted, time: .shortened)) : Text("Off")
+    }
+
+    /// What iOS allows Fernlet: "Location: While using". Read only once the map's location has started: the
+    /// store keeps CoreLocation untouched until the launch screen lifts, and this page can draw under it
+    /// (measured 2026-12-02: reading `worldLocation` here blocked launch on a synchronous call to iOS).
+    private var homeMapTileValue: Text? {
+        guard let location = store.worldLocationIfStarted else { return nil }
+        return Text("Location: \(Text(HomeMapCopy.permission(location.permission)))")
+    }
+
+    /// The kept friends, or "No friends yet" (the name you appear as stays on the page).
+    private var friendsTileValue: Text {
+        let friends = store.trustedProximityPeers.filter { $0.blockedAt == nil && $0.revokedAt == nil }.count
+        return friends == 0 ? Text("No friends yet") : Text("^[\(friends) friends](inflect: true)")
+    }
+
+    /// How the app lock opens: Face ID, Touch ID, Optic ID or the passcode; Off without one.
+    private var appLockTileValue: Text {
+        guard lockService.isLockConfigured else { return Text("Off") }
+        guard lockService.biometricEnabled else { return Text("Passcode") }
+        switch lockService.biometricType {
+        case .faceID: return Text("Face ID")
+        case .touchID: return Text("Touch ID")
+        case .opticID: return Text("Optic ID")
+        default: return Text("Passcode")
+        }
     }
 
     /// A hub section header in the app's type system rather than system SF.
@@ -664,6 +885,22 @@ struct SettingsSheet: View {
         .listRowBackground(Color.cream)
     }
 
+    /// The check-in time as minutes after midnight, for its time chip; a change reschedules through the
+    /// section's `onChange(of: dailyCheckInTime)`, as the picker's did.
+    private var dailyCheckInMinutes: Binding<Int> {
+        Binding(
+            get: {
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: dailyCheckInTime)
+                return (parts.hour ?? 19) * 60 + (parts.minute ?? 0)
+            },
+            set: { minutes in
+                let value = SettingsClock.folded(minutes)
+                dailyCheckInTime = Calendar.current.date(bySettingHour: value / 60, minute: value % 60, second: 0,
+                                                         of: dailyCheckInTime) ?? dailyCheckInTime
+            }
+        )
+    }
+
     private var connectionInspectorModeBinding: Binding<ConnectionInspectorMode> {
         Binding(
             get: { store.settings.connectionInspectorMode },
@@ -697,7 +934,8 @@ struct SettingsSheet: View {
             appearanceModeCard
             SectionLabel("Companion feelings")
             // A change re-derives the widget's emotion timeline, so republish it at once.
-            CompanionFeelingsSettingsCard(onChange: { store.publishWidgetSnapshot() })
+            CompanionFeelingsSettingsCard(companionName: store.settings.companionDisplayName,
+                                          onChange: { store.publishWidgetSnapshot() })
             // `b2-settings-appearance` (redrawn with `b2-colors`): today's two background pickers
             // moved into App colors (Paper, with Wood and Accent), one row here that pushes it.
             SectionLabel("Colors")
@@ -720,7 +958,7 @@ struct SettingsSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             FernletSegmentedPicker("Appearance", selection: $appearanceMode,
                                    options: FernletAppearanceMode.allCases) { Text(verbatim: $0.label) }
-            Text("“System” follows your phone's Light/Dark setting, the way onboarding already does.")
+            Text("System follows your phone's light or dark setting.", comment: "Settings, Appearance: the note under the System / Light / Dark choice. 'System' is the option's name; keep it recognisable (Spanish keeps it in quotation marks).")
                 .font(FernletFramedFont.body)
                 .foregroundStyle(framedLook?.dim ?? Color.slate)
                 .fernletWrappingText()
@@ -741,7 +979,8 @@ struct SettingsSheet: View {
                     .fernletPushedPage("Arrange Today")
                     .background { WorldPageBackground().ignoresSafeArea() }
             } label: {
-                FernletRowLabel("Cards and their order", detail: "Opens Arrange Today")
+                SettingsIconRowLabel(sprite: BodybuildingCalendarSprites.grid, title: Text("Cards and their order"),
+                                     detail: Text("Opens Arrange Today"))
             }
             .buttonStyle(FernletRowButtonStyle())
             .accessibilityIdentifier("settings.todayPanel")
@@ -1090,9 +1329,10 @@ struct SettingsSheet: View {
                                  footer: Text("One gentle nudge a day — however the day went, a small note of care still counts. Change or turn it off any time.")) {
                 hubToggle("Daily check-in", isOn: dailyCheckInBinding)
                 if dailyCheckInEnabled {
-                    DatePicker("Time", selection: $dailyCheckInTime, displayedComponents: .hourAndMinute)
-                        .font(FernletFramedFont.rowTitle)
-                        .foregroundStyle(framedLook?.text ?? Color.bark)
+                    // Game feel, item 3: the time on a framed chip that opens the World wheel, in place
+                    // of the system's compact time picker (the rule for every time of day in Settings).
+                    SettingsTimeRow(title: "Time", sprite: WorldSprites.clock, minutes: dailyCheckInMinutes,
+                                    identifier: "settings.reminders.time")
                 }
             }
             if dailyCheckInAuthDenied {
@@ -1257,7 +1497,8 @@ struct SettingsSheet: View {
             title: "Remove \(task.displayLabel)?",
             message: "It comes off your personal care list. Days you've already ticked it stay as they are.",
             confirmLabel: "Remove",
-            auditEvent: "settings.personalCare.removeConfirmed"
+            auditEvent: "settings.personalCare.removeConfirmed",
+            tone: .ask
         ) {
             store.removePersonalCareTask(task)
         }
@@ -1349,7 +1590,9 @@ struct SettingsSheet: View {
     private func careTaskRow(_ task: PersonalCareTask) -> some View {
         HStack(spacing: 12) {
             FernletIconTile(size: 34) {
-                WorldSpriteView(sprite: CareTaskSprite.sprite(forSystemImage: task.systemImage), scale: 2)
+                // The log sheets' own icon set (game feel, gf-log-sheets), so a task wears one icon everywhere.
+                WorldSpriteView(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
+                                tint: PersonalCareSprites.tint(forSymbol: task.systemImage))
             }
             // `displayLabel`: the stored `label` is the frozen English a built-in task was first
             // written with.
@@ -2065,24 +2308,25 @@ struct AppLockSettingsView: View {
             // An alert, deliberately: on iOS 26 a `.confirmationDialog` renders as a popover that
             // SUPPRESSES the `.cancel`-role button, so this — which makes sealed notes permanently
             // unreadable — showed a lone red "Reset app lock" and no visible way out.
-            .alert(
+            .fernletPrompt(
                 "Reset app lock?",
-                isPresented: $showResetConfirm
+                isPresented: $showResetConfirm,
+                tone: .serious
             ) {
-                Button("Cancel", role: .cancel) { }
-                Button("Reset app lock", role: .destructive) { resetAppLock() }
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Reset app lock", role: .destructive) { resetAppLock() }
             } message: {
                 Text(Self.resetMessage)
             }
-            .alert("App lock reset", isPresented: $showResetRebuildFailure) {
-                Button("OK", role: .cancel) { dismiss() }
+            .fernletPrompt("App lock reset", isPresented: $showResetRebuildFailure, tone: .serious) {
+                FernletPromptButton("OK", role: .cancel) { dismiss() }
             } message: {
                 Text("Your app lock and its notes were destroyed, but the sealed store could not be rebuilt. Please relaunch Fernlet.")
             }
             // Not destructive-red: turning the passcode off deletes nothing (design §10.3).
-            .alert("Turn off the passcode?", isPresented: $showTurnOffConfirm) {
-                Button("Cancel", role: .cancel) { }
-                Button("Turn off passcode") {
+            .fernletPrompt("Turn off the passcode?", isPresented: $showTurnOffConfirm, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Turn off passcode") {
                     verifyTurnsOffPasscode = true
                     showPasscodeVerify = true
                 }

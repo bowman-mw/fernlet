@@ -245,23 +245,23 @@ struct FernletLockGateModifier: ViewModifier {
             FernletLockSetupView(grantingScope: scope)
                 .environment(lockService)
         }
-        .confirmationDialog(
-            GateCopy.resetConfirmTitle,
+        .fernletPrompt(
+            Text(verbatim: GateCopy.resetConfirmTitle),
             isPresented: $showReset,
-            titleVisibility: .visible
+            tone: .serious
         ) {
-            Button(FernletLockCopy.Action.resetAppLock, role: .destructive) { performReset() }
-            Button(FernletLockCopy.Action.cancel, role: .cancel) { }
+            FernletPromptButton(Text(verbatim: FernletLockCopy.Action.resetAppLock), role: .destructive) { performReset() }
+            FernletPromptButton(Text(verbatim: FernletLockCopy.Action.cancel), role: .cancel)
         } message: {
             Text(GateCopy.resetConfirmFullMessage)
         }
-        .alert(GateCopy.resetRebuildFailedTitle, isPresented: $showResetRebuildFailure) {
-            Button(FernletLockCopy.Action.ok, role: .cancel) { }
+        .fernletPrompt(Text(verbatim: GateCopy.resetRebuildFailedTitle), isPresented: $showResetRebuildFailure, tone: .serious) {
+            FernletPromptButton(Text(verbatim: FernletLockCopy.Action.ok), role: .cancel)
         } message: {
             Text(GateCopy.resetRebuildFailedMessage)
         }
-        .alert(GateCopy.hardBindingTitle, isPresented: $showHardBindingNotice) {
-            Button(FernletLockCopy.Action.ok, role: .cancel) { lockService.acknowledgeHardBindingNotice() }
+        .fernletPrompt(Text(verbatim: GateCopy.hardBindingTitle), isPresented: $showHardBindingNotice, tone: .serious) {
+            FernletPromptButton(Text(verbatim: FernletLockCopy.Action.ok), role: .cancel) { lockService.acknowledgeHardBindingNotice() }
         } message: {
             Text(GateCopy.hardBindingMessage)
         }

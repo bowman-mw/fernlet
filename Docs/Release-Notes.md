@@ -19,7 +19,21 @@ and the code (PRs #130 to #255).
 ### Changes you are being asked to trust
 
 The privacy policy changed several times since build 460. Its effective date moved from October 31, 2026
-through November 9, 10, 15, 19, 20, 21, 29 and 30 to December 1, 2026. Each change is listed below.
+through November 9, 10, 15, 19, 20, 21, 29 and 30 and December 1 to December 2, 2026. Each change is
+listed below.
+
+**Log meal puts the meals you usually log at a place first.**
+- *Kept on your iPhone.* When you log a meal for today at a place Fernlet already knows (a home, the
+  hotel of a stay, a place you asked it to remember, a place you eat, a workout space), the meal's name
+  is kept with that place: at most 30 names a place, with no time or day. It is sealed with your places
+  and never synced, backed up, exported or given to the AI. A place to eat already kept this.
+- *Location.* Log meal reads only a reading the map already took: precise and no older than 15
+  minutes. Logging a meal never starts location or asks for it. With location off, nothing is kept.
+- *After a workout.* For two hours after a workout, meals you logged after earlier workouts come
+  first. This reads the food and workout logs and keeps nothing new.
+- *Switches.* Each kind of place follows its own Home map switch. Nothing is kept or shown in a decoy.
+- *Privacy policy.* §6's "Where you've been" paragraph gains three sentences on this. The policy's
+  effective date is now December 2, 2026.
 
 **Fernlet now reads a post you share from Instagram or TikTok.**
 

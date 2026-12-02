@@ -65,4 +65,36 @@ struct WorldTodayTests {
         let home = try RepoRoot.source("App/Fernlet/HomeView.swift")
         #expect(home.contains("if store.goldHeartCount() > 0, let until = store.goldHeartsEnd()"))
     }
+
+    /// Every symbol the Today panel's ambient cards draw (each gentle offer, each reminder kind, and the
+    /// cards' own) has a pixel icon in the framed look; the white sprites are tinted so they show on
+    /// paper, and a symbol with no sprite keeps its SF Symbol.
+    @Test func everyAmbientCardSymbolHasAPixelIcon() {
+        let symbols = GentleOfferKind.allCases.map(\.icon)
+            + AmbientReminderKind.allCases.map(AmbientCardsView.reminderIcon)
+            + ["fork.knife", "figure.run", "heart", "cloud.rain", "calendar", "leaf"]
+        for symbol in symbols {
+            #expect(WorldCardIcons.ambientIcon(forSymbol: symbol) != nil, "\(symbol)")
+        }
+        typealias Icon = WorldCardIcons.Icon
+        #expect(WorldCardIcons.ambientIcon(forSymbol: "figure.run") == Icon(sprite: WorldSprites.runner, tinted: true))
+        #expect(WorldCardIcons.ambientIcon(forSymbol: "book") == Icon(sprite: WorldSprites.bowl, tinted: true))
+        #expect(WorldCardIcons.ambientIcon(forSymbol: "calendar")?.sprite == WorldSprites.calendar)
+        #expect(WorldCardIcons.ambientIcon(forSymbol: "wind") == WorldCardIcons.icon(forSymbol: "wind"),
+                "First aid's chips and the ambient cards share one breathing icon")
+        #expect(WorldCardIcons.ambientIcon(forSymbol: "sparkles") == nil)
+    }
+
+    /// The five sprites the Today panel and First aid added are whole pixel art: every row the same
+    /// width, every key in the palette; the handset is one-colour ink so it follows the button's ink.
+    @Test func theTodayPanelsNewSpritesAreWhole() {
+        let sprites = [WorldSprites.phone, WorldSprites.flame, WorldSprites.calendar,
+                       WorldSprites.photoAway, WorldSprites.photoBroken]
+        for sprite in sprites {
+            #expect(sprite.width > 0 && sprite.rows.allSatisfy { $0.count == sprite.width })
+            #expect(Set(sprite.rows.joined()).subtracting(["."]).isSubset(of: Set(sprite.palette.keys)))
+        }
+        #expect(WorldSprites.phone.isMonoInk && FriendsSprites.bubble.isMonoInk)
+        #expect(!WorldSprites.flame.isMonoInk && !WorldSprites.calendar.isMonoInk)
+    }
 }

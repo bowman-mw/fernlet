@@ -265,9 +265,28 @@
      (`workoutEffortScore`, `estimatedWorkoutEffortScore`). It is read on the device to give a
      workout another app saved a level of light, moderate or hard; the rating is not stored, and
      the level stays in the device-only file with the imported workout. Nothing new leaves the
-     device and no promise is weakened under §13. -->
+     device and no promise is weakened under §13.
+     2026-12-02 (Log meal's usual meals lean toward where you are; the owner chose option A on
+     2026-12-02: "go with a. known places are on the map and anyone can see it when opening
+     fernlet"; option A was "known places and after a workout", and the wording is as proposed to
+     them on the review page): §6's Where you've been paragraph adds, after the homes sentence, "When
+     you log a meal at a place Fernlet already knows, such as your home, a place you asked it to
+     remember, a place you eat or a workout space, it keeps the meal's name with that place so it can
+     offer the meal there again. It keeps no time or day with it. Like the rest of your places, this
+     stays sealed on this iPhone and is never synced, backed up, exported, shared, given to the AI or
+     sent to us." A meal logged for today at a home, the hotel of a stay, a remembered place or a
+     workout space keeps its id and name with that place in the places file's device side
+     (`PlaceMealBook` in `places-device.bin`, under the buffer key; at most 30 meals a place and 100
+     places); a place to eat keeps its meals as it already did (`EatingPlace`). Where the person is
+     comes only from a reading the map already took, precise and no older than 15 minutes: logging a
+     meal never starts location or asks for it. Each kind of place follows its own Home map switch,
+     nothing is kept or read in a decoy, a deleted meal's name goes, a removed place takes its meals
+     with it, and "Delete all of it", the app-lock reset, Delete map history and every wipe remove
+     them. The lean for two hours after a workout keeps nothing new: it reads the food and workout
+     logs. Something new is kept, so the effective date moves to December 2, 2026; nothing leaves
+     the iPhone and no promise is weakened under §13. -->
 
-**Effective date:** December 1, 2026
+**Effective date:** December 2, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -633,6 +652,9 @@ You can delete a day, a photo, or all of it, at any time.
 If you mark a place as your home (up to two) or as a hotel you stay at, Fernlet keeps it,
 encrypted on this iPhone only and never in a backup, to uncover the map around it and to welcome
 you back when you return; it stays until you remove it in Settings › Home map.
+When you log a meal at a place Fernlet already knows, such as your home, a place you asked it to remember, a place you eat or a workout space, it keeps the meal's name with that place so it can offer the meal there again.
+It keeps no time or day with it.
+Like the rest of your places, this stays sealed on this iPhone and is never synced, backed up, exported, shared, given to the AI or sent to us.
 If you add the map widget, Fernlet gives it a picture of the map around you, with your marked places, saved trails, and the paths and roads you use most, on this iPhone only and never in a backup; the history of where you've been stays sealed in Private, apart from that small summary for Home, and the widget's copy is deleted whenever you delete your map history.
 
 To name a place you stop at, or to offer a meal or a workout where you've stopped, or to check where

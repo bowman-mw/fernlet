@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 
@@ -41,18 +42,18 @@ nonisolated enum WorldQuickStartLabel: String, CaseIterable, Sendable {
     /// On a calendar flight's day at its airport, "Quick start, Trip to Honolulu" (`trip`, World-Airports-Spec
     /// §10.7).
     static func buttonName(for glyph: WorldQuickStartGlyph?, trip: String? = nil) -> String {
-        let base = String(localized: WorldQuickStartCopy.buttonLabel)
-        guard let word = trip ?? label(for: glyph).map({ String(localized: $0.title) }) else { return base }
+        let base = AddressedCopy.plain(WorldQuickStartCopy.buttonLabel)
+        guard let word = trip ?? label(for: glyph).map({ AddressedCopy.plain($0.title) }) else { return base }
         return String(localized: "worldQuickStart.label.name", defaultValue: "\(base), \(word)",
                       comment: "World Home: the blue button's VoiceOver name with its action, 'Quick start, Camera'")
     }
 
     /// What VoiceOver says, politely, each time the label shows: "Quick start: Camera".
-    var announcement: String { Self.spokenChange(String(localized: title)) }
+    var announcement: String { Self.spokenChange(AddressedCopy.plain(title)) }
 
     /// "Quick start: `word`" (what VoiceOver says when the label shows).
     static func spokenChange(_ word: String) -> String {
-        let base = String(localized: WorldQuickStartCopy.buttonLabel)
+        let base = AddressedCopy.plain(WorldQuickStartCopy.buttonLabel)
         return String(localized: "worldQuickStart.label.announcement", defaultValue: "\(base): \(word)",
                       comment: "World Home: what VoiceOver says when the blue button's action changes, 'Quick start: Camera'")
     }

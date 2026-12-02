@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -41,15 +42,15 @@ struct PrivacyAirportsFlightsCard: View {
         }
         .flightyImport(flow, showsToast: false)
         .calendarFlightsImport(calendar)
-        .confirmationDialog(Text(FlightyImportCopy.removeTitle), isPresented: $confirmsRemove, titleVisibility: .visible) {
-            Button(role: .destructive) { remove() } label: { Text(FlightyImportCopy.removeConfirm) }
-            Button("Cancel", role: .cancel) {}
+        .fernletPrompt(Text(FlightyImportCopy.removeTitle), isPresented: $confirmsRemove, tone: .serious) {
+            FernletPromptButton(Text(FlightyImportCopy.removeConfirm), role: .destructive) { remove() }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: {
             Text(FlightyImportCopy.removeBody)
         }
-        .confirmationDialog(Text(CalendarFlightsCopy.forgetTitle), isPresented: $confirmsForget, titleVisibility: .visible) {
-            Button(role: .destructive) { forget() } label: { Text(CalendarFlightsCopy.forgetConfirm) }
-            Button(role: .cancel) {} label: { Text(CalendarFlightsCopy.forgetKeep) }
+        .fernletPrompt(Text(CalendarFlightsCopy.forgetTitle), isPresented: $confirmsForget, tone: .serious) {
+            FernletPromptButton(Text(CalendarFlightsCopy.forgetConfirm), role: .destructive) { forget() }
+            FernletPromptButton(Text(CalendarFlightsCopy.forgetKeep), role: .cancel)
         } message: {
             Text(CalendarFlightsCopy.forgetBody)
         }
@@ -62,7 +63,8 @@ struct PrivacyAirportsFlightsCard: View {
     /// "Airports and flights": on by default; off asks whether to delete what's kept.
     private var airportsSwitch: some View {
         Toggle(isOn: Binding(get: { keepsFlights }, set: { setKeepsFlights($0) })) {
-            FernletRowLabel(title: Text(CalendarFlightsCopy.airportsSwitch), detail: Text(CalendarFlightsCopy.airportsSwitchSub))
+            SettingsIconRowLabel(sprite: WorldSprites.plane, title: Text(CalendarFlightsCopy.airportsSwitch),
+                                 detail: Text(CalendarFlightsCopy.airportsSwitchSub))
                 .padding(.vertical, 7)
         }
         .accessibilityInputLabels([Text(CalendarFlightsCopy.airportsSwitch)])
@@ -72,7 +74,8 @@ struct PrivacyAirportsFlightsCard: View {
     /// "Add past flights": from a Flighty export file.
     private var addPastFlightsRow: some View {
         Button { flow.pick() } label: {
-            FernletRowLabel(title: Text(FlightyImportCopy.addPastFlights), detail: Text(FlightyImportCopy.addPastFlightsRowSub))
+            SettingsIconRowLabel(sprite: FriendsSprites.download, title: Text(FlightyImportCopy.addPastFlights),
+                                 detail: Text(FlightyImportCopy.addPastFlightsRowSub))
         }
         .buttonStyle(FernletRowButtonStyle())
         .disabled(!keepsFlights)
@@ -102,7 +105,7 @@ struct PrivacyAirportsFlightsCard: View {
             flow.problem = .passportClosed
             return
         }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: FlightyImportCopy.removed(removed)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(FlightyImportCopy.removed(removed)))
     }
 
     private func forget() {
@@ -110,7 +113,7 @@ struct PrivacyAirportsFlightsCard: View {
             flow.problem = .passportClosed
             return
         }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: CalendarFlightsCopy.forgotten(removed)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(CalendarFlightsCopy.forgotten(removed)))
     }
 
     /// The screenshots' made-up first look (`FERNLET_UI_TEST_CALENDAR_FLIGHTS=summary`); nothing in Release.
@@ -127,14 +130,18 @@ struct PrivacyAirportsFlightsCard: View {
 struct PrivacyCalendarFlightsRow: View {
     @Bindable var flow: CalendarFlightsFlow
     let isEnabled: Bool
+    @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(get: { flow.isOn || flow.isLooking }, set: { flow.setOn($0) })) {
-                FernletRowLabel(title: Text(CalendarFlightsCopy.calendarSwitch), detail: Text(CalendarFlightsCopy.calendarSwitchSub))
+                switchLabel
                     .padding(.vertical, 7)
             }
             .disabled(!isEnabled)
+            // The name alone is the switch's label; the whole sub is its Details, so VoiceOver never needs More.
+            .accessibilityLabel(Text(CalendarFlightsCopy.calendarSwitch))
+            .accessibilityCustomContent("Details", Text(CalendarFlightsCopy.calendarSwitchSub))
             .accessibilityInputLabels([Text(CalendarFlightsCopy.calendarSwitch)])
             .accessibilityIdentifier("privacy.flights.calendar")
             if let note {
@@ -145,6 +152,25 @@ struct PrivacyCalendarFlightsRow: View {
                     .padding(.bottom, 7)
                     .accessibilityIdentifier("privacy.flights.calendarNote")
             }
+        }
+    }
+
+    /// The switch's words (game feel, item 3): the calendar icon, the name, and the sub cut to a short line
+    /// with More; More shows the whole sub in place.
+    private var switchLabel: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            WorldSpriteView(sprite: GoalPresetSprites.calendarGrid, scale: 2)
+                .frame(minWidth: 22)
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(CalendarFlightsCopy.calendarSwitch)
+                    .font(FernletFramedFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fixedSize(horizontal: false, vertical: true)
+                SettingsMoreText(short: Text("Finds flight events and fills in arcs, the Flights page and your tickets."),
+                                 full: Text(CalendarFlightsCopy.calendarSwitchSub), font: FernletFramedFont.rowDetail)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

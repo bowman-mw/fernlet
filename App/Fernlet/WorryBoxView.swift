@@ -3,16 +3,19 @@
 //  Fernlet
 //
 //  The Worry Box surfaces: the write-and-let-go entry flow (hosted in First Aid) and the
-//  Private-hub section that lists kept worries with a per-worry "release" (delete).
+//  Private-hub section, a two-page book: a page to write a worry on, and a page that lists
+//  the kept worries with a per-worry "release" (delete).
 //  Storage is sealed + device-only (WorryBoxService / WorryNarrativeRepository) — worries
 //  never sync, never feed memories, and are deliberately absent from SealedBackup.
 //
 
+import FernletDomainModel
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
 import PrivateMemoryStore
+import FernletLock
 import FernletUI
 
 // MARK: - Entry (First Aid)
@@ -471,23 +474,31 @@ private struct SealedBoxView: View {
 
 // MARK: - Hub section (Personal tab)
 
-/// The kept worries, re-readable and releasable, plus an inline composer.
+/// The Worry box book: a page to write a worry on, and a page of the worries the box is keeping.
 ///
-/// The Private-hub section for the Worry Box: sits inside ``PrivateHubView``, so the standard
-/// lock gate covers it exactly like the other private sections. Reads
-/// ``WorryBoxService/worries`` (empty while locked), reloads on appear, and per-worry "Release"
-/// plays the ember-lift animation before ``WorryBoxService/release(_:)`` performs the real
-/// deletion.
+/// The Private-hub section for the Worry Box (owner, 2026-12-02): one ``PrivateBook`` in the Worry box's
+/// cover, sitting inside ``PrivateHubView``, so the standard lock gate covers it exactly like the other
+/// private sections. Page 1 (``WorryBookWritePage``) is the place to write; "Let it go" seals the worry and
+/// turns to page 2 (``WorryBookBoxPage``), where it is the top slip. Page 2 reads
+/// ``WorryBoxService/worries`` (empty while locked), and per-worry "Release" plays the ember-lift animation
+/// before ``WorryBoxService/release(_:)`` performs the real deletion.
+///
+/// Everything that must outlive a page turn is held here, above the book: the words being written, the
+/// page, the release in flight. The pages are rebuilt each time the book turns to them and hold nothing.
 ///
 /// The delete waits out a short "Keep it" window behind an undo strip, on Mail's Undo Send terms:
-/// undo is available while the user is on the page, and leaving (or backgrounding) COMMITS the
-/// release rather than reverting it. Every ending — the timer, a second release, disappearing,
-/// backgrounding — funnels through `claimPendingRelease()`, which consumes the worry exactly
-/// once, so no pair of them can delete twice.
+/// undo is available while the user is on the Worry box, and leaving the tab (or backgrounding) COMMITS
+/// the release rather than reverting it. Turning to the other page of the book is not leaving: the window
+/// runs on, and the strip is there again on page 2 for as long as it lasts. Every ending — the timer, a
+/// second release, disappearing, backgrounding — funnels through `claimPendingRelease()`, which consumes
+/// the worry exactly once, so no pair of them can delete twice.
 struct WorryBoxView: View {
     var worryBox: WorryBoxService
     @State private var composeText = ""
-    /// The worry whose ember is currently lifting — the row is still listed (dimmed, with the ember
+    /// The page turned to since this view appeared; nil until the first turn. Read and written through
+    /// ``leaf``.
+    @State private var turnedLeaf: WorryBookLeaf?
+    /// The worry whose ember is currently lifting — the slip is still listed (dimmed, with the ember
     /// overlay) and its sealed row is untouched until the lift finishes.
     @State private var releasingWorry: WorryNarrative?
     @State private var emberLifted = false
@@ -505,6 +516,9 @@ struct WorryBoxView: View {
     /// would otherwise land `pendingRelease` and a fresh timer on state that no longer exists.
     @State private var emberTask: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(FernletLockService.self) private var lockService
+    /// Where the hub remembers this book open while Private is open (``PrivateBookMemory``).
+    @Environment(PrivateBookMemory.self) private var bookMemory: PrivateBookMemory?
     @FocusState private var isComposeFocused: Bool
     /// Puts VoiceOver on "Keep it" the moment the undo strip appears, so the undo is one activation
     /// away instead of an unknown number of swipes away inside a countdown.
@@ -516,8 +530,8 @@ struct WorryBoxView: View {
 
     /// The same window for someone driving the phone through an assistive technology.
     ///
-    /// Six seconds is a *sighted-tap* budget. A VoiceOver user has to notice a new bottom overlay
-    /// exists, swipe to it and double-tap; a Switch Control scan cannot finish a single pass of the
+    /// Six seconds is a *sighted-tap* budget. A VoiceOver user has to notice a new strip at the page's
+    /// foot exists, swipe to it and double-tap; a Switch Control scan cannot finish a single pass of the
     /// page in six seconds at the default scan rate. This gates the PERMANENT deletion of a sealed
     /// row that is deliberately absent from `SealedBackup` — there is no second chance anywhere — so
     /// the window stretches toward Mail's Undo Send (10–30 s), which this screen's own doc comment
@@ -527,6 +541,10 @@ struct WorryBoxView: View {
     /// first reasoned out, and the rest of the app's transient surfaces adopted the same value in
     /// batch A3 rather than each inventing one.
     private static let assistiveKeepItWindow: Duration = FernletDismissalWindow.assistiveActionWindow
+
+    /// The book's height under which the bar steps aside while a worry is being written: with the
+    /// keyboard up on a small phone, the page needs the room for the words and "Let it go".
+    private static let tightBookHeight: CGFloat = 280
 
     /// The window in force right now.
     ///
@@ -541,30 +559,41 @@ struct WorryBoxView: View {
             assistive: Self.assistiveKeepItWindow)
     }
 
+    /// The page the book lies open on. It opens on the page to write on, or, coming back to this tab while
+    /// Private is open, on the page the hub remembers. Every write is noted in the hub's memory.
+    private var leaf: WorryBookLeaf {
+        get { turnedLeaf ?? WorryBookLeaf(number: bookMemory?.worryPage ?? WorryBookLeaf.write.number) }
+        nonmutating set {
+            turnedLeaf = newValue
+            bookMemory?.worryPage = newValue == .write ? nil : newValue.number
+        }
+    }
+
     /// The kept worries, minus one waiting out its "Keep it" window.
     private var visibleWorries: [WorryNarrative] {
         worryBox.worries.filter { $0.id != pendingRelease?.id }
     }
 
     var body: some View {
-        // The page is the root of a stack of its own, as Journal and Places are beside it in the
+        // The book is the root of a stack of its own, as Journal and Places are beside it in the
         // Private hub: a keyboard toolbar declared on a stack-less hub page reached no host and the
-        // composer's keyboard showed no Done (KeyboardDoneAccessoryUITests). The stack's bar is
+        // writing field's keyboard showed no Done (KeyboardDoneAccessoryUITests). The stack's bar is
         // hidden; the hub's picker and the panel's plate stay the page's chrome.
         NavigationStack {
-            page
+            book
                 .toolbar(.hidden, for: .navigationBar)
-                // Return adds a line in the composer, so the accessory is the way to put the
+                // Return adds a line on the page, so the accessory is the way to put the
                 // keyboard away. On the stack's root page, the host that renders it.
                 .keyboardDoneToolbar()
         }
         // Leaving COMMITS the pending release — the same contract as Mail's Undo Send. The strip is
-        // the undo affordance while the user is on the page; once the page is gone, the ceremony the
+        // the undo affordance while the user is on the Worry box; once it is gone, the ceremony the
         // user just completed ("releasing one lets it go for good") must not quietly un-happen and
-        // put the worry back with nothing said.
+        // put the worry back with nothing said. The stack disappears with the tab; a page turn inside
+        // the book never comes through here.
         .onDisappear { commitPendingRelease() }
         // Driven from the STRIP APPEARING, not from the release task that sets `pendingRelease`:
-        // at that point the toast — and the "Keep it" button this focuses — has not been built yet,
+        // at that point the strip — and the "Keep it" button this focuses — has not been built yet,
         // so the focus request would land on nothing and the announcement would be the only channel.
         .onChange(of: pendingRelease?.id) { _, id in
             guard id != nil else { return }
@@ -577,134 +606,114 @@ struct WorryBoxView: View {
             // consumes the worry, so an `onDisappear` that follows finds nothing left to delete.
             if phase == .background { commitPendingRelease() }
         }
+        // Private locked: the book is back on the page to write on, as every Private book returns to its
+        // opening page. The list empties with the service; the words being written stay, as they always did.
+        // A release still in its "Keep it" window holds the book on the box's page (see `holdsBoxPage`):
+        // unlocked again in time, the strip is where it was, as when the box was one screen.
+        .onChange(of: lockService.state) { _, state in
+            guard !state.isUnlocked(for: .privateHub) else { return }
+            isComposeFocused = false
+            if !holdsBoxPage { leaf = .write }
+        }
+        .onChange(of: holdsBoxPage) { _, holds in
+            // The window ended under the lock: the book goes back to its opening page now.
+            if !holds, !lockService.state.isUnlocked(for: .privateHub) { leaf = .write }
+        }
     }
 
-    /// The page itself: header, composer, and the kept worries over the panel's dotted page, with the
-    /// "Keep it" strip along the bottom.
-    private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ScreenHeader(title: "Worry box", subtitle: "Set it down for a while.", identifier: "screen.worryBox")
+    /// Whether a release is under way or still in its "Keep it" window. The strip is on the box's page only,
+    /// and it is the only way back from a permanent delete, so the book stays on that page until the window
+    /// ends: ‹ is off and a swipe does not turn.
+    private var holdsBoxPage: Bool { releasingWorry != nil || pendingRelease != nil }
 
-                Text("Worries you've set down. The box keeps them — releasing one lets it go for good.")
-                    .font(FernletFramedFont.field)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-
-                composer
-
-                if let releaseError {
-                    Text(releaseError)
-                        .font(.fernlet(.bodySmall))
-                        .foregroundStyle(Color.terracotta)
-                        .fernletWrappingText()
-                }
-
-                if visibleWorries.isEmpty {
-                    emptyState
-                } else {
-                    VStack(spacing: 10) {
-                        ForEach(visibleWorries) { worry in
-                            worryCard(worry)
-                        }
-                    }
-                    .animation(.easeOut(duration: 0.45), value: visibleWorries.count)
-                }
+    /// The book itself over the panel's dotted page, from the tabs down, with its bar under it.
+    private var book: some View {
+        GeometryReader { proxy in
+            // Writing with little room (the keyboard up on a small phone): the page takes the bar's.
+            let givesBarRoom = isComposeFocused && proxy.size.height < Self.tightBookHeight
+            PrivateBook(cover: .worryBox, page: leaf.number, onSwipe: { turn(by: $0) }) {
+                if !givesBarRoom { bar }
+            } content: { number in
+                page(WorryBookLeaf(number: number))
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
         }
         // World (b2-worry-box): the panel's dotted page.
         .fernletPageBackground()
-        .overlay(alignment: .bottom) { keepItToast }
+        // R3: the same cap the sealed-store entry point enforces, applied where the text enters so
+        // the page cannot grow without bound.
+        .onChange(of: composeText) { _, newValue in
+            if newValue.count > WorryBoxService.maxCharacters {
+                composeText = String(newValue.prefix(WorryBoxService.maxCharacters))
+            }
+        }
     }
 
-    /// The "Released — Keep it" strip: the whole undo window, and the only thing standing between a
-    /// tap and a permanent delete.
+    /// One page of the book. The book asks for the page it is turning from as well as the one it turns to.
     @ViewBuilder
-    private var keepItToast: some View {
-        if pendingRelease != nil {
-            HStack(spacing: 12) {
-                Text("Released.")
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                Spacer(minLength: 8)
-                // Its own semantic key: the bare "Keep it" literal was one catalog entry shared with
-                // Move's "Remove workout?" alert, and the two may need different words in Spanish.
-                Button(String(localized: "worryBox.undo.keep", defaultValue: "Keep it",
-                              comment: "Worry Box undo strip: keeps a worry the user just released, before it is deleted for good")) {
-                    keepPendingRelease()
-                }
-                    .font(.fernlet(.label))
-                    // T1-3: text ink, not the `moss` accent (3.74:1, fails 4.5:1 small text) — this
-                    // is the one control that undoes an otherwise-permanent deletion (T0-5).
-                    .foregroundStyle(Color.mossInk)
-                    .buttonStyle(.plain)
-                    .fernletTapTarget(minWidth: 60)
-                    .accessibilityFocused($isKeepItFocused)
+    private func page(_ shown: WorryBookLeaf) -> some View {
+        switch shown {
+        case .write:
+            WorryBookWritePage(text: $composeText, error: composeError, focus: $isComposeFocused) {
+                sealComposedWorry()
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
-            .modifier(WorryCardFrame())
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+        case .box:
+            WorryBookBoxPage(
+                worries: visibleWorries, releasingID: releasingWorry?.id, emberLifted: emberLifted,
+                error: releaseError, showsKeepIt: pendingRelease != nil, keepItFocus: $isKeepItFocused,
+                onRelease: { release($0) }, onKeep: { keepPendingRelease() })
         }
     }
 
-    private var composer: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 10) {
-                TextField("Something circling around?", text: $composeText,
-                          prompt: .fieldPrompt("Something circling around?"), axis: .vertical)
-                    .focused($isComposeFocused)
-                    .lineLimit(1...4)
-                    // World (b2-worry-box): the framed field of the design language.
-                    .sheetTextInput()
-                    // R3: the same cap the sealed-store entry point enforces, applied where the
-                    // text enters so the field cannot grow without bound.
-                    .onChange(of: composeText) { _, newValue in
-                        if newValue.count > WorryBoxService.maxCharacters {
-                            composeText = String(newValue.prefix(WorryBoxService.maxCharacters))
-                        }
-                    }
-                if let composeError {
-                    Text(composeError)
-                        .font(.fernlet(.bodySmall))
-                        .foregroundStyle(Color.terracotta)
-                        .fernletWrappingText()
-                }
-                // Disabled fades the FILL, never the label: at 0.45 opacity the whole button read as
-                // an empty green bar with no readable word on it.
-                let composeEmpty = composeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                Button {
-                    sealComposedWorry()
-                } label: {
-                    // World: the framed moss primary with the pixel box; disabled fades the fill.
-                    WorryLetGoLabel()
-                }
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .disabled(composeEmpty)
-            }
-        }
+    /// The bar under the book: ‹, "1 of 2 · Set one down", ›. The arrow that leads nowhere is off.
+    private var bar: some View {
+        PrivateBookBar(
+            title: Text(verbatim: "\(leaf.number)"),
+            detail: Text(PassportBookCopy.of(WorryBookLeaf.count)),
+            tail: Text(verbatim: "· \(AddressedCopy.plain(leaf.name))"),
+            previousLabel: PassportBookCopy.previousPage,
+            onPrevious: holdsBoxPage ? nil : leaf.previous.map { target in { turn(to: target) } },
+            nextLabel: PassportBookCopy.nextPage,
+            onNext: leaf.next.map { target in { turn(to: target) } })
     }
 
-    /// Seals the hub composer's text, surfacing a gentle retry line when the sealed write fails.
+    /// A sideways swipe on the page. While a worry is being written a drag across the words moves the
+    /// caret or selects, so it never turns the page: the keyboard's Done comes first.
+    private func turn(by swipe: PrivateBookSwipe) {
+        guard !isComposeFocused, !holdsBoxPage, let target = leaf.turned(by: swipe) else { return }
+        turn(to: target)
+    }
+
+    /// Turns the book to `target` and tells VoiceOver where it is now, as the passport does on a turn.
+    ///
+    /// **Privacy:** the page's number and name only, never a worry.
+    private func turn(to target: WorryBookLeaf) {
+        guard target != leaf else { return }
+        // The field leaves with its page; the keyboard goes with it.
+        isComposeFocused = false
+        leaf = target
+        // The page's name is copy, resolved once and escaped for the reader's Markdown parse.
+        let name = AddressedCopy.argument(AddressedCopy.plain(target.name))
+        let words = PassportBookCopy.turned(target.number, of: WorryBookLeaf.count, named: name)
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(words))
+    }
+
+    /// Seals the page's words, surfacing a gentle retry line when the sealed write fails.
     private func sealComposedWorry() {
-        // The button is disabled when the field is blank; state it here too, so the entry point
+        // The button is disabled when the page is blank; state it here too, so the entry point
         // carries its own precondition rather than relying on the caller's disabled state.
         guard !composeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         do {
             try worryBox.addWorry(composeText)
             composeText = ""
-            // B2: the seal landed. The field clearing and the worry joining the list below are
-            // its visual twin; the words are never part of the cue.
+            // B2: the seal landed. The page clearing and turning to the box, where the worry is the
+            // top slip, are its visual twin; the words are never part of the cue.
             FernletFeedback.system.play(.done)
             isComposeFocused = false
             composeError = nil
+            turn(to: .box)
         } catch {
-            // The event, never the worry: the compose field keeps its text and the failure is
-            // spoken so it is not discoverable only by noticing the list did not grow.
+            // The event, never the worry: the page keeps its words and the failure is
+            // spoken so it is not discoverable only by noticing the page did not turn.
             let failure = String(
                 localized: "worryBox.error.compose",
                 defaultValue: "The box couldn't quite close just now — your words are still here.",
@@ -714,95 +723,6 @@ struct WorryBoxView: View {
             FernletFeedback.system.play(.failed)
             FernletAnnouncer.system.announce(.error, resolved: failure)
         }
-    }
-
-    private var emptyState: some View {
-        // World (b2-worry-box): a framed card with the pixel box on a framed tile.
-        FernletCard {
-            HStack(alignment: .top, spacing: 16) {
-                FernletIconTile(size: 48) {
-                    WorldSpriteView(sprite: WorldSprites.box, scale: 3)
-                }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("The box is empty right now.")
-                        .font(.custom(FernletFontName.frauncesSemiBold, size: 24, relativeTo: .title2))
-                        .foregroundStyle(WorldPalette.bark)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("That's a good thing. Write one above whenever something feels heavy.")
-                        .font(FernletFramedFont.field)
-                        .foregroundStyle(WorldPalette.dim)
-                        .fernletWrappingText()
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func worryCard(_ worry: WorryNarrative) -> some View {
-        let releasing = releasingWorry?.id == worry.id
-        return HStack(alignment: .top, spacing: 12) {
-            // World: the pixel box on a small tile, bare inside the card (the frame rule).
-            FernletIconTile(size: 34) {
-                WorldSpriteView(sprite: WorldSprites.box, scale: 2)
-            }
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text(worry.text)
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                    .fernletWrappingText()
-                HStack {
-                    Text("Set down " + worry.createdAt.formatted(.relative(presentation: .named, unitsStyle: .wide)))
-                        .font(.fernlet(.labelSmall))
-                        .foregroundStyle(Color.slate)
-                    Spacer(minLength: 12)
-                    Button {
-                        release(worry)
-                    } label: {
-                        Label("Release this worry", systemImage: "arrow.up")
-                            .font(.fernlet(.labelSmall))
-                            // Moss, not goldenrod: this is an action, and goldenrod on cream read as
-                            // decoration rather than something tappable. T1-3: text ink, not the
-                            // `moss` accent (3.74:1, fails 4.5:1 small text).
-                            .foregroundStyle(Color.mossInk)
-                    }
-                    .buttonStyle(.plain)
-                    // A labelSmall text link was a ~16pt-tall target for a permanent action.
-                    .fernletTapTarget(minWidth: 0)
-                    .accessibilityLabel("Release this worry")
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(WorryCardFrame())
-        // The row lifts away like an ember on release: its words dim under a soft veil while a
-        // warm ember rises and fades. When the ember has lifted, the store removes the row and
-        // the list closes the gap.
-        .opacity(releasing ? 0.25 : 1)
-        .overlay {
-            if releasing {
-                ZStack {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [Color.goldenrod, Color.goldenrod.opacity(0)],
-                                center: .center, startRadius: 0, endRadius: 14
-                            )
-                        )
-                        .frame(width: 22, height: 22)
-                        .offset(y: emberLifted ? -66 : 6)
-                        .opacity(emberLifted ? 0 : 1)
-                    Text("letting it go…")
-                        .font(.fernlet(.bubble))
-                        // T1-3: text ink, not the `goldenrod` accent (2.22:1).
-                        .foregroundStyle(Color.goldenrodInk)
-                }
-            }
-        }
-        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
     /// Ember-lift release: dim the row, float a warm ember up out of it, then hold the sealed row
@@ -844,7 +764,7 @@ struct WorryBoxView: View {
 
     /// Says the undo strip has arrived and hands VoiceOver the undo itself.
     ///
-    /// The strip is a new bottom overlay that appears with no sound and no focus change: a blind
+    /// The strip arrives at the page's foot with no sound and no focus change: a blind
     /// user's first hint that the countdown to a permanent delete has started would otherwise be the
     /// worry's absence from the list afterwards.
     ///

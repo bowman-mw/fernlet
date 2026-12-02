@@ -176,10 +176,15 @@ struct UXScreenProbe {
     /// Frame-math slack (pt) to absorb rounding / antialiasing.
     private let tolerance: CGFloat = 1.0
 
-    init(_ app: XCUIApplication, _ name: String, in test: XCTestCase) {
+    /// The audit passes this probe runs: every one (``auditPasses``) unless it was made with fewer.
+    private let passes: [XCUIAccessibilityAuditType]
+
+    init(_ app: XCUIApplication, _ name: String, in test: XCTestCase,
+         passes: [XCUIAccessibilityAuditType]? = nil) {
         self.app = app
         self.name = name
         self.test = test
+        self.passes = passes ?? Self.auditPasses
     }
 
     var window: XCUIElement { app.windows.firstMatch }
@@ -309,6 +314,33 @@ struct UXScreenProbe {
         return self
     }
 
+    /// The passes for a sheet resting at the height of its content (``pullSheetToFullHeight(_:file:line:)``
+    /// audits the same sheet with all of them): contrast, names and traits, not the ones that judge frames.
+    ///
+    /// **Why, measured 2026-12-02.** iOS 26 draws a sheet at a partial detent inset and scaled to 386 of the
+    /// screen's 402 pt (0.96), so every frame the audit reads there is 4 % smaller than the text laid out in
+    /// it and the target built to 44 pt. On Log meal, Sleep, Plan goals, Personal care and Suggest workout the
+    /// full audit reported whole captions and titles as clipped at rest, and none of them once the same sheet
+    /// was at full height, where it is drawn one to one.
+    static let restingSheetPasses: [XCUIAccessibilityAuditType] = [.contrast, [.sufficientElementDescription, .trait]]
+
+    /// Pulls a sheet that opens only as tall as its content up to full height, as a person would: a drag on its
+    /// top edge. Fails when the sheet does not go there.
+    @discardableResult
+    func pullSheetToFullHeight(_ identifier: String, file: StaticString = #file, line: UInt = #line) -> Self {
+        let sheet = element(identifier).firstMatch
+        func isFullHeight() -> Bool { sheet.frame.width >= window.frame.width - tolerance }
+        guard !isFullHeight() else { return self }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let grab = origin.withOffset(CGVector(dx: window.frame.midX, dy: sheet.frame.minY + 12))
+        grab.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: window.frame.midX, dy: 40)))
+        let deadline = Date().addingTimeInterval(6)
+        while !isFullHeight(), Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
+        XCTAssertTrue(isFullHeight(), "[\(name)] the sheet did not go to full height: its frame is \(sheet.frame)",
+                      file: file, line: line)
+        return self
+    }
+
     // MARK: Accessibility audit — the runtime half of the §4.5 wall
 
     /// The audit types run on every screen: all of them, `.contrast` included since 2026-10-18.
@@ -415,7 +447,7 @@ struct UXScreenProbe {
         sweep.occluded.insert(contentsOf: ["pinned header: \(header?.summary ?? "none")",
                                            "pinned footer: \(footer?.summary ?? "none")",
                                            "keyboard: \(keyboard?.summary ?? "none")"], at: 0)
-        for pass in Self.auditPasses {
+        for pass in passes {
             try app.performAccessibilityAudit(for: pass) { issue in
                 if let exemption = Self.exemption(for: issue, on: name) {
                     // Listed, never silent: an exemption is a decision someone should be able to
@@ -1011,7 +1043,7 @@ struct UXScreenProbe {
     /// failed the way the grep-wall's allowlist fails one, and an entry whose control is deleted
     /// stays here silently. Re-measure the list whenever a gallery screen changes its accents.
     static let auditExemptions: [AuditExemption] = mossTextExemptions + approvedTypeCapExemptions
-        + drawnWholeClipExemptions + [
+        + drawnWholeClipExemptions + privateBookMonthExemptions + [
         AuditExemption(
             auditType: .contrast, descriptionContains: "Contrast", elementLabel: "Home",
             reason: """
@@ -1176,6 +1208,25 @@ struct UXScreenProbe {
                            """),
     ]
 
+    /// The month at the right of a Private book's header, on the four probes that show one. Owner's call
+    /// 2026-12-02: exempt it on each screen, for the clip check alone.
+    static let privateBookMonthExemptions: [AuditExemption] = [
+        "Private · Journal", "Private · Cycle (both halves)", "Private · Cycle (period only)",
+        "Private · Cycle (intimacy only)",
+    ].map { screen in
+        AuditExemption(auditType: .textClipped, descriptionContains: "Text clipped",
+                       elementLabel: "<date-word> #", screen: screen,
+                       reason: """
+                           THE BOOK HEADER'S MONTH, DRAWN WHOLE AT EVERY TEXT SIZE. Measured 2026-12-02 on iPhone 17 \
+                           (light) from the run's own recording of the audit's text-size pass: macOS Vision OCR reads \
+                           "DECEMBER 2026" whole at each size it stepped through, smallest to largest (the cap height \
+                           grows from 7 pt to 32 pt), beside the page's name while both fit and under it when they \
+                           do not. The text has no line limit and a vertical `fixedSize`, and the header lays it out \
+                           with `SpreadOrStackLayout`, which keeps its identity; neither moved the finding. Delete \
+                           the entry if a screenshot ever shows the month cut, or if the finding stops reporting.
+                           """)
+    }
+
     /// The shared reason for every ``mossTextExemptions`` entry.
     static let mossIncreaseContrastRoute = """
         MOSS-FAMILY TEXT, PASSING ON THE INCREASE CONTRAST ROUTE. Plain `moss` text measures 3.74:1 \
@@ -1209,6 +1260,7 @@ struct UXScreenProbe {
         ("world.status.todayTab", "THE TODAY TAB UNDER THE STATUS PLATE. 13.5 pt, then 17 pt at accessibility sizes, as the approved plate draws it (`WorldTodayTab`); hidden from VoiceOver, since the plate says \"Opens Today\"."),
         ("world.notice.line", "A MAP NOTICE'S LINES. They grow to AX2 and stop (`WorldMapNotice`), so at the largest sizes a notice still leaves the map visible; VoiceOver reads them in full."),
         ("privateDateTime.words", "LOG INTIMACY'S DATE AND TIME BUTTON. Its words grow to about 19 pt (xxLarge) and stop, as approved (`ref-int-date`, `PrivateDateTimeButton`); the pickers it opens are iOS's own, at iOS's size, and VoiceOver reads each half's name and value."),
+        ("privateBook.bar.words", "THE WORDS IN A PRIVATE BOOK'S BAR (owner 2026-12-02). They grow to AX2 and stop where the passport's page bar does (`PrivateBookBar`), on one line between the two arrows; text recognition reads them whole at every size, and VoiceOver reads the bar's own label and value."),
         ("world.speech", "SPROUT'S SPEECH BUBBLE ON THE MAP. It grows to AX1 and stops (`WorldSpeechBubble.typeCap`), so the bubble never covers the map at the largest sizes; VoiceOver reads it in full."),
     ].map { identifier, reason in
         AuditExemption(auditType: .dynamicType, descriptionContains: "Dynamic Type font sizes are partially unsupported",

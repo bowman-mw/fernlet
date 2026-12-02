@@ -60,8 +60,7 @@ struct CoachPlanReviewView: View {
                     // Alone on the screen with no text beside it, so this one gets a real label
                     // rather than being hidden — hiding it would leave the sheet empty to
                     // VoiceOver, which reads as "the plan failed to load".
-                    ProgressView().padding(40)
-                        .accessibilityLabel("Preparing the plan review")
+                    FernletLoadingMark(size: .large, label: Text("Preparing the plan review")).padding(40)
                 }
             }
             .background((look?.paper ?? Color.parchment).ignoresSafeArea())
@@ -69,8 +68,8 @@ struct CoachPlanReviewView: View {
             .fernletSheetToolbar(title: "Review plan", onCancel: { dismiss() })
             .onAppear { refreshReview() }
             .onChange(of: startDayKey) { _, _ in refreshReview() }
-            .alert("Couldn't add this plan", isPresented: $applyFailed) {
-                Button("OK", role: .cancel) {}
+            .fernletPrompt("Couldn't add this plan", isPresented: $applyFailed, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel)
             } message: {
                 Text("Nothing was changed. Please try pasting the plan again.")
             }

@@ -88,7 +88,7 @@ struct WorldSpacePicker: View {
                     picked = space.id
                 }
             }
-            row(title: String(localized: WorldGymLinkCopy.newSpace), detail: String(localized: WorldGymLinkCopy.newSpaceDetail),
+            row(title: AddressedCopy.plain(WorldGymLinkCopy.newSpace), detail: AddressedCopy.plain(WorldGymLinkCopy.newSpaceDetail),
                 isPicked: false, action: onNewSpace)
                 .accessibilityIdentifier("worldGym.newSpace")
         }
@@ -168,8 +168,8 @@ enum WorldGymLinkCopy {
 
     /// "On the map 3.2 km away" / "Has no spot on the map yet" / "Stands here".
     static func whereItIs(_ metres: Double?) -> String {
-        guard let metres else { return String(localized: noSpot) }
-        guard metres > SpacePinStore.matchRadius else { return String(localized: standsHere) }
+        guard let metres else { return AddressedCopy.plain(noSpot) }
+        guard metres > SpacePinStore.matchRadius else { return AddressedCopy.plain(standsHere) }
         let distance = WorldWalkCopy.distance(metres)
         return String(localized: "worldGym.away", defaultValue: "On the map \(distance) away",
                       comment: "Under a workout space on 'Which of your spaces?': how far its spot on the map is from here, e.g. 'On the map 3.2 km away'")
@@ -209,11 +209,11 @@ struct WorldSpaceMoveConfirm: ViewModifier {
     let onMove: () -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(Text(verbatim: ask.map { WorldGymLinkCopy.moveTitle($0.spaceName) } ?? ""),
-                                   isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }),
-                                   titleVisibility: .visible, presenting: ask) { _ in
-            Button { onMove() } label: { Text(WorldGymLinkCopy.move) }
-            Button("Cancel", role: .cancel) {}
+        content.fernletPrompt(Text(verbatim: ask.map { WorldGymLinkCopy.moveTitle($0.spaceName) } ?? ""),
+                              isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }),
+                              presenting: ask, tone: .ask) { _ in
+            FernletPromptButton(Text(WorldGymLinkCopy.move)) { onMove() }
+            FernletPromptButton("Cancel", role: .cancel)
         } message: { shown in
             Text(verbatim: WorldGymLinkCopy.moveMessage(shown.metres))
         }
@@ -231,5 +231,7 @@ extension FernletStore {
         } catch {
             FernletAuditLog.log("worldMap.pin.unlinkFailed")
         }
+        // The space that gave up its spot keeps no meals logged at it (`FernletStore+MealPlaces`).
+        worldPlaces.forgetPlaceMeals(at: [marker.id])
     }
 }

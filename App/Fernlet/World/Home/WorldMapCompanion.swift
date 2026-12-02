@@ -113,11 +113,27 @@ struct WorldMapCompanion: View, Equatable {
         onOpenPassport(spriteCentre)
     }
 
+    /// A tap on Sprout (or VoiceOver's activate): the tick and, with Game sounds on, the tweet (game
+    /// feel item 10), then the passport.
+    private func tapped() {
+        FernletFeedback.system.play(.sproutTapped)
+        activate()
+    }
+
     /// The bubble over the sprite, and the sprite.
     private func figure(now: WorldCompanionNow) -> some View {
         VStack(spacing: 12) {
+            // The hidden copy keeps the bubble's room, so the sprite never moves. A bubble held down (`isQuiet`)
+            // is not in the tree at all: an `opacity(0)` one is still an element, over the notice it yields to.
             WorldSpeechBubble(text: thought)
-                .opacity((isThoughtVisible || hint) && !isQuiet ? 1 : 0)
+                .hidden()
+                .overlay {
+                    if !isQuiet {
+                        WorldSpeechBubble(text: thought)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .opacity(isThoughtVisible || hint ? 1 : 0)
+                    }
+                }
                 .animation(.easeInOut(duration: 0.3), value: hint)
                 .offset(x: 8)
                 .accessibilityHidden(true)
@@ -134,9 +150,9 @@ struct WorldMapCompanion: View, Equatable {
                 return CGPoint(x: frame.midX, y: frame.midY)
             } action: { spriteCentre = $0 }
             // World-Passport-Spec §1 (`ps-open`): a tap or a hold opens Sprout's passport.
-            .onTapGesture { activate() }
+            .onTapGesture { tapped() }
             .onLongPressGesture(minimumDuration: 0.45) {
-                FernletFeedback.system.play(.held)
+                FernletFeedback.system.play(.sproutHeld)
                 activate()
             }
             .accessibilityElement(children: .ignore)
@@ -144,7 +160,7 @@ struct WorldMapCompanion: View, Equatable {
             .accessibilityValue(CompanionEmotion.accessibilityValue(state: now.state, emotion: now.emotion))
             .accessibilityCustomContent("Thought", Text(verbatim: spokenThought))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { activate() }
+            .accessibilityAction { tapped() }
             .accessibilityHint(Text(WorldCompanionHint.opensPassport(name: name)))
             .accessibilityInputLabels([Text(verbatim: name), Text(PassportBookCopy.passport)])
             .accessibilityIdentifier("world.companion")
@@ -153,7 +169,7 @@ struct WorldMapCompanion: View, Equatable {
 
     /// The line in the bubble: the hint while it shows, else the map's own, else the companion's own.
     private var thought: String {
-        if hint { return String(localized: WorldCompanionHint.line) }
+        if hint { return AddressedCopy.plain(WorldCompanionHint.line) }
         return mapLine ?? store.companionAmbientThought(addressing: termOfAddress)
     }
 
@@ -258,6 +274,9 @@ struct WorldSpeechBubble: View {
     var alignment: TextAlignment = .leading
     /// The largest text size it grows to.
     var typeCap: DynamicTypeSize = .accessibility1
+    /// Where its tail points: down from its middle at a companion below it (the map), or up from its top edge
+    /// at one standing above it (a panel's plate), the tail's middle this far in from the trailing edge.
+    var tailUpFromTrailing: CGFloat? = nil
 
     var body: some View {
         Text(verbatim: text)
@@ -268,14 +287,17 @@ struct WorldSpeechBubble: View {
             .multilineTextAlignment(alignment)
             .fixedSize(horizontal: false, vertical: true)
             .padding(EdgeInsets(top: 7, leading: 10, bottom: 7, trailing: 10))
+            .frame(minWidth: tailUpFromTrailing.map { $0 + 20 })
             .frame(maxWidth: maxWidth)
             .background(WorldPalette.paperLight, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(WorldPalette.ink, lineWidth: 3))
             .background {
                 RoundedRectangle(cornerRadius: 4).fill(WorldPalette.ink.opacity(0.3)).offset(y: 3)
             }
-            .overlay(alignment: .bottom) {
-                WorldBubbleTail().fill(WorldPalette.ink).frame(width: 14, height: 9).offset(y: 9)
+            .overlay(alignment: tailUpFromTrailing == nil ? .bottom : .topTrailing) {
+                WorldBubbleTail().fill(WorldPalette.ink).frame(width: 14, height: 9)
+                    .rotationEffect(.degrees(tailUpFromTrailing == nil ? 0 : 180))
+                    .offset(x: tailUpFromTrailing.map { 7 - $0 } ?? 0, y: tailUpFromTrailing == nil ? 9 : -9)
             }
     }
 }

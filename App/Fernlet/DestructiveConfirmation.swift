@@ -60,6 +60,10 @@ struct DestructiveConfirmation: Identifiable {
     let auditEvent: String?
     /// The second destructive choice, if this dialog offers one. Rendered after the primary.
     let secondaryConfirm: SecondaryConfirm?
+    /// How the framed prompt is dressed (Game feel item 2). `.serious`, plain, unless the site says the
+    /// question is an everyday one (one meal, one recipe, one photo), where Sprout asks. The owner's
+    /// list decides which is which; a new destructive dialog is serious until it is on that list.
+    let tone: FernletPromptTone
     /// The mutation to run — ONLY on confirm. Cancelling runs nothing. Async so a confirm can await the
     /// work it triggered; a synchronous closure literal still satisfies it, so existing call sites are
     /// unchanged.
@@ -76,11 +80,12 @@ struct DestructiveConfirmation: Identifiable {
         confirmLabel: LocalizedStringKey,
         auditEvent: String? = nil,
         secondaryConfirm: SecondaryConfirm? = nil,
+        tone: FernletPromptTone = .serious,
         perform: @escaping () async -> Void
     ) {
         self.init(
             title: title, message: Text(message), confirmLabel: confirmLabel,
-            auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, perform: perform
+            auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, tone: tone, perform: perform
         )
     }
 
@@ -99,11 +104,12 @@ struct DestructiveConfirmation: Identifiable {
         confirmLabel: LocalizedStringKey,
         auditEvent: String? = nil,
         secondaryConfirm: SecondaryConfirm? = nil,
+        tone: FernletPromptTone = .serious,
         perform: @escaping () async -> Void
     ) {
         self.init(
             title: title, message: Text(verbatim: verbatimMessage), confirmLabel: confirmLabel,
-            auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, perform: perform
+            auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, tone: tone, perform: perform
         )
     }
 
@@ -114,8 +120,10 @@ struct DestructiveConfirmation: Identifiable {
         confirmLabel: LocalizedStringKey,
         auditEvent: String?,
         secondaryConfirm: SecondaryConfirm?,
+        tone: FernletPromptTone,
         perform: @escaping () async -> Void
     ) {
+        self.tone = tone
         self.title = title
         self.message = message
         self.confirmLabel = confirmLabel
@@ -131,18 +139,22 @@ extension View {
     /// binding and mutates nothing. Apply once near the root of a settings screen and drive every
     /// destructive toggle by assigning a `DestructiveConfirmation` to the binding instead of mutating
     /// state directly.
+    ///
+    /// Under the framed look it is the framed prompt (Game feel item 2), plain or with Sprout asking as
+    /// the action's ``DestructiveConfirmation/tone`` says.
     func destructiveConfirmation(_ pending: Binding<DestructiveConfirmation?>) -> some View {
-        alert(
+        fernletPrompt(
             pending.wrappedValue?.title ?? "",
             isPresented: pending.isPresent(),
-            presenting: pending.wrappedValue
+            presenting: pending.wrappedValue,
+            tone: pending.wrappedValue?.tone ?? .serious
         ) { action in
-            Button("Cancel", role: .cancel) { pending.wrappedValue = nil }  // app target: Bundle.main is right
-            Button(action.confirmLabel, role: .destructive) {
+            FernletPromptButton("Cancel", role: .cancel) { pending.wrappedValue = nil }  // app target: Bundle.main is right
+            FernletPromptButton(action.confirmLabel, role: .destructive) {
                 commitDestructive(action.auditEvent, action.perform, clearing: pending)
             }
             if let secondary = action.secondaryConfirm {
-                Button(secondary.label, role: .destructive) {
+                FernletPromptButton(secondary.label, role: .destructive) {
                     commitDestructive(secondary.auditEvent, secondary.perform, clearing: pending)
                 }
             }

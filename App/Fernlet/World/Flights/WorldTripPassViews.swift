@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -208,10 +209,10 @@ struct WorldBoardingPassCard: View {
             VStack(spacing: 0) {
                 HStack(alignment: .center, spacing: 6) {
                     WorldPassStopColumn(label: WorldTripCopy.from, code: pass.from?.code,
-                                        place: pass.from?.place ?? String(localized: WorldTripCopy.fromFillsIn), trailing: false)
+                                        place: pass.from?.place ?? AddressedCopy.plain(WorldTripCopy.fromFillsIn), trailing: false)
                     WorldPassJet()
                     WorldPassStopColumn(label: WorldTripCopy.to, code: toStop?.code,
-                                        place: toStop?.place ?? String(localized: WorldTripCopy.whereverYouLand), trailing: true)
+                                        place: toStop?.place ?? AddressedCopy.plain(WorldTripCopy.whereverYouLand), trailing: true)
                 }
                 .padding(EdgeInsets(top: 14, leading: 14, bottom: 10, trailing: 14))
                 WorldPassFacts(companion: companion, date: WorldTripDates.day(pass.date))
@@ -239,7 +240,7 @@ struct WorldBoardingPassCard: View {
 
     /// The pass in words.
     private var spoken: String {
-        let from = pass.from.map { WorldTripCopy.spokenStop(code: $0.code, place: $0.place) } ?? String(localized: WorldTripCopy.fromFillsIn)
+        let from = pass.from.map { WorldTripCopy.spokenStop(code: $0.code, place: $0.place) } ?? AddressedCopy.plain(WorldTripCopy.fromFillsIn)
         let to = toStop.map { WorldTripCopy.spokenStop(code: $0.code, place: $0.place) }
         return WorldTripCopy.spokenPass(companion: companion, from: from, to: to, date: WorldTripDates.spokenDay(pass.date))
     }

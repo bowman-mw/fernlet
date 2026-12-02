@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -101,8 +102,9 @@ struct SubwayHopDetail: View {
             stations = await SubwayHopStations.look(for: hop, finder: finder)
             looked = true
         }
-        .confirmationDialog(Text(WornWayCopy.forgetRideTitle), isPresented: $forgetting, titleVisibility: .visible) {
-            Button(role: .destructive) { forget() } label: { Text(WornWayCopy.forgetRideConfirm) }
+        .fernletPrompt(Text(WornWayCopy.forgetRideTitle), isPresented: $forgetting, tone: .ask) {
+            FernletPromptButton(Text(WornWayCopy.forgetRideConfirm), role: .destructive) { forget() }
+            FernletPromptButton(Text(verbatim: FernletUICopy.cancel), role: .cancel)
         } message: {
             Text(WornWayCopy.forgetRideBody)
         }
@@ -124,7 +126,7 @@ struct SubwayHopDetail: View {
     private func forget() {
         book.forgetTrip(hop.id)
         FernletFeedback.system.play(.moved)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornWayCopy.forgotten))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornWayCopy.forgotten))
         onClose()
     }
 }

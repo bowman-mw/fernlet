@@ -25,6 +25,9 @@ import FernletDomainModel
 public final class DerivedSignalsService {
     /// The most recently rebuilt signal records (empty until the first rebuild runs).
     public private(set) var derivedSignals: [DerivedSignalRecord] = []
+    /// How many days each of the seven signals has of the days it needs, from the same rebuild as
+    /// ``derivedSignals`` (Trends' gathering card). All seven at 0 until the first rebuild runs.
+    public private(set) var signalDayProgress: [SignalDayProgress] = DerivedSignalFactory.dayProgress(from: [])
 
     /// One-shot latch: set on the first `scheduleDeferredRebuild` call and never reset, so the
     /// deferred launch rebuild can only ever be scheduled once per service lifetime.
@@ -35,15 +38,18 @@ public final class DerivedSignalsService {
 
     public init() {}
 
-    /// Rebuilds the signals synchronously from `allDays`, timed under the startup profiler.
+    /// Rebuilds the signals and their day progress synchronously from `allDays`, timed under the
+    /// startup profiler.
     /// `isSickToday` is today's unwell flag; see the type note for why it is required.
     public func rebuild(allDays: [String: FernletDay], todayKey: String, isSickToday: Bool) {
         StartupTiming.timed("FernletStore.rebuildDerivedSignals") {
-            derivedSignals = DerivedSignalsRebuilder.rebuild(
+            let rebuilt = DerivedSignalsRebuilder.rebuildWithDayProgress(
                 allDays: allDays,
                 todayKey: todayKey,
                 isSickToday: isSickToday
             )
+            derivedSignals = rebuilt.signals
+            signalDayProgress = rebuilt.dayProgress
         }
     }
 

@@ -71,6 +71,11 @@ nonisolated extension WorldSprites {
     static let barcode = WorldSprite(
         rows: ["k.kk.k.kk", "k.kk.k.kk", "k.kk.k.kk", "k.kk.k.kk", "k.kk.k.kk", "k.kk.k.kk"],
         palette: ["k": k])
+    /// The recipe book's filter button: a funnel (game-feel item 5, `gf-food` draft 3, approved
+    /// 2026-12-02). One colour, so it turns cream on dark paper and on the button's moss fill.
+    static let filter = WorldSprite(
+        rows: ["kkkkkkkkk", ".k.....k.", "..k...k..", "...k.k...", "...k.k...", "...k.k...", "...kkk..."],
+        palette: ["k": k])
     static let chevU = WorldSprite(
         rows: ["...k...", "..kkk..", ".kk.kk.", "kk...kk"],
         palette: ["k": k])

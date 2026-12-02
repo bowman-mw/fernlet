@@ -20,8 +20,6 @@ import FernletLockUI
 /// walk the flow; collapsing the two deferral cards into one is a follow-up that has to land with
 /// that test change.
 struct OnboardingLockSetupView: View {
-    var stepText: String
-    var backAction: (() -> Void)?
     var setPasscodeAction: () -> Void
     /// "Face ID later" — a deferral, identical in effect to `skipAction`.
     var laterAction: () -> Void
@@ -36,10 +34,9 @@ struct OnboardingLockSetupView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingScreenContainer(
-                stepText: stepText,
-                title: "Protect private spaces",
+                title: "Want a lock on your private spaces?",
                 subtitle: "The lock guards period, intimacy, and other sensitive areas before they open.",
-                backAction: backAction
+                voice: .sprout
             ) {
                 VStack(spacing: 10) {
                     passcodeChoice

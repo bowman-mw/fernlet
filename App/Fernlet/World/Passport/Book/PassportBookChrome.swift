@@ -3,14 +3,17 @@ import SwiftUI
 
 /// The passport's green cover (World-Passport-Spec §2): `#26492F` in a 3 pt ink border, corners 8 pt at the spine and
 /// 16 pt at the outer edge, a darker 11 pt band along the spine, gold stitching down it (5 pt dashes every 11 pt), a
-/// light top edge and a solid shadow under it. Decoration.
+/// light top edge and a solid shadow under it. Decoration. Another book sets its own colours through
+/// `EnvironmentValues/passportBookCover`.
 struct PassportCoverBoard: View {
+    @Environment(\.passportBookCover) private var colors
+
     var body: some View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 8, bottomLeadingRadius: 8, bottomTrailingRadius: 16,
                                            topTrailingRadius: 16)
         ZStack(alignment: .leading) {
-            shape.fill(PassportBookPalette.cover)
-            PassportBookPalette.coverLow.frame(width: 14)
+            shape.fill(colors.cover)
+            colors.low.frame(width: 14)
             Canvas { context, size in
                 var stitch = Path()
                 stitch.move(to: CGPoint(x: 7, y: 19))
@@ -19,9 +22,9 @@ struct PassportCoverBoard: View {
                                style: StrokeStyle(lineWidth: 2, dash: [5, 6]))
             }
             VStack(spacing: 0) {
-                PassportBookPalette.coverHigh.frame(height: 6)
+                colors.high.frame(height: 6)
                 Spacer(minLength: 0)
-                PassportBookPalette.coverLow.frame(height: 6)
+                colors.low.frame(height: 6)
             }
         }
         .clipShape(shape)
@@ -33,9 +36,17 @@ struct PassportCoverBoard: View {
 }
 
 /// The closed cover's face as the book rises (`ppface`): "PASSPORT" in wide gold capitals, the gold ring with the
-/// leaf, "Sprout", and the chip. One VoiceOver element, "Sprout's passport, closed".
+/// leaf, "Sprout", and the chip. One VoiceOver element, "Sprout's passport, closed". A book whose cover carries no
+/// emblem (``PassportBookCoverColors/showsEmblem``) shows the plain board instead.
 struct PassportCoverFace: View {
+    @Environment(\.passportBookCover) private var colors
+
     var body: some View {
+        if colors.showsEmblem { emblem } else { PassportCoverBoard() }
+    }
+
+    /// The passport's own face.
+    private var emblem: some View {
         VStack(spacing: 20) {
             Text(PassportBookCopy.coverWord)
                 .font(PassportBookType.coverWord)
@@ -59,17 +70,19 @@ struct PassportCoverFace: View {
 }
 
 /// A page's paper (World-Passport-Spec §2): `#FFF9EA` in a 2 pt ink border (2 pt corners at the spine, 8 pt outside),
-/// the faint security print (off with Increase Contrast), the gutter's three-step shade on the spine side, and the
+/// the faint security print (off with Increase Contrast, and in a book that sets
+/// `EnvironmentValues/passportPagePrint` to none), the gutter's three-step shade on the spine side, and the
 /// stepped page edges on the outer and bottom sides (2 / 3 / 4 / 5 pt, paper2 and edge alternating, then 7 pt ink).
 struct PassportPagePaper: View {
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.passportPagePrint) private var pagePrint
 
     var body: some View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 2, bottomLeadingRadius: 2, bottomTrailingRadius: 8,
                                            topTrailingRadius: 8)
         ZStack(alignment: .leading) {
             shape.fill(PassportBookPalette.paper)
-            if contrast != .increased { PassportSecurityPrint().clipShape(shape) }
+            if contrast != .increased, pagePrint == .security { PassportSecurityPrint().clipShape(shape) }
             HStack(spacing: 0) {
                 PassportBookPalette.gutter.frame(width: 4)
                 PassportBookPalette.gutterMid.frame(width: 4)

@@ -37,13 +37,16 @@ struct FoodView: View {
     @Binding var tabResetToken: Int
     @State private var editingRecipe: RecipeDefinition?
     @State private var editingSavedRecipe: RecipeDefinition?
-    @State private var correctingMeal: Meal?
+    /// The empty tray slot tapped: Log a meal opens with this type chosen.
+    @State private var trayLogType: MealType?
+    /// The filled tray slot tapped: its sheet lists the slot's meals (``FoodTraySlotSheet``).
+    @State private var traySlotType: MealType?
     @State private var recipeShareDraft: ProximityRecipeShareDraft?
     /// Presents the macro-target editor from the Food tab, so nudging a target doesn't mean leaving
     /// for Settings and hunting for "Goal & nutrition".
     @State private var showingNutritionTargets = false
-    /// Drives the shared destructive confirmation for the two irreversible actions on this screen —
-    /// removing a logged meal (and its sealed photo) and discarding an in-progress cooking run.
+    /// Drives the shared destructive confirmation for discarding an in-progress cooking run. (Removing
+    /// a logged meal asks from the tray's slot sheet, ``FoodTraySlotSheet``.)
     @State private var pendingDestructiveAction: DestructiveConfirmation?
     /// The recipe to re-open cooking mode on when the user taps the Food-root resume card (set only for
     /// an in-progress cooking run whose recipe still exists). Carries whether it's a saved/web recipe so
@@ -74,16 +77,16 @@ struct FoodView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     // b1-frame-root / b2-cooking-resume order: subtitle, a cook under way, the one
-                    // primary, then the day's macros.
+                    // primary, then today's tray above the day's macros (game-feel item 6, Q8).
                     headerRow
                     cookingResumeSection
                     FoodLogMealButton { activeSheet = .meal }
+                    todayMealsSection
 
                     macrosSection
 
                     plannedTodaySection
                     pendingRetrySection
-                    todayMealsSection
                     recentRecipesSection
                 }
                 .padding(.horizontal, 16)
@@ -288,19 +291,8 @@ struct FoodView: View {
             message: "Your place in the steps is forgotten and the Live Activity is cleared. The recipe itself is untouched.",
             confirmLabel: "Stop cooking",
             auditEvent: "cooking.run.discardConfirmed",
+            tone: .ask,
             perform: { store.endCookingRun() }
-        )
-    }
-
-    /// Removing a logged meal takes its sealed photo with it and can't be undone, so it routes
-    /// through the same confirmation as the recipe-photo delete rather than firing on one tap.
-    private func confirmDeleteMeal(_ meal: Meal) {
-        pendingDestructiveAction = DestructiveConfirmation(
-            title: "Remove this meal?",
-            message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
-            confirmLabel: "Remove",
-            auditEvent: "meal.deleteConfirmed",
-            perform: { store.deleteMeal(meal) }
         )
     }
 
@@ -344,46 +336,30 @@ struct FoodView: View {
         }
     }
 
-    @ViewBuilder private var todayMealsSection: some View {
-        if store.day.meals.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionLabel("Today")
-                FernletCard {
-                    // "When you are ready" describes the user (*lista*): resolved for them, then drawn verbatim.
-                    EmptyState(verbatim: AddressedCopy.string("Nothing yet. Describe a meal when you are ready.", addressing: termOfAddress))
-                }
+    /// Today's meals as a tray of slots (game-feel item 6, approved 2026-12-02): an empty slot opens Log
+    /// a meal with its type chosen, a filled one (one meal or a stack) opens its sheet, where the meals'
+    /// cards adjust and remove as they did here. A day with no meals keeps its line under the slots.
+    private var todayMealsSection: some View {
+        FoodTrayCard(
+            slots: FoodTraySlots(todayMeals: store.day.meals, recentMeals: store.recentMeals, now: Date()),
+            loadPhoto: { store.mealPhotoData(for: $0) },
+            onTap: { slot in
+                if slot.isEmpty { trayLogType = slot.type } else { traySlotType = slot.type }
             }
-        } else {
-            // Each meal type is its own section: the slot's label, then one framed card per meal
-            // (b1-frame-root, b2-food-rest), and the slot's total when it holds more than one.
-            ForEach(mealsByType) { group in
-                // `displayName`, not `rawValue`: the rawValue is the persisted/prompt token and
-                // was being rendered as a user-visible heading. `verbatim:` because the domain
-                // property has already resolved its own localized string.
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel(verbatim: group.type.displayName)
-                    ForEach(group.meals) { meal in
-                        mealCard(meal)
-                    }
-                    mealTypeSubtotal(group.meals, type: group.type)
-                }
+        ) {
+            if store.day.meals.isEmpty {
+                // "When you are ready" describes the user (*lista*): resolved for them, then drawn verbatim.
+                EmptyState(verbatim: AddressedCopy.string("Nothing yet. Describe a meal when you are ready.", addressing: termOfAddress))
             }
         }
-    }
-
-    /// One logged meal's card: a tap opens Adjust, the ✕ asks before removing it.
-    private func mealCard(_ meal: Meal) -> some View {
-        MealRow(
-            meal: meal,
-            showCalories: store.settings.showCalories,
-            onDelete: { confirmDeleteMeal(meal) },
-            onCorrect: { correctingMeal = meal },
-            loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
-            hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
-            showsMealTypeBadge: false,
-            dataAttribution: store.dataAttribution(for: meal),
-            matchedFromOwnFoods: meal.isMatchedFromOwnFoods(store.foodItems)
-        )
+        .sheet(item: $trayLogType) { type in
+            MealSheet(store: store, onLogged: onMealsLogged, seed: MealSheetSeed(description: "", mealType: type))
+                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+        }
+        .sheet(item: $traySlotType) { type in
+            FoodTraySlotSheet(store: store, type: type, onMealsLogged: onMealsLogged)
+                .fernletFoodSheet(anchor: "sheet.foodTraySlot")
+        }
     }
 
     private var recentRecipesSection: some View {
@@ -407,41 +383,34 @@ struct FoodView: View {
                     EmptyState(text: "No recipes yet. Open the recipe book to create one.")
                 }
             } else {
-                VStack(spacing: 12) {
-                    ForEach(recentRecipePreviews) { preview in
-                        recentRecipeCard(preview)
-                    }
-                }
+                // Game-feel item 5 (owner pick Q7 A): one row of three tiles, the book's own tile at
+                // the book's size. A tap pushes the recipe's page; a hold raises the hold card.
+                FoodRecipeTileRow(
+                    items: recentRecipeTileItems,
+                    loadPhoto: { store.recipePhotoData(for: $0) },
+                    onOpen: { recipe, isSaved in path.append(.recipeDetail(id: recipe.id, isSaved: isSaved)) },
+                    onLog: { recipe, isSaved, mealType in logRecipe(recipe, mealType: mealType, isSaved: isSaved) },
+                    onShare: { recipeShareDraft = store.recipeShareDraft(for: $0) }
+                )
             }
         }
     }
 
-    /// One recent recipe's card (`b2-food-rest`): a manual recipe and a saved/web recipe share the
-    /// card, each logging and sharing through the store half (`isSaved`) that owns it. Tapping the
-    /// summary pushes the read-only detail; the editor is reachable only through its Edit.
-    @ViewBuilder private func recentRecipeCard(_ preview: RecentRecipePreview) -> some View {
-        switch preview {
-        case .local(let recipe):
-            let perServing = recipePerServing(recipe)
-            recipeCard(recipe, isSaved: false, perServing: perServing,
-                       calories: store.settings.showCalories ? perServing.calories : nil)
-        case .saved(let recipe):
-            let macros = recipe.webImport?.macros
-            let hasMacros = macros.map { $0.protein > 0 || $0.carbs > 0 || $0.fat > 0 } ?? false
-            recipeCard(recipe, isSaved: true, perServing: hasMacros ? macros : nil, calories: nil)
+    /// The three newest recipes as tiles. A manual recipe's per-serving macros come from its resolved
+    /// totals, a web recipe's from its import (none when its page carried none).
+    private var recentRecipeTileItems: [FoodRecipeTileRow.Item] {
+        let foods = RecipeTileModel.foodIndex(store.foodItems)
+        return recentRecipePreviews.prefix(3).map { preview in
+            switch preview {
+            case .local(let recipe):
+                let model = RecipeTileModel.recipe(recipe, kind: .yours, perServing: recipePerServing(recipe), foods: foods)
+                return FoodRecipeTileRow.Item(recipe: recipe, isSaved: false, model: model)
+            case .saved(let recipe):
+                let perServing = recipe.webImport.map(\.macros) ?? recipePerServing(recipe)
+                let model = RecipeTileModel.recipe(recipe, kind: .web, perServing: perServing, foods: foods)
+                return FoodRecipeTileRow.Item(recipe: recipe, isSaved: true, model: model)
+            }
         }
-    }
-
-    private func recipeCard(_ recipe: RecipeDefinition, isSaved: Bool, perServing: Macros?, calories: Int?) -> some View {
-        FoodRootRecipeCard(
-            recipe: recipe,
-            isSaved: isSaved,
-            perServing: perServing,
-            calories: calories,
-            linesWithoutNutrition: isSaved ? 0 : store.linesWithoutNutrition(in: recipe),
-            onLog: { mealType in logRecipe(recipe, mealType: mealType, isSaved: isSaved) },
-            onShare: { recipeShareDraft = store.recipeShareDraft(for: recipe) }
-        )
     }
 
     /// A manual recipe's per-serving macros: the resolved totals over its yield.
@@ -490,7 +459,7 @@ struct FoodView: View {
         onMealsLogged([meal])
     }
 
-    /// The Food root's five editor/share sheets, in their original application order.
+    /// The Food root's four editor/share sheets, in their original application order.
     ///
     /// The four entry sheets go through `fernletSheetChrome` for the same reason the routed sheets do:
     /// a sheet is its own presentation, so it inherits neither the tab tree's moss tint nor a keyboard
@@ -504,12 +473,6 @@ struct FoodView: View {
             .sheet(item: $editingSavedRecipe) { recipe in
                 SavedRecipeNotesSheet(store: store, recipe: recipe)
                     .recipeSheetFrame(anchor: "sheet.savedRecipeNotes")
-            }
-            .sheet(item: $correctingMeal) { meal in
-                // Full height only: at .medium the "Matched items" editor — the thing the user opened
-                // this sheet to fix — sat clipped behind the Save pill until they dragged it up.
-                MealCorrectionSheet(store: store, meal: meal)
-                    .fernletFoodSheet(anchor: "sheet.mealCorrection")
             }
             .sheet(isPresented: $showingNutritionTargets) {
                 // Full height (b3-targets): every sheet is, in the World build.
@@ -563,41 +526,6 @@ struct FoodView: View {
         let savedPreviews = store.savedRecipes.map(RecentRecipePreview.saved)
         return Array((localPreviews + savedPreviews).sorted { $0.addedAt > $1.addedAt }.prefix(5))
     }
-
-    /// Today's meals grouped into meal-type sub-sections in a fixed display order, dropping any type
-    /// with no meals so the "Today" card never shows an empty "Lunch" header. Meal order within each
-    /// type mirrors the underlying `store.day.meals` order (filter preserves it — no reordering).
-    private var mealsByType: [MealTypeGroup] {
-        let order: [MealType] = [.breakfast, .lunch, .dinner, .snack, .preWorkout, .postWorkout]
-        return order.compactMap { type in
-            let meals = store.day.meals.filter { $0.mealType == type }
-            return meals.isEmpty ? nil : MealTypeGroup(type: type, meals: meals)
-        }
-    }
-
-    /// A quiet per-section macro footer inside each meal-type card, shown only when the section has
-    /// more than one meal — under a single row the unlabelled "P 28g" simply repeated that row's own
-    /// protein directly beneath it. When it does show it says whose total it is.
-    @ViewBuilder private func mealTypeSubtotal(_ meals: [Meal], type: MealType) -> some View {
-        if meals.count > 1 {
-            let protein = meals.reduce(0) { $0 + $1.macros.protein }
-            let calories = meals.reduce(0) { $0 + $1.calories }
-            HStack(spacing: 10) {
-                // One key with the slot as its argument, so a translator can put "total" where the
-                // language wants it; `verbatim:` here spliced an English word onto a localized one.
-                Text("\(type.displayName) total")
-                    .foregroundStyle(look?.dim ?? Color.slate)
-                Spacer(minLength: 0)
-                FoodMacroTag(kind: .protein, grams: protein)
-                if store.settings.showCalories {
-                    Text("\(calories) cal")
-                        .foregroundStyle(look?.dim ?? Color.slate)
-                }
-            }
-            .font(look == nil ? .fernlet(.stat) : FernletFramedFont.rowValue)
-            .padding(.horizontal, 4)
-        }
-    }
 }
 
 /// One row of the Food root's "Planned today" card: a plan entry resolved to its live recipe,
@@ -611,14 +539,27 @@ private struct PlannedTodayItem: Identifiable {
     var id: UUID { entry.recipeID }
 }
 
-/// One meal-type group in the "Today" card.
-///
-/// Identifiable by its `MealType` so `ForEach` can key on it without an index (each type appears at
-/// most once in `mealsByType`).
-private struct MealTypeGroup: Identifiable {
-    let type: MealType
-    let meals: [Meal]
-    var id: MealType { type }
+/// One of today's meals as its card (`MealRow`, unchanged), as the tray's slot sheet lists them: a
+/// tap opens Adjust, the ✕ asks before removing it. No meal-type capsule: the sheet's title is the type.
+struct TodayMealCard: View {
+    var store: FernletStore
+    var meal: Meal
+    var onDelete: () -> Void
+    var onCorrect: () -> Void
+
+    var body: some View {
+        MealRow(
+            meal: meal,
+            showCalories: store.settings.showCalories,
+            onDelete: onDelete,
+            onCorrect: onCorrect,
+            loadPhotoData: meal.photoID.map { id in { store.mealPhotoData(for: id) } },
+            hasPhotoSealedFile: meal.photoID.map { id in { store.mealPhotoHasSealedFile(for: id) } },
+            showsMealTypeBadge: false,
+            dataAttribution: store.dataAttribution(for: meal),
+            matchedFromOwnFoods: meal.isMatchedFromOwnFoods(store.foodItems)
+        )
+    }
 }
 
 /// A row in the Food root's "Recipes" preview — either a manual/local recipe or a saved/web recipe,
@@ -936,8 +877,11 @@ private struct RecipeImportSheet: View {
             importFromPasteboardURL()
         } label: {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: isImportingURL ? WorldSprites.clock : WorldSprites.box, scale: 2,
-                                tint: WorldPalette.onAccent)
+                if isImportingURL {
+                    FernletLoadingMark(size: .small, tint: WorldPalette.onAccent)
+                } else {
+                    WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
+                }
                 if isImportingURL { Text("Importing URL") } else { Text("Paste URL") }
             }
             .frame(maxWidth: .infinity)
@@ -1345,6 +1289,7 @@ struct SavedRecipeNotesSheet: View {
                 message: "The saved recipe, its notes and any photo of it are removed from this device. Meals you already logged from it stay in your diary. Fernlet can't undo this.",
                 confirmLabel: "Delete",
                 auditEvent: "savedRecipe.deleteConfirmed",
+                tone: .ask,
                 perform: {
                     store.deleteSavedRecipe(recipe)
                     dismiss()
@@ -1940,6 +1885,7 @@ struct RecipeSheet: View {
             message: "The part's ingredients and steps are taken out of this recipe.",
             confirmLabel: "Remove part",
             auditEvent: "recipe.partRemoveConfirmed",
+            tone: .ask,
             perform: { removePart(partID) }
         )
     }
@@ -1996,6 +1942,7 @@ struct RecipeSheet: View {
                         : RecipeDeleteUsersText.message(users: users),
                     confirmLabel: "Delete",
                     auditEvent: "recipe.deleteConfirmed",
+                    tone: .ask,
                     perform: {
                         store.deleteRecipe(editingRecipe)
                         // Deleting is not saving: close this editor and leave the host where it is,
@@ -2295,15 +2242,15 @@ struct LabelScanAlcoholQuestion: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(
+            .fernletPrompt(
                 "Is this an alcoholic drink?",
                 isPresented: $showing,
-                titleVisibility: .visible,
-                presenting: question
+                presenting: question,
+                tone: .serious
             ) { asked in
-                Button("Yes, count the alcohol") { onCount(asked) }
-                Button("No, rescan the nutrition label") { pendingRescan = true }
-                Button("Cancel", role: .cancel) { }
+                FernletPromptButton("Yes, count the alcohol") { onCount(asked) }
+                FernletPromptButton("No, rescan the nutrition label") { pendingRescan = true }
+                FernletPromptButton("Cancel", role: .cancel) { }
             } message: { _ in
                 Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
             }
@@ -3273,6 +3220,15 @@ struct MealSheet: View {
     /// Set when a repeat was logged FROM the Recent surface, so that sheet's dismissal also closes
     /// this composer — the same deferred-exit pattern as `pendingScannedFood`'s onDismiss.
     @State private var didLogFromRecent = false
+    /// Every meal cell's usuals (``MealUsuals``), worked out once when the sheet opens and again after
+    /// "Don't show here". Never from the typed text: the row for the chosen cell is read from this, so
+    /// nothing is ranked or written on a keystroke (see ``MealFieldPick``).
+    @State private var usuals = MealUsualsBoard()
+    /// Where the usuals lean (a known place the person is at, or after a workout), read once when the
+    /// sheet opens for today; nil for another day's meal. Never read while typing.
+    @State private var usualsLean: MealUsualsContext?
+    /// Set when a usual was logged, so a second tap while the sheet closes logs nothing more.
+    @State private var didLogUsual = false
     /// Stacks the three helpers at accessibility sizes (the meal-type dropdown stacks itself).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The World's framed look; nil draws today's sheet.
@@ -3326,6 +3282,8 @@ struct MealSheet: View {
                     flowDestination(for: destination)
                 }
         }
+        // A pushed page (scanner, search, import) gets the whole sheet, not one fitted to the composer.
+        .logSheetFullHeight(when: !path.isEmpty)
         .foodSheetBackground()
         #if canImport(UIKit)
         // T1-4, the caller's half: while the veil reads the photo, the sheet under it is out of
@@ -3349,6 +3307,8 @@ struct MealSheet: View {
             store.markLaunchScreenDismissed()
             store.ensureBundledFoodItemsSeeded()
             applySeed()
+            usualsLean = dateKey == nil ? store.mealUsualsContext() : nil
+            usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
         }
     }
 
@@ -3520,9 +3480,9 @@ struct MealSheet: View {
             }) {
                 recentMealsSurface
             }
-            .alert("Search the web for nutrition?", isPresented: webNutritionConsentPresented) {
-                Button("Continue locally", role: .cancel, action: declineWebNutritionLookup)
-                Button("Allow web lookup", action: acceptWebNutritionLookup)
+            .fernletPrompt("Search the web for nutrition?", isPresented: webNutritionConsentPresented, tone: .serious) {
+                FernletPromptButton("Continue locally", role: .cancel, action: declineWebNutritionLookup)
+                FernletPromptButton("Allow web lookup", action: acceptWebNutritionLookup)
             } message: {
                 Text("Fernlet will send the typed product search to DuckDuckGo’s private HTML search. It sends no account identifier, cookies, or health data. Fernlet may then open a product page from the result to read its nutrition label. You can revoke this in Settings at any time. Each web lookup is recorded only on this device in Connection history.")
             }
@@ -3737,6 +3697,11 @@ struct MealSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     photoAndIdentifySection
 
+                    // World look (owner, 2026-12-02): the five meal cells lead, in place of the dropdown.
+                    if look != nil {
+                        MealTypeSection(selection: $mealType, inferred: inferredMealType)
+                    }
+
                     FoodSheetField("What did you eat?") {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .top, spacing: 10) {
@@ -3747,7 +3712,9 @@ struct MealSheet: View {
                         }
                     }
 
-                    FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+                    if look == nil {
+                        FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+                    }
                     if needsMealTypePick {
                         mealTypePickPrompt
                     }
@@ -3762,11 +3729,15 @@ struct MealSheet: View {
 
                     helperButtons
 
+                    usualsSection
+
                     noticeSection
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
                 .padding(.bottom, 10)
+                // The sheet is as tall as this content (gf-log-sheets); the presenter turns the fitting on.
+                .logSheetFitHeight()
             }
 
             // Hidden once the meal has logged (photo-save failure notice): the sheet is then
@@ -4055,17 +4026,17 @@ struct MealSheet: View {
             .accessibilityInputLabels([Text("By hand"), Text("Enter macros by hand")])
         }
         // The same disclosure the typed product search shows before its first lookup.
-        .alert("Search the web for nutrition?", isPresented: $asksImportConsent) {
-            Button("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
-            Button("Allow web lookup") {
+        .fernletPrompt("Search the web for nutrition?", isPresented: $asksImportConsent, tone: .serious) {
+            FernletPromptButton("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
+            FernletPromptButton("Allow web lookup") {
                 store.acceptWebNutritionLookupConsent()
                 path.append(.productPageImport)
             }
         } message: {
             Text("Fernlet will send the typed product search to DuckDuckGo’s private HTML search. It sends no account identifier, cookies, or health data. Fernlet may then open a product page from the result to read its nutrition label. You can revoke this in Settings at any time. Each web lookup is recorded only on this device in Connection history.")
         }
-        .alert(Text(FoodImportTap.aiOffNotice), isPresented: $explainsImportOff) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt(Text(FoodImportTap.aiOffNotice), isPresented: $explainsImportOff, tone: .fact) {
+            FernletPromptButton("OK", role: .cancel) {}
         }
     }
 
@@ -4077,6 +4048,41 @@ struct MealSheet: View {
         case .askFirst: asksImportConsent = true
         case .explainAIOff: explainsImportOff = true
         }
+    }
+
+    /// The chosen meal cell: the person's pick, else the cell Auto reads from the words and the clock;
+    /// nil while the sheet asks for one ("Pick a meal").
+    private var chosenMealCell: MealType? {
+        mealType ?? inferredMealType
+    }
+
+    /// The chosen cell's usuals under the helpers (owner, 2026-12-02), in the World look. Not drawn
+    /// while no cell is chosen, or once the meal has logged and the sheet only holds its notice.
+    @ViewBuilder private var usualsSection: some View {
+        if look != nil, !didLogMeal, let cell = chosenMealCell {
+            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean,
+                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual)
+                // Skipped while typing: equal on the cell and its row, whatever the closures.
+                .equatable()
+                .disabled(isResolvingMeal)
+        }
+    }
+
+    /// A tap on a usual: Recent's Log without the trip. The meal as it was last time is filed under
+    /// the chosen cell on the sheet's day and goes to the toast (with its Undo), and the sheet closes.
+    private func logUsual(_ usual: MealUsual, as cell: MealType) {
+        guard !didLogUsual, !didLogMeal, !isResolvingMeal else { return }
+        didLogUsual = true
+        let copiedMeal = store.copyMeal(usual.meal, mealType: cell, date: dateKey)
+        logReporter([copiedMeal])
+        dismiss()
+    }
+
+    /// "Don't show here": the name leaves the usuals on this iPhone and the rows are worked out
+    /// again. The meal stays in the log and in Recent.
+    private func hideUsual(_ usual: MealUsual) {
+        store.hideMealUsual(usual)
+        usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
     }
 
     /// The three by-hand macro rows (`b3-meal-macros`). Editable always; a label scan that reached
@@ -4656,8 +4662,8 @@ private struct FoodProductPageImportView: View {
     private var loadingRow: some View {
         FernletCard {
             HStack(spacing: 10) {
-                // The clock is decoration; the status text carries the changing, localized operation.
-                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                // The mark is decoration; the status text carries the changing, localized operation.
+                FernletLoadingMark()
                 Group {
                     if importedProduct == nil && preview != nil {
                         Text("Reading nutrition label...")
@@ -4888,14 +4894,14 @@ struct FoodProductReviewSheet: View {
             }
         }
         .foodSheetBackground()
-        .confirmationDialog(
+        .fernletPrompt(
             "Is this an alcoholic drink?",
             isPresented: $showingAlcoholQuestion,
-            titleVisibility: .visible
+            tone: .serious
         ) {
-            Button("Yes, count the alcohol") { confirm(countingAlcohol: proposedAlcoholGrams) }
-            Button("No, save as it is") { confirm(countingAlcohol: nil) }
-            Button("Cancel", role: .cancel) { }
+            FernletPromptButton("Yes, count the alcohol") { confirm(countingAlcohol: proposedAlcoholGrams) }
+            FernletPromptButton("No, save as it is") { confirm(countingAlcohol: nil) }
+            FernletPromptButton("Cancel", role: .cancel) { }
         } message: {
             Text("Its calories are higher than its protein, carbs and fat add up to. Alcohol would explain the difference.")
         }
@@ -5404,6 +5410,7 @@ struct MealCorrectionSheet: View {
                         FernletDropdown("Meal type", selection: $mealType, options: MealType.allCases) {
                             Text(verbatim: $0.displayName)
                         }
+                        .optionIcon { MealTypeIcon(type: $0) }
 
                         if store.isBathroomTileAvailable {
                             FreeMealTagRow(isFreeMeal: $isFreeMeal)
@@ -5825,13 +5832,13 @@ private struct CatalogCustomFoodEditor: View {
                     .accessibilityIdentifier("catalogSearch.saveCustomFood")
             }
         }
-        .confirmationDialog(
+        .fernletPrompt(
             reviewTitle,
             isPresented: $showingPlausibilityReview,
-            titleVisibility: .visible
+            tone: .serious
         ) {
-            Button("Save anyway", action: savePendingReview)
-            Button("Keep editing", role: .cancel) { }
+            FernletPromptButton("Save anyway", action: savePendingReview)
+            FernletPromptButton("Keep editing", role: .cancel) { }
         } message: {
             Text(verbatim: reviewMessage)
         }
@@ -6181,6 +6188,7 @@ struct MealReviewSheet: View {
         FernletDropdown("Meal type", selection: meal.mealType, options: MealType.allCases) {
             Text(verbatim: $0.displayName)
         }
+        .optionIcon { MealTypeIcon(type: $0) }
         if meal.wrappedValue.components.isEmpty {
             FoodSheetField("Macros") {
                 MealMacroEditorRows(protein: meal.protein, carbs: meal.carbs, fat: meal.fat)
@@ -7038,6 +7046,7 @@ struct RecipeDetailView: View {
             message: message,
             confirmLabel: "Re-import",
             auditEvent: "recipe.reimport.confirmed",
+            tone: .ask,
             perform: { reimportFromSource() }
         )
     }
@@ -7105,6 +7114,7 @@ struct RecipeDetailView: View {
             message: "This removes your photo of this recipe from your device. Fernlet can't undo this.",
             confirmLabel: "Delete",
             auditEvent: "recipe.photo.deleteConfirmed",
+            tone: .ask,
             perform: { remove() }
         )
     }
@@ -7393,102 +7403,19 @@ private struct RecipeCreationOptionRow: View {
     }
 }
 
-/// The 44pt share-icon button on a recipe row.
-///
-/// Fires the injected action, which builds a `ProximityRecipeShareDraft` for the proximity
-/// recipe-share sheet.
-private struct RecipeShareButton: View {
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "square.and.arrow.up")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.moss)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Share recipe")
-    }
-}
-
-/// A recipe row's trailing controls line plus its inline log flow (2026-08-21, FOOD-19/FOOD-14):
-/// a labelled "Log" pill — replacing the bare fork-icon menu — that opens the meal-slot chip row
-/// INLINE beneath the controls; a chip tap logs and collapses it. `trailing` carries the row's
-/// other controls (the share button, or nothing). At accessibility sizes the trailing line holds
-/// only Log, and the other controls drop to their own line beneath it (4e·AX3).
-///
-/// Shared by the Food-root recipe preview, the recipe book's rows, and the imported-products list
-/// so logging behaves identically everywhere a recipe row appears.
-private struct RecipeRowLogControl<Trailing: View>: View {
-    /// Logs the row's recipe as the chosen slot (the owner routes to the right store half).
-    var onLog: (MealType) -> Void
-    @ViewBuilder var trailing: () -> Trailing
-    @State private var showingMealTypes = false
-    /// Drives the 4e·AX3 degradation: at accessibility sizes the grown Log and Share pills no
-    /// longer share one trailing line — Share moves below.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if dynamicTypeSize.isAccessibilitySize {
-                // 4e·AX3: only Log on the trailing line; the row's other controls move below.
-                // (`trailing()` may be an EmptyView, which contributes no row even when modified.)
-                logButton
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                trailing()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                HStack(spacing: 12) {
-                    Spacer(minLength: 0)
-                    logButton
-                    trailing()
-                }
-            }
-            if showingMealTypes {
-                mealTypeChipRow
-            }
-        }
-    }
-
-    /// The labelled Log pill (FOOD-14): reveals or hides the inline meal-slot chip row.
-    private var logButton: some View {
-        Button("Log") {
-            withAnimation(FernletMotion.ui) { showingMealTypes.toggle() }
-        }
-        .buttonStyle(ActionPillButtonStyle(.secondary))
-        .accessibilityLabel("Log recipe as meal")
-    }
-
-    /// The inline meal-slot chip row a Log tap reveals; a chip tap logs and collapses it.
-    private var mealTypeChipRow: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(MealType.allCases) { mealType in
-                Button {
-                    showingMealTypes = false
-                    onLog(mealType)
-                } label: {
-                    Text(verbatim: mealType.displayName)
-                }
-                .buttonStyle(ChipButtonStyle(selected: false))
-            }
-        }
-    }
-}
-
 /// The full recipe book: searchable, labelled A–Z lists (Your recipes / Saved from web /
 /// Imported products), plus the Create/Planner/List entry points as three equal secondaries
 /// (2026-08-21, FOOD-19/FOOD-14).
 ///
 /// The World build draws it as `b2-recipe-book` (draft 3, approved 2026-10-24): pushed inside the Food
-/// panel it hands "Recipe book" to the wooden plate (‹ Food), and every recipe is its own card
-/// (``RecipeBookCard``: photo, name, servings, notes, coloured macro tags, a small Log menu and the
-/// pixel Share). Sheet mode carries the template's pinned header with Done in the trailing slot.
-/// Cards push the read-only ``RecipeDetailView``; edit requests are handed back to ``FoodView`` via
-/// the two editing bindings (the book dismisses and the owning view presents the right editor
-/// sheet). Sharing goes through the proximity recipe-share sheet; Log reports to `onMealsLogged` for
-/// the post-log toast.
+/// panel it hands "Recipe book" to the wooden plate (‹ Food). Sheet mode carries the template's pinned
+/// header with Done in the trailing slot. Game-feel item 5 (draft 3, approved 2026-12-02) turned the
+/// cards into tiles, three across (``RecipeTile``), with a filter button beside the search field
+/// (Show / Sort, ``RecipeBookFilter``) and wooden signs that fold each kind's group.
+/// A tile's tap pushes the read-only ``RecipeDetailView``; a hold raises ``RecipeTileHoldCard``. Edit
+/// requests are handed back to ``FoodView`` via the two editing bindings (the book dismisses and the
+/// owning view presents the right editor sheet). Sharing goes through the proximity recipe-share
+/// sheet; logs report to `onMealsLogged` for the post-log toast.
 struct RecipeBookSheet: View {
     @Environment(\.dismiss) private var dismiss
     var store: FernletStore
@@ -7522,6 +7449,17 @@ struct RecipeBookSheet: View {
     /// The one-time "Your recipe parts are now their own recipes" note (recipes as building blocks,
     /// pick P07a), read once when the book opens.
     @State private var partsNotePending = false
+    /// The filter panel's Show and Sort, remembered on this iPhone (game-feel item 5). Cleared by
+    /// Delete everything with the book's other device-local keys.
+    @AppStorage("recipeBook.show") private var bookShow: RecipeBookShow = .all
+    @AppStorage("recipeBook.sort") private var bookSort: RecipeBookSort = .byType
+    /// The kinds whose groups are folded away, remembered on this iPhone (``RecipeBookFilter/foldedKinds(from:)``).
+    @AppStorage("recipeBook.foldedGroups") private var foldedGroupsStored = ""
+    @State private var showingFilterPanel = false
+    /// The tile whose hold card is up.
+    @State private var heldTile: RecipeTileHold?
+    /// The recipe a tile's tap (or the hold card's Open recipe) pushed.
+    @State private var openedRecipe: RecipeBookOpenTarget?
 
     @ViewBuilder
     var body: some View {
@@ -7549,7 +7487,7 @@ struct RecipeBookSheet: View {
         }
     }
 
-    /// Header line, toolbar, search field, and the three labelled A–Z lists — the scrolling half
+    /// Header line, toolbar, search row and the tile groups (or the empty shelf) — the scrolling half
     /// of ``bookContent``.
     private var bookScrollContent: some View {
         LazyVStack(alignment: .leading, spacing: 14) {
@@ -7575,25 +7513,18 @@ struct RecipeBookSheet: View {
                 }
             }
             createAndPlannerButtons
-            searchField
-            // Section labels name what you are looking at (FOOD-19): Your recipes, Saved from
-            // web, Imported products. Each recipe is its own card (b2-recipe-book, draft 3).
-            let allManual = filteredManualRecipes
-            if !allManual.isEmpty {
-                sectionHeading("Your recipes")
-                recipeCards(allManual, isSaved: false)
-            }
-            let allSaved = filteredSavedRecipes
-            if !allSaved.isEmpty {
-                sectionHeading("Saved from web")
-                recipeCards(allSaved, isSaved: true)
-            }
-            let allProducts = filteredWebImportedProducts
-            if !allProducts.isEmpty {
-                importedProductsCard(allProducts)
-            }
-            if allManual.isEmpty && allSaved.isEmpty && allProducts.isEmpty && !searchQuery.isEmpty {
-                emptySearchState
+            // Game-feel item 5 (draft 3): today's top plus a filter button, then tiles. An empty
+            // book shows the dotted shelf instead, with no search or filter until there is
+            // something to find.
+            let catalog = bookCatalog
+            if catalog.isEmpty && searchQuery.isEmpty {
+                RecipeBookEmptyShelf { isCreatingRecipe = true }
+            } else {
+                searchRow
+                if bookFilter.isFiltered {
+                    RecipeBookFilterLine(filter: bookFilter) { setBookFilter(.standard) }
+                }
+                bookGroups(catalog)
             }
         }
         .padding(.horizontal, 18)
@@ -7611,6 +7542,15 @@ struct RecipeBookSheet: View {
         .sheetTextInput()
     }
 
+    /// The search field with the square filter button at its right end, the button as tall as the field.
+    private var searchRow: some View {
+        HStack(spacing: 8) {
+            searchField
+            RecipeBookFilterButton(isFiltered: bookFilter.isFiltered) { showingFilterPanel.toggle() }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     /// The page in its frame: pushed, the World plate carries "Recipe book" (`b1-frame-push`);
     /// presented, the sheet's own header does.
     @ViewBuilder private var bookContent: some View {
@@ -7625,6 +7565,15 @@ struct RecipeBookSheet: View {
         ScrollView {
             bookScrollContent
         }
+        // The filter panel drops from its button; the hold card dims the page under it.
+        .recipeBookFilterPanel(isPresented: $showingFilterPanel) { filterPanel }
+        .overlay {
+            if let held = heldTile {
+                RecipeTileHoldLayer(hold: held) { chooseOnHoldCard($0, for: held) }
+                    .transition(.opacity)
+            }
+        }
+        .navigationDestination(item: $openedRecipe) { openedRecipePage($0) }
         .fernletPageBackground()
         .navigationBarTitleDisplayMode(.inline)
         // The search field's keyboard "Done": this content is always a page of a stack (pushed in
@@ -7731,56 +7680,83 @@ struct RecipeBookSheet: View {
         .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
     }
 
-    /// A named section heading over one of the book's three lists (FOOD-19): the framed look's label
-    /// with its moss square.
-    private func sectionHeading(_ title: LocalizedStringKey) -> some View {
-        SectionLabel(title)
-            .padding(.top, 4)
-    }
-
-    /// One A–Z run of recipe cards. `isSaved` selects the saved/web store's methods (edit sheet, log,
-    /// share text) over the manual store's — the cards are otherwise identical.
-    @ViewBuilder private func recipeCards(_ recipes: [RecipeDefinition], isSaved: Bool) -> some View {
-        ForEach(recipes) { recipe in
-            recipeCard(recipe, isSaved: isSaved)
+    /// The book's runs of tiles: on All by type a wooden sign per kind that folds its group (open while
+    /// searching), otherwise one flat grid. With a search and nothing found, today's line.
+    @ViewBuilder private func bookGroups(_ catalog: RecipeBookCatalog) -> some View {
+        let groups = bookFilter.groups(of: catalog.entries, query: searchQuery)
+        if groups.isEmpty && !searchQuery.isEmpty {
+            emptySearchState
+        }
+        ForEach(groups) { group in
+            if let kind = group.kind {
+                RecipeBookGroupSign(kind: kind, count: group.entries.count, isFolded: isFolded(kind),
+                                    onToggle: searchQuery.isEmpty ? { toggleFold(kind) } : nil)
+            }
+            if group.kind.map(isFolded) != true {
+                RecipeTileGrid {
+                    ForEach(group.entries) { entry in bookTile(entry, catalog: catalog) }
+                }
+            }
         }
     }
 
-    /// A recipe as its card (b2-recipe-book, draft 3): the tappable summary pushes the read-only
-    /// recipe page; Log opens the meal-type menu and Share the sharing sheet, in place.
-    private func recipeCard(_ recipe: RecipeDefinition, isSaved: Bool) -> some View {
-        RecipeBookCard(
-            macros: perServingMacros(recipe),
-            showsCalories: store.settings.showCalories,
-            estimateNote: isSaved ? WebImportEstimateNote(uncountedLines: recipe.webImport?.uncountedIngredientLines,
-                                                          estimatedLines: recipe.webImport?.estimatedIngredientLines)
-                : lowTotalsNote(store.linesWithoutNutrition(in: recipe)),
+    /// One entry as its tile: a recipe (tap pushes its page) or a saved product (tap opens the hold
+    /// card, since a product has no page).
+    @ViewBuilder private func bookTile(_ entry: RecipeBookEntry, catalog: RecipeBookCatalog) -> some View {
+        if let recipe = catalog.recipe(for: entry) {
+            recipeTile(recipe, entry: entry, foods: catalog.foods)
+        } else if entry.kind == .products, let product = catalog.products[entry.itemID] {
+            let model = RecipeTileModel.product(product)
+            let hold = RecipeTileHold(id: entry.id, model: model, item: .product(product))
+            RecipeTile(model: model, isHeld: heldTile?.id == entry.id, identifier: "recipeBook.product",
+                       onOpen: { showHoldCard(hold) }, onHold: { showHoldCard(hold) },
+                       onLog: { logProduct(product, mealType: $0) })
+        }
+    }
+
+    /// A recipe as its tile (game-feel item 5): tap pushes the read-only recipe page, hold raises the
+    /// card; VoiceOver's actions log and share in place.
+    private func recipeTile(_ recipe: RecipeDefinition, entry: RecipeBookEntry, foods: [UUID: FoodItem]) -> some View {
+        let isSaved = entry.kind == .web
+        let model = RecipeTileModel.recipe(recipe, kind: entry.kind, perServing: perServingMacros(recipe)?.macros, foods: foods)
+        let hold = RecipeTileHold(id: entry.id, model: model, item: .recipe(recipe, isSaved: isSaved))
+        return RecipeTile(
+            model: model,
+            loadPhoto: { store.recipePhotoData(for: recipe.id) },
+            isHeld: heldTile?.id == entry.id,
+            onOpen: { openedRecipe = RecipeBookOpenTarget(id: recipe.id, isSaved: isSaved) },
+            onHold: { showHoldCard(hold) },
             onLog: { mealType in
                 logRecipe(recipe, mealType: mealType, isSaved: isSaved)
                 dismissIfPresented()
             },
             onShare: { recipeShareDraft = store.recipeShareDraft(for: recipe) }
-        ) {
-            #if canImport(UIKit)
-            NavigationLink {
-                recipeDetail(for: recipe, isSaved: isSaved)
-            } label: {
-                RecipeCardSummary(recipe: recipe, loadPhoto: { store.recipePhotoData(for: recipe.id) })
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("recipeBook.recipe")
-            #else
-            Button { beginEditing(recipe, isSaved: isSaved); dismissIfPresented() } label: {
-                RecipeCardSummary(recipe: recipe, loadPhoto: nil)
-            }
-            .buttonStyle(.plain)
-            #endif
-        }
+        )
     }
 
-    /// The low-totals line for a manual recipe's card, or nil when every line has nutrition.
-    private func lowTotalsNote(_ lines: Int) -> WebImportEstimateNote? {
-        lines > 0 ? WebImportEstimateNote(linesWithoutNutrition: lines) : nil
+    /// Raises the hold card over the dimmed page.
+    private func showHoldCard(_ hold: RecipeTileHold) {
+        showingFilterPanel = false
+        withAnimation(.easeOut(duration: 0.15)) { heldTile = hold }
+    }
+
+    /// Acts on a choice made on the hold card, closing it first: a chip logs through the same paths the
+    /// cards' Log menu used (and reports to the toast), Share opens sharing, Open recipe pushes the page.
+    private func chooseOnHoldCard(_ choice: RecipeTileHoldChoice, for hold: RecipeTileHold) {
+        withAnimation(.easeOut(duration: 0.15)) { heldTile = nil }
+        switch (choice, hold.item) {
+        case (.close, _), (.share, .product), (.open, .product):
+            return
+        case (.log(let mealType), .recipe(let recipe, let isSaved)):
+            logRecipe(recipe, mealType: mealType, isSaved: isSaved)
+            dismissIfPresented()
+        case (.log(let mealType), .product(let product)):
+            logProduct(product, mealType: mealType)
+        case (.share, .recipe(let recipe, _)):
+            recipeShareDraft = store.recipeShareDraft(for: recipe)
+        case (.open, .recipe(let recipe, let isSaved)):
+            openedRecipe = RecipeBookOpenTarget(id: recipe.id, isSaved: isSaved)
+        }
     }
 
     /// A recipe's per-serving macros: a web import's own figures (nil when its page carried none),
@@ -7840,15 +7816,22 @@ struct RecipeBookSheet: View {
         onMealsLogged([meal])
     }
 
-    @ViewBuilder private func importedProductsCard(_ products: [FoodItem]) -> some View {
-        sectionHeading("Imported products")
-        ForEach(products) { product in
-            ImportedProductCard(product: product) { mealType in
-                let meal = store.logWebImportedFoodProduct(product, mealType: mealType)
-                onMealsLogged([meal])
-                dismissIfPresented()
-            }
+    /// Logs a saved product as `mealType` and reports it to the toast, as its card's Log did.
+    private func logProduct(_ product: FoodItem, mealType: MealType) {
+        let meal = store.logWebImportedFoodProduct(product, mealType: mealType)
+        onMealsLogged([meal])
+        dismissIfPresented()
+    }
+
+    /// The page a tile pushed, resolved live so an edit shows at once (``LastKnownRecipePage``).
+    @ViewBuilder private func openedRecipePage(_ target: RecipeBookOpenTarget) -> some View {
+        #if canImport(UIKit)
+        LastKnownRecipePage(live: (target.isSaved ? store.savedRecipes : store.recipes).first { $0.id == target.id }) {
+            recipeDetail(for: $0, isSaved: target.isSaved)
         }
+        #else
+        EmptyView()
+        #endif
     }
 
     private var emptySearchState: some View {
@@ -7858,33 +7841,42 @@ struct RecipeBookSheet: View {
 
     /// What the search field holds with the spaces around it dropped: the keyboard adds a space
     /// after an autocompleted word, and "vegetables " must still find "Roasted vegetables". The
-    /// three filters below and the "nothing matches" check all read this one query.
+    /// show/sort/search rules (`RecipeBookFilter`) and the "nothing matches" check all read this one query.
     private var searchQuery: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var filteredManualRecipes: [RecipeDefinition] {
-        let sorted = store.recipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        let query = searchQuery
-        guard !query.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    /// The book's three stores as entries, read once per drawing.
+    private var bookCatalog: RecipeBookCatalog {
+        RecipeBookCatalog(recipes: store.recipes, savedRecipes: store.savedRecipes,
+                          products: store.webImportedFoodItems, foodItems: store.foodItems)
     }
 
-    private var filteredSavedRecipes: [RecipeDefinition] {
-        let sorted = store.savedRecipes.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        let query = searchQuery
-        guard !query.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    /// The remembered Show and Sort.
+    private var bookFilter: RecipeBookFilter {
+        RecipeBookFilter(show: bookShow, sort: bookSort)
     }
 
-    private var filteredWebImportedProducts: [FoodItem] {
-        let sorted = store.webImportedFoodItems.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        let query = searchQuery
-        guard !query.isEmpty else { return sorted }
-        return sorted.filter {
-            $0.name.localizedCaseInsensitiveContains(query)
-                || $0.brandSource?.localizedCaseInsensitiveContains(query) == true
-        }
+    private func setBookFilter(_ filter: RecipeBookFilter) {
+        bookShow = filter.show
+        bookSort = filter.sort
+    }
+
+    /// The panel under the filter button, its counts following the search.
+    private var filterPanel: some View {
+        RecipeBookFilterPanel(filter: bookFilter,
+                              counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery)) { setBookFilter($0) }
+    }
+
+    /// Whether `kind`'s group is folded away (never while searching: results keep every group open).
+    private func isFolded(_ kind: RecipeBookKind) -> Bool {
+        searchQuery.isEmpty && RecipeBookFilter.foldedKinds(from: foldedGroupsStored).contains(kind)
+    }
+
+    private func toggleFold(_ kind: RecipeBookKind) {
+        var kinds = RecipeBookFilter.foldedKinds(from: foldedGroupsStored)
+        if kinds.remove(kind) == nil { kinds.insert(kind) }
+        foldedGroupsStored = RecipeBookFilter.storedFoldedKinds(kinds)
     }
 }
 

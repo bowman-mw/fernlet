@@ -37,12 +37,6 @@
  },
  {
   "rule": "A8-MUTED-SLATE",
-  "path": "App/Fernlet/CreationStudioView.swift",
-  "line_contains": "undoStack.isEmpty ? Color.slate.opacity(0.4)",
-  "reason": "DISABLED-STATE ink on an inactive control, which WCAG 1.4.3 and 1.4.11 both exempt: the dim branch of this ternary is taken exactly when the control's own `.disabled(undoStack.isEmpty)` is true, so VoiceOver announces it as dimmed and it cannot be activated. The ENABLED branch is the readable one (`fern`). If the `.disabled` predicate and this ternary ever stop being the same condition, this entry is wrong — delete it and decide the site again."
- },
- {
-  "rule": "A8-MUTED-SLATE",
   "path": "App/Fernlet/GuidedWorkoutEditorSheet.swift",
   "line_contains": "canMoveUp ? Color.moss : Color.slate.opacity(0.3)",
   "reason": "DISABLED-STATE ink on an inactive control, which WCAG 1.4.3 and 1.4.11 both exempt: the dim branch of this ternary is taken exactly when the control's own `.disabled(!canMoveUp)` is true, so VoiceOver announces it as dimmed and it cannot be activated. The ENABLED branch is the readable one (`moss`). If the `.disabled` predicate and this ternary ever stop being the same condition, this entry is wrong — delete it and decide the site again."
@@ -124,18 +118,6 @@
   "path": "App/Fernlet/DuressRecoveryCeremonyViews.swift",
   "line_contains": "\"Fernlet QR code for the other phone to scan\"",
   "reason": "Not actionable, so Voice Control never names it. A rendered QR `Image(uiImage:)` with no gesture and no button trait: the other phone's camera reads it, nobody taps it. The label (T2-20) names the object for VoiceOver at the place the instruction points to; it is never something a user says."
- },
- {
-  "rule": "A9-INPUT-LABELS",
-  "path": "App/Fernlet/DuressRecoveryCeremonyViews.swift",
-  "line_contains": "\"Setting up the recovery ceremony\"",
-  "reason": "Not actionable, so Voice Control never names it. A bare indeterminate `ProgressView` shown alone while the ceremony coordinator is built; a spinner has no action, and the label exists only so VoiceOver does not meet a silent screen during a security ceremony."
- },
- {
-  "rule": "A9-INPUT-LABELS",
-  "path": "App/Fernlet/DuressRecoveryCeremonyViews.swift",
-  "line_contains": "\"Preparing to recover this phone\"",
-  "reason": "Not actionable, so Voice Control never names it. The recover sheet's twin of the enrolment spinner: a bare indeterminate `ProgressView`, no gesture, no trait, shown only until the coordinator exists. The sheet's one control on this screen is the toolbar's Cancel, named by its drawn text."
  },
  {
   "rule": "A9-INPUT-LABELS",

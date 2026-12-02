@@ -35,6 +35,11 @@
 //     `AVAudioSession` category is set, so the person's music is never paused, ducked or interrupted.
 //     The files are short and authored quiet (see ``FernletSound``). The Core Haptics engine plays
 //     haptics only (`playsHapticsOnly`), so it never touches the audio session either.
+//     Two kinds of sound, two switches: a session's own sounds (the runner's and the cooking timer's,
+//     ``FernletFeedbackEvent/sound``, behind that surface's switch) and the game sounds (game feel item
+//     10, 2026-12-02, ``FernletFeedbackEvent/gameSound``, behind ``FernletGameSounds``, off until the
+//     person turns it on). A Private page or First Aid passes `quiet` and is never heard, whatever the
+//     switch says (``SwiftUICore/EnvironmentValues/fernletQuietSounds``).
 //
 //  4. NO COPY. Nothing here is ever spoken or shown, so this file holds no user-visible string. Spoken
 //     equivalents stay with ``FernletAnnouncer``; the opt-in spoken cues (``FernletSpeaker``,
@@ -62,6 +67,12 @@ import UIKit
 /// navigation and presentation, anything about absence, any goal, streak or personal best, a second
 /// haptic on a system control that has its own (Toggle, Picker, DatePicker, swipe actions, the system
 /// camera), unlock success (it can never become a duress tell), and the companion while it is settled.
+///
+/// **The owner's exceptions** (game feel item 10, 2026-12-02, review page 4qcpESGYUbPFck1ABrmQU7):
+/// a tap on the World item bar, Back on the wooden plate and Done or ✕ on a panel are felt or heard
+/// although they are navigation; coins are felt as the coin count counts up the next time it is SEEN
+/// (never when they arrive in the background); a framed switch ticks because Fernlet draws it, so iOS
+/// adds no tap of its own (the system switch it falls back to stays silent here).
 public nonisolated enum FernletFeedbackEvent: String, CaseIterable, Sendable {
     // MARK: The guided workout runner
 
@@ -128,21 +139,53 @@ public nonisolated enum FernletFeedbackEvent: String, CaseIterable, Sendable {
     /// The disposable camera's shutter.
     case shutter
 
-    /// The haptic this event plays when haptics are on. Every event has one.
+    // MARK: The World's game feel (item 10, 2026-12-02)
+
+    /// A tab on the World item bar was tapped (the bar itself, never a panel opened some other way).
+    case itemBarTab
+    /// Done or ✕ on a panel's plate closed it. Sound only: the tab's tick already covered opening.
+    case panelClosed
+    /// The person flipped a framed switch (by finger, VoiceOver or Voice Control; never a switch that
+    /// moved on its own).
+    case switchFlipped
+    /// Back on a wooden plate.
+    case plateBack
+    /// The blue button on the map opened its card.
+    case quickStart
+    /// A new stamp landed on its passport page.
+    case stampLanded
+    /// A stamp was earned and its banner showed (an airport landing, a Silly stats stamp). Felt, never
+    /// heard: the banner comes without a tap, perhaps with the phone on a table.
+    case stampEarned
+    /// The coin count counted up, the first time it was seen after coins came in.
+    case coinsArrived
+    /// A one-tap log landed: water +1, the mood chip, sleep saved.
+    case logLanded
+    /// A meal landed, with its toast (it was ``done`` before the game-feel pass).
+    case mealLanded
+    /// A tap on Sprout on the map.
+    case sproutTapped
+    /// A long press on Sprout on the map.
+    case sproutHeld
+    /// A pet that made Sprout bounce. A settling or settled Sprout keeps its own quiet events.
+    case sproutPetted
+
+    /// The haptic this event plays when haptics are on, or nil for the one event that is only heard
+    /// (``panelClosed``).
     ///
     /// The three timer endings share ``FernletHaptic/attention`` on purpose: "a timer you were waiting
     /// on ran out" should feel the same whether it was a rest, a hold or the cooking timer. A logged set
     /// keeps the runner's light impact; whether it and ``logged`` should share one feel is a device
     /// check (`Docs/Handoff/Sounds-Haptics-Investigation.md` §8).
-    public var haptic: FernletHaptic {
+    public var haptic: FernletHaptic? {
         switch self {
         case .restEnded, .holdEnded, .timerEnded: .attention
-        case .holdStarted, .held, .phonesTapped: .firm
+        case .holdStarted, .held, .phonesTapped, .quickStart, .sproutHeld: .firm
         case .setLogged, .zoneDrift: .light
-        case .blockChanged, .friendHere: .heavy
-        case .workoutFinished, .done: .success
-        case .tick: .selection
-        case .logged: .soft
+        case .blockChanged, .friendHere, .stampLanded, .stampEarned: .heavy
+        case .workoutFinished, .done, .mealLanded: .success
+        case .tick, .itemBarTab, .switchFlipped, .plateBack, .sproutTapped: .selection
+        case .logged, .logLanded, .sproutPetted: .soft
         case .limit: .rigidLimit
         case .moved: .lightTap
         case .captured: .firmCatch
@@ -152,6 +195,29 @@ public nonisolated enum FernletFeedbackEvent: String, CaseIterable, Sendable {
         case .messageIn: .softKnock
         case .windDetent: .detent
         case .wound, .shutter: .rigid
+        case .coinsArrived: .doubleTick
+        case .panelClosed: nil
+        }
+    }
+
+    /// The game sound this event plays when the person turned Game sounds on (``FernletGameSounds``),
+    /// or nil. The owner's picks, 2026-12-02: a wooden knock for the item bar, paper sliding for a
+    /// panel closing, a click for a switch, a pop for the blue button and a log landing, a stamp's
+    /// thunk, two coins, and a tiny tweet for Sprout. Plate Back, a stamp's banner and every older event
+    /// stay silent. A caller on a Private page or in First Aid passes `quiet`, which drops this.
+    public var gameSound: FernletSound? {
+        switch self {
+        case .itemBarTab: .knock
+        case .panelClosed: .paper
+        case .switchFlipped: .click
+        case .quickStart, .logLanded, .mealLanded: .pop
+        case .stampLanded: .stamp
+        case .coinsArrived: .coin
+        case .sproutTapped, .sproutHeld, .sproutPetted: .chirp
+        case .restEnded, .holdStarted, .holdEnded, .setLogged, .blockChanged, .workoutFinished, .zoneDrift,
+             .tick, .logged, .limit, .moved, .held, .captured, .done, .caveat, .failed, .friendHere,
+             .phonesTapped, .pace, .timerEnded, .messageIn, .windDetent, .wound, .shutter, .plateBack,
+             .stampEarned: nil
         }
     }
 
@@ -169,18 +235,23 @@ public nonisolated enum FernletFeedbackEvent: String, CaseIterable, Sendable {
         case .restEnded, .holdEnded, .blockChanged, .workoutFinished, .timerEnded: .chime
         case .holdStarted: .tick
         case .setLogged, .zoneDrift, .tick, .logged, .limit, .moved, .held, .captured, .done, .caveat,
-             .failed, .friendHere, .phonesTapped, .pace, .messageIn, .windDetent, .wound, .shutter: nil
+             .failed, .friendHere, .phonesTapped, .pace, .messageIn, .windDetent, .wound, .shutter,
+             .itemBarTab, .panelClosed, .switchFlipped, .plateBack, .quickStart, .stampLanded, .stampEarned,
+             .coinsArrived, .logLanded, .mealLanded, .sproutTapped, .sproutHeld, .sproutPetted: nil
         }
     }
 
     /// Which part of the app-wide Haptics level this event answers to (``FernletHapticsLevel``).
     ///
     /// "Fewer" drops ``FernletFeedbackScope/touch`` — the small taps under the thumb, which some people
-    /// find fussy — and keeps results and timers.
+    /// find fussy — and keeps results and timers. The owner's call for the game-feel pass (2026-12-02):
+    /// on Fewer only the stamp, the coins and the logs stay, so those are outcomes.
     public var scope: FernletFeedbackScope {
         switch self {
-        case .setLogged, .tick, .logged, .limit, .moved, .held: .touch
-        case .captured, .done, .caveat, .failed, .friendHere, .phonesTapped: .outcome
+        case .setLogged, .tick, .logged, .limit, .moved, .held, .itemBarTab, .panelClosed, .switchFlipped,
+             .plateBack, .quickStart, .sproutTapped, .sproutHeld, .sproutPetted: .touch
+        case .captured, .done, .caveat, .failed, .friendHere, .phonesTapped, .stampLanded, .stampEarned,
+             .coinsArrived, .logLanded, .mealLanded: .outcome
         case .restEnded, .holdStarted, .holdEnded, .blockChanged, .workoutFinished, .zoneDrift, .pace,
              .timerEnded, .messageIn, .windDetent, .wound, .shutter: .session
         }
@@ -193,10 +264,12 @@ public nonisolated enum FernletFeedbackEvent: String, CaseIterable, Sendable {
     public var minimumInterval: Duration? {
         switch self {
         case .messageIn: .seconds(10)
-        case .logged: .milliseconds(150)
+        case .logged, .logLanded: .milliseconds(150)
         case .restEnded, .holdStarted, .holdEnded, .setLogged, .blockChanged, .workoutFinished, .zoneDrift,
              .tick, .limit, .moved, .held, .captured, .done, .caveat, .failed, .friendHere, .phonesTapped,
-             .pace, .timerEnded, .windDetent, .wound, .shutter: nil
+             .pace, .timerEnded, .windDetent, .wound, .shutter, .itemBarTab, .panelClosed, .switchFlipped,
+             .plateBack, .quickStart, .stampLanded, .stampEarned, .coinsArrived, .mealLanded, .sproutTapped,
+             .sproutHeld, .sproutPetted: nil
         }
     }
 }
@@ -257,6 +330,26 @@ public nonisolated enum FernletHapticsLevel: String, CaseIterable, Sendable {
     }
 }
 
+/// The "Game sounds" switch: Settings › Your day › Sounds & haptics (game feel item 10, the owner's
+/// pick G2, 2026-12-02). Off until the person turns it on; it governs only
+/// ``FernletFeedbackEvent/gameSound``, never a workout's or the cooking timer's sounds, which keep their
+/// own switches. The ring/silent switch still wins.
+///
+/// **Device-local `UserDefaults`, never synced**, like ``FernletHapticsLevel``, and kept by "Delete
+/// everything" (`Docs/PrivacyWipeCoverage.md`): a preference, not a record. The key is FROZEN.
+public nonisolated enum FernletGameSounds {
+    /// The `UserDefaults` key. FROZEN.
+    public static let storageKey = "fernlet.feedback.gameSounds"
+
+    /// Off until the person turns it on.
+    public static let defaultIsOn = false
+
+    /// Whether the person turned Game sounds on, falling back to ``defaultIsOn`` for a switch never set.
+    public static func isOn(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: storageKey) as? Bool ?? defaultIsOn
+    }
+}
+
 /// The haptic vocabulary, one case per distinct feel.
 ///
 /// Each case is played by a `UIFeedbackGenerator` (``FernletFeedback`` renders them, and its renderer
@@ -309,6 +402,8 @@ public nonisolated enum FernletHaptic: String, CaseIterable, Sendable {
     case detent
     /// A full-strength rigid impact: the camera armed, the shutter.
     case rigid
+    /// Two light impacts 70 ms apart (``FernletFeedback/doubleTickGap``): coins counted in.
+    case doubleTick
 }
 
 /// One transient tap in a Core Haptics pattern: when it lands, how strong it is and how crisp.
@@ -357,11 +452,31 @@ public nonisolated enum FernletAttentionRenderer: String, Sendable {
 /// they ship in the APP bundle and are resolved by name from here. The files are plain sine tones
 /// written for Fernlet (22.05 kHz mono 16-bit PCM WAV): the chime is C6 with a soft G6 for half a
 /// second at about −14 dBFS, the tick one 90 ms A6 blip a little quieter.
+///
+/// The game sounds (``FernletFeedbackEvent/gameSound``, 2026-12-02) were synthesised for Fernlet from
+/// sine partials and filtered noise, no samples (the script and every candidate are kept with the game
+/// feel review notes): 44.1 kHz mono 16-bit PCM WAV, each under half a second, every peak at or below
+/// −15 dBFS so none is louder than the chime, and their weight above ~300 Hz, where a phone speaker
+/// plays.
 public nonisolated enum FernletSound: String, CaseIterable, Sendable {
     /// The soft two-note chime for a timer that ran out or a session step that moved on.
     case chime = "fernlet-cue-chime"
     /// The short tick for "hold now".
     case tick = "fernlet-cue-tick"
+    /// A small hard-wood block struck once (160 ms): a tab on the item bar.
+    case knock = "fernlet-game-knock"
+    /// A sheet drawn across paper (280 ms): a panel closing.
+    case paper = "fernlet-game-paper"
+    /// A tiny latch, a click and a fainter release (90 ms): a switch.
+    case click = "fernlet-game-click"
+    /// A soft round pop that rises (130 ms): the blue button, a log landing.
+    case pop = "fernlet-game-pop"
+    /// A rubber stamp pressed once onto paper on a desk (300 ms): a stamp landing.
+    case stamp = "fernlet-game-stamp"
+    /// Two coins, 75 ms apart (430 ms): the coin count counting up.
+    case coin = "fernlet-game-coin"
+    /// Two quick rising whistles, a tiny tweet (210 ms): Sprout.
+    case chirp = "fernlet-game-chirp"
 
     /// The extension every cue sound file carries.
     public static let fileExtension = "wav"
@@ -384,16 +499,22 @@ public nonisolated struct FernletFeedbackPreferences: Equatable, Sendable {
     public var soundsEnabled: Bool
     /// The app-wide Haptics level the surface's switch sits under.
     public var hapticsLevel: FernletHapticsLevel
+    /// The app-wide Game sounds switch, already off on a quiet surface (a Private page, First Aid).
+    public var gameSoundsEnabled: Bool
 
     /// Creates a preference set. Both channels are explicit: each surface owns its own defaults. The
-    /// level defaults to ``FernletHapticsLevel/all`` — a stored draft of a surface's switches.
-    public init(hapticsEnabled: Bool, soundsEnabled: Bool, hapticsLevel: FernletHapticsLevel = .all) {
+    /// level defaults to ``FernletHapticsLevel/all`` — a stored draft of a surface's switches — and Game
+    /// sounds to off, as the switch itself does.
+    public init(hapticsEnabled: Bool, soundsEnabled: Bool, hapticsLevel: FernletHapticsLevel = .all,
+                gameSoundsEnabled: Bool = false) {
         self.hapticsEnabled = hapticsEnabled
         self.soundsEnabled = soundsEnabled
         self.hapticsLevel = hapticsLevel
+        self.gameSoundsEnabled = gameSoundsEnabled
     }
 
-    /// The ONE resolver: a surface's own switches ANDed with the app-wide Haptics level, read now.
+    /// The ONE resolver: a surface's own switches ANDed with the app-wide Haptics level and the Game
+    /// sounds switch, read now.
     ///
     /// Read at play time, never cached, so a change in Settings reaches a session already running.
     /// When the level is ``FernletHapticsLevel/off`` the result's ``hapticsEnabled`` is false too, so
@@ -402,17 +523,20 @@ public nonisolated struct FernletFeedbackPreferences: Equatable, Sendable {
     /// - Parameters:
     ///   - haptics: The surface's own haptics switch. A surface with none passes the default, on.
     ///   - sounds: The surface's own sounds switch. Off unless the surface has one and it is on.
+    ///   - quiet: The caller is a Private page or First Aid: no game sound, whatever the switch says.
     ///   - defaults: Where the level is read from; tests pass a private suite.
     public static func resolved(
         haptics: Bool = true,
         sounds: Bool = false,
+        quiet: Bool = false,
         in defaults: UserDefaults = .standard
     ) -> FernletFeedbackPreferences {
         let level = FernletHapticsLevel.current(in: defaults)
         return FernletFeedbackPreferences(
             hapticsEnabled: haptics && level != .off,
             soundsEnabled: sounds,
-            hapticsLevel: level
+            hapticsLevel: level,
+            gameSoundsEnabled: !quiet && FernletGameSounds.isOn(in: defaults)
         )
     }
 
@@ -421,8 +545,10 @@ public nonisolated struct FernletFeedbackPreferences: Equatable, Sendable {
         hapticsEnabled && hapticsLevel.allows(event.scope)
     }
 
-    /// Both channels are off: nothing should be played or scheduled at all.
-    public var isSilent: Bool { !soundsEnabled && (!hapticsEnabled || hapticsLevel == .off) }
+    /// Every channel is off: nothing should be played or scheduled at all.
+    public var isSilent: Bool {
+        !soundsEnabled && !gameSoundsEnabled && (!hapticsEnabled || hapticsLevel == .off)
+    }
 }
 
 /// One cue exactly as it leaves the seam: the event plus what will actually play, after the
@@ -434,13 +560,15 @@ public nonisolated struct FernletFeedbackCue: Equatable, Sendable {
     public let event: FernletFeedbackEvent
     /// The haptic that plays, or nil when haptics are off.
     public let haptic: FernletHaptic?
-    /// The sound that plays, or nil when sounds are off or the event has none.
+    /// The sound that plays, or nil when sounds are off or the event has none: the surface's own
+    /// sound under its switch, or the game sound under Game sounds (no event carries both).
     public let sound: FernletSound?
 
     /// The cue `event` produces under `preferences`, or nil when nothing would play.
     public init?(event: FernletFeedbackEvent, preferences: FernletFeedbackPreferences) {
         let haptic = preferences.allowsHaptic(for: event) ? event.haptic : nil
-        let sound = preferences.soundsEnabled ? event.sound : nil
+        let sound = (preferences.soundsEnabled ? event.sound : nil)
+            ?? (preferences.gameSoundsEnabled ? event.gameSound : nil)
         guard haptic != nil || sound != nil else { return nil }
         self.event = event
         self.haptic = haptic
@@ -519,10 +647,16 @@ public struct FernletFeedback {
         perform(cue)
     }
 
-    /// Plays `event` under the app-wide level alone: the call for a surface with no switch of its own
-    /// (an error, a meal logged, a code caught). Haptics only — such surfaces never carry a sound.
-    public func play(_ event: FernletFeedbackEvent) {
-        play(event, preferences: .resolved())
+    /// Plays `event` under the app-wide level and the Game sounds switch alone: the call for a surface
+    /// with no switch of its own (an error, a meal logged, a code caught, a tab tapped). Only an event
+    /// with a ``FernletFeedbackEvent/gameSound`` is ever heard here, and only with Game sounds on.
+    ///
+    /// - Parameters:
+    ///   - event: What happened.
+    ///   - quiet: The caller is a Private page or First Aid (read
+    ///     ``SwiftUICore/EnvironmentValues/fernletQuietSounds``): the haptic only, never a sound.
+    public func play(_ event: FernletFeedbackEvent, quiet: Bool = false) {
+        play(event, preferences: .resolved(quiet: quiet))
     }
 
     /// The production rendering: the haptic first (it is felt at once), then the sound.
@@ -550,6 +684,7 @@ public struct FernletFeedback {
     private static func playHaptic(_ haptic: FernletHaptic) {
         switch haptic {
         case .attention: playAttention()
+        case .doubleTick: playDoubleTick()
         case .success: UINotificationFeedbackGenerator().notificationOccurred(.success)
         case .warning: UINotificationFeedbackGenerator().notificationOccurred(.warning)
         case .error: UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -586,7 +721,26 @@ public struct FernletFeedback {
         case .firmCatch: (.medium, 0.7)
         case .detent: (.light, 0.55)
         case .rigid: (.rigid, 1)
-        case .attention, .success, .selection, .warning, .error: nil
+        case .attention, .success, .selection, .warning, .error, .doubleTick: nil
+        }
+    }
+
+    /// The strength of each of ``FernletHaptic/doubleTick``'s two light impacts.
+    public static let doubleTickIntensity: CGFloat = 0.8
+    /// The pause between them: two quick ticks, close enough to read as one "coins in".
+    public static let doubleTickGap: Duration = .milliseconds(70)
+
+    /// Coins counted in (``FernletHaptic/doubleTick``): a light impact, a short pause, and a second
+    /// one, the second a main-actor task of its own as in the attention fallback.
+    private static func playDoubleTick() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: doubleTickIntensity)
+        Task { @MainActor in
+            do {
+                try await Task.sleep(for: FernletFeedback.doubleTickGap)
+            } catch {
+                return
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: FernletFeedback.doubleTickIntensity)
         }
     }
 
@@ -776,6 +930,24 @@ final class FernletFeedbackPacer {
         if let last = lastPlayed[event], now < last.advanced(by: interval) { return false }
         lastPlayed[event] = now
         return true
+    }
+}
+
+// MARK: - Quiet surfaces
+
+public extension EnvironmentValues {
+    /// The view sits on a Private page or in First Aid: its cues keep their haptics and never make a
+    /// sound, whatever the Game sounds switch says (the owner's rule, game feel 2026-12-02). Set once
+    /// where such a surface is hosted (``SwiftUICore/View/fernletQuietSounds()``); read by every control
+    /// that plays a game sound and could sit there (the framed switch).
+    @Entry var fernletQuietSounds: Bool = false
+}
+
+public extension View {
+    /// Marks this view and everything inside it as a quiet surface (a Private page, First Aid): no game
+    /// sound plays in it. See ``SwiftUICore/EnvironmentValues/fernletQuietSounds``.
+    func fernletQuietSounds() -> some View {
+        environment(\.fernletQuietSounds, true)
     }
 }
 

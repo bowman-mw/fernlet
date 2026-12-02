@@ -74,6 +74,17 @@ nonisolated enum WorldPalette {
             : UIColor(red: 74 / 255, green: 46 / 255, blue: 28 / 255, alpha: alpha)
     })
 
+    // MARK: The care pin board (Personal care; owner, 2026-12-02)
+
+    /// The pin board's felt, under its dot grid.
+    static let felt = adaptive(light: 0xDCE7CB, dark: 0x2F3829)
+    /// A Morning note's paper. (An Anytime note is ``paperLight``.)
+    static let noteMorning = adaptive(light: 0xF9E7AE, dark: 0x5A4A22)
+    /// An Evening note's paper.
+    static let noteEvening = adaptive(light: 0xE3DCEE, dark: 0x3D3550)
+    /// The dashed ring on a note that is not stamped yet.
+    static let noteRing = adaptive(light: 0xA58B72, dark: 0x8C7B66)
+
     // MARK: Data colours (one set everywhere)
 
     static let protein = rgb(0x5E844D)

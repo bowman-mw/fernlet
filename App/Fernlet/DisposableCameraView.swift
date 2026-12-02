@@ -727,8 +727,8 @@ struct DisposableCameraView: View {
             tripFilm = store.roadTripCameraFilm()
         }
         .sheet(isPresented: $reviewPresented, onDismiss: resumeCameraAfterCancelledReview) { reviewSheet }
-        .alert("Couldn't keep that photo. Try again.", isPresented: $soloShotFailed) {
-            Button("OK", role: .cancel) {}
+        .fernletPrompt("Couldn't keep that photo. Try again.", isPresented: $soloShotFailed, tone: .problem) {
+            FernletPromptButton("OK", role: .cancel)
         }
         // The session's prompts only in a session: alone, a stale mesh notice is not this camera's.
         .modifier(SessionPromptsModifier(
@@ -1432,6 +1432,8 @@ struct DisposableCameraView: View {
                 let fix = store.worldLocation.latest
                 Task { await store.keepSoloPhotoPlace(for: id, fix: fix) }
             }
+            // Sprout's hop on a panel's plate, if the camera was opened over one (game feel item 1).
+            WorldPlateMoments.post(.photoAdded)
         case .noFilmLeft:
             // A used-up film shows on the badge and the shutter; nothing else to say.
             return
@@ -1592,6 +1594,8 @@ struct DisposableCameraView: View {
         reviewCoordinator.beginAnswer()
         defer { reviewCoordinator.endAnswer() }
         let answer = features.photos.finishSessionPhotos(keeping: selectedForSave, of: developReviewIDs)
+        // Photos that landed on the wall: Sprout's hop on a panel's plate (game feel item 1).
+        if !answer.keptOnWall.isEmpty { WorldPlateMoments.post(.photoAdded) }
         finalizeFriendKeeps()
         await exportKeptPhotosIfAsked(answer)
         if photoSaveError != nil { await saveFailureAcknowledgement.wait() }

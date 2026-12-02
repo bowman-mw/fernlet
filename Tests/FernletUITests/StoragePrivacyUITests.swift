@@ -36,7 +36,7 @@ final class StoragePrivacyUITests: XCTestCase {
         app.launchEnvironment["FERNLET_UI_TEST_EXISTING_CLOUD_DATA"] = "1"
         app.launch()
 
-        // Navigate through welcome → lock setup → arrive at storage choice
+        // Sprout's hello → Make Sprout yours → lock setup (skipped) → arrive at storage choice
         skipToStorageChoiceStep(app)
 
         // Storage choice screen: iCloud card with detected data should show restore prompt
@@ -292,24 +292,30 @@ final class StoragePrivacyUITests: XCTestCase {
         XCTFail("the iCloud disable sheet never presented after 3 toggle taps")
     }
 
-    /// Tap through welcome and lock-setup screens to reach the storage choice step.
+    /// Walks Sprout's hello, Make Sprout yours and the lock step (skipped) to the storage choice step,
+    /// asserting each one on the way (the walk's order since 2026-12-02, `OnboardingUIStep`).
+    ///
+    /// Every step is asserted, never waited for and passed over. The walk used to tap whatever it
+    /// found and carry on, so on a launch that opened Home in place of onboarding the "restore prompt
+    /// is absent" test passed without ever seeing the storage step, and the "restore prompt is
+    /// present" test failed on its last line with no word about where the walk went wrong.
     @MainActor
-    private func skipToStorageChoiceStep(_ app: XCUIApplication) {
-        // Wait for welcome screen
-        let continueButton = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] 'Continue' OR label CONTAINS[c] 'Get started'")
-        ).firstMatch
-        if continueButton.waitForExistence(timeout: 5) {
-            continueButton.tap()
-        }
-
-        // Lock setup: skip if present
-        let skipLock = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] 'Skip' OR label CONTAINS[c] 'Later'")
-        ).firstMatch
-        if skipLock.waitForExistence(timeout: 3) {
-            skipLock.tap()
-        }
+    private func skipToStorageChoiceStep(_ app: XCUIApplication,
+                                         file: StaticString = #filePath, line: UInt = #line) {
+        // The first step also waits out the launch overlay. "Continue" is matched on its whole label,
+        // so the already-set-up screen's "Continue to Fernlet" can never be the one tapped.
+        OnboardingUIStep.welcome.waitUntilShowing(in: app, timeout: 8, file: file, line: line)
+        app.buttons["Continue"].tap()
+        OnboardingUIStep.starter.waitUntilShowing(in: app, file: file, line: line)
+        app.buttons["Continue"].tap()
+        OnboardingUIStep.lock.waitUntilShowing(in: app, file: file, line: line)
+        let skipLock = app.buttons["onboarding.lock.skip"]
+        XCTAssertTrue(skipLock.waitForExistence(timeout: 3), "the lock step has no Skip", file: file, line: line)
+        skipLock.tap()
+        // The heading alone: while the step is still checking iCloud it shows a spinner, not its cards.
+        XCTAssertTrue(OnboardingUIStep.storage.heading(in: app).waitForExistence(timeout: 4),
+                      "onboarding never showed the storage step: \(OnboardingUIStep.showingInstead(in: app))",
+                      file: file, line: line)
     }
 
     // MARK: - Query helpers

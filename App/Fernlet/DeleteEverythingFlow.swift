@@ -202,17 +202,18 @@ extension View {
         onSuccess: @escaping () -> Void
     ) -> some View {
         let bindable = Bindable(flow)
-        return alert(
+        return fernletPrompt(
             "Couldn't delete everything",
             isPresented: bindable.failure.isPresent(),
-            presenting: flow.failure
+            presenting: flow.failure,
+            tone: .serious
         ) { _ in
-            Button("OK", role: .cancel) { flow.failure = nil }
+            FernletPromptButton("OK", role: .cancel) { flow.failure = nil }
         } message: { outcome in
             Text(DeleteAllDataConfirmation.failureMessage(for: outcome))
         }
-        .alert("Everything deleted", isPresented: bindable.showSuccess) {
-            Button(successButtonTitle, role: successButtonRole) { onSuccess() }
+        .fernletPrompt("Everything deleted", isPresented: bindable.showSuccess, tone: .serious) {
+            FernletPromptButton(successButtonTitle, role: successButtonRole == ButtonRole.cancel ? .cancel : .plain) { onSuccess() }
         } message: {
             Text("Fernlet removed everything it stored on this device.")
         }

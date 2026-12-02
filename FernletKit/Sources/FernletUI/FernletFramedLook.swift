@@ -119,10 +119,25 @@ public struct FernletFramedToggleStyle: ToggleStyle {
         let configuration: ToggleStyleConfiguration
         @Environment(\.fernletFramedLook) private var look
         @Environment(\.fernletInFramedRow) private var inRow
+        @Environment(\.fernletQuietSounds) private var quietSounds
+
+        /// The switch as the person flips it (game feel item 10): the change, then the tick and, with
+        /// Game sounds on, the click. Both the tap and VoiceOver or Voice Control's flip go through here,
+        /// and nothing else does, so a switch that springs back or moves on another screen stays still.
+        /// The click plays after the change, so turning Game sounds on is heard and turning it off isn't.
+        private var flipped: Binding<Bool> {
+            Binding {
+                configuration.isOn
+            } set: { isOn in
+                guard isOn != configuration.isOn else { return }
+                configuration.isOn = isOn
+                FernletFeedback.system.play(.switchFlipped, quiet: quietSounds)
+            }
+        }
 
         var body: some View {
             if let look {
-                Button { configuration.isOn.toggle() } label: {
+                Button { flipped.wrappedValue.toggle() } label: {
                     HStack {
                         configuration.label
                         Spacer(minLength: 12)
@@ -134,7 +149,7 @@ public struct FernletFramedToggleStyle: ToggleStyle {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+                .accessibilityRepresentation { Toggle(isOn: flipped) { configuration.label } }
             } else {
                 Toggle(isOn: configuration.$isOn) { configuration.label }
                     .toggleStyle(.switch)

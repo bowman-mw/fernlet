@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -52,54 +53,58 @@ nonisolated enum WorldViewCopy {
     /// The plate's counts: "4 cities, 3 countries found".
     static func found(cities: Int, countries: Int) -> String {
         let cityWords = cities == 1
-            ? String(localized: LocalizedStringResource("worldView.cities.one", defaultValue: "1 city",
-                                                        comment: "World view plate: one city found"))
-            : String(localized: LocalizedStringResource("worldView.cities.other", defaultValue: "\(cities) cities",
-                                                        comment: "World view plate: the number of cities found (never one)"))
+            ? AddressedCopy.plain(LocalizedStringResource("worldView.cities.one", defaultValue: "1 city",
+                                                          comment: "World view plate: one city found"))
+            : AddressedCopy.plain(LocalizedStringResource("worldView.cities.other", defaultValue: "\(cities) cities",
+                                                          comment: "World view plate: the number of cities found (never one)"))
         let countryWords = countries == 1
-            ? String(localized: LocalizedStringResource("worldView.countries.one", defaultValue: "1 country",
-                                                        comment: "World view plate: one country found"))
-            : String(localized: LocalizedStringResource("worldView.countries.other", defaultValue: "\(countries) countries",
-                                                        comment: "World view plate: the number of countries found (never one)"))
-        return String(localized: LocalizedStringResource("worldView.plate.found", defaultValue: "\(cityWords), \(countryWords) found",
-                                                         comment: "World view plate: the cities and the countries found, e.g. 4 cities, 3 countries found"))
+            ? AddressedCopy.plain(LocalizedStringResource("worldView.countries.one", defaultValue: "1 country",
+                                                          comment: "World view plate: one country found"))
+            : AddressedCopy.plain(LocalizedStringResource("worldView.countries.other", defaultValue: "\(countries) countries",
+                                                          comment: "World view plate: the number of countries found (never one)"))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.plate.found",
+                                                           defaultValue: "\(AddressedCopy.argument(cityWords)), \(AddressedCopy.argument(countryWords)) found",
+                                                           comment: "World view plate: the cities and the countries found, e.g. 4 cities, 3 countries found"))
     }
 
     /// The plate's place from State in: "Oregon · United States".
     static func place(region: String, country: String) -> String {
-        String(localized: LocalizedStringResource("worldView.plate.place", defaultValue: "\(region) · \(country)",
-                                                  comment: "World view plate: the state or province, then the country, at the view's centre"))
+        let region = AddressedCopy.argument(region), country = AddressedCopy.argument(country)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.plate.place", defaultValue: "\(region) · \(country)",
+                                                           comment: "World view plate: the state or province, then the country, at the view's centre"))
     }
 
     /// The zoom level's spoken value: "World", "Country, United States" or "City, Oregon, United States".
     static func zoomValue(_ description: AtlasZoomDescription) -> String {
-        let level = String(localized: Self.level(description.level))
+        let level = AddressedCopy.plain(Self.level(description.level))
         guard let place = description.place else { return level }
-        let country = WorldViewNames.country(place.countryCode)
+        let country = AddressedCopy.argument(WorldViewNames.country(place.countryCode)), spokenLevel = AddressedCopy.argument(level)
         guard let names = place.regionNames else {
-            return String(localized: LocalizedStringResource("worldView.zoom.value.country", defaultValue: "\(level), \(country)",
-                                                             comment: "World view: the zoom level then the country, spoken, e.g. Country, United States"))
+            return AddressedCopy.plain(LocalizedStringResource("worldView.zoom.value.country", defaultValue: "\(spokenLevel), \(country)",
+                                                               comment: "World view: the zoom level then the country, spoken, e.g. Country, United States"))
         }
-        let region = WorldViewNames.pick(names)
-        return String(localized: LocalizedStringResource("worldView.zoom.value.region",
-                                                         defaultValue: "\(level), \(region), \(country)",
-                                                         comment: "World view: the zoom level, the state, then the country, spoken, e.g. City, Oregon, United States"))
+        let region = AddressedCopy.argument(WorldViewNames.pick(names))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.zoom.value.region",
+                                                           defaultValue: "\(spokenLevel), \(region), \(country)",
+                                                           comment: "World view: the zoom level, the state, then the country, spoken, e.g. City, Oregon, United States"))
     }
 
     /// A shared marker's plate: "Seattle +2".
     static func clusterPlate(name: String, others: Int) -> String {
-        String(localized: LocalizedStringResource("worldView.marker.plate", defaultValue: "\(name) +\(others)",
-                                                  comment: "World view: a marker shared by nearby cities, named for the biggest, then how many more"))
+        let name = AddressedCopy.argument(name)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.marker.plate", defaultValue: "\(name) +\(others)",
+                                                           comment: "World view: a marker shared by nearby cities, named for the biggest, then how many more"))
     }
 
     /// A shared marker's VoiceOver name: "Seattle and 2 more cities".
     static func clusterSpoken(name: String, others: Int) -> String {
-        others == 1
-            ? String(localized: LocalizedStringResource("worldView.marker.spoken.one", defaultValue: "\(name) and 1 more city",
-                                                        comment: "World view: VoiceOver name of a marker shared by two cities"))
-            : String(localized: LocalizedStringResource("worldView.marker.spoken.other",
-                                                        defaultValue: "\(name) and \(others) more cities",
-                                                        comment: "World view: VoiceOver name of a marker shared by several cities"))
+        let name = AddressedCopy.argument(name)
+        return others == 1
+            ? AddressedCopy.plain(LocalizedStringResource("worldView.marker.spoken.one", defaultValue: "\(name) and 1 more city",
+                                                          comment: "World view: VoiceOver name of a marker shared by two cities"))
+            : AddressedCopy.plain(LocalizedStringResource("worldView.marker.spoken.other",
+                                                          defaultValue: "\(name) and \(others) more cities",
+                                                          comment: "World view: VoiceOver name of a marker shared by several cities"))
     }
 
     /// A marker's hint farther out: "Zooms in".

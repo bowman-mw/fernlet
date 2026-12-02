@@ -139,15 +139,17 @@ final class LockGateObservabilityUITests: XCTestCase {
 
         // "New journal entry" is the strongest target available: it is a real covered Button whose
         // action PRESENTS A SHEET, so a working passthrough would be unmistakable on screen rather
-        // than a silent page change. "Previous month" is the fallback — it mutates the calendar
-        // rather than presenting anything, so it is weaker, but it is still an action.
+        // than a silent page change. "Previous day" is the fallback (the bar under the Journal book,
+        // 2026-12-02; the month arrows it replaced here now live in the month sheet, which is not in
+        // the tree until it is opened) — it turns the book's page rather than presenting anything,
+        // so it is weaker, but it is still an action.
         //
         // The hub's section picker is deliberately NOT the target: with no passcode configured the
         // sealed Cycle surface resolves hidden, so the picker has one section and does not render.
         // (That inventory is itself worth recording — while the gate is up, XCUITest reports the
-        // covered journal's entry button, its month arrows, its six mood chips and all 31 day cells.
+        // covered journal's entry button, its day arrows, its six mood chips and the week's day cells.
         // The cover is doing its job; the query tree simply does not respect it.)
-        let candidates = ["New journal entry", "Previous month"]
+        let candidates = ["New journal entry", "Previous day"]
         guard let covered = candidates.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) else {
             // Not a silent pass: the picker is what this probe aims at, and if it is not in the
             // tree the measurement did not happen. Recorded and skipped rather than asserted, so

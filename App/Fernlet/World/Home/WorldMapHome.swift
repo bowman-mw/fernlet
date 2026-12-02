@@ -573,7 +573,7 @@ struct WorldMapHome: View {
     /// answers (the intro still to come, or iOS's prompt up) it is the first day's map, not the off scene.
     private var presence: WorldMapPresence {
         let location = store.worldLocation
-        let awaits = !WorldMapPreferences.locationIntroAnswered() || location.isAsking
+        let awaits = !WorldMapPreferences.locationIntroAnswered() || location.awaitsAnswer
         let real = WorldMapPresence.make(permission: location.permission, isPrecise: location.isPrecise, awaitsAnswer: awaits)
         guard real != .off, testScenes.contains("approx") else { return real }
         return .approximate
@@ -607,7 +607,7 @@ struct WorldMapHome: View {
         facts.homeGreeting = homeGreeting
         facts.discovery = store.duressSessionActive ? nil : discoveries.line?.text
         facts.cornerNudge = store.duressSessionActive ? nil : cornerLine
-        facts.tapToConnect = store.duressSessionActive ? nil : tapCue.line.map { String(localized: $0.text) }
+        facts.tapToConnect = store.duressSessionActive ? nil : tapCue.line.map { AddressedCopy.plain($0.text) }
         // While a bike ride's note shows: "Wheee! That was a ride." (`b1-home-bike`).
         return WorldRideCopy.bubbleLine(noteShowing: store.worldLocation.rides.loggedRide != nil) ?? WorldMapLine.line(facts)
     }
@@ -796,12 +796,14 @@ struct WorldMapHome: View {
         WorldMapMarker.space(atArrival: store.worldArrivalOffer, in: markers)
     }
 
-    /// The button: opens the card for where the person stands, or closes it.
+    /// The button: opens the card for where the person stands, or closes it. Opening is felt, and with
+    /// Game sounds on heard (game feel item 10); closing adds nothing.
     private func toggleCard() {
         guard cardContext == nil else {
             closeCard()
             return
         }
+        FernletFeedback.system.play(.quickStart)
         openCard(spaceID: hereSpaceID)
     }
 
@@ -973,7 +975,7 @@ struct WorldMapHome: View {
     private func undo(_ walk: WorldLoggedWalk) {
         loggedWalk = nil
         guard store.undoWorldWalk(walk) else { return }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: walk.kind == .run ? WorldWalkCopy.undoneRun : WorldWalkCopy.undone))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(walk.kind == .run ? WorldWalkCopy.undoneRun : WorldWalkCopy.undone))
     }
 
     /// Holds the walk's note for its window (four seconds, or the assistive one), then lets it go.
@@ -1205,7 +1207,7 @@ extension WorldMapHome {
         guard !UITestSupport.isTestHarnessActive || asked else { return false }
         return WorldCompanionHint.isDue(alreadyShown: WorldMapPreferences.companionHintShown(),
                                         introAnswered: WorldMapPreferences.locationIntroAnswered() || asked,
-                                        permission: store.worldLocation.permission, isAsking: store.worldLocation.isAsking,
+                                        permission: store.worldLocation.permission, isAsking: store.worldLocation.awaitsAnswer,
                                         stampBannerShowing: stampBannerShowing || isRiding,
                                         isFrontmost: isFrontmost && scenePhase == .active && !isLocationIntroUp,
                                         isDecoy: store.duressSessionActive)
@@ -1367,7 +1369,7 @@ extension WorldMapHome {
               let fix = store.worldLocation.latest,
               fix.point.distance(to: MercatorHexGrid.centreGeo(of: cell)) <= Self.cornerNearMetres,
               mapLine == nil, keeper.takeUnannounced() != nil else { return }
-        cornerLine = String(localized: WorldCornerCopy.bubble)
+        cornerLine = AddressedCopy.plain(WorldCornerCopy.bubble)
     }
 
     /// Once said, the corner's mention stands ``WorldDiscoveryLinesDriver/standing`` and goes (Sprout says it once;
@@ -1400,7 +1402,7 @@ extension WorldMapHome {
         guard !store.duressSessionActive, let fix = store.worldLocation.latest else { return }
         let week = FogCornerNudge.weekStart(for: Date(), calendar: .current)
         testCorner = FogCornerNudge.pick(home: fix.point, revealed: store.worldFog.visibleCells, weekStart: week)
-        if testCorner != nil { cornerLine = String(localized: WorldCornerCopy.bubble) }
+        if testCorner != nil { cornerLine = AddressedCopy.plain(WorldCornerCopy.bubble) }
     }
 }
 
@@ -1476,7 +1478,7 @@ extension WorldMapHome {
             WornWayLookup.nearby(around: $0.point, tallies: store.wornYourWorldTallies(), today: today)
         } ?? []
         guard !ways.isEmpty else {
-            FernletAnnouncer.system.announce(.status, resolved: String(localized: WornWayCopy.noneNearby))
+            FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(WornWayCopy.noneNearby))
             return
         }
         wornWaySheet = .nearby(ways)

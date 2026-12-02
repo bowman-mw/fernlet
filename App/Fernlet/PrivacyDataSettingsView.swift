@@ -310,13 +310,16 @@ struct PrivacyDataSettingsView: View {
     /// marked destructive. Its words are the kind's own (never a spliced noun).
     private func v2RestoreAlert(_ content: some View) -> some View {
         content
-            .alert(pendingV2RestoreTitle, isPresented: $pendingV2Restore.isPresent()) {
-                Button("Cancel", role: .cancel) { pendingV2Restore = nil }
-                Button("Restore") {
-                    if let pending = pendingV2Restore { runV2BackupChoice(pending.choice, payload: pending.payload) }
+            // `presenting:` hands the pending restore to the buttons: a framed prompt closes (which
+            // clears `pendingV2Restore`) before the button's action runs.
+            .fernletPrompt(pendingV2RestoreTitle, isPresented: $pendingV2Restore.isPresent(),
+                           presenting: pendingV2Restore, tone: .serious) { pending in
+                FernletPromptButton("Cancel", role: .cancel) { pendingV2Restore = nil }
+                FernletPromptButton("Restore") {
+                    runV2BackupChoice(pending.choice, payload: pending.payload)
                     pendingV2Restore = nil
                 }
-            } message: {
+            } message: { _ in
                 pendingV2RestoreMessage
             }
     }
@@ -341,8 +344,7 @@ struct PrivacyDataSettingsView: View {
 
     /// The v2 restore confirmation's body: the journal's names its fork rule (an entry changed on both
     /// iPhones shows both versions) and that deleted entries may come back (design §10.1, Q-B6).
-    @ViewBuilder
-    private var pendingV2RestoreMessage: some View {
+    private var pendingV2RestoreMessage: Text {
         switch (pendingV2Restore?.payload, pendingV2RestoreIsAnyway) {
         case (.journalNarratives?, true):
             Text("Its entries are added here. If an entry was changed on both iPhones, you'll see both versions. Entries deleted since that backup was made may come back. After this, this iPhone backs up your journal.",
@@ -370,24 +372,27 @@ struct PrivacyDataSettingsView: View {
     /// they stay in the same order and position in the modifier chain as before.
     private func consentAlerts(_ content: some View) -> some View {
         content
-            .alert("Turn on iCloud sync?", isPresented: $isShowingEnableConfirmation) {
-                Button("Cancel", role: .cancel) { }
-                Button("Turn on") { enableICloudSync() }
+            .fernletPrompt("Turn on iCloud sync?", isPresented: $isShowingEnableConfirmation, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Turn on") { enableICloudSync() }
             } message: {
                 Text("Your local data will upload to iCloud and sync to your other Fernlet devices.")
             }
-            .alert("Turn on encrypted backup?", isPresented: $pendingSealedBackupEnable.isPresent()) {
-                Button("Cancel", role: .cancel) { pendingSealedBackupEnable = nil }
-                Button("Encrypt & back up") {
-                    if let payload = pendingSealedBackupEnable { applySealedBackup(payload, enabled: true) }
+            // `presenting:` for the same reason as the restore prompt above: the payload is cleared
+            // before the button's action runs.
+            .fernletPrompt("Turn on encrypted backup?", isPresented: $pendingSealedBackupEnable.isPresent(),
+                           presenting: pendingSealedBackupEnable, tone: .serious) { payload in
+                FernletPromptButton("Cancel", role: .cancel) { pendingSealedBackupEnable = nil }
+                FernletPromptButton("Encrypt & back up") {
+                    applySealedBackup(payload, enabled: true)
                     pendingSealedBackupEnable = nil
                 }
-            } message: {
-                Text(sealedBackupDisclosure(for: pendingSealedBackupEnable))
+            } message: { payload in
+                Text(sealedBackupDisclosure(for: payload))
             }
-            .alert("Restore the cycle backup here?", isPresented: $isConfirmingPeriodRestoreHere) {
-                Button("Cancel", role: .cancel) { }
-                Button("Restore") {
+            .fernletPrompt("Restore the cycle backup here?", isPresented: $isConfirmingPeriodRestoreHere, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Restore") {
                     if let head = periodRestoreHereHead {
                         runPeriodBackupChoice { await $0.restorePeriodBackupHere(head) }
                     }
@@ -395,9 +400,9 @@ struct PrivacyDataSettingsView: View {
             } message: {
                 Text("Fernlet adds the entries from the backup in iCloud to this iPhone's cycle history the next time you open the Cycle page in Private. Entries you deleted on this iPhone since that backup was made may come back.")
             }
-            .alert("Back up your photos?", isPresented: $pendingOwnPhotoBackupEnable) {
-                Button("Cancel", role: .cancel) { pendingOwnPhotoBackupEnable = false }
-                Button("Encrypt & back up") { applyOwnPhotoBackup(enabled: true) }
+            .fernletPrompt("Back up your photos?", isPresented: $pendingOwnPhotoBackupEnable, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel) { pendingOwnPhotoBackupEnable = false }
+                FernletPromptButton("Encrypt & back up") { applyOwnPhotoBackup(enabled: true) }
             } message: {
                 Text(Self.ownPhotoBackupSizeDisclosure + "\n\n" + sealedBackupDisclosure(for: nil)
                      + "\n\n" + Self.ownPhotoBackupBindingDisclosure)
@@ -705,14 +710,19 @@ struct PrivacyDataSettingsView: View {
     private var exportDataCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             // One literal, not a `+`: a concatenation is a `String`, which binds `Text`'s verbatim
-            // initializer and never reaches the catalog (the T2-1 class). Same rendered words.
-            Text("""
-                Export a readable copy of your own Fernlet data as a JSON file. It leaves out your \
-                sealed period, intimate, and sensitive-memory data, and your photos.
-                """)
-                .font(.fernlet(.bodySmall))
-                .foregroundStyle(Color.slate)
-                .fernletWrappingText()
+            // initializer and never reaches the catalog (the T2-1 class). Same rendered words. A short
+            // line with More (game feel, item 3), the share icon before it.
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                PrivacyRowIcon(sprite: WorldSprites.share)
+                SettingsMoreText(
+                    short: "Export a readable copy of your own Fernlet data as a JSON file.",
+                    full: """
+                        Export a readable copy of your own Fernlet data as a JSON file. It leaves out your \
+                        sealed period, intimate, and sensitive-memory data, and your photos.
+                        """,
+                    font: .fernlet(.bodySmall)
+                )
+            }
 
             // The framed primary button (the same one as the entry check's): it fades while the
             // export is being prepared.
@@ -780,7 +790,8 @@ struct PrivacyDataSettingsView: View {
                 Your meals, recipes and everything else stay exactly as they are.
                 """,
             confirmLabel: "Forget",
-            auditEvent: "privacy.searchCorrections.forgetConfirmed"
+            auditEvent: "privacy.searchCorrections.forgetConfirmed",
+            tone: .ask
         ) {
             store?.forgetAllFoodSearchCorrections()
             rememberedSearchCorrections = store?.foodSearchCorrectionCount ?? 0
@@ -833,10 +844,16 @@ struct PrivacyDataSettingsView: View {
                         .accessibilityHidden(true)
                     SectionLabel("Photo protection")
                 }
-                Text("Photos are sealed on this device. Locking them means a future iCloud backup can never carry them off it.")
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(Color.slate)
-                    .fernletWrappingText()
+                // The intro: a short line with More (game feel, item 3), the photo icon before it. The
+                // lock's own explanations under the button stay whole.
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    PrivacyRowIcon(sprite: WorldSprites.photo)
+                    SettingsMoreText(
+                        short: "Photos are sealed on this device.",
+                        full: "Photos are sealed on this device. Locking them means a future iCloud backup can never carry them off it.",
+                        font: .fernlet(.bodySmall)
+                    )
+                }
                 ownPhotoDeviceBindingRow
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -855,7 +872,8 @@ struct PrivacyDataSettingsView: View {
         FernletFramedSection("Backups") {
             Toggle(isOn: iCloudBinding) {
                 // A two-line row takes the kit's row padding above and below its words.
-                FernletRowLabel("Sync to iCloud", detail: "Private database sync for daily logs across your Fernlet devices.")
+                SettingsIconRowLabel(sprite: SettingsTileArt.cloud, title: Text("Sync to iCloud"),
+                                     detail: Text("Private database sync for daily logs across your Fernlet devices."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.icloud.toggle")
@@ -872,18 +890,19 @@ struct PrivacyDataSettingsView: View {
             // it on, confirm a disclosure promising an encrypted upload, and be told it succeeded while
             // nothing was ever uploaded. Don't offer a backup for a feature that is switched off.
             if store?.isPeriodTrackingVisible ?? true {
-                Toggle("Sealed backup for period data", isOn: sealedPeriodBinding)
+                PrivacyIconToggle("Sealed backup for period data", sprite: WorldSprites.diary, isOn: sealedPeriodBinding)
             } else {
                 backupNote(Text("Sealed backup for period data is unavailable while period tracking is turned off. Your existing backup is kept."))
             }
 
-            Toggle("Sealed backup for journal entries", isOn: sealedJournalBinding)
+            PrivacyIconToggle("Sealed backup for journal entries", sprite: WorldSprites.pen, isOn: sealedJournalBinding)
 
             // The World passport's own switch (round 7, owner 2026-10-29: "Have it's own switch"):
             // every place first visited, sealed like the journal. No hide switch, so always offered.
             Toggle(isOn: sealedPassportBinding) {
                 // A two-line row takes the kit's row padding above and below its words.
-                FernletRowLabel(Self.passportBackupTitle, detail: "Every place your passport keeps, sealed so only your devices can read it.")
+                SettingsIconRowLabel(sprite: WorldSprites.stampMed, title: Text(Self.passportBackupTitle),
+                                     detail: Text("Every place your passport keeps, sealed so only your devices can read it."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.sealedBackup.passport")
@@ -893,7 +912,7 @@ struct PrivacyDataSettingsView: View {
             // the iCloud backup, making "hide" destructive), and that skip is silent — so a live toggle
             // here would promise an upload that never happens.
             if store?.isIntimacyTrackingVisible ?? true {
-                Toggle("Sealed backup for intimate logs", isOn: sealedIntimacyBinding)
+                PrivacyIconToggle("Sealed backup for intimate logs", sprite: WorldSprites.heartSm, isOn: sealedIntimacyBinding)
             } else {
                 backupNote(Text("Sealed backup for intimate logs is unavailable while intimacy tracking is turned off. Your existing backup is kept."))
             }
@@ -904,7 +923,7 @@ struct PrivacyDataSettingsView: View {
             // attached to the switch rather than buried in the confirm dialog, because photos are
             // the one backup whose cost the user pays in iCloud storage.
             VStack(alignment: .leading, spacing: 0) {
-                Toggle("Sealed backup for your photos", isOn: ownPhotoBackupBinding)
+                PrivacyIconToggle("Sealed backup for your photos", sprite: WorldSprites.photo, isOn: ownPhotoBackupBinding)
                     .accessibilityIdentifier("privacy.sealedBackup.ownPhotos")
                 backupNote(Text(Self.ownPhotoBackupSizeDisclosure), padded: false)
                     .padding(.bottom, 14)
@@ -2124,8 +2143,8 @@ struct PrivacyDataSettingsView: View {
     private var localBackupCard: some View {
         FernletFramedSection("Local backup") {
             Toggle(isOn: localBackupIncludedBinding) {
-                FernletRowLabel("Include local data in iOS backup",
-                                detail: "When off, your local Fernlet data is excluded from iOS and iCloud device backups.")
+                SettingsIconRowLabel(sprite: WorldSprites.box, title: Text("Include local data in iOS backup"),
+                                     detail: Text("When off, your local Fernlet data is excluded from iOS and iCloud device backups."))
                     .padding(.vertical, 7)
             }
             .accessibilityIdentifier("privacy.localBackup.toggle")
@@ -2215,9 +2234,7 @@ struct PrivacyDataSettingsView: View {
         VStack(spacing: 12) {
             Spacer()
             // See ``storageSpinner`` — the sentence below is the label.
-            ProgressView()
-                .tint(Color.moss)
-                .accessibilityHidden(true)
+            FernletLoadingMark(.ring, size: .large)
             Text("Updating storage settings…")
                 .font(.fernlet(.body))
                 .foregroundStyle(Color.bark)
@@ -2302,8 +2319,7 @@ struct PrivacyDataSettingsView: View {
             SectionLabel("Cloud records")
             if isDetectingCloudData {
                 HStack(spacing: 8) {
-                    ProgressView()
-                        .accessibilityHidden(true)
+                    FernletLoadingMark(.ring)
                     Text("Checking iCloud")
                         .font(.fernlet(.labelSmall))
                         .foregroundStyle(Color.slate)
@@ -3094,5 +3110,37 @@ struct StoragePreferencesUnsavedNote: View {
     /// Saves the shown choice again; the outcome is felt either way, and the note stays while it fails.
     private func retry() {
         FernletFeedback.system.play(storagePreferencesStore.retryPersist() ? .done : .failed)
+    }
+}
+
+/// A Privacy & data row's pixel icon at the leading edge (game feel, item 3), lined up with the first
+/// line of the words beside it, as ``SettingsIconRowLabel`` draws it. Decoration: VoiceOver skips it.
+private struct PrivacyRowIcon: View {
+    let sprite: WorldSprite
+
+    var body: some View {
+        WorldSpriteView(sprite: sprite, scale: 2)
+            .frame(minWidth: 22)
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+    }
+}
+
+/// A one-line backup switch with its pixel icon before its name (game feel, item 3). The name is the
+/// same catalog key the plain `Toggle(_:isOn:)` used, and it stays the switch's VoiceOver label.
+private struct PrivacyIconToggle: View {
+    let title: LocalizedStringKey
+    let sprite: WorldSprite
+    @Binding var isOn: Bool
+
+    init(_ title: LocalizedStringKey, sprite: WorldSprite, isOn: Binding<Bool>) {
+        self.title = title
+        self.sprite = sprite
+        _isOn = isOn
+    }
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            SettingsIconRowLabel(sprite: sprite, title: Text(title))
+        }
     }
 }

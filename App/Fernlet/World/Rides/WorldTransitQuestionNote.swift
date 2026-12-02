@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -76,7 +77,7 @@ struct WorldTransitQuestionNote: View {
         onAnswer(kind)
         guard let kind else { return }
         FernletFeedback.system.play(.done)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornTransitAskCopy.kept(kind)))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornTransitAskCopy.kept(kind)))
     }
 }
 

@@ -659,15 +659,15 @@ struct FernletApp: App {
         .task {
             resolveBackupExclusionDefaultIfNeeded()
         }
-        .alert("Keep Fernlet data out of device backups?", isPresented: $backupExclusionPromptPresented) {
-            Button("Exclude from backups", role: .destructive) {
+        .fernletPrompt("Keep Fernlet data out of device backups?", isPresented: $backupExclusionPromptPresented, tone: .serious) {
+            FernletPromptButton("Exclude from backups", role: .destructive) {
                 BackupExclusionLaunchGate().recordPromptChoice(
                     excludeFromBackups: true,
                     store: storagePreferencesStore,
                     applyExclusionNow: applyLocalBackupExclusionNow
                 )
             }
-            Button("Keep in backups") {
+            FernletPromptButton("Keep in backups") {
                 BackupExclusionLaunchGate().recordPromptChoice(
                     excludeFromBackups: false,
                     store: storagePreferencesStore,

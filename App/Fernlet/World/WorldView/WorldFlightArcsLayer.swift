@@ -5,79 +5,82 @@ import WorldMapStore
 
 /// Your world's flight words (World-Airports-Spec §8 and §12; the mockup's `arc()` and `worldArcs()` give the
 /// Spanish). Display text only: the IATA codes and the routes' IDs are tokens and stay as they are.
+///
+/// Every line is read through `AddressedCopy.plain`, which parses its text as Markdown, so each name, code and
+/// already-resolved part goes in through `AddressedCopy.argument` and comes back character for character.
 nonisolated enum WorldFlightCopy {
     /// "1 flight" / "53 flights".
     static func flights(_ count: Int) -> String {
         count == 1
-            ? String(localized: LocalizedStringResource("worldView.flights.count.one", defaultValue: "1 flight",
-                                                        comment: "Your world: one flight (on the plate, an arc's card and its VoiceOver name)"))
-            : String(localized: LocalizedStringResource("worldView.flights.count.other", defaultValue: "\(count) flights",
-                                                        comment: "Your world: the number of flights (never one), on the plate, an arc's card and its VoiceOver name"))
+            ? AddressedCopy.plain(LocalizedStringResource("worldView.flights.count.one", defaultValue: "1 flight",
+                                                          comment: "Your world: one flight (on the plate, an arc's card and its VoiceOver name)"))
+            : AddressedCopy.plain(LocalizedStringResource("worldView.flights.count.other", defaultValue: "\(count) flights",
+                                                          comment: "Your world: the number of flights (never one), on the plate, an arc's card and its VoiceOver name"))
     }
 
     /// "1 airport" / "6 airports".
     static func airports(_ count: Int) -> String {
         count == 1
-            ? String(localized: LocalizedStringResource("worldView.airports.count.one", defaultValue: "1 airport",
-                                                        comment: "Your world plate: one airport found"))
-            : String(localized: LocalizedStringResource("worldView.airports.count.other", defaultValue: "\(count) airports",
-                                                        comment: "Your world plate: the number of airports found (never one)"))
+            ? AddressedCopy.plain(LocalizedStringResource("worldView.airports.count.one", defaultValue: "1 airport",
+                                                          comment: "Your world plate: one airport found"))
+            : AddressedCopy.plain(LocalizedStringResource("worldView.airports.count.other", defaultValue: "\(count) airports",
+                                                          comment: "Your world plate: the number of airports found (never one)"))
     }
 
     /// The plate's second line: "6 airports · 53 flights".
     static func plate(airports: Int, flights: Int) -> String {
-        let airportWords = Self.airports(airports), flightWords = Self.flights(flights)
-        return String(localized: LocalizedStringResource("worldView.plate.flights", defaultValue: "\(airportWords) · \(flightWords)",
-                                                         comment: "Your world plate: the airports found, then every flight flown, e.g. 6 airports · 53 flights"))
+        let airportWords = AddressedCopy.argument(Self.airports(airports)), flightWords = AddressedCopy.argument(Self.flights(flights))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.plate.flights", defaultValue: "\(airportWords) · \(flightWords)",
+                                                           comment: "Your world plate: the airports found, then every flight flown, e.g. 6 airports · 53 flights"))
     }
 
     /// A distance on an arc's card: "3,620 km" ("3.620 km" in Spain's Spanish), to the nearest 10 km.
     static func distance(_ kilometres: Double) -> String {
-        let number = WorldFlightArcs.groupedKilometres(kilometres, separator: FernletLanguage.appThousandsSeparator)
-        return String(localized: LocalizedStringResource("worldView.flights.km", defaultValue: "\(number) km",
-                                                         comment: "Your world: a flight route's great-circle distance in kilometres, e.g. 3,620 km"))
+        let number = AddressedCopy.argument(WorldFlightArcs.groupedKilometres(kilometres, separator: FernletLanguage.appThousandsSeparator))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.flights.km", defaultValue: "\(number) km",
+                                                           comment: "Your world: a flight route's great-circle distance in kilometres, e.g. 3,620 km"))
     }
 
     /// An arc's card line: "Portland – Mexico City · 2 flights · 3,620 km", or "· 1 planned ·" for a route
     /// still to come (the passport's own "planned" words).
     static func card(_ arc: WorldFlightArc) -> String {
-        let from = arc.fromName, to = arc.toName, length = distance(arc.kilometres)
-        let count = arc.isPlanned ? String(localized: PassportFlightsCopy.planned(arc.flights)) : flights(arc.flights)
-        return String(localized: LocalizedStringResource("worldView.flights.card", defaultValue: "\(from) – \(to) · \(count) · \(length)",
-                                                         comment: "Your world: the card of a tapped flight arc: the two cities, the flights both ways, the distance"))
+        let from = AddressedCopy.argument(arc.fromName), to = AddressedCopy.argument(arc.toName), length = AddressedCopy.argument(distance(arc.kilometres))
+        let count = AddressedCopy.argument(arc.isPlanned ? AddressedCopy.plain(PassportFlightsCopy.planned(arc.flights)) : flights(arc.flights))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.flights.card", defaultValue: "\(from) – \(to) · \(count) · \(length)",
+                                                           comment: "Your world: the card of a tapped flight arc: the two cities, the flights both ways, the distance"))
     }
 
     /// An arc's VoiceOver name: "Flights, Portland and Mexico City, 2 flights", plus ", imported" when every
     /// flight on it was imported.
     static func spoken(_ arc: WorldFlightArc) -> String {
-        let from = arc.fromName, to = arc.toName, count = flights(arc.flights)
+        let from = AddressedCopy.argument(arc.fromName), to = AddressedCopy.argument(arc.toName), count = AddressedCopy.argument(flights(arc.flights))
         if arc.isPlanned {
-            let planned = String(localized: PassportFlightsCopy.planned(arc.flights))
-            return String(localized: LocalizedStringResource("worldView.flights.arc.spoken.planned",
-                                                             defaultValue: "Planned flights, \(from) and \(to), \(planned)",
-                                                             comment: "Your world: VoiceOver name of a dimmed dashed arc whose flights haven't left yet, e.g. Planned flights, Portland and Tokyo, 1 planned"))
+            let planned = AddressedCopy.argument(AddressedCopy.plain(PassportFlightsCopy.planned(arc.flights)))
+            return AddressedCopy.plain(LocalizedStringResource("worldView.flights.arc.spoken.planned",
+                                                               defaultValue: "Planned flights, \(from) and \(to), \(planned)",
+                                                               comment: "Your world: VoiceOver name of a dimmed dashed arc whose flights haven't left yet, e.g. Planned flights, Portland and Tokyo, 1 planned"))
         }
         guard arc.allImported else {
-            return String(localized: LocalizedStringResource("worldView.flights.arc.spoken", defaultValue: "Flights, \(from) and \(to), \(count)",
-                                                             comment: "Your world: VoiceOver name of a flight arc, a button that opens its card"))
+            return AddressedCopy.plain(LocalizedStringResource("worldView.flights.arc.spoken", defaultValue: "Flights, \(from) and \(to), \(count)",
+                                                               comment: "Your world: VoiceOver name of a flight arc, a button that opens its card"))
         }
-        return String(localized: LocalizedStringResource("worldView.flights.arc.spoken.imported",
-                                                         defaultValue: "Flights, \(from) and \(to), \(count), imported",
-                                                         comment: "Your world: VoiceOver name of a flight arc whose flights were all imported (Flighty or the calendar)"))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.flights.arc.spoken.imported",
+                                                           defaultValue: "Flights, \(from) and \(to), \(count), imported",
+                                                           comment: "Your world: VoiceOver name of a flight arc whose flights were all imported (Flighty or the calendar)"))
     }
 
     /// A found airport's VoiceOver name: "Portland airport, PDX".
     static func foundSpoken(_ mark: WorldFlightAirportMark) -> String {
-        let name = mark.name, code = mark.code
-        return String(localized: LocalizedStringResource("worldView.airport.found.spoken", defaultValue: "\(name) airport, \(code)",
-                                                         comment: "Your world: VoiceOver name of a found airport's marker: its city, then its code"))
+        let name = AddressedCopy.argument(mark.name), code = AddressedCopy.argument(mark.code)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.airport.found.spoken", defaultValue: "\(name) airport, \(code)",
+                                                           comment: "Your world: VoiceOver name of a found airport's marker: its city, then its code"))
     }
 
     /// A named ring's VoiceOver name: "HNL, flown through".
     static func ringSpoken(_ mark: WorldFlightAirportMark) -> String {
-        let code = mark.code
-        return String(localized: LocalizedStringResource("worldView.airport.ring.spoken", defaultValue: "\(code), flown through",
-                                                         comment: "Your world: VoiceOver name of a small ring for an airport only flown through, shown when zoomed in or tapped"))
+        let code = AddressedCopy.argument(mark.code)
+        return AddressedCopy.plain(LocalizedStringResource("worldView.airport.ring.spoken", defaultValue: "\(code), flown through",
+                                                           comment: "Your world: VoiceOver name of a small ring for an airport only flown through, shown when zoomed in or tapped"))
     }
 }
 

@@ -110,7 +110,7 @@ final class PassportLibrary {
     /// by its "ap:" key and worn by its token (World-Airports-Spec §4.1).
     func airportDrawing(_ token: String, transit: Bool) -> PassportStampDrawing {
         let city = airport(token).map { PassportAirportStamp.cityLine(PassportNames.airportCity($0)) } ?? ""
-        let second = transit ? String(localized: PassportAirportCopy.transit) : city
+        let second = transit ? AddressedCopy.plain(PassportAirportCopy.transit) : city
         return PassportStampDrawing(ink: PassportAirportStamp.ink(for: token), art: PassportAirportStamp.art(for: token),
                                     label: second.isEmpty ? [airportCode(token)] : [airportCode(token), second],
                                     key: PassportAirportStamp.seedKey(token, transit: transit),
@@ -154,10 +154,10 @@ final class PassportLibrary {
         switch kind {
         case .airport(let token, _): airport(token).map { PassportNames.airport($0) } ?? token
         case .country(let code): countryStamp(code).map { PassportNames.country($0) } ?? code.uppercased()
-        case .continent(let continent): String(localized: continent.passportName)
-        case .ocean(let ocean): String(localized: onPage ? ocean.passportFullName : ocean.passportName)
+        case .continent(let continent): AddressedCopy.plain(continent.passportName)
+        case .ocean(let ocean): AddressedCopy.plain(onPage ? ocean.passportFullName : ocean.passportName)
         case .sea(let token): sea(token).map { PassportNames.sea($0) } ?? ""
-        case .special(let allOceans): String(localized: PassportCopy.specialName(allOceans: allOceans))
+        case .special(let allOceans): AddressedCopy.plain(PassportCopy.specialName(allOceans: allOceans))
         }
     }
 

@@ -186,3 +186,71 @@ enum StudioCopy {
                comment: "Creation Studio, Save item: the drawing is already its size on the companion; older pieces shrink to fit. The placeholder is the companion's name")
     }
 }
+
+/// The Studio's Undo · Clear · Mirror buttons (game feel item 4, approved 2026-12-02): one framed paper
+/// button each, the pixel icon above the word, spread to an equal share of the tool row.
+///
+/// Paper in a 2-pt ink frame with a 2-pt solid shadow, as the World's framed chips draw; the word in one
+/// solid ink (bark, or `terracottaInk` for Clear), never a text shadow. Off (Undo with nothing to undo),
+/// the frame, shadow and word dim to the World's `dim` ink, which still reads above 4.5:1 on paper. On
+/// (Mirror while mirroring), sage paper with a moss ring inside the frame; the call site keeps the
+/// `.isSelected` trait.
+struct StudioToolButtonStyle: ButtonStyle {
+    /// The icon above the word.
+    let sprite: WorldSprite
+    /// Clear's terracotta word and bin.
+    var isDestructive = false
+    /// Mirror while it is on.
+    var isOn = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        StudioToolButton(sprite: sprite, isDestructive: isDestructive, isOn: isOn, configuration: configuration)
+    }
+
+    /// Nested so the style can read `isEnabled`; a `ButtonStyle` itself has no environment.
+    private struct StudioToolButton: View {
+        let sprite: WorldSprite
+        let isDestructive: Bool
+        let isOn: Bool
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isEnabled) private var isEnabled
+
+        /// The word's one solid colour, and the one-colour icon's.
+        private var ink: Color {
+            if !isEnabled { return WorldPalette.dim }
+            return isDestructive ? Color.terracottaInk : WorldPalette.bark
+        }
+
+        /// The frame and shadow: the World ink, lighter while the button is off.
+        private var edge: Color {
+            isEnabled ? WorldPalette.ink : WorldPalette.ink.opacity(0.35)
+        }
+
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            VStack(spacing: 4) {
+                WorldSpriteView(sprite: sprite, scale: 2, tint: sprite.isMonoInk ? ink : nil)
+                configuration.label
+                    .font(FernletFramedFont.buttonSmall)
+                    .foregroundStyle(ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
+            .background(isOn ? WorldPalette.sage : WorldPalette.paper, in: shape)
+            .overlay {
+                if isOn {
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .strokeBorder(WorldPalette.moss, lineWidth: 2)
+                        .padding(3)
+                }
+            }
+            .overlay(shape.strokeBorder(edge, lineWidth: FernletFramedLook.frameWidth))
+            .background { shape.fill(isEnabled ? WorldPalette.ink.opacity(0.22) : .clear).offset(y: 2) }
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+        }
+    }
+}

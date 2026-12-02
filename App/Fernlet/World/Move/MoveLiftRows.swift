@@ -123,8 +123,10 @@ private struct MoveLiftRemoveAction: ViewModifier {
         if let onRemove {
             content
                 .accessibilityAction(named: Text("Remove")) { onRemove() }
-                .contextMenu {
-                    Button("Remove \(name)", role: .destructive, action: onRemove)
+                .fernletContextMenu(addsActions: false) {
+                    FernletMenuButton("Remove \(name)", role: .destructive, action: onRemove, icon: {
+                        WorldSpriteView(sprite: WorldSprites.bin, scale: 2, tint: Color.terracottaInk)
+                    })
                 }
         } else {
             content
@@ -132,44 +134,8 @@ private struct MoveLiftRemoveAction: ViewModifier {
     }
 }
 
-/// One recent lift on the Log workout sheet (`b3-workout-log` draft 2: "Recent lifts are full rows with a +,
-/// so nothing is cut off"): the name in bold, last time's sets after it, and a framed + that adds it to the
-/// workout with those sets.
-struct MoveRecentLiftRow: View {
-    let name: String
-    let recall: String?
-    let identifier: String
-    let action: () -> Void
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                (Text(verbatim: name).fontWeight(.semibold)
-                    .foregroundStyle(look?.text ?? Color.bark))
-                    .font(FernletFramedFont.rowTitle)
-                    .fernletWrappingText()
-                if let recall {
-                    Text(verbatim: recall)
-                        .font(FernletFramedFont.rowDetail)
-                        .foregroundStyle(look?.dim ?? Color.slate)
-                        .fernletWrappingText()
-                }
-                Spacer(minLength: 8)
-                FernletIconTile(size: 32, isControl: true) { FernletIcon(.plus, scale: 2) }
-            }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: name))
-        .accessibilityHint(Text("Adds it with last time's sets."))
-        // Voice Control: the exercise is what a user says.
-        .accessibilityInputLabels([Text(verbatim: name)])
-        .accessibilityIdentifier(identifier)
-        .accessibilityCustomContent(AccessibilityCustomContentKey("Last time"), recall.map { Text(verbatim: $0) })
-    }
-}
+// The Log workout sheet's recent lifts were full rows with a framed + here (`b3-workout-log` draft 2) until
+// 2026-12-02; they are text chips now, in `WorkoutSheetChips.swift` (``WorkoutRecentChipsCard``).
 
 /// The page for one exercise inside a workout sheet (`b3-workout-exercise`, new in Batch 3 draft 2): the
 /// sheet's stack shows Back naming the sheet; the exercise's name is the page's big title with last time

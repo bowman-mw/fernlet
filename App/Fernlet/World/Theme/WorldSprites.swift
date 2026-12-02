@@ -108,6 +108,10 @@ nonisolated enum WorldSprites {
                                   palette: ["k": 0x4A2E1C, "w": 0xFFF6E2])
     static let pen = WorldSprite(rows: ["......kk", ".....kgk", "....kgk.", "...kgk..", "..kgk...", ".kgk....", "kkk.....", "kk......"],
                                   palette: ["g": 0xD2973B, "k": 0x4A2E1C])
+    /// The pen in one ink, for the framed primitives (the logged strip's "tap to adjust" hint): it takes the
+    /// ink token in dark mode, where the wooden pen's dark outline would sink into the paper.
+    static let penInk = WorldSprite(rows: pen.rows.map { $0.replacingOccurrences(of: "g", with: "k") },
+                                    palette: ["k": WorldSprite.ink])
     static let bandage = WorldSprite(rows: [".kkkkkkk.", "kpppppppk", "kpwpkpwpk", "kpppppppk", ".kkkkkkk."],
                                   palette: ["k": 0x4A2E1C, "p": 0xE8A3A0, "w": 0xFFF6E2])
     static let grip = WorldSprite(rows: ["kkkkkkk", ".......", "kkkkkkk", ".......", "kkkkkkk"],
@@ -118,4 +122,19 @@ nonisolated enum WorldSprites {
                                   palette: ["k": 0x4A2E1C, "m": 0x5E844D])
     static let tub = WorldSprite(rows: ["k........", "k........", "kkkkkkkkk", "kbbbbbbbk", ".kbbbbbk.", "..kkkkk..", "..k...k.."],
                                   palette: ["b": 0x6F98B6, "k": 0x4A2E1C])
+    /// A telephone handset in ink: First Aid's call button for the crisis line.
+    static let phone = WorldSprite(rows: ["kkk......", "kkkk.....", "kkk......", ".kk......", ".kk......", "..kk.....", "..kkk.kk.", "...kkkkkk", ".....kkk."],
+                                  palette: ["k": WorldSprite.ink])
+    /// A red and gold flame: the calories line under Macros today.
+    static let flame = WorldSprite(rows: ["...r...", "..rr...", "..rrr.r", ".rrorrr", ".rooorr", "rrooyor", "rroyyor", ".rooyo.", "..rrrr."],
+                                  palette: ["r": 0xD9532F, "o": 0xF29A3A, "y": 0xF7D774])
+    /// A wall calendar with rose rings and marked days: the cycle outlook card.
+    static let calendar = WorldSprite(rows: [".k.....k.", "kkkkkkkkk", "kRRRRRRRk", "kkkkkkkkk", "kwwwwwwwk", "kwkwkwkwk", "kwwwwwwwk", "kwkwkwwwk", "kkkkkkkkk"],
+                                  palette: ["k": WorldSprite.ink, "R": 0xD98AA0, "w": 0xFFF6E2])
+    /// A phone with an arrow pointing away: a meal photo that stayed on another device.
+    static let photoAway = WorldSprite(rows: ["kkkkk.....", "kbbbk.....", "kbbbk..k..", "kbbbkkkkk.", "kbbbk..k..", "kbbbk.....", "kkwkk.....", "kkkkk....."],
+                                  palette: ["k": WorldSprite.ink, "b": 0x9FB6C4, "w": 0xFFF6E2])
+    /// A framed photo cracked down the middle: a meal photo that is here but won't open.
+    static let photoBroken = WorldSprite(rows: ["kkkkkkkk", "kwwwkwwk", "kwcckcwk", "kwckccwk", "kwcckcwk", "kwwkwwwk", "kwwwkwwk", "kkkkkkkk"],
+                                  palette: ["k": WorldSprite.ink, "w": 0xFFFDF8, "c": 0xE2C08E])
 }

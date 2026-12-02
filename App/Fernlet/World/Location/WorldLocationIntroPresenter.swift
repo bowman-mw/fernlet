@@ -28,7 +28,7 @@ struct WorldLocationIntroPresenter: ViewModifier {
     /// Whether the intro should be up now.
     private var isDue: Bool {
         guard isFrontmost, scenePhase == .active, !store.duressSessionActive,
-              store.worldLocation.permission == .notAsked, !WorldMapPreferences.locationIntroAnswered() else { return false }
+              store.worldLocation.hasAnswer, store.worldLocation.permission == .notAsked, !WorldMapPreferences.locationIntroAnswered() else { return false }
         return Self.allowedHere
     }
 

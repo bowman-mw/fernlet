@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -75,7 +76,7 @@ struct WorldTripTicketOverlay: View {
             WorldPassHeader(onClose: onCancel)
             HStack(alignment: .center, spacing: 6) {
                 WorldPassStopColumn(label: WorldTripCopy.from, code: request.from?.code,
-                                    place: request.from?.place ?? String(localized: WorldTripCopy.fromFillsIn), trailing: false)
+                                    place: request.from?.place ?? AddressedCopy.plain(WorldTripCopy.fromFillsIn), trailing: false)
                 WorldPassJet()
                 WorldTripToField(text: $text, isFocused: $isFocused)
             }
@@ -148,7 +149,7 @@ struct WorldTripToField: View {
                 .worldPassFont(WorldPassType.label(large)).tracking(1.1).textCase(.uppercase)
                 .foregroundStyle(WorldPassPalette.dim)
                 .accessibilityHidden(true)
-            TextField(text: $text, prompt: .fieldPrompt(verbatim: String(localized: WorldTripCopy.toPrompt))) { Text(WorldTripCopy.to) }
+            TextField(text: $text, prompt: .fieldPrompt(verbatim: AddressedCopy.plain(WorldTripCopy.toPrompt))) { Text(WorldTripCopy.to) }
                 .worldPassFont(.custom(FernletFontName.dmSansBold, size: large ? 32 : 26, relativeTo: .title))
                 .foregroundStyle(WorldPassPalette.text)
                 .textInputAutocapitalization(.words)

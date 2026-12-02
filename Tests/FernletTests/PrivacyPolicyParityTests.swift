@@ -185,6 +185,10 @@ struct PrivacyPolicyParityTests {
     ///
     /// The two markers added 2026-11-15 (hotel check-in) pin the drive-end lookup: Apple Maps is asked what is
     /// nearby when a drive ends, and only that location is sent.
+    ///
+    /// The two markers added 2026-12-02 (Log meal's usual meals lean toward where you are; the owner chose
+    /// option A that day, with the wording as proposed on the review page) pin what a meal logged at a known
+    /// place keeps: its name with that place, and no time or day.
     private static let substanceMarkers = [
         // World Friends (2026-10-31): what the tap sends before both say yes, and that the rings tell.
         "only short-lived random codes",
@@ -286,7 +290,10 @@ struct PrivacyPolicyParityTests {
         // that day): that the site is asked, once, and what it sees.
         "Reading a post you share from Instagram or TikTok",
         "The site sees your internet address and which post was asked for",
-        "Fernlet never does this in the background"
+        "Fernlet never does this in the background",
+        // Meals kept with a known place (2026-12-02, owner's option A; the wording as proposed on the review page).
+        "it keeps the meal's name with that place so it can offer the meal there again",
+        "It keeps no time or day with it"
     ]
 
     /// Loads each copy's text, keyed by its repo-relative path.

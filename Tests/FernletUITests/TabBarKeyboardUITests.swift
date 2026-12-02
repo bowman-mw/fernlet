@@ -86,16 +86,22 @@ final class TabBarKeyboardUITests: XCTestCase {
         let search = field(placeholder: "Search recipes and products", in: app)
         let keyboardTop = assertPlateStaysPut(focusing: search, surface: "Recipe book search, logging", in: app)
         search.typeText("oats")
-        let log = app.buttons["Log recipe as meal"].firstMatch
-        XCTAssertTrue(log.waitForExistence(timeout: 6), "the search found no recipe to log")
+        // Game-feel item 5: the book's recipes are tiles; holding one raises the card whose meal
+        // chips log at once.
+        let tile = app.buttons["recipeBook.recipe"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 6), "the search found no recipe to log")
         // The search field's keyboard "Done" accessory is a full-width band over the page's bottom
-        // that takes every touch in it, and the row's Log pill reaches into it (iPhone 17: pill
-        // y 478–522, band 491–539, page edge 525): a tap at the pill's centre landed on the band.
+        // that takes every touch in it: press the tile above it.
         let bandTop = keyboardTop - keyboardAccessoryHeight(above: keyboardTop, in: app)
-        tap(log, above: bandTop)
-        let snack = app.buttons["Snack"].firstMatch
-        XCTAssertTrue(snack.waitForExistence(timeout: 4), "Log did not offer the meal slots")
-        // The slots open under the row, wholly behind the band (y 530–574): scroll them up first.
+        let tileFrame = tile.frame
+        let pressY = tileFrame.midY < bandTop ? 0.5 : max((bandTop - tileFrame.minY) / 2 / max(tileFrame.height, 1), 0.1)
+        tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: pressY)).press(forDuration: 0.9)
+        let card = app.descendants(matching: .any)["recipeBook.holdCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 4), "holding the tile raised no card")
+        let snack = card.buttons["Snack"].firstMatch
+        XCTAssertTrue(snack.waitForExistence(timeout: 4), "the hold card did not offer the meal slots")
+        // The card sits in the page above the keyboard; if a small screen puts the chip behind the
+        // band, scroll the card up first.
         if snack.frame.maxY > bandTop - 8 {
             dragContent(up: snack.frame.maxY - bandTop + 24, from: bandTop - 12, in: app)
         }

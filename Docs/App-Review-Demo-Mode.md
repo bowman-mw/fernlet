@@ -71,7 +71,7 @@ can reach anyone.
 
 ## What the demo does
 
-- **Starts** only from Welcome on a fresh install (`OnboardingCoordinatorModel.startReviewDemo`): sets
+- **Starts** only from onboarding's first step, Sprout's hello (Welcome), on a fresh install (`OnboardingCoordinatorModel.startReviewDemo`): sets
   the demo passcode for the Private hub, commits a demo persona (30, female, so the cycle section is
   on as it is for anyone who answers Female), plants the sample data and the pretend friend
   (`FernletStore.seedReviewDemo`, `seedReviewDemoFriend`), closes the hub and opens the app.
@@ -82,7 +82,7 @@ can reach anyone.
   older" confirmation a person uses and leaves chat as the device's own answer leaves it.
 - **Leaves** from Settings → Demo (`ReviewDemo.leave`): removes the pretend friend (whose photos the
   delete-everything funnel would otherwise keep, by design), erases everything through
-  `FernletStore.deleteAllData`, drops the demo passcode and returns to Welcome.
+  `FernletStore.deleteAllData`, drops the demo passcode and returns to onboarding's first step.
 
 ## What gets seeded
 
@@ -109,7 +109,7 @@ can reach anyone.
   launch while the demo runs.
 - Leaving removes Juniper's photos, which leaves the wall's 24-hour re-delivery markers behind
   (harmless), and the shop's saved designer name goes with the delete-everything funnel.
-- The demo screens' own words (the Welcome link, the Settings section, the passcode hint) are
+- The demo screens' own words (the link on onboarding's first step, the Settings section, the passcode hint) are
   English only: `Scripts/sync-string-catalogs.sh` builds Debug, where they are compiled out.
 
 ## Languages

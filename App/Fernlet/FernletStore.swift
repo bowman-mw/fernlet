@@ -253,6 +253,11 @@ final class FernletStore {
     var derivedSignals: [DerivedSignalRecord] {
         derivedSignalsService.derivedSignals
     }
+    /// How many days each derived signal has of the days it needs (Trends' gathering card), from the
+    /// same rebuild as ``derivedSignals``, so a wipe's rebuild clears both together.
+    var signalDayProgress: [SignalDayProgress] {
+        derivedSignalsService.signalDayProgress
+    }
     var photowallSeeds: [PhotowallSeed] = []
     var lockState: FernletLockState = .notConfigured
     /// The tab `ContentView` currently presents — mirrored here from its `@State` exactly as
@@ -887,6 +892,12 @@ final class FernletStore {
         }
         return keeper
     }()
+    /// Whether ``worldLocation`` exists yet. Observed, so a reader that must never start CoreLocation itself
+    /// (Settings' Home map tile, which can draw under the launch screen) shows the permission once it does.
+    private(set) var worldLocationStarted = false
+    /// ``worldLocation`` once something else has started it, else nil; never starts it (Settings' Home map
+    /// tile; Log meal's usual meals, `FernletStore+MealPlaces`, which may use a reading already taken).
+    var worldLocationIfStarted: WorldLocationSource? { worldLocationStarted ? worldLocation : nil }
     /// The World map's location (`WorldLocationSource`), following the permission the person gave.
     /// Lazy, so nothing asks CoreLocation for anything until the launch screen lifts (the map's location runs
     /// while Fernlet is open, W-09 (i)), or, with background mapping on, until the store loads
@@ -896,6 +907,7 @@ final class FernletStore {
     /// or listen carries on, and its car book reads the disk again now the phone allows it. A road trip's passenger
     /// traces no drive (`wireWorldRoadTrip(to:adopted:)`, owner-approved 2026-11-10).
     @ObservationIgnored private(set) lazy var worldLocation: WorldLocationSource = {
+        worldLocationStarted = true
         let adopted = WorldLockedMapping.shared.handOver()
         let source = adopted ?? WorldLocationSource()
         if adopted != nil {
@@ -1789,6 +1801,12 @@ final class FernletStore {
 
     func equipCustomItem(id: UUID, slot: ItemSlot) { diary.equipCustomItem(id: id, slot: slot) }
     func unequipCustomSlot(_ slot: ItemSlot) { diary.unequipSlot(slot) }
+    /// Records that a starter piece was put on, for the Wardrobe's "Worn lately" sort; a decoy session records
+    /// nothing. Items are stamped by ``equipCustomItem(id:slot:)``.
+    func recordClosetWorn(key: String) {
+        guard !duressSessionActive else { return }
+        diary.recordWorn(key: key)
+    }
     func setCustomItemShareable(id: UUID, _ shareable: Bool) { customItemService.setShareable(id: id, shareable) }
     func setCustomItemPrice(id: UUID, _ price: Int) { customItemService.setPrice(id: id, price) }
 
@@ -3098,6 +3116,8 @@ final class FernletStore {
 
     func deleteMeal(_ meal: Meal) {
         aiRetryQueueService.clearForSourceID(meal.id)
+        // A deleted meal (the toast's Undo above all) leaves no name with the place it was logged at.
+        forgetMealLoggedHere(meal.id)
         batchSnapshotPersistence {
             if let photoID = meal.photoID {
                 let stillReferenced = day.meals.contains { $0.id != meal.id && $0.photoID == photoID }
@@ -3138,6 +3158,7 @@ final class FernletStore {
             return false
         }
         aiRetryQueueService.clearForSourceID(meal.id)
+        forgetMealLoggedHere(meal.id)
         if let photoID = meal.photoID, !photoStillReferenced {
             mealPhotoStore.delete(id: photoID)
         }
@@ -8238,6 +8259,7 @@ final class FernletStore {
         // outlive a wipe. `deleteAllData` reaches this via its `resetAll()` call, so both wipe paths cover
         // it. A plain `UserDefaults` removal has no failure signal, so it reports no incomplete store.
         BarcodeServingMemory.clearAll()
+        MealUsualsHiddenMemory.clearAll()
         // The Log-activity "Recent" chips (`fernlet.recentActivityTypes`): the last five workout
         // types picked, rendered to whoever holds the phone next. Same class of device-local
         // `UserDefaults` sidecar as the serving memory above; a plain removal has no failure signal.
@@ -8343,9 +8365,14 @@ final class FernletStore {
         // The companion-feelings settings (owner 2026-11-13: Delete everything "really means
         // everything"): the appetite-cues switch and the sleep window go back to their defaults.
         CompanionEmotionPreferences.clearAll()
+        // Game feel item 1: the "Sprout talks in panels" switch and the day's record of which panels it
+        // has already opened with a line. Nothing about what was logged.
+        WorldPlateVoice.clearAll()
         // G8: the gentle reminders' record — breathing and grounding finish dates and which cards
         // showed or were put off when.
         AmbientReminderMemory.clearAll()
+        // Game feel item 10 (2026-12-02): the coin count last shown, so the next one counts up.
+        CoinArrivalMemory.clearAll()
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally of posts asked for
         // and the end of a rest after a refusal. Nothing about which posts.
         RecipePostTally.clearAll()
@@ -8364,6 +8391,16 @@ final class FernletStore {
         // The step-tags read latch (2026-11-30): the recipes it read are gone with the wipe; a later
         // read finds an empty book, and recipes saved afterwards get their tags on their own route.
         webImageAttemptDefaults.removeObject(forKey: Self.recipeStepTagsReadKey)
+        // The recipe book's filter (game-feel item 5, 2026-12-02): what it shows, how it sorts and which
+        // groups are folded, remembered on this iPhone (`@AppStorage` in `RecipeBookSheet`). A trace of
+        // how the book was used; a wiped install opens the book as new, All by type, nothing folded.
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.show")
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.sort")
+        webImageAttemptDefaults.removeObject(forKey: "recipeBook.foldedGroups")
+        // The closet's sort and folded groups (game-feel item 4, 2026-12-02), remembered on this iPhone
+        // (`@AppStorage` in `WardrobeView`). A trace of how the closet was used; a wiped install opens it as new.
+        webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.sort")
+        webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.folded")
     }
 
     /// The guided-workout leg of ``resetAll()``, split out of it for the 60-line rule (R4) when

@@ -90,7 +90,7 @@ struct BodybuildingDayCellButton: View {
         let number = BodybuildingCalendarCopy.dayNumber(day.dateKey, calendar: calendar)
         let summary = BodybuildingCalendarSpeech.summary(for: day, signals: signals, calendar: calendar, address: address)
         control(number: number)
-            .contextMenu { BodybuildingDeloadMenuToggle(day: day, onMarkDeload: onMarkDeload) }
+            .fernletContextMenu(addsActions: false) { BodybuildingDeloadMenuToggle(day: day, onMarkDeload: onMarkDeload).row }
             .accessibilityLabel(Text(verbatim: summary))
             .accessibilityInputLabels([Text(verbatim: BodybuildingCalendarCopy.dayTitle(day.dateKey, calendar: calendar)),
                                        Text(verbatim: number)])
@@ -114,13 +114,14 @@ struct BodybuildingDayCellButton: View {
 }
 
 /// "Deload week" in a day's hold menu: a switch for the week holding the day.
-struct BodybuildingDeloadMenuToggle: View {
+struct BodybuildingDeloadMenuToggle {
     let day: BodybuildingDay
     let onMarkDeload: (String, Bool) -> Void
 
-    var body: some View {
-        Toggle(isOn: Binding(get: { day.isDeload }, set: { onMarkDeload(day.dateKey, $0) })) {
-            BodybuildingCalendarText.deloadWeek
+    /// The menu's one row: checked while the day's week is a deload week; picking it flips the mark.
+    var row: FernletMenuButton {
+        FernletMenuButton(BodybuildingCalendarText.deloadWeek, isSelected: day.isDeload) {
+            onMarkDeload(day.dateKey, !day.isDeload)
         }
     }
 

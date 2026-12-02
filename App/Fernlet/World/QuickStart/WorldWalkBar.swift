@@ -74,30 +74,32 @@ struct WorldWalkBar: View {
     }
 }
 
-/// The note that a walk was logged, over the map's bottom edge with Undo (the approved bike-ride note
-/// of `b1-home-bike`: a dark pill above the item bar, cream text, a light moss Undo). It stays four
-/// seconds, or the longer assistive window.
+/// The note that a walk was logged, over the map's bottom edge with Undo: the logged strip (Game feel
+/// item 2, owner 2026-12-02, in place of the dark pill of `b1-home-bike`). It stays four seconds, or
+/// the longer assistive window.
 struct WorldWalkToast: View {
     let walk: WorldLoggedWalk
     let onUndo: () -> Void
 
     var body: some View {
-        WorldLoggedNote(line: Text(verbatim: WorldWalkCopy.logged(walk)), identifier: .walk, onUndo: onUndo)
+        WorldLoggedNote(words: WorldWalkCopy.logged(walk), identifier: .walk, onUndo: onUndo)
     }
 
     /// The note's distance off the physical bottom, as the approved note sits (just above the item bar).
     static let bottomLift = WorldItemBar.height + WorldItemBar.bottomGap + 14
 }
 
-/// The dark note that something was logged, with Undo: the approved `b1-home-bike` note (the kit's
-/// `.toast`), shared by the walk's note (``WorldWalkToast``) and the bike ride's (``WorldRideNote``,
-/// round 7). Friend shops' closing note (`fr-shop-close`) is the same note with no Undo.
+/// The note that something was logged on the map, with Undo: the app's one logged strip
+/// (``FernletUI/FernletToast``), shared by the walk's note (``WorldWalkToast``), the bike ride's
+/// (``WorldRideNote``), a Flighty import's, Friend shops' closing note and a road trip catching up
+/// (the last two have nothing to undo). Words that carry " · " put what was logged on the first line
+/// and the rest on the second ("Walk logged" over "0.6 km · 12 min"); the words themselves are unchanged.
 struct WorldLoggedNote: View {
-    /// What was logged ("Walk logged · 0.6 km · 12 min").
-    let line: Text
-    /// Whose note it is, for its automation identifiers.
+    /// What was logged ("Walk logged · 0.6 km · 12 min"), already in the person's language.
+    let words: String
+    /// Whose note it is, for its automation identifiers and its icon.
     let identifier: Identifier
-    /// The note's Undo; nil draws the note as text only.
+    /// The note's Undo; nil draws the note as words only.
     let onUndo: (() -> Void)?
 
     /// The note's automation identifiers (frozen tokens): the walk's, the bike ride's, a Flighty import's and
@@ -112,32 +114,36 @@ struct WorldLoggedNote: View {
 
         /// The Undo button's.
         var undo: String { rawValue + ".undo" }
+
+        /// The note's pixel icon.
+        var sprite: WorldSprite {
+            switch self {
+            case .walk: WorldSprites.shoe
+            case .ride: WorldSprites.rideBike
+            case .flights: WorldSprites.plane
+            case .shopsClosed: FriendsSprites.shop
+            case .roadTripCaughtUp: WorldDriveSprites.car
+            }
+        }
+    }
+
+    /// The words as the strip's two lines: split at the first " · ", or one line when there is none.
+    nonisolated static func lines(_ words: String) -> (title: String, detail: String?) {
+        guard let cut = words.range(of: " · ") else { return (words, nil) }
+        return (String(words[..<cut.lowerBound]), String(words[cut.upperBound...]))
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            line
-                .font(FernletFramedFont.notice)
-                .foregroundStyle(WorldWalkPalette.toastText)
-                .fernletWrappingText()
-            Spacer(minLength: 4)
-            if let onUndo {
-                Button(action: onUndo) {
-                    Text("Undo")
-                        .font(FernletFramedFont.buttonSmall)
-                        .foregroundStyle(WorldWalkPalette.toastAction)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(identifier.undo)
-            }
-        }
-        .frame(minHeight: 44)
-        .padding(EdgeInsets(top: 2, leading: 15, bottom: 2, trailing: 11))
-        .background(WorldWalkPalette.toast, in: RoundedRectangle(cornerRadius: 16))
-        .accessibilityElement(children: .contain)
+        let lines = Self.lines(words)
+        FernletToast(FernletToastItem(
+            title: Text(verbatim: lines.title), detail: lines.detail.map { Text(verbatim: $0) },
+            identifier: identifier.rawValue, landing: nil, onUndo: onUndo
+        ) {
+            // The car is white art for the blue button; every other one-colour icon takes the ink too.
+            WorldSpriteView(sprite: identifier.sprite, scale: identifier == .ride ? 1 : 2,
+                            tint: identifier == .roadTripCaughtUp ? WorldPalette.iconInk : nil)
+        })
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .accessibilityIdentifier(identifier.rawValue)
     }
 }
 
@@ -164,10 +170,6 @@ nonisolated enum WorldWalkPalette {
     static let end = WorldPalette.adaptive(light: 0x9A4A31, dark: 0x9A4A31)
     static let onEnd = WorldPalette.rgb(0xFFF6E6)
     static let preciseInk = WorldPalette.adaptive(light: 0x1F4E8C, dark: 0x9CC3F0)
-    /// The walk note's pill, its text and its Undo (the kit's `.toast`): dark on light, light on dark.
-    static let toast = WorldPalette.adaptive(light: 0x3D2E1E, dark: 0xF1EDE3)
-    static let toastText = WorldPalette.adaptive(light: 0xF5EFE0, dark: 0x1C1E1B)
-    static let toastAction = WorldPalette.adaptive(light: 0xC8DBC2, dark: 0x3F6534)
 }
 
 /// The walk bar's type (DM Sans): the distance 21 pt bold, the title 15 pt, the line 13 pt semibold.

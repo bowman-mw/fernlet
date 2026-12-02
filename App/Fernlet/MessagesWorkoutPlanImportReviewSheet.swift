@@ -146,7 +146,10 @@ struct MessagesWorkoutPlanImportReviewSheet: View {
     @ViewBuilder
     private var reviewContent: some View {
         if isLoadingPreview {
-            ProgressView("Checking your workout calendar…")
+            VStack(spacing: 12) {
+                FernletLoadingMark(size: .large)
+                Text("Checking your workout calendar…")
+            }
         } else if let preview {
             previewSummary(preview)
         } else {

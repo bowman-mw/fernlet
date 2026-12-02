@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -132,9 +133,9 @@ struct WorldMapNotice: View {
     /// ("Riding along on your bike", Refinements group 19) where its title says only "Riding along".
     static func announcement(_ kind: WorldMapNoticeKind) -> String {
         let notice = WorldMapNotice(kind: kind)
-        let title = String(localized: kind == .ridingAlongBike ? WorldNoticeCopy.ridingAlongBikeSpoken : notice.title)
+        let title = AddressedCopy.plain(kind == .ridingAlongBike ? WorldNoticeCopy.ridingAlongBikeSpoken : notice.title)
         guard let detail = notice.detail else { return title }
-        return "\(title). \(String(localized: detail))"
+        return "\(title). \(AddressedCopy.plain(detail))"
     }
 }
 

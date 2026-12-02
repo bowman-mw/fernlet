@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -149,17 +150,18 @@ struct WornWayDetail: View {
         .navigationTitle(Text(WornWayCopy.title(key.kind)))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
-        .confirmationDialog(Text(confirmTitle), isPresented: isConfirming, titleVisibility: .visible) {
-            Button(role: .destructive) { forgetConfirmed() } label: { Text(confirmButton) }
-            Button(role: .cancel) { forgetting = nil } label: { Text("Cancel") }
-        } message: {
+        // `presenting:` hands the button what to forget, so the action reads no state the prompt's binding clears.
+        .fernletPrompt(Text(confirmTitle), isPresented: isConfirming, presenting: forgetting, tone: .ask) { what in
+            FernletPromptButton(Text(confirmButton), role: .destructive) { forgetConfirmed(what) }
+            FernletPromptButton(Text("Cancel"), role: .cancel) { forgetting = nil }
+        } message: { _ in
             Text(confirmBody)
         }
     }
 
     /// "Train path · used 12 times · last used 3 days ago" (the title alone once the way has gone).
     private var header: String {
-        guard let tally = book.tally(key) else { return String(localized: WornWayCopy.title(key.kind)) }
+        guard let tally = book.tally(key) else { return AddressedCopy.plain(WornWayCopy.title(key.kind)) }
         return WornWayCopy.header(kind: key.kind, tally: tally, today: WornDay.number(for: Date()))
     }
 
@@ -175,9 +177,11 @@ struct WornWayDetail: View {
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: 16) {
-                Menu {
-                    ForEach(WornWayCopy.otherKinds(than: trip.kind), id: \.self) { kind in
-                        Button { change(trip.id, to: kind) } label: { Text(WornWayCopy.thisWas(kind)) }
+                FernletMenu {
+                    for kind in WornWayCopy.otherKinds(than: trip.kind) {
+                        FernletMenuButton(Text(WornWayCopy.thisWas(kind))) { change(trip.id, to: kind) } icon: {
+                            WorldSpriteView(sprite: sprite(for: kind), scale: 2, tint: WorldPalette.iconInk)
+                        }
                     }
                 } label: {
                     Text(WornWayCopy.change).frame(minHeight: 44)
@@ -191,6 +195,15 @@ struct WornWayDetail: View {
             .buttonStyle(.borderless)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The pixel icon beside "This was a road", "This was a train" or "This was a ferry".
+    private func sprite(for kind: WornWayKind) -> WorldSprite {
+        switch kind {
+        case .road: WorldDriveSprites.car
+        case .rail, .subway: WorldDriveSprites.train
+        case .ferry: WorldDriveSprites.boat
+        }
     }
 
     private var isConfirming: Binding<Bool> {
@@ -218,7 +231,7 @@ struct WornWayDetail: View {
         // Bounded: the rides kept through one cell.
         for trip in tripsOfKind { book.changeTrip(trip.id, kind) }
         FernletFeedback.system.play(.done)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornTransitAskCopy.kept(kind)))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornTransitAskCopy.kept(kind)))
         onClose()
     }
 
@@ -226,13 +239,12 @@ struct WornWayDetail: View {
     private func change(_ id: UUID, to kind: WornWayKind) {
         book.changeTrip(id, kind)
         FernletFeedback.system.play(.done)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornTransitAskCopy.kept(kind)))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornTransitAskCopy.kept(kind)))
         reload()
     }
 
     /// Forgets what the confirmation named.
-    private func forgetConfirmed() {
-        guard let forgetting else { return }
+    private func forgetConfirmed(_ forgetting: Forgetting) {
         self.forgetting = nil
         switch forgetting {
         case .path:
@@ -241,7 +253,7 @@ struct WornWayDetail: View {
             book.forgetTrip(id)
         }
         FernletFeedback.system.play(.moved)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornWayCopy.forgotten))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornWayCopy.forgotten))
         if forgetting == .path { onClose() } else { reload() }
     }
 }
@@ -359,8 +371,8 @@ nonisolated enum WornWayCopy {
     /// The sheet's line: "Train path · used 12 times · last used 3 days ago".
     static func header(kind: WornWayKind, tally: WornTally, today: UInt16, locale: Locale = .current) -> String {
         let days = max(0, Int(today) - Int(tally.lastDay))
-        return [String(localized: title(kind)), String(localized: used(Int(tally.count))),
-                String(localized: last(relative(daysAgo: days, locale: locale)))].joined(separator: " · ")
+        return [AddressedCopy.plain(title(kind)), AddressedCopy.plain(used(Int(tally.count))),
+                AddressedCopy.plain(last(AddressedCopy.argument(relative(daysAgo: days, locale: locale))))].joined(separator: " · ")
     }
 
     /// "today", "yesterday", "3 days ago", "2 weeks ago", "4 months ago", "2 years ago", mid-sentence.

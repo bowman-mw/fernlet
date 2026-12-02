@@ -283,8 +283,9 @@ private final class PlayedLog {
     }
 
     /// The seam end to end: a report reaches the toast's payload the way ContentView builds it (pinned
-    /// below), and the player is asked for exactly one notification haptic: `caveat` in place of `done`
-    /// for a meal kept without its photo, `done` for every other log.
+    /// below), and the player is asked for exactly one notification haptic: `caveat` in place of
+    /// `mealLanded` (the success tap, game feel item 10) for a meal kept without its photo, `mealLanded`
+    /// for every other log.
     @Test func theToastPlaysOneHapticAndACaveatReplacesTheDone() {
         let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabled: false)
         func landing(_ log: (MealLogReporter) -> Void) -> [FernletFeedbackEvent] {
@@ -301,9 +302,10 @@ private final class PlayedLog {
 
         #expect(landing { $0([meal()], landedWithCaveat: true) } == [.caveat])
         #expect(landing { $0.then {}([meal()], landedWithCaveat: true) } == [.caveat])
-        #expect(landing { $0([meal()], landedWithCaveat: false) } == [.done])
-        #expect(landing { $0([meal()]) } == [.done])
-        #expect(landing { $0([meal()], loggedTo: "2026-10-19") } == [.done])
+        #expect(landing { $0([meal()], landedWithCaveat: false) } == [.mealLanded])
+        #expect(landing { $0([meal()]) } == [.mealLanded])
+        #expect(landing { $0([meal()], loggedTo: "2026-10-19") } == [.mealLanded])
+        #expect(FernletFeedbackEvent.mealLanded.haptic == FernletFeedbackEvent.done.haptic, "still the success tap")
     }
 
     /// ContentView hands the meal sheet the reporter and plays the payload's one landing haptic; the

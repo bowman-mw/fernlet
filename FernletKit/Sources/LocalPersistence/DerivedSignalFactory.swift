@@ -178,6 +178,11 @@ public enum DerivedSignalFactory {
         /// Whether light is called for BECAUSE OF TRAINING (two hard sessions or a heavy load in
         /// these days) or because resting heart rate and HRV say recover. Low energy is not in it.
         var restIsEarned: Bool { hardCount >= 2 || load >= 260 || (recovery ?? 1) < 0.4 }
+
+        /// Whether these days hold nothing readiness can read: no days at all, or no training load,
+        /// no energy and no meals. Readiness is `"insufficient data"` then (unless today is unwell),
+        /// and Trends' gathering card counts the readiness day as still missing.
+        var saysNothing: Bool { dayCount == 0 || (load == 0 && energy == 0 && meals == 0) }
     }
 
     /// The readiness facts for the last (up to) three of `days`.
@@ -216,7 +221,7 @@ public enum DerivedSignalFactory {
             // Spec §6a: sickness always forces `needs rest` — ahead of every behavioural heuristic,
             // including "insufficient data": an unwell day with nothing logged still needs rest.
             value = "needs rest"
-        } else if facts.dayCount == 0 || (facts.load == 0 && facts.energy == 0 && facts.meals == 0) {
+        } else if facts.saysNothing {
             value = "insufficient data"
         } else if facts.energy < 0.45 || facts.restIsEarned {
             // Poor autonomic recovery (low HRV / elevated resting HR) caps the recommendation at light.
@@ -414,5 +419,85 @@ public enum DerivedSignalFactory {
     private static func average(_ values: [Double]) -> Double {
         guard values.isEmpty == false else { return 0 }
         return values.reduce(0, +) / Double(values.count)
+    }
+}
+
+// MARK: - Day progress (Trends' gathering card)
+
+/// How many days one derived signal has of the days it needs before it reads anything but
+/// `"insufficient data"` — what Trends' gathering card draws as filled squares ("1 of 2").
+///
+/// A count, never a date: the card fills its squares from the left by ``have``. Built by
+/// ``DerivedSignalFactory/dayProgress(from:)`` over the same trailing window the signals read, so
+/// the count and the signal's value always agree on what the window holds.
+public struct SignalDayProgress: Equatable, Sendable, Identifiable {
+    /// The signal's frozen name (`"moodTrend"`, …), the same lookup key
+    /// ``DerivedSignalRecord/signalName`` carries.
+    public let signalName: String
+    /// Days in the window that count toward the signal, between 0 and ``need``.
+    public let have: Int
+    /// Days the signal needs before it can be read; at least 1.
+    public let need: Int
+
+    /// The signal name, so a list keys its rows by signal.
+    public var id: String { signalName }
+
+    /// Creates one signal's progress; `need` is raised to at least 1 and `have` clamped to `0...need`.
+    public init(signalName: String, have: Int, need: Int) {
+        self.signalName = signalName
+        self.need = max(need, 1)
+        self.have = min(max(have, 0), self.need)
+    }
+}
+
+extension DerivedSignalFactory {
+    /// Days with data the mood, energy, eating and progression signals need. Mirrors the
+    /// `count < 2` checks in those builders, which stay literal so their value lines are untouched.
+    private static let trendDaysNeeded = 2
+
+    /// How many days each of the seven signals has of the days it needs, in the order
+    /// ``makeSignals(from:todayKey:isSickToday:)`` returns the signals.
+    ///
+    /// Reads the predicates the signals themselves read, over the same oldest-first window:
+    /// mood counts days with journal moods, energy days with sleep, a mood or a workout, eating days
+    /// with meals, progression days with workouts (each needs 2); readiness has its one day when the
+    /// last three days hold anything it can read; the nutrient windows count the days in their last 7
+    /// or 14 that carry nutrient details (``MicronutrientGapAnalyzer/carriesMicronutrientData(_:)``)
+    /// against ``MicronutrientGapAnalyzer/minimumDaysWithData(forWindow:fraction:)``.
+    ///
+    /// Unlike `makeSignals`, an empty window still yields all seven, each at 0, so the card can show
+    /// what each trend waits for before anything is logged. A nutrient window can be full while its
+    /// signal is still `"insufficient data"` (its meals carry too few details); the caller reads the
+    /// signal's value for that.
+    ///
+    /// - Parameter days: `(dateKey, day)` pairs, oldest first, at most
+    ///   ``FernletLimits/signalWindowDays`` entries (asserted in debug).
+    /// - Returns: Seven progress rows, one per signal name.
+    public static func dayProgress(from days: [(String, FernletDay)]) -> [SignalDayProgress] {
+        assert(days.count <= FernletLimits.signalWindowDays, "too many signal days")
+        let mealDays = days.filter { $0.1.meals.isEmpty == false }.count
+        let workoutDays = days.filter { $0.1.workouts.isEmpty == false }.count
+        let readinessDays = readinessFacts(from: days).saysNothing ? 0 : 1
+        return [
+            SignalDayProgress(signalName: "moodTrend", have: dailyMoodScores(from: days).count, need: trendDaysNeeded),
+            SignalDayProgress(signalName: "energyTrend", have: dailyEnergyScores(from: days).count, need: trendDaysNeeded),
+            SignalDayProgress(signalName: "eatingPattern", have: mealDays, need: trendDaysNeeded),
+            SignalDayProgress(signalName: "progressionTrend", have: workoutDays, need: trendDaysNeeded),
+            SignalDayProgress(signalName: "intensityReadiness", have: readinessDays, need: 1),
+            nutrientDayProgress(from: days, windowDays: 7),
+            nutrientDayProgress(from: days, windowDays: 14)
+        ]
+    }
+
+    /// One nutrient window's progress: the days in its trailing `windowDays` that carry nutrient
+    /// details, of the days ``MicronutrientGapAnalyzer`` asks for before the window may speak.
+    private static func nutrientDayProgress(from days: [(String, FernletDay)], windowDays: Int) -> SignalDayProgress {
+        assert(windowDays == 7 || windowDays == 14, "unsupported nutrient window")
+        let daysWithData = days.suffix(windowDays).filter { MicronutrientGapAnalyzer.carriesMicronutrientData($0.1) }.count
+        return SignalDayProgress(
+            signalName: "micronutrientGaps\(windowDays)Day",
+            have: daysWithData,
+            need: MicronutrientGapAnalyzer.minimumDaysWithData(forWindow: windowDays)
+        )
     }
 }

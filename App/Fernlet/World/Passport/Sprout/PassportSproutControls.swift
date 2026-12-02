@@ -102,7 +102,7 @@ struct PassportSproutWearing: View {
 
     /// A slot's button: its piece, its name and what is worn there. VoiceOver: "Body, Pear".
     private func slotButton(_ summary: CustomizeSlotSummary) -> some View {
-        let title = String(localized: summary.slot.title)
+        let title = AddressedCopy.plain(summary.slot.title)
         return Button { open(summary.slot) } label: {
             PassportSproutButtonFace(label: title, value: summary.value) {
                 CustomizeSlotIcon(slot: summary.slot, appearance: appearance, state: state)
@@ -172,7 +172,7 @@ struct PassportSproutShop: View {
                 PassportSproutButtonFace(label: PassportSproutCopy.yourShop, value: listed) {
                     WorldSpriteView(sprite: FriendsSprites.bag, scale: 2)
                 } trailing: {
-                    PassportCoinsChip(coins: model.coins)
+                    PassportCoinsChip(coins: model.coins, countsUp: !model.isDecoy)
                     FernletIcon(.chevron, scale: 2)
                 }
             }
@@ -207,11 +207,13 @@ struct PassportSproutShop: View {
 /// The coin balance as a chip (`.ppcoins`): the pixel coin and the number. Read by its row.
 struct PassportCoinsChip: View {
     let coins: Int
+    /// Whether the count counts up from the count last shown (``CoinCount``); off for a decoy.
+    var countsUp = false
 
     var body: some View {
         HStack(spacing: 4) {
             WorldSpriteView(sprite: WorldSprites.coin, scale: 2)
-            Text(coins, format: .number)
+            CoinCount(balance: coins, countsUp: countsUp)
                 .font(PassportSproutFont.value(13))
                 .foregroundStyle(PassportSproutInk.text)
         }
@@ -260,7 +262,7 @@ struct PassportSproutBottomRow: View {
     /// This is home, with the pixel house. VoiceOver adds "Makes where you are Sprout's home."
     private var thisIsHome: some View {
         Button { act(.thisIsHome) } label: {
-            PassportSproutButtonFace(value: String(localized: WorldCloseUpHomeCopy.thisIsHome)) {
+            PassportSproutButtonFace(value: AddressedCopy.plain(WorldCloseUpHomeCopy.thisIsHome)) {
                 WorldSpriteView(sprite: WorldPlaceSprites.house, scale: 2)
             } trailing: { EmptyView() }
         }

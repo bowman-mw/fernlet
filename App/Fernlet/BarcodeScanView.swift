@@ -229,12 +229,14 @@ struct BarcodeScanView: View {
     private var cameraOffActions: some View {
         VStack(spacing: 12) {
             // Primary — wired to the existing photo path (camera → library fallback).
-            Menu {
+            FernletMenu {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button { showingCamera = true } label: { Label("Take a photo", systemImage: "camera.fill") }
+                    FernletMenuButton("Take a photo") { showingCamera = true } icon: {
+                        WorldSpriteView(sprite: FoodSprites.camera, scale: 2)
+                    }
                 }
-                Button { isPhotoLibraryPickerActive = true } label: {
-                    Label("Choose from library", systemImage: "photo.on.rectangle")
+                FernletMenuButton("Choose from library") { isPhotoLibraryPickerActive = true } icon: {
+                    WorldSpriteView(sprite: WorldSprites.photo, scale: 2)
                 }
             } label: {
                 HStack(spacing: 10) {
@@ -276,8 +278,7 @@ struct BarcodeScanView: View {
 
         if isDetecting {
             HStack(spacing: 8) {
-                ProgressView()
-                    .accessibilityHidden(true)
+                FernletLoadingMark()
                 Text("Looking for a barcode...")
                     .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.note)
                     .foregroundStyle(look?.dim ?? Color.slate)
@@ -599,10 +600,10 @@ struct BarcodeNotFoundView: View {
     /// budget (R4).
     private var namingScreen: some View {
         namingStackWithNudges
-            .confirmationDialog(
+            .fernletPrompt(
                 "Is this an alcoholic drink?",
                 isPresented: $showingAlcoholQuestion,
-                titleVisibility: .visible
+                tone: .serious
             ) {
                 alcoholQuestionButtons
             } message: {
@@ -656,27 +657,27 @@ struct BarcodeNotFoundView: View {
     /// ``namingStack`` with the two older nudges: "No macros yet" and the plausibility review.
     private var namingStackWithNudges: some View {
         namingStack
-            .confirmationDialog(
+            .fernletPrompt(
                 "No macros yet",
                 isPresented: $showingEmptyMacroNudge,
-                titleVisibility: .visible
+                tone: .ask
             ) {
-                Button("Scan the nutrition label") { pendingLabelScan = true }
-                Button("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
-                Button("Cancel", role: .cancel) { }
+                FernletPromptButton("Scan the nutrition label") { pendingLabelScan = true }
+                FernletPromptButton("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
+                FernletPromptButton("Cancel", role: .cancel) { }
             } message: {
                 Text(verbatim: emptyMacroMessage)
             }
-            .confirmationDialog(
+            .fernletPrompt(
                 reviewTitle,
                 isPresented: $showingPlausibilityReview,
-                titleVisibility: .visible
+                tone: .serious
             ) {
-                Button("Rescan the nutrition label") { pendingLabelScan = true }
+                FernletPromptButton("Rescan the nutrition label") { pendingLabelScan = true }
                 // After "Yes, count the alcohol" this is the food WITH its alcohol: the person
                 // answered that question, and this dialog is about what else is wrong.
-                Button("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
-                Button("Cancel", role: .cancel) { }
+                FernletPromptButton("Remember it anyway") { rememberFood(countingAlcohol: confirmedAlcoholGrams) }
+                FernletPromptButton("Cancel", role: .cancel) { }
             } message: {
                 // Already-localized copy from the gate's findings, so it goes through verbatim rather
                 // than being looked up a second time as a key.
@@ -686,11 +687,11 @@ struct BarcodeNotFoundView: View {
 
     /// The four answers to "Is this an alcoholic drink?". "No" is the review dialog's own rescan,
     /// and "Remember it anyway" is the save as it was before the question existed: no alcohol.
-    @ViewBuilder private var alcoholQuestionButtons: some View {
-        Button("Yes, count the alcohol") { countConfirmedAlcohol() }
-        Button("No, rescan the nutrition label") { pendingLabelScan = true }
-        Button("Remember it anyway") { rememberFood(countingAlcohol: nil) }
-        Button("Cancel", role: .cancel) { }
+    @FernletPromptButtons private var alcoholQuestionButtons: [FernletPromptButton] {
+        FernletPromptButton("Yes, count the alcohol") { countConfirmedAlcohol() }
+        FernletPromptButton("No, rescan the nutrition label") { pendingLabelScan = true }
+        FernletPromptButton("Remember it anyway") { rememberFood(countingAlcohol: nil) }
+        FernletPromptButton("Cancel", role: .cancel) { }
     }
 
     /// A tap on "Remember this food". Saving here also logs the meal (via `onCreated`), so the

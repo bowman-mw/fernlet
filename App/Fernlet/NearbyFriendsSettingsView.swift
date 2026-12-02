@@ -59,9 +59,9 @@ struct NearbyFriendsSettingsView: View {
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
         .fernletPushedPage("Nearby friends")
-        .alert("Turn on Nearby Friends?", isPresented: $offerPresenceForHearts) {
-            Button("Turn on") { store.setAllowNearbyPresence(true) }
-            Button("Not now", role: .cancel) {}
+        .fernletPrompt("Turn on Nearby Friends?", isPresented: $offerPresenceForHearts, tone: .serious) {
+            FernletPromptButton("Turn on") { store.setAllowNearbyPresence(true) }
+            FernletPromptButton("Not now", role: .cancel)
         } message: {
             Text("Hearts are sent in person over Nearby Friends. Turn it on so you can see when friends are close by and send them a heart. Fernlet broadcasts only rotating tags your friends can recognize — never your name.")
         }
@@ -73,6 +73,7 @@ struct NearbyFriendsSettingsView: View {
         FernletFramedSection(header: nil) {
             consentRow(
                 "Presence",
+                sprite: WorldSprites.waves,
                 footnote: "Lets friends see you're around. Hearts and vibe need this on.",
                 keepFootnoteAtAccessibilitySizes: true,
                 isOn: Binding(
@@ -82,6 +83,7 @@ struct NearbyFriendsSettingsView: View {
             )
             consentRow(
                 "Share your vibe",
+                sprite: WorldSprites.face,
                 footnote: "A mood, never a number.",
                 isOn: Binding(
                     get: { store.settings.allowNearbyFriendState },
@@ -91,6 +93,7 @@ struct NearbyFriendsSettingsView: View {
             heartRows
             consentRow(
                 "Recipe shares",
+                sprite: WorldSprites.bowlInk,
                 footnote: "Hand a recipe over in person.",
                 isOn: Binding(
                     get: { store.settings.allowNearbyRecipeShares },
@@ -100,6 +103,7 @@ struct NearbyFriendsSettingsView: View {
             // SEC-L29 (owner 2026-11-13, option c): the recipe radio shows no name unless this is on.
             consentRow(
                 "Show my name to everyone",
+                sprite: FriendsSprites.people,
                 footnote: "When it's off, only your friends see your name before you share a recipe in person.",
                 isOn: Binding(
                     get: { store.settings.advertiseNameToEveryoneNearby },
@@ -108,6 +112,7 @@ struct NearbyFriendsSettingsView: View {
             )
             consentRow(
                 "Clothing shops",
+                sprite: FriendsSprites.shop,
                 footnote: "Friends can browse what you've designed.",
                 isOn: Binding(
                     get: { store.settings.allowNearbyClothingShares },
@@ -124,6 +129,7 @@ struct NearbyFriendsSettingsView: View {
     private var heartRows: some View {
         consentRow(
             "Hearts",
+            sprite: WorldSprites.heart,
             footnote: "Small hellos from friends in the room.",
             isOn: heartsBinding
         )
@@ -139,6 +145,7 @@ struct NearbyFriendsSettingsView: View {
         }
         consentRow(
             "Deliver hearts later",
+            sprite: FriendsSprites.heartOutline,
             footnote: "Holds a heart until you're next nearby.",
             isOn: Binding(
                 get: { store.settings.heartsAwayDelivery },
@@ -219,9 +226,10 @@ struct NearbyFriendsSettingsView: View {
     /// × VoiceOver hole. The footnote is re-attached to the toggle as custom content at every
     /// size (harmless when it is also drawn: default-importance custom content is never part of
     /// the spoken utterance, only of the More Content rotor). The toggle's own on/off value is
-    /// left alone.
+    /// left alone. Its pixel icon (`sprite`) sits before the name (game feel, item 3).
     private func consentRow(
         _ title: LocalizedStringKey,
+        sprite: WorldSprite,
         footnote: LocalizedStringKey,
         keepFootnoteAtAccessibilitySizes: Bool = false,
         isOn: Binding<Bool>
@@ -229,8 +237,8 @@ struct NearbyFriendsSettingsView: View {
         // One framed row: the name, and the footnote as its second line. VoiceOver hears the name as
         // the switch's label and the footnote as its Details.
         Toggle(isOn: isOn) {
-            FernletRowLabel(title: Text(title),
-                            detail: keepFootnoteAtAccessibilitySizes || !dynamicTypeSize.isAccessibilitySize ? Text(footnote) : nil)
+            SettingsIconRowLabel(sprite: sprite, title: Text(title),
+                                 detail: keepFootnoteAtAccessibilitySizes || !dynamicTypeSize.isAccessibilitySize ? Text(footnote) : nil)
                 .padding(.vertical, 7)
         }
         .accessibilityLabel(Text(title))

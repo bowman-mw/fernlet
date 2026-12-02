@@ -89,6 +89,10 @@ struct WorldAtlasMapTests {
         #expect(seattle?.others == 2)
         #expect(WorldViewCopy.clusterPlate(name: "Seattle", others: 2) == "Seattle +2")
         #expect(WorldViewCopy.clusterSpoken(name: "Seattle", others: 2) == "Seattle and 2 more cities")
+        // The copy is read through AddressedCopy, which parses its text as Markdown: a name goes in
+        // escaped (AddressedCopy.argument), so one carrying Markdown's own characters comes back whole.
+        #expect(WorldViewCopy.clusterPlate(name: "*Row* _x_ [a](b) `c`", others: 2) == "*Row* _x_ [a](b) `c` +2")
+        #expect(WorldViewCopy.place(region: "_Oregon_", country: "*US*") == "_Oregon_ · *US*")
         #expect(WorldViewCluster.clusters(of: pins, at: .city).count == 4, "apart at City")
         let fiji = [Self.pin("a", GeoPoint(-17, 179.9), .town, 50_000), Self.pin("b", GeoPoint(-17, -179.9), .city, 150_000)]
         let joined = WorldViewCluster.clusters(of: fiji, at: .world)

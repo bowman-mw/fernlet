@@ -45,7 +45,7 @@ struct BodybuildingWeekRow: View {
         let signals = BodybuildingCalendarCopy.readingOrder.filter(settings.isOn)
         let summary = BodybuildingCalendarSpeech.summary(for: day, signals: signals, calendar: calendar, address: address)
         control
-            .contextMenu { BodybuildingDeloadMenuToggle(day: day, onMarkDeload: onMarkDeload) }
+            .fernletContextMenu(addsActions: false) { BodybuildingDeloadMenuToggle(day: day, onMarkDeload: onMarkDeload).row }
             .accessibilityLabel(Text(verbatim: summary))
             .accessibilityInputLabels([Text(verbatim: BodybuildingCalendarCopy.dayTitle(day.dateKey, calendar: calendar)),
                                        Text(verbatim: BodybuildingCalendarCopy.shortDayTitle(day.dateKey, calendar: calendar))])

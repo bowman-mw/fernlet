@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -79,7 +80,7 @@ struct WorldCityCard: View {
 
     /// "City · United States".
     private var subtitle: String {
-        WorldExploreCopy.cityKind(sizeName: String(localized: sizeClass.title),
+        WorldExploreCopy.cityKind(sizeName: AddressedCopy.plain(sizeClass.title),
                                   country: WorldExploreCopy.country(code: model.city.countryCode))
     }
 

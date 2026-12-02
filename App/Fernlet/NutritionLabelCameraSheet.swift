@@ -164,8 +164,7 @@ struct NutritionLabelCameraSheet: View {
 
                 if isScanning {
                     HStack(spacing: 8) {
-                        ProgressView()
-                            .accessibilityHidden(true)
+                        FernletLoadingMark()
                         Text("Reading label...")
                             .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.note)
                             .foregroundStyle(look?.dim ?? Color.slate)

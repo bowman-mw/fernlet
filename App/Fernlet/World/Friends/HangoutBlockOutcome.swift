@@ -1,4 +1,5 @@
 import FernletConnections
+import FernletUI
 import Foundation
 import ProximityKit
 import SwiftUI
@@ -76,25 +77,21 @@ struct HangoutBlockNoticeAlert: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.alert(
+        content.fernletPrompt(
             Text(HangoutBlockNoticeCopy.title(liveNotice?.shownName ?? "")),
             isPresented: Binding(get: { isActive && liveNotice != nil },
                                  set: { if !$0 { store.hangoutBlockNotice = nil } }),
-            presenting: liveNotice
+            presenting: liveNotice, tone: .serious
         ) { _ in
-            Button(role: .destructive) {
+            FernletPromptButton(Text(HangoutBlockNoticeCopy.leave), role: .destructive,
+                                identifier: "hangout.blockNotice.leave") {
                 store.hangoutBlockNotice = nil
                 Task { await manager.leaveHangout() }
-            } label: {
-                Text(HangoutBlockNoticeCopy.leave)
             }
-            .accessibilityIdentifier("hangout.blockNotice.leave")
-            Button(role: .cancel) {
+            FernletPromptButton(Text(HangoutBlockNoticeCopy.stay), role: .cancel,
+                                identifier: "hangout.blockNotice.stay") {
                 store.hangoutBlockNotice = nil
-            } label: {
-                Text(HangoutBlockNoticeCopy.stay)
             }
-            .accessibilityIdentifier("hangout.blockNotice.stay")
         } message: { _ in
             Text(HangoutBlockNoticeCopy.message)
         }

@@ -389,17 +389,17 @@ extension View {
     /// dialog can hide its cancel button. The caller marks the value settled when it raises the
     /// question, so the same value is never asked about twice.
     func setWeightQuestion(_ question: Binding<SetWeightQuestion?>, onKeep: @escaping () -> Void) -> some View {
-        alert(
+        fernletPrompt(
             Text(verbatim: question.wrappedValue?.titleText ?? ""),
             isPresented: Binding(get: { question.wrappedValue != nil }, set: { if !$0 { question.wrappedValue = nil } }),
-            presenting: question.wrappedValue
+            presenting: question.wrappedValue,
+            tone: .ask
         ) { asked in
-            Button(role: .cancel) {} label: {
-                Text("Fix it", comment: "Alert button that goes back to the set rows so a mistyped weight can be corrected.")
-            }
-            .accessibilityIdentifier("workout.sets.weightQuestion.fix")
-            Button(action: onKeep) { Text(verbatim: asked.keepText) }
-                .accessibilityIdentifier("workout.sets.weightQuestion.keep")
+            FernletPromptButton(
+                Text("Fix it", comment: "Alert button that goes back to the set rows so a mistyped weight can be corrected."),
+                role: .cancel, identifier: "workout.sets.weightQuestion.fix")
+            FernletPromptButton(Text(verbatim: asked.keepText), identifier: "workout.sets.weightQuestion.keep",
+                                action: onKeep)
         }
     }
 }

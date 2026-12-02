@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import Foundation
 import SwiftUI
@@ -130,7 +131,7 @@ struct WorldRideNote: View {
 
     var body: some View {
         if let ride = store.worldLocation.rides.loggedRide {
-            WorldLoggedNote(line: Text(verbatim: WorldRideCopy.logged(ride)), identifier: .ride) { undo(ride) }
+            WorldLoggedNote(words: WorldRideCopy.logged(ride), identifier: .ride) { undo(ride) }
                 .padding(.horizontal, 16)
                 .padding(.bottom, WorldWalkToast.bottomLift)
                 .frame(maxWidth: .infinity)
@@ -169,7 +170,7 @@ struct WorldRideNote: View {
     private func undo(_ ride: WorldLoggedRide) {
         store.worldLocation.rides.loggedRide = nil
         guard store.undoWorldBikeRide(ride) else { return }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: WorldRideCopy.undone))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(WorldRideCopy.undone))
     }
 }
 
@@ -202,7 +203,7 @@ nonisolated enum WorldRideCopy {
     /// The companion's line while the bike note shows ("Wheee! That was a ride."), else nil: the map's own
     /// line, or the companion's, as before.
     static func bubbleLine(noteShowing: Bool) -> String? {
-        noteShowing ? String(localized: bubble) : nil
+        noteShowing ? AddressedCopy.plain(bubble) : nil
     }
 }
 

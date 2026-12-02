@@ -1,3 +1,4 @@
+import FernletDomainModel
 import SwiftUI
 import UIKit
 import FernletUI
@@ -14,7 +15,7 @@ extension View {
     /// every other pushed page.
     func fernletGuardedPushedPage(_ title: LocalizedStringResource, isGuarded: Bool,
                                   onBlockedBack: @escaping () -> Void) -> some View {
-        modifier(GuardedPushedPageModifier(title: String(localized: title), isGuarded: isGuarded,
+        modifier(GuardedPushedPageModifier(title: AddressedCopy.plain(title), isGuarded: isGuarded,
                                            onBlockedBack: onBlockedBack))
     }
 }

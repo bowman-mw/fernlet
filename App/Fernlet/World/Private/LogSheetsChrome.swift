@@ -90,20 +90,75 @@ struct PrivateDateButton: View {
 struct CareTickBox: View {
     let isDone: Bool
 
+    /// The square's side, frame included.
+    static let side: CGFloat = 28
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 6)
         Group {
             if isDone {
                 WorldSpriteView(sprite: WorldSprites.check, scale: 2, tint: WorldPalette.onAccent)
-                    .frame(width: 28, height: 28)
+                    .frame(width: Self.side, height: Self.side)
                     .background(WorldPalette.accent, in: shape)
             } else {
                 Color.clear
-                    .frame(width: 28, height: 28)
+                    .frame(width: Self.side, height: Self.side)
                     .background(WorldPalette.paperLight, in: shape)
             }
         }
         .overlay(shape.strokeBorder(WorldPalette.ink, lineWidth: 2.5))
         .accessibilityHidden(true)
+    }
+}
+
+/// The Log period sheet's tick-box rows (owner, 2026-12-02: "they should be checkboxes instead of
+/// toggles"): the row's name on the left and, on the trailing edge where the framed switch drew its
+/// track, the framed square ``CareTickBox`` draws. The whole row is the control and is at least 44 pt
+/// tall, so the 28-pt box is never the touch target, at any text size.
+///
+/// A `ToggleStyle`, so the sheet's `Toggle`s keep their bindings and VoiceOver still hears a switch
+/// with the row's name and "on" or "off" (the system switch stands in for the row); Voice Control takes
+/// the row's name as before. It plays no feedback, as the framed switch it replaces played none.
+/// Without the framed look it draws what the sheet drew before: ``FernletFramedToggleStyle``.
+struct CareTickToggleStyle: ToggleStyle {
+    /// A tick-box row's least height: the touch target.
+    static let rowHeight: CGFloat = 44
+    /// The air the box has above and below it inside a row of ``rowHeight``. A card of these rows
+    /// gives it back to its own padding, so the frame sits the card's 14 pt from the box itself.
+    static let air: CGFloat = (rowHeight - CareTickBox.side) / 2
+
+    func makeBody(configuration: Configuration) -> some View {
+        CareTickToggleRow(configuration: configuration)
+    }
+}
+
+/// One tick-box row: a nested view because a `ToggleStyle` cannot read the environment.
+private struct CareTickToggleRow: View {
+    /// The toggle this row draws: its label and its on/off binding.
+    let configuration: ToggleStyleConfiguration
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        if look != nil {
+            Button { configuration.isOn.toggle() } label: {
+                HStack {
+                    configuration.label
+                    Spacer(minLength: 12)
+                    CareTickBox(isDone: configuration.isOn)
+                }
+                .frame(minHeight: CareTickToggleStyle.rowHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // The system switch stands in for the row, stated outright so the stand-in can never be
+            // drawn by this style again.
+            .accessibilityRepresentation {
+                Toggle(isOn: configuration.$isOn) { configuration.label }
+                    .toggleStyle(.switch)
+            }
+        } else {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .toggleStyle(FernletFramedToggleStyle())
+        }
     }
 }

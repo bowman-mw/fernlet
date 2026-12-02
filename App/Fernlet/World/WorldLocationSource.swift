@@ -123,6 +123,13 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 /// - **A locked launch (owner 2026-11-09):** when iOS relaunches a closed Fernlet with the phone locked, a source
 ///   starts before the store (`WorldLockedMapping`), answering "is background mapping on?" from the switch's marker
 ///   (``init(backgroundMapping:)``); the store's own source is that one once the phone unlocks.
+/// - **Never waiting on CoreLocation at start (the launch hang of 2026-12-02):** building the source asks CoreLocation
+///   nothing. Reading the manager's permission before CoreLocation has answered is a synchronous call to iOS's
+///   location service on the main thread, and launches of a build in the simulator were sampled waiting in it on
+///   "Getting Fernlet ready…". The permission comes from ``locationManagerDidChangeAuthorization(_:)``, which iOS calls once the
+///   manager exists; that first answer counts as the answer at start, not a change (``answer(status:accuracy:)``).
+///   Until it comes ``permission`` reads `.notAsked`, ``awaitsAnswer`` is true (Home shows the first day's map, no
+///   intro), and a start asked for meanwhile (``startForeground()``, a listen) waits and runs when it comes.
 /// - **Car signals (owner 2026-11-09):** ``cars`` reads the audio route with every reading and on each route change;
 ///   CarPlay or a car the car book knows connected holds a drive and shortens its start (`WorldRideKeeper.carLinked`),
 ///   and connecting while the app runs in the background starts a listen. Driving Focus's "Map my drive" filter and the
@@ -159,10 +166,10 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   running. Three things answer it, each from Apple's own words (read 2026-11-20), none provable on a simulator:
 ///   (1) a background activity session held for background mapping (`mappingSession`): Apple says a new session
 ///   must start in the foreground but an outstanding one can be rejoined from the background, and must be re-created
-///   at once on a background launch (WWDC23 "Discover streamlined location updates"), so it is made when the source
-///   is built, whenever Fernlet opens, and when the mode turns on, and it ends with the mode; (2) no distance filter
-///   while Fernlet is not open (``managerFilter(for:appOpen:)``): an Apple engineer's reply (Developer Forums thread
-///   726945) says that since iOS 16.4 an app running both standard updates and significant-change monitoring may be
+///   at once on a background launch (WWDC23 "Discover streamlined location updates"), so it is made with
+///   CoreLocation's first answer after the source is built, whenever Fernlet opens, and when the mode turns on, and
+///   it ends with the mode; (2) no distance filter while Fernlet is not open (``managerFilter(for:appOpen:)``): an
+///   Apple engineer's reply (Developer Forums thread 726945) says that since iOS 16.4 an app running both standard updates and significant-change monitoring may be
 ///   suspended in the background when it sets a distance filter, unless the filter is off and the accuracy a hundred
 ///   metres or better, or the location indicator shows; the readings are thinned here to the same spacing instead
 ///   (``handsOn(_:after:spacing:)``), so the keepers do no more work than before; (3) a listen ends by the clock of
@@ -206,8 +213,19 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 @MainActor
 @Observable
 final class WorldLocationSource: NSObject {
-    /// The person's current answer.
+    /// The person's current answer (`.notAsked` until CoreLocation's first answer, ``hasAnswer``).
     private(set) var permission: WorldLocationPermission = .notAsked
+    /// Whether CoreLocation's first answer has come (``answer(status:accuracy:)``, or a test's ``apply(status:accuracy:observed:)``).
+    private(set) var hasAnswer = false
+    /// Whether the person's answer is still to come: iOS's prompt is up (``isAsking``), or CoreLocation has not given
+    /// its first answer yet. Home shows the first day's map meanwhile, never the off scene or the intro.
+    var awaitsAnswer: Bool { isAsking || !hasAnswer }
+    /// Whether the map's updates were asked for (``startForeground()``) before CoreLocation's first answer: they start
+    /// when it comes, unless ``stopForeground(leavingFront:)`` came first.
+    @ObservationIgnored private var wantsForeground = false
+    /// A listen asked for before CoreLocation's first answer (a fence exit, a car, a hint on a cold launch): it runs
+    /// when the answer comes, for what is left of it, under the usual rules (``startListening(for:because:)``).
+    @ObservationIgnored private var pendingListen: (until: Date, reason: WorldListenReason)?
     /// Whether precise location is allowed.
     private(set) var isPrecise = false
     /// The latest reading this session.
@@ -384,7 +402,8 @@ final class WorldLocationSource: NSObject {
         manager.delegate = self
         manager.desiredAccuracy = Self.fullPace.accuracy
         manager.distanceFilter = Self.fullPace.distanceFilter
-        apply(status: manager.authorizationStatus, accuracy: manager.accuracyAuthorization, observed: false)
+        // No permission read here: before CoreLocation's first answer it is a synchronous call to iOS's location
+        // service on the main thread (the launch hang of 2026-12-02). The answer comes to the delegate instead.
         rides.onDrivingChanged = { [weak self] driving in
             self?.riding.driving = driving
             if driving { self?.startTrace(.drive) } else { self?.endTrace(.drive) }
@@ -554,8 +573,13 @@ final class WorldLocationSource: NSObject {
         manager.requestAlwaysAuthorization()
     }
 
-    /// Starts updates while Fernlet is open; a no-op without permission or when already running.
+    /// Starts updates while Fernlet is open; a no-op without permission or when already running. Asked before
+    /// CoreLocation's first answer, it starts when the answer comes.
     func startForeground() {
+        guard hasAnswer else {
+            wantsForeground = true
+            return
+        }
         guard permission == .whileUsing || permission == .always, !isUpdating else { return }
         isUpdating = true
         lastHandedOn = nil
@@ -568,6 +592,7 @@ final class WorldLocationSource: NSObject {
     /// a walk keeps them running until it ends. `leavingFront` (the app's own edges) also starts a listen at once
     /// when the person is moving; ending a walk the person started, or losing the permission, never does.
     func stopForeground(leavingFront: Bool = true) {
+        wantsForeground = false
         guard isUpdating, !isWalking else { return }
         isUpdating = false
         // A walk followed drops to its own pace once Fernlet is no longer open.
@@ -687,7 +712,7 @@ final class WorldLocationSource: NSObject {
     }
 
     /// Makes background mapping's session when it should be held and is not, and ends it when it should not be. Called
-    /// when the source is built (on a background launch iOS wants an outstanding session re-created at once), when
+    /// with CoreLocation's first answer (on a background launch iOS wants an outstanding session re-created at once), when
     /// Fernlet opens (a new session can only start in the foreground) and when the mode or the permission changes.
     private func holdMappingSession() {
         let holds = Self.holdsMappingSession(permission: permission, backgroundMapping: backgroundMapping(),
@@ -957,6 +982,13 @@ final class WorldLocationSource: NSObject {
     /// on, the fence is no longer allowed, or a road trip's passenger is driving (``listens(roadTripPassenger:driving:)``).
     fileprivate func startListening(for duration: TimeInterval = WorldLocationSource.listenTime,
                                     because reason: WorldListenReason) {
+        guard hasAnswer else {
+            // Before CoreLocation's first answer nothing is known to allow it: it waits for the answer (the longest
+            // one asked for, when several are).
+            let until = Date().addingTimeInterval(duration)
+            if pendingListen.map({ $0.until < until }) ?? true { pendingListen = (until, reason) }
+            return
+        }
         guard listening == nil, trace == nil, !isUpdating, !isWalking, Self.declaresBackgroundLocation,
               Self.listens(roadTripPassenger: isRoadTripPassenger, driving: rides.isDriving),
               Self.armsFence(permission: permission, backgroundMapping: backgroundMapping(),
@@ -1121,17 +1153,59 @@ final class WorldLocationSource: NSObject {
     }
 
     /// Whether a change of answer CoreLocation reported while running turns background mapping's switch on
-    /// (W-09): Always newly allowed, in iOS's upgrade prompt or later in iOS's Settings. The answer read when
-    /// the source is built is not a change, so a switch the person turned off stays off.
+    /// (W-09): Always newly allowed, in iOS's upgrade prompt or later in iOS's Settings. CoreLocation's first answer
+    /// after the source is built is not a change, so a switch the person turned off stays off.
     nonisolated static func turnsOnBackgroundMapping(from old: WorldLocationPermission, to new: WorldLocationPermission) -> Bool {
         old != .always && new == .always
     }
 
+    /// One answer from CoreLocation's delegate: the first is the answer at start (not a change, so it never turns
+    /// background mapping's switch on), and runs what was asked for before it (``startForeground()``, a listen);
+    /// any later one is a change. Internal so tests can give an answer as the delegate does.
+    func answer(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization) {
+        let first = !hasAnswer
+        apply(status: status, accuracy: accuracy, observed: !first)
+        guard first else { return }
+        if wantsForeground {
+            wantsForeground = false
+            startForeground()
+        }
+        if let pending = pendingListen {
+            pendingListen = nil
+            let left = pending.until.timeIntervalSinceNow
+            if left > 0 { startListening(for: left, because: pending.reason) }
+        }
+    }
+
+    /// How long a drive hint waits for CoreLocation's first answer, at most, in seconds.
+    nonisolated static let answerWait: TimeInterval = 3
+    /// How often a wait for the first answer looks, in seconds.
+    nonisolated static let answerStep: TimeInterval = 0.05
+
+    /// Waits for CoreLocation's first answer, at most `limit` seconds: at once when it has come. A drive hint on a cold
+    /// background launch waits here before its action returns, since iOS may suspend Fernlet once it has and the listen
+    /// that waits for the answer (``startListening(for:because:)``) would start late or never. The main thread is never
+    /// held. Whether the answer came.
+    @discardableResult
+    func waitForAnswer(atMost limit: TimeInterval = WorldLocationSource.answerWait) async -> Bool {
+        // Bounded: one look each step until the limit.
+        for _ in 0..<max(0, Int((limit / Self.answerStep).rounded(.up))) {
+            guard !hasAnswer else { return true }
+            do {
+                try await Task.sleep(for: .seconds(Self.answerStep))
+            } catch {
+                return hasAnswer
+            }
+        }
+        return hasAnswer
+    }
+
     /// Records the permission and accuracy CoreLocation reports; `observed` when it is a change reported
-    /// while running (not the answer read at start). Internal so tests can give an answer; the delegate and `init` are
-    /// the only callers in the app.
+    /// while running (not the first answer, ``answer(status:accuracy:)``). Internal so tests can give an answer;
+    /// ``answer(status:accuracy:)`` is the only caller in the app.
     func apply(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization, observed: Bool = true) {
         let old = permission
+        if !hasAnswer { hasAnswer = true }
         permission = Self.permission(for: status)
         isPrecise = accuracy == .fullAccuracy
         // Location wakes run before the records store loads, so this write first asks whether the
@@ -1255,7 +1329,7 @@ final class WorldLocationSource: NSObject {
 extension WorldLocationSource: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus, accuracy = manager.accuracyAuthorization
-        Task { @MainActor in self.apply(status: status, accuracy: accuracy) }
+        Task { @MainActor in self.answer(status: status, accuracy: accuracy) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {

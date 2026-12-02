@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -63,7 +64,7 @@ struct WorldCityMarker: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: WorldExploreCopy.cityMarkerSpoken(name: name, sizeName: String(localized: sizeClass.title))))
+        .accessibilityLabel(Text(verbatim: WorldExploreCopy.cityMarkerSpoken(name: name, sizeName: AddressedCopy.plain(sizeClass.title))))
         .accessibilityInputLabels([Text(verbatim: name)])
         .accessibilityIdentifier("world.city.marker")
     }

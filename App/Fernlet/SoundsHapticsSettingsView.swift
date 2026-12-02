@@ -23,6 +23,9 @@ struct SoundsHapticsSettingsView: View {
     /// The app-wide level. The key's one reader for playing is `FernletHapticsLevel.current(in:)`;
     /// this binding is the page's writer.
     @AppStorage(FernletHapticsLevel.storageKey) private var level = FernletHapticsLevel.defaultLevel
+    /// The Game sounds switch (game feel item 10, 2026-12-02); its one reader for playing is
+    /// `FernletGameSounds.isOn(in:)`, inside the feedback seam's resolver.
+    @AppStorage(FernletGameSounds.storageKey) private var gameSounds = FernletGameSounds.defaultIsOn
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The World's framed look (`b2-settings-sounds`): the level as the framed segmented control on
@@ -38,6 +41,7 @@ struct SoundsHapticsSettingsView: View {
                     identifier: "screen.settings.soundsHaptics"
                 )
                 levelCard
+                gameSoundsSection
                 surfaceSection("During a workout",
                                whenOff: "Haptics are off for all of Fernlet, so Workout haptics won't play. Sounds and spoken cues keep their own switches.",
                                closing: "The same switches as Move › Workout setup.") { WorkoutCueSwitches() }
@@ -54,15 +58,21 @@ struct SoundsHapticsSettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
+        // Game feel, item 3: the rows here draw their icons and short lines (the shared switch rows
+        // keep their plain look on Move, a cooking step and the breathing screen).
+        .environment(\.settingsRowArt, true)
         .fernletPushedPage("Sounds & haptics")
     }
 
     /// The app-wide level, with a line saying what the chosen level keeps.
     private var levelCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Haptics")
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(look?.text ?? Color.bark)
+            HStack(spacing: 10) {
+                SettingsRowIcon(sprite: WorldSprites.hand)
+                Text("Haptics")
+                    .font(FernletFramedFont.rowTitleBold)
+                    .foregroundStyle(look?.text ?? Color.bark)
+            }
             // The segments' own keys rather than the bare "All" / "Off" every other screen shares:
             // a segmented control's choice and a status readout can need different words ("Off" is
             // also the AI and Health status).
@@ -74,7 +84,7 @@ struct SoundsHapticsSettingsView: View {
                 .fernletWrappingText()
                 .accessibilityIdentifier("settings.soundsHaptics.levelFootnote")
             if !dynamicTypeSize.isAccessibilitySize {
-                Text("Sounds play only in a workout or a cook you started, and only if you turn them on. Your phone's own sound and haptics settings still apply.")
+                Text("Your phone's own sound and haptics settings still apply.")
                     .font(FernletFramedFont.note)
                     .foregroundStyle(look?.dim ?? Color.slate)
                     .fernletWrappingText()
@@ -83,8 +93,24 @@ struct SoundsHapticsSettingsView: View {
         .settingsCard()
     }
 
-    /// A level's name on its segment.
-    private static func levelName(_ level: FernletHapticsLevel) -> Text {
+    /// The Game sounds switch (game feel item 10, the owner's pick G2): off until turned on, under
+    /// Haptics because it is the page's other switch for all of Fernlet. Its closing line is kept at
+    /// every text size: it is the promise that Private and First aid are never heard.
+    private var gameSoundsSection: some View {
+        FernletFramedSection(header: Text("Around Fernlet"),
+                             footer: Text("Private pages and First aid stay quiet whatever this says.")) {
+            SoundsHapticsSwitchRow(
+                title: "Game sounds",
+                footnote: "Little sounds for taps, stamps and coins. They follow your ring/silent switch.",
+                isOn: $gameSounds,
+                identifier: "settings.soundsHaptics.gameSounds",
+                // The coin, as every other row on this page wears an icon (game feel item 3).
+                sprite: WorldSprites.coin)
+        }
+    }
+
+    /// A level's name on its segment (and in the Settings tile's value).
+    static func levelName(_ level: FernletHapticsLevel) -> Text {
         switch level {
         case .all:
             Text(LocalizedStringResource("settings.haptics.level.all", defaultValue: "All",
@@ -135,17 +161,52 @@ struct SoundsHapticsSwitchRow: View {
     let footnote: LocalizedStringKey
     @Binding var isOn: Bool
     let identifier: String
+    /// The row's pixel icon on a Settings page (game feel, item 3); other screens draw no icon.
+    var sprite: WorldSprite? = nil
+    /// A short version of a long footnote, with More, on a Settings page; the footnote stays whole elsewhere.
+    var shortFootnote: LocalizedStringKey? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.settingsRowArt) private var settingsRowArt
+    @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         // One framed row (`.sr`): the name, and the footnote as its second line. VoiceOver hears the
         // name as the switch's label and the footnote as its Details, as before.
         Toggle(isOn: $isOn) {
-            FernletRowLabel(title: Text(title), detail: dynamicTypeSize.isAccessibilitySize ? nil : Text(footnote))
+            rowLabel
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 0 : 7)
         }
         .accessibilityLabel(Text(title))
         .accessibilityCustomContent("Details", footnote)
         .accessibilityIdentifier(identifier)
+    }
+
+    /// The plain row everywhere; on a Settings page, the icon first and the short footnote with More.
+    @ViewBuilder
+    private var rowLabel: some View {
+        let detail = dynamicTypeSize.isAccessibilitySize ? nil : Text(footnote)
+        if settingsRowArt, let sprite {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                SettingsRowIcon(sprite: sprite)
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(FernletFramedFont.rowTitle)
+                        .foregroundStyle(look?.text ?? Color.bark)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let shortFootnote, !dynamicTypeSize.isAccessibilitySize {
+                        SettingsMoreText(short: shortFootnote, full: footnote, font: FernletFramedFont.rowDetail)
+                    } else if let detail {
+                        detail
+                            .font(FernletFramedFont.rowDetail)
+                            .foregroundStyle(look?.dim ?? Color.slate)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            FernletRowLabel(title: Text(title), detail: detail)
+        }
     }
 }

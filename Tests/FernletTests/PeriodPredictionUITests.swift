@@ -196,7 +196,11 @@ struct PeriodPredictionUITests {
         let paths = [
             "FernletKit/Sources/PrivateHealthStore/CyclePredictionEngine.swift",
             "FernletKit/Sources/PrivateHealthStore/PeriodTrackerStore.swift",
-            "App/Fernlet/CycleTrackerView.swift"
+            "App/Fernlet/CycleTrackerView.swift",
+            // The Cycle book (2026-12-02): the forecast and the pages moved out of the screen's file.
+            "App/Fernlet/World/Private/CycleBookModel.swift",
+            "App/Fernlet/World/Private/CycleBookPage.swift",
+            "App/Fernlet/World/Private/CycleBookParts.swift"
         ]
         let regex = try NSRegularExpression(pattern: pattern)
         var matches: [String] = []

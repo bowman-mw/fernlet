@@ -57,8 +57,11 @@ final class ItemCreationFlowUITests: XCTestCase {
         save.tap()
 
         // The refusal must surface here, on the topmost screen — not be swallowed by the covered editor.
-        let alert = app.alerts["Pick a friendlier name"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 6),
+        // The framed prompt (Game feel item 2): its paper is `fernletPrompt`, its title a plain text. The
+        // paper carries the modal trait, which XCUITest reports as an Alert and not an Other, so it is
+        // looked up by identifier alone, whatever type this Xcode gives it.
+        let alert = app.descendants(matching: .any)["fernletPrompt"].firstMatch
+        XCTAssertTrue(app.staticTexts["Pick a friendlier name"].waitForExistence(timeout: 6),
                       "flagged-name alert must present on the confirmation screen")
 
         try UXScreenProbe(app, "Studio · Confirmation (flagged name)", in: self).capture()
@@ -86,12 +89,13 @@ final class ItemCreationFlowUITests: XCTestCase {
         saveFromTheEditor(in: app)
 
         // Back in the closet — the passport is still open (the Wardrobe is pushed inside it) and the
-        // studio is gone. (The coin balance moved to the customize sheet's header in the
-        // 2026-08-21 redesign, so the Wardrobe's own chrome is its navigation bar now.)
-        let designNew = waitForButton(in: app, labelContaining: "Design a new item", timeout: 10)
-        XCTAssertNotNil(designNew, "saving should pop back to the Wardrobe, not dismiss the sheet")
-        XCTAssertTrue(app.navigationBars["Wardrobe"].exists,
-                      "the Wardrobe's own chrome should be on screen after saving")
+        // studio is gone. Since the game-feel closet (2026-12-02) the Wardrobe draws its own wooden plate
+        // in the passport, titled like every World plate, in place of the system navigation bar.
+        XCTAssertTrue(designButton(in: app).waitForExistence(timeout: 10),
+                      "saving should pop back to the Wardrobe, not dismiss the sheet")
+        let plateTitle = app.staticTexts["world.panel.title"]
+        XCTAssertTrue(plateTitle.exists && plateTitle.label == "Wardrobe",
+                      "the Wardrobe's own plate should be on screen after saving")
         XCTAssertFalse(app.descendants(matching: .any)["studio.canvas"].exists,
                        "the studio should have been popped off the stack")
 
@@ -101,14 +105,25 @@ final class ItemCreationFlowUITests: XCTestCase {
             return
         }
 
-        // The edit entry point exits through the same seam: open the saved item and save again.
-        saved.tap()
+        // The edit entry point exits through the same seam: a tap now wears an item, so the long press's
+        // Edit drawing opens the saved item, and saving it again must land back in the closet.
+        saved.press(forDuration: 1.2)
+        let edit = app.buttons["Edit drawing"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "the long press should offer Edit drawing")
+        edit.tap()
         XCTAssertTrue(app.descendants(matching: .any)["studio.canvas"].waitForExistence(timeout: 20),
-                      "tapping a closet item should push its editor")
+                      "Edit drawing should push the item's editor")
         saveFromTheEditor(in: app)
 
-        XCTAssertNotNil(waitForButton(in: app, labelContaining: "Design a new item", timeout: 10),
-                        "saving an EDITED item should pop back to the Wardrobe too")
+        XCTAssertTrue(designButton(in: app).waitForExistence(timeout: 10),
+                      "saving an EDITED item should pop back to the Wardrobe too")
+    }
+
+    /// The closet's way into the Studio: a plus tile (`closet.design.<type>`) or, in an empty closet,
+    /// "Design your first item" (`closet.design.first`).
+    @MainActor
+    private func designButton(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'closet.design.'")).firstMatch
     }
 
     // MARK: - Helpers
@@ -127,7 +142,7 @@ final class ItemCreationFlowUITests: XCTestCase {
     }
 
     /// Drives page 1 of Sprout's passport (opened by the launch hook; round 7 replaced the customization sheet with
-    /// it) → What Sprout's wearing's Wardrobe button → "Design a new item".
+    /// it) → the Wardrobe button → the closet's first plus tile (or "Design your first item").
     @MainActor
     private func launchToStudioEditor(seedCanvas: Bool) -> XCUIApplication {
         UXTestApp.forcePortrait()
@@ -144,8 +159,9 @@ final class ItemCreationFlowUITests: XCTestCase {
         for _ in 0..<6 where !wardrobe.isHittable { app.swipeUp() }
         wardrobe.tap()
 
-        guard let design = waitForButton(in: app, labelContaining: "Design a new item", timeout: 10) else {
-            XCTFail("Design a new item not found")
+        let design = designButton(in: app)
+        guard design.waitForExistence(timeout: 10) else {
+            XCTFail("no way into the Creation Studio found in the closet")
             return app
         }
         design.tap()

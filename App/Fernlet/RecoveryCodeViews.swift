@@ -183,7 +183,8 @@ struct RecoveryCodeRow: View {
     var body: some View {
         Button { presenter.sheet = .manage } label: {
             HStack {
-                FernletRowLabel("Recovery code", detail: detail)
+                // The key icon leads the row (game feel, item 3).
+                SettingsIconRowLabel(sprite: SettingsTileArt.key, title: Text("Recovery code"), detail: Text(detail))
                     .padding(.vertical, 7)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
@@ -260,9 +261,9 @@ private struct RecoveryCodeSheetsModifier: ViewModifier {
                     .environment(captureProtection)
                     .fernletSheetChrome(anchor: "sheet.recoveryCode", detents: [.large])
             }
-            .alert("Make a recovery code?", isPresented: $presenter.isOffering) {
-                Button("Make one") { presenter.sheet = .manage }
-                Button("Not now", role: .cancel) {}
+            .fernletPrompt("Make a recovery code?", isPresented: $presenter.isOffering, tone: .serious) {
+                FernletPromptButton("Make one") { presenter.sheet = .manage }
+                FernletPromptButton("Not now", role: .cancel)
             } message: {
                 Text("If this iPhone's iCloud Keychain is ever lost, 12 words you write down can still open your encrypted backups. You can make one later in Privacy & data.")
             }

@@ -58,6 +58,10 @@ public struct SheetHeader<Accessory: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// World build: the framed look's sheet (b1-frame-sheet): paper, ink title, a plain DM Sans subtitle.
     @Environment(\.fernletFramedLook) private var look
+    /// What the companion does on this sheet's title line, when the sheet asked for it.
+    @Environment(\.fernletSheetCompanion) private var companion
+    /// Draws that companion (the app's pixel painter).
+    @Environment(\.fernletSheetCompanionRenderer) private var companionRenderer
 
     /// The full-slot initializer. Prefer the `Accessory == EmptyView` conveniences below unless
     /// the sheet genuinely leads with information.
@@ -103,7 +107,7 @@ public struct SheetHeader<Accessory: View>: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 if let eyebrow { eyebrowText(eyebrow, color: look.link, font: FernletFramedFont.noteBold) }
-                titleText(look: look)
+                titleLine(look: look)
                 if let subtitle, !dynamicTypeSize.isAccessibilitySize {
                     subtitleText(subtitle, color: look.dim, font: FernletFramedFont.body, italic: false)
                 }
@@ -125,6 +129,27 @@ public struct SheetHeader<Accessory: View>: View {
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilitySortPriority(12)
+    }
+
+    /// The title, and at its right end the companion when the sheet asked for one and the top right corner
+    /// is free (no Done there for it to touch). It stands on the title's baseline and takes no height of its
+    /// own, so the header is as tall with it as without. Decoration: a sheet never shows one of its lines.
+    @ViewBuilder
+    private func titleLine(look: FernletFramedLook) -> some View {
+        if let companion, let companionRenderer, onDone == nil {
+            HStack(alignment: .lastTextBaseline, spacing: 10) {
+                titleText(look: look)
+                Spacer(minLength: 0)
+                companionRenderer.render(companion)
+                    .fixedSize()
+                    .frame(height: 0, alignment: .bottom)
+                    .alignmentGuide(.lastTextBaseline) { $0[.bottom] }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        } else {
+            titleText(look: look)
+        }
     }
 
     /// The framed title: Fraunces 30 in the look's ink, the sheet's h1.

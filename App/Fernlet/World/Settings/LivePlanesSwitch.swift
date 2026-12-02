@@ -13,7 +13,8 @@ struct LivePlanesSwitch: View {
     var body: some View {
         Toggle(isOn: binding) {
             VStack(alignment: .leading, spacing: 4) {
-                FernletRowLabel(title: Text(LiveAircraftCopy.title), detail: Text(LiveAircraftCopy.disclosure))
+                SettingsIconRowLabel(sprite: WorldSprites.plane, title: Text(LiveAircraftCopy.title),
+                                     detail: Text(LiveAircraftCopy.disclosure))
                 if isOn && isSpent {
                     Text(LiveAircraftCopy.resting)
                         .font(.fernlet(.labelSmall))
@@ -24,9 +25,9 @@ struct LivePlanesSwitch: View {
         }
         .accessibilityIdentifier("settings.homeMap.livePlanes")
         .task(id: isOn) { isSpent = WorldMapPreferences.livePlanesBudget().isSpent(at: Date()) }
-        .alert(Text(LiveAircraftCopy.confirmTitle), isPresented: $confirming) {
-            Button { WorldMapPreferences.setShowsLivePlanes(true) } label: { Text(LiveAircraftCopy.turnOn) }
-            Button(role: .cancel) { WorldMapPreferences.setLivePlanesDisclosed() } label: { Text(LiveAircraftCopy.notNow) }
+        .fernletPrompt(Text(LiveAircraftCopy.confirmTitle), isPresented: $confirming, tone: .serious) {
+            FernletPromptButton(Text(LiveAircraftCopy.turnOn)) { WorldMapPreferences.setShowsLivePlanes(true) }
+            FernletPromptButton(Text(LiveAircraftCopy.notNow), role: .cancel) { WorldMapPreferences.setLivePlanesDisclosed() }
         } message: {
             Text(LiveAircraftCopy.disclosure)
         }

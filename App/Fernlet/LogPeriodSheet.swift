@@ -354,9 +354,9 @@ struct LogPeriodSheet: View {
     }
 
     /// First day of cycle in a framed card; spotting between periods beside it with Advanced period
-    /// tracking (or when the entry already says so). The frame rule's rows (`ref-frames-period`): each switch
-    /// row is its 44-pt touch target, hairline to hairline (about 10 pt of air above and below the words),
-    /// and the card's 14 pt reaches the switch itself (`switchAir`).
+    /// tracking (or when the entry already says so). The frame rule's rows (`ref-frames-period`): each
+    /// tick-box row is its 44-pt touch target, hairline to hairline (about 10 pt of air above and below the
+    /// words), and the card's 14 pt reaches the tick box itself (`tickAir`).
     private var cycleDetailsField: some View {
         FernletCard {
             VStack(spacing: 0) {
@@ -366,17 +366,17 @@ struct LogPeriodSheet: View {
                     periodToggle("Intermenstrual bleeding", isOn: $hasIntermenstrualBleeding)
                 }
             }
-            .padding(.vertical, -Self.switchAir)
+            .padding(.vertical, -Self.tickAir)
         }
     }
 
-    /// The air a framed switch (30 pt) has above and below it inside its 44-pt touch target. A card's
-    /// switch rows give it back to the card's own 14-pt padding, so the frame sits 14 pt from the switch as
+    /// The air a tick box (28 pt) has above and below it inside its 44-pt touch target. A card's
+    /// tick-box rows give it back to the card's own 14-pt padding, so the frame sits 14 pt from the box as
     /// the frame rule draws it, while the whole 44 pt stays tappable.
-    private static let switchAir: CGFloat = 7
+    private static let tickAir: CGFloat = CareTickToggleStyle.air
 
-    /// One toggle per symptom, each revealing a 1…10 intensity stepper while it is on: the common four
-    /// by default, every symptom with Advanced period tracking (`b3-log-period` draft 2).
+    /// One tick box per symptom, each revealing a 1…10 intensity stepper while it is ticked: the common
+    /// four by default, every symptom with Advanced period tracking (`b3-log-period` draft 2).
     private var symptomsField: some View {
         let shown = LogPeriodFieldVisibility.symptoms(advanced: isAdvanced, selected: symptoms)
         return SheetField("Symptoms") {
@@ -397,14 +397,14 @@ struct LogPeriodSheet: View {
                         ))
 
                         if symptoms.contains(symptom) {
-                            // World: the framed stepper, right-aligned under its switch.
+                            // World: the framed stepper, right-aligned under its tick box.
                             FernletStepper("Intensity \(customScales[symptom] ?? 5)", value: Binding(
                                 get: { customScales[symptom] ?? 5 },
                                 set: { customScales[symptom] = $0 }
                             ), in: 1...10, step: 1, display: Text("Intensity \(customScales[symptom] ?? 5)"))
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                            // The switch's own air above it; the same under it, before the hairline.
-                            .padding(.bottom, Self.switchAir)
+                            // The tick box's own air above it; the same under it, before the hairline.
+                            .padding(.bottom, Self.tickAir)
                         }
                     }
                     if symptom != shown.last {
@@ -412,7 +412,7 @@ struct LogPeriodSheet: View {
                     }
                 }
             }
-            .padding(.vertical, -Self.switchAir)
+            .padding(.vertical, -Self.tickAir)
             }
         }
     }
@@ -440,16 +440,16 @@ struct LogPeriodSheet: View {
                 // renders the localized fork, so leaving the SETTER on tokens showed a French user
                 // "Egg White" here and the translation there.
                 observationRow("Cervical mucus", value: mucusQuality?.displayName ?? noneObservationName) {
-                    Button(noneObservationName) { mucusQuality = nil }
-                    ForEach(CervicalMucusQuality.allCases) { quality in
-                        Button(quality.displayName) { mucusQuality = quality }
+                    FernletMenuButton(Text(verbatim: noneObservationName), isSelected: mucusQuality == nil) { mucusQuality = nil }
+                    for quality in CervicalMucusQuality.allCases {
+                        FernletMenuButton(Text(verbatim: quality.displayName), isSelected: mucusQuality == quality) { mucusQuality = quality }
                     }
                 }
                 FernletDottedRule()
                 observationRow("Ovulation test", value: ovulationResult?.displayName ?? noneObservationName) {
-                    Button(noneObservationName) { ovulationResult = nil }
-                    ForEach(OvulationTestResult.allCases) { result in
-                        Button(result.displayName) { ovulationResult = result }
+                    FernletMenuButton(Text(verbatim: noneObservationName), isSelected: ovulationResult == nil) { ovulationResult = nil }
+                    for result in OvulationTestResult.allCases {
+                        FernletMenuButton(Text(verbatim: result.displayName), isSelected: ovulationResult == result) { ovulationResult = result }
                     }
                 }
             }
@@ -480,10 +480,10 @@ struct LogPeriodSheet: View {
     /// round's other display forks were made. `value` stays a `String` deliberately: it arrives
     /// already resolved from `CycleDayEntry`'s display forks (`mucusQuality?.displayName`) or from
     /// ``noneObservationName``, so it must be rendered verbatim rather than looked up a second time.
-    private func observationRow<Options: View>(
+    private func observationRow(
         _ title: LocalizedStringKey,
         value: String,
-        @ViewBuilder options: () -> Options
+        @FernletMenuRows options: @escaping () -> [FernletMenuRow]
     ) -> some View {
         HStack(spacing: 12) {
             Text(title)
@@ -491,7 +491,7 @@ struct LogPeriodSheet: View {
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Menu {
+            FernletMenu {
                 options()
             } label: {
                 // World: the value as a framed dropdown face with the pixel chevron.
@@ -602,7 +602,7 @@ struct LogPeriodSheet: View {
             .accessibilityIdentifier("logPeriod.status")
     }
 
-    /// One cycle-detail switch, named by authored copy.
+    /// One cycle-detail tick box (a `Toggle`, so VoiceOver still hears a switch), named by authored copy.
     ///
     /// `LocalizedStringKey`, not `String`: the `String` this took sent "First day of cycle" and
     /// "Intermenstrual bleeding" through `Toggle`'s verbatim overload, so both rendered in English in
@@ -612,22 +612,24 @@ struct LogPeriodSheet: View {
         periodToggle(label: Text(title), isOn: isOn)
     }
 
-    /// One symptom switch, named by an already-resolved ``PeriodSymptom/displayName``.
+    /// One symptom tick box, named by an already-resolved ``PeriodSymptom/displayName``.
     private func periodToggle(verbatim title: String, isOn: Binding<Bool>) -> some View {
         periodToggle(label: Text(verbatim: title), isOn: isOn)
     }
 
-    /// The shared switch chrome for both `periodToggle` forms.
+    /// The shared tick-box chrome for both `periodToggle` forms.
     private func periodToggle(label: Text, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) { label }
             // Without these the label rendered in system SF, next to DM Sans everywhere else.
             .font(FernletFramedFont.rowTitleBold)
             .foregroundStyle(WorldPalette.bark)
+            // The system switch's colour, where the framed look is off and the row is still a switch.
             .tint(Color.moss)
-            // World (b3-log-period): the framed switch, stated here because a sheet the root
-            // presents does not inherit the root's toggle style. No padding of its own: its 44-pt touch
-            // target is the whole row, hairline to hairline (`ref-frames-period`, the frame rule's row).
-            .toggleStyle(FernletFramedToggleStyle())
+            // World (owner, 2026-12-02: "they should be checkboxes instead of toggles"): a tick box at
+            // the row's trailing edge where the framed switch was. Still a `Toggle`, so VoiceOver hears a
+            // switch. No padding of its own: its 44-pt touch target is the whole row, hairline to
+            // hairline (`ref-frames-period`, the frame rule's row).
+            .toggleStyle(CareTickToggleStyle())
     }
 
     /// Seeds the temperature field from a record's stored reading, converted from the unit it was

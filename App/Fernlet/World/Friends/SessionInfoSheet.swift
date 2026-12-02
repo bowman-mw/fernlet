@@ -61,16 +61,16 @@ struct SessionInfoSheet: View {
         .sheet(isPresented: $renamingMesh) {
             SessionRenameSheet(manager: manager, initialName: manager.currentMesh?.name ?? "") { renamingMesh = false }
         }
-        .alert(
+        .fernletPrompt(
             participantToBlock.map { "Block \(shownName($0))?" } ?? "Block this person?",
             isPresented: $participantToBlock.isPresent(),
-            presenting: participantToBlock
+            presenting: participantToBlock, tone: .serious
         ) { participant in
-            Button("Block", role: .destructive) {
+            FernletPromptButton("Block", role: .destructive) {
                 manager.block(participant)
                 participantToBlock = nil
             }
-            Button("Cancel", role: .cancel) { participantToBlock = nil }
+            FernletPromptButton("Cancel", role: .cancel) { participantToBlock = nil }
         } message: { participant in
             // State-map finding friend-record#1: Block asks the hangout to remove them, which ends a
             // hangout of two at once and otherwise waits for someone else to agree — never an instant drop.
@@ -183,18 +183,20 @@ struct SessionInfoSheet: View {
 
     /// The per-participant overflow menu: propose a removal, or block outright.
     private func participantMenu(_ participant: MeshSessionParticipant) -> some View {
-        Menu {
-            Button {
+        FernletMenu {
+            FernletMenuButton("Ask to remove") {
                 manager.proposeRemoval(of: participant)
-            } label: {
-                Label("Ask to remove", systemImage: "person.badge.minus")
+            } icon: {
+                WorldSpriteView(sprite: FriendsSprites.people, scale: 2)
             }
-            Button(role: .destructive) {
-                // Same action, same person, same safety net as Friends & Blocks: blocking here also
-                // drops them from the shared photo and chat flow, so it asks first.
-                participantToBlock = participant
-            } label: {
-                Label("Block", systemImage: "hand.raised")
+            FernletMenuSection {
+                FernletMenuButton("Block", role: .destructive) {
+                    // Same action, same person, same safety net as Friends & Blocks: blocking here also
+                    // drops them from the shared photo and chat flow, so it asks first.
+                    participantToBlock = participant
+                } icon: {
+                    WorldSpriteView(sprite: WorldSprites.hand, scale: 2, tint: Color.terracottaInk)
+                }
             }
         } label: {
             SessionFramedSquare {

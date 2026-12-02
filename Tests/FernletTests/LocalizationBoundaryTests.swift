@@ -1668,8 +1668,6 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/FoodView.swift", "let prefix = StoredFoodNote.matchedFromFoodSelectionPrefix", 1, "MealRow's legacy breakdown"),
             ("App/Fernlet/FoodView.swift", "Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))", 2,
              "the Food page's saved-recipe row and recipe row"),
-            ("App/Fernlet/World/Recipes/RecipeBookCards.swift", "Text(verbatim: StoredFoodNote.displayedRecipeNotes(recipe.notes))", 1,
-             "the recipe book's card (World b2-recipe-book)"),
             ("App/Fernlet/FoodView.swift", "RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes)", 1,
              "the recipe page's Notes card (World b3-recipe-notes), edited in place"),
             ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: typed, stored: recipe.notes)", 1,
@@ -2465,8 +2463,11 @@ struct LocalizationBoundaryTests {
         let counted = ["1 possible gap", "3 possible gaps", "1 covered", "5 covered"]
         let values = Self.frozenSignalValueVocabulary.filter { !$0.contains("{}") }.sorted() + counted
         #expect(values.count == 22, "the frozen vocabulary changed size; extend this expansion with it")
+        // The one value whose words changed on purpose (game feel, owner-approved 2026-12-02):
+        // "insufficient data" reads "Not enough days yet", no longer its token in title case.
+        let reworded = ["insufficient data": "Not enough days yet"]
         for value in values {
-            #expect(SignalPresentation.valueLabel(for: value, addressing: .masculine) == value.capitalized,
+            #expect(SignalPresentation.valueLabel(for: value, addressing: .masculine) == (reworded[value] ?? value.capitalized),
                     "Trends draws \"\(value)\" as \"\(SignalPresentation.valueLabel(for: value, addressing: .masculine))\" — the value has no display key")
         }
         let unknown = "a token from a newer build"
@@ -2526,6 +2527,8 @@ struct LocalizationBoundaryTests {
         "Text", "Button", "Label", "Toggle", "TextField", "SecureField", "Picker", "Section",
         "Stepper", "Link", "NavigationLink", "ProgressView", "Menu", "DatePicker",
         "ContentUnavailableView", "LocalizedStringKey", "LocalizedStringResource",
+        // FernletUI's shared pieces (Game feel item 2): their titles are `LocalizedStringKey` too.
+        "FernletPromptButton", "FernletMenuButton",
     ]
 
     /// View modifiers whose first parameter is a `LocalizedStringKey`, with the same `Bundle.main`
@@ -2539,7 +2542,7 @@ struct LocalizationBoundaryTests {
     static let displayModifiers = [
         "navigationTitle", "navigationBarTitle", "alert", "confirmationDialog",
         "accessibilityLabel", "accessibilityValue", "accessibilityHint",
-        "accessibilityAction", "accessibilityInputLabels", "help",
+        "accessibilityAction", "accessibilityInputLabels", "help", "fernletPrompt",
     ]
 
     /// One SwiftUI display call in package source whose first argument is a string literal.
@@ -3435,9 +3438,6 @@ struct LocalizationBoundaryTests {
         ForkedMember(path: "FernletKit/Sources/FernletUI/FernletUIComponents.swift",
                      declaration: "public init( color: Color, caption: LocalizedStringKey,",
                      role: "PolaroidTile's caption; runtime captions take `verbatimCaption:`"),
-        ForkedMember(path: "App/Fernlet/WardrobeView.swift",
-                     declaration: "private func sectionLabel(_ text: LocalizedStringKey) -> some View {",
-                     role: "the wardrobe's uppercase section caption"),
         ForkedMember(path: "FernletKit/Sources/FernletUI/FernletUIComponents.swift",
                      declaration: "public init(text: Binding<String>, placeholder: LocalizedStringKey, minHeight: CGFloat = 120) {",
                      role: "SheetTextEditor's placeholder, which is also the editor's accessibility name"),
@@ -4211,6 +4211,10 @@ struct LocalizationBoundaryTests {
         // Ferry and train paths (2026-11-16): the worn way sheet's header, which would read "used 1 times".
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "wornWay.sheet.used",
                      source: "The worn way sheet's header: the trips along the path ('used 1 time')"),
+        // The Log panel's Care tile (2026-12-02): "3 stamped" where it read "3 of 8". English says the
+        // same word at one and at many; Spanish agrees the participle with the count.
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "%lld stamped",
+                     source: "the Log panel's Care tile, HomeView.careState"),
     ]
 
     /// Every count-bearing key carries real plural variations.
@@ -4507,7 +4511,9 @@ struct LocalizationBoundaryTests {
     /// `rawValue.capitalized`; every one compiles beside its fork and reads correctly in English, so a
     /// draw that drifts back to `title` is invisible to everything but a scan.
     @Test func theCycleSurfacesNeverDrawTheSealedTitles() throws {
-        let files = ["App/Fernlet/CycleTrackerView.swift", "App/Fernlet/CycleDayDetailView.swift", "App/Fernlet/LogPeriodSheet.swift"]
+        // The Cycle book's two page files (2026-12-02) draw the flow, symptom and phase words the screen's file drew.
+        let files = ["App/Fernlet/CycleTrackerView.swift", "App/Fernlet/CycleDayDetailView.swift", "App/Fernlet/LogPeriodSheet.swift",
+                     "App/Fernlet/World/Private/CycleBookPage.swift", "App/Fernlet/World/Private/CycleBookParts.swift"]
         let pattern = try NSRegularExpression(pattern: #"(?i:symptom|phase|level|quality|result)\??\.title\b"#)
         let fires = { (line: String) in pattern.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil }
         // Planted fixtures: the matcher must fire on the shapes it guards, and not on the forks.
@@ -6291,10 +6297,11 @@ struct LocalizationBoundaryTests {
     /// that stops resolving fails instead of passing over nothing.
     static let minimumInflectionFilesScanned = 500
 
-    /// A `String(localized:)` call (never `AttributedString(localized:)`) whose key was a literal.
+    /// A `String(localized:)` call (never `AttributedString(localized:)`): one whose key was a
+    /// literal, or (``isLiteral`` false) one that resolves a caller-built resource.
     struct BareStringKeySite: Hashable, Sendable {
-        /// Repo-relative path, filled in by the discovery pass.
-        let path: String
+        /// Repo-relative path, filled in by the discovery pass through ``located(at:)``.
+        var path: String
         /// 1-based line of the call's head.
         let line: Int
         /// The key literal's text with each `\(…)` collapsed to `{}`; for a resource resolution
@@ -6305,6 +6312,18 @@ struct LocalizationBoundaryTests {
         /// Whether the first argument is a string literal (a key). False is a caller-built
         /// `LocalizedStringResource` resolved straight to a `String`.
         var isLiteral = true
+
+        /// This site with its path filled in and every other field as the scanner recorded it.
+        ///
+        /// The discovery pass must go through here. It used to rebuild each site field by field
+        /// and never passed ``isLiteral``, so every resource resolution came back marked as a
+        /// literal key and ``noShippingCodeResolvesAResourceStraightToAString()`` had nothing to
+        /// see from the day it was written (2026-10-21) until 2026-12-02. A copy cannot drop a field.
+        func located(at path: String) -> BareStringKeySite {
+            var site = self
+            site.path = path
+            return site
+        }
     }
 
     /// A catalog key whose text carries automatic-grammar-agreement markup (`](inflect:`) in the
@@ -6355,6 +6374,12 @@ struct LocalizationBoundaryTests {
         #expect(sites.map(\.line) == [1, 4])
         #expect(sites.last?.call.contains("](inflect:") == true)
         #expect(all.filter { !$0.isLiteral }.map(\.key) == ["resource"], "a resource resolution is recorded as one")
+        let located = all.map { $0.located(at: "App/Fernlet/Fixture.swift") }
+        #expect(located.map(\.path) == Array(repeating: "App/Fernlet/Fixture.swift", count: 3))
+        #expect(
+            located.filter { !$0.isLiteral }.map(\.key) == ["resource"],
+            "the discovery pass keeps a resource resolution marked as one, or the resource wall sees nothing")
+        #expect(located.map(\.line) == all.map(\.line) && located.map(\.call) == all.map(\.call))
         #expect(Self.literalKey("Made {} times", matches: "Made %lld times"))
         #expect(Self.literalKey("{}, {} time", matches: "%1$@, %2$lld time"))
         #expect(Self.literalKey("Made ^[{} time](inflect: true).", matches: "Made ^[%lld time](inflect: true)."))
@@ -6441,8 +6466,8 @@ struct LocalizationBoundaryTests {
         return marked
     }
 
-    /// Scans every shipping `.swift` file under ``inflectionScanRoots`` for literal-key
-    /// `String(localized:)` calls.
+    /// Scans every shipping `.swift` file under ``inflectionScanRoots`` for `String(localized:)`
+    /// calls: literal-key ones and resource resolutions, told apart by ``BareStringKeySite/isLiteral``.
     static func scanForBareStringKeys() throws -> (sites: [BareStringKeySite], filesScanned: Int) {
         var sites: [BareStringKeySite] = []
         var filesScanned = 0
@@ -6455,9 +6480,7 @@ struct LocalizationBoundaryTests {
                 let source = try String(contentsOf: url, encoding: .utf8)
                 filesScanned += 1
                 let path = url.path.replacingOccurrences(of: RepoRoot.url.path + "/", with: "")
-                sites += bareStringKeys(in: source).map {
-                    BareStringKeySite(path: path, line: $0.line, key: $0.key, call: $0.call)
-                }
+                sites += bareStringKeys(in: source).map { $0.located(at: path) }
             }
         }
         return (sites, filesScanned)

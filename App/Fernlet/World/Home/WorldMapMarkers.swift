@@ -226,7 +226,7 @@ struct WorldMiniPrint: View {
 nonisolated enum WorldPlaceIconCopy {
     /// "Hoshi Noodle Bar, a noodle bar. 3 of your photos." / "Full gym, a gym".
     static func spoken(_ marker: WorldMapMarker, name shown: String) -> String {
-        let name = shown.isEmpty ? String(localized: unnamedPlace) : shown
+        let name = shown.isEmpty ? AddressedCopy.plain(unnamedPlace) : shown
         let place: String
         if case .space? = marker.look {
             place = kind(.gym, name: name)

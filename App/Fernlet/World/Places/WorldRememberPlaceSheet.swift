@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -137,11 +138,11 @@ struct WorldRememberPlaceSheet: View {
             SheetHeader(title: Text(verbatim: title), onCancel: onClose)
         }
         .fernletSheet()
-        .confirmationDialog(Text(WorldHomeCopy.replaceTitle), isPresented: $choosesReplacement, titleVisibility: .visible) {
-            ForEach(store.worldHomes.homes) { home in
-                Button { saveHome(replacing: home.id) } label: { Text(verbatim: home.label) }
+        .fernletPrompt(Text(WorldHomeCopy.replaceTitle), isPresented: $choosesReplacement, tone: .ask) {
+            for home in store.worldHomes.homes {
+                FernletPromptButton(Text(verbatim: home.label)) { saveHome(replacing: home.id) }
             }
-            Button("Cancel", role: .cancel) {}
+            FernletPromptButton("Cancel", role: .cancel)
         }
         .onChange(of: kind) { _, picked in kindChanged(picked) }
         .modifier(WorldSpaceMoveConfirm(ask: $moveAsk) { saveGym(moving: true) })
@@ -151,7 +152,7 @@ struct WorldRememberPlaceSheet: View {
     /// "Which of your spaces?" under "A gym" (L1, L3).
     private var gymSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(verbatim: String(localized: WorldGymLinkCopy.whichSpace)).padding(.top, 4)
+            SectionLabel(verbatim: AddressedCopy.plain(WorldGymLinkCopy.whichSpace)).padding(.top, 4)
             WorldSpacePicker(spaces: store.worldSpacesToLink(near: camera.center), picked: $gymSpace) { addsSpace = true }
         }
     }
@@ -159,7 +160,7 @@ struct WorldRememberPlaceSheet: View {
     /// The name over its field, and the line under it for the spot's case (round 7).
     private var nameField: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(verbatim: String(localized: WorldHomeCopy.nameLabel)).padding(.top, 4)
+            SectionLabel(verbatim: AddressedCopy.plain(WorldHomeCopy.nameLabel)).padding(.top, 4)
             // VoiceOver reads the name typed or filled in from Apple Maps as the field's value.
             TextField(text: $name, prompt: .fieldPrompt(verbatim: promptText)) {
                 Text(WorldHomeCopy.nameLabel)
@@ -179,7 +180,7 @@ struct WorldRememberPlaceSheet: View {
     /// 1 of 3."
     private var kindRow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(verbatim: String(localized: WorldHomeCopy.thisIs)).padding(.top, 4)
+            SectionLabel(verbatim: AddressedCopy.plain(WorldHomeCopy.thisIs)).padding(.top, 4)
             HStack(spacing: 8) {
                 ForEach(Array(WorldTagKind.allCases.enumerated()), id: \.element) { index, option in
                     Button { kind = option } label: { Text(WorldHomeCopy.kind(option)) }
@@ -203,7 +204,7 @@ struct WorldRememberPlaceSheet: View {
 extension WorldRememberPlaceSheet {
     /// The sheet's title.
     private var title: String {
-        mode.isPhoto ? String(localized: WorldHomeCopy.putOnMap) : String(localized: WorldHomeCopy.sheetTitle)
+        mode.isPhoto ? AddressedCopy.plain(WorldHomeCopy.putOnMap) : AddressedCopy.plain(WorldHomeCopy.sheetTitle)
     }
 
     /// The line under the kind: how many homes, or the hotel this one replaces.
@@ -219,7 +220,7 @@ extension WorldRememberPlaceSheet {
     /// The empty name field's prompt as shown: "Your hotel" at the blue button's check-in (the name it checks in
     /// under when left empty), else ``prompt``.
     private var promptText: String {
-        mode.isCheckIn ? WorldHomeCopy.defaultHotelName : String(localized: prompt)
+        mode.isCheckIn ? WorldHomeCopy.defaultHotelName : AddressedCopy.plain(prompt)
     }
 
     /// The empty name field's prompt: "Name it" at a spot Fernlet won't name, "Name it, like “Our flat”" at
@@ -251,11 +252,11 @@ extension WorldRememberPlaceSheet {
     /// The lock note for a place: the careful note at a spot Fernlet won't name (and everywhere draft 1
     /// used it), the icon note at a restaurant, else the kept note.
     private var placeNote: String {
-        guard case .spot(let spot) = mode else { return String(localized: WorldHomeCopy.tagNote) }
+        guard case .spot(let spot) = mode else { return AddressedCopy.plain(WorldHomeCopy.tagNote) }
         switch spot.kind {
-        case .refused: return String(localized: WorldHomeCopy.tagNote)
-        case .unnamed: return String(localized: WorldHomeCopy.keptNote)
-        case .named: return String(localized: spot.category == .foodAndDrink ? WorldHomeCopy.iconNote : WorldHomeCopy.keptNote)
+        case .refused: return AddressedCopy.plain(WorldHomeCopy.tagNote)
+        case .unnamed: return AddressedCopy.plain(WorldHomeCopy.keptNote)
+        case .named: return AddressedCopy.plain(spot.category == .foodAndDrink ? WorldHomeCopy.iconNote : WorldHomeCopy.keptNote)
         }
     }
 
@@ -264,19 +265,19 @@ extension WorldRememberPlaceSheet {
         switch kind {
         case .place: placeNote
         case .home: WorldHomeCopy.homeNote(companion: store.worldCompanionName)
-        case .hotel: String(localized: WorldHomeCopy.hotelNote)
-        case .gym: String(localized: WorldGymLinkCopy.gymNote)
+        case .hotel: AddressedCopy.plain(WorldHomeCopy.hotelNote)
+        case .gym: AddressedCopy.plain(WorldGymLinkCopy.gymNote)
         }
     }
 
     /// The main button's word.
     private var saveLabel: String {
-        if mode.isPhoto { return String(localized: WorldHomeCopy.putOnMap) }
+        if mode.isPhoto { return AddressedCopy.plain(WorldHomeCopy.putOnMap) }
         if case .edit = mode { return String(localized: "Save") }
         switch kind {
-        case .place, .gym: return String(localized: WorldHomeCopy.rememberIt)
-        case .home: return String(localized: WorldHomeCopy.makeHome)
-        case .hotel: return String(localized: WorldHomeCopy.checkInHere)
+        case .place, .gym: return AddressedCopy.plain(WorldHomeCopy.rememberIt)
+        case .home: return AddressedCopy.plain(WorldHomeCopy.makeHome)
+        case .hotel: return AddressedCopy.plain(WorldHomeCopy.checkInHere)
         }
     }
 

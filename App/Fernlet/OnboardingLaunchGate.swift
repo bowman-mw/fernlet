@@ -53,14 +53,33 @@ nonisolated struct OnboardingLaunchGate {
         var passcodeConfigured: Bool
         /// Whether ``OnboardingCompletionMarker`` exists — readable even while the phone is locked.
         var markerSaysFinished = false
+        /// Whether this launch was asked to start onboarding over (the DEBUG `-resetOnboarding` flag,
+        /// ``OnboardingLaunchGate/launchedWithResetFlag``). The store's settings then do not count as
+        /// a witness: the flag drops the bit and the marker before the store loads, but it cannot
+        /// reach the settings, which every finished run on the same install leaves `true`. Without
+        /// this a reset launch after one finished run opened the app, not step 1. Always `false` in
+        /// a release build.
+        var launchedToStartOver = OnboardingLaunchGate.launchedWithResetFlag
 
         /// Whether any witness says onboarding finished.
-        var anySaysFinished: Bool { defaultsSayFinished || settingsSayFinished || markerSaysFinished }
+        var anySaysFinished: Bool {
+            defaultsSayFinished || markerSaysFinished || (settingsSayFinished && !launchedToStartOver)
+        }
 
         /// Whether a witness only this device writes says so — the bit or the marker, never the
         /// settings an iCloud pull can bring.
         var deviceSaysFinished: Bool { defaultsSayFinished || markerSaysFinished }
     }
+
+    #if DEBUG
+    /// Whether this process was launched with `-resetOnboarding` (UI tests, a developer's start-over):
+    /// `FernletApp.init` drops the device's two witnesses on the same flag, and
+    /// ``Evidence/launchedToStartOver`` sets the store's aside. Read once per process.
+    static let launchedWithResetFlag = ProcessInfo.processInfo.arguments.contains("-resetOnboarding")
+    #else
+    /// Release builds have no `-resetOnboarding` flag: every witness always counts.
+    static let launchedWithResetFlag = false
+    #endif
 
     /// The pure decision table.
     ///

@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 
 /// The quick start's words (designs `b1-qs-*`, `b3-qs-*`, `b1-home-walk`), in the person's language.
@@ -131,7 +132,7 @@ nonisolated enum WorldQuickStartCopy {
             return String(localized: "worldQuickStart.backToWorkout", defaultValue: "Back to \(title)",
                           comment: "World Home quick start during a guided workout: returns to it; the workout's name")
         case .takeATrip:
-            return String(localized: WorldTripCopy.takeATrip)
+            return AddressedCopy.plain(WorldTripCopy.takeATrip)
         case .endTrip(let city):
             return WorldTripCopy.endTrip(city: city)
         case .startSession(let friend):
@@ -152,7 +153,7 @@ nonisolated enum WorldQuickStartCopy {
             return String(localized: "worldQuickStart.loopFromDoor", defaultValue: "Around the block again",
                           comment: "World Home quick start at home: walk or run the latest loop from the person's door again (Spanish: Otra vuelta a la manzana)")
         case .customizePlace:
-            return String(localized: WorldCustomizeCopy.cardRow)
+            return AddressedCopy.plain(WorldCustomizeCopy.cardRow)
         case .cookSomething:
             return String(localized: "worldQuickStart.cookSomething", defaultValue: "Cook something",
                           comment: "World Home quick start at home: opens the recipe book (Spanish: Cocinar algo)")
@@ -198,7 +199,7 @@ nonisolated enum WorldQuickStartCopy {
             return String(localized: "worldQuickStart.backToWorkout.detail", defaultValue: "Your workout is still going",
                           comment: "World Home quick start during a guided workout: under 'Back to …'")
         case .takeATrip(let companion): return WorldTripCopy.takeATripDetail(companion: companion)
-        case .endTrip: return String(localized: WorldTripCopy.endTripDetail)
+        case .endTrip: return AddressedCopy.plain(WorldTripCopy.endTripDetail)
         case .startSession: return FriendsNearbyCopy.sessionDetail
         case .startActivity:
             return String(localized: "worldQuickStart.startActivity.detail", defaultValue: "A walk, coffee or meal that friends nearby can join",
@@ -233,7 +234,7 @@ nonisolated enum WorldQuickStartCopy {
     /// The line under "Check in at the Ace", or under "Customize this place".
     static func placeDetail(_ option: WorldQuickStartOption) -> String {
         if case .checkIn = option { return checkInDetail }
-        return String(localized: WorldCustomizeCopy.cardDetail)
+        return AddressedCopy.plain(WorldCustomizeCopy.cardDetail)
     }
 
     /// The line under "Check in at the Ace".

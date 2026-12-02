@@ -170,31 +170,31 @@ struct TrainerExportView: View {
                     onImported: { result in importResult = result }
                 )
             }
-            .alert("Copy your training summary?", isPresented: $showCopyConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Copy") { copyForAssistant() }
+            .fernletPrompt("Copy your training summary?", isPresented: $showCopyConfirm, tone: .serious) {
+                FernletPromptButton("Cancel", role: .cancel)
+                FernletPromptButton("Copy") { copyForAssistant() }
             } message: {
                 // One literal, not `"…" + "…"`: a concatenated `String` binds `Text`'s verbatim
                 // overload and never reaches the catalog.
                 Text("This copies your training data as plain text so you can paste it somewhere else. Once you paste it into another app, that app has it — Fernlet can't take it back. The copy stays on this iPhone — it isn't shared to your other Apple devices. To get it onto another device, use Prepare summary instead.")
             }
-            .alert("Plan added", isPresented: Binding(
+            .fernletPrompt("Plan added", isPresented: Binding(
                 get: { importResult != nil },
                 set: { if !$0 { importResult = nil } }
-            )) {
-                Button("OK", role: .cancel) { importResult = nil }
+            ), tone: .fact) {
+                FernletPromptButton("OK", role: .cancel) { importResult = nil }
             } message: {
-                if let result = importResult { Text(Self.importSummary(result)) }
+                importResult.map { Text(verbatim: Self.importSummary($0)) }
             }
             .onAppear { refreshPreviewCount() }
             // Settings changed elsewhere → the prepared file no longer matches what this screen would
             // export, so delete it rather than leaving a stale plaintext summary shareable.
             .onChange(of: trainerExportOptions) { _, _ in handleExportOptionsChange() }
-            .alert("Couldn't prepare the summary", isPresented: $prepareError) {
-                Button("OK", role: .cancel) {}
+            .fernletPrompt("Couldn't prepare the summary", isPresented: $prepareError, tone: .problem) {
+                FernletPromptButton("OK", role: .cancel)
             } message: { Text("Please try again.") }
-            .alert("Manual plan exchange is off", isPresented: $showCoachExchangeDisabled) {
-                Button("OK", role: .cancel) {}
+            .fernletPrompt("Manual plan exchange is off", isPresented: $showCoachExchangeDisabled, tone: .fact) {
+                FernletPromptButton("OK", role: .cancel)
             } message: {
                 Text("Turn it on in Settings › Sharing to copy a summary or paste a plan.")
             }

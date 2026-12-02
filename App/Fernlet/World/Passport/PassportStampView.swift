@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import Foundation
 import SwiftUI
@@ -297,7 +298,7 @@ enum PassportCopy {
 
     /// "All five oceans, earned" or "All five oceans, not earned yet".
     static func special(allOceans: Bool, earned: Bool) -> LocalizedStringResource {
-        let name = String(localized: specialName(allOceans: allOceans))
+        let name = AddressedCopy.plain(specialName(allOceans: allOceans))
         return earned ? LocalizedStringResource("\(name), earned", comment: "VoiceOver: a passport special, earned")
             : LocalizedStringResource("\(name), not earned yet", comment: "VoiceOver: a passport special, not earned yet")
     }
