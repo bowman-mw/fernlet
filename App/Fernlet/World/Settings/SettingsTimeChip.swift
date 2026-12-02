@@ -71,7 +71,7 @@ struct SettingsTimeRow: View {
                                                              : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 HStack(spacing: 12) {
-                    WorldSpriteView(sprite: sprite, scale: 2).frame(minWidth: 22)
+                    SettingsRowIcon(sprite: sprite)
                     Text(title)
                         .font(FernletFramedFont.rowTitle)
                         .foregroundStyle(look?.text ?? Color.bark)

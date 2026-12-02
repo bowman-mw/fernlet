@@ -66,7 +66,7 @@ struct CompanionFeelingsSettingsCard: View {
     private var appetiteCuesRow: some View {
         Toggle(isOn: $appetiteCuesEnabled) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                WorldSpriteView(sprite: WorldSprites.onigiri, scale: 2)
+                SettingsRowIcon(sprite: WorldSprites.onigiri)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Hunger and thirst cues")
@@ -89,7 +89,7 @@ struct CompanionFeelingsSettingsCard: View {
     private var plateLinesRow: some View {
         Toggle(isOn: $plateLinesEnabled) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                WorldSpriteView(sprite: FriendsSprites.bubble, scale: 2)
+                SettingsRowIcon(sprite: FriendsSprites.bubble)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                 Text("\(companionName) talks in panels")
                     .font(FernletFramedFont.rowTitle)

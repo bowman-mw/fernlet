@@ -68,7 +68,7 @@ struct SoundsHapticsSettingsView: View {
     private var levelCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                WorldSpriteView(sprite: WorldSprites.hand, scale: 2)
+                SettingsRowIcon(sprite: WorldSprites.hand)
                 Text("Haptics")
                     .font(FernletFramedFont.rowTitleBold)
                     .foregroundStyle(look?.text ?? Color.bark)
@@ -187,8 +187,7 @@ struct SoundsHapticsSwitchRow: View {
         let detail = dynamicTypeSize.isAccessibilitySize ? nil : Text(footnote)
         if settingsRowArt, let sprite {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                WorldSpriteView(sprite: sprite, scale: 2)
-                    .frame(minWidth: 22)
+                SettingsRowIcon(sprite: sprite)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)

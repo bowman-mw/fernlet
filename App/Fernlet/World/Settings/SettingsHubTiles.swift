@@ -101,6 +101,7 @@ struct SettingsTileFace: View {
     let wide: Bool
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let layout = wide ? AnyLayout(HStackLayout(alignment: .center, spacing: 12))
@@ -123,14 +124,16 @@ struct SettingsTileFace: View {
         }
     }
 
-    /// The icon in its framed sage slot; it grows by half at accessibility sizes when the sprite is small.
+    /// The icon in its framed sage slot; it grows by half at accessibility sizes when the sprite is small. In
+    /// dark mode the slot is the light plaque and the icon is drawn as on light paper (``SettingsIconPlaque``).
     private var slot: some View {
         let large = dynamicTypeSize.isAccessibilitySize
         let side: CGFloat = large ? 46 : 36
         let scale: CGFloat = large && sprite.width <= 10 ? 3 : 2
-        return WorldSpriteView(sprite: sprite, scale: scale)
+        let dark = colorScheme == .dark
+        return WorldSpriteView(sprite: sprite, scale: scale, tint: dark && sprite.isMonoInk ? SettingsIconPlaque.ink : nil)
             .frame(width: side, height: side)
-            .background(look?.sage ?? Color.cream, in: RoundedRectangle(cornerRadius: 7))
+            .background(dark ? SettingsIconPlaque.paper : (look?.sage ?? Color.cream), in: RoundedRectangle(cornerRadius: 7))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(look?.ink ?? Color.bark, lineWidth: 1.5))
     }
 }
@@ -174,10 +177,39 @@ struct SettingsIconRowLabel: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            WorldSpriteView(sprite: sprite, scale: 2)
-                .frame(minWidth: 22)
+            SettingsRowIcon(sprite: sprite)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
             FernletRowLabel(title: title, detail: detail, value: value)
         }
+    }
+}
+
+/// The paper a Settings icon stands on in dark mode (owner, 2026-12-02: "fix the dark mode icons before the pr").
+///
+/// The pixel icons are drawn for light paper. On a dark slot a many-colour icon's dark outline all but
+/// vanished: the tub read as a blue bar, the bell and the basket lost their edges. So in dark mode every
+/// Settings icon stands on a light sage plaque and is drawn exactly as on light paper, a one-colour icon in the
+/// design's ink (8:1 on the plaque) instead of the cream the ink token gives on dark paper.
+enum SettingsIconPlaque {
+    /// The plaque: the look's light sage, a step dimmer so it does not glare on dark paper.
+    static let paper = WorldPalette.rgb(0xCDD6B8)
+    /// The design's ink, for a one-colour icon on the plaque.
+    static let ink = WorldPalette.rgb(WorldSprite.ink)
+}
+
+/// A Settings row's icon at 2 pt a pixel: bare on light paper, as the rows were approved; in dark mode on a
+/// small ``SettingsIconPlaque``, so a many-colour icon keeps its outline. Decorative, like every sprite.
+struct SettingsRowIcon: View {
+    let sprite: WorldSprite
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let dark = colorScheme == .dark
+        WorldSpriteView(sprite: sprite, scale: 2, tint: dark && sprite.isMonoInk ? SettingsIconPlaque.ink : nil)
+            .frame(minWidth: 22, minHeight: dark ? 22 : nil)
+            .background {
+                // Drawn past the icon's own frame, so the row's layout is the same in both modes.
+                if dark { RoundedRectangle(cornerRadius: 5).fill(SettingsIconPlaque.paper).padding(-3) }
+            }
     }
 }
