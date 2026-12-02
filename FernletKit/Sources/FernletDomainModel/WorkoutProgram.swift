@@ -1498,6 +1498,9 @@ public nonisolated enum WorkoutProgram {
         /// composed it: `suggestion.notes` is their text. Nil on a session built any other way and
         /// on one read back from today's plan file — the pass then rebuilds the note from nothing.
         public var noteParts: [WorkoutNotePart]?
+        /// True for a session picked off the plan on the Suggest sheet's "What kind?"
+        /// (``WorkoutKindChoice``): its logged row carries ``Workout/offPlan``, so the rotation waits.
+        public var offPlan = false
 
         public init(id: UUID = UUID(), title: String, timeLabel: String, kind: SessionKind, exercises: [PrescribedExercise] = [], suggestion: WorkoutSuggestion) {
             self.id = id
@@ -1526,7 +1529,7 @@ public nonisolated enum WorkoutProgram {
                 name: suggestion.name, type: type, mode: mode, activityType: activityType, exercises: suggestion.exercises,
                 rpe: nil, notes: suggestion.notes, duration: prescribedMinutes,
                 loggedFromGuidedSession: loggedFromGuidedSession ? true : nil,
-                intensity: intensity
+                intensity: intensity, offPlan: offPlan ? true : nil
             )
         }
 
@@ -1632,6 +1635,13 @@ public nonisolated enum WorkoutProgram {
     /// the owner's fix e3): a body area it names is trained around today on top of the saved
     /// limits, a time phrase picks a shorter session unless `noteMayShorten` is false (the person
     /// chose a length for this plan themselves), and the first session's note says what was applied.
+    ///
+    /// `kind` is the plan sheet's "What kind?" (``WorkoutKindChoice``, owner's picks 2026-12-02).
+    /// ``WorkoutKindChoice/plan`` (the default) plans the rotation's day as above. Any other pick
+    /// overrides today's split day with that kind of session, as a one-off: its sessions are marked
+    /// ``SessionSuggestion/offPlan`` so the rotation waits, the 48-hour guard never moves it and only
+    /// lightens the tired muscles it trains, and its note then says so in one gentle line
+    /// (``WorkoutKindChoice/tiredLine(for:)``).
     public static func dayPlan(
         goal: GoalType,
         intensity: WorkoutIntensity,
@@ -1647,8 +1657,14 @@ public nonisolated enum WorkoutProgram {
         preferences: WorkoutExercisePreferences = WorkoutExercisePreferences(),
         catalog: [ExerciseTarget] = WorkoutExerciseCatalog.allExercises,
         cardioSeed: Int? = nil,
-        noteMayShorten: Bool = true
+        noteMayShorten: Bool = true,
+        kind: WorkoutKindChoice = .plan
     ) -> DayPlan {
+        // "What kind?": an off-plan pick is planned as a one-day split of its own, so the 48-hour
+        // guard can lighten it but never move it, and the rotation's own day is left for later.
+        let offPlanSplit = kind.offPlanSplit(from: split, rotationIndex: rotationIndex, intensity: intensity, recent: recent)
+        let split = offPlanSplit ?? split
+        let rotationIndex = offPlanSplit == nil ? rotationIndex : 0
         // Today's note over the saved limits and the session length (WorkoutDayNote.swift).
         let today = WorkoutDayNote.Applied(context: context, saved: profile.injuryLimits, options: options,
                                            mayShorten: noteMayShorten)
@@ -1704,8 +1720,10 @@ public nonisolated enum WorkoutProgram {
         let matched = today.matchedLifts(in: sessions)
         appendNotes(today.lines(matched: matched), to: &sessions, matched: matched)
 
-        return DayPlan(splitName: split.name, dayTitle: day.title, sessions: sessions, droppedSlots: dropped,
-                       locationName: location.name, recovery: decision)
+        var plan = DayPlan(splitName: split.name, dayTitle: day.title, sessions: sessions, droppedSlots: dropped,
+                           locationName: location.name, recovery: decision)
+        if offPlanSplit != nil { markOffPlan(&plan) }
+        return plan
     }
 
     /// Puts `note` first in the first session's note (and in its parts, as a line about the session).

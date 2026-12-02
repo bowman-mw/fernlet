@@ -38,6 +38,9 @@ protocol WorkoutPlanningContext: AnyObject {
     /// without a plan: the finishing pass after an adjustment or an edit honours today's note (its
     /// today-only easing and its shorter session) exactly as the plan's own build did.
     var committedGuidedPlanInputs: (intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength?)? { get }
+    /// The "What kind?" today's committed plan was built with (`WorkoutKindChoice`); `.plan` without
+    /// a plan or for one built from the rotation. The finishing pass reads the same day it planned.
+    var committedGuidedPlanKind: WorkoutKindChoice { get }
 }
 
 /// The model call behind "Adjust with AI", as the service makes it: the payload, the numbered
@@ -140,9 +143,12 @@ final class WorkoutPlanningService {
     /// for the setup's length for this plan only. Hidden exercises are never suggested and saved
     /// alternates are preferred where they fit (`WorkoutExercisePreferences`). `context` is the
     /// sheet's "Anything else?", read for this plan only (`WorkoutDayNote`): a time phrase in it
-    /// may shorten the session only when no `sessionLength` was chosen on the sheet.
+    /// may shorten the session only when no `sessionLength` was chosen on the sheet. `kind` is the
+    /// sheet's "What kind?" (`WorkoutKindChoice`): anything but `.plan` builds that kind of session
+    /// for today only, and the rotation waits for it.
     func workoutDayPlan(
-        intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil
+        intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
+        kind: WorkoutKindChoice = .plan
     ) -> WorkoutProgram.DayPlan {
         let history = host.loadDays()
         var options = host.settings.workoutSessionOptions
@@ -169,20 +175,25 @@ final class WorkoutPlanningService {
             options: options,
             preferences: host.settings.workoutExercisePreferences,
             cardioSeed: WorkoutProgram.cardioSessionsLogged(in: split, recentSessionNames: recentNames),
-            noteMayShorten: sessionLength == nil
+            noteMayShorten: sessionLength == nil,
+            kind: kind
         )
     }
 
     /// Logged workout names per past day, most recent first, over the rotation lookback — days
-    /// before today only, so today's plan does not move once its own session is logged.
+    /// before today only, so today's plan does not move once its own session is logged. A session
+    /// picked off the plan is left out (`WorkoutProgram.rotationNames(of:)`): the rotation waits.
+    /// A day that logged only off-plan sessions is skipped like a day that logged nothing.
     private func recentWorkoutNamesByDay(history: [String: FernletDay]) -> [[String]] {
         let calendar = Calendar.current
         let today = Date()
         var days: [[String]] = []
         for offset in 1...WorkoutProgram.rotationLookbackDays {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            guard let record = history[FernletDate.dayKey(for: date)], !record.workouts.isEmpty else { continue }
-            days.append(record.workouts.map(\.name))
+            guard let record = history[FernletDate.dayKey(for: date)] else { continue }
+            let names = WorkoutProgram.rotationNames(of: record.workouts)
+            guard !names.isEmpty else { continue }
+            days.append(names)
         }
         return days
     }
@@ -241,8 +252,14 @@ final class WorkoutPlanningService {
         let inputs = host.committedGuidedPlanInputs
         var options = host.settings.workoutSessionOptions
         if let length = inputs?.sessionLength { options.length = length }
-        let split = activeWorkoutSplit(history: history)
-        let rotation = WorkoutProgram.nextDayIndex(in: split, recentSessionNames: recentWorkoutNamesByDay(history: history))
+        let rotationSplit = activeWorkoutSplit(history: history)
+        let rotationIndex = WorkoutProgram.nextDayIndex(in: rotationSplit, recentSessionNames: recentWorkoutNamesByDay(history: history))
+        let recent = WorkoutRecentTrainingBuilder.build(days: history, todayKey: host.todayKey)
+        // An off-plan plan was built as a one-day split of its own; the pass reads that same day.
+        let offPlan = host.committedGuidedPlanKind.offPlanSplit(
+            from: rotationSplit, rotationIndex: rotationIndex, intensity: inputs?.intensity ?? .moderate, recent: recent)
+        let split = offPlan ?? rotationSplit
+        let rotation = offPlan == nil ? rotationIndex : 0
         let load = WorkoutLoadContextBuilder.build(
             days: history, today: host.day, todayKey: host.todayKey, settings: host.settings,
             body: host.effectiveUserProfile, travelDays: host.workoutTravelDayKeys,
@@ -252,8 +269,7 @@ final class WorkoutPlanningService {
             goal: host.settings.selectedGoal, intensity: inputs?.intensity ?? host.committedGuidedIntensity,
             profile: host.settings.workoutProfile, location: host.settings.activeWorkoutLocation,
             note: inputs?.context ?? "", split: split, rotationIndex: rotation, load: load,
-            recent: WorkoutRecentTrainingBuilder.build(days: history, todayKey: host.todayKey),
-            options: options, noteMayShorten: inputs?.sessionLength == nil
+            recent: recent, options: options, noteMayShorten: inputs?.sessionLength == nil
         )
     }
 

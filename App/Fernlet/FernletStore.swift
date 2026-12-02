@@ -5236,15 +5236,18 @@ final class FernletStore {
     /// movement line the user can take or leave, so neither the preview nor a committed plan can put
     /// strength work in front of someone who said they are unwell.
     ///
-    /// `sessionLength` is the plan sheet's one-day length; nil uses Workout setup's.
+    /// `sessionLength` is the plan sheet's one-day length; nil uses Workout setup's. `kind` is the
+    /// sheet's "What kind?" (`WorkoutKindChoice`); anything but `.plan` is a one-off the rotation waits for.
     func workoutDayPlan(
-        intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil
+        intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
+        kind: WorkoutKindChoice = .plan
     ) -> WorkoutProgram.DayPlan {
         if needsRestToday {
             return WorkoutPlanningService.restDayPlan(locationName: settings.activeWorkoutLocation.name,
                                                       limits: settings.workoutProfile.injuryLimits)
         }
-        return workoutPlanningService.workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength)
+        return workoutPlanningService.workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength,
+                                                     kind: kind)
     }
 
     /// Records that catalog exercises were completed, advancing their week-to-week progression.
@@ -5372,7 +5375,8 @@ final class FernletStore {
     /// user actually starts, from the card or from the Suggest sheet's "Suggest" button. A same-day
     /// call reuses the committed instance so its session IDs and any completions survive; only a new
     /// day (re)generates and clears the completed-session set. `sessionLength` is the Suggest sheet's
-    /// one-day length (nil: Workout setup's); like `context`, it shapes only the plan it builds.
+    /// one-day length (nil: Workout setup's); like `context`, it shapes only the plan it builds, and
+    /// so does `kind`, the sheet's "What kind?" (`WorkoutKindChoice`), remembered with today's plan only.
     ///
     /// The committed instance is first brought up to date (e4): a plan kept from before the app was
     /// closed is read back, and sessions not yet started are rebuilt when the space, the limits or
@@ -5380,12 +5384,13 @@ final class FernletStore {
     /// another space.
     @discardableResult
     func commitTodaysGuidedWorkoutPlan(
-        intensity: WorkoutIntensity, context: String = "", sessionLength: WorkoutSessionLength? = nil
+        intensity: WorkoutIntensity, context: String = "", sessionLength: WorkoutSessionLength? = nil,
+        kind: WorkoutKindChoice = .plan
     ) -> WorkoutProgram.DayPlan {
         restoreTodaysGuidedPlanIfNeeded()
         refreshTodaysGuidedPlanForChanges()
         if let plan = currentGuidedWorkoutPlan { return plan }
-        let plan = workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength)
+        let plan = workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength, kind: kind)
         guidedPlanStorage = plan
         guidedPlanDayKey = todayKey
         committedGuidedIntensityStorage = intensity
@@ -5393,7 +5398,7 @@ final class FernletStore {
         // A freshly generated plan is not yet approved — the user reviews it in the Suggest sheet and
         // taps "Approve workout" (or starts it) to surface the Move-root card.
         guidedPlanApprovedDayKey = nil
-        noteGuidedPlanBuilt(context: context, sessionLength: sessionLength)
+        noteGuidedPlanBuilt(context: context, sessionLength: sessionLength, kind: kind)
         persistTodaysGuidedPlan()
         return plan
     }

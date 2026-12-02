@@ -668,6 +668,19 @@ its plates, and the default Full gym with all 22 older pieces gets the whole lis
 that make a space safer are not granted back. The split advances by the last logged split day
 (`WorkoutProgram.nextDayIndex(in:recentSessionNames:)`), not by weekday.
 
+The Suggest sheet's "What kind?" (``WorkoutKindChoice``, the owner's picks of 2026-12-02) may override
+that day for today only: "Next in my plan" (the default, which the sheet starts on every time) plans
+the rotation's day; Full body, Upper, Lower, Push, Pull, Legs, Cardio, Mobility, Chest, Back,
+Shoulders or Arms plans that kind from the same session templates, as a one-day split of its own
+(`WorkoutKindChoice.offPlanSplit(from:rotationIndex:intensity:recent:)`; full body takes the variant
+that spares yesterday's tired muscles most, cardio follows today's energy). Its sessions are marked
+`SessionSuggestion.offPlan`, the row it logs carries `Workout.offPlan`, and the rotation reads a day's
+names through ``WorkoutProgram/rotationNames(of:)``, which leaves such a row out — so the rotation
+waits, and tomorrow still offers the planned day. The 48-hour guard never moves an off-plan pick: it
+takes its usual set off the lifts whose muscles are still tired, and the note says so in one gentle
+line (``WorkoutKindChoice/tiredLine(for:)``, "Your legs worked hard yesterday — keeping it lighter.")
+in place of its own "one set fewer on …".
+
 A lifting session runs in ``SessionBlock`` order — the owner's layout (2026-10-19): the warm-up
 stretch flow (``WorkoutSessionBlocks/warmUpFlow``, 20–30 s holds), activation (the template's core
 slot, prescribed light, plus a single-leg balance hold and, for a trained lifter's leg day, 2 × 4

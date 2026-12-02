@@ -15,6 +15,8 @@ import FernletFoundation
 ///   enough; the light activation lines it carries only reach the core, which today's lifting never
 ///   trains.
 ///
+/// The names are the rotation's (`WorkoutProgram.rotationNames(of:)`): a session picked off the plan
+/// still counts toward the tired muscles, but never as the split's previous day.
 /// A logged Travel-day reset never counts. Holds, stretches, jumps and unknown names never count (`WorkoutRecoveryGuard/hardMuscles(ofLift:)`).
 /// Today's own rows are left out, so logging today's session never moves today's plan. Pure over its
 /// inputs.
@@ -26,7 +28,8 @@ enum WorkoutRecentTrainingBuilder {
         for daysAgo in 1...WorkoutRecoveryGuard.lookbackDays where WorkoutRecoveryGuard.countsTowardWindow(daysAgo: daysAgo) {
             guard let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: today),
                   let record = days[FernletDate.dayKey(for: date)], !record.workouts.isEmpty else { continue }
-            if latestNames.isEmpty { latestNames = record.workouts.map(\.name) }
+            // The split order reads on-plan rows only: an off-plan pick is not one of the split's days.
+            if latestNames.isEmpty { latestNames = WorkoutProgram.rotationNames(of: record.workouts) }
             for workout in record.workouts { hard.formUnion(hardMuscles(in: workout)) }
         }
         return WorkoutRecoveryGuard.RecentTraining(hardMuscles: hard, latestSessionNames: latestNames)
