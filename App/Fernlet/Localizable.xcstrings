@@ -2484,6 +2484,82 @@
         }
       }
     },
+    "%@, %lld meals: %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld meal: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld meals: %@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comida: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comidas: %@"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comida: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comidas: %@"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comida: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld comidas: %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@, %lld photos" : {
       "comment" : "Album: VoiceOver name of a friend's filter bubble: their first name, then how many of the Album's photos are from hangouts they were at",
       "localizations" : {
@@ -2594,82 +2670,6 @@
                       "value" : "%arg fotos"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%@, %lld meals: %@" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld meal: %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld meals: %@"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comida: %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comidas: %@"
-                }
-              }
-            }
-          }
-        },
-        "es-419" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comida: %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comidas: %@"
-                }
-              }
-            }
-          }
-        },
-        "es-MX" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comida: %@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld comidas: %@"
                 }
               }
             }
@@ -10605,36 +10605,6 @@
         }
       }
     },
-    "album.bubble.all" : {
-      "comment" : "Album: the first filter bubble, showing every photo",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "All"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas"
-          }
-        }
-      }
-    },
     "AM or PM" : {
       "comment" : "Settings game feel (item 3): Time wheel column on Settings: morning or afternoon (twelve-hour phones only).",
       "localizations" : {
@@ -11947,6 +11917,7 @@
       }
     },
     "Add personal details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15766,6 +15737,7 @@
       }
     },
     "Back" : {
+      "comment" : "Back button: returns to the previous page",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16013,6 +15985,7 @@
       }
     },
     "Backdrop" : {
+      "comment" : "Customize: the slot for the little scene behind the companion: its page title and row name (renamed from Background, owner 2026-12-02)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16032,11 +16005,11 @@
             "value" : "Escenario"
           }
         }
-      },
-      "comment" : "Customize: the slot for the little scene behind the companion: its page title and row name (renamed from Background, owner 2026-12-02)"
+      }
     },
     "Background" : {
       "comment" : "Customize: the slot for the little scene behind the companion: its page title and row name",
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18441,6 +18414,28 @@
         }
       }
     },
+    "Change the notes in Settings › Personal care tasks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Ajustes › Tareas de cuidado personal."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
+          }
+        }
+      }
+    },
     "Change these six tiles in Settings." : {
       "comment" : "World Log panel: the line under the quick-log tiles saying the six tiles are chosen in Settings.",
       "localizations" : {
@@ -18460,28 +18455,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia estas seis casillas en Configuración."
-          }
-        }
-      }
-    },
-    "Change the notes in Settings › Personal care tasks." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia las notas en Ajustes › Tareas de cuidado personal."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
           }
         }
       }
@@ -19143,6 +19116,7 @@
       }
     },
     "Choose a focus and outline how movement should fit your life." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19321,6 +19295,7 @@
       }
     },
     "Choose where logs live" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19387,6 +19362,7 @@
       }
     },
     "Clear" : {
+      "comment" : "Creation Studio tool row: blank the drawing canvas (undoable with Undo)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19406,8 +19382,7 @@
             "value" : "Borrar"
           }
         }
-      },
-      "comment" : "Creation Studio tool row: blank the drawing canvas (undoable with Undo)"
+      }
     },
     "Clear barbell" : {
       "comment" : "Location editor, Weights I have: button that clears the bar and plates",
@@ -19433,6 +19408,7 @@
       }
     },
     "Clear canvas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -25250,6 +25226,7 @@
       }
     },
     "Design a new item" : {
+      "comment" : "Wardrobe: the plus tile that opens the Creation Studio",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28456,6 +28433,7 @@
       }
     },
     "Equip" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37469,7 +37447,7 @@
       }
     },
     "Hi, I'm %@. %@." : {
-      "comment" : "Onboarding step 2 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).",
+      "comment" : "Onboarding step 1 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39633,6 +39611,7 @@
       }
     },
     "In your shop · %lld coins" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -43789,28 +43768,6 @@
         }
       }
     },
-    "Log a serving as" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar una ración como"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar una porción como"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar una porción como"
-          }
-        }
-      }
-    },
     "Log a meal twice after a workout and it lands here, ready for one tap." : {
       "localizations" : {
         "es" : {
@@ -43939,6 +43896,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra una comida dos veces antes de entrenar y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
+    "Log a serving as" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar una ración como"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar una porción como"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar una porción como"
           }
         }
       }
@@ -44253,6 +44232,7 @@
       }
     },
     "Log recipe as meal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -47519,6 +47499,7 @@
       }
     },
     "More" : {
+      "comment" : "Settings game feel (item 3): After a short Settings explanation: tap to read all of it.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -47538,8 +47519,7 @@
             "value" : "Más"
           }
         }
-      },
-      "comment" : "Settings game feel (item 3): After a short Settings explanation: tap to read all of it."
+      }
     },
     "More help" : {
       "localizations" : {
@@ -49157,6 +49137,7 @@
       }
     },
     "Next, iPhone will ask whether you want to share your age range with Fernlet. It's used only to unlock messaging friends nearby (13+) and intimacy tracking (16+). Fernlet never sees your birthday, and the answer stays on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -56094,6 +56075,7 @@
       }
     },
     "Permissions when needed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -56799,6 +56781,7 @@
       }
     },
     "Pick an eating pattern" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -57308,6 +57291,7 @@
       }
     },
     "Plan your goals" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58896,6 +58880,7 @@
       }
     },
     "Protect private spaces" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -73611,6 +73596,28 @@
         }
       }
     },
+    "Tap one to log it as it was last time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        }
+      }
+    },
     "Tap the blue button on the map to find friends nearby or take photos on your own. They land here." : {
       "comment" : "Album: the empty album's hint card line; the blue button is the map's teal button",
       "localizations" : {
@@ -73630,28 +73637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca el botón azul del mapa para buscar amigos cerca o tomar fotos por tu cuenta. Aparecerán aquí."
-          }
-        }
-      }
-    },
-    "Tap one to log it as it was last time." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una para registrarla como la última vez."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una para registrarla como la última vez."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una para registrarla como la última vez."
           }
         }
       }
@@ -81092,6 +81077,7 @@
       }
     },
     "Unequip" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -83653,6 +83639,7 @@
       }
     },
     "What friends nearby can buy from you" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -90123,6 +90110,28 @@
         }
       }
     },
+    "Your trail" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
+          }
+        }
+      }
+    },
     "Your usuals after a workout" : {
       "localizations" : {
         "es" : {
@@ -90251,28 +90260,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus habituales de colación"
-          }
-        }
-      }
-    },
-    "Your trail" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu recorrido"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu recorrido"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu recorrido"
           }
         }
       }
@@ -92546,6 +92533,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aeropuertos"
+          }
+        }
+      }
+    },
+    "album.bubble.all" : {
+      "comment" : "Album: the first filter bubble, showing every photo",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
           }
         }
       }
@@ -121151,7 +121168,7 @@
       }
     },
     "passport.title" : {
-      "comment" : "Sprout's passport: the book's name, shown in capitals on page 1's header and read by Back on the pages it opens. Spanish: Pasaporte",
+      "comment" : "Sprout's passport: its title, and the word on Back from a page it opened\nSprout's passport: the book's name, shown in capitals on page 1's header and read by Back on the pages it opens. Spanish: Pasaporte",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
