@@ -755,7 +755,7 @@ struct WorldMapHome: View {
 
     /// What the button sees: cheap, for its icon (the space from the markers already read).
     private var buttonContext: WorldQuickStartContext {
-        staged(store.worldQuickStartContext(spaceID: hereSpaceID, includingPlans: false))
+        staged(store.worldQuickStartContext(spaceID: hereSpaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: false))
     }
 
     /// Adds what the map holds to the store's reading (the saved walk starting here) and, for DEBUG
@@ -791,6 +791,11 @@ struct WorldMapHome: View {
         return WorldMapMarker.space(near: store.worldLocation.latest, in: markers)
     }
 
+    /// The space standing at the gym the person arrived at, if any (the #276 link; owner 2026-12-02).
+    private var arrivalSpaceID: UUID? {
+        WorldMapMarker.space(atArrival: store.worldArrivalOffer, in: markers)
+    }
+
     /// The button: opens the card for where the person stands, or closes it. Opening is felt, and with
     /// Game sounds on heard (game feel item 10); closing adds nothing.
     private func toggleCard() {
@@ -807,7 +812,7 @@ struct WorldMapHome: View {
     private func openCard(spaceID: UUID?, eatingID: UUID? = nil) {
         readSavedLine()
         loopLine = isWalking ? nil : store.worldLoopFromDoor()
-        var context = staged(store.worldQuickStartContext(spaceID: spaceID, includingPlans: true))
+        var context = staged(store.worldQuickStartContext(spaceID: spaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: true))
         if let eatingID { context.eatingPlace = store.worldEatingOut(id: eatingID) }
         cardContext = context
     }
@@ -842,8 +847,8 @@ struct WorldMapHome: View {
 
     /// Does what a choice says, then closes the card.
     private func choose(_ option: WorldQuickStartOption) {
-        let spaceID = cardContext?.space?.id ?? cardContext?.homeSpace?.id
-        let placeName = cardContext?.space?.name ?? cardContext?.homeSpace?.name
+        let spaceID = cardContext?.actingSpace?.id ?? cardContext?.homeSpace?.id
+        let placeName = cardContext?.actingSpace?.name ?? cardContext?.homeSpace?.name
         let eatingID = cardContext?.eatingPlace?.id
         let customizeID = cardContext?.customizes?.markerID
         closeCard()
@@ -922,9 +927,10 @@ struct WorldMapHome: View {
     private func chooseOnArrival(_ choice: WorldArrivalChoice) {
         switch choice {
         case .logMeal:
-            menuSearch = WorldMenuSearch(seed: store.worldArrivalMealSeed())
+            menuSearch = WorldMenuSearch(seed: store.worldArrivalMealSeed(), countsAt: store.worldArrivalMealPlace())
         case .findMenu:
-            menuSearch = store.worldArrivalMenuSeed().map { WorldMenuSearch(seed: $0) }
+            let place = store.worldArrivalMealPlace()
+            menuSearch = store.worldArrivalMenuSeed().map { WorldMenuSearch(seed: $0, countsAt: place) }
         case .startPlan:
             guidedSession = store.startTodaysPlanAtArrival()
         case .logWorkout:

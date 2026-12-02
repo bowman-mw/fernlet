@@ -17,6 +17,11 @@ import WorldMapStore
 /// at a home or the current hotel) with the kind's own switch. The offer is held in memory only, in the location
 /// source's ``WorldHotelOfferKeeper``; Apple's name never reaches the button (N4-B) and is never written. It goes
 /// 120 m away, on a new drive, on a wipe, and once a meal is logged or a workout started from it.
+///
+/// Two later rules (owner, 2026-12-02). A meal logged from a drive-end restaurant's offer counts at that place to
+/// eat (``worldArrivalMealPlace()``, ``noteWorldArrivalMeals(_:loggedTo:at:)``): only Apple's reference and the
+/// person's own point are kept, as for any place they eat out. And a gym that stands at one of the person's
+/// spaces shows that space's card (``worldQuickStartContext(spaceID:arrivalSpaceID:includingPlans:)``).
 extension FernletStore {
     /// An arrival offer the foreground stop lookup found, through the store's gate; nil forgets the offers held (the
     /// places keeper forgot its memory: a wipe or a decoy).
@@ -57,6 +62,22 @@ extension FernletStore {
         guard let offer = worldArrivalOffer, offer.kind == .restaurant else { return nil }
         guard !offer.name.isEmpty else { return worldArrivalMealSeed() }
         return MealSheetSeed(description: "from \(offer.name)")
+    }
+
+    /// Where a meal logged from the restaurant's offer counts (owner, 2026-12-02): only for a restaurant a drive
+    /// ended at, whose offer carries Apple's reference. The point is the person's own, where they are now (a
+    /// precise reading) or where the drive ended. Nil with no such offer standing.
+    func worldArrivalMealPlace() -> WorldArrivalMealPlace? {
+        WorldArrivalMealPlace(offer: worldArrivalOffer, latest: worldLocation.latest)
+    }
+
+    /// Counts `meals`, just logged to `dayKey` (nil for today) from the restaurant offer's Log meal, at `place`
+    /// under "Remember places I eat out", so the restaurant can become a favourite with its building and its
+    /// usual. Only today's meals; nothing in a decoy.
+    func noteWorldArrivalMeals(_ meals: [Meal], loggedTo dayKey: String?, at place: WorldArrivalMealPlace) {
+        guard !duressSessionActive, dayKey == nil || dayKey == todayKey else { return }
+        let logged = meals.map { WorldLoggedMeal(id: $0.id, name: $0.name, loggedAt: $0.loggedAt) }
+        worldPlaces.noteArrivalMeals(logged, placeID: place.placeID, at: place.point)
     }
 
     /// "Start today's plan" at a gym that isn't a pinned space: today's plan's next guided session, committing the

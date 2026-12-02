@@ -161,6 +161,28 @@ extension WorldPlacesKeeper {
         }
     }
 
+    /// Notes `meals`, logged from the blue button's offer at a restaurant a drive ended at (owner, 2026-12-02), at
+    /// that place to eat: Apple's reference `placeID` from the drive-end lookup and the person's own `point`. The
+    /// drive-end lookup starts no visit, so until this a meal logged from its offer counted only when the map
+    /// then stayed open through a stop. A place already known keeps its own id and point. A meal the visit under
+    /// way at another place to eat covers is left to that visit (``noteMeals(_:now:)``): the stop the map saw is
+    /// better evidence than the nearest restaurant to where the car stopped. Each meal once; nothing with
+    /// "Remember places I eat out" off, or in a decoy. Whether any was noted.
+    @discardableResult
+    func noteArrivalMeals(_ meals: [WorldLoggedMeal], placeID: String, at point: GeoPoint) -> Bool {
+        guard !isDecoy, remembersEatingOut(), !placeID.isEmpty, point.isValid else { return false }
+        let elsewhere = eatingVisit.flatMap { $0.placeID == placeID ? nil : $0 }
+        let mine = meals.filter { meal in elsewhere.map { !$0.covers(meal.loggedAt) } ?? true }
+        guard !mine.isEmpty else { return false }
+        return update { state in
+            let known = state.knownPlace(withPlaceID: placeID)
+            let id = state.eatingPlaces.first { $0.placeID == placeID }?.id ?? known?.id ?? UUID()
+            return mine.reduce(state) { next, meal in
+                next.notingMeal(EatingMeal(id: meal.id, name: meal.name), at: id, placeID: placeID, point: known?.point ?? point)
+            }
+        }
+    }
+
     /// Asks Apple Maps again, by reference, for the name of each favourite place to eat the person hasn't
     /// named, while Fernlet is open (in memory only, at most `EatingPlace/maxPlaces`, one at a time). A
     /// name that now reads as a place Fernlet never names is not shown.

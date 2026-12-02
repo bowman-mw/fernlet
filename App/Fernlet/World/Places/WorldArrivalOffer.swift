@@ -52,6 +52,10 @@ nonisolated struct WorldArrivalOffer: Equatable, Sendable {
     let anchor: GeoPoint
     /// When it was found.
     let since: Date
+    /// Apple's reference to a restaurant a drive ended at (owner, 2026-12-02), in memory only: a meal logged from
+    /// the offer counts at that place to eat (``WorldArrivalMealPlace``). Nil for a gym, for a place the
+    /// foreground stop lookup found (its own visit counts the meal), and when Apple gave none.
+    var placeID: String? = nil
 
     /// Whether the offer was used: a meal logged since it was found spends a restaurant's, and a workout logged
     /// since spends a gym's (owner, 2026-11-27: it goes "after a meal is logged or a workout started from it").
@@ -66,6 +70,32 @@ nonisolated struct WorldArrivalOffer: Equatable, Sendable {
     /// place and where they were when it was found.
     func isLeft(at point: GeoPoint) -> Bool {
         min(self.point.distance(to: point), anchor.distance(to: point)) > HomeBook.atRadius
+    }
+}
+
+/// Where a meal logged from a restaurant's drive-end offer counts (owner, 2026-12-02): Apple's reference to the
+/// restaurant and the person's own point when they opened Log meal from the offer. Taken when the sheet opens, so
+/// the meal still counts there if the offer goes while they type. In memory only; what is written is what any
+/// place to eat keeps (``EatingPlace``: the reference, Fernlet's point, the meals), never Apple's name or point.
+nonisolated struct WorldArrivalMealPlace: Equatable, Sendable {
+    /// Apple's reference to the restaurant, from the drive-end lookup.
+    let placeID: String
+    /// Where the person was when they opened Log meal from the offer (where the drive ended, with no reading).
+    let point: GeoPoint
+
+    /// A place by its parts.
+    init(placeID: String, point: GeoPoint) {
+        self.placeID = placeID
+        self.point = point
+    }
+
+    /// Where a meal logged from `offer` counts, with the person last read at `latest`: only for a restaurant whose
+    /// offer carries Apple's reference (a drive's end). The point is the person's own, the latest precise reading
+    /// or else where the drive ended, never Apple's point for the restaurant. Nil for any other offer.
+    init?(offer: WorldArrivalOffer?, latest: WorldFix?) {
+        guard let offer, offer.kind == .restaurant, let placeID = offer.placeID, !placeID.isEmpty else { return nil }
+        let here = latest.flatMap { $0.isPrecise && $0.point.isValid ? $0.point : nil }
+        self.init(placeID: placeID, point: here ?? offer.anchor)
     }
 }
 
@@ -101,7 +131,8 @@ nonisolated enum WorldArrivalRules {
         let near = places.filter { WorldArrivalKind($0.category) != nil && !$0.name.isEmpty && $0.point.distance(to: point) <= radius }
         guard let place = near.min(by: { $0.point.distance(to: point) < $1.point.distance(to: point) }),
               let kind = WorldArrivalKind(place.category) else { return nil }
-        return WorldArrivalOffer(kind: kind, name: place.name, point: place.point, anchor: point, since: now)
+        return WorldArrivalOffer(kind: kind, name: place.name, point: place.point, anchor: point, since: now,
+                                 placeID: kind == .restaurant ? place.placeID : nil)
     }
 
     /// The meal type "Log a meal" opens with at `hour` (0 to 23): breakfast, lunch, a snack or dinner, as Log meal's
