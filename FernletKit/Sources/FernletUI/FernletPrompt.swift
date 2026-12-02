@@ -364,12 +364,15 @@ struct FernletPromptPanel: View {
         let ink = look?.ink ?? Color.bark
         VStack(alignment: .leading, spacing: 14) {
             FernletCappedHeight() {
-                ScrollView { words }.scrollBounceBehavior(.basedOnSize)
+                // The scroll view clips at its edges: the room above is for the "?" badge that stands
+                // proud of the art square, the room below for the square's drop shadow.
+                ScrollView { words.padding(.top, 8).padding(.bottom, 3) }.scrollBounceBehavior(.basedOnSize)
             }
             if let field { fieldView(field) }
             buttonStack
         }
-        .padding(16)
+        .padding([.horizontal, .bottom], 16)
+        .padding(.top, 8)
         .background(look?.paper ?? Color.cream, in: shape)
         .overlay(shape.strokeBorder(ink, lineWidth: FernletFramedLook.frameWidth))
         .background { shape.fill(ink).offset(y: 3) }

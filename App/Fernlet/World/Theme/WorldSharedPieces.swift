@@ -44,6 +44,8 @@ nonisolated enum MealTypeSprite {
     /// The sun on the horizon: Breakfast. New art.
     static let sunrise = WorldSprite(rows: ["....y....", ".y.....y.", "...yyy...", "..yyyyy..", "kkkkkkkkk"],
                                      palette: ["y": 0xD9962A, "k": WorldSprite.ink])
+    /// The moon in ink (the shared one is cream, for the night sky, and all but vanishes on paper): Dinner.
+    static let moon = WorldSprite(rows: WorldSprites.moon.rows, palette: ["m": WorldSprite.ink])
     /// The dumbbell in ink (the shared one is white, for the blue button): Post-workout.
     static let dumbbell = WorldSprite(rows: WorldSprites.dumbbell.rows, palette: ["w": WorldSprite.ink])
 
@@ -52,7 +54,7 @@ nonisolated enum MealTypeSprite {
         switch type {
         case .breakfast: sunrise
         case .lunch: WorldSprites.sun
-        case .dinner: WorldSprites.moon
+        case .dinner: moon
         case .snack: WorldSprites.cookie
         case .preWorkout: WorldSprites.shoe
         case .postWorkout: dumbbell
