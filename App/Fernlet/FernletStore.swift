@@ -3652,6 +3652,8 @@ final class FernletStore {
             WorkoutCalibrationDeferral.noteHandLogged(workout, plan: currentGuidedWorkoutPlan, in: calibrationDeferralDefaults)
         }
         startInjuryEasingForLoggedWorkout(on: date)
+        // Place buildings (2026-12-01): a workout logged at a kept gym or workout space refines its building.
+        if date == todayKey { noteWorldWorkoutsAtPlaces() }
         guard workout.healthKitUUID == nil else { return }
         let offer = offerWorkoutHealthAccessOnFirstUse()
         Task { [weak self] in

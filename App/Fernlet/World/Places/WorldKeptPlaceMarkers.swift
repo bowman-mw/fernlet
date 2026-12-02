@@ -1,7 +1,7 @@
 import Foundation
 import WorldMapStore
 
-extension WorldMapMarker.Kind {
+nonisolated extension WorldMapMarker.Kind {
     /// Whether the marker is a place to eat's bowl (else a gym's dumbbell).
     var isEatingPlace: Bool {
         if case .eatingPlace = self { return true }
@@ -27,9 +27,11 @@ extension FernletStore {
             switch icon {
             case .eat:
                 guard let placeID = place.placeID, !references.contains(placeID) else { return nil }
-                return WorldMapMarker(id: place.id, kind: .eatingPlace(placeID: placeID), name: name, point: place.point)
+                return WorldMapMarker(id: place.id, kind: .eatingPlace(placeID: placeID), name: name, point: place.point,
+                                      building: PlaceBuilding.refined(seed: place.building, family: .food, votes: []))
             case .gym:
-                return WorldMapMarker(id: place.id, kind: .keptGym, name: name, point: place.point)
+                return WorldMapMarker(id: place.id, kind: .keptGym, name: name, point: place.point,
+                                      building: worldTrainingBuilding(seed: place.building, at: place.id))
             }
         }
     }

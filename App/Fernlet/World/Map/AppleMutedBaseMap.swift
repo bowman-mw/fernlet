@@ -303,7 +303,8 @@ final class ApplePlaceLookup: WorldPlaceLooking {
             // Offline, throttled or gone: nothing is named; the page falls back to the person's own name.
             return nil
         }
-        guard let shown = WorldPlaceName.shown(name: item.name ?? "", kind: Self.kind(of: item.pointOfInterestCategory)) else {
+        let category = item.pointOfInterestCategory
+        guard let shown = WorldPlaceName.shown(name: item.name ?? "", kind: Self.kind(of: category), building: Self.building(of: category)) else {
             return nil
         }
         if names.count >= PlaceLog.maxPlaces { names.removeAll() }
@@ -340,6 +341,19 @@ final class ApplePlaceLookup: WorldPlaceLooking {
         case .campground, .rvPark: return .allowed(.campground)
         case .hospital, .pharmacy: return .refused
         default: return .other
+        }
+    }
+
+    /// The building one of Apple's categories seeds for a kept place (place buildings, owner's pick A,
+    /// 2026-12-01): read at the moment and dropped; only Fernlet's key is kept. Nil for any other kind.
+    static func building(of category: MKPointOfInterestCategory?) -> PlaceBuilding? {
+        switch category {
+        case .cafe: .cafe
+        case .bakery: .bakery
+        case .brewery, .winery, .distillery, .nightlife: .bar
+        case .restaurant, .foodMarket: .restaurant
+        case .fitnessCenter: .gym
+        default: nil
         }
     }
 

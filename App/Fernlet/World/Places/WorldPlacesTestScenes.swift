@@ -45,16 +45,23 @@ enum WorldPlacesTestScenes {
         return HomeBook(homes: hasHome ? [home] : [], hotel: hotel ? ace : nil, pastHotels: [], presence: presence)
     }
 
-    /// Hoshi (three photos), Full gym and Café Lune (one photo) round `point`, as `ref-places-map` draws them.
+    /// Hoshi (three photos), Full gym and Café Lune (one photo) round `point`, as `ref-places-map` draws them, now
+    /// as buildings, with a second café (Morning Owl) and a yoga studio to show the kinds and neighbour colours.
     static func markers(near point: GeoPoint) -> [WorldMapMarker] {
         let photo = { (n: Int) in UUID(uuidString: "6C000000-0000-0000-0000-0000000001\(String(format: "%02d", n))") ?? UUID() }
         let hoshi = point.offset(east: 90, north: 110), lune = point.offset(east: 70, north: -110)
         return [
             WorldMapMarker(id: photo(90), kind: .eatingPlace(placeID: "I-test-hoshi"), name: "Hoshi", point: hoshi,
-                           photos: WorldPhotoPlace(id: photo(1), point: hoshi, photoIDs: [photo(1), photo(2), photo(3)])),
-            WorldMapMarker(id: photo(91), kind: .space, name: "Full gym", point: point.offset(east: -100, north: 60)),
+                           photos: WorldPhotoPlace(id: photo(1), point: hoshi, photoIDs: [photo(1), photo(2), photo(3)]),
+                           building: .noodles),
+            WorldMapMarker(id: photo(91), kind: .space, name: "Full gym", point: point.offset(east: -100, north: 60), building: .gym),
             WorldMapMarker(id: photo(92), kind: .eatingPlace(placeID: "I-test-lune"), name: "Café Lune", point: lune,
-                           photos: WorldPhotoPlace(id: photo(4), point: lune, photoIDs: [photo(4)])),
+                           photos: WorldPhotoPlace(id: photo(4), point: lune, photoIDs: [photo(4)]), building: .cafe),
+            // Place buildings (2026-12-01): a second café near the first takes other colours (owner's pick B).
+            WorldMapMarker(id: photo(93), kind: .eatingPlace(placeID: "I-test-owl"), name: "Morning Owl",
+                           point: point.offset(east: -60, north: -170), building: .cafe),
+            WorldMapMarker(id: photo(94), kind: .keptGym, name: "Stillwater Yoga", point: point.offset(east: 170, north: -10),
+                           building: .yoga),
         ]
     }
 
