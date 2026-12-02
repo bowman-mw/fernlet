@@ -68964,28 +68964,6 @@
         }
       }
     },
-    "Start it now, or save it and it'll be waiting on the Move root." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empiézalo ahora, o guárdalo y te esperará en la pestaña Moverse."
-          }
-        }
-      }
-    },
     "Start new backup" : {
       "localizations" : {
         "es" : {
@@ -87275,6 +87253,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu división"
+          }
+        }
+      }
+    },
+    "Your trail" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu recorrido"
           }
         }
       }
@@ -114320,6 +114320,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opcional, p. ej., Fuerza tren superior"
+          }
+        }
+      }
+    },
+    "moveTrail.finish" : {
+      "comment" : "Workout trail: labels the flag at the end of the workout trail, after the last exercise",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llegada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meta"
+          }
+        }
+      }
+    },
+    "moveTrail.strip.label" : {
+      "comment" : "Guided workout, VoiceOver: the name of the row of stops across the top that shows how far through the workout you are",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recorrido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recorrido"
+          }
+        }
+      }
+    },
+    "moveTrail.strip.value" : {
+      "comment" : "Guided workout, VoiceOver: where you are on the workout trail; the stop's number, then how many stops there are",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "moveTrail.strip.value.named" : {
+      "comment" : "Guided workout, VoiceOver: where you are on the workout trail; the stop's number, how many stops there are, then the current exercise's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop %1$lld of %2$lld, %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld, %3$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld, %3$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parada %1$lld de %2$lld, %3$@"
           }
         }
       }

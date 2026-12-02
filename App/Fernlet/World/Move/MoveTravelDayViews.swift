@@ -95,9 +95,17 @@ enum MoveTravelDayCopy {
 /// The Travel-day reset on the plan sheet (screen 32, `b3-suggest-plan`): one framed card with the session's
 /// name, its one-line summary and its eight moves (each with its how-to), then the approved reason line and
 /// "Lift instead, lighter". No "Why this session" (the owner's note on 33).
+///
+/// World build (the Move trail review, approved 2026-12-02): the moves are stops on a trail, as the
+/// plan's other session cards draw theirs, with no rules between them.
 struct TravelDaySessionCard: View {
     /// The committed session (its note is the reason line).
     let session: WorkoutProgram.SessionSuggestion
+    /// How the card's trail is drawn: where Sprout stands, or every stop ticked. The default draws the
+    /// plan untouched, with no Sprout.
+    var trail = MoveTrailStanding(current: nil, allDone: false, showsCompanion: false)
+    /// Where Sprout's look is read for the trail; nil draws a teal dot in its place.
+    var store: FernletStore?
     /// Opens a move's how-to.
     let onHowTo: (String) -> Void
     /// Swaps in the light plan.
@@ -115,7 +123,10 @@ struct TravelDaySessionCard: View {
                     .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
                     .foregroundStyle(look?.dim ?? Color.slate)
                     .fernletWrappingText()
-                moveRows.controlSize(look == nil ? .regular : .small)
+                Group {
+                    if look != nil, !moveNames.isEmpty { trailRows } else { moveRows }
+                }
+                .controlSize(look == nil ? .regular : .small)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -137,6 +148,26 @@ struct TravelDaySessionCard: View {
             return MoveTravelDayCopy.sessionMetaIndoors(moves: names.count, minutes: minutes)
         }
         return MoveTravelDayCopy.sessionMeta(moves: names.count, minutes: WorkoutPlanner.travelDayMinutes)
+    }
+
+    /// The session's moves as stops on a trail (``MoveTrailStack``), each with its kind's picture and
+    /// room for a wrapped name; the flag row ends it.
+    private var trailRows: some View {
+        MoveTrailStack(current: trail.current, allDone: trail.allDone, showsCompanion: trail.showsCompanion,
+                       store: store) {
+            ForEach(moveNames, id: \.self) { name in
+                TravelDayMoveRow(name: name, drawnName: MoveTravelDayCopy.moveName(name, in: session),
+                                 figure: MoveTravelDayCopy.figure(for: name, in: session)) { onHowTo(name) }
+                    .padding(.vertical, 4)
+                    .moveTrailStop(trailKind(for: name))
+            }
+        }
+    }
+
+    /// The kind of trail stop the move named `name` is: its plan step's own kind, or a hold when the
+    /// session has no step of that name.
+    private func trailKind(for name: String) -> MoveTrailStopKind {
+        MoveTravelDayCopy.step(named: name, in: session).map { MoveTrailStopKind.kind(for: $0) } ?? .hold
     }
 
     /// The session's moves, a dotted rule above each.
