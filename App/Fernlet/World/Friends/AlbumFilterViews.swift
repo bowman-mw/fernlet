@@ -1,4 +1,6 @@
 import FernletConnections
+import FernletDomainModel
+import ProximityKit
 import FernletUI
 import SwiftUI
 
@@ -15,6 +17,9 @@ struct AlbumBubbleFriend: Identifiable, Equatable {
     let look: WorldCompanionLook?
 
     var id: String { fingerprint }
+
+    /// A friend's companion when no look is known: the same shape, undressed, in paper colours.
+    static let plainLook = WorldCompanionLook(body: 0xE6DCC6, topper: .none)
 
     /// The row's people for `friends`, read from what the phone already holds: a kept friend's own name before the
     /// photo's, and the look `FriendStateCache` kept. A decoy shows no looks, as a phone with Share your vibe off.
@@ -80,7 +85,7 @@ struct AlbumBubbleRow: View {
     private func friendBubble(_ friend: AlbumBubbleFriend) -> some View {
         let filter = AlbumFilter.friend(friend.fingerprint)
         return AlbumBubble(isSelected: selection == filter, action: { pick(filter) }) { diameter in
-            WorldCompanionSprite(state: .thriving, look: friend.look ?? AlbumBubble.plainLook, isActive: false,
+            WorldCompanionSprite(state: .thriving, look: friend.look ?? AlbumBubbleFriend.plainLook, isActive: false,
                                  pixelScale: diameter / 30)
         } name: {
             Text(verbatim: friend.name)
@@ -109,9 +114,6 @@ struct AlbumBubble<Picture: View, Name: View>: View {
     @ViewBuilder let picture: (CGFloat) -> Picture
     @ViewBuilder let name: () -> Name
     @ScaledMetric(relativeTo: .footnote) private var scaledDiameter: CGFloat = 56
-
-    /// A friend's companion when no look is known: the same shape, undressed, in paper colours.
-    static var plainLook: WorldCompanionLook { WorldCompanionLook(body: 0xE6DCC6, topper: .none) }
 
     /// A bubble that runs `action` when tapped, with `picture` drawn for the circle's diameter and `name` under it.
     init(isSelected: Bool, action: @escaping () -> Void, @ViewBuilder picture: @escaping (CGFloat) -> Picture,
