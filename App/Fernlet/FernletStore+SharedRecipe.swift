@@ -189,22 +189,23 @@ enum SharedRecipeReading {
         }
     }
 
-    /// This reading named after its dish (owner pick 4A, 2026-12-02): the name
-    /// `AIProviders/SpokenStepText/dishName(caption:spokenWords:)` finds in the post's caption and
-    /// speech. When it finds none, a recipe keeps the name it was read with only when that name can
-    /// be one: a line-by-line reading's when it is at most six words (a caption's first line is
-    /// otherwise a sentence about the dish), the model's when every word of it is in the caption or
-    /// the speech. Any other name is emptied, and the review asks for one. Parts keep their title
-    /// unless a name is found.
+    /// This reading named after its dish (owner picks 2026-12-02): the name
+    /// `AIProviders/SpokenStepText/dishName(caption:spokenWords:helperName:)` finds in the post's
+    /// caption and speech, which counts the name the on-device model read as one candidate (after a
+    /// title the caption opens with and after the creator's tag). When it finds none, a line-by-line
+    /// reading keeps its name only when that is at most six words (a caption's first line is
+    /// otherwise a sentence about the dish); any other name is emptied, and the review asks for one.
+    /// Parts keep their title unless a name is found.
     func namedAsDish(caption: String, spokenWords: String) -> SharedRecipeReading {
         let found = SpokenStepText.dishName(caption: caption, spokenWords: spokenWords)
         switch self {
         case .recipe(var seed):
-            if let found {
-                seed.name = found
-            } else if seed.readLineByLine {
-                if seed.name.split(whereSeparator: \.isWhitespace).count > Self.mostWordsInAName { seed.name = "" }
-            } else if !SpokenStepText.isNamed(seed.name, in: caption + "\n" + spokenWords) {
+            // The helper's own name is one of the candidates when the helper read the caption.
+            let named = seed.readLineByLine ? found
+                : SpokenStepText.dishName(caption: caption, spokenWords: spokenWords, helperName: seed.name)
+            if let named {
+                seed.name = named
+            } else if !seed.readLineByLine || seed.name.split(whereSeparator: \.isWhitespace).count > Self.mostWordsInAName {
                 seed.name = ""
             }
             return .recipe(seed)

@@ -612,7 +612,8 @@ nonisolated struct RecipePartsBuilder {
         result.parts.append(RecipePart(
             id: result.parts.count, title: title, lines: lines, steps: draft.steps, notes: draft.notes,
             pictureIndexes: pictures, servings: outline.servings ?? (draft.servings > 1 ? draft.servings : nil),
-            statedMakes: outline.makes, reader: draft.reader, wasShortened: draft.wasShortened))
+            statedMakes: outline.makes, reader: draft.reader, wasShortened: draft.wasShortened,
+            helperMiss: draft.helperMiss))
     }
 
     /// A caption's lines about the whole dish with no ingredient among them: its name and servings,

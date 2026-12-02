@@ -33,6 +33,7 @@
 
 import Foundation
 import AIProviders
+import FernletDomainModel
 
 /// Reads a shared Instagram or TikTok post into the review's reading. See the file header.
 ///
@@ -242,7 +243,7 @@ struct RecipePostReader {
     private func addingSpokenSteps(
         to reading: SharedRecipeReading, from address: URL?, reader: SharedRecipeReader
     ) async -> (reading: SharedRecipeReading, words: String) {
-        guard let address, reading.lacksSteps else { return (reading, "") }
+        guard let address, reading.leavesStepsToTheVideo else { return (reading, "") }
         let words: String
         do {
             words = try await spokenWords(at: address)
@@ -254,5 +255,18 @@ struct RecipePostReader {
         guard !sentences.isEmpty else { return (reading, words) }
         let written = await reader.spokenSteps(from: sentences)
         return (reading.withSpokenSteps(written, said: sentences), words)
+    }
+}
+
+private extension SharedRecipeReading {
+    /// Whether the caption's recipe leaves its method to the video: it has no step at all, or the
+    /// only "steps" read from the caption are leftover lines that ask to be tagged or followed
+    /// (found on a real post, 2026-12-02: one such line made the caption count as having steps, and
+    /// the spoken words were never read). A step counts when it names a cooking action, an amount, a
+    /// time or a heat (`AIProviders/SpokenStepText/isStep(_:)`); the spoken steps then replace the
+    /// leftover lines.
+    var leavesStepsToTheVideo: Bool {
+        guard case .recipe(let seed) = self else { return lacksSteps }
+        return !seed.steps.contains { SpokenStepText.isStep($0.text) }
     }
 }

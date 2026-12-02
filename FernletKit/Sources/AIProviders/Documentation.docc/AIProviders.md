@@ -220,7 +220,7 @@ that name a cooking action, an amount, a time or a heat and takes the talk off t
 on-device model writes each one short when the quiet helper can run (``SpokenStepPrompt``, one
 sentence at a time), and a step it writes is used only when it passes the check against its own
 sentence (``SpokenStepText/refusal(of:for:context:)``); otherwise the trimmed sentence stands.
-``SpokenStepText/dishName(caption:spokenWords:)`` names the dish from the caption's tags with no
+``SpokenStepText/dishName(caption:spokenWords:helperName:)`` names the dish from a title the caption opens with or from its tags, with no
 model. Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.

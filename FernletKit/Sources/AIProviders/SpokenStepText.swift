@@ -15,9 +15,10 @@
 //    word of it was spoken, its action is the spoken one, and every number, amount, time, heat and
 //    "once / until / when" part of the sentence is still there. A step that fails is thrown away and
 //    the trimmed sentence stands (``SpokenStepWriter``).
-// 4. The dish's name (``dishName(caption:spokenWords:)``): the creator's own tag ("#steakandeggs")
-//    matched to words in the caption's first line or the first and last things said, else a short
-//    first line, else a capitalised dish in a longer one. No model.
+// 4. The dish's name (``dishName(caption:spokenWords:helperName:)``): a capitalised title the caption
+//    opens with, else the creator's own tag ("#steakandeggs") matched to words in the caption's first
+//    line or the first and last things said, else the name the on-device model gave when every word
+//    of it is in the caption or the speech, else a short first line.
 //
 // Pure text work on Foundation alone, so the same file compiles into the check that runs the real
 // on-device model on a Mac. Every word list here is a FROZEN matching input (the words cooking
@@ -330,7 +331,10 @@ public nonisolated enum SpokenStepText {
     // MARK: - The dish's name
 
     /// Words a dish's name may join its words with: kept in lower case inside a name.
-    static let nameJoiners: Set<String> = ["and", "of", "with", "n", "in", "on", "the", "a", "la", "de", "con", "y", "al", "del", "en"]
+    static let nameJoiners: Set<String> = [
+        "and", "of", "with", "n", "in", "on", "the", "a", "la", "de", "con", "y", "al", "del", "en",
+        "e", "di", "alla", "alle", "ai", "et", "du", "des", "au", "aux", "und", "mit"
+    ]
     /// Words that tag or describe a post without naming its dish. A phrase made only of these
     /// ("easy recipe", "meal prep", "one pot") is not a name.
     static let notADish: Set<String> = [
@@ -340,6 +344,10 @@ public nonisolated enum SpokenStepText {
         "kitchen", "tiktok", "foodtok", "fyp", "prep", "side", "sides", "dish", "dishes", "thanksgiving",
         "christmas", "holiday", "weeknight", "yum", "yummy", "delicious", "tasty", "pan", "pot", "one",
         "minute", "minutes", "high", "low", "protein", "carb", "calorie", "calories", "day", "night",
+        "happy", "good", "morning", "hello", "hi", "hey", "new", "video", "part", "week", "weekend",
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+        "recette", "recettes", "ricetta", "ricette", "rezept", "rezepte", "facile", "rapide", "veloce",
+        "schnell", "einfach", "repas", "diner", "pranzo", "essen", "abendessen", "cuisine", "cucina",
         "receta", "recetas", "facil", "rapida", "rapido", "comida", "cena", "saludable"
     ]
     /// Words that make a caption's first line a sentence about the dish and not its name.
@@ -350,6 +358,13 @@ public nonisolated enum SpokenStepText {
     ]
     /// Words a capitalised name is not opened with ("This Creamy Chicken Pasta").
     static let nameOpeners: Set<String> = ["this", "the", "my", "our", "a", "an", "these", "some", "all", "easy", "best"]
+    /// Capitalised words that start the sentence after a title when the caption lost its line breaks
+    /// ("…Vegetable Pasta Looking for a comforting dinner?"): a title stops before one.
+    static let sentenceStarters: Set<String> = [
+        "looking", "this", "these", "it", "i", "a", "the", "if", "you", "we", "perfect", "made", "ready",
+        "so", "great", "try", "here", "full", "recipe", "save", "follow", "by", "using", "serves",
+        "ingredients", "what", "when", "today", "who", "how", "an", "my", "our", "your", "is", "was"
+    ]
     /// The fewest and most words in a name read from a tag, and the most in a first line that is a name.
     static let fewestNameWords = 2
     static let mostTagWords = 5
@@ -361,20 +376,32 @@ public nonisolated enum SpokenStepText {
 
     /// The name of the dish a post makes, or nil when the caption and the speech do not show it.
     ///
-    /// In order: the caption's longest tag that is two to five words found in the caption's first
-    /// line or in the first or last two spoken sentences ("#steakandeggs" and "…our steak and eggs");
-    /// a first line of at most six words that is not a sentence ("Creamy chicken pasta"); the longest
-    /// capitalised run in a longer first line ("All my homies love Buffalo Chicken Dip").
+    /// In order (owner pick 2026-12-02, after six real captions that open with their dish's name):
+    /// 1. a capitalised title the caption opens with ("One Pot Creamy Chicken and Vegetable Pasta
+    ///    Looking for a comforting dinner?"), which beats a shorter tag ("#chickenandveggies"), when
+    ///    one of its words comes up again in the caption or the speech (two people's names do not);
+    /// 2. the caption's longest tag that is two to five words found in the caption's first line or in
+    ///    the first or last two spoken sentences ("#steakandeggs" and "…our steak and eggs");
+    /// 3. `helperName`, when every word of it is in the caption or the speech: on a caption with no
+    ///    title the model names the dish from its ingredients ("Italian Bread and Garlic Pizza" for a
+    ///    garlic bread), so a tag is trusted before it, and a name with a word nobody wrote never is;
+    /// 4. a first line of at most six words that is not a sentence ("Creamy chicken pasta").
+    ///
+    /// A capitalised run further into the caption is never used: in a sponsored post it is the
+    /// sponsor's product.
     ///
     /// - Parameters:
     ///   - caption: The post's caption as the site gave it, tags and all.
     ///   - spokenWords: The video's spoken words, one sentence to a line; empty when there are none.
-    public static func dishName(caption: String, spokenWords: String) -> String? {
+    ///   - helperName: The name the on-device model read, or nil when the model did not read the caption.
+    public static func dishName(caption: String, spokenWords: String, helperName: String? = nil) -> String? {
         let text = String(caption.prefix(maxCaptionCharacters))
         let opening = openingLine(of: text)
         let sentences = spokenWords.split(whereSeparator: \.isNewline).map(String.init)
         let ends = Array(sentences.prefix(spokenEnds)) + Array(sentences.suffix(spokenEnds))
-        let name = taggedName(tags: tags(in: text), texts: [opening] + ends) ?? shortTitle(opening) ?? capitalisedName(in: opening)
+        let name = startingTitle(of: opening, echoedIn: text + "\n" + spokenWords) ?? taggedName(tags: tags(in: text), texts: [opening] + ends)
+            ?? helperName.flatMap { helped in isNamed(helped, in: text + "\n" + spokenWords) ? helped.trimmingCharacters(in: .whitespacesAndNewlines) : nil }
+            ?? shortTitle(opening)
         return name.map { String($0.prefix(maxNameCharacters)) }
     }
 
@@ -437,37 +464,88 @@ public nonisolated enum SpokenStepText {
         }
     }
 
-    /// `opening` itself when it reads as a name: two to six words, a dish among them, no sentence word.
+    /// `opening` itself when it reads as a name: two to six words, a dish among them, no sentence word,
+    /// no colon (a first line that ends in one is a heading: "Zutaten für den Teig:") and no comma (a
+    /// first line with one is a sentence).
     static func shortTitle(_ opening: String) -> String? {
         let tokens = nameWords(opening)
         guard (fewestNameWords...mostTitleWords).contains(tokens.count), isDish(tokens),
-              !opening.contains(where: { "?!…".contains($0) }),
+              !opening.contains(where: { "?!…:,".contains($0) }),
               !tokens.contains(where: { sentenceWords.contains($0.lowercased().replacingOccurrences(of: "’", with: "'")) })
         else { return nil }
         return tokens.joined(separator: " ")
     }
 
-    /// The longest run of capitalised words in `opening` ("Buffalo Chicken Dip"), joined by lower-case
-    /// joining words ("Mac and Cheese"), without the word it opens on ("This", "My"). A word in all
-    /// capitals is shouting, not a name.
-    static func capitalisedName(in opening: String) -> String? {
-        var runs: [[String]] = []
-        var current: [String] = []
+    /// `opening` cut at its spaces into words for a title, each without the marks round it, with the
+    /// mark that ends a title (a comma, a full stop, an emoji) kept as a word of its own so the
+    /// title stops there. "&" stays a word; a hyphen stays inside its word ("One-Pan").
+    static func titleWords(_ opening: String) -> [String] {
+        var words: [String] = []
         // R2: at most `maxWords` words.
-        for token in nameWords(opening) {
-            let isCapitalised = (token.first?.isUppercase ?? false) && token != token.uppercased()
-            if isCapitalised || (!current.isEmpty && nameJoiners.contains(token.lowercased())) {
-                current.append(token)
-            } else {
-                runs.append(current)
-                current = []
+        for piece in opening.split(maxSplits: maxWords, omittingEmptySubsequences: true, whereSeparator: \.isWhitespace).prefix(maxWords) {
+            let word = piece.trimmingCharacters(in: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "&")).inverted)
+            guard !word.isEmpty else {
+                words.append(titleEnd)
+                continue
             }
+            words.append(word)
+            if let last = piece.last, !(last.isLetter || last.isNumber || last == "&") { words.append(titleEnd) }
         }
-        runs.append(current)
-        let names = runs.map(nameRun).filter { run in
-            run.filter { !nameJoiners.contains($0.lowercased()) }.count >= fewestNameWords && isDish(run)
+        return words
+    }
+
+    /// The word ``titleWords(_:)`` puts where a title ends.
+    static let titleEnd = "\u{1E}"
+
+    /// Whether `word` is written all in capitals (and is more than a letter).
+    static func isShouted(_ word: String) -> Bool {
+        word.count > 1 && word == word.uppercased() && word.contains(where: \.isLetter)
+    }
+
+    /// The capitalised title `opening` starts with ("Mac and Cheese is a must…" is "Mac and Cheese"),
+    /// joined by lower-case joining words and "&", without the word it opens on ("This", "My"); nil
+    /// when the caption does not open with at least two such words that name a dish. The title stops
+    /// at the first word in lower case, at a mark, and before a capitalised word that starts the next
+    /// sentence (``sentenceStarters``).
+    ///
+    /// A caption that opens with two or more words all in capitals ("TAGLIATELLE SALSICCIA E CREMA DI
+    /// NOCI 😍 …") has its title in capitals: that run is the title, written with ordinary capitals.
+    /// Anywhere else a word in capitals is shouting ("You NEED to try…") and ends the title.
+    ///
+    /// - Parameter source: The whole caption and the speech. A title is taken only when one of its
+    ///   words is written or said again there (in an ingredient, a tag, a sentence): a caption that
+    ///   opens "Steffen and Sally's quick one" opens with names, not with a dish.
+    static func startingTitle(of opening: String, echoedIn source: String) -> String? {
+        let words = Array(titleWords(opening).drop(while: { $0 == titleEnd }))
+        let isInCapitals = words.count >= fewestNameWords && words.prefix(fewestNameWords).allSatisfy(isShouted)
+        var run: [String] = []
+        // R2: at most `maxWords` words.
+        for word in words {
+            let lower = word.lowercased()
+            let isTitleWord = isInCapitals ? isShouted(word) : (word.first?.isUppercase ?? false) && !isShouted(word)
+            let joins = !run.isEmpty && (nameJoiners.contains(lower) || word == "&")
+            guard word != titleEnd, isTitleWord || joins,
+                  run.isEmpty || isInCapitals || !(isTitleWord && sentenceStarters.contains(lower)) else { break }
+            run.append(isInCapitals ? lower : word)
         }
-        return names.max(by: { $0.count < $1.count }).map(titled)
+        let name = nameRun(run)
+        let named = name.filter { !nameJoiners.contains($0.lowercased()) && $0 != "&" }
+        guard named.count >= fewestNameWords, isDish(named), isEchoed(named, in: source) else { return nil }
+        return titled(name)
+    }
+
+    /// The fewest letters in a title's word for it to be looked for again, and how often it must be found.
+    static let echoLetters = 3
+    static let echoCount = 2
+
+    /// Whether one of `words` (a title's) is in `source` at least twice: once in the title itself and
+    /// once more. Compared as letters run together, so a tag ("#macandcheese") and a plural count.
+    static func isEchoed(_ words: [String], in source: String) -> Bool {
+        let text = squashed(String(source.prefix(maxCaptionCharacters * 3)))
+        return words.contains { word in
+            let letters = squashed(word)
+            return letters.count >= echoLetters && text.components(separatedBy: letters).count > echoCount
+        }
     }
 
     /// A capitalised run without the joining words it ends on and the opener it starts on.
@@ -475,7 +553,7 @@ public nonisolated enum SpokenStepText {
         var words = run
         // R2: each pass removes a word.
         for _ in 0..<run.count {
-            guard let last = words.last, nameJoiners.contains(last.lowercased()) else { break }
+            guard let last = words.last, nameJoiners.contains(last.lowercased()) || last == "&" else { break }
             words.removeLast()
         }
         for _ in 0..<run.count {

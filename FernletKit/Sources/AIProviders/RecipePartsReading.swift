@@ -72,12 +72,16 @@ public nonisolated struct RecipePart: Identifiable, Equatable, Sendable {
     public var reader: PastedRecipeDraft.Reader
     /// Whether the part's text was longer than the reader takes and was cut.
     public var wasShortened: Bool
+    /// Why the on-device model did not read the part's text, when it was read line by line and the
+    /// reader says (owner pick 2026-12-02): the recipe the part becomes says it in its review.
+    public var helperMiss: PastedRecipeDraft.HelperMiss?
 
     public init(
         id: Int, title: String?, lines: [RecipePartLine], steps: [String] = [], notes: String = "",
         pictureIndexes: [Int] = [], servings: Int? = nil, statedMakes: RecipeYield? = nil,
         chosenRole: Role? = nil, isLeftOut: Bool = false,
-        reader: PastedRecipeDraft.Reader = .lineByLine, wasShortened: Bool = false
+        reader: PastedRecipeDraft.Reader = .lineByLine, wasShortened: Bool = false,
+        helperMiss: PastedRecipeDraft.HelperMiss? = nil
     ) {
         self.id = id
         self.title = title
@@ -91,6 +95,7 @@ public nonisolated struct RecipePart: Identifiable, Equatable, Sendable {
         self.isLeftOut = isLeftOut
         self.reader = reader
         self.wasShortened = wasShortened
+        self.helperMiss = helperMiss
     }
 }
 

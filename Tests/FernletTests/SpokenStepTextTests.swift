@@ -193,9 +193,48 @@ struct SpokenStepTextTests {
     @Test func aCapitalisedDishInALongFirstLineIsTheName() {
         let caption = "This Creamy Lemon Chicken Pasta was soooo good and it will please even the pickiest eaters! #chicken #pasta"
         #expect(SpokenStepText.dishName(caption: caption, spokenWords: "") == "Creamy Lemon Chicken Pasta")
-        #expect(SpokenStepText.dishName(caption: "Mac and Cheese is a must on a cold night, here is how I make mine  Ingredients: 1 cup milk", spokenWords: "")
+        #expect(SpokenStepText.dishName(caption: "Mac and Cheese is a must on a cold night, here is how I make mine  Ingredients: 1 cup milk  2 cups cheese", spokenWords: "")
                 == "Mac and Cheese")
         #expect(SpokenStepText.dishName(caption: "EASY top five way to cook rice for a crowd on a weeknight", spokenWords: "") == nil, "shouting is not a name")
+    }
+
+    // The order of the name's sources (owner pick 2026-12-02, after captions that open with a title).
+
+    @Test func aTitleTheCaptionOpensWithBeatsAShorterTag() {
+        let runOn = "One Pot Smoky Bean and Corn Chili Looking for a cosy dinner that is packed with beans and corn?  Ingredients: 1 can beans #beansandcorn #chili"
+        #expect(SpokenStepText.dishName(caption: runOn, spokenWords: "") == "One Pot Smoky Bean and Corn Chili",
+                "not the tag's \"Beans and Corn\", and the title stops before the next sentence")
+        #expect(SpokenStepText.dishName(caption: "✨ One-Pan Lemon & Herb Chicken by a friend of mine ✨ #chicken", spokenWords: "")
+                == "One-Pan Lemon & Herb Chicken", "the marks before it are passed over; the hyphen and the & stay")
+        #expect(SpokenStepText.dishName(caption: "Garlic Butter Prawns, the easiest dinner you will make #prawns", spokenWords: "") == "Garlic Butter Prawns")
+        #expect(SpokenStepText.dishName(caption: "Happy Friday everyone, today we cook  Ingredients: 1 cup rice", spokenWords: "") == nil, "a greeting is not a title")
+    }
+
+    @Test func aTitleInCapitalsIsATitleAndNamesAreNot() {
+        let shouted = "PAPPARDELLE FUNGHI E CREMA DI NOCI 😍 Ti ricordi le pappardelle della nonna? Queste sono ancora più buone  Ingredienti: 300 g pappardelle"
+        #expect(SpokenStepText.dishName(caption: shouted, spokenWords: "") == "Pappardelle Funghi e Crema di Noci")
+        #expect(SpokenStepText.dishName(caption: "You NEED to try this one  Ingredients: 1 cup rice", spokenWords: "") == nil, "shouting inside a sentence")
+        let people = "Anna and Marco's quick one 🥗 A simple chopped salad: 1 red onion  1 pepper"
+        #expect(SpokenStepText.dishName(caption: people, spokenWords: "") == nil, "two names nobody writes again are not a dish")
+        #expect(SpokenStepText.dishName(caption: "Zutaten für den Teig:  - 90 g Mehl  - 2 Eier", spokenWords: "") == nil, "a heading is not a title")
+        #expect(SpokenStepText.dishName(caption: "Perché? Perché ho fatto questo piatto  Ingredienti: 1 uovo", spokenWords: "") == nil,
+                "a title does not run across a sentence end")
+    }
+
+    @Test func aCapitalisedRunInsideTheCaptionIsNeverTheName() {
+        // Made up: a sponsored caption whose dish is in lower case and whose only capitalised run is the product.
+        let sponsored = "You NEED to try my one pan creamy bean bake, I used the new Sunny Farm Roasted Tomato Sauce and it is so good  Ingredients: 1 can beans"
+        #expect(SpokenStepText.dishName(caption: sponsored, spokenWords: "") == nil, "with no helper the review asks for a name")
+        #expect(SpokenStepText.dishName(caption: sponsored, spokenWords: "", helperName: "One Pan Creamy Bean Bake") == "One Pan Creamy Bean Bake",
+                "the helper's name, every word of it in the caption")
+        #expect(SpokenStepText.dishName(caption: sponsored, spokenWords: "", helperName: "Tuscan Bean Bake") == nil, "a word nobody wrote")
+    }
+
+    @Test func aTagIsTrustedBeforeTheHelpersName() {
+        // On a caption with no title the model names the dish from its ingredients; the creator's tag knows better.
+        let caption = "If you do not like this one we cannot be friends  Ingredients: 1 loaf bread  2 heads garlic  1 cup cheese #garlicbread #bread"
+        let speech = "Today we are making the best garlic bread of your life.\nRoast the garlic.\nSpread it on the bread."
+        #expect(SpokenStepText.dishName(caption: caption, spokenWords: speech, helperName: "Bread and Garlic Cheese") == "Garlic Bread")
     }
 
     @Test func aNameTheModelGaveIsKeptOnlyWhenItsWordsAreInTheSource() {
