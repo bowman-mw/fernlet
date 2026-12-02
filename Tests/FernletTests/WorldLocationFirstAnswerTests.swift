@@ -5,11 +5,11 @@ import Testing
 
 /// The launch hang of 2026-12-02: building `WorldLocationSource` asks CoreLocation nothing (reading the manager's
 /// permission before CoreLocation has answered is a synchronous call to iOS's location service on the main thread,
-/// which held launch on "Getting Fernlet ready…" for good). The permission comes from the delegate's first answer,
+/// and launches in the simulator were sampled waiting in it on "Getting Fernlet ready…"). The permission comes from the delegate's first answer,
 /// and what was asked for before it waits for it.
 ///
-/// Every test is synchronous on the main actor, so the real manager's own answer (a hop to the main actor) cannot
-/// land in the middle of one.
+/// The tests of what waits are synchronous on the main actor, so the real manager's own answer (a hop to the main
+/// actor) cannot land in the middle of one. The async ones hold whichever answer lands first.
 @MainActor
 struct WorldLocationFirstAnswerTests {
     @Test func aNewSourceAwaitsCoreLocationsAnswer() {
@@ -76,5 +76,34 @@ struct WorldLocationFirstAnswerTests {
         source.hintDrive(true)
         source.answer(status: .authorizedWhenInUse, accuracy: .fullAccuracy)
         #expect(!source.isListening, "a listen needs Always and background mapping, as before")
+    }
+
+    // MARK: A drive hint on a cold background launch
+
+    /// An on keeps its action running until the first answer is in, so the listen that waited has started (or been
+    /// refused) before iOS may suspend Fernlet.
+    @Test func aDriveHintReturnsOnlyOnceTheAnswerIsIn() async {
+        let source = WorldLocationSource(backgroundMapping: { true })
+        let answer = Task { source.answer(status: .authorizedWhenInUse, accuracy: .fullAccuracy) }
+        #expect(!source.hasAnswer)
+        await WorldDriveSignal.hand(true, fromFocus: false, to: source)
+        #expect(source.hasAnswer, "the action waited for the answer")
+        await answer.value
+    }
+
+    @Test func aWaitEndsAtOnceWithAnAnswerAndAtItsLimitWithoutOne() async {
+        let source = WorldLocationSource()
+        #expect(await !source.waitForAnswer(atMost: 0), "no time, no answer: it returns rather than waiting on")
+        source.answer(status: .denied, accuracy: .reducedAccuracy)
+        #expect(await source.waitForAnswer(atMost: 0), "already answered")
+        #expect(WorldLocationSource.answerWait > 0 && WorldLocationSource.answerWait <= 5, "an intent's time is short")
+    }
+
+    /// A cancelled wait returns at once instead of spinning through its looks.
+    @Test func aCancelledWaitEnds() async {
+        let source = WorldLocationSource()
+        let wait = Task { await source.waitForAnswer(atMost: 60) }
+        wait.cancel()
+        #expect(await wait.value == source.hasAnswer)
     }
 }
