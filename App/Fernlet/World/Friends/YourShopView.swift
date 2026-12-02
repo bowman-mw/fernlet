@@ -75,7 +75,7 @@ struct YourShopView: View {
         .fernletPrompt(shopAlert?.title ?? Text(verbatim: ""), isPresented: $shopAlert.isPresent(), presenting: shopAlert,
                        tone: .problem) { _ in FernletPromptButton("OK") } message: { $0.message(in: .wardrobe) }
         .navigationDestination(isPresented: $isDesigningNewItem) {
-            CreationStudioView(store: store, onExit: { isDesigningNewItem = false })
+            CreationStudioView(store: store, onExit: { isDesigningNewItem = false }, backTitle: "Your shop")
         }
     }
 

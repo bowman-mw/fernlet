@@ -34,6 +34,13 @@ struct CreationStudioView: View {
     /// environment `dismiss` is the right exit. See `leaveStudio()` for why the environment
     /// action alone is not enough.
     var onExit: (() -> Void)?
+    /// What the wooden plate's pixel Back reads where no World plate draws one (game feel item 4): the
+    /// page the studio was pushed from. "Wardrobe" unless the host says otherwise ("Passport" from the
+    /// passport's own page, "Customize" from the customization sheet, "Your shop").
+    var backTitle: LocalizedStringResource = WardrobeView.title
+    /// The kind a NEW design starts on (the closet's plus tile on a type tab); nil starts on Outfit.
+    /// Ignored when editing, which always opens on the item's own kind.
+    var initialSlot: ItemSlot?
 
     @Environment(\.dismiss) private var dismiss
     /// Stacks the tool row into a column at accessibility sizes (see `canvasTools`).
@@ -109,11 +116,15 @@ struct CreationStudioView: View {
     init(store: FernletStore,
          editingItem: CustomizationItem? = nil,
          draftIsDirty: Binding<Bool>? = nil,
-         onExit: (() -> Void)? = nil) {
+         onExit: (() -> Void)? = nil,
+         backTitle: LocalizedStringResource = WardrobeView.title,
+         initialSlot: ItemSlot? = nil) {
         self.store = store
         self.editingItem = editingItem
         self.draftIsDirty = draftIsDirty
         self.onExit = onExit
+        self.backTitle = backTitle
+        self.initialSlot = initialSlot
         if let item = editingItem {
             let initialPixels = Self.editorPixels(for: item, palette: ItemDesignPalette.hexes)
             _slot = State(initialValue: item.slot)
@@ -123,15 +134,15 @@ struct CreationStudioView: View {
             _isShareable = State(initialValue: item.isShareable)
             _price = State(initialValue: ClothingShopLimits.clampedPrice(item.price))
         } else {
-            let initialSlot = ItemSlot.body
-            _slot = State(initialValue: initialSlot)
+            let startSlot = initialSlot ?? ItemSlot.body
+            _slot = State(initialValue: startSlot)
             // The UI-test seed paints the canvas so "Next" is enabled without a stroke: a blank
             // canvas leaves the confirmation step unreachable, and the flow tests are about that
             // step, not about painting. (Synthesized strokes do reach the canvas —
             // `CreationStudioCanvasUITests` drives them.)
             let initialPixels = UITestSupport.shouldSeedStudioCanvas
-                ? Self.seededPixels(for: initialSlot)
-                : Self.blankPixels(for: initialSlot)
+                ? Self.seededPixels(for: startSlot)
+                : Self.blankPixels(for: startSlot)
             _pixels = State(initialValue: initialPixels)
             _savedPixels = State(initialValue: initialPixels)
             _name = State(initialValue: "")
@@ -178,11 +189,13 @@ struct CreationStudioView: View {
         }
         .fernletPageBackground()
         .tint(Color.moss)
-        // Under the Today panel's plate (design `b2-studio`): ‹ Back, New item, ✕. While there is
-        // unsaved paint the plate's Back asks first and the edge swipe is off, as the toolbar Back
-        // below does in a sheet's own bar.
-        .fernletGuardedPushedPage(editingItem == nil ? Self.newItemTitle : Self.editItemTitle,
-                                  isGuarded: hasUnsavedDrawing, onBlockedBack: { askingToDiscard = true })
+        // The World chrome (design `b2-studio`, game feel item 4): under the Today panel's plate,
+        // ‹ Back, New item, ✕; elsewhere (the passport, the customization sheet) the wooden closet
+        // plate with a pixel Back in place of the system bar. A painted canvas is unsaved work, so
+        // while there is any, Back asks first and the edge swipe is off: a stray tap or swipe never
+        // throws the drawing away. A blank / already-saved canvas keeps the ordinary Back.
+        .closetPage(editingItem == nil ? Self.newItemTitle : Self.editItemTitle, back: backTitle,
+                    isGuarded: hasUnsavedDrawing, onBlockedBack: { askingToDiscard = true })
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             // The editor screen is just the drawing now; naming + listing move to a confirmation
@@ -195,21 +208,6 @@ struct CreationStudioView: View {
         }
         .navigationDestination(isPresented: $showingConfirmation) {
             confirmationScreen
-        }
-        // A painted canvas is unsaved work: hiding the system back button (which also disables the
-        // interactive swipe-back) and substituting one that ASKS is what stops a stray chevron tap
-        // from throwing the drawing away. A blank / already-saved canvas keeps the ordinary back.
-        .navigationBarBackButtonHidden(hasUnsavedDrawing)
-        .toolbar {
-            if hasUnsavedDrawing {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { askingToDiscard = true } label: {
-                        Image(systemName: "chevron.backward")
-                    }
-                    .fernletIconButton("Back")
-                    .accessibilityIdentifier("studio.back")
-                }
-            }
         }
         .discardConfirmation(isPresented: $askingToDiscard) { leaveStudio() }
         // The other half of the same guard: the studio is pushed INSIDE the customization sheet, so
@@ -309,14 +307,22 @@ struct CreationStudioView: View {
     }
 
     /// The slot picker as Fernlet chips (3e), replacing the system segmented control — the one
-    /// non-Fernlet control this screen carried. Selection state and the buffer-stashing
+    /// non-Fernlet control this screen carried. Each chip leads with its kind's pixel icon, the
+    /// closet's tab icon (game feel item 4); the icon is decoration, so a chip still speaks and
+    /// answers Voice Control as its kind's name alone. Selection state and the buffer-stashing
     /// `onChange` below are unchanged.
     private var slotPicker: some View {
         FlowLayout(spacing: 8) {
             ForEach(ItemSlot.allCases) { candidate in
-                Button(candidate.label) {
+                Button {
                     if slot != candidate { FernletFeedback.system.play(.tick) }
                     slot = candidate
+                } label: {
+                    HStack(spacing: 5) {
+                        WorldSpriteView(sprite: ClosetSprites.icon(for: candidate), scale: 2)
+                        // Already localized (`ItemSlot.label` is the domain model's catalog lookup).
+                        Text(verbatim: candidate.label)
+                    }
                 }
                 .buttonStyle(ChipButtonStyle(selected: slot == candidate))
             }
@@ -338,53 +344,54 @@ struct CreationStudioView: View {
         }
     }
 
-    /// Undo · Clear canvas · Mirror, sat directly above the canvas where the drawing hand already
-    /// is. Clear lived under the canvas until the screen stopped scrolling (2026-09-29).
+    /// Undo · Clear · Mirror, sat directly above the canvas where the drawing hand already is. Clear
+    /// lived under the canvas until the screen stopped scrolling (2026-09-29).
     ///
-    /// One row, whose titles wrap rather than truncate as text grows; at accessibility sizes, one
-    /// button per row. The switch is an `AnyLayout`, not a `ViewThatFits`, because the buttons must
-    /// keep their identity across it: `ViewThatFits` swaps in a different subtree as text grows, and
-    /// the accessibility audit reads the titles in it as Dynamic Type left partially unsupported
-    /// (measured on this screen, 2026-09-29).
+    /// Three framed paper buttons of equal width (``StudioToolButtonStyle``, game feel item 4), whose
+    /// words wrap rather than truncate as text grows; at accessibility sizes, one button per row. The
+    /// switch is an `AnyLayout`, not a `ViewThatFits`, because the buttons must keep their identity
+    /// across it: `ViewThatFits` swaps in a different subtree as text grows, and the accessibility
+    /// audit reads the titles in it as Dynamic Type left partially unsupported (measured on this
+    /// screen, 2026-09-29).
     private var canvasTools: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(spacing: 12))
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return layout {
             undoButton
-            Spacer(minLength: 0)
             clearCanvasButton
-            Spacer(minLength: 0)
             mirrorButton
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // One height for the row: a word that wraps grows all three buttons, not just its own.
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
+        // Room for the buttons' 2-pt shadow inside the measured tool row.
+        .padding(.bottom, 2)
     }
 
+    /// Undo: off (dimmed, and announced dimmed) while there is no stroke to take back.
     private var undoButton: some View {
         Button {
             undoTapped()
         } label: {
-            Label("Undo", systemImage: "arrow.uturn.backward")
-                .font(.fernlet(.label))
+            Text("Undo")
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(undoStack.isEmpty ? Color.slate.opacity(0.4) : Color.fern)
+        .buttonStyle(StudioToolButtonStyle(sprite: ClosetSprites.undo))
         .disabled(undoStack.isEmpty)
         .fernletTapTarget()
         .accessibilityIdentifier("studio.undo")
     }
 
+    /// Mirror: sage with a moss ring while on, and selected to VoiceOver.
     private var mirrorButton: some View {
         Button {
             FernletFeedback.system.play(.tick)
             isSymmetric.toggle()
         } label: {
-            Label("Mirror", systemImage: isSymmetric ? "square.righthalf.filled" : "rectangle.split.2x1")
-                .font(.fernlet(.label))
+            Text("Mirror")
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(isSymmetric ? Color.fern : Color.slate)
+        .buttonStyle(StudioToolButtonStyle(sprite: ClosetSprites.mirror, isOn: isSymmetric))
         .fernletTapTarget()
         .accessibilityIdentifier("studio.mirror")
         .accessibilityAddTraits(isSymmetric ? [.isSelected] : [])
@@ -600,13 +607,11 @@ struct CreationStudioView: View {
             }
             pixels = Self.blankPixels(for: slot)
         } label: {
-            // `terracottaInk`, the destructive TEXT token: plain `terracotta` measured 4.16:1 here and
-            // has no Increase Contrast twin, so it failed on every route.
-            Label("Clear canvas", systemImage: "trash")
-                .font(.fernlet(.label))
-                .foregroundStyle(Color.terracottaInk)
+            // The style draws it in `terracottaInk`, the destructive TEXT token: plain `terracotta`
+            // measured 4.16:1 here and has no Increase Contrast twin, so it failed on every route.
+            Text("Clear", comment: "Creation Studio tool row: blank the drawing canvas (undoable with Undo)")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StudioToolButtonStyle(sprite: FriendsSprites.trash, isDestructive: true))
         .fernletTapTarget()
         .accessibilityIdentifier("studio.clearCanvas")
     }
@@ -648,7 +653,7 @@ struct CreationStudioView: View {
         }
         .fernletPageBackground()
         .tint(Color.moss)
-        .fernletPushedPage(Self.saveItemTitle)
+        .closetPage(Self.saveItemTitle, back: editingItem == nil ? Self.newItemTitle : Self.editItemTitle)
         .navigationBarTitleDisplayMode(.inline)
         // The name field's keyboard "Done", on this page because it is always pushed (the
         // customization sheet's stack or the Wardrobe's): a Done declared outside the stack, or on
@@ -693,7 +698,7 @@ struct CreationStudioView: View {
                                     .font(.fernlet(.label))
                                     .foregroundStyle(Color.bark)
                                 Spacer(minLength: 8)
-                                Image(systemName: "circlebadge.2.fill").foregroundStyle(Color.sun)
+                                WorldSpriteView(sprite: WorldSprites.coin, scale: 3)
                                 Text("\(price) coins")
                                     .font(.fernlet(.stat))
                                     .foregroundStyle(Color.bark)

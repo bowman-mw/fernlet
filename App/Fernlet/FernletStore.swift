@@ -1796,6 +1796,12 @@ final class FernletStore {
 
     func equipCustomItem(id: UUID, slot: ItemSlot) { diary.equipCustomItem(id: id, slot: slot) }
     func unequipCustomSlot(_ slot: ItemSlot) { diary.unequipSlot(slot) }
+    /// Records that a starter piece was put on, for the Wardrobe's "Worn lately" sort; a decoy session records
+    /// nothing. Items are stamped by ``equipCustomItem(id:slot:)``.
+    func recordClosetWorn(key: String) {
+        guard !duressSessionActive else { return }
+        diary.recordWorn(key: key)
+    }
     func setCustomItemShareable(id: UUID, _ shareable: Bool) { customItemService.setShareable(id: id, shareable) }
     func setCustomItemPrice(id: UUID, _ price: Int) { customItemService.setPrice(id: id, price) }
 
