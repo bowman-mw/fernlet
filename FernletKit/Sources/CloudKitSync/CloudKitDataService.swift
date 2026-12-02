@@ -642,7 +642,8 @@ public final class CloudKitDataService {
                 FernletAuditLog.log("cloudkit.tempCiphertext.cleanupFailed", context: ["stage": "sealedBackup"])
             }
         }
-        try record.ciphertext.write(to: fileURL, options: .atomic)
+        // Pinned, not inherited: the app-wide default is "until first unlock" since 2026-12-01.
+        try record.ciphertext.write(to: fileURL, options: [.atomic, .completeFileProtection])
 
         let cloudRecord = CKRecord(
             recordType: "SealedBackupRecord",
@@ -971,7 +972,8 @@ public final class CloudKitDataService {
                 FernletAuditLog.log("cloudkit.tempCiphertext.cleanupFailed", context: ["stage": "sealedPhoto"])
             }
         }
-        try record.ciphertext.write(to: fileURL, options: .atomic)
+        // Pinned, not inherited: the app-wide default is "until first unlock" since 2026-12-01.
+        try record.ciphertext.write(to: fileURL, options: [.atomic, .completeFileProtection])
 
         let cloudRecord = CKRecord(
             recordType: "SealedPhotoRecord",

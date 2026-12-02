@@ -9,8 +9,14 @@
 	<string>development</string>
 	<key>com.apple.developer.declared-age-range</key>
 	<true/>
+	<!-- "Until first unlock", not Complete (owner, 2026-12-01). Under Complete the UserDefaults file
+	     could not be read on a locked background wake (location, refresh), and the first write that
+	     wake made replaced every setting with defaults. Every file holding personal data sets its own
+	     class (`.complete` for stores, journals, cycle, photos, exports), so only files without a
+	     class of their own follow this default. SettingsDefaultsKeeper covers wakes before the first
+	     unlock. -->
 	<key>com.apple.developer.default-data-protection</key>
-	<string>NSFileProtectionComplete</string>
+	<string>NSFileProtectionCompleteUntilFirstUserAuthentication</string>
 	<key>com.apple.developer.healthkit</key>
 	<true/>
 	<key>com.apple.developer.icloud-container-identifiers</key>

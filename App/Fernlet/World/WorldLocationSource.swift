@@ -1133,7 +1133,11 @@ final class WorldLocationSource: NSObject {
         let old = permission
         permission = Self.permission(for: status)
         isPrecise = accuracy == .fullAccuracy
-        if observed, Self.turnsOnBackgroundMapping(from: old, to: permission) { WorldMapPreferences.setAlwaysLowPower(true) }
+        // Location wakes run before the records store loads, so this write first asks whether the
+        // settings view is the real one: on a view a locked wake read as empty it would replace them all.
+        if observed, Self.turnsOnBackgroundMapping(from: old, to: permission), SettingsDefaultsKeeper.standardIsTrustworthy {
+            WorldMapPreferences.setAlwaysLowPower(true)
+        }
         if permission != .notAsked { isAsking = false }
         guard permission != .always else {
             // Background mapping, when the person turned it on, runs as soon as Always is allowed.

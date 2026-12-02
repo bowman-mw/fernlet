@@ -332,7 +332,9 @@ public final class PendingNarrativeBuffer {
 
         try ensureDirectoryExists()
         let url = bufferFileURL
-        try encrypted.write(to: url, options: .atomic)
+        // Born `.complete` (the app-wide default is "until first unlock" since 2026-12-01); the re-pin
+        // below stays for buffers written by older builds.
+        try encrypted.write(to: url, options: [.atomic, .completeFileProtection])
 
         // Mark file with complete protection and exclude from backup. Both stay best-effort — the
         // ChaChaPoly seal is the primary at-rest protection — but a failure is now named, not lost.

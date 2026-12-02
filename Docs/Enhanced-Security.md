@@ -11,8 +11,9 @@ read-only dyld/platform state, extra platform restrictions on loaded code and Ma
 out-of-bounds access at the moment it happens.
 
 It protects the *process*, not the *data*. Nothing here encrypts anything; data at rest is still
-the job of the sealed stores, the Secure-Enclave-bound content key and `NSFileProtectionComplete`
-(see `FernletLock`'s landing page). Its reason to exist in Fernlet is the untrusted input the app
+the job of the sealed stores, the Secure-Enclave-bound content key and the `.complete` file protection
+every personal-data file sets for itself (the app-wide default is "until first unlock" since 2026-12-01; see `FernletLock`'s
+landing page). Its reason to exist in Fernlet is the untrusted input the app
 parses: recipe shares and friend photos from the proximity mesh, pages fetched by the share
 extension, payloads arriving in the Messages extension. Those are exactly the inputs a memory bug
 would be reached through.

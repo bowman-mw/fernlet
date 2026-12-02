@@ -8230,17 +8230,8 @@ final class FernletStore {
         cookingRunState = nil
         if !cookingRunStateStore.clear() { incompleteStores.append("widget data") }
         syncActivity { await CookingActivityBridge.end() }
-        // Device-local sensitive-surface visibility resolution — reset to "unresolved" so a fresh start
-        // re-derives from `sex` (resetDiary already restored the settings gate to its defaults).
-        clearSensitiveVisibilityResolution()
-        // The same suite's first-workout Health-offer fact: a fresh start may be asked once more —
-        // and only if HealthKit would really show a sheet, so an answer given before the wipe is
-        // never silently turned back into sharing. A plain defaults removal; no failure signal.
-        clearWorkoutHealthOfferResolution()
-        // The age determination is device-local and re-derivable from the Apple Account, so a wipe drops
-        // it too rather than leaving a wiped device still holding a verdict about its user. Both gates
-        // return to fail-closed until the user verifies again.
-        ageAssurance.clear()
+        // The device-local facts and the settings backup (split out for the 60-line rule, R4).
+        incompleteStores += clearDeviceFactsAndSettingsBackupForWipe()
         // LAST, and after every sealed-row delete in BOTH wipe legs — the funnel's `periodData`/
         // `intimacyData`/`journalData` hooks upstream and `worryBoxResetHook` just above. Deleting
         // rows frees SQLite pages; it does not erase them, so the ciphertext can sit in `-wal`
@@ -8254,6 +8245,32 @@ final class FernletStore {
         // Placed in `resetAll()` rather than in `deleteAllData` so it runs ONCE per wipe and covers
         // the standalone "Reset everything" too (same reasoning as `worryBoxResetHook`).
         if sealedStoreRebuildHook?() == false { incompleteStores.append("your sealed store") }
+        return incompleteStores
+    }
+
+    /// The device-facts leg of ``resetAll()``, split out of it for the 60-line rule (R4) when the
+    /// settings backup joined it (owner bug 2026-12-01). Registered as a wipe leg in
+    /// `PrivacyWipeCoverageTests`, so its body is scanned like `resetAll`'s own.
+    ///
+    /// - Returns: The frozen store names of anything it could not clear.
+    private func clearDeviceFactsAndSettingsBackupForWipe() -> [String] {
+        var incompleteStores: [String] = []
+        // Device-local sensitive-surface visibility resolution — reset to "unresolved" so a fresh start
+        // re-derives from `sex` (resetDiary already restored the settings gate to its defaults).
+        clearSensitiveVisibilityResolution()
+        // The same suite's first-workout Health-offer fact: a fresh start may be asked once more —
+        // and only if HealthKit would really show a sheet, so an answer given before the wipe is
+        // never silently turned back into sharing. A plain defaults removal; no failure signal.
+        clearWorkoutHealthOfferResolution()
+        // The age determination is device-local and re-derivable from the Apple Account, so a wipe drops
+        // it too rather than leaving a wiped device still holding a verdict about its user. Both gates
+        // return to fail-closed until the user verifies again.
+        ageAssurance.clear()
+        // Last of `resetAll`'s `UserDefaults` legs: the settings backup still holds what they cleared, so
+        // it is replaced by a copy of the cleared domain (`SettingsDefaultsKeeper`, owner bug 2026-12-01).
+        if let keeper = SettingsDefaultsKeeper.standard, !keeper.replaceBackupAfterWipe() {
+            incompleteStores.append("leftover traces in your local records")
+        }
         return incompleteStores
     }
 
