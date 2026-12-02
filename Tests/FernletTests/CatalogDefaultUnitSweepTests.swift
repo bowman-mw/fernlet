@@ -64,7 +64,8 @@ struct CatalogDefaultUnitSweepTests {
         try #require(fileIDs.count == FoodSearchCorpusTests.shippedRowCount,
                      "the sweep must read the whole shipped catalog")
         let layerIDs = try (BundledFoodLayersTests.ids(inResource: BundledFoodLayers.surveyResourceName)
-            + BundledFoodLayersTests.ids(inResource: BundledFoodLayers.canadianNutrientFileResourceName))
+            + BundledFoodLayersTests.ids(inResource: BundledFoodLayers.canadianNutrientFileResourceName)
+            + BundledFoodLayersTests.ids(inResource: BundledFoodLayers.regionalResourceName))
             .compactMap(UUID.init(uuidString:))
         let restoredDrinks = BundledAlcohol.restoredBaseItems() + BundledAlcohol.restoredLayerItems(source: .usda)
             + BundledAlcohol.restoredLayerItems(source: .canadianNutrientFile)

@@ -2,6 +2,7 @@ import ProximityKit
 import SwiftUI
 import FernletDomainModel
 import FernletSocial
+import FoodCatalog
 import FernletUI
 
 /// The receiving side of a proximity recipe share: review what arrived, then import or decline.
@@ -237,7 +238,7 @@ struct ProximityRecipeShareReviewSheet: View {
 
     /// One shared ingredient as a readable line: "3 tbsp Olive oil".
     nonisolated private static func ingredientLine(_ ingredient: SharedRecipeIngredient) -> String {
-        "\(String(format: "%g", ingredient.quantity)) \(ingredient.unit) \(ingredient.name)"
+        "\(String(format: "%g", ingredient.quantity)) \(ingredient.unit) \(FoodNames.shown(ingredient.name))"
     }
 
     /// A key, not a `String`: `Label(String, systemImage:)` draws its title verbatim.

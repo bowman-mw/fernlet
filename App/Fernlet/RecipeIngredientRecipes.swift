@@ -10,6 +10,7 @@
 
 import SwiftUI
 import FernletDomainModel
+import FoodCatalog
 import FernletUI
 
 /// What the recipe editor's ingredient rows need to offer saved recipes: the recipes this recipe may
@@ -355,7 +356,7 @@ struct RecipeFoodRefusalAlert: ViewModifier {
         case .noIngredients:
             Text("“\(name)” has no ingredients to add up. Add its ingredients, then pick it again.")
         case .unresolvedLine(let foodName?):
-            Text("In “\(name)”, the amount of \(foodName) can't be added up. Open that recipe, check the amount and unit, then pick it again.")
+            Text("In “\(name)”, the amount of \(FoodNames.shown(foodName)) can't be added up. Open that recipe, check the amount and unit, then pick it again.")
         case .unresolvedLine(nil):
             Text("One of the ingredients in “\(name)” is missing. Open that recipe, check its ingredients, then pick it again.")
         case nil:

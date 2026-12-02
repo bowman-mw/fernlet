@@ -2629,7 +2629,7 @@ struct MealLogNotificationView: View {
 
     private var titleText: Text {
         if let meal = notification.singleMeal {
-            Text("\(meal.name) logged")
+            Text("\(meal.shownName) logged")
         } else {
             Text("\(notification.meals.count) meals logged")
         }

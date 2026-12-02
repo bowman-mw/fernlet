@@ -27,15 +27,20 @@ import Foundation
 public nonisolated struct InputLanguages: Sendable, Equatable {
     /// The active languages, English first, each once.
     public let languages: [FernletLanguage]
+    /// The app localization these languages were resolved from ("es", "es-MX"), which decides whose
+    /// reading a food word takes where two countries differ; nil reads each pack's own country, and always
+    /// nil for English alone.
+    public let localization: String?
 
     /// The active languages: English first, then `languages` in order, each once.
-    public init(_ languages: [FernletLanguage]) {
+    public init(_ languages: [FernletLanguage], localization: String? = nil) {
         var ordered: [FernletLanguage] = [.english]
         // R2: bounded by the caller's list.
         for language in languages where !ordered.contains(language) {
             ordered.append(language)
         }
         self.languages = ordered
+        self.localization = ordered.count > 1 ? localization : nil
     }
 
     /// English alone — every engine's behaviour before Phase 3, byte for byte.
@@ -45,6 +50,13 @@ public nonisolated struct InputLanguages: Sendable, Equatable {
     /// live in the engines' own frozen tables.
     public var packs: [LanguagePack] {
         languages.compactMap(LanguagePack.pack(for:))
+    }
+
+    /// The region whose food words `pack` is read in (``FoodWordTable/region(forLocalization:)``): the
+    /// app's own when it runs in that pack's language, else the pack's default.
+    func foodRegion(of pack: LanguagePack) -> String {
+        let own = localization.flatMap { FernletLanguage(identifier: $0) == pack.language ? $0 : nil }
+        return pack.foodWords.region(forLocalization: own)
     }
 
     /// Whether `language` is active.
@@ -63,5 +75,7 @@ public nonisolated struct InputLanguages: Sendable, Equatable {
     }
 
     /// English plus the app's language, resolved once with ``FernletLanguage/app``.
-    private static let forApp = InputLanguages([FernletLanguage.app])
+    private static let forApp = InputLanguages(
+        [FernletLanguage.app], localization: Bundle.main.preferredLocalizations.first
+    )
 }

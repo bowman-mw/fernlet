@@ -86,9 +86,16 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     private static let vocabularyLimit = 250_000
     private var _searchVocabulary: FoodSearchVocabulary?
 
+    /// The region whose foods lead a typed search, when Fernlet has any for it ("ES"); nil elsewhere, so
+    /// nothing changes there.
+    private let homeRegion: String?
+
     /// Creates a catalog over `source` with an empty user-items snapshot and no branded source.
-    public init(source: BundledFoodSource) {
+    ///
+    /// - Parameter homeRegion: The device's region, injected by tests.
+    public init(source: BundledFoodSource, homeRegion: String? = Locale.current.region?.identifier) {
         self.source = source
+        self.homeRegion = homeRegion.flatMap { RegionalFoods.source(leadingInRegion: $0) == nil ? nil : $0 }
     }
 
     /// Convenience for production: opens the bundled `FoodCatalog.sqlite` together with the rows that
@@ -101,7 +108,9 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// cannot appear as a default-argument value in this public API. `includesLayers: false` serves the
     /// base and its supplement only — the catalog as it was before the layers, which the search probes
     /// replay to measure what the layers change.
-    public static func bundled(bundle: Bundle? = nil, includesLayers: Bool = true) -> FoodCatalog {
+    public static func bundled(
+        bundle: Bundle? = nil, includesLayers: Bool = true, homeRegion: String? = Locale.current.region?.identifier
+    ) -> FoodCatalog {
         guard let base = SQLiteBundledFoodSource(bundle: bundle) else {
             return FoodCatalog(source: InMemoryBundledFoodSource())
         }
@@ -110,8 +119,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
             supplement: BundledFoodSupplement.items(bundle: bundle) + BundledAlcohol.restoredBaseItems(bundle: bundle)
         )
         let layers = includesLayers ? BundledFoodLayers.sources(bundle: bundle) : []
-        guard !layers.isEmpty else { return FoodCatalog(source: supplemented) }
-        return FoodCatalog(source: LayeredBundledFoodSource(layers: [supplemented] + layers))
+        guard !layers.isEmpty else { return FoodCatalog(source: supplemented, homeRegion: homeRegion) }
+        return FoodCatalog(source: LayeredBundledFoodSource(layers: [supplemented] + layers), homeRegion: homeRegion)
     }
 
     /// The person's foods that search offers: every user food except recipe foods
@@ -307,6 +316,104 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         ranking: FoodSearchRanking = .standard
     ) -> [FoodItem] {
         let typed = context == .userTyped
+        // In Spain, Spain's own foods lead the US rows for the same words (owner, 2026-12-02).
+        guard typed, let region = homeRegion, limit > 0 else {
+            return languageResults(
+                for: query, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
+        }
+        let rows = languageResults(
+            for: query, limit: limit * Self.regionalFetchFactor, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
+        return Array(leadingWithRegionalFoods(rows, for: query, region: region).prefix(limit))
+    }
+
+    /// How many times the asked limit a search fetches where a region's foods may lead, so one ranked below
+    /// the list is still found.
+    private static let regionalFetchFactor = 4
+
+    /// `rows` with `region`'s own foods that `query` asks for moved up, beneath the leading run of what is
+    /// this person's own (their foods, the ones they have logged, a remembered answer).
+    private func leadingWithRegionalFoods(_ rows: [FoodItem], for query: String, region: String) -> [FoodItem] {
+        let leads: (FoodItem) -> Bool = { RegionalFoods.leads($0, query: query, inRegion: region) }
+        guard rows.contains(where: leads) else { return rows }
+        let ownIDs = Set(userItems.map(\.id))
+        let history = searchHistory
+        let now = Date()
+        let own = rows.prefix { ownIDs.contains($0.id) || history.weight(for: $0.id, now: now) > 0 }
+        let rest = rows.dropFirst(own.count)
+        return Array(own) + rest.filter(leads) + rest.filter { !leads($0) }
+    }
+
+    /// ``results(for:limit:stripsStopwords:context:ranking:)`` in the app's language, before any region's
+    /// foods lead.
+    private func languageResults(
+        for query: String, limit: Int, stripsStopwords: Bool, typed: Bool, ranking: FoodSearchRanking
+    ) -> [FoodItem] {
+        // A text in the app's language is read in the catalog's English (localization plan §5.3); an
+        // English-only app has no table, so it takes the line below as it always did.
+        if let reading = FoodQueryTranslation.reading(of: query, completing: typed) {
+            return translatedResults(
+                for: query, reading: reading, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking
+            )
+        }
+        return untranslatedResults(
+            for: query, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking
+        )
+    }
+
+    /// ``results(for:limit:stripsStopwords:context:ranking:)`` for a text read in English
+    /// (``FoodQueryTranslation``): the English answer leads, beneath what is this person's own.
+    ///
+    /// - A typed search lists, in order: the person's remembered answer, their own and logged foods that
+    ///   the words as typed find, the English answer, then the catalog rows whose names state the typed
+    ///   words ("Arroz con leche" for "arroz"). Rows that only begin with a typed word are left out: "pollo"
+    ///   used to show pollock.
+    /// - A guess about a word still being typed shares the list with the rows found as typed, one each.
+    /// - A machine-generated search takes the English answer alone, then, when that finds nothing, the
+    ///   answer for the words the table knows, then the text as it stands.
+    private func translatedResults(
+        for query: String, reading: FoodQueryTranslation.Reading, limit: Int, stripsStopwords: Bool,
+        typed: Bool, ranking: FoodSearchRanking
+    ) -> [FoodItem] {
+        guard limit > 0 else { return [] }
+        func search(_ text: String) -> [FoodItem] {
+            untranslatedResults(for: text, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
+        }
+        var english = search(reading.english)
+        if english.isEmpty, reading.readWords != reading.english { english = search(reading.readWords) }
+        let remembered = rememberedAnswer(for: query, ranking: ranking).map { [$0] } ?? []
+        guard typed else {
+            return Self.merged([remembered, english.isEmpty ? search(query) : english], limit: limit)
+        }
+        guard !isSuperseded(typed) else { return [] }
+        let asTyped = search(query)
+        if reading.isCompletion { return Self.merged([remembered, Self.interleaved(english, asTyped)], limit: limit) }
+        let ownIDs = Set(userItems.map(\.id))
+        let history = searchHistory
+        let now = Date()
+        let own = asTyped.filter { ownIDs.contains($0.id) || history.weight(for: $0.id, now: now) > 0 }
+        let stated = english.isEmpty ? asTyped : asTyped.filter {
+            FoodItemSearch.nameStatesQueryAsWords($0.name, query: query, stripsStopwords: stripsStopwords)
+        }
+        return Self.merged([remembered, own, english, stated], limit: limit)
+    }
+
+    /// The lists one after another, each food once, at most `limit`.
+    private static func merged(_ lists: [[FoodItem]], limit: Int) -> [FoodItem] {
+        var seen = Set<UUID>()
+        return Array(lists.joined().filter { seen.insert($0.id).inserted }.prefix(limit))
+    }
+
+    /// The two lists turn by turn, `first` leading.
+    private static func interleaved(_ first: [FoodItem], _ second: [FoodItem]) -> [FoodItem] {
+        (0..<max(first.count, second.count)).flatMap { index in
+            [first, second].compactMap { $0.indices.contains(index) ? $0[index] : nil }
+        }
+    }
+
+    /// ``results(for:limit:stripsStopwords:context:ranking:)`` for the text as it stands.
+    private func untranslatedResults(
+        for query: String, limit: Int, stripsStopwords: Bool, typed: Bool, ranking: FoodSearchRanking
+    ) -> [FoodItem] {
         // Roadmap G1: a typed abbreviation ("pb", "oj") searches the words it stands for (F9), and a
         // typed search runs in `TypedSearchScope`, so the SQLite fetch beneath it stops as soon as a
         // newer keystroke cancels it (F8).

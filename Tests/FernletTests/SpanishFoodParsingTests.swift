@@ -124,7 +124,8 @@ struct SpanishFoodParsingTests {
         let items = { (text: String) in MealItemSplitter.items(from: text, languages: Self.spanish) }
         #expect(items("pollo con arroz y frijoles") == ["pollo", "arroz", "frijoles"])
         #expect(items("huevos revueltos y pan tostado") == ["huevos revueltos", "pan tostado"])
-        #expect(items("Café con leche") == ["Café", "leche"])
+        // A food the word table reads whole is one item (owner, 2026-12-02): the catalog has the drink.
+        #expect(items("Café con leche") == ["Café con leche"])
     }
 
     @Test func aModifierAfterConDescribesTheFoodBeforeIt() {

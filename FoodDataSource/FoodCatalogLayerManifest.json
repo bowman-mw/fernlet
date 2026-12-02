@@ -95,6 +95,32 @@
         "bytes": 2560000,
         "sha256": "b78a5fe8653233193f7ea69f3f9a263bc32cbbfa67e09e94ebb3a97513e362e7"
       }
+    },
+    "regional": {
+      "resource": "FoodCatalogRegional",
+      "publisher": "AESAN (Agencia Española de Seguridad Alimentaria y Nutrición) for the Spanish foods; Fernlet for the dishes",
+      "dataset": "Base de datos de alimentos y bebidas comercializados en España en 2022 (29,573 products, medians per food); dish ingredient lists over USDA foods",
+      "license": "AESAN reuse notice (modification and commercial reuse allowed; cite the source and its last update, do not distort) and CC0 USDA values",
+      "licenseURL": "https://www.aesan.gob.es/aviso-legal",
+      "attribution": "Fuente: AESAN, Base de datos de alimentos y bebidas comercializados en España en 2022 (consultada el 2026-12-02). Fernlet took the median of each food's labels.",
+      "input": {
+        "filename": "BasedatosWeb.xlsx",
+        "bytes": 6725734,
+        "url": "https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas",
+        "note": "Read once outside the repository, 2026-12-02; not needed to rebuild the layer."
+      },
+      "decision": "Owner, 2026-12-02: both lists approved row by row.",
+      "counts": {
+        "spain": 87,
+        "dishes": 70,
+        "written": 157
+      },
+      "output": {
+        "file": "FernletKit/Sources/FoodCatalog/Resources/FoodCatalogRegional.sqlite",
+        "rows": 157,
+        "bytes": 163840,
+        "sha256": "94b315824ed4a966f7eb4f1f4f9d88823516e75e8f1e3c83c034ddcf398392a0"
+      }
     }
   }
 }

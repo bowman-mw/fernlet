@@ -1388,6 +1388,15 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
     /// Acknowledgments does. A build that predates this case reads the token as `.manual`
     /// with the token parked (see ``FoodItem``), never as USDA.
     case canadianNutrientFile
+    /// A bundled food of Spain's, its values the middle of the labels in AESAN's 2022 database of foods
+    /// sold in Spain (`FoodCatalogRegional.sqlite`, owner decision 2026-12-02). AESAN's reuse notice asks
+    /// for the source and its date and that the data not be distorted, so the row carries this token and
+    /// ``attributionLine``. A build that predates this case reads the token as `.manual`, parked.
+    case aesan
+    /// A bundled regional dish Fernlet worked out from USDA foods and an ingredient list of its own
+    /// (`FoodCatalogRegional.sqlite`, owner decision 2026-12-02): an estimate, so its rows say so and
+    /// never read "USDA". A build that predates this case reads the token as `.manual`, parked.
+    case fernletEstimate
     /// A saved recipe's own stand-in food (recipes as building blocks, owner decision 2026-11-15): the
     /// food another recipe's line points at to use this recipe as an ingredient. Its id is the
     /// recipe's id and its numbers are the recipe's whole batch (``RecipeFood``). Never shown among the
@@ -1401,16 +1410,17 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
         switch self {
         case .openFoodFacts: Self.openFoodFactsAttribution
         case .canadianNutrientFile: Self.canadianNutrientFileAttribution
-        case .usda, .aiResolved, .manual, .recipe: nil
+        case .aesan: Self.aesanAttribution
+        case .usda, .aiResolved, .manual, .recipe, .fernletEstimate: nil
         }
     }
 
     /// Whether rows of this source are bundled reference data — the catalog's own foods, never a
-    /// person's: USDA's and the Canadian Nutrient File's. Such rows are not kept among the user's
+    /// person's: USDA's, the Canadian Nutrient File's and the regional foods'. Such rows are not kept among the user's
     /// foods, are read by reference naming, and declare no serving of their own.
     public var isBundledReference: Bool {
         switch self {
-        case .usda, .canadianNutrientFile: true
+        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate: true
         case .aiResolved, .manual, .openFoodFacts, .recipe: false
         }
     }
@@ -1433,6 +1443,26 @@ public nonisolated enum FoodItemSource: String, Codable, Sendable {
         String(localized: "foodItem.dataSource.canadianNutrientFile", defaultValue: "Health Canada",
                bundle: .module,
                comment: "Food search row tag: a reference food from Health Canada's Canadian Nutrient File. 'Health Canada' is the Canadian government department's name; use its official name in the target language.")
+    }
+
+    /// AESAN's credit, as its reuse notice asks: the source, its date, and that Fernlet worked the values out.
+    public static var aesanAttribution: String {
+        String(localized: "foodItemSource.aesan.attribution",
+               defaultValue: "Source: AESAN, foods sold in Spain, 2022 labels. Fernlet took the middle value of each food's labels.",
+               bundle: .module,
+               comment: "Attribution shown wherever a food from AESAN's database is displayed. AESAN is Spain's food safety agency (Agencia Española de Seguridad Alimentaria y Nutrición); keep the acronym.")
+    }
+
+    /// The short source tag of a row from AESAN's database: the agency's acronym, as USDA rows say "USDA".
+    public static var aesanLabel: String {
+        String(localized: "foodItem.dataSource.aesan", defaultValue: "AESAN, Spain", bundle: .module,
+               comment: "Food search row tag: a food whose values come from AESAN, Spain's food safety agency. Keep the acronym.")
+    }
+
+    /// The short source tag of a regional dish Fernlet worked out itself.
+    public static var fernletEstimateLabel: String {
+        String(localized: "foodItem.dataSource.fernletEstimate", defaultValue: "Fernlet's estimate", bundle: .module,
+               comment: "Food search row tag: a regional dish whose nutrition Fernlet worked out from an ingredient list. Fernlet is the app's name.")
     }
 
     /// The Open Food Facts attribution notice: "Data from Open Food Facts (ODbL)".
@@ -1650,6 +1680,10 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
             return FoodItemSource.openFoodFactsAttribution
         case .canadianNutrientFile:
             return FoodItemSource.canadianNutrientFileLabel
+        case .aesan:
+            return FoodItemSource.aesanLabel
+        case .fernletEstimate:
+            return FoodItemSource.fernletEstimateLabel
         case .aiResolved:
             return String(localized: "foodItem.dataSource.aiEstimate", defaultValue: "AI estimate", bundle: .module,
                           comment: "Food search row tag: a food whose nutrition the on-device AI estimated")
@@ -1933,7 +1967,7 @@ public nonisolated enum MealItemSplitter {
         var protected = text
         // R2: bounded by the packs' dish names, a handful.
         for name in packs.flatMap(\.joinedDishNames) {
-            let words = name.split(separator: " ").map { NSRegularExpression.escapedPattern(for: String($0)) }
+            let words = name.split(separator: " ").map { accentTolerantPattern(for: String($0)) }
             let pattern = #"\b"# + words.map { "(\($0))" }.joined(separator: #"\s+"#) + #"\b"#
             let template = (1...words.count).map { "$\($0)" }.joined(separator: protectedSpace)
             protected = protected.replacingOccurrences(
@@ -1941,6 +1975,14 @@ public nonisolated enum MealItemSplitter {
             )
         }
         return protected
+    }
+
+    /// A folded word as a pattern that also matches it written with its accents: "cafe" finds "café".
+    private static func accentTolerantPattern(for word: String) -> String {
+        let accented: [Character: String] = [
+            "a": "[aá]", "e": "[eé]", "i": "[ií]", "o": "[oó]", "u": "[uúü]", "n": "[nñ]"
+        ]
+        return word.map { accented[$0] ?? NSRegularExpression.escapedPattern(for: String($0)) }.joined()
     }
 
     /// `text` with each pack's joiners ("y") and companions ("con", unless a modifier or a numeral

@@ -1224,7 +1224,7 @@ public nonisolated enum FoodItemSearch {
         switch source {
         case .manual, .recipe: 4
         case .openFoodFacts: 3
-        case .usda, .canadianNutrientFile: 2
+        case .usda, .canadianNutrientFile, .aesan, .fernletEstimate: 2
         case .aiResolved: 1
         }
     }
@@ -1356,6 +1356,12 @@ public nonisolated enum FoodItemSearch {
     nonisolated private static let functionStopWords: Set<String> = [
         "and", "with", "plus", "then", "for", "the", "an", "of", "my"
     ]
+
+    /// Whether a normalized word is only a function word, never part of what names a food. Read by
+    /// ``FoodQueryTranslation``: a text whose only known words are these was not read.
+    nonisolated static func isFunctionWord(_ word: String) -> Bool {
+        functionStopWords.contains(word)
+    }
 
     /// Household-measure and count words — dropped only from the LEADING run of the query.
     ///

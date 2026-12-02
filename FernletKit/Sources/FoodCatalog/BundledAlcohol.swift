@@ -52,7 +52,7 @@ public nonisolated enum BundledAlcohol {
 
     /// Grams of alcohol in the stored serving of the bundled row `id`; 0 for a row with no entry.
     public static func grams(for id: UUID) -> Int {
-        module.gramsByID[id] ?? 0
+        module.gramsByID[id] ?? RegionalFoods.alcoholGrams[id.uuidString] ?? 0
     }
 
     /// `item` carrying its table grams as ``Macros/alcohol``. A row with no entry, or one that already
@@ -60,7 +60,8 @@ public nonisolated enum BundledAlcohol {
     static func applied(to item: FoodItem) -> FoodItem {
         // The figures are per 100 g, the serving every table row is stored on; a row on any other
         // serving is left as it is rather than given grams that are not its own.
-        guard item.macros.alcohol == 0, let grams = module.gramsByID[item.id], grams > 0,
+        guard item.macros.alcohol == 0,
+              let grams = module.gramsByID[item.id] ?? RegionalFoods.alcoholGrams[item.id.uuidString], grams > 0,
               item.servingSize == Double(maximumGramsPerServing),
               RecipeUnit.normalized(item.servingUnit) == .gram else { return item }
         var carrying = item

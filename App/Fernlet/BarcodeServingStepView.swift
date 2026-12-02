@@ -51,6 +51,7 @@ enum BarcodeServingMemory {
 #if canImport(UIKit)
 import SwiftUI
 import FernletUI
+import FoodCatalog
 
 // MARK: - Quick serving step
 
@@ -145,7 +146,7 @@ struct BarcodeServingStepView: View {
     var body: some View {
         VStack(spacing: 0) {
             // b3-serving: Cancel top left, the question inside the sheet, the product under it.
-            SheetHeader(title: Text("How many servings?"), subtitle: Text(verbatim: foodItem.name), onCancel: onCancel)
+            SheetHeader(title: Text("How many servings?"), subtitle: Text(verbatim: FoodNames.shown(foodItem)), onCancel: onCancel)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let servingContext {

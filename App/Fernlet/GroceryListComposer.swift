@@ -39,7 +39,12 @@ extension FernletStore {
     func groceryListText(for selections: [GrocerySelection], title: String? = nil) -> String {
         let heading = title ?? String(localized: "grocery.shareText.title", defaultValue: "Shopping list",
                                       comment: "First line of the shopping list Fernlet shares to Notes or another app")
-        return GroceryAggregation.plainText(groceryList(for: selections), title: heading)
+        // Merged by the frozen English names; only the lines a person reads are drawn (``FoodNames``).
+        var list = groceryList(for: selections)
+        list.consolidated = list.consolidated.map { line in
+            GroceryAggregation.Line(name: FoodNames.shown(line.name), quantity: line.quantity, unit: line.unit)
+        }
+        return GroceryAggregation.plainText(list, title: heading)
     }
 
     /// Resolves the recipe ids planned across a set of day rows into `GrocerySelection`s, unioning both

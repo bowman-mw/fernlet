@@ -144,7 +144,7 @@ struct MealBuilder {
     /// One unweighed recipe line as the review names it: "Recipe: 150 g Food". A food that is no
     /// longer there is named as such.
     private static func unweighedLine(_ ingredient: RecipeIngredient, of recipe: RecipeDefinition, foodItems: [FoodItem]) -> String {
-        let food = foodItems.first(where: { $0.id == ingredient.foodItemId })?.name
+        let food = foodItems.first(where: { $0.id == ingredient.foodItemId }).map { FoodNames.shown($0) }
             ?? String(localized: "mealReview.unweighed.missingFood", defaultValue: "a food that is no longer saved",
                       comment: "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.")
         return "\(recipe.name): \(RecipeQuantityDisplay.display(ingredient.quantity)) \(ingredient.unit) \(food)"

@@ -10471,6 +10471,28 @@
         }
       }
     },
+    "AESAN macros" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros de AESAN"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros de AESAN"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros de AESAN"
+          }
+        }
+      }
+    },
     "AI" : {
       "localizations" : {
         "es" : {
@@ -32098,6 +32120,28 @@
         }
       }
     },
+    "Fernlet worked out the regional dishes itself, from a list of ingredients and USDA's values for each one. They are estimates. The food names in other languages are Fernlet's own translations." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet calculó los platos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet calculó los platillos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet calculó los platillos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
+          }
+        }
+      }
+    },
     "Fernlet's airport list is missing from this copy of the app." : {
       "comment" : "Airports: the bundled airport list couldn't be opened",
       "localizations" : {
@@ -32117,6 +32161,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A esta copia de la app le falta la lista de aeropuertos de Fernlet."
+          }
+        }
+      }
+    },
+    "Fernlet's estimated macros" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros estimados por Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros estimados por Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Macros estimados por Fernlet"
           }
         }
       }
@@ -70748,6 +70814,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio, %@"
+          }
+        }
+      }
+    },
+    "Spain's everyday foods come from the 2022 database of foods sold in Spain published by AESAN, Spain's food safety agency. Fernlet changed the data: each food is the middle value of its products' labels, rounded to whole grams of protein, carbohydrate and fat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los hidratos de carbono y las grasas redondeados a gramos enteros."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los carbohidratos y las grasas redondeados a gramos enteros."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los carbohidratos y las grasas redondeados a gramos enteros."
           }
         }
       }

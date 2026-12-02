@@ -1186,7 +1186,7 @@ struct RememberedConfirmationView: View {
                 .foregroundStyle(look?.text ?? Color.bark)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("\(item.name) is in your foods now — scan it again and it'll log in a tap.")
+            Text("\(FoodNames.shown(item)) is in your foods now — scan it again and it'll log in a tap.")
                 .font(look == nil ? .fernlet(.body) : FernletFramedFont.body)
                 .foregroundStyle(look?.dim ?? Color.slate)
                 .multilineTextAlignment(.center)
@@ -1213,7 +1213,7 @@ struct RememberedConfirmationView: View {
                     WorldSpriteView(sprite: WorldSprites.basket, scale: 2)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
+                    Text(verbatim: FoodNames.shown(item))
                         .font(FoodFont.rowName)
                         .foregroundStyle(look?.text ?? Color.bark)
                         .lineLimit(2)
@@ -1223,7 +1223,7 @@ struct RememberedConfirmationView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.name), \(item.macros.protein) grams protein, \(item.macros.carbs) grams carbs, \(item.macros.fat) grams fat")
+        .accessibilityLabel("\(FoodNames.shown(item)), \(item.macros.protein) grams protein, \(item.macros.carbs) grams carbs, \(item.macros.fat) grams fat")
     }
 }
 

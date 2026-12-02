@@ -114,9 +114,9 @@ extension MealLogNotification {
     private var stripDetail: Text? {
         let day = otherLoggedDay?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         switch (day, singleMeal) {
-        case let (day?, meal?): return Text(verbatim: "\(day) · \(meal.name)")
+        case let (day?, meal?): return Text(verbatim: "\(day) · \(meal.shownName)")
         case let (day?, nil): return Text(verbatim: day)
-        case let (nil, meal?): return Text(verbatim: meal.name)
+        case let (nil, meal?): return Text(verbatim: meal.shownName)
         case (nil, nil): return nil
         }
     }

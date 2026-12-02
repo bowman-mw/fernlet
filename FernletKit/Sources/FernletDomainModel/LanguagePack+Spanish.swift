@@ -28,7 +28,7 @@ extension LanguagePack {
         joinedDishNames: [
             "chili con carne", "chile con carne", "chili con queso", "chile con queso",
             "arroz con leche", "arroz con pollo"
-        ],
+        ] + spanishFoodWords.phrases(containing: ["y", "con"]),
         pluralRules: [
             // nueces → nuez, lombrices → lombriz
             PluralRule(suffix: "ces", replacement: "z", minimumStemLength: 2),
@@ -37,6 +37,7 @@ extension LanguagePack {
             // manzanas → manzana, huevos → huevo, tomates → tomate
             PluralRule(suffix: "s", after: "aeiou")
         ],
+        foodWords: spanishFoodWords,
         clinicalStems: spanishClinicalStems,
         clinicalWholeWords: spanishClinicalWholeWords,
         blockedNameStems: spanishBlockedNameStems,

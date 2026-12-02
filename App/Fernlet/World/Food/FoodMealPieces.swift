@@ -162,7 +162,7 @@ struct FoodCatalogMatchRow: View {
         if let onSelect {
             Button(action: onSelect) { content }
                 .buttonStyle(.plain)
-                .accessibilityInputLabels([Text(verbatim: foodItem.name)])
+                .accessibilityInputLabels([Text(verbatim: FoodNames.shown(foodItem))])
         } else {
             content
                 .accessibilityElement(children: .combine)
@@ -173,7 +173,7 @@ struct FoodCatalogMatchRow: View {
     private var content: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(foodItem.name)
+                Text(verbatim: FoodNames.shown(foodItem))
                     .font(FoodFont.rowName)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
@@ -200,7 +200,7 @@ struct FoodCatalogMatchRow: View {
             // "P0g C25g F0g" is a glance format; spoken letter by letter it is noise.
             .accessibilityLabel(Text("\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit), protein \(grams.protein) grams, carbs \(grams.carbs) grams, fat \(grams.fat) grams"))
             // Voice Control says the food's name, which the row's button carries too.
-            .accessibilityInputLabels([Text(verbatim: foodItem.name)])
+            .accessibilityInputLabels([Text(verbatim: FoodNames.shown(foodItem))])
     }
 }
 
@@ -415,7 +415,7 @@ struct FoodMatchedItemCard<Footer: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         VStack(alignment: .leading, spacing: 10) {
             header {
-                Text(component.name)
+                Text(verbatim: FoodNames.shown(component.name))
                     .font(FoodFont.rowName)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
@@ -452,7 +452,7 @@ struct FoodMatchedItemCard<Footer: View>: View {
     }
 
     private var stepper: some View {
-        FernletStepper("Amount of \(component.name)", value: $component.quantity, in: 0...2000, step: step)
+        FernletStepper("Amount of \(FoodNames.shown(component.name))", value: $component.quantity, in: 0...2000, step: step)
             .accessibilityValue(Text(component.quantity, format: .number.precision(.fractionLength(0...1))))
     }
 
@@ -473,7 +473,7 @@ struct FoodMatchedItemCard<Footer: View>: View {
                 .background(look?.paper ?? Color.cream, in: shape)
                 .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
                 .fixedSize()
-                .accessibilityLabel(Text("Amount of \(component.name)"))
+                .accessibilityLabel(Text("Amount of \(FoodNames.shown(component.name))"))
             Text(verbatim: component.unit)
                 .font(FoodFont.rowName)
                 .foregroundStyle(look?.link ?? Color.moss)

@@ -70,8 +70,9 @@ enum RecipeIngredientLine {
         "\(ingredient.amountText) · \(displayName(name))"
     }
 
-    /// The name an ingredient's compact row shows (World `.ingr` rows): `name`, or the localized
-    /// stand-in when the food can't be found.
+    /// The name an ingredient's compact row shows (World `.ingr` rows): `name`, the food's name as drawn
+    /// (``FoodNames``; the row's art is looked up by the English one), or the localized stand-in when
+    /// the food can't be found.
     static func displayName(_ name: String?) -> String {
         name ?? String(localized: "recipe.ingredient.unresolvedName", defaultValue: "Ingredient",
                        comment: "Stands in for the name of a recipe ingredient whose food can't be found, on the recipe page and in cooking mode")
@@ -602,9 +603,10 @@ struct CookingModeView: View {
     /// from the curated table keeps its "USDA typical size, estimate" note (F4b fix round 1, finding
     /// s2-L-F4b-DT-2).
     private func ingredientRow(_ ingredient: RecipeIngredient) -> some View {
-        let name = resolvedItems[ingredient.foodItemId]?.name
+        let item = resolvedItems[ingredient.foodItemId]
         return RecipeIngredientRow(
-            name: RecipeIngredientLine.displayName(name), amount: ingredient.amountText, artName: name,
+            name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
+            amount: ingredient.amountText, artName: item?.name,
             note: isTypicalSizeEstimate(ingredient) ? AnyView(RecipeTypicalSizeEstimateNote()) : nil
         ) { EmptyView() }
     }

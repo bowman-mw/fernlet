@@ -1722,7 +1722,7 @@ struct DayDetailView: View {
                 ForEach(Array(day.meals.enumerated()), id: \.element.id) { index, meal in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(meal.name)
+                            Text(verbatim: meal.shownName)
                                 .font(.fernlet(.body))
                                 .foregroundStyle(Color.bark)
                             Text("P \(meal.macros.protein)g · C \(meal.macros.carbs)g · F \(meal.macros.fat)g")
@@ -2298,7 +2298,7 @@ struct DayEditSheet: View {
     private func confirmRemoveMeal(_ meal: Meal) {
         pendingMealRemoval = DestructiveConfirmation(
             title: "Remove this meal?",
-            message: "\u{201C}\(meal.name)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
+            message: "\u{201C}\(meal.shownName)\u{201D} and any photo attached to it are removed from this device. Fernlet can't undo this.",
             confirmLabel: "Remove",
             auditEvent: "meal.deleteConfirmed",
             tone: .ask,

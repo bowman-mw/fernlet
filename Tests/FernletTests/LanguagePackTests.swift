@@ -40,6 +40,32 @@ struct LanguagePackTests {
         }
     }
 
+    /// The food words every engine rule rests on (`FoodWordTable`): folded keys of a few words, and English
+    /// values that are never themselves keys, so reading a text twice changes nothing.
+    @Test func everyPacksFoodWordsAreWellFormed() {
+        for pack in LanguagePack.all {
+            let table = pack.foodWords
+            #expect(!table.common.isEmpty, "\(pack.language): no food words")
+            #expect(table.regional[table.defaultRegion] != nil || table.regional.isEmpty)
+            for region in table.regional.keys {
+                let words = table.words(inRegion: region)
+                for (key, value) in words {
+                    #expect(key == LanguagePack.folded(key) && !key.isEmpty, "\(pack.language): \"\(key)\" is not folded")
+                    #expect(key.split(separator: " ").count <= FoodWordTable.maximumPhraseWords, "\(key)")
+                    #expect(value == LanguagePack.folded(value), "\(pack.language): \"\(value)\" is not folded")
+                    let again = FoodQueryTranslation.english(
+                        for: value, languages: InputLanguages([pack.language], localization: "\(pack.language.rawValue)-\(region)"))
+                    #expect(again == value, "\(pack.language): \"\(key)\" reads \"\(value)\", which reads \"\(again)\"")
+                }
+            }
+            // A word countries read differently is each country's, never also the common one.
+            for (region, words) in table.regional {
+                let shared = Set(words.keys).intersection(table.common.keys)
+                #expect(shared.isEmpty, "\(pack.language) \(region): \(shared.sorted())")
+            }
+        }
+    }
+
     @Test func everyPackFillsItsScreenTermsInTheFormTheScreensNormalizeTo() {
         for pack in LanguagePack.all {
             #expect(!pack.clinicalStems.isEmpty, "\(pack.language): no clinical-language terms")
