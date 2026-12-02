@@ -183,7 +183,8 @@ struct RecoveryCodeRow: View {
     var body: some View {
         Button { presenter.sheet = .manage } label: {
             HStack {
-                FernletRowLabel("Recovery code", detail: detail)
+                // The key icon leads the row (game feel, item 3).
+                SettingsIconRowLabel(sprite: SettingsTileArt.key, title: Text("Recovery code"), detail: Text(detail))
                     .padding(.vertical, 7)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")

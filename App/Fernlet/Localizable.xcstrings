@@ -8699,6 +8699,29 @@
         }
       }
     },
+    "6 tiles" : {
+      "comment" : "Settings game feel (item 3): Settings tile value: how many shortcut tiles Log shows (always six).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 botones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 botones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 botones"
+          }
+        }
+      }
+    },
     "6-digit PIN" : {
       "localizations" : {
         "es" : {
@@ -9389,6 +9412,29 @@
         }
       }
     },
+    "A quiet chime when a step's timer runs out." : {
+      "comment" : "Settings game feel (item 3): Settings › Sounds & haptics: the short line under Cooking timer sound, before More.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un timbre suave cuando termina el temporizador de un paso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un timbre suave cuando termina el temporizador de un paso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un timbre suave cuando termina el temporizador de un paso."
+          }
+        }
+      }
+    },
     "A quiet chime when a step's timer runs out. It follows your ring/silent switch." : {
       "localizations" : {
         "es" : {
@@ -9982,6 +10028,52 @@
         }
       }
     },
+    "AI helper off" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under AI & data sources: the on-device AI helper is off.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA desactivado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA desactivado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA desactivado"
+          }
+        }
+      }
+    },
+    "AI helper on" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under AI & data sources: the on-device AI helper is on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA activado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA activado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA activado"
+          }
+        }
+      }
+    },
     "AI-estimated macros" : {
       "localizations" : {
         "es" : {
@@ -10000,6 +10092,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Macros estimados por la IA"
+          }
+        }
+      }
+    },
+    "AM or PM" : {
+      "comment" : "Settings game feel (item 3): Time wheel column on Settings: morning or afternoon (twelve-hour phones only).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a. m. o p. m."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a. m. o p. m."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a. m. o p. m."
           }
         }
       }
@@ -28397,6 +28512,29 @@
         }
       }
     },
+    "Export a readable copy of your own Fernlet data as a JSON file." : {
+      "comment" : "Settings game feel (item 3): Settings › Privacy & Data › Your data: the short line before More.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta una copia legible de tus propios datos de Fernlet en un archivo JSON."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta una copia legible de tus propios datos de Fernlet en un archivo JSON."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta una copia legible de tus propios datos de Fernlet en un archivo JSON."
+          }
+        }
+      }
+    },
     "Export a readable copy of your own Fernlet data as a JSON file. It leaves out your sealed period, intimate, and sensitive-memory data, and your photos." : {
       "localizations" : {
         "es" : {
@@ -28636,6 +28774,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "G %lldg"
+          }
+        }
+      }
+    },
+    "Face ID" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under App lock: the lock opens with Face ID. Apple's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
           }
         }
       }
@@ -31251,6 +31412,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando la receta en la imagen %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Finds flight events and fills in arcs, the Flights page and your tickets." : {
+      "comment" : "Settings game feel (item 3): Settings › Privacy & Data: the short line under Flights from Calendar, before More.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra vuelos y completa los arcos, la página de Vuelos y tus billetes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra vuelos y completa los arcos, la página de Vuelos y tus boletos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra vuelos y completa los arcos, la página de Vuelos y tus boletos."
           }
         }
       }
@@ -35317,6 +35501,29 @@
         }
       }
     },
+    "Haptics: %@" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Sounds & haptics: the haptics level (All, Fewer, Off).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibraciones: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibraciones: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibraciones: %@"
+          }
+        }
+      }
+    },
     "Hard for %@. Round %lld of %lld." : {
       "comment" : "VoiceOver, guided cardio: spoken as an interval's hard part begins. %1$@ is its length in words ('1 minute'); then the round and the rounds in all.",
       "localizations" : {
@@ -36494,6 +36701,29 @@
         }
       }
     },
+    "Hour" : {
+      "comment" : "Settings game feel (item 3): Time wheel column on Settings (Bedtime, Wake-up, check-in time).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        }
+      }
+    },
     "Hours (e.g. 7.5)" : {
       "localizations" : {
         "es" : {
@@ -36881,6 +37111,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo hacerlo"
+          }
+        }
+      }
+    },
+    "How to report" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Safety & reporting: what the page explains.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo denunciar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo reportar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo reportar"
           }
         }
       }
@@ -41017,6 +41270,29 @@
         }
       }
     },
+    "Less" : {
+      "comment" : "Settings game feel (item 3): After an opened Settings explanation: tap to fold it again.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        }
+      }
+    },
     "Less help" : {
       "localizations" : {
         "es" : {
@@ -41806,6 +42082,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ubicación, niebla, rutas, lugares"
+          }
+        }
+      }
+    },
+    "Location: %@" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Home map: what iOS allows Fernlet (While using, Always…).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lugar: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lugar: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lugar: %@"
           }
         }
       }
@@ -45250,6 +45549,29 @@
         }
       }
     },
+    "Minute" : {
+      "comment" : "Settings game feel (item 3): Time wheel column on Settings (Bedtime, Wake-up, check-in time).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuto"
+          }
+        }
+      }
+    },
     "Minutes" : {
       "localizations" : {
         "es" : {
@@ -45467,6 +45789,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paseo lunar"
+          }
+        }
+      }
+    },
+    "More" : {
+      "comment" : "Settings game feel (item 3): After a short Settings explanation: tap to read all of it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
           }
         }
       }
@@ -47598,6 +47943,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay vuelos"
+          }
+        }
+      }
+    },
+    "No friends yet" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Friends & Blocks with no friends.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes amigos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes amigos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes amigos"
           }
         }
       }
@@ -50557,6 +50925,29 @@
         }
       }
     },
+    "On this iPhone" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Privacy & Data: data stays on this iPhone (no iCloud sync).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este iPhone"
+          }
+        }
+      }
+    },
     "On your other device" : {
       "localizations" : {
         "es" : {
@@ -52024,6 +52415,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre tu álbum de sellos."
+          }
+        }
+      }
+    },
+    "Optic ID" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under App lock: the lock opens with Optic ID. Apple's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
           }
         }
       }
@@ -54229,6 +54643,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muro de fotos"
+          }
+        }
+      }
+    },
+    "Photos are sealed on this device." : {
+      "comment" : "Settings game feel (item 3): Settings › Privacy & Data › Photo protection: the short line before More.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos están selladas en este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos están selladas en este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos están selladas en este dispositivo."
           }
         }
       }
@@ -57986,6 +58423,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recetas que compartes"
+          }
+        }
+      }
+    },
+    "Recipes, plans" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Sharing settings: what the page covers.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas, planes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas, planes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recetas, planes"
           }
         }
       }
@@ -76842,6 +77302,29 @@
         }
       }
     },
+    "Touch ID" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under App lock: the lock opens with Touch ID. Apple's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        }
+      }
+    },
     "Tough" : {
       "localizations" : {
         "es" : {
@@ -84752,6 +85235,52 @@
         }
       }
     },
+    "Your companion can look a little hungry or thirsty after a while." : {
+      "comment" : "Settings game feel (item 3): Settings › Appearance: the short line under Hunger and thirst cues, before More. Approved by the owner 2026-12-02.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero puede parecer algo hambriento o sediento al cabo de un rato."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero puede verse con un poco de hambre o de sed después de un rato."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero puede verse con un poco de hambre o de sed después de un rato."
+          }
+        }
+      }
+    },
+    "Your companion gets sleepy at bedtime and wakes with you." : {
+      "comment" : "Settings game feel (item 3): Settings › Appearance: the short line under Bedtime and Wake-up, before More.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero tiene sueño a la hora de dormir y se despierta contigo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero tiene sueño a la hora de dormir y se despierta contigo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero tiene sueño a la hora de dormir y se despierta contigo."
+          }
+        }
+      }
+    },
     "Your companion gets sleepy at bedtime and wakes with you. It never mentions food or water in the last hour and a half before bed." : {
       "localizations" : {
         "es" : {
@@ -84770,6 +85299,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu compañero tiene sueño a la hora de dormir y se despierta contigo. Nunca menciona la comida ni el agua en la última hora y media antes de acostarte."
+          }
+        }
+      }
+    },
+    "Your companion shows how it feels — sleepy at bedtime, happy on a bright day, sad with you on a hard one." : {
+      "comment" : "Settings game feel (item 3): Settings › Appearance: the short line before More (the first sentence of the full text).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero muestra cómo se siente: con sueño a la hora de dormir, feliz en un día luminoso, triste contigo en uno difícil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero muestra cómo se siente: con sueño a la hora de dormir, feliz en un día luminoso, triste contigo en uno difícil."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero muestra cómo se siente: con sueño a la hora de dormir, feliz en un día luminoso, triste contigo en uno difícil."
           }
         }
       }
@@ -88245,6 +88797,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld evento registrado](inflect: true) en Salud"
+          }
+        }
+      }
+    },
+    "^[%lld friends](inflect: true)" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Friends & Blocks: how many friends.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld amigos](inflect: true)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld amigos](inflect: true)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld amigos](inflect: true)"
           }
         }
       }
@@ -106132,6 +106707,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia en iCloud"
+          }
+        }
+      }
+    },
+    "iCloud sync on" : {
+      "comment" : "Settings game feel (item 3): Settings tile value under Privacy & Data: Sync to iCloud is on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización con iCloud activada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización con iCloud activada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización con iCloud activada"
           }
         }
       }

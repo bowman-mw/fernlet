@@ -54,15 +54,21 @@ struct SoundsHapticsSettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .fernletPageBackground()
+        // Game feel, item 3: the rows here draw their icons and short lines (the shared switch rows
+        // keep their plain look on Move, a cooking step and the breathing screen).
+        .environment(\.settingsRowArt, true)
         .fernletPushedPage("Sounds & haptics")
     }
 
     /// The app-wide level, with a line saying what the chosen level keeps.
     private var levelCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Haptics")
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(look?.text ?? Color.bark)
+            HStack(spacing: 10) {
+                WorldSpriteView(sprite: WorldSprites.hand, scale: 2)
+                Text("Haptics")
+                    .font(FernletFramedFont.rowTitleBold)
+                    .foregroundStyle(look?.text ?? Color.bark)
+            }
             // The segments' own keys rather than the bare "All" / "Off" every other screen shares:
             // a segmented control's choice and a status readout can need different words ("Off" is
             // also the AI and Health status).
@@ -83,8 +89,8 @@ struct SoundsHapticsSettingsView: View {
         .settingsCard()
     }
 
-    /// A level's name on its segment.
-    private static func levelName(_ level: FernletHapticsLevel) -> Text {
+    /// A level's name on its segment (and in the Settings tile's value).
+    static func levelName(_ level: FernletHapticsLevel) -> Text {
         switch level {
         case .all:
             Text(LocalizedStringResource("settings.haptics.level.all", defaultValue: "All",
@@ -135,17 +141,53 @@ struct SoundsHapticsSwitchRow: View {
     let footnote: LocalizedStringKey
     @Binding var isOn: Bool
     let identifier: String
+    /// The row's pixel icon on a Settings page (game feel, item 3); other screens draw no icon.
+    var sprite: WorldSprite? = nil
+    /// A short version of a long footnote, with More, on a Settings page; the footnote stays whole elsewhere.
+    var shortFootnote: LocalizedStringKey? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.settingsRowArt) private var settingsRowArt
+    @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         // One framed row (`.sr`): the name, and the footnote as its second line. VoiceOver hears the
         // name as the switch's label and the footnote as its Details, as before.
         Toggle(isOn: $isOn) {
-            FernletRowLabel(title: Text(title), detail: dynamicTypeSize.isAccessibilitySize ? nil : Text(footnote))
+            rowLabel
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 0 : 7)
         }
         .accessibilityLabel(Text(title))
         .accessibilityCustomContent("Details", footnote)
         .accessibilityIdentifier(identifier)
+    }
+
+    /// The plain row everywhere; on a Settings page, the icon first and the short footnote with More.
+    @ViewBuilder
+    private var rowLabel: some View {
+        let detail = dynamicTypeSize.isAccessibilitySize ? nil : Text(footnote)
+        if settingsRowArt, let sprite {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                WorldSpriteView(sprite: sprite, scale: 2)
+                    .frame(minWidth: 22)
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(FernletFramedFont.rowTitle)
+                        .foregroundStyle(look?.text ?? Color.bark)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let shortFootnote, !dynamicTypeSize.isAccessibilitySize {
+                        SettingsMoreText(short: shortFootnote, full: footnote, font: FernletFramedFont.rowDetail)
+                    } else if let detail {
+                        detail
+                            .font(FernletFramedFont.rowDetail)
+                            .foregroundStyle(look?.dim ?? Color.slate)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            FernletRowLabel(title: Text(title), detail: detail)
+        }
     }
 }

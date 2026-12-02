@@ -190,9 +190,10 @@ struct AppColorsSettingsRow: View {
     }
 
     private var label: some View {
-        FernletRowLabel(title: Text("App colors"),
-                        detail: Text("Paper, wood and accent, for light and dark mode.",
-                                     comment: "Settings › Appearance: the App colors row's second line"))
+        // Game feel, item 3: the pen at the row's leading edge, like every Settings row.
+        SettingsIconRowLabel(sprite: WorldSprites.pen, title: Text("App colors"),
+                             detail: Text("Paper, wood and accent, for light and dark mode.",
+                                          comment: "Settings › Appearance: the App colors row's second line"))
     }
 
     /// The four chosen colours, decorative (the page they open names them).
