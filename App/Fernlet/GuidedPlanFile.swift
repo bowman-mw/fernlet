@@ -128,6 +128,9 @@ nonisolated struct GuidedPlanRecord: Codable, Equatable {
     var notice: GuidedPlanNotice?
     /// The plan itself.
     var plan: StoredPlan
+    /// The "What kind?" picked off the plan (`WorkoutKindChoice` token); nil for the plan's own day,
+    /// and in every record written before the choice existed. An unknown token reads as the plan.
+    var kind: String? = nil
 
     /// The plan's own fields (`WorkoutProgram.DayPlan`).
     nonisolated struct StoredPlan: Codable, Equatable {
@@ -159,6 +162,9 @@ nonisolated struct GuidedPlanRecord: Codable, Equatable {
         var exercisesText: String
         var notes: String
         var steps: [StoredStep]
+        /// True for a session picked off the plan (`SessionSuggestion.offPlan`); nil otherwise, and in
+        /// every record written before the choice existed.
+        var offPlan: Bool? = nil
     }
 
     /// One step (`PrescribedExercise`). A plan step never carries a cardio segment (the runner makes
@@ -245,17 +251,20 @@ nonisolated extension GuidedPlanRecord.StoredSession {
         exercisesText = String(session.suggestion.exercises.prefix(GuidedPlanRecord.maxText))
         notes = String(session.suggestion.notes.prefix(GuidedPlanRecord.maxText))
         steps = session.exercises.prefix(GuidedPlanRecord.maxSteps).map(GuidedPlanRecord.StoredStep.init)
+        offPlan = session.offPlan ? true : nil
     }
 
     /// The session this holds. An unknown kind reads as full body, the run state's own fallback.
     var session: WorkoutProgram.SessionSuggestion {
-        WorkoutProgram.SessionSuggestion(
+        var session = WorkoutProgram.SessionSuggestion(
             id: id, title: title, timeLabel: timeLabel, kind: SessionKind(rawValue: kind) ?? .fullBody,
             exercises: steps.prefix(GuidedPlanRecord.maxSteps).map(\.step),
             suggestion: WorkoutSuggestion(id: suggestionID, name: name,
                                           exercises: String(exercisesText.prefix(GuidedPlanRecord.maxText)),
                                           notes: String(notes.prefix(GuidedPlanRecord.maxText)))
         )
+        session.offPlan = offPlan == true
+        return session
     }
 }
 

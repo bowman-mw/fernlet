@@ -84291,6 +84291,396 @@
         }
       }
     },
+    "workoutKind.arms" : {
+      "comment" : "What kind of workout to suggest: an arms session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brazos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brazos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brazos"
+          }
+        }
+      }
+    },
+    "workoutKind.back" : {
+      "comment" : "What kind of workout to suggest: a back session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espalda"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espalda"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espalda"
+          }
+        }
+      }
+    },
+    "workoutKind.cardio" : {
+      "comment" : "What kind of workout to suggest: a cardio session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cardio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cardio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cardio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cardio"
+          }
+        }
+      }
+    },
+    "workoutKind.chest" : {
+      "comment" : "What kind of workout to suggest: a chest session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Chest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pecho"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pecho"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pecho"
+          }
+        }
+      }
+    },
+    "workoutKind.fullBody" : {
+      "comment" : "What kind of workout to suggest: a full-body strength session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Full body"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuerpo completo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuerpo completo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuerpo completo"
+          }
+        }
+      }
+    },
+    "workoutKind.legs" : {
+      "comment" : "What kind of workout to suggest: a legs session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Legs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Piernas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Piernas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Piernas"
+          }
+        }
+      }
+    },
+    "workoutKind.lower" : {
+      "comment" : "What kind of workout to suggest: a lower-body strength session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lower"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren inferior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren inferior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren inferior"
+          }
+        }
+      }
+    },
+    "workoutKind.mobility" : {
+      "comment" : "What kind of workout to suggest: a mobility (stretching) session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mobility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movilidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movilidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movilidad"
+          }
+        }
+      }
+    },
+    "workoutKind.plan" : {
+      "comment" : "What kind of workout to suggest: the next day of the person's own plan (the default)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next in my plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que toca en mi plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo siguiente en mi plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo siguiente en mi plan"
+          }
+        }
+      }
+    },
+    "workoutKind.pull" : {
+      "comment" : "What kind of workout to suggest: a pull session (back, biceps)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pull"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tracción"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tracción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tracción"
+          }
+        }
+      }
+    },
+    "workoutKind.push" : {
+      "comment" : "What kind of workout to suggest: a push session (chest, shoulders, triceps)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Push"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje"
+          }
+        }
+      }
+    },
+    "workoutKind.shoulders" : {
+      "comment" : "What kind of workout to suggest: a shoulders session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shoulders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hombros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hombros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hombros"
+          }
+        }
+      }
+    },
+    "workoutKind.upper" : {
+      "comment" : "What kind of workout to suggest: an upper-body strength session",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Upper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren superior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren superior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tren superior"
+          }
+        }
+      }
+    },
     "workoutLocation.apartmentGym" : {
       "comment" : "Name of a workout location preset: the gym in an apartment building",
       "extractionState" : "extracted_with_value",
@@ -87132,6 +87522,216 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@: hasta aquí llegan las repeticiones y las series. %2$@ es el siguiente paso; es el primer cambio al editar el plan."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.arms" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose arm muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your arms worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus brazos trabajaron duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus brazos trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus brazos trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.back" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose back muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your back worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu espalda trabajó duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu espalda trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu espalda trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.chest" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose chest muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your chest worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu pecho trabajó duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu pecho trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu pecho trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.core" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose core (stomach) muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your core worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu abdomen trabajó duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu abdomen trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu abdomen trabajó duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.legs" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose leg muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your legs worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus piernas trabajaron duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus piernas trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus piernas trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.several" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose muscles in several body areas trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Some of these muscles worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunos de estos músculos trabajaron duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunos de estos músculos trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunos de estos músculos trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        }
+      }
+    },
+    "workoutNote.offPlan.tired.shoulders" : {
+      "comment" : "Workout session note, gentle: the person picked a session whose shoulder muscles trained hard yesterday, so it is built a little lighter",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your shoulders worked hard yesterday — keeping it lighter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus hombros trabajaron duro ayer — hoy lo hacemos más suave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus hombros trabajaron duro ayer — hoy lo hacemos más ligero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus hombros trabajaron duro ayer — hoy lo hacemos más ligero."
           }
         }
       }

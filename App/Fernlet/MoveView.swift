@@ -2078,6 +2078,8 @@ struct WorkoutSuggestionSheet: View {
     @State private var context = ""
     // Today's session length: seeded once from Workout setup, and shapes only the plan it builds.
     @State private var sessionLength: WorkoutSessionLength = .noLimit
+    // Today's "What kind?" (owner's pick 2026-12-02: always starts on "Next in my plan", never remembered).
+    @State private var workoutKind: WorkoutKindChoice = .plan
     @State private var showingSetup = false
     // The "Your spaces" list (1c), opened by the configurator's inline space row's Change (MOVE-34).
     @State private var showingSpaces = false
@@ -2511,6 +2513,8 @@ struct WorkoutSuggestionSheet: View {
         // A length passed on is one the person chose here: left as Workout setup's, it goes as nil,
         // so "short on time" in the note may still shorten the session (e3).
         let length: WorkoutSessionLength? = sessionLength == store.settings.workoutSessionLength ? nil : sessionLength
+        // A rest day's gentle plan has no kind to pick (the menu is hidden then).
+        let kind: WorkoutKindChoice = store.needsRestToday ? .plan : workoutKind
         Task {
             await Task.yield()
             do {
@@ -2525,7 +2529,8 @@ struct WorkoutSuggestionSheet: View {
             if !store.needsRestToday && store.workoutTravelDay().isTravelDay {
                 store.commitTodaysTravelDayPlan()
             } else {
-                store.commitTodaysGuidedWorkoutPlan(intensity: intensity, context: requestContext, sessionLength: length)
+                store.commitTodaysGuidedWorkoutPlan(intensity: intensity, context: requestContext, sessionLength: length,
+                                                    kind: kind)
             }
             isSuggesting = false
         }
@@ -2863,6 +2868,7 @@ struct WorkoutSuggestionSheet: View {
     @ViewBuilder private var configuratorContent: some View {
         feelingSection
         if !store.needsRestToday {
+            workoutKindField
             sessionLengthField
         }
         spaceRow
@@ -2901,6 +2907,39 @@ struct WorkoutSuggestionSheet: View {
                 }
             }
             .onAppear { seedIntensityOnce(preferCommitted: false) }
+        }
+    }
+
+    /// "What kind?" — the plan's next day, or a kind of session picked for today only
+    /// (``WorkoutKindChoice``, owner's picks 2026-12-02). Starts on "Next in my plan" every time the
+    /// sheet opens; an off-plan pick never moves the plan on. Shaped like ``sessionLengthField``: a
+    /// one-line menu named by its caption ("What kind?, Next in my plan, pop-up button"). Hidden on a
+    /// rest day, whose plan is one gentle movement line.
+    @ViewBuilder private var workoutKindField: some View {
+        if suggestLook != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel("What kind?").padding(.horizontal, 4)
+                FernletDropdown("What kind?", selection: $workoutKind, options: WorkoutKindChoice.allCases,
+                                showsLabel: false, fullWidth: true) { kind in
+                    Text(kind.displayName)
+                }
+                .accessibilityIdentifier("workout.suggest.kind")
+            }
+        } else {
+            SheetField("What kind?", namesControl: true) {
+                Picker(selection: $workoutKind) {
+                    ForEach(WorkoutKindChoice.allCases) { kind in
+                        Text(kind.displayName).tag(kind)
+                    }
+                } label: {
+                    Text("What kind?")
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                // The moss text token, as the length menu: `moss` is under the 4.5:1 text floor here.
+                .tint(Color.mossInk)
+                .accessibilityIdentifier("workout.suggest.kind")
+            }
         }
     }
 
@@ -2971,8 +3010,10 @@ struct WorkoutSuggestionSheet: View {
     private func seedIntensityOnce(preferCommitted: Bool) {
         guard !didApplyReadiness else { return }
         didApplyReadiness = true
-        // The session length seeds with it, once per presentation, from Workout setup.
+        // The session length seeds with it, once per presentation, from Workout setup; the kind
+        // always starts on the plan (never remembered).
         sessionLength = store.settings.workoutSessionLength
+        workoutKind = .plan
         if preferCommitted, let committed = store.committedGuidedIntensity {
             energy = committed
         } else if let rec = recommendedIntensity {

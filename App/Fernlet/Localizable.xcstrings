@@ -81054,6 +81054,28 @@
         }
       }
     },
+    "What kind?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Qué tipo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Qué tipo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Qué tipo?"
+          }
+        }
+      }
+    },
     "What should Fernlet remember?" : {
       "localizations" : {
         "es" : {

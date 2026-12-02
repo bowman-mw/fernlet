@@ -12,6 +12,9 @@ nonisolated struct GuidedPlanMemo: Equatable {
     var context = ""
     /// The length chosen on the sheet for this plan; nil when Workout setup's applied.
     var sessionLength: WorkoutSessionLength?
+    /// The sheet's "What kind?" for this plan (`WorkoutKindChoice`): `.plan` for the rotation's day.
+    /// A rebuild builds the same kind again; the next plan starts on `.plan` (never remembered).
+    var kind: WorkoutKindChoice = .plan
     /// The space, limits and hidden exercises the plan was built for; nil until a plan is committed.
     var basis: GuidedPlanBasis?
     /// Sessions edited in the plan editor or adjusted with AI since they were built.
@@ -55,9 +58,9 @@ extension FernletStore {
     }
 
     /// What `commitTodaysGuidedWorkoutPlan` records about a plan it has just built.
-    func noteGuidedPlanBuilt(context: String, sessionLength: WorkoutSessionLength?) {
+    func noteGuidedPlanBuilt(context: String, sessionLength: WorkoutSessionLength?, kind: WorkoutKindChoice = .plan) {
         guidedPlanMemo = GuidedPlanMemo(context: String(context.prefix(GuidedPlanRecord.maxText)),
-                                        sessionLength: sessionLength, basis: currentGuidedPlanBasis)
+                                        sessionLength: sessionLength, kind: kind, basis: currentGuidedPlanBasis)
     }
 
     /// The inputs today's committed plan was built with, for anything that builds on it again (the
@@ -65,6 +68,11 @@ extension FernletStore {
     var committedGuidedPlanInputs: (intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength?)? {
         guard currentGuidedWorkoutPlan != nil else { return nil }
         return (committedGuidedIntensity ?? .moderate, guidedPlanMemo.context, guidedPlanMemo.sessionLength)
+    }
+
+    /// The "What kind?" today's committed plan was built with; `.plan` without a plan.
+    var committedGuidedPlanKind: WorkoutKindChoice {
+        currentGuidedWorkoutPlan == nil ? .plan : guidedPlanMemo.kind
     }
 
     /// The "Updated for Home" line's facts, while today's plan has one.
@@ -131,7 +139,7 @@ extension FernletStore {
         if !needsRestToday, WorkoutPlanner.isTravelDayPlan(plan) { return travelDayResetPlan() }
         let inputs = committedGuidedPlanInputs
         return workoutDayPlan(intensity: inputs?.intensity ?? .moderate, context: inputs?.context ?? "",
-                              sessionLength: inputs?.sessionLength)
+                              sessionLength: inputs?.sessionLength, kind: committedGuidedPlanKind)
     }
 
     /// `plan` with each session in `stale` replaced by its counterpart in `fresh` — the session of
@@ -196,7 +204,8 @@ extension FernletStore {
             editedSessionIDs: guidedPlanMemo.editedSessionIDs.sorted { $0.uuidString < $1.uuidString },
             basis: guidedPlanMemo.basis,
             notice: guidedPlanMemo.notice,
-            plan: GuidedPlanRecord.StoredPlan(plan)
+            plan: GuidedPlanRecord.StoredPlan(plan),
+            kind: guidedPlanMemo.kind == .plan ? nil : guidedPlanMemo.kind.rawValue
         )
         guidedPlanDisk.needsWrite = !file.write(record)
         if guidedPlanDisk.needsWrite { FernletAuditLog.log("workout.guided.planFile.writeDeferred") }
@@ -256,6 +265,7 @@ extension FernletStore {
         guidedPlanMemo = GuidedPlanMemo(
             context: String(record.context.prefix(GuidedPlanRecord.maxText)),
             sessionLength: record.sessionLength.flatMap(WorkoutSessionLength.init(rawValue:)),
+            kind: record.kind.flatMap(WorkoutKindChoice.init(rawValue:)) ?? .plan,
             basis: record.basis,
             editedSessionIDs: Set(record.editedSessionIDs.prefix(GuidedPlanRecord.maxSessions)),
             notice: record.notice

@@ -63,6 +63,13 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// skips it. `nil` on every non-guided row (and encoded only when set, so untagged rows stay
     /// byte-identical); never written `false`.
     public var loggedFromGuidedSession: Bool?
+    /// Provenance marker: `true` iff this row logged a session picked off the plan on the Suggest
+    /// sheet's "What kind?" (owner's pick 2026-12-02, "Rotation waits"). The split rotation leaves
+    /// such a row out (``WorkoutProgram/rotationNames(of:)``), so an extra Pull day does not move the
+    /// plan on, and tomorrow still offers the day that was planned. `nil` on every other row (encoded
+    /// only when set, so untagged rows stay byte-identical); never written `false`. A build that
+    /// predates it drops it on a re-save, and the row then counts toward the rotation as before.
+    public var offPlan: Bool?
     public var intensity: WorkoutIntensity {
         didSet { unknownIntensityToken = nil }
     }
@@ -226,7 +233,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         loggedAt: Date? = nil,
         exerciseResults: [ExerciseResult]? = nil,
         plannedExercises: String? = nil,
-        healthLevelSource: HealthWorkoutLevelSource? = nil
+        healthLevelSource: HealthWorkoutLevelSource? = nil,
+        offPlan: Bool? = nil
     ) {
         self.id = id
         self.name = name
@@ -251,6 +259,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.exerciseResults = exerciseResults
         self.plannedExercises = plannedExercises
         self.healthLevelSource = healthLevelSource
+        self.offPlan = offPlan
     }
 
     public init(from decoder: Decoder) throws {
@@ -297,6 +306,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         plannedExercises = try container.decodeIfPresent(String.self, forKey: .plannedExercises)
         healthLevelSource = try container.decodeIfPresent(String.self, forKey: .healthLevelSource)
             .flatMap(HealthWorkoutLevelSource.init(rawValue:))
+        offPlan = try container.decodeIfPresent(Bool.self, forKey: .offPlan)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -334,17 +344,19 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(plannedExercises, forKey: .plannedExercises)
         // Encoded only when set, so every row but a measured Apple Health import stays byte-identical.
         try container.encodeIfPresent(healthLevelSource, forKey: .healthLevelSource)
+        // Encoded only when set (never written `false`), so every on-plan row stays byte-identical.
+        try container.encodeIfPresent(offPlan, forKey: .offPlan)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
-    /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`) are
-    /// encoded only when set so untagged rows stay byte-identical.
+    /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
+    /// `offPlan`) are encoded only when set so untagged rows stay byte-identical.
     private enum CodingKeys: String, CodingKey {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
-        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource
+        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken
