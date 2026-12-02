@@ -211,8 +211,10 @@ carousel's or photo post's picture addresses at 1080 wide, and the address of Ti
 file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
 third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
 phone layout's; a numbered step stays whole, and the run of tags a caption ends with is dropped),
-finds a caption's link to the creator's own website, and takes the words out of a WEBVTT
-spoken-words file. Comments are never read (neither page carries any) and the video is never
+finds a caption's link to the creator's own website, takes the words out of a WEBVTT
+spoken-words file, and, for a caption that lists the ingredients and gives no steps, keeps the
+stretch of that speech that is the method, sentence by sentence
+(``RecipePostCaption/spokenSteps(inSpokenWords:)``, owner pick 2026-12-02). Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.
 

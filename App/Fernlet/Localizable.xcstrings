@@ -72392,6 +72392,28 @@
         }
       }
     },
+    "The caption has no steps, so I took them from the words spoken in the video. Check each one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los he sacado de lo que se dice en el vídeo. Revisa cada uno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video. Revisa cada uno."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción no tiene pasos, así que los saqué de lo que se dice en el video. Revisa cada uno."
+          }
+        }
+      }
+    },
     "The census above counts marker bytes and writes nothing. This one also reads completion latches, can fetch and decrypt three iCloud manifests on request, can run a media at-rest conversion pass, and can clear one latch to arm a keyed pass on the next hub unlock." : {
       "localizations" : {
         "es" : {
