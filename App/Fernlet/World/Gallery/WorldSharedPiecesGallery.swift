@@ -101,7 +101,7 @@ private struct SharedPiecesPage: View {
         FernletMenuSection {
             FernletMenuButton(Text(verbatim: "Rename"), action: {}) { WorldSpriteView(sprite: WorldSprites.penInk, scale: 2) }
             FernletMenuButton(Text(verbatim: "Remove"), role: .destructive, action: {}) {
-                WorldSpriteView(sprite: PrivateSprites.bin, scale: 2)
+                WorldSpriteView(sprite: WorldSprites.bin, scale: 2)
             }
         }
     }
