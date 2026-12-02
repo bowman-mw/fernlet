@@ -348,6 +348,20 @@ public nonisolated struct FernletSettings: Codable {
     /// The switch as the planner reads it: on unless switched off.
     public var workoutUsesFoodLogs: Bool { workoutFoodAware ?? true }
 
+    /// `true` once the person has saved their body profile from the profile editor (2026-12-01).
+    /// ``userProfile`` starts at made-up defaults (30 years, 170 lb, 68 in), and a profile still at
+    /// those defaults cannot be told from one somebody typed, so the food score's energy reading
+    /// stays off until this is set, the profile differs from the defaults, or Apple Health supplied
+    /// one on this device. nil until then; never written `false`. Synced, at the top level, and
+    /// absent from a blob until set (`workoutFoodAware`'s contract).
+    public var bodyProfileSaved: Bool? = nil
+
+    /// Whether ``userProfile`` holds what the person entered and not the made-up defaults: saved
+    /// once from the editor (``bodyProfileSaved``), or simply different from the defaults.
+    public var bodyProfileWasEntered: Bool {
+        bodyProfileSaved == true || userProfile != UserNutritionProfile()
+    }
+
     /// The Bodybuilding goal's day calendar: its signals, the view it opens on, the deload weeks and the
     /// deload suggestion's "Not now" (World round 7, 2026-10-29). Kept whatever goal is chosen, so
     /// switching away and back loses nothing. Synced, at the top level, and absent from a blob until it
@@ -685,6 +699,7 @@ public nonisolated struct FernletSettings: Codable {
         workoutStrengthFocus = focusSplit.value
         unknownWorkoutStrengthFocusToken = focusSplit.parkedToken
         workoutFoodAware = try container.decodeIfPresent(Bool.self, forKey: .workoutFoodAware)
+        bodyProfileSaved = try container.decodeIfPresent(Bool.self, forKey: .bodyProfileSaved)
     }
 
     /// The session-length budget and the stretch switches: tolerant scalar enums with parked tokens
@@ -810,6 +825,7 @@ public nonisolated struct FernletSettings: Codable {
         case workoutWarmUpSets
         case workoutStrengthFocus, unknownWorkoutStrengthFocusToken
         case workoutFoodAware
+        case bodyProfileSaved
         case recipeShareIncludesNotes, recipeShareIncludesPicture
         case bodybuildingCalendar
         case allowConnectByTapping
@@ -977,6 +993,7 @@ public nonisolated struct FernletSettings: Codable {
         if workoutStrengthFocus != .both { try container.encode(workoutStrengthFocus, forKey: .workoutStrengthFocus) }
         try container.encodeIfPresent(unknownWorkoutStrengthFocusToken, forKey: .unknownWorkoutStrengthFocusToken)
         try container.encodeIfPresent(workoutFoodAware, forKey: .workoutFoodAware)
+        try container.encodeIfPresent(bodyProfileSaved, forKey: .bodyProfileSaved)
     }
 
     /// The split logic (and its defensive bounds) moved to `EnumDecodeCompat.splitRawTokens` when

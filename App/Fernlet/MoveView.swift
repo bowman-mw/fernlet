@@ -217,6 +217,29 @@ struct MoveView: View {
         }
     }
 
+    /// The "Today's workout" card and, on a rest day that counts toward the day, the one plain line
+    /// right under it (``MoveEarnedRestLine``). Grouped so the line sits closer to its card than the
+    /// column's own spacing would put it.
+    private var todaysWorkoutBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            guidedEntryCard
+            if showsEarnedRestLine {
+                MoveEarnedRestLine()
+            }
+        }
+    }
+
+    /// Whether today draws the earned-rest line. The rule itself is `MoveRestDayCopy.showsEarnedRestLine`,
+    /// static so a test can hold it.
+    private var showsEarnedRestLine: Bool {
+        let runUnderWay = store.guidedRunState.map { $0.isWorking || $0.isResting } ?? false
+        return MoveRestDayCopy.showsEarnedRestLine(
+            restingTodayCounts: store.restingTodayCounts,
+            needsRestToday: store.needsRestToday,
+            runUnderWay: runUnderWay
+        )
+    }
+
     /// Today's travel day for the card's suitcase and line (World-Airports-Spec §13.2, §13.5); nil on any other
     /// day, and on a day marked unwell, whose rest copy comes first.
     private var cardTravelDay: WorkoutTravelDayKind? {
@@ -407,7 +430,7 @@ struct MoveView: View {
                 onEditSpace: { showingLocations = true }
             )
 
-            guidedEntryCard
+            todaysWorkoutBlock
 
             WorkoutCalendarCard(
                 displayedWeek: $displayedWeek,
@@ -810,11 +833,43 @@ enum MoveRestDayCopy {
     static let suggestGentleShort: LocalizedStringResource = "Something gentle"
     /// The Suggest sheet's readiness line on a rest day, in place of "Today's readiness suggests …".
     static let suggestSheetLine: LocalizedStringResource = "You marked yourself unwell, so today is for rest. If moving would feel good, keep it gentle — or skip it entirely."
+    /// The one line under the root card on a rest day that counts toward the day
+    /// (`FernletStore.restingTodayCounts`): recent training called for rest, nothing is logged today
+    /// and the day is not marked unwell. Words only, with no number. It is never drawn beside the
+    /// unwell lines above (owner, 2026-12-01).
+    static let earnedRestLine: LocalizedStringResource = "Resting today is part of training."
 
     /// Every line above, for the "never push" test.
     static let all: [LocalizedStringResource] = [
-        cardNoPlan, cardNoPlanShort, cardApprovedPlan, suggestGentle, suggestGentleShort, suggestSheetLine
+        cardNoPlan, cardNoPlanShort, cardApprovedPlan, suggestGentle, suggestGentleShort, suggestSheetLine,
+        earnedRestLine
     ]
+
+    /// Whether the root draws ``earnedRestLine``: only on a rest day that counts, never on a day
+    /// whose readiness reads "needs rest" (the unwell lines speak then), and not while a guided run
+    /// is under way (the card is then the resume card, and the person is training).
+    static func showsEarnedRestLine(restingTodayCounts: Bool, needsRestToday: Bool, runUnderWay: Bool) -> Bool {
+        restingTodayCounts && !needsRestToday && !runUnderWay
+    }
+}
+
+/// The quiet line under the Move root's "Today's workout" card on a rest day that counts
+/// (``MoveRestDayCopy/earnedRestLine``).
+///
+/// Secondary copy drawn straight on the page, like the screen header's line, in both looks. It
+/// wraps at every text size and VoiceOver reads it as ordinary text.
+struct MoveEarnedRestLine: View {
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        Text(MoveRestDayCopy.earnedRestLine)
+            .font(.fernlet(.bodySmall))
+            .foregroundStyle(look?.dim ?? Color.slate)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+            .accessibilityIdentifier("move.earnedRestLine")
+    }
 }
 
 /// The Move-root "Today's workout" card — ALWAYS rendered (FLOW-03), so the guided flow is

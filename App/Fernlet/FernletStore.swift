@@ -1731,6 +1731,10 @@ final class FernletStore {
     /// formula every row was scored with before 2026-12-01), NOT the richer `"sleep"` part, so the
     /// trend engine never compares a phase on one scale with a phase on another. A row stored before
     /// the richer score has no `"legacySleep"` key, and its `"sleep"` value was that same reading.
+    ///
+    /// Exercise and nutrition follow the same rule since the richer food and exercise scores
+    /// (formula 3): the unweighted `"legacyWorkout"` and `"legacyMeal"` readings, falling back to
+    /// `"workout"` and `"meal"` on a row saved before them.
     var periodWellbeingByDay: [String: PeriodWellbeingSample] {
         var result: [String: PeriodWellbeingSample] = [:]
         for score in dailyScores {
@@ -1738,8 +1742,8 @@ final class FernletStore {
             result[score.dateKey] = PeriodWellbeingSample(
                 sleep: components[FernletScoring.legacySleepComponentKey] ?? components["sleep"],
                 mood: components["mood"] ?? components["journal"],
-                exercise: components["workout"],
-                nutrition: components["meal"]
+                exercise: components[FernletScoring.legacyWorkoutComponentKey] ?? components["workout"],
+                nutrition: components[FernletScoring.legacyMealComponentKey] ?? components["meal"]
             )
         }
         return result
@@ -8334,7 +8338,15 @@ final class FernletStore {
 
     private func rebuildDerivedSignals() {
         derivedSignalsService.rebuild(allDays: loadDays(), todayKey: todayKey, isSickToday: isSick(on: todayKey))
+        // The exercise score's day call reads the two days before today; they are re-read whenever
+        // the readiness line is, so a sync or an edit that changed them reaches today's score.
+        diary.invalidateExerciseDayCall()
     }
+
+    /// Whether resting today counts toward the day (an earned rest day with no session logged, and
+    /// not an unwell day). Move shows one plain line then, with no number
+    /// (`MoveRestDayCopy.earnedRestLine`).
+    var restingTodayCounts: Bool { diary.restingTodayCounts }
 
     /// Post-save hook: rebuild derived signals (existing behavior) plus a TODAY-ONLY milestone
     /// catch-up so a milestone award lands the moment the triggering log persists (journal saved,

@@ -64,6 +64,12 @@ public nonisolated struct DayScoringInputs: Equatable {
     /// The richer sleep score's reading: the hours band for the person's age group, and the hours on
     /// the sleep log for a night Apple Health has no hours for.
     public var sleepReading: SleepScoringReading
+    /// The richer food score's reading: the day's energy, protein and fibre against their targets
+    /// and the food groups its foods cover, each nil when not known (DayFoodReading.swift).
+    public var foodReading: FoodScoringReading
+    /// The richer exercise score's reading: what the day called for, the goal's family and the
+    /// day's sessions (DayExerciseReading.swift).
+    public var exerciseReading: ExerciseScoringReading
 
     /// The day's breakdown from these inputs, through `FernletScoring.computeBreakdown`.
     public func breakdown() -> ScoreBreakdown {
@@ -89,7 +95,9 @@ public nonisolated struct DayScoringInputs: Equatable {
             exerciseMinutes: exerciseMinutes,
             periodAdjustment: periodAdjustment,
             stressModifier: stressModifier,
-            sleepReading: sleepReading
+            sleepReading: sleepReading,
+            foodReading: foodReading,
+            exerciseReading: exerciseReading
         )
     }
 
@@ -118,6 +126,10 @@ extension DiaryStore {
     /// - The hours on the sleep log go along for a night Apple Health has no hours for.
     /// - The hours band follows ``effectiveUserProfile``'s age: this device's Apple Health birth date
     ///   when it has one, else the typed age.
+    /// - The food reading measures the day's meals against today's protein, fibre and energy targets
+    ///   (``foodScoringReading(for:)``); the energy part is off until the body profile is known.
+    /// - The exercise reading carries what the day called for, read as the day stood before its own
+    ///   sessions (``exerciseDayCall(for:)``), the goal's family and the sessions.
     ///
     /// - Parameters:
     ///   - targetDay: The day to score.
@@ -154,7 +166,9 @@ extension DiaryStore {
             sleepReading: SleepScoringReading(
                 hoursBand: DayScoringInputs.sleepHoursBand(forAge: effectiveUserProfile.age),
                 loggedHours: targetDay.sleep?.hours
-            )
+            ),
+            foodReading: foodScoringReading(for: targetDay),
+            exerciseReading: exerciseScoringReading(for: targetDay)
         )
     }
 }

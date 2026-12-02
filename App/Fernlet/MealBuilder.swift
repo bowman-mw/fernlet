@@ -1,5 +1,6 @@
 import Foundation
 import FernletDomainModel
+import FoodCatalog
 import AIProviders
 import FernletUI
 
@@ -282,7 +283,8 @@ struct MealBuilder {
                 unit: conversion.componentUnit,
                 macros: conversion.scaledMacros(for: resolvedIngredient.1),
                 micronutrients: conversion.scaledMicronutrients(for: resolvedIngredient.1),
-                bindScore: resolvedIngredient.0.bindScore
+                bindScore: resolvedIngredient.0.bindScore,
+                foodGroup: PlainFoodGroupMap.group(for: resolvedIngredient.1)
             ))
         }
         return snapshots
@@ -327,7 +329,8 @@ struct MealBuilder {
                 quantity: conversion.componentQuantity * scale,
                 unit: conversion.componentUnit,
                 macros: CookedAlcohol.cooked(conversion.scaledMacros(for: foodItem), share: share).scaled(by: scale),
-                micronutrients: conversion.scaledMicronutrients(for: foodItem).scaled(by: scale)
+                micronutrients: conversion.scaledMicronutrients(for: foodItem).scaled(by: scale),
+                foodGroup: PlainFoodGroupMap.group(for: foodItem)
             ))
         }
         return (snapshots, unweighed)

@@ -132,12 +132,14 @@ public struct ScoreBreakdown: Equatable {
     /// The final 0–1 daily score (weighted component sum plus the capped stress nudge).
     public var overall: Double
     /// Per-component 0–1 sub-scores, keyed `journal`/`meal`/`workout`/`sleep`/`hydration`/`hygiene`,
-    /// plus two UNWEIGHTED readings that never enter ``overall``: `mood` (the journal tag on the
-    /// retired tag scale — see ``FernletScoring/journalMoodScore(for:)``) and, when the richer sleep
-    /// score made `sleep`, `legacySleep` (today's sleep formula for the same night,
-    /// ``FernletScoring/legacySleepComponentKey``). Rows persisted before 2026-09-23 have no `mood`
-    /// key; their `journal` value was that same mood reading. Rows persisted before the richer
-    /// sleep score have no `legacySleep` key; their `sleep` value was that same reading.
+    /// plus UNWEIGHTED readings that never enter ``overall``: `mood` (the journal tag on the
+    /// retired tag scale — see ``FernletScoring/journalMoodScore(for:)``) and, beside each richer
+    /// part, the earlier formula's reading of the same day: `legacySleep`
+    /// (``FernletScoring/legacySleepComponentKey``), `legacyMeal`
+    /// (``FernletScoring/legacyMealComponentKey``) and `legacyWorkout`
+    /// (``FernletScoring/legacyWorkoutComponentKey``). Rows persisted before 2026-09-23 have no
+    /// `mood` key; their `journal` value was that same mood reading. Rows persisted before a richer
+    /// part have no `legacy…` key for it; their plain value was that same reading.
     public var components: [String: Double]
     /// The exact weight vector applied — after the sickness and period adjustments.
     public var appliedWeights: ScoringWeights
@@ -155,8 +157,11 @@ public struct ScoreBreakdown: Equatable {
 /// A namespace enum that deliberately shares the module's name. `computeBreakdown` is the single
 /// entry point the stores use: it blends six 0–1 component scores — journaling (any written entry
 /// earns the same credit, whatever its feeling tag; a day of mood check-ins only earns half the credit
-/// above not journaling), meals, movement, sleep (how the night felt first, with the tracked hours and
-/// stages under it, when the caller passes a ``SleepScoringReading``), hydration, personal care — under
+/// above not journaling), meals (eating enough, then protein, variety and plants, when the caller
+/// passes a ``FoodScoringReading``), movement (by goal family and what the day called for, with
+/// earned rest counting, when the caller passes an ``ExerciseScoringReading``), sleep (how the night
+/// felt first, with the tracked hours and stages under it, when the caller passes a
+/// ``SleepScoringReading``), hydration, personal care — under
 /// a goal-derived `ScoringWeights` vector, then
 /// layers the gentle modifiers on top: sickness reweighting, the ``PeriodScoringAdjustment``
 /// leniencies, the capped micronutrient nudge, and the capped ``StressEngine`` nudge. `DiaryStore`
@@ -165,8 +170,8 @@ public struct ScoreBreakdown: Equatable {
 /// signals, and `CuratedNutrientSources` (FoodCatalog) reuses `dedupedNutrientGaps`.
 ///
 /// Invariants callers rely on: every score is clamped to 0…1; every optional refinement
-/// (HealthKit sleep/activity data, nutrient gaps, period adjustment, stress modifier, sleep reading) defaults to
-/// an identity, so a call supplying only the original inputs reproduces the original scores
+/// (HealthKit sleep/activity data, nutrient gaps, period adjustment, stress modifier, the sleep, food
+/// and exercise readings) defaults to an identity, so a call supplying only the original inputs reproduces the original scores
 /// byte-for-byte; and the additive nudges are capped so no modifier can dominate the weighted sum.
 /// All members are stateless nonisolated statics, callable from any isolation context.
 public enum FernletScoring {
@@ -303,6 +308,13 @@ public enum FernletScoring {
     /// original `workoutCount > 0 ? 0.9 : 0.45` behaviour exactly. When activity is present, a
     /// genuinely active day lifts the score — most notably so that days with real movement but no
     /// manually-logged workout are no longer flattened to 0.45.
+    ///
+    /// This is the EARLIER formula, kept unchanged on purpose (2026-12-01). The day's exercise part
+    /// is ``richerExerciseScore(workoutCount:steps:activeEnergyKilocalories:exerciseMinutes:reading:)``
+    /// whenever `computeBreakdown` is given an ``ExerciseScoringReading``, and this function stays
+    /// as three things: the score of a workout whose level or length is unknown, the score of a day
+    /// with no session and nothing lifting it, and the unweighted `"legacyWorkout"` reading the
+    /// period bridge compares across cycle phases.
     public static func exerciseIntensityScore(
         workoutCount: Int,
         steps: Int? = nil,
@@ -391,7 +403,9 @@ public enum FernletScoring {
         exerciseMinutes: Double? = nil,
         periodAdjustment: PeriodScoringAdjustment = .none,
         stressModifier: Double = 0,
-        sleepReading: SleepScoringReading? = nil
+        sleepReading: SleepScoringReading? = nil,
+        foodReading: FoodScoringReading? = nil,
+        exerciseReading: ExerciseScoringReading? = nil
     ) -> Double {
         computeBreakdown(
             journalTag: journalTag,
@@ -415,7 +429,9 @@ public enum FernletScoring {
             exerciseMinutes: exerciseMinutes,
             periodAdjustment: periodAdjustment,
             stressModifier: stressModifier,
-            sleepReading: sleepReading
+            sleepReading: sleepReading,
+            foodReading: foodReading,
+            exerciseReading: exerciseReading
         ).overall
     }
 
@@ -431,6 +447,14 @@ public enum FernletScoring {
     /// then ``feltFirstSleepScore(_:sleepHours:stages:reading:isSick:)``, and today's formula for the
     /// same night rides along as the unweighted `"legacySleep"` entry. With the default, nil, the
     /// sleep part and the whole breakdown are what they were before the reading existed.
+    ///
+    /// `foodReading` and `exerciseReading` do the same for the richer food score
+    /// (``richerFoodScore(mealCount:reading:)``, with the micronutrient nudge still on top) and the
+    /// richer exercise score
+    /// (``richerExerciseScore(workoutCount:steps:activeEnergyKilocalories:exerciseMinutes:reading:)``):
+    /// the earlier formulas ride along as the unweighted `"legacyMeal"` and `"legacyWorkout"`
+    /// entries, and with the default, nil, each part is what it was before its reading existed. On a
+    /// sick day exercise still carries no weight, whatever the reading says.
     public static func computeBreakdown(
         journalTag: FeelingTag?,
         journalIsCheckInOnly: Bool = false,
@@ -453,17 +477,28 @@ public enum FernletScoring {
         exerciseMinutes: Double? = nil,
         periodAdjustment: PeriodScoringAdjustment = .none,
         stressModifier: Double = 0,
-        sleepReading: SleepScoringReading? = nil
+        sleepReading: SleepScoringReading? = nil,
+        foodReading: FoodScoringReading? = nil,
+        exerciseReading: ExerciseScoringReading? = nil
     ) -> ScoreBreakdown {
-        let baseMealScore = min(mealCount >= 3 ? 0.9 : mealCount >= 2 ? 0.75 : Double(mealCount) * 0.4, 1)
+        // The earlier food and exercise formulas always run: each is its part when no reading is
+        // passed, and the bridge's unweighted reading when one is.
         let micronutrientModifier = micronutrientDataCoverageRatio >= 0.5 ? micronutrientModifier(from: nutrientGaps) : 0
-        let mealScore = min(max(baseMealScore + micronutrientModifier, 0), 1)
-        let workoutScore = exerciseIntensityScore(
+        let legacyMealScore = min(max(earlierMealLadderScore(mealCount: mealCount) + micronutrientModifier, 0), 1)
+        let mealScore = foodReading.map {
+            min(max(richerFoodScore(mealCount: mealCount, reading: $0) + micronutrientModifier, 0), 1)
+        } ?? legacyMealScore
+        let legacyWorkoutScore = exerciseIntensityScore(
             workoutCount: workoutCount,
             steps: activitySteps,
             activeEnergyKilocalories: activeEnergyKilocalories,
             exerciseMinutes: exerciseMinutes
         )
+        let workoutScore = exerciseReading.map {
+            richerExerciseScore(workoutCount: workoutCount, steps: activitySteps,
+                                activeEnergyKilocalories: activeEnergyKilocalories,
+                                exerciseMinutes: exerciseMinutes, reading: $0)
+        } ?? legacyWorkoutScore
         // Hydration target: the sickness multiplier (×1.2) and the period relief (×0.85, a *softer*
         // expectation on a personally-harder phase) compose. With `.none` relief the target is
         // byte-identical to the period-unaware result.
@@ -512,6 +547,9 @@ public enum FernletScoring {
         ]
         // Unweighted, and only beside the richer sleep score: the period bridge's sleep reading.
         if sleepReading != nil { components[legacySleepComponentKey] = legacySleepScore }
+        // The same for the richer food and exercise scores: the bridge's meal and workout readings.
+        if foodReading != nil { components[legacyMealComponentKey] = legacyMealScore }
+        if exerciseReading != nil { components[legacyWorkoutComponentKey] = legacyWorkoutScore }
         return ScoreBreakdown(overall: overall, components: components, appliedWeights: adjustedWeights)
     }
 

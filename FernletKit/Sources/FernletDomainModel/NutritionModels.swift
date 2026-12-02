@@ -245,6 +245,16 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
     /// `nil` means this snapshot predates score persistence, was added manually, or carried an
     /// invalid foreign value. It must never be treated as a confident automatic bind.
     public var bindScore: Int?
+    /// The food's plain food group as a frozen English token (a ``PlainFoodGroup`` raw value),
+    /// stamped when the meal is logged (2026-12-01) so the food score's variety part can count
+    /// groups without a catalog lookup. `nil` on every snapshot written before the stamp existed,
+    /// on a food that fits none of the six groups, and on a row with no catalog food behind it:
+    /// such a food adds nothing. Stored as the token, not the enum, so a token a newer build writes
+    /// survives a save by this one. Read it through ``foodGroup``.
+    public var foodGroupToken: String?
+
+    /// The food's plain food group, nil when it has none or carries a token this build does not know.
+    public var foodGroup: PlainFoodGroup? { foodGroupToken.flatMap(PlainFoodGroup.init(rawValue:)) }
 
     public init(
         id: UUID = UUID(),
@@ -254,7 +264,8 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
         unit: String,
         macros: Macros,
         micronutrients: Micronutrients,
-        bindScore: Int? = nil
+        bindScore: Int? = nil,
+        foodGroup: PlainFoodGroup? = nil
     ) {
         self.id = id
         self.foodItemId = foodItemId
@@ -264,6 +275,7 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
         self.macros = macros
         self.micronutrients = micronutrients
         self.bindScore = Self.validBindScore(bindScore)
+        self.foodGroupToken = foodGroup?.rawValue
     }
 
     public var hasConfidentBind: Bool {
@@ -272,10 +284,11 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
     }
 
     /// Frozen persisted field names for the snapshot — they ride in the synced blob and the local
-    /// JSON store, so a rename drops rows on decode. `bindScore` is the newest and is optional on
-    /// the way in, which is what lets an older row decode without it.
+    /// JSON store, so a rename drops rows on decode. `bindScore` and `foodGroup` are the newest and
+    /// are optional on the way in, which is what lets an older row decode without them.
     private enum CodingKeys: String, CodingKey {
         case id, foodItemId, name, quantity, unit, macros, micronutrients, bindScore
+        case foodGroupToken = "foodGroup"
     }
 
     public init(from decoder: Decoder) throws {
@@ -288,6 +301,8 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
         macros = try container.decode(Macros.self, forKey: .macros)
         micronutrients = try container.decode(Micronutrients.self, forKey: .micronutrients)
         bindScore = Self.decodedBindScore(from: container)
+        // Tolerant like `bindScore`: a value of the wrong type reads as "no group", never a throw.
+        foodGroupToken = (try? container.decodeIfPresent(String.self, forKey: .foodGroupToken)) ?? nil
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -300,6 +315,7 @@ public nonisolated struct MealComponentSnapshot: Identifiable, Codable, Equatabl
         try container.encode(macros, forKey: .macros)
         try container.encode(micronutrients, forKey: .micronutrients)
         try container.encodeIfPresent(Self.validBindScore(bindScore), forKey: .bindScore)
+        try container.encodeIfPresent(foodGroupToken, forKey: .foodGroupToken)
     }
 
     private static func validBindScore(_ score: Int?) -> Int? {
@@ -4212,6 +4228,19 @@ public nonisolated enum NutritionTargetCalculator {
             sodiumLimit: Int(FDADailyValues.sodiumLimitMilligrams),
             saturatedFatLimit: saturatedFatLimit
         )
+    }
+
+    /// The estimated maintenance energy for `settings`' body profile, in kcal a day, rounded to 25
+    /// like every target: resting metabolic rate × the activity level, before any goal adjustment.
+    ///
+    /// Read by the food score's "enough" part under the Weight Management goal (owner's answer
+    /// 2026-12-01: "the mark is 70% of maintenance, not of the reduced target, so the score never
+    /// rewards eating further under"). Never drawn.
+    public static func maintenanceCalories(for settings: FernletSettings) -> Int {
+        let profile = settings.userProfile
+        let base = restingMetabolicRate(for: profile) * profile.activityLevel.multiplier
+        guard base.isFinite, base > 0 else { return 0 }
+        return Int((base / 25).rounded() * 25)
     }
 
     private static func adjustedCalories(for settings: FernletSettings) -> Int {

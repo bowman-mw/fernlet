@@ -392,7 +392,8 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
     public var computedAt: Date
     /// Per-component sub-scores (journal/meal/workout/sleep/hydration/hygiene) that produced `score`,
     /// plus the unweighted readings the period bridge compares across cycle phases (`mood`, and
-    /// `legacySleep` on rows the richer sleep score made).
+    /// `legacySleep`, `legacyMeal` and `legacyWorkout` on rows the richer sleep, food and exercise
+    /// scores made).
     public var componentScores: [String: Double]?
     /// The exact (sickness-adjusted) weight vector applied for this day.
     public var weightVector: ScoringWeights?
@@ -411,8 +412,9 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
     public var healthBodyContext: HealthBodyContext?
     /// Which set of scoring formulas made this row (`FernletScoring.formulaVersion` when it was
     /// computed). Nil on every row saved before 2026-12-01, which reads as 1: the formulas before the
-    /// richer sleep score. Saved days are kept, never rescored (owner's pick 2026-12-01), so this is
-    /// how the two kinds are told apart. The app's own bookkeeping: it syncs with the score, inside
+    /// richer sleep score. 2 is the richer sleep score; 3 adds the richer food and exercise scores.
+    /// Saved days are kept, never rescored (owner's pick 2026-12-01), so this is how the kinds are
+    /// told apart. The app's own bookkeeping: it syncs with the score, inside
     /// the snapshot payload, as an additive key.
     public var formulaVersion: Int?
 
