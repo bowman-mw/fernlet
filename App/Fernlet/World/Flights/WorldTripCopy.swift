@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -19,7 +20,7 @@ nonisolated enum WorldTripCopy {
 
     /// "End trip · London", or "End trip" with no destination.
     static func endTrip(city: String?) -> String {
-        guard let city else { return String(localized: endTripPlain) }
+        guard let city else { return AddressedCopy.plain(endTripPlain) }
         return String(localized: "worldTrip.endTrip.to", defaultValue: "End trip · \(city)",
                       comment: "World Home quick start while a trip is on: ends it; the destination's city (Spanish: Terminar el viaje · …)")
     }

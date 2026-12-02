@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -138,7 +139,7 @@ struct FlightImportSummarySheet: View {
 
     /// A line's parts, each localized, joined with " · ".
     static func joined(_ parts: [LocalizedStringResource]) -> String {
-        parts.map { String(localized: $0) }.joined(separator: " · ")
+        parts.map { AddressedCopy.plain($0) }.joined(separator: " · ")
     }
 }
 
@@ -170,7 +171,7 @@ extension FlightyImportFound {
         if summary.repeatedRows > 0 { parts.append(FlightyImportCopy.repeated(summary.repeatedRows)) }
         if !summary.unknownCodes.isEmpty {
             let codes = summary.unknownCodes.prefix(Self.maxCodesNamed).joined(separator: ", ")
-            parts.append(FlightyImportCopy.unknownCodes(summary.unknownCodes.count, codes))
+            parts.append(FlightyImportCopy.unknownCodes(summary.unknownCodes.count, AddressedCopy.argument(codes)))
         }
         if summary.unreadableRows > 0 { parts.append(FlightyImportCopy.unreadable(summary.unreadableRows)) }
         return parts.isEmpty ? [FlightyImportCopy.nothingSkipped] : parts

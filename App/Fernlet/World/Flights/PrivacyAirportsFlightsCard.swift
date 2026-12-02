@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -104,7 +105,7 @@ struct PrivacyAirportsFlightsCard: View {
             flow.problem = .passportClosed
             return
         }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: FlightyImportCopy.removed(removed)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(FlightyImportCopy.removed(removed)))
     }
 
     private func forget() {
@@ -112,7 +113,7 @@ struct PrivacyAirportsFlightsCard: View {
             flow.problem = .passportClosed
             return
         }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: CalendarFlightsCopy.forgotten(removed)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(CalendarFlightsCopy.forgotten(removed)))
     }
 
     /// The screenshots' made-up first look (`FERNLET_UI_TEST_CALENDAR_FLIGHTS=summary`); nothing in Release.

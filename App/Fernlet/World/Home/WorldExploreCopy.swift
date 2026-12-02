@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -32,7 +33,7 @@ enum WorldExploreCopy {
     /// VoiceOver for a landmark on the map: "Eiffel Tower, landmark, found" (a button), or "Landmark, not found
     /// yet", never named before it is found.
     static func spoken(_ landmark: AtlasLandmark, found: Bool, spanish: Bool = showsSpanish) -> String {
-        guard found else { return String(localized: notFound) }
+        guard found else { return AddressedCopy.plain(notFound) }
         let name = name(of: landmark, spanish: spanish)
         return String(localized: "worldLandmark.found.spoken", defaultValue: "\(name), landmark, found",
                       comment: "World Home, VoiceOver: a found landmark on the map, a button that opens its card; its name")
@@ -46,7 +47,7 @@ enum WorldExploreCopy {
 
     /// The card's kind line: "Landmark · Portland", or "Landmark" with no city.
     static func cardKind(city: String?) -> String {
-        guard let city, !city.isEmpty else { return String(localized: landmarkWord) }
+        guard let city, !city.isEmpty else { return AddressedCopy.plain(landmarkWord) }
         return String(localized: "worldLandmark.card.kind", defaultValue: "Landmark · \(city)",
                       comment: "World landmark card: the line under the landmark's name; its city's name")
     }
@@ -61,7 +62,7 @@ enum WorldExploreCopy {
     static func cardFound(on date: Date, city: String?, now: Date = Date(), calendar: Calendar = .current) -> String {
         let found: String
         if calendar.isDate(date, inSameDayAs: now) {
-            found = String(localized: foundToday)
+            found = AddressedCopy.plain(foundToday)
         } else {
             let day = dayMonth(date, now: now, calendar: calendar)
             found = String(localized: "worldLandmark.card.foundOn", defaultValue: "Found on your walk on \(day).",
@@ -105,7 +106,7 @@ enum WorldExploreCopy {
     /// The Uncovered row's value: "3% of the city" (under 1% but some: "Under 1% of the city").
     static func uncovered(_ share: Double) -> String {
         guard share.isFinite, share > 0 else { return percent(0) }
-        guard share >= 0.01 else { return String(localized: underOnePercent) }
+        guard share >= 0.01 else { return AddressedCopy.plain(underOnePercent) }
         return percent(Int((min(share, 1) * 100).rounded()))
     }
 

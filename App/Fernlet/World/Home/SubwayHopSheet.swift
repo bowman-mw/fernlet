@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -125,7 +126,7 @@ struct SubwayHopDetail: View {
     private func forget() {
         book.forgetTrip(hop.id)
         FernletFeedback.system.play(.moved)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WornWayCopy.forgotten))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WornWayCopy.forgotten))
         onClose()
     }
 }

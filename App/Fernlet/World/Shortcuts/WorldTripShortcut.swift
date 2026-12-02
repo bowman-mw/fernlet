@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import UIKit
 
@@ -20,7 +21,7 @@ enum WorldTripShortcut {
             if others.count != UIApplication.shared.shortcutItems?.count { UIApplication.shared.shortcutItems = others }
             return
         }
-        let item = UIApplicationShortcutItem(type: type, localizedTitle: String(localized: WorldTripCopy.takeATrip),
+        let item = UIApplicationShortcutItem(type: type, localizedTitle: AddressedCopy.plain(WorldTripCopy.takeATrip),
                                              localizedSubtitle: nil,
                                              icon: UIApplicationShortcutIcon(systemImageName: "suitcase.rolling"), userInfo: nil)
         UIApplication.shared.shortcutItems = others + [item]

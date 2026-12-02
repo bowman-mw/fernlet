@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -123,7 +124,7 @@ nonisolated enum WorldCornerCopy {
     /// 50 m (10 m under 100 m).
     static func spoken(_ bearing: FogCornerBearing) -> String {
         let metres = rounded(bearing.metres)
-        let direction = String(localized: compass(bearing.compass))
+        let direction = AddressedCopy.plain(compass(bearing.compass))
         return String(localized: "worldCorner.spoken", defaultValue: "A new corner, \(metres) metres \(direction)",
                       comment: "World Home, VoiceOver: the dashed hex of this week's new corner; how far from home in metres and towards which compass point (north-east)")
     }

@@ -160,7 +160,7 @@ struct WorldMapCompanion: View, Equatable {
 
     /// The line in the bubble: the hint while it shows, else the map's own, else the companion's own.
     private var thought: String {
-        if hint { return String(localized: WorldCompanionHint.line) }
+        if hint { return AddressedCopy.plain(WorldCompanionHint.line) }
         return mapLine ?? store.companionAmbientThought(addressing: termOfAddress)
     }
 

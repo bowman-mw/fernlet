@@ -102,7 +102,7 @@ struct PassportSproutWearing: View {
 
     /// A slot's button: its piece, its name and what is worn there. VoiceOver: "Body, Pear".
     private func slotButton(_ summary: CustomizeSlotSummary) -> some View {
-        let title = String(localized: summary.slot.title)
+        let title = AddressedCopy.plain(summary.slot.title)
         return Button { open(summary.slot) } label: {
             PassportSproutButtonFace(label: title, value: summary.value) {
                 CustomizeSlotIcon(slot: summary.slot, appearance: appearance, state: state)
@@ -262,7 +262,7 @@ struct PassportSproutBottomRow: View {
     /// This is home, with the pixel house. VoiceOver adds "Makes where you are Sprout's home."
     private var thisIsHome: some View {
         Button { act(.thisIsHome) } label: {
-            PassportSproutButtonFace(value: String(localized: WorldCloseUpHomeCopy.thisIsHome)) {
+            PassportSproutButtonFace(value: AddressedCopy.plain(WorldCloseUpHomeCopy.thisIsHome)) {
                 WorldSpriteView(sprite: WorldPlaceSprites.house, scale: 2)
             } trailing: { EmptyView() }
         }

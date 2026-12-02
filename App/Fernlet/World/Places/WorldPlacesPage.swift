@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletLock
 import FernletUI

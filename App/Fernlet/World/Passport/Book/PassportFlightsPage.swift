@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -277,23 +278,29 @@ struct PassportFlightStub: View {
     private var ink: Color { trip.isPlanned ? PassportBookPalette.dim : PassportBookPalette.text }
 
     /// "via Helsinki · 2 h 40 min" for the first stop with a known length, or "via Helsinki" without one.
-    private var via: LocalizedStringResource? {
+    private var via: LocalizedStringResource? { via(spoken: false) }
+
+    /// ``via`` for the row (`Text` draws it) or, `spoken`, for the VoiceOver line: that one is read through
+    /// `AddressedCopy`, which parses its text as Markdown, so the city and the length go in escaped.
+    private func via(spoken: Bool) -> LocalizedStringResource? {
         guard let stop = trip.stops.first else { return nil }
-        let name = city(stop.code) ?? stop.code
+        let place = city(stop.code) ?? stop.code
+        let name = spoken ? AddressedCopy.argument(place) : place
         guard let seconds = stop.seconds else { return PassportFlightsCopy.via(name) }
-        return PassportFlightsCopy.via(name, PassportFlightsText.duration(seconds))
+        let length = PassportFlightsText.duration(seconds)
+        return PassportFlightsCopy.via(name, spoken ? AddressedCopy.argument(length) : length)
     }
 
     /// "Portland to San Francisco, 12 March 2014, 880 km, imported".
     private var spoken: String {
-        let joiner = String(localized: PassportFlightsCopy.toJoiner)
+        let joiner = AddressedCopy.plain(PassportFlightsCopy.toJoiner)
         let places = trip.codes.map { city($0) ?? $0 }.joined(separator: joiner)
         var parts = [places, PassportDates.long(trip.departure), PassportFlightsText.kilometres(trip.metres)]
-        if let via { parts.append(String(localized: via)) }
+        if let via = via(spoken: true) { parts.append(AddressedCopy.plain(via)) }
         if trip.isPlanned {
-            parts.append(String(localized: PassportFlightsCopy.plannedSpoken))
+            parts.append(AddressedCopy.plain(PassportFlightsCopy.plannedSpoken))
         } else if trip.isImported {
-            parts.append(String(localized: PassportFlightsCopy.importedSpoken))
+            parts.append(AddressedCopy.plain(PassportFlightsCopy.importedSpoken))
         }
         return parts.joined(separator: ", ")
     }
@@ -469,20 +476,20 @@ nonisolated enum PassportFlightsCopy {
     }
     /// "23 flights · 61,300 km · 2 planned", leaving out what there is none of.
     static func summary(_ count: Int, _ distance: String, planned plannedCount: Int) -> String {
-        let flown = String(localized: totals(count, distance)), planned = String(localized: planned(plannedCount))
+        let flown = AddressedCopy.plain(totals(count, AddressedCopy.argument(distance))), planned = AddressedCopy.plain(planned(plannedCount))
         guard plannedCount > 0 else { return flown }
         // A no-break space after the dot: where the line wraps, it starts the next line rather than ending this one.
         return count > 0 ? flown + " ·\u{00A0}" + planned : planned
     }
     /// ``summary(_:_:planned:)`` for VoiceOver: "23 flights, 61,300 km, 2 planned".
     static func spokenSummary(_ count: Int, _ distance: String, planned plannedCount: Int) -> String {
-        let flown = String(localized: totalsSpoken(count, distance)), planned = String(localized: planned(plannedCount))
+        let flown = AddressedCopy.plain(totalsSpoken(count, AddressedCopy.argument(distance))), planned = AddressedCopy.plain(planned(plannedCount))
         guard plannedCount > 0 else { return flown }
         return count > 0 ? flown + ", " + planned : planned
     }
     /// A year's row's count: "23 flights", "23 flights · 2 planned", or "2 planned".
     static func yearCount(_ log: PassportFlightYearLog) -> String {
-        let flown = String(localized: count(log.flightCount)), planned = String(localized: planned(log.plannedCount))
+        let flown = AddressedCopy.plain(count(log.flightCount)), planned = AddressedCopy.plain(planned(log.plannedCount))
         guard log.plannedCount > 0 else { return flown }
         return log.flightCount > 0 ? flown + " · " + planned : planned
     }

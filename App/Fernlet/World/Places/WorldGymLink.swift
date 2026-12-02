@@ -88,7 +88,7 @@ struct WorldSpacePicker: View {
                     picked = space.id
                 }
             }
-            row(title: String(localized: WorldGymLinkCopy.newSpace), detail: String(localized: WorldGymLinkCopy.newSpaceDetail),
+            row(title: AddressedCopy.plain(WorldGymLinkCopy.newSpace), detail: AddressedCopy.plain(WorldGymLinkCopy.newSpaceDetail),
                 isPicked: false, action: onNewSpace)
                 .accessibilityIdentifier("worldGym.newSpace")
         }
@@ -168,8 +168,8 @@ enum WorldGymLinkCopy {
 
     /// "On the map 3.2 km away" / "Has no spot on the map yet" / "Stands here".
     static func whereItIs(_ metres: Double?) -> String {
-        guard let metres else { return String(localized: noSpot) }
-        guard metres > SpacePinStore.matchRadius else { return String(localized: standsHere) }
+        guard let metres else { return AddressedCopy.plain(noSpot) }
+        guard metres > SpacePinStore.matchRadius else { return AddressedCopy.plain(standsHere) }
         let distance = WorldWalkCopy.distance(metres)
         return String(localized: "worldGym.away", defaultValue: "On the map \(distance) away",
                       comment: "Under a workout space on 'Which of your spaces?': how far its spot on the map is from here, e.g. 'On the map 3.2 km away'")

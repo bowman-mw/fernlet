@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -8,7 +9,7 @@ nonisolated enum WorldDriveCopy {
     static func heading(_ heading: WorldQuickStartCard.Heading) -> String {
         switch heading {
         case .driving(let label?):
-            String(localized: onA(label))
+            AddressedCopy.plain(onA(label))
         case .rideKind:
             String(localized: "worldQuickStart.drive.rideKind.heading", defaultValue: "What are you on?",
                    comment: "World Home quick-start card heading over the three choices Train, Bus and Boat, while riding along (Spanish: ¿En qué vas?)")
@@ -40,7 +41,7 @@ nonisolated enum WorldDriveCopy {
             String(localized: "worldQuickStart.drive.endRide", defaultValue: "End ride",
                    comment: "World Home quick start while riding along in a car: ends the drive now (Spanish: Terminar el viaje)")
         case .rideKind(let label?):
-            String(localized: onA(label))
+            AddressedCopy.plain(onA(label))
         case .rideKind(nil):
             String(localized: "worldQuickStart.drive.rideKind", defaultValue: "Train, bus or boat?",
                    comment: "World Home quick start while riding along: opens the choices Train, Bus and Boat, for a drive that isn't a car (Spanish: ¿Tren, autobús o barco?)")

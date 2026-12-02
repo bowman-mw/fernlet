@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -148,16 +149,16 @@ extension PassportBookScreen {
 
     /// "Page 3 of 6, Stamps, 14 August to 21 September".
     private func announce(_ book: PassportBookModel) {
-        let name = String(localized: PassportBookCopy.name(of: book.page(at: page)))
+        let name = AddressedCopy.plain(PassportBookCopy.name(of: book.page(at: page)))
         let words: LocalizedStringResource
         if case .stamps(let index) = book.page(at: page), let dates = book.dates(onStampPage: index) {
-            words = PassportBookCopy.turned(page, of: book.pageCount, named: name,
-                                            from: PassportBookDates.dayMonth(dates.first),
-                                            to: PassportBookDates.dayMonth(dates.last))
+            words = PassportBookCopy.turned(page, of: book.pageCount, named: AddressedCopy.argument(name),
+                                            from: AddressedCopy.argument(PassportBookDates.dayMonth(dates.first)),
+                                            to: AddressedCopy.argument(PassportBookDates.dayMonth(dates.last)))
         } else {
-            words = PassportBookCopy.turned(page, of: book.pageCount, named: name)
+            words = PassportBookCopy.turned(page, of: book.pageCount, named: AddressedCopy.argument(name))
         }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: words))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(words))
     }
 
     /// A name tapped in the index or the A to Z view: turn to its page and wiggle its stamp.

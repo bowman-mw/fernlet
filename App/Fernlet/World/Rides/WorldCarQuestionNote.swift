@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -68,7 +69,7 @@ struct WorldCarQuestionNote: View {
         onAnswer(isCar)
         guard isCar else { return }
         FernletFeedback.system.play(.done)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: HomeMapCarCopy.marked(question.name)))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(HomeMapCarCopy.marked(AddressedCopy.argument(question.name))))
     }
 }
 
