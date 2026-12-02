@@ -1,3 +1,4 @@
+import DiaryStore
 import FernletDomainModel
 import FernletFoundation
 import Foundation
