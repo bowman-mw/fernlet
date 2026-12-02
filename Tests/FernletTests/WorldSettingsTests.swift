@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import FernletUI
 @testable import Fernlet
 
 /// The World build's Settings lane: the pixel icons Settings' pages pick for a care task, a quick-log
@@ -52,12 +53,12 @@ struct WorldSettingsTests {
     /// The head is fully inked, the three cells behind it fade, the rest keep a faint floor; the ring
     /// wraps round.
     @Test func thePixelSpinnersTailFadesBehindItsHead() {
-        #expect(PixelSpinner.ring.count == 8)
-        #expect(PixelSpinner.opacity(cell: 3, head: 3) == 1)
-        #expect(PixelSpinner.opacity(cell: 2, head: 3) == 0.75)
-        #expect(PixelSpinner.opacity(cell: 0, head: 3) == 0.25)
-        #expect(PixelSpinner.opacity(cell: 4, head: 3) == 0.15)
-        #expect(PixelSpinner.opacity(cell: 7, head: 0) == 0.75, "the tail wraps from the first cell to the last")
+        #expect(FernletLoadingMath.ring.count == 8)
+        #expect(FernletLoadingMath.ringOpacity(cell: 3, head: 3) == 1)
+        #expect(FernletLoadingMath.ringOpacity(cell: 2, head: 3) == 0.75)
+        #expect(FernletLoadingMath.ringOpacity(cell: 0, head: 3) == 0.25)
+        #expect(FernletLoadingMath.ringOpacity(cell: 4, head: 3) == 0.15)
+        #expect(FernletLoadingMath.ringOpacity(cell: 7, head: 0) == 0.75, "the tail wraps from the first cell to the last")
     }
 
     // MARK: Search and the quick-log moves

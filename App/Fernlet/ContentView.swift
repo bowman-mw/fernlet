@@ -112,6 +112,9 @@ struct ContentView: View {
     /// True while VoiceOver's cursor is on the meal-logged toast, which then waits rather than
     /// vanishing from under it (see ``showMealLogNotification(_:loggedTo:landedWithCaveat:)``).
     @State private var isMealToastUnderCursor = false
+    /// Shows the logged strip for everything but meals (a logging sheet's Save, Game feel item 2), in
+    /// the meal toast's slot; whichever of the two was logged last holds the slot.
+    @State private var toastPresenter = FernletToastPresenter()
     /// The just-logged meal the toast's "Adjust" action opens the correction sheet for — a local
     /// `.sheet(item:)` slot beside the `activeSheet` router (the toast fires only after the logging
     /// sheet has dismissed, so the two slots never race).
@@ -178,6 +181,8 @@ struct ContentView: View {
             // Every passcode setup sheet, wherever it is presented from, asks the same coordinator
             // before it mints a fresh key over sealed entries (period-data design §4.4 step 2).
             .environment(\.fernletPrivateHubOpener, privateHubOpener)
+            // Game feel item 2: the logged strip's presenter, and Sprout beside an everyday prompt.
+            .worldSharedPieces(toasts: toastPresenter, store: store)
             // World build: the one design language (b1-language) on every screen and every sheet the
             // root presents: framed cards, chips, buttons and switches (`FernletFramedLook`).
             .worldDesignLanguage()
@@ -998,6 +1003,10 @@ struct ContentView: View {
         ZStack {
             worldOverlayPanel
             mealLogToastOverlay
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            FernletToastHost(toastPresenter)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8 + mealLogToastLift)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             sillyStampBannerOverlay
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -2035,6 +2044,9 @@ struct ContentView: View {
         // over whichever tab the log started from; jumping to Home meant a meal logged from Food
         // landed the user on another tab and cost them a tab switch to check the match.
         mealLogNotification = notification
+        // One strip in the slot: a meal takes it from any other logged strip, and the other way round.
+        toastPresenter.dismiss()
+        toastPresenter.onShow = { mealLogNotification = nil }
         // A8: the meal landed — often after a "Matching…" wait. Felt at once, not after the sheet's
         // settle the announcement below waits for. B9: one haptic, `caveat` when the log kept
         // something to read, never `done` and then `caveat` (the sheet plays nothing of its own).
@@ -2496,6 +2508,7 @@ struct MealLogNotificationView: View {
     /// Adjust pill renders (single-meal logs to today).
     var onAdjust: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.fernletFramedLook) private var look
     /// Which of the toast's three elements VoiceOver's cursor is on, if any. Read, never written:
     /// the toast does not take focus — the announcement says where it is — it only notices it.
     @AccessibilityFocusState private var cursor: ToastPart?
@@ -2506,6 +2519,16 @@ struct MealLogNotificationView: View {
     }
 
     var body: some View {
+        if look != nil {
+            // Game feel item 2: the framed strip, with Adjust as a tap on it.
+            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust), isUnderCursor: $isUnderCursor)
+        } else {
+            plainCard
+        }
+    }
+
+    /// The pre-World card, kept for a screen with no framed look.
+    private var plainCard: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Group {
             if dynamicTypeSize.isAccessibilitySize {

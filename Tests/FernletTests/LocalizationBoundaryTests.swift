@@ -2523,6 +2523,8 @@ struct LocalizationBoundaryTests {
         "Text", "Button", "Label", "Toggle", "TextField", "SecureField", "Picker", "Section",
         "Stepper", "Link", "NavigationLink", "ProgressView", "Menu", "DatePicker",
         "ContentUnavailableView", "LocalizedStringKey", "LocalizedStringResource",
+        // FernletUI's shared pieces (Game feel item 2): their titles are `LocalizedStringKey` too.
+        "FernletPromptButton", "FernletMenuButton",
     ]
 
     /// View modifiers whose first parameter is a `LocalizedStringKey`, with the same `Bundle.main`
@@ -2536,7 +2538,7 @@ struct LocalizationBoundaryTests {
     static let displayModifiers = [
         "navigationTitle", "navigationBarTitle", "alert", "confirmationDialog",
         "accessibilityLabel", "accessibilityValue", "accessibilityHint",
-        "accessibilityAction", "accessibilityInputLabels", "help",
+        "accessibilityAction", "accessibilityInputLabels", "help", "fernletPrompt",
     ]
 
     /// One SwiftUI display call in package source whose first argument is a string literal.

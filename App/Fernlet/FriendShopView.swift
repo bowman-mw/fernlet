@@ -280,7 +280,7 @@ struct FriendShopView: View {
     @ViewBuilder
     private var closedToast: some View {
         if let closedNote {
-            WorldLoggedNote(line: Text(verbatim: closedNote), identifier: .shopsClosed, onUndo: nil)
+            WorldLoggedNote(words: closedNote, identifier: .shopsClosed, onUndo: nil)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
                 .transition(.opacity)
