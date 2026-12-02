@@ -2048,25 +2048,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "No passcode is set, so anyone using your unlocked iPhone can open this page. Your entries stay encrypted on this iPhone. You can add a passcode in Settings."
+            "value" : "No passcode yet, so anyone holding your unlocked iPhone can open this. Add one in Settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay un código configurado, así que cualquier persona que use tu iPhone desbloqueado puede abrir esta página. Tus entradas siguen cifradas en este iPhone. Puedes añadir un código en Ajustes."
+            "value" : "Aún no hay código, así que cualquiera que tenga tu iPhone desbloqueado puede abrir esto. Añade uno en Ajustes."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay un código configurado, así que cualquier persona que use tu iPhone desbloqueado puede abrir esta página. Tus entradas siguen cifradas en este iPhone. Puedes agregar un código en Configuración."
+            "value" : "Todavía no hay código, así que cualquiera que tenga tu iPhone desbloqueado puede abrir esto. Agrega uno en Configuración."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay un código configurado, así que cualquier persona que use tu iPhone desbloqueado puede abrir esta página. Tus entradas siguen cifradas en este iPhone. Puedes agregar un código en Configuración."
+            "value" : "Todavía no hay código, así que cualquiera que tenga tu iPhone desbloqueado puede abrir esto. Agrega uno en Configuración."
           }
         }
       }

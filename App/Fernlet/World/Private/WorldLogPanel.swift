@@ -89,8 +89,8 @@ struct WorldLogTilesFootnote: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
-        Text("Change the six tiles in Settings → Quick-log shortcuts.",
-             comment: "World Log panel: the line under the quick-log tiles saying where to choose them. 'Quick-log shortcuts' is the Settings page's name.")
+        Text("Change these six tiles in Settings.",
+             comment: "World Log panel: the line under the quick-log tiles saying the six tiles are chosen in Settings.")
             .font(FernletFramedFont.body)
             .foregroundStyle(look?.dim ?? Color.slate)
             .multilineTextAlignment(.center)

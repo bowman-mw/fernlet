@@ -137,12 +137,27 @@ private struct MealPhotoPlaceholder: View {
     let systemImage: String
     /// Authored copy, so `LocalizedStringKey` (as `String` both states were drawn verbatim).
     let text: LocalizedStringKey
+    /// World build: the icon draws as pixel art in the framed look.
+    @Environment(\.fernletFramedLook) private var look
+
+    /// The pixel icon for each placeholder's symbol, or nil to keep the SF Symbol.
+    static func sprite(forSystemImage name: String) -> WorldSprite? {
+        switch name {
+        case "iphone.and.arrow.forward": WorldSprites.photoAway
+        case "photo.badge.exclamationmark": WorldSprites.photoBroken
+        default: nil
+        }
+    }
 
     var body: some View {
         VStack(spacing: 5) {
-            Image(systemName: systemImage)
-                .font(.title3.weight(.light))
-                .foregroundStyle(Color.slate)
+            if look != nil, let sprite = Self.sprite(forSystemImage: systemImage) {
+                WorldInlineSprite(sprite: sprite, baseScale: 3, relativeTo: .title3)
+            } else {
+                Image(systemName: systemImage)
+                    .font(.title3.weight(.light))
+                    .foregroundStyle(Color.slate)
+            }
             Text(text)
                 .font(.fernlet(.labelSmall))
                 // Full-strength slate: this 11pt line explains where the picture went, so it has to

@@ -253,6 +253,11 @@ final class FernletStore {
     var derivedSignals: [DerivedSignalRecord] {
         derivedSignalsService.derivedSignals
     }
+    /// How many days each derived signal has of the days it needs (Trends' gathering card), from the
+    /// same rebuild as ``derivedSignals``, so a wipe's rebuild clears both together.
+    var signalDayProgress: [SignalDayProgress] {
+        derivedSignalsService.signalDayProgress
+    }
     var photowallSeeds: [PhotowallSeed] = []
     var lockState: FernletLockState = .notConfigured
     /// The tab `ContentView` currently presents — mirrored here from its `@State` exactly as

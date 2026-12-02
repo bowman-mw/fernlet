@@ -45,7 +45,7 @@ final class PrivateTapGateUITests: XCTestCase {
         XCTAssertTrue(unlock.isHittable, "the one button must be reachable")
         XCTAssertEqual(app.secureTextFields.count, 0, "the no-passcode gate asks for no passcode")
         XCTAssertEqual(app.textFields.matching(identifier: "lock.field.password").count, 0)
-        let honesty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No passcode is set")).firstMatch
+        let honesty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No passcode yet")).firstMatch
         XCTAssertTrue(honesty.exists, "the gate must say plainly that no passcode stands in front of the page")
         attachScreenshot(of: app, named: "Private · no-passcode tap screen")
 

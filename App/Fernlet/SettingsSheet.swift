@@ -957,7 +957,7 @@ struct SettingsSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             FernletSegmentedPicker("Appearance", selection: $appearanceMode,
                                    options: FernletAppearanceMode.allCases) { Text(verbatim: $0.label) }
-            Text("“System” follows your phone's Light/Dark setting, the way onboarding already does.")
+            Text("System follows your phone's light or dark setting.", comment: "Settings, Appearance: the note under the System / Light / Dark choice. 'System' is the option's name; keep it recognisable (Spanish keeps it in quotation marks).")
                 .font(FernletFramedFont.body)
                 .foregroundStyle(framedLook?.dim ?? Color.slate)
                 .fernletWrappingText()

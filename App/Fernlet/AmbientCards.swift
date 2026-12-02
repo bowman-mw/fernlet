@@ -52,6 +52,8 @@ struct AmbientCardsView: View {
     @State private var friendNudgeOutcome: FriendNudgeOutcome?
     @State private var weatherPrompt: String?
     @State private var walkComfort: WeatherComfort?
+    /// World build: the cards' icons and ✕ buttons draw as pixel art in the framed look.
+    @Environment(\.fernletFramedLook) private var framedLook
 
     /// How far back the forgotten-good-workout scan reaches. The card compares "did this before" with
     /// "haven't lately", so a year is plenty — and it keeps the name-count dictionary bounded by a
@@ -145,9 +147,7 @@ struct AmbientCardsView: View {
                     .padding(.bottom, FernletMetrics.spaceXs)
                 }
                 .overlay(alignment: .top) {
-                    Image(systemName: "heart.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Color.dustyRose)
+                    receivedHeartBadge
                         .frame(width: 44, height: 44)
                         .background(Color.cream, in: Circle())
                         .overlay(Circle().stroke(Color.dustyRose.opacity(0.22), lineWidth: 1))
@@ -199,11 +199,7 @@ struct AmbientCardsView: View {
                     Button {
                         store.dismissGentleOffer()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.slate)
-                            .frame(width: 28, height: 28)
-                            .background(Color.slate.opacity(0.10), in: Circle())
+                        dismissMark
                     }
                     .buttonStyle(.plain)
                     // The 28pt disc keeps its look; the target around it grows to 44pt.
@@ -586,8 +582,8 @@ struct AmbientCardsView: View {
         .accessibilityIdentifier("home.reminder.\(reminder.kind.rawValue)")
     }
 
-    /// The decorative icon for a reminder kind.
-    private static func reminderIcon(_ kind: AmbientReminderKind) -> String {
+    /// The decorative icon for a reminder kind (internal so a test can check each has a pixel icon).
+    static func reminderIcon(_ kind: AmbientReminderKind) -> String {
         switch kind {
         case .forgottenRecipe, .seasonalSoup: "book"
         case .forgottenCalm: "wind"
@@ -837,11 +833,7 @@ struct AmbientCardsView: View {
                     Button {
                         store.dismissNutrientBubble(gap.nutrientKey)
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.slate)
-                            .frame(width: 28, height: 28)
-                            .background(Color.slate.opacity(0.10), in: Circle())
+                        dismissMark
                     }
                     .buttonStyle(.plain)
                     // The 28pt disc keeps its look; the target around it grows to 44pt.
@@ -871,11 +863,47 @@ struct AmbientCardsView: View {
 
     // MARK: - Shared
 
+    /// A card's decorative icon: in the framed look its pixel sprite in the framed icon tile
+    /// (``WorldCardIcons/ambientIcon(forSymbol:)``), otherwise (or for a symbol with no sprite) the
+    /// SF Symbol in a tinted disc.
+    @ViewBuilder
     private func ambientIcon(_ systemName: String, tint: Color) -> some View {
-        Image(systemName: systemName)
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(tint)
-            .frame(width: 34, height: 34)
-            .background(tint.opacity(0.14), in: Circle())
+        if let framedLook, let pixel = WorldCardIcons.ambientIcon(forSymbol: systemName) {
+            WorldIconTile(sprite: pixel.sprite, tinted: pixel.tinted, look: framedLook)
+        } else {
+            Image(systemName: systemName)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.14), in: Circle())
+        }
+    }
+
+    /// The ✕ of a dismissable card: the pixel ✕ on a framed square in the framed look, otherwise the
+    /// 28-pt slate disc. The button around it keeps the 44-pt target and the spoken name.
+    @ViewBuilder
+    private var dismissMark: some View {
+        if let framedLook {
+            WorldDismissMark(look: framedLook)
+        } else {
+            Image(systemName: "xmark")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.slate)
+                .frame(width: 28, height: 28)
+                .background(Color.slate.opacity(0.10), in: Circle())
+        }
+    }
+
+    /// The received heart's badge: the pixel heart in the framed look, otherwise the SF heart. The
+    /// cream circle around it stays as it is.
+    @ViewBuilder
+    private var receivedHeartBadge: some View {
+        if framedLook != nil {
+            WorldSpriteView(sprite: WorldSprites.heart, scale: 3)
+        } else {
+            Image(systemName: "heart.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Color.dustyRose)
+        }
     }
 }

@@ -6,10 +6,13 @@ import SwiftUI
 
 /// Trends as a page pushed inside the World Today panel (World Review Batch 2, `b2-trends`): the plate
 /// reads "‹ Today  Trends  ✕", the page opens with today's privacy line, then one framed card per
-/// derived signal (``WorldSignalCard``). Read-only over the signals the store already computed, as the
-/// sheet always was; outside the World frame ``TrendsModal`` keeps its sheet.
+/// ready derived signal (``WorldSignalCard``) and the gathering card for the rest
+/// (``TrendsSignalList``). Read-only over the signals the store already computed, as the sheet always
+/// was; outside the World frame ``TrendsModal`` keeps its sheet.
 struct WorldTrendsPage: View {
     var signals: [DerivedSignalRecord]
+    /// How many days each signal has of the days it needs (the gathering card's squares).
+    var dayProgress: [SignalDayProgress]
 
     var body: some View {
         ScrollView {
@@ -18,13 +21,7 @@ struct WorldTrendsPage: View {
                     .font(FernletFramedFont.field)
                     .foregroundStyle(WorldPalette.dim)
                     .fixedSize(horizontal: false, vertical: true)
-                if signals.isEmpty {
-                    FernletCard { EmptyState(text: "More logs will make trends useful.") }
-                } else {
-                    ForEach(signals) { signal in
-                        SignalDetailRow(signal: signal)
-                    }
-                }
+                TrendsSignalList(signals: signals, dayProgress: dayProgress)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -42,13 +39,15 @@ struct WorldTodayPushedPages: ViewModifier {
     @Binding var isShowingTrends: Bool
     @Binding var isShowingBodySignals: Bool
     let signals: [DerivedSignalRecord]
+    /// The signals' day progress, for Trends' gathering card.
+    let dayProgress: [SignalDayProgress]
     let assessment: StressAssessment?
     @Binding var activeSheet: FernletSheet?
 
     func body(content: Content) -> some View {
         content
             .navigationDestination(isPresented: $isShowingTrends) {
-                TrendsModal(signals: signals, isPushed: true)
+                TrendsModal(signals: signals, dayProgress: dayProgress, isPushed: true)
             }
             .navigationDestination(isPresented: $isShowingBodySignals) {
                 StressExplainerSheet(assessment: assessment, onFirstAid: { activeSheet = .firstAid(nil) }, isPushed: true)
