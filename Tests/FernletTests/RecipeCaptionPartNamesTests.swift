@@ -103,6 +103,43 @@ struct RecipeCaptionPartNamesTests {
 
     // MARK: - The part names
 
+    @Test func aNameInDecorationMarksIsAHeading() {
+        #expect(RecipePartsReader.decoratedHeading("~buttered leeks~") == "buttered leeks")
+        #expect(RecipePartsReader.decoratedHeading("**Cheese sauce**") == "Cheese sauce")
+        #expect(RecipePartsReader.decoratedHeading("— For the crumb —") == "For the crumb")
+        #expect(RecipePartsReader.decoratedHeading("~ Sauce ~:") == "Sauce")
+        for line in ["- 2 cups flour", "- olive oil", "~2 cups flour~", "buttered leeks", "~~", "* salt, to taste *",
+                     "~Whisk it all together until it is smooth and glossy and thick~", "1 - 2 tbsp oil -"] {
+            #expect(RecipePartsReader.decoratedHeading(line) == nil, "\(line) is not a decorated heading")
+        }
+        func title(_ line: String) -> String? {
+            RecipePartsReader.partHeadingTitle(line, kind: RecipeLineKind(line, languages: Self.english))
+        }
+        #expect(title("~buttered leeks~") == "Buttered leeks")
+        #expect(title("**For the cheese sauce**") == "Cheese sauce")
+        #expect(title("~Ingredients~") == nil && title("*Method*") == nil && title("~Notes~") == nil,
+                "a decorated section heading names no part")
+        #expect(RecipeLineKind("~Ingredients~", languages: Self.english) == .ingredientsHeading)
+    }
+
+    @Test func aBareLineThatRepeatsTheDishsNameIsAHeadingOnlyAmongTheIngredients() {
+        let dish = "Buttered Leek/ Smoky Leek Soup Mac ‘n Cheese 🎄❄️🧸❤️"
+        #expect(RecipePartsReader.echoesDishName("Mac ‘n Cheese", dishName: dish))
+        #expect(RecipePartsReader.echoesDishName("buttered leeks", dishName: dish), "plurals folded")
+        for line in ["Cheese", "salt, pepper, dried thyme", "glug of olive oil", "Smoky leek soup, to serve",
+                     "Mac ‘n Cheese is the best.", "leek and potato"] {
+            #expect(!RecipePartsReader.echoesDishName(line, dishName: dish), "\(line) is not the dish's own words")
+        }
+        #expect(!RecipePartsReader.echoesDishName("Mac ‘n Cheese", dishName: nil))
+
+        // A line with no amount between two ingredients is an ingredient, whatever follows it.
+        let plain = "Leek soup\nIngredients:\n2 leeks\nsea salt\n1 tbsp butter\nblack pepper\n1 l stock\nMethod:\nSimmer."
+        #expect(RecipePartsReader.blocks(fromText: plain, languages: Self.english) == nil)
+        // The dish's own words before any ingredient are a subtitle, not a part.
+        let subtitle = "Garlic butter noodles\nGarlic butter\n200 g noodles\nNoodles garlic\n3 cloves garlic"
+        #expect(RecipePartsReader.blocks(fromText: subtitle, languages: Self.english) == nil)
+    }
+
     @Test func theCaptionSplitsIntoItsTwoNamedParts() throws {
         let blocks = try #require(RecipePartsReader.blocks(fromText: Self.lined(), languages: Self.english))
         #expect(blocks.map(\.heading) == [nil, "Buttered leeks", "Mac ‘n Cheese", nil])

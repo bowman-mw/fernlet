@@ -9,7 +9,8 @@
 //    double space where some of them were. The line-by-line reader needs one ingredient to a line, so
 //    ``lines(fromRunOn:languages:)`` breaks the text again at the usual marks: double spaces, bullets,
 //    emoji in front of an amount, "Ingredients:" / "Method:" headings, numbered steps, and each new
-//    amount in a stretch of ingredients.
+//    amount in a stretch of ingredients. A numbered step stays whole whatever amounts it names, and
+//    the run of tags a caption ends with ("… . . . . #recipe #easyrecipe") is dropped.
 // 2. A caption that only points at the recipe ("full recipe at janeskitchen.com/tartare") names the
 //    creator's own website: ``creatorLink(in:)`` (owner pick 10).
 // 3. TikTok's spoken-words file is timed text (WEBVTT): ``spokenWords(fromWebVTT:)`` keeps the words.
@@ -80,6 +81,12 @@ public nonisolated enum RecipePostCaption {
         (#"(?<=[\p{Ll})])\.(?=\p{Lu}\p{Ll})"#, ".\n")
     ]
 
+    /// The tags a caption ends with, and the row of dots creators put in front of them to push them
+    /// down the screen: "… watch it closely) . . . . . #recipe #easyrecipe". Only a run at the very
+    /// end; a tag inside the words ("my #1 dinner") and a sentence's own full stop are kept.
+    /// A FROZEN matching input, never display copy.
+    static let trailingTags = #"(?:\s*(?:\.\s*){2,})?(?:\s*#[\p{L}\p{N}_]+)+\s*$"#
+
     /// Most numbered steps looked for (R2).
     static let maxNumberedSteps = 60
 
@@ -128,6 +135,7 @@ public nonisolated enum RecipePostCaption {
     /// no colon gains one.
     public static func lines(fromRunOn caption: String, languages: InputLanguages = .current) -> String {
         var text = String(caption.prefix(maxCaptionCharacters)).replacingOccurrences(of: "\u{00A0}", with: " ")
+            .replacingOccurrences(of: trailingTags, with: "", options: .regularExpression)
         // R2: a fixed list of rules.
         for rule in breakRules {
             text = text.replacingOccurrences(of: rule.pattern, with: rule.template, options: .regularExpression)
@@ -168,11 +176,12 @@ public nonisolated enum RecipePostCaption {
 
     /// `line` broken before each new amount, when it is a stretch of ingredients: it stands under an
     /// ingredients heading, or it holds at least two measured amounts ("2 cups", "200g"). Any other
-    /// line (a sentence, a step) comes back whole.
+    /// line (a sentence, a step) comes back whole, and so does a numbered step ("3. Fold 3/4 of the
+    /// onions into the sauce."): the amounts a step names are part of its sentence.
     static func amountLines(_ line: String, units: Set<String>, underIngredients: Bool) -> [String] {
         let tokens = line.split(separator: " ", omittingEmptySubsequences: true).prefix(maxTokens).map(String.init)
         let starts = amountStarts(tokens)
-        guard !starts.isEmpty else { return [line] }
+        guard !starts.isEmpty, let first = tokens.first, !isStepNumber(first) else { return [line] }
         let measured = starts.reduce(0) { $0 + (isMeasured(tokens, at: $1, units: units) ? 1 : 0) }
         // A list of counted things ("4 chicken legs 2 shallots 4 cloves garlic") has no unit to go by:
         // three or more amounts, each with only a few words behind it, is a list too.

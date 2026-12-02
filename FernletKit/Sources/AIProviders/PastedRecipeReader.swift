@@ -213,7 +213,8 @@ public enum PastedRecipeReader {
     /// Reads `text` without the model: the first plain line is the name; a servings line sets the
     /// servings; a line that opens with an amount, or any line under an ingredients heading, is an
     /// ingredient; every other line after the first ingredient (or under a steps heading) is a step,
-    /// and prose before it is the notes. Nil when no ingredient line is found.
+    /// and prose before it is the notes. A part's name in decoration marks ("~sauce~") is a heading:
+    /// never an ingredient or a step. Nil when no ingredient line is found.
     nonisolated public static func readLineByLine(_ text: String, languages: InputLanguages = .current) -> PastedRecipeDraft? {
         /// Which part of the pasted recipe the reader is in: before any heading, under ingredients, or under steps.
         enum Section { case none, ingredients, steps }
@@ -225,12 +226,18 @@ public enum PastedRecipeReader {
         var notes: [String] = []
         let lines = text.split(whereSeparator: \.isNewline).prefix(maxLinesRead)
         for raw in lines {
-            let line = amountFirst(strippedBullet(String(raw)), languages: languages)
+            let decorated = RecipePartsReader.decoratedHeading(String(raw))
+            let line = amountFirst(strippedBullet(decorated ?? String(raw)), languages: languages)
             guard !line.isEmpty else { continue }
             let folded = LanguagePack.folded(line.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
             if ingredientHeadings.contains(folded) { section = .ingredients; continue }
             if stepHeadings.contains(folded) { section = .steps; continue }
             if let count = servingsCount(in: folded) { servings = count; continue }
+            if decorated != nil {
+                // "~caramelized onions~": the recipe's name when it comes first, else a part's name.
+                if name.isEmpty && section == .none { name = String(line.prefix(RecipeWebImporter.maxImportedNameCharacters)) }
+                continue
+            }
             if let stepText = numberedStep(line) {
                 steps.append(stepText)
                 section = .steps
@@ -242,22 +249,13 @@ public enum PastedRecipeReader {
                 if section == .none { section = .ingredients }
                 continue
             }
-            if section == .ingredients, RecipeWebImporter.startsWithAmount(line),
-               ingredients.count < RecipeWebImporter.maxImportedIngredients {
-                // An amount the parser cannot read past ("2 pinches salt"): kept as a line to pick a food for.
-                let original = String(line.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
-                ingredients.append(PastedIngredientLine(original: original, quantity: nil, unit: nil, food: original))
+            if section == .ingredients, ingredients.count < RecipeWebImporter.maxImportedIngredients,
+               let unparsed = unparsedIngredient(line) {
+                ingredients.append(unparsed)
                 continue
             }
             if name.isEmpty && section == .none {
                 name = String(line.prefix(RecipeWebImporter.maxImportedNameCharacters))
-                continue
-            }
-            if section == .ingredients, !line.hasSuffix(":"), !RecipeWebImporter.startsWithAmount(line),
-               line.count <= RecipeWebImporter.maxImportedIngredientLineCharacters,
-               ingredients.count < RecipeWebImporter.maxImportedIngredients,
-               looksLikeIngredient(line) {
-                ingredients.append(PastedIngredientLine(original: line, quantity: nil, unit: nil, food: unamountedFood(line)))
                 continue
             }
             if line.hasSuffix(":") { continue }
@@ -276,6 +274,22 @@ public enum PastedRecipeReader {
             reader: .lineByLine,
             notes: String(notes.joined(separator: "\n").prefix(maxNoteCharacters))
         )
+    }
+
+    /// A line under an ingredients heading that the ingredient parser did not read, as a line to pick a
+    /// food for, or nil when it is not an ingredient (a heading, a sentence, a step).
+    ///
+    /// - It opens with an amount the parser cannot read past ("2 pinches salt"): kept whole.
+    /// - It states no amount and reads as an ingredient (``looksLikeIngredient(_:)``): its food is what
+    ///   ``unamountedFood(_:)`` finds ("salt, pepper (I never measure)" is "salt").
+    nonisolated static func unparsedIngredient(_ line: String) -> PastedIngredientLine? {
+        if RecipeWebImporter.startsWithAmount(line) {
+            let original = String(line.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
+            return PastedIngredientLine(original: original, quantity: nil, unit: nil, food: original)
+        }
+        guard !line.hasSuffix(":"), line.count <= RecipeWebImporter.maxImportedIngredientLineCharacters,
+              looksLikeIngredient(line) else { return nil }
+        return PastedIngredientLine(original: line, quantity: nil, unit: nil, food: unamountedFood(line))
     }
 
     /// A line that states its amount last, in parentheses, rewritten amount first: "Flour (250g)" reads
@@ -324,10 +338,26 @@ public enum PastedRecipeReader {
         return String(text.prefix(RecipeWebImporter.maxImportedStepTextCharacters))
     }
 
+    /// Most words in an amount-less ingredient line, a title or a part heading.
+    nonisolated static let maxPhraseWords = 8
+
     /// Whether an amount-less line under an ingredients heading reads as one ("salt to taste") rather
-    /// than a sentence: at most eight words and no sentence end.
+    /// than a sentence: at most eight words and no sentence end. An aside in brackets is not counted,
+    /// however long: "salt, pepper (I never measure, go slowly because the cheese is salty)" is still
+    /// an ingredient, and the bracket stays on its line for the person to read.
     nonisolated static func looksLikeIngredient(_ line: String) -> Bool {
-        line.split(separator: " ").count <= 8 && !line.hasSuffix(".")
+        let withoutAside = line.replacingOccurrences(of: #"\s*\([^()]*\)"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        let plain = withoutAside.isEmpty ? line : withoutAside
+        return wordCount(plain) <= maxPhraseWords && !plain.hasSuffix(".")
+    }
+
+    /// How many words `text` holds. A run of emoji or marks with no letter or digit in it is not a
+    /// word: "Mac 'n Cheese 🎄❄️" is three.
+    nonisolated static func wordCount(_ text: String) -> Int {
+        text.split(separator: " ").reduce(0) { count, word in
+            word.contains(where: { $0.isLetter || $0.isNumber }) ? count + 1 : count
+        }
     }
 
     /// The food an amount-less line names: no parenthetical, nothing after a comma, no "to taste",

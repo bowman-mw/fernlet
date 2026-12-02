@@ -1335,7 +1335,8 @@ public enum RecipeWebImporter {
     }
 
     /// One line as the USDA fallback reads it: a leading amount (mixed fraction "1 1/2", fraction
-    /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first), an optional unit from
+    /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first, and "1 and 1/2" reads
+    /// "1 1/2"), an optional unit from
     /// ``unitAlternatives`` that must END there (whitespace, a comma, the line's end, or a period then
     /// one of those — "2 tbsp. butter"), then the food name, cleaned. nil when there is no leading
     /// amount, no name, or a unit word the reader matched but cannot use. A bottle that states its
@@ -1343,7 +1344,11 @@ public enum RecipeWebImporter {
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
+        // "1 and 1/2 cup milk", "2 & ½ cups", "1 y 1/2 taza": a whole number joined to its fraction
+        // by a word is one amount, read as "1 1/2".
         let s = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(
+                of: #"^(\d+)\s+(?:and|&|y)\s+(\d+/\d+)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
         let units = unitAlternatives(languages: languages).joined(separator: "|")
         if let sized = sizedBottleLine(s, languages: languages) { return sized }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#

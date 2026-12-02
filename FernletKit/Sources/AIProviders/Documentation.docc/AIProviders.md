@@ -210,8 +210,9 @@ caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop
 carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
 file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
 third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
-phone layout's), finds a caption's link to the creator's own website, and takes the words out of a
-WEBVTT spoken-words file. Comments are never read (neither page carries any) and the video is never
+phone layout's; a numbered step stays whole, and the run of tags a caption ends with is dropped),
+finds a caption's link to the creator's own website, and takes the words out of a WEBVTT
+spoken-words file. Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.
 
@@ -224,7 +225,10 @@ text and shared pictures do.
 ### A recipe in several pictures, as linked recipes
 
 A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
-plate), and a caption can do the same with part headings ("For the sauce:"). Owner picks 2026-11-30:
+plate), and a caption can do the same with part headings: "For the sauce:", a name in decoration
+marks ("~caramelized onions~"), or, among the ingredients, a bare line straight before an amount that
+repeats the dish's own name ("Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese"; any other bare
+line stays an ingredient). Owner picks 2026-11-30:
 each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
 (`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
 with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
