@@ -1588,7 +1588,9 @@ struct SettingsSheet: View {
     private func careTaskRow(_ task: PersonalCareTask) -> some View {
         HStack(spacing: 12) {
             FernletIconTile(size: 34) {
-                WorldSpriteView(sprite: CareTaskSprite.sprite(forSystemImage: task.systemImage), scale: 2)
+                // The log sheets' own icon set (game feel, gf-log-sheets), so a task wears one icon everywhere.
+                WorldSpriteView(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
+                                tint: PersonalCareSprites.tint(forSymbol: task.systemImage))
             }
             // `displayLabel`: the stored `label` is the frozen English a built-in task was first
             // written with.

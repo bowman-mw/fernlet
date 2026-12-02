@@ -12,15 +12,19 @@ struct WorldSettingsTests {
 
     // MARK: Pixel icons
 
-    /// Every built-in care task maps to the design's sprite; a custom task's symbol draws the tick.
+    /// Every built-in care task wears the log sheets' sprite on Settings too (one icon set, game feel);
+    /// a custom task's symbol draws the tick, and only the pale moon takes the dim ink.
     @Test func careTasksWearTheDesignsPixelIcons() {
-        #expect(CareTaskSprite.sprite(forSystemImage: "mouth") == WorldStampArt.tooth)
-        #expect(CareTaskSprite.sprite(forSystemImage: "sun.max") == WorldSprites.sun)
-        #expect(CareTaskSprite.sprite(forSystemImage: "moon") == SettingsShortcutSprite.inkMoon)
-        #expect(CareTaskSprite.sprite(forSystemImage: "shower") == WorldSprites.drop)
-        #expect(CareTaskSprite.sprite(forSystemImage: "drop") == WorldSprites.drop)
-        #expect(CareTaskSprite.sprite(forSystemImage: "sparkle") == WorldSprites.star)
-        #expect(CareTaskSprite.sprite(forSystemImage: "checkmark.circle") == WorldSprites.check)
+        #expect(PersonalCareSprites.sprite(forSymbol: "mouth") == WorldSprites.tooth)
+        #expect(PersonalCareSprites.sprite(forSymbol: "checkmark.seal") == WorldSprites.floss)
+        #expect(PersonalCareSprites.sprite(forSymbol: "shower") == WorldSprites.tub)
+        #expect(PersonalCareSprites.sprite(forSymbol: "sparkle") == WorldSprites.leaf)
+        #expect(PersonalCareSprites.sprite(forSymbol: "sun.max") == WorldSprites.drop)
+        #expect(PersonalCareSprites.sprite(forSymbol: "drop") == WorldSprites.star)
+        #expect(PersonalCareSprites.sprite(forSymbol: "moon") == WorldSprites.moon)
+        #expect(PersonalCareSprites.sprite(forSymbol: "checkmark.circle") == WorldSprites.check)
+        #expect(PersonalCareSprites.tint(forSymbol: "moon") != nil)
+        #expect(PersonalCareSprites.tint(forSymbol: "mouth") == nil)
     }
 
     /// The six default quick-log tiles draw the design's six sprites, and no shortcut draws a
