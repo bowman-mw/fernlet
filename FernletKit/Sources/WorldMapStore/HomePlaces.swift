@@ -173,6 +173,12 @@ public nonisolated struct HomeBook: Codable, Equatable, Sendable {
         (bases + pastHotels).first { $0.id == id }
     }
 
+    /// The newest hotel stayed at before within ``sameHotelRadius`` of `point`: the one a check-in there welcomes
+    /// back (``checkingIn(_:)``), and whose name the check-in sheet starts with.
+    public func pastHotel(near point: GeoPoint) -> HomePlace? {
+        pastHotels.first { $0.point.distance(to: point) <= Self.sameHotelRadius }
+    }
+
     /// Whether `point` is at a home or a hotel, current or stayed at before: such a place is never counted
     /// in Places you return to (`ref-home-where`).
     public func isHomeOrHotel(_ point: GeoPoint) -> Bool {

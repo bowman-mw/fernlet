@@ -56,7 +56,11 @@ public protocol WorryStoring: AnyObject {
     /// Re-seals every row that decrypts under `oldKey` with `newKey` (rows already under another
     /// key are skipped). Used when the user unlocks after writing worries while locked/no-lock —
     /// the same device-key → user-key migration journals perform on activation.
-    func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws
+    ///
+    /// - Returns: How many rows opened under `oldKey` but could not be re-sealed under `newKey`; they
+    ///   stay readable under `oldKey`, so the caller keeps the fold pending and retries it (state-map
+    ///   risk `worry-box-service#1`, 2026-12-01 — the journal fold's contract).
+    func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int
 }
 
 /// ColumnCrypto-sealed worry storage in the local-only private store — the production
@@ -259,7 +263,8 @@ public final class WorryNarrativeRepository: WorryStoring, Sendable {
     ///   unbounded table is never faulted in and saved as one transaction. Each page is atomic (a
     ///   failed save rolls that page back and rethrows); earlier pages stay migrated and the rest
     ///   migrate on the next pass, which is safe because migration is idempotent and per row.
-    public func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws {
+    /// - Returns: How many rows opened under `oldKey` but could not be re-sealed under `newKey`.
+    public func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
         try context.performAndWait {
             // R2: the bound is visible at the loop — `rowCount` is fixed before the walk and every
             // iteration advances `offset` by the rows it just handled.
@@ -288,9 +293,10 @@ public final class WorryNarrativeRepository: WorryStoring, Sendable {
                 // could not be re-sealed, so they are still readable there and migrate on a later pass.
                 FernletAuditLog.log("worryBox.reencryptSkipped", context: ["count": "\(resealFailures)"])
             }
-            guard mutatedAnyPage else { return }
+            guard mutatedAnyPage else { return resealFailures }
             // Prune so the prior (old-key) ciphertext is not retained in history (best-effort).
             PrivatePersistentHistoryPruner.pruneBestEffort(context: context, site: "Worry.reencryptAll")
+            return resealFailures
         }
     }
 

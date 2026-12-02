@@ -1,6 +1,8 @@
 import Foundation
 import Observation
+import UIKit
 import FernletDomainModel
+import FernletFoundation
 import HealthKitGateway
 
 /// The observable launch state machine that loads ``FernletStore`` off the first frame.
@@ -12,7 +14,9 @@ import HealthKitGateway
 /// process, streaming human-readable progress into `statusMessage` for `LaunchScreen`, then opens
 /// the bundled food catalog and kicks the detached best-effort sealed-backup restore before
 /// flipping `phase` to `.ready`. A thrown load lands in `.failed`, which `LaunchFailureView`
-/// surfaces with a `retry()` that resets the one-shot guard and runs the pipeline again.
+/// surfaces with a `retry()` that resets the one-shot guard and runs the pipeline again — except a
+/// load the locked phone refused or cut short (``failurePhase(for:protectedDataAvailable:)``), which
+/// the unlock retries by itself.
 /// @MainActor + @Observable: all state is main-actor UI state.
 @MainActor
 @Observable
@@ -35,6 +39,20 @@ final class FernletStoreLoader {
     static func wasRefusedWhileLocked(_ phase: Phase) -> Bool {
         guard case .failed(let error) = phase, case ExchangeIntentServiceError.deviceLocked = error else { return false }
         return true
+    }
+
+    /// The phase a thrown load lands in (state-map risk `app-launch-loader#0`, 2026-12-01).
+    ///
+    /// `FernletStoreAccess` refuses up front while protected data is sealed, but the phone can lock
+    /// AFTER that check, while the Core Data files are being read: the read then fails with a file
+    /// error, not ``ExchangeIntentServiceError/deviceLocked``, and used to land in a plain failure
+    /// that only the Try again tap retried. A failure while protected data is unavailable is the
+    /// same "refused while locked" case, so it is recorded as one and the unlock retries it by itself.
+    static func failurePhase(for error: Error, protectedDataAvailable: Bool) -> Phase {
+        guard !protectedDataAvailable else { return .failed(error) }
+        if case ExchangeIntentServiceError.deviceLocked = error { return .failed(error) }
+        FernletAuditLog.log("launch.loadFailedWhileLocked", context: ["errorType": "\(type(of: error))"])
+        return .failed(ExchangeIntentServiceError.deviceLocked)
     }
     /// The progress line `LaunchScreen` shows while `phase == .preparing`.
     private(set) var statusMessage: String = LaunchPreparationService.initialStatusMessage
@@ -77,7 +95,7 @@ final class FernletStoreLoader {
             // surfaces as soon as it lands (and retries next launch on failure).
             Task { await store.restoreSealedBackupsIfNeeded() }
         } catch {
-            phase = .failed(error)
+            phase = Self.failurePhase(for: error, protectedDataAvailable: UIApplication.shared.isProtectedDataAvailable)
         }
     }
 }

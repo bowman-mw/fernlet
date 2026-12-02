@@ -50,6 +50,9 @@ public struct SheetHeader<Accessory: View>: View {
     var onDone: (() -> Void)?
     /// Fades and disables Done while a commit would be invalid — opacity, never a color change.
     var doneDisabled: Bool
+    /// Fades and disables Cancel while a commit is in flight that closing could not stop (the
+    /// recovery-code save, state-map risk `recovery-code-sheet#0`) — opacity, never a color change.
+    var cancelDisabled: Bool
     /// Leading informational content shown when there is no Cancel (e.g. a coin balance).
     var accessory: Accessory
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -65,6 +68,7 @@ public struct SheetHeader<Accessory: View>: View {
         onCancel: (() -> Void)? = nil,
         onDone: (() -> Void)? = nil,
         doneDisabled: Bool = false,
+        cancelDisabled: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.title = title
@@ -73,6 +77,7 @@ public struct SheetHeader<Accessory: View>: View {
         self.onCancel = onCancel
         self.onDone = onDone
         self.doneDisabled = doneDisabled
+        self.cancelDisabled = cancelDisabled
         self.accessory = accessory()
     }
 
@@ -217,8 +222,9 @@ public struct SheetHeader<Accessory: View>: View {
                 Button(FernletUICopy.cancel, action: onCancel)
                     .font(look == nil ? .custom(FernletFontName.dmSansMedium, size: 16, relativeTo: .body)
                                       : FernletFramedFont.sheetControl)
-                    .foregroundStyle(look?.dim ?? Color.slate)
+                    .foregroundStyle((look?.dim ?? Color.slate).opacity(cancelDisabled ? 0.45 : 1))
                     .buttonStyle(.plain)
+                    .disabled(cancelDisabled)
                     .fernletTapTarget()
                     // T2-19 (Full Keyboard Access): Escape leaves the sheet. The escape hatch is
                     // the one control a keyboard-only user must always be able to reach without
@@ -260,14 +266,16 @@ public extension SheetHeader where Accessory == EmptyView {
         subtitle: LocalizedStringKey? = nil,
         onCancel: (() -> Void)? = nil,
         onDone: (() -> Void)? = nil,
-        doneDisabled: Bool = false
+        doneDisabled: Bool = false,
+        cancelDisabled: Bool = false
     ) {
         self.init(
             title: Text(title),
             subtitle: subtitle.map { Text($0) },
             onCancel: onCancel,
             onDone: onDone,
-            doneDisabled: doneDisabled
+            doneDisabled: doneDisabled,
+            cancelDisabled: cancelDisabled
         ) { EmptyView() }
     }
 
@@ -280,7 +288,8 @@ public extension SheetHeader where Accessory == EmptyView {
         eyebrow: Text? = nil,
         onCancel: (() -> Void)? = nil,
         onDone: (() -> Void)? = nil,
-        doneDisabled: Bool = false
+        doneDisabled: Bool = false,
+        cancelDisabled: Bool = false
     ) {
         self.init(
             title: title,
@@ -288,7 +297,8 @@ public extension SheetHeader where Accessory == EmptyView {
             eyebrow: eyebrow,
             onCancel: onCancel,
             onDone: onDone,
-            doneDisabled: doneDisabled
+            doneDisabled: doneDisabled,
+            cancelDisabled: cancelDisabled
         ) { EmptyView() }
     }
 }

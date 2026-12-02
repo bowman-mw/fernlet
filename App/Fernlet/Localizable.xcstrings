@@ -29505,6 +29505,29 @@
         }
       }
     },
+    "Fernlet couldn't save that change on this iPhone, so it may switch back next time Fernlet opens." : {
+      "comment" : "Privacy & Data and Health access: the iPhone refused to save a privacy switch; the switch still shows the new choice, which may revert after Fernlet restarts.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no ha podido guardar ese cambio en este iPhone, así que puede que vuelva a como estaba la próxima vez que abras Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardar ese cambio en este iPhone, así que puede regresar a como estaba la próxima vez que abras Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo guardar ese cambio en este iPhone, así que puede regresar a como estaba la próxima vez que abras Fernlet."
+          }
+        }
+      }
+    },
     "Fernlet couldn't seal this photo to your private timeline. Please try again." : {
       "localizations" : {
         "es" : {
@@ -48630,6 +48653,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No, volver a escanear la información nutricional"
+          }
+        }
+      }
+    },
+    "No, save as it is" : {
+      "comment" : "Button answering 'Is this an alcoholic drink?' with no on the web product review (Confirm product): saves the product exactly as the page gave it, with no alcohol counted.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo tal cual"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo así"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No, guardarlo así"
           }
         }
       }
@@ -68718,6 +68764,28 @@
         }
       }
     },
+    "Start a new timeline" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una línea de tiempo nueva"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una nueva línea de tiempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar una nueva línea de tiempo"
+          }
+        }
+      }
+    },
     "Start activity" : {
       "localizations" : {
         "es" : {
@@ -74572,6 +74640,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este iPhone no puede abrir la copia del pasaporte en iCloud. Una copia nueva la reemplaza para siempre, para cada iPhone que la usa. Si su clave aún no llegó por el Llavero de iCloud, espérala: suele llegar, aunque ya no tengas el iPhone que la guardó. Empieza de cero solo si restableciste el Llavero de iCloud o la copia está dañada."
+          }
+        }
+      }
+    },
+    "This iPhone can't open your earlier progress photos, often after moving to a new iPhone without a photo backup. A new timeline lets you keep adding photos. The old one is set aside, not deleted." : {
+      "comment" : "Move tab: a progress photo couldn't be saved because this iPhone can't open the existing photo timeline; offers to start a new one.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una línea de tiempo nueva puedes seguir añadiendo fotos. La anterior se guarda aparte, no se borra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una nueva línea de tiempo puedes seguir agregando fotos. La anterior se guarda aparte, no se borra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone no puede abrir tus fotos de progreso anteriores; suele pasar al cambiar a un iPhone nuevo sin una copia de seguridad de las fotos. Con una nueva línea de tiempo puedes seguir agregando fotos. La anterior se guarda aparte, no se borra."
           }
         }
       }
@@ -86472,6 +86563,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu estante de fotos está casi lleno"
+          }
+        }
+      }
+    },
+    "Your photo timeline can't be opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede abrir tu línea de tiempo de fotos"
           }
         }
       }
@@ -119096,6 +119209,36 @@
         }
       }
     },
+    "productImport.error.pageTooLong" : {
+      "comment" : "Inline notice on the product-import screen when the page's text does not fit the on-device model even after it was cut to the part around its nutrition label. 'Enter the label yourself' means typing the nutrition label's values into Fernlet by hand.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This page is too long to read on this iPhone. Enter the label yourself instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Introduce tú los datos de la etiqueta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor escribe tú los datos de la etiqueta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta página es demasiado larga para leerla en este iPhone. Mejor escribe tú los datos de la etiqueta."
+          }
+        }
+      }
+    },
     "productImport.error.productNotFound" : {
       "comment" : "Inline notice when a product page was readable but carried no recognizable product.",
       "extractionState" : "extracted_with_value",
@@ -119122,6 +119265,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo identificar un producto en esa página."
+          }
+        }
+      }
+    },
+    "productImport.error.timedOut" : {
+      "comment" : "Inline notice on the product-import screen when on-device AI took too long to read the page and Fernlet stopped waiting for it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That took too long. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ha tardado demasiado. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tardó demasiado. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tardó demasiado. Inténtalo de nuevo."
           }
         }
       }

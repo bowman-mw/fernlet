@@ -123,3 +123,32 @@ struct RecoveryCodeStatusTests {
 
 /// `ExistingCode.none` spelled without the `Optional.none` ambiguity a bare `.none` invites.
 private typealias ExistingCodeAlias = RecoveryCodePresenter.ExistingCode
+
+/// State-map risk `recovery-code-sheet#0` (owner's pick 2026-12-01): while Done saves a confirmed
+/// code, Cancel is greyed out and the sheet cannot be swiped away, because closing could not stop the
+/// save or the revoke of the older code. The sheet is a private SwiftUI view, so this reads its source.
+struct RecoveryCodeSaveCancelTests {
+    private static func sheetSource() throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent("App/Fernlet/RecoveryCodeViews.swift"), encoding: .utf8)
+    }
+
+    @Test func cancelAndSwipeDownWaitForTheSave() throws {
+        let source = try Self.sheetSource()
+        #expect(source.contains("SheetHeader(title: title, onCancel: { close() }, cancelDisabled: isSaving)"),
+                "Cancel must be greyed out while Done saves")
+        #expect(source.contains(".interactiveDismissDisabled(isSaving)"), "swipe-down must wait for the save")
+        let close = try #require(source.range(of: "private func close() {"))
+        #expect(source[close.upperBound...].prefix(80).contains("guard !isSaving else { return }"),
+                "close() (Escape included) must refuse while the save runs")
+    }
+
+    @Test func onlyTheConfirmSaveHoldsTheSheet() throws {
+        let source = try Self.sheetSource()
+        #expect(source.components(separatedBy: "isSaving = true").count == 2,
+                "only Done's save may hold the sheet open")
+        let confirm = try #require(source.range(of: "private func confirm(_ confirmed: RecoveryCode) {"))
+        #expect(source[confirm.upperBound...].prefix(200).contains("isSaving = true"))
+    }
+}

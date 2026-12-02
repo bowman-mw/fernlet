@@ -260,6 +260,85 @@ struct ProgressPhotoStoreTests {
     }
 }
 
+/// State-map risk `progress-photo-index#1` (owner's pick 2026-12-01): a timeline this iPhone cannot open
+/// blocks every new photo until the person chooses "Start a new timeline", which sets the old index
+/// aside in the quarantine — nothing is deleted — and lets adds work again.
+@MainActor
+struct ProgressPhotoNewTimelineTests {
+    private func jpeg() -> Data {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 80))
+        return renderer.image { ctx in
+            UIColor.systemTeal.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 80, height: 80))
+        }.jpegData(compressionQuality: 0.7) ?? Data()
+    }
+
+    private func makeStore(provider: PrivateMediaKeyProviding = InMemoryPrivateMediaKeyProvider())
+        -> (store: ProgressPhotoStore, root: URL, quarantine: OwnPhotoLegacyQuarantine) {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ProgressPhotoNewTimelineTests-\(UUID().uuidString)", isDirectory: true)
+        let quarantine = OwnPhotoLegacyQuarantine(documentsDirectory: root, corpusDirectoryName: "ProgressPhotos")
+        let store = ProgressPhotoStore(
+            directory: root.appendingPathComponent("ProgressPhotos", isDirectory: true),
+            keyProvider: provider,
+            legacyQuarantine: quarantine
+        )
+        return (store, root, quarantine)
+    }
+
+    private func plantUnreadableIndex(under root: URL) throws -> Data {
+        let garbage = Data(repeating: 0x5C, count: 256)
+        try garbage.write(to: root.appendingPathComponent("ProgressPhotos/index.bin"))
+        return garbage
+    }
+
+    @Test func startingANewTimelineSetsTheOldOneAsideAndAddsWorkAgain() throws {
+        let (store, root, quarantine) = makeStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let garbage = try plantUnreadableIndex(under: root)
+        #expect(store.timelineIsUnreadable())
+        #expect(store.add(jpeg(), capturedAt: Date()) == nil, "control: the unreadable index blocks adds")
+
+        #expect(store.startNewTimelineOverUnreadableIndex())
+
+        #expect(!store.timelineIsUnreadable())
+        let kept = try FileManager.default.contentsOfDirectory(at: quarantine.directory, includingPropertiesForKeys: nil)
+        #expect(kept.compactMap { try? Data(contentsOf: $0) }.contains(garbage), "the old timeline is set aside, not deleted")
+        #expect(store.add(jpeg(), capturedAt: Date()) != nil, "a new photo joins the new timeline")
+        #expect(store.records().count == 1)
+    }
+
+    @Test func aReadableOrAbsentTimelineIsNeverSetAside() throws {
+        let (store, root, quarantine) = makeStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+        #expect(!store.startNewTimelineOverUnreadableIndex(), "an absent index needs no new timeline")
+        #expect(store.add(jpeg(), capturedAt: Date()) != nil)
+        #expect(!store.timelineIsUnreadable())
+        #expect(!store.startNewTimelineOverUnreadableIndex(), "a readable timeline is never set aside")
+        #expect(store.records().count == 1)
+        #expect(!FileManager.default.fileExists(atPath: quarantine.directory.path))
+    }
+
+    @Test func noKeyIsNeverReadAsUnreadable() throws {
+        let (store, root, _) = makeStore(provider: NoKeyProgressProvider())
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try plantUnreadableIndex(under: root)
+        #expect(!store.timelineIsUnreadable(), "cannot look must never read as unreadable")
+        #expect(!store.startNewTimelineOverUnreadableIndex())
+    }
+
+    @Test func deleteAllRemovesTheSetAsideTimeline() throws {
+        let (store, root, quarantine) = makeStore()
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try plantUnreadableIndex(under: root)
+        #expect(store.startNewTimelineOverUnreadableIndex())
+
+        #expect(store.deleteAll())
+
+        #expect(!FileManager.default.fileExists(atPath: quarantine.directory.path))
+    }
+}
+
 /// A key provider that never yields a key — exercises the fail-closed write path.
 private struct NoKeyProgressProvider: PrivateMediaKeyProviding {
     func mediaKey() -> SymmetricKey? { nil }

@@ -42,7 +42,10 @@ reached; the app retries it on every foreground and Privacy & Data shows it with
 (risk `persistence-icloud-reload#1`). Persistent history is always on (remote-change notifications need it), but
 only a mirroring delegate ever consumes it — so a store loaded *without* CloudKit options prunes
 history older than `PersistenceController.localOnlyHistoryRetention` (7 days) on every successful
-load, best-effort on a background context; a mirrored store is never pruned by the app. On top of it, ``CoreDataFernletRepository`` implements the app's
+load, best-effort on a background context; a mirrored store is never pruned by the app. A store
+that has loaded mirrored before keeps its history back to that load (a stamp in the store's own
+metadata), up to `localOnlyHistoryCeiling` (90 days), so changes waiting for a returning mirror are
+not pruned out from under it (risk `persistence-icloud-reload#3`). On top of it, ``CoreDataFernletRepository`` implements the app's
 `FernletRepository` contract by splitting state between a single aggregate blob record (settings,
 recipes, derived tables) and the per-row `DayRecord` store — one CloudKit record per day,
 which is what removed the old 370-day cap and lets different-day edits from different devices merge

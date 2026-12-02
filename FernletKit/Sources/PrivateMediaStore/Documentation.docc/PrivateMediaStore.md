@@ -286,6 +286,11 @@ supplies only the local seam it needs, and each piece is shaped by a hazard:
   per-corpus no-clobber gate, deliberately **file presence**, not "no ids I can parse": a corpus
   holding bytes this build cannot name is still in use. An unlistable directory reads as NOT empty
   (fail closed → no restore). The progress corpus additionally requires its index to be absent.
+- ``ProgressPhotoStore/timelineIsUnreadable()`` / ``ProgressPhotoStore/startNewTimelineOverUnreadableIndex()``
+  — a timeline index present but unopenable while a key IS available refuses every add (risk
+  `progress-photo-index#1`); only the person's "Start a new timeline" (owner's pick 2026-12-01) moves
+  the index into the corpus's ``OwnPhotoLegacyQuarantine`` — never a delete — so adds work again. No
+  key reads as "cannot look", never as unreadable.
 - ``MealPhotoStore/holdsOnlyUnopenableFiles()`` / ``ProgressPhotoStore/holdsOnlyUnopenableFiles()``
   — the second half of that gate, and the answer to the case step 5c creates. A device-backup
   restore onto a new phone brings the sealed files back without the bound key, so presence alone

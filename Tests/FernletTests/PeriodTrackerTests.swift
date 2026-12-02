@@ -918,3 +918,73 @@ struct PeriodTrackerTests {
         return store.entries.first { $0.dateKey == key }
     }
 }
+
+/// State-map risk `cycle-phase#2` (2026-12-01): a reload that was cancelled, or superseded by a scrub
+/// while its Health read was in flight, never re-publishes cycle data behind the scrub, even though
+/// the hub is still unlocked and cycle tracking still visible.
+@MainActor
+struct CycleSupersededLoadTests {
+    @Test func aScrubDuringTheHealthAwaitWins() async throws {
+        let harness = CycleStoreHarness()
+        try harness.records.insert(PeriodTestSupport.record(on: Date(), flow: .medium), contentKey: harness.key)
+        let store = harness.store
+        harness.health.duringLoad = { store.scrubCycleState() }
+
+        await store.loadEntries(unlockedContentKey: harness.key)
+
+        #expect(store.entries.isEmpty)
+        #expect(store.prediction == nil)
+    }
+
+    /// Leaving Cycle while nothing was published yet: the empty store is not scrubbed, so the
+    /// invalidation alone has to stop the late load.
+    @Test func leavingTheCyclePageDuringTheHealthAwaitWins() async throws {
+        let harness = CycleStoreHarness()
+        try harness.records.insert(PeriodTestSupport.record(on: Date(), flow: .medium), contentKey: harness.key)
+        let store = harness.store
+        harness.health.duringLoad = { store.invalidateInFlightLoads() }
+
+        await store.loadEntries(unlockedContentKey: harness.key)
+
+        #expect(store.entries.isEmpty)
+    }
+
+    @Test func aCancelledLoadNeverPublishes() async throws {
+        let harness = CycleStoreHarness()
+        try harness.records.insert(PeriodTestSupport.record(on: Date(), flow: .medium), contentKey: harness.key)
+        let store = harness.store
+        let holder = CycleLoadTaskHolder()
+        harness.health.duringLoad = { holder.task?.cancel() }
+
+        holder.task = Task { await store.loadEntries(unlockedContentKey: harness.key) }
+        await holder.task?.value
+
+        #expect(store.entries.isEmpty)
+    }
+
+    /// The guard is about superseded loads only: a load nothing interrupted still publishes, and the
+    /// next one after a scrub does too.
+    @Test func aLoadAfterTheScrubStillPublishes() async throws {
+        let harness = CycleStoreHarness()
+        try harness.records.insert(PeriodTestSupport.record(on: Date(), flow: .medium), contentKey: harness.key)
+        harness.store.scrubCycleState()
+
+        await harness.store.loadEntries(unlockedContentKey: harness.key)
+
+        #expect(!harness.store.entries.isEmpty)
+    }
+
+    /// Leaving Cycle supersedes the load from ContentView too, whenever Cycle is not the page opening.
+    @Test func contentViewSupersedesLoadsWhenCycleIsNotOpening() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("App/Fernlet/ContentView.swift"), encoding: .utf8)
+        #expect(source.contains("if !opensCycle { periodStore.invalidateInFlightLoads() }"))
+    }
+}
+
+/// Holds the load task so the Health read can cancel the very task it runs in.
+@MainActor
+private final class CycleLoadTaskHolder {
+    var task: Task<Void, Never>?
+}

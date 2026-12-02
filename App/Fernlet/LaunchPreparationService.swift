@@ -677,7 +677,11 @@ final class LaunchPreparationService {
         """
         do {
             let session = LanguageModelSession(instructions: Self.daySummaryInstructions(for: payload))
-            let response = try await session.respond(to: prompt)
+            // ai-provider-call#2 (owner's pick 2026-12-01): a stalled summary counts as one of today's
+            // tries after 30 s instead of holding the backfill.
+            let response = try await AIModelDeadline.run(AIModelDeadline.background) {
+                try await session.respond(to: prompt)
+            }
             let text = Self.boundedDaySummary(response.content)
             await AIAuditLog.shared.record(
                 payloadKind: auditKind,
@@ -740,16 +744,18 @@ final class LaunchPreparationService {
         do {
             let session = LanguageModelSession(instructions: Self.thoughtInstructions(for: payload))
             let response = try await session.respond(to: prompt)
-            let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            // launch-ai#1 (owner's pick 2026-12-01): at most 140 characters and no diagnostic words,
+            // else the fixed thought; a rejected reply is audited as a fallback.
+            let text = CompanionThoughtPolicy.accepted(response.content)
             await AIAuditLog.shared.record(
                 payloadKind: auditKind,
                 destination: destination,
                 modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
                 includedFields: auditFields,
                 memorySummaryCharCount: auditMemoryChars,
-                outcome: text.isEmpty ? .fellBack : .succeeded
+                outcome: text == nil ? .fellBack : .succeeded
             )
-            return text.isEmpty ? nil : text
+            return text
         } catch {
             await AIAuditLog.shared.record(
                 payloadKind: auditKind,

@@ -202,7 +202,7 @@ struct WorldSessionButton: View {
     /// follows every ending, and the people met without photos are asked about on the Friends panel.
     private func endSession() {
         leaveConfirm = false
-        Task { await manager.leaveSessionAfterNotifyingPeers() }
+        Task { await manager.leaveHangout() }
     }
 
     private func askToEndIfInfoEnded() {

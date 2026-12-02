@@ -303,12 +303,16 @@ private struct RecoveryCodeSheet: View {
     @State private var step: RecoveryCodeStep = .intro
     @State private var code: RecoveryCode?
     @State private var isWorking = false
+    /// True only while Done is saving a confirmed code. Closing then could not stop the save or the
+    /// revoke of the older code, so Cancel and swipe-down wait for it (state-map risk
+    /// `recovery-code-sheet#0`, owner's pick 2026-12-01).
+    @State private var isSaving = false
     @State private var message: LocalizedStringKey?
     @State private var checkResult: RecoveryCodeCheck?
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: title, onCancel: { close() })
+            SheetHeader(title: title, onCancel: { close() }, cancelDisabled: isSaving)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     stepContent
@@ -325,6 +329,7 @@ private struct RecoveryCodeSheet: View {
         }
         .fernletSheetStyle()
         .fernletSheet()
+        .interactiveDismissDisabled(isSaving)
         .onAppear { if mode == .recover { step = .recovering } }
         // The intro decides "Make a new code" vs "Make a recovery code" from the status, so a status
         // that could not be read is read again as the sheet opens (state-map gap `recovery-code-status#0`).
@@ -374,6 +379,7 @@ private struct RecoveryCodeSheet: View {
     }
 
     private func close() {
+        guard !isSaving else { return }
         code = nil
         dismiss()
     }
@@ -398,13 +404,18 @@ private struct RecoveryCodeSheet: View {
     }
 
     /// The three words were typed back: saves the code and revokes the older one. A failed save keeps
-    /// the step and the code, so Done can be tapped again; the older code still works meanwhile.
+    /// the step and the code, so Done can be tapped again; the older code still works meanwhile. The
+    /// sheet cannot be closed while this runs (``isSaving``).
     private func confirm(_ confirmed: RecoveryCode) {
         guard !isWorking else { return }
         isWorking = true
+        isSaving = true
         message = nil
         Task {
-            defer { isWorking = false }
+            defer {
+                isWorking = false
+                isSaving = false
+            }
             do {
                 try await presenter.service.confirmNewCode(confirmed)
                 code = nil
