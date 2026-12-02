@@ -210,6 +210,10 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:CompanionEmotionPreferences.bedtimeMinuteKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/HomeView.swift": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": .cleared(token: "CompanionEmotionPreferences.clearAll"),
+        // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch, and the day with the panels Sprout
+        // has already spoken on. Nothing about what was logged.
+        "fernlet.worldPlate.linesEnabled": .cleared(token: "WorldPlateVoice.clearAll"),
+        "fernlet.worldPlate.spokenToday": .cleared(token: "WorldPlateVoice.clearAll"),
         // The three former open gaps (G3, 2026-11-13): traces of use the wipe now reaches.
         "fernlet.daySummary.lastRunKey": .cleared(token: "LaunchPreparationService.clearDaySummaryRunMarker"),
         "pastDayJournalScrubVersion": .cleared(token: "pastDayJournalScrubDefaults.removeObject"),

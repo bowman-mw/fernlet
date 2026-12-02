@@ -205,6 +205,9 @@ struct PrivacyWipeCoverageTests {
         // the three former open gaps — the day-summary backfill's day key and the journal scrub's
         // latch and retry counter.
         "CompanionEmotionPreferences.clearAll",
+        // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch and the day's record of
+        // which panels Sprout has already spoken on. Nothing about what was logged.
+        "WorldPlateVoice.clearAll",
         // G8 (2026-11-15): the gentle reminders' device-local record (calm finish dates, card schedule).
         "AmbientReminderMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.

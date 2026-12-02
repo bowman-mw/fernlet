@@ -8343,6 +8343,9 @@ final class FernletStore {
         // The companion-feelings settings (owner 2026-11-13: Delete everything "really means
         // everything"): the appetite-cues switch and the sleep window go back to their defaults.
         CompanionEmotionPreferences.clearAll()
+        // Game feel item 1: the "Sprout talks in panels" switch and the day's record of which panels it
+        // has already opened with a line. Nothing about what was logged.
+        WorldPlateVoice.clearAll()
         // G8: the gentle reminders' record — breathing and grounding finish dates and which cards
         // showed or were put off when.
         AmbientReminderMemory.clearAll()

@@ -183,6 +183,8 @@ struct ContentView: View {
             .environment(\.fernletPrivateHubOpener, privateHubOpener)
             // Game feel item 2: the logged strip's presenter, and Sprout beside an everyday prompt.
             .worldSharedPieces(toasts: toastPresenter, store: store)
+            // Game feel item 1: every panel's plate, and the logging sheets, draw Sprout from this store.
+            .environment(\.worldPlateStore, store)
             // World build: the one design language (b1-language) on every screen and every sheet the
             // root presents: framed cards, chips, buttons and switches (`FernletFramedLook`).
             .worldDesignLanguage()
@@ -1285,6 +1287,7 @@ struct ContentView: View {
             // Full height like every World sheet (`b3-meal`; the chrome no longer reads detents). The
             // reporter, not a bare closure: a meal kept without its photo lands on the toast as a caveat.
             MealSheet(store: store, onLogged: mealLogReporter)
+                .fernletSheetCompanion(.idle)
                 .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
         case .recipe:
             // "Log & save" reports its meal to the toast, which shows once this sheet has closed.
@@ -1299,11 +1302,13 @@ struct ContentView: View {
             // `[.medium, .large]` like Care: locked at medium the fourth quality option, the Hours
             // field and the Note field all sat below the fold behind the floating Save pill.
             SleepSheet(store: store)
+                .fernletSheetCompanion(.dozing)
                 .fernletSheetChrome(anchor: "sheet.sleep", detents: [.medium, .large])
         case .journal:
             // `[.large]`: at medium only one line of the editor cleared the feeling chips + prompt
             // card, and at accessibility sizes the editor and Save were entirely off-screen.
             JournalSheet(store: store)
+                .fernletSheetCompanion(.writing)
                 .fernletSheetChrome(anchor: "sheet.journal", detents: [.large])
                 .fernletPlainPrompts()
                 .environment(captureProtection)
@@ -1314,6 +1319,7 @@ struct ContentView: View {
             // primary no longer fit the 437pt medium detent, so the sheet opens .large instead of
             // hiding a control (artboard 3b·AX3).
             WorkoutSheet(store: store)
+                .fernletSheetCompanion(.idle)
                 .fernletSheetChrome(
                     anchor: "sheet.workout",
                     detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large]
@@ -1322,12 +1328,14 @@ struct ContentView: View {
             // 1b·AX3: chips at 80pt plus the primary no longer fit the medium detent — grow the
             // sheet, never hide the control (both MoveView-side presenters do the same).
             WorkoutSuggestionSheet(store: store)
+                .fernletSheetCompanion(.idle)
                 .fernletSheetChrome(
                     anchor: "sheet.workoutSuggestion",
                     detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large]
                 )
         case .goals:
             GoalsSheet(store: store)
+                .fernletSheetCompanion(.idle)
                 .fernletSheetChrome(anchor: "sheet.goals", detents: [.large])
         case .hygiene:
             HygieneSheet(store: store)
@@ -1401,6 +1409,7 @@ struct ContentView: View {
         switch sheet {
         case .logPeriod(let targetDate, let editingRecord):
             LogPeriodSheet(periodStore: periodStore, targetDate: targetDate, editingRecord: editingRecord)
+                .fernletSheetCompanion(.idle)
                 .fernletSheetChrome(anchor: "sheet.logPeriod", detents: [.large])
                 .fernletPlainPrompts()
                 .environment(lockService)

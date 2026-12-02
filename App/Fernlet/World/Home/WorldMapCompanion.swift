@@ -258,6 +258,9 @@ struct WorldSpeechBubble: View {
     var alignment: TextAlignment = .leading
     /// The largest text size it grows to.
     var typeCap: DynamicTypeSize = .accessibility1
+    /// Where its tail points: down from its middle at a companion below it (the map), or up from its top edge
+    /// at one standing above it (a panel's plate), the tail's middle this far in from the trailing edge.
+    var tailUpFromTrailing: CGFloat? = nil
 
     var body: some View {
         Text(verbatim: text)
@@ -268,14 +271,17 @@ struct WorldSpeechBubble: View {
             .multilineTextAlignment(alignment)
             .fixedSize(horizontal: false, vertical: true)
             .padding(EdgeInsets(top: 7, leading: 10, bottom: 7, trailing: 10))
+            .frame(minWidth: tailUpFromTrailing.map { $0 + 20 })
             .frame(maxWidth: maxWidth)
             .background(WorldPalette.paperLight, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(WorldPalette.ink, lineWidth: 3))
             .background {
                 RoundedRectangle(cornerRadius: 4).fill(WorldPalette.ink.opacity(0.3)).offset(y: 3)
             }
-            .overlay(alignment: .bottom) {
-                WorldBubbleTail().fill(WorldPalette.ink).frame(width: 14, height: 9).offset(y: 9)
+            .overlay(alignment: tailUpFromTrailing == nil ? .bottom : .topTrailing) {
+                WorldBubbleTail().fill(WorldPalette.ink).frame(width: 14, height: 9)
+                    .rotationEffect(.degrees(tailUpFromTrailing == nil ? 0 : 180))
+                    .offset(x: tailUpFromTrailing.map { 7 - $0 } ?? 0, y: tailUpFromTrailing == nil ? 9 : -9)
             }
     }
 }
