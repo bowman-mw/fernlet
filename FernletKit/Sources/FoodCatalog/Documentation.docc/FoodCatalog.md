@@ -240,6 +240,12 @@ measured against `Docs/Food-Search-Phase0-Baseline-2026-10-29.md`:
   a count digit ("2 eggs") is still dropped.
 - **Chains are words.** The restaurant lexicon matches chain names as whole words, and "chipotle" and
   "chilis" stay food words unless the text reads as the restaurant.
+- **Plain food groups.** ``PlainFoodGroupMap`` reads a food's category (USDA's food groups, the
+  branded aisles, the survey categories, the Canadian groups) and names one of the six plain food
+  groups in `PlainFoodGroup`, or none: a drink, a sweet, an oil or a mixed dish has no group, and
+  so does a category this build has never seen. The lists are written out by hand; four mixed
+  categories are decided by whole words in the food's name. The group is stamped on a meal's foods
+  when the meal is logged, and the food score's variety part counts the stamps.
 - **Retired `is_flagged`.** The column stays in the shipped schema; it is no longer read, and the
   generator writes 0.
 
@@ -300,6 +306,10 @@ and a glass of any other drink is still 12 fl oz.
 
 - ``sqliteBindText(_:_:_:)``
 - ``sqliteColumnText(_:_:)``
+
+### Plain food groups
+
+- ``PlainFoodGroupMap``
 
 ### Catalog generation
 

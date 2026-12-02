@@ -18,8 +18,8 @@ import WorldMapStore
 /// viewport alone (the whole view's, ``AppleMapGeometry``).
 ///
 /// It is an `MKMapView` (not SwiftUI's `Map`) because only the UIKit map says how its tiles are doing:
-/// it reports loading, loaded and failed to the Home's ``WorldTileStatus`` (designs `b1-home-loading`
-/// and `b1-home-offline`), when one is in the environment.
+/// it reports loading, loaded, failed and every visible tile drawn to the Home's ``WorldTileStatus`` (designs
+/// `b1-home-loading` and `b1-home-offline`), when one is in the environment.
 struct AppleMutedBaseMap: WorldBaseMap {
     var drawsOwnCredit: Bool { true }
 
@@ -303,7 +303,8 @@ final class ApplePlaceLookup: WorldPlaceLooking {
             // Offline, throttled or gone: nothing is named; the page falls back to the person's own name.
             return nil
         }
-        guard let shown = WorldPlaceName.shown(name: item.name ?? "", kind: Self.kind(of: item.pointOfInterestCategory)) else {
+        let category = item.pointOfInterestCategory
+        guard let shown = WorldPlaceName.shown(name: item.name ?? "", kind: Self.kind(of: category), building: Self.building(of: category)) else {
             return nil
         }
         if names.count >= PlaceLog.maxPlaces { names.removeAll() }
@@ -340,6 +341,19 @@ final class ApplePlaceLookup: WorldPlaceLooking {
         case .campground, .rvPark: return .allowed(.campground)
         case .hospital, .pharmacy: return .refused
         default: return .other
+        }
+    }
+
+    /// The building one of Apple's categories seeds for a kept place (place buildings, owner's pick A,
+    /// 2026-12-01): read at the moment and dropped; only Fernlet's key is kept. Nil for any other kind.
+    static func building(of category: MKPointOfInterestCategory?) -> PlaceBuilding? {
+        switch category {
+        case .cafe: .cafe
+        case .bakery: .bakery
+        case .brewery, .winery, .distillery, .nightlife: .bar
+        case .restaurant, .foodMarket: .restaurant
+        case .fitnessCenter: .gym
+        default: nil
         }
     }
 
@@ -461,6 +475,14 @@ private final class AppleMutedMapCoordinator: NSObject, MKMapViewDelegate {
 
     func mapViewDidFailLoadingMap(_ mapView: MKMapView, withError error: any Error) {
         gate.send(.tiles) { [weak self] in self?.tileStatus?.failed() }
+    }
+
+    /// Every visible tile drawn: the tile status' second way out of offline (state map `map-tile-loading#0`). It never
+    /// goes through the gate's tiles channel, where it would displace a held load report, and one raised while
+    /// SwiftUI updates the map is passed by (MapKit says it again after the next draw).
+    func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool) {
+        guard fullyRendered, !gate.isUpdating else { return }
+        tileStatus?.rendered(fully: true)
     }
 
     /// Whether a finger is on the map now (one of its gesture recognisers has begun or is moving).

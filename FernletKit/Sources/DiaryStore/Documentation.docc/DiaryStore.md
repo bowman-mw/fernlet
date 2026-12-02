@@ -101,6 +101,33 @@ a night Apple Health has no hours for, and the hours band follows `effectiveUser
 computed `DailyHealthScore` is stamped with `FernletScoring.formulaVersion`; a stored row is
 returned as it was saved.
 
+**The food and exercise readings** (owner's picks 2026-12-01, formula 3) are built the same way.
+
+- *Food* (`DayFoodReading.swift`): ``DayScoringInputs/foodReading(meals:proteinTarget:fibreTarget:energyTarget:)``
+  turns the day's meals into ratios and counts, and only those go on to `FernletScoring`. A part is
+  unknown when fewer than half the day's meals carry its data. Protein and energy need meals whose
+  macros are more than a guess from the name (``DayScoringInputs/carriesDetailedNutrition(_:)``);
+  fibre needs the figure on such meals; the food groups need a food with a group stamp
+  (`MealComponentSnapshot.foodGroup`, stamped when the meal is logged, from `FoodCatalog`'s
+  `PlainFoodGroupMap`). A day typed by name therefore passes an empty reading and scores as it did.
+  The energy part reads `scoringEnergyTarget`: the Food tab's calorie target, or estimated
+  maintenance under the Weight Management goal, and nil (off) until `bodyProfileIsKnown`: the
+  profile was saved once from the editor (`FernletSettings.bodyProfileSaved`, set by
+  `markBodyProfileSaved()`), differs from the made-up defaults, or came from Apple Health on this
+  device. Past days are measured against today's targets, as Journal's past-day rings are.
+- *Exercise* (`DayExerciseReading.swift`): `exerciseDayCall(for:)` asks
+  `DerivedSignalFactory.exerciseDayCall(from:dayKey:isSick:)` what the day called for, reading the
+  day and the two calendar days before it with the day's own sessions left out, so a session never
+  changes what its day called for. A light call is an *earned rest* only when it comes from training
+  (two hard sessions or a heavy load) or from resting heart rate and HRV, never from low energy
+  alone. A week marked as a deload week never calls for more than light
+  (``DayScoringInputs/dayCall(_:inDeloadWeek:)``). ``DayScoringInputs/exerciseSessions(for:)`` passes
+  each session's level and minutes; an Apple Health import has no level, so it scores as before.
+  The two days before today are remembered between reads (Home scores on every draw) and dropped by
+  `invalidateExerciseDayCall()`, which the facade calls whenever it rebuilds the derived signals, by
+  a past-day edit and by the day rolling over. `restingTodayCounts` (an earned rest day, no session
+  logged, not unwell) is what Move's one plain line reads.
+
 ## Topics
 
 ### The diary store

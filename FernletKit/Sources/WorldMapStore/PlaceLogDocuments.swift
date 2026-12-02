@@ -220,8 +220,11 @@ public nonisolated struct PlaceLog: Codable, Equatable, Sendable {
 /// Round 7 adds ``undoneOutings``: the walks and rides whose stop an Undo took while Private was locked,
 /// so the next fold takes it off the timeline too (owner 2026-10-29).
 ///
-/// Frozen at rest: `schemaVersion`, `known`, `pending`, `newPlaces`, `homes`, `restaurants` and
-/// `undoneOutings` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
+/// The place buildings (2026-12-01) add ``trainingVotes``: what each workout logged at a kept gym or a
+/// workout space says about which building it stands as (``PlaceBuilding``), so the map can refine it.
+///
+/// Frozen at rest: `schemaVersion`, `known`, `pending`, `newPlaces`, `homes`, `restaurants`,
+/// `undoneOutings` and `trainingVotes` are field names. A first-format state (no `schemaVersion`; its new places held the lookup's names and kinds) reads
 /// with those dropped and is sealed again at once (``PlaceLogStore/deviceState()``).
 public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// The format this build writes.
@@ -251,21 +254,24 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
     /// The workouts whose outing stop an Undo removed while Private was locked (round 7), oldest first: the
     /// next fold takes their stops off the log, then forgets them. Nil when none waits.
     public var undoneOutings: [UUID]?
+    /// The workouts logged at each kept gym or workout space (2026-12-01), for its building; nil until one is.
+    public var trainingVotes: [TrainingPlaceVotes]?
 
     /// A device state in the current format.
     public init(known: [KnownPlace], pending: [PlaceStop], newPlaces: [PlaceRecord], homes: HomeBook? = nil,
-                restaurants: [EatingPlace]? = nil) {
+                restaurants: [EatingPlace]? = nil, trainingVotes: [TrainingPlaceVotes]? = nil) {
         self.schemaVersion = Self.currentSchema
         self.known = known
         self.pending = pending
         self.newPlaces = newPlaces
         self.homes = homes
         self.restaurants = restaurants
+        self.trainingVotes = trainingVotes
     }
 
     /// The field names at rest (frozen).
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, known, pending, newPlaces, homes, restaurants, undoneOutings
+        case schemaVersion, known, pending, newPlaces, homes, restaurants, undoneOutings, trainingVotes
     }
 
     /// A sealed device side, read with any waiting stop this build can't read skipped (`LossyStops`),
@@ -279,6 +285,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         homes = try container.decodeIfPresent(HomeBook.self, forKey: .homes)
         restaurants = try container.decodeIfPresent([EatingPlace].self, forKey: .restaurants)
         undoneOutings = try container.decodeIfPresent([UUID].self, forKey: .undoneOutings)
+        trainingVotes = try container.decodeIfPresent([TrainingPlaceVotes].self, forKey: .trainingVotes)
     }
 
     /// The homes and hotel (empty when none was ever marked).
@@ -308,6 +315,39 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         }
         var next = self
         next.restaurants = places
+        return next
+    }
+
+    /// This state with the place to eat `id` seeded with `building` (from Apple's kind of place, read and
+    /// dropped by the caller), when it has none yet; a building already seeded is never replaced.
+    public func seedingEatingBuilding(_ building: PlaceBuilding, at id: UUID) -> PlaceDeviceState {
+        guard building.family == .food, let index = eatingPlaces.firstIndex(where: { $0.id == id }),
+              eatingPlaces[index].building == nil else { return self }
+        var next = self
+        next.restaurants?[index].building = building
+        return next
+    }
+
+    /// The votes of the workouts logged at the training place `id` (none when it has none).
+    public func trainingVotes(at id: UUID) -> [PlaceBuilding?] {
+        trainingVotes?.first { $0.id == id }?.votes.map { PlaceBuilding.token($0.building) } ?? []
+    }
+
+    /// This state with the workout `workoutID` noted at the training place `id` with its `vote` (once
+    /// anywhere; the oldest dropped past ``TrainingPlaceVotes/maxVotes``, the place added up to
+    /// ``TrainingPlaceVotes/maxPlaces``).
+    public func notingWorkout(_ workoutID: UUID, vote: PlaceBuilding?, at id: UUID) -> PlaceDeviceState {
+        var all = trainingVotes ?? []
+        guard !all.contains(where: { $0.hasNoted(workoutID) }) else { return self }
+        let entry = TrainingPlaceVotes.Vote(workout: workoutID, building: vote?.rawValue)
+        if let index = all.firstIndex(where: { $0.id == id }) {
+            all[index] = all[index].noting(entry)
+        } else {
+            guard all.count < TrainingPlaceVotes.maxPlaces else { return self }
+            all.append(TrainingPlaceVotes(id: id, votes: []).noting(entry))
+        }
+        var next = self
+        next.trainingVotes = all
         return next
     }
 
@@ -388,7 +428,8 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
 
     /// This state after a fold: nothing waits; the known points, the homes and the places to eat stay.
     public var folded: PlaceDeviceState {
-        PlaceDeviceState(known: known, pending: [], newPlaces: [], homes: homes, restaurants: restaurants)
+        PlaceDeviceState(known: known, pending: [], newPlaces: [], homes: homes, restaurants: restaurants,
+                         trainingVotes: trainingVotes)
     }
 
     /// This state without the known places in `ids` (a day's delete emptied them), nor their meals out.
@@ -399,6 +440,7 @@ public nonisolated struct PlaceDeviceState: Codable, Equatable, Sendable {
         next.newPlaces.removeAll { ids.contains($0.id) }
         next.pending.removeAll { $0.placeID.map(ids.contains) ?? false }
         next.restaurants?.removeAll { ids.contains($0.id) }
+        next.trainingVotes?.removeAll { ids.contains($0.id) }
         return next
     }
 

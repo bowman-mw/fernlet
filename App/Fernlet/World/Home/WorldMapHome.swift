@@ -230,7 +230,7 @@ struct WorldMapHome: View {
         .onChange(of: isFrontmost) { _, front in frontmostChanged(front) }
         .onChange(of: passport?.isPresented == true) { store.worldLocation.setMapOnScreen(isMapFrontPage); stopHopsOffFront() }
         .onChange(of: isLaunched) { updateLocation() }
-        .onChange(of: scenePhase) { updateLocation() }
+        .onChange(of: scenePhase) { scenePhaseChanged() }
         .onChange(of: store.worldLocation.latest) { old, fix in moved(from: old, to: fix) }
         // Round 7 (`ref-tag-named`): a restaurant or gym just remembered gets its icon at once.
         .onChange(of: store.worldPlaces.keptPlaces) { if isFrontmost { readPlaces() } }
@@ -450,7 +450,8 @@ struct WorldMapHome: View {
             // Its catch-up (`rt-catchup`, PR 2): "Rae is here. Catch up the road trip?", asked once, and "Caught up: …".
             RoadTripHomeNotes(store: store)
             if isWalking {
-                WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, onEnd: endWalk)
+                // Its line says so while precise location is off (the recorder keeps only precise readings).
+                WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, isPrecise: presence != .approximate, onEnd: endWalk)
             }
             if let notice {
                 // A decoy never shows the real session's label (owner, 2026-11-30).
@@ -1010,6 +1011,14 @@ extension WorldMapHome {
     private func frontmostChanged(_ front: Bool) {
         // A city the world view just sent the map to stays (its panel closing with the passport, round 7).
         if front, cityVisit == nil { refollow(announce: true) }
+        // An Offline from before the map was covered may be stale: the map's next full draw ends it.
+        if front { tiles.returnedToFront() }
+        updateLocation()
+    }
+
+    /// Fernlet came to the front, or left it: an Offline from before may be stale (as above), and location follows.
+    private func scenePhaseChanged() {
+        if scenePhase == .active { tiles.returnedToFront() }
         updateLocation()
     }
 

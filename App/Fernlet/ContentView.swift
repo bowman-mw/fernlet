@@ -1197,13 +1197,17 @@ struct ContentView: View {
     }
 
     /// Opens a World panel: a tab panel by selecting its tab (so every tab gate runs as it always
-    /// did), any other over the map.
+    /// did), any other over the map. Either way it cross-fades in (``WorldPanelCrossfade``).
     private func openWorldPanel(_ panel: WorldPanel) {
-        if let tab = panel.tab {
-            worldOverlay = nil
-            selectedTab = tab
-        } else {
-            worldOverlay = panel
+        let alreadyOpen = panel.tab.map { worldOverlay == nil && selectedTab == $0 } ?? (worldOverlay == panel)
+        guard !alreadyOpen else { return }
+        WorldPanelCrossfade.perform {
+            if let tab = panel.tab {
+                worldOverlay = nil
+                selectedTab = tab
+            } else {
+                worldOverlay = panel
+            }
         }
     }
 
@@ -1215,14 +1219,18 @@ struct ContentView: View {
     }
 
     /// Closes whatever panel is open and returns to the map. Closing Settings does what dismissing
-    /// its sheet always did: re-arm Health observation and refresh workouts.
+    /// its sheet always did: re-arm Health observation and refresh workouts. The map cross-fades back
+    /// (``WorldPanelCrossfade``).
     private func closeWorldPanel() {
         if worldOverlay == .settings {
             configureHealthChangeObservation()
             Task { await store.refreshWorkoutsFromHealth() }
         }
-        worldOverlay = nil
-        if selectedTab != .home { selectedTab = .home }
+        guard worldOverlay != nil || selectedTab != .home else { return }
+        WorldPanelCrossfade.perform {
+            worldOverlay = nil
+            if selectedTab != .home { selectedTab = .home }
+        }
     }
 
     /// The scene behind every page. Parchment always: the session camera used to take over the

@@ -7,7 +7,11 @@ import SwiftUI
 import WorldMapStore
 
 /// A marker on the map (design `b1-markers`, approved 2026-10-23; `ref-places-map`, approved 2026-10-25): a
-/// pixel icon on a cream tile where a place of the person's own is, with a crisp name tag.
+/// place of the person's own, with a crisp name tag. Since the place buildings (draft 3, owner-approved
+/// 2026-12-01) it stands as a little building of its kind (``building``, drawn as ``look``): a restaurant,
+/// noodle bar, café, pizza place, bakery, bar or ice cream shop; a gym, boxing gym, yoga studio or pool; or a
+/// workout space made from the home, apartment or hotel preset as that preset's sprite. The map widget keeps
+/// the cream tile (``WorldPlaceIconTile``).
 ///
 /// The markers the phone has data for: the person's **workout spaces**, at the pins set at their first
 /// guided workout there (`SpacePinStore`), drawn as a dumbbell, and their **favourite places to eat** (three
@@ -40,6 +44,11 @@ nonisolated struct WorldMapMarker: Equatable, Identifiable, Sendable {
     let point: GeoPoint
     /// The person's own photos taken here, when any have shown (newest first).
     var photos: WorldPhotoPlace? = nil
+    /// The building it stands as (its seed refined by what's logged there); nil for the kind's fallback.
+    var building: PlaceBuilding? = nil
+    /// How it's drawn: its building in the colours its neighbours leave it, or a space's preset sprite; nil
+    /// until dressed (``FernletStore/worldDressedMarkers(_:)``).
+    var look: WorldMarkerLook? = nil
 
     /// The space whose marker is nearest a precise `fix` within the pins' match radius (100 m), or nil.
     /// In memory, over markers already read: the blue button asks on every map update.
@@ -66,7 +75,11 @@ extension FernletStore {
         }
         let markers = settings.workoutLocations.compactMap { location -> WorldMapMarker? in
             guard let point = pins[location.id] else { return nil }
-            return WorldMapMarker(id: location.id, kind: .space, name: location.displayedName, point: point)
+            // A space still named as the home, apartment or hotel preset stands as that preset's sprite (G5–G7).
+            let template = LocationTemplate.all.first { $0.name == location.name }?.id
+            let look = template.flatMap { WorldMarkerLook.spaceTemplates.contains($0) ? WorldMarkerLook.space(templateID: $0) : nil }
+            return WorldMapMarker(id: location.id, kind: .space, name: location.displayedName, point: point,
+                                  building: look == nil ? worldTrainingBuilding(seed: nil, at: location.id) : nil, look: look)
         }
         guard let here = fix?.point else { return markers }
         return markers.sorted { here.distance(to: $0.point) < here.distance(to: $1.point) }
@@ -79,7 +92,8 @@ extension FernletStore {
         guard !duressSessionActive else { return ([], []) }
         let eating = worldPlaces.eatingPlaces.filter(\.isFavourite).map { place in
             WorldMapMarker(id: place.id, kind: .eatingPlace(placeID: place.placeID),
-                           name: place.label ?? worldPlaces.eatingNames[place.id] ?? "", point: place.point)
+                           name: place.label ?? worldPlaces.eatingNames[place.id] ?? "", point: place.point,
+                           building: place.standingBuilding)
         }
         var markers = worldSpaceMarkers(near: nil) + eating
         markers += worldKeptPlaceMarkers(besides: eating)
@@ -87,6 +101,7 @@ extension FernletStore {
         if WorldPlacesTestScenes.scenes.contains("places") {
             markers += WorldPlacesTestScenes.markers(near: worldLocation.latest?.point ?? WorldPlacesTestScenes.laurelhurst)
         }
+        markers = worldDressedMarkers(markers)
         var loose: [WorldPhotoPlace] = []
         for group in worldPhotoMarkers(near: nil) {
             guard let index = markers.indices.min(by: { markers[$0].point.distance(to: group.point) < markers[$1].point.distance(to: group.point) }),
@@ -103,21 +118,24 @@ extension FernletStore {
                 loose.sorted { here.distance(to: $0.point) < here.distance(to: $1.point) })
     }
 
-    /// The cells drawn uncovered around the homes, the hotel and the kept places (round 6): 1 km round a
-    /// home, 500 m round the hotel, about 300 m round a place to eat or train. Drawn only, never written into the fog.
+    /// The cells drawn uncovered around the homes, the hotel and the kept places (round 6): about 1 km round a
+    /// home and 500 m round the hotel, in soft lumps seeded by the place's id (owner's pick D1, 2026-12-01:
+    /// ``LumpyClearing``), and a 300 m circle round a place to eat or train. Drawn only, never written into the fog.
     func worldUncoveredCells(markers: [WorldMapMarker]) -> Set<HexCell> {
         guard !duressSessionActive else { return [] }
         var cells = Set<HexCell>()
-        for base in worldHomes.bases { cells.formUnion(MercatorHexGrid.disc(around: base.point, radius: base.uncoverRadius)) }
+        for base in worldHomes.bases {
+            cells.formUnion(MercatorHexGrid.lumpyDisc(around: base.point, radius: base.uncoverRadius, shape: LumpyClearing(id: base.id)))
+        }
         for marker in markers { cells.formUnion(MercatorHexGrid.disc(around: marker.point, radius: WorldMapMarker.uncoverRadius)) }
         return cells
     }
 }
 
-/// One kept place on the map (`ref-places-map`): its icon (a bowl or a dumbbell) on a cream tile, the
-/// photos taken there on top as a small print with a count when there are more than one, and its name
-/// tag, one button. Tapping it opens those photos when there are any, else its card. VoiceOver: "Hoshi
-/// Noodle Bar, a restaurant. 3 of your photos." / "Full gym, a gym".
+/// One kept place on the map (`ref-places-map`, buildings from draft 3): its building, the photos taken
+/// there on its board as a small print with a count when there are more than one, and its name tag
+/// underneath, one button. Tapping it opens those photos when there are any, else its card. VoiceOver:
+/// "Hoshi Noodle Bar, a noodle bar. 3 of your photos." / "Full gym, a gym".
 struct WorldMapMarkerView: View {
     let marker: WorldMapMarker
     /// A place to eat's name as Apple Maps gave it again (in memory), when the person hasn't named it.
@@ -127,7 +145,7 @@ struct WorldMapMarkerView: View {
     var body: some View {
         Button(action: onOpen) {
             VStack(spacing: 4) {
-                WorldPlaceIconTile(marker: marker)
+                WorldPlaceBuildingView(marker: marker)
                 if !name.isEmpty { WorldNameTag(name: name) }
             }
         }
@@ -142,7 +160,8 @@ struct WorldMapMarkerView: View {
     }
 }
 
-/// The cream tile with the place's icon and, on its corner, the photos taken there.
+/// The cream tile with the place's icon and, on its corner, the photos taken there: the map widget's
+/// picture of a kept place (the live map draws ``WorldPlaceBuildingView``).
 struct WorldPlaceIconTile: View {
     let marker: WorldMapMarker
 
@@ -195,20 +214,47 @@ struct WorldMiniPrint: View {
 
 /// What VoiceOver says for a kept place's icon (`ref-places-map`).
 nonisolated enum WorldPlaceIconCopy {
-    /// "Hoshi Noodle Bar, a restaurant. 3 of your photos." / "Full gym, a gym".
+    /// "Hoshi Noodle Bar, a noodle bar. 3 of your photos." / "Full gym, a gym".
     static func spoken(_ marker: WorldMapMarker, name shown: String) -> String {
         let name = shown.isEmpty ? String(localized: unnamedPlace) : shown
         let place: String
-        switch marker.kind {
-        case .space, .keptGym: place = String(localized: "worldMarker.gym", defaultValue: "\(name), a gym",
-                                              comment: "World Home, VoiceOver: a workout space's icon on the map; its name")
-        case .eatingPlace: place = String(localized: "worldMarker.restaurant", defaultValue: "\(name), a restaurant",
-                                          comment: "World Home, VoiceOver: a favourite place to eat on the map; its name")
+        if case .space? = marker.look {
+            place = kind(.gym, name: name)
+        } else {
+            place = kind(marker.building ?? marker.kind.fallbackBuilding, name: name)
         }
         guard let count = marker.photos?.photoIDs.count, count > 0 else { return place }
         let photos = String(localized: "worldMarker.yourPhotos", defaultValue: "\(count) of your photos.",
                             comment: "World Home, VoiceOver: after a place's name, how many of the person's own photos were taken there. Plural on the number (1 of your photos.)")
         return "\(place). \(photos)"
+    }
+
+    /// "Name, a café": a place's name and the kind of building it stands as (place buildings, 2026-12-01).
+    static func kind(_ building: PlaceBuilding, name: String) -> String {
+        switch building {
+        case .restaurant: String(localized: "worldMarker.restaurant", defaultValue: "\(name), a restaurant",
+                                 comment: "World Home, VoiceOver: a favourite place to eat on the map; its name")
+        case .noodles: String(localized: "worldMarker.noodles", defaultValue: "\(name), a noodle bar",
+                              comment: "World Home, VoiceOver: a place to eat drawn as a noodle bar on the map; its name")
+        case .cafe: String(localized: "worldMarker.cafe", defaultValue: "\(name), a café",
+                           comment: "World Home, VoiceOver: a place drawn as a café on the map; its name")
+        case .pizza: String(localized: "worldMarker.pizza", defaultValue: "\(name), a pizza place",
+                            comment: "World Home, VoiceOver: a place to eat drawn as a pizza place on the map; its name")
+        case .bakery: String(localized: "worldMarker.bakery", defaultValue: "\(name), a bakery",
+                             comment: "World Home, VoiceOver: a place drawn as a bakery on the map; its name")
+        case .bar: String(localized: "worldMarker.bar", defaultValue: "\(name), a bar",
+                          comment: "World Home, VoiceOver: a place drawn as a bar on the map; its name")
+        case .iceCream: String(localized: "worldMarker.iceCream", defaultValue: "\(name), an ice cream shop",
+                               comment: "World Home, VoiceOver: a place drawn as an ice cream shop on the map; its name")
+        case .gym: String(localized: "worldMarker.gym", defaultValue: "\(name), a gym",
+                          comment: "World Home, VoiceOver: a workout space's icon on the map; its name")
+        case .boxing: String(localized: "worldMarker.boxing", defaultValue: "\(name), a boxing gym",
+                             comment: "World Home, VoiceOver: a place to train drawn as a boxing gym on the map; its name")
+        case .yoga: String(localized: "worldMarker.yoga", defaultValue: "\(name), a yoga studio",
+                           comment: "World Home, VoiceOver: a place to train drawn as a yoga studio on the map; its name")
+        case .pool: String(localized: "worldMarker.pool", defaultValue: "\(name), a pool",
+                           comment: "World Home, VoiceOver: a place to train drawn as a swimming pool on the map; its name")
+        }
     }
 
     /// A place to eat whose name can't be had (offline, and not named by the person).

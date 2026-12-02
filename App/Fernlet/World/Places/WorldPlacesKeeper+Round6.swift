@@ -171,6 +171,8 @@ extension WorldPlacesKeeper {
         }
         // Round 7: the remembered restaurants and gyms' icons too.
         await resolveKeptNames()
+        // Place buildings (2026-12-01): each one's first building, from Apple's kind of place.
+        await seedBuildings()
     }
 
     /// Gives the place to eat `id` the person's own name (a rename in Where you've been). Whether it changed.

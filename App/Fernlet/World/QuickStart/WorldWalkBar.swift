@@ -6,13 +6,20 @@ import SwiftUI
 /// distance so far, "Walking together", the precise-location line, and End. It takes the photo strip's
 /// place under the status plate.
 ///
-/// VoiceOver hears the distance in 100 m steps, not every reading, and End is the first control after the
-/// status plate.
+/// **The line tells the truth** (state map `walk-recording#3`, owner 2026-12-01): the recorder keeps only precise
+/// readings, so while precise location is off (declined at the start, or switched off in iOS's Settings mid-walk)
+/// the line reads "Precise location is off · this walk isn't recording" in the bar's ink, and goes back when precise
+/// returns. The walk stays on; the Approximate plate under the bar keeps its Use precise.
+///
+/// VoiceOver hears the distance in 100 m steps, not every reading, with the precise-off line after it while it
+/// stands, and End is the first control after the status plate.
 struct WorldWalkBar: View {
     /// Metres walked so far.
     let metres: Double
     /// A walk, or a run on a saved route ("Running", "Precise location on for this run").
     var kind: WorldWalkRecorder.Kind = .walk
+    /// Whether precise location is on now (``WorldLocationSource/isPrecise``): off, the walk records nothing.
+    var isPrecise = true
     let onEnd: () -> Void
 
     var body: some View {
@@ -26,13 +33,13 @@ struct WorldWalkBar: View {
                         .font(WorldWalkType.title)
                 }
                 .foregroundStyle(WorldPalette.bark)
-                Text(kind == .run ? WorldWalkCopy.preciseRun : WorldWalkCopy.precise)
+                Text(WorldWalkCopy.preciseLine(kind: kind, isPrecise: isPrecise))
                     .font(WorldWalkType.line)
-                    .foregroundStyle(WorldWalkPalette.preciseInk)
+                    .foregroundStyle(isPrecise ? WorldWalkPalette.preciseInk : WorldPalette.bark)
             }
             .fernletWrappingText()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: WorldWalkCopy.spoken(metres, kind: kind)))
+            .accessibilityLabel(Text(verbatim: WorldWalkCopy.spoken(metres, kind: kind, isPrecise: isPrecise)))
             .accessibilityAddTraits(.updatesFrequently)
             Spacer(minLength: 4)
             endButton
@@ -188,6 +195,21 @@ nonisolated enum WorldWalkCopy {
                                                      comment: "World Home walk bar, VoiceOver: the End button stops and logs the run")
     static let undoneRun = LocalizedStringResource("worldWalk.undone.run", defaultValue: "Run removed.",
                                                    comment: "World Home, VoiceOver: said after the run note's Undo removed the run")
+    static let preciseOff = LocalizedStringResource("worldWalk.precise.off", defaultValue: "Precise location is off · this walk isn't recording",
+                                                    comment: "World Home walk bar: precise location is off (declined, or switched off in Settings), so the walk under way records nothing")
+    static let preciseOffRun = LocalizedStringResource("worldWalk.precise.off.run", defaultValue: "Precise location is off · this run isn't recording",
+                                                       comment: "World Home walk bar during a run: precise location is off (declined, or switched off in Settings), so the run under way records nothing")
+
+    /// The bar's line under the title: precise location on for this walk (or run), or, while it is off, that it is
+    /// off and nothing is recording (owner 2026-12-01).
+    static func preciseLine(kind: WorldWalkRecorder.Kind, isPrecise: Bool) -> LocalizedStringResource {
+        switch (kind, isPrecise) {
+        case (.walk, true): precise
+        case (.run, true): preciseRun
+        case (.walk, false): preciseOff
+        case (.run, false): preciseOffRun
+        }
+    }
 
     /// The distance as the person's region writes a road distance ("0.6 km", "0.4 mi").
     static func distance(_ metres: Double) -> String {
@@ -195,17 +217,29 @@ nonisolated enum WorldWalkCopy {
             .formatted(.measurement(width: .abbreviated, usage: .road, numberFormatStyle: .number.precision(.significantDigits(1...2))))
     }
 
-    /// What VoiceOver reads: the distance in 100 m steps, so it changes every 100 m, not every reading.
-    static func spoken(_ metres: Double, kind: WorldWalkRecorder.Kind = .walk) -> String {
+    /// What VoiceOver reads: the distance in 100 m steps, so it changes every 100 m, not every reading; while precise
+    /// location is off, that it is off and nothing is recording comes after it.
+    static func spoken(_ metres: Double, kind: WorldWalkRecorder.Kind = .walk, isPrecise: Bool = true) -> String {
         let stepped = (max(0, metres) / 100).rounded(.down) * 100
         let distance = Measurement(value: stepped, unit: UnitLength.meters)
             .formatted(.measurement(width: .wide, usage: .road, numberFormatStyle: .number.precision(.significantDigits(1...2))))
+        guard isPrecise else { return spokenOff(distance, kind: kind) }
         guard kind == .walk else {
             return String(localized: "worldWalk.spoken.run", defaultValue: "Running, \(distance)",
                           comment: "World Home walk bar, VoiceOver: the run so far, e.g. 'Running, 0.6 kilometres'")
         }
         return String(localized: "worldWalk.spoken", defaultValue: "Walking together, \(distance)",
                       comment: "World Home walk bar, VoiceOver: the walk so far, e.g. 'Walking together, 0.6 kilometres'")
+    }
+
+    /// What VoiceOver reads while precise location is off: the walk so far, then that nothing is recording.
+    private static func spokenOff(_ distance: String, kind: WorldWalkRecorder.Kind) -> String {
+        guard kind == .walk else {
+            return String(localized: "worldWalk.spoken.off.run", defaultValue: "Running, \(distance). Precise location is off, so this run isn't recording.",
+                          comment: "World Home walk bar, VoiceOver, while precise location is off during a run: the run so far, then that it isn't recording")
+        }
+        return String(localized: "worldWalk.spoken.off", defaultValue: "Walking together, \(distance). Precise location is off, so this walk isn't recording.",
+                      comment: "World Home walk bar, VoiceOver, while precise location is off during a walk: the walk so far, then that it isn't recording")
     }
 
     /// The toast's line: "Walk logged · 0.6 km · 12 min".

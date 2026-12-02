@@ -5275,6 +5275,11 @@ nonisolated struct MealComponentCorrectionInput: Identifiable {
     /// A decimal food's grams at `baseQuantity`, unrounded; `nil` for a stored snapshot or a
     /// whole-gram food, which keep the legacy whole-gram rescale.
     let exactBaseMacros: PreciseMacros?
+    /// The food's plain food group token as the stored snapshot carried it (its `foodGroupToken`),
+    /// written back unchanged by `snapshot` so a save from Adjust meal or the review never drops
+    /// the stamp. Kept as the token, not the enum, so a token a newer build wrote survives. A row
+    /// swapped for another food is a new input (`fresh(from:)`), so it carries the new food's group.
+    let foodGroupToken: String?
 
     init(snapshot: MealComponentSnapshot) {
         self.init(snapshot: snapshot, exactBaseMacros: nil)
@@ -5290,13 +5295,14 @@ nonisolated struct MealComponentCorrectionInput: Identifiable {
         baseMacros = snapshot.macros
         baseMicronutrients = snapshot.micronutrients
         bindScore = snapshot.bindScore
+        foodGroupToken = snapshot.foodGroupToken
         self.exactBaseMacros = exactBaseMacros
     }
 
     var snapshot: MealComponentSnapshot {
         let scale = max(quantity, 0) / baseQuantity
         let macros = exactBaseMacros.map { $0.scaledToTenths(by: scale).rounded } ?? baseMacros.scaled(by: scale)
-        return MealComponentSnapshot(
+        var rebuilt = MealComponentSnapshot(
             id: id,
             foodItemId: foodItemId,
             name: name,
@@ -5306,6 +5312,8 @@ nonisolated struct MealComponentCorrectionInput: Identifiable {
             micronutrients: baseMicronutrients.scaled(by: scale),
             bindScore: bindScore
         )
+        rebuilt.foodGroupToken = foodGroupToken
+        return rebuilt
     }
 
     /// A fresh input for an item ADDED (or swapped in) during correction (FOOD-05): resolved
@@ -5325,7 +5333,8 @@ nonisolated struct MealComponentCorrectionInput: Identifiable {
             quantity: conversion.componentQuantity,
             unit: conversion.componentUnit,
             macros: conversion.scaledMacros(for: foodItem),
-            micronutrients: conversion.scaledMicronutrients(for: foodItem)
+            micronutrients: conversion.scaledMicronutrients(for: foodItem),
+            foodGroup: PlainFoodGroupMap.group(for: foodItem)
         )
         return MealComponentCorrectionInput(snapshot: snapshot, exactBaseMacros: exactBase)
     }

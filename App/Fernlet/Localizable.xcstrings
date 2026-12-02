@@ -48662,19 +48662,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No, guardarlo tal cual"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No, guardarlo así"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No, guardarlo así"
           }
         }
@@ -61246,6 +61246,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansando"
+          }
+        }
+      }
+    },
+    "Resting today is part of training." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy forma parte del entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy es parte del entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descansar hoy es parte del entrenamiento."
           }
         }
       }
@@ -142436,6 +142458,126 @@
         }
       }
     },
+    "worldMarker.bakery" : {
+      "comment" : "World Home, VoiceOver: a place drawn as a bakery on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a bakery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una panadería"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una panadería"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una panadería"
+          }
+        }
+      }
+    },
+    "worldMarker.bar" : {
+      "comment" : "World Home, VoiceOver: a place drawn as a bar on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un bar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un bar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un bar"
+          }
+        }
+      }
+    },
+    "worldMarker.boxing" : {
+      "comment" : "World Home, VoiceOver: a place to train drawn as a boxing gym on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a boxing gym"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un gimnasio de boxeo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un gimnasio de boxeo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un gimnasio de boxeo"
+          }
+        }
+      }
+    },
+    "worldMarker.cafe" : {
+      "comment" : "World Home, VoiceOver: a place drawn as a café on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a café"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una cafetería"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una cafetería"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una cafetería"
+          }
+        }
+      }
+    },
     "worldMarker.gym" : {
       "comment" : "World Home, VoiceOver: a workout space's icon on the map; its name",
       "extractionState" : "extracted_with_value",
@@ -142466,6 +142608,66 @@
         }
       }
     },
+    "worldMarker.iceCream" : {
+      "comment" : "World Home, VoiceOver: a place drawn as an ice cream shop on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, an ice cream shop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una heladería"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una heladería"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una heladería"
+          }
+        }
+      }
+    },
+    "worldMarker.noodles" : {
+      "comment" : "World Home, VoiceOver: a place to eat drawn as a noodle bar on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a noodle bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un bar de fideos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un lugar de fideos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un lugar de fideos"
+          }
+        }
+      }
+    },
     "worldMarker.photos" : {
       "comment" : "World Home, VoiceOver: a map marker where the person took photos on their own; how many",
       "extractionState" : "extracted_with_value",
@@ -142492,6 +142694,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus fotos aquí, %lld"
+          }
+        }
+      }
+    },
+    "worldMarker.pizza" : {
+      "comment" : "World Home, VoiceOver: a place to eat drawn as a pizza place on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a pizza place"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una pizzería"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una pizzería"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una pizzería"
+          }
+        }
+      }
+    },
+    "worldMarker.pool" : {
+      "comment" : "World Home, VoiceOver: a place to train drawn as a swimming pool on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a pool"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una piscina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una alberca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una alberca"
           }
         }
       }
@@ -142552,6 +142814,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un lugar donde comes"
+          }
+        }
+      }
+    },
+    "worldMarker.yoga" : {
+      "comment" : "World Home, VoiceOver: a place to train drawn as a yoga studio on the map; its name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, a yoga studio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un estudio de yoga"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un estudio de yoga"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, un estudio de yoga"
           }
         }
       }
@@ -150820,6 +151112,66 @@
         }
       }
     },
+    "worldWalk.precise.off" : {
+      "comment" : "World Home walk bar: precise location is off (declined, or switched off in Settings), so the walk under way records nothing",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Precise location is off · this walk isn't recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · este paseo no se está registrando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta caminata no se está registrando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta caminata no se está registrando"
+          }
+        }
+      }
+    },
+    "worldWalk.precise.off.run" : {
+      "comment" : "World Home walk bar during a run: precise location is off (declined, or switched off in Settings), so the run under way records nothing",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Precise location is off · this run isn't recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ubicación exacta desactivada · esta carrera no se está registrando"
+          }
+        }
+      }
+    },
     "worldWalk.precise.run" : {
       "comment" : "World Home walk bar during a run: precise location is used for this run only",
       "extractionState" : "extracted_with_value",
@@ -150966,6 +151318,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminando juntos, %@"
+          }
+        }
+      }
+    },
+    "worldWalk.spoken.off" : {
+      "comment" : "World Home walk bar, VoiceOver, while precise location is off during a walk: the walk so far, then that it isn't recording",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walking together, %@. Precise location is off, so this walk isn't recording."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que este paseo no se está registrando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que esta caminata no se está registrando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminando juntos, %@. La ubicación exacta está desactivada, así que esta caminata no se está registrando."
+          }
+        }
+      }
+    },
+    "worldWalk.spoken.off.run" : {
+      "comment" : "World Home walk bar, VoiceOver, while precise location is off during a run: the run so far, then that it isn't recording",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Running, %@. Precise location is off, so this run isn't recording."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Corriendo, %@. La ubicación exacta está desactivada, así que esta carrera no se está registrando."
           }
         }
       }

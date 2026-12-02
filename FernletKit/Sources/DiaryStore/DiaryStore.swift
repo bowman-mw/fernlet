@@ -154,6 +154,12 @@ public final class DiaryStore {
     /// nutrient (the facade owns the derived signals they come from). The default `{ _ in [] }` is
     /// "no nudge", which is what every saved day scored with before 2026-12-01.
     @ObservationIgnored private var scoringNutrientGapsHook: (String) -> [NutrientGap] = { _ in [] }
+    /// The two days before today as the exercise score's day call reads them
+    /// (``exerciseDayCall(for:)``, DayExerciseReading.swift), kept so Home's live score does not go
+    /// to the repository on every read. Only ever today's; dropped by
+    /// ``invalidateExerciseDayCall()``, by a past-day edit and by the day rolling over. Today's own
+    /// content is never cached: the call is worked out from the live day on each read.
+    @ObservationIgnored var exerciseCallPriorDays: (dayKey: String, days: [(String, FernletDay)])?
     /// Facade-supplied set of journal-entry ids whose plaintext is sealed in the encrypted narrative
     /// store. Read by `mutatePastDay` to strip sealed text before a past-day write reaches the
     /// (potentially iCloud-synced) repository — the past-day analogue of `FernletSnapshot.forStorage`.
@@ -1048,7 +1054,8 @@ public final class DiaryStore {
                     quantity: count,
                     unit: RecipeUnit.serving.rawValue,
                     macros: loggedMacros,
-                    micronutrients: loggedMicros
+                    micronutrients: loggedMicros,
+                    foodGroup: PlainFoodGroupMap.group(for: foodItem)
                 )
             ]
         } else {
@@ -2048,6 +2055,7 @@ public final class DiaryStore {
         let freshDay = withDeviceHealthKitValues(repository.loadDay(for: newKey, todayKey: newKey))
         todayKey = newKey
         day = freshDay
+        exerciseCallPriorDays = nil
         return true
     }
 
@@ -2174,6 +2182,8 @@ public final class DiaryStore {
         }
         var targetDay = withDeviceHealthKitValues(repository.loadDay(for: dateKey, todayKey: todayKey))
         mutate(&targetDay)
+        // A past day's sessions feed what today called for (the exercise score's day call).
+        exerciseCallPriorDays = nil
         if let store = healthKitResidueStore, !store.record(targetDay.healthKitResidue, for: dateKey) {
             // Device-local only: the synced write below still strips, so nothing leaks; the cost is
             // this day's HealthKit readings going missing on this device after a relaunch.
@@ -2223,6 +2233,7 @@ public final class DiaryStore {
     public func resetDiary() {
         day = FernletDay(date: todayKey)
         settings = FernletSettings()
+        exerciseCallPriorDays = nil
         recentMeals = []
         previousJournals = []
         memories = []

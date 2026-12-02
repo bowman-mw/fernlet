@@ -188,7 +188,8 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   mapping after its explainer); nothing here asks on its own.
 /// - **A walk or run** (``startWalk()`` / ``stopWalk()``, plan step 5b): updates keep running while a walk
 ///   or run the person started records, even when the map leaves the screen. With approximate location it
-///   asks for precise location for this walk only (temporary full accuracy, purpose `WorldWalk`), and it
+///   asks for precise location for this walk only (temporary full accuracy, purpose `WorldWalk`; asked once, at the
+///   start: while ``isPrecise`` is false the walk bar says the walk isn't recording, owner 2026-12-01), and it
 ///   holds a background activity session (the `location` background mode) so a walk with the phone in a
 ///   pocket keeps its line. Both Info.plist halves ship with the approved strings (step 5c); a build
 ///   without one skips it, never crashes into it.
@@ -1133,7 +1134,11 @@ final class WorldLocationSource: NSObject {
         let old = permission
         permission = Self.permission(for: status)
         isPrecise = accuracy == .fullAccuracy
-        if observed, Self.turnsOnBackgroundMapping(from: old, to: permission) { WorldMapPreferences.setAlwaysLowPower(true) }
+        // Location wakes run before the records store loads, so this write first asks whether the
+        // settings view is the real one: on a view a locked wake read as empty it would replace them all.
+        if observed, Self.turnsOnBackgroundMapping(from: old, to: permission), SettingsDefaultsKeeper.standardIsTrustworthy {
+            WorldMapPreferences.setAlwaysLowPower(true)
+        }
         if permission != .notAsked { isAsking = false }
         guard permission != .always else {
             // Background mapping, when the person turned it on, runs as soon as Always is allowed.

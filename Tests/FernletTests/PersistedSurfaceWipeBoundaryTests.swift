@@ -377,6 +377,12 @@ struct PersistedSurfaceWipeBoundaryTests {
         "recipeBook.stepTagsRead.v1": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
         // ── Survives by design ───────────────────────────────────────────────────────────────────
+        // The settings keeper's marker (owner bug 2026-12-01): one bit, "this view of UserDefaults is
+        // the real one". It must outlive the wipe, or the next activation reads the cleared domain as
+        // unreadable and restores from the backup.
+        "fernlet.settingsKeeper.readable": .kept(
+            reason: "The settings keeper's readable marker: one bit with no content that says this view of UserDefaults holds the real settings. Removed by the wipe, the next activation would treat the cleared domain as unreadable and restore keys from the backup."
+        ),
         "com.fernlet.launch.priorUseRecorded": .kept(
             reason: "The Phase-6 prior-use marker: one bit that must outlive the wipe, or the next launch classifies a wiped-but-reused device as FRESH and silently adopts the excluded backup default over it."
         ),
@@ -600,6 +606,11 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:OnboardingDefaults.lockSetupDeferredKey@App/Fernlet/ReviewDemo/ReviewDemo.swift": .unreachableByDesign(
             reason: "Demo build only: ReviewDemo.leave REMOVES the kept `lockSetupDeferred` bit along with the demo passcode. A removal of a key that carries its own kept row, not a new surface."
         ),
+        // The settings keeper's restore (owner bug 2026-12-01): it writes back keys and values the
+        // domain already held, each carrying its own row. Its source, the backup file, is replaced with
+        // the cleared domain by the wipe, so after a wipe it can only write back what the wipe kept.
+        "unresolved:key@App/Fernlet/SettingsDefaultsKeeper.swift":
+            .cleared(token: "keeper.replaceBackupAfterWipe"),
         "unresolved:Self.reviewDemoIntimacyPendingKey@App/Fernlet/ReviewDemo/FernletStore+ReviewDemoFriend.swift": .unreachableByDesign(
             reason: "Demo build only: removeReviewDemoFriend REMOVES `reviewDemo.intimacyPending`, a constant declared in FernletStore+ReviewDemoSeed.swift, which carries its own kept row. A removal, not a new surface."
         ),
@@ -640,6 +651,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:OnboardingDefaults.lockSetupDeferredKey@App/Fernlet/ReviewDemo/ReviewDemo.swift": 1,
         "unresolved:Self.reviewDemoIntimacyPendingKey@App/Fernlet/ReviewDemo/FernletStore+ReviewDemoFriend.swift": 1,
         "unresolved:key@App/Fernlet/PetInteractionGovernor.swift": 2,
+        "unresolved:key@App/Fernlet/SettingsDefaultsKeeper.swift": 1,
         "unresolved:key@FernletKit/Sources/FernletUI/FernletTheme.swift": 1,
         "unresolved:key@FernletKit/Sources/LocalPersistence/LocalFernletRepository.swift": 1
     ]

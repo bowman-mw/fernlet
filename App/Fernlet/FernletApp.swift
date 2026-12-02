@@ -359,6 +359,11 @@ struct FernletApp: App {
     /// - Parameter newPhase: The phase the scene just entered.
     private func handleScenePhaseChange(_ newPhase: ScenePhase) {
         if newPhase == .background {
+            // The settings backup a later locked wake restores from (`SettingsDefaultsKeeper`).
+            // It refuses on its own while the defaults view is not trustworthy.
+            if protectedDataAvailableNow, let keeper = SettingsDefaultsKeeper.standard, !keeper.backUp() {
+                FernletAuditLog.log("settingsKeeper.backgroundBackupSkipped")
+            }
             if case .ready(let store) = loader.phase {
                 store.flushPendingSnapshotSave()
                 // World W-09 (i): the map's location runs while Fernlet is open and stops here.
@@ -380,6 +385,8 @@ struct FernletApp: App {
             // for the whole process. Activation means protected data is readable, so re-derive
             // the real state here. A no-op while unlocked, and while the state is already right.
             lockService.refreshStateFromKeychain()
+            // Settings a locked wake read as empty come back before anything on screen writes one.
+            SettingsDefaultsKeeper.settleStandard(protectedDataAvailable: protectedDataAvailableNow, trigger: "sceneActive")
             // Self-heal a sealed store whose rebuild could not re-add it — the dominant
             // cause is the device auto-locking mid-wipe, and writing anything again means
             // unlocking the device, which lands here. Without this the coordinator stays
@@ -476,6 +483,9 @@ struct FernletApp: App {
                 // the keychain actually holds. Scene activation retries the same call, but a background
                 // relaunch may never become active.
                 lockService.refreshStateFromKeychain()
+                // FIRST of the writers: a process started before the first unlock may still hold an
+                // empty view of `UserDefaults`, and the steps below can write to it.
+                SettingsDefaultsKeeper.settleStandard(protectedDataAvailable: true, trigger: "unlock")
                 retryLaunchRefusedWhileLocked()
                 // The decision a locked launch could not make (or made from an empty defaults read).
                 if case .ready(let store) = loader.phase { refreshOnboardingDecision(store: store) }
@@ -740,7 +750,8 @@ struct FernletApp: App {
         onboardingDecision = settled
         // Each witness one said finished while the others read empty is rewritten, so the next cold
         // launch has all three again. Only once the app shows, never mid-onboarding.
-        if OnboardingLaunchGate.shouldHealDefaults(evidence, settled: settled) {
+        // Never into a view of `UserDefaults` that may be empty: that write would replace every setting.
+        if SettingsDefaultsKeeper.standardIsTrustworthy, OnboardingLaunchGate.shouldHealDefaults(evidence, settled: settled) {
             UserDefaults.standard.set(true, forKey: OnboardingDefaults.hasCompletedOnboardingKey)
             FernletAuditLog.log("onboarding.completionBitHealed")
         }

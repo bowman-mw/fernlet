@@ -47,14 +47,17 @@ nonisolated struct WorldPlaceName: Equatable, Sendable {
     let name: String
     /// Its everyday kind, when the lookup's category is one; nil otherwise.
     let category: PlaceCategory?
+    /// The building Apple's kind of place seeds (place buildings, 2026-12-01), in memory only: the keeper
+    /// stores this Fernlet key and nothing of Apple's.
+    var building: PlaceBuilding? = nil
 
     /// The name `name` and the kind `category`, or nil when the place reads as one Fernlet never names
     /// (a refused kind, or a refused word in its name) or has no name.
-    static func shown(name: String, kind: NearbyPlace.Kind) -> WorldPlaceName? {
+    static func shown(name: String, kind: NearbyPlace.Kind, building: PlaceBuilding? = nil) -> WorldPlaceName? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !PlaceClassifier.isRefused(NearbyPlace(name: trimmed, kind: kind, metres: 0)) else { return nil }
         guard case .allowed(let category) = kind else { return WorldPlaceName(name: trimmed, category: nil) }
-        return WorldPlaceName(name: trimmed, category: category)
+        return WorldPlaceName(name: trimmed, category: category, building: building)
     }
 }
 

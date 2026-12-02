@@ -52,7 +52,8 @@ final class ExchangeImportLedger {
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        try encoder.encode(entries).write(to: fileURL, options: .atomic)
+        // Born `.complete`: the app-wide default is "until first unlock" since 2026-12-01.
+        try encoder.encode(entries).write(to: fileURL, options: [.atomic, .completeFileProtection])
         try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: fileURL.path)
     }
 

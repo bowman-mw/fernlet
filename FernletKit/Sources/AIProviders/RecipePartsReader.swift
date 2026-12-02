@@ -3,7 +3,8 @@
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 2). A creator's carousel
 // spreads one dish over several slides: a sauce on one, a herb oil on the next, a slide of steps, the
-// plate itself. The same shape arrives as text when a caption has part headings ("For the sauce:").
+// plate itself. The same shape arrives as text when a caption has part headings: "For the sauce:",
+// a name in decoration marks ("~sauce~"), or a bare line that repeats the dish's own name.
 // This reader turns either into a ``RecipePartsReading``: the parts, the links between a line and the
 // earlier part it uses, and the pictures that held no recipe text.
 //
@@ -145,6 +146,12 @@ public enum RecipePartsReader {
     /// "Ingredients:" or "Method:"), for the parts screen. Nil unless at least two headed parts each
     /// hold an ingredient line: any other text is one recipe, read as before.
     ///
+    /// A caption also names a part with no colon. Two such shapes are read as headings:
+    /// a name in decoration marks (``decoratedHeading(_:)``: "~caramelized onions~"), and, among the
+    /// ingredients, a bare line straight before an amount that repeats the dish's own name
+    /// (``echoesDishName(_:dishName:)``: "Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese").
+    /// Any other bare line among the ingredients stays an ingredient ("sea salt").
+    ///
     /// The lines before the first heading (the recipe's name, servings, description) and the steps
     /// after a steps heading that no further part follows come back as blocks about the whole dish
     /// (``RecipeTextBlock/isDishText``). Under a steps heading, a heading that repeats a part's name
@@ -174,21 +181,66 @@ public enum RecipePartsReader {
     }
 
     /// The part a heading line names, or nil when the line is not a part heading: a short line ending
-    /// in a colon that is not a section, servings or other heading, or a short "For the …" line.
+    /// in a colon or wrapped in decoration marks that is not a section, servings or other heading, or
+    /// a short "For the …" line.
     nonisolated static func partHeadingTitle(_ line: String, kind: RecipeLineKind) -> String? {
-        let folded = LanguagePack.folded(PastedRecipeReader.strippedBullet(line))
+        let plain = decoratedHeading(line) ?? line
+        let folded = LanguagePack.folded(PastedRecipeReader.strippedBullet(plain))
         let opensAsPart = headingOpeners.prefix(1).contains { folded.hasPrefix($0) }
         guard kind == .heading || (kind == .phrase && opensAsPart),
-              line.split(separator: " ").count <= maxTitleWords else { return nil }
+              PastedRecipeReader.wordCount(plain) <= maxTitleWords else { return nil }
         let bare = folded.trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         guard !otherHeadings.contains(bare) else { return nil }
-        return partTitle(line)
+        return partTitle(plain)
     }
 
-    /// A title as a part is named: no bullet, no trailing colon, no "For the" opener, first letter
-    /// upper case, cut to a recipe name's length. Nil when nothing is left.
+    /// The marks a caption wraps a part's name in: "~sauce~", "**Sauce**", "— Sauce —", "_Sauce_".
+    /// FROZEN matching inputs, never display copy.
+    nonisolated static let headingDecorations = CharacterSet(charactersIn: "~*_=|-–—")
+
+    /// The name inside a line that is wrapped in decoration marks ("~caramelized onions~" gives
+    /// "caramelized onions"), or nil for any other line.
+    ///
+    /// The line must open AND close with a mark, so a bulleted ingredient ("- olive oil") is not one.
+    /// What is inside must read as a name: it opens with a letter (never an amount), holds at most
+    /// ``maxTitleWords`` words, no comma and no mark of its own, and does not end a sentence.
+    nonisolated static func decoratedHeading(_ line: String) -> String? {
+        var text = line.trimmingCharacters(in: .whitespaces)
+        if text.hasSuffix(":") { text = String(text.dropLast()).trimmingCharacters(in: .whitespaces) }
+        guard let first = text.unicodeScalars.first, let last = text.unicodeScalars.last,
+              headingDecorations.contains(first), headingDecorations.contains(last) else { return nil }
+        let inner = text.trimmingCharacters(in: headingDecorations.union(.whitespaces).union(CharacterSet(charactersIn: ":")))
+        guard let opening = inner.first, opening.isLetter, let closing = inner.last, !".!?".contains(closing),
+              !inner.contains(","), PastedRecipeReader.wordCount(inner) <= maxTitleWords,
+              !inner.unicodeScalars.contains(where: { "~*_=|".unicodeScalars.contains($0) }) else { return nil }
+        return inner
+    }
+
+    /// Most words in a bare part heading (``echoesDishName(_:dishName:)``).
+    nonisolated static let maxBareHeadingWords = 5
+
+    /// Whether a short line with no amount, no colon and no decoration repeats the dish's own name:
+    /// "Mac 'n Cheese" under a dish named "French Onion Soup Mac 'n Cheese". A dish named after its
+    /// parts lists them under those names, so such a line straight before an amount names a part.
+    ///
+    /// At least two words that carry meaning, every one of them in `dishName` (plurals folded), in a
+    /// line of at most ``maxBareHeadingWords`` words with no comma, bracket, digit or sentence end.
+    /// One word is never enough ("Cheese"), and a food the dish is not named after never matches
+    /// ("sea salt"), so an ingredient with no amount stays an ingredient.
+    nonisolated static func echoesDishName(_ line: String, dishName: String?) -> Bool {
+        guard let dishName, PastedRecipeReader.wordCount(line) <= maxBareHeadingWords,
+              !line.contains(where: { ",()".contains($0) || $0.isNumber }),
+              let closing = line.last, !".!?:".contains(closing) else { return false }
+        let words = RecipePartLinker.contentWords(line)
+        guard words.count >= 2 else { return false }
+        let named = RecipePartLinker.forms(RecipePartLinker.contentWords(dishName))
+        return words.allSatisfy { RecipePartLinker.says(named, $0) }
+    }
+
+    /// A title as a part is named: no bullet, no decoration marks, no trailing colon, no "For the"
+    /// opener, first letter upper case, cut to a recipe name's length. Nil when nothing is left.
     nonisolated static func partTitle(_ text: String) -> String? {
-        var title = PastedRecipeReader.strippedBullet(text)
+        var title = PastedRecipeReader.strippedBullet(decoratedHeading(text) ?? text)
             .trimmingCharacters(in: CharacterSet(charactersIn: ":").union(.whitespacesAndNewlines))
         let folded = LanguagePack.folded(title)
         if let opener = headingOpeners.first(where: { folded.hasPrefix($0) }),
@@ -211,7 +263,8 @@ nonisolated enum RecipeLineKind: Equatable {
     case makes(RecipeYield?)
     /// "Serves 6".
     case servings(Int)
-    /// Any other line ending in a colon: a part heading or a "Notes:" style one.
+    /// Any other line ending in a colon or wrapped in decoration marks ("~sauce~"): a part heading or
+    /// a "Notes:" style one.
     case heading
     /// A line that opens with an amount: an ingredient.
     case amount
@@ -235,7 +288,9 @@ nonisolated enum RecipeLineKind: Equatable {
     static let makesPattern = #"^(makes|yields?|rinde)\s*:?\s+(about|approximately|approx\.?|around|roughly|unos|unas|aprox\.?)?\s*"#
 
     init(_ line: String, languages: InputLanguages) {
-        let cleaned = PastedRecipeReader.amountFirst(PastedRecipeReader.strippedBullet(line), languages: languages)
+        let decorated = RecipePartsReader.decoratedHeading(line)
+        let cleaned = PastedRecipeReader.amountFirst(
+            PastedRecipeReader.strippedBullet(decorated ?? line), languages: languages)
         let folded = LanguagePack.folded(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if PastedRecipeReader.ingredientHeadings.contains(folded) {
             self = .ingredientsHeading
@@ -249,7 +304,7 @@ nonisolated enum RecipeLineKind: Equatable {
             self = .step
         } else if RecipeWebImporter.startsWithAmount(cleaned) {
             self = .amount
-        } else if cleaned.hasSuffix(":") {
+        } else if cleaned.hasSuffix(":") || decorated != nil {
             self = .heading
         } else {
             self = Self.readsAsStep(cleaned, folded: folded) ? .step : .phrase
@@ -333,7 +388,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
         for index in kinds.indices.prefix(RecipePartsReader.maxTitleScan) {
             switch kinds[index] {
             case .phrase, .heading:
-                guard lines[index].split(separator: " ").count <= RecipePartsReader.maxTitleWords else { return nil }
+                guard PastedRecipeReader.wordCount(lines[index]) <= RecipePartsReader.maxTitleWords else { return nil }
                 return index
             case .servings, .makes:
                 continue
@@ -438,6 +493,8 @@ nonisolated struct RecipeTextSplit {
     var sharedOwner = Target.opening
     var target = Target.opening
     var isUnderSteps = false
+    /// Whether the ingredients have begun: an ingredients heading or a line with an amount was filed.
+    var hasReachedIngredients = false
 
     /// Files one line.
     mutating func take(_ line: String, kind: RecipeLineKind, nextIsAmount: Bool) {
@@ -448,7 +505,9 @@ nonisolated struct RecipeTextSplit {
             shared.append(line)
             return
         }
-        if let title = RecipePartsReader.partHeadingTitle(line, kind: kind) {
+        let bareTitle = bareHeadingTitle(line, kind: kind, nextIsAmount: nextIsAmount)
+        if kind == .amount || kind == .ingredientsHeading { hasReachedIngredients = true }
+        if let title = RecipePartsReader.partHeadingTitle(line, kind: kind) ?? bareTitle {
             let known = parts.firstIndex { LanguagePack.folded($0.title) == LanguagePack.folded(title) }
             if isUnderSteps, let known {
                 if !parts[known].hasStepsHeading, let heading = shared.first {
@@ -468,6 +527,16 @@ nonisolated struct RecipeTextSplit {
             if isUnderSteps { target = .shared }
         }
         append(line, to: target)
+    }
+
+    /// The part a bare line names (no colon, no decoration), or nil: among the ingredients, straight
+    /// before a line with an amount, and repeating the dish's own name, which is the text's first line
+    /// (`RecipePartsReader.echoesDishName(_:dishName:)`). Never under the steps, and never before the
+    /// ingredients begin, where such a line is the dish's subtitle.
+    private func bareHeadingTitle(_ line: String, kind: RecipeLineKind, nextIsAmount: Bool) -> String? {
+        guard kind == .phrase, nextIsAmount, hasReachedIngredients, !isUnderSteps,
+              RecipePartsReader.echoesDishName(line, dishName: opening.first) else { return nil }
+        return RecipePartsReader.partTitle(line)
     }
 
     /// Gives the lines collected under a steps heading back to the part they followed: another part
