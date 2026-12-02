@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -103,8 +104,9 @@ struct PassportNewStampBanner: View {
 
     /// What VoiceOver hears: "New stamp, Sea of Japan, 24 October 2026. It's in Sprout's passport."
     private var announcement: String {
-        String(localized: PassportNewStampCopy.announcement(name, on: PassportDates.long(entry.date),
-                                                            companion: WorldRecenterCopy.companionName(store)))
+        AddressedCopy.plain(PassportNewStampCopy.announcement(
+            AddressedCopy.argument(name), on: AddressedCopy.argument(PassportDates.long(entry.date)),
+            companion: AddressedCopy.argument(WorldRecenterCopy.companionName(store))))
     }
 
     /// The tap: the banner goes and the passport opens on the stamp's page, landing it.

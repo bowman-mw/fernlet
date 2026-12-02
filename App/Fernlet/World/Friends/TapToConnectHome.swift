@@ -1,4 +1,5 @@
 import FernletConnections
+import FernletDomainModel
 import FernletUI
 import Foundation
 import Observation
@@ -58,7 +59,7 @@ nonisolated enum TapToConnectCopy {
 
     /// What VoiceOver says once as the plate appears: its two lines.
     static var plateAnnouncement: String {
-        "\(String(localized: plateTitle)). \(String(localized: plateDetail))"
+        "\(AddressedCopy.plain(plateTitle)). \(AddressedCopy.plain(plateDetail))"
     }
 }
 
@@ -335,7 +336,7 @@ struct TapToConnectHomeLayer: ViewModifier {
     private func declinedThere() {
         guard isFrontmost else { return }
         cue.line = .maybeAnotherTime
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: TapToConnectCopy.sproutDeclined))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(TapToConnectCopy.sproutDeclined))
     }
 
     /// A hand-off ran out before the phones linked: Sprout says so once, and VoiceOver hears it, so a yes
@@ -343,13 +344,13 @@ struct TapToConnectHomeLayer: ViewModifier {
     private func handOffFailed() {
         guard isFrontmost else { return }
         cue.line = .couldNotConnect
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: TapToConnectCopy.sproutCouldNotConnect))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(TapToConnectCopy.sproutCouldNotConnect))
     }
 
     /// Start hangout was said: VoiceOver hears who it now waits for (the button it pressed is gone).
     private func announceWaiting() {
         guard let question = presentation.question ?? cue.lastQuestion else { return }
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: TapToConnectCopy.waiting(question.shownName)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(TapToConnectCopy.waiting(AddressedCopy.argument(question.shownName))))
     }
 
     /// Lets a said line stand, then gives Sprout its usual line back (a DEBUG stage keeps it for the screenshot).

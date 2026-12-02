@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -21,7 +22,7 @@ final class WorldAirportHomeState {
         let how = WorldAirportMoments.how(token: token, at: date, latest: find)
         let continent = how == .landing ? WorldAirportMoments.waitingContinent(of: airport, book: book, atlas: atlas) : nil
         let country = how == .landing ? WorldAirportMoments.waitingCountry(of: airport, book: book) : nil
-        banner = WorldAirportBannerModel.make(airport: airport, how: how, at: date, continent: continent.map { String(localized: $0.passportName) },
+        banner = WorldAirportBannerModel.make(airport: airport, how: how, at: date, continent: continent.map { AddressedCopy.plain($0.passportName) },
                                               countryCode: country, companion: companion)
     }
 
@@ -101,11 +102,11 @@ struct WorldAirportBannerModel: Identifiable, Equatable {
                                                                                  country: country, companion: companion),
                                            isLanding: true)
         case .dwell:
-            return WorldAirportBannerModel(token: airport.token, at: date, title: String(localized: PassportNewStampCopy.title(name)),
+            return WorldAirportBannerModel(token: airport.token, at: date, title: AddressedCopy.plain(PassportNewStampCopy.title(AddressedCopy.argument(name))),
                                            detail: WorldAirportCopy.dwellDetail(companion: companion), isLanding: false)
         default:
-            return WorldAirportBannerModel(token: airport.token, at: date, title: String(localized: PassportNewStampCopy.title(name)),
-                                           detail: String(localized: PassportNewStampCopy.detail(companion: companion)), isLanding: false)
+            return WorldAirportBannerModel(token: airport.token, at: date, title: AddressedCopy.plain(PassportNewStampCopy.title(AddressedCopy.argument(name))),
+                                           detail: AddressedCopy.plain(PassportNewStampCopy.detail(companion: AddressedCopy.argument(companion))), isLanding: false)
         }
     }
 }
@@ -200,7 +201,7 @@ struct WorldAirportHomeDriver: ViewModifier {
         guard let find = flights.latestFind, let airport = flights.airportsShelf.pack()?.airport(token: find.token) else { return }
         let landing = find.how == .landing
         state.banner = WorldAirportBannerModel.make(airport: airport, how: find.how, at: find.at,
-                                                    continent: landing ? String(localized: AtlasContinent.europe.passportName) : nil,
+                                                    continent: landing ? AddressedCopy.plain(AtlasContinent.europe.passportName) : nil,
                                                     countryCode: landing ? airport.countryCode : nil,
                                                     companion: WorldRecenterCopy.companionName(store))
         router.stage(WorldDiscoveryLine(category: landing ? .landing : .airport, index: 0, name: "", at: find.at))

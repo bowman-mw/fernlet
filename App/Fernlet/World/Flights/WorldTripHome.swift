@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -66,13 +67,13 @@ final class WorldTripHomeState {
         guard store.startWorldTrip(to: destination) else { return }
         today = nil
         FernletFeedback.system.play(.done)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: WorldTripCopy.started))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(WorldTripCopy.started))
     }
 
     /// End trip.
     func end(_ store: FernletStore) {
         store.endWorldTrip()
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: WorldTripCopy.ended))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(WorldTripCopy.ended))
     }
 
     /// Reads today's calendar flight again; returns Sprout's line when it is one not spoken of yet.

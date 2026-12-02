@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -175,8 +176,8 @@ struct PassportLandingStamp: View {
 
     private func announce() {
         guard let kind = entry.stampKind else { return }
-        let words = String(localized: PassportBookCopy.newStampAnnouncement(library.name(of: kind, onPage: true),
-                                                                             on: PassportDates.long(entry.date)))
+        let words = AddressedCopy.plain(PassportBookCopy.newStampAnnouncement(
+            AddressedCopy.argument(library.name(of: kind, onPage: true)), on: AddressedCopy.argument(PassportDates.long(entry.date))))
         FernletAnnouncer.system.announce(.status, resolved: words)
     }
 }

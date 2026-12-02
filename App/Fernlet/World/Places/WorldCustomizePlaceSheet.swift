@@ -117,7 +117,7 @@ struct WorldCustomizePlaceSheet: View {
     private var buildingPicker: some View {
         let offered = WorldBuildingPicks.offered(for: marker.kind)
         return VStack(spacing: 8) {
-            WorldCustomizeChip(isPicked: choice.building == nil, label: String(localized: WorldCustomizeCopy.automatic)) {
+            WorldCustomizeChip(isPicked: choice.building == nil, label: AddressedCopy.plain(WorldCustomizeCopy.automatic)) {
                 choice.building = nil
             } content: { EmptyView() }
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
@@ -159,7 +159,7 @@ struct WorldCustomizePlaceSheet: View {
     private var nameField: some View {
         HStack(spacing: 8) {
             WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
-            TextField(String(localized: WorldCustomizeCopy.nameOnMap), text: $name,
+            TextField(AddressedCopy.plain(WorldCustomizeCopy.nameOnMap), text: $name,
                       prompt: .fieldPrompt(verbatim: shownName))
                 .font(FernletFramedFont.fieldBold)
                 .foregroundStyle(WorldPalette.bark)
@@ -334,7 +334,7 @@ extension FernletStore {
     /// The name the map shows for `marker`: its own, else Apple's given again, else "A place you eat".
     func worldShownName(of marker: WorldMapMarker) -> String {
         if !marker.name.isEmpty { return marker.name }
-        return worldPlaces.eatingNames[marker.id] ?? String(localized: WorldPlaceIconCopy.unnamedPlace)
+        return worldPlaces.eatingNames[marker.id] ?? AddressedCopy.plain(WorldPlaceIconCopy.unnamedPlace)
     }
 
     /// Keeps the person's picks for `marker` and, when they changed it, its name on the map (the same rename as

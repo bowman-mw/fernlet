@@ -33,7 +33,7 @@ enum PrivateHubSection: String, CaseIterable, Hashable, Identifiable {
         case .journal: String(localized: "Journal")
         case .cycle: String(localized: "Cycle")
         case .worryBox: String(localized: "Worry box")
-        case .places: String(localized: WorldPlacesCopy.tab)
+        case .places: AddressedCopy.plain(WorldPlacesCopy.tab)
         }
     }
 

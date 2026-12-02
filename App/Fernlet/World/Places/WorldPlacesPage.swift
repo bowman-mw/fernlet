@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletLock
 import FernletUI
@@ -263,7 +264,7 @@ struct WorldPlacesDaysPage: View {
             .padding(16)
         }
         .fernletPageBackground()
-        .fernletPushedPage(verbatim: String(localized: WorldPlacesCopy.lastDays))
+        .fernletPushedPage(verbatim: AddressedCopy.plain(WorldPlacesCopy.lastDays))
     }
 }
 
@@ -288,7 +289,7 @@ struct WorldPlacesDeleteDayPage: View {
             .padding(16)
         }
         .fernletPageBackground()
-        .fernletPushedPage(verbatim: String(localized: WorldPlacesCopy.deleteDay))
+        .fernletPushedPage(verbatim: AddressedCopy.plain(WorldPlacesCopy.deleteDay))
         .onAppear { days = log.days() }
         .alert(Text(WorldPlacesCopy.deleteDayTitle), isPresented: isConfirming, presenting: confirming) { day in
             Button("Delete", role: .destructive) {

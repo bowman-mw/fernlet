@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -41,7 +42,7 @@ private struct FlightyImportHost: ViewModifier {
                 .padding(.bottom, 24)
                 .transition(.opacity)
                 .onAppear {
-                    FernletAnnouncer.system.announce(.status, resolved: String(localized: FlightyImportCopy.addedToast(added.count)))
+                    FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(FlightyImportCopy.addedToast(added.count)))
                 }
         }
     }

@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -297,8 +298,8 @@ extension HomeMapSettingsView {
         switch HomeMapBikeRideStep.step(turningOn: on, permission: permission, isDecoy: store.duressSessionActive) {
         case .staysOff:
             logsBikeRides = false
-            let line = HomeMapCopy.noMotion(companion: WorldRecenterCopy.companionName(store))
-            FernletAnnouncer.system.announce(.status, resolved: String(localized: line))
+            let line = HomeMapCopy.noMotion(companion: AddressedCopy.argument(WorldRecenterCopy.companionName(store)))
+            FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(line))
         case .openSettings:
             awaitsMotion = true
             guard let url = URL(string: UIApplication.openSettingsURLString) else { return }

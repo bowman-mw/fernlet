@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletFoundation
 import FernletUI
 import SwiftUI
@@ -80,14 +81,14 @@ struct HomeMapCarSection: View {
     /// Marks the connected device as a car and says so.
     private func mark(_ device: WorldAudioDevice) {
         cars.mark(device)
-        FernletAnnouncer.system.announce(.success, resolved: String(localized: HomeMapCarCopy.marked(device.name)))
+        FernletAnnouncer.system.announce(.success, resolved: AddressedCopy.plain(HomeMapCarCopy.marked(AddressedCopy.argument(device.name))))
     }
 
     /// Forgets `car` and says so.
     private func forget(_ car: WorldCarBook.Car) {
         cars.forget(tag: car.tag)
         forgetting = nil
-        FernletAnnouncer.system.announce(.status, resolved: String(localized: HomeMapCarCopy.forgotten(car.name)))
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(HomeMapCarCopy.forgotten(AddressedCopy.argument(car.name))))
     }
 }
 

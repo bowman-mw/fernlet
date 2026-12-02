@@ -23,7 +23,7 @@ struct WorldLocationIntro: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        WorldPanelFrame(panel: .settings, title: String(localized: WorldLocationIntroCopy.plate), icon: WorldSprites.pin,
+        WorldPanelFrame(panel: .settings, title: AddressedCopy.plain(WorldLocationIntroCopy.plate), icon: WorldSprites.pin,
                         onClose: onNotNow) {
             ScrollView {
                 VStack(spacing: 16) {

@@ -37,7 +37,7 @@ extension FernletStore {
     /// A place to eat's name: the person's own, else Apple's given again by reference (in memory), else "A
     /// place you eat".
     func worldEatingName(_ place: EatingPlace) -> String {
-        place.label ?? worldPlaces.eatingNames[place.id] ?? String(localized: WorldPlaceIconCopy.unnamedPlace)
+        place.label ?? worldPlaces.eatingNames[place.id] ?? AddressedCopy.plain(WorldPlaceIconCopy.unnamedPlace)
     }
 
     /// The meal "Log your usual" logs again at the place to eat `id`: the usual meal itself when today's or

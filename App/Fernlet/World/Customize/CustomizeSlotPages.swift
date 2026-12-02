@@ -419,7 +419,7 @@ struct CompanionCustomizationCard<Item: Identifiable & Hashable, LabelContent: V
     var body: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 14) {
-                SectionLabel(verbatim: String(localized: title))
+                SectionLabel(verbatim: AddressedCopy.plain(title))
                 LazyVGrid(columns: columns(2), spacing: 10) {
                     ForEach(items) { item in
                         itemChip(item)

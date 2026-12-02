@@ -1,4 +1,5 @@
 #if DEBUG
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -158,8 +159,8 @@ struct PassportStampGallery: View {
         switch kind {
         case .airport(let token, _): library.airport(token)?.englishName ?? token
         case .country(let code): library.countryStamp(code)?.englishName ?? code
-        case .continent(let continent): String(localized: continent.passportName)
-        case .ocean(let ocean): String(localized: ocean.passportName)
+        case .continent(let continent): AddressedCopy.plain(continent.passportName)
+        case .ocean(let ocean): AddressedCopy.plain(ocean.passportName)
         case .sea(let token): library.sea(token)?.names.english ?? token
         case .special(let allOceans): allOceans ? "All five oceans" : "All seven continents"
         }
