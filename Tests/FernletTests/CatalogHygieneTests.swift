@@ -245,6 +245,11 @@ struct CatalogHygieneTests {
         #expect(TypeaheadDuplicateCollapse.collapsing([converts, richer], limit: 6) { _ in false }.map(\.id) == [richer.id])
         #expect(TypeaheadDuplicateCollapse.collapsing([converts, converts], limit: 6) { _ in false }.count == 1)
         #expect(TypeaheadDuplicateCollapse.collapsing([converts], limit: 0) { _ in false }.isEmpty)
+        // A hand-picked recipe default keeps its group, before or after its richer twin (2026-12-02).
+        #expect(TypeaheadDuplicateCollapse.collapsing([converts, richer], limit: 6, preferred: converts.id) { _ in false }
+                    .map(\.id) == [converts.id])
+        #expect(TypeaheadDuplicateCollapse.collapsing([richer, converts], limit: 6, preferred: converts.id) { _ in false }
+                    .map(\.id) == [converts.id])
     }
 
     /// On the shipped catalog: "extra virgin olive oil" showed one product six times — every one of

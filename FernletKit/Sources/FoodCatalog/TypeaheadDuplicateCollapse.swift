@@ -18,6 +18,9 @@ import FernletDomainModel
 /// - A group keeps ONE row, at the position of its highest-ranked member, so no ranking changes; the
 ///   row it keeps is the best by (nutrition physically possible, tap default converts, readable
 ///   household portions), compared in that order, with ties going to the higher-ranked row.
+/// - The row a hand-picked recipe default names (`FoodPlainness.recipeDefaults`, the recipe order only)
+///   is the one its group keeps: "Cheese, ricotta, whole milk" is two USDA rows, and the one with more
+///   portions states a 0.2 cup that disagrees with its own cup, so no cup of it can be weighed.
 /// - A person's own rows are never touched: a user item, or a catalog row this person has logged
 ///   (any history weight), is neither hidden nor used to hide anything.
 /// - Catalog rows only, on one device, from the read-only public catalog. This is NOT the
@@ -40,8 +43,11 @@ nonisolated enum TypeaheadDuplicateCollapse {
     }
 
     /// `ranked`, with each group of identical catalog names reduced to its best row, then capped at
-    /// `limit`. Rows for which `isProtected` holds pass through untouched and join no group.
-    static func collapsing(_ ranked: [FoodItem], limit: Int, isProtected: (FoodItem) -> Bool) -> [FoodItem] {
+    /// `limit`. Rows for which `isProtected` holds pass through untouched and join no group. A group
+    /// holding `preferred` keeps that row, whatever the others' quality.
+    static func collapsing(
+        _ ranked: [FoodItem], limit: Int, preferred: UUID? = nil, isProtected: (FoodItem) -> Bool
+    ) -> [FoodItem] {
         guard limit > 0 else { return [] }
         var kept: [FoodItem] = []
         var slotForName: [String: Int] = [:]   // "<dataType token>|<normalized name>"
@@ -56,7 +62,8 @@ nonisolated enum TypeaheadDuplicateCollapse {
                 kept.append(item)
                 continue
             }
-            if quality(of: item) > quality(of: kept[slot]) { kept[slot] = item }
+            guard kept[slot].id != preferred else { continue }
+            if item.id == preferred || quality(of: item) > quality(of: kept[slot]) { kept[slot] = item }
         }
         return Array(kept.prefix(limit))
     }

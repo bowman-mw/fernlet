@@ -958,9 +958,14 @@ public nonisolated enum FoodItemSearch {
     /// reorder the answers they give. Measured on the ingredient corpus: with the layer rows competing on
     /// identity, "salmon" led with "Salmon nuggets", and "mayonnaise" filled its six with layer
     /// variants (light, fat free) and lost its plain row. Layer rows stay one block below, so the order
-    /// is still total. `nil` when the rule does not decide the pair.
+    /// is still total. `nil` when the rule does not decide the pair. The one row a hand-picked recipe
+    /// default names (``FoodIngredientIdentity/namedLevel``, `FoodPlainness.recipeDefaults`) is not
+    /// filled in: it is the answer the owner picked for the word, so the identity key orders it even
+    /// when it is a layer row ("Mayonnaise, regular" for a bare "mayonnaise", 2026-12-02).
     private static func nonLayerLeadsLayer(_ first: RankedRow, _ second: RankedRow) -> Bool? {
-        guard first.identity > 0, second.identity > 0 else { return nil }
+        guard first.identity > 0, second.identity > 0,
+              first.identity != FoodIngredientIdentity.namedLevel,
+              second.identity != FoodIngredientIdentity.namedLevel else { return nil }
         let firstLayer = first.foodItem.dataType == .supplementalReference
         let secondLayer = second.foodItem.dataType == .supplementalReference
         guard firstLayer != secondLayer else { return nil }

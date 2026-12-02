@@ -221,13 +221,18 @@ struct IngredientSearchCorpusTests {
     /// chocolate chips, 2 → 1). No pin moved down.
     /// 140 / 152 with the hand-picked recipe defaults (owner 2026-12-01, `FoodPlainness.recipeDefaults`):
     /// "flour" from out of view to #1, "Flour, wheat, all-purpose, enriched, bleached". No other pin moved.
-    static let measuredBaseline = (plainAtOne: 140, plainVisible: 152)
+    /// 143 / 153 with the owner's plain defaults (2026-12-02): "milk" from out of view to #1 (whole
+    /// cow's milk; sheep's milk had led), "sugar" 4 → 1 ("Sugars, granulated"), "mayonnaise" 5 → 1
+    /// ("Mayonnaise, regular", a survey-layer row the named level lifts over the layer rule; its
+    /// judge was widened in the same commit to accept that plainly regular name). No pin moved down.
+    static let measuredBaseline = (plainAtOne: 143, plainVisible: 153)
 
     /// The names-only baseline beside it — the report's §4.1 table (97 at #1, 132 visible on
     /// cf46b8eb), which judged names without nutrition. Kept so the gap between the two is visible.
     /// 113 / 145 before F5, 137 / 152 with it, 140 / 152 with its fix round 1 (the gap is still white
-    /// chocolate chips). 141 / 153 with the recipe defaults ("flour").
-    static let nameOnlyBaseline = (plainAtOne: 141, plainVisible: 153)
+    /// chocolate chips). 141 / 153 with the recipe defaults ("flour"). 144 / 154 with the owner's plain
+    /// defaults of 2026-12-02 (milk, sugar, mayonnaise).
+    static let nameOnlyBaseline = (plainAtOne: 144, plainVisible: 154)
 
     /// Count-noun queries whose first plausible plain VISIBLE row takes "1 each". Zero on cf46b8eb:
     /// the report's §4.3 "1 of 26" counted "1 each" OR "1 piece" on the first plain row of the top
@@ -272,8 +277,10 @@ struct IngredientSearchCorpusTests {
     /// CNF layer rows filled places flavor-last products had held. 464 with the F15 re-run's meat-free
     /// rule (2026-11-30): a row saying "meatless", "vegetarian", "vegan" or "veggie" is no longer the
     /// ingredient unless one is typed, so bacon 5 → 4 and rice 6 → 5 with a second plain row in the six.
-    /// 465 with the recipe defaults (2026-12-01): flour 0 → 1.
-    static let plainRowsInSixBaseline = 465
+    /// 465 with the recipe defaults (2026-12-01): flour 0 → 1. 468 with the owner's plain defaults
+    /// (2026-12-02): milk 0 → 1, sour cream 3 → 4 (the regular "Cream, sour, cultured" joined the six)
+    /// and mayonnaise 1 → 2 (with its widened judge).
+    static let plainRowsInSixBaseline = 468
 
     /// The description `BundledRowCorrection.rebasingBrandedNutrients` gives a branded label serving
     /// it keeps as the row's count portion — a serving, not an item.
@@ -482,7 +489,7 @@ struct IngredientSearchCorpusTests {
         .init(.pantry, "balsamic vinegar", #"^vinegar, balsamic|^balsamic vinegar( of modena)?$"#, nil),
         .init(.pantry, "dijon mustard", #"dijon mustard$|^mustard, .*dijon"#, nil),
         .init(.pantry, "ketchup", #"^ketchup, restaurant|^catsup$|^(tomato )?ketchup$"#, nil),
-        .init(.pantry, "mayonnaise", #"^salad dressing, mayonnaise, regular|^(real )?mayonnaise$"#, nil),
+        .init(.pantry, "mayonnaise", #"^salad dressing, mayonnaise, regular|^(real )?mayonnaise(, regular)?$"#, nil),
         .init(.pantry, "chicken broth", #"^soup, chicken broth(, ready-to-serve|, low sodium, canned| or bouillon)|^(low sodium |fat free |organic )*chicken broth$"#, #"dry|cube|powder|granules"#),
         .init(.pantry, "tomato paste", #"^tomato, paste|^tomato products, canned, paste|^tomato paste$"#, nil),
         .init(.pantry, "canned tomatoes", #"^tomatoes, (canned, red, ripe, diced|crushed, canned|whole, canned)|^tomatoes, red, ripe, canned|^(canned )?(diced|whole peeled|crushed) tomatoes$"#, nil),
@@ -512,7 +519,7 @@ struct IngredientSearchCorpusTests {
         .init("flour", 1, 1, plain: 1),
         .init("bread flour", 1, 1, plain: 3),
         .init("whole wheat flour", 1, 1, plain: 4),
-        .init("sugar", 4, 4, plain: 1),
+        .init("sugar", 1, 1, plain: 1),
         .init("granulated sugar", 1, 1, plain: 3),
         .init("brown sugar", 1, 1, plain: 4),
         .init("powdered sugar", 1, 1, plain: 3),
@@ -547,9 +554,9 @@ struct IngredientSearchCorpusTests {
         .init("sprinkles", 1, 1, plain: 2),
         .init("cream cheese", 1, 1, plain: 2),
         .init("heavy cream", 1, 1, plain: 3),
-        .init("sour cream", 1, 1, plain: 3),
+        .init("sour cream", 1, 1, plain: 4),
         .init("buttermilk", 1, 1, plain: 3),
-        .init("milk", nil, nil, plain: 0),
+        .init("milk", 1, 1, plain: 1),
         .init("whole milk", 1, 1, plain: 2),
         .init("almond milk", 1, 1, plain: 4),
         .init("oat milk", 1, 1, plain: 3),
@@ -649,7 +656,7 @@ struct IngredientSearchCorpusTests {
         .init("balsamic vinegar", 1, 1, plain: 2),
         .init("dijon mustard", 1, 1, plain: 5),
         .init("ketchup", 1, 1, plain: 3),
-        .init("mayonnaise", 5, 5, plain: 1),
+        .init("mayonnaise", 1, 1, plain: 2),
         .init("chicken broth", 1, 1, plain: 2),
         .init("tomato paste", 1, 1, plain: 2),
         .init("canned tomatoes", 1, 1, plain: 5),

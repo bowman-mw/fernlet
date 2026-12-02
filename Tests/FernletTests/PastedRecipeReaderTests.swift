@@ -194,32 +194,77 @@ struct PastedRecipeReaderTests {
     /// The owner's import of 2026-12-01: "2 tbsp flour" bound "Flour, 00", a row with no cup or spoon,
     /// so the line showed "Conversion unavailable"; "2 oz mozzarella" bound the nonfat cheese. Among
     /// the rows that are the food the shortest name led. A recipe's bare "flour" is all-purpose wheat
-    /// flour and its bare "mozzarella" the whole-milk cheese.
+    /// flour and its bare "mozzarella" the whole-milk cheese, and both weigh on the row's own data:
+    /// the first flour default stated only a 30 g reference amount, so its spoon was a typical size
+    /// and a row to check (2026-12-02).
     @Test func aBareFlourAndABareMozzarellaBindThePlainRowAndTheSpoonCanBeWeighed() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
-        func bound(_ original: String, _ quantity: Double, _ unit: String, _ food: String) throws -> (PastedIngredientRow, FoodItem) {
-            let row = PastedRecipeReader.bind(
-                PastedIngredientLine(original: original, quantity: quantity, unit: unit, food: food), catalog: catalog)
-            let item = try #require(row.input.selectedFoodItemId.flatMap { catalog.items(ids: [$0]).first })
-            return (row, item)
-        }
+        let (flour, flourItem) = try Self.bound("2 tbsp flour", 2, "tbsp", "flour", catalog)
+        #expect(flourItem.name == "Wheat flour, white, all-purpose, enriched, bleached")
+        #expect(flour.match == .confident && flour.input.portion == nil, "two tablespoons of flour weigh on the row's own cup")
+        let grams = RecipeIngredient(foodItemId: flourItem.id, quantity: flour.input.quantity, unit: flour.input.unit)
+            .servingConversion(using: flourItem)?.grams
+        #expect(grams.map { abs($0 - 125.0 / 8) < 0.5 } == true, "2 tbsp = 1/8 of USDA's 125 g cup, not \(grams ?? -1)")
 
-        let (flour, flourItem) = try bound("2 tbsp flour", 2, "tbsp", "flour")
-        #expect(flourItem.name == "Flour, wheat, all-purpose, enriched, bleached")
-        let weighsOnItsOwnData = RecipeIngredient(
-            foodItemId: flourItem.id, quantity: flour.input.quantity, unit: flour.input.unit
-        ).servingConversion(using: flourItem) != nil
-        #expect(weighsOnItsOwnData || flour.input.portion?.source == .typicalSize, "two tablespoons of flour can be weighed")
-
-        let (mozzarella, mozzarellaItem) = try bound("2 oz mozzarella", 2, "oz", "mozzarella")
+        let (mozzarella, mozzarellaItem) = try Self.bound("2 oz mozzarella", 2, "oz", "mozzarella", catalog)
         #expect(mozzarellaItem.name == "Cheese, mozzarella, whole milk")
         #expect(mozzarella.input.quantity == 2 && mozzarella.input.unit == "oz")
+        #expect(mozzarella.match == .confident, "the hand-picked row for exactly what was typed")
 
         // A line that names its variety keeps it.
-        #expect(try bound("1 cup almond flour", 1, "cup", "almond flour").1.name.lowercased().contains("almond"))
-        #expect(try bound("1 cup bread flour", 1, "cup", "bread flour").1.name.lowercased().contains("bread"))
-        #expect(try bound("2 oz part-skim mozzarella", 2, "oz", "part-skim mozzarella").1.name.lowercased().contains("part"))
+        #expect(try Self.bound("1 cup almond flour", 1, "cup", "almond flour", catalog).1.name.lowercased().contains("almond"))
+        #expect(try Self.bound("1 cup bread flour", 1, "cup", "bread flour", catalog).1.name.lowercased().contains("bread"))
+        #expect(try Self.bound("2 oz part-skim mozzarella", 2, "oz", "part-skim mozzarella", catalog).1.name.lowercased().contains("part"))
+    }
+
+    /// The owner's plain defaults of 2026-12-02. Before, each bare word bound the shortest name among
+    /// the rows that are the food: sheep's milk, turbinado sugar, tofu mayonnaise, light sour cream,
+    /// low-fat yogurt and part-skim ricotta. Each now binds USDA's regular row, as a confident bind,
+    /// and its usual recipe amount weighs on the row's own cup or spoon (never a typical size).
+    @Test func theOwnersPlainDefaultsBindTheRegularRowAndWeighTheirAmounts() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        let lines: [(original: String, quantity: Double, unit: String, food: String, name: String, grams: Double)] = [
+            ("1 cup milk", 1, "cup", "milk", "Milk, whole, 3.25% milkfat, with added vitamin D", 244),
+            ("2 tbsp milk", 2, "tbsp", "milk", "Milk, whole, 3.25% milkfat, with added vitamin D", 30),
+            ("1 cup sugar", 1, "cup", "sugar", "Sugars, granulated", 200),
+            ("2 tbsp sugar", 2, "tbsp", "sugar", "Sugars, granulated", 25.2),
+            ("1/4 cup mayonnaise", 0.25, "cup", "mayonnaise", "Mayonnaise, regular", 55),
+            ("2 tbsp mayonnaise", 2, "tbsp", "mayonnaise", "Mayonnaise, regular", 27.6),
+            ("1/2 cup sour cream", 0.5, "cup", "sour cream", "Cream, sour, cultured", 115),
+            ("1 cup yogurt", 1, "cup", "yogurt", "Yogurt, plain, whole milk", 245),
+            ("1 cup ricotta", 1, "cup", "ricotta", "Cheese, ricotta, whole milk", 246),
+            ("1 cup ricotta cheese", 1, "cup", "ricotta cheese", "Cheese, ricotta, whole milk", 246)
+        ]
+        for line in lines {
+            let (row, item) = try Self.bound(line.original, line.quantity, line.unit, line.food, catalog)
+            #expect(item.name == line.name, "\(line.original) binds \(line.name), not \(item.name)")
+            #expect(row.match == .confident, "\(line.original) is a confident bind")
+            #expect(row.input.portion == nil, "\(line.original) weighs on the row's own data, not a typical size")
+            let grams = RecipeIngredient(foodItemId: item.id, quantity: row.input.quantity, unit: row.input.unit)
+                .servingConversion(using: item)?.grams
+            #expect(grams.map { abs($0 - line.grams) <= line.grams * 0.02 } == true,
+                    "\(line.original) weighs about \(line.grams) g, not \(grams ?? -1)")
+        }
+
+        // A line that names its variety keeps it, and is not lifted to a confident bind by the list.
+        for (original, food, word) in [
+            ("1 cup oat milk", "oat milk", "oat"), ("1 cup brown sugar", "brown sugar", "brown"),
+            ("1/2 cup light sour cream", "light sour cream", "light"), ("1 cup greek yogurt", "greek yogurt", "greek")
+        ] {
+            #expect(try Self.bound(original, 1, "cup", food, catalog).1.name.lowercased().contains(word), "\(original) keeps its variety")
+        }
+    }
+
+    /// Binds one pasted line and fetches the row it bound.
+    private static func bound(
+        _ original: String, _ quantity: Double, _ unit: String, _ food: String, _ catalog: FoodCatalog
+    ) throws -> (PastedIngredientRow, FoodItem) {
+        let row = PastedRecipeReader.bind(
+            PastedIngredientLine(original: original, quantity: quantity, unit: unit, food: food), catalog: catalog)
+        let item = try #require(row.input.selectedFoodItemId.flatMap { catalog.items(ids: [$0]).first }, "\(original) binds a food")
+        return (row, item)
     }
 
     // MARK: - Lines with no nutrition

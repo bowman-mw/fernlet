@@ -362,11 +362,13 @@ off, and the order standard, while the head noun is still being typed.
 
 Among the rows that are the ingredient that order ends on the score, which favours the shortest name, so
 a recipe's bare "flour" led with "Flour, 00" (a row with no cup or spoon) and "mozzarella" with the nonfat
-cheese. A short hand-picked list, `FoodPlainness.recipeDefaults` (the owner, 2026-12-01), names the row
-such a word means: all-purpose wheat flour and whole-milk mozzarella. That row is
-``FoodIngredientIdentity/namedLevel`` for a query that is exactly the listed word, so it leads the other
-catalog rows that are the ingredient, below a person's own or logged food. The standard order does not
-read the list, and each word on it is the owner's call.
+cheese. A short hand-picked list, `FoodPlainness.recipeDefaults` (the owner, 2026-12-01 and 2026-12-02),
+names the row such a word means: all-purpose wheat flour, whole-milk mozzarella, whole cow's milk, white
+granulated sugar, regular mayonnaise and sour cream, plain whole-milk yogurt and whole-milk ricotta, each a
+row that states its own cup or spoon. That row is ``FoodIngredientIdentity/namedLevel`` for a query that is
+exactly the listed word, so it leads the other catalog rows that are the ingredient (a generic-layer row
+too: the base-before-layer rule does not hold it back), below a person's own or logged food, and a pasted line that binds it is a confident bind when its amount weighs on
+the row's own data. The standard order does not read the list, and each word on it is the owner's call.
 
 The standard order puts the plain food first for a typed food word (2026-11-29, food search review
 finding F1). Data type used to sort above the score, and the base catalog's survey rows are almost all

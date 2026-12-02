@@ -358,7 +358,9 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let isPersonal: (FoodItem) -> Bool = { item in
             ownIDs.contains(item.id) || history.weight(for: item.id, now: rankingNow) > 0
         }
-        let shown = TypeaheadDuplicateCollapse.collapsing(ranked, limit: limit, isProtected: isPersonal)
+        let preferred = ranking == .ingredientIdentity
+            ? FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: query, stripsStopwords: stripsStopwords)) : nil
+        let shown = TypeaheadDuplicateCollapse.collapsing(ranked, limit: limit, preferred: preferred, isProtected: isPersonal)
         let aliased = insertingCuratedAlias(into: shown, for: query, limit: limit, isPersonal: isPersonal)
         return promotingCorrection(aliased, for: query, limit: limit, ranking: ranking)
     }
