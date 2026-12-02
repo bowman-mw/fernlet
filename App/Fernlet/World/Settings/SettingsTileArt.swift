@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Every icon is a sprite the app already draws, except the two ``cloud`` and ``key`` below. Changing one
 /// here changes the tile and its search results together.
-nonisolated enum SettingsTileArt {
+enum SettingsTileArt {
     /// An ink-framed cloud for "Sync to iCloud": the World's own cloud is white and vanishes on paper.
     static let cloud = WorldSprite(rows: ["...kkk....", "..kwwwkkk.", ".kwwwwwwwk", "kwwwwwwwwk", "kwwwwwwwwk", ".kkkkkkkk."],
                                    palette: ["k": WorldSprite.ink, "w": 0xFFFDF8])
