@@ -1364,7 +1364,10 @@ import Testing
     /// launch before the first unlock showed onboarding to someone who had finished it.
     /// 612 → 613 on 2026-11-30 for `MessagesFileAttachmentTests`, which joined `messages-envelope`:
     /// an item too long for a Messages card goes as its `.fernletrecipe` / `.fernletplan`.
-    static let measuredInventoryRows = 613
+    /// 613 → 622 on 2026-12-02 for the logging sheets' nine suites (on no line): `MealUsualsTests`,
+    /// `MealPlacesTests`, `MealPlacesBoundaryTests`, `PlaceMealBookTests`, `CarePinBoardTests`,
+    /// `LogSheetSlotsTests`, `LogSheetFitHeightTests`, `LogPeriodTickBoxTests`, `WorkoutSheetChipsTests`.
+    static let measuredInventoryRows = 622
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

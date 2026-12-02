@@ -261,8 +261,11 @@ struct MealUsualsTests {
     /// typed text: a state write on the field's keystroke path drops keystrokes (`MealFieldPick`).
     @Test func theUsualsAreNeverWorkedOutFromTheTypedText() throws {
         let sheet = try mealSheetSource()
-        #expect(sheet.components(separatedBy: "usuals = store.mealUsualsBoard()").count == 3,
+        let fill = "usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])"
+        #expect(sheet.components(separatedBy: fill).count == 3,
                 "the board is filled on appear and after Don't show here, and nowhere else")
+        #expect(sheet.components(separatedBy: "store.mealUsualsBoard(").count == 3, "a third fill of the board")
+        #expect(sheet.components(separatedBy: "usualsLean = ").count == 2, "where the person is gets read once, on appear")
         #expect(!sheet.contains(".onChange(of: description"), "an onChange of the typed text is back on Log meal")
         #expect(!sheet.contains(".task(id: chosenMealCell"), "the usuals are keyed on a value the typed words change")
         #expect(sheet.components(separatedBy: ".task(id:").count == 2, "Log meal gained a second task keyed on a value")
