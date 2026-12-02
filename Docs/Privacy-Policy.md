@@ -259,7 +259,13 @@
      Before submission: (1) host this text at a public URL and enter that URL in App Store Connect, and
      (2) keep it in sync with the in-app copy in App/Fernlet/PrivacyPolicyView.swift (Settings →
      Privacy Policy) AND the hosted copy in Site/privacy/index.html. Any material change: update
-     the effective date in all three. -->
+     the effective date in all three.
+     2026-12-01, DRAFT awaiting the owner's approval of the wording (the owner approved the new
+     read itself on 2026-12-01, "option 3"): §3's read list adds the effort rating of a workout
+     (`workoutEffortScore`, `estimatedWorkoutEffortScore`). It is read on the device to give a
+     workout another app saved a level of light, moderate or hard; the rating is not stored, and
+     the level stays in the device-only file with the imported workout. Nothing new leaves the
+     device and no promise is weakened under §13. -->
 
 **Effective date:** December 1, 2026
 **Developer:** Michael Bowman Olay
@@ -359,8 +365,9 @@ With your permission, Fernlet **reads** the following from Apple Health to refle
 share each kind separately — in Settings → Health, or when Fernlet asks at the moment a feature
 needs it — and Fernlet reads a kind only while it is shared:
 
-- **Workouts & activity:** workouts, including ones other apps saved to Apple Health; step count;
-  active energy; and exercise minutes.
+- **Workouts & activity:** workouts, including ones other apps saved to Apple Health, and the effort
+  rating of a workout (yours, or Apple Watch's estimate), which Fernlet reads only to tell a light
+  session from a hard one and does not keep; step count; active energy; and exercise minutes.
 - **Body signals:** sleep analysis (including sleep stages), resting heart rate, and heart-rate
   variability — plus respiratory rate and sleeping wrist temperature if you turn on "Notice body
   tension".

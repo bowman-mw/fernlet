@@ -333,6 +333,151 @@ struct WorkoutHealthKitSyncTests {
             completedAt: Date(timeIntervalSince1970: 1_779_664_800)
         )
     }
+    // MARK: - The level of an imported workout (owner's pick 2026-12-01)
+
+    /// kcal per kg per hour, the unit Apple Watch writes a workout's average METs in.
+    private static let metsUnit = HKUnit.kilocalorie().unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .hour()))
+    private static let otherApp = "com.example.watch"
+
+    private static func levelSync(
+        weight: Double? = nil
+    ) -> (sync: WorkoutHealthKitSync, context: FakeWorkoutSyncContext, service: FakeWorkoutHealthKitService) {
+        let context = FakeWorkoutSyncContext()
+        context.knownBodyWeightKilograms = weight
+        let service = FakeWorkoutHealthKitService(
+            authorizationStatuses: [HKObjectType.workoutType().identifier: .sharingAuthorized])
+        return (WorkoutHealthKitSync(context: context, service: service, ownBundleID: ownBundleIDForTests), context, service)
+    }
+
+    private static func mets(_ value: Double) -> [String: Any] {
+        [HKMetadataKeyAverageMETs: HKQuantity(unit: metsUnit, doubleValue: value)]
+    }
+
+    @Test func aCardioImportTakesItsLevelFromTheMETsOnTheSample() {
+        let (sync, context, _) = Self.levelSync()
+        let run = FakeHealthWorkoutSample(metadata: Self.mets(9.8), sourceBundleID: Self.otherApp)
+        let ride = FakeHealthWorkoutSample(workoutActivityType: .cycling, metadata: Self.mets(5), sourceBundleID: Self.otherApp)
+        let stroll = FakeHealthWorkoutSample(workoutActivityType: .walking, metadata: Self.mets(2.8), sourceBundleID: Self.otherApp)
+
+        #expect(sync.applyImportedWorkoutLevels([run, ride, stroll], efforts: [:]) == 3)
+
+        let date = FernletDate.dayKey(for: run.endDate)
+        #expect(context.levelWrites == [
+            LevelWrite(measured: .init(level: .hard, source: .averageMETs), healthKitUUID: run.uuid, date: date, keepingEffortLevel: false),
+            LevelWrite(measured: .init(level: .moderate, source: .averageMETs), healthKitUUID: ride.uuid, date: date, keepingEffortLevel: false),
+            LevelWrite(measured: .init(level: .light, source: .averageMETs), healthKitUUID: stroll.uuid, date: date, keepingEffortLevel: false)
+        ])
+    }
+
+    /// Strength reads 3 to 5 METs even when it is hard training, so energy never speaks for it:
+    /// only an effort rating gives a strength import a level.
+    @Test func aStrengthImportTakesALevelOnlyFromAnEffortRating() {
+        let (sync, context, _) = Self.levelSync(weight: 70)
+        let unrated = FakeHealthWorkoutSample(workoutActivityType: .traditionalStrengthTraining, metadata: Self.mets(4.2),
+                                              sourceBundleID: Self.otherApp, activeEnergyKilocalories: 300)
+        let rated = FakeHealthWorkoutSample(workoutActivityType: .traditionalStrengthTraining, metadata: Self.mets(4.2),
+                                            sourceBundleID: Self.otherApp)
+        let estimated = FakeHealthWorkoutSample(workoutActivityType: .functionalStrengthTraining, sourceBundleID: Self.otherApp)
+        let efforts = [rated.uuid: WorkoutEffortRatings(rating: 8, estimate: 3),
+                       estimated.uuid: WorkoutEffortRatings(estimate: 5)]
+
+        _ = sync.applyImportedWorkoutLevels([unrated, rated, estimated], efforts: efforts)
+
+        #expect(context.levelWrites.map(\.measured) == [
+            nil,
+            MeasuredHealthWorkoutLevel(level: .hard, source: .effortRating),
+            MeasuredHealthWorkoutLevel(level: .moderate, source: .estimatedEffort)
+        ])
+    }
+
+    /// The person's own rating wins over the METs on the same sample.
+    @Test func anEffortRatingWinsOverTheEnergyReading() {
+        let (sync, context, _) = Self.levelSync()
+        let run = FakeHealthWorkoutSample(metadata: Self.mets(9.8), sourceBundleID: Self.otherApp)
+
+        _ = sync.applyImportedWorkoutLevels([run], efforts: [run.uuid: WorkoutEffortRatings(rating: 2)])
+
+        #expect(context.levelWrites.first?.measured == MeasuredHealthWorkoutLevel(level: .light, source: .effortRating))
+    }
+
+    /// No METs on the sample: active energy over weight and time, only when Fernlet has a weight.
+    @Test func withNoMETsTheEnergyOverWeightSpeaksWhenAWeightIsKnown() {
+        let run = FakeHealthWorkoutSample(sourceBundleID: Self.otherApp, activeEnergyKilocalories: 450)
+
+        let (withWeight, weighed, _) = Self.levelSync(weight: 70)
+        _ = withWeight.applyImportedWorkoutLevels([run], efforts: [:])
+        // 450 kcal over 70 kg and 0.75 h is 8.57, plus 1 MET of resting energy: hard.
+        #expect(weighed.levelWrites.first?.measured == MeasuredHealthWorkoutLevel(level: .hard, source: .energyPerWeight))
+
+        let (withoutWeight, unweighed, _) = Self.levelSync()
+        _ = withoutWeight.applyImportedWorkoutLevels([run], efforts: [:])
+        #expect(unweighed.levelWrites.map(\.measured) == [nil])
+    }
+
+    /// The METs key rides in metadata any app can write: a value that is not a quantity in kcal per
+    /// kg per hour is ignored instead of raising.
+    @Test func aMETsValueOfTheWrongKindIsIgnored() {
+        let (sync, context, _) = Self.levelSync()
+        let wrongUnit = FakeHealthWorkoutSample(
+            metadata: [HKMetadataKeyAverageMETs: HKQuantity(unit: .kilocalorie(), doubleValue: 9.8)], sourceBundleID: Self.otherApp)
+        let notAQuantity = FakeHealthWorkoutSample(metadata: [HKMetadataKeyAverageMETs: NSNumber(value: 9.8)],
+                                                   sourceBundleID: Self.otherApp)
+        let absurd = FakeHealthWorkoutSample(metadata: Self.mets(400), sourceBundleID: Self.otherApp)
+
+        _ = sync.applyImportedWorkoutLevels([wrongUnit, notAQuantity, absurd], efforts: [:])
+
+        #expect(context.levelWrites.map(\.measured) == [nil, nil, nil])
+    }
+
+    /// When the ratings could not be read at all, the write is told to keep a level that came from one.
+    @Test func ratingsThatCouldNotBeReadKeepARatedLevel() {
+        let (sync, context, _) = Self.levelSync()
+        let run = FakeHealthWorkoutSample(metadata: Self.mets(9.8), sourceBundleID: Self.otherApp)
+
+        _ = sync.applyImportedWorkoutLevels([run], efforts: nil)
+
+        #expect(context.levelWrites.map(\.keepingEffortLevel) == [true])
+    }
+
+    /// A sample Fernlet wrote carries the level the person logged: it is never re-read.
+    @Test func aSampleFernletWroteIsNotGivenALevel() {
+        let (sync, context, service) = Self.levelSync()
+        let own = FakeHealthWorkoutSample(
+            metadata: Self.mets(9.8).merging(["fernlet.workoutID": UUID().uuidString]) { first, _ in first })
+        let foreign = FakeHealthWorkoutSample(metadata: Self.mets(9.8), sourceBundleID: Self.otherApp)
+
+        _ = sync.applyImportedWorkoutLevels([own], efforts: [:])
+        #expect(context.levelWrites.isEmpty)
+
+        // The count is the rows that changed, and nothing is read once the integration is off.
+        context.levelWriteChanges = false
+        #expect(sync.applyImportedWorkoutLevels([foreign], efforts: [:]) == 0)
+        #expect(context.levelWrites.count == 1)
+        service.integrationAvailable = false
+        #expect(sync.applyImportedWorkoutLevels([foreign], efforts: [:]) == 0)
+        #expect(context.levelWrites.count == 1)
+    }
+
+    /// Apple Health's sheet for the new read types shows only when HealthKit says one would appear,
+    /// and only for someone who already shares workouts.
+    @Test func theNewReadTypesAreAskedForOnlyWhenHealthKitSaysASheetWouldShow() async {
+        let (sync, _, service) = Self.levelSync()
+
+        #expect(await sync.requestNewWorkoutReadsIfNeeded() == false, "unknown never asks")
+        service.requestStatus = .unnecessary
+        #expect(await sync.requestNewWorkoutReadsIfNeeded() == false)
+        #expect(service.requestedCapabilities.isEmpty)
+
+        service.requestStatus = .shouldRequest
+        service.capabilityRequestedAndEnabled = false
+        #expect(await sync.requestNewWorkoutReadsIfNeeded() == false, "not sharing workouts")
+        #expect(service.requestedCapabilities.isEmpty)
+
+        service.capabilityRequestedAndEnabled = true
+        #expect(await sync.requestNewWorkoutReadsIfNeeded())
+        #expect(service.requestedCapabilities == [.workoutLogging])
+    }
+
 }
 
 private struct FakeHealthWorkoutSample: HealthWorkoutSample {
@@ -344,6 +489,8 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
     /// The writing app. Defaults to the suite's own bundle id so an unqualified fake still reads as
     /// "ours"; a foreign-provenance test passes an attacker id explicitly.
     let sourceBundleID: String?
+    /// The sample's active energy, when the test gives it one.
+    let activeEnergyKilocalories: Double?
 
     init(
         uuid: UUID = UUID(),
@@ -351,7 +498,8 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
         duration: TimeInterval = 45 * 60,
         endDate: Date = Date(timeIntervalSince1970: 1_779_667_500),
         metadata: [String: Any]? = nil,
-        sourceBundleID: String? = ownBundleIDForTests
+        sourceBundleID: String? = ownBundleIDForTests,
+        activeEnergyKilocalories: Double? = nil
     ) {
         self.uuid = uuid
         self.workoutActivityType = workoutActivityType
@@ -359,11 +507,21 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
         self.endDate = endDate
         self.metadata = metadata
         self.sourceBundleID = sourceBundleID
+        self.activeEnergyKilocalories = activeEnergyKilocalories
     }
 
     func sumQuantity(for type: HKQuantityType) -> HKQuantity? {
-        nil
+        guard type == HKQuantityType(.activeEnergyBurned), let activeEnergyKilocalories else { return nil }
+        return HKQuantity(unit: .kilocalorie(), doubleValue: activeEnergyKilocalories)
     }
+}
+
+/// One call to the context's level write, as the sync made it.
+private struct LevelWrite: Equatable {
+    var measured: MeasuredHealthWorkoutLevel?
+    var healthKitUUID: UUID
+    var date: String
+    var keepingEffortLevel: Bool
 }
 
 @MainActor
@@ -376,6 +534,19 @@ private final class FakeWorkoutSyncContext: WorkoutSyncContext {
     private(set) var upsertedWorkouts: [(workout: Workout, date: String)] = []
     private(set) var clearedTombstones: [UUID] = []
     private(set) var removedByHealthKitUUID: [UUID] = []
+    /// The weight the energy fallback is given; nil is "Fernlet has none".
+    var knownBodyWeightKilograms: Double?
+    /// What the level write answers ("the row changed").
+    var levelWriteChanges = true
+    private(set) var levelWrites: [LevelWrite] = []
+
+    func setImportedWorkoutLevel(
+        _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
+    ) -> Bool {
+        levelWrites.append(LevelWrite(measured: measured, healthKitUUID: healthKitUUID, date: date,
+                                      keepingEffortLevel: keepingEffortLevel))
+        return levelWriteChanges
+    }
 
     init(existingIDs: Set<UUID> = [], existingHealthKitUUIDs: Set<UUID> = [], tombstonedIDs: Set<UUID> = []) {
         self.existingIDs = existingIDs
@@ -430,6 +601,11 @@ private final class FakeWorkoutHealthKitService: HealthKitServicing {
     private(set) var startObservingWorkoutsCallCount = 0
     private(set) var stopObservingWorkoutsCallCount = 0
     private(set) var deletedFernletWorkoutIDs: [UUID] = []
+    /// What HealthKit says about showing the sheet; `.unknown` is the protocol's own default.
+    var requestStatus: HKAuthorizationRequestStatus = .unknown
+    private(set) var requestedCapabilities: [HealthCapability] = []
+
+    func authorizationRequestStatus(for capability: HealthCapability) async -> HKAuthorizationRequestStatus { requestStatus }
 
     init(authorizationStatuses: [String: HKAuthorizationStatus], observedWorkouts: [HKWorkout] = []) {
         self.authorizationStatuses = authorizationStatuses
@@ -437,7 +613,10 @@ private final class FakeWorkoutHealthKitService: HealthKitServicing {
     }
 
     func isHealthDataAvailable() -> Bool { true }
-    func requestAuthorization(for capability: HealthCapability) async throws -> AuthorizationOutcome { AuthorizationOutcome(writeStatuses: [:]) }
+    func requestAuthorization(for capability: HealthCapability) async throws -> AuthorizationOutcome {
+        requestedCapabilities.append(capability)
+        return AuthorizationOutcome(writeStatuses: [:])
+    }
     func currentAuthorizationSnapshot() -> AuthorizationSnapshot {
         AuthorizationSnapshot(isAvailable: integrationAvailable, writeStatuses: authorizationStatuses)
     }

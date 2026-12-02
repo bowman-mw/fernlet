@@ -67,6 +67,12 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         didSet { unknownIntensityToken = nil }
     }
     public var unknownIntensityToken: String? = nil
+    /// Where an Apple Health import's ``intensity`` was read from (owner's pick 2026-12-01). nil on
+    /// an import nothing could be read for, whose "moderate" is only the placeholder the import
+    /// stamps, and on every row Fernlet logged itself. An import row lives only in this device's
+    /// HealthKit residue, so this never reaches a synced row; encoded only when set, so every other
+    /// row stays byte-identical. A token a newer build wrote decodes as nil (not measured).
+    public var healthLevelSource: HealthWorkoutLevelSource?
     public var completedAt = Date()
     public var loggedAt = Date()
     /// What happened to each prescribed lift in a guided session — prescribed sets, reps and weight
@@ -144,6 +150,29 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// re-syncs it.
     public var isHealthAuthored: Bool { healthKitAuthored == true }
 
+    /// Whether this row's ``intensity`` says something about the session. False only for an Apple
+    /// Health import whose level could not be read (``healthLevelSource`` is nil): its "moderate"
+    /// is a placeholder, so the exercise score passes it as unknown.
+    public var healthLevelIsUnmeasured: Bool { isHealthImported && healthLevelSource == nil }
+
+    /// Writes the level Apple Health's readings gave this import onto the row, or, with nil, puts
+    /// back the import's placeholder ("moderate", not measured). Does nothing to a row that is not an
+    /// Apple Health import: a workout logged in Fernlet keeps the level the person gave it.
+    ///
+    /// - Parameter keepingEffortLevel: true when the effort ratings could not be read this time. A
+    ///   level that came from a rating is then left alone, so one failed read does not swap it for
+    ///   the energy reading and back.
+    /// - Returns: Whether the row changed.
+    public mutating func applyHealthLevel(_ measured: MeasuredHealthWorkoutLevel?, keepingEffortLevel: Bool) -> Bool {
+        guard isHealthImported else { return false }
+        if keepingEffortLevel, healthLevelSource?.isEffort == true { return false }
+        let level = measured?.level ?? .moderate
+        guard intensity != level || healthLevelSource != measured?.source || unknownIntensityToken != nil else { return false }
+        intensity = level
+        healthLevelSource = measured?.source
+        return true
+    }
+
     /// A guided run of a planned workout (the plan sheet's or a coach's), not of a session Fernlet
     /// generated: guided-logged and carrying the plan's id, or the plan's own lines when its planned
     /// row was removed mid-run (``plannedExercises``). The generated plan's name reconciliation,
@@ -196,7 +225,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         completedAt: Date = Date(),
         loggedAt: Date? = nil,
         exerciseResults: [ExerciseResult]? = nil,
-        plannedExercises: String? = nil
+        plannedExercises: String? = nil,
+        healthLevelSource: HealthWorkoutLevelSource? = nil
     ) {
         self.id = id
         self.name = name
@@ -220,6 +250,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.loggedAt = loggedAt ?? completedAt
         self.exerciseResults = exerciseResults
         self.plannedExercises = plannedExercises
+        self.healthLevelSource = healthLevelSource
     }
 
     public init(from decoder: Decoder) throws {
@@ -264,6 +295,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         exerciseResults = try container.decodeIfPresent([ExerciseResult].self, forKey: .exerciseResults)
             .map { Array($0.filter { !$0.name.isEmpty }.prefix(Self.maxExerciseResults)) }
         plannedExercises = try container.decodeIfPresent(String.self, forKey: .plannedExercises)
+        healthLevelSource = try container.decodeIfPresent(String.self, forKey: .healthLevelSource)
+            .flatMap(HealthWorkoutLevelSource.init(rawValue:))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -299,17 +332,19 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(exerciseResults, forKey: .exerciseResults)
         // Encoded only when set, so rows that never ran a plan stay byte-identical.
         try container.encodeIfPresent(plannedExercises, forKey: .plannedExercises)
+        // Encoded only when set, so every row but a measured Apple Health import stays byte-identical.
+        try container.encodeIfPresent(healthLevelSource, forKey: .healthLevelSource)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
-    /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`) are encoded only when set so
-    /// untagged rows stay byte-identical.
+    /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`) are
+    /// encoded only when set so untagged rows stay byte-identical.
     private enum CodingKeys: String, CodingKey {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
-        case loggedFromGuidedSession, exerciseResults, plannedExercises
+        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken

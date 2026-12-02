@@ -3927,6 +3927,12 @@ final class FernletStore {
         await healthSyncCoordinator.refreshWorkoutsFromHealth()
     }
 
+    /// Asks Apple Health about workout read types added since this person last answered (the workout
+    /// effort ratings). Call only with the app in front: it can show the system sheet.
+    func requestNewWorkoutReadsIfNeeded() async {
+        await healthSyncCoordinator.requestNewWorkoutReadsIfNeeded()
+    }
+
     func backfillWorkoutsFromHealthIfNeeded(defaults: UserDefaults = .standard) async {
         await healthSyncCoordinator.backfillWorkoutsFromHealthIfNeeded(defaults: defaults)
     }
@@ -9201,6 +9207,26 @@ extension FernletStore: WorkoutSyncContext {
                 return
             }
         }
+    }
+
+    /// The weight the energy fallback divides by, only when the body profile was really entered or
+    /// imported: the profile's built-in default is nobody's weight.
+    var knownBodyWeightKilograms: Double? {
+        diary.bodyProfileIsKnown ? effectiveUserProfile.weightKilograms : nil
+    }
+
+    /// Writes an imported workout's measured level onto its row. The row is device-local: today's is
+    /// re-captured into the residue cache here, a past day's is written there by the diary. A change
+    /// schedules a snapshot save, which is also what rebuilds the readiness line that reads the level.
+    func setImportedWorkoutLevel(
+        _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
+    ) -> Bool {
+        let changed = diary.setImportedWorkoutLevel(
+            measured, healthKitUUID: healthKitUUID, dateKey: date, keepingEffortLevel: keepingEffortLevel)
+        guard changed else { return false }
+        if date == todayKey { captureTodayHealthKitResidue() }
+        scheduleSnapshotSave()
+        return true
     }
 }
 

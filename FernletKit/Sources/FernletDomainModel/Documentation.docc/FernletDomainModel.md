@@ -606,6 +606,10 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``WorkoutSplit``
 - ``WorkoutPlanSource``
 - ``WorkoutIntensity``
+- ``HealthWorkoutLevel``
+- ``HealthWorkoutLevelReading``
+- ``HealthWorkoutLevelSource``
+- ``MeasuredHealthWorkoutLevel``
 - ``WorkoutActivityType``
 - ``MuscleGroup``
 - ``BodyRegion``

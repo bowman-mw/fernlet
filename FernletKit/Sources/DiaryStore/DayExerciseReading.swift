@@ -13,13 +13,16 @@ import LocalPersistence
 extension DayScoringInputs {
     /// A day's logged sessions as the exercise score reads them: the level and the minutes.
     ///
-    /// A workout imported from Apple Health has no level: the import stamps every one "moderate",
-    /// which says nothing about the session, so it is passed as unknown and scores as it did under
-    /// the earlier formula. The same goes for a row whose level is a token this build does not know.
+    /// A workout imported from Apple Health carries the level Apple Health's own readings gave it
+    /// (the effort rating, else the energy a cardio-type workout took: `HealthWorkoutLevel`). When
+    /// nothing could be read, the import's "moderate" is only a placeholder that says nothing about
+    /// the session (``Workout/healthLevelIsUnmeasured``), so it is passed as unknown and scores as it
+    /// did under the earlier formula. The same goes for a row whose level is a token this build does
+    /// not know.
     /// A workout logged with no length has no minutes, and scores as before for the same reason.
     public static func exerciseSessions(for workouts: [Workout]) -> [ExerciseSessionReading] {
         workouts.prefix(FernletScoring.maximumScoredSessions).map { workout in
-            let levelIsKnown = !workout.isHealthImported && workout.unknownIntensityToken == nil
+            let levelIsKnown = !workout.healthLevelIsUnmeasured && workout.unknownIntensityToken == nil
             return ExerciseSessionReading(level: levelIsKnown ? workout.intensity : nil,
                                           minutes: workout.duration.map(Double.init))
         }

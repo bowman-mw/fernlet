@@ -176,6 +176,14 @@ final class HealthSyncCoordinator {
         await workoutHealthKitSync.refreshFromHealth()
     }
 
+    /// Asks Apple Health about workout read types added since this person last answered (the workout
+    /// effort ratings, 2026-12-01), then re-reads the imported workouts' levels so a yes counts at
+    /// once. Shows nothing for someone who does not share workouts, or who has already answered.
+    func requestNewWorkoutReadsIfNeeded() async {
+        guard await workoutHealthKitSync.requestNewWorkoutReadsIfNeeded() else { return }
+        await workoutHealthKitSync.refreshImportedWorkoutLevels()
+    }
+
     /// Launch-only workout setup: one-time historical backfill followed by one persistent observer.
     /// The sync's request/opt-in gate makes both operations no-ops before permission is requested.
     func backfillWorkoutsFromHealthIfNeeded(defaults: UserDefaults = .standard) async {

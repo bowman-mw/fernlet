@@ -531,6 +531,37 @@ public final class DiaryStore {
         healthImportedBodyProfile = healthKitResidueStore?.importedBodyProfile
     }
 
+    /// Writes the level Apple Health's readings gave an imported workout onto its row on `dateKey`
+    /// (`Workout.applyHealthLevel`). Device-local by construction: an import row exists only in this
+    /// device's HealthKit residue, so today it changes the in-memory day (the facade then captures
+    /// today's residue, and the snapshot save strips the row as always), and a past day changes the
+    /// residue cache alone, with no write to the synced day row at all.
+    ///
+    /// - Returns: Whether a row changed. False when no import with that Health sample id is on the
+    ///   day, when the level is already the one given, or when the cache could not be written.
+    public func setImportedWorkoutLevel(
+        _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, dateKey: String, keepingEffortLevel: Bool
+    ) -> Bool {
+        guard !dateKey.isEmpty else { return false }
+        if dateKey == todayKey {
+            guard let index = day.workouts.firstIndex(where: { $0.healthKitUUID == healthKitUUID }),
+                  day.workouts[index].applyHealthLevel(measured, keepingEffortLevel: keepingEffortLevel) else { return false }
+            scheduleSnapshotSave()
+            return true
+        }
+        guard let store = healthKitResidueStore, let residue = store.residue(for: dateKey) else { return false }
+        var workouts = residue.importedWorkouts
+        guard let index = workouts.firstIndex(where: { $0.healthKitUUID == healthKitUUID }),
+              workouts[index].applyHealthLevel(measured, keepingEffortLevel: keepingEffortLevel) else { return false }
+        guard store.record(DeviceHealthResidue(context: residue.context, importedWorkouts: workouts), for: dateKey) else {
+            PersistenceFailureAudit.record("diary.healthKitResidue.recordFailed")
+            return false
+        }
+        // A past day's sessions feed what today called for (the exercise score's day call).
+        exerciseCallPriorDays = nil
+        return true
+    }
+
     /// `day` with this device's HealthKit residue for its date put back (identity with no cache).
     private func withDeviceHealthKitValues(_ day: FernletDay) -> FernletDay {
         guard let store = healthKitResidueStore else { return day }

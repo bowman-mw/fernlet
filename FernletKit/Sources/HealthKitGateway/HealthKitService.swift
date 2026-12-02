@@ -59,6 +59,10 @@ public protocol HealthKitServicing {
     func recentWorkouts(since anchorDate: Date) async throws -> [HKWorkout]
     /// One-shot fetch of the trailing backfill window of workouts (30 days before `referenceDate`).
     func backfillWorkoutsFromHealth(referenceDate: Date) async throws -> [HKWorkout]
+    /// The effort ratings Apple Health holds for the workouts of that same window, by workout sample
+    /// UUID. Empty when there are none (or the person has not shared them); nil when they could not
+    /// be read at all, which callers must not take for "no rating".
+    func recentWorkoutEffortRatings(referenceDate: Date) async -> [UUID: WorkoutEffortRatings]?
     /// Saves samples to Health. Write-gated per sample: every sample's type must belong to a
     /// capability whose sharing is on (see ``isWriteSharingEnabled(for:)``), or nothing is saved.
     func save(_ samples: [HKObject]) async throws
@@ -115,6 +119,12 @@ public extension HealthKitServicing {
     /// conformer that cannot say whether a sheet would appear must never be the reason one does.
     func authorizationRequestStatus(for capability: HealthCapability) async -> HKAuthorizationRequestStatus {
         .unknown
+    }
+
+    /// Test-double compatibility: nil, "could not be read", so a conformer with no Health store
+    /// behind it never reads as "nobody rated anything".
+    func recentWorkoutEffortRatings(referenceDate: Date) async -> [UUID: WorkoutEffortRatings]? {
+        nil
     }
 }
 
@@ -1388,6 +1398,31 @@ public final class HealthKitService: HealthKitServicing {
         try await recentWorkouts(since: Self.workoutBackfillStartDate(referenceDate: referenceDate))
     }
 
+    /// The effort ratings (the person's own, and Apple Watch's estimate) related to the workouts of
+    /// the trailing backfill window, read with one relationship query.
+    ///
+    /// `HKWorkoutEffortRelationshipQuery` is long-running by design: its handler is called once with
+    /// what exists and again on every change. Only that first answer is wanted, so the query is
+    /// stopped as soon as it arrives. Gated like every other workout read. nil on any failure
+    /// (including "not asked yet"), which callers treat as "unknown", never as "unrated".
+    public func recentWorkoutEffortRatings(referenceDate: Date = .now) async -> [UUID: WorkoutEffortRatings]? {
+        guard isIntegrationEnabled, isCapabilityRequestedAndEnabled(.workoutLogging) else { return nil }
+        let start = Self.workoutBackfillStartDate(referenceDate: referenceDate)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
+        do {
+            return try await executeOneShot { completion in
+                HKWorkoutEffortRelationshipQuery(predicate: predicate, anchor: nil, options: .default) { [weak self] query, relationships, _, error in
+                    Task { @MainActor [weak self] in self?.storeController.stop(query) }
+                    if let error { completion(.failure(error)); return }
+                    completion(.success(WorkoutEffortRatings.byWorkout(relationships ?? [])))
+                }
+            }
+        } catch {
+            FernletAuditLog.log("healthkit.workoutEffort.readFailed", context: ["errorType": "\(type(of: error))"])
+            return nil
+        }
+    }
+
     /// THE sample-write choke point: every sample Fernlet puts into Apple Health outside a workout
     /// passes here, and nothing reaches the store unless sharing is on for the kind of data EACH
     /// sample is (``writeCapability(for:)``; a type Fernlet never shares is refused outright).
@@ -2321,8 +2356,10 @@ public final class HealthKitService: HealthKitServicing {
             ]
             return ([], types)
         case .workoutLogging:
+            // Read-only additions never join the share set: the write gate and "delete everything
+            // Fernlet wrote" both walk the share types.
             let types = workoutWriteTypes()
-            return (types, Set(types))
+            return (types, Set(types).union(workoutEffortReadTypes()))
         case .mindfulness:
             let mindfulSession = try categoryType(.mindfulSession)
             return ([mindfulSession], [mindfulSession])
@@ -2531,6 +2568,16 @@ public final class HealthKitService: HealthKitServicing {
             HKQuantityType(.distanceWalkingRunning),
             HKQuantityType(.distanceCycling),
             HKQuantityType(.distanceSwimming)
+        ]
+    }
+
+    /// The effort a workout was rated at, by the person or estimated by Apple Watch (owner's yes
+    /// 2026-12-01). Read only, to give a workout imported from Apple Health its level; the rating
+    /// itself is never stored and never shown.
+    nonisolated private static func workoutEffortReadTypes() -> Set<HKObjectType> {
+        [
+            HKQuantityType(.workoutEffortScore),
+            HKQuantityType(.estimatedWorkoutEffortScore)
         ]
     }
 
