@@ -228,16 +228,15 @@ struct WorldWidgetMonoCanvas: View {
         return path
     }
 
-    /// A kept place: the colour picture's 34-point tile as its 3-point outline and the icon's ink, over a
-    /// cleared square a little larger, so no street runs through it.
+    /// A kept place: the colour picture's building (or space preset), centred on its point, as its ink alone over
+    /// its clear ring, as a home is drawn (owner 2026-12-01: the widget gets the buildings too; outline icons at
+    /// the full tint).
     private func drawPlace(_ place: WorldMapMarker, in context: inout GraphicsContext, size: CGSize) {
+        let art = WorldPlaceBuildingView.art(for: place, displayScale: WorldWidgetMap.pictureScale)
         let at = viewport.screenPoint(for: place.point, in: size)
-        let tile = CGRect(x: at.x - 17, y: at.y - 17, width: 34, height: 34)
-        Self.clear(Path(roundedRect: tile.insetBy(dx: -2, dy: -2), cornerRadius: 10), in: &context)
-        context.stroke(Path(roundedRect: tile.insetBy(dx: 1.5, dy: 1.5), cornerRadius: 6.5), with: .color(.white), lineWidth: 3)
-        let sprite = place.kind == .space ? WorldPlaceSprites.dumbbell : WorldPlaceSprites.bowl
-        let origin = CGPoint(x: at.x - CGFloat(sprite.width), y: at.y - CGFloat(sprite.height))
-        context.fill(Self.cells(of: sprite, at: origin, scale: 2) { $0 == "k" }, with: .color(.white))
+        let origin = CGPoint(x: at.x - CGFloat(art.sprite.width) * art.scale / 2, y: at.y - CGFloat(art.sprite.height) * art.scale / 2)
+        Self.clear(Self.ring(of: art.sprite, at: origin, scale: art.scale), in: &context)
+        context.fill(Self.cells(of: art.sprite, at: origin, scale: art.scale) { $0 == "k" }, with: .color(.white))
     }
 
     /// A home or the hotel: the colour picture's sprite, where it stands there, as its ink alone over its

@@ -31,7 +31,7 @@ extension FernletStore {
         let places = worldPlaceMarkers(near: nil).markers
             .filter { WorldWidgetMapContent.contains(viewport, $0.point) }
             .prefix(WorldWidgetMapContent.maxPlaces)
-            .map { WorldMapMarker(id: $0.id, kind: $0.kind, name: "", point: $0.point) }
+            .map { WorldMapMarker(id: $0.id, kind: $0.kind, name: "", point: $0.point, building: $0.building, look: $0.look) }
         return WorldWidgetMapContent(homes: homes, places: Array(places), trails: worldWidgetTrails(in: viewport, now: now),
                                      worn: WorldWidgetMapContent.wornLines(worn, in: viewport))
     }
@@ -69,6 +69,7 @@ extension FernletStore {
         for marker in worldPlaceMarkers(near: nil).markers.prefix(WorldWidgetMapContent.maxPlaces * 4) {
             hasher.combine(marker.id)
             hasher.combine(marker.point)
+            hasher.combine(marker.look)
         }
         // Which of those workouts still have a line: one listing of the vault's folder, no file opened.
         let stored: Set<UUID>

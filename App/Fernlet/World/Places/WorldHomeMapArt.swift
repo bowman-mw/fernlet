@@ -4,8 +4,8 @@ import WorldMapStore
 
 /// Round 6's pixel art on the map (owner-approved 2026-10-25), key for key from the design page's own
 /// tables (`ref.js`: HOUSE, HOTEL, CASE, ZEE): Sprout's house (`ref-home-arrive`), the hotel and Sprout's
-/// suitcase (`ref-hotel`), the night's z's (`ref-home-night`), and the bowl and dumbbell of a kept place to
-/// eat or train (`ref-places-map`, ink-only so they ink light in dark mode).
+/// suitcase (`ref-hotel`), and the night's z's (`ref-home-night`). Kept places stand as buildings
+/// (``WorldPlaceBuildingArt``, draft 3).
 nonisolated enum WorldPlaceSprites {
     /// The design's palette for homes and hotels.
     private static let palette: [Character: UInt32] = ["k": 0x4A2E1C, "r": 0xB4573E, "w": 0xF2E3C2, "y": 0xF2D58A,
@@ -18,12 +18,6 @@ nonisolated enum WorldPlaceSprites {
                                           "..kbbbddbbk..", "..kbbbddbbk..", "..kkkkkkkkk.."], palette: palette)
     static let suitcase = WorldSprite(rows: [".kkk.", "k...k", "kdddk", "kdydk", "kdddk", "kkkkk"], palette: palette)
     static let zee = WorldSprite(rows: ["kkkk", "..k.", ".k..", "kkkk"], palette: ["k": 0xFFF6E2])
-    /// The bowl of a place to eat, ink only (the recipe bowl's outline).
-    static let bowl = WorldSprite(rows: ["......kk.", ".....k...", "kkkkkkkkk", "k.......k", ".k.....k.", "..kkkkk.."],
-                                  palette: ["k": WorldSprite.ink])
-    /// The dumbbell of a place to train, ink only.
-    static let dumbbell = WorldSprite(rows: [".kk.....kk.", "kkk.....kkk", "kkkkkkkkkkk", "kkk.....kkk", ".kk.....kk."],
-                                      palette: ["k": WorldSprite.ink])
 
     /// Where a home's or hotel's sprite stands: its bottom right just left of the spot, so Sprout standing
     /// on the spot stands at its door.

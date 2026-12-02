@@ -58,6 +58,11 @@ struct WorldRememberPlaceSheet: View {
     /// another kind fills that kind's instead; a name the person typed stays.
     @State private var lastFilledName: String
     @State private var choosesReplacement = false
+    /// "A gym" (owner-approved 2026-12-01): the workout space picked to stand here, the move L2 asks about, and
+    /// whether Your spaces is open to add one (L3).
+    @State private var gymSpace: UUID?
+    @State private var moveAsk: WorldSpaceMoveAsk?
+    @State private var addsSpace = false
 
     /// The sheet for `mode`.
     init(store: FernletStore, mode: WorldPlaceSheetMode, onClose: @escaping () -> Void) {
@@ -96,7 +101,7 @@ struct WorldRememberPlaceSheet: View {
         switch kind {
         case .home: return WorldHomeCopy.defaultHomeName
         case .hotel: return book.pastHotel(near: point)?.label ?? ""
-        case .place:
+        case .place, .gym:
             guard case .spot(let spot) = mode else { return "" }
             return spot.appleName ?? ""
         }
@@ -113,6 +118,7 @@ struct WorldRememberPlaceSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     nameField
                     if mode.offersKind { kindRow }
+                    if mode.offersKind, kind == .gym { gymSection }
                     FernletNotice(text: Text(verbatim: note)) { FernletIcon(.lock) }
                     if case .edit(let place) = mode { WorldBaseEditActions(store: store, place: place, onDone: onClose) }
                 }
@@ -138,6 +144,16 @@ struct WorldRememberPlaceSheet: View {
             Button("Cancel", role: .cancel) {}
         }
         .onChange(of: kind) { _, picked in kindChanged(picked) }
+        .modifier(WorldSpaceMoveConfirm(ask: $moveAsk) { saveGym(moving: true) })
+        .modifier(WorldNewSpacePresenter(store: store, isPresented: $addsSpace) { gymSpace = $0 })
+    }
+
+    /// "Which of your spaces?" under "A gym" (L1, L3).
+    private var gymSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel(verbatim: String(localized: WorldGymLinkCopy.whichSpace)).padding(.top, 4)
+            WorldSpacePicker(spaces: store.worldSpacesToLink(near: camera.center), picked: $gymSpace) { addsSpace = true }
+        }
     }
 
     /// The name over its field, and the line under it for the spot's case (round 7).
@@ -196,6 +212,7 @@ extension WorldRememberPlaceSheet {
         case .place: return nil
         case .home: return WorldHomeCopy.homeCount(store.worldHomes.homes.count)
         case .hotel: return store.worldHomes.hotel.map { WorldHomeCopy.hotelReplaces($0.label) }
+        case .gym: return nil
         }
     }
 
@@ -248,6 +265,7 @@ extension WorldRememberPlaceSheet {
         case .place: placeNote
         case .home: WorldHomeCopy.homeNote(companion: store.worldCompanionName)
         case .hotel: String(localized: WorldHomeCopy.hotelNote)
+        case .gym: String(localized: WorldGymLinkCopy.gymNote)
         }
     }
 
@@ -256,7 +274,7 @@ extension WorldRememberPlaceSheet {
         if mode.isPhoto { return String(localized: WorldHomeCopy.putOnMap) }
         if case .edit = mode { return String(localized: "Save") }
         switch kind {
-        case .place: return String(localized: WorldHomeCopy.rememberIt)
+        case .place, .gym: return String(localized: WorldHomeCopy.rememberIt)
         case .home: return String(localized: WorldHomeCopy.makeHome)
         case .hotel: return String(localized: WorldHomeCopy.checkInHere)
         }
@@ -266,6 +284,7 @@ extension WorldRememberPlaceSheet {
     /// check-in (an empty name checks in as "Your hotel").
     private var canSave: Bool {
         camera.center.isValid && (mode.isPhoto || mode.isCheckIn || PlaceRecord.validLabel(name) != nil)
+            && (kind != .gym || !mode.offersKind || gymSpace != nil)
     }
 
     /// Picking Home starts the name as "Home"; picking Hotel near a hotel stayed at before starts it with
@@ -298,7 +317,26 @@ extension WorldRememberPlaceSheet {
             }
             saveHome(replacing: nil)
         case (_, .hotel): finish(store.checkInWorldHotel(HomePlace(kind: .hotel, label: name, point: point)))
+        case (_, .gym): saveGym(moving: false)
         }
+    }
+
+    /// "A gym": remembers the spot as a place, then stands the picked space here. A space already on the map
+    /// elsewhere asks first (L2) unless `moving` says the person said Move.
+    private func saveGym(moving: Bool) {
+        guard let spaceID = gymSpace else { return }
+        let point = camera.center
+        if !moving, let metres = store.worldSpacePinDistance(spaceID, from: point) {
+            moveAsk = WorldSpaceMoveAsk(spaceName: store.worldSpaceName(spaceID), metres: metres)
+            return
+        }
+        let remembered: Bool
+        if case .spot(let spot) = mode {
+            remembered = store.rememberWorldSpot(spot, named: name, at: point)
+        } else {
+            remembered = store.rememberWorldPlace(named: name, at: point)
+        }
+        finish(store.worldLinkSpace(spaceID, at: point) && remembered)
     }
 
     /// Whether making a new home asks which one it replaces (`ref-home-set`): two are kept already.

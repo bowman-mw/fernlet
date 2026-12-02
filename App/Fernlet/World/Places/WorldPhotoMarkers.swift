@@ -34,19 +34,22 @@ struct WorldPhotoMarkerView: View {
 struct WorldPhotoPlaceFeed: View {
     var store: FernletStore
     let place: WorldPhotoPlace
+    /// The kept place's name and its Customize button, when its building opened these photos (P1).
+    var placeBar: WorldPhotoPlaceBar? = nil
     let onDismiss: () -> Void
     @State private var album: SoloAlbumModel
 
     /// The feed of `place`'s photos.
-    init(store: FernletStore, place: WorldPhotoPlace, onDismiss: @escaping () -> Void) {
+    init(store: FernletStore, place: WorldPhotoPlace, placeBar: WorldPhotoPlaceBar? = nil, onDismiss: @escaping () -> Void) {
         self.store = store
         self.place = place
+        self.placeBar = placeBar
         self.onDismiss = onDismiss
         _album = State(initialValue: SoloAlbumModel(only: Set(place.photoIDs)))
     }
 
     var body: some View {
-        SoloPhotoFeedView(album: album, initialSetID: nil, fromMap: true, onDismiss: onDismiss)
+        SoloPhotoFeedView(album: album, initialSetID: nil, fromMap: true, placeBar: placeBar, onDismiss: onDismiss)
             .onAppear {
                 album.placeName = { [store] in store.soloPhotoPlaceName(for: $0) }
                 album.refresh(roll: store.duressSessionActive ? nil : store.soloCameraRoll())
@@ -54,14 +57,48 @@ struct WorldPhotoPlaceFeed: View {
     }
 }
 
-/// Presents a photo place's feed over Home when its marker is tapped.
+/// Presents a photo place's feed over Home when its marker is tapped. Opened from a kept place's building, the
+/// feed carries the place's name and a Customize button (P1, 2026-12-01); `onCustomize` closes the feed, and
+/// `onDismissed` runs once it is gone, so the Customize sheet opens over Home, not under the cover.
 struct WorldPhotoPlacePresenter: ViewModifier {
     var store: FernletStore
     @Binding var place: WorldPhotoPlace?
+    /// The kept place's name when a building opened the photos; nil for a loose photo marker.
+    var customizes: String? = nil
+    var onCustomize: () -> Void = {}
+    var onDismissed: () -> Void = {}
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(item: $place) { opened in
-            WorldPhotoPlaceFeed(store: store, place: opened) { place = nil }
+        content.fullScreenCover(item: $place, onDismiss: onDismissed) { opened in
+            WorldPhotoPlaceFeed(store: store, place: opened,
+                                placeBar: customizes.map { WorldPhotoPlaceBar(name: $0, onCustomize: onCustomize) }) { place = nil }
         }
+    }
+}
+
+/// Above a kept place's photos (owner's pick P1, 2026-12-01): the place's name, and a small Customize button by it.
+struct WorldPhotoPlaceBar: View {
+    let name: String
+    let onCustomize: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(verbatim: name)
+                .font(FernletFramedFont.fieldBold)
+                .foregroundStyle(WorldPalette.bark)
+                .lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Button(action: onCustomize) {
+                HStack(spacing: 6) {
+                    WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                    Text(WorldCustomizeCopy.open)
+                }
+            }
+            .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+            .accessibilityIdentifier("world.photos.customize")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
     }
 }

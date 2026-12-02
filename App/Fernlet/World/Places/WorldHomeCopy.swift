@@ -80,6 +80,8 @@ nonisolated enum WorldHomeCopy {
         case .place: LocalizedStringResource("worldHome.kind.place", defaultValue: "A place", comment: "Remember this place sheet: This is · A place")
         case .home: LocalizedStringResource("worldHome.kind.home", defaultValue: "Home", comment: "Remember this place sheet: This is · Home")
         case .hotel: LocalizedStringResource("worldHome.kind.hotel", defaultValue: "Hotel", comment: "Remember this place sheet: This is · Hotel")
+        case .gym: LocalizedStringResource("worldHome.kind.gym", defaultValue: "A gym",
+                                           comment: "Remember this place sheet: This is · A gym (one of the person's workout spaces stands here)")
         }
     }
 
@@ -121,11 +123,13 @@ nonisolated enum WorldHomeCopy {
 }
 
 /// What the Remember this place sheet makes of the spot (`ref-home-set`: "This is: A place · Home ·
-/// Hotel"). A display choice only; nothing stores it.
+/// Hotel", and since 2026-12-01 "A gym", where one of the person's workout spaces stands). A display choice
+/// only; nothing stores it.
 nonisolated enum WorldTagKind: String, CaseIterable, Identifiable, Sendable {
     case place
     case home
     case hotel
+    case gym
 
     var id: String { rawValue }
 }
