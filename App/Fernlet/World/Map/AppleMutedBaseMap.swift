@@ -703,7 +703,9 @@ private final class AppleMapFrameTarget: NSObject {
 /// The nearby-places seam's Apple Maps side (``WorldNearbyFinding``; owner, 2026-11-15, the hotel check-in): one
 /// `MKLocalPointsOfInterestRequest` round the point, filtered to the asked-for kinds. Only the point, the radius and
 /// the filter go to Apple, the map's own destination; nothing about the person is attached. What comes back is turned
-/// into plain values here (kind, name, point) and nothing else of the answer is kept.
+/// into plain values here (kind, name, point, and Apple's reference to the place) and nothing else of the answer is
+/// held. All of it is in memory only; the reference alone may be written, for a restaurant a meal is logged at from
+/// its offer (`WorldPlacesKeeper.noteArrivalMeals`).
 final class AppleNearbyFinder: WorldNearbyFinding {
     /// The most places one answer hands on.
     static let maxPlaces = 20
@@ -725,7 +727,8 @@ final class AppleNearbyFinder: WorldNearbyFinding {
             guard let name = item.name, !name.isEmpty,
                   let category = item.pointOfInterestCategory.flatMap(Self.category(of:)) else { return nil }
             let at = item.location.coordinate
-            return WorldNearbyPlace(category: category, name: name, point: GeoPoint(at.latitude, at.longitude))
+            return WorldNearbyPlace(category: category, name: name, point: GeoPoint(at.latitude, at.longitude),
+                                    placeID: item.identifier?.rawValue)
         }
     }
 

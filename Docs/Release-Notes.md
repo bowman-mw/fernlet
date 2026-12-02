@@ -82,7 +82,9 @@ through November 9, 10, 15, 19, 20, 21, 29 and 30 to December 1, 2026. Each chan
   gyms are asked for only with "Remember places I stop at" on, restaurants only with "Remember places
   I eat out" on. This lookup may run in the background while background mapping traces the drive.
 - *Kept on your iPhone.* The place's name and point are held in memory only. A hotel is kept only if
-  you tap to check in, encrypted on this iPhone, like a hotel you mark yourself.
+  you tap to check in, encrypted on this iPhone, like a hotel you mark yourself. A restaurant is kept
+  only if you log a meal from its offer with "Remember places I eat out" on, like any place you eat
+  out: Apple's reference to it and your own point, never its name.
 - *Privacy policy.* §6 adds the drive-end sentence. It set the effective date to November 15, 2026,
   and was widened on November 27 without a new date.
 

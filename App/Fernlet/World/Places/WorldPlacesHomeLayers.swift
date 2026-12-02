@@ -113,6 +113,17 @@ struct WorldTagPlaceButton: View {
 struct WorldMenuSearch: Identifiable {
     let id = UUID()
     let seed: MealSheetSeed
+    /// The restaurant a drive ended at, when the sheet was opened from its offer (owner, 2026-12-02): a meal it
+    /// logs counts there. Nil for every other opening.
+    var countsAt: WorldArrivalMealPlace? = nil
+
+    /// The reporter the meal sheet logs through: `toast`, and for a sheet opened from a drive-end restaurant's
+    /// offer the meals are first counted at that restaurant on `store` (owner, 2026-12-02).
+    @MainActor
+    func reporter(_ toast: MealLogReporter, store: FernletStore) -> MealLogReporter {
+        guard let place = countsAt else { return toast }
+        return toast.first { meals, dayKey in store.noteWorldArrivalMeals(meals, loggedTo: dayKey, at: place) }
+    }
 }
 
 /// Presents round 6's sheets over Home: the Remember this place sheet (`ref-tag-name`, `ref-home-set`) and
@@ -130,7 +141,7 @@ struct WorldPlacesPresenter: ViewModifier {
             }
             .sheet(item: $menuSearch) { search in
                 // The meal sheet's own reporter: a meal it logs lands on the toast once it closes.
-                MealSheet(store: store, onLogged: onMealsLogged, seed: search.seed)
+                MealSheet(store: store, onLogged: search.reporter(onMealsLogged, store: store), seed: search.seed)
                     .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
             }
     }
