@@ -147,8 +147,8 @@ When the enclave key is dead, the app says so instead of failing silently: a cor
 
 Entry is **indistinguishable** from an ordinary unlock attempt: the duress check runs before the reset/cooldown guards, uses its own salt with an unconditional dummy derivation (constant work shape), records no failed attempt, and logs under a benign audit label. The three configurable responses:
 
-- **Decoy:** a non-destructive keyless unlock riding the hide machinery. Persists nothing; biometrics are suppressed for the whole duress session.
-- **Silent wipe:** sub-second synchronous destruction of every key that opens a sealed byte — including the Secure-Enclave key, the biometric bypass copy, and the private-media keys — then a throwaway lock re-minted under the same PIN and a best-effort purge of rows and cloud copies. This is the ONE path that destroys the app lock itself.
+- **Decoy:** a non-destructive keyless unlock riding the hide machinery. Persists nothing; biometrics are suppressed for the whole duress session. *(2026-12-01 state-map fixes, owner's picks.)* The Journal and the Worry Box are **believably empty**: no real entry, date, feeling or worry shows, and what the decoy writes (entries, check-ins, edits, worries) lives in memory only, is never sealed, never grows the real Worry Box count, and is gone when the decoy ends; the real day is only ever read. Progress photos taken in a decoy are **memory only** (up to 24) and vanish with it. A walk in progress is never saved for later in a decoy (Section 12b).
+- **Silent wipe:** sub-second synchronous destruction of every key that opens a sealed byte — including the Secure-Enclave key, the biometric bypass copy, and the private-media keys — then a throwaway lock re-minted under the same PIN and a best-effort purge of rows and cloud copies. This is the ONE path that destroys the app lock itself. Afterwards the app always reads as locked, never as "Set up app lock": a failed re-mint is retried, and a wipe cut short (a kill mid-re-mint) still leaves a lock.
 - **Recovery-lock:** local unlock keys destroyed but the corpus kept, recoverable only in person via QR mutual-auth from the user's enrolled second device (the custodian). The journal/Worry Box device fallback keys and the media keys deliberately survive — nothing in the recovery blob can give them back. **Honest description: a deliberate lock-out, never an erase** — "this phone can no longer open it, and neither can anyone holding this phone." The enrollment is retired (an armed recovery-lock is rewritten to decoy) if the device identity rotates, e.g. by "Delete everything".
 
 Setup lives behind Settings → App lock; custodian enrollment is an in-person ceremony with a second device (Section 15).
@@ -158,7 +158,7 @@ Sealed store encryption key derivation:
 - **Record format v2 (all new writes; security-hardening Phase 2, merge `2faf53e`; Verifiability §6.4):** every backup generation mints a 32-byte CSPRNG salt, stamped on every chunk of the generation (the head is written last as the commit marker) and mixed into the HKDF under the versioned info string `com.fernlet.sealed-backup.v2`. This bounds an escrow-key compromise to one derived key per generation instead of one key for every backup ever written. v1 records keep opening byte-identically under the legacy static derivation (empty salt, fixed info `com.fernlet.sealed-backup`); decode is fail-closed — v2 requires exactly 32 salt bytes, and mixed-format or mixed-salt chunk sets are rejected.
 - Encrypt sealed backup payloads with AES-GCM (256-bit key, random 96-bit nonce per payload).
 - The backup-escrow private key syncs via iCloud Keychain (E2EE). On any device the user signs into with the same Apple ID and Keychain access, the derived keys are available. The identity keys never sync.
-- Key recovery: iCloud Keychain sync of the backup-escrow key is the primary recovery mechanism. If iCloud Keychain is unavailable on a new device, encrypted sealed data cannot be decrypted. The user must be informed of this at the time they enable encrypted backup. A formal recovery code mechanism is deferred to a production hardening phase.
+- Key recovery: iCloud Keychain sync of the backup-escrow key is the primary recovery mechanism. If iCloud Keychain is unavailable on a new device, encrypted sealed data cannot be decrypted. The user must be informed of this at the time they enable encrypted backup. An optional 12-word **recovery code** (G9-2, PR #176, 2026-11-15) reopens the sealed backups on a phone without the escrow key; it recovers backups only, never a forgotten passcode (Section 19, "Key recovery"). *(Was "a formal recovery code mechanism is deferred".)*
 
 Trust model:
 - Trust on first use for friend public keys.
@@ -191,7 +191,7 @@ Core device types:
 - `HydrationLog`: date, container units, container type.
 - `SleepRecord`: HealthKit-derived sleep data and derived quality score.
 - `SicknessFlag`: active sickness window.
-- `DailyHealthScore`: stored snapshot with component scores, weights, avatar state, sickness override, optional period phase enum, and `daySummaryText` (optional cached <50-word AI-generated plain-language summary of the day; generated overnight by Foundation Models; never regenerated unless that day's logged data changes).
+- `DailyHealthScore`: stored snapshot with component scores, weights, avatar state, sickness override, optional period phase enum, and `daySummaryText` (optional cached <50-word AI-generated plain-language summary of the day; generated by Foundation Models in the daily batch after launch, Section 15; never regenerated unless that day's logged data changes, and an Edit day change also rescores the stored day, Section 6).
 - `ScheduledSnapshot`: per-day random 2pm-10pm local snapshot schedule.
 - `DerivedSignal`: cached derived signals such as mood trend, energy trend, progression trend, intensity readiness, eating pattern, and log trends. Prototype builds store these locally; production builds keep derived signals on-device unless a specific privacy-reviewed sync path is added.
 - `AIAnalysisRetry`: pending analysis item for meals, journals, recipes, or other AI-assisted flows that saved successfully but still need analysis retry.
@@ -255,6 +255,7 @@ Workout sync:
 - HealthKit workouts not already linked are imported into Fernlet.
 - Deduplication is based on HealthKit workout ID and source metadata.
 - Settings include a HealthKit write-back toggle.
+- Turning one kind off in Settings › Health ("Stop sharing") stops Fernlet reading that kind at once, background reads included; it never waits for a relaunch (2026-12-01).
 
 Sleep quality derivation:
 - With stages: weighted total of sleep duration, deep ratio, REM ratio, and awakening penalty.
@@ -361,6 +362,11 @@ Avatar states:
 
 Avatar emotions (2026-09-24, refreshed 2026-12-01; presentation only): a momentary feeling layered over the avatar state (happy, sad, tired, sleepy, asleep, hungry, thirsty, loved, comforted, playful, calm, frazzled), derived on-device by `CompanionEmotionEngine` from the state, today's latest journal/check-in tag, the mood trend, the last meal's time, water against target, the user's bedtime window, a friend's heart, a recent pet and opt-in body signals. Precedence: asleep > unwell (no emotion) > bedtime → sleepy > comforted > sad > tired (tag) > frazzled > playful > hungry > thirsty > loved > happy (tag) > tired (band) > calm > happy (thriving). Never synced; device-local only in the widget snapshot. Never on the friend wire, never exported, never in `DailyHealthScore`. A gentle day (tagged hard or tired, or no entry and a mood trend needing gentleness) never shows a happy-looking emotion; sad mirrors only a day the user tagged hard. Hunger and thirst are logging-gap cues (waking hours minus the 90 minutes before bedtime, silent when sick or resting), with a Settings switch to turn them off. The Home Screen widget shows happy/sad/tired/sleepy/asleep/hungry/thirsty; Lock Screen widgets show the state face, or asleep.
 
+Sprout's state on screen (2026-12-01 state-map fixes, owner's picks):
+- **The feeling reads the drawn band.** When a friend's gold hearts lift the band (Section 10), the feeling is worked out from the lifted band, and when a heart fades the band and the feeling drop back together. The widget carries the band for each number of hearts still showing, so the lift fades on time even with the app closed.
+- **Asleep is said as asleep.** While Sprout sleeps, the Today card reads "Asleep · or hold it on the map" instead of the band, and the passport photo's VoiceOver label is "Sprout, Asleep."
+- **The day rolls at midnight** even with the app left open, so Sprout's band and the Today card match the widget. Opt-in body signals are read again at midnight and on every return to the front, never carried over from yesterday.
+
 Component score notes:
 - Food uses macros, variety, healthiness, sufficiency, and micronutrient coverage. Overshooting macros does not punish. Micronutrient signals: a day where logged meals cover ≥50% RDI across most tracked micronutrients provides a soft positive nudge to the food score. A rolling 7-day window where a specific micronutrient is consistently below 25% RDI on days with micronutrient data produces a soft negative signal after 7 days and surfaces a dismissible preventive-care thought bubble after 14 days. Neither signal fires when fewer than 50% of the day's logged meals have micronutrient data, to avoid penalizing incomplete records. RDI reference values use standard adult FDA values; personalization by age, sex, or goal is a future enhancement. No clinical language is ever used in micronutrient nudges.
 - Exercise gives a baseline floor for any movement and adjusts intensity match by goal and recovery context.
@@ -391,6 +397,7 @@ Snapshot rules:
 - Rolling absolute 24h window.
 - If app is closed, fire on next open with intended timestamp.
 - First-day limited history uses a high-but-not-perfect seed.
+- A past day's stored score and band are worked out again when Edit day changes its meals or workouts (owner's pick, 2026-12-01), so Journal, the data export and the trainer export read the new score. Live-only boosts such as gold hearts still never reach a stored day.
 
 ## 6a. Derived Signals
 
@@ -472,7 +479,7 @@ Foundation Models is used for:
 - Workout suggestions.
 - Meal suggestions.
 - Recipe parsing.
-- Day summary generation (overnight batch; see Day Detail Sheet in Section 15).
+- Day summary generation (a daily background batch after launch; see Day Detail Sheet in Section 15).
 - Coaching tone wrapper copy *(future, Phase 3 — not built; Section 20)*.
 - Mental-health diagnostic-language classifier around memory output.
 
@@ -513,11 +520,11 @@ Settings include an AI mode/status row and a user toggle to flip `_aiUserOff`:
 - `AI resting`: unavailable, rate-limited, model not ready, or provider unreachable.
 - `AI off`: user-selected manual mode. All AI features use deterministic fallbacks.
 
-Meal retry queue behavior:
-- Failed meal parses save the original description to `retry-queue` (cap 20).
+Meal retry queue behavior (updated 2026-12-01, state-map fixes):
+- Failed meal parses save the original description to `retry-queue` (cap 20; a record ages out after 14 days).
 - A badge on the Food tab shows the queued count when greater than zero.
-- "Retry queued meals" button at the bottom of the Food screen: iterates the queue, attempts parse on each, upgrades the manual entry in place on success, leaves in queue on failure.
-- On app open, if `aiStatus === ready` and queue is non-empty, attempt one automatic retry.
+- The Food screen's "N pending" card offers **Retry oldest**, which re-estimates one meal at a time in its own day and slot. A better answer replaces the rough guess and keeps the meal's photo, slot and logged time; the photo is never deleted. A retry that lands on the same rough guess leaves the meal exactly as it was and drops it from the queue. A meal edited or removed while the model ran is left alone.
+- The card is hidden while a retry could not reach the model (AI off, an iPhone that can't run it, or today's budget spent); the meals stay queued and the card comes back once a retry could use AI. *(There is no automatic retry on app open; this list used to promise one.)*
 
 Recipe parsing function shape: `aiParseRecipe(text)` takes up to 4000 characters of recipe text and returns `{name, servings, ingredients: [{name, quantity, unit}], note, quality}`. The parser extracts ingredient names and quantities; macros and micronutrients are resolved by looking up each ingredient in the `FoodItem` table rather than having the AI estimate them. Unresolved ingredients are queued for AI resolution and saved back to the table. Falls back to the manual ingredient builder when AI is unavailable. The recipe modal follows the same two-step pattern as meal entry: paste/parse → review ingredient list + per-serving macros → save.
 
@@ -525,6 +532,15 @@ Retry queue behavior (general):
 - Failed meal, recipe, journal-memory, or derived-signal analyses save the user's input immediately.
 - The saved item receives a small pending-analysis badge where useful.
 - When AI becomes available again, batch retries may run opportunistically if the user has enabled AI.
+
+Time limits, long pages and recipe links (2026-12-01 state-map fixes, owner's picks):
+- **Every model call has a time limit.** 45 s to read a recipe or product page (pasted, shared, pictured or linked recipe text, Re-import, product import), 20 s for a swap suggestion and Adjust with AI, 30 s for background work (the journal memory line, day summaries); meal analysis keeps its 15 s and the Home thought its 3 s. A call past its limit is cancelled and takes that feature's ordinary fallback; link and product import say "That took too long. Try again."
+- **Long pages are cut before the model reads them:** recipe link import and Re-import send the 4,000 characters around the ingredients heading, product import the 4,000 around the nutrition label. A page that still won't fit says "This page is too long to read on this iPhone. Paste the recipe's text instead." (product import: "…Enter the label yourself instead.").
+- **A recipe link says why on-device AI can't read it,** one line per reason: "Turn on Apple Intelligence in Settings, then try this link again.", "Apple Intelligence is still getting ready on this iPhone. Try this link again in a little while." and "Apple Intelligence can't read recipes in this language yet." Only an iPhone that can't run Apple Intelligence at all is told it is the device.
+- **Queued recipe links wait** without spending one of their tries while AI can't run today (still getting ready, Apple Intelligence off, Fernlet's AI switch off), as they already did for a spent budget; the 7-day limit still drops them.
+- **The Home thought is checked:** one line, at most 140 characters, with no diagnostic words (the Memory Agent's classifier, Section 8). Anything else shows the fixed thought instead.
+- **Day summaries are written after launch,** in the background, never holding up the launch screen: at most 10 tries a day, failures included, stopping for a decoy, "Delete everything" or an app-lock reset (Section 15, "Day summary generation").
+- Settings' AI card and Move's Adjust with AI follow on-device AI availability as it changes (for example a model finishing its download) without leaving the screen.
 
 Vision/Core ML is used for:
 - Meal photo analysis.
@@ -658,6 +674,16 @@ messages are not filtered: the sender's device filters, and the receiver can rep
 > implemented but not yet written up here. Only the age gate and the report/filter rules are specified
 > above.
 
+### Hangouts and Friends Nearby (2026-12-01 state-map fixes)
+
+The owner's picks for how an in-person hangout starts, waits and ends:
+- **Friends nearby gives up honestly.** After 5 minutes with nobody found, the page says "Stopped looking. Nobody turned up nearby." with **Look again**, which searches for another 5 minutes. While photos from the last hangout are still waiting for review, it says "Choose what to keep from your last hangout first." with **Choose photos**.
+- **Tapping phones goes through while photos wait.** A tap both people said yes to (and a road trip's one-tap catch-up) connects even while the photo review is pending; the photos stay waiting. A hand-off that runs out is told once: Sprout says "Couldn't connect. Try tapping again."
+- **Join requests are asked wherever you are,** on any tab once nothing is presented over it, by exactly one prompt, and are declined after 5 minutes unanswered.
+- **A hangout ended from the other side leaves this phone by itself** once no photos are waiting, so the hangout button goes, the shop button comes back and tapping phones works again. The keep-as-friends prompt still shows.
+- **Blocking or reporting someone mid-hangout** asks the hangout to remove them. With just the two of you, the hangout ends. With three or more, they stay until another member agrees, and the notice says so: "{name} is blocked" / "They stay until someone else in the hangout agrees. You can leave now.", with **Leave hangout** and **Stay**. The Block confirmation no longer promises to drop them from the hangout.
+- A hangout whose link blips (someone walks out of range) keeps looking for them within its 5-minute window while the person is elsewhere in the app, instead of shutting its radios.
+
 ### Trainer and Nutritionist Sharing
 
 > **Direction (2026-11-12):** the professional side is **Fernlet Coach**, a separate iPhone/iPad/Mac app, paired in person over ProximityKit and fed by signed `fernlet.com` plan links. It is specified in [Plan-FernletCoach-ProximityKit-2026-10-01.md](Plan-FernletCoach-ProximityKit-2026-10-01.md), which supersedes parts of [FernletCoach-Specification-2026-07-19.md](FernletCoach-Specification-2026-07-19.md); it is Phase 3 work (Section 20). The in-app trainer export (`TrainerExportBuilder`) ships today and the rules below still govern what it may carry. The "open product decision" further down is answered by this direction.
@@ -719,6 +745,7 @@ Gold hearts (`GoldHeartRules`, `FernletStore+GoldHearts.swift`):
 - Each adds one half heart (1/12) to the **live** care score only. Two can lift the companion one state; a sick day still reads as sick.
 - Display only: the stored day score, the nearby-friend broadcast, exports and the trainer summary never see the boost, so a friend's visit cannot rewrite history.
 - Drawn after the six hearts (Home's status plate, widgets, Lock Screen).
+- Sprout's feeling follows the lifted band, and both drop back together when a heart fades, in the app and on the widget with the app closed (Section 6).
 
 ## 11. Photowall
 
@@ -793,7 +820,8 @@ These shipped on `main` after the last spec pass. Each module's DocC landing pag
 
 ### Workout engine (Move)
 - **Guided runner** (`GuidedWorkoutRunState`): a planned workout runs step by step, with rest timers, a weight picker per loadable lift, set-by-set editing (drop sets included) and a workout Live Activity. A finished run logs itself; editing a set's weight wins over the taps.
-- **Load-aware progression** (`WorkoutLoadEngine`, deterministic, no AI): estimate, confidence, prescribed weight range and next step per lift; long-trained lifters get block holds.
+- **Guided runner on the Lock Screen and with Siri** (2026-12-01 state-map fixes, owner's picks): the rest-over alert still arrives after a Lock Screen "Done set" when Fernlet was fully closed, worded in the profile's form of address. The Live Activity stays live until 30 minutes past a step's own expected time (a "… - 45 min" line gets its 45 minutes) or a rest's end, so a long walk step or a long rest keeps its buttons. A run that already finished makes Siri say so ("Your workout is already finished, so there's no set to finish." and the rest-skip and rest-change twins), never "You're resting".
+- **Load-aware progression** (`WorkoutLoadEngine`, deterministic, no AI): estimate, confidence, prescribed weight range and next step per lift; long-trained lifters get block holds. The monthly strength check waits for a day with room for it, but once it has waited 14 days since it fell due, a short session takes it on its main lift and trims the rest (owner's pick, 2026-12-01).
 - **Plateaus** (`WorkoutPlateau`) are read from a fixed lookback of sessions and answered gently — never framed as failure.
 - **Weights on hand** (`WorkoutWeightInventory`) per workout location; prescriptions use only loads the person can make.
 - **Injury lists** (`WorkoutInjuryPicker`): per body area, a severity or avoided muscles. "No longer an issue" (`InjuryEasing`) eases the area back in over **two weeks** rather than dropping the limit at once; choosing a severity again is a new injury.
@@ -803,7 +831,13 @@ These shipped on `main` after the last spec pass. Each module's DocC landing pag
 - **Barcode scanning** against the local catalogs first; on a miss, an **Open Food Facts** lookup (`OpenFoodFactsClient`, `world.openfoodfacts.org`, read-only) only by one explicit tap behind the web-nutrition-lookup consent, through `EphemeralWebSession`. Allowlisted in [No-Tracking-Wall.md](No-Tracking-Wall.md). Data shown with "Data from Open Food Facts (ODbL)".
 - **Branded catalog:** the full branded food database (~364k products, `FoodCatalogBranded.sqlite`) is an On-Demand Resource; when absent or purged the catalog falls back to its bundled base (generics + a curated branded floor). Never fetched from a server Fernlet runs.
 - **Meal photo classification** on device (`FoodImageClassifier`, Vision) turns a photo into a meal description to confirm; photos never reach AI or the cloud.
-- **Cooking mode** with a cooking **Live Activity** (`CookingLiveActivityController`).
+- **Cooking mode** with a cooking **Live Activity** (`CookingLiveActivityController`). *(2026-12-01 state-map fixes, owner's picks.)*
+  - A finished cook is kept until it is logged or set aside, even after a Lock Screen finish with Fernlet closed: Food shows "You finished cooking {recipe}" / "Want to log it as a meal?" with **Log this meal** (to the day the cook began) and **Not now**. The offer lasts 6 hours from the finish and goes if the recipe is deleted or a new cook starts.
+  - A running step timer posts a notification at its end while Fernlet is locked or in the background: "Timer's up" / "Your cooking timer is done. Tap Next when you're ready." It names no recipe, chimes with Timer sound on and buzzes otherwise, and is not shown over cooking mode itself, which plays its own signal.
+  - Siri's cooking commands say what actually happened: they read the next step, or say there is nothing cooking, the cook is already done, the step has no timer, or "Couldn't update your cooking just now. Please try again in a moment."
+  - Cooking mode drives only its own recipe's run, so cooking a second recipe never moves or ends another cook.
+- A product lookup runs once per tap: a second Find or Return while one runs starts no second web lookup, and leaving the screen cancels it.
+- A shared recipe waits while a full-screen view (cooking mode, a workout, the camera, the passport, a sheet) is up, and its review opens once that closes.
 - **Grocery planner** (`GroceryPlannerView`, `GroceryListComposer`): pick recipes (optionally "cook for N"), preview the combined list, share as plain text.
 
 ### Localization
@@ -813,7 +847,7 @@ These shipped on `main` after the last spec pass. Each module's DocC landing pag
 ### Smaller surfaces
 - **Silly stats** (`SillyStats`): playful counts revealed only once meaningful, with a stats page, a Home card, companion mentions and stamps. No streaks, no comparisons.
 - **Widgets** (`FernletWidgets`): companion, map and water widgets, Lock Screen widgets, and a **Control Center control** to log a bottle of water (`FernletWaterControl`).
-- **Messages extension** (`FernletMessagesExtension`): an iMessage app that shares a recipe or one day's planned workout as a Messages card and hands a received card to Fernlet for review. It links only `FernletExchange` — no repository, no store (`MessagesExtensionBoundaryTests`).
+- **Messages extension** (`FernletMessagesExtension`): an iMessage app that shares a recipe or one day's planned workout as a Messages card and hands a received card to Fernlet for review. It links only `FernletExchange` — no repository, no store (`MessagesExtensionBoundaryTests`). Collapsing the panel over a received card returns to the Recipes / Workouts picker.
   - Messages cards (2026-09-24, refreshed 2026-12-01): `MSMessage.url` is a `data:` URL. Version 2 (written): the packet's raw JSON inside `{format "fernlet.exchange.message", formatVersion 2, recipe|workoutPlan, scheduledStartDayKey?}`, raw-DEFLATE compressed behind a 4-byte header (magic F, version 2, UInt16 big-endian document length), base64url-encoded once, unpadded, after `data:application/vnd.fernlet.exchange.v2,`. Version 1 (read only): the envelope's own JSON with the packet base64'd inside, base64'd again. Bounds derive from Apple's 5,000-character URL limit: frame <= 3,719 bytes, packet <= 12 KiB (the review inbox's record cap), decompressed document <= 13 KiB, checked before inflating. Recipe exchange packets: format version 1 = one part (frozen), version 2 = made in parts (the `components` partition), version 3 = carries alcohol (one part or several); content hash = SHA-256 over the canonical pre-image, which carries the version. An item too large for a card goes as a file attachment in the same conversation: `.fernletrecipe` for a recipe, `.fernletplan` for a workout plan.
 - **App Review demo mode** (`ReviewDemo`): sample data and one pretend friend, compiled **only** in the `Demo` build configuration (`FERNLET_DEMO`) — never present in Debug or Release, never fakes the age check.
 - **Companion feelings** (`CompanionEmotion*`): the companion shows simple feelings, with a Settings card to tune them.
@@ -828,6 +862,7 @@ The Home tab is a **live map** ("World"). Fernlet draws its own layers (fog, tra
 - Coasts, lakes and rivers come from a **bundled OpenStreetMap shore pack** ([World-Shore-Pack.md](World-Shore-Pack.md)); terrain, countries, cities and seas come from the bundled atlas ([World-Atlas-Pack.md](World-Atlas-Pack.md)). Both ship in the app; nothing is fetched.
 - Fog lifts only with precise location, "Uncover the map as you go" on, and never in a decoy session. Past a cap new cells are refused, never evicting history.
 - **One new corner a week:** Sprout may point at a nearby fogged patch. No streak, no penalty.
+- **Offline** (the parchment over undrawn tiles) clears once a map load finishes, or once Apple's map reports every visible tile drawn after a new load began or Fernlet came back to the front (2026-12-01). Coming back to the front alone never clears it.
 
 **Stamps and books**
 - **Stamps** at first reveals (countries, places, silly stats); the **stamp book** keeps them.
@@ -838,14 +873,21 @@ The Home tab is a **live map** ("World"). Fernlet draws its own layers (fog, tra
 - Flights keep two IATA codes, UTC times and sources only — never airline, flight number, seat or booking code. Imports (Fernlet, Flighty, Calendar) are de-duplicated and are records only: they never stamp or lift fog.
 - **Flights from Calendar** (EventKit, read-only, **off by default**) reads only flight events' date, airports and times, on device.
 - **Calendar flights can be other people's** (shared calendars, pick-ups). A calendar flight is **never acted on** — no trip started, no stamp, no fog — without proof the person was at its departure airport; it is only offered when the phone is at that airport.
+- **Sprout at the plane window on Home** (2026-12-01, owner's pick): shown only while Fernlet may read location; with location off, Home shows the location-off scene instead, and turning location back on mid-flight brings the plane back. The plane also stops 24 hours after take-off by the clock; the flight itself still closes at the next reading, which tries a landing first.
 
 **Getting around**
 - **Car and bike detection** from Core Motion activity and the audio route (CarPlay or a learned Bluetooth car). Cells only **driven** past are drawn as see-through fog (`DrivenFogStore`); walking or riding a bike through them clears them for good.
 - **Road trip mode** — [World-RoadTrip-Spec.md](World-RoadTrip-Spec.md): friends on a trip share the mapping load over a direct in-person mesh session; trip photos sit on the trip's road; the trip's road is shared **only** with the people on the trip, in person, and only the stretch each was there for. No server.
-- **Friends nearby:** where an in-person hangout starts or an open one is joined (Section 9).
+- **Friends nearby:** where an in-person hangout starts or an open one is joined (Section 9; waiting and ending rules in Section 10).
+- **Walks from the quick-start button** (2026-11-30/12-01 state-map fixes, owner's picks):
+  - The walk bar says "Precise location on for this walk" only while it is; with precise location off it reads "Precise location is off · this walk isn't recording" ("this run" on a run), and VoiceOver hears the same. The walk stays on and no new iOS prompt is shown.
+  - A walk ends by itself when location is turned off (logged as far as it went, with Home's usual walk note), when a drive, bike ride or flight is found, or after 30 minutes with nothing new on the line. It is logged up to its last reading on foot; readings faster than about 25 km/h never join a walk.
+  - A walk in progress is saved about once a minute. If Fernlet closes, the next open logs it to its last saved reading, with "Your walk was saved when Fernlet closed · 1.2 km · 34 min" and Undo; the walk does not resume. The saved line is deleted once the walk is logged or dropped, and never written in a decoy.
+  - The quick-start card closes when Fernlet goes to the background. **End trip** shows whenever a trip is on, even with "Airports and flights" off. "Log my bike rides" turns itself off once Motion & Fitness is withdrawn.
+- **Check in at a hotel** from Settings starts with the name of a past hotel within 150 m, always the person's own name for it, never Apple's (owner's pick, 2026-12-01).
 
 **Privacy**
-- Everything the map remembers is in `WorldMapVault`: AES-GCM sealed per file, this-device-only keys, folder **excluded from device backups**; a store key usable only while unlocked and a small locked-phone buffer drained at next unlock.
+- Everything the map remembers is in `WorldMapVault`: AES-GCM sealed per file, this-device-only keys, folder **excluded from device backups**; a store key usable only while unlocked and a locked-phone buffer drained at next unlock. A locked drive buffers only tiles new to the map, with room for 200,000 (about 3,000 km of new road), the same cap the drive widget counts to, so a long locked drive uncovers all of it at the unlock (owner's pick, 2026-12-01).
 - **Where you've been** is a rolling **30-day** history of stops and places, sealed under the Private tab's hub key. Medical, legal and therapy places refuse the visit; only Apple's place reference is kept, never its name or data. Single places, stops and days can be deleted.
 - **Passport backup** is its own opt-in sealed iCloud payload behind its own switch; a restore merges and keeps the earliest date.
 - Map history is never shared with friends, except a road trip's road with its members (above). A decoy session reads and writes nothing; "Delete everything", the duress wipe and the recovery lock all reach the vault.
@@ -862,6 +904,8 @@ Onboarding: 8 steps (`OnboardingCoordinatorModel.Step`; "3 of 8" caption). *(Was
 6. Optional personal details, then the system age-range request (`personalDetails`; Section 5.2).
 7. Dietary pattern (`dietaryPattern`).
 8. HealthKit and notification permissions (`permissions`).
+
+Going Back to the lock step after a passcode is set shows a "Passcode set" card with a check ("Your passcode is ready. You can change it any time in Settings.") and moves on; it never asks for a second passcode (2026-11-30, owner's pick).
 
 The age-range request is the one place Fernlet prompts unasked. It runs on Continue from the personal-
 details screen, after on-screen copy explaining that the answer only unlocks messaging friends nearby
@@ -963,19 +1007,26 @@ Tapping any day in the Journal calendar heatmap opens a modal sheet for that day
 - Empty days (no data at all) show a quiet "Nothing logged this day." line plus Log food and Log workout buttons.
 
 **Day summary generation:**
-- Summaries are generated by Foundation Models in a lightweight overnight batch on first app open after midnight.
-- The batch covers yesterday and any day within the user's logged history that has no cached summary.
-- Once generated, `daySummaryText` is stored on the day's record and not regenerated unless that day's logged data changes (new meal, workout edit, etc.).
+- Summaries are generated by Foundation Models in a lightweight batch on the first app open of the day, in the background after launch: the launch screen never waits for it (2026-11-30, owner's pick).
+- The batch covers yesterday and any day within the user's logged history that has no cached summary, with at most 10 tries a day, failed tries included. It stops when AI can't run, in a decoy session, and once "Delete everything" or an app-lock reset begins; an answer that arrives after a wipe or decoy began is dropped.
+- Once generated, `daySummaryText` is stored on the day's record and not regenerated unless that day's logged data changes (new meal, workout edit, etc.); an Edit day change also rescores that day (Section 6, "Snapshot rules").
 - If Foundation Models is unavailable, the summary slot stays empty; no fallback text is substituted.
 
 ### Privacy & Data and App-lock Surfaces (2026-08-10/11 hardening round)
 
 Settings → Privacy & Data grows three surfaces from the security-hardening round:
-- **Encrypted photo backup toggle** (opt-in, default off; Section 19). The enable dialog carries an honest size disclosure — a large library can cost 100–250 MB of the user's iCloud quota. Enabling reports failure (and does not persist the preference) when nothing actually reached iCloud, surfaced here with a Retry. Disabling runs the destructive teardown ceremony.
+- **Encrypted photo backup toggle** (opt-in, default off; Section 19). The enable dialog carries an honest size disclosure — a large library can cost 100–250 MB of the user's iCloud quota. Enabling reports failure (and does not persist the preference) when nothing actually reached iCloud, surfaced here with a Retry. An enable cut short after some photos reached iCloud (a kill mid-upload) is named after a relaunch — "Turning on your encrypted photo backup didn't finish, so it's still off, but some of your photos are already in iCloud. Tap Retry to finish turning it on." — and Retry finishes it. Disabling runs the destructive teardown ceremony.
 - **"Lock photos to this device"** — the explicit-consent route for own-photo device binding (Section 11). Its confirmation says in as many words that these photos will not come back on a new or erased phone.
 - **The one-time backup-exclusion prompt** for existing installs (Section 19): fresh installs adopt the excluded default silently; an existing install is asked once at launch, either answer is recorded, and the prompt never returns. The manual toggle remains for later changes.
 
 Settings → App lock hosts **duress PIN setup** — choose the PIN and one of the three responses (decoy, silent wipe, recovery-lock; Section 2) — and **custodian enrollment** for the recovery-lock response: an in-person QR mutual-auth ceremony with the user's own second device.
+
+**Lock, privacy and storage (2026-11-30/12-01 state-map fixes, owner's picks):**
+- **An unlock never lands in the background.** A passcode check, first setup, Face ID or recovery that finishes after Fernlet left the screen re-locks on arrival (the entry still counts; a setup keeps its passcode). Change passcode and the Duress code sheets close when Fernlet goes to the background and refuse to save while the App lock page is locked; a mistyped passcode keeps the sheet open with its error.
+- **A launch interrupted by the phone locking** retries by itself at the next unlock, with no Try again tap.
+- **A refused privacy switch is said.** When this iPhone's keychain refuses to save a switch on Privacy & Data or Health access, the switch stays as tapped and a note says "Fernlet couldn't save that change on this iPhone, so it may switch back next time Fernlet opens.", with **Try again**.
+- **An unreadable progress-photo timeline** (often after moving to a new iPhone without a photo backup) no longer blocks new photos: the alert "Your photo timeline can't be opened" offers **Start a new timeline**, which sets the old timeline aside without deleting it (Delete everything still removes it), and saves the photo; or **Not now**. Never in a decoy.
+- **The recovery code** (Section 19): Cancel and swipe-down wait while Done saves a new code.
 
 ### Capture Friction on the Private Tab
 
@@ -1139,11 +1190,24 @@ Core device types are synced to the user's CloudKit private database using `NSPe
 
 - Sync is opt-in, chosen at onboarding. The user can change it in Settings → Privacy & Data.
 - `PersistenceController` is initialised with the user's persisted `StoragePreferences` at first access, so CloudKit is enabled or disabled from the first container load — there is no window where the wrong configuration is active.
-- `FernletApp` subscribes to `StoragePreferencesStore` changes. When `iCloudSyncEnabled` or `localBackupExcludedFromiOSBackup` changes, `PersistenceController.reload(with:)` is triggered automatically. This is a safety net for programmatic updates; the Privacy & Data screen also triggers reload directly before updating preferences.
+- `FernletApp` subscribes to `StoragePreferencesStore` changes. When `iCloudSyncEnabled` or `localBackupExcludedFromiOSBackup` changes, `PersistenceController.reload(with:)` is triggered automatically. This is a safety net for programmatic updates; the Privacy & Data screen also triggers reload directly before updating preferences. *(2026-11-30 state-map fixes.)* Reloads run one at a time, in the order asked, and each reads the live choice when its turn comes, so the person's last choice always wins; a switch writes only its own change over the record as it stands after the reload, and a failed reload writes nothing. A sync switch that didn't take is retried on every open and shown under it: "Fernlet couldn't finish turning iCloud sync on. It will try again the next time you open Fernlet." (or "off"), with **Try again**.
+- While sync is off, a store that has synced before keeps its change history back to its last synced load (at most 90 days), so changes still waiting to be sent are not pruned; a store that never synced keeps the plain 7-day window (2026-12-01).
 - **Default-on device-backup exclusion for the sealed store (security-hardening Phase 6, merge `4a853d4`; Verifiability §6.6):** fresh installs default to excluding the sealed `FernletPrivate` store file from iOS/iCloud device backups, with the choice latched silently. Existing installs are never silently flipped — they get a one-time honest trade-off prompt at launch, gated by the tri-state `StoragePreferences.backupExclusionChoiceMade` plus three OR'd prior-use signals: the device-local `FernletPriorUseMarker`, the legacy onboarding key, and the presence of the preferences keychain blob (the reinstall signal). The gate classifies over the live keychain blob and fails closed when it is unreadable. What exclusion removes from backups is only plaintext metadata — which days have entries, HealthKit linkage — because the ciphertext was already unreadable off-device after the Phase 4 hard SE-binding; the recovery cost is near zero because escrow-backed payloads restore via the opt-in encrypted backup. The legacy JSON day blob honors the same preference; the manual toggle remains.
 - Conflict resolution: last-write-wins by `modifiedAt` timestamp for most types. Journal entries are append-only; conflicts produce both entries and let the user dismiss the duplicate.
 - CloudKit schema versioning must be managed carefully; additive-only changes are preferred to avoid migration requirements.
 - The `DerivedSignal` and `DaySummaryText` types are excluded from CloudKit sync by default — they are computed values that can be regenerated locally and their sync is not worth the quota or merge complexity.
+
+### iCloud Account Switch (2026-12-01, PR #279)
+
+> **Decided 2026-12-01 (owner's picks; plan `Docs/iCloud-Account-Switch-Plan-2026-11-30.md`):** pause now, before the two-Apple-ID phone test; that test only decides whether the pause can later be loosened.
+
+Fernlet remembers which iCloud account each cloud copy belongs to as a one-way tag of the account (never synced, never an Apple ID). When the iPhone is signed in to a **different** account than the one Fernlet used, Fernlet stops and asks instead of carrying on into the new account. **Nothing is deleted in either account** on any path below.
+- **Sync.** If sync is on, Fernlet loads the data from this iPhone only (sync stays chosen) and Privacy & Data shows, under "Sync to iCloud": "This iPhone is now signed in to a different iCloud account. Fernlet has paused syncing so your data doesn't move between accounts." **Sync to this account** remembers the account and starts syncing with it; **Keep on this iPhone only** remembers it and turns sync off, without marking the old account's copy as kept. The same account, being signed out, the first launch, and turning sync on yourself behave as before.
+- **The account is recorded only where a person chooses:** onboarding's "Restore from iCloud" card, the Privacy & Data sync switch, and the two buttons above. A setting refreshed at first unlock never counts as a choice.
+- **Photo backup.** This iPhone's own bookkeeping for the backup is reset, and nothing uploads until the person answers: "Your photo backup is on, but this iPhone is now signed in to a different iCloud account. Back up your photos to this account?" (with the switch off, after a Retry met the new account: "This iPhone is now signed in to a different iCloud account. Back up your photos to this account?"). **Back up** restores the new account's photos first, then uploads; **Turn off** turns the backup off without its usual delete-from-iCloud step. While the question waits, turning the switch off, Retry and Delete everything never delete the new account's photos, and the switch's turn-off skips its "permanently deletes" warning because it would be untrue.
+- **Sealed backups** (period, intimacy, journal, passport) wait while sync is paused. After **Sync to this account** they restore from the new account before writing anything there.
+- **Delete everything** clears the remembered accounts, except the synced store's while sync is paused or the iPhone is signed out, so the pause stands until the person answers.
+- A switch in the middle of an upload uploads nothing; the next pass starts over for the new account. Known roughness: going A → B → A with the photo backup on asks the photo question again on the way back.
 
 ### Asymmetric Deletion
 
@@ -1189,11 +1253,12 @@ Opt-in UX:
 - Each sealed type (Sensitive Memory, period data, journal narratives, intimacy logs) has its own toggle.
 - Enabling either toggle presents a modal with three pieces of information: (1) the data will leave the device encrypted, (2) Apple cannot read it, (3) if iCloud Keychain is permanently lost, the data cannot be recovered on a new device. The user must tap a confirm button, not just dismiss.
 - Period data toggle is a hard opt-in with additional context about the political sensitivity of period data leaving a device in any form, even encrypted. The intimacy toggle carries the equivalent sensitivity line, and the journal toggle states that journal text is uploaded only in encrypted form.
+- The period backup's card names each export state on its own (2026-11-30): "Your cycle history is too large for Sealed backup." (with no Retry), and "Your cycle backup didn't finish. It will try again the next time you open the Cycle page in Private."; its "will catch up" line stays down while another period line is showing.
 
 Key recovery:
 - Primary recovery path: iCloud Keychain sync carries the dedicated backup-escrow X25519 private key to new devices automatically. The identity X25519 never syncs — a new device recovers the backups, not the proximity identity (Section 2).
-- Fallback: if iCloud Keychain is unavailable, encrypted sealed data is unrecoverable. This is disclosed at toggle-on time.
-- A formal recovery code mechanism (generate mnemonic → escrow encrypted key blob) is deferred to a production hardening phase.
+- Fallback: if iCloud Keychain is unavailable, encrypted sealed data is unrecoverable unless the person made a recovery code. This is disclosed at toggle-on time.
+- **Recovery code** (G9-2, PR #176, 2026-11-15; *was "deferred to a production hardening phase"*): 12 numbered words, made from Privacy & Data's Recovery code row or the one-time offer when a backup is first turned on, after the passcode or Face ID; the person types 3 words back, and only then is the code saved and any earlier code revoked. It reopens the sealed backups on a phone without the escrow key ("Use a recovery code" on the restore banner), never a forgotten passcode, and is hidden in a duress session. "Check my code" tests it later. *(2026-11-30/12-01 state-map fixes.)* While the code's status can't be read, the sheet warns "If you made a code before, making a new one stops it from working." and offers Check my code; after Delete everything the row reads "Not set up"; a failure on the phone itself says "Something went wrong on this iPhone, so nothing was changed. Try again." instead of blaming iCloud; Cancel and swipe-down wait while Done saves.
 
 ### Encrypted Photo Backup
 
@@ -1203,7 +1268,9 @@ Mechanism:
 - One AES-GCM-sealed CloudKit record per photo id (record type `SealedPhotoRecord`, names `sealed-photo.<corpus>.<photoId>`) plus a sealed per-corpus manifest written LAST as the commit marker. Sealed on the same v2 salted escrow key as the chunked sealed backup, domain-separated from it by a v3 AAD layout.
 - Deliberately NOT a `SealedBackupPayloadType` case: photos must not ride the chunked rewrite-everything path — adding one photo uploads one record plus a small manifest.
 - Restore is gated per corpus by a file-presence emptiness check that also treats "holds only bytes this install cannot open" as restorable (the phone-swap case), and prunes rather than restores a corpus this device itself emptied. Partial restores are recorded and repaired; an existing manifest that cannot be read is never replaced.
-- Disabling runs the destructive teardown ceremony and deletes the records. Enabling reports failure — and does not persist the preference — when nothing actually reached iCloud, surfaced with a Retry in Privacy & Data (Section 15).
+- Disabling runs the destructive teardown ceremony and deletes the records. Enabling reports failure — and does not persist the preference — when nothing actually reached iCloud, surfaced with a Retry in Privacy & Data (Section 15); an enable cut short after some photos landed is named after a relaunch and finished by Retry.
+- Turning the backup off and "Delete everything" stop and wait for a photo pass in flight before deleting; a stopped pass records nothing, so no photo is written back after the wipe (2026-11-30).
+- After an iCloud account switch, uploads wait for the person's answer (above, "iCloud Account Switch").
 - The enable dialog carries an honest size disclosure: a large library can cost 100–250 MB of the user's iCloud quota. Apple sees only ciphertext.
 
 > **Owner action still pending (ship blocker):** promote `SealedPhotoRecord` (queryable) to the Production CloudKit schema (`Docs/CloudKit-Schema-Deploy.md`) before shipping with this toggle reachable. Also recorded in Section 18.
