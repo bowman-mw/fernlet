@@ -543,6 +543,17 @@ struct ICloudAccountSwitchTests {
         #expect(!store.ownPhotoBackupEnableFailed, "the account question speaks, not an enable failure")
     }
 
+    /// The owner's pick (2026-12-01): with the switch OFF (a Retry met a new account) the prompt asks
+    /// without "Your photo backup is on"; with it on, the original line stays.
+    @Test func theSwitchOffStatePicksItsOwnLine() throws {
+        #expect(OwnPhotoAccountSwitchPrompt.wording(switchOn: false) == .switchOff)
+        #expect(OwnPhotoAccountSwitchPrompt.wording(switchOn: true) == .switchOn)
+        let source = try RepoRoot.source("App/Fernlet/ICloudAccountSwitchNotes.swift")
+        let off = try #require(source.range(of: "case .switchOff:\n"))
+        let line = String(source[off.upperBound...].prefix(200))
+        #expect(line.contains("Text(\"This iPhone is now signed in to a different iCloud account. Back up your photos to this account?\""))
+    }
+
     /// A signed-out phone changes nothing: the ledgers and the recorded account stay.
     @Test func aSignedOutPassChangesNothing() async throws {
         let (identity, keychain) = try plantedIdentity()

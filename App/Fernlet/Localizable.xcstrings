@@ -74714,6 +74714,29 @@
         }
       }
     },
+    "This iPhone is now signed in to a different iCloud account. Back up your photos to this account?" : {
+      "comment" : "Privacy & Data, under the encrypted photo backup switch while it is OFF: turning the photo backup on did not finish under the earlier Apple Account, and this iPhone is now signed in to a different one. Back up turns the photo backup on for this account; Turn off leaves it off.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone ha iniciado sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este iPhone inició sesión con otra cuenta de iCloud. ¿Quieres hacer la copia de seguridad de tus fotos en esta cuenta?"
+          }
+        }
+      }
+    },
     "This iPhone is now signed in to a different iCloud account. Fernlet has paused syncing so your data doesn't move between accounts." : {
       "comment" : "Privacy & Data: iCloud sync is on, but the iPhone is now signed in to a different Apple Account than the one Fernlet synced with, so syncing is paused until the person chooses.",
       "localizations" : {

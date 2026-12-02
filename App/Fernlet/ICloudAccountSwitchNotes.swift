@@ -95,8 +95,7 @@ struct OwnPhotoAccountSwitchPrompt: View {
     var body: some View {
         if store.ownPhotoBackupHeldForAccount {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your photo backup is on, but this iPhone is now signed in to a different iCloud account. Back up your photos to this account?",
-                     comment: "Privacy & Data, under the encrypted photo backup switch: the iPhone is now signed in to a different Apple Account, so photo uploads are held until the person chooses Back up or Turn off.")
+                question(Self.wording(switchOn: storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled))
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(Color.terracotta)
                     .fernletWrappingText()
@@ -118,6 +117,33 @@ struct OwnPhotoAccountSwitchPrompt: View {
             .padding(.vertical, 8)
             .disabled(isApplying)
             .accessibilityIdentifier("privacy.sealedBackup.ownPhotosAccountHeld")
+        }
+    }
+
+    /// Which question the prompt asks: the switch is on (uploads held), or off (a Retry of an unfinished
+    /// enable met the new account — "Your photo backup is on" would be untrue there; owner pick 2026-12-01).
+    enum Wording: Equatable {
+        /// The photo backup switch is on.
+        case switchOn
+        /// The photo backup switch is off.
+        case switchOff
+    }
+
+    /// The wording for the switch as saved.
+    static func wording(switchOn: Bool) -> Wording {
+        switchOn ? .switchOn : .switchOff
+    }
+
+    /// The question for `wording`, each a whole-sentence literal so the catalog keeps its comment.
+    @ViewBuilder
+    private func question(_ wording: Wording) -> some View {
+        switch wording {
+        case .switchOn:
+            Text("Your photo backup is on, but this iPhone is now signed in to a different iCloud account. Back up your photos to this account?",
+                 comment: "Privacy & Data, under the encrypted photo backup switch: the iPhone is now signed in to a different Apple Account, so photo uploads are held until the person chooses Back up or Turn off.")
+        case .switchOff:
+            Text("This iPhone is now signed in to a different iCloud account. Back up your photos to this account?",
+                 comment: "Privacy & Data, under the encrypted photo backup switch while it is OFF: turning the photo backup on did not finish under the earlier Apple Account, and this iPhone is now signed in to a different one. Back up turns the photo backup on for this account; Turn off leaves it off.")
         }
     }
 
