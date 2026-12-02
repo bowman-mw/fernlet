@@ -207,6 +207,7 @@ KnownDesignerNamesBoundTests	Tests/FernletTests/KnownDesignerNamesBoundTests.swi
 LastMemberPhotoReviewSourceWallTests	Tests/FernletTests/MeshLastMemberPhotoReviewTests.swift	mesh-features
 LedgerResetBoundarySidecarScopeTests	Tests/FernletTests/LedgerResetBoundaryDurabilityTests.swift	-
 LegacyKeysPurgeTests	Tests/FernletTests/LegacyKeysPurgeTests.swift	-
+LiveAircraftTests	Tests/FernletTests/LiveAircraftTests.swift	-
 LocalDayBlobBackupExclusionTests	Tests/FernletTests/BackupExclusionLaunchGateTests.swift	-
 LocalOnlyPersistentHistoryPruneTests	Tests/FernletTests/MemoryLifecycleTests.swift	-
 LocaleTolerantNumberTests	Tests/FernletTests/LocaleTolerantNumberTests.swift	-
