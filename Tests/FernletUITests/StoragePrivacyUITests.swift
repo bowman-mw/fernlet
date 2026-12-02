@@ -295,13 +295,13 @@ final class StoragePrivacyUITests: XCTestCase {
     /// Tap through welcome and lock-setup screens to reach the storage choice step.
     @MainActor
     private func skipToStorageChoiceStep(_ app: XCUIApplication) {
-        // Make Sprout yours, then Sprout's hello (the walk's order since 2026-12-02): each has a
+        // Sprout's hello, then Make Sprout yours (the walk's order since 2026-12-02): each has a
         // Continue. Matched on the whole label, so the already-set-up screen's "Continue to Fernlet"
         // (which would finish onboarding) can never be the one tapped.
         let continueButton = app.buttons.matching(
             NSPredicate(format: "label ==[c] 'Continue' OR label CONTAINS[c] 'Get started'")
         ).firstMatch
-        for step in [OnboardingUIStep.starter, .welcome] {
+        for step in [OnboardingUIStep.welcome, .starter] {
             _ = step.heading(in: app).waitForExistence(timeout: 5)
             if continueButton.waitForExistence(timeout: 5) {
                 continueButton.tap()

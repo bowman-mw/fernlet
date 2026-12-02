@@ -195,14 +195,14 @@ final class VoiceControlNameInventoryUITests: XCTestCase {
         app.launchEnvironment["FERNLET_UI_TEST_DISABLE_CLOUD_DETECTION"] = "1"
         app.launch()
 
-        // The walk's order since 2026-12-02: Sprout is made first, then says hello. The inventory's
-        // screen names are unchanged; each is recorded once its step's heading is showing.
-        OnboardingUIStep.starter.waitUntilShowing(in: app, timeout: 8)
-        try VoiceControlNameInventory.record(app, "Onboarding · Starter", in: self)
+        // The walk's order since 2026-12-02: Sprout says hello first, then is made the person's own. The
+        // inventory's screen names are unchanged; each is recorded once its step's heading is showing.
+        OnboardingUIStep.welcome.waitUntilShowing(in: app, timeout: 8)
+        try VoiceControlNameInventory.record(app, "Onboarding · Welcome", in: self)
         app.buttons["Continue"].tap()
 
-        OnboardingUIStep.welcome.waitUntilShowing(in: app)
-        try VoiceControlNameInventory.record(app, "Onboarding · Welcome", in: self)
+        OnboardingUIStep.starter.waitUntilShowing(in: app)
+        try VoiceControlNameInventory.record(app, "Onboarding · Starter", in: self)
         app.buttons["Continue"].tap()
 
         OnboardingUIStep.lock.waitUntilShowing(in: app)
@@ -225,6 +225,13 @@ final class VoiceControlNameInventoryUITests: XCTestCase {
             XCTAssertTrue(heading.waitForExistence(timeout: 4), "[\(screen)] never appeared")
             try VoiceControlNameInventory.record(app, screen, in: self)
             app.buttons[next].tap()
+            // The goal step's second page (level, interests, constraints) has its own names.
+            if step == .goal {
+                XCTAssertTrue(OnboardingUIStep.goalDetailsHeading(in: app).waitForExistence(timeout: 4),
+                              "[Onboarding · Goal details] never appeared")
+                try VoiceControlNameInventory.record(app, "Onboarding · Goal details", in: self)
+                app.buttons["Continue"].tap()
+            }
         }
         // Home is the World map; its status plate is the first control it hands over.
         XCTAssertTrue(app.buttons["world.statusPlate"].firstMatch.waitForExistence(timeout: 10))

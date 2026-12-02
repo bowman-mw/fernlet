@@ -20,15 +20,15 @@ final class OnboardingAppearanceUITests: XCTestCase {
         app.launchEnvironment["FERNLET_UI_TEST_DISABLE_CLOUD_DETECTION"] = "1"
         app.launch()
 
-        // The walk's order since 2026-12-02: Sprout is made first, then says hello. The eight probe
-        // names are unchanged (they key the audit baselines); only their order and the headings moved.
+        // The walk's order since 2026-12-02: Sprout says hello first, then is made the person's own. The
+        // eight probe names are unchanged (they key the audit baselines); only their order and the headings moved.
 
-        // 1 · Starter customization
-        try probe("Onboarding · Starter", step: .starter, action: app.buttons["Continue"], app: app)
+        // 1 · Welcome
+        try probe("Onboarding · Welcome", step: .welcome, action: app.buttons["Continue"], app: app)
         advance(app)
 
-        // 2 · Welcome
-        try probe("Onboarding · Welcome", step: .welcome, action: app.buttons["Continue"], app: app)
+        // 2 · Starter customization
+        try probe("Onboarding · Starter", step: .starter, action: app.buttons["Continue"], app: app)
         advance(app)
 
         // 3 · Lock setup
@@ -45,6 +45,8 @@ final class OnboardingAppearanceUITests: XCTestCase {
         // 5 · Goal & plan
         try probe("Onboarding · Goal", step: .goal, action: app.buttons["Continue"], app: app)
         advance(app)
+        // The goal step's second page (level, interests, constraints): passed, not probed. It has no baseline yet.
+        OnboardingUIStep.continuePastGoalDetails(in: app)
 
         // 6 · Personal details
         try probe("Onboarding · Personal details", step: .personal, action: app.buttons["Continue"], app: app)

@@ -1,15 +1,42 @@
 import XCTest
 import FernletDomainModel
 
-/// The eight onboarding steps in the order a first run meets them (the walk, 2026-12-02: Sprout is
-/// made first, then says hello), with what XCUITest finds each one by. Shared by every UI suite that
+/// The eight onboarding steps in the order a first run meets them (the walk, 2026-12-02: Sprout says
+/// hello first, then is made the person's own), with what XCUITest finds each one by. Shared by every UI suite that
 /// walks onboarding, so the order and the headings are written down once.
 ///
 /// Every step's heading carries the identifier ``headingIdentifier``; what tells the steps apart is
 /// its spoken label. Where Sprout speaks, the name tag and the line are one element ("Sprout says:
-/// …", with the default name); the first step is in the app's own voice, so its label is the plain title.
+/// …", with the default name); "Make Sprout yours" is in the app's own voice, so its label is the plain title.
+///
+/// The goal step has a second page (level, interests, constraints) with the same count; a walk passes
+/// it with ``continuePastGoalDetails(in:timeout:file:line:)`` after the goal page's Continue.
 enum OnboardingUIStep: Int, CaseIterable {
-    case starter, welcome, lock, storage, goal, personal, diet, permissions
+    case welcome, starter, lock, storage, goal, personal, diet, permissions
+
+    /// The goal step's second page: its container identifier.
+    static let goalDetailsIdentifier = "onboarding.goal.details"
+    /// The goal step's second page: its heading as VoiceOver and XCUITest read it.
+    static let goalDetailsHeadingLabel = "Sprout says: How should movement fit your life?"
+
+    /// The heading of the goal step's second page.
+    @MainActor
+    static func goalDetailsHeading(in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label == %@", headingIdentifier, goalDetailsHeadingLabel)
+        ).firstMatch
+    }
+
+    /// Waits for the goal step's second page and taps its Continue: call it right after the goal page's own.
+    @MainActor
+    static func continuePastGoalDetails(in app: XCUIApplication, timeout: TimeInterval = 4,
+                                        file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(goalDetailsHeading(in: app).waitForExistence(timeout: timeout),
+                      "the goal step never showed its second page", file: file, line: line)
+        XCTAssertTrue(app.descendants(matching: .any)[goalDetailsIdentifier].firstMatch.exists,
+                      "the goal step's second page carries no \(goalDetailsIdentifier)", file: file, line: line)
+        app.buttons["Continue"].tap()
+    }
 
     /// The identifier every step's heading carries (`OnboardingScreenContainer`).
     static let headingIdentifier = "onboarding.heading"
@@ -90,12 +117,12 @@ final class OnboardingFlowUITests: XCTestCase {
     func testFullHappyPathThroughAllEightScreens() throws {
         let app = launchOnboardingApp()
 
-        // Sprout is made first; the step has no Back, because there is nowhere to go back to.
-        show(.starter, app: app, timeout: Self.firstStepTimeout)
+        // Sprout says hello first; the step has no Back, because there is nowhere to go back to.
+        show(.welcome, app: app, timeout: Self.firstStepTimeout)
         XCTAssertFalse(app.buttons[OnboardingUIStep.backIdentifier].exists, "step 1 drew a Back chip")
         app.buttons["Continue"].tap()
 
-        show(.welcome, app: app)
+        show(.starter, app: app)
         XCTAssertTrue(app.buttons[OnboardingUIStep.backIdentifier].exists, "step 2 has no Back chip")
         app.buttons["Continue"].tap()
 
@@ -191,12 +218,12 @@ final class OnboardingFlowUITests: XCTestCase {
                       "\"\(step.headingLabel)\" does not show \(step.countLabel)", file: file, line: line)
     }
 
-    /// Make Sprout yours, then Sprout's hello, to the lock step.
+    /// Sprout's hello, then Make Sprout yours, to the lock step.
     @MainActor
     private func continueToLockStep(_ app: XCUIApplication) {
-        show(.starter, app: app, timeout: Self.firstStepTimeout)
+        show(.welcome, app: app, timeout: Self.firstStepTimeout)
         app.buttons["Continue"].tap()
-        show(.welcome, app: app)
+        show(.starter, app: app)
         app.buttons["Continue"].tap()
         show(.lock, app: app)
     }
@@ -220,6 +247,9 @@ final class OnboardingFlowUITests: XCTestCase {
     private func continueFromGoal(_ app: XCUIApplication) {
         show(.goal, app: app)
         app.buttons["Continue"].tap()
+        // The step's second page keeps the count and asks level, interests and constraints.
+        XCTAssertTrue(OnboardingUIStep.goal.countChip(in: app).exists, "the goal step's second page changed the count")
+        OnboardingUIStep.continuePastGoalDetails(in: app)
     }
 
     @MainActor

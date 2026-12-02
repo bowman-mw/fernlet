@@ -145,13 +145,14 @@ final class KeyboardDoneAccessoryUITests: XCTestCase {
         app.launchArguments = ["-resetOnboarding"]
         app.launchEnvironment["FERNLET_UI_TEST_DISABLE_CLOUD_DETECTION"] = "1"
         app.launch()
-        // The walk's order since 2026-12-02: Sprout is made first, then says hello.
-        continueOnboarding(in: app, waitingFor: .starter)
+        // The walk's order since 2026-12-02: Sprout says hello first, then is made the person's own.
         continueOnboarding(in: app, waitingFor: .welcome)
+        continueOnboarding(in: app, waitingFor: .starter)
         tapOnboardingChoice("onboarding.lock.biometrics", in: app)
         tapOnboardingChoice("onboarding.storage.local", in: app)
         continueOnboarding(in: app, waitingFor: .storage)
         continueOnboarding(in: app, waitingFor: .goal)
+        OnboardingUIStep.continuePastGoalDetails(in: app, timeout: 6)
         XCTAssertTrue(OnboardingUIStep.personal.heading(in: app).waitForExistence(timeout: 6),
                       "onboarding did not reach its personal details")
         // By label as well as id: the screen's container id can stand in for its children's.

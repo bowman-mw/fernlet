@@ -357,13 +357,13 @@ final class VoiceOverTaskUITests: XCTestCase {
         app.launch()
         let walk = VoiceOverWalk(app, task: "Onboarding", in: self)
 
-        // The walk's order since 2026-12-02: Sprout is made first, then says hello. Each step's
-        // heading is one element with its name tag ("Sprout says: …"), the first thing VoiceOver reads.
-        hearHeading(of: .starter, walk)
-        try walk.audit("onboarding.starter")
-        walk.press("Continue")
+        // The walk's order since 2026-12-02: Sprout says hello first, then is made the person's own. Each
+        // step's heading is one element with its name tag ("Sprout says: …"), the first thing VoiceOver reads.
         hearHeading(of: .welcome, walk)
         try walk.audit("Welcome")
+        walk.press("Continue")
+        hearHeading(of: .starter, walk)
+        try walk.audit("onboarding.starter")
         walk.press("Continue")
         hearHeading(of: .lock, walk)
         try walk.audit("Lock setup")
@@ -374,11 +374,17 @@ final class VoiceOverTaskUITests: XCTestCase {
         XCTAssertTrue(local.wait(for: \.isSelected, toEqual: true, timeout: 4))
         try walk.audit("Storage choice")
         walk.press("Continue")
-        for step in [OnboardingUIStep.goal, .personal] {
-            hearHeading(of: step, walk)
-            try walk.audit(step.screenIdentifier)
-            walk.press("Continue")
-        }
+        hearHeading(of: .goal, walk)
+        try walk.audit(OnboardingUIStep.goal.screenIdentifier)
+        walk.press("Continue")
+        // The goal step's second page: its heading is heard, then Continue.
+        XCTAssertTrue(OnboardingUIStep.goalDetailsHeading(in: app).waitForExistence(timeout: 6),
+                      "the goal step's second page has no heading VoiceOver can read")
+        try walk.audit(OnboardingUIStep.goalDetailsIdentifier)
+        walk.press("Continue")
+        hearHeading(of: .personal, walk)
+        try walk.audit(OnboardingUIStep.personal.screenIdentifier)
+        walk.press("Continue")
         hearHeading(of: .diet, walk)
         let diet = walk.button("onboarding.diet.higherProtein")
         walk.activate(diet)
