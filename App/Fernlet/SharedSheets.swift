@@ -279,6 +279,8 @@ struct SleepSheet: View {
     /// What `prefillFromToday` landed, so the dirty guard fires on real edits only (and never on the
     /// pre-fill itself).
     @State private var original = Draft()
+    /// World build: the quality picker draws its moons under the framed look.
+    @Environment(\.fernletFramedLook) private var sleepLook
 
     /// The three editable fields as one comparable value — the dirty check for the draft guard.
     private struct Draft: Equatable {
@@ -315,6 +317,7 @@ struct SleepSheet: View {
                 }
                 .padding(20)
                 .padding(.bottom, 10)
+                .logSheetFitHeight()
             }
             .onAppear(perform: prefillFromToday)
 
@@ -325,27 +328,62 @@ struct SleepSheet: View {
         .fernletDraftGuard(isDirty: draft != original, title: "Sleep") { dismiss() }
     }
 
-    /// The four quality options as one wrapping row of chips, with the chosen option's description
-    /// as a single line beneath.
+    /// The four quality options, with the chosen option's description as a single line beneath.
     ///
-    /// Four two-line cards pushed "Great", Hours and Note below the fold of a medium sheet (and left
-    /// 1.5 options visible at accessibility sizes); chips fit the whole choice on one or two rows.
-    /// ``ChipButtonStyle`` also carries the `.isSelected` trait, which the checkmark-only rows never
-    /// exposed to VoiceOver.
+    /// World look (owner, 2026-12-02): four framed slots in one row, each a moon that fills as the
+    /// night gets better, over the quality's name (``LogSheetSlot``). Without the look, today's
+    /// wrapping row of chips.
     private var qualityPicker: some View {
         SheetField("Quality") {
             VStack(alignment: .leading, spacing: 8) {
-                FlowLayout(spacing: 8) {
-                    ForEach(SleepQuality.allCases) { option in
-                        Button(option.label) { FernletFeedback.system.select(option, in: &quality) }
-                            .buttonStyle(ChipButtonStyle(selected: quality == option))
-                    }
+                if sleepLook != nil {
+                    qualitySlots
+                } else {
+                    qualityChips
                 }
                 Text(quality.description)
                     .font(FernletFramedFont.field)
                     .foregroundStyle(WorldPalette.dim)
                     .fernletWrappingText()
             }
+        }
+    }
+
+    /// The four moons, Poor to Great, in equal columns (one under another at the accessibility text
+    /// sizes). A tap feels as a chip's does.
+    private var qualitySlots: some View {
+        LogSheetSlotRow {
+            ForEach(SleepQuality.allCases) { option in
+                LogSheetSlot(sprite: Self.moon(for: option), label: Text(verbatim: option.label),
+                             isSelected: quality == option) {
+                    FernletFeedback.system.select(option, in: &quality)
+                }
+            }
+        }
+    }
+
+    /// The quality options as one wrapping row of chips (no framed look).
+    ///
+    /// Four two-line cards pushed "Great", Hours and Note below the fold of a medium sheet (and left
+    /// 1.5 options visible at accessibility sizes); chips fit the whole choice on one or two rows.
+    /// ``ChipButtonStyle`` also carries the `.isSelected` trait, which the checkmark-only rows never
+    /// exposed to VoiceOver.
+    private var qualityChips: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(SleepQuality.allCases) { option in
+                Button(option.label) { FernletFeedback.system.select(option, in: &quality) }
+                    .buttonStyle(ChipButtonStyle(selected: quality == option))
+            }
+        }
+    }
+
+    /// A sleep quality's moon: the lit part grows from a thin edge (Poor) to the full moon (Great).
+    static func moon(for quality: SleepQuality) -> WorldSprite {
+        switch quality {
+        case .poor: LogSheetSprites.moonPoor
+        case .ok: LogSheetSprites.moonOk
+        case .good: LogSheetSprites.moonGood
+        case .great: LogSheetSprites.moonGreat
         }
     }
 
@@ -394,22 +432,14 @@ struct GoalsSheet: View {
     @State private var proposed: [FitnessGoal] = []
     /// World build (`b3-goals`): the sheet's paper under the framed look.
     @Environment(\.fernletFramedLook) private var goalsLook
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if proposed.isEmpty {
-                        SheetField("Current level") {
-                            FlowLayout(spacing: 8) {
-                                // `level` holds the frozen token WorkoutPlanner.defaultGoals parses; the
-                                // chip draws the level's localized name (it drew `rawValue.capitalized`).
-                                ForEach(ExperienceLevel.allCases) { option in
-                                    Button(option.displayName) { FernletFeedback.system.select(option.rawValue, in: &level) }
-                                        .buttonStyle(ChipButtonStyle(selected: level == option.rawValue))
-                                }
-                            }
-                        }
+                        SheetField("Current level") { levelPicker }
 
                         SheetField("Interests") {
                             TextField("strength, running, mobility", text: $interests,
@@ -437,6 +467,7 @@ struct GoalsSheet: View {
                 }
                 .padding(20)
                 .padding(.bottom, 10)
+                .logSheetFitHeight()
             }
 
             if proposed.isEmpty {
@@ -457,6 +488,29 @@ struct GoalsSheet: View {
         ) { dismiss() }
     }
 
+    /// The level choice. World look (owner, 2026-12-02): three steps, Beginner to Advanced, with a flag
+    /// on the chosen one (``GoalLevelSteps``). At the accessibility text sizes, and without the look,
+    /// today's chips: a step's name has a third of the sheet's width, too little for large text.
+    @ViewBuilder
+    private var levelPicker: some View {
+        if goalsLook != nil, !dynamicTypeSize.isAccessibilitySize {
+            // `level` holds the frozen token WorkoutPlanner.defaultGoals parses; a step draws the
+            // level's localized name.
+            GoalLevelSteps(selected: level) { option in
+                FernletFeedback.system.select(option.rawValue, in: &level)
+            }
+        } else {
+            FlowLayout(spacing: 8) {
+                // `level` holds the frozen token WorkoutPlanner.defaultGoals parses; the
+                // chip draws the level's localized name (it drew `rawValue.capitalized`).
+                ForEach(ExperienceLevel.allCases) { option in
+                    Button(option.displayName) { FernletFeedback.system.select(option.rawValue, in: &level) }
+                        .buttonStyle(ChipButtonStyle(selected: level == option.rawValue))
+                }
+            }
+        }
+    }
+
     /// Anything typed, picked, or crafted but not yet accepted. A crafted-but-unaccepted set counts:
     /// swiping the sheet away there silently discards the plan the user just asked for.
     private var isDirty: Bool {
@@ -467,45 +521,182 @@ struct GoalsSheet: View {
     }
 }
 
+/// Plan goals' level choice as three steps (owner, 2026-12-02): Beginner, Intermediate and Advanced
+/// are blocks of rising height on one ink baseline, the chosen block in the accent with a flag standing
+/// on it, and each level's name under its block (the chosen name bold, in the link ink).
+///
+/// One `Button` per level: the whole column is the touch target, VoiceOver hears the level's name and
+/// "selected" on the chosen one, and the art says nothing. The steps play no feedback: the caller does.
+struct GoalLevelSteps: View {
+    /// The chosen level's frozen token (`ExperienceLevel.rawValue`).
+    let selected: String
+    /// What a tap on a level does.
+    let onSelect: (ExperienceLevel) -> Void
+    @Environment(\.fernletFramedLook) private var look
+
+    /// The flag's points per sprite pixel.
+    private static let flagScale: CGFloat = 2
+    /// The frame's width, and how far neighbouring steps overlap so their sides are one line.
+    private static let frameWidth = FernletFramedLook.frameWidth
+
+    /// A level's block height in points: each step 20 pt above the last.
+    static func blockHeight(for level: ExperienceLevel) -> CGFloat {
+        switch level {
+        case .beginner: 18
+        case .intermediate: 38
+        case .advanced: 58
+        }
+    }
+
+    /// The room every column keeps above the baseline: the tallest block, the flag on it, and 2 pt of air.
+    static var stageHeight: CGFloat {
+        blockHeight(for: .advanced) + CGFloat(WorldSprites.flag.height) * flagScale + 2
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: -Self.frameWidth) {
+            ForEach(ExperienceLevel.allCases) { level in
+                step(level)
+            }
+        }
+    }
+
+    /// One level: its block on the baseline (the flag on it when chosen) over its name.
+    private func step(_ level: ExperienceLevel) -> some View {
+        let isChosen = selected == level.rawValue
+        return Button { onSelect(level) } label: {
+            VStack(spacing: 6) {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    if isChosen {
+                        WorldSpriteView(sprite: WorldSprites.flag, scale: Self.flagScale)
+                    }
+                    block(height: Self.blockHeight(for: level), isChosen: isChosen)
+                }
+                .frame(height: Self.stageHeight)
+                .frame(maxWidth: .infinity)
+                // The shared baseline: each column draws its stretch of it over its block's bottom edge.
+                .overlay(alignment: .bottom) {
+                    (look?.ink ?? WorldPalette.ink).frame(height: Self.frameWidth)
+                }
+                Text(verbatim: level.displayName)
+                    .font(isChosen ? FernletFramedFont.rowValueBold : FernletFramedFont.rowValue)
+                    .foregroundStyle(isChosen ? (look?.link ?? WorldPalette.mossInk) : (look?.text ?? WorldPalette.bark))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: level.displayName))
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+
+    /// A step's block: raised paper, or the accent when chosen, framed in ink with rounded top corners.
+    private func block(height: CGFloat, isChosen: Bool) -> some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 5, topTrailingRadius: 5)
+        return shape
+            .fill(isChosen ? (look?.accent ?? WorldPalette.accent) : (look?.raised ?? WorldPalette.paperLight))
+            .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: Self.frameWidth))
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Quick-log sheet for personal care: the user's tasks grouped by time of day, each a tap-to-toggle
-/// completion row.
+/// note on a pin board.
 ///
 /// Presented from the main view's quick-log flow. Toggles commit to ``FernletStore`` immediately
 /// (`togglePersonalCareTask`), so this is a live-editing sheet under the 2026-08-21 template: Done
 /// sits top-right in the header and is the whole exit — no bottom bar. The task list itself is
 /// authored in ``SettingsSheet``'s personal-care section; this sheet only checks things off.
+///
+/// World look (owner, 2026-12-02): the tasks are paper notes on a felt board (``CarePinBoard``), and a
+/// tap stamps one. The sheet shows no count and marks nothing as skipped; a fresh board comes every
+/// morning. Without the framed look it draws the rows it drew before.
 struct HygieneSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// World build: the pin board is drawn under the framed look.
+    @Environment(\.fernletFramedLook) private var careLook
     var store: FernletStore
 
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(title: "Personal care", onDone: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    // Typed `CareGroup` rather than the raw `groups` strings: the heading now
-                    // renders the localized label while the filter still matches the FROZEN
-                    // persisted token, which is the whole point of the fork.
-                    ForEach(PersonalCareTask.groupCases) { group in
-                        let tasks = store.personalCareTasks.filter { $0.careGroup == group }
-                        if !tasks.isEmpty {
-                            SheetField(verbatim: group.label) {
-                                VStack(spacing: 6) {
-                                    ForEach(tasks) { task in
-                                        careTaskRow(task)
-                                    }
-                                }
-                            }
-                        }
+                Group {
+                    if let careLook {
+                        board(careLook)
+                    } else {
+                        careRows
                     }
                 }
                 .padding(20)
                 .padding(.bottom, 10)
+                .logSheetFitHeight()
             }
         }
         // World (b3-hygiene): the sheet's paper.
         .fernletSheetStyle()
+    }
+
+    /// The pin board, and under it the two lines that say how it works.
+    private func board(_ look: FernletFramedLook) -> some View {
+        let tasks = store.personalCareTasks
+        let doneIDs = Set(tasks.filter { store.isPersonalCareTaskCompleted($0) }.map(\.id))
+        return VStack(alignment: .leading, spacing: 14) {
+            CarePinBoard(groups: CareBoardRules.groups(of: tasks), doneIDs: doneIDs, look: look, onToggle: toggle)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Fresh board every morning. Nothing carries over.")
+                    .fernletWrappingText()
+                Text("Change the notes in Settings › Personal care tasks.")
+                    .fernletWrappingText()
+            }
+            .font(FernletFramedFont.note)
+            .foregroundStyle(look.dim)
+        }
+    }
+
+    /// Stamps a note, or lifts its stamp, and plays what the Home care card plays for the same tap.
+    private func toggle(_ task: PersonalCareTask) {
+        let wasDone = store.isPersonalCareTaskCompleted(task)
+        store.togglePersonalCareTask(task)
+        guard let event = Self.toggleEvent(wasDone: wasDone, isDone: store.isPersonalCareTaskCompleted(task)) else { return }
+        FernletFeedback.system.play(event)
+    }
+
+    /// What a tap on a note feels like: `logged` when it stamped the note (a check-off landed in
+    /// place), `tick` when it lifted the stamp (just a changed choice), nothing when the tap changed
+    /// nothing. The Home care card's pair (B11).
+    static func toggleEvent(wasDone: Bool, isDone: Bool) -> FernletFeedbackEvent? {
+        guard wasDone != isDone else { return nil }
+        return isDone ? .logged : .tick
+    }
+
+    /// The rows the sheet drew before the pin board, one framed section per group (no framed look).
+    private var careRows: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            // Typed `CareGroup` rather than the raw `groups` strings: the heading now
+            // renders the localized label while the filter still matches the FROZEN
+            // persisted token, which is the whole point of the fork.
+            ForEach(PersonalCareTask.groupCases) { group in
+                let tasks = store.personalCareTasks.filter { $0.careGroup == group }
+                if !tasks.isEmpty {
+                    SheetField(verbatim: group.label) {
+                        VStack(spacing: 6) {
+                            ForEach(tasks) { task in
+                                careTaskRow(task)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// One tap-to-toggle completion row with the checkmark state exposed to VoiceOver. World

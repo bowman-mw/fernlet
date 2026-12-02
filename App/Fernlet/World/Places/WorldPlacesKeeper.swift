@@ -116,6 +116,9 @@ final class WorldPlacesKeeper {
     var trainingVotes: [TrainingPlaceVotes] = []
     /// The person's own building and colour picks, as last read or saved (the Customize sheet).
     var buildingChoices: [PlaceBuildingChoice] = []
+    /// The meals logged at the homes, the hotel, the remembered places and the workout spaces, as last read
+    /// or saved (Log meal's usual meals, `FernletStore+MealPlaces`).
+    var placeMeals: PlaceMealBook = .empty
     /// The place to eat the person is at now, while the map follows them (in memory only).
     @ObservationIgnored var eatingVisit: WorldEatingVisit?
     /// The favourite places to eat's names as Apple Maps gave them again by reference while the map was
@@ -248,8 +251,8 @@ final class WorldPlacesKeeper {
     }
 
     /// Forgets what is held in memory: the lookup spacing, the offered spot, the visit to a place to eat,
-    /// the homes and places drawn, and every place name asked for again (the wipes, Delete all of it, a
-    /// decoy).
+    /// the homes and places drawn, the meals logged at them, and every place name asked for again (the wipes,
+    /// Delete all of it, a decoy).
     func forget() {
         lastLookup = nil
         memoryEpoch += 1
@@ -266,6 +269,7 @@ final class WorldPlacesKeeper {
         eatingPlaces = []
         trainingVotes = []
         buildingChoices = []
+        placeMeals = .empty
         eatingNames = [:]
         lookup.forgetNames()
         onArrival?(nil)
@@ -378,6 +382,7 @@ final class WorldPlacesKeeper {
             eatingPlaces = next.eatingPlaces
             trainingVotes = next.trainingVotes ?? []
             buildingChoices = next.buildingChoices ?? []
+            placeMeals = next.mealBook
             return true
         } catch {
             FernletAuditLog.log("worldMap.places.captureDeferred")
@@ -405,6 +410,7 @@ final class WorldPlacesKeeper {
             eatingPlaces = state.eatingPlaces
             trainingVotes = state.trainingVotes ?? []
             buildingChoices = state.buildingChoices ?? []
+            placeMeals = state.mealBook
         } catch {
             FernletAuditLog.log("worldMap.places.readDeferred")
         }

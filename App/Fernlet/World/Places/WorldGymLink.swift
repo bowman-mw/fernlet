@@ -231,5 +231,7 @@ extension FernletStore {
         } catch {
             FernletAuditLog.log("worldMap.pin.unlinkFailed")
         }
+        // The space that gave up its spot keeps no meals logged at it (`FernletStore+MealPlaces`).
+        worldPlaces.forgetPlaceMeals(at: [marker.id])
     }
 }

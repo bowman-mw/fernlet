@@ -59,13 +59,14 @@ extension FernletStore {
         }
     }
 
-    /// Forgets the pin of a deleted space.
+    /// Forgets the pin of a deleted space, and the meals logged there with it.
     func forgetWorkoutSpacePin(_ id: UUID) {
         do {
             try worldSpacePins.remove(for: id)
         } catch {
             FernletAuditLog.log("worldMap.pin.removeFailed")
         }
+        worldPlaces.forgetPlaceMeals(at: [id])
     }
 }
 

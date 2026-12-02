@@ -264,8 +264,10 @@ struct ExerciseHowToTests {
             ("App/Fernlet/MoveView.swift", "Text(verbatim: entry.exercise.displayName)", 3,
              "the Log sheet's added and planned rows, and the World build's planned-exercise page title (b3-workout-plan)"),
             ("App/Fernlet/MoveView.swift", "Remove \\(entry.exercise.displayName)", 2, "their remove labels"),
-            ("App/Fernlet/MoveView.swift", "ExerciseHowToCatalog.displayName(for: entry.name)", 3,
-             "the Recent chips, and the World build's Recent rows (b3-workout-log draft 2)"),
+            ("App/Fernlet/MoveView.swift", "ExerciseHowToCatalog.displayName(for: entry.name)", 2,
+             "the Recent chips without the World look, and their Voice Control name"),
+            ("App/Fernlet/World/Move/WorkoutSheetChips.swift", "ExerciseHowToCatalog.displayName(for: entry.name)", 1,
+             "the World build's Recent chips on the Log workout sheet (text chips since 2026-12-02)"),
             ("App/Fernlet/ExerciseHistoryView.swift", "Text(verbatim: row.displayName)", 1, "the Exercise history rows"),
         ]
         for site in sites {

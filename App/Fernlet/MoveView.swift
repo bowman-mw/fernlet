@@ -1225,19 +1225,12 @@ struct WorkoutSheet: View {
     /// each carrying its last sets×reps×weight, one tap prefilling the builder's draft.
     @ViewBuilder private var recentExerciseChips: some View {
         if !recentEntries.isEmpty, look != nil {
-            // World build (`b3-workout-log` draft 2): full rows with a framed +, so nothing is cut off;
-            // + adds the lift straight to the list with last time's sets.
-            FernletCard {
-                VStack(alignment: .leading, spacing: 0) {
-                    SectionLabel("Recent").padding(.bottom, 4)
-                    ForEach(recentEntries, id: \.name) { entry in
-                        if entry.name != recentEntries.first?.name { FernletDottedRule() }
-                        MoveRecentLiftRow(name: ExerciseHowToCatalog.displayName(for: entry.name),
-                                          recall: entry.lastTimeRecallValues,
-                                          identifier: "workout.recentExercise.\(entry.name)") { addRecent(entry) }
-                    }
-                }
-            }
+            // World build (owner, 2026-12-02: "no need for icons, they take up too much space"): one
+            // wrapping row of text chips; a tap adds the lift straight to the list with last time's
+            // sets, and a lift already in the list shows as added.
+            WorkoutRecentChipsCard(entries: recentEntries,
+                                   rowExerciseNames: Set(exerciseRows.map(\.exercise.name)),
+                                   onAdd: addRecent)
         } else if !recentEntries.isEmpty {
             SheetField("Recent") {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -1251,7 +1244,7 @@ struct WorkoutSheet: View {
         }
     }
 
-    /// A Recent row's +: the lift joins the list with last time's sets, weight and unit, as one line.
+    /// A Recent chip's tap: the lift joins the list with last time's sets, weight and unit, as one line.
     private func addRecent(_ entry: TrainerExportBundle.ExerciseHistoryEntry) {
         prefillDraft(from: entry)
         guard draft.commit(into: &exerciseRows, includingSetsAndReps: true) else { return }
@@ -2880,7 +2873,7 @@ struct WorkoutSuggestionSheet: View {
     /// self-describing, and each is already ~100pt tall (1b·AX5).
     @ViewBuilder private var feelingSection: some View {
         if dynamicTypeSize >= .accessibility5 {
-            feelingChips
+            feelingChoices
                 .onAppear { seedIntensityOnce(preferCommitted: false) }
         } else {
             SheetField("How are you feeling?") {
@@ -2897,7 +2890,7 @@ struct WorkoutSuggestionSheet: View {
                             .font(.fernlet(.bodySmall))
                             .foregroundStyle(suggestLook?.dim ?? Color.slate)
                     }
-                    feelingChips
+                    feelingChoices
                 }
             }
             .onAppear { seedIntensityOnce(preferCommitted: false) }
@@ -2908,13 +2901,16 @@ struct WorkoutSuggestionSheet: View {
     /// A one-line menu rather than a fifth chip row, so the configurator stays short; the caption
     /// names the menu, so VoiceOver reads "How long?, 30 min, pop-up button" and Voice Control
     /// answers to "Tap How long". Hidden on a rest day, whose gentle plan has no length to fit.
+    /// World build (owner, 2026-12-02): the five lengths in view at once, as one framed segmented row
+    /// under the section label, one always chosen. The control ticks on a change, wraps a long name
+    /// at its space, and stacks its segments at the accessibility text sizes; VoiceOver reads the
+    /// system segmented picker it stands for, named "How long?".
     @ViewBuilder private var sessionLengthField: some View {
         if suggestLook != nil {
-            // `b3-suggest-config`: one framed dropdown, full width, under its section label.
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel("How long?").padding(.horizontal, 4)
-                FernletDropdown("How long?", selection: $sessionLength, options: WorkoutSessionLength.allCases,
-                                showsLabel: false, fullWidth: true) { length in
+                FernletSegmentedPicker("How long?", selection: $sessionLength,
+                                       options: WorkoutSessionLength.allCases) { length in
                     Text(length.displayName)
                 }
                 .accessibilityIdentifier("workout.suggest.length")
@@ -2959,6 +2955,36 @@ struct WorkoutSuggestionSheet: View {
                 // which `String.capitalized` does not.
                 Button(intensity.displayWord.localizedCapitalized) { FernletFeedback.system.select(intensity, in: &energy) }
                     .buttonStyle(ChipButtonStyle(selected: energy == intensity))
+            }
+        }
+    }
+
+    /// The intensity choice as drawn: framed slots in the World build, the chips without it.
+    @ViewBuilder private var feelingChoices: some View {
+        if suggestLook != nil {
+            feelingSlots
+        } else {
+            feelingChips
+        }
+    }
+
+    /// World build (owner, 2026-12-02): one framed slot per offered intensity, a pixel icon over its
+    /// name (``WorkoutFeelingSprites``), with the chips' names and tick. The row is always three
+    /// columns, so a rest day's lone Light slot keeps its size; at the accessibility text sizes the
+    /// slots stack and nothing pads them.
+    private var feelingSlots: some View {
+        let offered = Self.offeredIntensities(needsRest: store.needsRestToday)
+        let emptyColumns = dynamicTypeSize.isAccessibilitySize ? 0 : WorkoutIntensity.allCases.count - offered.count
+        return LogSheetSlotRow {
+            ForEach(offered) { intensity in
+                LogSheetSlot(sprite: WorkoutFeelingSprites.sprite(for: intensity),
+                             label: Text(intensity.displayWord.localizedCapitalized),
+                             isSelected: energy == intensity) {
+                    FernletFeedback.system.select(intensity, in: &energy)
+                }
+            }
+            ForEach(0..<emptyColumns, id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity).frame(height: 1).accessibilityHidden(true)
             }
         }
     }
@@ -3069,6 +3095,8 @@ struct WorkoutSuggestionSheet: View {
                 }
                 .padding(20)
                 .padding(.bottom, 10)
+                // The sheet is as tall as this content (gf-log-sheets); the presenter turns the fitting on.
+                .logSheetFitHeight()
                 // At accessibility sizes the committed plan's four actions scroll with the plan: pinned,
                 // at AX5 they took all but ~150pt of the sheet, truncated "Already did this…" and left
                 // the plan itself unreadable behind them.

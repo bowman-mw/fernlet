@@ -1681,11 +1681,14 @@ struct HomeView: View {
         return Text(verbatim: HomeCopy.journalEntries(count))
     }
 
+    /// "3 stamped": how many care tasks are stamped today, never "N of M" (owner, 2026-12-02: the pin
+    /// board counts what was done, not what was left). The narrow tile shows the number alone.
     private func careState(short: Bool) -> Text {
-        let progress = store.personalCareProgress()
-        if progress.completed == 0 { return Text("none yet") }
-        if short { return Text(verbatim: "\(progress.completed)/\(progress.total)") }
-        return Text("\(progress.completed) of \(progress.total)")
+        switch CareBoardRules.tileWording(completed: store.personalCareProgress().completed, short: short) {
+        case .noneYet: Text("none yet")
+        case .count(let count): Text(verbatim: "\(count)")
+        case .stamped(let count): Text("\(count) stamped")
+        }
     }
 
     private func isActive(_ item: FernletShortcut) -> Bool {

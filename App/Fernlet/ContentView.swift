@@ -1271,10 +1271,10 @@ struct ContentView: View {
     private func loggingSheet(for sheet: FernletSheet) -> some View {
         switch sheet {
         case .meal:
-            // Full height like every World sheet (`b3-meal`; the chrome no longer reads detents). The
+            // As tall as its content (owner, 2026-12-02), full height once the keyboard is up. The
             // reporter, not a bare closure: a meal kept without its photo lands on the toast as a caveat.
             MealSheet(store: store, onLogged: mealLogReporter)
-                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
+                .fernletSheetChrome(anchor: "sheet.meal", detents: [.large], fitsContent: true)
         case .recipe:
             // "Log & save" reports its meal to the toast, which shows once this sheet has closed.
             RecipeSheet(store: store, onMealsLogged: mealLogReporter)
@@ -1285,10 +1285,10 @@ struct ContentView: View {
             WaterSheet(store: store)
                 .fernletSheetChrome(anchor: "sheet.water", detents: [.medium, .large])
         case .sleep:
-            // `[.medium, .large]` like Care: locked at medium the fourth quality option, the Hours
-            // field and the Note field all sat below the fold behind the floating Save pill.
+            // As tall as its content (owner, 2026-12-02): the four moons, Hours, Note and Save all
+            // show, with the map above them.
             SleepSheet(store: store)
-                .fernletSheetChrome(anchor: "sheet.sleep", detents: [.medium, .large])
+                .fernletSheetChrome(anchor: "sheet.sleep", detents: [.medium, .large], fitsContent: true)
         case .journal:
             // `[.large]`: at medium only one line of the editor cleared the feeling chips + prompt
             // card, and at accessibility sizes the editor and Save were entirely off-screen.
@@ -1308,18 +1308,23 @@ struct ContentView: View {
                 )
         case .workoutSuggestion:
             // 1b·AX3: chips at 80pt plus the primary no longer fit the medium detent — grow the
-            // sheet, never hide the control (both MoveView-side presenters do the same).
+            // sheet, never hide the control (both MoveView-side presenters do the same). As tall as
+            // its content (owner, 2026-12-02): the result ("Today's session") is taller, and the
+            // sheet grows with it; full height at the accessibility text sizes.
             WorkoutSuggestionSheet(store: store)
                 .fernletSheetChrome(
                     anchor: "sheet.workoutSuggestion",
-                    detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large]
+                    detents: dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large],
+                    fitsContent: true
                 )
         case .goals:
+            // As tall as its content (owner, 2026-12-02); Review goals is taller, and the sheet grows.
             GoalsSheet(store: store)
-                .fernletSheetChrome(anchor: "sheet.goals", detents: [.large])
+                .fernletSheetChrome(anchor: "sheet.goals", detents: [.large], fitsContent: true)
         case .hygiene:
+            // As tall as today's pin board (owner, 2026-12-02).
             HygieneSheet(store: store)
-                .fernletSheetChrome(anchor: "sheet.hygiene", detents: [.medium, .large])
+                .fernletSheetChrome(anchor: "sheet.hygiene", detents: [.medium, .large], fitsContent: true)
         default:
             EmptyView()
         }
@@ -2028,6 +2033,9 @@ struct ContentView: View {
     /// photo); the toast then lands with `caveat` rather than `done`.
     private func showMealLogNotification(_ meals: [Meal], loggedTo dayKey: String?, landedWithCaveat: Bool) {
         guard meals.isEmpty == false else { return }
+        // Usuals by place (owner, 2026-12-02): a meal logged for today, at a place the map already
+        // knows, leaves its name with that place. Reads only the map's own latest reading.
+        store.noteMealsLoggedHere(meals, loggedTo: dayKey)
         let notification = MealLogNotification(
             meals: meals, dayKey: dayKey ?? store.todayKey, todayKey: store.todayKey,
             landedWithCaveat: landedWithCaveat)
@@ -2390,6 +2398,12 @@ extension View {
     /// lanes still pass one; the presenter's own detent and grabber lines would otherwise win over the
     /// sheet's `fernletSheet()` and keep the half detent and the system grabber.
     ///
+    /// `fitsContent` (owner, 2026-12-02) is the one exception to full height: Sleep, Plan goals, Suggest
+    /// workout, Personal care and Log meal open only as tall as their content, with the map showing
+    /// above, and can still be pulled to full height (`logSheetFitsContent(_:)`, LogSheetFitHeight.swift).
+    /// It is applied outside `fernletSheet()` precisely because the outer detent line wins. The sheet
+    /// itself marks its scroll content with `logSheetFitHeight()`; the wooden grabber stays.
+    ///
     /// `worldDesignLanguage()` is applied here, on the sheet's own content, because a presented sheet
     /// does not inherit the root's toggle and form styles: without it a routed sheet's switches and
     /// Forms drew the system look under the framed paper.
@@ -2405,9 +2419,10 @@ extension View {
     /// wraps a stack (meal, recipe, recipe book, Settings, First aid), every page of the stack —
     /// its root included — is hosted in its own controller and never sees it, so those pages
     /// declare their own (2026-10-01).
-    func fernletSheetChrome(anchor: String, detents _: Set<PresentationDetent>) -> some View {
+    func fernletSheetChrome(anchor: String, detents _: Set<PresentationDetent>, fitsContent: Bool = false) -> some View {
         uxScreenAnchor(anchor)
             .fernletSheet()
+            .logSheetFitsContent(fitsContent)
             .tint(Color.moss)
             .keyboardDoneToolbar()
             .worldDesignLanguage()

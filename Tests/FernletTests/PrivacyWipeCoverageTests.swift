@@ -235,6 +235,8 @@ struct PrivacyWipeCoverageTests {
         // person gave for foods in place of a USDA typical size. Saved recipe lines carry their own
         // grams, so clearing it changes no recipe.
         "RecipePortionGramsMemory.clearAll",
+        // Log meal's usuals (2026-12-02): the names of the meals taken off the row ("Don't show here").
+        "MealUsualsHiddenMemory.clearAll",
         // The workout tombstone ring. Not only privacy: a surviving tombstone tells the workout
         // observer to DELETE a still-existing app-authored Health sample on the next re-enable,
         // which would override an explicit "keep my Health samples" answer at the wipe.

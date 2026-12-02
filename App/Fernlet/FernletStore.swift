@@ -920,8 +920,13 @@ final class FernletStore {
         source.diary.mayWrite = { [weak self] in !(self?.duressSessionActive ?? true) }
         worldFog.onCleared = { [weak source] in source?.diary.forget() }
         wireWorldRoadTrip(to: source, adopted: adopted != nil)
+        worldLocationIfStarted = source
         return source
     }()
+    /// ``worldLocation`` if something has already built it, else nil: a peek that never builds the source
+    /// (reading ``worldLocation`` does), for code that may use a reading already taken but must never start
+    /// location or ask for it (Log meal's usual meals, `FernletStore+MealPlaces`).
+    @ObservationIgnored private(set) var worldLocationIfStarted: WorldLocationSource?
     /// "Where you've been"'s capture (`WorldPlacesKeeper`; `FernletStore+WorldPlaces`): the stops the map
     /// notes, waiting in the same vault as the fog until Private folds them under its hub key. Lazy, like
     /// the fog, and it follows the decoy.
@@ -3098,6 +3103,8 @@ final class FernletStore {
 
     func deleteMeal(_ meal: Meal) {
         aiRetryQueueService.clearForSourceID(meal.id)
+        // A deleted meal (the toast's Undo above all) leaves no name with the place it was logged at.
+        forgetMealLoggedHere(meal.id)
         batchSnapshotPersistence {
             if let photoID = meal.photoID {
                 let stillReferenced = day.meals.contains { $0.id != meal.id && $0.photoID == photoID }
@@ -3138,6 +3145,7 @@ final class FernletStore {
             return false
         }
         aiRetryQueueService.clearForSourceID(meal.id)
+        forgetMealLoggedHere(meal.id)
         if let photoID = meal.photoID, !photoStillReferenced {
             mealPhotoStore.delete(id: photoID)
         }
@@ -8233,6 +8241,7 @@ final class FernletStore {
         // outlive a wipe. `deleteAllData` reaches this via its `resetAll()` call, so both wipe paths cover
         // it. A plain `UserDefaults` removal has no failure signal, so it reports no incomplete store.
         BarcodeServingMemory.clearAll()
+        MealUsualsHiddenMemory.clearAll()
         // The Log-activity "Recent" chips (`fernlet.recentActivityTypes`): the last five workout
         // types picked, rendered to whoever holds the phone next. Same class of device-local
         // `UserDefaults` sidecar as the serving memory above; a plain removal has no failure signal.

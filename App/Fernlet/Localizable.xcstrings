@@ -7551,6 +7551,82 @@
         }
       }
     },
+    "%lld stamped" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stamped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stamped"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sellada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selladas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sellada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selladas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sellada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selladas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld steps · %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10408,6 +10484,28 @@
         }
       }
     },
+    "Add %@, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %1$@, %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %1$@, %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %1$@, %2$@"
+          }
+        }
+      }
+    },
     "Add %lld flights" : {
       "comment" : "Airports: the import sheet's confirm button; the number of flights",
       "localizations" : {
@@ -11764,6 +11862,28 @@
         }
       }
     },
+    "Added" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregado"
+          }
+        }
+      }
+    },
     "Added %lld flights from Flighty" : {
       "comment" : "Airports: the toast after an import; Undo beside it",
       "localizations" : {
@@ -12522,6 +12642,28 @@
         }
       }
     },
+    "After a workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de entrenar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de entrenar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de entrenar"
+          }
+        }
+      }
+    },
     "After an overnight flight: an easy walk and stretches." : {
       "localizations" : {
         "es" : {
@@ -13008,6 +13150,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los siete continentes"
+          }
+        }
+      }
+    },
+    "All stamped for today." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo sellado por hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo sellado por hoy."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo sellado por hoy."
           }
         }
       }
@@ -14820,6 +14984,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrás"
+          }
+        }
+      }
+    },
+    "Back to Auto" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a Auto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a Auto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a Auto"
           }
         }
       }
@@ -17407,6 +17593,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar selección"
+          }
+        }
+      }
+    },
+    "Change the notes in Settings › Personal care tasks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Ajustes › Tareas de cuidado personal."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las notas en Configuración › Tareas de cuidado personal."
           }
         }
       }
@@ -24678,6 +24886,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia a pie según tus pasos, a unos 1300 por kilómetro, o según tus caminatas y carreras registradas."
+          }
+        }
+      }
+    },
+    "Don't show here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mostrar aquí"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mostrar aquí"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mostrar aquí"
           }
         }
       }
@@ -33302,6 +33532,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comida libre, etiqueta"
+          }
+        }
+      }
+    },
+    "Fresh board every morning. Nothing carries over." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablero nuevo cada mañana. Nada queda pendiente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablero nuevo cada mañana. Nada queda pendiente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablero nuevo cada mañana. Nada queda pendiente."
           }
         }
       }
@@ -42162,6 +42414,138 @@
         }
       }
     },
+    "Log a meal twice after a workout and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces después de entrenar y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces después de entrenar y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces después de entrenar y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
+    "Log a meal twice as a snack and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces como tentempié y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces como colación y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces como colación y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
+    "Log a meal twice at breakfast and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en el desayuno y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en el desayuno y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en el desayuno y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
+    "Log a meal twice at dinner and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en la cena y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en la cena y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en la cena y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
+    "Log a meal twice at lunch and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces en el almuerzo y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra algo dos veces en la comida y aparecerá aquí, listo con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra algo dos veces en la comida y aparecerá aquí, listo con un toque."
+          }
+        }
+      }
+    },
+    "Log a meal twice before a workout and it lands here, ready for one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces antes de entrenar y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces antes de entrenar y aparecerá aquí, lista con un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida dos veces antes de entrenar y aparecerá aquí, lista con un toque."
+          }
+        }
+      }
+    },
     "Log again" : {
       "localizations" : {
         "es" : {
@@ -42700,6 +43084,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrado %1$lld veces · desde el %2$@"
+          }
+        }
+      }
+    },
+    "Logged after a workout before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada después de entrenar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada después de entrenar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada después de entrenar"
+          }
+        }
+      }
+    },
+    "Logged here before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada aquí"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada aquí"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrada aquí"
           }
         }
       }
@@ -45471,6 +45899,28 @@
         }
       }
     },
+    "More" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        }
+      }
+    },
     "More help" : {
       "localizations" : {
         "es" : {
@@ -45511,6 +45961,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con más registros, las tendencias serán más útiles."
+          }
+        }
+      }
+    },
+    "More meal types" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tipos de comida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tipos de comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tipos de comida"
           }
         }
       }
@@ -71085,6 +71557,50 @@
         }
       }
     },
+    "Tap one to log it as it was last time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una para registrarla como la última vez."
+          }
+        }
+      }
+    },
+    "Tap to add" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para añadir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para agregar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para agregar"
+          }
+        }
+      }
+    },
     "Tap to log it again with today's time." : {
       "localizations" : {
         "es" : {
@@ -87275,6 +87791,138 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Tu división"
+          }
+        }
+      }
+    },
+    "Your usuals after a workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales después de entrenar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales después de entrenar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales después de entrenar"
+          }
+        }
+      }
+    },
+    "Your usuals at breakfast" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en el desayuno"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en el desayuno"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en el desayuno"
+          }
+        }
+      }
+    },
+    "Your usuals at dinner" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en la cena"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en la cena"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en la cena"
+          }
+        }
+      }
+    },
+    "Your usuals at lunch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en el almuerzo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en la comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales en la comida"
+          }
+        }
+      }
+    },
+    "Your usuals before a workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales antes de entrenar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales antes de entrenar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales antes de entrenar"
+          }
+        }
+      }
+    },
+    "Your usuals for a snack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales de tentempié"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales de colación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus habituales de colación"
           }
         }
       }

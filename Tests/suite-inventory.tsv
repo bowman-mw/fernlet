@@ -36,6 +36,7 @@ CIGateSelectorBoundaryTests	Tests/FernletTests/CIGateSelectorBoundaryTests.swift
 CaptureOcclusionGatingTests	Tests/FernletTests/CaptureProtectionTests.swift	-
 CaptureProtectionStateTests	Tests/FernletTests/CaptureProtectionTests.swift	-
 CaptureProtectionViewTests	Tests/FernletTests/CaptureProtectionTests.swift	-
+CarePinBoardTests	Tests/FernletTests/CarePinBoardTests.swift	-
 CarrierUsePhraseTests	Tests/FernletTests/CarrierUsePhraseTests.swift	-
 CatalogDefaultUnitSweepTests	Tests/FernletTests/CatalogDefaultUnitSweepTests.swift	food-search
 CatalogHygieneTests	Tests/FernletTests/CatalogHygieneTests.swift	food-search
@@ -213,7 +214,10 @@ LocaleTolerantNumberTests	Tests/FernletTests/LocaleTolerantNumberTests.swift	-
 LocalizationBoundaryTests	Tests/FernletTests/LocalizationBoundaryTests.swift	localization
 LockGateAccessibilityBoundaryTests	Tests/FernletTests/LockGateAccessibilityBoundaryTests.swift	-
 LockWrapFormatCensusTests	Tests/FernletTests/LockWrapFormatCensusTests.swift	-
+LogPeriodTickBoxTests	Tests/FernletTests/LogPeriodTickBoxTests.swift	-
 LogRecordsDecodeCompatTests	Tests/FernletTests/LogRecordsDecodeCompatTests.swift	-
+LogSheetFitHeightTests	Tests/FernletTests/LogSheetFitHeightTests.swift	-
+LogSheetSlotsTests	Tests/FernletTests/LogSheetSlotsTests.swift	-
 MacroGramEntryTests	Tests/FernletTests/MacroGramEntryTests.swift	-
 MacroRingProgressTests	Tests/FernletTests/MacroRingProgressTests.swift	-
 MealBuilderTests	Tests/FernletTests/MealBuilderTests.swift	-
@@ -222,6 +226,9 @@ MealDecompositionRecipeWireTests	Tests/FernletTests/MealDecompositionRecipeWireT
 MealPhotoDecompressionBombTests	Tests/FernletTests/MealPhotoDecompressionBombTests.swift	-
 MealPhotoRecognitionTests	Tests/FernletTests/MealPhotoRecognitionTests.swift	-
 MealPhotoStoreTests	Tests/FernletTests/MealPhotoStoreTests.swift	-
+MealPlacesBoundaryTests	Tests/FernletTests/MealPlacesTests.swift	-
+MealPlacesTests	Tests/FernletTests/MealPlacesTests.swift	-
+MealUsualsTests	Tests/FernletTests/MealUsualsTests.swift	-
 MediaAtRestFormatCensusTests	Tests/FernletTests/MediaAtRestFormatCensusTests.swift	-
 MediaAtRestFormatMigrationTests	Tests/FernletTests/MediaAtRestFormatMigrationTests.swift	-
 MemoryLifecycleBoundaryTests	Tests/FernletTests/MemoryLifecycleBoundaryTests.swift	memory-lifecycle
@@ -481,6 +488,7 @@ PhotoDirectoryIsolationTests	Tests/FernletTests/PhotoDirectoryIsolationTests.swi
 PhotoSaveFailureAcknowledgementTests	Tests/FernletTests/PhotoSaveFailureAcknowledgementTests.swift	-
 PhotoWallPreferencePruneTests	Tests/FernletTests/MemoryLifecycleTests.swift	-
 PhotowallPhotoSelectorTests	Tests/FernletTests/PhotowallPhotoSelectorTests.swift	-
+PlaceMealBookTests	Tests/FernletTests/PlaceMealBookTests.swift	-
 PowerOfTenBoundaryTests	Tests/FernletTests/PowerOfTenBoundaryTests.swift	power-of-10
 PreciseMacrosTests	Tests/FernletTests/PreciseMacrosTests.swift	-
 PresenceAdvertisementTests	Tests/FernletTests/PresenceAdvertisementTests.swift	mesh-batteries
@@ -619,6 +627,7 @@ WorkoutHealthAccessOfferTests	Tests/FernletTests/WorkoutHealthAccessOfferTests.s
 WorkoutHealthKitSyncTests	Tests/FernletTests/WorkoutHealthKitSyncTests.swift	-
 WorkoutProgramTests	Tests/FernletTests/WorkoutProgramTests.swift	-
 WorkoutRecoveryTests	Tests/FernletTests/WorkoutRecoveryTests.swift	-
+WorkoutSheetChipsTests	Tests/FernletTests/WorkoutSheetChipsTests.swift	-
 WorryBoxRepositoryTests	Tests/FernletTests/WorryBoxTests.swift	-
 WorryBoxServiceTests	Tests/FernletTests/WorryBoxTests.swift	-
 ZoomablePixelCanvasGestureTests	Tests/FernletTests/ZoomablePixelCanvasGestureTests.swift	-
