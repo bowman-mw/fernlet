@@ -187,9 +187,7 @@ struct SharedRecipeReviewSheet: View {
         phase = .reading
         Task {
             defer { isReadingAgain = false }
-            show(await store.sharedRecipeReader().readAsOneDish(
-                lines: dishes.lines, pictures: dishes.pictures, source: dishes.source,
-                progress: { progress = $0 }))
+            show(await store.sharedRecipeReader().readAsOneDish(dishes, progress: { progress = $0 }))
         }
     }
 

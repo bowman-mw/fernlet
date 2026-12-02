@@ -289,4 +289,92 @@ struct SharedRecipeDishesTests {
         let atTheLimit = SharedRecipeTextRecognizer.enlarged(try Self.image(width: 8, height: limit))
         #expect(atTheLimit.width == 8 && atTheLimit.height == limit, "a phone screenshot is read as it is")
     }
+
+    // MARK: - Text that holds several recipes
+
+    /// A made-up text of two whole recipes.
+    private static let twoRecipes = """
+    Miso aubergine
+    Serves 2
+    2 aubergines
+    3 tbsp miso paste
+    Brush the aubergines with the miso and roast them until soft.
+
+    Coconut dal
+    Serves 4
+    250 g red lentils
+    400 ml coconut milk
+    Simmer the lentils in the coconut milk until thick.
+    """
+
+    @Test func sharedTextOfTwoRecipesIsTwoDishesAndCanBeReadAsOne() async throws {
+        let store = Fixture.store()
+        let reader = Fixture.reader(catalog: store.foodCatalog, slides: [])
+        let seed = try #require(Self.dishes(await reader.read(text: Self.twoRecipes, source: SharedRecipeSource())))
+        #expect(seed.isFromText && seed.isSure && seed.pictures.isEmpty)
+        #expect(seed.dishes.map(\.name) == ["Miso aubergine", "Coconut dal"])
+        #expect(seed.dishes.map(\.parts.reading.servings) == [2, 4])
+        #expect(seed.dishes.allSatisfy { $0.parts.reading.parts.allSatisfy { $0.lines.count == 2 && $0.steps.count == 1 } })
+        let model = RecipeDishesReviewModel(seed: seed)
+        #expect(model.isFromText && !model.isFromPost)
+        #expect(model.rows.allSatisfy { $0.thumbnail == nil })
+        #expect(Self.dishes(await reader.readAsOneDish(seed)) == nil, "read again as one recipe, never as a list")
+        #expect(Self.dishes(await reader.read(text: Self.twoRecipes, source: SharedRecipeSource(), allowsDishes: false)) == nil)
+        #expect(Self.dishes(await reader.read(text: Self.twoRecipes, source: SharedRecipeSource(), allowsParts: false)) == nil,
+                "spoken words are always one recipe")
+    }
+
+    @Test func aTextDishOpensTheEditorAlone() async throws {
+        let store = Fixture.store()
+        let reading = await Fixture.reader(catalog: store.foodCatalog, slides: [])
+            .read(text: Self.twoRecipes, source: SharedRecipeSource())
+        var model = RecipeDishesReviewModel(seed: try #require(Self.dishes(reading)))
+        model.continueToChecks()
+        let check = try #require(model.check)
+        #expect(check.opensEditorDirectly && check.initialPhoto == nil)
+        let seed = try #require(store.flatRecipeSeed(for: check.parts))
+        #expect(seed.name == "Miso aubergine" && seed.servings == 2 && seed.ingredients.count == 2)
+    }
+
+    @Test func oneScreenshotOfTwoRecipesIsTwoDishes() async throws {
+        let store = Fixture.store()
+        let reading = await Fixture.reader(
+            catalog: store.foodCatalog, slides: [RecognizedLinesFixture.stacked(Self.twoRecipes.replacingOccurrences(of: "\n\n", with: "\n"))])
+            .read(photos: Fixture.photos(1), source: SharedRecipeSource())
+        #expect(Self.dishes(reading)?.dishes.map(\.name) == ["Miso aubergine", "Coconut dal"])
+    }
+
+    @Test func aCaptionOfTwoRecipesIsTwoDishesOfOnePost() async throws {
+        typealias Post = RecipePostFetchTests
+        let transport = CannedRecipePostTransport([
+            Post.tiktokVideo: CannedRecipePostTransport.page(
+                try Post.tiktokPage(item: ["desc": Self.twoRecipes]), at: Post.tiktokVideo)
+        ])
+        let defaults = try #require(UserDefaults(suiteName: "SharedRecipeDishesTests.\(UUID().uuidString)"))
+        let store = Fixture.store()
+        let reader = Fixture.reader(
+            catalog: store.foodCatalog, slides: [],
+            postReader: RecipePostReader(transport: transport, defaults: defaults))
+        let seed = try #require(Self.dishes(await reader.read(SharedRecipeInboxRecord(urlString: Post.tiktokVideo), photos: [])))
+        #expect(seed.dishes.map(\.name) == ["Miso aubergine", "Coconut dal"])
+        #expect(RecipeDishesReviewModel(seed: seed).isFromPost && seed.isFromText)
+    }
+
+    @Test func aCaptionWithPartHeadingsIsStillOneDishInParts() async throws {
+        let caption = """
+        Summer salad
+        Serves 4
+        For the dressing:
+        2 tbsp honey
+        1 lemon
+        For the salad:
+        1 cucumber
+        200 g tomatoes
+        Method:
+        Whisk the dressing, then toss everything together.
+        """
+        let store = Fixture.store()
+        let reading = await Fixture.reader(catalog: store.foodCatalog, slides: []).read(text: caption, source: SharedRecipeSource())
+        #expect(Self.parts(reading)?.reading.parts.count == 2)
+    }
 }

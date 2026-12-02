@@ -165,6 +165,13 @@ struct SharedRecipeDishesSeed {
     /// How many more recipes the pictures hold past the five the list shows
     /// (`AIProviders/RecipeDishSplitter/maxDishes`); 0 for most shares. The list says so.
     var leftOutCount = 0
+    /// The text the recipes were read from, when they came from text and not from pictures (a
+    /// caption, shared or pasted text, one screenshot's words): kept so it can be read again as ONE
+    /// recipe. Nil for pictures, which are read again from ``lines``.
+    var text: String?
+
+    /// Whether the recipes were read from text, so the list has no pictures to show or name.
+    var isFromText: Bool { text != nil }
 }
 
 /// How far a reading of several pictures has got, for "Reading picture 3 of 9".
@@ -376,9 +383,19 @@ struct SharedRecipeReader {
     /// calories and protein for the line beside Fernlet's totals. Text with part headings ("For the
     /// sauce:") that reads as two or more parts comes back as ``SharedRecipeReading/parts(_:)``
     /// (owner pick 7B), unless `allowsParts` is false (a video's spoken words are always one recipe).
-    func read(text: String, source: SharedRecipeSource, allowsParts: Bool = true) async -> SharedRecipeReading {
+    ///
+    /// Text that holds two or more separate recipes (`AIProviders/RecipeDishSplitter/split(text:languages:)`:
+    /// each with its own name, ingredients and method) comes back as ``SharedRecipeReading/dishes(_:)``
+    /// (owner, 2026-12-02), unless `allowsDishes` is false: the person has said it is one recipe.
+    func read(
+        text: String, source: SharedRecipeSource, allowsParts: Bool = true, allowsDishes: Bool = true
+    ) async -> SharedRecipeReading {
         var kept = source
         kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
+        if allowsParts, allowsDishes, let split = RecipeDishSplitter.split(text: text),
+           let dishes = await readDishes(split, lines: [], pictures: [], source: source, text: text, progress: nil) {
+            return dishes
+        }
         if allowsParts, let reading = await partsReading(inText: text) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: kept))
         }
@@ -425,18 +442,20 @@ struct SharedRecipeReader {
         if lines.count == 1, let only = lines.first {
             return await read(text: only.text, source: source)
         }
-        if let split = RecipeDishSplitter.split(lines) {
-            return await readDishes(split, lines: lines, pictures: pictures, source: source, progress: progress)
+        if let split = RecipeDishSplitter.split(lines),
+           let dishes = await readDishes(split, lines: lines, pictures: pictures, source: source, text: nil, progress: progress) {
+            return dishes
         }
         return await readAsOneDish(lines: lines, pictures: pictures, source: source, progress: progress)
     }
 
     /// Reads a split's dishes, each on its own through the parts reader. A dish that reads to no
-    /// ingredient is dropped; with fewer than two left the pictures are read as one dish after all.
+    /// ingredient is dropped; with fewer than two left this is nil, and the caller reads the pictures
+    /// or the text as one dish after all.
     private func readDishes(
         _ split: RecipeDishSplit, lines: [PictureRecipeLines], pictures: [Data], source: SharedRecipeSource,
-        progress: Progress?
-    ) async -> SharedRecipeReading {
+        text: String?, progress: Progress?
+    ) async -> SharedRecipeReading? {
         let proposed = Set(split.dishes.compactMap(\.proposedPhoto))
         let unclaimed = split.photoPictures.filter { !proposed.contains($0) }
         var dishes: [SharedRecipeDish] = []
@@ -456,12 +475,20 @@ struct SharedRecipeReader {
                 id: dishes.count, parts: SharedRecipePartsSeed(reading: reading, pictures: pictures, source: source),
                 proposedPhoto: group.proposedPhoto))
         }
-        guard dishes.count >= 2 else {
-            return await readAsOneDish(lines: lines, pictures: pictures, source: source, progress: progress)
-        }
+        guard dishes.count >= 2 else { return nil }
         return .dishes(SharedRecipeDishesSeed(
             dishes: dishes, isSure: split.isSure, pictures: pictures, lines: lines, source: source,
-            leftOutCount: split.leftOutCount))
+            leftOutCount: split.leftOutCount, text: text))
+    }
+
+    /// Reads a list of recipes' pictures or text again as ONE dish: what "These are parts of one
+    /// dish" asks for. Pictures are read one part per picture; text is read as one recipe (or its
+    /// parts), never as several recipes again.
+    func readAsOneDish(_ seed: SharedRecipeDishesSeed, progress: Progress? = nil) async -> SharedRecipeReading {
+        if let text = seed.text {
+            return await read(text: text, source: seed.source, allowsDishes: false)
+        }
+        return await readAsOneDish(lines: seed.lines, pictures: seed.pictures, source: seed.source, progress: progress)
     }
 
     /// Reads several pictures' lines as ONE dish, one part per picture: what a share's pictures are

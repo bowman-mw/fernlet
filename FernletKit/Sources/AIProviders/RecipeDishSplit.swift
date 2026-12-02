@@ -20,6 +20,11 @@
 //
 // Each dish comes back as the blocks ``RecipePartsReader`` reads: a slide with part headings is split
 // at them, as a caption with part headings is.
+//
+// TEXT can hold several recipes too (a caption, shared or pasted text, one long screenshot; owner,
+// 2026-12-02: "Yes, build text too"). Pictures arrive already cut, one slide each; a text is cut
+// first, where one recipe ends and the next begins: at the short line with no amount (a name) above
+// a second list of ingredients, once the recipe above has had both its ingredients and its steps. The pieces are then judged exactly as pictures are, without the photos.
 
 import Foundation
 import FernletDomainModel
@@ -94,6 +99,21 @@ public nonisolated enum RecipeDishSplitter {
     /// `pictures` as two or more separate dishes, or nil when they are one dish (or none), to be read
     /// as before.
     public static func split(_ pictures: [PictureRecipeLines], languages: InputLanguages = .current) -> RecipeDishSplit? {
+        split(pictures, languages: languages, asPictures: true)
+    }
+
+    /// `text` as two or more separate dishes, or nil when it is one recipe (or none), to be read as
+    /// before. The text is cut where a new recipe begins (``sections(ofText:languages:)``) and the
+    /// pieces are judged as pictures are; a dish read from text has no picture and no photo.
+    public static func split(text: String, languages: InputLanguages = .current) -> RecipeDishSplit? {
+        let sections = sections(ofText: text, languages: languages)
+        guard sections.count >= 2, !repeatsFirstName(sections) else { return nil }
+        return split(sections, languages: languages, asPictures: false)
+    }
+
+    /// ``split(_:languages:)`` for pictures, or for a text's sections (`asPictures` false): then no
+    /// section is a photo, nothing is proposed as one, and no block or dish names a picture.
+    static func split(_ pictures: [PictureRecipeLines], languages: InputLanguages, asPictures: Bool) -> RecipeDishSplit? {
         let bounded = Array(pictures.prefix(RecipePartsReader.maxBlocks))
         let facts = bounded.map { Self.facts(of: $0, languages: languages) }
         let whole = facts.indices.filter { facts[$0].isWholeRecipe }
@@ -101,21 +121,24 @@ public nonisolated enum RecipeDishSplitter {
               !usesOneAnother(whole.map { facts[$0] }) else { return nil }
         var dishes = whole.prefix(maxDishes).map { index in
             RecipeDishGroup(
-                title: facts[index].title ?? "", blocks: blocks(of: bounded[index], at: index, languages: languages),
-                pictureIndexes: [index])
+                title: facts[index].title ?? "",
+                blocks: blocks(of: bounded[index], at: asPictures ? index : nil, languages: languages),
+                pictureIndexes: asPictures ? [index] : [])
         }
         // A picture of ingredients or steps alone belongs to the whole recipe before it (the first,
         // when none is before it), unless that recipe is one of those left out.
         for index in facts.indices where facts[index].hasRecipeText && !facts[index].isWholeRecipe {
             let owner = whole.lastIndex { $0 < index } ?? 0
             guard dishes.indices.contains(owner) else { continue }
-            dishes[owner].blocks.append(RecipeTextBlock(picture: bounded[index], pictureIndex: index))
-            dishes[owner].pictureIndexes.append(index)
+            var block = RecipeTextBlock(picture: bounded[index], pictureIndex: index)
+            if !asPictures { block.pictureIndex = nil }
+            dishes[owner].blocks.append(block)
+            if asPictures { dishes[owner].pictureIndexes.append(index) }
         }
-        let photos = facts.indices.filter { !facts[$0].hasRecipeText }
+        let photos = asPictures ? facts.indices.filter { !facts[$0].hasRecipeText } : []
         let named = proposePhotos(for: &dishes, photos: photos, pictures: bounded)
-        let isSure = dishes.indices.allSatisfy { index in
-            named.contains(index) || dishes[index].pictureIndexes.contains { facts[$0].servings != nil }
+        let isSure = whole.prefix(maxDishes).enumerated().allSatisfy { position, index in
+            named.contains(position) || facts[index].servings != nil
         }
         return RecipeDishSplit(
             dishes: dishes, isSure: isSure, photoPictures: photos, leftOutCount: max(whole.count - maxDishes, 0))
@@ -157,14 +180,151 @@ public nonisolated enum RecipeDishSplitter {
     /// The blocks one whole-recipe picture is read from: its headed parts when its text has part
     /// headings (each part keeps the picture, the dish's own lines do not, so they are read as a
     /// caption's opening and closing lines are), else the picture as one block.
-    static func blocks(of picture: PictureRecipeLines, at index: Int, languages: InputLanguages) -> [RecipeTextBlock] {
+    static func blocks(of picture: PictureRecipeLines, at index: Int?, languages: InputLanguages) -> [RecipeTextBlock] {
         guard let headed = RecipePartsReader.blocks(fromText: picture.text, languages: languages) else {
-            return [RecipeTextBlock(picture: picture, pictureIndex: index)]
+            var block = RecipeTextBlock(picture: picture, pictureIndex: index ?? 0)
+            block.pictureIndex = index
+            return [block]
         }
         return headed.map { block in
             var placed = block
             if !block.isDishText { placed.pictureIndex = index }
             return placed
+        }
+    }
+
+    // MARK: - Cutting a text
+
+    /// Most lines looked back over from a recipe's first ingredient for its name (R2): servings and
+    /// "makes" lines, the name, and a line or two under it.
+    static let maxOpeningLines = 6
+
+    /// One line of a text and whether it opens a paragraph (the text's first, or after a blank line).
+    struct TextLine: Equatable {
+        var text: String
+        var kind: RecipeLineKind
+        var opensParagraph: Bool
+    }
+
+    /// `text`'s lines with their kinds, blank lines dropped but remembered, at most as many as the
+    /// pasted-recipe reader reads.
+    static func lines(ofText text: String, languages: InputLanguages) -> [TextLine] {
+        var lines: [TextLine] = []
+        var afterBlank = true
+        for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(PastedRecipeReader.maxLinesRead) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else {
+                afterBlank = true
+                continue
+            }
+            lines.append(TextLine(
+                text: line, kind: RecipeLineKind(line, languages: languages), opensParagraph: afterBlank))
+            afterBlank = false
+        }
+        return lines.indices.flatMap { index in
+            freeingName(lines[index], next: lines.indices.contains(index + 1) ? lines[index + 1].kind : nil)
+        }
+    }
+
+    /// A step line that runs on into the next recipe's name ("Roast until soft. Coconut dal", then
+    /// "Serves 4"), as the step and the name: a caption served on one line has no break between them.
+    /// Any other line comes back as it is.
+    static func freeingName(_ line: TextLine, next: RecipeLineKind?) -> [TextLine] {
+        switch next {
+        case .servings, .ingredientsHeading, .amount: break
+        default: return [line]
+        }
+        guard line.kind == .step, !PictureRecipeText.endsSentence(line.text),
+              let end = line.text.range(of: #"[.!?]\s+(?=\p{Lu})"#, options: [.regularExpression, .backwards]) else { return [line] }
+        let name = String(line.text[end.upperBound...])
+        guard isName(name) else { return [line] }
+        let step = line.text[..<end.upperBound].trimmingCharacters(in: .whitespaces)
+        return [TextLine(text: step, kind: .step, opensParagraph: line.opensParagraph),
+                TextLine(text: name, kind: .phrase, opensParagraph: false)]
+    }
+
+    /// Whether a short phrase can be a recipe's name: at most a title's words, and not a clause left
+    /// hanging on a comma.
+    static func isName(_ text: String) -> Bool {
+        guard let last = text.last, !",;:".contains(last) else { return false }
+        return PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords
+    }
+
+    /// `text` cut where a new recipe begins, each piece as a picture's lines are, its name first. One
+    /// piece for a text that never starts a second recipe.
+    ///
+    /// A new recipe begins where ingredients start again after the recipe above has shown both an
+    /// ingredient and a step, at the name above them (``openingName(before:in:from:)``). "To serve"
+    /// over two more ingredients is cut off the same way, and ``split(_:languages:asPictures:)`` gives
+    /// a piece with no steps back to the recipe before it.
+    static func sections(ofText text: String, languages: InputLanguages) -> [PictureRecipeLines] {
+        let lines = lines(ofText: text, languages: languages)
+        guard let first = lines.first else { return [] }
+        var starts = [0]
+        var names: [Int?] = [first.kind == .phrase ? 0 : nil]
+        var hasIngredients = false
+        var hasSteps = false
+        for index in lines.indices {
+            let kind = lines[index].kind
+            let beginsList = kind == .amount || kind == .ingredientsHeading
+            if beginsList, !hasIngredients, starts.count == 1 {
+                names[0] = openingName(before: index, in: lines, from: 0) ?? names[0]
+            }
+            if beginsList, hasIngredients, hasSteps, let name = openingName(before: index, in: lines, from: 1) {
+                starts.append(name)
+                names.append(name)
+                hasSteps = false
+            }
+            hasIngredients = hasIngredients || beginsList
+            hasSteps = hasSteps || (hasIngredients && kind == .step)
+        }
+        return starts.enumerated().map { position, start in
+            let end = position + 1 < starts.count ? starts[position + 1] : lines.count
+            return section(Array(lines[start..<end].map(\.text)), nameAt: names[position].map { $0 - start })
+        }
+    }
+
+    /// One piece of a text with its name first: an opening line above the name ("My two favourite
+    /// pastas") follows it, and is read as a description.
+    static func section(_ lines: [String], nameAt index: Int?) -> PictureRecipeLines {
+        guard let index, lines.indices.contains(index) else { return PictureRecipeLines(lines: lines) }
+        var ordered = lines
+        let name = ordered.remove(at: index)
+        ordered.insert(name, at: 0)
+        return PictureRecipeLines(lines: ordered, title: name)
+    }
+
+    /// The line that names the recipe whose ingredients start at `index`: among the short phrases
+    /// straight above them (servings and "makes" lines passed over), the last one that opens a
+    /// paragraph of its own, else the first for the text's opening and the last for a later recipe,
+    /// where a method's own short last line ("Enjoy") may stand above the name. Nil when there is
+    /// none, or when the phrases have run past what an opening holds.
+    static func openingName(before index: Int, in lines: [TextLine], from lowest: Int) -> Int? {
+        var phrases: [Int] = []
+        // R2: at most `maxOpeningLines` lines.
+        for above in stride(from: index - 1, through: max(lowest, index - maxOpeningLines), by: -1) {
+            switch lines[above].kind {
+            case .phrase:
+                if isName(lines[above].text) { phrases.append(above) }
+                continue
+            case .servings, .makes:
+                continue
+            case .amount, .step, .heading, .ingredientsHeading, .stepsHeading:
+                break
+            }
+            break
+        }
+        // `phrases` runs upward from the ingredients: its first is the nearest.
+        return phrases.first { lines[$0].opensParagraph && $0 > 0 } ?? (lowest == 0 ? phrases.last : phrases.first)
+    }
+
+    /// Whether a later piece of a text repeats the dish's own name ("Mac 'n Cheese" under "French
+    /// Onion Mac 'n Cheese"): a part of it, as ``RecipePartsReader/echoesDishName(_:dishName:)`` reads
+    /// such a line, and so one recipe.
+    static func repeatsFirstName(_ sections: [PictureRecipeLines]) -> Bool {
+        guard let dish = sections.first?.title else { return false }
+        return sections.dropFirst().contains { piece in
+            piece.title.map { RecipePartsReader.echoesDishName($0, dishName: dish) } ?? false
         }
     }
 

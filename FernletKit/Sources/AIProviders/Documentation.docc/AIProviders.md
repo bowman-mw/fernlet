@@ -324,7 +324,9 @@ owns Vision, the parts screen and saving.
    steps alone joins the dish before it, and a picture with no recipe text is proposed as the
    photo of the dish it names, else of the dish it sits beside. At most
    ``RecipeDishSplitter/maxDishes`` dishes are listed; ``RecipeDishSplit/leftOutCount`` counts the
-   rest. Each group's blocks go through ``RecipePartsReader`` on their own.
+   rest. Each group's blocks go through ``RecipePartsReader`` on their own. A TEXT with
+   several recipes is cut first, where ingredients begin again under a new name once the recipe
+   above has had its ingredients and a step, and the pieces are judged the same way, with no photos.
 
 This group adds no display text: a part with no title has a nil title, and the app names it.
 

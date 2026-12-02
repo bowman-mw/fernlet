@@ -142,4 +142,113 @@ struct RecipeDishSplitTests {
         #expect(split.leftOutCount == 2)
         #expect(split.dishes.allSatisfy { $0.pictureIndexes.count == 1 }, "a slide that follows a recipe left out joins no listed dish")
     }
+
+    // MARK: - Text that holds several recipes (owner, 2026-12-02: "Yes, build text too")
+
+    private static let gnocchiText = """
+    Lemon Gnocchi
+    Serves 3
+    Ingredients:
+    500 g floury potatoes
+    150 g plain flour
+    Method:
+    Boil the potatoes until tender, then peel and rice them.
+    Fold in the flour, then roll and cut.
+    """
+    private static let toastText = """
+    Smoked Trout Toast
+    Serves 2
+    4 slices rye bread
+    200 g smoked trout
+    Toast the bread, then pile on the trout.
+    """
+
+    /// A made-up whole recipe in text, stating its servings unless `serves` is nil.
+    private static func recipeText(_ name: String, serves: Int? = 2) -> String {
+        [name, serves.map { "Serves \($0)" }, "200 g rice", "1 tbsp oil", "Cook the rice in the oil until it is tender."]
+            .compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private static func split(_ text: String) -> RecipeDishSplit? {
+        RecipeDishSplitter.split(text: text, languages: english)
+    }
+
+    @Test func aTextOfTwoRecipesIsTwoDishesWithNoPictures() throws {
+        for joiner in ["\n\n", "\n"] {
+            let split = try #require(Self.split(Self.gnocchiText + joiner + Self.toastText))
+            #expect(split.dishes.map(\.title) == ["Lemon Gnocchi", "Smoked Trout Toast"])
+            #expect(split.isSure, "each states its servings")
+            #expect(split.photoPictures.isEmpty)
+            #expect(split.dishes.allSatisfy { $0.pictureIndexes.isEmpty && $0.proposedPhoto == nil })
+            let blocksNamePictures = split.dishes.flatMap(\.blocks).contains { $0.pictureIndex != nil }
+            #expect(!blocksNamePictures)
+        }
+    }
+
+    @Test func aTextListsItsFirstFiveRecipesToo() throws {
+        let names = ["Saffron pilaf", "Coconut dal", "Miso aubergine", "Charred leeks", "Braised fennel", "Sesame noodles"]
+        let split = try #require(Self.split(names.map { Self.recipeText($0) }.joined(separator: "\n\n")))
+        #expect(split.dishes.map(\.title) == Array(names.prefix(5)))
+        #expect(split.leftOutCount == 1)
+    }
+
+    @Test func aTextWithNoServingsIsUnsure() throws {
+        let split = try #require(Self.split(Self.recipeText("Saffron pilaf", serves: nil) + "\n\n" + Self.recipeText("Coconut dal", serves: nil)))
+        #expect(!split.isSure, "the person is asked")
+    }
+
+    @Test func oneRecipeInTextIsNeverSplit() {
+        #expect(Self.split(Self.gnocchiText) == nil)
+        #expect(Self.split(Self.gnocchiText + "\nTo serve\n2 tbsp capers\n1 lemon") == nil, "a tail with no steps joins the recipe")
+        #expect(Self.split(Self.gnocchiText + "\n\nEnjoy\n#gnocchi #dinner") == nil)
+        #expect(Self.split("") == nil)
+    }
+
+    @Test func aTextWhoseLaterRecipeUsesTheFirstIsOneDish() {
+        let oil = "Herb oil\n100 g dill\n200 ml rapeseed oil\nBlend the dill with the oil, then strain."
+        let crudo = "Trout crudo\nServes 4\n300 g trout\n90 ml herb oil\nSlice the trout and dress it with the oil."
+        #expect(Self.split(oil + "\n\n" + crudo) == nil)
+    }
+
+    @Test func aPartThatRepeatsTheDishsNameIsOneDish() {
+        let text = """
+        French Onion Mac 'n Cheese
+        Serves 4
+        3 onions
+        Cook the onions slowly until brown.
+        Mac 'n Cheese
+        300 g macaroni
+        Boil the macaroni, then fold in the onions.
+        """
+        #expect(Self.split(text) == nil)
+    }
+
+    @Test func linesAroundANameAreNotTheName() throws {
+        // An opening line over the first name, a method's short last line over the second, and a line
+        // under a name that opens its own paragraph.
+        let intro = try #require(Self.split("My two favourite dinners\n\n" + Self.gnocchiText + "\nEnjoy\n" + Self.toastText))
+        #expect(intro.dishes.map(\.title) == ["Lemon Gnocchi", "Smoked Trout Toast"])
+        let subtitle = try #require(Self.split(
+            Self.gnocchiText + "\n\nSmoked Trout Toast\nmy lunch all summer\n4 slices rye bread\nToast the bread, then pile on the trout."))
+        #expect(subtitle.dishes.map(\.title) == ["Lemon Gnocchi", "Smoked Trout Toast"])
+    }
+
+    @Test func aNameRunOntoTheLastStepIsFreed() throws {
+        // A caption served on one line, as the caption reader breaks it.
+        let text = """
+        Miso aubergine
+        Serves 2
+        2 aubergines
+        3 tbsp miso paste
+        Brush the aubergines with the miso and roast them until soft. Coconut dal
+        Serves 4
+        250 g red lentils
+        400 ml coconut milk
+        Simmer the lentils in the coconut milk until thick.
+        """
+        let split = try #require(Self.split(text))
+        #expect(split.dishes.map(\.title) == ["Miso aubergine", "Coconut dal"])
+        #expect(split.dishes[0].blocks.first?.lines.last == "Brush the aubergines with the miso and roast them until soft.")
+        #expect(!RecipeDishSplitter.isName("Once the onions are done,"))
+    }
 }

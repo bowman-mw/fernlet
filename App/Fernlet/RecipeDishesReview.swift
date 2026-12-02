@@ -135,6 +135,9 @@ struct RecipeDishesReviewModel {
     let source: SharedRecipeSource
     /// How many more recipes the pictures hold past the ones listed; the list says so when above 0.
     let leftOutCount: Int
+    /// Whether the recipes were read from text (a caption, shared text, one screenshot's words), so
+    /// the copy says "this text" and no row has a picture.
+    let isFromText: Bool
     private(set) var stage: Stage
     /// The recipes the person unticked. Never holds a saved recipe.
     private(set) var unticked: Set<SharedRecipeDish.ID> = []
@@ -151,6 +154,7 @@ struct RecipeDishesReviewModel {
         pictures = seed.pictures
         source = seed.source
         leftOutCount = max(seed.leftOutCount, 0)
+        isFromText = seed.isFromText
         stage = seed.isSure ? .list : .asking
     }
 

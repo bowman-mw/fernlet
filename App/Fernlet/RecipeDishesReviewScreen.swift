@@ -120,14 +120,15 @@ struct RecipeDishesReviewFlow: View {
     private var title: Text {
         if model.stage == .asking { return Text("Shared recipe") }
         let count = model.rows.count
-        return model.isFromPost ? Text("\(count) recipes in this post") : Text("\(count) recipes in these pictures")
+        if model.isFromPost { return Text("\(count) recipes in this post") }
+        return model.isFromText ? Text("\(count) recipes in this text") : Text("\(count) recipes in these pictures")
     }
 
     /// The question while it is being asked, else the list.
     @ViewBuilder private var page: some View {
         if model.stage == .asking {
             RecipeDishesQuestion(
-                rows: model.rows, onSeparate: { model.answerSeparate() }, onOneDish: oneDishTapped)
+                rows: model.rows, isFromText: model.isFromText, onSeparate: { model.answerSeparate() }, onOneDish: oneDishTapped)
         } else {
             RecipeDishesListScreen(model: $model, onContinue: continueTapped, onOneDish: oneDishTapped)
         }
@@ -234,6 +235,8 @@ enum RecipeDishNames {
 struct RecipeDishesQuestion: View {
     /// The recipes found, in order.
     let rows: [RecipeDishesReviewModel.Row]
+    /// Whether they were read from text and not from pictures.
+    let isFromText: Bool
     /// "N separate recipes": on to the list.
     let onSeparate: () -> Void
     /// "One dish": the pictures are read again as one dish.
@@ -252,7 +255,7 @@ struct RecipeDishesQuestion: View {
                     .accessibilityIdentifier("recipeDishes.separate")
 
                     Button(action: onOneDish) {
-                        Text("One dish").frame(maxWidth: .infinity)
+                        oneDishLabel.frame(maxWidth: .infinity)
                     }
                     .buttonStyle(ActionPillButtonStyle(.primary))
                     .accessibilityIdentifier("recipeDishes.oneDish")
@@ -264,9 +267,17 @@ struct RecipeDishesQuestion: View {
         }
     }
 
+    /// "One dish", or "One recipe" for text.
+    private var oneDishLabel: Text {
+        isFromText ? Text("One recipe") : Text("One dish")
+    }
+
     /// What is asked: how many named recipes were found, their names, and the two readings.
     private var question: Text {
-        Text("I found \(rows.count) named recipes in these pictures: \(RecipeDishNames.quotedList(rows)). Are they one dish, or separate recipes?")
+        if isFromText {
+            return Text("I found \(rows.count) named recipes in this text: \(RecipeDishNames.quotedList(rows)). Are they one dish, or separate recipes?")
+        }
+        return Text("I found \(rows.count) named recipes in these pictures: \(RecipeDishNames.quotedList(rows)). Are they one dish, or separate recipes?")
     }
 }
 
@@ -315,18 +326,27 @@ struct RecipeDishesListScreen: View {
 
     /// The pictures hold more recipes than the list shows: how many, and how to add them.
     private var leftOutNote: some View {
-        let limit = RecipeDishSplitter.maxDishes.formatted()
-        return Text("These pictures hold \(model.leftOutCount) more recipes. Fernlet lists \(limit) at a time. To add the others, share their pictures on their own.")
+        leftOutText
             .font(FernletFramedFont.note)
             .foregroundStyle(WorldPalette.dim)
             .fernletWrappingText()
             .accessibilityIdentifier("recipeDishes.leftOut")
     }
 
-    /// "These are parts of one dish": offered until anything is saved.
+    /// The note's words, for pictures or for text.
+    private var leftOutText: Text {
+        let limit = RecipeDishSplitter.maxDishes.formatted()
+        if model.isFromText {
+            return Text("This text holds \(model.leftOutCount) more recipes. Fernlet lists \(limit) at a time. To add the others, paste them on their own.")
+        }
+        return Text("These pictures hold \(model.leftOutCount) more recipes. Fernlet lists \(limit) at a time. To add the others, share their pictures on their own.")
+    }
+
+    /// "These are parts of one dish" ("This is one recipe" for text): offered until anything is saved.
     private var oneDishButton: some View {
         Button(action: onOneDish) {
-            Text("These are parts of one dish").frame(maxWidth: .infinity)
+            (model.isFromText ? Text("This is one recipe") : Text("These are parts of one dish"))
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(ActionPillButtonStyle(.secondary))
         .accessibilityIdentifier("recipeDishes.partsOfOneDish")
