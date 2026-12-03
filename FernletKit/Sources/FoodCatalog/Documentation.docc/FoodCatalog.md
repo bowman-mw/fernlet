@@ -306,6 +306,15 @@ and a glass of any other drink is still 12 fl oz.
 - ``BundledFoodLayers``
 - ``FoodCatalogSchema``
 
+### Reference names
+
+The generic rows' names by whole word, built once for the recipe importer's matcher (2026-12-02). No
+typed search reads it.
+
+- ``FoodReferenceIndex``
+- ``FoodReferenceRow``
+- ``FoodReferenceName``
+
 ### SQLite interop helpers
 
 - ``sqliteBindText(_:_:_:)``

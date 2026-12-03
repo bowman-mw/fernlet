@@ -208,6 +208,23 @@ public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unc
         return Array(Self.union(lists).prefix(limit))
     }
 
+    /// Every layer's reference rows, the base's first, each id once.
+    public func referenceNames(limit: Int) -> [FoodReferenceName] {
+        var seen = Set<UUID>()
+        let all = layers.flatMap { $0.referenceNames(limit: limit) }
+        return Array(all.filter { seen.insert($0.id).inserted }.prefix(max(limit, 0)))
+    }
+
+    /// The base's products: the layers hold none.
+    public func packagedCandidates(forQuery query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem] {
+        layers.first?.packagedCandidates(forQuery: query, maxNameCharacters: maxNameCharacters, limit: limit) ?? []
+    }
+
+    /// The word's count across the layers.
+    public func documentCount(of word: String) -> Int {
+        layers.reduce(0) { $0 + $1.documentCount(of: word) }
+    }
+
     /// The lists concatenated in order, each id once (its first occurrence kept).
     private static func union(_ lists: [[FoodItem]]) -> [FoodItem] {
         var seen = Set<UUID>()
