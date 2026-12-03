@@ -1497,7 +1497,7 @@ struct DayDetailView: View {
     /// English plurals ("meal"/"meals") and lowercase a localized word in code, which no catalog
     /// could translate.
     private var reviewBlurb: String {
-        if let summary = dailyHealthScore.daySummaryText?.trimmingCharacters(in: .whitespacesAndNewlines), summary.isEmpty == false {
+        if let summary = store.visibleDaySummary(of: dailyHealthScore)?.trimmingCharacters(in: .whitespacesAndNewlines), summary.isEmpty == false {
             return summary
         }
         var parts: [String] = []

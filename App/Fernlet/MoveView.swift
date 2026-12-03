@@ -44,7 +44,7 @@ struct MoveView: View {
     /// Captured before clearing the root handoff so the presented trainer view receives one stable
     /// action for its lifetime.
     @State private var presentedTrainerAction: TrainerExportLaunchAction?
-    @State private var progressPhotos: [ProgressPhotoRecord] = []
+    @State private var progressPhotos = ProgressPhotoSnapshot()
     // Surfaced when a progress-photo capture couldn't be sealed to disk (fail-closed store returned nil):
     // the photo would otherwise vanish silently. A clear per-capture alert, never a silent drop.
     @State private var showPhotoSaveFailedAlert = false
@@ -127,7 +127,12 @@ struct MoveView: View {
         guard !didLoadInitialSnapshots else { return }
         didLoadInitialSnapshots = true
         refreshAllDays()
-        progressPhotos = store.progressPhotoRecords()
+        refreshProgressPhotos()
+    }
+
+    /// Re-reads the progress-photo strip, remembering which session it was read in.
+    private func refreshProgressPhotos() {
+        progressPhotos = ProgressPhotoSnapshot(records: store.progressPhotoRecords(), isDecoy: store.duressSessionActive)
     }
 
     /// Static so it is testable: a private view computed cannot be (the `AwayHeartsCopy`
@@ -341,7 +346,7 @@ struct MoveView: View {
     /// couldn't be sealed must never vanish silently.
     private var progressPhotoSection: some View {
         ProgressPhotoSection(
-            records: progressPhotos,
+            snapshot: progressPhotos,
             loadData: { store.progressPhotoData(for: $0) },
             onCapture: { image in
                 let save = { store.addProgressPhoto(image) != nil }
@@ -376,7 +381,7 @@ struct MoveView: View {
                 showPhotoSaveFailedAlert = true
             }
         }
-        progressPhotos = store.progressPhotoRecords()
+        refreshProgressPhotos()
     }
 
     /// "Start a new timeline": sets the unreadable one aside, then saves the photo that was refused.
@@ -527,7 +532,7 @@ struct MoveView: View {
         ProgressPhotoDetailView(
             store: store,
             record: record,
-            onChanged: { progressPhotos = store.progressPhotoRecords() },
+            onChanged: refreshProgressPhotos,
             // Pop-back vs genuine departure: by the time the detail's onDisappear fires on a
             // pop, the record is already off the path (empty → back at the strip, which owns
             // the session's re-lock); on a tab switch away the detail stays pushed (non-empty)
@@ -623,6 +628,8 @@ struct MoveView: View {
                 .fernletSheet()
         }
         .onChange(of: store.day.workouts.count) { refreshAllDays() }
+        // The strip is read once; a decoy opening or closing is a different timeline.
+        .onChange(of: store.duressSessionActive) { refreshProgressPhotos() }
         .onChange(of: store.day.plannedWorkouts.count) { refreshAllDays() }
         .onChange(of: trainerExportLaunchAction?.rawValue) { openRequestedTrainerExportIfNeeded() }
         .onChange(of: scenePhase) { _, phase in handleSceneActive(phase) }

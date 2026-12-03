@@ -64,6 +64,9 @@ struct SpacePinTests {
         #expect(store.worldSpace(at: Self.gym.offset(east: 30, north: 0))?.id == space.id)
         store.duressSessionActive = true
         #expect(store.worldSpacePin(for: space.id) == nil && store.worldSpace(at: Self.gym) == nil, "a decoy saw a pin")
+        // Deleting the space in a decoy deletes nothing the decoy hides.
+        store.deleteWorkoutLocation(space.id)
+        #expect(try store.worldSpacePins.pin(for: space.id) == Self.gym, "a decoy deleted a pin it hides")
         store.duressSessionActive = false
         store.deleteWorkoutLocation(space.id)
         #expect(try store.worldSpacePins.pin(for: space.id) == nil, "the pin outlived its space")

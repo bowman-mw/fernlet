@@ -110,6 +110,16 @@ struct WorldRouteTests {
         #expect(try store.worldRoutes.route(for: workout.id) == nil, "the line outlived its workout")
     }
 
+    /// Deleting a walk in a decoy deletes its workout and leaves the line the decoy hides.
+    @Test func aDecoyDeletesNoSavedLine() throws {
+        let (store, defaults) = try Self.store()
+        let workout = try #require(try Self.walk(store, defaults: defaults))
+        #expect(try store.worldRoutes.route(for: workout.id)?.isEmpty == false, "precondition: no line was kept")
+        store.duressSessionActive = true
+        #expect(store.removeWorkout(id: workout.id, date: store.todayKey))
+        #expect(try store.worldRoutes.route(for: workout.id)?.isEmpty == false, "a decoy deleted a saved line")
+    }
+
     /// "Save new routes" off, or a decoy open: the walk is still logged, and no line is kept.
     @Test func noLineIsKeptWithSaveOffOrInADecoy() throws {
         let (store, defaults) = try Self.store()

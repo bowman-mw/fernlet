@@ -1262,9 +1262,9 @@ struct SealedBackupV2EngineTests {
     @MainActor
     @Test func theCatchUpLineStaysDownWhileAnotherPeriodLineSpeaks() {
         let on = StoragePreferences(iCloudSyncEnabled: true, sealedBackupPeriodEnabled: true)
-        func shows(_ state: PeriodBackupExportState = .clear, attention: Bool = false) -> Bool {
+        func shows(_ state: PeriodBackupExportState = .clear, attention: Bool = false, isDecoy: Bool = false) -> Bool {
             PrivacyDataSettingsView.showsPeriodCatchUp(
-                uploadOwed: true, preferences: on, keptForOwner: false,
+                isDecoy: isDecoy, uploadOwed: true, preferences: on, keptForOwner: false,
                 exportState: state, periodAttentionShown: attention
             )
         }
@@ -1272,6 +1272,7 @@ struct SealedBackupV2EngineTests {
         #expect(!shows(attention: true), "the catch-up promise showed beside the waiting-for-key line")
         #expect(!shows(.tooLarge))
         #expect(!shows(.failed))
+        #expect(!shows(isDecoy: true), "a decoy said the period backup would catch up")
     }
 
     /// B1 fix round 2 N-1 (design §10.1): every "Start a new backup" in Privacy & Data sits behind its

@@ -26,8 +26,8 @@ struct StampBookPage: View {
 
     var body: some View {
         let coinEntries = store.coinLedgerService.entries
-        let gifts = MilestoneRowModel.giftCounts(in: coinEntries)
-        let rows = MilestoneRowModel.rows(counts: store.milestoneCounts, worriesLetGo: store.lifetimeWorriesLetGo,
+        let gifts = store.hidingJournal(MilestoneRowModel.giftCounts(in: coinEntries))
+        let rows = MilestoneRowModel.rows(counts: store.visibleMilestoneCounts, worriesLetGo: store.lifetimeWorriesLetGo,
                                           giftCounts: gifts)
         let coins = CoinEconomy.milestoneAwardCoins(in: coinEntries)
         ScrollViewReader { reader in

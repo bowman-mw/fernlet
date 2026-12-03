@@ -384,7 +384,7 @@ struct SettingsSheet: View {
             PrivacyDataSettingsView(store: store)
                 .environment(lockService)
         case .aiAuditLog:
-            AIAuditLogView()
+            AIAuditLogView(hidesJournalCalls: store.duressSessionActive)
         case .privacyPolicy:
             PrivacyPolicyView()
         case .acknowledgments:
@@ -1008,7 +1008,7 @@ struct SettingsSheet: View {
                     memorySearch = ""
                     forgetPanelOpen = false
                 }
-            } else if !store.memories.isEmpty {
+            } else if !store.visibleMemories.isEmpty {
                 Button { forgetPanelOpen = true } label: {
                     FernletRowLabel("Forget by date or feeling")
                 }
@@ -1059,9 +1059,9 @@ struct SettingsSheet: View {
 
     private var filteredMemories: [MemoryNote] {
         let trimmed = memorySearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return store.memories }
+        guard !trimmed.isEmpty else { return store.visibleMemories }
         let needle = forgetKeyword ?? trimmed.lowercased()
-        return store.memories.filter { Self.memory($0, matches: needle) }
+        return store.visibleMemories.filter { Self.memory($0, matches: needle) }
     }
 
     /// Search and "forget" match what the row SHOWS (`displayText` — for an emotion-only memory, the
@@ -2158,7 +2158,7 @@ private struct MemoryEditorSheet: View {
     private var categoryChoices: [String] {
         var seen = Set<String>()
         var choices: [String] = []
-        for candidate in store.memories.map(\.category) + [category, "other"] {
+        for candidate in store.visibleMemories.map(\.category) + [category, "other"] {
             let normalized = candidate.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             guard !normalized.isEmpty, seen.insert(normalized).inserted else { continue }
             choices.append(normalized)

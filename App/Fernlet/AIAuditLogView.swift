@@ -106,6 +106,14 @@ struct AIAuditRow: Identifiable, Equatable {
         return ordered.map { row(for: $0.element) }
     }
 
+    /// `entries` without the calls that read a journal entry's words — what a duress decoy lists.
+    static func withoutJournalCalls(_ entries: [AIAuditEntry]) -> [AIAuditEntry] {
+        entries.filter { $0.payloadKind != journalMemoryKind }
+    }
+
+    /// The frozen payload kind of the one call that reads a journal entry.
+    private static let journalMemoryKind = "journal-memory-summary"
+
     private static func row(for entry: AIAuditEntry) -> AIAuditRow {
         AIAuditRow(
             id: entry.id,
@@ -171,7 +179,7 @@ struct AIAuditRow: Identifiable, Equatable {
         case "recipe-extraction": return .known("Reading a recipe page")
         case "recipe-text-parse": return .known("Reading pasted recipe text")
         case "recipe-translation": return .known("Translating a recipe")
-        case "journal-memory-summary": return .known("Journal memory summary")
+        case journalMemoryKind: return .known("Journal memory summary")
         default: return .recorded(payloadKind)
         }
     }
@@ -191,6 +199,8 @@ struct AIAuditRow: Identifiable, Equatable {
 struct AIAuditLogView: View {
     /// The log to read. The process-wide `AIAuditLog.shared` in the app; injectable for previews.
     var log: AIAuditLog = .shared
+    /// Leaves out the calls that read a journal entry: a duress decoy, whose journal is empty.
+    var hidesJournalCalls = false
     /// The loaded rows; `nil` while the first read is in flight.
     @State private var rows: [AIAuditRow]?
 
@@ -364,7 +374,7 @@ struct AIAuditLogView: View {
     private func loadRows() async {
         guard rows == nil else { return }
         let entries = await log.entries
-        rows = AIAuditRow.rows(from: entries)
+        rows = AIAuditRow.rows(from: hidesJournalCalls ? AIAuditRow.withoutJournalCalls(entries) : entries)
     }
 }
 
