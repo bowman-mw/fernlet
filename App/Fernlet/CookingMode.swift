@@ -311,7 +311,8 @@ struct CookingModeView: View {
     /// Logs the finished meal, anchored to the day-key captured at session START. Routed per call site to
     /// the right store method (manual `logRecipe` vs saved/web `logSavedRecipe`), each of which takes a
     /// `date:` day-key so a session crossing midnight still logs to the day the cook began.
-    let onLogToDay: (MealType, String) -> Void
+    /// The amount is the one chosen on the finish screen, one serving unless it was changed.
+    let onLogToDay: (MealType, String, LoggedAmount) -> Void
     /// True when re-opening an in-progress run after a kill (the Food-root resume card path): skip mise
     /// en place and jump straight into the walker at the run's saved step. The store already holds the
     /// adopted `cookingRunState`, so we must NOT start a fresh run.
@@ -319,6 +320,7 @@ struct CookingModeView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The user's term of address (the app root sets it from the body profile): "I'm ready" and the
     /// timer's "when you're ready" describe the cook, and Spanish agrees them (*lista*).
     @Environment(\.fernletTermOfAddress) private var termOfAddress
@@ -355,8 +357,13 @@ struct CookingModeView: View {
     /// The recipe's steps in making order, read once when the cover opens: where a running walk looks
     /// each step's tags up by position (`CookingStepTags`), so a render never rebuilds the nesting graph.
     @State private var recipeStepsForTags: [RecipeStep]
+    /// How much the finish screen logs: one serving until it is changed (owner, 2026-12-03).
+    @State private var amount = ChosenAmount.oneServing
+    /// The amount sheet, when the finish screen's "Other…" asked for it.
+    @State private var otherAmount: AmountRequest?
 
-    init(store: FernletStore, recipe: RecipeDefinition, resuming: Bool = false, initialYield: Int? = nil, onLogToDay: @escaping (MealType, String) -> Void) {
+    init(store: FernletStore, recipe: RecipeDefinition, resuming: Bool = false, initialYield: Int? = nil,
+         onLogToDay: @escaping (MealType, String, LoggedAmount) -> Void) {
         self.store = store
         self.recipe = recipe
         self.resuming = resuming
@@ -429,6 +436,12 @@ struct CookingModeView: View {
         }
         .keepsScreenAwake(true)
         .destructiveConfirmation($pendingDestructiveAction)
+        .sheet(item: $otherAmount) { request in
+            RecipeAmountSheet(store: store, request: request, onCancel: { otherAmount = nil }) { logged, mealType in
+                otherAmount = nil
+                logMeal(mealType, amount: logged)
+            }
+        }
         .task(id: recipe.ingredients.map(\.foodItemId)) {
             let ids = recipe.ingredients.map(\.foodItemId)
             guard !ids.isEmpty else { return }
@@ -556,7 +569,8 @@ struct CookingModeView: View {
         }
     }
 
-    /// "Cook for [− 2 servings +]" (`b3-cook-mise`), and the scaled note while it differs.
+    /// "Cook for [− 2 servings +]" (`b3-cook-mise`), the words over the control where the two don't fit
+    /// side by side (large text), and the scaled note while it differs.
     private var cookForCard: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -566,9 +580,10 @@ struct CookingModeView: View {
                                in: RecipeScaling.yieldRange, step: 1,
                                display: Text("^[\(cookYield) serving](inflect: true)"))
                     .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+                    .stackingTitleWhenNarrow()
                     .accessibilityIdentifier("cookingMode.cookForYield")
                 if cookYield != recipe.servings {
-                    Text("Scaled from ^[\(recipe.servings) serving](inflect: true) — amounts below adjust to match. Logging still records one serving.")
+                    Text("Scaled from ^[\(recipe.servings) serving](inflect: true) — amounts below adjust to match. Logging counts the recipe's own servings.")
                         .font(FernletFramedFont.note)
                         .foregroundStyle(WorldPalette.dim)
                         .fernletWrappingText()
@@ -835,17 +850,60 @@ struct CookingModeView: View {
                     .fernletWrappingText()
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 96)
+            .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : 96)
+            if dynamicTypeSize.isAccessibilitySize {
+                amountCard
+                    .padding(.top, 12)
+                    .padding(.bottom, 6)
+            }
         }
     }
 
-    /// Log this meal as one menu of meal types (owner, 2026-10-24: meal type is one dropdown), then a
-    /// quiet Not now.
+    /// The yield this cook was at, for "1 of the 6 servings you cooked." Nil where nothing was scaled (a web
+    /// recipe, whatever its yield) and for a cook reopened after the app went away, which no longer knows:
+    /// its line then speaks of what the recipe makes.
+    private var cookedServings: Int? { resuming || !isScalable ? nil : cookYield }
+
+    /// What the finish screen's amount is of.
+    private var amountSubject: AmountSubject { store.amountSubject(of: recipe, cookedServings: cookedServings) }
+
+    /// "How much did you have?" over Log this meal: on one serving, so leaving it alone costs no tap.
+    private var amountCard: some View {
+        FernletCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("How much did you have?")
+                    .font(FernletFramedFont.rowTitleBold)
+                    .foregroundStyle(WorldPalette.bark)
+                    .fernletWrappingText()
+                AmountRow(choice: $amount, subject: amountSubject, spokenName: "How much did you have?") {
+                    // A reopened cook's yield is not known, so a weight would be divided by the wrong one.
+                    otherAmount = .recipe(recipe, initial: amount, cookedServings: cookedServings, asksWeight: !resuming)
+                }
+                if let line = AmountText.context(amount, of: amountSubject, isCooked: cookedServings != nil) {
+                    Text(verbatim: line)
+                        .font(FernletFramedFont.note)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The amount, then Log this meal as one menu of meal types (owner, 2026-10-24: meal type is one
+    /// dropdown), then a quiet Not now.
     private var finishFooter: some View {
         VStack(spacing: 6) {
+            // At the accessibility sizes the card scrolls with the page above (``finishScreen``), so the
+            // page is never squeezed to nothing.
+            if !dynamicTypeSize.isAccessibilitySize {
+                amountCard.padding(.bottom, 8)
+            }
             FernletMenu {
                 for mealType in MealType.allCases {
-                    FernletMenuButton(Text(verbatim: mealType.displayName)) { logMeal(mealType) } icon: {
+                    FernletMenuButton(Text(verbatim: mealType.displayName)) {
+                        logMeal(mealType, amount: LoggedAmount(amount, of: amountSubject))
+                    } icon: {
                         MealTypeIcon(type: mealType)
                     }
                 }
@@ -949,11 +1007,11 @@ struct CookingModeView: View {
         return after?.stepIndex == before.stepIndex ? nil : .tick
     }
 
-    private func logMeal(_ mealType: MealType) {
+    private func logMeal(_ mealType: MealType, amount: LoggedAmount) {
         // A run's own `startedDayKey` is authoritative (survives a midnight rollover); the local
         // `startDayKey` is the fallback for the mise-only path that never started a run.
         let day = run?.startedDayKey ?? startDayKey ?? store.todayKey
-        onLogToDay(mealType, day)
+        onLogToDay(mealType, day, amount)
         store.endCookingRun(ifFor: recipe.id)
         dismiss()
     }

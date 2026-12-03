@@ -1048,6 +1048,10 @@ public struct FlowLayout: Layout {
         self.spacing = spacing
     }
 
+    /// Less than a point over the edge is the rounding of a row given exactly its own width (a menu sized
+    /// to what it holds), not a row that does not fit.
+    private static let slack: CGFloat = 0.5
+
     /// Simulates the row-wrapping pass to report the total size needed at the proposed width.
     ///
     /// With no width proposed (`.fixedSize()`, an ideal-size pass, a FlowLayout inside another) every
@@ -1062,7 +1066,7 @@ public struct FlowLayout: Layout {
         var widestRow: CGFloat = 0
         for view in subviews {
             let size = view.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > width {
+            if x > 0 && x + size.width > width + Self.slack {
                 widestRow = max(widestRow, x - spacing)
                 y += rowHeight + spacing
                 x = 0
@@ -1083,7 +1087,7 @@ public struct FlowLayout: Layout {
         var rowHeight: CGFloat = 0
         for view in subviews {
             let size = view.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX {
+            if x > bounds.minX && x + size.width > bounds.maxX + Self.slack {
                 y += rowHeight + spacing
                 x = bounds.minX
                 rowHeight = 0

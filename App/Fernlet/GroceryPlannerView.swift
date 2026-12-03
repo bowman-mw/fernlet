@@ -375,18 +375,22 @@ struct WeeklyMealPlannerView: View {
         )
     }
 
-    /// A day card's heading row: the day name (with a "N planned" count on today), and the add
-    /// affordance. The `mealPlanner.add` identifier is a UI-test token and stays on the button.
+    /// A day card's heading row: the day name (with a "N planned" count on today, beside the name while
+    /// both fit, else under it), and the add affordance. The `mealPlanner.add` identifier is a UI-test
+    /// token and stays on the button.
     private func dayCardHeader(_ key: String, plannedCount: Int, isToday: Bool) -> some View {
         HStack(spacing: 8) {
-            dayHeadingText(key, isToday: isToday)
-                .font(RecipeType.cardTitle)
-                .foregroundStyle(WorldPalette.bark)
-                .fixedSize(horizontal: false, vertical: true)
-            if isToday, plannedCount > 0 {
-                FernletTag(text: Text("\(plannedCount) planned"))
+            // The same two views either way (`SpreadOrStackLayout`), so the audit's text-size pass can
+            // follow them; squeezed beside the tag, the day's name broke inside the word.
+            SpreadOrStackLayout(spacing: 6, minimumGap: 8, followsFirst: true) {
+                dayHeadingText(key, isToday: isToday)
+                    .font(RecipeType.cardTitle)
+                    .foregroundStyle(WorldPalette.bark)
+                    .fixedSize(horizontal: false, vertical: true)
+                if isToday, plannedCount > 0 {
+                    FernletTag(text: Text("\(plannedCount) planned"))
+                }
             }
-            Spacer()
             Button { pickingForDay = DayPick(id: key) } label: {
                 RecipeSpriteTile(sprite: WorldSprites.plus, size: 34, isControl: true)
                     .frame(minWidth: 44, minHeight: 44)
@@ -446,13 +450,18 @@ struct WeeklyMealPlannerView: View {
     }
 
     /// The Log pill: logs one serving against the meal slot the recipe was planned for — the plan
-    /// already knows, so the user isn't asked twice. A slotless legacy entry falls back to the
-    /// by-time "Auto" rule inside `logRecipe`.
+    /// already knows, so the user isn't asked twice; holding it chooses the amount. A slotless legacy entry
+    /// falls back to the by-time "Auto" rule inside `logRecipe`.
     private func logPill(_ entry: PlannedMealEntry, recipe: RecipeDefinition) -> some View {
-        Button("Log") { logPlanned(entry, recipe: recipe) }
-            .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-            .accessibilityLabel("Log \(recipe.name)")
-            .accessibilityIdentifier("mealPlanner.log")
+        PlannedMealLogButton(recipe: recipe, isSaved: isSaved(recipe), mealType: entry.mealType,
+                             identifier: "mealPlanner.log", store: store) { mealType, amount in
+            logPlanned(recipe, mealType: mealType, amount: amount)
+        }
+    }
+
+    /// Whether a planned recipe is from the saved half of the book.
+    private func isSaved(_ recipe: RecipeDefinition) -> Bool {
+        store.savedRecipes.contains { $0.id == recipe.id }
     }
 
     /// The remove control, the framed look's pixel ✕ (`b2-planner` draft 2).
@@ -471,10 +480,10 @@ struct WeeklyMealPlannerView: View {
 
     /// Logs a planned recipe to today through the store half that owns it, then reports the meal to
     /// the toast. The plan entry is kept — a plan describes the day, not a to-do list.
-    private func logPlanned(_ entry: PlannedMealEntry, recipe: RecipeDefinition) {
-        if store.savedRecipes.contains(where: { $0.id == recipe.id }) {
-            onMealsLogged([store.logSavedRecipe(recipe, mealType: entry.mealType)])
-        } else if let meal = store.logRecipe(recipe, mealType: entry.mealType) {
+    private func logPlanned(_ recipe: RecipeDefinition, mealType: MealType?, amount: LoggedAmount?) {
+        if isSaved(recipe) {
+            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType, amount: amount)])
+        } else if let meal = store.logRecipe(recipe, mealType: mealType, amount: amount) {
             onMealsLogged([meal])
         }
     }

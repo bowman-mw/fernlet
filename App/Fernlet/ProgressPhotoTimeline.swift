@@ -5,12 +5,28 @@ import FernletLock
 import FernletUI
 import FernletLockUI
 
+/// The progress-photo strip as a surface last read it, tagged with the session it was read in: a list
+/// read before the duress code was typed still holds the real dates and notes, and one read in a decoy
+/// holds only the decoy's own.
+nonisolated struct ProgressPhotoSnapshot: Equatable, Sendable {
+    /// The photos, newest first.
+    var records: [ProgressPhotoRecord] = []
+    /// Whether they were read in a duress decoy.
+    var isDecoy = false
+
+    /// The photos a session may show: these when they were read in one like it, else none until re-read.
+    func records(inDecoy: Bool) -> [ProgressPhotoRecord] {
+        inDecoy == isDecoy ? records : []
+    }
+}
+
 /// The gym progress-photo timeline that lives under the Move tab (#11 piece 3). A private, at-rest-sealed
 /// strip of the user's own body photos, newest first, with an add affordance and a tap-through to a
 /// detail view for each. Body photos, so nothing here decodes a picture until it scrolls into view, and
 /// the whole store (bytes + dates + captions) is sealed — see `ProgressPhotoStore`.
 struct ProgressPhotoSection: View {
-    var records: [ProgressPhotoRecord]
+    /// The strip as the parent last read it, and in which session.
+    var snapshot: ProgressPhotoSnapshot
     /// Loads a photo's sealed bytes on demand (off `FernletStore.progressPhotoData`).
     var loadData: (UUID) -> Data?
     /// A freshly *captured* photo (live camera). The parent seals it and refreshes `records`.
@@ -59,6 +75,12 @@ struct ProgressPhotoSection: View {
 
     private var isUnlocked: Bool {
         lockService.isUnlocked(for: .progressPhotos)
+    }
+
+    /// The photos this session may show. Asked of the LOCK SERVICE, so the frame a code opens the strip
+    /// on never draws the dates and notes the other session read.
+    private var records: [ProgressPhotoRecord] {
+        snapshot.records(inDecoy: lockService.isDuressSessionActive)
     }
 
     /// What the section shows: the unlock placeholder, or the strip with its capture control (plus
@@ -725,6 +747,8 @@ struct ProgressPhotoDetailView: View {
     @State private var image: UIImage?
     @State private var caption: String
     @State private var capturedAt: Date
+    /// Whether this page was opened in a duress decoy. The page is of that session only.
+    @State private var openedInDecoy: Bool
     @State private var pendingDestructiveAction: DestructiveConfirmation?
     @FocusState private var captionFocused: Bool
     /// World build: the page's ink and the framed field and button take the look.
@@ -738,9 +762,14 @@ struct ProgressPhotoDetailView: View {
     /// for THIS surface's unlock (shared with the strip that pushed us, so one authentication covers
     /// strip → detail → pop-back; never inherited from the Private Hub or App-lock settings).
     private var canReveal: Bool {
+        guard isOfThisSession else { return false }
         guard gateActive else { return true }
         return lockService.isUnlocked(for: .progressPhotos)
     }
+
+    /// Whether the page belongs to the session on screen. A page left open behind the lock keeps its
+    /// date and note in memory, so a duress code typed on that lock must not uncover them.
+    private var isOfThisSession: Bool { lockService.isDuressSessionActive == openedInDecoy }
 
     private var redactForSnapshot: Bool { scenePhase != .active }
 
@@ -756,23 +785,30 @@ struct ProgressPhotoDetailView: View {
         self.shouldLockOnDisappear = shouldLockOnDisappear
         _caption = State(initialValue: record.caption ?? "")
         _capturedAt = State(initialValue: record.capturedAt)
+        _openedInDecoy = State(initialValue: store.duressSessionActive)
+    }
+
+    /// The photo, its date, its note and delete.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            photoHero
+
+            Text(capturedAt.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
+                .font(.fernlet(.displayMedium))
+                .foregroundStyle(look?.text ?? Color.bark)
+
+            dateTakenField
+            noteField
+            deleteButton
+        }
+        .padding(20)
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                photoHero
-
-                Text(capturedAt.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
-                    .font(.fernlet(.displayMedium))
-                    .foregroundStyle(look?.text ?? Color.bark)
-
-                dateTakenField
-                noteField
-                deleteButton
-            }
-            .padding(20)
+            if isOfThisSession { details }
         }
+        .onChange(of: lockService.isDuressSessionActive) { dismiss() }
         .fernletPageBackground()
         // Opaque cover over the WHOLE detail while backgrounded so the app-switcher snapshot can't leak
         // any of it — the previous cover redacted only the picture, leaving the capture date and the

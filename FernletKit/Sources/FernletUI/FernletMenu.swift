@@ -78,12 +78,28 @@ public struct FernletMenuSection {
     }
 }
 
-/// One line of a menu: a choice, a group's heading, or the dotted rule between groups.
+/// A control of its own above a menu's choices (an amount over the meals it can be logged as), with the
+/// dotted rule under it. It stays up while it is used; only a choice, or its own `close`, closes the menu.
+///
+/// Drawn by the paper menu alone: a system menu (no framed look) holds only choices, so it leaves the
+/// control out and its choices act on the control's own starting value.
+public struct FernletMenuControl {
+    let content: (FernletCoverClose) -> AnyView
+
+    /// - Parameter content: The control. Its `close` lowers the menu and then runs what it is handed, for
+    ///   a control that opens something of its own.
+    public init<Content: View>(@ViewBuilder content: @escaping (_ close: FernletCoverClose) -> Content) {
+        self.content = { AnyView(content($0)) }
+    }
+}
+
+/// One line of a menu: a choice, a group's heading, a control, or the dotted rule between groups.
 public struct FernletMenuRow {
     /// What the line is.
     enum Content {
         case button(FernletMenuButton)
         case header(Text)
+        case control(FernletMenuControl)
         case divider
     }
 
@@ -108,6 +124,10 @@ public enum FernletMenuRows {
         guard !section.rows.isEmpty else { return [] }
         let heading = section.header.map { [FernletMenuRow(content: .header($0))] } ?? []
         return [FernletMenuRow(content: .divider)] + heading + section.rows
+    }
+
+    public static func buildExpression(_ control: FernletMenuControl) -> [FernletMenuRow] {
+        [FernletMenuRow(content: .control(control)), FernletMenuRow(content: .divider)]
     }
 
     public static func buildExpression(_ rows: [FernletMenuRow]) -> [FernletMenuRow] { rows }
@@ -309,6 +329,8 @@ struct FernletSystemMenuRows: View {
                 }
             case .header(let text):
                 text
+            case .control:
+                EmptyView()
             case .divider:
                 Divider()
             }
@@ -433,6 +455,8 @@ struct FernletMenuPanel: View {
                 .padding(.top, 8)
                 .padding(.bottom, 2)
                 .accessibilityAddTraits(.isHeader)
+        case .control(let control):
+            control.content(close)
         case .divider:
             FernletDottedRule()
                 .padding(.horizontal, 8)

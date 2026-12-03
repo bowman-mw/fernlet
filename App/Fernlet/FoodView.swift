@@ -182,8 +182,8 @@ struct FoodView: View {
     }
 
     /// The "Planned today" card (2026-08-21, FOOD-35): one Log pill per recipe planned on today,
-    /// each logging against the meal slot it was planned for — a plan made on Sunday costs one tap
-    /// on Wednesday. Renders ONLY on days with a plan: no empty state, no nagging.
+    /// each logging one serving against the meal slot it was planned for — a plan made on Sunday costs one
+    /// tap on Wednesday; holding it chooses the amount. Renders ONLY on days with a plan: no empty state, no nagging.
     @ViewBuilder private var plannedTodaySection: some View {
         let items = plannedTodayItems
         if !items.isEmpty {
@@ -212,12 +212,10 @@ struct FoodView: View {
                 plannedTodayDetailLine(item)
             }
             Spacer(minLength: 0)
-            Button("Log") {
-                logRecipe(item.recipe, mealType: item.entry.mealType, isSaved: item.isSaved)
+            PlannedMealLogButton(recipe: item.recipe, isSaved: item.isSaved, mealType: item.entry.mealType,
+                                 identifier: "food.plannedToday.log", store: store) { mealType, amount in
+                logRecipe(item.recipe, mealType: mealType, isSaved: item.isSaved, amount: amount)
             }
-            .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-            .accessibilityLabel("Log \(item.recipe.name)")
-            .accessibilityIdentifier("food.plannedToday.log")
         }
         .padding(.vertical, 6)
     }
@@ -389,7 +387,10 @@ struct FoodView: View {
                     items: recentRecipeTileItems,
                     loadPhoto: { store.recipePhotoData(for: $0) },
                     onOpen: { recipe, isSaved in path.append(.recipeDetail(id: recipe.id, isSaved: isSaved)) },
-                    onLog: { recipe, isSaved, mealType in logRecipe(recipe, mealType: mealType, isSaved: isSaved) },
+                    store: store,
+                    onLog: { recipe, isSaved, mealType, amount in
+                        logRecipe(recipe, mealType: mealType, isSaved: isSaved, amount: amount)
+                    },
                     onShare: { recipeShareDraft = store.recipeShareDraft(for: $0) }
                 )
             }
@@ -429,13 +430,15 @@ struct FoodView: View {
             onSaveFork: { fork in
                 if isSaved { store.addForkedSavedRecipe(fork) } else { store.addForkedRecipe(fork) }
             },
-            onLog: { current, mealType in logRecipe(current, mealType: mealType, isSaved: isSaved) },
+            onLog: { current, mealType, amount in
+                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount)
+            },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
-            onCookLog: { current, mealType, day in
+            onCookLog: { current, mealType, day, amount in
                 if isSaved {
-                    return store.logSavedRecipe(current, mealType: mealType, date: day)
+                    return store.logSavedRecipe(current, mealType: mealType, date: day, amount: amount)
                 }
-                return store.logRecipe(current, mealType: mealType, date: day)
+                return store.logRecipe(current, mealType: mealType, date: day, amount: amount)
             },
             onMealsLogged: onMealsLogged
         )
@@ -449,13 +452,14 @@ struct FoodView: View {
 
     /// Logs a recipe through the store method that matches its half (manual vs saved/web) and
     /// reports the committed meal to the host's toast path (`onMealsLogged`, FLOW-15). A nil
-    /// `mealType` (a slotless legacy plan entry) falls back to the store's by-time "Auto" rule.
-    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool) {
+    /// `mealType` (a slotless legacy plan entry) falls back to the store's by-time "Auto" rule; a nil
+    /// `amount` is one serving.
+    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil) {
         if isSaved {
-            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType)])
+            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType, amount: amount)])
             return
         }
-        guard let meal = store.logRecipe(recipe, mealType: mealType) else { return }
+        guard let meal = store.logRecipe(recipe, mealType: mealType, amount: amount) else { return }
         onMealsLogged([meal])
     }
 
@@ -510,10 +514,10 @@ struct FoodView: View {
                     store: store,
                     recipe: target.recipe,
                     resuming: true,
-                    onLogToDay: { mealType, day in
+                    onLogToDay: { mealType, day, amount in
                         let meal = target.isSaved
-                            ? store.logSavedRecipe(target.recipe, mealType: mealType, date: day)
-                            : store.logRecipe(target.recipe, mealType: mealType, date: day)
+                            ? store.logSavedRecipe(target.recipe, mealType: mealType, date: day, amount: amount)
+                            : store.logRecipe(target.recipe, mealType: mealType, date: day, amount: amount)
                         cookedMeal.hold(meal, loggedTo: day)
                     }
                 )
@@ -1023,9 +1027,13 @@ private struct RecipeImportSheet: View {
             recipe: recipe,
             onEdit: { editingSavedRecipe = recipe },
             onSaveFork: { store.addForkedSavedRecipe($0) },
-            onLog: { current, mealType in onMealsLogged([store.logSavedRecipe(current, mealType: mealType)]) },
+            onLog: { current, mealType, amount in
+                onMealsLogged([store.logSavedRecipe(current, mealType: mealType, amount: amount)])
+            },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
-            onCookLog: { current, mealType, day in store.logSavedRecipe(current, mealType: mealType, date: day) },
+            onCookLog: { current, mealType, day, amount in
+                store.logSavedRecipe(current, mealType: mealType, date: day, amount: amount)
+            },
             onMealsLogged: onMealsLogged
         )
     }
@@ -3248,6 +3256,10 @@ struct MealSheet: View {
     /// The "Your recipe" row the user chose, held with the words it was chosen for. Save logs that
     /// recipe.
     @State private var recipePick: MealFieldPick<SavedRecipeMatch.Pick>?
+    /// What the picked row's amount is of (``MealPickAmount``); nil while nothing is picked.
+    @State private var pickQuestion: HowMuchQuestion?
+    /// The amount under the picked row: one serving, or the count that was typed.
+    @State private var pickChoice = ChosenAmount.oneServing
     /// Toggled by the explicit Change selection action to re-run the unchanged selected name.
     @State private var catalogSearchRestart = false
     @State private var mealType: MealType?
@@ -3721,23 +3733,23 @@ struct MealSheet: View {
                 // sheet's `onDismiss` then exits the scan-log flow.
                 pendingScannedFood = nil
             }
-        ) { servings in
-            logPendingScannedFood(pending, servings: servings)
+        ) { amount in
+            logPendingScannedFood(pending, amount: amount)
         }
         .fernletSheet()
     }
 
     /// Logs a confirmed scanned food through the path that keeps its provenance truthful (barcode vs
     /// nutrition label), remembers the serving count, and closes the scan-log flow.
-    private func logPendingScannedFood(_ pending: PendingScannedFood, servings: Double) {
+    private func logPendingScannedFood(_ pending: PendingScannedFood, amount: LoggedAmount) {
         let meal: Meal
         switch pending.kind {
         case .barcode:
-            meal = store.logBarcodeScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, servings: servings)
+            meal = store.logBarcodeScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, amount: amount)
         case .label:
-            meal = store.logLabelScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, servings: servings)
+            meal = store.logLabelScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, amount: amount)
         }
-        BarcodeServingMemory.setLastServings(servings, for: pending.item.barcode)
+        BarcodeServingMemory.setLastServings(amount.servings, for: pending.item.barcode)
         logReporter([meal])
         // Clearing the pending food dismisses this sheet; the sheet's `onDismiss` then exits the
         // scan-log flow (same net effect as the old explicit `dismiss()` here).
@@ -3873,7 +3885,7 @@ struct MealSheet: View {
     /// a catalog dish of the same name was the only row before, and a tap on it logged that dish.
     @ViewBuilder private var mealCatalogSearchState: some View {
         if let selectedRecipePick {
-            chosenMealRow {
+            chosenMealRow(onWeighed: { store.keepServingMeasure($0, of: selectedRecipePick.recipe) }) {
                 FoodRecipeMatchRow(pick: selectedRecipePick, isChosen: true)
                     .accessibilityIdentifier("mealComposer.selectedRecipe")
             }
@@ -3889,8 +3901,7 @@ struct MealSheet: View {
                     FoodRecipeMatchRow(pick: offeredRecipe) {
                         // B6: a typeahead row picked is a choice made, felt like a chip.
                         FernletFeedback.system.play(.tick)
-                        recipePick = MealFieldPick(text: description, value: offeredRecipe)
-                        catalogResults.clear()
+                        pickRecipe(offeredRecipe)
                     }
                 }
                 .accessibilityIdentifier("mealComposer.recipeOffer")
@@ -3899,11 +3910,19 @@ struct MealSheet: View {
         }
     }
 
-    /// The picked row with Change selection under it.
-    private func chosenMealRow<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+    /// The picked row with its amount and Change selection under it.
+    private func chosenMealRow<Row: View>(
+        onWeighed: ((ServingMeasure) -> Void)? = nil, @ViewBuilder _ row: () -> Row
+    ) -> some View {
         VStack(spacing: 2) {
             FernletDottedRule()
             row()
+            if pickQuestion != nil {
+                MealPickAmount(
+                    question: Binding { pickQuestion ?? .nothing } set: { pickQuestion = $0 },
+                    choice: $pickChoice, onWeighed: onWeighed
+                )
+            }
             Button("Change selection", action: changeCatalogSelection)
                 .buttonStyle(.plain)
                 .font(look == nil ? .fernlet(.label) : FernletFramedFont.button)
@@ -4000,17 +4019,38 @@ struct MealSheet: View {
         recipePick?.current(for: description)
     }
 
+    /// Picks the "Your recipe" row, in the servings the words counted.
+    private func pickRecipe(_ pick: SavedRecipeMatch.Pick) {
+        recipePick = MealFieldPick(text: description, value: pick)
+        // One pick at a time: the amount below is this one's.
+        catalogPick = nil
+        showPickedAmount()
+        pickQuestion = store.howMuchQuestion(for: pick.recipe)
+        pickChoice = ChosenAmount(quantity: pick.servings, unit: .servings)
+        catalogResults.clear()
+    }
+
     private func selectCatalogFood(_ foodItem: FoodItem) {
         let drawn = FoodNames.shown(foodItem)
+        recipePick = nil
+        showPickedAmount()
+        pickQuestion = store.howMuchQuestion(for: foodItem)
+        pickChoice = .oneServing
         description = drawn
         drawnPick = MealFieldPick(text: drawn, value: foodItem.name)
         catalogPick = MealFieldPick(text: drawn, value: foodItem)
         catalogResults.clear()
     }
 
+    /// Lowers the keyboard, so the picked row's amount is on screen beside Save.
+    private func showPickedAmount() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
     private func changeCatalogSelection() {
         catalogPick = nil
         recipePick = nil
+        pickQuestion = nil
         catalogResults.clear()
         catalogSearchRestart.toggle()
     }
@@ -4265,10 +4305,16 @@ struct MealSheet: View {
         closeAfterLogging(photoAttached: photoAttached)
     }
 
-    /// Logs the exact typeahead row the user picked, preserving its catalog identity and reference
-    /// serving instead of feeding its display name back through the free-text resolver.
+    /// The amount under the picked row, as a log records it; nil when nothing picked asks for one.
+    private var pickedAmount: LoggedAmount? {
+        pickQuestion.map { LoggedAmount(pickChoice, of: $0.subject) }
+    }
+
+    /// Logs the exact typeahead row the user picked, in the amount under it, preserving its catalog
+    /// identity and reference serving instead of feeding its display name back through the free-text
+    /// resolver.
     private func logSelectedCatalogFood(_ foodItem: FoodItem) {
-        let meal = store.logCatalogFoodItem(foodItem, mealType: filingMealType, date: dateKey)
+        let meal = store.logCatalogFoodItem(foodItem, mealType: filingMealType, date: dateKey, amount: pickedAmount)
         #if canImport(UIKit)
         let photoAttached = attachPhoto(mealPhoto, data: mealPhotoData, to: [meal])
         #else
@@ -4296,7 +4342,7 @@ struct MealSheet: View {
         isResolvingMeal = true
         Task {
             let resolution: MealResolution
-            if let picked, let built = store.recipeResolution(for: picked, type: type) {
+            if let picked, let built = store.recipeResolution(for: picked, type: type, amount: pickedAmount) {
                 resolution = built
             } else {
                 resolution = await store.resolveMeals(from: mealDescription, type: type, date: dateKey)
@@ -4605,14 +4651,17 @@ struct RecentMealsSheet: View {
             .fernletWrappingText()
     }
 
-    /// "<meal type> · <when> · P <n>g" — the disambiguating line. Protein drops at accessibility
+    /// "<meal type> · <amount> · <when> · P <n>g" — the disambiguating line, the amount for a meal logged
+    /// whole from a recipe or product. Protein drops at accessibility
     /// sizes (meal type and time are what tell two identical names apart). Built with `Text`
     /// interpolation (the `+` operator is deprecated-as-error on iOS 26); each interpolated half
     /// keeps its own localization.
     private func recentDetailLine(_ meal: Meal, includesProtein: Bool) -> some View {
-        let typeAndWhen = Text(
-            "\(Text(verbatim: meal.mealType.displayName)) \u{00B7} \(loggedAtText(meal.loggedAt))"
-        )
+        let typeAndWhen = if let amount = AmountText.text(for: meal) {
+            Text("\(Text(verbatim: meal.mealType.displayName)) \u{00B7} \(Text(verbatim: amount)) \u{00B7} \(loggedAtText(meal.loggedAt))")
+        } else {
+            Text("\(Text(verbatim: meal.mealType.displayName)) \u{00B7} \(loggedAtText(meal.loggedAt))")
+        }
         let line = includesProtein
             ? Text("\(typeAndWhen) \u{00B7} P \(meal.macros.protein)g")
             : typeAndWhen
@@ -5191,6 +5240,7 @@ private struct MealRow: View {
             displayNote
                 .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                 .foregroundStyle(look?.dim ?? Color.slate)
+                .fernletWrappingText()
             if let dataAttribution {
                 Text(verbatim: dataAttribution)
                     .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowDetail)
@@ -5290,22 +5340,27 @@ private struct MealRow: View {
     /// every matched food is the person's own (``matchedFromOwnFoods``); one from the bundled
     /// catalog, never saved, reads "the food catalog". Without a breakdown, the stored note is
     /// drawn, a note Fernlet wrote in the person's language (``StoredFoodNote``).
+    ///
+    /// The amount follows it, for a meal logged whole from a recipe or product (owner, 2026-12-03).
     private var displayNote: Text {
+        let amount = AmountText.sentence(for: meal)
         guard breakdownText != nil else {
-            return Text(verbatim: StoredFoodNote.displayedMealNote(meal.note))
+            let note = Text(verbatim: StoredFoodNote.displayedMealNote(meal.note))
+            guard let amount else { return note }
+            return meal.note.isEmpty ? Text(verbatim: "\(amount).") : Text("\(note) \(amount).")
         }
         switch meal.mealSource {
         case .recipe, .mealDefinition:
             // A recipe logged without some of its lines says which, beside the lines it did count.
             if let lines = StoredFoodNote.displayedUncountedLines(in: meal.note) {
-                return Text("From your recipe. Not counted: \(lines)")
+                guard let amount else { return Text("From your recipe. Not counted: \(lines)") }
+                return Text("From your recipe. \(amount). Not counted: \(lines)")
             }
-            return Text("From your recipe.")
+            guard let amount else { return Text("From your recipe.") }
+            return Text("From your recipe. \(amount).")
         case .manual:
-            guard matchedFromOwnFoods else {
-                return Text("Matched from the food catalog.")
-            }
-            return Text("Matched from your foods.")
+            let matched = matchedFromOwnFoods ? Text("Matched from your foods.") : Text("Matched from the food catalog.")
+            return amount.map { Text("\(matched) \($0).") } ?? matched
         }
     }
 
@@ -5437,6 +5492,19 @@ struct MealCorrectionSheet: View {
     @State private var carbs: Int
     @State private var fat: Int
     @State private var components: [MealComponentCorrectionInput]
+    /// The whole dish's amount, for a meal logged from a recipe or a product (``MealAmountBasis``).
+    @State private var amount: ChosenAmount
+    /// Whether a recipe's ingredients are unfolded.
+    @State private var showsIngredients = false
+    /// The macros the amount scales from, and how much of the opened meal they were for: the opened meal's,
+    /// or the last ones typed by hand.
+    @State private var macroBase: (macros: Macros, scale: Double)
+    /// Whether the macros were typed by hand, beside the amount.
+    @State private var didTypeMacros = false
+    /// Save is one-shot: a second tap while the sheet leaves saves nothing again.
+    @State private var didSave = false
+    /// What the amount is of; nil for a typed meal.
+    private let amountBasis: MealAmountBasis?
     /// The Bodybuilding goal's Free meal tag, read from the meal's day's sealed tallies at open.
     @State private var isFreeMeal: Bool
     /// The day the meal is logged to: today, or the day Journal's Edit day is editing.
@@ -5461,6 +5529,10 @@ struct MealCorrectionSheet: View {
         _carbs = State(initialValue: meal.macros.carbs)
         _fat = State(initialValue: meal.macros.fat)
         _components = State(initialValue: meal.componentSnapshots.map(MealComponentCorrectionInput.init(snapshot:)))
+        let basis = MealAmountBasis.of(meal)
+        amountBasis = basis
+        _amount = State(initialValue: basis?.opened ?? .oneServing)
+        _macroBase = State(initialValue: (meal.macros, 1))
         _isFreeMeal = State(initialValue: store.isFreeMeal(meal.id, on: dateKey ?? store.todayKey))
         lowConfidenceComponentIDs = Self.lowConfidenceComponentIDs(for: meal)
     }
@@ -5488,26 +5560,8 @@ struct MealCorrectionSheet: View {
                             FreeMealTagRow(isFreeMeal: $isFreeMeal)
                         }
 
-                        if components.isEmpty {
-                            FoodSheetField("Macros") {
-                                MealMacroEditorRows(protein: $protein, carbs: $carbs, fat: $fat)
-                            }
-                        } else {
-                            FoodSheetField("Matched items") {
-                                MealCorrectionItemsEditor(
-                                    components: $components,
-                                    correctionDraft: $correctionDraft,
-                                    lowConfidenceComponentIDs: lowConfidenceComponentIDs,
-                                    catalog: store.foodCatalog,
-                                    onSaveCustomIngredient: { store.saveCustomIngredient($0) },
-                                    // No animation: the file has no Reduce Motion scroll pattern,
-                                    // and a plain jump is right for everyone.
-                                    onAddItemRevealed: {
-                                        proxy.scrollTo(MealCorrectionItemsEditor.addItemSearchAnchor, anchor: .bottom)
-                                    }
-                                )
-                            }
-                        }
+                        amountSection
+                        contentsSection(proxy)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 6)
@@ -5516,6 +5570,8 @@ struct MealCorrectionSheet: View {
             }
 
             SheetSaveBar(label: "Save", disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
+                guard !didSave else { return }
+                didSave = true
                 store.updateMealCorrection(
                     mealID: meal.id,
                     name: FoodNames.savedName(editing: name, drawn: meal.shownName, stored: meal.name),
@@ -5526,6 +5582,7 @@ struct MealCorrectionSheet: View {
                     // EMPTY one, which means "the user removed every item": mapping empty to nil
                     // here made the store keep the old snapshots and resurrect the removals.
                     componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot),
+                    amount: amountCorrection,
                     date: dayKey
                 )
                 // Fix 1.10, after the correction is committed: the searches this save corrected are
@@ -5539,6 +5596,7 @@ struct MealCorrectionSheet: View {
             }
         }
         .foodSheetBackground()
+        .onChange(of: amount) { old, new in scaleContents(from: old, to: new) }
         // Template chrome (2026-08-21): pinned header with Cancel + the sheet's serif title;
         // Cancel raises the discard prompt while edits are unsaved.
         .fernletDraftGuard(isDirty: isDirty, title: "Adjust meal") {
@@ -5546,12 +5604,106 @@ struct MealCorrectionSheet: View {
         }
     }
 
+    /// The whole dish's amount (owner, 2026-12-03), for a meal logged from a recipe or a product.
+    @ViewBuilder private var amountSection: some View {
+        if let amountBasis {
+            FoodSheetField("How much") {
+                MealAmountCard(name: meal.shownName, basis: amountBasis, choice: $amount, macros: macros(forServings:))
+            }
+        }
+    }
+
+    /// The macros to retype, or the items: a recipe's fold into one row under its amount, with their total.
+    @ViewBuilder private func contentsSection(_ proxy: ScrollViewProxy) -> some View {
+        if components.isEmpty {
+            FoodSheetField("Macros") {
+                MealMacroEditorRows(protein: typedMacro($protein), carbs: typedMacro($carbs), fat: typedMacro($fat))
+            }
+        } else if amountBasis == nil {
+            FoodSheetField("Matched items") { itemsEditor(proxy) }
+        } else {
+            FoodSheetField("What's in it") {
+                VStack(alignment: .leading, spacing: 12) {
+                    MealIngredientsFold(count: components.count, isOpen: $showsIngredients)
+                    if showsIngredients {
+                        itemsEditor(proxy)
+                    } else {
+                        FoodMacroTotalRow(title: "New total", macros: componentMacros)
+                    }
+                }
+            }
+        }
+    }
+
+    private func itemsEditor(_ proxy: ScrollViewProxy) -> some View {
+        MealCorrectionItemsEditor(
+            components: $components,
+            correctionDraft: $correctionDraft,
+            lowConfidenceComponentIDs: lowConfidenceComponentIDs,
+            catalog: store.foodCatalog,
+            onSaveCustomIngredient: { store.saveCustomIngredient($0) },
+            // No animation: the file has no Reduce Motion scroll pattern, and a plain jump is right for
+            // everyone.
+            onAddItemRevealed: {
+                proxy.scrollTo(MealCorrectionItemsEditor.addItemSearchAnchor, anchor: .bottom)
+            }
+        )
+    }
+
+    // MARK: The amount
+
+    /// How much of the opened meal the amount now is.
+    private var scale: Double { amountBasis?.scale(to: amount) ?? 1 }
+
+    /// Moves the meal with its amount: every item's quantity (its macros follow from the frozen snapshot it
+    /// was opened with), or the three macros from their base.
+    private func scaleContents(from old: ChosenAmount, to new: ChosenAmount) {
+        guard let amountBasis else { return }
+        // A quantity still being typed lands first, so it is scaled with the rest instead of undoing it.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        components = amountBasis.items(components, from: old, to: new)
+        let scaled = macroBase.macros.scaled(by: amountBasis.scale(to: new) / macroBase.scale)
+        protein = scaled.protein
+        carbs = scaled.carbs
+        fat = scaled.fat
+    }
+
+    /// A macro field's binding: what is typed becomes what the amount scales from.
+    private func typedMacro(_ macro: Binding<Int>) -> Binding<Int> {
+        Binding {
+            macro.wrappedValue
+        } set: { typed in
+            macro.wrappedValue = typed
+            didTypeMacros = true
+            macroBase = (Macros(protein: protein, carbs: carbs, fat: fat), scale)
+        }
+    }
+
+    /// What `servings` of this meal comes to, from what the sheet holds now.
+    private func macros(forServings servings: Double) -> Macros {
+        guard let amountBasis, servings.isFinite, servings > 0 else { return Macros(protein: 0, carbs: 0, fat: 0) }
+        guard !components.isEmpty else {
+            return macroBase.macros.scaled(by: servings / amountBasis.openedServings / macroBase.scale)
+        }
+        // Each item from its own frozen base, as the sheet's Save works it out.
+        let asked = ChosenAmount(quantity: servings, unit: .servings)
+        let items = amountBasis.items(components, from: amount, to: asked)
+        return MealBuilder.totals(for: items.map(\.snapshot)).macros.macros
+    }
+
+    /// What the save does to the whole amount; nil for a meal with none.
+    private var amountCorrection: MealAmountCorrection? {
+        guard let amountBasis else { return MealAmountBasis.oneItemCorrection(of: meal, items: components) }
+        let follows = amountBasis.itemsFollow(components, of: meal, at: amount)
+        return amountBasis.correction(of: meal, to: amount, editedContents: didTypeMacros || !follows)
+    }
+
     /// The typed protein, carbohydrate and fat as the meal's macros. A meal that never had matched
-    /// items keeps the alcohol it was logged with (the sheet shows three fields and must not drop the
-    /// fourth by retyping them); one whose items were all removed has none left.
+    /// items keeps the alcohol it was logged with, at the amount's share (the sheet shows three fields and
+    /// must not drop the fourth by retyping them); one whose items were all removed has none left.
     private var handTypedMacros: Macros {
         meal.componentSnapshots.isEmpty
-            ? meal.macros.replacingGrams(protein: protein, carbs: carbs, fat: fat)
+            ? meal.macros.scaled(by: scale).replacingGrams(protein: protein, carbs: carbs, fat: fat)
             : Macros(protein: protein, carbs: carbs, fat: fat)
     }
 
@@ -5564,6 +5716,7 @@ struct MealCorrectionSheet: View {
     /// prompt in the template chrome.
     private var isDirty: Bool {
         if name != meal.shownName || mealType != meal.mealType { return true }
+        if let amountBasis, amount != amountBasis.opened { return true }
         if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) { return true }
         if components.isEmpty {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
@@ -5579,8 +5732,12 @@ struct MealCorrectionSheet: View {
     /// The captured bind score is the only confidence signal used here. Missing scores are
     /// intentionally reviewable: a legacy, manual, or invalid snapshot cannot masquerade as a
     /// confident automatic match.
+    ///
+    /// None for a meal logged whole from a recipe or a picked product: nothing in it was guessed. (Every
+    /// ingredient of a logged recipe was outlined until 2026-12-03.)
     private static func lowConfidenceComponentIDs(for meal: Meal) -> Set<UUID> {
-        Set(meal.componentSnapshots.compactMap { component in
+        guard meal.mealSource != .recipe, meal.loggedAmount == nil else { return [] }
+        return Set(meal.componentSnapshots.compactMap { component in
             component.hasConfidentBind ? nil : component.id
         })
     }
@@ -5638,10 +5795,11 @@ private struct MealCorrectionItemsEditor: View {
         let item = component.wrappedValue
         let isLowConfidence = lowConfidenceComponentIDs.contains(item.id)
         return FoodMatchedItemCard(component: component, isLowConfidence: isLowConfidence) {
-            HStack(spacing: 12) {
-                if isLowConfidence { lowConfidenceNotice(item) }
-                Spacer(minLength: 0)
+            if isLowConfidence {
+                lowConfidenceNotice(item)
+            } else {
                 removeButton(item)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if replacingComponentID == item.id {
                 replaceField(for: item)
@@ -5656,21 +5814,26 @@ private struct MealCorrectionItemsEditor: View {
     }
 
     /// "Probably not what you meant" in words beside the Replace affordance — a bad match can be
-    /// replaced rather than deleted-and-re-logged.
+    /// replaced rather than deleted-and-re-logged — and the remove. Where the words don't fit beside
+    /// the two buttons (large text) they stand over them, and Replace over the remove where those two don't
+    /// fit side by side: squeezed into one row, each broke inside its words.
     private func lowConfidenceNotice(_ component: MealComponentCorrectionInput) -> some View {
-        HStack(spacing: 12) {
+        WrapOrStackLayout(spacing: 12) {
             Text("Probably not what you meant")
                 .font(FoodFont.noteStrong)
                 .foregroundStyle(Color.goldenrodInk)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Replace") {
-                replacingComponentID = replacingComponentID == component.id ? nil : component.id
-                isAddingItem = false
+            SpreadOrStackLayout(spacing: 4, minimumGap: 12) {
+                Button("Replace") {
+                    replacingComponentID = replacingComponentID == component.id ? nil : component.id
+                    isAddingItem = false
+                }
+                .buttonStyle(.plain)
+                .font(FernletFramedFont.button)
+                .foregroundStyle(look?.link ?? Color.moss)
+                .fernletTapTarget()
+                removeButton(component)
             }
-            .buttonStyle(.plain)
-            .font(FernletFramedFont.button)
-            .foregroundStyle(look?.link ?? Color.moss)
-            .fernletTapTarget()
         }
     }
 
@@ -6079,9 +6242,16 @@ private nonisolated struct EditableReviewMeal: Identifiable {
             meal.macros = macros
             meal.macroSnapshot = macros
             meal.calorieSnapshot = macros.calories
-            meal.micronutrientSnapshot = Micronutrients()
+            // A recipe or product taken as it is keeps its vitamins and minerals; retyped numbers, or a
+            // meal emptied of its items, have none behind them.
+            if base.loggedAmount == nil || !base.componentSnapshots.isEmpty || !macros.hasSameGrams(as: base.macros) {
+                meal.micronutrientSnapshot = Micronutrients()
+                meal.loggedAmount = nil
+            }
         } else {
             let snapshots = components.map(\.snapshot)
+            // Items moved here are no longer the amount that was chosen.
+            if snapshots.map(\.quantity) != base.componentSnapshots.map(\.quantity) { meal.loggedAmount = nil }
             var macros = Macros.zero
             var micronutrients = Micronutrients()
             for snapshot in snapshots {
@@ -6600,7 +6770,7 @@ struct RecipeDetailView: View {
     /// initialRecipe`) — not the copy the call site captured at push time — so logging right after
     /// an in-place "Re-import from source" records the refreshed macros the user is looking at,
     /// never the stale pre-refresh snapshot.
-    var onLog: (RecipeDefinition, MealType) -> Void
+    var onLog: (RecipeDefinition, MealType, LoggedAmount) -> Void
     /// Opens the proximity share sheet for the definition CURRENTLY on screen (same currency rule
     /// as `onLog`: a peer must receive the refreshed ingredients, not a pre-re-import copy).
     var onShare: (RecipeDefinition) -> Void
@@ -6610,7 +6780,7 @@ struct RecipeDetailView: View {
     /// definition like `onLog`, and returns the meal it logged (`nil` when the recipe built none),
     /// which this view hands to ``onMealsLogged`` once the cooking cover has gone. A no-op default
     /// keeps any non-updated call site compiling; the real sites wire it.
-    var onCookLog: (RecipeDefinition, MealType, String) -> Meal? = { _, _, _ in nil }
+    var onCookLog: (RecipeDefinition, MealType, String, LoggedAmount) -> Meal? = { _, _, _, _ in nil }
     /// Where the finished cook's meal is reported, with the day it was logged to (the day the cook
     /// began, which can be yesterday). Released from the cooking cover's `onDismiss`, so the toast
     /// shows over the page the cover uncovers, not behind the closing cover.
@@ -6623,9 +6793,9 @@ struct RecipeDetailView: View {
         recipe: RecipeDefinition,
         onEdit: @escaping () -> Void,
         onSaveFork: @escaping (RecipeDefinition) -> Void = { _ in },
-        onLog: @escaping (RecipeDefinition, MealType) -> Void,
+        onLog: @escaping (RecipeDefinition, MealType, LoggedAmount) -> Void,
         onShare: @escaping (RecipeDefinition) -> Void,
-        onCookLog: @escaping (RecipeDefinition, MealType, String) -> Meal? = { _, _, _ in nil },
+        onCookLog: @escaping (RecipeDefinition, MealType, String, LoggedAmount) -> Meal? = { _, _, _, _ in nil },
         onMealsLogged: MealLogReporter = .none
     ) {
         self.store = store
@@ -6667,6 +6837,8 @@ struct RecipeDetailView: View {
     /// Presents the web-import source page in an in-app Safari sheet (`SafariView`) rather than kicking
     /// the user out to external Safari — matching the recipe *edit* sheet's own source link.
     @State private var showingSafari = false
+    /// The amount sheet, when "Other…" in the Log it menu asked for it.
+    @State private var otherAmount: AmountRequest?
 
     /// Manual recipes resolve their structured ingredients through the catalog; web imports carry
     /// free-text ingredient lines and no structured `ingredients`, so their FoodCatalog resolution
@@ -6678,7 +6850,7 @@ struct RecipeDetailView: View {
     /// that NEVER mutates or persists the recipe. `nil` means "show the stored base yield"; it resets
     /// to nil whenever the detail is dismissed, because it is plain `@State` on a fresh view instance.
     /// The store log path (`onLog`) keeps its own reference to the original `recipe` and never reads
-    /// this, so logging while scaled records one serving exactly as it does un-scaled.
+    /// this, so a log counts the recipe's own servings whatever the page is scaled to.
     @State private var cookYield: Int?
 
     /// The BASE ingredient a swap targets (F4 substitution). Set from a "Swap" tap; drives the
@@ -6751,7 +6923,13 @@ struct RecipeDetailView: View {
                 macrosCard
                 ingredientsCard
                 if CookingModeAvailability.canCook(recipe) { cookButton }
-                RecipePageActions(onLog: { onLog(recipe, $0) }, onShare: { onShare(recipe) }, onEdit: onEdit)
+                RecipePageActions(
+                    subject: store.amountSubject(of: recipe),
+                    onLog: { onLog(recipe, $0, LoggedAmount($1, of: store.amountSubject(of: recipe))) },
+                    // Scaled, the dish on the stove is not the size the weight would be divided by.
+                    onOther: { otherAmount = .recipe(recipe, initial: $0, asksWeight: !isScaled) },
+                    onShare: { onShare(recipe) }, onEdit: onEdit
+                )
                 stepsCard
                 RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes), onSave: saveNotes)
                 sourceCard
@@ -6885,9 +7063,15 @@ struct RecipeDetailView: View {
                 // yield instead of re-defaulting to the base (nil → base yield inside CookingModeView).
                 // The completion log routes through onCookLog with the definition on screen at cook
                 // start, mirroring onLog's currency rule; its meal reaches the toast from `onDismiss`.
-                CookingModeView(store: store, recipe: recipe, initialYield: cookYield, onLogToDay: { mealType, day in
-                    cookedMeal.hold(onCookLog(recipe, mealType, day), loggedTo: day)
+                CookingModeView(store: store, recipe: recipe, initialYield: cookYield, onLogToDay: { mealType, day, amount in
+                    cookedMeal.hold(onCookLog(recipe, mealType, day, amount), loggedTo: day)
                 })
+            }
+            .sheet(item: $otherAmount) { request in
+                RecipeAmountSheet(store: store, request: request, onCancel: { otherAmount = nil }) { amount, mealType in
+                    otherAmount = nil
+                    onLog(recipe, mealType, amount)
+                }
             }
     }
 
@@ -6936,7 +7120,7 @@ struct RecipeDetailView: View {
     @ViewBuilder private var yieldNote: some View {
         if isScaled {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Scaled from ^[\(recipe.servings) serving](inflect: true) for this view only — your saved recipe is unchanged, and logging still records one serving.")
+                Text("Scaled from ^[\(recipe.servings) serving](inflect: true) for this view only — your saved recipe is unchanged, and logging counts the recipe's own servings.")
                     .font(FernletFramedFont.note)
                     .foregroundStyle(WorldPalette.dim)
                     .fernletWrappingText()
@@ -7651,7 +7835,7 @@ struct RecipeBookSheet: View {
         .recipeBookFilterPanel(isPresented: $showingFilterPanel) { filterPanel }
         .overlay {
             if let held = heldTile {
-                RecipeTileHoldLayer(hold: held) { chooseOnHoldCard($0, for: held) }
+                RecipeTileHoldLayer(hold: held, store: store) { chooseOnHoldCard($0, for: held) }
                     .transition(.opacity)
             }
         }
@@ -7792,7 +7976,7 @@ struct RecipeBookSheet: View {
             let hold = RecipeTileHold(id: entry.id, model: model, item: .product(product))
             RecipeTile(model: model, isHeld: heldTile?.id == entry.id, identifier: "recipeBook.product",
                        onOpen: { showHoldCard(hold) }, onHold: { showHoldCard(hold) },
-                       onLog: { logProduct(product, mealType: $0) })
+                       onLog: { logProduct(product, mealType: $0, amount: nil) })
         }
     }
 
@@ -7827,13 +8011,13 @@ struct RecipeBookSheet: View {
     private func chooseOnHoldCard(_ choice: RecipeTileHoldChoice, for hold: RecipeTileHold) {
         withAnimation(.easeOut(duration: 0.15)) { heldTile = nil }
         switch (choice, hold.item) {
-        case (.close, _), (.share, .product), (.open, .product):
+        case (.close, _), (.share, .product), (.open, .product), (_, .planned):
             return
-        case (.log(let mealType), .recipe(let recipe, let isSaved)):
-            logRecipe(recipe, mealType: mealType, isSaved: isSaved)
+        case (.log(let mealType, let amount), .recipe(let recipe, let isSaved)):
+            logRecipe(recipe, mealType: mealType, isSaved: isSaved, amount: amount)
             dismissIfPresented()
-        case (.log(let mealType), .product(let product)):
-            logProduct(product, mealType: mealType)
+        case (.log(let mealType, let amount), .product(let product)):
+            logProduct(product, mealType: mealType, amount: amount)
         case (.share, .recipe(let recipe, _)):
             recipeShareDraft = store.recipeShareDraft(for: recipe)
         case (.open, .recipe(let recipe, let isSaved)):
@@ -7865,16 +8049,16 @@ struct RecipeBookSheet: View {
             onSaveFork: { fork in
                 if isSaved { store.addForkedSavedRecipe(fork) } else { store.addForkedRecipe(fork) }
             },
-            onLog: { current, mealType in
-                logRecipe(current, mealType: mealType, isSaved: isSaved)
+            onLog: { current, mealType, amount in
+                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount)
                 dismissIfPresented()
             },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
-            onCookLog: { current, mealType, day in
+            onCookLog: { current, mealType, day, amount in
                 if isSaved {
-                    return store.logSavedRecipe(current, mealType: mealType, date: day)
+                    return store.logSavedRecipe(current, mealType: mealType, date: day, amount: amount)
                 }
-                return store.logRecipe(current, mealType: mealType, date: day)
+                return store.logRecipe(current, mealType: mealType, date: day, amount: amount)
             },
             onMealsLogged: loggedInBook
         )
@@ -7889,18 +8073,20 @@ struct RecipeBookSheet: View {
     /// Logs a recipe through the store method that matches its half (manual vs saved/web) and
     /// reports the committed meal to the host's toast path (`onMealsLogged`, FLOW-15). A nil
     /// `mealType` (a slotless legacy plan entry) falls back to the store's by-time "Auto" rule.
-    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool) {
+    /// A nil `amount` is one serving.
+    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil) {
         if isSaved {
-            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType)])
+            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType, amount: amount)])
             return
         }
-        guard let meal = store.logRecipe(recipe, mealType: mealType) else { return }
+        guard let meal = store.logRecipe(recipe, mealType: mealType, amount: amount) else { return }
         onMealsLogged([meal])
     }
 
-    /// Logs a saved product as `mealType` and reports it to the toast, as its card's Log did.
-    private func logProduct(_ product: FoodItem, mealType: MealType) {
-        let meal = store.logWebImportedFoodProduct(product, mealType: mealType)
+    /// Logs `amount` of a saved product (one serving when nil) as `mealType` and reports it to the toast,
+    /// as its card's Log did.
+    private func logProduct(_ product: FoodItem, mealType: MealType, amount: LoggedAmount?) {
+        let meal = store.logWebImportedFoodProduct(product, mealType: mealType, amount: amount)
         onMealsLogged([meal])
         dismissIfPresented()
     }

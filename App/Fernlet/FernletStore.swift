@@ -251,12 +251,14 @@ final class FernletStore {
         aiRetryQueueService.retryQueue
     }
     var derivedSignals: [DerivedSignalRecord] {
-        derivedSignalsService.derivedSignals
+        guard journalSignalsAreStale else { return derivedSignalsService.derivedSignals }
+        return derivedSignalsService.derivedSignals.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     /// How many days each derived signal has of the days it needs (Trends' gathering card), from the
     /// same rebuild as ``derivedSignals``, so a wipe's rebuild clears both together.
     var signalDayProgress: [SignalDayProgress] {
-        derivedSignalsService.signalDayProgress
+        guard journalSignalsAreStale else { return derivedSignalsService.signalDayProgress }
+        return derivedSignalsService.signalDayProgress.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     var photowallSeeds: [PhotowallSeed] = []
     var lockState: FernletLockState = .notConfigured
@@ -308,6 +310,8 @@ final class FernletStore {
             if oldValue != duressSessionActive {
                 decoyJournal = DecoyJournal()
                 decoyProgressPhotos = DecoyProgressPhotos()
+                decoySwitches = DecoySwitches()
+                scheduleDecoySignalRebuild()
             }
             worryBoxDecoyHook?(duressSessionActive)
             // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
@@ -326,6 +330,11 @@ final class FernletStore {
     /// like ``decoyJournal``. Written only through ``addProgressPhoto(data:capturedAt:)`` and its
     /// siblings while ``duressSessionActive`` is set.
     var decoyProgressPhotos = DecoyProgressPhotos()
+    /// What the duress decoy's own switches read, in memory only and emptied on both edges, like
+    /// ``decoyJournal``. Written only by the setters they belong to while ``duressSessionActive`` is set.
+    var decoySwitches = DecoySwitches()
+    /// Whether the derived signals were last rebuilt in a decoy (``journalSignalsAreStale``).
+    private var signalsAreDecoy = false
     /// One-shot request to show the "Turn on Nearby Friends?" prompt (set when the user keeps
     /// their FIRST friend and presence was never offered before). Observable, memory-only —
     /// the persistent never-re-prompt marker is `settings.hasPromptedForPresence`.
@@ -517,6 +526,8 @@ final class FernletStore {
         let service = HeartDropService(
             ledger: heartLedger,
             isEnabled: { [weak self] in self?.settings.heartsAwayDelivery ?? false },
+            // A decoy sends and fetches no hearts (owner's pick, 2026-12-03): they wait, unannounced.
+            isPaused: { [weak self] in self?.duressSessionActive ?? false },
             activeFriends: { [weak self] in
                 (self?.proximityTrustVault.trustedPeers ?? []).filter {
                     $0.blockedAt == nil && $0.revokedAt == nil && !$0.keyAgreementPublicKey.isEmpty
@@ -1472,7 +1483,11 @@ final class FernletStore {
     /// health context would otherwise keep its last cycle value forever (see `scrubHiddenHealthContext`).
     /// Hiding never deletes — the sealed rows and HealthKit samples are untouched and come back if
     /// the user un-hides.
+    ///
+    /// In a duress decoy it moves only the decoy's own switch: the real setting syncs, and hiding it for
+    /// real from inside a decoy would outlive the decoy.
     func setPeriodTrackingVisible(_ visible: Bool) {
+        guard !duressSessionActive else { return decoySwitches.period = visible }
         diary.setPeriodTrackingVisible(visible)
         // Record the explicit choice device-locally so a later mixed-version key-drop re-asserts exactly
         // what the user last chose here (fail-closed) rather than re-running the pin-to-visible.
@@ -1512,7 +1527,9 @@ final class FernletStore {
         sealedBackupCoordinator.engine.request([.periodData], trigger: .unhide)
     }
 
+    /// Flips the intimacy-visibility gate; in a duress decoy, only the decoy's own switch.
     func setIntimacyTrackingVisible(_ visible: Bool) {
+        guard !duressSessionActive else { return decoySwitches.intimacy = visible }
         diary.setIntimacyTrackingVisible(visible)
         recordSensitiveVisibilityResolution()
         if !visible {
@@ -3072,9 +3089,12 @@ final class FernletStore {
     }
 
     /// The unsaved resolution for a recipe picked from Log meal's "Your recipe" row; nil when the
-    /// recipe cannot be built. Committed or reviewed like any typed meal.
-    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType? = nil) -> MealResolution? {
-        mealResolutionService.recipeResolution(for: pick, type: type)
+    /// recipe cannot be built. Committed or reviewed like any typed meal. `amount` is the one chosen under
+    /// the row; nil is the count that was typed.
+    func recipeResolution(
+        for pick: SavedRecipeMatch.Pick, type: MealType? = nil, amount: LoggedAmount? = nil
+    ) -> MealResolution? {
+        mealResolutionService.recipeResolution(for: pick, type: type, amount: amount)
     }
 
     /// Commits a resolved meal set to the diary: mints the recipes the person confirmed in the pre-log
@@ -3177,16 +3197,21 @@ final class FernletStore {
     /// `componentSnapshots` distinguishes nil from empty: nil means the caller edited raw macros
     /// with no component information (existing snapshots are kept untouched); an EMPTY array is
     /// an explicit clear — the user removed every matched item (FOOD-05) — and must stick.
+    ///
+    /// `amount` is the whole-dish amount Adjust changed or kept (nil for a typed meal, which has none).
     func updateMealCorrection(
         mealID: UUID,
         name: String,
         mealType: MealType,
         macros: Macros,
         componentSnapshots: [MealComponentSnapshot]? = nil,
+        amount: MealAmountCorrection? = nil,
         date: String? = nil
     ) {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let correction = Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots)
+        let correction = MealCorrection(
+            trimmedName: trimmedName, mealType: mealType, amount: amount,
+            nutrition: Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots))
         let targetDate = date ?? todayKey
         let isOtherDay = targetDate != todayKey
         batchSnapshotPersistence {
@@ -3198,40 +3223,39 @@ final class FernletStore {
                    let stamp = PastDayMealFiling.loggedAt(for: mealType, onDayKey: targetDate) {
                     targetDay.meals[index].loggedAt = stamp
                 }
-                Self.applyMealCorrection(
-                    to: &targetDay.meals[index],
-                    trimmedName: trimmedName,
-                    mealType: mealType,
-                    macros: correction.macros,
-                    micronutrients: correction.micronutrients,
-                    componentSnapshots: correction.componentSnapshots
-                )
+                Self.applyMealCorrection(to: &targetDay.meals[index], correction)
             }
             if !written {
                 FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": targetDate])
             }
             if let index = recentMeals.firstIndex(where: { $0.id == mealID }) {
-                Self.applyMealCorrection(
-                    to: &recentMeals[index],
-                    trimmedName: trimmedName,
-                    mealType: mealType,
-                    macros: correction.macros,
-                    micronutrients: correction.micronutrients,
-                    componentSnapshots: correction.componentSnapshots
-                )
+                Self.applyMealCorrection(to: &recentMeals[index], correction)
             }
             diary.invalidateDaySummary(for: targetDate)
         }
     }
 
+    /// A correction's new totals. `micronutrients` is nil when the meal has no components to add up.
+    private typealias CorrectedNutrition = (
+        macros: Macros, micronutrients: Micronutrients?, componentSnapshots: [MealComponentSnapshot]?
+    )
+
+    /// Everything one Adjust meal save changes, so the day's meal and its Recent copy get the same.
+    private struct MealCorrection {
+        let trimmedName: String
+        let mealType: MealType
+        let amount: MealAmountCorrection?
+        let nutrition: CorrectedNutrition
+    }
+
     private static func correctedNutrition(
         macros: Macros,
         componentSnapshots: [MealComponentSnapshot]?
-    ) -> (macros: Macros, micronutrients: Micronutrients, componentSnapshots: [MealComponentSnapshot]?) {
+    ) -> CorrectedNutrition {
         // nil = no component information (keep whatever the meal already has); an EMPTY array is
         // an explicit remove-all clear and flows through so `applyMealCorrection` empties the
         // meal's snapshots. Collapsing empty into nil here silently resurrected removed items.
-        guard let componentSnapshots else { return (macros, Micronutrients(), nil) }
+        guard let componentSnapshots else { return (macros, nil, nil) }
         guard componentSnapshots.isEmpty == false else {
             return (macros, Micronutrients(), componentSnapshots)
         }
@@ -3243,22 +3267,24 @@ final class FernletStore {
         )
     }
 
-    private static func applyMealCorrection(
-        to meal: inout Meal,
-        trimmedName: String,
-        mealType: MealType,
-        macros: Macros,
-        micronutrients: Micronutrients,
-        componentSnapshots: [MealComponentSnapshot]?
-    ) {
-        meal.name = trimmedName.isEmpty ? meal.name : trimmedName
-        meal.mealType = mealType
-        meal.macros = macros
-        meal.macroSnapshot = macros
-        meal.calorieSnapshot = macros.calories
-        if let componentSnapshots {
-            meal.componentSnapshots = componentSnapshots
-            meal.micronutrientSnapshot = micronutrients
+    private static func applyMealCorrection(to meal: inout Meal, _ correction: MealCorrection) {
+        let nutrition = correction.nutrition
+        // A meal with no components has the vitamins and minerals of its amount, or its own while its macros
+        // are its own; retyped macros of a typed meal leave none behind them. (Every save cleared them until
+        // 2026-12-03, a rename included.)
+        meal.micronutrientSnapshot = nutrition.micronutrients ?? correction.amount?.micronutrients
+            ?? (nutrition.macros.hasSameGrams(as: meal.macros) ? meal.micronutrientSnapshot : Micronutrients())
+        meal.name = correction.trimmedName.isEmpty ? meal.name : correction.trimmedName
+        meal.mealType = correction.mealType
+        meal.macros = nutrition.macros
+        meal.macroSnapshot = nutrition.macros
+        meal.calorieSnapshot = nutrition.macros.calories
+        meal.quality = nutrition.macros.protein >= Macros.goodProteinThreshold ? .good : .ok
+        if let componentSnapshots = nutrition.componentSnapshots { meal.componentSnapshots = componentSnapshots }
+        if let amount = correction.amount { meal.loggedAmount = amount.logged }
+        // The amount alone is not a correction of what the meal was: "From your recipe" and its note stay.
+        if correction.amount?.isOnlyChange == true { return }
+        if let componentSnapshots = nutrition.componentSnapshots {
             let componentText = componentSnapshots
                 .prefix(3)
                 .map { "\($0.quantity.formatted(.number.precision(.fractionLength(0...1)))) \($0.unit) \($0.name)" }
@@ -3267,12 +3293,10 @@ final class FernletStore {
                 ? "Corrected manually after quick logging."
                 : "Corrected components: \(componentText)."
         } else {
-            meal.micronutrientSnapshot = Micronutrients()
             meal.note = "Corrected manually after quick logging."
         }
         meal.confidence = MealConfidence.corrected.token
         meal.isAIFallback = false
-        meal.quality = macros.protein >= Macros.goodProteinThreshold ? .good : .ok
     }
 
     /// Links a sealed meal photo to the meal with `mealID` on `date` (today when nil).
@@ -3413,14 +3437,20 @@ final class FernletStore {
 
     // NOTE (deviation): logRecipe STAYS IN THE FACADE — it builds the meal via app-target
     // `MealBuilder`, then writes it through the diary's pure `appendMeal`.
-    @discardableResult func logRecipe(_ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil) -> Meal? {
+    /// Logs `amount` of a book recipe, one serving when nil. The meal's nutrition is worked out here,
+    /// once, and stays frozen; `amount` is what it remembers it was.
+    @discardableResult func logRecipe(
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal? {
         let targetDate = date ?? todayKey
         assert(!targetDate.isEmpty, "recipe meal date required")
-        guard let meal = MealBuilder.mealFromRecipe(
+        guard var meal = MealBuilder.mealFromRecipe(
             recipe,
             mealType: mealType ?? MealParser.classifyMealType(recipe.name),
-            foodItems: foodCatalog.items(forRecipe: recipe)
+            foodItems: foodCatalog.items(forRecipe: recipe),
+            servings: amount?.servings ?? 1
         ) else { return nil }
+        if let amount { meal.loggedAmount = amount }
         batchSnapshotPersistence {
             // R7: today's branch always succeeds; a PAST-day repository write can fail, and a
             // dropped meal must not be invisible.
@@ -3435,24 +3465,37 @@ final class FernletStore {
         return meal
     }
 
-    @discardableResult func logSavedRecipe(_ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logSavedRecipe(recipe, mealType: mealType, date: date)
+    /// Logs `amount` of a saved or web recipe, one serving when nil.
+    @discardableResult func logSavedRecipe(
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logSavedRecipe(recipe, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logWebImportedFoodProduct(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logWebImportedFoodProduct(foodItem, mealType: mealType, date: date)
+    /// Logs `amount` of a saved web product, one serving when nil.
+    @discardableResult func logWebImportedFoodProduct(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logWebImportedFoodProduct(foodItem, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logCatalogFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logCatalogFoodItem(foodItem, mealType: mealType, date: date)
+    /// Logs `amount` of a food picked from search, one serving when nil.
+    @discardableResult func logCatalogFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logCatalogFoodItem(foodItem, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logBarcodeScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
-        diary.logBarcodeScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings)
+    @discardableResult func logBarcodeScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logBarcodeScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings, amount: amount)
     }
 
-    @discardableResult func logLabelScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
-        diary.logLabelScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings)
+    @discardableResult func logLabelScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logLabelScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings, amount: amount)
     }
 
     func addSavedRecipe(_ recipe: RecipeDefinition) {
@@ -3816,7 +3859,8 @@ final class FernletStore {
         }
 
         // A World walk's saved line goes with its workout (World build; nothing to do for any other row).
-        worldRoutes.delete(for: id)
+        // Never in a decoy, which hides every saved line and deletes nothing it hides.
+        if !duressSessionActive { worldRoutes.delete(for: id) }
 
         // Tombstone synchronously (survives relaunch; the observer anchor persists immediately while the
         // snapshot save is debounced), then delete the app-authored Health sample by `fernlet.workoutID`.
@@ -6459,9 +6503,17 @@ final class FernletStore {
         RecipeFood.gap(in: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
     }
 
-    /// Saves a book recipe's "Makes" amount (owner pick P02a): see `DiaryStore.setRecipeMakes`.
+    /// Saves a recipe's "Makes" amount (owner pick P02a), in whichever half of the book holds it: a book
+    /// recipe through `DiaryStore.setRecipeMakes`, a saved or web one merged into its live row (the amount
+    /// sheet asks what a web recipe weighs too; owner, 2026-12-03).
     func setRecipeMakes(_ makes: RecipeYield?, forRecipeID recipeID: UUID) {
-        diary.setRecipeMakes(makes, forRecipeID: recipeID)
+        guard var live = savedRecipeService.savedRecipes.first(where: { $0.id == recipeID }) else {
+            diary.setRecipeMakes(makes, forRecipeID: recipeID)
+            return
+        }
+        guard live.makes != makes?.validated else { return }
+        live.makes = makes?.validated
+        updateSavedRecipe(live)
     }
 
     /// What a saved recipe's rows teach this device, remembered by every recipe save above: the
@@ -7173,11 +7225,15 @@ final class FernletStore {
         diary.addTexture(body, tags: tags)
     }
 
+    // A decoy shows no memories, and can't change or delete what it hides (FernletStore+DecoyLeftovers).
+
     func deleteMemory(_ memory: MemoryNote) {
+        guard !duressSessionActive else { return }
         diary.deleteMemory(memory)
     }
 
     func updateMemory(_ memory: MemoryNote, category: String, text: String) {
+        guard !duressSessionActive else { return }
         diary.updateMemory(memory, category: category, text: text)
     }
 
@@ -7188,7 +7244,8 @@ final class FernletStore {
     /// - Returns: How many memories were forgotten, Core and private together.
     @discardableResult
     func forgetMemories(ids: Set<UUID>) -> Int {
-        diary.forgetMemories(ids: ids) + forgetPrivateMemories(ids: ids)
+        guard !duressSessionActive else { return 0 }
+        return diary.forgetMemories(ids: ids) + forgetPrivateMemories(ids: ids)
     }
 
     /// Deletes every Core memory and, while Private is open, every private memory.
@@ -7196,14 +7253,19 @@ final class FernletStore {
     /// - Returns: How many memories were deleted, Core and private together.
     @discardableResult
     func deleteAllMemories() -> Int {
-        diary.deleteAllMemories() + deleteAllPrivateMemories()
+        guard !duressSessionActive else { return 0 }
+        return diary.deleteAllMemories() + deleteAllPrivateMemories()
     }
 
     func forgetPatterns() {
+        guard !duressSessionActive else { return }
         diary.forgetPatterns()
     }
 
+    /// "Let Fernlet remember". In a duress decoy it moves only the decoy's own switch: off deletes the
+    /// patterns, and the memories too when asked.
     func setMemoryExtraction(enabled: Bool, deleteExisting: Bool) {
+        guard !duressSessionActive else { return decoySwitches.remembers = enabled }
         diary.setMemoryExtraction(enabled: enabled, deleteExisting: deleteExisting)
     }
 
@@ -8433,8 +8495,30 @@ final class FernletStore {
         return incomplete
     }
 
+    /// Whether the mood and energy trends were worked out on the other side of a decoy's edge, so they
+    /// are the wrong journal's: hidden until the rebuild the edge scheduled.
+    private var journalSignalsAreStale: Bool { signalsAreDecoy != duressSessionActive }
+    /// The derived signals that come from the journal.
+    private static let journalSignalNames: Set<String> = ["moodTrend", "energyTrend"]
+
+    /// The days the launch's own rebuild reads, noting which side of a decoy they are from.
+    private func signalRebuildDays() -> [String: FernletDay] {
+        signalsAreDecoy = duressSessionActive
+        return visibleDays()
+    }
+
+    /// Rebuilds the trends for the side of the decoy now on screen — after the unlock has drawn, never
+    /// inside it: a duress unlock must take no longer than a real one.
+    private func scheduleDecoySignalRebuild() {
+        Task { [weak self] in
+            await Task.yield()
+            self?.rebuildDerivedSignals()
+        }
+    }
+
     private func rebuildDerivedSignals() {
-        derivedSignalsService.rebuild(allDays: loadDays(), todayKey: todayKey, isSickToday: isSick(on: todayKey))
+        signalsAreDecoy = duressSessionActive
+        derivedSignalsService.rebuild(allDays: visibleDays(), todayKey: todayKey, isSickToday: isSick(on: todayKey))
         // The exercise score's day call reads the two days before today; they are re-read whenever
         // the readiness line is, so a sync or an edit that changed them reaches today's score.
         diary.invalidateExerciseDayCall()
@@ -8714,7 +8798,7 @@ final class FernletStore {
     func deferredPostLaunchTasks() {
         let deferredDayKey = todayKey
         derivedSignalsService.scheduleDeferredRebuild(
-            allDaysProvider: { [weak self] in self?.loadDays() ?? [:] },
+            allDaysProvider: { [weak self] in self?.signalRebuildDays() ?? [:] },
             isSickTodayProvider: { [weak self] in self?.isSick(on: deferredDayKey) ?? false },
             todayKey: deferredDayKey
         )

@@ -87,7 +87,7 @@ extension FernletStore {
         inputs: (String) -> BodybuildingDayInputs = { _ in .empty }
     ) -> [BodybuildingDay] {
         let targets = nutritionTargets
-        let records = loadDays()
+        let records = visibleDays()
         let context = BodybuildingDayContext(
             todayKey: todayKey, deloadWeeks: Set(bodybuildingCalendarSettings.deloadWeekStarts),
             suggestedWeek: deloadSuggestion(today: nil, records: records), calendar: bodybuildingWeekCalendar)

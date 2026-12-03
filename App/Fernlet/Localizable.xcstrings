@@ -190,6 +190,16 @@
         }
       }
     },
+    "%@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@."
+          }
+        }
+      }
+    },
     "%@ %lld of %lld grams" : {
       "localizations" : {
         "en" : {
@@ -890,6 +900,64 @@
         }
       }
     },
+    "%@ of the %@ servings it makes." : {
+      "comment" : "Under an amount of a recipe, e.g. '1½ of the 4 servings it makes.'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of the %2$@ servings it makes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ raciones que rinde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ porciones que rinde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ porciones que rinde."
+          }
+        }
+      }
+    },
+    "%@ of the %@ servings you cooked." : {
+      "comment" : "Under the amount on cooking mode's All done page, e.g. '1 of the 6 servings you cooked.'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of the %2$@ servings you cooked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ raciones que has cocinado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ porciones que cocinaste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ de las %2$@ porciones que cocinaste."
+          }
+        }
+      }
+    },
     "%@ of the English Channel" : {
       "comment" : "Silly stat: swim distance as a share of the English Channel",
       "localizations" : {
@@ -932,6 +1000,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ del Tour de Francia"
+          }
+        }
+      }
+    },
+    "%@ of the dish" : {
+      "comment" : "An amount: a share of everything the recipe makes, e.g. '⅓ of the dish'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ de la receta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ de la receta"
           }
         }
       }
@@ -1084,7 +1175,31 @@
         }
       }
     },
+    "%@ serving" : {
+      "comment" : "An amount of a recipe or product of one serving or less, e.g. '½ serving' or '1 serving'. The number is already formatted.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ración"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ porción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ porción"
+          }
+        }
+      }
+    },
     "%@ servings" : {
+      "comment" : "An amount of more than one serving, e.g. '1½ servings'. The number is already formatted.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1296,6 +1411,29 @@
         }
       }
     },
+    "%@ whole dishes" : {
+      "comment" : "An amount: more than everything the recipe makes, e.g. '1½ whole dishes'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ recetas enteras"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ recetas enteras"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ recetas enteras"
+          }
+        }
+      }
+    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -1447,6 +1585,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
           }
         }
       }
@@ -1841,6 +1989,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ · Privado"
+          }
+        }
+      }
+    },
+    "%@ · ^[%lld serving](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · ^[%2$lld serving](inflect: true)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · ^[%2$lld ración](inflect: true)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · ^[%2$lld porción](inflect: true)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · ^[%2$lld porción](inflect: true)"
           }
         }
       }
@@ -15651,6 +15827,29 @@
         }
       }
     },
+    "As logged" : {
+      "comment" : "Adjust meal's amount, for a meal logged before Fernlet kept amounts: no change yet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como se registró"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como se registró"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Como se registró"
+          }
+        }
+      }
+    },
     "As planned: %@" : {
       "comment" : "Guided runner weight panel: the weight a planned workout's line named (a coach's plan or the person's own), preselected as written instead of a range. %@ is the weight with its unit, e.g. '135 lb'.",
       "localizations" : {
@@ -15854,6 +16053,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pídele a tu amigo que vuelva a mostrar su código (los códigos vencen después de unos minutos) y asegúrate de escanear a la persona que aparece en esta fila."
+          }
+        }
+      }
+    },
+    "Asked once. It's kept with the recipe as what it makes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo se pregunta una vez. Se guarda en la receta como lo que rinde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo se pregunta una vez. Se guarda en la receta como lo que rinde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo se pregunta una vez. Se guarda en la receta como lo que rinde."
           }
         }
       }
@@ -19779,6 +20000,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige un código nuevo"
+          }
+        }
+      }
+    },
+    "Choose amount" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir cantidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir cantidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir cantidad"
           }
         }
       }
@@ -35969,6 +36212,56 @@
         }
       }
     },
+    "From your recipe. %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %@."
+          }
+        }
+      }
+    },
+    "From your recipe. %@. Not counted: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From your recipe. %1$@. Not counted: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %1$@. Sin contar: %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %1$@. Sin contar: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta. %1$@. Sin contar: %2$@"
+          }
+        }
+      }
+    },
     "From your recipe. Not counted: %@" : {
       "localizations" : {
         "es" : {
@@ -38861,6 +39154,7 @@
       }
     },
     "How many servings?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -38878,6 +39172,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cuántas porciones?"
+          }
+        }
+      }
+    },
+    "How much" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cantidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cantidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cantidad"
+          }
+        }
+      }
+    },
+    "How much did you have?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto has tomado?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto comiste?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto comiste?"
           }
         }
       }
@@ -38901,6 +39239,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto rinde la receta entera, para que otras recetas puedan usarla por tazas o gramos."
+          }
+        }
+      }
+    },
+    "How much?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto?"
           }
         }
       }
@@ -41210,6 +41570,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desaparecerá de tu clóset y de tu compañero. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
+    "It makes %@, so %@ is 1 serving." : {
+      "comment" : "Under a weight or volume of a recipe, e.g. 'It makes 1,240 g, so 310 g is 1 serving.'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It makes %1$@, so %2$@ is 1 serving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rinde %1$@, así que 1 ración son %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rinde %1$@, así que 1 porción son %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rinde %1$@, así que 1 porción son %2$@."
           }
         }
       }
@@ -44757,6 +45146,7 @@
       }
     },
     "Log a serving as" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -44801,6 +45191,7 @@
       }
     },
     "Log as" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -44973,6 +45364,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar otra vez"
+          }
+        }
+      }
+    },
+    "Log it as" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar como"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar como"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar como"
           }
         }
       }
@@ -55390,6 +55803,28 @@
         }
       }
     },
+    "Other amount" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra cantidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra cantidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra cantidad"
+          }
+        }
+      }
+    },
     "Other cycle sample" : {
       "localizations" : {
         "es" : {
@@ -55430,6 +55865,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otros músculos que trabaja"
+          }
+        }
+      }
+    },
+    "Other…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra…"
           }
         }
       }
@@ -66404,7 +66861,30 @@
         }
       }
     },
+    "Scaled from ^[%lld serving](inflect: true) for this view only — your saved recipe is unchanged, and logging counts the recipe's own servings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld ración](inflect: true) solo en esta vista: tu receta guardada no cambia, y al registrarla se cuentan las raciones de la propia receta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld porción](inflect: true) solo en esta vista: tu receta guardada no cambia, y al registrarla se cuentan las porciones de la propia receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld porción](inflect: true) solo en esta vista: tu receta guardada no cambia, y al registrarla se cuentan las porciones de la propia receta."
+          }
+        }
+      }
+    },
     "Scaled from ^[%lld serving](inflect: true) for this view only — your saved recipe is unchanged, and logging still records one serving." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -66426,7 +66906,30 @@
         }
       }
     },
+    "Scaled from ^[%lld serving](inflect: true) — amounts below adjust to match. Logging counts the recipe's own servings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld ración](inflect: true): las cantidades de abajo cambian para coincidir. Al registrarla se cuentan las raciones de la propia receta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld porción](inflect: true): las cantidades de abajo cambian para coincidir. Al registrarla se cuentan las porciones de la propia receta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta ajustada desde ^[%lld porción](inflect: true): las cantidades de abajo cambian para coincidir. Al registrarla se cuentan las porciones de la propia receta."
+          }
+        }
+      }
+    },
     "Scaled from ^[%lld serving](inflect: true) — amounts below adjust to match. Logging still records one serving." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -75580,6 +76083,29 @@
         }
       }
     },
+    "That's %@." : {
+      "comment" : "Under a share of the whole dish: the same amount in servings, e.g. 'That's 1⅓ servings.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Equivale a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Equivale a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Equivale a %@."
+          }
+        }
+      }
+    },
     "That's %lld words. A recovery code has 12." : {
       "localizations" : {
         "en" : {
@@ -83509,6 +84035,28 @@
         }
       }
     },
+    "Use this weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar este peso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar este peso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar este peso"
+          }
+        }
+      }
+    },
     "Use typed name" : {
       "comment" : "Log workout sheet, set by set: the Voice Control name of the button that uses the typed text as the exercise.",
       "localizations" : {
@@ -85371,6 +85919,28 @@
         }
       }
     },
+    "What does the whole dish weigh?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto pesa la receta entera, ya hecha?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto pesa la receta entera, ya hecha?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuánto pesa la receta entera, ya hecha?"
+          }
+        }
+      }
+    },
     "What for" : {
       "comment" : "Airports: the heading of the column of why each field is read",
       "localizations" : {
@@ -85678,6 +86248,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué te da vueltas en la cabeza?"
+          }
+        }
+      }
+    },
+    "What's in it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué lleva"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué lleva"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué lleva"
           }
         }
       }
@@ -86144,6 +86736,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quién está, cambiar nombre, abierta o cerrada"
+          }
+        }
+      }
+    },
+    "Whole dish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta entera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta entera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receta entera"
           }
         }
       }
@@ -104995,31 +105609,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Entering your duress code opens Fernlet with nothing in it — no journal, no cycle history, no intimacy notes, and no sign that anything is hidden. Your data is untouched and sealed the whole time, and entering your real passcode brings it straight back."
+            "value" : "Entering your duress code opens Private with nothing in it: no journal, no cycle history, no intimacy notes. Your progress photos, memories and map history are hidden too. Friends, meals, workouts and everything else that needs no passcode stay as they are. Closing Fernlet brings your map and memories back, since they need no passcode either. Your data is untouched and sealed the whole time, and entering your real passcode brings it straight back."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al introducir tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al introducir tu código real vuelven de inmediato."
+            "value" : "Al introducir tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al introducir tu código real vuelven de inmediato."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al ingresar tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
+            "value" : "Al ingresar tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al ingresar tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
+            "value" : "Al ingresar tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
           }
         }
       }
     },
     "duress.mode.decoy.summary" : {
-      "comment" : "Duress code screen: the one-line summary under 'Show an empty Fernlet'.",
+      "comment" : "Duress code screen: the one-line summary under 'Hide what's private'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -105049,31 +105663,31 @@
       }
     },
     "duress.mode.decoy.title" : {
-      "comment" : "Duress code response: the duress code opens an empty-looking Fernlet and deletes nothing.",
+      "comment" : "Duress code response: the duress code opens an empty Private tab, hides private things elsewhere and deletes nothing.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Show an empty Fernlet"
+            "value" : "Hide what's private"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         }
       }
@@ -142688,6 +143302,29 @@
         }
       }
     },
+    "the whole dish" : {
+      "comment" : "An amount: everything the recipe makes",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la receta entera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la receta entera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "la receta entera"
+          }
+        }
+      }
+    },
     "to %@" : {
       "comment" : "The long end of a recipe step's time range in the editor: 'to 60 min'. Argument: the time.",
       "localizations" : {
@@ -163384,6 +164021,9 @@
           }
         }
       }
+    },
+    "· %@" : {
+
     },
     "· %lld of %lld" : {
       "comment" : "Sprout's passport: which continent of the seven, in the continent bar\nSprout's passport: which year of the flown years, in the year bar",

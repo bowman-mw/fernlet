@@ -137,10 +137,32 @@ struct MealUsualSlot: View {
                 FernletMenuButton("Don't show here", action: onHide)
             }
             .accessibilityLabel("Log \(usual.meal.shownName) again")
-            .accessibilityValue(mark == nil ? Text(verbatim: "") : Text(markValue ?? ""))
+            .accessibilityValue(spokenValue)
             // Press and hold has no VoiceOver or Switch Control gesture of its own here.
             .accessibilityAction(named: "Don't show here", onHide)
             .accessibilityInputLabels([Text(verbatim: usual.meal.shownName)])
+    }
+
+    /// The amount a tap logs again, when it was not one serving; nil otherwise.
+    private var amount: ChosenAmount? {
+        usual.meal.loggedAmount.flatMap { $0.choice == .oneServing ? nil : $0.choice }
+    }
+
+    /// The tag's short words: the number for servings ("1½"), the whole amount for anything else ("310 g").
+    private var amountTag: String? {
+        amount.map { $0.unit == .servings ? AmountNumber.display($0.quantity) : AmountText.text($0) }
+    }
+
+    /// The mark and the amount, for VoiceOver.
+    private var spokenValue: Text {
+        let place = mark == nil ? nil : markValue.map { Text($0) }
+        let amount = amount.map { Text(verbatim: AmountText.text($0)) }
+        switch (place, amount) {
+        case let (place?, amount?): return Text("\(place), \(amount)")
+        case let (place?, nil): return place
+        case let (nil, amount?): return amount
+        case (nil, nil): return Text(verbatim: "")
+        }
     }
 
     /// The meal's dish icon by the Recipe book's rules (``DishArt``): a word in its name, then its main
@@ -163,13 +185,23 @@ struct MealUsualSlot: View {
                 .frame(height: stacked ? nil : Self.tileHeight)
                 .background { if !stacked { MealUsualPlate() } }
                 .overlay(alignment: .topLeading) { if !stacked, let mark { MealUsualMark(sprite: mark) } }
-            Text(verbatim: usual.meal.shownName)
-                .font(stacked ? FernletFramedFont.chip : FernletFramedFont.tag)
-                .foregroundStyle(look?.text ?? WorldPalette.bark)
-                .multilineTextAlignment(stacked ? .leading : .center)
-                .lineLimit(stacked ? nil : 2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: stacked ? .leading : .center)
+                .overlay(alignment: .bottomTrailing) { if !stacked, let amountTag { MealUsualAmountTag(text: amountTag) } }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: usual.meal.shownName)
+                    .font(stacked ? FernletFramedFont.chip : FernletFramedFont.tag)
+                    .foregroundStyle(look?.text ?? WorldPalette.bark)
+                    .multilineTextAlignment(stacked ? .leading : .center)
+                    .lineLimit(stacked ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: stacked ? .leading : .center)
+                // The tile's tag, in words, where the art has no tile of its own.
+                if stacked, let amount {
+                    Text(verbatim: AmountText.text(amount))
+                        .font(FernletFramedFont.rowDetail)
+                        .foregroundStyle(look?.dim ?? WorldPalette.dim)
+                        .fernletWrappingText()
+                }
+            }
         }
         .padding(.horizontal, stacked ? 12 : 0)
         .padding(.vertical, stacked ? 9 : 0)
@@ -178,6 +210,26 @@ struct MealUsualSlot: View {
         // Fills its place in the grid from the top, so the tiles of a row sit level whatever the names.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
+    }
+}
+
+/// The small amount on a usual that was not one serving ("1½"). Read by the tile, not by itself.
+private struct MealUsualAmountTag: View {
+    let text: String
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 5)
+        Text(verbatim: text)
+            .font(FernletFramedFont.tag)
+            .foregroundStyle(look?.text ?? WorldPalette.bark)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 4)
+            .background(look?.paper ?? WorldPalette.paper, in: shape)
+            .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: 1.5))
+            .padding(3)
+            .accessibilityHidden(true)
     }
 }
 

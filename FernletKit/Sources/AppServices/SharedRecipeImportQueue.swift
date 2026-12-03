@@ -458,6 +458,8 @@ extension RecipeDefinition {
         notes = existing.notes
         createdAt = existing.createdAt
         parentRecipeID = existing.parentRecipeID
+        // What the person said it makes: theirs, not the page's.
+        makes = existing.makes
         webImport?.webImageSuppressed = existing.webImport?.webImageSuppressed
         webImport?.sourceIsPeerSupplied = existing.webImport?.sourceIsPeerSupplied
     }

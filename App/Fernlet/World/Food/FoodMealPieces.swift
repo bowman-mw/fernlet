@@ -233,7 +233,8 @@ struct FoodRecipeMatchRow: View {
                     .font(FoodFont.rowName)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
-                if pick.servings != 1 {
+                // Once chosen, the amount row under it says how much.
+                if pick.servings != 1, !isChosen {
                     Text("\(RecipeQuantityDisplay.display(pick.servings)) servings")
                         .font(FernletFramedFont.rowDetail)
                         .foregroundStyle(look?.dim ?? Color.slate)

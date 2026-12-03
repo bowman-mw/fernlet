@@ -162,8 +162,8 @@ struct RecipeServingCard: View {
     }
 }
 
-/// The page's three secondaries under Start cooking (`b2-recipe-detail`): Log it (the meal-type menu),
-/// Share and Edit, each a framed button with its pixel icon.
+/// The page's three secondaries under Start cooking (`b2-recipe-detail`): Log it (the amount over the
+/// meal types, ``RecipeLogMenu``), Share and Edit, each a framed button with its pixel icon.
 ///
 /// Three equal thirds while the widest word fits a third, each button dropping its icon where the
 /// third holds only the word (a longer language, "Registrarlo"); then one above the other, as at the
@@ -174,7 +174,10 @@ struct RecipeServingCard: View {
 /// text-size pass follows them instead of finding them gone (it reported "Log it", "Share" and "Edit"
 /// as clipped and not scaling while three `ViewThatFits` branches swapped them, 2026-11-30).
 struct RecipePageActions: View {
-    let onLog: (MealType) -> Void
+    let subject: AmountSubject
+    let onLog: (MealType, ChosenAmount) -> Void
+    /// Opens the amount sheet on the amount chosen so far.
+    let onOther: (ChosenAmount) -> Void
     let onShare: () -> Void
     let onEdit: () -> Void
 
@@ -183,8 +186,8 @@ struct RecipePageActions: View {
 
     var body: some View {
         EqualColumnsOrStackLayout(spacing: 8, shrinkableWidth: Self.iconWidth) {
-            RecipeLogMenu(title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
-                          showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog)
+            RecipeLogMenu(subject: subject, title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
+                          showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog, onOther: onOther)
             Button(action: onShare) { label(Text("Share"), sprite: WorldSprites.share) }
                 .accessibilityIdentifier("recipeDetail.share")
             Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }

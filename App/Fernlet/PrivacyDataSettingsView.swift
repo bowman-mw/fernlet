@@ -573,7 +573,8 @@ struct PrivacyDataSettingsView: View {
     /// keeps, and whether every restore still waits for the owner — so `body` never touches defaults or
     /// the sealed stores.
     private func refreshOwnerHoldSnapshots() {
-        backupPayloadsKeptForOwner = store?.sealedBackupPayloadsKeptForOwner ?? []
+        // A decoy names no sealed backup (owner's pick, 2026-12-03), so no hold keeps one for it.
+        backupPayloadsKeptForOwner = isDecoy ? [] : store?.sealedBackupPayloadsKeptForOwner ?? []
         restoreAwaitsOwner = store?.sealedBackupRestoreAwaitsOwner ?? false
     }
 
@@ -965,7 +966,7 @@ struct PrivacyDataSettingsView: View {
         let found = existingDataSummary?.sealedBackups ?? SealedBackupPresence()
         let preferences = storagePreferencesStore.preferences
         ForEach(SealedBackupBookkeeping.v2Payloads.filter {
-            found.restorablePayloads.contains($0) && !preferences.isSealedBackupEnabled(for: $0)
+            !isDecoy && found.restorablePayloads.contains($0) && !preferences.isSealedBackupEnabled(for: $0)
         }, id: \.self) { payload in
             Text("Found an encrypted \(payload.displayNoun) backup in iCloud. To restore it to this iPhone, turn on its switch above with Sync to iCloud on.")
                 .font(.fernlet(.bodySmall))
@@ -1257,7 +1258,7 @@ struct PrivacyDataSettingsView: View {
                     .fernletWrappingText()
                 if warning == .anotherDeviceHasData, let summary = existingDataSummary {
                     // Grammar agreement on each count: the fixed plurals read "1 workouts".
-                    Text("Found ^[\(summary.mealLogCount) meal log](inflect: true), ^[\(summary.journalEntryCount) journal entry](inflect: true), ^[\(summary.workoutCount) workout](inflect: true) in this iCloud account.")
+                    Text("Found ^[\(summary.mealLogCount) meal log](inflect: true), ^[\(shownJournalCount(summary)) journal entry](inflect: true), ^[\(summary.workoutCount) workout](inflect: true) in this iCloud account.")
                         .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
                         .foregroundStyle(look?.dim ?? Color.slate)
                         .fernletWrappingText()
@@ -1298,9 +1299,18 @@ struct PrivacyDataSettingsView: View {
         }
     }
 
+    /// Whether a duress decoy is open: this page then names no sealed entry or backup of one.
+    private var isDecoy: Bool { store?.duressSessionActive ?? false }
+
+    /// How many journal entries iCloud holds, as this page may say it: none in a decoy, whose journal is empty.
+    private func shownJournalCount(_ summary: ExistingDataSummary) -> Int {
+        isDecoy ? 0 : summary.journalEntryCount
+    }
+
     /// The payload backups whose last restore attempt needs the user's attention, in `allCases` order.
+    /// Empty in a decoy: each line names a kind of private entry.
     private var sealedBackupAttentionItems: [SealedBackupAttention] {
-        guard let store else { return [] }
+        guard let store, !store.duressSessionActive else { return [] }
         return SealedBackupPayloadType.allCases.compactMap { payload in
             guard let outcome = store.sealedBackupAttentionOutcome(payload), outcome.needsAttention else { return nil }
             return SealedBackupAttention(payload: payload, outcome: outcome)
@@ -1863,6 +1873,7 @@ struct PrivacyDataSettingsView: View {
     private var showsPeriodCatchUpLine: Bool {
         guard let store else { return false }
         return Self.showsPeriodCatchUp(
+            isDecoy: store.duressSessionActive,
             uploadOwed: store.sealedBackupPeriodReuploadDeferred,
             preferences: storagePreferencesStore.preferences,
             keptForOwner: backupPayloadsKeptForOwner.contains(.periodData),
@@ -1875,14 +1886,17 @@ struct PrivacyDataSettingsView: View {
     /// period state is shown" includes the period's restore-status line: an export waiting for its
     /// key from iCloud Keychain speaks through that line, and the catch-up promise ("the next time you
     /// open the Cycle page") beside it was untrue (state-map risk `period-backup-export-state#0`).
+    /// Never in a decoy: the period state is forced clear there, which let the line say the tracking was
+    /// turned off.
     static func showsPeriodCatchUp(
+        isDecoy: Bool = false,
         uploadOwed: Bool,
         preferences: StoragePreferences,
         keptForOwner: Bool,
         exportState: PeriodBackupExportState,
         periodAttentionShown: Bool
     ) -> Bool {
-        uploadOwed && preferences.iCloudSyncEnabled && preferences.sealedBackupPeriodEnabled
+        !isDecoy && uploadOwed && preferences.iCloudSyncEnabled && preferences.sealedBackupPeriodEnabled
             && !keptForOwner && exportState == .clear && !periodAttentionShown
     }
 
@@ -2325,7 +2339,7 @@ struct PrivacyDataSettingsView: View {
                         .foregroundStyle(Color.slate)
                 }
             } else if let summary = existingDataSummary {
-                Text("\(summary.mealLogCount) meal logs, \(summary.journalEntryCount) journal entries, \(summary.workoutCount) workouts")
+                Text("\(summary.mealLogCount) meal logs, \(shownJournalCount(summary)) journal entries, \(summary.workoutCount) workouts")
                     .font(.fernlet(.stat))
                     .foregroundStyle(Color.bark)
                     .accessibilityIdentifier("privacy.icloud.counts")

@@ -59,8 +59,10 @@ extension FernletStore {
         }
     }
 
-    /// Forgets the pin of a deleted space, and the meals logged there with it.
+    /// Forgets the pin of a deleted space, and the meals logged there with it. Nothing in a decoy, which
+    /// shows neither.
     func forgetWorkoutSpacePin(_ id: UUID) {
+        guard !duressSessionActive else { return }
         do {
             try worldSpacePins.remove(for: id)
         } catch {

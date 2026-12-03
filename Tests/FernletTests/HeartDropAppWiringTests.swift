@@ -50,11 +50,19 @@ struct HeartDropAppWiringTests {
         /// not) get to run while a purge is parked on the network.
         var deleteYields = false
         var deleteAttempts = 0
+        /// How many passes got as far as asking about the account, the first thing a pass does.
+        var accountChecks = 0
+        /// Runs inside an upload, so a test can change something while one is on its way.
+        var onUpload: (@MainActor () -> Void)?
         private var counter = 0
 
-        func accountAvailable() async -> Bool { available }
+        func accountAvailable() async -> Bool {
+            accountChecks += 1
+            return available
+        }
 
         func upload(tag: String, payload: Data) async throws -> String {
+            await onUpload?()
             counter += 1
             let name = "rec-\(counter)"
             records.append(HeartDropRecord(tag: tag, payload: payload, recordName: name))
@@ -186,6 +194,73 @@ struct HeartDropAppWiringTests {
         }
         #expect(delivered, "precondition: the heart never reached the mock drop-off")
         return (friend, keychainService)
+    }
+
+    // MARK: - Duress decoy
+
+    /// A decoy sends and fetches no hearts (owner's pick, 2026-12-03): a tap still answers as it always
+    /// does, nothing reaches the drop-off, no delivery problem shows, and the heart leaves once it ends.
+    @Test func aDecoySendsNothingUntilItEnds() async throws {
+        let store = makeStore("heartdrop-decoy")
+        let transport = MockDropTransport()
+        store.heartDropService.transport = transport
+        store.setHeartsAwayDelivery(true)
+        let (friend, keychainService) = try makeFriendIdentity()
+        defer { KeychainItem.deleteAll(service: keychainService); cleanUpHeartDropKeychain() }
+        await store.heartDropService.syncOnce()
+        transport.accountChecks = 0
+
+        store.duressSessionActive = true
+        #expect(store.heartDropService.queueHeart(to: friend) == .queued, "the tap answered differently in a decoy")
+        store.heartDropService.syncNow(force: true)
+        await store.heartDropService.syncOnce()
+        #expect(transport.accountChecks == 0, "a pass started in a decoy")
+        #expect(transport.records.isEmpty, "a heart left the phone in a decoy")
+        #expect(store.heartDropService.pendingCount(for: friend) == 1)
+        #expect(store.heartDropService.deliveryProblem == nil, "the pause showed itself")
+        #expect(!store.heartsAwayPurgePending, "a pause is not consent withdrawn")
+
+        store.duressSessionActive = false
+        await store.heartDropService.syncOnce()
+        #expect(transport.records.count == 1, "the waiting heart never left")
+        #expect(store.heartDropService.pendingCount(for: friend) == 0)
+    }
+
+    /// A decoy that opens while a heart is on its way stops the pass, but the one that landed is still
+    /// recorded: its name is the only handle that can ever delete it.
+    @Test func aHeartLandingAsADecoyOpensIsStillRecorded() async throws {
+        let store = makeStore("heartdrop-decoy-midway")
+        let transport = MockDropTransport()
+        store.heartDropService.transport = transport
+        store.setHeartsAwayDelivery(true)
+        let first = try makeFriendIdentity(), second = try makeFriendIdentity()
+        defer {
+            for service in [first.1, second.1] { KeychainItem.deleteAll(service: service) }
+            cleanUpHeartDropKeychain()
+        }
+        await store.heartDropService.syncOnce()
+        store.duressSessionActive = true
+        #expect(store.heartDropService.queueHeart(to: first.0) == .queued)
+        #expect(store.heartDropService.queueHeart(to: second.0) == .queued)
+        store.duressSessionActive = false
+        transport.onUpload = { store.duressSessionActive = true }
+        await store.heartDropService.syncOnce()
+
+        #expect(transport.records.count == 1, "the pass went on after the decoy opened")
+        let pending = store.heartDropService.pendingCount(for: first.0) + store.heartDropService.pendingCount(for: second.0)
+        #expect(pending == 1, "the heart that landed was not recorded")
+    }
+
+    /// Withdrawing consent still deletes this device's own hearts from the drop-off in a decoy: deletes stay real.
+    @Test func turningDeliveryOffInADecoyStillDeletesOurRecords() async throws {
+        let store = makeStore("heartdrop-decoy-off")
+        let transport = MockDropTransport()
+        store.heartDropService.transport = transport
+        let (_, keychainService) = try await queueOneDeliveredHeart(store: store, transport: transport)
+        defer { KeychainItem.deleteAll(service: keychainService); cleanUpHeartDropKeychain() }
+        store.duressSessionActive = true
+        store.setHeartsAwayDelivery(false)
+        #expect(await waitUntil { transport.records.isEmpty && !store.heartsAwayPurgePending })
     }
 
     // MARK: - Consent withdrawal

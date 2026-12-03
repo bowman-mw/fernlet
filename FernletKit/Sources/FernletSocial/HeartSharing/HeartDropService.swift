@@ -102,6 +102,10 @@ public final class HeartDropService {
     @ObservationIgnored private let dedup: HeartDropDedupStore
     @ObservationIgnored private let ledger: ProximityHeartLedger
     @ObservationIgnored private let isEnabled: () -> Bool
+    /// Whether sync passes must wait: the app's duress decoy (owner's pick, 2026-12-03). Not consent.
+    /// A paused service still queues hearts and still purges on consent withdrawal and delete-all; it
+    /// uploads, fetches and cleans up nothing until the pause ends, and says nothing about it.
+    @ObservationIgnored private let isPaused: () -> Bool
     @ObservationIgnored private let activeFriends: () -> [ProximityTrustedPeerRecord]
     @ObservationIgnored private let localDayKey: (Date) -> String
     @ObservationIgnored private let displayName: () -> String
@@ -146,6 +150,7 @@ public final class HeartDropService {
     public init(
         ledger: ProximityHeartLedger,
         isEnabled: @escaping () -> Bool,
+        isPaused: @escaping () -> Bool = { false },
         activeFriends: @escaping () -> [ProximityTrustedPeerRecord],
         localDayKey: @escaping (Date) -> String,
         displayName: @escaping () -> String,
@@ -159,6 +164,7 @@ public final class HeartDropService {
     ) {
         self.ledger = ledger
         self.isEnabled = isEnabled
+        self.isPaused = isPaused
         self.activeFriends = activeFriends
         self.localDayKey = localDayKey
         self.displayName = displayName
@@ -411,7 +417,7 @@ public final class HeartDropService {
         // points (`scheduleSync` and this one) publish their task to `syncTask` synchronously
         // before their first suspension, so this handle always names the pass that is running.
         await syncTask?.value
-        guard isEnabled(), transport != nil else { return }
+        guard maySync, transport != nil else { return }
         syncGeneration += 1
         let generation = syncGeneration
         isSyncing = true
@@ -424,8 +430,11 @@ public final class HeartDropService {
         }
     }
 
+    /// Whether a pass may start, or go on to its next step: consent is on and nothing paused it.
+    private var maySync: Bool { isEnabled() && !isPaused() }
+
     private func scheduleSync() {
-        guard isEnabled(), transport != nil else { return }
+        guard maySync, transport != nil else { return }
         guard !isSyncing else {
             // Coalesce rather than drop: a heart queued mid-sync used to wait for the next
             // foreground event, because the pass that was already running had passed its flush.
@@ -456,7 +465,7 @@ public final class HeartDropService {
     /// delete-all or a consent withdrawal must not upload, and must not write into the
     /// just-cleared ledger/dedup/outbox (the "writers that resurrect data after a wipe" class).
     private func runSync() async {
-        guard let transport, isEnabled() else { return }
+        guard let transport, maySync else { return }
         // The sync pass is the natural storage-recovery tick (Track A): re-attempt any failed
         // load (never overwriting a file that couldn't be read) and re-persist any value whose
         // last write failed — for the outbox that write can carry a record name that exists
@@ -466,23 +475,25 @@ public final class HeartDropService {
         peerBundles.retryLoad()
         ledger.retryLoad()
         let accountAvailable = await transport.accountAvailable()
-        guard !Task.isCancelled, isEnabled() else { return }
+        guard !Task.isCancelled, maySync else { return }
         guard accountAvailable else {
             refreshDeliveryProblem(accountAvailable: false)
             return
         }
         await flush(transport)
-        guard !Task.isCancelled, isEnabled() else { return }
+        guard !Task.isCancelled, maySync else { return }
         await fetchIncoming(transport)
-        guard !Task.isCancelled, isEnabled() else { return }
+        guard !Task.isCancelled, maySync else { return }
         await cleanup(transport)
-        guard !Task.isCancelled, isEnabled() else { return }
+        guard !Task.isCancelled, maySync else { return }
         refreshDeliveryProblem(accountAvailable: true)
     }
 
     private func flush(_ transport: any HeartDropTransporting) async {
         for entry in outbox.pendingUploads() {
-            guard !Task.isCancelled, isEnabled() else { return }
+            // Only the START of an upload asks about a pause: one that landed is always recorded below,
+            // or its record name would be lost with the record still on the server.
+            guard !Task.isCancelled, maySync else { return }
             do {
                 let recordName = try await transport.upload(tag: entry.tag, payload: entry.wire)
                 guard !Task.isCancelled, isEnabled() else {
@@ -621,7 +632,7 @@ public final class HeartDropService {
         // A pass that answered resets the run: one blip never reaches the threshold.
         fetchFailureStreak = 0
         fetchFailingSince = nil
-        guard !Task.isCancelled, isEnabled() else { return }
+        guard !Task.isCancelled, maySync else { return }
         for (index, record) in records.enumerated() {
             openIncoming(record, expectedSender: tagOwner[record.tag])
             // Each open is an ECDH + ChaChaPoly + inflate on the main actor. The transport bounds
@@ -630,7 +641,7 @@ public final class HeartDropService {
             // point across which consent can be withdrawn — same reason as the guard above.
             if index % 25 == 24 {
                 await Task.yield()
-                guard !Task.isCancelled, isEnabled() else { return }
+                guard !Task.isCancelled, maySync else { return }
             }
         }
     }

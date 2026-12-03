@@ -346,7 +346,7 @@ struct HomeView: View {
         // Read each lifetime ledger ONCE per render and derive the shelf, the summary, and the coin pill
         // from the same values — the ledgers are append-only and only grow, and this card re-renders on
         // every store mutation, so a per-derivation re-scan is avoidable main-thread work.
-        let counts = store.milestoneCounts
+        let counts = store.visibleMilestoneCounts
         let worries = store.lifetimeWorriesLetGo
         let coins = CoinEconomy.milestoneAwardCoins(in: store.coinLedgerService.entries)
         let kept = keptKeepsakes(counts: counts, worries: worries)

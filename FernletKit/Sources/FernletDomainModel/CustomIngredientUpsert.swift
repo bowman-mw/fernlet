@@ -67,6 +67,7 @@ public nonisolated struct CustomIngredientUpsert {
             micronutrients: ingredient.scannedMicronutrients ?? Micronutrients(),
             category: "custom ingredient",
             source: .manual,
+            servingDescription: ingredient.servingDescription,
             lastVerified: verifiedAt,
             tags: ["recipe", "custom"],
             barcode: FoodBarcode.normalized(ingredient.barcode),
@@ -86,6 +87,11 @@ public nonisolated struct CustomIngredientUpsert {
             // Preserve a previously-remembered barcode when this save didn't come from a scan.
             if updatedFoodItem.barcode == nil {
                 updatedFoodItem.barcode = foodItems[existingIndex].barcode
+            }
+            // And the label's serving line, while the food is still that one serving.
+            if updatedFoodItem.servingDescription == nil, updatedFoodItem.servingSize == foodItems[existingIndex].servingSize,
+               updatedFoodItem.servingUnit == foodItems[existingIndex].servingUnit {
+                updatedFoodItem.servingDescription = foodItems[existingIndex].servingDescription
             }
             foodItems[existingIndex] = updatedFoodItem
             return updatedFoodItem

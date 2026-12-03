@@ -55,123 +55,48 @@ import FoodCatalog
 
 // MARK: - Quick serving step
 
-/// The compact "how many servings?" confirmation shown after a barcode/label resolve, before the
-/// meal is logged. Prefilled with the last count used for this product so accepting the prefill is a
-/// single tap on Log. The macro preview scales live with the count so the impact is visible.
+/// The confirmation shown after a barcode or label resolves, before the meal is logged: the amount sheet
+/// (``HowMuchSheet``) for the scanned product, on the last count used for it, so accepting it is a single
+/// tap on Log. Grams are offered when the product's own serving states them.
 struct BarcodeServingStepView: View {
     let foodItem: FoodItem
-    /// Fires with the confirmed serving count when the user taps Log. The caller performs the actual
-    /// log (barcode vs. label provenance) and dismisses the surrounding flow.
-    var onLog: (Double) -> Void
+    /// The count the sheet opens on; a remembered half-serving stays a half.
+    let initialServings: Double
     /// Fires when the user abandons the serving step (Cancel). The caller aborts the whole scan-log
     /// flow — clearing the pending food and exiting the scanner — rather than just closing this sheet,
     /// which would strand the user on a now-paused (frozen) viewfinder.
     var onCancel: () -> Void
+    /// Fires with the confirmed amount when the user taps Log. The caller performs the actual log
+    /// (barcode vs. label provenance) and dismisses the surrounding flow.
+    var onLog: (LoggedAmount) -> Void
 
-    @State private var servings: Double
-    @Environment(\.fernletFramedLook) private var look
-
-    init(
-        foodItem: FoodItem,
-        initialServings: Double,
-        onCancel: @escaping () -> Void,
-        onLog: @escaping (Double) -> Void
-    ) {
-        self.foodItem = foodItem
-        self.onCancel = onCancel
-        self.onLog = onLog
-        // Preserve any positive prefill (a remembered half-serving stays 0.5); default to 1 only when
-        // the caller has nothing useful to seed.
-        _servings = State(initialValue: initialServings > 0 ? initialServings : 1)
+    var body: some View {
+        HowMuchSheet(
+            question: HowMuchQuestion(
+                name: FoodNames.shown(foodItem),
+                subject: foodItem.amountSubject,
+                macros: { foodItem.scaledMacros(by: $0) },
+                initial: ChosenAmount(quantity: initialServings, unit: .servings),
+                servingLine: Self.servingLine(of: foodItem)
+            ),
+            onCancel: onCancel,
+            onSave: { amount, _ in onLog(amount) }
+        )
+        .accessibilityIdentifier("barcodeServingStep")
     }
 
-    /// The Stepper's upper bound, applied to the TYPED value too: `Macros.scaled(by:)` converts with
-    /// `Int(Double)`, which traps on an out-of-range product — and `scaledMacros` is evaluated in
-    /// `body` while the user is still typing (R5).
-    private static let maxServings = 99.0
-
-    /// Clamped, log-safe count (a typed-in negative or blank collapses to zero, which disables Log; a
-    /// huge or non-finite entry is clamped to ``maxServings``).
-    private var sanitizedServings: Double {
-        guard servings.isFinite else { return 0 }
-        return min(max(servings, 0), Self.maxServings)
-    }
-
-    private var scaledMacros: Macros { foodItem.scaledMacros(by: sanitizedServings) }
-
-    /// One-serving reference line for context (e.g. "2 cookies (30g)"), falling back to the item's
-    /// serving size/unit when no descriptive string was captured.
-    private var servingContext: String? {
+    /// One serving in the product's own words ("2 cookies (30g)"), falling back to its serving size and
+    /// unit when no descriptive line was captured; nil where that would only say "1 serving".
+    static func servingLine(of foodItem: FoodItem) -> String? {
         if let description = foodItem.servingDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
            description.isEmpty == false {
             return description
         }
         guard foodItem.servingSize > 0 else { return nil }
-        return "\(String(format: "%g", foodItem.servingSize)) \(foodItem.servingUnit)"
-    }
-
-    /// The typeable count in big Fraunces, so fractional amounts (half a bar, a serving and a half)
-    /// log honestly; the framed stepper beside it moves it by whole servings.
-    private var countRow: some View {
-        HStack(alignment: .center, spacing: 12) {
-            TextField("Servings", value: $servings, format: .number.precision(.fractionLength(0...2)),
-                      prompt: .fieldPrompt("Servings"))
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.leading)
-                .textContentType(.none)
-                .font(.custom(FernletFontName.frauncesSemiBold, size: 52, relativeTo: .largeTitle))
-                .foregroundStyle(look?.text ?? Color.bark)
-                .frame(maxWidth: 140, alignment: .leading)
-                .accessibilityIdentifier("barcodeServingValue")
-            Spacer(minLength: 8)
-            // T2-8: the stepper carries the word for VoiceOver and Voice Control; the row draws the
-            // number instead.
-            FernletStepper("Servings", value: $servings, in: 0...Self.maxServings, step: 1)
-                .accessibilityValue(Text(sanitizedServings, format: .number.precision(.fractionLength(0...2))))
-                .accessibilityIdentifier("barcodeServingStepper")
+        guard let unit = RecipeUnit.normalized(foodItem.servingUnit) else {
+            return "\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit)"
         }
-    }
-
-    /// The count, its stepper, and the macros that scale with it, in one framed card (`b3-serving`).
-    private var servingsCard: some View {
-        FernletCard {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionLabel("Servings")
-                countRow
-                FoodMacroTagRow(macros: scaledMacros)
-            }
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // b3-serving: Cancel top left, the question inside the sheet, the product under it.
-            SheetHeader(title: Text("How many servings?"), subtitle: Text(verbatim: FoodNames.shown(foodItem)), onCancel: onCancel)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let servingContext {
-                        Text("One serving: \(servingContext)")
-                            .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
-                            .foregroundStyle(look?.dim ?? Color.softTaupe)
-                            .fernletWrappingText()
-                    }
-                    servingsCard
-                }
-                .padding(.horizontal, 18)
-                .padding(.top, 4)
-                .padding(.bottom, 10)
-            }
-
-            SheetSaveBar(label: "Log", disabled: sanitizedServings <= 0) {
-                onLog(sanitizedServings)
-            }
-        }
-        .foodSheetBackground()
-        // Its own presentation, so it inherits neither the presenting sheet's tint nor its keyboard
-        // accessory: the decimal pad here had no Done and floated over the Log bar.
-        .tint(Color.moss)
-        .keyboardDoneToolbar()
-        .accessibilityIdentifier("barcodeServingStep")
+        return unit == .serving ? nil : AmountText.measure(foodItem.servingSize, unit: unit)
     }
 }
 #endif

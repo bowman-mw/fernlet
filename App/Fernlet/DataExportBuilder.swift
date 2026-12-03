@@ -316,17 +316,19 @@ extension FernletStore {
         // Each meal's licence attribution resolves through the foods it was logged from (tracker §2.6).
         let foodSourceByID = Dictionary(foodItems.map { ($0.id, $0.source) }, uniquingKeysWith: { first, _ in first })
 
-        return loadDays().values
+        // What a decoy may show, and no more: its own entries, no summaries, no memories.
+        return visibleDays().values
             .filter { $0.hasLoggedContent }
             .sorted { $0.date > $1.date }   // newest first
             .map { day in
-                Self.projectDay(day, score: scoresByDay[day.date], target: settings.hydrationTarget,
+                let score = scoresByDay[day.date]
+                return Self.projectDay(day, score: score, summary: score.flatMap(visibleDaySummary), target: settings.hydrationTarget,
                                 recipeNameByID: recipeNameByID, foodSourceByID: foodSourceByID)
             }
     }
 
     private func exportMemories() -> [FernletDataExport.MemoryExport] {
-        memories.map {
+        visibleMemories.map {
             FernletDataExport.MemoryExport(category: $0.category, note: $0.text, remembered: $0.sourceDate)
         }
     }
@@ -517,7 +519,7 @@ extension FernletStore {
     // MARK: - Projection helpers (static, pure)
 
     private static func projectDay(
-        _ day: FernletDay, score: DailyHealthScore?, target: Int, recipeNameByID: [UUID: String] = [:],
+        _ day: FernletDay, score: DailyHealthScore?, summary: String?, target: Int, recipeNameByID: [UUID: String] = [:],
         foodSourceByID: [UUID: FoodItemSource] = [:]
     ) -> FernletDataExport.DayExport {
         let meals = day.meals.map { m in
@@ -557,7 +559,7 @@ extension FernletStore {
             wellbeing: score.map {
                 .init(score: (($0.score * 100).rounded() / 100),
                       state: $0.companionState.rawValue,
-                      summary: $0.daySummaryText)
+                      summary: summary)
             },
             meals: meals.isEmpty ? nil : meals,
             workouts: workouts.isEmpty ? nil : workouts,
