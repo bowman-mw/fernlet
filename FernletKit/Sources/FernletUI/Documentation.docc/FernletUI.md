@@ -75,6 +75,7 @@ Two other conventions matter before changing this module. First, **fonts resolve
 - ``FernletCloseButton``
 - ``EmptyState``
 - ``AdaptiveStack``
+- ``WrapOrStackLayout``
 - ``FernletTabBarCompactionModifier``
 - ``FernletTabBarSafeAreaClearanceModifier``
 - ``FernletKeyboardOverlapReader``

@@ -556,7 +556,8 @@ struct CookingModeView: View {
         }
     }
 
-    /// "Cook for [− 2 servings +]" (`b3-cook-mise`), and the scaled note while it differs.
+    /// "Cook for [− 2 servings +]" (`b3-cook-mise`), the words over the control where the two don't fit
+    /// side by side (large text), and the scaled note while it differs.
     private var cookForCard: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -566,6 +567,7 @@ struct CookingModeView: View {
                                in: RecipeScaling.yieldRange, step: 1,
                                display: Text("^[\(cookYield) serving](inflect: true)"))
                     .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+                    .stackingTitleWhenNarrow()
                     .accessibilityIdentifier("cookingMode.cookForYield")
                 if cookYield != recipe.servings {
                     Text("Scaled from ^[\(recipe.servings) serving](inflect: true) — amounts below adjust to match. Logging still records one serving.")
