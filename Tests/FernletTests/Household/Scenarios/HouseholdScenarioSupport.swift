@@ -6,7 +6,7 @@ import Testing
 let eightPhones = ["a", "b", "c", "d", "e", "f", "g", "h"]
 
 /// A small seeded generator (SplitMix64), so a shuffled order is the same on every run.
-struct SeededGenerator: RandomNumberGenerator {
+struct HouseholdSimSeededGenerator: RandomNumberGenerator {
     private var state: UInt64
 
     init(seed: UInt64) { state = seed }

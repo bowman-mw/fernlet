@@ -189,9 +189,9 @@ import Testing
 
 /// A seeded generator behind a reference, so a closure can keep drawing from it.
 final class SeededBox: @unchecked Sendable {
-    private var generator: SeededGenerator
+    private var generator: HouseholdSimSeededGenerator
 
-    init(seed: UInt64) { generator = SeededGenerator(seed: seed) }
+    init(seed: UInt64) { generator = HouseholdSimSeededGenerator(seed: seed) }
 
     func shuffled(_ labels: [String]) -> [String] { labels.shuffled(using: &generator) }
 }
