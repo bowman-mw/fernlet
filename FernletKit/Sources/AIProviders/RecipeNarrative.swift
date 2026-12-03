@@ -39,8 +39,11 @@ nonisolated enum RecipeNarrative {
     static func isNarrative(_ lines: [String], languages: InputLanguages) -> Bool {
         let kinds = lines.map { RecipeLineKind($0, languages: languages) }
         guard !kinds.contains(.stepsHeading), !lines.contains(where: { PastedRecipeReader.numberedStep($0) != nil }) else { return false }
+        // What stands over an ingredients heading is the description, whatever figures it holds.
+        let start = kinds.firstIndex(of: .ingredientsHeading) ?? 0
         let holding = lines.indices.filter { index in
-            holdsAmount(lines[index], kind: kinds[index], languages: languages)
+            guard index >= start, index > 0 || opensInstruction(lines[index]) else { return false }
+            return (isInstruction(lines[index]) && holdsAmount(lines[index], kind: kinds[index], languages: languages))
                 || (leadsOn(lines[index], kind: kinds[index]) && kinds.indices.contains(index + 1) && kinds[index + 1] == .amount)
         }
         let listed = kinds.indices.first { kinds[$0] == .amount }
@@ -48,6 +51,32 @@ nonisolated enum RecipeNarrative {
         if holding.count == 1, listed == nil, let only = holding.first { return ingredients(in: lines[only], languages: languages).count >= minInstructions }
         guard holding.count >= minInstructions, let first = holding.first else { return false }
         return listed.map { first < $0 } ?? true
+    }
+
+    /// Words an instruction may open with before its verb ("Into the warm stock, stir …", "Once golden, fold
+    /// in …"). FROZEN.
+    static let clauseOpeners: Set<String> = ["to", "into", "in", "once", "when", "while", "then", "next", "now", "after", "meanwhile", "on", "for", "with", "over", "start", "begin", "first", "finally"]
+    /// Verbs of ``takingVerbs`` that take a food only behind a cooking verb ("brush with 1 tbsp butter"): a title or
+    /// a blurb says them too ("Chicken with 40 cloves of garlic", "I use 1 pot"). FROZEN.
+    static let looseVerbs: Set<String> = ["with", "use", "using", "along", "take", "cook", "top"]
+
+    /// Whether a line opens as an instruction does: a step's verb, or a clause before one.
+    static func opensInstruction(_ line: String) -> Bool {
+        let words = LanguagePack.folded(line).split { !$0.isLetter && $0 != "'" }.prefix(RecipePostCaption.maxTokens).map(String.init)
+        guard let first = words.first else { return false }
+        if RecipeLineKind.opensStep(first) || takingVerbs.subtracting(looseVerbs).contains(first) { return true }
+        return clauseOpeners.contains(first) && words.contains { takingVerbs.subtracting(looseVerbs).contains($0) || RecipeLineKind.plainVerbs.contains($0) || $0 == "take" }
+    }
+
+    /// Whether a line tells the cook to take an amount: it opens as an instruction, speaks of nobody, and a verb
+    /// that takes a food stands straight before an amount.
+    static func isInstruction(_ line: String) -> Bool {
+        guard opensInstruction(line), !RecipeLineText.has(#"\b(?:i|i'm|i've|we|you|my|your|our)\b(?!\s+(?:oven|pan|pot|blender))"#, in: String(line.prefix(RecipeLineText.maxLineCharacters))) || RecipeLineKind.plainVerbs.contains(String(LanguagePack.folded(line).prefix { $0.isLetter })) else { return false }
+        let tokens = line.split(separator: " ").prefix(RecipePostCaption.maxTokens).map { LanguagePack.folded(String($0)).trimmingCharacters(in: .punctuationCharacters) }
+        return tokens.indices.contains { index in
+            guard index > 0, tokens[index].first?.isNumber == true || tokens[index] == "a" || RecipeWebImporter.vulgarFractions[tokens[index].first ?? " "] != nil else { return false }
+            return tokens[max(0, index - 3)..<index].contains { takingVerbs.contains($0) || RecipeLineKind.cookingVerbs.contains($0) }
+        }
     }
 
     /// Whether an instruction stops short of the list it leads to ("… into the pan, followed by").

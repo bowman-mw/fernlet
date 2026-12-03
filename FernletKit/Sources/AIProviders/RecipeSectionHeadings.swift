@@ -59,6 +59,8 @@ nonisolated enum RecipeSectionHeadings {
         "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
         "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "trucos", "serving suggestions"
     ]
+    /// Of those, the ones that only say that a note follows.
+    static let plainNotes: Set<String> = ["note", "notes", "tip", "tips", "pro tip", "pro tips", "top tip", "top tips", "nota", "notas", "consejo", "consejos", "trucos", "chef's tip", "chef tip", "cook's tip"]
     /// Headings of what is left out.
     static let leftOutPhrases: Set<String> = ["equipment", "tools", "you may also need", "utensils", "equipment needed", "special equipment", "utensilios"]
     /// Words a heading of a single long word may be misspelled from ("Ingrediants", "Directons").
@@ -72,7 +74,7 @@ nonisolated enum RecipeSectionHeadings {
     static func reading(of line: String) -> Reading? {
         let plain = RecipeLineText.withoutBullet(RecipeLineText.plain(RecipePartsReader.decoratedHeading(line) ?? line))
         let text = RecipeLineText.withoutTrailingMarks(plain).trimmingCharacters(in: .whitespaces)
-        guard let first = text.first, first.isLetter else { return nil }
+        guard let first = text.first, first.isLetter, !RecipeLineText.isProse(text) || text.contains(":"), RecipeTimesCard.pieces(of: text) == nil else { return nil }
         if let exact = wholeLine(text) { return exact }
         return opening(text)
     }
@@ -113,7 +115,11 @@ nonisolated enum RecipeSectionHeadings {
               let kind = kind(ofPhrase: LanguagePack.folded(phrase)) else { return nil }
         let tail = String(simple.dropFirst(phrase.count))
         guard let next = tail.first(where: { !$0.isWhitespace }) else { return Reading(kind: kind) }
-        if next == ":" { return behindColon(kind, tail: tail) }
+        if next == ":" {
+            // "Prep: 20 min, plus rising": a time, whatever else is said of it.
+            guard kind != .steps || !RecipeTimesCard.opensWithTime(String(tail.drop { !$0.isLetter && !$0.isNumber })) else { return nil }
+            return behindColon(kind, tail: tail)
+        }
         if "-–—".contains(next), RecipeLineText.has(#"^\s*[-–—]\s*$"#, in: tail) { return Reading(kind: kind) }
         if next == "(" , let inside = RecipeLineText.groups(#"^\s*\(([^()]{0,40})\)\s*[:\-–—]?\s*(.*)$"#, in: tail) {
             guard (inside[2] ?? "").isEmpty || kind != .notes else { return nil }
@@ -163,13 +169,11 @@ nonisolated enum RecipeSectionHeadings {
 
     // MARK: - Servings
 
-    /// The numbers servings are stated in words.
-    static let servingNumbers: [String: Int] = [
-        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12
-    ]
+    /// The words servings are counted in (`RecipeLineAmounts.numberWords`), as alternatives.
+    static let numberWord = RecipeLineAmounts.numberWords.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }.joined(separator: "|")
     /// "serves 4", "makes 12", "feeds 4-6", "for 4 people", "per 2", "4 servings", "Per Serving - 6 Total".
     static let servingPatterns: [String] = [
-        #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b"#,
+        #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|"# + numberWord + #")\b"#,
         #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
         #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
         #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
@@ -181,13 +185,13 @@ nonisolated enum RecipeSectionHeadings {
     static let titleServings = #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#
 
     /// A title that ends with how many it is for ("Spicy rigatoni for two ❤️"). FROZEN.
-    static let titleFor = #"\sfor\s+(one|two|three|four|five|six|eight|[2-9]|1[0-2])\s*(?:people)?\W*$"#
+    static let titleFor = #"\sfor\s+("# + numberWord + #"|[2-9]|1[0-2])\s*(?:people)?\W*$"#
 
     /// How many a title says it is for, or nil.
     static func titleCount(_ line: String) -> Int? {
         guard let first = line.first, first.isLetter, PastedRecipeReader.wordCount(line) <= RecipePartsReader.maxTitleWords,
               let found = RecipeLineText.groups(titleFor, in: RecipeLineText.withoutTrailingMarks(line)), let word = found[1]?.lowercased() else { return nil }
-        return Int(word) ?? servingNumbers[word]
+        return Int(word) ?? RecipeLineAmounts.numberWords[word]
     }
 
     /// How many servings a short piece of text states, or nil.
@@ -196,14 +200,14 @@ nonisolated enum RecipeSectionHeadings {
         guard folded.count <= maxServingsCharacters else { return nil }
         for pattern in servingPatterns {
             guard let found = RecipeLineText.groups(pattern, in: folded), let word = found[1] else { continue }
-            guard let count = Int(word) ?? servingNumbers[word], count > 0 else { continue }
+            guard let count = Int(word) ?? RecipeLineAmounts.numberWords[word], count > 0 else { continue }
             return min(count, RecipeWebImporter.maxImportedServings)
         }
         return nil
     }
 
     /// A step that divides the dish among containers ("Divide into 5 containers"). FROZEN.
-    static let dividedPattern = #"\b(?:divide|split|portion|separate)\w*\s+(?:(?:it|them|this|all|everything|evenly|equally|out|up|the\s+\p{L}+(?:\s+\p{L}+)?)\s+)*(?:into|between|among|over|across)\s+(\d{1,2})\s+(?:\p{L}+\s+){0,2}?(?:containers?|bowls?|plates?|boxes|tupperwares?|meal\s+preps?|servings?)\b"#
+    static let dividedPattern = #"\b(?:divide|split|portion|separate)\w*(?:\s+\p{L}+){0,6}?\s+(?:into|between|among|over|across)\s+(\d{1,2})\s+(?:\p{L}+\s+){0,2}?(?:containers?|bowls?|plates?|boxes|tupperwares?|meal\s+preps?|servings?)\b"#
 
     /// How many servings a method divides its dish into, or nil.
     static func divided(_ steps: [String]) -> Int? {

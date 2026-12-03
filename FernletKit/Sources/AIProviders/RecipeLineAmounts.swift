@@ -111,7 +111,7 @@ nonisolated enum RecipeLineAmounts {
     static func wordsAsDigits(_ line: String, languages: InputLanguages) -> String {
         guard let first = line.first, first.isLetter, SubjectiveMeasure.reading(of: line) == nil else { return line }
         for opener in fractionOpeners {
-            guard let range = line.range(of: opener.pattern, options: [.regularExpression, .caseInsensitive]) else { continue }
+            guard let range = RecipeLineText.range(of: opener.pattern, in: line, caseless: true) else { continue }
             let rest = line[range.upperBound...]
             guard rest.first?.isLetter == true, !notCounted.contains(firstWord(rest)) else { return line }
             return opener.fraction + rest

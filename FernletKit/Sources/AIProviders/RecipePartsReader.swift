@@ -4,7 +4,8 @@
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 2). A creator's carousel
 // spreads one dish over several slides: a sauce on one, a herb oil on the next, a slide of steps, the
 // plate itself. The same shape arrives as text when a caption has part headings: "For the sauce:",
-// a name in decoration marks ("~sauce~"), or a bare line that repeats the dish's own name.
+// a name in decoration marks ("~sauce~"), a bare line that repeats the dish's own name, or a name with no
+// colon that something confirms (`RecipeBareHeadings`, which gives it its colon before this reader asks).
 // This reader turns either into a ``RecipePartsReading``: the parts, the links between a line and the
 // earlier part it uses, and the pictures that held no recipe text.
 //
@@ -13,8 +14,10 @@
 // - ``RecipePartsReader/read(blocks:aiEnabled:gate:promptLanguage:languages:progress:)`` reads each
 //   block on its own through ``PastedRecipeReader`` (the on-device model when AI is on, else line by
 //   line), so its 4,000-character cut applies per block and everything works with the model off.
-//   A block with steps but no ingredients joins the part before it; a picture with no recipe text is
-//   reported as a candidate for the dish's photo.
+//   A block with steps but no ingredients joins the part before it, and the steps of a text's last part
+//   that tell the whole dish are the dish's. A picture of tips is the notes of the part before it, one that
+//   states the servings gives the dish's, and a cover's one line names a first part with no name of its own;
+//   any other picture with no recipe text is reported as a candidate for the dish's photo.
 // - The links are proposed in code (`RecipePartLinker`), and the roles follow from them: a part some
 //   later line uses is its own recipe, everything else is the dish. When AI is on, one more on-device
 //   call is asked about the lines those rules left unlinked (`RecipePartHelperLinks`): code checks
@@ -317,7 +320,10 @@ nonisolated enum RecipeLineKind: Equatable {
         let cleaned = PastedRecipeReader.amountFirst(
             PastedRecipeReader.strippedBullet(decorated ?? line), languages: languages)
         let folded = LanguagePack.folded(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
-        if PastedRecipeReader.ingredientHeadings.contains(folded) {
+        if RecipeLineText.isProse(line) {
+            // Too long for anything but a paragraph: a step, or a list written as one.
+            self = PastedRecipeReader.numberedStep(cleaned) == nil && RecipeWebImporter.startsWithAmount(cleaned) ? .amount : .step
+        } else if PastedRecipeReader.ingredientHeadings.contains(folded) {
             self = .ingredientsHeading
         } else if PastedRecipeReader.stepHeadings.contains(folded) {
             self = .stepsHeading
@@ -375,7 +381,7 @@ nonisolated enum RecipeLineKind: Equatable {
     /// The mass or volume a "makes about 1 litre" line states, valid or not; nil for any other line
     /// ("Makes 12 cookies" is a servings line). The amount is read by the importer's own line parser.
     static func statedMakes(_ folded: String, languages: InputLanguages) -> RecipeYield? {
-        guard let opener = folded.range(of: makesPattern, options: .regularExpression) else { return nil }
+        guard let opener = RecipeLineText.range(of: makesPattern, in: folded, caseless: false) else { return nil }
         let rest = String(folded[opener.upperBound...])
         guard RecipeWebImporter.startsWithAmount(rest),
               let parsed = RecipeWebImporter.parseIngredientLine(rest + " batch", languages: languages),
@@ -444,7 +450,8 @@ nonisolated struct RecipeBlockOutline: Equatable {
         let stepLines = rest.filter { $0 == .step }.count
         // One food under a text's own part heading is its list ("Finishing:" over "Melted butter").
         let isHeadedText = block.heading != nil && block.pictureIndex == nil
-        let isList = amounts == 0 && phrases >= (isHeadedText ? 1 : RecipePartsReader.minListLines) && phrases > stepLines
+        let leading = rest.prefix { $0 == .phrase }.count
+        let isList = amounts == 0 && (isHeadedText ? leading >= 1 : phrases >= RecipePartsReader.minListLines && phrases > stepLines)
         hasIngredients = amounts > 0 || isList
         // A picture's sentences are steps only when some of them cook: a cover's shout and a closing "Tag me"
         // are not (2026-12-03).
@@ -454,7 +461,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
         fill(lines, kinds: kinds, titleIndex: titleIndex, isList: isList, isHeaded: isHeadedText && hasIngredients)
     }
 
-    /// A picture's lines with a title broken over two ("FINISH WITH" / "CAVIAR") on one.
+    /// A picture's lines with a title broken over two ("SERVE WITH" / "CHIVES") on one.
     static func titleJoined(_ lines: [String]) -> [String] {
         guard let first = lines.first, lines.count >= 2, RecipeNameLine.isShout(first), PastedRecipeReader.wordCount(lines[1]) <= RecipeBareHeadings.maxWords,
               !lines[1].contains(where: { $0.isLowercase || $0.isNumber }), RecipeLineText.has(#"\b(?:with|and|of|the|&|for|in|on)$"#, in: first) else { return lines }
@@ -528,6 +535,9 @@ nonisolated struct RecipeBlockOutline: Equatable {
     /// A servings line that counts pieces. FROZEN.
     static let pieceCount = #"^\W*(?:makes|yields?)\s*:?\s*(?:about\s+|around\s+|approx\.?\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?!servings?|portions?|people|serves|enough|for\b)\p{L}"#
 
+    /// Most words in a food that opens a part's list with no amount: a longer line is the dish's title.
+    static let maxOpeningFoodWords = 2
+
     /// Sorts every line after the title into ``body`` and ``steps``.
     private mutating func fill(_ lines: [String], kinds: [RecipeLineKind], titleIndex: Int?, isList: Bool, isHeaded: Bool) {
         /// Where the walk is in the block.
@@ -552,7 +562,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
                 break
             case .amount, .phrase:
                 // "Salt and pepper" straight under a part's name opens its list.
-                let opensHeaded = isHeaded && kinds[index] == .phrase && (RecipeLineSeveral.plainShares(line) != nil || RecipeLineSeveral.isListed(line))
+                let opensHeaded = isHeaded && kinds[index] == .phrase && (RecipeLineSeveral.plainShares(line) != nil || (RecipeLineSeveral.isListed(line) && PastedRecipeReader.wordCount(line) <= Self.maxOpeningFoodWords))
                 if section == .opening, kinds[index] == .amount || isList || opensHeaded {
                     if isList || opensHeaded { body.append(RecipePartsReader.ingredientsHeadingLine) }
                     section = .ingredients
@@ -658,8 +668,9 @@ nonisolated struct RecipeTextSplit {
         guard parts.count >= 2, shared.isEmpty, let last = parts.last, !last.hasStepsHeading else { return }
         let isStep = { (line: String) -> Bool in RecipeLineKind(line, languages: languages) == .step }
         guard !parts.dropLast().contains(where: { $0.hasStepsHeading || $0.lines.contains(where: isStep) }),
-              let amount = last.lines.lastIndex(where: { RecipeLineKind($0, languages: languages) == .amount }),
-              let start = last.lines.indices.first(where: { $0 > amount && isStep(last.lines[$0]) }) else { return }
+              let start = last.lines.indices.first(where: { index in
+                  isStep(last.lines[index]) && index > (last.lines.lastIndex(where: { RecipeLineKind($0, languages: languages) == .amount }) ?? -1)
+              }) else { return }
         let steps = Array(last.lines[start...])
         let said = RecipePartLinker.forms(steps.flatMap { RecipePartLinker.contentWords($0) })
         let own = RecipePartLinker.forms(last.lines[..<start].flatMap { RecipePartLinker.contentWords($0) })
@@ -707,8 +718,8 @@ nonisolated struct RecipePartsBuilder {
     private var pieceParts: Set<Int> = []
 
     /// Files one block: a part when it holds ingredients, more steps for the part before it when it
-    /// holds only steps, the dish's own text when it is about the whole dish, a photo candidate when
-    /// it holds no recipe text.
+    /// holds only steps, the dish's own text when it is about the whole dish, and a picture's words
+    /// otherwise (``addWords(_:pictures:)``).
     mutating func add(_ block: RecipeTextBlock, outline: RecipeBlockOutline, draft: PastedRecipeDraft?) {
         let pictures = block.pictureIndex.map { [$0] } ?? []
         if let draft, !draft.ingredients.isEmpty {

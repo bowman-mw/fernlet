@@ -243,7 +243,7 @@ extension PastedRecipeReader {
         let written = RecipeWebImporter.parseIngredientLine(line.original)
         if let written, line.quantity == nil || agrees(written, with: line) { return written }
         if let quantity = line.quantity, quantity.isFinite, quantity > 0 {
-            let amount = quantity == quantity.rounded() ? String(Int(quantity)) : String(quantity)
+            let amount = quantity == quantity.rounded() && quantity < 1e15 ? String(Int(quantity)) : String(quantity)
             let composed = [amount, line.unit ?? "", line.food].filter { !$0.isEmpty }.joined(separator: " ")
             if let parsed = RecipeWebImporter.parseIngredientLine(composed) { return parsed }
         }

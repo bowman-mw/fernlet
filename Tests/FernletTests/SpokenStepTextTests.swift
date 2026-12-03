@@ -359,11 +359,11 @@ struct SpokenStepTextTests {
     /// (2026-12-03); what the caption opens with still goes through the order the owner picked.
     @Test func aTitleUnderAHookIsTheDishsName() {
         let lines = ["1 cup cooked rice", "2 eggs", "1 tbsp soy sauce"]
-        #expect(SpokenStepText.readTitle("Ten Minute Egg Fried Rice 🍳", lines: lines, steps: []) == "Ten Minute Egg Fried Rice")
-        #expect(SpokenStepText.readTitle("EGG FRIED RICE", lines: lines, steps: []) == "Egg Fried Rice")
-        #expect(SpokenStepText.readTitle("Late night snacks, part 3. Egg Fried Rice for Two.", lines: lines, steps: []) == "Egg Fried Rice for Two")
-        #expect(SpokenStepText.readTitle("Who else is hungry at midnight?", lines: lines, steps: []) == nil, "a question")
-        #expect(SpokenStepText.readTitle("Stop scrolling", lines: lines, steps: []) == nil, "no word of the recipe")
+        #expect(RecipeNameLine.dishTitle("Ten Minute Egg Fried Rice 🍳", saidIn: lines) == "Ten Minute Egg Fried Rice")
+        #expect(RecipeNameLine.dishTitle("EGG FRIED RICE", saidIn: lines) == "Egg Fried Rice")
+        #expect(RecipeNameLine.dishTitle("Late night snacks, part 3. Egg Fried Rice for Two.", saidIn: lines) == "Egg Fried Rice for Two")
+        #expect(RecipeNameLine.dishTitle("Who else is hungry at midnight?", saidIn: lines) == nil, "a question")
+        #expect(RecipeNameLine.dishTitle("Stop scrolling", saidIn: lines) == nil, "no word of the recipe")
         let caption = "STOP or SCROLL\nTen Minute Egg Fried Rice\nIngredients:\n1 cup cooked rice\n2 eggs"
         #expect(SpokenStepText.opens(caption, with: "STOP or SCROLL") && !SpokenStepText.opens(caption, with: "Ten Minute Egg Fried Rice"))
         var seed = PastedRecipeSeed(
@@ -372,7 +372,11 @@ struct SpokenStepTextTests {
                 ingredients: [PastedIngredientLine(original: "2 eggs", quantity: 2, unit: "serving", food: "eggs")],
                 steps: ["Fry the rice."], reader: .lineByLine), rows: [])
         seed.ingredients = [ManualRecipeIngredientInput(name: "Eggs")]
-        guard case .recipe(let result) = SharedRecipeReading.recipe(seed).namedAsDish(caption: caption, spokenWords: "") else { return }
+        #expect(SpokenStepText.postName(read: "Ten Minute Egg Fried Rice", isHelper: false, lines: lines, steps: [], caption: caption, spokenWords: "") == "Ten Minute Egg Fried Rice")
+        guard case .recipe(let result) = SharedRecipeReading.recipe(seed).namedAsDish(caption: caption, spokenWords: "") else {
+            Issue.record("a recipe's reading stays one")
+            return
+        }
         #expect(result.name == "Ten Minute Egg Fried Rice")
     }
 }

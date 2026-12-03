@@ -15,7 +15,8 @@
 // 4. A part's name with no colon is a heading when something confirms it (``RecipeBareHeadings``).
 // 5. A recipe told in sentences has its sentences whole (``RecipeNarrative``).
 //
-// Preparing a prepared text changes nothing, so a block of it may be read again.
+// Preparing a prepared text changes nothing, so a block of it may be read again. Its words are FROZEN matching
+// inputs, never display copy: `LocalizationBoundaryTests.frozenRecipeLineNoise` pins them.
 
 import Foundation
 import FernletDomainModel
@@ -33,6 +34,8 @@ nonisolated enum RecipeTextPreparation {
         var isBulleted = false
         /// Whether it was written as a decorated name ("~sauce~", "➕ CRUST ➕", "Slaw 👇", "The sauce -").
         var isDecorated = false
+        /// Whether it is a note by what it opens with, whatever stands around it.
+        var isNote = false
         /// Where it is.
         var section = Section.opening
 
@@ -50,7 +53,8 @@ nonisolated enum RecipeTextPreparation {
 
     /// ``lines(of:languages:)`` for lines already cut.
     static func lines(of raw: [String], languages: InputLanguages) -> [String] {
-        var lines = RecipeSiteLines.removed(from: Array(raw.prefix(maxLines))).flatMap { headingApart($0) }.flatMap { exploded($0) }
+        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).map { RecipeLineText.line($0) })
+        var lines = RecipeTimesCard.joined(plain).flatMap { headingApart($0) }.flatMap { exploded($0) }
         lines = withoutListNumbers(oneLanguage(lines)).flatMap { labelled($0, languages: languages) }.flatMap { listApart($0, languages: languages) }
         lines = withoutNoise(lines, languages: languages)
         lines = lines.flatMap { itemsApart($0, languages: languages) }
@@ -65,7 +69,7 @@ nonisolated enum RecipeTextPreparation {
     // MARK: - Run-on lines
 
     /// An ingredients heading inside a line, before the list. FROZEN.
-    private static let inlineHeading = #"(?<=\S)\s+(?=(?:ingredients?|ingredientes|ingredienti|zutaten)\s*(?:\([^()]{0,30}\)\s*)?:\s*\S*\d)"#
+    static let inlineHeading = #"(?<=\S)\s+(?=(?:ingredients?|ingredientes|ingredienti|zutaten)\s*(?:\([^()]{0,30}\)\s*)?:\s*\S*\d)"#
 
     /// A line with its ingredients heading inside it ("Garlic Ramen  Ingredients: 200 g ramen …"), as two.
     private static func headingApart(_ raw: String) -> [String] {
@@ -91,13 +95,15 @@ nonisolated enum RecipeTextPreparation {
 
     /// `raw` as its own lines: a heading, its servings and what stands behind it apart.
     static func exploded(_ raw: String) -> [Line] {
-        let plain = RecipeLineText.plain(raw).trimmingCharacters(in: .whitespaces)
+        let plain = RecipeLineText.line(raw)
         guard !plain.isEmpty else { return [Line(text: "")] }
+        if let card = RecipeTimesCard.pieces(of: plain) { return cardLines(card) }
         var lines: [Line] = []
         var rest = plain
         // R2: a line holds a heading or two.
         for _ in 0..<4 {
             guard let heading = RecipeSectionHeadings.reading(of: rest) else { break }
+            if let note = inlineNote(heading, written: rest) { return lines + [note] }
             lines.append(Line(text: headingText(heading.kind, written: rest, isAlone: heading.rest.isEmpty && heading.part == nil && heading.servings == nil)))
             if let servings = heading.servings { lines.append(Line(text: servings)) }
             if let part = heading.part { lines.append(Line(text: part.hasSuffix(":") ? part : part + ":")) }
@@ -105,6 +111,24 @@ nonisolated enum RecipeTextPreparation {
             guard !rest.isEmpty else { return lines }
         }
         return lines + servingsApart(line(rest)).flatMap(saidBehindServings)
+    }
+
+    /// A card's line as its servings and its times, which are a note.
+    private static func cardLines(_ pieces: [String]) -> [Line] {
+        let servings = pieces.first { PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) != nil || RecipeSectionHeadings.servings(in: $0) != nil }
+        let rest = pieces.filter { $0 != servings }.joined(separator: " | ")
+        let count = servings.flatMap { PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) ?? RecipeSectionHeadings.servings(in: $0) }
+        return (count.map { [Line(text: "Serves \($0)")] } ?? []) + [Line(text: rest, isNote: true)]
+    }
+
+    /// A note on its own line ("Tip: use a wide pan", "Equipment: a Dutch oven"): that line and nothing after
+    /// it. Nil for a heading that stands alone, which opens a block.
+    private static func inlineNote(_ heading: RecipeSectionHeadings.Reading, written: String) -> Line? {
+        guard heading.kind == .notes || heading.kind == .leftOut, !heading.rest.isEmpty else { return nil }
+        let label = RecipeLineNoise.bare(String(written.prefix { $0 != ":" }))
+        // "Note:" and "Tip:" say nothing the notes do not; "To store:" and "Equipment:" say what it is about.
+        let isPlain = RecipeSectionHeadings.plainNotes.contains(label) && !RecipeWebImporter.startsWithAmount(heading.rest) && RecipeSectionHeadings.reading(of: heading.rest) == nil
+        return Line(text: isPlain ? heading.rest : RecipeLineText.withoutBullet(written), isNote: true)
     }
 
     /// The heading a line becomes: itself when the readers know it as it stands, else the one they know.
@@ -174,13 +198,13 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// A servings line, its emoji, and more. FROZEN.
-    private static let servingsThenTalk = #"^((?:makes|serves|feeds|yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{L}+){0,3})\s*(?:[\p{Extended_Pictographic}\x{FE0F}]+|[.!])\s+(\p{Lu}.*)$"#
+    static let servingsThenTalk = #"^((?:makes|serves|feeds|yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{L}+){0,3})\s*(?:[\p{Extended_Pictographic}\x{FE0F}]+|[.!])\s+(\p{Lu}.*)$"#
 
     /// A title with its servings ("Sausage traybake 🌭 serves 4"), as two lines.
     private static func servingsApart(_ line: Line) -> [Line] {
         // Without the emoji it ends with, whose variation mark no pattern's end passes over.
         let text = RecipeLineText.withoutTrailingMarks(line.text)
-        guard let first = text.first, first.isLetter, !RecipeLineNoise.isNutritionHeading(text), let range = text.range(of: RecipeSectionHeadings.titleServings, options: [.regularExpression, .caseInsensitive]),
+        guard let first = text.first, first.isLetter, !RecipeLineNoise.isNutritionHeading(text), let range = RecipeLineText.range(of: RecipeSectionHeadings.titleServings, in: text, caseless: true),
               let found = RecipeLineText.groups(RecipeSectionHeadings.titleServings, in: text), let count = found[1] else { return [line] }
         var title = line
         title.text = text[text.startIndex..<range.lowerBound].trimmingCharacters(in: .whitespaces)
@@ -228,12 +252,12 @@ nonisolated enum RecipeTextPreparation {
 
     private static func number(_ text: String) -> Double? {
         let folded = RecipeWebImporter.foldingVulgarFractions(text)
-        guard let range = folded.range(of: "^" + RecipeLineAmounts.number, options: .regularExpression) else { return nil }
+        guard let range = RecipeLineText.range(of: "^" + RecipeLineAmounts.number, in: folded, caseless: false) else { return nil }
         return RecipeLineAmounts.value(String(folded[range]))
     }
 
     private static func sentenceHalf(_ text: String) -> String? {
-        guard let range = text.range(of: #"\s+/\s+(?=\p{Lu})"#, options: .regularExpression) else { return nil }
+        guard let range = RecipeLineText.range(of: #"\s+/\s+(?=\p{Lu})"#, in: text, caseless: false) else { return nil }
         return String(text[text.startIndex..<range.lowerBound])
     }
 
@@ -246,16 +270,26 @@ nonisolated enum RecipeTextPreparation {
         var section = Section.opening
         /// Under a nutrition or equipment heading, or a notes one.
         var isLeftOut = false
+        var isEquipment = false
         var isNotes = false
         var sawSteps = false
+        /// The number of the last numbered step.
+        var lastStep: Int?
+        /// Where the last ingredients heading is, and the line the walk is at.
+        var lastListHeading = -1
+        var index = 0
+        /// Whether the ingredients are still to come under a heading of their own.
+        var isListAhead: Bool { index < lastListHeading }
     }
 
     /// `lines` without macros, requests, credits, tags and talk, each with its section.
     static func withoutNoise(_ lines: [Line], languages: InputLanguages) -> [Line] {
         var walk = NoiseWalk()
+        walk.lastListHeading = lines.lastIndex { RecipeSectionHeadings.reading(of: $0.text)?.kind == .ingredients } ?? -1
         for (index, line) in lines.enumerated() {
+            walk.index = index
             let next = lines[(index + 1)...].first { !$0.isBlank }
-            take(line, next: next, languages: languages, walk: &walk)
+            take(line, next: next, previous: index > 0 ? lines[index - 1] : nil, languages: languages, walk: &walk)
             // "Rigatoni for two": the title says how many it serves.
             if index == 0, let count = RecipeSectionHeadings.titleCount(line.text) { walk.kept.append(Line(text: "Serves \(count)")) }
         }
@@ -263,20 +297,32 @@ nonisolated enum RecipeTextPreparation {
         // The description stands before the ingredients, after the name.
         guard let start = walk.kept.firstIndex(where: { !$0.isBlank && $0.section != .opening }), start > 0,
               walk.kept[..<start].contains(where: { !$0.isBlank }) else { return walk.kept }
-        let noted = walk.notes.prefix(PastedRecipeReader.maxNoteLines).filter { !RecipeWebImporter.startsWithAmount($0) }.map { Line(text: $0) }
+        // A note that opens with an amount says that it is a note, so that no reader takes it for an ingredient; a
+        // time alone is none to any.
+        let noted = walk.notes.prefix(PastedRecipeReader.maxNoteLines).map { Line(text: RecipeWebImporter.startsWithAmount($0) && !RecipeLineNoise.isTime($0) ? notePrefix + $0 : $0) }
         return Array(walk.kept[..<start]) + noted + Array(walk.kept[start...])
     }
 
     /// The tags a line opens with. FROZEN.
-    private static let leadingTags = #"^(?:#[\p{L}\p{N}_]+\s+)+(?=\p{L})"#
+    static let leadingTags = #"^(?:#[\p{L}\p{N}_]+\s+)+(?=\p{L})"#
 
-    private static func take(_ line: Line, next: Line?, languages: InputLanguages, walk: inout NoiseWalk) {
+    /// What a note that opens with an amount is written behind. FROZEN.
+    static let notePrefix = "Note: "
+
+    private static func take(_ line: Line, next: Line?, previous: Line?, languages: InputLanguages, walk: inout NoiseWalk) {
         guard !line.isBlank else {
             walk.kept.append(Line(text: "", section: walk.section))
             return
         }
+        if line.isNote {
+            let note = RecipeLineNoise.withoutTrailingRequest(line.text)
+            // Among the opening lines it already stands where the notes do.
+            if walk.section == .opening, walk.kept.contains(where: { !$0.isBlank && PastedRecipeReader.servingsCount(in: LanguagePack.folded($0.text)) == nil }) { walk.kept.append(Line(text: note)) } else { walk.notes.append(note) }
+            return
+        }
         if takesHeading(line, walk: &walk) { return }
-        if takesNutrition(line, next: next, walk: &walk) { return }
+        if walk.isNotes || walk.isLeftOut { endsBlock(line, languages: languages, walk: &walk) }
+        if !isMeasuredFood(line, next: next, previous: previous, walk: walk), takesNutrition(line, next: next, walk: &walk) { return }
         guard !RecipeLineNoise.isRequest(line.text) || RecipeLineKind(line.text, languages: languages) == .amount else { return }
         if walk.isNotes {
             walk.notes.append(RecipeLineNoise.withoutTrailingRequest(line.text))
@@ -291,14 +337,35 @@ nonisolated enum RecipeTextPreparation {
               kept.text == line.text || !RecipeLineNoise.isRequest(kept.text) else { return }
         if takesAside(kept, walk: &walk) { return }
         let kind = RecipeLineKind(kept.text, languages: languages)
+        walk.lastStep = stepNumber(kept.text) ?? walk.lastStep
         advance(kind, text: kept.text, walk: &walk)
         kept.section = walk.section
         walk.kept.append(kept)
     }
 
+    /// Ends a block of notes or equipment where the recipe goes on: an amount before the steps with no list still to
+    /// come ("1 baking tray" over the ingredients is equipment), a step that continues the numbering, a part's
+    /// heading. Losing one of those is worse than a note among the steps.
+    private static func endsBlock(_ line: Line, languages: InputLanguages, walk: inout NoiseWalk) {
+        let number = stepNumber(line.text)
+        let goesOn = number != nil && number == (walk.lastStep.map { $0 + 1 } ?? 1)
+        let isPart = line.isDecorated || (line.text.hasSuffix(":") && !RecipeLineNoise.isMacros(line.text) && !RecipeLineNoise.isNutritionHeading(line.text))
+        let isFood = !walk.sawSteps && !walk.isListAhead && RecipeLineKind(line.text, languages: languages) == .amount && !RecipeLineNoise.isMacros(line.text)
+        guard goesOn || isFood || (isPart && !walk.sawSteps) else { return }
+        (walk.isNotes, walk.isLeftOut) = (false, false)
+        if goesOn { (walk.section, walk.sawSteps) = (.steps, true) }
+    }
+
+    /// The number a numbered step opens with, or nil.
+    private static func stepNumber(_ text: String) -> Int? {
+        guard PastedRecipeReader.numberedStep(text) != nil else { return nil }
+        return Int(text.drop { !$0.isNumber }.prefix { $0.isNumber })
+    }
+
     /// A section heading moves the walk; a heading of notes or equipment starts what is not read.
     private static func takesHeading(_ line: Line, walk: inout NoiseWalk) -> Bool {
         guard let heading = RecipeSectionHeadings.reading(of: line.text), heading.rest.isEmpty else { return false }
+        walk.isEquipment = heading.kind == .leftOut
         switch heading.kind {
         case .notes: (walk.isNotes, walk.isLeftOut) = (true, false)
         case .leftOut: (walk.isNotes, walk.isLeftOut) = (false, true)
@@ -312,6 +379,23 @@ nonisolated enum RecipeTextPreparation {
         }
         return true
     }
+
+    /// Whether a line that reads as one macro is the food of a list ("100 g fat" in a pastry, "30g protein" in a
+    /// shake): it states one figure, stands in the list or opens it, and no line beside it states macros.
+    private static func isMeasuredFood(_ line: Line, next: Line?, previous: Line?, walk: NoiseWalk) -> Bool {
+        guard !walk.isLeftOut, walk.section != .steps, RecipeLineText.has(oneFigure, in: RecipeLineText.withoutEmoji(line.text)) else { return false }
+        let states = { (other: Line?) -> Bool in
+            guard let text = other?.text, !text.isEmpty else { return false }
+            return RecipeLineNoise.isMacros(text) || RecipeLineNoise.isNutritionHeading(text) || RecipeLineNoise.isMacroLabel(text) || RecipeLineNoise.isNutritionScope(text)
+        }
+        guard !states(next), !states(previous) else { return false }
+        if walk.section == .ingredients { return true }
+        // Before any other: only an amount first, straight over the next amount.
+        return RecipeWebImporter.startsWithAmount(line.text) && (next.map { RecipeWebImporter.startsWithAmount($0.text) } ?? false) && walk.kept.contains { !$0.isBlank }
+    }
+
+    /// One macro with its grams and nothing else, as a food of a list is written. FROZEN.
+    static let oneFigure = #"^\W*+(?:\d[\d.,/]*\s?(?:g|grams?|oz|servings?)\s(?:of\s)?(?:protein|fat|fib(?:re|er)|carbs?)(?:\s\(\d[\d.]*\s?g\))?|(?:protein|fat|fib(?:re|er))\s?[-–—:]?\s?\d[\d.,]*\s?g)\W*$"#
 
     /// Macros and the headings over them, with the servings they state kept.
     private static func takesNutrition(_ line: Line, next: Line?, walk: inout NoiseWalk) -> Bool {
@@ -332,6 +416,8 @@ nonisolated enum RecipeTextPreparation {
             return true
         }
         guard walk.isLeftOut, PastedRecipeReader.servingsCount(in: LanguagePack.folded(text)) == nil else { return false }
+        // "Equipment" over "A loaf tin", and the list after it.
+        if walk.isEquipment, walk.isListAhead, !text.hasSuffix(":"), !line.isDecorated { return true }
         // Before the steps a nutrition block ends where the recipe goes on; after them nothing follows it.
         guard !walk.sawSteps, RecipeWebImporter.startsWithAmount(text) || text.hasSuffix(":") || line.isDecorated || walk.section == .opening else { return true }
         walk.isLeftOut = false
@@ -354,7 +440,7 @@ nonisolated enum RecipeTextPreparation {
     private static func takesAside(_ line: Line, walk: inout NoiseWalk) -> Bool {
         // A text's first line is its title, whatever it opens with ("15 minute noodles").
         if walk.section != .steps, walk.kept.contains(where: { !$0.isBlank }), RecipeLineNoise.isTime(line.text), !RecipeLineNoise.isHeat(line.text) {
-            walk.notes.append(line.text)
+            walk.notes.append(RecipeLineText.withoutEmoji(line.text))
             return true
         }
         if walk.section == .ingredients, RecipeLineNoise.isAside(line.text) {
@@ -370,7 +456,7 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// How a dish keeps, said of it and not told to the cook. FROZEN.
-    private static let keeping = #"^(?:it\s+)?(?:freezes|keeps|stores|lasts|reheats)\s+(?:well|great|beautifully|perfectly|fine|for|up|in|about|\d)"#
+    static let keeping = #"^(?:it\s+)?(?:freezes|keeps|stores|lasts|reheats)\s+(?:well|great|beautifully|perfectly|fine|for|up|in|about|\d)"#
 
     /// Moves the walk on from a line's own shape: the first ingredient, the first step after the last.
     private static func advance(_ kind: RecipeLineKind, text: String, walk: inout NoiseWalk) {

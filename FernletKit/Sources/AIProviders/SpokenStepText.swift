@@ -181,7 +181,7 @@ public nonisolated enum SpokenStepText {
     public static func isStep(_ sentence: String) -> Bool {
         guard actions(in: sentence).isEmpty else { return true }
         guard facts(in: sentence).allSatisfy({ numberWords.contains($0) }) else { return true }
-        return sentence.range(of: goesIn, options: .regularExpression) != nil
+        return RecipeLineText.range(of: goesIn, in: sentence, caseless: false) != nil
     }
 
     // MARK: - The talk taken off the front
@@ -211,12 +211,12 @@ public nonisolated enum SpokenStepText {
         var text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         // R2: at most `maxOpeners` joining words.
         for _ in 0..<maxOpeners {
-            guard let range = text.range(of: opener, options: .regularExpression) else { break }
+            guard let range = RecipeLineText.range(of: opener, in: text, caseless: false) else { break }
             text.removeSubrange(range)
         }
         // R2: a fixed list of patterns.
         for leadIn in leadIns {
-            text = text.replacingOccurrences(of: leadIn.pattern, with: leadIn.template, options: .regularExpression)
+            text = RecipeLineText.replacing(leadIn.pattern, in: text, with: leadIn.template, caseless: false)
         }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = text.first, text.contains(where: \.isLetter) else { return sentence }
@@ -405,13 +405,6 @@ public nonisolated enum SpokenStepText {
         return name.map(RecipePostName.undoubled).map { String($0.prefix(maxNameCharacters)) }
     }
 
-    /// The dish's title among what a reader of the post's lines took for its name, or nil when that is a
-    /// hook or a sentence: ``dishName(caption:spokenWords:helperName:)`` reads a caption from its front, hook
-    /// and all, so a title further down is read here (2026-12-03).
-    public static func readTitle(_ name: String, lines: [String], steps: [String]) -> String? {
-        RecipeNameLine.dishTitle(name, saidIn: lines + steps)
-    }
-
     /// Whether `name` is how `caption` opens, so it is not a title found further down.
     public static func opens(_ caption: String, with name: String) -> Bool {
         let letters = squashed(name).prefix(openingLetters)
@@ -429,9 +422,8 @@ public nonisolated enum SpokenStepText {
     /// The caption's first line: up to its first line break, run of spaces or ingredients heading,
     /// without tags.
     static func openingLine(of caption: String) -> String {
-        let cut = caption.replacingOccurrences(
-            of: #"(?is)(?:\n|\s{2,}|\bingredients?\s*:|\bingredientes\s*:).*$"#, with: "", options: .regularExpression)
-        return cut.replacingOccurrences(of: #"#[\p{L}\p{N}_]+"#, with: "", options: .regularExpression)
+        let cut = RecipeLineText.replacing(#"(?is)(?:\n|\s{2,}|\bingredients?\s*:|\bingredientes\s*:).*$"#, in: caption, with: "", caseless: false)
+        return RecipeLineText.replacing(#"#[\p{L}\p{N}_]+"#, in: cut, with: "", caseless: false)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

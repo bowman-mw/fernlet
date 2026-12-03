@@ -26,6 +26,8 @@ import FernletDomainModel
 public nonisolated enum RecipePostCaption {
     /// Longest caption read (R3). Instagram allows 2,200 characters and TikTok 4,000.
     public static let maxCaptionCharacters = 6_000
+    /// Most scalars of them: one emoji is a dozen (R2).
+    static let maxCaptionScalars = 9_000
     /// A text whose lines average longer than this is one that lost its line breaks.
     static let runOnLineLength = 160
     /// The shortest one-line text worth breaking up: shorter than this holds no ingredient list.
@@ -62,9 +64,36 @@ public nonisolated enum RecipePostCaption {
 
     /// The tags a caption ends with, and the row of dots creators put in front of them to push them
     /// down the screen: "… watch it closely) . . . . . #recipe #easyrecipe". Only a run at the very
-    /// end; a tag inside the words ("my #1 dinner") and a sentence's own full stop are kept.
-    /// A FROZEN matching input, never display copy.
-    static let trailingTags = #"(?:\s*(?:\.\s*){2,})?(?:\s*#[\p{L}\p{N}_]+)+\s*$"#
+    /// end; a tag inside the words ("my #1 dinner") and a sentence's own full stop are kept. Read from the end
+    /// back, each character once: a pattern tries the run again from every space of the text.
+    static func withoutTrailingTags(_ text: String) -> String {
+        let scalars = text.unicodeScalars
+        // Where `rest` ends without the scalars `isDropped` takes off its end.
+        func end(of rest: Substring.UnicodeScalarView, without isDropped: (Unicode.Scalar) -> Bool) -> Substring.UnicodeScalarView {
+            guard let last = rest.lastIndex(where: { !isDropped($0) }) else { return rest[..<rest.startIndex] }
+            return rest[...last]
+        }
+        var rest = scalars[...]
+        // R2: `text` holds so many tags at most.
+        for _ in scalars.indices {
+            let word = end(of: rest, without: \.properties.isWhitespace)
+            let tag = end(of: word, without: isTagScalar)
+            guard tag.endIndex < word.endIndex, tag.last == "#" else { break }
+            rest = tag.dropLast()
+        }
+        guard rest.endIndex < scalars.endIndex else { return text }
+        let row = end(of: rest) { $0.properties.isWhitespace || $0 == "." }
+        let dots = scalars[row.endIndex..<rest.endIndex].filter { $0 == "." }.count
+        return String(dots >= 2 ? row : end(of: rest, without: \.properties.isWhitespace))
+    }
+
+    /// Whether `scalar` may stand in a tag: a letter, a number or an underscore.
+    private static func isTagScalar(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter, .decimalNumber, .letterNumber, .otherNumber: true
+        default: scalar == "_"
+        }
+    }
 
     /// Most numbered steps looked for (R2).
     static let maxNumberedSteps = 60
@@ -76,13 +105,11 @@ public nonisolated enum RecipePostCaption {
     /// the steps before the ingredients and hide every ingredient from the line-by-line reader. Nor
     /// is the number of a servings line ("Serves 2. Enjoy").
     static func breakingBeforeNumberedSteps(_ text: String) -> String {
-        guard let regex = try? NSRegularExpression(pattern: #"(?:(?<=\s)|^)(\d{1,2})[.)]\s+(?=[\p{Lu}\d¼½¾⅓⅔⅛])"#) else { return text }
-        let matches = regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text))
+        let numbers = RecipeLineText.ranges(of: #"(?:(?<=\s)|^)(\d{1,2})[.)]\s+(?=[\p{Lu}\d¼½¾⅓⅔⅛])"#, group: 1, in: text, limit: maxNumberedSteps)
         var breaks: [String.Index] = []
         var run: [String.Index] = []
-        for match in matches.prefix(maxNumberedSteps) {
-            guard let digits = Range(match.range(at: 1), in: text), let number = Int(text[digits]),
-                  !followsServingsWord(text, at: digits.lowerBound) else { continue }
+        for digits in numbers {
+            guard let number = Int(text[digits]), !followsServingsWord(text, at: digits.lowerBound) else { continue }
             if number == run.count + 1 {
                 run.append(digits.lowerBound)
                 continue
@@ -120,7 +147,7 @@ public nonisolated enum RecipePostCaption {
     /// dash, and the dash of a range or of a hyphenated word ("low-medium", "15 - 20 minutes"), comes
     /// back whole. Only under a steps heading: among ingredients a dash sets off a note ("-chopped").
     static func dashSteps(_ line: String) -> [String] {
-        let cut = line.replacingOccurrences(of: dashStepStart, with: dashStepCut, options: .regularExpression)
+        let cut = RecipeLineText.replacing(dashStepStart, in: line, with: dashStepCut, caseless: false)
         let steps = cut.split(separator: Character(dashStepCut), maxSplits: maxNumberedSteps, omittingEmptySubsequences: true)
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return steps.count >= 2 ? steps : [line]
@@ -188,14 +215,13 @@ public nonisolated enum RecipePostCaption {
             }
             guard !line.isEmpty, !line.contains("-->"), !line.allSatisfy(\.isNumber),
                   !line.hasPrefix("NOTE"), !line.hasPrefix("STYLE") else { continue }
-            let text = line.replacingOccurrences(of: #"<[^>]{0,80}>"#, with: "", options: .regularExpression)
+            let text = RecipeLineText.replacing(#"<[^>]{0,80}>"#, in: line, with: "", caseless: false)
                 .trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty, text != words.last, kept + text.count <= maxSpokenCharacters else { continue }
             words.append(text)
             kept += text.count + 1
         }
-        return words.joined(separator: " ")
-            .replacingOccurrences(of: #"(?<=[.!?])\s+"#, with: "\n", options: .regularExpression)
+        return RecipeLineText.replacing(#"(?<=[.!?])\s+"#, in: words.joined(separator: " "), with: "\n", caseless: false)
     }
 
     // MARK: - Spoken steps

@@ -120,14 +120,13 @@ nonisolated enum RecipeLineSeveral {
     /// `line` cut before each amount that has a food of its own behind it, when what stands before it has
     /// one too. Never inside brackets, and never at a note ("3 eggs, 2 beaten").
     static func amountPieces(_ line: String, languages: InputLanguages) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: amountSeparator, options: .caseInsensitive) else { return [line] }
-        let matches = regex.matches(in: line, range: NSRange(line.startIndex..<line.endIndex, in: line)).prefix(maxPieces)
+        let marks = RecipeLineText.ranges(of: amountSeparator, in: line, caseless: true, limit: maxPieces)
         var pieces: [String] = []
         var start = line.startIndex
-        for (index, match) in matches.enumerated() {
-            guard let range = Range(match.range, in: line), range.lowerBound > start, !isInBrackets(line, at: range.lowerBound) else { continue }
+        for (index, range) in marks.enumerated() {
+            guard range.lowerBound > start, !isInBrackets(line, at: range.lowerBound) else { continue }
             let left = String(line[start..<range.lowerBound])
-            let nextCut = matches.dropFirst(index + 1).compactMap { Range($0.range, in: line)?.lowerBound }.first ?? line.endIndex
+            let nextCut = marks.dropFirst(index + 1).first?.lowerBound ?? line.endIndex
             guard holdsFood(left, languages: languages), holdsFood(String(line[range.upperBound..<nextCut]), languages: languages) else { continue }
             pieces.append(sharingHead(left, with: String(line[range.upperBound..<nextCut]), languages: languages))
             start = range.upperBound
@@ -255,10 +254,10 @@ nonisolated enum RecipeLineSeveral {
     /// "Salt, pepper, dried Greek herbs", "garlic powder + onion powder": every piece a food lists name.
     /// An aside in brackets stays with the last piece.
     static func plainShares(_ line: String) -> [String]? {
-        guard !RecipeWebImporter.startsWithAmount(line), SubjectiveMeasure.reading(of: line) == nil, !line.hasSuffix(":") else { return nil }
-        let aside = line.range(of: #"\s*\([^()]*\)\s*$"#, options: .regularExpression)
+        guard !RecipeLineText.isProse(line), !RecipeWebImporter.startsWithAmount(line), SubjectiveMeasure.reading(of: line) == nil, !line.hasSuffix(":") else { return nil }
+        let aside = RecipeLineText.range(of: #"\s*\([^()]*\)\s*$"#, in: line, caseless: false)
         let body = aside.map { String(line[line.startIndex..<$0.lowerBound]) } ?? line
-        let tailless = RecipeLineText.replacing(#"\s*,?\s+(?:to taste|for serving|to serve|for garnish|to garnish|as needed|al gusto)\W*$"#, in: body, with: "")
+        let tailless = RecipeLineText.replacing(#"(?:\s?,)?\s(?:to taste|for serving|to serve|for garnish|to garnish|as needed|al gusto)\W*+$"#, in: body, with: "")
         var pieces = list(RecipeLineText.replacing(#"\bs\s?[&+]\s?p\b"#, in: tailless, with: "salt, pepper"))
         guard pieces.count >= 2, pieces.count <= maxPieces, pieces.allSatisfy(isListed) else { return nil }
         // "Cheese, parmesan" is one food by its class.
