@@ -671,6 +671,26 @@ substitution at query time; no DB rebuild; the FTS `tags` column stays untouched
 >   should check, not copy), and a device pass with Apple Intelligence in Spanish once the drafts are
 >   switched on.
 
+> **§5.3, shown food names and regional foods (2026-12-02, owner's picks on the findings page).**
+> - **Measured first** on main (240 foods, 40 meals, 90 recipe lines, Spain's and Mexico's words, AI off):
+>   English found 221 of the 240 foods, Spanish 70; with AI on 59 of the foods and 45 of 93 meal foods
+>   were right, and it invented foods, so the sentence above about the AI carrying Spanish was too hopeful.
+> - **Search words done.** Each `LanguagePack` has a `FoodWordTable` (common words, plus each country's own
+>   readings: a Spanish "tortilla" is an omelet, a Mexican one is corn), and `FoodQueryTranslation` reads
+>   typed search, Log meal and recipe lines through it. The engine, its ranking and every stored name stay
+>   English. The next language is one more table.
+> - **Names done, for drawing only.** Every built-in generic food's name is translated ahead of time
+>   (`FoodDataSource/FoodNames-<code>.json` → `FoodNames-<code>.sqlite`, bundled): the language's base name
+>   and, only where it differs, a country's. `FoodNames.shown` is the one reader. English stays the identity:
+>   what is saved, synced, shared, exported, matched and given to the model. The next language is one more
+>   file. §3.4's note on `displayName` above still holds for the dish templates' review list.
+> - **Regional data, as a bundled layer, not a downloaded pack.** `FoodCatalogRegional.sqlite`: Spain's
+>   everyday foods as medians of AESAN's 2022 labels (BEDCA's terms, read in full, still forbid changing its
+>   data) and regional dishes worked out from USDA foods. Region decides what leads (a device in Spain),
+>   language decides words and names. No cleared general table exists for Mexico or Latin America. Ciqual
+>   (fr) and BLS (de) stay cleared. §6's On-Demand Resources route is out of date: Apple deprecated it in
+>   iOS 27 in favour of Background Assets, which 28,000 AESAN products or the branded catalog would use.
+
 ---
 
 ## 6. Phase 4 — Regional food data packs (the "USDA equivalents" answer)

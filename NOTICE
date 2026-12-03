@@ -125,3 +125,10 @@ the Open Government Licence – Canada (https://open.canada.ca/en/open-governmen
 Fernlet keeps the foods that are Canadian rather than copies of USDA data, rounds their protein,
 carbohydrate and fat to whole grams and keeps the other values as published; the generator,
 Scripts/food-catalog/generic_layers.py, is in this repository.
+
+AESAN (Agencia Española de Seguridad Alimentaria y Nutrición), Base de datos de alimentos y bebidas
+comercializados en España en 2022, https://www.aesan.gob.es/datos-abiertos/alimentos-y-bebidas, read
+2026-12-02, under AESAN's reuse notice (https://www.aesan.gob.es/aviso-legal). Fernlet changed the data:
+FoodCatalogRegional.sqlite holds the median of each food's product labels, worked out as
+FoodDataSource/RegionalFoods.json records. The regional dishes in the same file are Fernlet's own estimates
+from USDA values, and the food names in FoodNames-es.sqlite are Fernlet's own translations.

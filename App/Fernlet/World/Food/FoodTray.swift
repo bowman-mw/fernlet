@@ -146,9 +146,9 @@ struct FoodTraySlotTile: View {
             Group {
                 if slot.meals.count > 1 {
                     // Plural-safe: one key with the count as its argument ("%@ and %lld more").
-                    Text("\(first.name) and \(slot.meals.count - 1) more")
+                    Text("\(first.shownName) and \(slot.meals.count - 1) more")
                 } else {
-                    Text(verbatim: first.name)
+                    Text(verbatim: first.shownName)
                 }
             }
             .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowDetail)
@@ -165,9 +165,9 @@ struct FoodTraySlotTile: View {
         case 0:
             return Text("\(type), empty")
         case 1:
-            return Text("\(type): \(slot.meals[0].name)")
+            return Text("\(type): \(slot.meals[0].shownName)")
         default:
-            let names = slot.meals.map(\.name).formatted(.list(type: .and, width: .narrow))
+            let names = slot.meals.map(\.shownName).formatted(.list(type: .and, width: .narrow))
             return Text("\(type), \(slot.meals.count) meals: \(names)")
         }
     }

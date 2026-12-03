@@ -43,14 +43,14 @@ struct IngredientSubstitutionSheet: View {
     /// The swapped-out food's name for the preview's "Was" line, or a localized stand-in while it is
     /// unresolved. The picker's sentence does not splice this in: it has a whole sentence per case.
     private var originalName: String {
-        originalFoodItem?.name ?? String(localized: "recipe.substitution.unresolvedOriginal", defaultValue: "this ingredient",
+        originalFoodItem.map { FoodNames.shown($0) } ?? String(localized: "recipe.substitution.unresolvedOriginal", defaultValue: "this ingredient",
                                          comment: "Stands in for the name of a recipe ingredient being swapped when its food can't be found, on the swap preview's 'Was' line.")
     }
 
     /// The picker's opening sentence, naming the ingredient when its food is known.
     private var replaceSentence: Text {
-        guard let name = originalFoodItem?.name else { return Text("Replace this ingredient in \(recipe.name).") }
-        return Text("Replace \(name) in \(recipe.name).")
+        guard let originalFoodItem else { return Text("Replace this ingredient in \(recipe.name).") }
+        return Text("Replace \(FoodNames.shown(originalFoodItem)) in \(recipe.name).")
     }
 
     /// World build (`b3-ingredient-swap`, approved 2026-10-24): the sheet frame with Cancel top left and
@@ -87,7 +87,8 @@ struct IngredientSubstitutionSheet: View {
                 isLoadingAI = false
                 return
             }
-            searchText = originalFoodItem.name
+            // The field draws the name; the search, what a pick teaches and the model read the English.
+            searchText = FoodNames.shown(originalFoodItem)
             searchResults = store.substitutionCandidates(forIngredientNamed: originalFoodItem.name)
             searchedText = originalFoodItem.name
             let ai = await store.aiSubstitutionSuggestions(
@@ -117,14 +118,22 @@ struct IngredientSubstitutionSheet: View {
                 return
             }
             let catalog = store.foodCatalog
+            let asked = storedSearch(trimmed)
             // A replacement for a recipe ingredient: the ingredient itself first (F5).
             let results = await Task.detached(priority: .userInitiated) {
-                catalog.candidates(for: trimmed, limit: 12, ranking: .ingredientIdentity)
+                catalog.candidates(for: asked, limit: 12, ranking: .ingredientIdentity)
             }.value
             guard !Task.isCancelled else { return }
             searchResults = results
-            searchedText = trimmed
+            searchedText = asked
         }
+    }
+
+    /// The search's words as the catalog reads them: the seeded name left as drawn is the food's
+    /// frozen English name (``FoodNames``), anything else what the cook typed.
+    private func storedSearch(_ typed: String) -> String {
+        guard let originalFoodItem else { return typed }
+        return FoodNames.savedName(editing: typed, drawn: FoodNames.shown(originalFoodItem), stored: originalFoodItem.name)
     }
 
     // MARK: - Picker
@@ -217,7 +226,7 @@ struct IngredientSubstitutionSheet: View {
         } label: {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(foodItem.name)
+                    Text(verbatim: FoodNames.shown(foodItem))
                         .font(FernletFramedFont.rowTitleBold)
                         .foregroundStyle(WorldPalette.bark)
                         .fernletWrappingText()
@@ -254,7 +263,7 @@ struct IngredientSubstitutionSheet: View {
                     VStack(alignment: .leading, spacing: 12) {
                         SectionLabel("Swap")
                         changeLine(label: "Was", text: original.lineDescription(name: originalName))
-                        changeLine(label: "Now", text: pending.newIngredient.lineDescription(name: pending.substitute.name))
+                        changeLine(label: "Now", text: pending.newIngredient.lineDescription(name: FoodNames.shown(pending.substitute)))
                     }
                 }
                 FernletCard {

@@ -136,11 +136,11 @@ struct MealUsualSlot: View {
             .fernletContextMenu(addsActions: false) {
                 FernletMenuButton("Don't show here", action: onHide)
             }
-            .accessibilityLabel("Log \(usual.meal.name) again")
+            .accessibilityLabel("Log \(usual.meal.shownName) again")
             .accessibilityValue(mark == nil ? Text(verbatim: "") : Text(markValue ?? ""))
             // Press and hold has no VoiceOver or Switch Control gesture of its own here.
             .accessibilityAction(named: "Don't show here", onHide)
-            .accessibilityInputLabels([Text(verbatim: usual.meal.name)])
+            .accessibilityInputLabels([Text(verbatim: usual.meal.shownName)])
     }
 
     /// The meal's dish icon by the Recipe book's rules (``DishArt``): a word in its name, then its main
@@ -163,7 +163,7 @@ struct MealUsualSlot: View {
                 .frame(height: stacked ? nil : Self.tileHeight)
                 .background { if !stacked { MealUsualPlate() } }
                 .overlay(alignment: .topLeading) { if !stacked, let mark { MealUsualMark(sprite: mark) } }
-            Text(verbatim: usual.meal.name)
+            Text(verbatim: usual.meal.shownName)
                 .font(stacked ? FernletFramedFont.chip : FernletFramedFont.tag)
                 .foregroundStyle(look?.text ?? WorldPalette.bark)
                 .multilineTextAlignment(stacked ? .leading : .center)

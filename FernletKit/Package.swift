@@ -195,6 +195,12 @@ let package = Package(
                 // Regenerated only by Scripts/food-catalog/generic_layers.py.
                 .copy("Resources/FoodCatalogSurvey.sqlite"),
                 .copy("Resources/FoodCatalogCNF.sqlite"),
+                // Regional foods (RegionalFoods): Spain's from AESAN's labels and the dishes Fernlet worked out.
+                // Regenerated only by Scripts/food-catalog/regional_layer.py.
+                .copy("Resources/FoodCatalogRegional.sqlite"),
+                // The built-in foods' names in each language beyond English, drawn by FoodNames and never an
+                // identity. Built only by Scripts/food-catalog/food_names.py from FoodDataSource/FoodNames-*.json.
+                .copy("Resources/FoodNames-es.sqlite"),
             ]
         ),
         // Layer 2.5 — shared sealed-storage substrate on the PROTECTED side of the

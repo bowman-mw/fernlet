@@ -653,7 +653,9 @@ public enum PastedRecipeReader {
     /// milk) is confident whatever else its USDA name says ("Milk, whole, 3.25% milkfat, with added
     /// vitamin D"): it is the owner's plain food for exactly what was typed (2026-12-02), not a
     /// variety the line never named. The amount must still convert on the row's own data.
-    nonisolated static func isConfident(_ item: FoodItem, query: String, catalog: FoodCatalog) -> Bool {
+    nonisolated static func isConfident(_ item: FoodItem, query typed: String, catalog: FoodCatalog) -> Bool {
+        // A line in the app's language is judged by the catalog's words for it, as it was bound.
+        let query = FoodQueryTranslation.english(for: typed)
         if FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: query)) == item.id { return true }
         guard FoodItemSearch.nameStatesQueryAsWords(item.name, query: query),
               nameAddsOnlyPreparation(item.name, query: query),

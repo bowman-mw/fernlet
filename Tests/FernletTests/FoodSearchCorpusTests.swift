@@ -322,9 +322,11 @@ struct FoodSearchCorpusTests {
     static let baseLoadedRowCount = shippedRowCount + supplementRowCount + restoredSpiritRowCount
 
     /// Rows of the generic layers `FoodCatalog.bundled()` unions in (2026-11-13): FNDDS's survey foods
-    /// the base lacks and the Canadian Nutrient File's (``BundledFoodLayersTests``).
+    /// the base lacks, the Canadian Nutrient File's and, since 2026-12-02, the regional foods
+    /// (``BundledFoodLayersTests``).
     /// Each layer is served with the drinks its build left out (``BundledFoodLayersTests``).
-    static let layerRowCount = BundledFoodLayersTests.surveyServedRowCount + BundledFoodLayersTests.canadianNutrientFileServedRowCount
+    static let layerRowCount = BundledFoodLayersTests.surveyServedRowCount
+        + BundledFoodLayersTests.canadianNutrientFileServedRowCount + BundledFoodLayersTests.regionalRowCount
 
     /// What `FoodCatalog.probeBundled().bundledCount` reports: the base and supplement, plus the layers
     /// unless the run measures the catalog without them (`FERNLET_LAYERS_OFF`).

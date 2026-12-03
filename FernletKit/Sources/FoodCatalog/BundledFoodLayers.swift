@@ -16,6 +16,9 @@ import FernletDomainModel
 ///   Canada): the 2,339 foods that are Canadian rather than a copy of USDA data Fernlet already ships,
 ///   ids `00000000-0000-5000-8002-<Food_Code>`, source `FoodItemSource/canadianNutrientFile` (which
 ///   carries the licence's attribution line).
+/// - `FoodCatalogRegional.sqlite` — Spain's everyday foods (AESAN's 2022 labels, source
+///   `FoodItemSource/aesan`) and regional dishes worked out from USDA foods (`FoodItemSource/fernletEstimate`),
+///   the owner's lists of 2026-12-02 (``RegionalFoods``).
 ///
 /// Every layer row is typed `FoodDataType.supplementalReference`, the layers' own search tier: below
 /// the base's foundation / survey / SR Legacy rows and above branded data for a plain query. Typed as
@@ -25,7 +28,8 @@ import FernletDomainModel
 /// layer row sits below every base and branded row that is the typed ingredient
 /// (`FoodItemSearch.ranksAhead`).
 ///
-/// Both are generated, never authored: `Scripts/food-catalog/generic_layers.py` writes them by rule from
+/// All are generated, never authored by hand: `Scripts/food-catalog/generic_layers.py` (and
+/// `regional_layer.py` for the regional one) writes them by rule from
 /// manifest-pinned inputs (`FoodDataSource/FoodCatalogLayerManifest.json`) and refuses to run if an id
 /// repeats or collides with the base. A missing layer is logged and skipped; the catalog then answers
 /// from what remains.
@@ -34,8 +38,10 @@ public nonisolated enum BundledFoodLayers {
     public static let surveyResourceName = "FoodCatalogSurvey"
     /// The Canadian Nutrient File 2026 foods kept by the generator's rules.
     public static let canadianNutrientFileResourceName = "FoodCatalogCNF"
+    /// Spain's everyday foods and the regional dishes (``RegionalFoods``).
+    public static let regionalResourceName = "FoodCatalogRegional"
     /// Every layer, in the order ``LayeredBundledFoodSource`` consults them after the base.
-    public static let resourceNames = [surveyResourceName, canadianNutrientFileResourceName]
+    public static let resourceNames = [surveyResourceName, canadianNutrientFileResourceName, regionalResourceName]
 
     /// Whose rows each layer file holds: what picks the layer a restored drink
     /// (``BundledAlcohol/restoredLayerItems(source:bundle:)``) belongs to.
@@ -87,6 +93,9 @@ public nonisolated enum BundledFoodLayers {
 /// name length. A bare row is the food typed and nothing else, so it cannot be the look-alike the
 /// 11-13 measurement found ("Coffee creamer, liquid" is not bare for "coffee").
 ///
+/// The other kind is a regional food asked for by its own name ("salmorejo", "tinga de pollo"):
+/// ``RegionalFoods/isNamed(_:by:)``, whole names only, and in English only where the base has no row.
+///
 /// Thread-safety: immutable after init; every layer is itself `Sendable`.
 public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unchecked Sendable {
     /// The most layers one source serves; more are dropped at init (a bound, not a use case).
@@ -119,8 +128,13 @@ public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unc
         // A machine-generated search: the base, plus each layer's bare rows for the query (see the
         // type's "Typed searches only"). R2: bounded by the layers and each one's capped fetch.
         var lists = [layers[0].candidates(forQuery: query, stripsStopwords: stripsStopwords)]
+        // In English a regional food answers its own name only where the base has nothing for those words,
+        // so "chorizo" binds what it always did.
+        let readsNames = !InputLanguages.current.packs.isEmpty || lists[0].isEmpty
         for layer in layers.dropFirst() {
-            lists.append(layer.candidates(forQuery: query, stripsStopwords: stripsStopwords).filter { Self.isBare($0, for: reading) })
+            lists.append(layer.candidates(forQuery: query, stripsStopwords: stripsStopwords).filter {
+                Self.isBare($0, for: reading) || (readsNames && RegionalFoods.isNamed($0, by: query))
+            })
         }
         return Self.union(lists)
     }

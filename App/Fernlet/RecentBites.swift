@@ -95,7 +95,7 @@ enum RecentBites {
                 day.meals.compactMap { meal -> RecentBite? in
                     guard let photoID = meal.photoID else { return nil }
                     return RecentBite(
-                        id: meal.id, name: meal.name, loggedAt: meal.loggedAt,
+                        id: meal.id, name: meal.shownName, loggedAt: meal.loggedAt,
                         dateKey: day.date, photoID: photoID)
                 }
             }

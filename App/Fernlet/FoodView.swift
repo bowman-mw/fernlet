@@ -2319,9 +2319,19 @@ struct CollapsedIngredientRow: View {
     /// (`FernletStore.recipeEditorFoods(for:)`). Nil reads `catalog`.
     var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
 
+    /// The (zero or one) food the row is bound to.
+    private var boundFoodItems: [FoodItem] {
+        boundFoods?(ingredient) ?? catalog.resolved(for: ingredient)
+    }
+
+    /// The row's name as drawn: a bound catalog food in the app's language (``FoodNames``).
+    private var drawnName: String {
+        FoodNames.shown(ingredient.name, boundTo: ingredient.selectedFoodItem(in: boundFoodItems))
+    }
+
     /// The row's grams before rounding, so a typed 3.4 g reads "P3.4g" (whole grams read as before).
     private var grams: PreciseMacros? {
-        ingredient.resolvedPreciseMacros(foodItems: boundFoods?(ingredient) ?? catalog.resolved(for: ingredient))
+        ingredient.resolvedPreciseMacros(foodItems: boundFoodItems)
     }
 
     /// Calories stay whole: derived from the rounded grams, as every total is.
@@ -2368,7 +2378,7 @@ struct CollapsedIngredientRow: View {
         HStack(spacing: 12) {
             Button(action: onExpand) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ingredient.name)
+                    Text(verbatim: drawnName)
                         .font(FernletFramedFont.rowTitleBold)
                         .foregroundStyle(WorldPalette.bark)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2386,7 +2396,7 @@ struct CollapsedIngredientRow: View {
             }
             .buttonStyle(.plain)
             // Two whole labels: an English "ingredient" spliced into the key read English in every language.
-            .fernletIconButton(ingredient.name.isEmpty ? "Remove ingredient" : "Remove \(ingredient.name)")
+            .fernletIconButton(ingredient.name.isEmpty ? "Remove ingredient" : "Remove \(drawnName)")
         }
         .padding(.leading, 14)
         .padding(.trailing, 6)
@@ -2561,7 +2571,7 @@ private struct CatalogSuggestionRow: View {
                 .buttonStyle(.plain)
                 // Voice Control: the row's name runs on through its source and serving line;
                 // the food's name is what a user says.
-                .accessibilityInputLabels([Text(verbatim: foodItem.name)])
+                .accessibilityInputLabels([Text(verbatim: FoodNames.shown(foodItem))])
         } else {
             // One element, then selected. The trait used to land on an uncombined HStack, which
             // splits into four elements — name, source, macros, check glyph — each read "selected".
@@ -2575,7 +2585,7 @@ private struct CatalogSuggestionRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(foodItem.name)
+                    Text(verbatim: FoodNames.shown(foodItem))
                         .font(.fernlet(.body))
                         .foregroundStyle(Color.bark)
                     Text(foodItem.dataSourceLabel)
@@ -2745,7 +2755,7 @@ struct RecipeIngredientEditor: View {
         HStack(spacing: 8) {
             HStack(spacing: 9) {
                 FernletIcon(.search, scale: 2)
-                TextField("Search ingredient", text: $ingredient.name, prompt: .fieldPrompt("Search ingredient"))
+                TextField("Search ingredient", text: FoodNames.field($ingredient.name, boundTo: selectedFoodItem), prompt: .fieldPrompt("Search ingredient"))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled(true)
                     .textContentType(.none)
@@ -2772,7 +2782,8 @@ struct RecipeIngredientEditor: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-            .accessibilityLabel(ingredient.trimmedName.isEmpty ? "Remove ingredient" : "Remove \(ingredient.name)")
+            .accessibilityLabel(ingredient.trimmedName.isEmpty
+                ? "Remove ingredient" : "Remove \(FoodNames.shown(ingredient.name, boundTo: selectedFoodItem))")
     }
 
     /// What a household amount counts as, when the line will be saved as grams (ingredient-search
@@ -3130,6 +3141,8 @@ private struct LockedMacroSummary: View {
         case .openFoodFacts: "Open Food Facts macros"
         case .usda: "USDA macros"
         case .canadianNutrientFile: "Health Canada macros"
+        case .aesan: "AESAN macros"
+        case .fernletEstimate: "Fernlet's estimated macros"
         case .aiResolved: "AI-estimated macros"
         }
     }
@@ -3196,6 +3209,10 @@ struct MealSheet: View {
     /// The exact row the user chose, held with its name, which the field then reads. Save logs this
     /// identity directly; it never re-resolves its name.
     @State private var catalogPick: MealFieldPick<FoodItem>?
+    /// The picked row's name as the field drew it, with the frozen English name behind it: kept past
+    /// Change selection, so the text left as drawn is still read as the catalog's own name
+    /// (``storedDescription``).
+    @State private var drawnPick: MealFieldPick<String>?
     /// The "Your recipe" row the user chose, held with the words it was chosen for. Save logs that
     /// recipe.
     @State private var recipePick: MealFieldPick<SavedRecipeMatch.Pick>?
@@ -3346,7 +3363,7 @@ struct MealSheet: View {
     /// description names (``PastDayMealFiling/slotWordMealType(in:)``), or nil and the sheet asks.
     private var filingMealType: MealType? {
         guard mealType == nil, otherDayKey != nil else { return mealType }
-        return PastDayMealFiling.slotWordMealType(in: description)
+        return PastDayMealFiling.slotWordMealType(in: storedDescription)
     }
 
     /// Another day, Auto, and no slot word: nothing logs until a slot is picked.
@@ -3908,7 +3925,7 @@ struct MealSheet: View {
     private var describesMeal: Bool {
         guard selectedCatalogFood == nil, selectedRecipePick == nil else { return false }
         let catalog = store.foodCatalog
-        return MealSentence.describesMeal(description) { catalog.exactNameMatch(forNormalized: $0) != nil }
+        return MealSentence.describesMeal(storedDescription) { catalog.exactNameMatch(forNormalized: $0) != nil }
     }
 
     /// The saved recipe the words in the field name in full, offered as the first row ("Your recipe:
@@ -3935,6 +3952,12 @@ struct MealSheet: View {
         description.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The field's text as it is searched, matched and saved: a picked food's drawn name left as drawn
+    /// is its frozen English name (``FoodNames``); anything else is the person's own words.
+    private var storedDescription: String {
+        drawnPick?.current(for: description) ?? description
+    }
+
     /// The catalog row picked, while the field still reads its name; an edit sets it aside.
     private var selectedCatalogFood: FoodItem? {
         catalogPick?.current(for: description)
@@ -3946,8 +3969,10 @@ struct MealSheet: View {
     }
 
     private func selectCatalogFood(_ foodItem: FoodItem) {
-        description = foodItem.name
-        catalogPick = MealFieldPick(text: foodItem.name, value: foodItem)
+        let drawn = FoodNames.shown(foodItem)
+        description = drawn
+        drawnPick = MealFieldPick(text: drawn, value: foodItem.name)
+        catalogPick = MealFieldPick(text: drawn, value: foodItem)
         catalogResults.clear()
     }
 
@@ -3968,7 +3993,8 @@ struct MealSheet: View {
             return
         }
         // A meal keeps the standard order (F5 is the recipe surfaces' ranking only).
-        guard let answer = await CatalogTypeahead.answer(for: query, catalog: store.foodCatalog, ranking: .standard) else {
+        let asked = storedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let answer = await CatalogTypeahead.answer(for: asked, catalog: store.foodCatalog, ranking: .standard) else {
             return
         }
         catalogResults.bind(answer.items, to: query, suggestion: answer.suggestion)
@@ -4111,8 +4137,8 @@ struct MealSheet: View {
     /// `MealParser.classifyMealType` keyword-then-hour inference the resolve path applies, shown
     /// pre-save for the first time (FOOD-14). On another day only a slot word counts (nil: Auto asks).
     private var inferredMealType: MealType? {
-        guard otherDayKey != nil else { return MealParser.classifyMealType(description) }
-        return PastDayMealFiling.slotWordMealType(in: description)
+        guard otherDayKey != nil else { return MealParser.classifyMealType(storedDescription) }
+        return PastDayMealFiling.slotWordMealType(in: storedDescription)
     }
 
     /// Under the meal type on another day with Auto and no slot word: the clock can't say which meal
@@ -4158,7 +4184,7 @@ struct MealSheet: View {
             resolveTypedMeal(description, type: filingMealType, picked: selectedRecipePick)
             return
         }
-        let mealDescription = description
+        let mealDescription = storedDescription
         let selectedMealType = filingMealType
         if FoodProductWebSearch.shouldSearch(for: mealDescription, foodItems: store.foodItems) {
             if let cachedProduct = store.cachedWebImportedFoodProduct(for: mealDescription) {
@@ -4197,7 +4223,7 @@ struct MealSheet: View {
     /// the same disarm-on-photo-failure path the resolve commit uses, so a photo that fails to
     /// seal can never be answered with a second Save that logs the meal twice.
     private func logHandEnteredMeal(_ macros: Macros) {
-        let meal = store.logHandEnteredMacroMeal(description: description, mealType: filingMealType, macros: macros, date: dateKey)
+        let meal = store.logHandEnteredMacroMeal(description: storedDescription, mealType: filingMealType, macros: macros, date: dateKey)
         #if canImport(UIKit)
         let photoAttached = attachPhoto(mealPhoto, data: mealPhotoData, to: [meal])
         #else
@@ -4541,7 +4567,7 @@ struct RecentMealsSheet: View {
     }
 
     private func recentTitle(_ meal: Meal) -> some View {
-        Text(meal.name)
+        Text(verbatim: meal.shownName)
             .font(look == nil ? .fernlet(.header) : FoodFont.cardTitle)
             .foregroundStyle(look?.text ?? Color.bark)
             .fernletWrappingText()
@@ -4566,7 +4592,7 @@ struct RecentMealsSheet: View {
     private func logButton(_ meal: Meal) -> some View {
         Button("Log") { onLog(meal) }
             .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-            .accessibilityLabel("Log \(meal.name) again")
+            .accessibilityLabel("Log \(meal.shownName) again")
     }
 
     /// The row's "when": bare time for today, "Yesterday 7:40" for yesterday, weekday plus time
@@ -5089,7 +5115,7 @@ private struct MealRow: View {
                 .accessibilityAction(named: Text("Adjust meal"), onCorrect)
                 // Voice Control: the meal's name is what a user says; "Adjust <meal>" kept from the
                 // drawn Adjust line the approved card dropped.
-                .accessibilityInputLabels([Text(verbatim: meal.name), Text("Adjust \(meal.name)")])
+                .accessibilityInputLabels([Text(verbatim: meal.shownName), Text("Adjust \(meal.shownName)")])
                 trailingColumn
             }
         }
@@ -5118,7 +5144,7 @@ private struct MealRow: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(meal.name)
+                Text(verbatim: meal.shownName)
                     .font(look == nil ? .fernlet(.header) : FoodFont.cardTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
@@ -5157,7 +5183,7 @@ private struct MealRow: View {
             .accessibilityLabel("Delete meal")
             // Voice Control: every row has this X, so "Delete meal" alone brings up numbers; the
             // meal's name makes each one sayable on its own.
-            .accessibilityInputLabels([Text("Delete meal"), Text("Delete \(meal.name)")])
+            .accessibilityInputLabels([Text("Delete meal"), Text("Delete \(meal.shownName)")])
             if showCalories {
                 Text("\(meal.calories) cal")
                     .font(look == nil ? .fernlet(.stat) : FernletFramedFont.rowValue)
@@ -5254,7 +5280,7 @@ private struct MealRow: View {
     private var breakdownText: String? {
         if meal.componentSnapshots.isEmpty == false {
             let text = meal.componentSnapshots
-                .map { "\($0.quantity.formatted(.number.precision(.fractionLength(0...1)))) \($0.unit) \($0.name)" }
+                .map { "\($0.quantity.formatted(.number.precision(.fractionLength(0...1)))) \($0.unit) \(FoodNames.shown($0.name))" }
                 .joined(separator: ", ")
             return text.isEmpty ? nil : text
         }
@@ -5395,7 +5421,9 @@ struct MealCorrectionSheet: View {
         self.store = store
         self.meal = meal
         dayKey = dateKey ?? store.todayKey
-        _name = State(initialValue: meal.name)
+        // Drawn in the app's language; saved through `FoodNames.savedName`, so a title left as drawn
+        // keeps its frozen English name.
+        _name = State(initialValue: meal.shownName)
         _mealType = State(initialValue: meal.mealType)
         _protein = State(initialValue: meal.macros.protein)
         _carbs = State(initialValue: meal.macros.carbs)
@@ -5458,7 +5486,7 @@ struct MealCorrectionSheet: View {
             SheetSaveBar(label: "Save", disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                 store.updateMealCorrection(
                     mealID: meal.id,
-                    name: name,
+                    name: FoodNames.savedName(editing: name, drawn: meal.shownName, stored: meal.name),
                     mealType: mealType,
                     macros: components.isEmpty ? handTypedMacros : componentMacros,
                     // nil ONLY for a meal that never had matched items (a raw-macros edit). A
@@ -5503,7 +5531,7 @@ struct MealCorrectionSheet: View {
     /// Whether the sheet holds unsaved edits — drives the swipe-away block and Cancel's discard
     /// prompt in the template chrome.
     private var isDirty: Bool {
-        if name != meal.name || mealType != meal.mealType { return true }
+        if name != meal.shownName || mealType != meal.mealType { return true }
         if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) { return true }
         if components.isEmpty {
             // Remove-all (FOOD-05): every matched item was removed — an unsaved edit in itself,
@@ -5621,7 +5649,8 @@ private struct MealCorrectionItemsEditor: View {
         MealItemSearchField(
             catalog: catalog,
             prompt: "Search the catalog",
-            initialText: component.name,
+            initialText: FoodNames.shown(component.name),
+            storedText: component.name,
             onCreate: onSaveCustomIngredient
         ) { foodItem, searchText in
             if let index = components.firstIndex(where: { $0.id == component.id }),
@@ -5645,7 +5674,7 @@ private struct MealCorrectionItemsEditor: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Remove \(component.name)")
+        .accessibilityLabel("Remove \(FoodNames.shown(component.name))")
     }
 
     /// "Add an item" opens the same debounced catalog typeahead the recipe editor uses; new items
@@ -5694,8 +5723,11 @@ private struct MealItemSearchField: View {
     var catalog: FoodCatalog
     /// The field's placeholder (authored copy).
     var prompt: LocalizedStringKey
-    /// Seed text — the suspect match's name on the Replace path, empty for Add.
+    /// Seed text — the suspect match's name as drawn on the Replace path, empty for Add.
     var initialText: String
+    /// The frozen English name behind `initialText`, which is searched and handed to `onPick` while the
+    /// field still reads the seed (``FoodNames``).
+    var storedText: String
     /// Persists the custom-food escape through the same upsert as recipe ingredients.
     var onCreate: (ManualRecipeIngredientInput) -> FoodItem?
     /// Fires with the picked food and the field's text at the moment of the pick.
@@ -5708,12 +5740,14 @@ private struct MealItemSearchField: View {
         catalog: FoodCatalog,
         prompt: LocalizedStringKey,
         initialText: String,
+        storedText: String? = nil,
         onCreate: @escaping (ManualRecipeIngredientInput) -> FoodItem?,
         onPick: @escaping (FoodItem, String) -> Void
     ) {
         self.catalog = catalog
         self.prompt = prompt
         self.initialText = initialText
+        self.storedText = storedText ?? initialText
         self.onCreate = onCreate
         self.onPick = onPick
         _searchText = State(initialValue: initialText)
@@ -5739,7 +5773,7 @@ private struct MealItemSearchField: View {
                             guard let current = typeaheadResults.selectable(foodItem, for: searchText) else { return }
                             // B6: a typeahead row picked is a choice made, felt like a chip.
                             FernletFeedback.system.play(.tick)
-                            onPick(current, searchText)
+                            onPick(current, storedSearchText)
                         }
                     }
                 }
@@ -5760,8 +5794,8 @@ private struct MealItemSearchField: View {
                 .accessibilityIdentifier("catalogSearch.empty")
             }
             if isCreatingCustomFood {
-                CatalogCustomFoodEditor(name: trimmedQuery, onSave: onCreate) { foodItem in
-                    onPick(foodItem, searchText)
+                CatalogCustomFoodEditor(name: askedQuery, onSave: onCreate) { foodItem in
+                    onPick(foodItem, storedSearchText)
                 }
             }
         }
@@ -5778,13 +5812,22 @@ private struct MealItemSearchField: View {
                 return
             }
             // Adjust meal corrects a logged meal: the standard order (F5 is recipes only).
-            guard let answer = await CatalogTypeahead.answer(for: query, catalog: catalog, ranking: .standard) else { return }
+            guard let answer = await CatalogTypeahead.answer(for: askedQuery, catalog: catalog, ranking: .standard) else { return }
             typeaheadResults.bind(answer.items, to: query, suggestion: answer.suggestion)
         }
     }
 
     private var trimmedQuery: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The field's text as it is searched and remembered: the seed left as drawn is its English name.
+    private var storedSearchText: String {
+        FoodNames.savedName(editing: searchText, drawn: initialText, stored: storedText)
+    }
+
+    private var askedQuery: String {
+        storedSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var showsSettledMiss: Bool {
@@ -5980,7 +6023,7 @@ private nonisolated struct EditableReviewMeal: Identifiable {
 
     init(base: Meal) {
         id = base.id
-        name = base.name
+        name = base.shownName
         mealType = base.mealType
         components = base.componentSnapshots.map(MealComponentCorrectionInput.init(snapshot:))
         protein = base.macros.protein
@@ -5993,7 +6036,7 @@ private nonisolated struct EditableReviewMeal: Identifiable {
     var applied: Meal {
         var meal = base
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        meal.name = trimmed.isEmpty ? base.name : trimmed
+        meal.name = trimmed.isEmpty ? base.name : FoodNames.savedName(editing: trimmed, drawn: base.shownName, stored: base.name)
         meal.mealType = mealType
         if components.isEmpty {
             // A meal with no matched items keeps its alcohol through a retype of the three fields; one
@@ -6936,11 +6979,11 @@ struct RecipeDetailView: View {
     /// One resolved ingredient: its icon, name and amount, the typical-size note, and the Swap
     /// affordance for structured (scalable) recipes.
     private func structuredIngredientRow(_ ingredient: RecipeIngredient) -> some View {
-        let name = resolvedItems[ingredient.foodItemId]?.name
+        let item = resolvedItems[ingredient.foodItemId]
         return RecipeIngredientRow(
-            name: RecipeIngredientLine.displayName(name),
+            name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
             amount: ingredient.amountText,
-            artName: name,
+            artName: item?.name,
             // A household amount read from the curated typical-size table stays marked as an
             // estimate after the editor closes (F4b fix round 1, finding s2-L-F4b-DT-2).
             note: isTypicalSizeEstimate(ingredient) ? AnyView(RecipeTypicalSizeEstimateNote()) : nil
@@ -6960,8 +7003,8 @@ struct RecipeDetailView: View {
     /// The Swap button's spoken name: the food's own name, or a whole sentence of its own while the
     /// food is unresolved (an English "ingredient" used to be spliced into the key).
     private func swapLabel(for ingredient: RecipeIngredient) -> Text {
-        guard let name = resolvedItems[ingredient.foodItemId]?.name else { return Text("Swap ingredient") }
-        return Text("Swap \(name)")
+        guard let item = resolvedItems[ingredient.foodItemId] else { return Text("Swap ingredient") }
+        return Text("Swap \(FoodNames.shown(item))")
     }
 
     /// The Steps card (2026-08-21, FOOD-22): the recipe's authored steps, readable WITHOUT starting

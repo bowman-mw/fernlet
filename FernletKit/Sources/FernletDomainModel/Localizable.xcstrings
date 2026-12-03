@@ -74484,6 +74484,36 @@
         }
       }
     },
+    "foodItem.dataSource.aesan" : {
+      "comment" : "Food search row tag: a food whose values come from AESAN, Spain's food safety agency. Keep the acronym.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AESAN, Spain"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AESAN, España"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AESAN, España"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AESAN, España"
+          }
+        }
+      }
+    },
     "foodItem.dataSource.aiEstimate" : {
       "comment" : "Food search row tag: a food whose nutrition the on-device AI estimated",
       "extractionState" : "extracted_with_value",
@@ -74570,6 +74600,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Health Canada"
+          }
+        }
+      }
+    },
+    "foodItem.dataSource.fernletEstimate" : {
+      "comment" : "Food search row tag: a regional dish whose nutrition Fernlet worked out from an ingredient list. Fernlet is the app's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet's estimate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estimación de Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estimación de Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estimación de Fernlet"
           }
         }
       }
@@ -74690,6 +74750,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "USDA"
+          }
+        }
+      }
+    },
+    "foodItemSource.aesan.attribution" : {
+      "comment" : "Attribution shown wherever a food from AESAN's database is displayed. AESAN is Spain's food safety agency (Agencia Española de Seguridad Alimentaria y Nutrición); keep the acronym.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Source: AESAN, foods sold in Spain, 2022 labels. Fernlet took the middle value of each food's labels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
           }
         }
       }

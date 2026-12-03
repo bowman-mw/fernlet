@@ -23,7 +23,7 @@ extension FernletStore {
         guard !duressSessionActive, let fix, fix.isPrecise,
               let place = worldPlaces.eatingPlaces.favourite(near: fix.point) else { return nil }
         return WorldQuickStartContext.EatingOut(id: place.id, name: worldEatingName(place), meals: place.mealCount,
-                                                usual: worldUsualMeal(at: place.id)?.name)
+                                                usual: worldUsualMeal(at: place.id)?.shownName)
     }
 
     /// The favourite place to eat `id`, for its card opened from its icon on the map; nil when it is gone,
@@ -31,7 +31,7 @@ extension FernletStore {
     func worldEatingOut(id: UUID) -> WorldQuickStartContext.EatingOut? {
         guard !duressSessionActive, let place = worldPlaces.eatingPlaces.first(where: { $0.id == id }), place.isFavourite else { return nil }
         return WorldQuickStartContext.EatingOut(id: place.id, name: worldEatingName(place), meals: place.mealCount,
-                                                usual: worldUsualMeal(at: place.id)?.name)
+                                                usual: worldUsualMeal(at: place.id)?.shownName)
     }
 
     /// A place to eat's name: the person's own, else Apple's given again by reference (in memory), else "A

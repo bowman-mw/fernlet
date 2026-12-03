@@ -1,5 +1,6 @@
 import Foundation
 import FernletDomainModel
+import FoodCatalog
 
 /// The readable text a recipe is shared as through the system share sheet ("Share as text"): the
 /// name, servings, one per-serving macro line, the ingredients (under each part's name for a recipe
@@ -16,8 +17,8 @@ import FernletDomainModel
 /// **Localization.** Once nothing parses this text, its labels ("Servings: 4", "Ingredients",
 /// "Steps", "Notes", "Source: …", the per-serving line and the step number) are display text, so
 /// they are catalogued in `App/Fernlet/Localizable.xcstrings` and rendered in the SENDER's language,
-/// with numbers in `locale`. Everything the person or a source wrote stays verbatim: the recipe,
-/// part and food names, the notes, the steps, a web page's ingredient lines, and the unit tokens
+/// with numbers in `locale`. A built-in food is written by the name the recipe page draws (``FoodNames``).
+/// Everything the person or a source wrote stays verbatim: the recipe, part and own-food names, the notes, the steps, a web page's ingredient lines, and the unit tokens
 /// ("g", "cup") the recipe page shows too.
 ///
 /// **What "Include notes" withholds** matches the nearby share
@@ -70,7 +71,7 @@ enum RecipeShareText {
     private static func localBlocks(
         _ recipe: RecipeDefinition, foodItems: [FoodItem], linesWithoutNutrition: Int, includesNotes: Bool, style: Style
     ) -> [[String]] {
-        let names = Dictionary(foodItems.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let names = Dictionary(foodItems.map { ($0.id, FoodNames.shown($0)) }, uniquingKeysWith: { first, _ in first })
         let totals = MealBuilder.macroTotals(for: recipe, foodItems: foodItems)
         let perServing = perServingMacros(totals, servings: recipe.servings)
         let parts = recipe.resolvedComponents

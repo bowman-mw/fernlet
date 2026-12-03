@@ -394,8 +394,8 @@ def write_layer(path, rows):
             "INSERT INTO food (food_id, id, name, normalized_name, brand_source, serving_size, serving_unit, "
             "protein, carbs, fat, category, source, data_type, serving_description, verification_policy_days, "
             "is_flagged, micronutrients, tags, portions, gtin_upc) "
-            "VALUES (?, ?, ?, ?, ?, 100.0, 'g', ?, ?, ?, ?, ?, ?, NULL, 180, 0, ?, ?, ?, NULL)",
-            (offset, r["id"], r["name"], normalized(r["name"]), r["brand"], r["protein"], r["carbs"], r["fat"],
+            "VALUES (?, ?, ?, ?, ?, 100.0, ?, ?, ?, ?, ?, ?, ?, NULL, 180, 0, ?, ?, ?, NULL)",
+            (offset, r["id"], r["name"], normalized(r["name"]), r["brand"], r.get("servingUnit", "g"), r["protein"], r["carbs"], r["fat"],
              r["category"], r["source"], r["dataType"], dumps(r["micros"]), dumps(r["tags"]), dumps(r["portions"])),
         )
         con.execute(

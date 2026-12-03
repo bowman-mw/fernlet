@@ -246,21 +246,51 @@ final class MealResolutionService {
         // (``foodBindsAreSettled(in:candidates:leader:)``); then no model is called, whether the
         // result commits or pauses for review. A model runs only for what is left: an item nothing
         // settled on, a dish with no template, the keyword fallback.
+        // A meal typed in the app's language is read in the catalog's English for the tiers that match
+        // it (``FoodQueryTranslation``); its names stay as typed. English alone changes nothing here.
+        let meal = FoodQueryTranslation.meal(description)
+        let read = meal.map { Self.canonicalizedQuery($0.text) } ?? description
+        let resolution = await englishCatalogResolution(read, typed: description, type: type)
+        return meal.map { Self.named(resolution, asTypedIn: $0) } ?? resolution
+    }
+
+    /// `resolution` with the English item names the catalog tiers matched turned back into the words
+    /// typed: a one-food meal's name and the items nothing matched.
+    static func named(_ resolution: MealResolution, asTypedIn meal: FoodQueryTranslation.MealReading) -> MealResolution {
+        func typed(_ name: String) -> String {
+            let original = meal.typed(for: name, spelling: canonicalizedQuery)
+            return original == name ? name : original.capitalized
+        }
+        var resolution = resolution
+        resolution.meals = resolution.meals.map { meal in
+            var meal = meal
+            meal.name = typed(meal.name)
+            return meal
+        }
+        resolution.unmatchedItems = resolution.unmatchedItems.map(typed)
+        return resolution
+    }
+
+    /// ``catalogResolution(_:type:)`` over the text in the catalog's English. `typed` is the text as the
+    /// person wrote it, which names the meal and is what the models read.
+    private func englishCatalogResolution(_ description: String, typed: String, type: MealType?) async -> MealResolution {
         // A text that is ONE catalog dish is read whole, joiners and all (review finding F3): "peanut
         // butter and jelly sandwich" used to split into peanut butter plus a jelly sandwich.
         let resolving = isOneCatalogDish(description) ? MealItemSplitter.markedWhole(description) : description
         let candidates = host.foodCatalog.candidates(for: resolving)
-        let normal = normalPathAnswer(resolving, naming: description, type: type, candidates: candidates)
+        let normal = normalPathAnswer(resolving, naming: typed, type: type, candidates: candidates)
         if let normal, normal.isSettled { return normal.resolution }
         if host.settings.aiStatus != .off,
-           let modelled = await budgetedModelResolution(description, type: type, candidates: candidates) {
+           let modelled = await budgetedModelResolution(typed, type: type, candidates: candidates) {
             return modelled
         }
         if let normal { return normal.resolution }
 
         // Keyword-heuristic fallback: fabricated macros, no catalog grounding — always reviewed.
         // Still try to ground its micronutrients in the catalog so the snapshot isn't fully empty.
-        let fallback = enrichingFallbackMicronutrients(MealParser.parse(description, fallbackType: type), description: description)
+        var parsed = MealParser.parse(description, fallbackType: type)
+        if typed != description { parsed.name = MealParser.mealName(from: typed) }
+        let fallback = enrichingFallbackMicronutrients(parsed, description: description)
         return MealResolution(meals: [fallback], createdRecipes: [], confidence: .low, isFallback: true)
     }
 
@@ -480,8 +510,9 @@ final class MealResolutionService {
     }
 
     private func wholeDescriptionResolution(_ description: String, type: MealType?) -> MealResolution? {
+        let read = FoodQueryTranslation.meal(description).map { Self.canonicalizedQuery($0.text) } ?? description
         guard let probe = WholeDescriptionFoodProbe.match(
-            description: description, catalog: host.foodCatalog
+            description: read, catalog: host.foodCatalog
         ), let resolution = Self.probeResolution(probe, description: description, type: type) else { return nil }
         return Self.plausibilityGated(resolution)
     }

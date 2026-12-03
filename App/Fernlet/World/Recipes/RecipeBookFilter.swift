@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FoodCatalog
 import Foundation
 
 // The recipe book's show / sort / search / grouping rules (game-feel item 5, review page
@@ -116,7 +117,7 @@ nonisolated struct RecipeBookFilter: Equatable, Sendable {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return 0 }
         if entry.name.localizedCaseInsensitiveContains(trimmed) { return 0 }
-        let other = entry.otherTerms.prefix(200).contains { $0.localizedCaseInsensitiveContains(trimmed) }
+        let other = entry.otherTerms.prefix(400).contains { $0.localizedCaseInsensitiveContains(trimmed) }
         return other ? 1 : nil
     }
 
@@ -191,11 +192,14 @@ nonisolated struct RecipeBookCatalog {
         }
     }
 
-    /// A recipe as an entry: its ingredients' food names, and a web recipe's ingredient lines.
+    /// A recipe as an entry: its ingredients' food names, English and as drawn, and a web recipe's ingredient lines.
     private static func entry(_ recipe: RecipeDefinition, kind: RecipeBookKind, foods: [UUID: FoodItem]) -> RecipeBookEntry {
-        let names = recipe.ingredients.prefix(200).compactMap { foods[$0.foodItemId]?.name }
+        let items = recipe.ingredients.prefix(200).compactMap { foods[$0.foodItemId] }
+        let names = items.map(\.name)
+        // A search finds a food by the name drawn too, in the app's language (``FoodNames``).
+        let drawn = items.filter { FoodNames.shown($0) != $0.name }.map { FoodNames.shown($0) }
         let lines = recipe.webImport?.ingredientLines ?? []
-        return RecipeBookEntry(itemID: recipe.id, kind: kind, name: recipe.name, otherTerms: names + lines,
+        return RecipeBookEntry(itemID: recipe.id, kind: kind, name: recipe.name, otherTerms: names + drawn + lines,
                                addedAt: recipe.createdAt)
     }
 }

@@ -256,7 +256,7 @@ struct AcknowledgmentsView: View {
     }
 
     /// Where the food data comes from. Open Food Facts is also credited wherever its data appears, and
-    /// so is the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
+    /// so are AESAN's foods (``aesanNotice``) and the Canadian Nutrient File (its Open Government Licence – Canada line, a notice kept in
     /// English here like the others, then a link to the licence, a "not fetched" row of
     /// `NoTrackingBoundaryTests.permittedDestinations`).
     private var foodDataSection: some View {
@@ -286,8 +286,20 @@ struct AcknowledgmentsView: View {
                                         comment: "VoiceOver hint on the Open Government Licence – Canada link in Acknowledgments: it leaves Fernlet for the Government of Canada's licence page in Safari."))
                 .accessibilityIdentifier("acknowledgments.openGovernmentLicenceCanada")
             }
+            paragraph(Text("Spain's everyday foods come from the 2022 database of foods sold in Spain published by AESAN, Spain's food safety agency. Fernlet changed the data: each food is the middle value of its products' labels, rounded to whole grams of protein, carbohydrate and fat."))
+            Text(verbatim: Self.aesanNotice)
+                .font(.fernlet(.body))
+                .italic()
+                .foregroundStyle(Color.bark)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            paragraph(Text("Fernlet worked out the regional dishes itself, from a list of ingredients and USDA's values for each one. They are estimates. The food names in other languages are Fernlet's own translations."))
         }
     }
+
+    /// AESAN's credit as its reuse notice asks, with the date the file was read (a notice, never translated
+    /// here; food rows carry the localized `FoodItemSource.attributionLine`).
+    static let aesanNotice = "Fuente: AESAN, Base de datos de alimentos y bebidas comercializados en España en 2022 (consultada el 2 de diciembre de 2026)."
 
     /// The attribution the Open Government Licence – Canada asks for, as the licence words it (a notice,
     /// never translated here; food rows carry the localized `FoodItemSource.attributionLine`).

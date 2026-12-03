@@ -120,6 +120,14 @@ nonisolated enum RecipeFoodWording {
 
     /// The words to search for a variety USDA has no row of its own for, or nil.
     static func plainQuery(for name: String) -> String? {
+        if let query = varietyQuery(for: name) { return query }
+        // A line in the app's language is read by the catalog's words for it ("pimentón ahumado").
+        let english = FoodQueryTranslation.english(for: name)
+        return english == name ? nil : varietyQuery(for: english)
+    }
+
+    /// ``plainQuery(for:)`` for words as they stand.
+    private static func varietyQuery(for name: String) -> String? {
         let words = Set(LanguagePack.folded(name).split { !$0.isLetter }.map(String.init))
         guard !words.isEmpty else { return nil }
         return varieties.first { $0.food.isSubset(of: words) && words.isSubset(of: $0.food.union($0.varieties)) }?.query

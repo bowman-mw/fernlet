@@ -9,7 +9,7 @@
 //  stores or shows: "2 tazas" still stores the `cup` token.
 //
 //  The packs are data. The engines that read them: `RecipeUnit.normalized` (and through it every
-//  unit reader), `RecipeWebImporter`'s recipe line reader, `MealItemSplitter`, and
+//  unit reader), `RecipeWebImporter`'s recipe line reader, `MealItemSplitter`, `FoodQueryTranslation` and
 //  `FoodItemSearch.matchVariants` — while the language is an input language — and, in every language
 //  at once, the two keyword screens: `DiagnosticLanguage` and `ItemNameModeration`. The app target's Settings search keeps its own per-language
 //  synonyms, because its keys are the app's screens, and AIContext keeps the prompt style
@@ -54,6 +54,8 @@ public nonisolated struct LanguagePack: Sendable {
     public let joinedDishNames: [String]
     /// How a plural reaches its singular, tried in order (``singularForms(of:)``).
     public let pluralRules: [PluralRule]
+    /// Food words → the English words the catalog is named in, read by ``FoodQueryTranslation``.
+    public let foodWords: FoodWordTable
     /// Clinical-language stems matched as a substring of the separator-free text (`DiagnosticLanguage`).
     public let clinicalStems: [String]
     /// Clinical words matched only as a whole word, because as substrings they sit inside ordinary

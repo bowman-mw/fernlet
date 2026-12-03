@@ -336,7 +336,7 @@ struct AmbientCardsView: View {
                                 forgottenFavorites.removeAll { $0 == name }
                                 onMealsLogged([meal])
                             } label: {
-                                Text(name)
+                                Text(verbatim: shownFavorite(name))
                                     .font(.fernlet(.label))
                                     .foregroundStyle(Color.bark)
                                     .padding(.horizontal, 10)
@@ -350,6 +350,11 @@ struct AmbientCardsView: View {
                 }
             }
         }
+    }
+
+    /// A favourite's name as drawn: the recent meal's title (the name itself logs the meal again).
+    private func shownFavorite(_ name: String) -> String {
+        store.recentMeals.first { $0.name == name }?.shownName ?? name
     }
 
     private func computeForgottenFavorites() -> [String] {
