@@ -57,6 +57,7 @@ extension HouseholdReplica {
         apply(opened, now: now, report: &report)
         releaseHandedAhead(now: now)
         settleStanding(after: result, alreadyFinal: alreadyFinal, now: now)
+        settleFormerPhones(after: result)
         settleTurnedAway(result, before: turnedAwayBefore, now: now)
         if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
            access != roster.view.access(for: me) {
@@ -304,12 +305,25 @@ extension HouseholdReplica {
     ///
     /// A row signed by a phone that is in replaces a held copy signed by a phone that is out,
     /// whatever the stamps say: the person's own present phone is the better witness of their row.
+    /// So that an old row of the present phone, shown again by anyone, cannot undo a former phone's
+    /// newer one for good, the present phone signs again what its own shelf holds from a former
+    /// phone (`draftResigns`), and that row then wins by the ordinary rule.
     ///
     /// From the shelf of someone who has gone (its last reading), nothing replaces a held row. What
     /// is taken there under a new name is marked, and gives way once to a different copy that a
     /// shelf of someone who is in shows under that name.
     private mutating func take(_ row: HouseholdLastingRow, name: String, from shelf: HouseholdMemberID) -> Bool {
         if row.header.kind.known == .roster { return store(row, name: name) }
+        if row.author == me, row.header.kind.known != .keyWrap {
+            // This person's own row. Their own shelf is written by their own account only, so there
+            // a row of theirs is taken by the ordinary rule, a former phone's included, until that
+            // shelf has been read to the end once since the phone went: a lost phone's last edit or
+            // removal is not undone by the phone that replaces it. After that, and from anybody
+            // else's shelf at any time, it never replaces the copy this phone holds: nobody is a
+            // better witness of this person's rows than their own present phone.
+            if shelf == me, !isByASettledFormerPhone(row) { return store(row, name: name) }
+            return rows[name] == nil && store(row, name: name)
+        }
         let fromSomeoneIn = shelf == me || roster.view.isCurrent(shelf)
         if let held = rows[name], held.bytes != row.bytes {
             guard fromSomeoneIn else { return false }
@@ -321,6 +335,32 @@ extension HouseholdReplica {
         guard fromSomeoneIn || roster.view.everMembers.contains(shelf), store(row, name: name) else { return false }
         if !fromSomeoneIn { provisional.insert(name) }
         return true
+    }
+
+    /// Whether a row was signed by a former phone of this person whose rows on their own shelf have
+    /// already been read to the end once.
+    func isByASettledFormerPhone(_ row: HouseholdLastingRow) -> Bool {
+        guard case .authored(let authored) = row else { return false }
+        return settledFormerPhones.contains(authored.device)
+    }
+
+    /// After a whole reading of this person's own shelf (everything on it, not only what is new: a
+    /// carrier may answer "nothing new" a moment before it shows what another phone saved), with
+    /// nothing on it still to be opened (a new phone gets its keys a moment after its first
+    /// reading): every phone of theirs that is out has had its say. Until then one whole reading is
+    /// asked for.
+    private mutating func settleFormerPhones(after result: HouseholdFetchResult) {
+        let view = roster.view
+        settledFormerPhones = settledFormerPhones.filter { !view.isCurrent(device: $0, of: me) }
+        let former = Set(view.memberships.filter { $0.member == me && $0.endedAt != nil }.map(\.keys.signing))
+            .filter { !view.isCurrent(device: $0, of: me) }
+        guard !former.isSubset(of: settledFormerPhones) else { return }
+        guard result.own.state == .readable, result.own.isComplete, !result.own.moreComing, (unopened[me] ?? [:]).isEmpty,
+              !(holdings[me] ?? [:]).values.contains(where: { $0.digest == nil }) else {
+            if status.isIn { needsEverything = true }
+            return
+        }
+        settledFormerPhones.formUnion(former)
     }
 
     /// Puts a row in the place of the held one, without asking the stamps.
@@ -339,7 +379,7 @@ extension HouseholdReplica {
     /// After the roster of a reading is in: is this phone still in? A phone that reads it was
     /// taken out stops writing at once and goes on reading for a day; if the statement turns out
     /// not to count, it is back in as if nothing had happened.
-    private mutating func noteOwnStanding(now: Date) {
+    mutating func noteOwnStanding(now: Date) {
         if roster.view.isCurrent(device: device.signing, of: me) {
             wasIn = true
             if case .takenOut = status, !ring.keys.isEmpty { status = .active }
@@ -358,7 +398,9 @@ extension HouseholdReplica {
                 roster.insert([statement])
             }
             clock.observe(row.header.stamp)
-            store(row, name: name)
+            // By the same rule as a row handed over at its time: a row by a phone that is out
+            // replaces nothing held, however long it waited.
+            _ = takeHandedOver(row, name: name)
         }
     }
 

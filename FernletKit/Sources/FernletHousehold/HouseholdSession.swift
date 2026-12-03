@@ -129,6 +129,7 @@ public actor HouseholdSession {
             // Never held back with the echoes: the sooner a going is countersigned, the shorter the
             // time in which the phone that went can still answer it.
             await countersign(now: now)
+            await signAgainWhatAFormerPhoneSigned(now: now)
             let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
             if sending == .everything || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
             // A key made for waiting edits is wrapped at once: its wraps go up with the edits.
@@ -171,6 +172,15 @@ public actor HouseholdSession {
     /// (the roster's rules 2 and 3).
     private func countersign(now: Date) async {
         for draft in replica.draftCountersigns(now: now) {
+            guard let row = try? await identity.sign(draft) else { continue }
+            do { try replica.commit(row) } catch { continue }
+        }
+    }
+
+    /// Signs again, with this phone, the person's own rows that a former phone of theirs signed and
+    /// their own shelf holds. They go up as the person's edits.
+    private func signAgainWhatAFormerPhoneSigned(now: Date) async {
+        for draft in replica.draftResigns(now: now) {
             guard let row = try? await identity.sign(draft) else { continue }
             do { try replica.commit(row) } catch { continue }
         }

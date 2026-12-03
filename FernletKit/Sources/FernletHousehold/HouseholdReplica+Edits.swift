@@ -61,7 +61,13 @@ extension HouseholdReplica {
             resumeIfFewRemain()
         }
         clock.observe(row.header.stamp)
-        store(.authored(row), name: namer.name(for: .authored(row)))
+        let name = namer.name(for: .authored(row))
+        if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), held.header.stamp <= row.header.stamp {
+            // This phone's own signature over what a former phone signed: it takes its place.
+            _ = replace(name, with: .authored(row))
+        } else {
+            store(.authored(row), name: name)
+        }
         if accessToAnnounce == roster.view.access(for: me) { accessToAnnounce = nil }
         isDirty = true
     }
@@ -256,6 +262,35 @@ extension HouseholdReplica {
             if let draft = try? endingDraft(membership, takenOut: true, alsoHonoring: [], now: now) {
                 drafts.append(draft)
             }
+        }
+        return drafts
+    }
+
+    /// The most rows signed again in one refresh.
+    static let resignBatch = 64
+
+    /// Drafts this phone's own signature over rows that a former phone of this person signed and
+    /// that this person's own shelf holds: the same kind, item, state, body, photo and stamp. The
+    /// stamp is kept, so the row is no newer than it was: a removal or an edit the person made
+    /// since, on any phone, still wins. Other phones never let a row by a phone that is out replace
+    /// what they hold, so without this a lost phone's last edits would reach nobody who held an
+    /// older copy; and once the present phone has signed them, nobody can undo them by showing an
+    /// older row of its. Only what the person's own shelf holds is signed again (only their own
+    /// account writes it): a row under their name that came from anywhere else is not theirs to
+    /// vouch for.
+    public mutating func draftResigns(now: Date) -> [HouseholdAuthoredDraft] {
+        guard status == .active, roster.view.isCurrent(device: device.signing, of: me),
+              roster.view.memberships.contains(where: { $0.member == me && $0.endedAt != nil }) else { return [] }
+        let mine = holdings[me] ?? [:]
+        var drafts: [HouseholdAuthoredDraft] = []
+        for name in mine.keys.sorted() {
+            guard drafts.count < HouseholdReplica.resignBatch, let row = rows[name], case .authored(let authored) = row,
+                  authored.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
+                  row.header.isReadable, isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
+            let header = HouseholdRowHeader(household: household, kind: row.header.kind, item: row.header.item,
+                                            stamp: row.header.stamp, state: row.header.state,
+                                            photoDigest: row.header.photoDigest)
+            if let draft = try? draft(header: header, body: authored.body) { drafts.append(draft) }
         }
         return drafts
     }

@@ -170,6 +170,7 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(droppedNames.sorted().map { Data($0.utf8) }, to: &writer)
         HouseholdMetaCoding.write(staleShelves.sorted().map(\.bytes), to: &writer)
         HouseholdMetaCoding.write(heldBackOwn.sorted().map { Data($0.utf8) }, to: &writer)
+        HouseholdMetaCoding.write(settledFormerPhones.sorted { $0.lexicographicallyPrecedes($1) }, to: &writer)
         return writer.bytes
     }
 
@@ -211,6 +212,7 @@ extension HouseholdReplica {
         droppedNames = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
         staleShelves = Set(try HouseholdMetaCoding.readList(&reader).compactMap { HouseholdMemberID($0) })
         heldBackOwn = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
+        settledFormerPhones = Set(try HouseholdMetaCoding.readList(&reader))
         try reader.finish()
     }
 }

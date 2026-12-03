@@ -95,8 +95,12 @@ extension HouseholdReplica {
 
     /// One row handed over in person, from someone who is in: it replaces a copy this phone took
     /// at somebody's last reading; a row signed by a phone that is out never replaces a held row.
-    private mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
+    mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
         if row.header.kind.known == .roster { return store(row, name: name) }
+        // This person's own row, in somebody else's copy: never over the copy this phone holds.
+        if row.author == me, row.header.kind.known != .keyWrap {
+            return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
+        }
         if let held = rows[name], held.bytes != row.bytes {
             if provisional.remove(name) != nil { return replace(name, with: row) }
             guard !isByAPhoneThatIsOut(row) else { return false }
@@ -129,7 +133,9 @@ extension HouseholdReplica {
             if let statement = HouseholdStatement(row: row) { statements.append(statement) }
         }
         roster.insert(statements)
-        if roster.view.isCurrent(device: device.signing, of: me) { wasIn = true }
+        // What is handed over can say this phone is out, like what is read from a shelf: it then
+        // stops writing at once.
+        noteOwnStanding(now: now)
         var taken = 0
         for row in decoded where isOn(row.header.kind) {
             if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }

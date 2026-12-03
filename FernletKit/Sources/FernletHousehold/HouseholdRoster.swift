@@ -72,6 +72,8 @@ nonisolated struct HouseholdLink: Equatable, Sendable {
     let stamp: HouseholdStamp
     /// How to reach the member's shelf.
     let access: Data
+    /// The phone that signed it.
+    let signer: Data
 }
 
 /// The roster as every phone reads it from the statements it holds.
@@ -80,8 +82,8 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
     public let memberships: [HouseholdMembership]
     /// The ids of the statements that count.
     public let validStatements: Set<HouseholdItemID>
-    /// The newest valid `link` of each member, and when it was signed.
-    let links: [HouseholdMemberID: HouseholdLink]
+    /// The valid `link` statements of each member.
+    let links: [HouseholdMemberID: [HouseholdLink]]
     /// A digest of the ids of every `added` that has ended. A key's certificate carries the one its
     /// maker saw; the two match only while nobody has gone since the key was made.
     public let endedDigest: Data
@@ -141,11 +143,17 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
     }
 
     /// How to reach the member's shelf: whichever is newest of their valid `link` statements and
-    /// the `added` statements that gave one.
+    /// the `added` statements that gave one. While the person is in, only their present phones'
+    /// statements are asked: a phone of theirs that is out (a lost one, or one somebody else added
+    /// under their name) cannot point everyone at another shelf with a statement dated far ahead.
+    /// For someone who has gone, whose shelf is read once more, all of them are asked.
     public func access(for member: HouseholdMemberID) -> Data? {
-        let withAccess = memberships.filter { $0.member == member && $0.access != nil }
-        let newestAdd = withAccess.max { $0.addedAt < $1.addedAt }
-        guard let link = links[member] else { return newestAdd?.access }
+        let theirs = memberships.filter { $0.member == member }
+        let present = Set(theirs.filter { $0.endedAt == nil }.map(\.keys.signing))
+        let adds = theirs.filter { $0.access != nil && (present.isEmpty || $0.endedAt == nil) }
+        let said = (links[member] ?? []).filter { present.isEmpty || present.contains($0.signer) }
+        let newestAdd = adds.max { $0.addedAt < $1.addedAt }
+        guard let link = said.max(by: { $0.stamp < $1.stamp }) else { return newestAdd?.access }
         guard let newestAdd, newestAdd.addedAt > link.stamp else { return link.access }
         return newestAdd.access
     }
@@ -696,7 +704,7 @@ nonisolated struct HouseholdRosterEvaluator {
 
     private func makeView() -> HouseholdRosterView {
         var memberships: [HouseholdMembership] = []
-        var links: [HouseholdMemberID: HouseholdLink] = [:]
+        var links: [HouseholdMemberID: [HouseholdLink]] = [:]
         var ended: [HouseholdItemID] = []
         for (index, statement) in ordered.enumerated() where standing[index] == .counts {
             if let addition = statement.addition {
@@ -710,8 +718,8 @@ nonisolated struct HouseholdRosterEvaluator {
                     endedBy: Set(ends.map { ordered[$0].signerMember }.filter { $0 != addition.member })))
             }
             if case .link(let access) = statement.content {
-                if let held = links[statement.signerMember], held.stamp > statement.stamp { continue }
-                links[statement.signerMember] = HouseholdLink(stamp: statement.stamp, access: access)
+                links[statement.signerMember, default: []].append(
+                    HouseholdLink(stamp: statement.stamp, access: access, signer: statement.signer))
             }
         }
         let valid = Set(ordered.indices.filter { standing[$0] == .counts }.map { ordered[$0].id })

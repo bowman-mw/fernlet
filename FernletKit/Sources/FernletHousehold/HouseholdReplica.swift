@@ -153,6 +153,11 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// The key this phone made because the person's own edits were waiting for one. Its wraps go up
     /// with those edits instead of waiting with the other echoes.
     var keyMadeForEdits: HouseholdKeyID?
+    /// Former phones of this person whose rows on the person's own shelf this phone has read to the
+    /// end at least once since it learned they were out. What such a phone signed up to then is
+    /// the person's own (a lost phone's last edits); what appears on the shelf from it afterwards
+    /// replaces nothing held (a lost phone that still has the person's account).
+    var settledFormerPhones: Set<Data> = []
     /// Set when waiting records were turned away for want of room: once a key arrives or the roster
     /// grows, and otherwise once a day, every shelf is asked for everything again. A whole reading
     /// that turns nothing away clears it.
