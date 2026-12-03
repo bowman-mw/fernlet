@@ -1848,6 +1848,7 @@ struct LocalizationBoundaryTests {
         #expect(weights.count == 275 && digest(weights) == 5649981658748395652)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
+    }
 
     // MARK: - Imported recipe lines (2026-12-03)
 
