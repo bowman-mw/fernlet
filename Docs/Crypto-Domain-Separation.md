@@ -136,8 +136,8 @@ on the reasoning.
 | `meshRoutedDrainAnswerV1` | `fernlet.mesh.routed-drain-answer.v1` | `.lengthPrefixed` | `CanonicalSignatureSerializer`, `MeshRoutedDrainAnswer`, `MeshRoutedDrainAnswerVerifier` |
 | `meshKeyAgreementV1` | `fernlet.mesh.key-agreement.v1` | `.lengthPrefixed` | `CanonicalSignatureSerializer`, `MeshKeyAgreementAdvertisement`, `MeshMembershipRecordVerifier` |
 | `householdRowV1` | `fernlet.household.row.v1` | `.lengthPrefixed` | `HouseholdRowLayout` (FernletHousehold: the transcript an authored row is signed over, built by `HouseholdAuthoredDraft` and checked when `HouseholdLastingRow` decodes; household step 2a, 2026-12-03) |
-| `householdRosterV1` | `fernlet.household.roster.v1` | `.lengthPrefixed` | `HouseholdAddRequest` (FernletHousehold: a newcomer's consent inside an `added` roster statement, checked when `HouseholdStatement` decodes) |
-| `householdKeyCertificateV1` | `fernlet.household.key-certificate.v1` | `.lengthPrefixed` | `HouseholdKeyDraft`, `HouseholdKeyCertificate` (FernletHousehold: the key maker's signature over a household key's certificate) |
+| `householdRosterV1` | `fernlet.household.roster.v1` | `.lengthPrefixed` | `HouseholdAddRequest` (FernletHousehold: a newcomer's consent inside an `added` roster statement, over the household, the host, the member id, the phone's keys, the way to its shelf, the stamp and the statements the host relied on; checked when `HouseholdStatement` decodes) |
+| `householdKeyCertificateV1` | `fernlet.household.key-certificate.v1` | `.lengthPrefixed` | `HouseholdKeyDraft`, `HouseholdKeyCertificate` (FernletHousehold: the key maker's signature over a household key's certificate: number, id, household, maker, stamp, a commitment to the secret and the digest of who had gone) |
 
 #### KeyDerivation
 
@@ -199,7 +199,7 @@ on the reasoning.
 | `recipePhotoV2` | `fernlet.private-media.recipe-photo.aead.v2` | `FernletStore`, `OwnPhotoBackupCoordinator`, `OwnPhotoKeyMigration`, `MediaAtRestFormatMigration` |
 | `progressPhotoV2` | `fernlet.private-media.progress-photo.aead.v2` | `OwnPhotoKeyMigration`, `ProgressPhotoStore`, `MediaAtRestFormatMigration` |
 | `progressPhotoIndexV2` | `fernlet.private-media.progress-photo.index.aead.v2` | `OwnPhotoKeyMigration`, `ProgressPhotoStore`, `MediaAtRestFormatMigration` |
-| `householdRowV1` | `fernlet.household.row.aead.v1` | `HouseholdSealer` (FernletHousehold): leads a sealed row's authenticated data, before the household, the record's name and the key's id (household step 2a, 2026-12-03) |
+| `householdRowV1` | `fernlet.household.row.aead.v1` | `HouseholdSealer` (FernletHousehold): leads a sealed row's authenticated data, before the household, the shelf it is written to (its owner's member id), the record's name and the key's id, so a sealed record cannot be moved to another shelf, name, household or key (household step 2a, 2026-12-03) |
 | `householdPhotoV1` | `fernlet.household.photo.aead.v1` | `HouseholdSealer` (FernletHousehold): the same for a row's sealed photo, so a photo never opens as a row or the reverse |
 | `householdKeyWrapV1` | `fernlet.household.key-wrap.aead.v1` | `HouseholdKeyWrap` (FernletHousehold): leads a key wrap's authenticated data, before the key's certificate and the receiving phone |
 
@@ -217,11 +217,11 @@ on the reasoning.
 | `recoveryContentKeyV1` | `fernlet.lock.recovery.contentkey.v1` | `FernletLockService` |
 | `moderationBanReporterTagV1` | `fernlet.moderation.ban-evidence.reporter-tag.hash.v1` | `ModerationBanStore` (the salted reporter tag a store ban's evidence records instead of a key — 2026-09-24, tracker §3.5) |
 | `sealedBackupWriterTagV1` | `fernlet.sealed-backup.writer-tag.v1` | The Sealed backup v2 writer tag (period-data design §9.10; journal and intimacy Sealed backup v2 design 2026-09-30 §5.1): the first 16 bytes of `SHA256(tag ‖ DeviceBindingID)`, hex, carried inside every chunk of a v2 set's escrow-sealed plaintext (`SealedBackupWriterTag`, `App/Fernlet/SealedBackupV2Format.swift`) — the writer-first compare-and-swap that keeps two iPhones from silently overwriting one account-wide slot, and the acceptor stamp that binds the accepted and observed heads to this install. One purpose for every v2 payload (no new purpose for journal or intimacy). An identifier, not a secret |
-| `householdIDV1` | `fernlet.household.id.hash.v1` | `HouseholdStatement` (FernletHousehold): a household's id, 16 bytes of the digest of the founder's signing key and a nonce (household step 2a, 2026-12-03) |
+| `householdIDV1` | `fernlet.household.id.hash.v1` | `HouseholdStatement`, `HouseholdMemberID` (FernletHousehold): a household's id, 16 bytes of the digest of the founder's signing key and member id and the founding statement's stamp and whole body, so a household has exactly one founding statement; and (inner tag `0x02`) a person's member id, 16 bytes of the digest of the signing key of the first phone they joined with (household step 2a, 2026-12-03) |
 | `householdStatementIDV1` | `fernlet.household.statement-id.hash.v1` | `HouseholdStatement` (FernletHousehold): a roster statement's id, 16 bytes of the digest of the signer's key, the stamp and the statement |
 | `householdRowDigestV1` | `fernlet.household.row-digest.hash.v1` | `HouseholdLastingRow`, `HouseholdSealer`, `HouseholdReplica` (FernletHousehold): the digest of a row as held, the digest of a photo (inner tag `0x01`) and the item id of a departed member's removal row (inner tag `0x02`) |
-| `householdKeeperV1` | `fernlet.household.keeper.hash.v1` | `HouseholdReplica` (FernletHousehold): which member keeps a row whose shelf is gone, the lowest digest of the record's name with each current member's id |
-| `householdKeyCommitmentV1` | `fernlet.household.key-commitment.hash.v1` | `HouseholdKey`, `HouseholdKeyWrap` (FernletHousehold): the commitment to a key's secret its certificate carries (inner tag `0x01`), and the item id of a wrap row |
+| `householdKeeperV1` | `fernlet.household.keeper.hash.v1` | `HouseholdReplica` (FernletHousehold): which member keeps a row whose shelf is gone, the lowest digest of the record's name with the id of each member who is in and whose own shelf is not gone |
+| `householdKeyCommitmentV1` | `fernlet.household.key-commitment.hash.v1` | `HouseholdKey`, `HouseholdKeyWrap`, `HouseholdRosterView` (FernletHousehold): the commitment to a key's secret its certificate carries (inner tag `0x01`), the item id of a wrap row (inner tag `0x02`), and the digest of the ids of every `added` that has ended, which a certificate carries so that a key stops sealing new rows once anyone else goes (inner tag `0x03`) |
 
 ### A drift note, 2026-09-03 (P5 item 3)
 

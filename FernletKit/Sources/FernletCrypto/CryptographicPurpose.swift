@@ -568,8 +568,8 @@ public nonisolated enum FernletCryptoPurpose {
         /// who took it, its id on their phone, when it was taken and whether it is hidden from the map.
         public static let privateRoadTripPhotoIndexV1 = CryptographicPurpose("fernlet.private-media.road-trip-photo.index.aead.v1")
         /// **Registered 2026-12-03 (household step 2a, plan section 4).** Authenticated data for a sealed
-        /// household row, with the household, the record's name and the key's id, so a sealed row cannot be
-        /// moved to another household, record or key.
+        /// household row, with the household, the shelf it is written to, the record's name and the key's
+        /// id, so a sealed row cannot be moved to another household, shelf, record or key.
         public static let householdRowV1 = CryptographicPurpose("fernlet.household.row.aead.v1")
         /// **Registered 2026-12-03 (household step 2a).** Authenticated data for a household row's sealed
         /// photo, bound like the row. Its own domain, so a photo can never open as a row or the reverse.
@@ -679,7 +679,8 @@ public nonisolated enum FernletCryptoPurpose {
         /// **Registered 2026-12-03 (household step 2a).** A household's id: SHA-256 over this label, the
         /// founder's signing key and member id, and the founding statement's stamp and whole body (which
         /// carries a random nonce), of which 16 bytes are kept. A household has exactly one founding
-        /// statement, and anyone can check who founded it from its id alone.
+        /// statement, and anyone can check who founded it from its id alone. Under an inner tag, also a
+        /// person's member id: 16 bytes of the digest of the signing key of the first phone they joined with.
         public static let householdIDV1 = CryptographicPurpose("fernlet.household.id.hash.v1")
         /// **Registered 2026-12-03 (household step 2a).** A roster statement's id: SHA-256 over this label,
         /// the signer's key and the statement, of which 16 bytes are kept. An id is therefore one statement
@@ -689,11 +690,14 @@ public nonisolated enum FernletCryptoPurpose {
         /// what a phone compares to tell whether a shelf already has the bytes it would upload.
         public static let householdRowDigestV1 = CryptographicPurpose("fernlet.household.row-digest.hash.v1")
         /// **Registered 2026-12-03 (household step 2a, plan section 5).** Which member keeps a row whose
-        /// shelf is gone: SHA-256 over this label, the record's name and each member's id; the lowest wins,
-        /// so every phone picks the same keeper without asking.
+        /// shelf is gone: SHA-256 over this label, the record's name and the id of each member who is in
+        /// and whose own shelf is not gone; the lowest wins, so every phone picks the same keeper without
+        /// asking.
         public static let householdKeeperV1 = CryptographicPurpose("fernlet.household.keeper.hash.v1")
         /// **Registered 2026-12-03 (household step 2a).** A commitment to a household key's secret, carried
-        /// in its certificate, and (under a second inner tag) the item id of a wrap row.
+        /// in its certificate; under a second inner tag the item id of a wrap row; and under a third the
+        /// digest of the ids of every `added` that has ended, which a certificate carries so that a key
+        /// stops sealing new rows once anyone else goes.
         public static let householdKeyCommitmentV1 = CryptographicPurpose("fernlet.household.key-commitment.hash.v1")
     }
 }
