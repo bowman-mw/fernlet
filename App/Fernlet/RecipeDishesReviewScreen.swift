@@ -18,6 +18,7 @@
 // cannot be swiped away: Cancel is the way out, and every recipe saved by then stays saved.
 
 import AIProviders
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 
@@ -56,6 +57,64 @@ nonisolated enum RecipeDishesCopy {
     }
 }
 
+/// What Import recipe presents the list for: one reading of pasted text.
+struct RecipeDishesReviewItem: Identifiable {
+    let id = UUID()
+    /// The recipes read from the text.
+    let seed: SharedRecipeDishesSeed
+}
+
+extension View {
+    /// Presents the list of recipes for pasted text that held several. `onSaved` gets the last saved
+    /// recipe's name once the sheet has closed, if any was saved; `onReadAsOneDish` is told, also
+    /// after the sheet has closed, that the person said the text is one recipe.
+    func recipeDishesReview(
+        _ item: Binding<RecipeDishesReviewItem?>, store: FernletStore, onMealsLogged: MealLogReporter,
+        onReadAsOneDish: @escaping () -> Void, onSaved: @escaping (String) -> Void
+    ) -> some View {
+        modifier(RecipeDishesReviewPresenter(
+            item: item, store: store, onMealsLogged: onMealsLogged, onReadAsOneDish: onReadAsOneDish, onSaved: onSaved))
+    }
+}
+
+/// Implements ``SwiftUICore/View/recipeDishesReview(_:store:onMealsLogged:onReadAsOneDish:onSaved:)``.
+/// What comes next runs only after the sheet has closed, so the host's own navigation never runs
+/// under it.
+private struct RecipeDishesReviewPresenter: ViewModifier {
+    @Binding var item: RecipeDishesReviewItem?
+    let store: FernletStore
+    let onMealsLogged: MealLogReporter
+    let onReadAsOneDish: () -> Void
+    let onSaved: (String) -> Void
+    @State private var savedName: String?
+    @State private var readsAsOne = false
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $item, onDismiss: closed) { presented in
+            RecipeDishesReviewFlow(
+                store: store, seed: presented.seed, onMealsLogged: onMealsLogged,
+                onReadAsOneDish: {
+                    readsAsOne = true
+                    item = nil
+                },
+                onRecipeSaved: { savedName = $0 },
+                onFinished: { _ in item = nil })
+            .recipeSheetFrame(anchor: "sheet.recipeDishesReview")
+        }
+    }
+
+    /// Hands on what the sheet came to, once it has closed.
+    private func closed() {
+        let (name, again) = (savedName, readsAsOne)
+        (savedName, readsAsOne) = (nil, false)
+        if again {
+            onReadAsOneDish()
+        } else if let name {
+            onSaved(name)
+        }
+    }
+}
+
 /// The review of a share that holds several recipes: the question when unsure, the list, then each
 /// ticked recipe's own check. See the file header.
 struct RecipeDishesReviewFlow: View {
@@ -65,6 +124,8 @@ struct RecipeDishesReviewFlow: View {
     let onMealsLogged: MealLogReporter
     /// Told that the person said the pictures are ONE dish; the host reads them again as one.
     let onReadAsOneDish: () -> Void
+    /// Told each recipe's name as it is saved.
+    let onRecipeSaved: (String) -> Void
     /// Told how the review of the recipes ended; the host closes it.
     let onFinished: (RecipeDishesReviewModel.Finish) -> Void
     /// The flow's decisions.
@@ -77,12 +138,13 @@ struct RecipeDishesReviewFlow: View {
     /// - Parameter seed: The recipes read from the share, before anything is saved.
     init(
         store: FernletStore, seed: SharedRecipeDishesSeed, onMealsLogged: MealLogReporter,
-        onReadAsOneDish: @escaping () -> Void,
+        onReadAsOneDish: @escaping () -> Void, onRecipeSaved: @escaping (String) -> Void = { _ in },
         onFinished: @escaping (RecipeDishesReviewModel.Finish) -> Void
     ) {
         self.store = store
         self.onMealsLogged = onMealsLogged
         self.onReadAsOneDish = onReadAsOneDish
+        self.onRecipeSaved = onRecipeSaved
         self.onFinished = onFinished
         _model = State(initialValue: RecipeDishesReviewModel(seed: seed))
     }
@@ -118,8 +180,9 @@ struct RecipeDishesReviewFlow: View {
 
     /// "Shared recipe" over the question; over the list, how many recipes and where they came from.
     private var title: Text {
-        if model.stage == .asking { return Text("Shared recipe") }
+        if model.stage == .asking { return model.isFromText && !model.isFromPost ? Text("Recipes") : Text("Shared recipe") }
         let count = model.rows.count
+        if model.isFromPage { return Text("\(count) recipes on this page") }
         if model.isFromPost { return Text("\(count) recipes in this post") }
         return model.isFromText ? Text("\(count) recipes in this text") : Text("\(count) recipes in these pictures")
     }
@@ -144,9 +207,17 @@ struct RecipeDishesReviewFlow: View {
     private func editorSheet(_ item: RecipeDishEditorItem) -> some View {
         RecipeSheet(
             store: store, pasted: item.seed, sequenceNote: Self.positionNote(item.check),
-            onCreated: { _ in model.recordSaved() },
+            onCreated: { recipe in editorSaved(recipe, check: item.check) },
             onMealsLogged: onMealsLogged)
             .recipeSheetFrame(anchor: "sheet.recipeDishEditor")
+    }
+
+    /// The editor alone saved its recipe: recorded, and a page's recipe keeps its own picture.
+    private func editorSaved(_ recipe: RecipeDefinition, check: RecipeDishCheck) {
+        model.recordSaved()
+        onRecipeSaved(recipe.name)
+        let picture = check.parts.source?.imageURL
+        Task { await store.keepSharedRecipePicture(from: picture, for: recipe.id) }
     }
 
     /// Cancel on the question or the list.
@@ -169,6 +240,7 @@ struct RecipeDishesReviewFlow: View {
 
     /// A recipe's parts flow ended.
     private func partsFlowFinished(_ finish: RecipePartsReviewModel.Finish) {
+        if case .saved(let name) = finish { onRecipeSaved(name) }
         model.checkFinished(finish)
         stageChanged()
     }
@@ -336,6 +408,9 @@ struct RecipeDishesListScreen: View {
     /// The note's words, for pictures or for text.
     private var leftOutText: Text {
         let limit = RecipeDishSplitter.maxDishes.formatted()
+        if model.isFromPage {
+            return Text("This page holds \(model.leftOutCount) more recipes. Fernlet lists \(limit) at a time. To add the others, copy each one and paste it into Import recipe.")
+        }
         if model.isFromText {
             return Text("This text holds \(model.leftOutCount) more recipes. Fernlet lists \(limit) at a time. To add the others, paste them on their own.")
         }

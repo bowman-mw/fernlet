@@ -166,6 +166,15 @@ public nonisolated enum RecipeDishSplitter {
     /// Whether an ingredient line of one whole recipe uses another: then they are one dish's parts.
     /// The parts reader's own link proposals, asked about each recipe as one part under its name.
     static func usesOneAnother(_ recipes: [Facts]) -> Bool {
+        usesOneAnother(recipes.map { ($0.title, $0.lines) })
+    }
+
+    /// ``usesOneAnother(_:)`` for recipes already read (a page's own data).
+    static func usesOneAnother(_ drafts: [PastedRecipeDraft]) -> Bool {
+        usesOneAnother(drafts.map { ($0.name, $0.ingredients) })
+    }
+
+    private static func usesOneAnother(_ recipes: [(title: String?, lines: [PastedIngredientLine])]) -> Bool {
         var nextLine = 0
         let parts = recipes.prefix(RecipePartsReader.maxBlocks).enumerated().map { index, recipe -> RecipePart in
             let lines = recipe.lines.prefix(RecipeWebImporter.maxImportedIngredients).map { line -> RecipePartLine in

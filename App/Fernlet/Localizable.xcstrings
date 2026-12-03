@@ -7382,6 +7382,82 @@
         }
       }
     },
+    "%lld recipes on this page" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld recipe on this page"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld recipes on this page"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta en esta página"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas en esta página"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta en esta página"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas en esta página"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta en esta página"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas en esta página"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld repeated rows" : {
       "comment" : "Airports: import rows skipped because the file repeats a flight",
       "localizations" : {
@@ -78800,6 +78876,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este entrenamiento está en Salud"
+          }
+        }
+      }
+    },
+    "This page holds %lld more recipes. Fernlet lists %@ at a time. To add the others, copy each one and paste it into Import recipe." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This page holds %1$lld more recipe. Fernlet lists %2$@ at a time. To add it, copy it and paste it into Import recipe."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This page holds %1$lld more recipes. Fernlet lists %2$@ at a time. To add the others, copy each one and paste it into Import recipe."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para añadirla, cópiala y pégala en Importar receta."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para añadir las demás, copia cada una y pégala en Importar receta."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, cópiala y pégala en Importar receta."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, copia cada una y pégala en Importar receta."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, cópiala y pégala en Importar receta."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, copia cada una y pégala en Importar receta."
+                }
+              }
+            }
           }
         }
       }

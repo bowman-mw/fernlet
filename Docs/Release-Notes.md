@@ -431,7 +431,7 @@ listed below.
 
 - A recipe that is read without a name is asked for one before the editor opens.
 - Pictures or text that hold several separate recipes (an Instagram carousel, a TikTok photo post, shared
-  photos, picked screenshots, a caption or shared text) open a list of the recipes: tick the ones to keep,
+  photos, picked screenshots, a caption, shared or pasted text, a web page) open a list of the recipes: tick the ones to keep,
   then check each in turn. Each read from pictures is offered its own photo, and at most five are listed. The pictures are read on your iPhone as before;
   nothing new is contacted or kept.
 - A TikTok or Instagram link pasted into Import recipe is no longer fetched under Fernlet's own name; share

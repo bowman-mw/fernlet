@@ -138,6 +138,8 @@ struct RecipeDishesReviewModel {
     /// Whether the recipes were read from text (a caption, shared text, one screenshot's words), so
     /// the copy says "this text" and no row has a picture.
     let isFromText: Bool
+    /// Whether the recipes are a web page's own data (``SharedRecipeDishesSeed/isFromPage``).
+    let isFromPage: Bool
     private(set) var stage: Stage
     /// The recipes the person unticked. Never holds a saved recipe.
     private(set) var unticked: Set<SharedRecipeDish.ID> = []
@@ -155,6 +157,7 @@ struct RecipeDishesReviewModel {
         source = seed.source
         leftOutCount = max(seed.leftOutCount, 0)
         isFromText = seed.isFromText
+        isFromPage = seed.isFromPage
         stage = seed.isSure ? .list : .asking
     }
 
@@ -199,7 +202,7 @@ struct RecipeDishesReviewModel {
     /// question or the list, until anything is saved, a recipe stopped partway included. Reading the
     /// pictures again as one dish would make what is saved a second time.
     var offersOneDish: Bool {
-        !isAnythingSaved && (stage == .asking || stage == .list)
+        !isFromPage && !isAnythingSaved && (stage == .asking || stage == .list)
     }
 
     /// Whether Continue may check `dish`: it is ticked, not saved, and was not stopped partway.
@@ -269,7 +272,8 @@ struct RecipeDishesReviewModel {
         let ticked = dishes.filter { !unticked.contains($0.id) && !partlySaved.contains($0.id) }
         guard let index = ticked.firstIndex(where: { $0.id == id }) else { return nil }
         var kept = dish.parts.source
-        kept?.imageURL = nil
+        // A post's cover is no recipe's photo; a page's recipe has a picture of its own.
+        if !isFromPage { kept?.imageURL = nil }
         let parts = SharedRecipePartsSeed(reading: dish.parts.reading, pictures: dish.parts.pictures, source: kept)
         let proposed = dish.proposedPhoto.flatMap { pictures.indices.contains($0) ? $0 : nil }
         return RecipeDishCheck(

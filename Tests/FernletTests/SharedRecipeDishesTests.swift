@@ -377,4 +377,53 @@ struct SharedRecipeDishesTests {
         let reading = await Fixture.reader(catalog: store.foodCatalog, slides: []).read(text: caption, source: SharedRecipeSource())
         #expect(Self.parts(reading)?.reading.parts.count == 2)
     }
+
+    // MARK: - Import recipe's paste box
+
+    @Test func pastedTextOfTwoRecipesIsTheListWithNoSource() async throws {
+        let store = Fixture.store()
+        guard case .dishes(let seed) = await store.pastedRecipeReading(from: Self.twoRecipes) else {
+            Issue.record("two pasted recipes are the list")
+            return
+        }
+        #expect(seed.dishes.map(\.name) == ["Miso aubergine", "Coconut dal"] && seed.isFromText)
+        #expect(seed.dishes.allSatisfy { $0.parts.source == nil })
+        #expect(!RecipeDishesReviewModel(seed: seed).isFromPost)
+        if case .dishes = await store.pastedRecipeReading(from: Self.twoRecipes, allowsDishes: false) {
+            Issue.record("said to be one recipe, it is never a list")
+        }
+    }
+
+    // MARK: - A web page with several recipes
+
+    /// A made-up page whose data states two recipes.
+    private static let twoRecipePage = """
+    {"@graph":[{"@type":"Recipe","name":"Miso aubergine","recipeYield":"2","image":"/img/a.jpg",
+     "recipeIngredient":["2 aubergines","3 tbsp miso paste"],"recipeInstructions":["Roast the aubergines."],
+     "nutrition":{"@type":"NutritionInformation","calories":"300 kcal"}},
+     {"@type":"Recipe","name":"Coconut dal","recipeYield":"4","image":"/img/b.jpg",
+     "recipeIngredient":["250 g red lentils","400 ml coconut milk"],"recipeInstructions":["Simmer the lentils."]}]}
+    """
+
+    @Test func aPageOfTwoRecipesIsTheListFromSafariAndFromALink() async throws {
+        let store = Fixture.store()
+        let link = "https://recipes.example.com/two-dinners"
+        var fetching = Fixture.reader(catalog: store.foodCatalog, slides: [])
+        fetching.fetchPage = { _ in "<html><script type=\"application/ld+json\">\(Self.twoRecipePage)</script></html>" }
+        let safari = SharedRecipeInboxRecord(urlString: link, jsonLD: [Self.twoRecipePage], pageText: "Two dinners")
+        for record in [safari, SharedRecipeInboxRecord(urlString: link)] {
+            let seed = try #require(Self.dishes(await fetching.read(record, photos: [])))
+            #expect(seed.dishes.map(\.name) == ["Miso aubergine", "Coconut dal"] && seed.isFromPage && seed.isSure)
+            #expect(seed.dishes.map(\.parts.reading.servings) == [2, 4])
+            #expect(seed.dishes.map { $0.parts.source?.imageURL?.lastPathComponent } == ["a.jpg", "b.jpg"])
+            #expect(seed.dishes.map { $0.parts.source?.label?.calories } == [300, nil])
+            var model = RecipeDishesReviewModel(seed: seed)
+            #expect(!model.offersOneDish && !model.isFromPost && !model.isFromText, "the page says they are separate")
+            model.continueToChecks()
+            let check = try #require(model.check)
+            #expect(check.opensEditorDirectly && check.parts.source?.imageURL?.lastPathComponent == "a.jpg")
+            let editor = try #require(store.flatRecipeSeed(for: check.parts))
+            #expect(editor.name == "Miso aubergine" && !editor.readLineByLine, "read from the page's own data")
+        }
+    }
 }

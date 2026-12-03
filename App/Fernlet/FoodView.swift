@@ -814,6 +814,8 @@ private struct RecipeImportSheet: View {
     @State private var showingPastedEditor = false
     /// Pasted text with part headings ("For the sauce:") opens the parts screen instead (owner pick 7B).
     @State private var pastedParts: RecipePartsReviewItem?
+    /// Pasted text with several separate recipes opens the list of them (owner, 2026-12-02).
+    @State private var pastedDishes: RecipeDishesReviewItem?
     /// While the pasted text is being read; Import is disabled so only one read runs.
     @State private var isReadingText = false
 
@@ -919,13 +921,14 @@ private struct RecipeImportSheet: View {
 
     /// Reads the pasted text (the on-device model when AI is on, else line by line) and pushes the
     /// manual editor pre-filled with it; a text with no ingredient line says so instead.
-    private func readPastedText() {
+    /// `allowsDishes` is false when the person said a text of several recipes is one.
+    private func readPastedText(allowsDishes: Bool = true) {
         guard !isReadingText else { return }
         isReadingText = true
         notice = nil
         let text = importText
         Task {
-            let reading = await store.pastedRecipeReading(from: text)
+            let reading = await store.pastedRecipeReading(from: text, allowsDishes: allowsDishes)
             isReadingText = false
             switch reading {
             case .recipe(let seed):
@@ -933,6 +936,8 @@ private struct RecipeImportSheet: View {
                 showingPastedEditor = true
             case .parts(let parts):
                 pastedParts = RecipePartsReviewItem(parts: parts)
+            case .dishes(let dishes):
+                pastedDishes = RecipeDishesReviewItem(seed: dishes)
             case nil:
                 notice = String(
                     localized: "recipeImport.pasted.noIngredients",
@@ -958,6 +963,9 @@ private struct RecipeImportSheet: View {
                 }
             }
             .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:))
+            .recipeDishesReview(
+                $pastedDishes, store: store, onMealsLogged: onMealsLogged,
+                onReadAsOneDish: { readPastedText(allowsDishes: false) }, onSaved: finishImport(named:))
         #if canImport(UIKit)
             .navigationDestination(isPresented: $showingExistingRecipe) {
                 if let existingRecipe {
