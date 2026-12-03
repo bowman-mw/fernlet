@@ -96,6 +96,10 @@ public nonisolated enum BundledFoodLayers {
 /// The other kind is a regional food asked for by its own name ("salmorejo", "tinga de pollo"):
 /// ``RegionalFoods/isNamed(_:by:)``, whole names only, and in English only where the base has no row.
 ///
+/// The recipe importer reads the rows' names rather than a fetch (`RecipeFoodMatcher`, 2026-12-02) and holds
+/// the same decision in one place, AIProviders' `RecipeLayerRule`: a bare row, a regional food named whole, or
+/// a row the owner picked by id.
+///
 /// Thread-safety: immutable after init; every layer is itself `Sendable`.
 public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unchecked Sendable {
     /// The most layers one source serves; more are dropped at init (a bound, not a use case).

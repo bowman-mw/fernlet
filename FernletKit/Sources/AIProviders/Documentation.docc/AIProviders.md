@@ -194,7 +194,14 @@ The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` nam
 recipe words ("courgette", "chickpeas", "rice"), which a state the line says still overrides, and
 `RecipeAgreedWeights` what one of a thing weighs that the row states no weight for ("1 head garlic"), always
 a row to check. A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
-is not one nothing matched.
+is not one nothing matched (`RecipeCountsNothing` in FernletDomainModel, the one rule the totals' warning
+reads too). The person's own answer and their own food of the same name come before the picks; an answer whose
+row says another state, lean or animal than the line is one to check.
+
+A row of the generic layers binds only when it is BARE for the words (`FoodPlainness.bareFloor`), a regional
+food named whole, or one of the owner's picks: `RecipeLayerRule`, one gate with one switch, the owner's decision
+of 2026-11-13 and 2026-11-29. A kind written behind a comma or in brackets ("cheese, cottage", "yogurt (Greek)")
+is put in front and read again (`RecipeLineKinds`, a closed list; a preparation never triggers it).
 
 What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
 a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual
