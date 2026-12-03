@@ -155,7 +155,7 @@ nonisolated struct RecipeReferenceRanking {
         guard !candidates.isEmpty,
               let head = FoodIngredientIdentity.QueryHead(searchTokens: words, normalizedQuery: words.joined(separator: " ")) else { return [] }
         let readings = RecipeLayerRule.readings(of: words, states: request.states)
-        let admits = { (row: FoodReferenceRow) in RecipeLayerRule.admits(row, as: readings) }
+        let admits = { (row: FoodReferenceRow) in RecipeLayerRule.admits(row, as: readings, isLast: request.opensLayers) }
         var rows = candidates.filter { isAllowed($0) && isTheFood($0, head: head) && admits($0) }
         let isByKind = rows.isEmpty
         if isByKind, !spicesOnly {
@@ -503,7 +503,7 @@ nonisolated struct RecipeReferenceRanking {
         let stems = Set(words.map(FoodWordStem.of))
         let readings = RecipeLayerRule.readings(of: words, states: request.states)
         let kindRows = index.rows(sayingAll: words.map(FoodWordStem.of))
-            .filter { isAllowed($0) && isNamedByItsKind($0, stems: stems) && RecipeLayerRule.admits($0, as: readings) }
+            .filter { isAllowed($0) && isNamedByItsKind($0, stems: stems) && RecipeLayerRule.admits($0, as: readings, isLast: request.opensLayers) }
             .prefix(RecipeFoodMatcher.maximumFetched)
         let kinds = catalog.items(ids: kindRows.map(\.reference.id))
         let byKind: [Fetched] = kindRows.compactMap { row in

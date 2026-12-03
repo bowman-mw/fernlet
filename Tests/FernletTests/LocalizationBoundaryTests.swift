@@ -1928,6 +1928,11 @@ struct LocalizationBoundaryTests {
         #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded()))" } == ["mussel 250", "clam 170", "wing 540", "oxtail 500", "rib 600", "chicken 608"])
         #expect(RecipeEdibleShare.offTheBone.sorted() == ["country", "jar", "smoked", "tin", "tinned"])
         #expect(RecipeEdibleShare.preparedAisles == ["cooked", "prepared", "entree", "appetizer"])
+        #expect(RecipeDryPulses.heads.sorted() == ["bean", "chickpea", "garbanzo", "pea"])
+        #expect(RecipeDryPulses.otherwise.sorted() == [
+            "baked", "boiled", "can", "canned", "cans", "cooked", "drained", "dried", "dry", "fresh", "frozen", "jar", "jarred", "jars",
+            "leftover", "refried", "rinsed", "roasted", "sprouted", "steamed", "tin", "tinned", "tins"
+        ])
         #expect(RecipeLineKinds.kinds == [
             "fat free", "non fat", "nonfat", "low fat", "lowfat", "reduced fat", "full fat", "half fat", "light", "lite", "part skim",
             "skim", "skimmed", "semi skimmed", "0%", "1%", "2%", "4%", "5%", "0% fat", "1% fat", "2% fat", "4% fat", "5% fat", "extra lean",
@@ -1977,7 +1982,7 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 351 && digest(foods) == 5828565337539687185)
+        #expect(foods.count == 487 && digest(foods) == 15440959695020826277)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
         #expect(weights.count == 438 && digest(weights) == 18175682824432043181)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }

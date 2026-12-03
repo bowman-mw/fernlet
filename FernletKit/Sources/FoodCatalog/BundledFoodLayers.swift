@@ -78,8 +78,8 @@ public nonisolated enum BundledFoodLayers {
 ///
 /// **Typed searches only, bare rows apart.** The layers answer a search only inside a typed search
 /// (`TypedSearchScope/isTyped`): exact-name lookups, brand-field and initialism pools and bounded
-/// fetches from a machine-generated search (quick-log, the resolver, the recipe importer's bind, the swap
-/// sheet's pool) read the base alone. Measured 2026-11-13: with the layers in the machine pools, "cup of
+/// fetches from a machine-generated search (quick-log, the resolver, the swap sheet's pool) read the base
+/// alone. Measured 2026-11-13: with the layers in the machine pools, "cup of
 /// coffee" bound CONFIDENTLY to "Coffee creamer, liquid" and "string cheese" / "sprinkles" fell from a
 /// confident bind to review. A person choosing from a typed list can weigh a layer row; an automatic
 /// bind cannot. Id lookups (`item(id:)`, `items(ids:)`) always answer from every layer, so a logged
@@ -96,9 +96,11 @@ public nonisolated enum BundledFoodLayers {
 /// The other kind is a regional food asked for by its own name ("salmorejo", "tinga de pollo"):
 /// ``RegionalFoods/isNamed(_:by:)``, whole names only, and in English only where the base has no row.
 ///
-/// The recipe importer reads the rows' names rather than a fetch (`RecipeFoodMatcher`, 2026-12-02) and holds
-/// the same decision in one place, AIProviders' `RecipeLayerRule`: a bare row, a regional food named whole, or
-/// a row the owner picked by id.
+/// The recipe importer reads the rows' names rather than a fetch (`RecipeFoodMatcher`, 2026-12-02) and has a wider
+/// rule of its own, in one place: AIProviders' `RecipeLayerRule` (the owner's decision of 2026-12-03). A bare row, a
+/// regional food named whole and a row the owner picked by id answer as they do elsewhere; the layers' other rows
+/// answer an import only when nothing else names the line's food, and the person is asked to check each one. No
+/// other automatic search and no estimate nobody reviews reads those other rows.
 ///
 /// Thread-safety: immutable after init; every layer is itself `Sendable`.
 public nonisolated final class LayeredBundledFoodSource: BundledFoodSource, @unchecked Sendable {

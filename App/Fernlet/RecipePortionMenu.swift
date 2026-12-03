@@ -168,8 +168,8 @@ struct RecipePortionMenuItem: View {
     }
 
     /// What VoiceOver reads as the closed menu's value (fix round 1, findings s2-C-F4B-C5 and
-    /// s2-L-F4b-DT-4): the unit's name, or one of the portion with its grams — and, for a typical size
-    /// or the person's own, which it is, since the badge beneath is a separate element. A unit the menu
+    /// s2-L-F4b-DT-4): the unit's name, or one of the portion with its grams — and, for a typical size,
+    /// an agreed size or the person's own, which it is, since the badge beneath is a separate element. A unit the menu
     /// does not know (a legacy line's own word) is read as saved.
     static func spokenValue(for option: RecipePortionOption?, heldUnit: String) -> Text {
         guard let option else { return Text(verbatim: heldUnit) }
@@ -179,7 +179,10 @@ struct RecipePortionMenuItem: View {
         switch option.source {
         case .typicalSize: return Text("1 \(option.label) (\(rounded) g), USDA typical size, estimate")
         case .personal: return Text("1 \(option.label) (\(rounded) g), your size")
-        case .unit, .usdaPortion, .agreedSize: return Text("1 \(option.label) (\(rounded) g)")
+        case .agreedSize:
+            return Text("1 \(option.label) (\(rounded) g), rough estimate",
+                        comment: "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams")
+        case .unit, .usdaPortion: return Text("1 \(option.label) (\(rounded) g)")
         }
     }
 }

@@ -144,11 +144,15 @@ its plain foods in long form ("Milk, whole, 3.25% milkfat, with added vitamin D"
 leads with "Milk, NFS", and the layers' other rows still sit beneath every base row. The layers stay
 typed-only (the owner's 2026-11-13 decision: with whole layers in the machine pools "cup of coffee"
 bound to a coffee creamer) with one exception, the owner's call of 2026-11-29: a machine-generated
-candidate fetch — quick-log, the resolver's pool, the importer's bind — also reads each layer's BARE
+candidate fetch — quick-log, the resolver's pool — also reads each layer's BARE
 rows for its query (`FoodPlainness.bareFloor`, hand-picked defaults included), filtered in
 ``LayeredBundledFoodSource``. Without them an automatic bind for "1 cup of milk" chose among sheep,
 buffalo and dry milk by name length; with them it binds "Milk, NFS", the row the typed list shows first.
 A bare row is the typed food and nothing else, so it cannot be the look-alike the 11-13 measurement found.
+The recipe importer goes one step further (the owner's decision of 2026-12-03): the layers' other rows may
+answer an imported line, but only when nothing else names its food, and always as a row to check. That rule is
+`RecipeLayerRule` in AIProviders, one gate with one switch; the typed search and every other automatic search
+stay as they were.
 
 **Curated aliases.** A typed search also answers a short, frozen-English table of phrases whose
 food's catalog NAME does not say them (the internal `CuratedSearchAlias`, ingredient-search round F7):
@@ -308,8 +312,9 @@ and a glass of any other drink is still 12 fl oz.
 
 ### Reference names
 
-The generic rows' names by whole word, built once for the recipe importer's matcher (2026-12-02). No
-typed search reads it.
+The generic rows' names by whole word, the base's and every layer's, built once for the recipe importer's
+matcher (2026-12-02), which decides by `RecipeLayerRule` which of the layers' may answer. No typed search reads
+it.
 
 - ``FoodReferenceIndex``
 - ``FoodReferenceRow``

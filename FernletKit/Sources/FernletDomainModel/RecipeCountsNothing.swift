@@ -2,9 +2,10 @@
 // FernletDomainModel
 //
 // The seasoning blends and the sweeteners without calories that count nothing in a recipe (the owner's pick 11,
-// 2026-12-03). One rule, read by the recipe import, the editor and a saved recipe alike (2026-12-03): a name
-// counts nothing only when every food it names does, so the sugar of "sugar & stevia" and the steak of "steak with
-// seasoning" are never lost.
+// 2026-12-03), and the spices no catalog row is of (`RecipeCountsNothing.spices`, the third list). One rule, read by the
+// recipe import, the editor and a saved recipe alike (2026-12-03): a name counts nothing only when every food it names
+// does, so the sugar of "sugar & stevia" and the steak of "steak with seasoning" are never lost, and a seasoning only in
+// so little of it (`RecipeCountsNothing.Amount`).
 //
 // FROZEN ENGLISH MATCHING INPUTS, folded and compared whole, never shown: `RecipeSeasoningTests` pins every list.
 
@@ -54,15 +55,37 @@ public nonisolated enum RecipeCountsNothing {
     /// Most foods of one name read (R2).
     static let maximumParts = 8
 
-    /// Whether every food `name` names counts nothing.
-    public static func isNothing(named name: String) -> Bool {
+    /// What one food's words are, when they count nothing.
+    enum Kind: Sendable {
+        /// A seasoning, so little of which counts nothing.
+        case seasoning
+        /// A sweetener without calories, which counts nothing at any amount.
+        case sweetener
+    }
+
+    /// Whether every food `name` names counts nothing in so much of it.
+    public static func isNothing(named name: String, amount: Amount = .unstated) -> Bool {
+        let kinds = kinds(named: name)
+        guard !kinds.isEmpty else { return false }
+        return kinds.allSatisfy { kind in
+            switch kind {
+            case .sweetener?: true
+            case .seasoning?: amount.isLittle
+            case nil: false
+            }
+        }
+    }
+
+    /// What each food of `name` is; nil for one that counts. The name is one food when the lists write it whole.
+    static func kinds(named name: String) -> [Kind?] {
         // "Herb and garlic seasoning" is one blend, "steak + seasoning" two foods.
+        if let whole = spiceKind(tokens(of: name)) { return [whole] }
         if !name.contains(where: signs.contains) {
             let whole = words(of: plain(name)).map(FoodWordStem.of)
-            if isOne(of: blendKeys, whole) || isOne(of: sweetenerKeys, whole) { return true }
+            if isOne(of: blendKeys, whole) { return [.seasoning] }
+            if isOne(of: sweetenerKeys, whole) { return [.sweetener] }
         }
-        let parts = parts(of: name)
-        return !parts.isEmpty && parts.allSatisfy(isNothing(part:))
+        return parts(of: name).map(kind(part:))
     }
 
     /// `name` folded, with "Tony Chachere's" and "confectioners'" one word each.
@@ -82,16 +105,43 @@ public nonisolated enum RecipeCountsNothing {
         }.prefix(maximumParts).map { $0 }
     }
 
-    /// Whether one food's words count nothing.
-    static func isNothing(part: [String]) -> Bool {
-        let stems = part.filter { !fillers.contains($0) }.map(FoodWordStem.of)
-        guard !stems.isEmpty else { return false }
-        if isOne(of: blendKeys, stems) || isOne(of: blendKeys, stems.filter { !blendEndings.contains($0) }) { return true }
-        guard !stems.contains(blendWord) else { return false }
+    /// What one food's words are, or nil when they count.
+    static func kind(part: [String]) -> Kind? {
+        let said = part.filter { !fillers.contains($0) }, stems = said.map(FoodWordStem.of)
+        guard !stems.isEmpty else { return nil }
+        if let spice = spiceKind(part) ?? spiceKind(said) { return spice }
+        if isOne(of: blendKeys, stems) || isOne(of: blendKeys, stems.filter { !blendEndings.contains($0) }) { return .seasoning }
+        guard !stems.contains(blendWord) else { return nil }
         let formed = stems.filter { !sweetenerForms.contains($0) }
-        return isOne(of: sweetenerKeys, stems) || isOne(of: sweetenerKeys, formed)
+        let isSweetener = isOne(of: sweetenerKeys, stems) || isOne(of: sweetenerKeys, formed)
             || isOne(of: sweetenerKeys, formed.filter { !sugarWords.contains($0) })
+        return isSweetener ? .sweetener : nil
     }
+
+    /// The seasoning `words` are in the owner's third list, as they stand or in the singular: exact words, with nothing added.
+    private static func spiceKind(_ words: [String]) -> Kind? {
+        guard !words.isEmpty, words.count <= maximumSpiceWords else { return nil }
+        if spiceKeys.contains(words.joined(separator: " ")) { return .seasoning }
+        return spiceKeys.contains(words.map(FoodWordStem.of).joined(separator: " ")) ? .seasoning : nil
+    }
+
+    /// Whether `name` is exactly one of the third list's spices, in either number.
+    public static func isListedSpice(_ name: String) -> Bool { spiceKind(tokens(of: name)) != nil }
+
+    /// The words of a whole name, an ampersand among them; none when it holds a sign that parts two foods.
+    private static func tokens(of name: String) -> [String] {
+        let spaced = plain(name).replacingOccurrences(of: "&", with: " & ")
+        guard !spaced.contains(where: { $0 != "&" && signs.contains($0) }) else { return [] }
+        return spaced.split { !$0.isLetter && !$0.isNumber && $0 != "&" }.map(String.init)
+    }
+
+    /// Most words of one of the third list's names.
+    static let maximumSpiceWords = 6
+    /// The third list by its words. Built when first asked for, off any screen's first frame.
+    private static let spiceKeys: Set<String> = Set(spices.map { word in
+        // Written folded already; only a sign or a hyphen parts it otherwise.
+        word.contains { $0 == "'" || $0 == "-" || $0 == "&" } ? tokens(of: word).joined(separator: " ") : word
+    })
 
     /// Whether `stems` are one of `keys`, written apart or as one word ("monkfruit").
     private static func isOne(of keys: Set<String>, _ stems: [String]) -> Bool {

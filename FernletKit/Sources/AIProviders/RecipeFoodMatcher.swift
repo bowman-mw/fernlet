@@ -83,6 +83,10 @@ nonisolated struct RecipeFoodRequest {
     var isTube = false
     /// The line weighs the food or counts it by what it is sold in.
     var isPacked = false
+    /// The line weighs the food.
+    var isWeighed = false
+    /// How much of a seasoning the line says, as far as counting nothing goes.
+    var amount = RecipeCountsNothing.Amount.unstated
     /// The line counts the food by the bottle.
     var isBottle = false
     /// The line writes the food's state before it ("dried mint", not "200 g linguine, cooked al dente").
@@ -103,6 +107,8 @@ nonisolated struct RecipeFoodRequest {
     var isSkinless = false
     /// The name says what the food is kept in or comes with ("tomatoes in oil").
     var saysTail: Bool { FoodItemSearch.normalized(name).split(separator: " ").contains { RecipeFoodWords.tailOpeners.contains(String($0)) } }
+    /// Nothing else named the food, so the layers' other rows may (`RecipeLayerRule`).
+    var opensLayers = false
     /// How well a row weighs the line's amount. The noun is the shape the words counted the food by, when
     /// one was left out of them.
     var weighs: (FoodItem, RecipeCountNoun?) -> RecipeWeighing = { _, _ in .stated }
@@ -131,10 +137,28 @@ nonisolated enum RecipeFoodMatcher {
     /// The row `request` names, or nil when none is the food.
     static func match(_ request: RecipeFoodRequest, catalog: FoodCatalog) -> RecipeFoodMatch? {
         if let own = ownAnswer(request, catalog: catalog) { return own }
-        guard !RecipeFoodWording.countsNothing(request.name) else { return nil }
+        guard !RecipeFoodWording.countsNothing(request.name, amount: request.amount) else { return nil }
         let english = FoodQueryTranslation.english(for: request.name)
         if let found = englishMatch(english, request: request, catalog: catalog) { return found }
         return english == request.name ? nil : englishMatch(request.name, request: request, catalog: catalog)
+    }
+
+    /// The layers' row a line names when nothing else does (the owner's decision of 2026-12-03, `RecipeLayerRule`): by its
+    /// words as they stand, without the shape they count or the words that say how it looks. Always one to check.
+    static func layered(_ request: RecipeFoodRequest, catalog: FoodCatalog) -> RecipeFoodMatch? {
+        guard RecipeLayerRule.setting == .othersLast, !RecipeFoodWording.countsNothing(request.name, amount: request.amount) else { return nil }
+        var last = request
+        last.opensLayers = true
+        let english = FoodQueryTranslation.english(for: request.name)
+        last.states.formUnion(RecipeRowState.stateWords(in: english).compactMap { RecipeFoodState(rawValue: $0) })
+        let words = contentWords(english), index = catalog.referenceIndex()
+        // A word no row says names no row.
+        guard !words.isEmpty, words.allSatisfy(index.knows), !words.allSatisfy(RecipeFoodWords.nameless.contains) else { return nil }
+        let attempt = RecipeFoodAttempt(request: last, catalog: catalog, index: index)
+        guard var found = attempt.reference(words) ?? attempt.withoutShape(words)
+            ?? attempt.shortened(words, dropping: RecipeFoodWords.descriptors) else { return nil }
+        found.isAdjusted = true
+        return found
     }
 
     /// The person's own answer for the words, else a food of their own that is exactly what the words name: before
@@ -326,6 +350,8 @@ nonisolated struct RecipeFoodAttempt {
         case .notBySpoon: !request.isBySpoon
         case .spoonOrTube: request.isBySpoon || request.isTube
         case .loose: !request.isPacked
+        case .drySpoon: request.isBySpoon && !request.impliesFresh
+        case .spoonOrWeight: request.isBySpoon || request.isWeighed
         case .notByTeaspoon: !request.isSpoonful || request.impliesFresh
         }
     }

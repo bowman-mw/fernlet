@@ -43,7 +43,7 @@ struct RecipeApprovedFoodsTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 1479)
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2720)
         for pick in RecipeApprovedFoods.all {
             guard let id = pick.rowID else { continue }
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(pick.fdc ?? 0)")
@@ -62,7 +62,7 @@ struct RecipeApprovedFoodsTests {
         #expect(RecipeFoodWording.entry(for: "red chillies") == RecipeFoodWording.entry(for: "red chilli"))
         #expect(RecipeFoodWording.entry(for: "Bay leaves") == RecipeFoodWording.entry(for: "bay leaf"))
         #expect(RecipeFoodWording.entry(for: "chocolate milk") == nil, "the words are in their order")
-        for left in ["gochujang", "mirin", "everything bagel seasoning", "ranch seasoning", "low carb tortilla", "gochugaru"] {
+        for left in ["gochujang", "mirin", "everything bagel seasoning", "ranch seasoning", "low carb tortilla"] {
             #expect(RecipeFoodWording.entry(for: left) == nil && !RecipeFoodWording.countsNothing(left), "\(left) is left out on purpose")
         }
     }

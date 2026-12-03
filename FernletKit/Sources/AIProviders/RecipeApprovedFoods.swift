@@ -272,5 +272,5 @@ nonisolated enum RecipeApprovedFoods {
     ]
 
     /// Every pick.
-    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness + secondList
+    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness + secondList + spiceList
 }

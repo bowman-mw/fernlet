@@ -439,6 +439,7 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``RecipeSaveBlock``
 - ``RecipeSeasonings``
 - ``RecipeCountsNothing``
+- ``RecipeCountsNothing/Amount``
 - ``RecipeAgreedSize``
 
 ### Food plausibility and completeness

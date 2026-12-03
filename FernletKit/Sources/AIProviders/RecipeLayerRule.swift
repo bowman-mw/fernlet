@@ -1,11 +1,12 @@
 // RecipeLayerRule.swift
 // AIProviders
 //
-// Which rows of the generic layers (the survey foods, Canada's, the regional ones) a recipe line may bind by itself
-// (2026-12-03). The owner's standing decision (2026-11-13, the exception of 2026-11-29): the layers are for the typed
-// search, where a person chooses; an automatic bind reads the base file and only the layers' BARE rows for the words.
-// The owner's recipe picks and the rows their weights cite are named by id and come before any of this. One gate,
-// one switch: ``RecipeLayerRule/setting``.
+// Which rows of the generic layers (the survey foods, Canada's, the regional ones) a recipe line may bind by itself.
+// The owner's decision of 2026-12-03, for recipe imports alone: a layer's BARE row for the words, a regional food named
+// whole and the owner's picks answer as before (the decisions of 2026-11-13 and 2026-11-29), and the layers' other rows
+// only when nothing else names the food, each one to check. Every other automatic search still reads the base file and
+// the bare rows, and the typed search reads all of them. The owner's recipe picks and the rows their weights cite are
+// named by id and come before any of this. One gate, one switch: ``RecipeLayerRule/setting``.
 
 import Foundation
 import FernletDomainModel
@@ -13,30 +14,28 @@ import FoodCatalog
 
 /// The gate between the generic layers and an imported line.
 nonisolated enum RecipeLayerRule {
-    /// What a layer's row may do.
+    /// What a layer's other rows may do.
     enum Setting: Sendable {
-        /// The decision as it stands: only a row that is bare for the words.
+        /// Nothing: only a row that is bare for the words.
         case bareOnly
-        /// The others too, each one to check.
-        case othersToCheck
-        /// Every row, like the base's.
-        case all
+        /// Answer a line nothing else does, each one to check.
+        case othersLast
     }
 
     /// The setting in force. Changing it is the owner's call.
-    static let setting = Setting.bareOnly
+    static let setting = Setting.othersLast
 
     /// Whether a row belongs to a layer.
     static func isLayer(_ row: FoodReferenceName) -> Bool { row.dataType == .supplementalReference }
 
-    /// Whether `row` may answer `words`.
-    static func admits(_ row: FoodReferenceRow, as readings: [Reading]) -> Bool {
-        setting != .bareOnly || !isLayer(row.reference) || isBare(row, as: readings)
+    /// Whether `row` may answer `words`. `isLast`: nothing else does.
+    static func admits(_ row: FoodReferenceRow, as readings: [Reading], isLast: Bool) -> Bool {
+        (isLast && setting == .othersLast) || !isLayer(row.reference) || isBare(row, as: readings)
     }
 
     /// Whether `row` answers `words` only as one to check.
     static func isToCheck(_ row: FoodReferenceRow, as readings: [Reading]) -> Bool {
-        setting == .othersToCheck && isLayer(row.reference) && !isBare(row, as: readings)
+        isLayer(row.reference) && !isBare(row, as: readings)
     }
 
     /// One wording of a line a row is held against.
