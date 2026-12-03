@@ -127,7 +127,7 @@ struct PeriodSensitiveSettingsView: View {
     }
 
     private var periodFooter: LocalizedStringKey {
-        store.isPeriodTrackingVisible
+        store.shownPeriodTracking
             ? "When on, gentle cycle-phase trends can soften your daily score and surface a cycle chip and outlook on Home. Off by default, and only takes effect after a few cycles are logged.\n\nTurning off Period tracking hides every cycle surface and stops Fernlet reading your cycle data. Your entries are kept, not deleted."
             : "Cycle surfaces are hidden and Fernlet isn't reading your cycle data. Your entries are kept — turn this back on any time to see them again. Entries in Apple Health stay there either way."
     }
@@ -158,7 +158,7 @@ struct PeriodSensitiveSettingsView: View {
     }
 
     private var intimacyFooter: LocalizedStringKey {
-        store.settings.intimacyTrackingVisible
+        store.shownIntimacyTracking
             ? "Private intimacy notes, sealed on this device. Turning this off hides the feature and stops Fernlet reading it. Your notes are kept, not deleted."
             : "Intimacy surfaces are hidden and Fernlet isn't reading them. Your notes are kept — turn this back on any time. Entries in Apple Health stay there either way."
     }
@@ -204,7 +204,7 @@ struct PeriodSensitiveSettingsView: View {
     /// unexplained punishment.
     private var periodTrackingVisibleBinding: Binding<Bool> {
         Binding(
-            get: { store.isPeriodTrackingVisible },
+            get: { store.shownPeriodTracking },
             set: { newValue in
                 guard !newValue else {
                     store.setPeriodTrackingVisible(true)
@@ -230,7 +230,7 @@ struct PeriodSensitiveSettingsView: View {
 
     private var intimacyTrackingVisibleBinding: Binding<Bool> {
         Binding(
-            get: { store.settings.intimacyTrackingVisible },
+            get: { store.shownIntimacyTracking },
             set: { newValue in
                 guard !newValue else {
                     store.setIntimacyTrackingVisible(true)

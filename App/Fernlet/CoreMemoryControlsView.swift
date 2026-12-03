@@ -31,7 +31,7 @@ struct CoreMemoryRememberSection: View {
 
     private var rememberBinding: Binding<Bool> {
         Binding(
-            get: { store.settings.memoryExtractionEnabled },
+            get: { store.shownMemoryExtraction },
             set: { isOn in
                 if isOn {
                     store.setMemoryExtraction(enabled: true, deleteExisting: false)
@@ -43,7 +43,7 @@ struct CoreMemoryRememberSection: View {
     }
 
     private func confirmTurnOff() {
-        let count = store.memories.count
+        let count = store.visibleMemories.count
         pendingDestructiveAction = DestructiveConfirmation(
             title: "Stop remembering?",
             message: "Fernlet stops keeping memories from your journal and stops working out patterns, and deletes the patterns it has. You can delete the ^[\(count) memory](inflect: true) it kept as well, or keep them.",
@@ -88,7 +88,7 @@ struct MemoryForgetPanel: View {
     }
 
     /// Every memory the filters can reach: Core, plus the private ones while Private is open.
-    private var pool: [MemoryNote] { store.memories + store.privateMemories }
+    private var pool: [MemoryNote] { store.visibleMemories + store.privateMemories }
 
     var body: some View {
         let privateIDs = Set(store.privateMemories.map(\.id))
@@ -228,7 +228,7 @@ struct CoreMemoryResetSection: View {
                 FernletRowLabel("Delete all memories", destructive: true)
             }
             .buttonStyle(FernletRowButtonStyle(showsChevron: false))
-            .disabled(store.memories.isEmpty && store.privateMemories.isEmpty)
+            .disabled(store.visibleMemories.isEmpty && store.privateMemories.isEmpty)
             .accessibilityIdentifier("settings.memory.deleteAll")
         }
     }
@@ -247,7 +247,7 @@ struct CoreMemoryResetSection: View {
     /// Delete all memories' question. While Private is open it names the private ones too, which go
     /// with the rest; while it is closed they are kept and not counted.
     private func confirmDeleteAll() {
-        let count = store.memories.count
+        let count = store.visibleMemories.count
         let privateCount = store.privateMemories.count
         let message: LocalizedStringKey = privateCount > 0
             ? "Deletes all ^[\(count) memory](inflect: true) on this phone and in iCloud, and your ^[\(privateCount) private memory](inflect: true). This can't be undone."

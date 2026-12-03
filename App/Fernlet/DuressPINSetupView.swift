@@ -163,8 +163,8 @@ nonisolated enum DuressModeCopy {
     static func title(_ mode: DuressMode) -> String {
         switch mode {
         case .decoy:
-            String(localized: "duress.mode.decoy.title", defaultValue: "Show an empty Fernlet",
-                   comment: "Duress code response: the duress code opens an empty-looking Fernlet and deletes nothing.")
+            String(localized: "duress.mode.decoy.title", defaultValue: "Hide what's private",
+                   comment: "Duress code response: the duress code opens an empty Private tab, hides private things elsewhere and deletes nothing.")
         case .silentWipe:
             String(localized: "duress.mode.silentWipe.title", defaultValue: "Erase everything, then show an empty Fernlet",
                    comment: "Duress code response: the duress code destroys the sealed data's keys, then opens an empty Fernlet.")
@@ -180,7 +180,7 @@ nonisolated enum DuressModeCopy {
         case .decoy:
             String(localized: "duress.mode.decoy.summary",
                    defaultValue: "Nothing is deleted. Your real passcode brings everything back.",
-                   comment: "Duress code screen: the one-line summary under 'Show an empty Fernlet'.")
+                   comment: "Duress code screen: the one-line summary under 'Hide what's private'.")
         case .silentWipe:
             String(localized: "duress.mode.silentWipe.summary",
                    defaultValue: "Your sealed notes become permanently unreadable, immediately.",
@@ -199,9 +199,12 @@ nonisolated enum DuressModeCopy {
         case .decoy:
             String(localized: "duress.mode.decoy.detail",
                    defaultValue: """
-                       Entering your duress code opens Fernlet with nothing in it — no journal, no cycle \
-                       history, no intimacy notes, and no sign that anything is hidden. Your data is untouched \
-                       and sealed the whole time, and entering your real passcode brings it straight back.
+                       Entering your duress code opens Private with nothing in it: no journal, no cycle \
+                       history, no intimacy notes. Your progress photos, memories and map history are hidden \
+                       too. Friends, meals, workouts and everything else that needs no passcode stay as they \
+                       are. Closing Fernlet brings your map and memories back, since they need no passcode \
+                       either. Your data is untouched and sealed the whole time, and entering your real \
+                       passcode brings it straight back.
                        """,
                    comment: "Duress code screen: the full description of the non-destructive response, shown when it is selected.")
         case .silentWipe:
