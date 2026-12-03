@@ -3,6 +3,9 @@
 //
 // A caption whose line breaks were lost, broken at its marks and cut by where each piece stands
 // (2026-12-02). See `RecipePostCaption+Lines.swift`.
+//
+// Every word is a FROZEN matching input, never display copy: `LocalizationBoundaryTests.frozenRecipeCaptionBreaks`
+// pins them.
 
 import Foundation
 import FernletDomainModel
@@ -21,7 +24,7 @@ nonisolated struct RunOnCaption {
     }
 
     /// An emoji with its trimmings, as a pattern. FROZEN.
-    private static let emoji = #"[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*"#
+    private static let emoji = #"[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+"#
     /// What an amount opens with, as a pattern. FROZEN.
     private static let amount = #"[\d¼½¾⅓⅔⅛⅜⅝⅞]"#
 
@@ -38,12 +41,14 @@ nonisolated struct RunOnCaption {
         (#"(?i)(?<![\p{L}\p{N}])(ingredients|ingredientes)\s*[/|]\s*(?:ingredients|ingredientes)\s*:?\s*"#, "\n$1:\n"),
         (#"(?i)(?<![\p{L}\p{N}])(instructions|instrucciones|directions|preparaci[oó]n)\s*[/|]\s*(?:instructions|instrucciones|directions|preparaci[oó]n)\s*:?\s*"#, "\n$1:\n"),
         (#"(?i)(?<![\p{L}\p{N}])((?:ingredients|directions|instructions|method)\s+for\s+the\s+\p{L}[\p{L} ]{1,28}\s*:)\s*"#, "\n$1\n"),
-        (#"(?i)(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.headingWords + #")\s*(?:\([^()\n]{0,40}\)\s*)?:)\s*"#, "\n$1\n"),
-        (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.ingredientOpeners + #")(?:\s+below|\s*\([^()\n]{0,40}\)|,?\s+(?:serves|makes|feeds|for|per)\s+(?:about\s+)?\d+(?:\s+(?!for\b)\p{Ll}+){0,3})?)\s*(?:[-–—]\s+|"# + emoji + #"\s*)*(?=[\p{Lu}\d¼½¾⅓⅔⅛•✅*✳~-])(?![\p{Lu}][\p{L}]*\s+(?:is|are|and|you|to)\b)"#, "\n$1:\n"),
-        (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.stepOpeners + #")(?:\s+below|\s*\([^()\n]{0,30}\))?)\s*(?:[-–—]\s*(?=\p{L})|"# + emoji + #"\s*)+(?=[\p{L}\d\n-])"#, "\n$1:\n"),
+        (#"(?i)(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.headingWords + #")\s*(?:\([^()\n]{0,40}\)\s*)?:)(?!"# + RecipePostCaption.timeBehind + #")\s*"#, "\n$1\n"),
+        (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.ingredientOpeners + #")(?:\s+below|\s*\([^()\n]{0,40}\)|,?\s+(?:serves|makes|feeds|for|per)\s+(?:about\s+)?\d+(?:\s+(?!for\b)\p{Ll}+){0,3})?)\s*+(?:[-–—]\s++|"# + emoji + #"\s*+)*(?=[\p{Lu}\d¼½¾⅓⅔⅛•✅*✳~-])(?![\p{Lu}][\p{L}]*\s+(?:is|are|and|you|to)\b)"#, "\n$1:\n"),
+        (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.stepOpeners + #")(?:\s+below|\s*\([^()\n]{0,30}\))?)\s*+(?:[-–—]\s*+(?=\p{L})|"# + emoji + #"\s*+)+(?=[\p{L}\d\n-])"#, "\n$1:\n"),
         (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.stepOpeners + #")(?:\s*\([^()\n]{0,30}\))?)(?!\s+(?:IT|It|it|THIS|This)\b)\s+(?=\d{1,2}[.)]\s|(?!Time\b|For\b|On\b|To\b|And\b)\p{Lu})"#, "\n$1:\n"),
         // "For the Filling ✅ …", "For the Sauce 2 tbsp …": a part's name in capitals with no colon.
-        (#"(?<![\p{L}\p{N}])(For the (?:\p{Lu}[\p{L}'’&-]*\s*){0,4}?\p{Lu}[\p{L}'’&-]*)\s*(?=\n|"# + emoji + #"|"# + amount + #"|[•·▪✅*~-]\s)"#, "\n$1:\n"),
+        (#"(?<![\p{L}\p{N}])(For the (?:\p{Lu}[\p{L}'’&-]*+\s+){0,4}?\p{Lu}[\p{L}'’&-]*+)\s*+(?=\n|"# + emoji + #"|"# + amount + #"|[•·▪✅*~-]\s)"#, "\n$1:\n"),
+        // "Slaw 👇 2 cups cabbage": a hand pointing down at a list is a colon.
+        (#"(?<![\p{L}\p{N}])(\p{Lu}[\p{L}'’&-]*+(?:[ ]\p{Lu}[\p{L}'’&-]*+){0,3})\s?[\x{1F447}\x{2B07}][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*+\s*+(?="# + amount + ")", "\n$1:\n"),
         // "- salt CONSOMMÉ TOPPINGS - chopped cilantro": a part's name in capitals between two lists.
         (#"(?<=[\p{Ll})])\s+(\p{Lu}{2,}(?:\s+\p{Lu}{2,}){1,3}|\p{Lu}{4,})\s+(?=[-•·▪✅]\s)"#, "\n$1:\n"),
         // "… for the tops METHOD whisk the dry stuff."
@@ -77,10 +82,10 @@ nonisolated struct RunOnCaption {
     func lines() -> [String] {
         // A star that is the list's bullet goes first: "* Salt *" is no decorated name.
         var broken = text.components(separatedBy: " * ").count - 1 >= Self.fewestBullets
-            ? text.replacingOccurrences(of: #"\s\*\s+(?=\S)"#, with: "\n", options: .regularExpression) : text
+            ? RecipeLineText.replacing(#"\s\*\s+(?=\S)"#, in: text, with: "\n", caseless: false) : text
         // R2: a fixed list of rules.
         for rule in Self.breakRules {
-            broken = broken.replacingOccurrences(of: rule.pattern, with: rule.template, options: .regularExpression)
+            broken = RecipeLineText.withoutLongGaps(RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false))
         }
         broken = foodFirst(broken)
         broken = emojiBullets(broken)
@@ -125,26 +130,22 @@ nonisolated struct RunOnCaption {
     /// Breaks before every emoji that is the list's bullet: emoji stand before three amounts or more, or
     /// one emoji opens three items or more ("👩‍🍳 Marinate … 👩‍🍳 Grill").
     private func emojiBullets(_ text: String) -> String {
-        guard let regex = try? NSRegularExpression(pattern: #"(?:^|\s)("# + Self.emoji + #")\s*(?=[\p{L}\d])"#) else { return text }
-        let matches = regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)).prefix(RecipePostCaption.maxTokens)
+        let matches = RecipeLineText.ranges(of: #"(?:^|\s)("# + Self.emoji + #")\s*+(?=[\p{L}\d])"#, group: 1, in: text, limit: RecipePostCaption.maxTokens)
         var counts: [String: Int] = [:]
-        for match in matches {
-            guard let range = Range(match.range(at: 1), in: text) else { continue }
-            counts[String(text[range]), default: 0] += 1
-        }
+        for range in matches { counts[String(text[range]), default: 0] += 1 }
         let bulletted = counts.filter { $0.value >= Self.fewestBullets }.keys
         var broken = text
         for bullet in bulletted { broken = broken.replacingOccurrences(of: " " + bullet, with: "\n" + bullet) }
         // A different emoji before each item ("🧂 salt 🌶️ 1 tsp cayenne").
         let before = text.components(separatedBy: "\n").filter { $0.first.map { $0.isNumber } ?? false }.count
         guard matches.count >= Self.fewestBullets, before >= Self.fewestBullets else { return broken }
-        return broken.replacingOccurrences(of: #"\s+(?="# + Self.emoji + #"\s*\p{Ll})"#, with: "\n", options: .regularExpression)
+        return RecipeLineText.replacing(#"\s+(?="# + Self.emoji + #"\s*\p{Ll})"#, in: broken, with: "\n", caseless: false)
     }
 
     /// Breaks before each " ~ " of a list that uses it, and before each " - " of one that does.
     private func dashBullets(_ text: String) -> String {
         var broken = text
-        broken = broken.replacingOccurrences(of: #"\s+(?=~\s*"# + Self.amount + ")", with: "\n", options: .regularExpression)
+        broken = RecipeLineText.replacing(#"\s+(?=~[ \t]*"# + Self.amount + ")", in: broken, with: "\n", caseless: false)
         return broken.split(separator: "\n", omittingEmptySubsequences: false).map { dashItems(String($0), listed: dashBreaks(broken).count) }
             .joined(separator: "\n")
     }
@@ -173,10 +174,9 @@ nonisolated struct RunOnCaption {
 
     /// Where " - " stands between items: outside brackets and never inside a range ("30g - 45g", "4 - 5").
     private func dashBreaks(_ text: String) -> [Range<String.Index>] {
-        guard let regex = try? NSRegularExpression(pattern: #"(?<=\S) +[-–—] *(?=\S)|(?<=\n)[-–—] +(?=\S)"#) else { return [] }
         var found: [Range<String.Index>] = []
-        for match in regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)).prefix(RecipePostCaption.maxLines) {
-            guard let range = Range(match.range, in: text), !isInBrackets(text, at: range.lowerBound) else { continue }
+        for range in RecipeLineText.ranges(of: #"(?<=\S) ++[-–—] *+(?=\S)|(?<=\n)[-–—] ++(?=\S)"#, in: text, limit: RecipePostCaption.maxLines) {
+            guard !isInBrackets(text, at: range.lowerBound) else { continue }
             let hasSpace = text[range].last == " "
             let before = text[..<range.lowerBound].split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
             let after = text[range.upperBound...].prefix { !$0.isWhitespace }
@@ -237,7 +237,7 @@ nonisolated struct RunOnCaption {
 
     /// The capitalised phrases `line` ends with, longest first.
     private func endings(of line: String) -> [String] {
-        let words = line.replacingOccurrences(of: #"\s*\([^()]*\)\s*:?\s*$|\s*:\s*$"#, with: "", options: .regularExpression).split(separator: " ").map(String.init)
+        let words = RecipeLineText.replacing(#"\s*\([^()]*\)\s*:?\s*$|\s*:\s*$"#, in: line, with: "", caseless: false).split(separator: " ").map(String.init)
         var endings: [String] = []
         for count in 1...4 where words.count >= count {
             let tail = words.suffix(count)
@@ -255,17 +255,15 @@ nonisolated struct RunOnCaption {
     /// sauce - 1 cup …". A food before its amount ("Soy sauce: 3 tbsp Honey") is no name.
     private func labelled(_ line: String) -> [String] {
         // The next part's name, run on behind the last item of the one before ("Fresh rosemary Garnish:").
-        var text = line.replacingOccurrences(
-            of: #"^(?!(?:For|Para|Per|F[uü]r|Pour|Ingredients|Directions|Instructions|Method|To)\s)(?=.*(?:^|\s)[\p{Ll}\d])(.*?(?:^|\s)(?:\p{Ll}[\p{L}-]*|[\p{L} ]*\)))\s+(\p{Lu}[\p{L}'’&]*(?:\s+(?:\p{Lu}[\p{L}'’&]*|and|&|of|the)){0,4}(?:\s*\([^()]{0,30}\))?\s*:)$"#, with: "$1\n$2", options: .regularExpression)
+        var text = RecipeLineText.replacing(#"^(?!(?:For|Para|Per|F[uü]r|Pour|Ingredients|Directions|Instructions|Method|To)\s)(?=.*(?:^|\s)[\p{Ll}\d])(.*?(?:^|\s)(?:\p{Ll}[\p{L}-]*|[\p{L} ]*\)))\s+(\p{Lu}[\p{L}'’&]*(?:\s+(?:\p{Lu}[\p{L}'’&]*|and|&|of|the)){0,4}(?:\s*\([^()]{0,30}\))?\s*:)$"#, in: line, with: "$1\n$2", caseless: false)
         let patterns = [
             #"(?<![\p{L}\p{N}])((?:\p{Lu}[\p{L}'’&]*)(?:\s+(?:\p{Lu}[\p{L}'’&]*|and|&|of|the|serve|assemble|finish)){0,4}(?:\s*\([^()]{0,30}\))?\s*:)\s*(?=(?:-\s)?[\d¼½¾⅓⅔⅛.]|\p{L})"#,
             #"(?<![\p{L}\p{N}])((?:"# + Self.sectionOpeners + #")\s*(?:👇|⬇|[-–—])?[\x{FE0F}\x{1F3FB}-\x{1F3FF}]*)\s*(?="# + Self.amount + ")"
         ]
         for (index, pattern) in patterns.enumerated() {
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
-            let matches = regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)).prefix(RecipePostCaption.maxLines)
-            for match in matches.reversed() {
-                guard let range = Range(match.range(at: 1), in: text), let whole = Range(match.range, in: text) else { continue }
+            let names = RecipeLineText.ranges(of: pattern, group: 1, in: text, limit: RecipePostCaption.maxLines)
+            let wholes = RecipeLineText.ranges(of: pattern, in: text, limit: RecipePostCaption.maxLines)
+            for (range, whole) in zip(names, wholes).reversed() {
                 let name = String(text[range])
                 guard index == 1 ? isFreeName(text, at: range.lowerBound) : isPartLabel(name, before: String(text[whole.upperBound...]), in: text, at: range.lowerBound) else { continue }
                 let heading = index == 1 ? RecipeLineText.withoutTrailingMarks(name) + ":" : name
@@ -318,9 +316,11 @@ nonisolated struct RunOnCaption {
         for piece in pieces {
             if let heading = RecipeSectionHeadings.reading(of: piece), heading.rest.isEmpty || heading.kind == .notes {
                 (lines, steps) = (lines + method(steps), [])
+                // An inline note is its own line only.
+                guard heading.rest.isEmpty || heading.kind != .notes else { lines.append(piece); continue }
                 place = heading.kind == .ingredients ? .ingredients : heading.kind == .steps ? .steps : .after
                 lines.append(piece)
-            } else if place == .after {
+            } else if place == .after, PastedRecipeReader.numberedStep(piece) == nil {
                 lines.append(piece)
             } else if place == .steps {
                 steps.append(contentsOf: RecipePostCaption.dashSteps(piece))
@@ -354,7 +354,7 @@ nonisolated struct RunOnCaption {
         if let bracketed = bracketedItems(line) { return bracketed.flatMap { tailApart($0) } }
         if !hasSteps, isTold(line) { return RecipePostCaption.sentences(line).flatMap { verbsApart($0) }.map { withListCommas($0) } }
         if place == .opening, !holdsList(line) { return openingLines(line) }
-        let spoken = place == .ingredients ? line.replacingOccurrences(of: Self.writersWords, with: "\n", options: .regularExpression) : line
+        let spoken = place == .ingredients ? RecipeLineText.replacing(Self.writersWords, in: line, with: "\n", caseless: false) : line
         return spoken.split(whereSeparator: \.isNewline).flatMap { amountItems(String($0), place: place) }.flatMap { tailApart($0) }.flatMap { unmeasuredApart($0) }
     }
 
@@ -417,10 +417,9 @@ nonisolated struct RunOnCaption {
     /// An opening's lines: its title ends at the emoji after it, and a title stands apart from the sentence
     /// before it.
     private func openingLines(_ line: String) -> [String] {
-        let apart = line.replacingOccurrences(of: #"(?<=\S)(\s*"# + Self.emoji + #")\s+(?=[\p{Lu}\d(])"#, with: "$1\n", options: .regularExpression)
-        let titled = apart.replacingOccurrences(
-            of: #"^((?:\p{Lu}[\p{L}'’&-]*|and|with|of)(?:\s+(?:\p{Lu}[\p{L}'’&-]*|and|with|of|in|the|&)){1,7})\s+(?=(?:This|These|Now|So|I|I['’]m|I['’]ve|My|We|Here|If|When|Who|You|It['’]s|That|Saw|Had|Made)\s+[\p{Ll}])"#, with: "$1\n", options: .regularExpression)
-        let credited = titled.replacingOccurrences(of: #"\s+(?=(?:Recipe|Credit|Inspired) (?:by|from|to) @)"#, with: "\n", options: .regularExpression)
+        let apart = RecipeLineText.replacing(#"(?<=\S)(\s*"# + Self.emoji + #")\s+(?=[\p{Lu}\d(])"#, in: line, with: "$1\n", caseless: false)
+        let titled = RecipeLineText.replacing(#"^((?:\p{Lu}[\p{L}'’&-]*|and|with|of)(?:\s+(?:\p{Lu}[\p{L}'’&-]*|and|with|of|in|the|&)){1,7})\s+(?=(?:This|These|Now|So|I|I['’]m|I['’]ve|My|We|Here|If|When|Who|You|It['’]s|That|Saw|Had|Made)\s+[\p{Ll}])"#, in: apart, with: "$1\n", caseless: false)
+        let credited = RecipeLineText.replacing(#"\s+(?=(?:Recipe|Credit|Inspired) (?:by|from|to) @)"#, in: titled, with: "\n", caseless: false)
         return credited.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.flatMap { piece -> [String] in
             let sentences = RecipePostCaption.sentences(piece)
             guard piece.count > RecipeNameLine.maxWholeCharacters, sentences.count >= 2, let title = sentences.last,
@@ -535,9 +534,8 @@ nonisolated struct RunOnCaption {
             #"\s+(?=(?:cooked|toasted|steamed|crushed|crusty|warm|extra|grilled|pickled|shredded|grated|chopped|sliced|lime|lemon)\s+\p{L}[\p{L} ]{2,30},?\s+(?:to|for)\s+(?:serve|serving|garnish|garnishing|top|topping)\W*$)"#
         ]
         for pattern in patterns {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { continue }
-            for match in regex.matches(in: line, range: NSRange(line.startIndex..<line.endIndex, in: line)).prefix(4) {
-                guard let range = Range(match.range, in: line), !isInBrackets(line, at: range.lowerBound) else { continue }
+            for range in RecipeLineText.ranges(of: pattern, in: line, caseless: true, limit: 4) {
+                guard !isInBrackets(line, at: range.lowerBound) else { continue }
                 let head = String(line[..<range.lowerBound])
                 let before = RecipePostCaption.bare(head.split(separator: " ").last.map(String.init) ?? "")
                 guard !before.isEmpty, !head.hasSuffix(","), !Self.bindingWords.contains(before), !RecipeLineFoods.preparation.contains(before), !RecipeLineFoods.adverbs.contains(before),
@@ -583,10 +581,8 @@ nonisolated struct RunOnCaption {
     /// to each bracket; nil for any other.
     private func bracketedItems(_ line: String) -> [String]? {
         let pattern = #"(?:^|(?<=\)))\s*\p{L}[^()\d]{1,40}\(\s*\d[^()]{0,24}\)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              line.range(of: "^" + #"\p{L}[^()\d]{1,40}\(\s*\d[^()]{0,24}\)"#, options: .regularExpression) != nil else { return nil }
-        let ends = regex.matches(in: line, range: NSRange(line.startIndex..<line.endIndex, in: line)).prefix(RecipePostCaption.maxLines)
-            .compactMap { Range($0.range, in: line)?.upperBound }
+        guard RecipeLineText.range(of: "^" + #"\p{L}[^()\d]{1,40}\(\s*\d[^()]{0,24}\)"#, in: line) != nil else { return nil }
+        let ends = RecipeLineText.ranges(of: pattern, in: line, limit: RecipePostCaption.maxLines).map(\.upperBound)
         guard ends.count >= 2 else { return nil }
         var items: [String] = []
         var cursor = line.startIndex
@@ -613,7 +609,8 @@ nonisolated struct RunOnCaption {
         let hasAmount = RecipePostCaption.opensWithNumber(tokens[0]) || SubjectiveMeasure.reading(of: line) != nil
         guard hasAmount || RecipeTrailingAmount.first(line, languages: languages) == nil else { return [line] }
         var depth = 0
-        for index in tokens.indices {
+        // R2: an item is so many words at most.
+        for index in tokens.indices.prefix(Self.maxItemWords) {
             defer { depth = max(0, depth + tokens[index].reduce(0) { $0 + ($1 == "(" ? 1 : ($1 == ")" ? -1 : 0)) }) }
             guard index >= (hasAmount ? 2 : 1), depth == 0, let initial = tokens[index].first, initial.isUppercase else { continue }
             let word = LanguagePack.folded(tokens[index]).trimmingCharacters(in: .punctuationCharacters)
@@ -634,6 +631,9 @@ nonisolated struct RunOnCaption {
         }
         return [line]
     }
+
+    /// Most words of an item before what is run on behind it.
+    private static let maxItemWords = 60
 
     private func holdsFood(_ head: [String], hasAmount: Bool) -> Bool {
         let text = head.joined(separator: " ")
@@ -672,16 +672,19 @@ nonisolated struct RunOnCaption {
     /// Preparation stays with the food after it, and a name's later capitals with the name.
     private func capitalisedGroups(_ tokens: [String]) -> [String] {
         var groups: [[String]] = []
+        // Whether the last group so far is only preparation, and whether its last word goes on.
+        var (isBarePreparation, continues) = (true, false)
         for token in tokens {
             let isOpening = token.first?.isUppercase ?? false
-            let last = groups.last?.map { RecipePostCaption.bare($0) } ?? []
-            let isBarePreparation = !last.isEmpty && last.allSatisfy { RecipeLineFoods.preparation.contains($0) || RecipeLineFoods.joins.contains($0) || $0 == "for" }
-            let continues = last.last.map { ["and", "&", "or", "of", "for", "with"].contains($0) } ?? false
-            if groups.isEmpty || (isOpening && !isBarePreparation && !continues && !Self.properWords.contains(RecipePostCaption.bare(token))) {
+            let word = RecipePostCaption.bare(token)
+            if groups.isEmpty || (isOpening && !isBarePreparation && !continues && !Self.properWords.contains(word)) {
                 groups.append([token])
+                isBarePreparation = true
             } else {
                 groups[groups.count - 1].append(token)
             }
+            isBarePreparation = isBarePreparation && (RecipeLineFoods.preparation.contains(word) || RecipeLineFoods.joins.contains(word) || word == "for")
+            continues = ["and", "&", "or", "of", "for", "with"].contains(word)
         }
         return groups.map { $0.joined(separator: " ") }
     }

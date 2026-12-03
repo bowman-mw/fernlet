@@ -56,8 +56,9 @@ nonisolated enum RecipePostName {
 
     /// `line` in plain letters, up to its first emoji, without the servings, times and notes behind its title.
     static func withoutTails(_ line: String) -> String {
-        let plain = RecipeLineText.plain(line).trimmingCharacters(in: .whitespaces)
-        let untagged = RecipeLineText.replacing(#"(?:^|\s)#[\p{L}\p{N}_]+"#, in: plain, with: " ").trimmingCharacters(in: .whitespaces)
+        // A title is short: what stands further on is none of it.
+        let plain = RecipeLineText.line(String(line.prefix(RecipeLineText.maxLineCharacters)))
+        let untagged = RecipeLineText.line(RecipeLineText.replacing(#"(?:^|\s)#[\p{L}\p{N}_]+"#, in: plain, with: " "))
         let opened = String(untagged.drop { !$0.isLetter && !$0.isNumber })
         let beforeEmoji = opened.prefix { !RecipeLineText.isPictograph($0) }.trimmingCharacters(in: .whitespaces)
         var text = PastedRecipeReader.wordCount(beforeEmoji) >= fewestWords ? beforeEmoji : RecipeLineText.withoutEmoji(opened)

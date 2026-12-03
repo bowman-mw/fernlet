@@ -25,8 +25,7 @@ nonisolated extension RecipePostCaption {
     /// The result is for the recipe readers, not for display: bullets are dropped and a heading with no
     /// colon gains one.
     public static func lines(fromRunOn caption: String, languages: InputLanguages = .current) -> String {
-        let text = RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters)))
-            .replacingOccurrences(of: trailingTags, with: "", options: .regularExpression)
+        let text = withoutTrailingTags(RecipeLineText.withoutLongGaps(RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars)))))
         let isOneLine = !text.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         guard isOneLine || isRunOn(text) else { return linedCaption(text, languages: languages) }
         return RunOnCaption(text, languages: languages).lines().joined(separator: "\n")
@@ -37,11 +36,11 @@ nonisolated extension RecipePostCaption {
         var lines: [String] = []
         let raws = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(maxLines).map(String.init)
         for raw in RecipeBareHeadings.paragraphsMarked(raws, languages: languages) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            let line = RecipeLineText.line(raw)
             guard !line.isEmpty else { continue }
             var broken = line
             // R2: a fixed list of rules.
-            for rule in linedRules { broken = broken.replacingOccurrences(of: rule.pattern, with: rule.template, options: .regularExpression) }
+            for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) }
             for part in broken.split(whereSeparator: \.isNewline).map(String.init) {
                 let piece = part.trimmingCharacters(in: .whitespaces)
                 lines.append(contentsOf: (RecipeLineSeveral.labelApart(piece, languages: languages) ?? [piece]).flatMap { listedApart($0) })
@@ -53,14 +52,17 @@ nonisolated extension RecipePostCaption {
     /// A line without a bullet a caption's list uses; a decorated name and a list's plain dash are kept for
     /// the readers.
     static func unbulleted(_ line: String) -> String {
-        line.replacingOccurrences(of: #"^(?:[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➜➤→][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*)+"#, with: "", options: .regularExpression)
+        RecipeLineText.replacing(#"^(?:[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➜➤→][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*)+"#, in: line, with: "", caseless: false)
             .trimmingCharacters(in: .whitespaces)
     }
+
+    /// A length of time behind a colon, which makes the word before it a card's and no heading. FROZEN.
+    static let timeBehind = #"\s*\d[\d.,/]*(?:\s*(?:-|–|to|a)\s*\d+)?\s*(?:mins?\b|minut|hours?\b|hrs?\b|hr\b|horas?\b|h\b)"#
 
     /// What a caption with its lines is still broken at: "Ingredients: 2 cups …", "Pasta: 200g", and a
     /// sentence end with no space before the next label. FROZEN.
     static let linedRules: [(pattern: String, template: String)] = [
-        (#"(?i)(?<![\p{L}\p{N}])((?:"# + headingWords + #")\s*:)\s*(?=\S)"#, "\n$1\n"),
+        (#"(?i)(?<![\p{L}\p{N}])((?:"# + headingWords + #")\s*:)(?!"# + timeBehind + #")\s*(?=\S)"#, "\n$1\n"),
         (#"(?<=[\p{Ll})])\.(?=\p{Lu}\p{Ll})"#, ".\n"),
         (#"\s+(?=(?:[🍏-🫕][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*){1}[\d¼½¾⅓⅔⅛]+[^.]{2,40}[🍏-🫕]\s*[\d¼½¾⅓⅔⅛])"#, "\n")
     ]
@@ -94,8 +96,7 @@ nonisolated extension RecipePostCaption {
 
     /// A long line as its sentences, a very short one joined to the one before it.
     static func sentences(_ line: String) -> [String] {
-        let cut = line.replacingOccurrences(
-            of: #"(?<=[^\d\s][.!?])(?:\s*[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\x{1F1E6}-\x{1F1FF}]*)?\s+(?=[\p{Lu}¿¡])|(?<=\d[.!?])\s+(?=\p{Lu}\p{Ll})"#, with: "\n", options: .regularExpression)
+        let cut = RecipeLineText.replacing(#"(?<=[^\d\s][.!?])(?:\s*[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\x{1F1E6}-\x{1F1FF}]*)?\s+(?=[\p{Lu}¿¡])|(?<=\d[.!?])\s+(?=\p{Lu}\p{Ll})"#, in: line, with: "\n", caseless: false)
         var sentences: [String] = []
         for piece in cut.split(whereSeparator: \.isNewline).prefix(maxLines).map({ $0.trimmingCharacters(in: .whitespaces) }) where !piece.isEmpty {
             if let last = sentences.indices.last, PastedRecipeReader.wordCount(piece) < shortestSentence {
@@ -144,7 +145,7 @@ nonisolated extension RecipePostCaption {
                 && !isNotAmount(next, after: token) && !(notAmountFollowers.contains(glued) && !["c", "x"].contains(glued)) && !isHeat(token, glued: glued) && !isStepNumber(token)
             if opens && !continuesAmount { starts.insert(index) }
             depth = max(0, depth + token.reduce(0) { $0 + ($1 == "(" ? 1 : ($1 == ")" ? -1 : 0)) })
-            let isMultiple = token.range(of: #"^\d+[x×]$"#, options: .regularExpression) != nil
+            let isMultiple = RecipeLineText.range(of: #"^\d+[x×]$"#, in: token, caseless: false) != nil
             continuesAmount = (opensWithNumber(token) && (isBareNumber(token) || isMultiple)) || joins(token, after: index > 0 ? tokens[index - 1] : "")
         }
         return starts
@@ -168,7 +169,8 @@ nonisolated extension RecipePostCaption {
 
     private static func isHeat(_ token: String, glued: String) -> Bool {
         guard glued == "c" || glued == "f" else { return false }
-        return token.filter(\.isNumber).count >= 2
+        // "12c water" is cups; an oven's heat has three figures, or the sixty or more of a low one.
+        return (Int(token.prefix { $0.isNumber }) ?? 0) >= 60
     }
 
     /// "93/7", "80/20": how lean a meat is.

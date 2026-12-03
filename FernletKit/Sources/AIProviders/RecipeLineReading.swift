@@ -89,7 +89,7 @@ nonisolated struct RecipeLineReading {
         section = .ingredients
     }
 
-    /// Foods a list with no heading opens on with no amount. FROZEN.
+    /// Foods a list with no heading opens on with no amount. FROZEN (`LocalizationBoundaryTests.frozenRecipeLineReading`).
     static let plainFirstFoods: Set<String> = ["ice", "salt", "pepper", "oil", "butter", "water", "eggs", "cooking spray", "olive oil", "salt and pepper", "bread", "rice"]
 
     /// Whether a line under the title is a plain food straight above the first amount.

@@ -118,7 +118,7 @@ extension PastedRecipeReader {
     /// ingredient parser still cannot read.
     nonisolated static func amountFirst(_ line: String, languages: InputLanguages, isIngredient: Bool = false) -> String {
         guard !RecipeWebImporter.startsWithAmount(line), !opensWithNumberWord(line, languages: languages) else { return line }
-        guard let tail = line.range(of: #"\s*\((\d[^()]*)\)\s*$"#, options: .regularExpression) else {
+        guard let tail = RecipeLineText.range(of: #"\s*\((\d[^()]*)\)\s*$"#, in: line, caseless: false) else {
             return isIngredient ? RecipeTrailingAmount.first(line, languages: languages) ?? line : line
         }
         let food = line[line.startIndex..<tail.lowerBound].trimmingCharacters(in: .whitespaces)
@@ -169,8 +169,7 @@ extension PastedRecipeReader {
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").
     nonisolated static func numberedStep(_ line: String) -> String? {
-        guard let range = line.range(
-            of: #"^(?:\d{1,3}[.)]\s+|(?i:step|paso)\s*\d{1,2}\s*(?:[:.)–-]\s*|\s+))"#, options: .regularExpression) else { return nil }
+        guard let range = RecipeLineText.range(of: #"^(?:\d{1,3}[.)]\s+|(?i:step|paso)\s*\d{1,2}\s*(?:[:.)–-]\s*|\s+))"#, in: line, caseless: false) else { return nil }
         let text = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
         let isWorded = line.first?.isLetter == true
         guard !text.isEmpty, isWorded || !RecipeWebImporter.startsWithAmount(text) else { return nil }
@@ -185,7 +184,7 @@ extension PastedRecipeReader {
     /// however long: "salt, pepper (I never measure, go slowly because the cheese is salty)" is still
     /// an ingredient, and the bracket stays on its line for the person to read.
     nonisolated static func looksLikeIngredient(_ line: String) -> Bool {
-        let withoutAside = line.replacingOccurrences(of: #"\s*\([^()]*\)"#, with: "", options: .regularExpression)
+        let withoutAside = RecipeLineText.replacing(#"\s*\([^()]*\)"#, in: line, with: "", caseless: false)
             .trimmingCharacters(in: .whitespaces)
         let plain = withoutAside.isEmpty ? line : withoutAside
         return wordCount(plain) <= maxPhraseWords && !plain.hasSuffix(".")

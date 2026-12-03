@@ -29,7 +29,7 @@ nonisolated enum RecipeLineText {
         for scalar in text.unicodeScalars {
             if styledScalars.contains(scalar.value) {
                 scalars.append(contentsOf: String(scalar).precomposedStringWithCompatibilityMapping.unicodeScalars)
-            } else if scalar.value == 0x00A0 || scalar.value == 0x202F || scalar.value == 0x2009 {
+            } else if scalar.properties.generalCategory == .spaceSeparator {
                 scalars.append(" ")
             } else if scalar.value != 0x200B && scalar.value != 0xFEFF && scalar.value != 0x2060 {
                 scalars.append(scalar)
@@ -37,6 +37,47 @@ nonisolated enum RecipeLineText {
         }
         return String(scalars)
     }
+
+    /// `text` as one line: plain (``plain(_:)``), every run of spaces, tabs and odd spaces one space, trimmed. The
+    /// readers' patterns see no other: a run of spaces is what makes one slow.
+    static func line(_ text: String) -> String {
+        plain(text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// Longest run of spaces and line breaks kept in a text before its lines are looked for.
+    static let maxSpaces = 8
+
+    /// `text` with every run of spaces and line breaks longer than ``maxSpaces`` closed up: to a line break when it
+    /// holds one, else to two spaces, which is where a line broke. A whole text's patterns see no longer run.
+    static func withoutLongGaps(_ text: String) -> String {
+        var result = String.UnicodeScalarView()
+        var gap = String.UnicodeScalarView()
+        var length = 0
+        var breaks = false
+        func close() {
+            if length > maxSpaces { result.append(contentsOf: (breaks ? "\n" : "  ").unicodeScalars) } else { result.append(contentsOf: gap) }
+            gap = String.UnicodeScalarView()
+            (length, breaks) = (0, false)
+        }
+        for scalar in text.unicodeScalars {
+            guard scalar.properties.isWhitespace else {
+                if length > 0 { close() }
+                result.append(scalar)
+                continue
+            }
+            length += 1
+            breaks = breaks || Character(scalar).isNewline
+            if length <= maxSpaces { gap.append(scalar) }
+        }
+        close()
+        return String(result)
+    }
+
+    /// Most characters of a line that is asked what it is: a longer one is prose.
+    static let maxLineCharacters = 400
+
+    /// Whether a line is too long to be anything but prose.
+    static func isProse(_ line: String) -> Bool { line.utf16.count > maxLineCharacters }
 
     /// Whether `character` is an emoji or a pictograph (never a digit, "#" or "*", which Unicode also
     /// lists, and never a fraction or a letter).
@@ -97,14 +138,29 @@ nonisolated enum RecipeLineText {
     // MARK: - Patterns
 
     /// Compiled patterns kept, and unit alternations built: a line asks for dozens, the same ones each time.
-    private static let compiled = Mutex<[String: NSRegularExpression]>([:])
+    private static let compiled = Mutex<[PatternKey: NSRegularExpression]>([:])
     private static let built = Mutex<[String: String]>([:])
     /// Most of either kept (R3); past it the pattern is built each time.
     static let maxKept = 600
 
+    /// A pattern as it is looked up: by its bytes, for a string's own hash folds the accents of a long one each time.
+    private struct PatternKey: Hashable {
+        let pattern: String
+        let caseless: Bool
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(caseless)
+            hasher.combine(pattern.utf8.count)
+            for byte in pattern.utf8.suffix(RecipeLineText.hashedBytes) { hasher.combine(byte) }
+        }
+    }
+
+    /// How many bytes of a pattern's end its key is hashed by.
+    private static let hashedBytes = 32
+
     /// `pattern` compiled, kept for the next line.
     static func regex(_ pattern: String, caseless: Bool) -> NSRegularExpression? {
-        let key = (caseless ? "i" : "c") + pattern
+        let key = PatternKey(pattern: pattern, caseless: caseless)
         if let kept = compiled.withLock({ $0[key] }) { return kept }
         guard let regex = try? NSRegularExpression(pattern: pattern, options: caseless ? .caseInsensitive : []) else { return nil }
         compiled.withLock { if $0.count < maxKept { $0[key] = regex } }
@@ -119,24 +175,65 @@ nonisolated enum RecipeLineText {
         return pattern
     }
 
-    /// Whether `pattern` is found in `text`.
-    static func has(_ pattern: String, in text: String, caseless: Bool = true) -> Bool {
-        guard let regex = regex(pattern, caseless: caseless) else { return false }
-        return regex.firstMatch(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)) != nil
+    /// How often a match may report its progress beyond twice for each place it starts at (R2). ICU reports at every
+    /// start and then each ten thousand steps, so this bounds the work, and not the clock: the same text always reads
+    /// the same.
+    static let extraReports = 100
+
+    /// `regex`'s matches in `text`, at most `limit` of them, in a bounded number of steps: a pattern that a hostile
+    /// text sends round in circles has no further match.
+    static func matches(_ regex: NSRegularExpression, in text: String, limit: Int) -> [NSTextCheckingResult] {
+        var found: [NSTextCheckingResult] = []
+        var reports = 0
+        let mostReports = text.utf16.count * 2 + extraReports
+        regex.enumerateMatches(in: text, options: [.reportProgress], range: NSRange(text.startIndex..<text.endIndex, in: text)) { match, _, stop in
+            if let match { found.append(match) } else { reports += 1 }
+            if found.count >= limit || reports > mostReports { stop.pointee = true }
+        }
+        return found
     }
 
-    /// `text` with every match of `pattern` replaced.
+    /// Where `pattern` is first found in `text`.
+    static func range(of pattern: String, in text: String, caseless: Bool = false) -> Range<String.Index>? {
+        regex(pattern, caseless: caseless).flatMap { matches($0, in: text, limit: 1).first }.flatMap { Range($0.range, in: text) }
+    }
+
+    /// Where group `group` of each match of `pattern` in `text` is, at most `limit` of them.
+    static func ranges(of pattern: String, group: Int = 0, in text: String, caseless: Bool = false, limit: Int) -> [Range<String.Index>] {
+        guard let regex = regex(pattern, caseless: caseless) else { return [] }
+        return matches(regex, in: text, limit: limit).compactMap { Range($0.range(at: group), in: text) }
+    }
+
+    /// Whether `pattern` is found in `text`.
+    static func has(_ pattern: String, in text: String, caseless: Bool = true) -> Bool {
+        range(of: pattern, in: text, caseless: caseless) != nil
+    }
+
+    /// `text` with every match of `pattern` replaced by `template`, in which "$1" is the first group.
     static func replacing(_ pattern: String, in text: String, with template: String, caseless: Bool = true) -> String {
         guard let regex = regex(pattern, caseless: caseless) else { return text }
-        let range = NSRange(text.startIndex..<text.endIndex, in: text)
-        guard regex.firstMatch(in: text, range: range) != nil else { return text }
-        return regex.stringByReplacingMatches(in: text, range: range, withTemplate: template)
+        let pieces = template.components(separatedBy: "$")
+        var result = ""
+        var cursor = text.startIndex
+        for match in matches(regex, in: text, limit: maxReplaced) {
+            guard let range = Range(match.range, in: text), range.lowerBound >= cursor else { continue }
+            result += text[cursor..<range.lowerBound] + (pieces.first ?? "")
+            for piece in pieces.dropFirst() {
+                let group = piece.first?.wholeNumberValue ?? 0
+                if group < match.numberOfRanges, let said = Range(match.range(at: group), in: text) { result += text[said] }
+                result += piece.dropFirst()
+            }
+            cursor = range.upperBound
+        }
+        return cursor == text.startIndex && result.isEmpty ? text : result + text[cursor...]
     }
+
+    /// Most matches replaced in one text (R2).
+    static let maxReplaced = 4_000
 
     /// The groups of `pattern`'s first match in `text`, the whole match first; nil when it does not match.
     static func groups(_ pattern: String, in text: String, caseless: Bool = true) -> [String?]? {
-        guard let regex = regex(pattern, caseless: caseless),
-              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)) else { return nil }
+        guard let regex = regex(pattern, caseless: caseless), let match = matches(regex, in: text, limit: 1).first else { return nil }
         return (0..<match.numberOfRanges).map { index in
             match.range(at: index).location == NSNotFound ? nil : Range(match.range(at: index), in: text).map { String(text[$0]) }
         }

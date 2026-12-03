@@ -171,7 +171,7 @@ public enum SharedRecipePageReader {
     /// A page ingredient line as the foods it names ("salt and pepper", "1 tsp each cumin and paprika"), each a
     /// line of its own (``RecipeLineSeveral``), as every other reader gives them (2026-12-03).
     nonisolated static func ingredientLines(_ text: String, languages: InputLanguages = .current) -> [PastedIngredientLine] {
-        let line = PastedRecipeReader.amountFirst(PastedRecipeReader.strippedBullet(text), languages: languages, isIngredient: true)
+        let line = PastedRecipeReader.amountFirst(PastedRecipeReader.strippedBullet(RecipeLineText.line(text)), languages: languages, isIngredient: true)
         let shares = RecipeLineSeveral.shares(of: line, languages: languages)
         guard shares.count >= 2 else { return [ingredientLine(text, languages: languages)] }
         return shares.map { share in
@@ -183,7 +183,7 @@ public enum SharedRecipePageReader {
     /// with no amount ("salt to taste") keeps its food words and binds nothing until a food is picked.
     nonisolated static func ingredientLine(_ text: String, languages: InputLanguages = .current) -> PastedIngredientLine {
         let line = PastedRecipeReader.amountFirst(
-            String(PastedRecipeReader.strippedBullet(text).prefix(RecipeWebImporter.maxImportedIngredientLineCharacters)),
+            String(PastedRecipeReader.strippedBullet(RecipeLineText.line(text)).prefix(RecipeWebImporter.maxImportedIngredientLineCharacters)),
             languages: languages, isIngredient: true)
         if let parsed = RecipeWebImporter.parseIngredientLine(line, languages: languages) {
             var read = PastedIngredientLine(original: line, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)

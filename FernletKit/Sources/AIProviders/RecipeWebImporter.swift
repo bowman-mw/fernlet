@@ -1409,9 +1409,9 @@ public enum RecipeWebImporter {
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
-        let plain = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineText.plain(foldingVulgarFractions(text))))
+        let unmarked = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineText.line(foldingVulgarFractions(text))))
             .trimmingCharacters(in: CharacterSet(charactersIn: "*,;|").union(.whitespacesAndNewlines))
-            .replacingOccurrences(of: #"(?<=\p{L}{4})[.!]+$"#, with: "", options: .regularExpression)
+        let plain = RecipeLineText.replacing(#"(?<=\p{L}{4})[.!]+$"#, in: unmarked, with: "", caseless: false)
         let counted = RecipeLineAmounts.leadingMultiple(RecipeLineAmounts.withoutHedge(plain))
         if let citrus = RecipeLineMeasures.citrusPart(
             RecipeLineAmounts.normalized(counted, languages: languages), languages: languages) {
@@ -1530,12 +1530,16 @@ public enum RecipeWebImporter {
             unitReading: noun.map { .countNoun($0) } ?? .byEye(reading.measure), states: food.states)
     }
 
+    /// Most centilitres or decilitres read: past it a line states no amount of food (and no whole number of
+    /// millilitres can be written of it).
+    nonisolated static let maxMetricAmount = 100_000.0
+
     /// `line` with a decimal comma made a point ("0,5 l") and centilitres and decilitres made millilitres
     /// ("60 cl" is 600 ml), which no unit here names. A thousands comma ("1,000 g") is left alone.
     nonisolated static func metricAmount(_ line: String) -> String {
-        let text = line.replacingOccurrences(of: #"^(\d+),(\d{1,2})(?!\d)"#, with: "$1.$2", options: .regularExpression)
-        guard let range = text.range(of: #"(?i)^\d+(?:\.\d+)?\s*[cd]l\b"#, options: .regularExpression),
-              let amount = Double(text[range].prefix { $0.isNumber || $0 == "." }) else { return text }
+        let text = RecipeLineText.replacing(#"^(\d+),(\d{1,2})(?!\d)"#, in: line, with: "$1.$2", caseless: false)
+        guard let range = RecipeLineText.range(of: #"(?i)^\d+(?:\.\d+)?\s*[cd]l\b"#, in: text, caseless: false),
+              let amount = Double(text[range].prefix { $0.isNumber || $0 == "." }), amount <= maxMetricAmount else { return text }
         let milliliters = (amount * (text[range].lowercased().hasSuffix("cl") ? 10 : 100) * 10).rounded() / 10
         let number = milliliters == milliliters.rounded() ? String(Int(milliliters)) : String(milliliters)
         return number + " ml" + text[range.upperBound...]
@@ -1554,29 +1558,27 @@ public enum RecipeWebImporter {
         "oz": .fluidOunce, "ounce": .fluidOunce, "ounces": .fluidOunce, "fl oz": .fluidOunce
     ]
 
+    /// The pattern of a bottle's line with its size: the count, then the size and its unit before or behind the word.
+    nonisolated private static let bottlePattern: String = {
+        let sizeUnits = bottleSizeUnits.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+            .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
+            .joined(separator: "|")
+        let note = #"\(\s*(\d+(?:\.\d+)?)\s*-?\s*("# + sizeUnits + #")\.?\s*\)"#
+        return #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:"# + note + #"\s*bottles?|bottles?\s*"# + note + #")(?=[\s,]|$)[\s,]*(.+)$"#
+    }()
+
     /// A bottle line that states its own size, read as that volume: "1 (750 ml) bottle dry red wine"
     /// is 750 ml of red wine and "2 bottles (12 oz) beer" 24 fl oz of beer, as a stated unit. The
     /// line's own size is used before any bottle a catalog row states, so a half bottle is not
     /// counted as a whole one. Nil for every other line, a bottle with no size note included. `s` is
     /// the line with its fractions folded. R2: one anchored match over a line the caller capped.
     nonisolated static func sizedBottleLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
-        let sizeUnits = bottleSizeUnits.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
-            .map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }
-            .joined(separator: "|")
-        let note = #"\(\s*(\d+(?:\.\d+)?)\s*-?\s*("# + sizeUnits + #")\.?\s*\)"#
-        let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:"# + note + #"\s*bottles?|bottles?\s*"# + note
-            + #")(?=[\s,]|$)[\s,]*(.+)$"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
-              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
-              match.numberOfRanges >= 7 else { return nil }
-        let text = { (group: Int) -> String? in
-            match.range(at: group).location == NSNotFound ? nil : Range(match.range(at: group), in: s).map { String(s[$0]) }
-        }
-        guard let count = text(1).flatMap(parseQuantity),
-              let size = (text(2) ?? text(4)).flatMap(Double.init),
-              let word = text(3) ?? text(5),
+        guard let groups = RecipeLineText.groups(bottlePattern, in: s), groups.count >= 7,
+              let count = groups[1].flatMap(parseQuantity),
+              let size = (groups[2] ?? groups[4]).flatMap(Double.init),
+              let word = groups[3] ?? groups[5],
               let unit = bottleSizeUnits[word.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")],
-              let rest = text(6) else { return nil }
+              let rest = groups[6] else { return nil }
         let name = cleanFoodName(rest, languages: languages)
         let quantity = count * size
         guard name.count >= 3, quantity.isFinite, quantity > 0 else { return nil }

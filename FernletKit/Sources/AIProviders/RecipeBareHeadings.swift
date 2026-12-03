@@ -26,12 +26,16 @@ nonisolated enum RecipeBareHeadings {
     ]
     /// Of those, the ones that are also a food bought ready: they head a part only after a blank line, or
     /// with another sign.
-    static let alsoFoods: Set<String> = ["slaw", "gravy", "salsa", "salad", "pickles", "soup", "broth", "syrup", "dough", "glaze", "icing", "frosting", "base", "sides", "side", "salsa verde", "drizzle", "crust", "garnish", "sauce", "crumble", "batter"]
+    static let alsoFoods: Set<String> = ["slaw", "gravy", "salsa", "salad", "pickles", "soup", "broth", "syrup", "dressing", "vinaigrette", "marinade ingredients", "dough", "glaze", "icing", "frosting", "base", "sides", "side", "salsa verde", "drizzle", "crust", "garnish", "sauce", "crumble", "batter"]
+    /// Of those, the ones a list hardly names with no amount: beside another plain heading each heads a part.
+    static let hardlyFoods: Set<String> = ["sauce", "glaze", "batter", "dough", "drizzle", "base", "sides", "side", "garnish"]
     /// The last words of a longer part name ("Walnut Sauce", "Carrot Pickles").
     static let sectionHeads: Set<String> = [
         "sauce", "marinade", "dressing", "gravy", "glaze", "slaw", "filling", "dough", "crust", "topping", "toppings", "salad", "pickles", "batter", "frosting", "vinaigrette", "salsa", "mash", "rub", "crumb", "cream", "syrup", "broth", "pesto", "puree",
         "meatballs", "patties", "croutons"
     ]
+    /// Of those, the ones no food is bought by.
+    static let plainHeads: Set<String> = ["topping", "toppings", "marinade"]
     /// The share of amount lines with a bullet for a line without one to stand out.
     static let bulletedShare = 0.6
 
@@ -45,7 +49,7 @@ nonisolated enum RecipeBareHeadings {
         let recipes = wholeRecipes(lines, kinds: kinds)
         let openers = paragraphOpeners(lines, kinds: kinds)
         for index in openers { marked[index].text += ":" }
-        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && !openers.contains(index) && !recipes.contains(index) {
+        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && !openers.contains(index) && !recipes.contains(index) && !isListItem(lines[index], signs: signs) {
             let next = lines.indices.first { $0 > index && !lines[$0].isBlank }
             if lines[index].section == .steps {
                 // Under the steps: the name of a part the ingredients have.
@@ -62,7 +66,41 @@ nonisolated enum RecipeBareHeadings {
             let follows = lines[..<index].last.map(\.isBlank) ?? true
             if confirms(lines[index], follows: follows, nextIsAmount: kinds[next] == .amount, signs: signs) { marked[index].text += ":" }
         }
-        return marked
+        return withoutLoneFoods(marked, was: lines, signs: signs, languages: languages)
+    }
+
+    /// Whether a line is an item of a bulleted list, as the lines around it are: an ingredient, whatever it says.
+    private static func isListItem(_ line: RecipeTextPreparation.Line, signs: Signs) -> Bool {
+        line.isBulleted && signs.areBulleted && !isOpener(line.text)
+    }
+
+    /// Fewest named parts for a name that may be a food to head one.
+    static let fewestParts = 2
+
+    /// `marked` with a name that may be a food an ingredient again when the text names no other part: one heading
+    /// alone makes no parts, and the line would be lost.
+    private static func withoutLoneFoods(
+        _ marked: [RecipeTextPreparation.Line], was lines: [RecipeTextPreparation.Line], signs: Signs, languages: InputLanguages
+    ) -> [RecipeTextPreparation.Line] {
+        let heads = marked.indices.filter { index in
+            guard marked[index].section != .steps, marked[index].text.hasSuffix(":") || marked[index].isDecorated, RecipeSectionHeadings.reading(of: marked[index].text) == nil,
+                  let next = marked.indices.first(where: { $0 > index && !marked[$0].isBlank }) else { return false }
+            return RecipeLineKind(marked[next].text, languages: languages) == .amount
+        }
+        guard heads.count < fewestParts else { return marked }
+        return marked.indices.map { index in
+            let isNamed = marked[index].text != lines[index].text
+            return isNamed && mayBeFood(lines[index].text, signs: signs) ? lines[index] : marked[index]
+        }
+    }
+
+    /// Whether a name may be a food of the list, and no part: not "For the …" or "The sauce", not a name the steps repeat, not a
+    /// word that only heads parts.
+    private static func mayBeFood(_ text: String, signs: Signs) -> Bool {
+        guard !isOpener(text), !signs.isRepeated(text), !RecipeLineNoise.bare(text).hasPrefix("the ") else { return false }
+        let folded = key(text)
+        guard folded.split(separator: " ").last.map({ !plainHeads.contains(String($0)) }) ?? true else { return false }
+        return alsoFoods.contains(folded) || !(sectionWords.contains(folded) || signs.isFirst(text))
     }
 
     // MARK: - Paragraphs
@@ -132,7 +170,7 @@ nonisolated enum RecipeBareHeadings {
     static func paragraphsMarked(_ raw: [String], languages: InputLanguages) -> [String] {
         var section = RecipeTextPreparation.Section.opening
         let lines = raw.map { line -> RecipeTextPreparation.Line in
-            let plain = line.trimmingCharacters(in: .whitespaces)
+            let plain = RecipeLineText.line(line)
             if let heading = RecipeSectionHeadings.reading(of: plain) { section = heading.kind == .ingredients ? .ingredients : .steps }
             let bare = RecipeLineText.withoutBullet(plain)
             let isItem = plain.first.map { RecipeLineText.bulletMarks.contains($0) } ?? false
@@ -178,9 +216,10 @@ nonisolated enum RecipeBareHeadings {
         if isCapitals(line.text), !signs.areCapitals { return true }
         if !line.isBulleted, signs.areBulleted { return true }
         if RecipeLineNoise.bare(line.text).hasPrefix("the "), sectionWords.contains(folded) || sectionWords.contains("the " + folded) { return true }
-        if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) || signs.hasPlainHeading }
-        guard blank || signs.hasPlainHeading, let head = folded.split(separator: " ").last.map(String.init) else { return false }
-        return sectionHeads.contains(head)
+        if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) || (signs.hasPlainHeading && hardlyFoods.contains(folded)) }
+        guard let head = folded.split(separator: " ").last.map(String.init) else { return false }
+        // Beside a plain heading in a list that lost its blank lines: only a word no food is bought by.
+        return blank ? sectionHeads.contains(head) : signs.hasPlainHeading && plainHeads.contains(head)
     }
 
     /// Whether `text` is written in capitals.
@@ -225,7 +264,9 @@ nonisolated enum RecipeBareHeadings {
                 .map { RecipeBareHeadings.key(lines[$0].text) })
             areCapitals = amounts.filter { RecipeBareHeadings.isCapitals(lines[$0].text) }.count * 2 > amounts.count
             areBulleted = amounts.count >= 3 && Double(amounts.filter { lines[$0].isBulleted }.count) >= RecipeBareHeadings.bulletedShare * Double(amounts.count)
-            let first = names.first { $0 > (heading ?? -1) }
+            // The first line of the list, when it states no amount.
+            let opening = lines.indices.first { index in !lines[index].isBlank && (heading.map { index > $0 } ?? false) }
+            let first = opening.flatMap { names.contains($0) ? $0 : nil }
             firstKey = first.map { RecipeBareHeadings.key(lines[$0].text) } ?? ""
         }
 

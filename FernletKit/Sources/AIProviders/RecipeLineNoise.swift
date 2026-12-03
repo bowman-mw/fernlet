@@ -118,9 +118,18 @@ nonisolated enum RecipeLineNoise {
         let folded = bare(line).trimmingCharacters(in: CharacterSet(charactersIn: "()"))
         guard let opener = nutritionHeadings.first(where: { folded == $0 || folded.hasPrefix($0 + " ") || folded.hasPrefix($0 + ":") || folded.hasPrefix($0 + " (") })
         else { return false }
-        return opener.hasPrefix("macro") || opener.hasPrefix("nutrition")
-            || PastedRecipeReader.wordCount(folded) <= maxNutritionHeadingWords
+        guard opener.hasPrefix("macro") || opener.hasPrefix("nutrition") else { return PastedRecipeReader.wordCount(folded) <= maxNutritionHeadingWords }
+        // "Nutritional yeast", "Macro friendly bowl": the word only opens a food or a title.
+        let rest = folded.dropFirst(opener.count).trimmingCharacters(in: CharacterSet(charactersIn: " :-–—(|").union(.whitespaces))
+        let next = String(rest.prefix { $0.isLetter || $0 == "'" })
+        return rest.isEmpty || next.isEmpty || nutritionFollowers.contains(next) || macroWords.contains(next)
     }
+
+    /// Words behind "macros" or "nutrition" in a heading of them. FROZEN.
+    static let nutritionFollowers: Set<String> = [
+        "info", "information", "facts", "fact", "value", "values", "per", "for", "breakdown", "estimate", "estimates", "estimated", "approx", "approximate", "approximately", "about", "exclude", "excludes", "excluding", "include", "includes", "including",
+        "based", "are", "is", "of", "total", "totals", "whole", "entire", "each", "one", "a", "the", "without", "with", "calculated", "using", "data", "serving", "servings", "por", "porcion", "label", "and", "in"
+    ]
 
     /// Whether `line` says whose macros follow it.
     static func isNutritionScope(_ line: String) -> Bool { nutritionScopes.contains(bare(line)) }
@@ -138,22 +147,22 @@ nonisolated enum RecipeLineNoise {
 
     /// A line that is only a time ("⏱ 20 mins", "Prep time: 10 mins", "3 hr + overnight chilling"); "2 day old
     /// bread" and "2 minute steaks" are foods.
-    static let timePattern = #"^\W*(?:(?:prep|cook|cooking|total|rest|resting|ready|baking|active|chill|marinat\w+|inactive)?\s*(?:time)?\s*(?:[:\-–]|in|is)?\s*)?(?:about\s+|under\s+)?\d[\d./½¼¾\s]*(?:(?:-|–|to)\s*\d+\s*)?-?(?:mins?|minutes?|hours?|hrs?|hr|h|secs?|seconds?|days?)\b(?:\s*$|\s*[^\p{L}\s]|\s+(?:total|prep|cook\w*|time|max|each|per|plus|to|until|or|and|at|on|in|for|of|overnight|chill\w*|rest\w*|ris\w+|cur\w+|marinat\w+|side|only|ready|active|inactive|bak\w+|left)\b)"#
+    static let timePattern = #"^\W*+(?:(?:prep|cook|cooking|total|rest|resting|ready|baking|active|chill|marinat\w+|inactive)\s*+)?(?:time\s*+)?(?:(?:[:\-–]|in|is)\s*+)?(?:about\s+|under\s+)?\d[\d./½¼¾\s]*(?:(?:-|–|to)\s*\d+\s*)?-?(?:mins?|minutes?|hours?|hrs?|hr|h|secs?|seconds?|days?)\b(?:\s*$|\s*[^\p{L}\s]|\s+(?:total|prep|cook\w*|time|max|each|per|plus|to|until|or|and|at|on|in|for|of|overnight|chill\w*|rest\w*|ris\w+|cur\w+|marinat\w+|side|only|ready|active|inactive|bak\w+|left)\b)"#
     /// A line that opens with an oven's heat ("160C for 35 mins", "400F for 12 min, flip halfway").
-    static let heatPattern = #"^\W*(?:oven\s+|bake\s+(?:at\s+)?|air\s?fry(?:er)?\s+(?:at\s+)?)?\d{2,3}\s*(?:°\s*[cf]?|degrees|º\s*[cf]?|[cf])(?![\p{L}\d])"#
+    static let heatPattern = #"^\W*(?:oven\s+|bake\s+(?:at\s+)?|air\s?fry(?:er)?\s+(?:at\s+)?)?(?:\d{2,3}\s*(?:°\s*[cf]?|degrees|º\s*[cf]?)|[1-9]\d{2}\s*[cf])(?![\p{L}\d])|^\W*+(?:oven|bake|preheat|air\s?fry(?:er)?|roast)\s+(?:to\s+|at\s+)?\d{2,3}\s*[cf](?![\p{L}\d])"#
     /// Most words in a time that stands alone.
     static let maxTimeWords = 7
 
     /// Whether `line` is a cooking time or an oven heat and no ingredient.
     static func isTime(_ line: String) -> Bool {
         let text = RecipeLineText.withoutEmoji(line)
-        guard PastedRecipeReader.wordCount(text) <= maxTimeWords, !text.hasSuffix(".") else { return false }
+        guard !RecipeLineText.isProse(text), PastedRecipeReader.wordCount(text) <= maxTimeWords, !text.hasSuffix(".") else { return false }
         return RecipeLineText.has(timePattern, in: text)
     }
 
     /// Whether `line` opens with an oven's heat: an instruction.
     static func isHeat(_ line: String) -> Bool {
-        RecipeLineText.has(heatPattern, in: RecipeLineText.withoutEmoji(line))
+        !RecipeLineText.isProse(line) && RecipeLineText.has(heatPattern, in: RecipeLineText.withoutEmoji(line))
     }
 
     // MARK: - What a post asks for
@@ -180,8 +189,8 @@ nonisolated enum RecipeLineNoise {
         "share", "save it", "make it", "best with", "best served with", "best", "with", "goes with", "great with", "pairs with", "enjoy enjoy", "provecho", "que aproveche", "guten appetit", "delicious", "xo", "xx"
     ]
     /// A question put to the readers ("Which one are you making first??"), and where to buy a product. FROZEN.
-    static let askedOfReaders = #"^(?:so\s+)?(?:which|what|who|would|will|have|are|did|do|how)\b.*\b(?:you|your|you're|y'all)\b.*\?+$"#
-    static let shopTalk = #"\b(?:at|in|from)\s+(?:your|the|any|all)\s+(?:local\s+|nearest\s+)?(?:stores?|shops?|supermarkets?|grocery\s+stores?|grocers?)\b"#
+    static let askedOfReaders = #"^(?:so\s+)?(?:which|what|who|would|will|have|are|did|do|how)\b.*?\b(?:you|your|you're|y'all)\b"#
+    static let shopTalk = #"\b(?:grab|buy|find|get|available|pick\s+up|sold|now)\b.*?\b(?:at|in|from)\s+(?:your|the|any|all)\s+(?:local\s+|nearest\s+)?(?:stores?|shops?|supermarkets?|grocery\s+stores?|grocers?)\b"#
     /// Most words a request may have: longer ones are prose.
     static let maxRequestWords = 40
     /// What a comment's or a message's word looks like: "Comment RECIPE", "DM me \"DOUGH\"".
@@ -193,8 +202,9 @@ nonisolated enum RecipeLineNoise {
         let folded = RecipeSectionHeadings.apostrophes(bare(line))
         guard folded.contains(where: \.isLetter) || folded.contains(where: \.isNumber) else { return true }
         guard !isOnlyTags(text), !isSearchPhrases(text) else { return true }
-        guard !signOffs.contains(folded.replacingOccurrences(of: "!", with: "")), !RecipeLineText.has(askedOfReaders, in: folded) else { return true }
+        guard !signOffs.contains(folded.replacingOccurrences(of: "!", with: "")) else { return true }
         guard PastedRecipeReader.wordCount(folded) <= maxRequestWords else { return false }
+        if folded.hasSuffix("?"), RecipeLineText.has(askedOfReaders, in: folded) { return true }
         if RecipeLineText.has(shopTalk, in: folded), !namesCooking(RecipeLineText.replacing(shopTalk, in: folded, with: "")) { return true }
         guard let opener = requestOpeners.first(where: { folded.hasPrefix($0.trimmingCharacters(in: .whitespaces)) && boundary(folded, after: $0) })
         else { return false }
@@ -233,7 +243,7 @@ nonisolated enum RecipeLineNoise {
     /// `line` without the request it runs on into, and without the tags and handles it ends with.
     static func withoutTrailingRequest(_ line: String) -> String {
         var text = line
-        if let range = text.range(of: trailingRequest, options: [.regularExpression, .caseInsensitive]) {
+        if let range = RecipeLineText.range(of: trailingRequest, in: text, caseless: true) {
             text = String(text[text.startIndex..<range.lowerBound])
         }
         text = RecipeLineText.replacing(#"(?:\s+#[\p{L}\p{N}_]+|(?<=[.!?])\s+@[\p{L}\p{N}_.]+)+\s*$"#, in: text, with: "")

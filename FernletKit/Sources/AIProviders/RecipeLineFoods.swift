@@ -136,7 +136,7 @@ nonisolated enum RecipeLineFoods {
         var name = RecipeLineText.withoutEmoji(text)
         name = RecipeLineText.replacing(#"\s*(?:https?://|www\.)\S+"#, in: name, with: "")
         name = RecipeLineText.replacing(#"(?:^|\s)[#@][\p{L}\p{N}_.]+"#, in: name, with: " ")
-        if let range = name.range(of: #"\s*[-–—|]\s*\d[\d.,]*\s*(?:g|kcal|cals?|calories|%)?\b.*$"#, options: [.regularExpression, .caseInsensitive]),
+        if let range = RecipeLineText.range(of: #"\s*[-–—|]\s*\d[\d.,]*\s*(?:g|kcal|cals?|calories|%)?\b.*$"#, in: name, caseless: true),
            RecipeLineNoise.isMacros(String(name[range].drop { "-–—| ".contains($0) })) {
             name = String(name[name.startIndex..<range.lowerBound])
         }
@@ -257,7 +257,9 @@ nonisolated enum RecipeLineFoods {
 
     /// "chops — loin, leg or shoulder" is the first of the kinds behind the dash: "loin chop".
     static func choiceAfterDash(_ name: String) -> String {
-        guard let found = RecipeLineText.groups(#"^(\p{L}{3,}?)s?\s+[—–-]\s+(\p{L}[\p{L} ]{1,30}?)(?:,\s*[\p{L} ]+)*\s+or\s+[\p{L} ]+(?:,.*)?$"#, in: name),
+        // Each piece opens with its comma, so a list is taken apart one way only.
+        guard name.range(of: " or ", options: .caseInsensitive) != nil,
+              let found = RecipeLineText.groups(#"^(\p{L}{3,}?)s?\s+[—–-]\s+(\p{L}[\p{L} ]{1,30}?)(?:,[\p{L} ]+)*\s+or\s+[\p{L} ]++(?:,.*)?$"#, in: name),
               let food = found[1], let first = found[2] else { return name }
         return first + " " + food
     }
@@ -271,7 +273,7 @@ nonisolated enum RecipeLineFoods {
         "bird", "birds", "pig", "lamb", "ewe", "buffalo", "dog", "general", "granny", "reese", "mother", "grandma", "bragg", "pot", "elephant", "nature"
     ]
 
-    /// `name` without a brand's possessive in front ("Trader Joe's caramelized onion cheddar").
+    /// `name` without a brand's possessive in front ("Corner Shop's smoked cheddar").
     static func withoutBrand(_ name: String) -> String {
         guard let found = RecipeLineText.groups(#"^((?:\p{Lu}[\p{L}&.]*\s+){0,2})(\p{Lu}[\p{L}]*)['’]s\s+(\S.*)$"#, in: name, caseless: false),
               let owner = found[2], let rest = found[3], !ownPossessives.contains(LanguagePack.folded(owner)) else { return name }

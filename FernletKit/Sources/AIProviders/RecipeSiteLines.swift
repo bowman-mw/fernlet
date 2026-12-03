@@ -7,7 +7,7 @@
 // is safe.
 //
 // Every word is a FROZEN matching input, compared folded, never display copy:
-// `LocalizationBoundaryTests.frozenRecipeLineNoise` pins them.
+// `LocalizationBoundaryTests.frozenRecipeSiteLines` pins them.
 
 import Foundation
 import FernletDomainModel

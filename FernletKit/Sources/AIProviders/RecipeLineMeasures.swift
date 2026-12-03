@@ -44,7 +44,7 @@ nonisolated enum RecipeLineMeasures {
 
     /// The shapes of a sized package: the pattern, and which groups hold the count, size, unit, container
     /// and food. FROZEN.
-    private static let shapes: [(pattern: String, count: Int?, container: Int?, isBracketed: Bool)] = [
+    static let shapes: [(pattern: String, count: Int?, container: Int?, isBracketed: Bool)] = [
         // "1 (15 oz) can black beans", "2 (6 oz) chicken breasts", "1 (14 oz/400 g) can".
         ("^(" + RecipeLineAmounts.number + #")\s*[x×]?\s*\(\s*(?:about|approx\.?|approximately|~)?\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?[^()]{0,24}\)\s*"# + sizeWord + "(?:" + containers + #"\b\.?\s*)?(?:of\s+)?(.+)$"#, 1, 4, false),
         // "2 x 400g tins chopped tomatoes", "2 x 200g salmon fillets".
@@ -122,6 +122,13 @@ nonisolated enum RecipeLineMeasures {
         return Counted(quantity: quantity, noun: noun, food: food)
     }
 
+    /// The foods a noun behind them counts, for the nouns that are also the end of other foods' names ("2 stock cubes",
+    /// but "4 ice cream bars"). FROZEN.
+    static let nounFoods: [RecipeCountNoun: Set<String>] = [
+        .rib: ["celery"], .cube: ["bouillon", "stock", "broth", "ice"], .strip: ["bacon", "jerky", "nori", "pepper"], .heart: ["romaine", "lettuce", "celery"],
+        .ear: ["corn"], .cob: ["corn"], .head: ["garlic", "cauliflower", "broccoli", "lettuce", "cabbage"]
+    ]
+
     /// The noun after its food: "2 celery stalks", "4 bacon strips", "10 mint leaves, torn".
     private static func nounAfter(_ line: String) -> Counted? {
         let pattern = "^(" + RecipeLineAmounts.number + #")\s+(?:(?:small|large|medium)\s+)?([\p{L}][\p{L}'’ -]{1,40}?)\s+([\p{L}]+)(?=\s*(?:$|[,(])|\s+(?:chopped|minced|diced|sliced|torn|halved|crushed|peeled|picked|finely|roughly|thinly|freshly|plus|for|to|cut|with|on)\b)(.*)$"#
@@ -130,10 +137,8 @@ nonisolated enum RecipeLineMeasures {
         let foods = LanguagePack.folded(food).split(separator: " ").map(String.init)
         guard let last = foods.last, foods.count <= 4, RecipeUnit.englishSpellings[foods[0]] == nil else { return nil }
         let noun: RecipeCountNoun? = word.hasPrefix("stick") ? (RecipeCountNoun.stalkSticks.contains(last) ? .stalk : nil) : RecipeCountNoun.word(word)
-        guard let noun, RecipeCountNoun.followingNouns.contains(noun), noun != .rib || last == "celery",
-              noun != .cube || ["bouillon", "stock", "broth", "ice"].contains(last),
-              noun != .strip || ["bacon", "jerky", "nori", "pepper"].contains(last), noun != .heart || ["romaine", "lettuce", "celery"].contains(last), noun != .ear || last == "corn", noun != .cob || last == "corn",
-              !(noun == .leaf && RecipeCountNoun.leafFoods.contains(last)), noun != .bunch, noun != .head || ["garlic", "cauliflower", "broccoli", "lettuce", "cabbage"].contains(last) else { return nil }
+        guard let noun, RecipeCountNoun.followingNouns.contains(noun), nounFoods[noun]?.contains(last) ?? true,
+              !(noun == .leaf && RecipeCountNoun.leafFoods.contains(last)), noun != .bunch else { return nil }
         return Counted(quantity: quantity, noun: noun, food: food + (found[4] ?? ""))
     }
 
@@ -171,11 +176,14 @@ nonisolated enum RecipeLineMeasures {
         return Citrus(quantity: quantity, name: juice(name, part: part))
     }
 
+    /// Slips of a citrus fruit. FROZEN.
+    static let citrusSlips: [String: String] = ["line": "lime", "lemmon": "lemon", "lemin": "lemon"]
+
     private static func juice(_ fruit: String, part: String) -> String {
         let folded = LanguagePack.folded(fruit)
         let one = folded.hasSuffix("s") ? String(folded.dropLast()) : folded
         // Slips beside "juice of" that a spelling check cannot see, or sees as another fruit.
-        return (["line": "lime", "lemmon": "lemon", "lemin": "lemon"][one] ?? one) + (part.lowercased().contains("est") ? " zest" : " juice")
+        return (citrusSlips[one] ?? one) + (part.lowercased().contains("est") ? " zest" : " juice")
     }
 
     // MARK: - A second amount
@@ -195,7 +203,7 @@ nonisolated enum RecipeLineMeasures {
     /// `line` (normalized) without a second amount of the same food, and that amount; nil when it states one.
     static func second(_ line: String, languages: InputLanguages) -> Second? {
         let units = RecipeLineAmounts.unitPattern(languages: languages)
-        let amount = #"(?:about|approx\.?|approximately|around|roughly|~|≈|=)?\s*("# + RecipeLineAmounts.number + #")\s*(?:-?\s*ish\s*)?(?:\s*(?:-|–|to)\s*"# + RecipeLineAmounts.number + #")?\s*-?\s*("# + units + #")\b\.?(?:\s*\d+(?:\.\d+)?\s*(?:oz|g)\b)?"#
+        let amount = #"(?:about|approx\.?|approximately|around|roughly|~|≈|=)?\s*("# + RecipeLineAmounts.number + #")\s?(?:-?\s?ish\s?)?(?:\s?(?:-|–|to)\s?"# + RecipeLineAmounts.number + #")?\s?-?\s?("# + units + #")\b\.?(?:\s?\d+(?:\.\d+)?\s*(?:oz|g)\b)?"#
         let first = "^(" + RecipeLineAmounts.number + #"\s*"# + units + #")\b\.?"#
         // "200g/7oz chicken", "1 cup / 240ml milk", "1 cup or 240 ml milk".
         if let found = RecipeLineText.groups(first + #"\s*(?:/|\bor\b|=)\s*"# + amount + #"(?=[\s,])(.*)$"#, in: line),
