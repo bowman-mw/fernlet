@@ -76,12 +76,14 @@ public struct SpreadOrStackLayout: Layout {
     private func placeRow(in bounds: CGRect, subviews: Subviews, ideals: [CGSize]) {
         guard let first = subviews.first, let firstSize = ideals.first else { return }
         first.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(firstSize))
-        let rest = ideals.dropFirst().reduce(0) { $0 + $1.width } + minimumGap * CGFloat(max(subviews.count - 2, 0))
-        var x = followsFirst ? bounds.minX + firstSize.width + minimumGap + rest : bounds.maxX
-        for index in subviews.indices.dropFirst().reversed() {
-            subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: .trailing,
+        // Each from the edge it keeps to: a leading edge worked back from a trailing one lands a hair off, which
+        // can move what is drawn inside by a pixel.
+        let rest = Array(subviews.indices.dropFirst())
+        var x = followsFirst ? bounds.minX + firstSize.width + minimumGap : bounds.maxX
+        for index in followsFirst ? rest : rest.reversed() {
+            subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: followsFirst ? .leading : .trailing,
                                   proposal: ProposedViewSize(ideals[index]))
-            x -= ideals[index].width + minimumGap
+            x += (ideals[index].width + minimumGap) * (followsFirst ? 1 : -1)
         }
     }
 }

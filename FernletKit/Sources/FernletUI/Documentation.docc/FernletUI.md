@@ -76,6 +76,7 @@ Two other conventions matter before changing this module. First, **fonts resolve
 - ``EmptyState``
 - ``AdaptiveStack``
 - ``WrapOrStackLayout``
+- ``WholeWordsLayout``
 - ``FernletTabBarCompactionModifier``
 - ``FernletTabBarSafeAreaClearanceModifier``
 - ``FernletKeyboardOverlapReader``
