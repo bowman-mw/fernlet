@@ -152,4 +152,36 @@ struct SharedRecipePageReaderTests {
         #expect(PastedRecipeReader.amountFirst("Bake until golden and crisp all over the top (20 minutes)", languages: english)
                 == "Bake until golden and crisp all over the top (20 minutes)")
     }
+
+    // MARK: - A page with several recipes (owner, 2026-12-02)
+
+    /// A made-up `Recipe` object.
+    private static func recipeObject(_ name: String, lines: [String], steps: [String] = ["Cook until done."]) -> String {
+        let quoted = { (texts: [String]) in texts.map { "\"\($0)\"" }.joined(separator: ",") }
+        return "{\"@type\":\"Recipe\",\"name\":\"\(name)\",\"recipeYield\":\"2\",\"image\":\"/img/\(name.count).jpg\","
+            + "\"recipeIngredient\":[\(quoted(lines))],\"recipeInstructions\":[\(quoted(steps))]}"
+    }
+
+    @Test func aPageThatStatesSeveralRecipesGivesThemAllInOrder() {
+        let soup = Self.recipeObject("Green soup", lines: ["1 broccoli", "500 ml stock"])
+        let dal = Self.recipeObject("Coconut dal", lines: ["250 g red lentils", "400 ml coconut milk"])
+        let graph = "{\"@graph\":[{\"@type\":\"WebPage\"},\(soup),\(dal)]}"
+        let pages = [[graph], [soup, dal], ["{\"@type\":\"ItemList\",\"itemListElement\":[\(soup),\(dal)]}"]]
+        for scripts in pages {
+            let read = SharedRecipePageReader.structuredRecipes(fromJSONLD: scripts, sourceURL: Self.page)
+            #expect(read.map(\.draft.name) == ["Green soup", "Coconut dal"])
+            #expect(read.allSatisfy { $0.draft.reader == .pageData && $0.imageURL != nil })
+        }
+    }
+
+    @Test func oneRecipeStatedTwiceOrADishAndItsSauceIsNotSeveral() {
+        let soup = Self.recipeObject("Green soup", lines: ["1 broccoli", "500 ml stock", "1 onion"])
+        let again = Self.recipeObject("The best green soup", lines: ["1 broccoli", "500 ml stock", "1 shallot"])
+        let sauce = Self.recipeObject("Herb oil", lines: ["100 g dill", "200 ml oil"])
+        let crudo = Self.recipeObject("Trout crudo", lines: ["300 g trout", "90 ml herb oil"])
+        let stepless = Self.recipeObject("Coconut dal", lines: ["250 g red lentils"], steps: [])
+        for scripts in [[soup], [soup, soup], [soup, again], [sauce, crudo], [soup, stepless], []] {
+            #expect(SharedRecipePageReader.structuredRecipes(fromJSONLD: scripts, sourceURL: Self.page).isEmpty)
+        }
+    }
 }

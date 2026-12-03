@@ -98,15 +98,23 @@ public enum JSONLDScraper {
     /// still depth-first, self before `@graph` before `itemListElement`, each list in order (the
     /// stack is LIFO, so children are pushed reversed and `itemListElement` before `@graph`).
     public static func object(ofType schemaType: String, in json: Any) -> [String: Any]? {
+        objects(ofType: schemaType, in: json, limit: 1).first
+    }
+
+    /// The first `limit` objects whose `@type` is `schemaType`, in the order ``object(ofType:in:)``
+    /// searches; an object that matches is not searched any deeper.
+    public static func objects(ofType schemaType: String, in json: Any, limit: Int) -> [[String: Any]] {
+        var found: [[String: Any]] = []
         let wanted = schemaType.lowercased()
         var work: [Any] = [json]
         var budget = maxNodesVisited
 
-        while budget > 0, let node = work.popLast() {
+        while budget > 0, found.count < limit, let node = work.popLast() {
             budget -= 1
             if let dictionary = node as? [String: Any] {
                 if schemaTypes(in: dictionary).contains(wanted) {
-                    return dictionary
+                    found.append(dictionary)
+                    continue
                 }
                 if let itemList = dictionary["itemListElement"] as? [Any] {
                     work.append(contentsOf: itemList.reversed())
@@ -119,10 +127,10 @@ public enum JSONLDScraper {
             }
         }
 
-        return nil
+        return found
     }
 
-    /// The traversal budget for ``object(ofType:in:)`` — the visible upper bound (R2) on a search
+    /// The traversal budget for ``objects(ofType:in:limit:)`` — the visible upper bound (R2) on a search
     /// over a page's own JSON-LD. Real structured data is a handful of objects deep; ten thousand
     /// nodes is far past any honest page and far short of anything that costs the user a stall.
     private static let maxNodesVisited = 10_000

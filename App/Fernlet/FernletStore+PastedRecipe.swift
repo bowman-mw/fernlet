@@ -144,8 +144,18 @@ extension FernletStore {
 
     /// Reads pasted recipe text as ``pastedRecipeSeed(from:)`` does, except that text with part
     /// headings ("For the sauce:") that reads as two or more parts comes back as the parts screen's
-    /// seed (owner pick 7B, 2026-11-30). Nil when no ingredient line was found.
-    func pastedRecipeReading(from text: String) async -> PastedRecipeReading? {
+    /// seed (owner pick 7B, 2026-11-30), and text with several separate recipes as the list of them
+    /// (owner, 2026-12-02), unless `allowsDishes` is false: the person has said it is one recipe. Nil
+    /// when no ingredient line was found.
+    func pastedRecipeReading(from text: String, allowsDishes: Bool = true) async -> PastedRecipeReading? {
+        if allowsDishes, var dishes = await sharedRecipeReader().textDishes(in: text, source: SharedRecipeSource()) {
+            // Pasted text was not shared from anywhere: its recipes carry no source.
+            for index in dishes.dishes.indices {
+                let parts = dishes.dishes[index].parts
+                dishes.dishes[index].parts = SharedRecipePartsSeed(reading: parts.reading, pictures: [], source: nil)
+            }
+            return .dishes(dishes)
+        }
         if let reading = await sharedRecipeReader().partsReading(inText: text) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: nil))
         }
@@ -153,13 +163,15 @@ extension FernletStore {
     }
 }
 
-/// What text pasted into Import recipe reads as: one recipe for the editor, or two or more parts for
-/// the parts screen.
+/// What text pasted into Import recipe reads as: one recipe for the editor, two or more parts for the
+/// parts screen, or several recipes for the list.
 enum PastedRecipeReading {
     /// One recipe: the editor's seed.
     case recipe(PastedRecipeSeed)
     /// Text with part headings: the parts screen's seed (no pictures, no source).
     case parts(SharedRecipePartsSeed)
+    /// Text with several separate recipes: the list's seed (no pictures, no source).
+    case dishes(SharedRecipeDishesSeed)
 }
 
 /// The line a pasted or shared recipe's editor opens with when the reading needs a word: where a shared

@@ -270,13 +270,20 @@ nonisolated enum RecipeLinkPlanner {
         let draft = PastedRecipeDraft(
             name: name, servings: servings, ingredients: ingredients,
             steps: Array(steps.prefix(RecipeWebImporter.maxImportedSteps)),
-            reader: parts.contains { $0.reader == .model } ? .model : .lineByLine,
+            reader: mergedReader(of: parts),
             notes: String(notes.prefix(PastedRecipeReader.maxNoteCharacters)),
             wasShortened: parts.contains(where: \.wasShortened),
             helperMiss: parts.lazy.compactMap(\.helperMiss).first)
         return PlannedRecipe(
             id: RecipeLinkPlan.dishID, isDish: true, draft: draft, uses: uses,
             partIDs: parts.map(\.id), pictureIndexes: parts.flatMap(\.pictureIndexes))
+    }
+
+    /// Who read the merged dish: the model when it read any part, the page's own data when that is
+    /// where every part came from, else the line-by-line reader.
+    static func mergedReader(of parts: [RecipePart]) -> PastedRecipeDraft.Reader {
+        if parts.contains(where: { $0.reader == .model }) { return .model }
+        return !parts.isEmpty && parts.allSatisfy { $0.reader == .pageData } ? .pageData : .lineByLine
     }
 
     // MARK: - Makes

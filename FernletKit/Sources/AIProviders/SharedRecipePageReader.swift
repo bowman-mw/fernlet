@@ -104,6 +104,50 @@ public enum SharedRecipePageReader {
         return nil
     }
 
+    /// Most `Recipe` objects read from one page (R2), repeats included.
+    nonisolated static let maxPageRecipes = 20
+    /// The share of a recipe's lines another's must hold for the two to be one recipe stated twice.
+    nonisolated static let repeatedLineShare = 0.5
+
+    /// A page's separate recipes, in its order, when its data states two or more (owner, 2026-12-02);
+    /// empty otherwise, and the page is read as its first recipe (``structuredRecipe(fromJSONLD:sourceURL:)``).
+    ///
+    /// A recipe counts when it has a name, ingredients and steps of its own. One stated twice (the same
+    /// name, or half its lines in common, as two plug-ins on one page do) counts once. When a line of
+    /// one uses another, they are a dish and its sauce, not separate recipes.
+    nonisolated public static func structuredRecipes(fromJSONLD scripts: [String], sourceURL: URL?) -> [SharedPageRecipe] {
+        var kept: [SharedPageRecipe] = []
+        for raw in scripts.prefix(maxScripts) where raw.utf8.count <= maxScriptCharacters {
+            guard let data = RecipeWebImporter.htmlDecoded(raw).data(using: .utf8),
+                  let object = try? JSONSerialization.jsonObject(with: data) else { continue }
+            for recipe in JSONLDScraper.objects(ofType: "Recipe", in: object, limit: maxPageRecipes) {
+                guard kept.count < maxPageRecipes, let read = structuredRecipe(from: recipe, sourceURL: sourceURL),
+                      !read.draft.name.isEmpty, !read.draft.steps.isEmpty,
+                      !kept.contains(where: { isSameRecipe($0.draft, read.draft) }) else { continue }
+                kept.append(read)
+            }
+        }
+        guard kept.count >= 2, !RecipeDishSplitter.usesOneAnother(kept.map(\.draft)) else { return [] }
+        return kept
+    }
+
+    /// Whether two drafts of one page are the same recipe stated twice.
+    nonisolated static func isSameRecipe(_ first: PastedRecipeDraft, _ second: PastedRecipeDraft) -> Bool {
+        if LanguagePack.folded(first.name) == LanguagePack.folded(second.name) { return true }
+        let lines = Set(first.ingredients.map { LanguagePack.folded($0.original) })
+        let others = Set(second.ingredients.map { LanguagePack.folded($0.original) })
+        let smaller = min(lines.count, others.count)
+        return smaller > 0 && Double(lines.intersection(others).count) >= repeatedLineShare * Double(smaller)
+    }
+
+    /// The separate recipes of a page Fernlet fetched itself (``structuredRecipes(fromJSONLD:sourceURL:)``),
+    /// scanned off the main actor (M10).
+    public static func structuredRecipes(fetchedHTML html: String, sourceURL: URL) async -> [SharedPageRecipe] {
+        await Task.detached(priority: .userInitiated) {
+            structuredRecipes(fromJSONLD: JSONLDScraper.scriptContents(from: html), sourceURL: sourceURL)
+        }.value
+    }
+
     /// One `Recipe` object as a draft: its lines parsed in code, its steps in order, its servings from
     /// `recipeYield`, its nutrition block as the label. Nil without an ingredient line.
     nonisolated static func structuredRecipe(from recipe: [String: Any], sourceURL: URL?) -> SharedPageRecipe? {

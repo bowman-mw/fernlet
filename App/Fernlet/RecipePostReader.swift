@@ -125,7 +125,7 @@ struct RecipePostReader {
     static func holdsRecipe(_ reading: SharedRecipeReading) -> Bool {
         switch reading {
         case .recipe(let seed): seed.ingredients.count >= minIngredients
-        case .parts: true
+        case .parts, .dishes: true
         case .gap: false
         }
     }

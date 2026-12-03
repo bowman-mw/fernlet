@@ -72,17 +72,33 @@ struct RecipePartsReviewFlow: View {
     let onMealsLogged: MealLogReporter
     /// Told how the flow ended; the host closes it.
     let onFinished: (RecipePartsReviewModel.Finish) -> Void
+    /// A line under the screen's title saying which recipe of a share this is ("Recipe 2 of 3");
+    /// nil for a share that is one dish.
+    private let note: Text?
+    /// Whether the parts screen may say "Nothing is saved yet."; false when an earlier recipe of the
+    /// same share is already saved.
+    private let nothingSavedYet: Bool
     @State private var model: RecipePartsReviewModel
     @State private var editor: RecipePartsEditorStep?
 
+    /// - Parameter initialPhoto: The picture the parts screen opens with already chosen as the dish's
+    ///   photo (``RecipePartsReviewModel/init(parts:initialPhoto:)``); nil opens with none chosen.
+    /// - Parameter note: Which recipe of a share that holds several this is, drawn under the title.
+    /// - Parameter nothingSavedYet: Whether nothing of the share is saved as this flow opens, which
+    ///   is so for every share that is one dish (the default). The list of recipes passes false once
+    ///   an earlier recipe of the share is saved, and the parts screen's opening notice then leaves
+    ///   out "Nothing is saved yet."
     init(
-        store: FernletStore, parts: SharedRecipePartsSeed, onMealsLogged: MealLogReporter,
+        store: FernletStore, parts: SharedRecipePartsSeed, initialPhoto: Int? = nil, note: Text? = nil,
+        nothingSavedYet: Bool = true, onMealsLogged: MealLogReporter,
         onFinished: @escaping (RecipePartsReviewModel.Finish) -> Void
     ) {
         self.store = store
         self.onMealsLogged = onMealsLogged
         self.onFinished = onFinished
-        _model = State(initialValue: RecipePartsReviewModel(parts: parts))
+        self.note = note
+        self.nothingSavedYet = nothingSavedYet
+        _model = State(initialValue: RecipePartsReviewModel(parts: parts, initialPhoto: initialPhoto))
     }
 
     var body: some View {
@@ -90,7 +106,8 @@ struct RecipePartsReviewFlow: View {
             page
                 .background(WorldPalette.paper)
                 .keyboardDoneToolbar()
-                .fernletSheetToolbar(title: title, onCancel: model.stage == .parts ? { cancel() } : nil)
+                .fernletSheetToolbar(
+                    title: Text(title), subtitle: note, onCancel: model.stage == .parts ? { cancel() } : nil)
         }
         // Never swiped away by accident: Cancel leaves the parts screen, and an editor asks first.
         .interactiveDismissDisabled()
@@ -119,7 +136,7 @@ struct RecipePartsReviewFlow: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("recipeParts.saving")
         } else {
-            RecipePartsScreen(model: $model, onContinue: continueTapped)
+            RecipePartsScreen(model: $model, nothingSavedYet: nothingSavedYet, onContinue: continueTapped)
         }
     }
 
@@ -209,6 +226,9 @@ struct RecipePartsStopHereAlert: ViewModifier {
 /// The parts screen: what it is for, one card per part, the photo offer, and Continue.
 struct RecipePartsScreen: View {
     @Binding var model: RecipePartsReviewModel
+    /// Whether the opening notice ends in "Nothing is saved yet."; false for a recipe of a share that
+    /// holds several once an earlier one is saved (``RecipePartsReviewFlow``).
+    var nothingSavedYet = true
     let onContinue: () -> Void
     @State private var enlarged: RecipePartPictureItem?
 
@@ -237,10 +257,19 @@ struct RecipePartsScreen: View {
         .sheet(item: $enlarged) { RecipePartPictureSheet(item: $0).fernletSheet() }
     }
 
+    /// What the screen is for, by whether the reading is one part or several. Each shape is one
+    /// whole key, with and without "Nothing is saved yet."
     private var intro: Text {
-        model.isSinglePart
-            ? Text("Check the recipe's name, and pick its photo if you like. Nothing is saved yet.")
-            : Text("This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what. Nothing is saved yet.")
+        switch (model.isSinglePart, nothingSavedYet) {
+        case (true, true):
+            Text("Check the recipe's name, and pick its photo if you like. Nothing is saved yet.")
+        case (true, false):
+            Text("Check the recipe's name, and pick its photo if you like.")
+        case (false, true):
+            Text("This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what. Nothing is saved yet.")
+        case (false, false):
+            Text("This recipe came in parts. Check each part's name, which parts are recipes of their own, and what uses what.")
+        }
     }
 
     private var whatComesNext: some View {

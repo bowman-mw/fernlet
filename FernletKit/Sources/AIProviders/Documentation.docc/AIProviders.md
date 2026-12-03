@@ -314,12 +314,29 @@ owns Vision, the parts screen and saving.
    is passed over and its line stays an ordinary line; a sub-recipe nothing uses gets a whole-batch
    row in the dish; when every part is its own recipe the last is the dish.
 
+6. Some posts hold two or more SEPARATE dishes, each on a slide of its own (owner picks
+   2026-12-02). ``RecipeDishSplitter`` decides which a set of pictures is, before anything is read
+   into parts and from the pictures' lines alone: two or more whole recipes (a name, ingredient
+   lines and step text each) with different names, none of whose lines uses another by the fuzzy
+   link test of step 3, are a ``RecipeDishSplit`` of ``RecipeDishGroup``s; anything else is one
+   dish, and the splitter returns nil. The split is sure when every dish states its own servings
+   or has a picture that carries its name; otherwise the app asks. A picture of ingredients or
+   steps alone joins the dish before it, and a picture with no recipe text is proposed as the
+   photo of the dish it names, else of the dish it sits beside. At most
+   ``RecipeDishSplitter/maxDishes`` dishes are listed; ``RecipeDishSplit/leftOutCount`` counts the
+   rest. Each group's blocks go through ``RecipePartsReader`` on their own. A TEXT with
+   several recipes is cut first, where ingredients begin again under a new name once the recipe
+   above has had its ingredients and a step, and the pieces are judged the same way, with no photos.
+
 This group adds no display text: a part with no title has a nil title, and the app names it.
 
 - ``PictureRecipeText``
 - ``RecognizedTextLine``
 - ``PictureRecipeLines``
 - ``RecipePartsReader``
+- ``RecipeDishSplitter``
+- ``RecipeDishSplit``
+- ``RecipeDishGroup``
 - ``RecipeTextBlock``
 - ``RecipePartsReading``
 - ``RecipePart``
