@@ -279,14 +279,14 @@ import Testing
         let forged = try impostor.row(HouseholdRowKind(.recipe), household: founder.replica.household, item: item,
                                       stamp: stamp(at(500)), body: Data("not soup".utf8))
         var early = founder.replica
-        // Arriving first, it is held and not shown.
-        #expect(early.take(handedOver: [forged.bytes], now: at(501)) == 1)
+        // Arriving first, it is not taken and not shown.
+        #expect(early.take(handedOver: [forged.bytes], now: at(501)) == 0)
         #expect(early.visibleRows(of: .recipe).isEmpty)
 
         let real = try founder.put(.recipe, item: item, body: Data("soup".utf8), now: at(10))
         #expect(founder.replica.take(handedOver: [forged.bytes], now: at(501)) == 0)
         #expect(founder.replica.ownRow(.recipe, item: item) == .authored(real))
-        // And the real row replaces it where it arrived first, older stamp and all.
+        // And the real row is taken where the forged one arrived first, older stamp and all.
         #expect(early.take(handedOver: [real.bytes], now: at(502)) == 1)
         #expect(early.visibleRows(of: .recipe).map(\.row.body) == [Data("soup".utf8)])
     }

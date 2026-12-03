@@ -78,7 +78,10 @@ extension HouseholdReplica {
     public func transportPlan(now: Date) -> HouseholdTransportPlan {
         let view = roster.view
         let justGone = view.everMembers.filter { member in
-            guard member != me, !view.isCurrent(member), let learned = learnedGone[member] else { return false }
+            guard member != me, !view.isCurrent(member) else { return false }
+            // No note yet: this phone signed the going itself and has not read since. Its next
+            // reading starts the day, on its own clock and never on the statement's stamp.
+            guard let learned = learnedGone[member] else { return true }
             return now.timeIntervalSince(learned) < HouseholdBounds.allGoneSeconds
         }
         let readers = (otherMembers + justGone).filter { !blocked.contains($0) }
@@ -260,7 +263,7 @@ extension HouseholdReplica {
         var kept: [String: HouseholdLastingRow] = [:]
         let view = roster.view
         let wrapsElsewhere = wrapsHeldByOthers()
-        for (name, row) in rows where isOn(row.header.kind) && !provisional.contains(name) {
+        for (name, row) in rows where isOn(row.header.kind) {
             switch row.header.kind.known {
             case .roster:
                 guard view.validStatements.contains(row.header.item) else { continue }
@@ -298,6 +301,12 @@ extension HouseholdReplica {
     /// then the overtaken copy comes off, so that the removal can be dropped one day.
     private mutating func ownJointReason(name: String, row: HouseholdLastingRow, now: Date,
                                          wanted: inout Wanted) -> HouseholdOutboxReason? {
+        if heldBackOwn.contains(name) {
+            // An old unsent edit after a long absence, with no witness yet that the line still
+            // exists: neither sent nor taken off.
+            wanted.leftAlone.insert(name)
+            return nil
+        }
         if pendingOwn.contains(name) { return .edit }
         guard let mine = holdings[me]?[name] else { return nil }
         if mine.digest == row.digest { return .edit }
@@ -364,17 +373,24 @@ extension HouseholdReplica {
                 worseCopyShows = true
             }
         }
-        let isKeeper = keeper(of: name) == me
+        // A copy this phone took at somebody's last reading, under a name it did not hold, may not
+        // be the household's: another phone may hold the row as it was before the person went.
+        // So this phone does not put it up as keeper. It waits twice as long as a row on no shelf
+        // waits, which gives a phone that holds the household's copy the time to put that up
+        // first; this phone then takes that copy instead.
+        let isUnsure = provisional.contains(name)
+        let isKeeper = keeper(of: name) == me && !isUnsure
         if isHeldElsewhere {
             orphanSince[name] = nil
             return isKeeper
         }
         // Already kept here and on no other shelf: it stays until the keeper everyone picks now
         // (a newcomer, perhaps) shows it on theirs.
-        if isKeeper || worseCopyShows || holdings[me]?[name]?.digest == row.digest { return true }
+        if isKeeper || (worseCopyShows && !isUnsure) || holdings[me]?[name]?.digest == row.digest { return true }
         let since = orphanSince[name] ?? now
         orphanSince[name] = since
-        return now.timeIntervalSince(since) >= HouseholdBounds.orphanKeepSeconds
+        let wait = isUnsure ? 2 * HouseholdBounds.orphanKeepSeconds : HouseholdBounds.orphanKeepSeconds
+        return now.timeIntervalSince(since) >= wait
     }
 
     /// The member every phone picks to keep a row: the lowest digest of the record's name with the

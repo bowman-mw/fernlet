@@ -137,10 +137,13 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// When this phone learned that each person had gone. For a day from then they may still read
     /// every shelf, so that their phone can read why. This phone's own clock, never a stamp.
     var learnedGone: [HouseholdMemberID: Date] = [:]
-    /// Record names taken at the last reading of the shelf of someone who had gone. They are shown
-    /// here and never passed on, and give way to any copy a shelf of someone who is in shows: an
-    /// old key can add to what one phone shows, and can change nothing the household holds.
+    /// Record names taken at the last reading of the shelf of someone who had gone. They are kept
+    /// and passed on like any row, and give way once to a different copy that a shelf of someone
+    /// who is in shows under the same name: the household's copy, where it has one, is the one
+    /// that stands.
     var provisional: Set<String> = []
+    /// The names under which rows handed over ahead of their time were last written down.
+    var aheadSaved: Set<String> = []
     /// People this person has blocked: taken off this person's own shelf.
     public internal(set) var blocked: Set<HouseholdMemberID> = []
     /// Rows handed over in person that are stamped more than a day ahead, waiting for their time.
@@ -151,8 +154,20 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// with those edits instead of waiting with the other echoes.
     var keyMadeForEdits: HouseholdKeyID?
     /// Set when waiting records were turned away for want of room: once a key arrives or the roster
-    /// grows, every shelf is asked for everything again.
+    /// grows, and otherwise once a day, every shelf is asked for everything again. A whole reading
+    /// that turns nothing away clears it.
     var turnedAwayWaiting = false
+    /// Whether the reading in hand added a roster statement. Not written down.
+    var rosterGrew = false
+    /// When this phone last had a whole reading. Not written down.
+    var lastWholeReadAt: Date?
+    /// Other people's shelves that did not answer at the reading that ended a 60-day absence. What
+    /// this phone remembers of them is from before it went away, and proves nothing about now.
+    var staleShelves: Set<HouseholdMemberID> = []
+    /// This person's own unsent edits of joint lines, older than 60 days, that only such a shelf is
+    /// remembered to hold. They are not sent until a shelf that has answered since shows the line:
+    /// the others may have removed it long ago and since dropped the removal.
+    var heldBackOwn: Set<String> = []
     /// How the carrier says this person's shelf is reached now, when that differs from what the
     /// roster says: the session signs a `link` statement for it. Not written down; the carrier says
     /// it again at every reading.

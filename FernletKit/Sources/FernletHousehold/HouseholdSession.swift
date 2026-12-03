@@ -35,7 +35,7 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var recordsSaved = 0
     /// Rows handed back as stamped more than a day ahead, waiting for their time.
     public var rowsHeld = 0
-    /// Records waiting for a key, or for the roster to know their author.
+    /// Records waiting for a key, for the roster to know their author, or for their time.
     public var recordsWaiting = 0
     /// Why the last save stopped early, if it did.
     public var saveFailure: HouseholdSaveFailure?

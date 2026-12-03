@@ -332,21 +332,21 @@ extension HouseholdReplica {
         let inUse = keyIDsInUse()
         isDirty = true
         guard ring.add(key, isInUse: { inUse.contains($0) }) else { return false }
-        if turnedAwayWaiting {
-            // Records were turned away for want of room while this key was missing: ask again.
-            needsEverything = true
-            turnedAwayWaiting = false
-        }
+        // Records were turned away for want of room while this key was missing: ask again. The
+        // whole reading that follows says afresh whether any still are.
+        if turnedAwayWaiting { needsEverything = true }
         return true
     }
 
-    /// A wrap row's wrap, when the row is one this phone may act on: written by a phone that is in,
-    /// naming the wrap it carries, for a key made by a phone that is or was a member's.
+    /// A wrap row's wrap, when the row is one this phone may act on: written by a phone that is or
+    /// was a member's, naming the wrap it carries, for a key made by one.
     func vettedWrap(_ row: HouseholdLastingRow) -> HouseholdKeyWrap? {
-        // Only someone who is in hands keys on: a wrap written by a phone that has gone is not acted
-        // on, whatever it carries. A key that is still needed is wrapped again by someone who is in.
+        // A wrap written by a phone that is, or was, a member's. One by a phone that had gone when it
+        // was written was not taken in the first place (`take`): a wrap is a row like any other. A
+        // key only opens what was sealed under it; whether it may seal anything new is another
+        // question (`writeKey`).
         guard case .authored(let authored) = row, row.header.kind.known == .keyWrap, row.header.state == .live,
-              roster.view.isCurrent(device: authored.device, of: authored.author),
+              roster.view.accepts(device: authored.device, member: authored.author),
               let wrap = try? HouseholdKeyWrap.decode(row.body), wrap.item == row.header.item,
               wrap.certificate.household == household else { return nil }
         let certificate = wrap.certificate
@@ -362,9 +362,24 @@ extension HouseholdReplica {
         for row in rows.values where row.header.kind.known == .keyWrap {
             guard let wrap = vettedWrap(row), wrap.recipient == device.signing,
                   ring.keys[wrap.certificate.id] == nil else { continue }
+            guard !involvesAPhoneThatIsOut(row, wrap) || isWaitedFor(wrap.certificate.id) else { continue }
             out.append(wrap)
         }
         return out
+    }
+
+    /// Whether a wrap was written by, or carries a key made by, a phone that is out now.
+    private func involvesAPhoneThatIsOut(_ row: HouseholdLastingRow, _ wrap: HouseholdKeyWrap) -> Bool {
+        let certificate = wrap.certificate
+        return isByAPhoneThatIsOut(row) || !roster.view.isCurrent(device: certificate.maker, of: certificate.makerMember)
+    }
+
+    /// Whether some shelf holds a record sealed under this key that this phone has not opened. A
+    /// key from someone who is out is taken only for that: to read what they shared while they
+    /// were in (a recipe sealed under a key they made just before being taken out). It is never
+    /// taken for its own sake, so someone who has gone cannot fill the key ring.
+    private func isWaitedFor(_ key: HouseholdKeyID) -> Bool {
+        holdings.values.contains { shelf in shelf.values.contains { $0.keyID == key && $0.digest == nil } }
     }
 
     /// Drafts wraps for every phone that is in and has no copy, on a shelf that can be read, of a key

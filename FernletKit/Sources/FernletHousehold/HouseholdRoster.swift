@@ -133,10 +133,9 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
     }
 
     /// Whether `device` is, or ever validly was, a phone of `member`. A row it signed is this
-    /// person's own. No stamp is asked: a stamp is the writer's claim, and an ending's stamp is the
-    /// claim of whoever signed the ending, so neither can say what a person wrote "while in". What
-    /// a person who has gone may still change is decided by where a row is read from, not by when
-    /// it says it was written (`HouseholdReplica`, the last reading of a shelf).
+    /// person's own. No stamp is asked here: a going hides nothing a phone already holds. What a
+    /// phone that is out may still bring is decided when a row arrives (`HouseholdReplica`: it
+    /// never replaces a row that is held).
     public func accepts(device: Data, member: HouseholdMemberID) -> Bool {
         memberships.contains { $0.keys.signing == device && $0.member == member }
     }

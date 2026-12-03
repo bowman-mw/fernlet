@@ -93,6 +93,19 @@ extension HouseholdReplica {
         take(handedOver: handover.rows, now: now)
     }
 
+    /// One row handed over in person, from someone who is in: it replaces a copy this phone took
+    /// at somebody's last reading; a row signed by a phone that is out never replaces a held row.
+    private mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
+        if row.header.kind.known == .roster { return store(row, name: name) }
+        if let held = rows[name], held.bytes != row.bytes {
+            if provisional.remove(name) != nil { return replace(name, with: row) }
+            guard !isByAPhoneThatIsOut(row) else { return false }
+            return isByAPhoneThatIsOut(held) ? replace(name, with: row) : store(row, name: name)
+        }
+        // A row by a phone the roster has never known is not taken.
+        return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
+    }
+
     /// Takes in rows passed phone to phone, exactly as their authors wrote them: roster statements
     /// first, then the rest. Returns how many were taken. A row that does not verify is left out; one
     /// stamped more than a day ahead waits for its time. A row handed over in person replaces a copy
@@ -121,14 +134,7 @@ extension HouseholdReplica {
         for row in decoded where isOn(row.header.kind) {
             if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
             if row.header.kind.known?.mergeRule != .dayFlag, !row.header.stamp.isHeld(at: now) { clock.observe(row.header.stamp) }
-            let name = namer.name(for: row)
-            if provisional.remove(name) != nil, rows[name]?.bytes != row.bytes {
-                rows[name] = row
-                dirtyRows.insert(name)
-                taken += 1
-            } else if store(row, name: name) {
-                taken += 1
-            }
+            if takeHandedOver(row, name: namer.name(for: row)) { taken += 1 }
         }
         isDirty = true
         return taken

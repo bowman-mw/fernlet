@@ -43,6 +43,8 @@ extension HouseholdReplica {
         guard status.isIn || status == .leaving || isReadingOn(now: now) else { return report }
         skipped = []
         if isBackFromAbsence(now: now) { needsEverything = true }
+        let turnedAwayBefore = turnedAwayWaiting
+        turnedAwayWaiting = false
         let alreadyFinal = finalRead
         var opened = openWaiting(report: &report)
         for changes in [result.own] + result.others {
@@ -55,6 +57,7 @@ extension HouseholdReplica {
         apply(opened, now: now, report: &report)
         releaseHandedAhead(now: now)
         settleStanding(after: result, alreadyFinal: alreadyFinal, now: now)
+        settleTurnedAway(result, before: turnedAwayBefore, now: now)
         if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
            access != roster.view.access(for: me) {
             accessToAnnounce = access
@@ -235,10 +238,7 @@ extension HouseholdReplica {
                   let statement = HouseholdStatement(row: row) else { continue }
             statements.append(statement)
         }
-        if roster.insert(statements) > 0, turnedAwayWaiting {
-            needsEverything = true
-            turnedAwayWaiting = false
-        }
+        if roster.insert(statements) > 0 { rosterGrew = true }
         noteWhoHasGone(now: now)
         for item in opened {
             consider(item, now: now, report: &report)
@@ -293,28 +293,47 @@ extension HouseholdReplica {
         }
     }
 
-    /// Takes a row read from a shelf, by where it was read from.
+    /// Takes a row read from a shelf.
     ///
-    /// From the shelf of someone who is in, or this person's own: the better copy wins, and it also
-    /// replaces a copy this phone took at somebody's last reading.
+    /// A row signed by a phone that is out never replaces a row this phone holds, wherever it is
+    /// read from and whatever stamp it carries: a phone that has gone changes nothing the household
+    /// holds. No stamp is asked: a phone that is out still holds its signing key and can write any
+    /// date, and an honest one that was taken out in the very moment it wrote (a key it had just
+    /// made, a last recipe) would be turned away by a date test on some phones and not on others.
+    /// Under a name this phone does not hold, such a row is taken, kept and passed on like any row.
     ///
-    /// From the shelf of someone who has gone (its last reading): roster statements, which the
-    /// roster judges by itself; otherwise only rows under names this phone does not hold, and those
-    /// are marked: shown here, never passed on, and replaced by whatever a shelf of someone who is
-    /// in shows under that name. So an old key can add to what one phone shows and can change
-    /// nothing the household holds. No stamp is consulted.
+    /// A row signed by a phone that is in replaces a held copy signed by a phone that is out,
+    /// whatever the stamps say: the person's own present phone is the better witness of their row.
+    ///
+    /// From the shelf of someone who has gone (its last reading), nothing replaces a held row. What
+    /// is taken there under a new name is marked, and gives way once to a different copy that a
+    /// shelf of someone who is in shows under that name.
     private mutating func take(_ row: HouseholdLastingRow, name: String, from shelf: HouseholdMemberID) -> Bool {
-        let view = roster.view
-        if shelf == me || view.isCurrent(shelf) || row.header.kind.known == .roster {
-            guard provisional.contains(name), rows[name]?.bytes != row.bytes else { return store(row, name: name) }
-            provisional.remove(name)
-            rows[name] = row
-            dirtyRows.insert(name)
-            return true
+        if row.header.kind.known == .roster { return store(row, name: name) }
+        let fromSomeoneIn = shelf == me || roster.view.isCurrent(shelf)
+        if let held = rows[name], held.bytes != row.bytes {
+            guard fromSomeoneIn else { return false }
+            if provisional.remove(name) != nil { return replace(name, with: row) }
+            guard !isByAPhoneThatIsOut(row) else { return false }
+            return isByAPhoneThatIsOut(held) ? replace(name, with: row) : store(row, name: name)
         }
-        guard view.everMembers.contains(shelf), rows[name] == nil, store(row, name: name) else { return false }
-        provisional.insert(name)
+        guard rows[name] == nil else { return false }
+        guard fromSomeoneIn || roster.view.everMembers.contains(shelf), store(row, name: name) else { return false }
+        if !fromSomeoneIn { provisional.insert(name) }
         return true
+    }
+
+    /// Puts a row in the place of the held one, without asking the stamps.
+    mutating func replace(_ name: String, with row: HouseholdLastingRow) -> Bool {
+        rows[name] = row
+        dirtyRows.insert(name)
+        return true
+    }
+
+    /// Whether an authored row was signed by a phone that is no longer in as its author's.
+    func isByAPhoneThatIsOut(_ row: HouseholdLastingRow) -> Bool {
+        guard case .authored(let authored) = row else { return false }
+        return !roster.view.isCurrent(device: authored.device, of: authored.author)
     }
 
     /// After the roster of a reading is in: is this phone still in? A phone that reads it was
@@ -352,7 +371,10 @@ extension HouseholdReplica {
         let view = roster.view
         // What still waits from a shelf whose last reading was an earlier one is dropped now. Not
         // at the last reading itself: the key that opens it may have come with that very reading.
+        // Nor at the next few: a wrap of the key may be written by a phone that is opened days
+        // later. It waits as long as a row on no shelf waits for a keeper, and no longer.
         for shelf in alreadyFinal where !view.isCurrent(shelf) {
+            if let learned = learnedGone[shelf], now.timeIntervalSince(learned) < HouseholdBounds.orphanKeepSeconds { continue }
             unopened[shelf] = nil
         }
         for changes in result.others where changes.state == .readable && !changes.moreComing {
@@ -384,49 +406,80 @@ extension HouseholdReplica {
         }
     }
 
-    /// Notes a reading that reached this person's shelf and every other shelf that can be reached:
-    /// one that is gone, or that has never existed, has nothing to read and holds nobody up. If it
-    /// was a whole reading, it ends a long absence: joint rows that no shelf shows any more are
-    /// dropped (the others removed them and have since dropped the removal), so this phone revives
-    /// nothing.
+    /// Notes a reading that reached this person's own shelf: this phone was awake and could read.
+    /// A shelf of somebody else that does not answer holds nobody up, for however long. A phone
+    /// that had no reading at all for 60 days first needs a whole reading of the shelves that do
+    /// answer. What it remembers of a shelf that did not answer is from before it went away, so
+    /// that shelf is marked, and stays marked until it has been read whole.
     private mutating func noteCaughtUp(_ result: HouseholdFetchResult, now: Date) {
         guard result.own.state == .readable else { return }
-        var reported: [HouseholdMemberID: HouseholdShelfChanges] = [:]
-        for changes in result.others {
-            if let member = HouseholdMemberID(changes.member) { reported[member] = changes }
-        }
-        var wasWhole = result.own.isComplete
-        for member in otherMembers {
-            switch reported[member]?.state {
-            case .readable:
-                if reported[member]?.isComplete != true { wasWhole = false }
-            case .gone:
-                continue
-            case .unreachable, nil:
-                // Never read before: nothing is known to be there. Read before: this reading missed it.
-                if shelves[member] != nil { return }
-            }
-        }
+        let read = result.others.filter { $0.state == .readable }
+        let wasWhole = result.own.isComplete && read.allSatisfy(\.isComplete)
         if isBackFromAbsence(now: now) {
             guard wasWhole else { return }
-            dropJointRowsNoShelfShows(now: now)
+            let answered = Set(read.compactMap { HouseholdMemberID($0.member) })
+            staleShelves = Set(holdings.keys.filter { $0 != me && !answered.contains($0) })
+            settleJointRowsAfterAbsence(now: now)
+        } else if !staleShelves.isEmpty {
+            noteStaleShelvesThatAnswered(read, now: now)
         }
         if wasWhole {
             needsEverything = false
-        } else if turnedAwayWaiting {
-            needsEverything = true
+            lastWholeReadAt = now
         }
         lastReadAt = now
     }
 
-    private mutating func dropJointRowsNoShelfShows(now: Date) {
-        for (name, row) in rows where row.author == nil {
-            let isRecentEdit = pendingOwn.contains(name)
-                && now.timeIntervalSince(row.header.stamp.date) < HouseholdBounds.removalKeepSeconds
-            guard !isRecentEdit, !holdings.contains(where: { $0.value[name] != nil }) else { continue }
-            rows[name] = nil
-            dirtyRows.insert(name)
-            pendingOwn.remove(name)
+    /// A marked shelf that answers is read whole before anything is concluded from it.
+    private mutating func noteStaleShelvesThatAnswered(_ read: [HouseholdShelfChanges], now: Date) {
+        var changed = false
+        for changes in read {
+            guard let shelf = HouseholdMemberID(changes.member), staleShelves.contains(shelf) else { continue }
+            if changes.isComplete, !changes.moreComing {
+                staleShelves.remove(shelf)
+                changed = true
+            } else {
+                needsEverything = true
+            }
         }
+        if changed { settleJointRowsAfterAbsence(now: now) }
+    }
+
+    /// After an absence of 60 days: a joint line that no shelf shows any more was removed by the
+    /// others, who have since dropped the removal, so it is dropped here too and revives nothing.
+    /// This person's own unsent edit of a line, if it is older than 60 days, needs a witness other
+    /// than their own shelf: with none it goes with the line, and while only shelves that have not
+    /// answered since are remembered to hold the line, it waits unsent.
+    private mutating func settleJointRowsAfterAbsence(now: Date) {
+        for (name, row) in rows where row.author == nil {
+            let isPending = pendingOwn.contains(name)
+            let isOld = now.timeIntervalSince(row.header.stamp.date) >= HouseholdBounds.removalKeepSeconds
+            if isPending, !isOld { continue }
+            let witnesses = holdings.filter { $0.value[name] != nil && ($0.key != me || !isPending) }.map(\.key)
+            if witnesses.isEmpty {
+                rows[name] = nil
+                dirtyRows.insert(name)
+                pendingOwn.remove(name)
+                heldBackOwn.remove(name)
+            } else if isPending, witnesses.allSatisfy({ staleShelves.contains($0) }) {
+                heldBackOwn.insert(name)
+            } else {
+                heldBackOwn.remove(name)
+            }
+        }
+    }
+
+    /// Records that found no room to wait have to be asked for again. A whole reading tells afresh
+    /// whether any were turned away; otherwise the note stands. Everything is asked for again when
+    /// the roster grew, when a key arrives (`accept`), and at most once a day besides (a phone
+    /// whose clock is slow turns rows away for their time, and nothing announces that time).
+    private mutating func settleTurnedAway(_ result: HouseholdFetchResult, before: Bool, now: Date) {
+        let wasWhole = result.own.state == .readable && result.own.isComplete
+            && result.others.allSatisfy { $0.state != .readable || $0.isComplete }
+        if !wasWhole { turnedAwayWaiting = turnedAwayWaiting || before }
+        defer { rosterGrew = false }
+        guard turnedAwayWaiting, !wasWhole else { return }
+        let aDayOn = lastWholeReadAt.map { now.timeIntervalSince($0) >= HouseholdBounds.allGoneSeconds } ?? true
+        if rosterGrew || aDayOn { needsEverything = true }
     }
 }
