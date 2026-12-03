@@ -122,7 +122,8 @@ nonisolated extension RecipeTileModel {
 
 /// One tile as a button: a tap opens (`onOpen`), a press and hold raises the hold card (`onHold`, one
 /// light haptic). One accessibility element, read as ``RecipeTileModel/spokenLabel``, with "Log as …"
-/// for every meal type and Share (recipes) in its Actions, so nobody needs the hold.
+/// (one serving) for every meal type, "Choose amount" (the hold card) and Share (recipes) in its Actions,
+/// so nobody needs the hold.
 ///
 /// A button rather than a `NavigationLink`: a link also fires when a hold is released, so the caller
 /// pushes from `onOpen`. The hold sets a flag that swallows that release.
@@ -165,6 +166,7 @@ struct RecipeTile: View {
             ForEach(MealType.allCases) { mealType in
                 Button { onLog(mealType) } label: { Text("Log as \(mealType.displayName)") }
             }
+            Button(action: onHold) { Text("Choose amount") }
             if let onShare {
                 Button(action: onShare) { Text("Share") }
             }
@@ -343,7 +345,10 @@ struct FoodRecipeTileRow: View {
     let items: [Item]
     let loadPhoto: (UUID) -> Data?
     let onOpen: (RecipeDefinition, Bool) -> Void
-    let onLog: (RecipeDefinition, Bool, MealType) -> Void
+    /// The amount sheet's questions, and where a weighed dish is kept.
+    var store: FernletStore
+    /// Logs a recipe; a nil amount is one serving.
+    let onLog: (RecipeDefinition, Bool, MealType, LoggedAmount?) -> Void
     let onShare: (RecipeDefinition) -> Void
     @State private var held: RecipeTileHold?
     /// The choice made on the card, run once the card has gone.
@@ -357,12 +362,12 @@ struct FoodRecipeTileRow: View {
                            onOpen: { onOpen(item.recipe, item.isSaved) },
                            onHold: { present(RecipeTileHold(id: item.id, model: item.model,
                                                             item: .recipe(item.recipe, isSaved: item.isSaved))) },
-                           onLog: { onLog(item.recipe, item.isSaved, $0) },
+                           onLog: { onLog(item.recipe, item.isSaved, $0, nil) },
                            onShare: { onShare(item.recipe) })
             }
         }
         .fullScreenCover(item: $held, onDismiss: runPendingChoice) { hold in
-            RecipeTileHoldLayer(hold: hold) { choice in
+            RecipeTileHoldLayer(hold: hold, store: store) { choice in
                 pending = (choice, hold.item)
                 setHeld(nil)
             }
@@ -388,7 +393,7 @@ struct FoodRecipeTileRow: View {
         self.pending = nil
         switch pending.choice {
         case .close: break
-        case .log(let mealType): onLog(recipe, isSaved, mealType)
+        case .log(let mealType, let amount): onLog(recipe, isSaved, mealType, amount)
         case .share: onShare(recipe)
         case .open: onOpen(recipe, isSaved)
         }

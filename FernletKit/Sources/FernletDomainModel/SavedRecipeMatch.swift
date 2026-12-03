@@ -37,6 +37,12 @@ public nonisolated enum SavedRecipeMatch {
         /// Whether another saved recipe fits the same words equally well, so this one was taken as
         /// the most recently edited and not because the text chose it.
         public let isTied: Bool
+
+        /// The same recipe at `servings`: the amount chosen under Log meal's "Your recipe" row in place of
+        /// the typed count.
+        public func at(servings: Double) -> Pick {
+            Pick(recipe: recipe, servings: servings, isTied: isTied)
+        }
     }
 
     /// What a typed text holds: the recipes it names in full, and the rest of it.

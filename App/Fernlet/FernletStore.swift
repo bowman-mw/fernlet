@@ -3072,9 +3072,12 @@ final class FernletStore {
     }
 
     /// The unsaved resolution for a recipe picked from Log meal's "Your recipe" row; nil when the
-    /// recipe cannot be built. Committed or reviewed like any typed meal.
-    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType? = nil) -> MealResolution? {
-        mealResolutionService.recipeResolution(for: pick, type: type)
+    /// recipe cannot be built. Committed or reviewed like any typed meal. `amount` is the one chosen under
+    /// the row; nil is the count that was typed.
+    func recipeResolution(
+        for pick: SavedRecipeMatch.Pick, type: MealType? = nil, amount: LoggedAmount? = nil
+    ) -> MealResolution? {
+        mealResolutionService.recipeResolution(for: pick, type: type, amount: amount)
     }
 
     /// Commits a resolved meal set to the diary: mints the recipes the person confirmed in the pre-log
@@ -3177,16 +3180,21 @@ final class FernletStore {
     /// `componentSnapshots` distinguishes nil from empty: nil means the caller edited raw macros
     /// with no component information (existing snapshots are kept untouched); an EMPTY array is
     /// an explicit clear — the user removed every matched item (FOOD-05) — and must stick.
+    ///
+    /// `amount` is the whole-dish amount Adjust changed or kept (nil for a typed meal, which has none).
     func updateMealCorrection(
         mealID: UUID,
         name: String,
         mealType: MealType,
         macros: Macros,
         componentSnapshots: [MealComponentSnapshot]? = nil,
+        amount: MealAmountCorrection? = nil,
         date: String? = nil
     ) {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let correction = Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots)
+        let correction = MealCorrection(
+            trimmedName: trimmedName, mealType: mealType, amount: amount,
+            nutrition: Self.correctedNutrition(macros: macros, componentSnapshots: componentSnapshots))
         let targetDate = date ?? todayKey
         let isOtherDay = targetDate != todayKey
         batchSnapshotPersistence {
@@ -3198,40 +3206,39 @@ final class FernletStore {
                    let stamp = PastDayMealFiling.loggedAt(for: mealType, onDayKey: targetDate) {
                     targetDay.meals[index].loggedAt = stamp
                 }
-                Self.applyMealCorrection(
-                    to: &targetDay.meals[index],
-                    trimmedName: trimmedName,
-                    mealType: mealType,
-                    macros: correction.macros,
-                    micronutrients: correction.micronutrients,
-                    componentSnapshots: correction.componentSnapshots
-                )
+                Self.applyMealCorrection(to: &targetDay.meals[index], correction)
             }
             if !written {
                 FernletAuditLog.log("food.mealCorrection.saveFailed", context: ["date": targetDate])
             }
             if let index = recentMeals.firstIndex(where: { $0.id == mealID }) {
-                Self.applyMealCorrection(
-                    to: &recentMeals[index],
-                    trimmedName: trimmedName,
-                    mealType: mealType,
-                    macros: correction.macros,
-                    micronutrients: correction.micronutrients,
-                    componentSnapshots: correction.componentSnapshots
-                )
+                Self.applyMealCorrection(to: &recentMeals[index], correction)
             }
             diary.invalidateDaySummary(for: targetDate)
         }
     }
 
+    /// A correction's new totals. `micronutrients` is nil when the meal has no components to add up.
+    private typealias CorrectedNutrition = (
+        macros: Macros, micronutrients: Micronutrients?, componentSnapshots: [MealComponentSnapshot]?
+    )
+
+    /// Everything one Adjust meal save changes, so the day's meal and its Recent copy get the same.
+    private struct MealCorrection {
+        let trimmedName: String
+        let mealType: MealType
+        let amount: MealAmountCorrection?
+        let nutrition: CorrectedNutrition
+    }
+
     private static func correctedNutrition(
         macros: Macros,
         componentSnapshots: [MealComponentSnapshot]?
-    ) -> (macros: Macros, micronutrients: Micronutrients, componentSnapshots: [MealComponentSnapshot]?) {
+    ) -> CorrectedNutrition {
         // nil = no component information (keep whatever the meal already has); an EMPTY array is
         // an explicit remove-all clear and flows through so `applyMealCorrection` empties the
         // meal's snapshots. Collapsing empty into nil here silently resurrected removed items.
-        guard let componentSnapshots else { return (macros, Micronutrients(), nil) }
+        guard let componentSnapshots else { return (macros, nil, nil) }
         guard componentSnapshots.isEmpty == false else {
             return (macros, Micronutrients(), componentSnapshots)
         }
@@ -3243,22 +3250,24 @@ final class FernletStore {
         )
     }
 
-    private static func applyMealCorrection(
-        to meal: inout Meal,
-        trimmedName: String,
-        mealType: MealType,
-        macros: Macros,
-        micronutrients: Micronutrients,
-        componentSnapshots: [MealComponentSnapshot]?
-    ) {
-        meal.name = trimmedName.isEmpty ? meal.name : trimmedName
-        meal.mealType = mealType
-        meal.macros = macros
-        meal.macroSnapshot = macros
-        meal.calorieSnapshot = macros.calories
-        if let componentSnapshots {
-            meal.componentSnapshots = componentSnapshots
-            meal.micronutrientSnapshot = micronutrients
+    private static func applyMealCorrection(to meal: inout Meal, _ correction: MealCorrection) {
+        let nutrition = correction.nutrition
+        // A meal with no components has the vitamins and minerals of its amount, or its own while its macros
+        // are its own; retyped macros of a typed meal leave none behind them. (Every save cleared them until
+        // 2026-12-03, a rename included.)
+        meal.micronutrientSnapshot = nutrition.micronutrients ?? correction.amount?.micronutrients
+            ?? (nutrition.macros.hasSameGrams(as: meal.macros) ? meal.micronutrientSnapshot : Micronutrients())
+        meal.name = correction.trimmedName.isEmpty ? meal.name : correction.trimmedName
+        meal.mealType = correction.mealType
+        meal.macros = nutrition.macros
+        meal.macroSnapshot = nutrition.macros
+        meal.calorieSnapshot = nutrition.macros.calories
+        meal.quality = nutrition.macros.protein >= Macros.goodProteinThreshold ? .good : .ok
+        if let componentSnapshots = nutrition.componentSnapshots { meal.componentSnapshots = componentSnapshots }
+        if let amount = correction.amount { meal.loggedAmount = amount.logged }
+        // The amount alone is not a correction of what the meal was: "From your recipe" and its note stay.
+        if correction.amount?.isOnlyChange == true { return }
+        if let componentSnapshots = nutrition.componentSnapshots {
             let componentText = componentSnapshots
                 .prefix(3)
                 .map { "\($0.quantity.formatted(.number.precision(.fractionLength(0...1)))) \($0.unit) \($0.name)" }
@@ -3267,12 +3276,10 @@ final class FernletStore {
                 ? "Corrected manually after quick logging."
                 : "Corrected components: \(componentText)."
         } else {
-            meal.micronutrientSnapshot = Micronutrients()
             meal.note = "Corrected manually after quick logging."
         }
         meal.confidence = MealConfidence.corrected.token
         meal.isAIFallback = false
-        meal.quality = macros.protein >= Macros.goodProteinThreshold ? .good : .ok
     }
 
     /// Links a sealed meal photo to the meal with `mealID` on `date` (today when nil).
@@ -3413,14 +3420,20 @@ final class FernletStore {
 
     // NOTE (deviation): logRecipe STAYS IN THE FACADE — it builds the meal via app-target
     // `MealBuilder`, then writes it through the diary's pure `appendMeal`.
-    @discardableResult func logRecipe(_ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil) -> Meal? {
+    /// Logs `amount` of a book recipe, one serving when nil. The meal's nutrition is worked out here,
+    /// once, and stays frozen; `amount` is what it remembers it was.
+    @discardableResult func logRecipe(
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal? {
         let targetDate = date ?? todayKey
         assert(!targetDate.isEmpty, "recipe meal date required")
-        guard let meal = MealBuilder.mealFromRecipe(
+        guard var meal = MealBuilder.mealFromRecipe(
             recipe,
             mealType: mealType ?? MealParser.classifyMealType(recipe.name),
-            foodItems: foodCatalog.items(forRecipe: recipe)
+            foodItems: foodCatalog.items(forRecipe: recipe),
+            servings: amount?.servings ?? 1
         ) else { return nil }
+        if let amount { meal.loggedAmount = amount }
         batchSnapshotPersistence {
             // R7: today's branch always succeeds; a PAST-day repository write can fail, and a
             // dropped meal must not be invisible.
@@ -3435,24 +3448,37 @@ final class FernletStore {
         return meal
     }
 
-    @discardableResult func logSavedRecipe(_ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logSavedRecipe(recipe, mealType: mealType, date: date)
+    /// Logs `amount` of a saved or web recipe, one serving when nil.
+    @discardableResult func logSavedRecipe(
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logSavedRecipe(recipe, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logWebImportedFoodProduct(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logWebImportedFoodProduct(foodItem, mealType: mealType, date: date)
+    /// Logs `amount` of a saved web product, one serving when nil.
+    @discardableResult func logWebImportedFoodProduct(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logWebImportedFoodProduct(foodItem, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logCatalogFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil) -> Meal {
-        diary.logCatalogFoodItem(foodItem, mealType: mealType, date: date)
+    /// Logs `amount` of a food picked from search, one serving when nil.
+    @discardableResult func logCatalogFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logCatalogFoodItem(foodItem, mealType: mealType, date: date, amount: amount)
     }
 
-    @discardableResult func logBarcodeScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
-        diary.logBarcodeScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings)
+    @discardableResult func logBarcodeScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logBarcodeScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings, amount: amount)
     }
 
-    @discardableResult func logLabelScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
-        diary.logLabelScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings)
+    @discardableResult func logLabelScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
+        diary.logLabelScannedFoodItem(foodItem, mealType: mealType, date: date, servings: servings, amount: amount)
     }
 
     func addSavedRecipe(_ recipe: RecipeDefinition) {
@@ -6459,9 +6485,17 @@ final class FernletStore {
         RecipeFood.gap(in: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
     }
 
-    /// Saves a book recipe's "Makes" amount (owner pick P02a): see `DiaryStore.setRecipeMakes`.
+    /// Saves a recipe's "Makes" amount (owner pick P02a), in whichever half of the book holds it: a book
+    /// recipe through `DiaryStore.setRecipeMakes`, a saved or web one merged into its live row (the amount
+    /// sheet asks what a web recipe weighs too; owner, 2026-12-03).
     func setRecipeMakes(_ makes: RecipeYield?, forRecipeID recipeID: UUID) {
-        diary.setRecipeMakes(makes, forRecipeID: recipeID)
+        guard var live = savedRecipeService.savedRecipes.first(where: { $0.id == recipeID }) else {
+            diary.setRecipeMakes(makes, forRecipeID: recipeID)
+            return
+        }
+        guard live.makes != makes?.validated else { return }
+        live.makes = makes?.validated
+        updateSavedRecipe(live)
     }
 
     /// What a saved recipe's rows teach this device, remembered by every recipe save above: the

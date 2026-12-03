@@ -1051,7 +1051,8 @@ struct BarcodeNotFoundView: View {
             fat: Double(scan?.fat ?? 0),
             scannedMicronutrients: micros?.hasAnyValue == true ? micros : nil,
             barcode: barcode,
-            alcohol: Double(max(confirmedAlcoholGrams ?? 0, 0))
+            alcohol: Double(max(confirmedAlcoholGrams ?? 0, 0)),
+            servingDescription: scan?.servingSize.flatMap { $0.isEmpty ? nil : $0 }
         )
     }
 

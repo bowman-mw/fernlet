@@ -149,10 +149,16 @@ final class MealResolutionService {
     }
 
     /// The resolution for one saved recipe the person picked by name (Log meal's "Your recipe" row):
-    /// the same meal the whole-text rule logs, a tie and an unweighable line included. Nil only for
-    /// a recipe with no lines.
-    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType?) -> MealResolution? {
-        savedRecipeResolution([pick], rest: nil, description: pick.recipe.name, type: type)
+    /// the same meal the whole-text rule logs, a tie and an unweighable line included, in the amount
+    /// chosen under the row (the typed count when nil). Nil only for a recipe with no lines.
+    func recipeResolution(for pick: SavedRecipeMatch.Pick, type: MealType?, amount: LoggedAmount? = nil) -> MealResolution? {
+        guard let amount else {
+            return savedRecipeResolution([pick], rest: nil, description: pick.recipe.name, type: type)
+        }
+        let picked = pick.at(servings: amount.servings)
+        var resolution = savedRecipeResolution([picked], rest: nil, description: pick.recipe.name, type: type)
+        if resolution?.meals.count == 1 { resolution?.meals[0].loggedAmount = amount }
+        return resolution
     }
 
     /// The saved recipes ``SavedRecipeMatch`` read out of `description`, with what is left of the

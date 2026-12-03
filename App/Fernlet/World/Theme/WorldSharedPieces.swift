@@ -82,8 +82,8 @@ struct MealTypeIcon: View {
 }
 
 extension MealLogNotification {
-    /// The logged strip for these meals: the meal type and "logged", the meal's name (after the day,
-    /// when it is not today), and what was added as three chips. Several meals show their count and
+    /// The logged strip for these meals: the meal type and "logged", with the amount after it for a recipe
+    /// or product, the meal's name (after the day, when it is not today), and what was added as three chips. Several meals show their count and
     /// the total. Protein, carbs and fat only, as the toast always showed.
     ///
     /// - Parameters:
@@ -97,7 +97,10 @@ extension MealLogNotification {
             FernletToastChip(Text("+\(macros.carbs) C"), fill: Self.fill(.carbs)),
             FernletToastChip(Text("+\(macros.fat) F"), fill: Self.fill(.fat)),
         ]
-        let title = singleMeal.map { Text("\($0.mealType.displayName) logged") } ?? Text("\(meals.count) meals logged")
+        let logged = singleMeal.map { Text("\($0.mealType.displayName) logged") } ?? Text("\(meals.count) meals logged")
+        let title = singleMeal.flatMap(AmountText.text(for:)).map { amount in
+            Text("\(logged) \(Text("· \(amount)").font(FernletFramedFont.rowDetail).foregroundStyle(WorldPalette.dim))")
+        } ?? logged
         return FernletToastItem(
             title: title, detail: stripDetail, chips: chips, identifier: "mealToast", landing: nil, onUndo: onUndo,
             tapLabel: adjustableMeal == nil ? nil : Text("Adjust"), tapIdentifier: "mealToast.adjust", onTap: onAdjust

@@ -165,7 +165,8 @@ public final class SavedRecipeService {
             quality: macros.protein >= Macros.goodProteinThreshold ? .good : .ok,
             confidence: logsMacros ? MealConfidence.recipe.token : MealConfidence.recipeNoMacros.token,
             note: logsMacros ? "Logged from URL recipe." : "Logged from URL recipe. Macros not available.",
-            source: MealLogSource.webImport
+            source: MealLogSource.webImport,
+            loggedAmount: LoggedAmount(ChosenAmount(quantity: scale, unit: .servings), of: AmountSubject(recipe: recipe))
         )
     }
 }
