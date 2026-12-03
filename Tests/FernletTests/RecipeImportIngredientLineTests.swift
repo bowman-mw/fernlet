@@ -154,7 +154,7 @@ struct RecipeImportIngredientLineTests {
         // The garlic and the flour weigh on the rows the owner picked for them (2026-12-03), which state the
         // clove and the cup; the chips are still weighed by a typical size.
         let estimated = Set(Self.pins.filter(\.byTypicalSize).map(\.line))
-            .subtracting(["3 cloves garlic, minced", "2 cups all-purpose flour"])
+            .subtracting(["2 garlic cloves", "3 cloves garlic, minced", "2 cups all-purpose flour"])
         #expect(estimate.estimatedLines == estimated.count)
         #expect(estimate.estimatedLines > 0, "the pins include typical-size lines")
     }
