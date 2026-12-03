@@ -11,6 +11,7 @@
 // pins them and `RecipeApprovedFoodsTests` that every row is in the shipped catalog.
 
 import Foundation
+import FernletDomainModel
 
 /// Words the owner picked one catalog row for.
 nonisolated struct RecipeApprovedFood: Sendable, Equatable {
@@ -84,9 +85,7 @@ nonisolated enum RecipeApprovedFoods {
         .init(171319, "chilli powder, red chilli powder, kashmiri chilli powder, kashmiri chili powder, ancho chili powder, chipotle powder"),
         .init(170919, "ground cardamom, cardamom powder, cardamom pod, green cardamom, black cardamom"),
         .init(172243, "taco seasoning, fajita seasoning, taco mix"),
-        .init(nil, "cajun seasoning, creole seasoning, old bay, tony chachere, lemon pepper, steak seasoning, jerk seasoning, "
-            + "blackening seasoning, adobo seasoning, sazon, tajin, zaatar, sumac, msg, five spice, star anise, asafoetida, "
-            + "curry leaf"),
+        .init(nil, RecipeCountsNothing.blends.joined(separator: ", ")),
         .init(173471, "vanilla, vanilla essence, vanilla bean paste, pure vanilla extract"),
         .init(171562, "chicken bouillon, bouillon cube, stock cube, chicken stock cube, bouillon powder, chicken bouillon powder, "
             + "stock powder, better than bouillon")
@@ -254,8 +253,7 @@ nonisolated enum RecipeApprovedFoods {
             + "whey protein powder, casein protein"),
         .init(2710743, "vegan protein powder, plant protein powder, pea protein"),
         .init(169599, "collagen, collagen peptide, collagen powder", isStandIn: true),
-        .init(nil, "erythritol, monk fruit, monk fruit sweetener, swerve, allulose, stevia, truvia, zero calorie sweetener, "
-            + "sugar substitute, splenda")
+        .init(nil, RecipeCountsNothing.sweeteners.joined(separator: ", "))
     ]
 
     /// Every pick.

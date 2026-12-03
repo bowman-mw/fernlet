@@ -22,11 +22,13 @@ nonisolated extension RecipeFoodAttempt {
         return pastaByItsShape(words)
     }
 
-    /// The row of a food's leaner kind for a label's word for it: "light mozzarella" is part skim, "lite cheddar" reduced fat.
+    /// The row of a food's leaner kind for a label's word for it: "light mozzarella" is part skim, "lite cheddar" reduced
+    /// fat, "fat free ricotta" nonfat.
     func leaner(_ words: [String]) -> RecipeFoodMatch? {
-        let base = words.filter { !RecipeFoodWords.leanLabels.contains($0) && $0 != "fat" }
-        guard !base.isEmpty, words.contains(where: RecipeFoodWords.leanLabels.contains) else { return nil }
-        for kind in RecipeFoodWords.leanKinds {
+        let base = words.filter { !RecipeFoodWords.leanLabels.contains($0) && !["fat", "free", "0"].contains($0) && !RecipeFoodWords.descriptors.contains($0) }
+        let isFree = (words.contains("fat") && words.contains("free")) || words.contains("0")
+        guard !base.isEmpty, isFree || words.contains(where: RecipeFoodWords.leanLabels.contains) else { return nil }
+        for kind in isFree ? RecipeFoodWords.freeKinds : RecipeFoodWords.leanKinds {
             guard var found = reference(kind + base, byMaker: false) else { continue }
             found.words = kind + base
             return found
@@ -87,13 +89,18 @@ nonisolated extension RecipeFoodAttempt {
             found.words = kept
             return marked(found)
         }
+        let spelled = words.map { RecipeFoodSpelling.variants[$0] ?? $0 }
+        if spelled != words, var found = asWritten(spelled) {
+            found.words = spelled
+            return marked(found)
+        }
         let rare = RecipeFoodSpelling.corrections(of: words, in: index, catalog: catalog, includingKnown: true)
         return firstMatch(of: rare) { asWritten($0) ?? withoutShape($0) }.map(marked)
     }
 
     /// The food without what it is kept in or comes with: "chipotle peppers in adobo", "kidney beans in chilli sauce".
     private func withoutTail(_ words: [String]) -> RecipeFoodMatch? {
-        let tokens = FoodItemSearch.normalized(request.name).split(separator: " ").map(String.init)
+        let tokens = FoodWordStem.words(in: request.name)
         guard let tail = tokens.firstIndex(where: { RecipeFoodWords.tailOpeners.contains($0) }), tail > 0 else { return nil }
         let kept = RecipeFoodMatcher.contentWords(tokens[..<tail].joined(separator: " "))
         guard !kept.isEmpty, kept.count < words.count else { return nil }

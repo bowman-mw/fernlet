@@ -153,24 +153,10 @@ nonisolated enum RecipeFoodWording {
     /// The entry whose words are exactly `name`'s, or nil.
     static func entry(for name: String) -> Entry? { entryByKey[key(of: name)] }
 
-    /// Words that may follow a seasoning's name ("Old Bay seasoning", "five spice powder").
-    static let seasoningEndings: Set<String> = ["seasoning", "powder", "blend"]
-    /// Words that may stand beside a sweetener's name ("swerve brown sugar", "Lakanto monkfruit sweetener").
-    static let sweetenerWords: Set<String> = ["sugar", "brown", "golden", "granulated", "powdered", "confectioner", "sweetener", "lakanto", "packet"]
-
-    /// Whether `name` is a seasoning blend or a sweetener without calories, which counts nothing (the owner's
-    /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched.
-    static func countsNothing(_ name: String) -> Bool {
-        if let entry = entry(for: name) { return entry.target == .nothing }
-        let words = key(of: name).split(separator: " ").map(String.init)
-        let wordings = [words, words.filter { !seasoningEndings.contains($0) }, words.filter { !sweetenerWords.contains($0) }]
-        return wordings.contains { kept in
-            entryByKey[kept.joined(separator: " ")]?.target == .nothing || nothingJoined.contains(kept.joined())
-        }
-    }
-
-    /// The names that count nothing written as one word ("monkfruit").
-    private static let nothingJoined: Set<String> = Set(entries.filter { $0.target == .nothing }.map { $0.words.replacingOccurrences(of: " ", with: "") })
+    /// Whether `name` is only seasoning blends or sweeteners without calories, which count nothing (the owner's
+    /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched. The rule is
+    /// `RecipeCountsNothing`'s, which a saved recipe reads too.
+    static func countsNothing(_ name: String) -> Bool { RecipeCountsNothing.isNothing(named: name) }
 
     /// What two wordings of one food share: their words' stems in order, joiners left out.
     private static func key(of name: String) -> String {

@@ -55,7 +55,10 @@ public nonisolated final class FoodReferenceIndex: Sendable {
     public let rows: [FoodReferenceRow]
     private let rowsByStem: [String: [Int]]
     private let documents: [String: Int]
-    private let wordsByLength: [Int: [(term: String, documents: Int)]]
+    /// The vocabulary by its words' first letter and length: a misspelling is compared with a few hundred, not with all.
+    private let wordsByOpening: [String: [(term: String, documents: Int, letters: UInt32)]]
+    /// How many comma segments of a name say what the food is.
+    static let namingSegments = 3
 
     /// Indexes `names`, at most ``maximumRows`` of them.
     public init(_ names: [FoodReferenceName]) {
@@ -75,10 +78,26 @@ public nonisolated final class FoodReferenceIndex: Sendable {
         self.rows = rows
         self.rowsByStem = rowsByStem
         self.documents = documents
-        self.wordsByLength = Dictionary(
-            grouping: documents.filter { $0.key.count >= Self.minimumWordLetters && $0.key.allSatisfy(\.isLetter) }
-                .map { (term: $0.key, documents: $0.value) },
-            by: \.term.count)
+        let vocabulary = documents.filter { $0.key.count >= Self.minimumWordLetters && $0.key.allSatisfy(\.isLetter) }
+            .map { (term: $0.key, documents: $0.value, letters: Self.letters(of: $0.key)) }
+        self.wordsByOpening = Dictionary(grouping: vocabulary) { Self.opening($0.term.first, $0.term.count) }
+    }
+
+    /// The letters of `word` as bits: two words one edit apart differ by two of them at most.
+    private static func letters(of word: String) -> UInt32 {
+        word.utf8.reduce(into: 0 as UInt32) { if $1 >= 0x61, $1 <= 0x7A { $0 |= 1 << UInt32($1 - 0x61) } }
+    }
+
+    /// The key of ``wordsByOpening``.
+    private static func opening(_ first: Character?, _ length: Int) -> String { "\(first.map(String.init) ?? "")\(length)" }
+
+    /// Whether some name says `word` where it says what the food is (its first segments): "cisco" of "Fish, cisco",
+    /// never the "state" of "Fish, trout, brook, New York State".
+    public func namesAFood(_ word: String) -> Bool {
+        let stem = FoodWordStem.of(word)
+        return (rowsByStem[stem] ?? []).contains { position in
+            rows[position].reference.name.split(separator: ",").prefix(Self.namingSegments).contains { FoodWordStem.stems(in: String($0)).contains(stem) }
+        }
     }
 
     /// Shortest word a misspelling may be corrected to.
@@ -93,13 +112,13 @@ public nonisolated final class FoodReferenceIndex: Sendable {
         guard limit > 0, let first = word.first else { return [] }
         var budget = Self.maximumComparisons
         var found: [(term: String, documents: Int, distance: Int)] = []
-        for length in max(word.count - limit, Self.minimumWordLetters)...max(word.count + limit, Self.minimumWordLetters) {
-            for candidate in wordsByLength[length] ?? [] where budget > 0 && candidate.term != word {
-                budget -= 1
-                let allowed = candidate.term.first == first ? limit : 1
-                guard let distance = FoodSearchVocabulary.distance(word, candidate.term, limit: allowed) else { continue }
-                found.append((candidate.term, candidate.documents, distance))
-            }
+        let letters = Self.letters(of: word)
+        for candidate in candidates(for: word, first: first, limit: limit) where budget > 0 && candidate.term != word {
+            budget -= 1
+            guard (candidate.letters ^ letters).nonzeroBitCount <= 2 * limit else { continue }
+            let allowed = candidate.term.first == first ? limit : 1
+            guard let distance = FoodSearchVocabulary.distance(word, candidate.term, limit: allowed) else { continue }
+            found.append((candidate.term, candidate.documents, distance))
         }
         return found.sorted {
             if $0.distance != $1.distance { return $0.distance < $1.distance }
@@ -107,6 +126,24 @@ public nonisolated final class FoodReferenceIndex: Sendable {
             if sharesFirst.0 != sharesFirst.1 { return sharesFirst.0 }
             return $0.documents != $1.documents ? $0.documents > $1.documents : $0.term < $1.term
         }
+    }
+
+    /// The words that may be `word` misspelt: those with its first letter and about its length, and those one slip of
+    /// the first letter makes (left out, put in, swapped or another one).
+    private func candidates(for word: String, first: Character, limit: Int) -> [(term: String, documents: Int, letters: UInt32)] {
+        let lengths = max(word.count - limit, Self.minimumWordLetters)...max(word.count + limit, Self.minimumWordLetters)
+        var found = lengths.flatMap { wordsByOpening[Self.opening(first, $0)] ?? [] }
+        let rest = String(word.dropFirst())
+        if let second = rest.first, second != first {
+            found += (wordsByOpening[Self.opening(second, word.count)] ?? []).filter { $0.term.dropFirst().first == first }
+            found += documents[rest].map { [(term: rest, documents: $0, letters: Self.letters(of: rest))] } ?? []
+        }
+        for letter in "abcdefghijklmnopqrstuvwxyz" where letter != first {
+            for term in [String(letter) + rest, String(letter) + word] {
+                if let count = documents[term], term.count >= Self.minimumWordLetters { found.append((term, count, Self.letters(of: term))) }
+            }
+        }
+        return found
     }
 
     /// Capitals that are no maker's name. FROZEN MATCHING INPUTS (`LocalizationBoundaryTests.frozenRecipeFoodMatching`).

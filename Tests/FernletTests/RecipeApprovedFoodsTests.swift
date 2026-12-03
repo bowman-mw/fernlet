@@ -187,7 +187,7 @@ struct RecipeApprovedFoodsTests {
         #expect(Self.weighs(named, 6), "a clove of garlic is not the spice")
         let stalks = Self.bound(2, "stalk", "celery", .countNoun(.stalk), line: "2 stalks celery", in: catalog)
         #expect(Self.weighs(stalks, 80) && stalks.row.match == .confident)
-        #expect(RecipeAgreedWeight.table.count == 275 && RecipeAgreedWeight.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
-        #expect(RecipeAgreedWeight.table.filter(\.isOwners).count == 109)
+        #expect(RecipeAgreedSize.table.count == 275 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
+        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 109)
     }
 }

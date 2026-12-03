@@ -332,7 +332,7 @@ struct RecipeImportMatchingTests {
 
     // MARK: - Speed
 
-    /// Every line of a long recipe is bound by one index and short fetches; nothing is searched twice.
+    /// Every line of a long recipe is bound by one index and short fetches.
     @Test func aLongRecipeBindsQuickly() throws {
         let catalog = try Self.catalog()
         let foods = ["olive oil", "chicken breats", "groud beef", "heavy cream", "parmesean", "gochujang", "dragonfruit sauce", "flour", "sugar",

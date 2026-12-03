@@ -37,6 +37,8 @@ public nonisolated struct RecipePortionOption: Identifiable, Equatable, Hashable
         case usdaPortion
         /// A curated USDA typical size (``TypicalPortionTable``), shown as an estimate.
         case typicalSize
+        /// A weight agreed for a thing a recipe counts (``RecipeAgreedSize``), shown as an estimate.
+        case agreedSize
         /// The person's own grams for one, remembered on this device.
         case personal
     }
@@ -88,14 +90,14 @@ public nonisolated struct RecipePortionOption: Identifiable, Equatable, Hashable
         source == .unit ? RecipeUnit(rawValue: label) : nil
     }
 
-    /// Whether the option is a curated estimate the editor badges and lets the person correct.
+    /// Whether the option is an estimate the editor badges and lets the person correct.
     public var isEstimate: Bool {
-        source == .typicalSize
+        source == .typicalSize || source == .agreedSize
     }
 
-    /// Whether the person may edit the option's grams: a typical size, or their own grams.
+    /// Whether the person may edit the option's grams: an estimate, or their own grams.
     public var hasEditableGrams: Bool {
-        source == .typicalSize || source == .personal
+        isEstimate || source == .personal
     }
 
     /// What a line counted in this option is saved beside its grams, or nil for a unit option.
@@ -223,8 +225,8 @@ public nonisolated enum RecipePortionPicker {
               RecipeUnit.normalized(line.unit) == .gram, line.quantity.isFinite, line.quantity > 0 else {
             return Reopened(quantity: restored.quantity, unit: restored.unit, portion: nil)
         }
-        let saved = RecipePortionOption(source: .personal, label: measure.label, gramsPerOne: measure.gramsPerUnit,
-                                        dimension: RecipePortionOption.dimension(ofLabel: measure.label))
+        let saved = RecipePortionOption(source: savedSource(of: measure, foodItem: foodItem), label: measure.label,
+                                        gramsPerOne: measure.gramsPerUnit, dimension: RecipePortionOption.dimension(ofLabel: measure.label))
         let named = choices.options.filter { $0.source != .unit }
         let sameGrams = named.filter { $0.source == .usdaPortion && sameWeight($0, saved) }
         let match = named.first { sameAmount($0, saved) } ?? (sameGrams.count == 1 ? sameGrams.first : nil) ?? saved
@@ -233,6 +235,18 @@ public nonisolated enum RecipePortionPicker {
             return Reopened(quantity: count, unit: unit.rawValue, portion: nil)
         }
         return Reopened(quantity: count, unit: RecipeUnit.gram.rawValue, portion: match)
+    }
+
+    /// Whose a saved measure is that the menu does not list: one of an agreed weight's, one of a portion the food states
+    /// several of ("10 sprigs"), else the person's own.
+    private static func savedSource(of measure: RecipeHouseholdMeasure, foodItem: FoodItem) -> RecipePortionOption.Source {
+        if RecipeAgreedSize.isAgreed(label: measure.label, grams: measure.gramsPerUnit, for: foodItem) { return .agreedSize }
+        let label = FoodWordStem.stems(in: measure.label)
+        let isOwn = foodItem.portions.prefix(FoodPortionReader.maxPortionsRead).contains { portion in
+            portion.hasValidGramMeasure && abs(portion.gramWeight / portion.amount - measure.gramsPerUnit) <= sameLabelTolerance
+                && label.isSubset(of: FoodWordStem.stems(in: portion.unit + " " + (portion.description ?? "")))
+        }
+        return isOwn ? .usdaPortion : .personal
     }
 
     /// The amount a row keeps when the person picks `option` from the menu while holding `quantity` in
@@ -415,6 +429,17 @@ public nonisolated enum RecipePortionPicker {
 }
 
 extension RecipeIngredient {
+    /// Whether this saved line's household amount is an agreed weight (``RecipeAgreedSize``) — an estimate too — and
+    /// none of `foodItem`'s own portions or typical sizes.
+    public func isAgreedSizeEstimate(using foodItem: FoodItem) -> Bool {
+        guard foodItem.id == foodItemId, let measure = householdMeasure, measure.isValid, RecipeUnit.normalized(unit) == .gram,
+              !isTypicalSizeEstimate(using: foodItem) else { return false }
+        let saved = RecipePortionOption(source: .personal, label: measure.label, gramsPerOne: measure.gramsPerUnit,
+                                        dimension: RecipePortionOption.dimension(ofLabel: measure.label))
+        guard !RecipePortionPicker.usdaOptions(for: foodItem).contains(where: { RecipePortionPicker.sameAmount($0, saved) }) else { return false }
+        return RecipeAgreedSize.isAgreed(label: measure.label, grams: measure.gramsPerUnit, for: foodItem)
+    }
+
     /// Whether this saved line's household amount is a curated USDA typical size — an ESTIMATE — rather
     /// than one of `foodItem`'s own USDA portions (fix round 1, finding s2-L-F4b-DT-2). The editor
     /// badges a typical size "USDA typical size, estimate", but the saved line keeps only its label and

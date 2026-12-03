@@ -76,6 +76,7 @@ struct RecipePortionMenu: View {
     private func header(for source: RecipePortionOption.Source) -> Text? {
         switch source {
         case .typicalSize: return Text("USDA typical size, estimate")
+        case .agreedSize: return Text("Rough estimate")
         case .personal: return Text("Your size")
         case .unit, .usdaPortion: return nil
         }
@@ -95,7 +96,7 @@ struct RecipePortionMenu: View {
 
     /// The options grouped by where their weight comes from, in menu order.
     private var sections: [RecipePortionMenuSection] {
-        let order: [RecipePortionOption.Source] = [.usdaPortion, .personal, .typicalSize, .unit]
+        let order: [RecipePortionOption.Source] = [.usdaPortion, .personal, .typicalSize, .agreedSize, .unit]
         return order.compactMap { source in
             let matching = options.filter { $0.source == source }
             return matching.isEmpty ? nil : RecipePortionMenuSection(source: source, options: matching)
@@ -178,7 +179,7 @@ struct RecipePortionMenuItem: View {
         switch option.source {
         case .typicalSize: return Text("1 \(option.label) (\(rounded) g), USDA typical size, estimate")
         case .personal: return Text("1 \(option.label) (\(rounded) g), your size")
-        case .unit, .usdaPortion: return Text("1 \(option.label) (\(rounded) g)")
+        case .unit, .usdaPortion, .agreedSize: return Text("1 \(option.label) (\(rounded) g)")
         }
     }
 }
@@ -261,6 +262,28 @@ struct RecipeTypicalSizeEstimateNote: View {
             .foregroundStyle(Color.slate)
             .fernletWrappingText()
             .accessibilityIdentifier("recipe.ingredient.typicalSizeEstimate")
+    }
+}
+
+/// The note beneath a SAVED recipe line counted by an agreed weight (a head of garlic, a can of beans, 2026-12-03),
+/// worked out when the line is shown (`RecipeIngredient/isAgreedSizeEstimate(using:)`).
+struct RecipeAgreedSizeEstimateNote: View {
+    var body: some View {
+        Text("Rough estimate")
+            .font(.fernlet(.labelSmall))
+            .foregroundStyle(Color.slate)
+            .fernletWrappingText()
+            .accessibilityIdentifier("recipe.ingredient.agreedSizeEstimate")
+    }
+}
+
+/// Which estimate note a saved recipe line shows, on the recipe page and in cooking mode.
+enum RecipeSizeEstimate {
+    /// The note on a line whose household amount is a USDA typical size or an agreed weight; nil on the food's own portion.
+    @MainActor static func note(for ingredient: RecipeIngredient, of item: FoodItem?) -> AnyView? {
+        guard let item else { return nil }
+        if ingredient.isTypicalSizeEstimate(using: item) { return AnyView(RecipeTypicalSizeEstimateNote()) }
+        return ingredient.isAgreedSizeEstimate(using: item) ? AnyView(RecipeAgreedSizeEstimateNote()) : nil
     }
 }
 

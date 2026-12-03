@@ -144,8 +144,7 @@ struct RecipeImportSecondRoundTests {
         let catalog = try Self.catalog()
         for (quantity, unit, food, line) in [
             (2.0, "lb", "clams", "2 lb clams"), (2, "lb", "chicken wings", "2 lb chicken wings"), (3, "lb", "short ribs", "3 lb short ribs"),
-            (1, "tbsp", "flour", "1 heaped tbsp flour"), (1, "cup", "mozzarella", "1 cup shredded mozzarella (part skim)"),
-            (200, "g", "raspberries", "200 g raspberrys"), (225, "g", "ring of chorizo", "1 ring of chorizo (225 g)"), (225, "g", "chorizo", "1 ring of chorizo (225 g)"), (0.5, "cup", "bread crumbs", "1/2 cup bread crums")
+            (1, "tbsp", "flour", "1 heaped tbsp flour"), (200, "g", "raspberries", "200 g raspberrys"), (225, "g", "ring of chorizo", "1 ring of chorizo (225 g)"), (225, "g", "chorizo", "1 ring of chorizo (225 g)"), (0.5, "cup", "bread crumbs", "1/2 cup bread crums")
         ] {
             #expect(Self.bound(quantity, unit, food, line: line, in: catalog).row.match == .check, "\(line)")
         }

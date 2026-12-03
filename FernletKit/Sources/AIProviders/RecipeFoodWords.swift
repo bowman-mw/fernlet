@@ -7,7 +7,7 @@
 //
 // Recipe lines only: no typed search reads these. Every list is a FROZEN ENGLISH MATCHING INPUT, compared
 // with normalized words or with the catalog's English categories and never shown:
-// `LocalizationBoundaryTests.frozenRecipeFoodMatching` pins them.
+// `LocalizationBoundaryTests.frozenRecipeFoodLineWords`, `frozenRecipeFoodRowWords` and `frozenRecipeFoodCategories` pin them.
 
 import Foundation
 import FernletDomainModel
@@ -33,7 +33,7 @@ nonisolated enum RecipeFoodWords {
     /// How a line heaps its spoon, which no portion states.
     static let heapedWords: Set<String> = ["heaped", "heaping", "rounded", "generous", "overflowing", "scant"]
     /// Containers a weight may be written beside, left out of the food's name ("5.3 oz cup greek yogurt").
-    static let weighedContainers: Set<String> = ["cup", "cups", "tub", "tubs", "can", "bag", "box", "pack", "package", "container", "jar", "carton", "wheel", "ring", "rack", "pouch"]
+    static let weighedContainers: Set<String> = ["cup", "cups", "tub", "tubs", "can", "bag", "box", "pack", "package", "container", "jar", "carton", "wheel", "ring"]
     /// Words that change how fat or sweet a food is.
     static let fatWords: Set<String> = ["less", "low", "reduced", "free", "light", "lite", "fat", "zero", "skinny"]
 
@@ -41,21 +41,24 @@ nonisolated enum RecipeFoodWords {
     static let leanLabels: Set<String> = ["light", "lite", "reduced", "less", "low", "skinny"]
     static let leanKinds: [[String]] = [["part", "skim"], ["reduced", "fat"], ["low", "fat"], ["lowfat"]]
 
+    /// How USDA names a kind without fat.
+    static let freeKinds: [[String]] = [["nonfat"], ["fat", "free"]]
+
     /// How dry stock is sold.
     static let dryBroths: Set<String> = ["cube", "powder", "granule", "pot", "concentrate", "base"]
 
     /// Words that count a food by what it comes in or is shaped as, read off its name's start, and the noun each is
     /// nearest: what one weighs is the row's or the owner's, or left to the person.
     static let containerWords: [String: RecipeCountNoun] = [
-        "pouch": .bag, "punnet": .container, "nest": .container, "ring": .container, "rack": .container, "tray": .container,
-        "wheel": .container, "shot": .container
+        "nest": .container, "ring": .container, "rack": .container, "tray": .container,
+        "wheel": .container, "shot": .container, "spray": .container
     ]
 
     /// Shapes only another kind of a food is sold in: a ring of chorizo is cured.
     static let curedShapes: Set<String> = ["ring", "rings"]
 
     /// The noun a shape or container word counts by, or nil.
-    static func noun(of stem: String) -> RecipeCountNoun? { RecipeCountNoun(rawValue: stem) ?? containerWords[stem] }
+    static func noun(of stem: String) -> RecipeCountNoun? { RecipeCountNoun.word(stem) ?? containerWords[stem] }
 
     /// Words that join a food's words and name nothing.
     static let joiners: Set<String> = ["and", "with", "of", "the", "an", "for", "in", "from", "my", "some", "plus", "to", "as", "on", "or"]
@@ -82,7 +85,7 @@ nonisolated enum RecipeFoodWords {
         "shelled", "cut", "finely", "roughly", "coarsely", "thinly", "thickly", "lightly", "loosely", "tightly", "firmly", "beaten",
         "whisked", "sifted", "squeezed", "blended", "fine", "coarse", "flaky", "kosher", "sea", "himalayan", "table", "grade",
         "range", "pasture", "raised", "wild", "caught", "grass", "fed", "everyday", "style", "brand", "divided", "optional", "extra",
-        "virgin", "whole", "stale", "ready", "rolled", "flat", "curly", "cooking", "eating", "center", "centre", "dissolved", "milled"
+        "virgin", "whole", "stale", "ready", "rolled", "flat", "curly", "cooking", "eating", "center", "centre", "dissolved", "milled", "fast", "action", "acting", "easy"
     ]
 
     /// Size words that make one of a food weigh another amount: "8 baby potatoes" are not eight potatoes.
@@ -161,7 +164,7 @@ nonisolated enum RecipeFoodWords {
         "barbecue", "bbq", "barbecued", "mashed", "scalloped", "gratin", "browned", "omelet"
     ]
     /// Name words of a cooked row that is more than cooked: a plain row leads it.
-    static let richlyCooked: Set<String> = ["fried", "breaded", "battered", "glazed", "barbecue", "bbq", "barbecued", "scalloped", "gratin", "omelet", "blackened"]
+    static let richlyCooked: Set<String> = ["fried", "breaded", "battered", "glazed", "barbecue", "bbq", "barbecued", "scalloped", "gratin", "omelet", "blackened", "scrambled"]
     /// Name words of a row with a coat or sauce on it.
     static let coated: Set<String> = ["breaded", "battered", "glazed", "barbecue", "bbq", "barbecued", "marinated", "stuffed", "sauced", "flavored"]
     /// Name words of a raw or not yet cooked row.
@@ -231,7 +234,7 @@ nonisolated enum RecipeFoodWords {
     static let birds: Set<String> = ["chicken", "turkey", "duck", "goose", "hen"]
     /// Cuts that are beef when a line names no animal.
     static let beefCuts: Set<String> = [
-        "sirloin", "ribeye", "flank", "skirt", "chuck", "rump", "topside", "brisket", "porterhouse", "hanger", "steak", "steaks"
+        "sirloin", "ribeye", "flank", "skirt", "chuck", "rump", "topside", "brisket", "porterhouse", "hanger", "steak", "steaks", "london", "round", "denver", "tri", "oxtail", "oxtails"
     ]
     /// Cuts that are pork when a line names no animal.
     static let porkCuts: [Set<String>] = [["baby", "back", "ribs"], ["baby", "back", "rib"]]
@@ -244,7 +247,7 @@ nonisolated enum RecipeFoodWords {
     }
 
     /// Fish and shellfish a steak may be cut of, which is then no beef.
-    static let sea: Set<String> = ["fish", "tuna", "salmon", "swordfish", "halibut", "cod", "shark"]
+    static let sea: Set<String> = ["fish", "tuna", "salmon", "swordfish", "halibut", "cod", "shark", "marlin", "trout", "ahi", "snapper", "monkfish"]
 
     /// Words a row may not say when the line says another of its kind.
     static let opposites: [String: Set<String>] = [
@@ -254,9 +257,16 @@ nonisolated enum RecipeFoodWords {
     ]
 
     /// Foods bought by weight with a shell or bone a catalog row leaves out.
-    static let boughtWithWaste: Set<String> = ["clam", "mussel", "wing", "rib", "oxtail", "shank"]
+    static let boughtWithWaste: Set<String> = [
+        "clam", "mussel", "oyster", "wing", "rib", "oxtail", "shank", "crab", "crayfish", "crawfish", "drumstick", "quarter", "hock", "trotter"
+    ]
+    /// What a whole bird's name may say beside the bird.
+    static let wholeBirdWords: Set<String> = ["whole", "roasting", "broiler", "fryer", "frying", "roaster", "young", "fresh", "raw", "organic", "small", "large", "medium"]
     /// Words that say the shell or bone is off.
-    static let wasteGone: Set<String> = ["meat", "boneless", "shelled", "shucked", "canned", "fillet", "eye", "eyes", "prime"]
+    static let wasteGone: Set<String> = [
+        "meat", "boneless", "shelled", "shucked", "canned", "fillet", "eye", "eyes", "prime", "cooked", "shredded", "diced", "cubed", "sliced", "ground", "minced",
+        "pulled", "imitation", "lump", "claw", "deli", "rotisserie", "strips", "tenders"
+    ]
 
     /// What a food comes in with its liquid.
     static let liquidContainers: Set<String> = ["can", "cans", "tin", "tins", "jar", "jars"]
@@ -285,7 +295,7 @@ nonisolated enum RecipeFoodWords {
     /// Words that make a row a flavour of the food ("Yogurt, Greek, low fat milk, fruit"; "baking powder,
     /// low-sodium"): a row without one leads it.
     static let flavours: Set<String> = [
-        "fruit", "flavor", "flavored", "honey", "chocolate", "vanilla", "strawberry", "vegetable", "chicory", "maple", "sodium"
+        "fruit", "flavor", "flavored", "honey", "chocolate", "vanilla", "strawberry", "vegetable", "chicory", "maple", "sodium", "sweetened"
     ]
 
     /// First name segments that only file a food under its group ("Spices, pepper, black"): their words
@@ -304,7 +314,30 @@ nonisolated enum RecipeFoodWords {
         "refrigerated", "unsweetened", "dried", "kernel", "cob", "off", "white", "wheat", "whipping", "large", "small", "curd", "industry", "added", "shoyu"
     ]
     /// What may follow a cut's name in its segment ("tri-tip roast").
-    static let cutFollowers: Set<String> = ["roast", "steak", "meat", "chop", "portion", "end", "cut", "for", "piece", "boneless", "blade", "fillet"]
+    static let cutFollowers: Set<String> = ["roast", "steak", "meat", "chop", "portion", "end", "cut", "for", "piece", "boneless", "blade", "fillet", "crosscut", "raw", "bone"]
+    /// Kinds of cut.
+    static let cutKinds: Set<String> = ["steak", "roast", "chop", "cutlet", "rib"]
+    /// Beef cuts that are ground.
+    static let groundCuts: Set<String> = ["round", "chuck", "sirloin"]
+    /// How meat is ground or any food cooked: words that name no food alone ("1 lb ground").
+    static let nameless: Set<String> = ["ground", "minced", "broil", "broiled", "grilled", "baked", "boiled", "fried", "braised", "roasted", "liquid"]
+    /// Shapes a bare count counts though they come before the food ("4 leaves of lettuce").
+    static let countedShapes: Set<String> = ["leaf", "stalk", "spear", "floret", "wedge", "sprig"]
+    /// Shapes that may be another food ("fish balls", "mustard leaves", "onion rings").
+    static let doubtfulShapes: Set<String> = ["leaf", "ball", "pod", "stick", "head", "ring", "sheet", "wrapper", "steak"]
+    /// Parts of an animal that are not its meat.
+    static let animalParts: Set<String> = [
+        "liver", "kidney", "heart", "tongue", "brain", "gizzard", "giblet", "tripe", "foot", "feet", "neck", "roe", "head", "tail", "lung", "spleen",
+        "pancrea", "thymus", "chitterling", "stomach", "ear", "jowl", "blood", "marrow", "egg"
+    ]
+    /// Parts of a plant one word may mean.
+    static let plantParts: Set<String> = ["leaf", "root", "grain", "flour", "shoot", "flower"]
+    /// The parts a greengrocer sells.
+    static let freshParts: Set<String> = ["leaf", "root"]
+    /// The parts a recipe measures dry.
+    static let milledParts: Set<String> = ["grain", "flour"]
+    /// Seas a fish's name states.
+    static let oceans: Set<String> = ["atlantic", "pacific"]
     /// Groups whose members carry another food's name, and the members that are named without the group:
     /// "Egg, chicken" is no chicken and "Cabbage, mustard" no mustard, but "yolk" is the egg's.
     static let namingGroups: [String: Set<String>] = [

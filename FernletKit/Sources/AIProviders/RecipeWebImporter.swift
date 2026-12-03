@@ -1207,7 +1207,7 @@ public enum RecipeWebImporter {
                 if startsWithAmount(text) { uncounted += 1 }
                 continue
             }
-            guard let (macros, byTypicalSize) = lineEstimate(for: line, catalog: catalog) else {
+            guard let (macros, byTypicalSize) = lineEstimate(for: line, original: text, catalog: catalog) else {
                 uncounted += 1
                 continue
             }
@@ -1303,31 +1303,41 @@ public enum RecipeWebImporter {
     /// packaged product is taken only when the line's words name it as they stand, and a wording that was
     /// respelled or shortened not at all.
     nonisolated static func lineEstimate(
-        for line: ParsedIngredientLine, catalog: FoodCatalog
+        for line: ParsedIngredientLine, original: String? = nil, catalog: FoodCatalog
     ) -> (macros: Macros, byTypicalSize: Bool)? {
         if case .byEye = line.unitReading { return nil }
+        let text = original ?? line.name
+        let plain = RecipeFoodWording.openChoice(line.name).map { line.naming([$0]) } ?? line
         // A seasoning blend or a sweetener counts nothing: the line is counted, at zero.
-        if RecipeFoodWording.countsNothing(line.name) { return (.zero, false) }
-        let named = RecipeFoodWording.openChoice(line.name) ?? line.name
-        var request = PastedRecipeReader.foodRequest(for: line, name: named, line: line.name)
-        request.order = .standard
-        // A typical size is counted and said to be one, so no other row is looked for beside it.
-        let weighs = request.weighs
-        request.weighs = { food, shape in weighs(food, shape) == .typical ? .stated : weighs(food, shape) }
-        guard let found = RecipeFoodMatcher.match(request, catalog: catalog), !found.isAdjusted else { return nil }
-        let counted = line.counting(found.shape)
-        guard let amount = RecipeLineWeight.amount(counted, line: line.name, on: found.item)
-                ?? line.alternate.flatMap({ alternate in
-                    RecipeLineWeight.amount(
-                        ParsedIngredientLine(quantity: alternate.quantity, unit: alternate.unit, name: line.name, unitReading: .stated),
-                        line: line.name, on: found.item)
-                }) else { return nil }
+        if RecipeFoodWording.countsNothing(line.name), matched(plain, line: text, catalog: catalog)?.match.kind != .own { return (.zero, false) }
+        guard let first = matched(plain, line: text, catalog: catalog) else { return nil }
+        var found = first.match, named = plain
+        // The kind written after the food, which no row says, is not counted as the plain food.
+        if let kind = PastedRecipeReader.ofItsKind(plain, line: text, match: { matched($0, line: text, catalog: catalog) }) {
+            guard let row = kind.found?.match else { return nil }
+            (found, named) = (row, kind.parsed)
+        }
+        guard !found.isAdjusted else { return nil }
+        let counted = named.counting(found.shape)
+        let amount = PastedRecipeReader.weighedAmount(counted, line: text, on: found.item, catalog: catalog)
         let held = amount.portion.flatMap(\.gramsPerOne).map { (quantity: $0 * amount.quantity, unit: RecipeUnit.gram.rawValue) }
             ?? (quantity: amount.quantity, unit: amount.unit)
         guard let conversion = RecipeIngredient(foodItemId: found.item.id, quantity: held.quantity, unit: held.unit)
             .servingConversion(using: found.item) else { return nil }
-        let isOwn = RecipeLineWeight.weighing(of: counted, line: line.name, on: found.item) == .stated || line.unitReading == .bottle
-        return (conversion.scaledMacros(for: found.item), !isOwn)
+        let isOwn = RecipeLineWeight.weighing(of: counted, line: text, on: found.item) == .stated && !amount.isAgreed && !amount.isEstimate
+        return (conversion.scaledMacros(for: found.item), !isOwn && line.unitReading != .bottle)
+    }
+
+    /// The row of one line for the estimate: the catalog's standard order, and no other row looked for beside one a
+    /// typical size weighs, which is counted and said to be so.
+    private nonisolated static func matched(
+        _ line: ParsedIngredientLine, line text: String, catalog: FoodCatalog
+    ) -> (match: RecipeFoodMatch, isToCheck: Bool)? {
+        var request = PastedRecipeReader.foodRequest(for: line, name: line.name, line: text)
+        request.order = .standard
+        let weighs = request.weighs
+        request.weighs = { food, shape in weighs(food, shape) == .typical ? .stated : weighs(food, shape) }
+        return RecipeFoodMatcher.match(request, catalog: catalog).map { ($0, false) }
     }
 
     /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when

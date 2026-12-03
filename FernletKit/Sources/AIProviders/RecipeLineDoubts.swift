@@ -11,9 +11,9 @@ import FernletDomainModel
 nonisolated enum RecipeLineDoubts {
     /// Whether the row of `food` for `line` is one to check.
     static func isDoubted(_ parsed: ParsedIngredientLine, line: String, food: FoodItem) -> Bool {
-        offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, states: parsed.states, food: food)
+        offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, food: food)
             || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
-            || isHeaped(parsed, line: line) || notesAnotherKind(line, food: food)
+            || isHeaped(parsed, line: line)
             || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line))
     }
 
@@ -23,15 +23,14 @@ nonisolated enum RecipeLineDoubts {
         return words(of: plain).contains("or")
     }
 
-    /// Whether a can's own size was weighed as food that is drained, which the line does not say: the size
-    /// counts the liquid too.
-    private static func weighsItsLiquid(_ line: String, states: Set<RecipeFoodState>, food: FoodItem) -> Bool {
+    /// Whether a can's own size was weighed as food that is drained: the size counts the liquid too.
+    private static func weighsItsLiquid(_ line: String, food: FoodItem) -> Bool {
         RecipeDrainedCan.leavesLiquidOut(food) && RecipeDrainedCan.isSizedCan(line)
     }
 
     /// Whether the line counts a size the row's one is not ("12 jumbo shrimp").
     private static func countsAnotherSize(_ line: String, food: FoodItem) -> Bool {
-        let named = Set(FoodItemSearch.normalized(food.name).split(separator: " ").map(String.init))
+        let named = Set(FoodWordStem.words(in: food.name))
         return words(of: line).prefix(4).contains { RecipeFoodWords.sizeChanging.contains($0) && !named.contains($0) }
     }
 
@@ -40,31 +39,25 @@ nonisolated enum RecipeLineDoubts {
         RecipeUnit.normalized(parsed.unit)?.isVolume == true && !RecipeFoodWords.heapedWords.isDisjoint(with: words(of: line))
     }
 
-    /// Whether a note in brackets says another kind of the food ("mozzarella (part skim)").
-    private static func notesAnotherKind(_ line: String, food: FoodItem) -> Bool {
-        guard let range = line.range(of: #"\([^)]*\)"#, options: .regularExpression) else { return false }
-        let noted = words(of: String(line[range]))
-        let named = Set(FoodItemSearch.normalized(food.name).split(separator: " ").map(String.init))
-        // "(16 g fat, 8 g protein)" says nutrition, not a kind.
-        guard !line[range].contains(where: \.isNumber) else { return false }
-        return noted.contains { (RecipeFoodWords.fatWords.contains($0) || $0 == "skim") && !named.contains($0) }
-    }
-
     /// Whether a weight counts a shell or bone the row leaves out ("2 lb clams", "3 lb short ribs", a whole chicken).
     private static func weighsItsWaste(_ parsed: ParsedIngredientLine, line: String) -> Bool {
         let said = Set(words(of: line))
         let isWeighed = (RecipeUnit.normalized(parsed.unit) ?? .each).dimension == .mass || parsed.alternate.flatMap { RecipeUnit.normalized($0.unit) }?.dimension == .mass
-        guard isWeighed, RecipeFoodWords.wasteGone.isDisjoint(with: said) else { return false }
-        if said.contains("whole"), !said.isDisjoint(with: RecipeFoodWords.birds) { return true }
-        if said.isSuperset(of: ["bone", "in"]) { return true }
-        return RecipeFoodMatcher.contentWords(parsed.name).contains { RecipeFoodWords.boughtWithWaste.contains(FoodWordStem.of($0)) }
+        guard isWeighed else { return false }
+        if said.isSuperset(of: ["bone", "in"]) || said.isSuperset(of: ["on", "cob"]) || said.contains("pods") { return true }
+        guard RecipeFoodWords.wasteGone.isDisjoint(with: said) else { return false }
+        let stems = Set(RecipeFoodMatcher.contentWords(parsed.name).map(FoodWordStem.of))
+        // A bird named by nothing but its name is a whole one ("4 lb chicken", "a 5-lb roasting chicken").
+        if !stems.isDisjoint(with: RecipeFoodWords.birds), stems.subtracting(RecipeFoodWords.birds).isSubset(of: RecipeFoodWords.wholeBirdWords) { return true }
+        if stems.contains("leg"), !stems.isDisjoint(with: RecipeFoodWords.birds) { return true }
+        return !stems.isDisjoint(with: RecipeFoodWords.boughtWithWaste)
     }
 
     /// Whether the line says every word of its food's name: a name read as another word ("flower" as flour,
     /// "raspberrys" as raspberries) is one to check. A longer form of a word counts ("1 lemon, juiced" is
     /// lemon juice).
     private static func isSaid(_ name: String, in line: String) -> Bool {
-        let said = FoodItemSearch.normalized(line).split(separator: " ").map(String.init)
+        let said = FoodWordStem.words(in: line)
         guard !said.contains(where: isMisspeltPlural) else { return false }
         let stems = said.map(FoodWordStem.of)
         return RecipeFoodMatcher.contentWords(name).allSatisfy { word in
@@ -86,6 +79,6 @@ nonisolated enum RecipeLineDoubts {
     }
 
     private static func words(of line: String) -> [String] {
-        LanguagePack.folded(line).split { !$0.isLetter }.map(String.init)
+        FoodWordStem.letters(of: line)
     }
 }

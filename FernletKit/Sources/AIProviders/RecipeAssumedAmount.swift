@@ -44,7 +44,7 @@ nonisolated enum RecipeAssumedAmount: Equatable {
     static let slicedWords: Set<String> = ["slice", "slices", "sliced", "single", "singles"]
     /// Whether a line with no unit counts slices ("2 american cheese slices").
     static func countsSlices(_ line: String) -> Bool {
-        !countedSliceWords.isDisjoint(with: LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+        !countedSliceWords.isDisjoint(with: FoodWordStem.letters(of: line))
     }
     /// The words that count slices of a food named before them.
     static let countedSliceWords: Set<String> = ["slice", "slices", "single", "singles"]
@@ -55,7 +55,7 @@ nonisolated enum RecipeAssumedAmount: Equatable {
     /// here reads it.
     static func reading(quantity: Double, unit: RecipeUnit, line: String, food: FoodItem) -> RecipeAssumedAmount? {
         guard quantity.isFinite, quantity > 0 else { return nil }
-        let words = Set(LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+        let words = Set(FoodWordStem.letters(of: line))
         if unit.isVolume { return volume(quantity: quantity, unit: unit, words: words, food: food) }
         return unit.isCount ? count(quantity: quantity, unit: unit, food: food) : nil
     }
@@ -124,7 +124,7 @@ nonisolated enum RecipeAssumedAmount: Equatable {
     /// Whether the line itself says the cut the amount is read in, so nothing is assumed.
     static func isStated(unit: RecipeUnit, line: String, food: FoodItem) -> Bool {
         guard unit.isVolume else { return false }
-        let words = Set(LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+        let words = Set(FoodWordStem.letters(of: line))
         let volumes = RecipePortionPicker.usdaOptions(for: food).filter { $0.dimension == .volume }
         return wantedQualifier(words: words, food: food, volumes: volumes).map { says(words, cut: $0) } ?? false
     }
@@ -160,7 +160,7 @@ nonisolated enum RecipeAssumedAmount: Equatable {
         if ones.count == 1 { return .portion(ones[0], quantity: quantity) }
         guard ones.isEmpty, counts.isEmpty, food.dataType == .branded, cheeseCategories.contains(food.category),
               RecipeUnit.normalized(food.servingUnit) == .gram, sliceGrams.contains(food.servingSize),
-              !slicedWords.isDisjoint(with: FoodItemSearch.normalized(food.name).split(separator: " ").map(String.init))
+              !slicedWords.isDisjoint(with: FoodWordStem.words(in: food.name))
         else { return nil }
         return .servings(quantity)
     }
