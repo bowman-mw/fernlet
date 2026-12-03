@@ -184,7 +184,7 @@ struct RecipeImportThirdRoundTests {
             let line = ParsedIngredientLine(quantity: 1, unit: "cup", name: name, unitReading: .stated)
             #expect(RecipeWebImporter.estimatedMacros(for: line, catalog: catalog) != .zero, "\(name)")
         }
-        for name in ["Swerve confectioners sugar", "confectioners Swerve", "granulated sugar substitute", "zero calorie sweetener", "stevia and monk fruit", "Old Bay seasoning",
+        for name in ["Swerve confectioners", "confectioners Swerve", "granulated sugar substitute", "zero calorie sweetener", "stevia and monk fruit", "Old Bay seasoning",
                      "five spice powder", "Tony Chachere's", "Lakanto monkfruit sweetener"] {
             #expect(RecipeFoodWording.countsNothing(name) && RecipeSeasonings.isSeasoning(named: name), "\(name): one rule for both")
         }
@@ -283,17 +283,22 @@ struct RecipeImportThirdRoundTests {
             let bound = Self.bound(line, in: catalog)
             #expect(bound.food?.dataType == .supplementalReference && bound.row.match == .check, "\(line) binds \(bound.food?.name ?? "nothing")")
         }
-        for line in ["1 400g can lentils", "1 cup cooked corn", "1 package smoked salmon", "1 lb flounder fillets", "1 lb king salmon", "1 cup asiago",
-                     "1 cup consomme", "1 lb lamb leg", "1 can cheddar cheese soup", "1 cup coffee", "8 oz string cheese", "1 tbsp sprinkles"] {
+        // A layer's row is sure only when it is bare for the words, or the owner picked it.
+        let bare = ["1 grapefruit", "1 papaya", "1 jicama", "1 cup guacamole", "1 cup trail mix", "1 cup coleslaw"]
+        for line in bare + ["1 400g can lentils", "1 cup cooked corn", "1 package smoked salmon", "1 lb flounder fillets", "1 lb king salmon", "1 cup asiago",
+                            "1 cup consomme", "1 lb lamb leg", "1 can cheddar cheese soup", "1 cup coffee", "8 oz string cheese", "1 tbsp sprinkles"] {
             let bound = Self.bound(line, in: catalog)
-            guard let food = bound.food, food.dataType == .supplementalReference, bound.row.match == .confident else { continue }
+            guard let food = bound.food, food.dataType == .supplementalReference, bound.row.match == .confident else {
+                #expect(!bare.contains(line), "\(line) is a bare row's own words: \(bound.food?.name ?? "nothing")")
+                continue
+            }
             let parsed = RecipeWebImporter.parseIngredientLine(line)
             let words = RecipeFoodMatcher.contentWords(parsed?.name ?? ""), name = FoodItemSearch.normalized(food.name)
-            let levels = RecipeLayerRule.readings(of: words, states: parsed?.states ?? []).map {
-                $0.plainness.level(of: food, nameTokens: Set(FoodWordStem.words(in: name)), normalizedName: name)
+            let isBare = RecipeLayerRule.readings(of: words, states: parsed?.states ?? []).contains {
+                $0.plainness.level(of: food, nameTokens: Set(FoodWordStem.words(in: name)), normalizedName: name) >= FoodPlainness.bareFloor
             }
             let isPick = RecipeFoodWording.entries.contains { $0.target == .row(food.id) }
-            #expect(isPick || levels.contains { $0 >= FoodPlainness.bareFloor }, "\(line) is sure of \(food.name)")
+            #expect(bare.contains(line) ? isBare && !isPick : isPick || isBare, "\(line) is sure of \(food.name)")
         }
         #expect(Self.bound("1 lb king salmon", in: catalog).food?.name.contains("Indigenous") == false, "a row of the base answers first")
         let estimate = RecipeWebImporter.parseIngredientLine("1 ham hock").flatMap { RecipeWebImporter.lineEstimate(for: $0, catalog: catalog) }

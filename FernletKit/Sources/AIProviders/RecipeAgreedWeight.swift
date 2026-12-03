@@ -54,23 +54,67 @@ nonisolated extension RecipeAgreedSize {
         for (noun, scale) in nouns(of: parsed) {
             guard let agreed = agreed(noun: noun, parsed: parsed, line: line, on: food), isCounted(agreed, by: noun, in: parsed) else { continue }
             let rowStems = stems(in: food.name)
-            let amount: RecipeWeighedAmount
-            if scale == nil {
-                let label = noun == RecipeUnit.each.rawValue ? RecipePortionPicker.gramsForOneLabel : noun
-                let option = RecipePortionOption(source: .agreedSize, label: label, gramsPerOne: agreed.weight.grams, dimension: .count)
-                amount = RecipeWeighedAmount(
-                    quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: option, isStated: false, isAgreed: true)
-            } else {
-                let grams = parsed.quantity * agreed.weight.grams * (scale ?? 1)
-                guard grams.isFinite, grams <= RecipeConversionLimits.maxGrams else { continue }
-                amount = RecipeWeighedAmount(quantity: grams, unit: RecipeUnit.gram.rawValue, isStated: false, isAgreed: true)
-            }
+            guard let amount = held(parsed, noun: noun, scale: scale, grams: agreed.weight.grams, on: food) else { continue }
             // A label by the millilitre has no weight: its own spoon counts.
             guard RecipeLineWeight.converts(1, RecipeUnit.gram.rawValue, on: food) else { continue }
             let isOther = !agreed.stems.isSubset(of: rowStems) && RecipeFoodWording.entry(for: agreed.name)?.target != .row(food.id)
             let rowID = agreed.weight.fdc.flatMap(RecipeApprovedFood.rowID(fdc:))
             let isExact = Set(RecipeFoodMatcher.contentWords(parsed.name).map(FoodWordStem.of)) == agreed.stems
             return Amount(amount: amount, isBeforeOwn: agreed.weight.isOwners || isOther, stems: agreed.stems, rowID: rowID, isExact: isExact)
+        }
+        return nil
+    }
+
+    /// So many of an agreed weight, as the editor row holds it: as the row's own portion or unit where it weighs the same, else
+    /// counted by its label where a saved line is known again by it (`RecipeAgreedSizeRows`), else as grams.
+    private static func held(_ parsed: ParsedIngredientLine, noun: String, scale: Double?, grams: Double, on food: FoodItem) -> RecipeWeighedAmount? {
+        if let size = saved(parsed, noun: noun, scale: scale, grams: grams) {
+            let option = RecipePortionOption(source: .agreedSize, label: size.label, gramsPerOne: size.grams, dimension: scale == nil ? .count : .volume)
+            if let unit = ownUnit(size.label, grams: size.grams, of: food) {
+                return RecipeWeighedAmount(quantity: parsed.quantity, unit: unit.rawValue, isStated: false, isAgreed: true)
+            }
+            let own = ownPortion(option, of: food)
+            if own != nil || isAgreed(label: size.label, grams: size.grams, for: food) {
+                return RecipeWeighedAmount(quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: own ?? option, isStated: false, isAgreed: true)
+            }
+        }
+        let all = parsed.quantity * grams * (scale ?? 1)
+        guard all.isFinite, all > 0, all <= RecipeConversionLimits.maxGrams else { return nil }
+        return RecipeWeighedAmount(quantity: (all * 10).rounded() / 10, unit: RecipeUnit.gram.rawValue, isStated: false, isAgreed: true)
+    }
+
+    /// The row's own portion of a label and weight, one of it or of several it states ("10 sprigs"), or nil.
+    private static func ownPortion(_ option: RecipePortionOption, of food: FoodItem) -> RecipePortionOption? {
+        if let own = RecipePortionPicker.usdaOptions(for: food).first(where: { RecipePortionPicker.sameAmount($0, option) }) { return own }
+        guard let grams = option.gramsPerOne, RecipePortionPicker.statesOne(option.label, grams: grams, foodItem: food) else { return nil }
+        return RecipePortionOption(source: .usdaPortion, label: option.label, gramsPerOne: grams, dimension: option.dimension)
+    }
+
+    /// The unit a label stands for, when the row itself weighs one of it the same.
+    static func ownUnit(_ label: String, grams: Double, of food: FoodItem) -> RecipeUnit? {
+        guard let unit = label == RecipePortionPicker.gramsForOneLabel ? .each : RecipeUnit.normalized(label),
+              let own = RecipeIngredient(foodItemId: food.id, quantity: 1, unit: unit.rawValue).servingConversion(using: food)?.grams,
+              abs(own - grams) <= RecipePortionPicker.sameGramsTolerance * grams else { return nil }
+        return unit
+    }
+
+    /// The label and the grams of one that an agreed weight is saved by: what the line counts by, or its cup or spoon; nil for
+    /// another volume.
+    private static func saved(_ parsed: ParsedIngredientLine, noun: String, scale: Double?, grams: Double) -> (label: String, grams: Double)? {
+        guard let scale else { return (noun == RecipeUnit.each.rawValue ? RecipePortionPicker.gramsForOneLabel : noun, grams) }
+        guard let spoon = RecipeUnit.normalized(parsed.unit), [.cup, .tablespoon, .teaspoon].contains(spoon) else { return nil }
+        return (spoon.rawValue, (grams * scale * 1_000).rounded() / 1_000)
+    }
+
+    /// The label and the grams of one that a line's agreed weight on `food` is saved by, for the list of them
+    /// (`RecipeAgreedSizeRows`); nil when none is agreed.
+    static func savedSize(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> (label: String, grams: Double)? {
+        if case .byEye(let measure) = parsed.unitReading {
+            return grams(of: measure, name: parsed.name, on: food).map { (measure.rawValue, $0) }
+        }
+        for (noun, scale) in nouns(of: parsed) {
+            guard let agreed = agreed(noun: noun, parsed: parsed, line: line, on: food), isCounted(agreed, by: noun, in: parsed) else { continue }
+            return saved(parsed, noun: noun, scale: scale, grams: agreed.weight.grams)
         }
         return nil
     }

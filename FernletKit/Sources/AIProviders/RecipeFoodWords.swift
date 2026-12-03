@@ -105,6 +105,29 @@ nonisolated enum RecipeFoodWords {
         "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round", "stick", "pouch", "punnet", "nest", "ring", "bunch", "rack", "wrapper", "sheet", "tray", "wheel", "shot"
     ]
 
+    /// Colours of chocolate, each a food of its own, never left out (the owner, 2026-12-03). FROZEN ENGLISH MATCHING INPUTS.
+    static let chocolateColours: Set<String> = [
+        "white", "milk", "dark", "semisweet", "ruby", "blond", "blonde", "gold", "golden", "caramelized", "caramelised"
+    ]
+    /// What else may stand before it. FROZEN ENGLISH MATCHING INPUTS.
+    static let chocolateKinds: Set<String> = ["bittersweet", "unsweetened", "sweet", "toasted", "roasted"]
+    /// What chocolate is sold as. FROZEN ENGLISH MATCHING INPUTS.
+    static let chocolateForms: Set<String> = chocolatePieces.union([
+        "chip", "baking", "melting", "melt", "wafer", "callet", "disc", "disk", "button", "pistole", "feve", "morsel", "candy"
+    ])
+    /// Pieces of it that name no other food. FROZEN ENGLISH MATCHING INPUTS.
+    static let chocolatePieces: Set<String> = ["bar", "chunk", "square", "block", "piece"]
+    /// Words for a milk without fat, which USDA calls nonfat. FROZEN ENGLISH MATCHING INPUTS.
+    static let leanMilk: Set<String> = ["skim", "skimmed"]
+
+    /// Shapes a food is cut or broken into. FROZEN ENGLISH MATCHING INPUTS.
+    static let cutShapes: Set<String> = ["chunk", "strip", "cube", "piece", "crumble", "shred", "wedge", "ring", "slice"]
+    /// Last words of foods that are poured or spread, never cut. FROZEN ENGLISH MATCHING INPUTS.
+    static let neverCut: Set<String> = [
+        "sauce", "paste", "mustard", "ketchup", "mayonnaise", "mayo", "honey", "syrup", "oil", "milk", "cream", "jam", "jelly", "juice", "vinegar", "broth", "stock", "water", "spread",
+        "dressing", "salsa", "soy"
+    ]
+
     /// Forms of a spice: "cumin powder" and "ground cumin" are the spice cumin. One may be left unsaid
     /// only by a spice row, so "garlic powder" is never raw garlic.
     static let spiceForms: Set<String> = [
@@ -125,7 +148,7 @@ nonisolated enum RecipeFoodWords {
     static let dishNouns: Set<String> = [
         "burger", "hamburger", "cheeseburger", "pizza", "sandwich", "taco", "burrito", "sushi", "ramen", "lasagna", "curry", "stew",
         "casserole", "enchilada", "gyro", "salad", "nacho", "quesadilla", "soup", "chili", "hummus", "guacamole", "coleslaw", "meatball",
-        "dumpling", "potsticker", "falafel", "tamale", "kimchi", "fry"
+        "dumpling", "potsticker", "falafel", "tamale", "kimchi", "fry", "tortellini"
     ]
 
     /// Words for a broth, whose rows USDA files as soups ("Soup, chicken broth, ready-to-serve").
@@ -314,7 +337,7 @@ nonisolated enum RecipeFoodWords {
         "refrigerated", "unsweetened", "dried", "kernel", "cob", "off", "white", "wheat", "whipping", "large", "small", "curd", "industry", "added", "shoyu"
     ]
     /// What may follow a cut's name in its segment ("tri-tip roast").
-    static let cutFollowers: Set<String> = ["roast", "steak", "meat", "chop", "portion", "end", "cut", "for", "piece", "boneless", "blade", "fillet", "crosscut", "raw", "bone"]
+    static let cutFollowers: Set<String> = ["roast", "steak", "meat", "chop", "portion", "end", "cut", "for", "piece", "boneless", "blade", "fillet", "crosscut", "raw", "bone", "or"]
     /// Kinds of cut.
     static let cutKinds: Set<String> = ["steak", "roast", "chop", "cutlet", "rib"]
     /// Beef cuts that are ground.
@@ -348,6 +371,11 @@ nonisolated enum RecipeFoodWords {
     static let notCuts: Set<String> = ["half", "whole", "piece", "part", "lean", "fat", "bone", "skin", "center", "cut", "end", "and"]
     /// What "with" may open in a name and still belong to the food ("Apples, raw, with skin").
     static let keptTails: Set<String> = ["skin", "peel", "salt", "added", "bone", "rind", "liquid", "juice", "seeds", "or"]
+
+    /// What ends a row's words for what the food is filled with ("pasta with cheese filling"), which are its kind.
+    static let fillingTail = "filling"
+    /// Words that say a mix was made ready to eat, which USDA writes in a segment of their own.
+    static let madeReady: Set<String> = ["prepared"]
 
     /// Words a typed word is never corrected to: they fill names and are no food.
     static let fillers: Set<String> = joiners.union([

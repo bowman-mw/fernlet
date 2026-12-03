@@ -7,7 +7,7 @@
 // Canada's, from a row of the same food, and answer where the row states none. A size written on the line comes
 // before both. Always one to check. `fdc` is the row the figure is of, and `net` what the can or jar weighs on its
 // label before it is drained. The recipe import weighs lines by them (`RecipeAgreedWeight`); the editor and the recipe
-// page know one again by its label and grams, so it is never taken for the person's own size.
+// page know one again by its row, label and grams (`RecipeAgreedSizeRows`), so it is never taken for the person's own size.
 //
 // FROZEN ENGLISH MATCHING INPUTS, compared with a line's singular words and never shown:
 // `LocalizationBoundaryTests.frozenRecipeApprovedFoods` pins them by a digest.
@@ -42,23 +42,13 @@ public nonisolated struct RecipeAgreedSize: Sendable, Equatable {
         self.cited = cited
     }
 
-    /// How far a saved size may be from an agreed one and be it.
-    static let tolerance = 0.05
+    /// How far a saved size may be from an agreed one and be it, in grams.
+    static let tolerance = 0.005
 
-    /// Whether one `label` of `food` at `grams` is an agreed weight of it: a saved line keeps only these.
-    /// R2: bounded by the table.
+    /// Whether one `label` of `food` at `grams` is an agreed weight the import saved: exactly that row, label and weight
+    /// (``RecipeAgreedSizeRows``), and nothing looser, so that the row's own portion and a size of the person's stay theirs.
     public static func isAgreed(label: String, grams: Double, for food: FoodItem) -> Bool {
-        let noun = label == RecipePortionPicker.gramsForOneLabel ? RecipeUnit.each.rawValue : label
-        let row = FoodWordStem.stems(in: food.name)
-        return table.contains { size in
-            abs(size.grams - grams) <= tolerance && size.nouns.split(separator: " ").contains { $0 == noun } && size.isOf(food, row: row)
-        }
-    }
-
-    /// Whether the size's food is `food`: the row it cites, or one whose name says a word of it.
-    private func isOf(_ food: FoodItem, row: Set<String>) -> Bool {
-        if let fdc, food.id.uuidString.hasSuffix(String(repeating: "0", count: max(0, 12 - String(fdc).count)) + String(fdc)) { return true }
-        return !FoodWordStem.stems(in: foods).isDisjoint(with: row)
+        RecipeAgreedSizeRows.sizes(of: food.id).contains { $0.label == label && abs($0.grams - grams) <= tolerance }
     }
 }
 

@@ -1507,9 +1507,9 @@ struct LocalizationBoundaryTests {
         #expect(RecipePortionPicker.gramsForOneLabel == "item",
                 "Rung E's label is saved beside a recipe line's grams and re-opened by matching it")
         #expect(RecipeHouseholdMeasure.pluralNouns == [
-            "bar", "breast", "bunch", "can", "container", "cracker", "cube", "drumstick", "fillet", "half",
-            "head", "leaf", "link", "package", "packet", "pat", "patty", "ring", "sheet", "sprig", "strip",
-            "thigh", "wedge", "wing"
+            "bag", "ball", "bar", "block", "bottle", "box", "breast", "bulb", "bunch", "can", "carton", "cob", "container", "cracker", "cube", "drumstick", "ear",
+            "envelope", "fillet", "floret", "half", "head", "heart", "jar", "knob", "leaf", "link", "loaf", "log", "nest", "package", "packet", "pat", "patty", "rasher",
+            "rib", "ring", "scoop", "sheet", "sleeve", "spear", "sprig", "strip", "thigh", "tub", "tube", "wedge", "wheel", "wing"
         ])
     }
 
@@ -1666,7 +1666,7 @@ struct LocalizationBoundaryTests {
         #expect(RecipeFoodWords.dishNouns.sorted() == [
             "burger", "burrito", "casserole", "cheeseburger", "chili", "coleslaw", "curry", "dumpling", "enchilada", "falafel", "fry",
             "guacamole", "gyro", "hamburger", "hummus", "kimchi", "lasagna", "meatball", "nacho", "pizza", "potsticker", "quesadilla",
-            "ramen", "salad", "sandwich", "soup", "stew", "sushi", "taco", "tamale"
+            "ramen", "salad", "sandwich", "soup", "stew", "sushi", "taco", "tamale", "tortellini"
         ])
         #expect(RecipeFoodWords.broths.sorted() == ["bouillon", "broth", "consomme", "stock"])
         #expect(RecipeFoodWords.colours.sorted() == ["black", "brown", "golden", "green", "hot", "red", "white", "yellow"])
@@ -1726,6 +1726,17 @@ struct LocalizationBoundaryTests {
             "boneless", "canned", "claw", "cooked", "cubed", "deli", "diced", "eye", "eyes", "fillet", "ground", "imitation", "lump", "meat",
             "minced", "prime", "pulled", "rotisserie", "shelled", "shredded", "shucked", "sliced", "strips", "tenders"
         ])
+        #expect(RecipeFoodWords.cutShapes.sorted() == ["chunk", "crumble", "cube", "piece", "ring", "shred", "slice", "strip", "wedge"])
+        #expect(RecipeFoodWords.neverCut.sorted() == [
+            "broth", "cream", "dressing", "honey", "jam", "jelly", "juice", "ketchup", "mayo", "mayonnaise", "milk", "mustard", "oil",
+            "paste", "salsa", "sauce", "soy", "spread", "stock", "syrup", "vinegar", "water"
+        ])
+        #expect(RecipeFoodWords.chocolateColours.sorted() == [
+            "blond", "blonde", "caramelised", "caramelized", "dark", "gold", "golden", "milk", "ruby", "semisweet", "white"
+        ])
+        #expect(RecipeFoodWords.chocolateKinds.sorted() == ["bittersweet", "roasted", "sweet", "toasted", "unsweetened"])
+        #expect(RecipeFoodWords.chocolatePieces.sorted() == ["bar", "block", "chunk", "piece", "square"])
+        #expect(RecipeFoodWords.leanMilk.sorted() == ["skim", "skimmed"])
         #expect(RecipeFoodWords.fixedNames == [["half", "and", "half"]])
         #expect(RecipeFoodWords.plantPairs.map { $0.sorted().joined(separator: " ") } == ["based plant", "free meat", "chick n"])
         #expect(RecipeFoodWords.porkCuts.map { $0.sorted().joined(separator: " ") } == ["baby back ribs", "baby back rib"])
@@ -1802,13 +1813,14 @@ struct LocalizationBoundaryTests {
             "whipping", "white"
         ])
         #expect(RecipeFoodWords.cutFollowers.sorted() == [
-            "blade", "bone", "boneless", "chop", "crosscut", "cut", "end", "fillet", "for", "meat", "piece", "portion", "raw", "roast",
+            "blade", "bone", "boneless", "chop", "crosscut", "cut", "end", "fillet", "for", "meat", "or", "piece", "portion", "raw", "roast",
             "steak"
         ])
         #expect(RecipeFoodWords.notCuts.sorted() == [
             "and", "bone", "center", "cut", "end", "fat", "half", "lean", "part", "piece", "skin", "whole"
         ])
         #expect(RecipeFoodWords.keptTails.sorted() == ["added", "bone", "juice", "liquid", "or", "peel", "rind", "salt", "seeds", "skin"])
+        #expect(RecipeFoodWords.madeReady.sorted() == ["prepared"])
         #expect(RecipeFoodWords.fillers.subtracting(RecipeFoodWords.joiners).sorted() == [
             "added", "approximately", "artificial", "assorted", "average", "based", "been", "brand", "chain", "choice", "commodity", "cut",
             "distribution", "fast", "flavor", "flavored", "food", "form", "half", "home", "include", "includes", "kind", "lunch", "made",
@@ -1857,6 +1869,18 @@ struct LocalizationBoundaryTests {
             "natural", "of", "organic", "original", "patty", "plain", "plant", "premium", "pure", "raw", "regular", "shredded", "sliced",
             "style", "the", "traditional", "whole", "with"
         ])
+        #expect(RecipePackagedRanking.meatAisles.sorted() == [
+            "Bacon, Sausages & Ribs", "Canned Meat", "Canned Seafood", "Fish  Unprepared/Unprocessed", "Fish & Seafood",
+            "Frozen Bacon, Sausages & Ribs", "Frozen Fish & Seafood", "Frozen Poultry, Chicken & Turkey",
+            "Meat/Poultry/Other Animals  Prepared/Processed", "Meat/Poultry/Other Animals  Unprepared/Unprocessed",
+            "Meat/Poultry/Other Animals - Prepared/Processed", "Other Meats", "Pepperoni, Salami & Cold Cuts", "Poultry, Chicken & Turkey",
+            "Sausages, Hotdogs & Brats", "Shellfish Unprepared/Unprocessed"
+        ])
+        #expect(RecipePackagedRanking.meatWords.sorted() == [
+            "added", "boneless", "brand", "breast", "caught", "cluster", "cooked", "cured", "dry", "filet", "fillet", "frozen", "hot",
+            "king", "mild", "portuguese", "salt", "skinless", "smoked", "snow", "sweet", "tender", "uncured", "wild", "young"
+        ])
+        #expect(RecipePackagedRanking.sausageWords.sorted() == ["ham", "pork", "salami", "sausage"])
         #expect(RecipePackagedRanking.flavourAisles.sorted() == [
             "alcohol", "baby infant foods beverages", "biscuits cookies", "butter spread", "cake cookie cupcake mixes",
             "cakes cupcakes snack cakes", "candy", "chewing gum mints", "chips pretzels snacks", "chocolate", "confectionery products",
@@ -1925,13 +1949,99 @@ struct LocalizationBoundaryTests {
         #expect(RecipeDrainedCan.statedDrained == #"\d\s*(?:g|grams?|oz|ounces?)\s*(?:net\s+)?drained|drained\s+weight"#)
         #expect(RecipeLineDoubts.misspeltPlurals.sorted() == ["potatoe", "potatos", "tomatoe", "tomatos"])
         #expect(RecipeLineDoubts.steakWords.sorted() == ["cube", "cubed", "minute"])
-        #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded()))" } == ["mussel 250", "clam 170", "wing 540", "oxtail 500", "rib 600", "chicken 608"])
+        #expect(RecipeLineDoubts.cartons.sorted() == ["carton", "cartons"])
+        #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded())) \($0.saying.sorted().joined(separator: "+"))" } == ["mussel 250 ", "clam 170 ", "wing 540 ", "oxtail 500 ", "rib 600 ", "chicken 608 whole"])
         #expect(RecipeEdibleShare.offTheBone.sorted() == ["country", "jar", "smoked", "tin", "tinned"])
         #expect(RecipeEdibleShare.preparedAisles == ["cooked", "prepared", "entree", "appetizer"])
         #expect(RecipeDryPulses.heads.sorted() == ["bean", "chickpea", "garbanzo", "pea"])
         #expect(RecipeDryPulses.otherwise.sorted() == [
-            "baked", "boiled", "can", "canned", "cans", "cooked", "drained", "dried", "dry", "fresh", "frozen", "jar", "jarred", "jars",
-            "leftover", "refried", "rinsed", "roasted", "sprouted", "steamed", "tin", "tinned", "tins"
+            "baked", "boiled", "can", "canned", "cans", "cooked", "fresh", "frozen", "jar", "jarred", "jars", "leftover", "refried",
+            "roasted", "sprouted", "steamed", "tin", "tinned", "tins"
+        ])
+        #expect(RecipeDryPulses.drained.sorted() == ["drained", "rinsed"])
+        #expect(RecipeDryPulses.dry.sorted() == ["dried", "dry"])
+        #expect(RecipeDryPulses.aisles.sorted() == ["bean", "lentil"])
+        #expect(RecipeDryPulses.cans == [396...440, 793...880])
+        #expect(RecipeLineTails.noteOpeners.sorted() == [
+            "about", "above", "according", "add", "adjust", "aka", "also", "approx", "approximately", "around", "at", "be", "below",
+            "bought", "called", "cut", "depending", "divided", "do", "don", "each", "enough", "equal", "equivalent", "for", "from", "if",
+            "in", "into", "it", "less", "make", "making", "more", "no", "not", "note", "on", "optional", "packed", "per", "plus", "recipe",
+            "roughly", "see", "so", "store", "that", "then", "these", "they", "this", "to", "total", "until", "up", "when", "which", "will",
+            "with", "without"
+        ])
+        #expect(RecipeLineTails.noteWords.sorted() == [
+            "above", "ahead", "apart", "attached", "below", "brand", "cm", "color", "colors", "colour", "colours", "day", "days", "desired",
+            "discarded", "garnish", "hour", "hours", "if", "inch", "intact", "into", "link", "minute", "minutes", "month", "needed", "night",
+            "not", "note", "notes", "off", "on", "optional", "out", "overnight", "preference", "recipe", "removed", "reserved", "room",
+            "second", "seconds", "separated", "serve", "serving", "size", "soak", "taste", "temp", "temperature", "time", "total", "week",
+            "you", "your"
+        ])
+        #expect(RecipeLineTails.asides.sorted() == [
+            "am", "e", "eg", "g", "go", "had", "have", "ie", "im", "ive", "love", "mine", "prefer", "recommend", "such", "went"
+        ])
+        #expect(RecipeLineTails.parts.sorted() == [
+            "base", "bite", "bone", "brine", "chunk", "core", "edge", "end", "fat", "green", "half", "halve", "juice", "leaf", "leave",
+            "liquid", "long", "membrane", "peel", "piece", "pit", "quarter", "rib", "rind", "root", "seed", "shell", "side", "skin", "stem",
+            "tail", "thick", "thin", "tip", "top", "water", "zest"
+        ])
+        #expect(RecipeLinePieces.signs == ",;()[]{}/|:!?+•*" && RecipeLinePieces.dashes == "-–—")
+        #expect(RecipeLineBeside.noteOpeners.sorted() == [
+            "about", "according", "adjust", "approx", "as", "at", "depending", "divided", "for", "from", "if", "in", "into", "no", "not",
+            "on", "per", "see", "to", "until", "without"
+        ])
+        #expect(RecipeLineBeside.joints.sorted() == [
+            "&", "and", "as", "combined", "like", "mix", "mixed", "or", "plus", "use", "used", "using", "with"
+        ])
+        #expect(RecipeLineBeside.choices.sorted() == ["or"])
+        #expect(RecipeLineBeside.fillers.sorted() == [
+            "a", "also", "an", "another", "any", "blend", "brand", "choice", "each", "equivalent", "even", "extra", "favorite", "favourite",
+            "herb", "herbs", "i", "just", "more", "my", "of", "only", "optional", "other", "packet", "packets", "powder", "preferred", "rub",
+            "seasoning", "seasonings", "similar", "some", "spice", "spices", "such", "taste", "the", "we", "you", "your"
+        ])
+        #expect(RecipeLineRereading.grains.sorted() == [
+            "barley", "buckwheat", "bulgur", "couscous", "farro", "fettuccine", "freekeh", "fusilli", "grain", "linguine", "macaroni",
+            "millet", "noodle", "orzo", "pasta", "penne", "quinoa", "rice", "rigatoni", "rotini", "spaghetti", "vermicelli"
+        ])
+        #expect(RecipeLineRereading.leftover.sorted() == [
+            "chilled", "cold", "hot", "leftover", "leftovers", "old", "precooked", "reheated", "warm", "yesterday", "yesterdays"
+        ])
+        #expect(RecipeLineRereading.besideLeftover.sorted() == [
+            "a", "already", "an", "and", "at", "before", "best", "brown", "cooked", "day", "day-old", "days", "fresh", "freshly", "fridge",
+            "from", "i", "ideally", "if", "is", "last", "least", "long", "medium", "night", "nights", "one", "or", "overnight", "possible",
+            "preferably", "previously", "refrigerated", "short", "steamed", "takeout", "the", "two", "use", "used", "well", "white", "works"
+        ])
+        #expect(RecipeLineRereading.soaked.sorted() == ["presoaked", "soak", "soaked"])
+        #expect(RecipeLineRereading.adjectives.sorted() == [
+            "black", "blond", "blonde", "blue", "bottled", "brown", "chunky", "creamy", "crispy", "crunchy", "dark", "english", "fashioned",
+            "firm", "french", "golden", "greek", "green", "hot", "instant", "italian", "light", "long", "mild", "mixed", "multicolored",
+            "old", "pink", "purple", "quick", "red", "seedless", "sharp", "short", "smoked", "smooth", "soft", "spanish", "spicy", "sweet",
+            "sweetened", "tart", "thick", "thin", "white", "yellow"
+        ])
+        #expect(RecipeLineRereading.noteOpeners.sorted() == ["and", "at", "cut", "for", "from", "if", "in", "plus", "to", "with"])
+        #expect(RecipeLineRereading.unpopped == ["unpopped", "kernels", "popcorn"] && RecipeLineRereading.fruitColour == "orange")
+        #expect(RecipeLineRereading.sisters.map { "\($0.food): \($0.words)" } == [
+            "matcha powder: ceremonial matcha, culinary matcha, matcha green tea powder, green tea powder, matcha en polvo",
+            "xanthan gum: xantham gum, goma xantana",
+            "vanilla bean: vanilla pod, whole vanilla bean, vanilla stick, vaina de vainilla, rama de vainilla"
+        ])
+        #expect(RecipeFractionPack.fraction == #"^(?:(half)\b(?:\s+an?\b|\s+of\s+an?\b)?|(\d+)/(\d+)|(0?\.\d+))\s*(?![\s(\d])"#)
+        #expect(RecipeFractionPack.bracket == #"\(\s*(?:about|approx\.?|approximately|~|ca\.?)?\s*(\d+(?:\.\d+)?)\s*-?\s*([a-z]+)\.?[^()]{0,12}\)"#)
+        #expect(RecipeAssumedAmount.cheeseCups.map { "\($0.word) \($0.portion)" } == ["diced diced", "cubed diced", "cubes diced", "melted melted"])
+        #expect(RecipeFoodWording.choiceOpeners == [
+            "your favorite ", "your favourite ", "your preferred ", "your choice of ", "any kind of ", "any type of ", "choice of ",
+            "favorite ", "favourite ", "your ", "any ", "tu ", "cualquier "
+        ])
+        #expect(RecipeFoodWording.choiceEndings == [
+            " of your choice", " of your choosing", " of choice", " you like", " you prefer", " you have", " de tu preferencia",
+            " de tu eleccion", " que prefieras", " que tengas", " a tu gusto"
+        ])
+        #expect(PastedRecipeReader.greensCategories.sorted() == [
+            "Pre-Packaged Fruit & Vegetables", "Spices and Herbs", "Vegetables and Vegetable Products"
+        ])
+        #expect(RecipeReferenceRanking.negations.sorted() == ["no", "not", "without"])
+        #expect(RecipeFoodWords.fillingTail == "filling")
+        #expect(RecipeFoodWords.chocolateForms.subtracting(RecipeFoodWords.chocolatePieces).sorted() == [
+            "baking", "button", "callet", "candy", "chip", "disc", "disk", "feve", "melt", "melting", "morsel", "pistole", "wafer"
         ])
         #expect(RecipeLineKinds.kinds == [
             "fat free", "non fat", "nonfat", "low fat", "lowfat", "reduced fat", "full fat", "half fat", "light", "lite", "part skim",
@@ -1945,7 +2055,7 @@ struct LocalizationBoundaryTests {
             "napa", "savoy", "portobello", "shiitake", "wild", "farmed", "sockeye", "jasmine", "basmati", "arborio", "smoked", "breaded",
             "battered", "powdered", "creamed", "evaporated", "condensed", "pickled", "cured", "corned", "rotisserie", "ground", "smooth",
             "instant", "quick", "steel cut", "self rising", "greek", "vanilla", "strawberry", "chocolate", "salted", "unsalted", "sharp",
-            "mild", "imitation"
+            "mild", "imitation", "zero calorie", "zero sugar", "calorie free", "low calorie", "low carb", "reduced carb", "keto"
         ])
         #expect(RecipeLineKinds.fillers.sorted() == [
             "a", "also", "an", "and", "any", "as", "best", "brand", "can", "fat", "favorite", "favourite", "for", "fresh", "good", "here",
@@ -1972,6 +2082,8 @@ struct LocalizationBoundaryTests {
         #expect(RecipeLineWeight.producePieces.sorted() == ["ball", "cube", "floret", "leaf", "ring", "slice", "stalk", "strip", "wedge"])
         #expect(RecipeLineWeight.melons.sorted() == ["cantaloupe", "honeydew", "melon", "watermelon"])
         #expect(RecipeLineWeight.oneServing.sorted() == ["burger", "patty"])
+        #expect(RecipeLineWeight.otherServings.sorted() == ["bag", "container", "extra", "giant", "jumbo", "large", "order", "thick", "tray"])
+        #expect(RecipeLineWeight.anyServing.sorted() == ["any", "regular"])
         #expect(FoodWordStem.singularsInIs.sorted() == ["basis", "cannabis", "cassis", "chassis", "pastis"])
     }
 
@@ -1982,9 +2094,11 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 487 && digest(foods) == 15440959695020826277)
+        #expect(foods.count == 490 && digest(foods) == 4929918128113767464)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
         #expect(weights.count == 438 && digest(weights) == 18175682824432043181)
+        let rows = RecipeAgreedSizeRows.lines.split(separator: "\n").map(String.init)
+        #expect(rows.count == 398 && digest(rows) == 15559737942431213905)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }

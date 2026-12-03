@@ -14,7 +14,16 @@ nonisolated enum RecipeLineDoubts {
         offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, food: food)
             || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
             || isHeaped(parsed, line: line) || isACubeSteak(parsed, line: line)
-            || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line))
+            || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line)) || isInACarton(parsed, line: line, food: food)
+            || RecipeFractionPack.isDoubted(parsed, line: line, on: food) || RecipeDryPulses.isACan(parsed, line: line, on: food)
+    }
+
+    /// Words that say a food is sold in a carton. FROZEN ENGLISH MATCHING INPUTS.
+    static let cartons: Set<String> = ["carton", "cartons"]
+
+    /// Whether a line's milk is in a carton and the row's is canned ("coconut milk (carton)" is the drink).
+    private static func isInACarton(_ parsed: ParsedIngredientLine, line: String, food: FoodItem) -> Bool {
+        RecipeFoodMatcher.contentWords(parsed.name).last == "milk" && !cartons.isDisjoint(with: words(of: line)) && RecipeRowState(name: food.name, category: food.category).isCanned
     }
 
     /// Whether a line offers a choice of foods ("butter or oil"), outside a note in brackets.

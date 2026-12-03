@@ -40,13 +40,18 @@ struct RecipeSpiceListTests {
     /// FROZEN: the list is pinned whole by a digest because it is long. A word that changes is the owner's call.
     @Test func theListsArePinned() {
         let digest = RecipeCountsNothing.spices.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
-        #expect(RecipeCountsNothing.spices.count == 1475 && digest == 2363937369600592234)
+        #expect(RecipeCountsNothing.spices.count == 1463 && digest == 8958898638138349317)
         #expect(RecipeCountsNothing.spices.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) && !$0.isEmpty }, "matched, folded")
         #expect(Set(RecipeCountsNothing.spices).count == RecipeCountsNothing.spices.count, "no word twice")
         #expect(RecipeCountsNothing.pieceUnits.sorted() == [
             "berry", "blade", "bud", "dash", "drop", "floret", "flower", "heart", "leaf", "petal", "pinch", "pod", "rib", "seed", "spear", "sprig", "stalk", "stick"
         ])
         #expect(RecipeCountsNothing.sheetUnits.sorted() == ["inch", "knob", "root", "sheet", "slice", "strip"])
+        #expect(RecipeCountsNothing.pieceNames.sorted() == ["anise", "clove", "husk", "juniper", "peppercorn", "thread"])
+        #expect(RecipeCountsNothing.spanishPieces.sorted() == ["flor", "flores", "hebra", "hebras", "hoja", "hojas", "ramita", "ramitas"])
+        #expect(RecipeCountsNothing.packNames.sorted() == [
+            "bag", "bottle", "box", "bunch", "bundle", "can", "carton", "container", "cube", "envelope", "jar", "pack", "package", "packet", "sachet", "tin", "tub"
+        ])
         #expect(RecipeCountsNothing.spoonUnits.sorted() == ["drizzle", "splash", "sprinkle", "squeeze"])
         #expect(RecipeApprovedFoods.spiceList.flatMap { $0.words.components(separatedBy: ", ") }.count == 1241)
     }

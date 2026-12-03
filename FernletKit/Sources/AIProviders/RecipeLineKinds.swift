@@ -27,7 +27,7 @@ nonisolated enum RecipeLineKinds {
         "sweet", "butternut", "acorn", "spaghetti", "napa", "savoy", "portobello", "shiitake", "wild", "farmed", "sockeye", "jasmine", "basmati", "arborio",
         "smoked", "breaded", "battered", "powdered", "creamed", "evaporated", "condensed", "pickled", "cured",
         "corned", "rotisserie", "ground", "smooth", "instant", "quick", "steel cut", "self rising", "greek", "vanilla", "strawberry",
-        "chocolate", "salted", "unsalted", "sharp", "mild", "imitation"
+        "chocolate", "salted", "unsalted", "sharp", "mild", "imitation", "zero calorie", "zero sugar", "calorie free", "low calorie", "low carb", "reduced carb", "keto"
     ]
     /// Words a kind's tail may say beside it: they name nothing. FROZEN ENGLISH MATCHING INPUTS.
     static let fillers: Set<String> = [
@@ -77,7 +77,7 @@ nonisolated enum RecipeLineKinds {
     private static func sayings(of kind: String) -> [String] { [kind] + (otherSayings[kind] ?? []) }
 
     /// What a line writes in brackets, and behind its commas.
-    private static func tails(of line: String) -> [String] {
+    static func tails(of line: String) -> [String] {
         let folded = LanguagePack.folded(line)
         var brackets: [String] = [], outside = "", inside = "", depth = 0
         for character in folded.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters) {
@@ -96,7 +96,7 @@ nonisolated enum RecipeLineKinds {
 
     /// The kinds of one tail, or none when it says anything else.
     private static func kinds(of tail: String, named: Set<String>) -> [String] {
-        let words = words(of: tail).filter { !named.contains(FoodWordStem.of($0)) }
+        let words = words(of: tail)
         guard !words.isEmpty, words.count <= RecipeFoodMatcher.maximumWords, !words.contains(where: isAFigure) else { return [] }
         var found: [String] = [], position = 0
         while position < words.count {
@@ -107,7 +107,7 @@ nonisolated enum RecipeLineKinds {
                 // Ground is a kind of meat; of anything else it is how it is cut.
                 if kind != ["ground"] || !named.isDisjoint(with: RecipeFoodWords.animals) { found.append(kind.joined(separator: " ")) }
                 position += kind.count
-            } else if fillers.contains(words[position]) || isPreparation(words[position]) {
+            } else if fillers.contains(words[position]) || isPreparation(words[position]) || named.contains(FoodWordStem.of(words[position])) {
                 position += 1
             } else {
                 return []
@@ -116,13 +116,13 @@ nonisolated enum RecipeLineKinds {
         return found
     }
 
-    private static func isAFigure(_ word: String) -> Bool { word.range(of: figure, options: .regularExpression) != nil }
+    static func isAFigure(_ word: String) -> Bool { word.range(of: figure, options: .regularExpression) != nil }
 
-    private static func isPreparation(_ word: String) -> Bool {
+    static func isPreparation(_ word: String) -> Bool {
         RecipeFoodWords.descriptors.contains(word) || RecipeFoodState(rawValue: word) != nil || word == "minced"
     }
 
-    private static func words(of text: String) -> [String] {
+    static func words(of text: String) -> [String] {
         text.split { !$0.isLetter && !$0.isNumber && $0 != "%" }.map(String.init)
     }
 

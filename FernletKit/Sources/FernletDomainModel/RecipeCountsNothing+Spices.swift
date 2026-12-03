@@ -4,7 +4,7 @@
 // The spices, herbs, blends and flavourings that count nothing in a recipe (the owner's Spice picks, approved 2026-12-03):
 // USDA has no row of them and a recipe uses a spoon. Exact words only, unlike the first two lists' blends: an ending
 // ("powder", "seasoning") is never added. How much of one counts nothing is `RecipeCountsNothing.Amount`'s. Left out: matcha,
-// xanthan gum and vanilla bean, which the first two lists weigh as foods.
+// xanthan gum and vanilla bean by every name, which the first two lists weigh as foods (the owner's answer, 2026-12-03).
 //
 // FROZEN ENGLISH AND SPANISH MATCHING INPUTS, folded and in the singular, never shown: `RecipeSpiceListTests` pins them.
 
@@ -326,8 +326,8 @@ public nonisolated extension RecipeCountsNothing {
     private static let bakingSpicesCountingNothing = """
         citric acid, food grade citric acid, sour salt, lemon salt, tartaric acid, lime powder, tatri, acido citrico
         sal de limon
-        eno, eno fruit salt, fruit salt, xantham gum, guar gum, calcium chloride, alum, baker's ammonia, rennet
-        liquid rennet, goma xantana, pastilla de cuajo, cuajo liquido
+        eno, eno fruit salt, fruit salt, guar gum, calcium chloride, alum, baker's ammonia, rennet
+        liquid rennet, pastilla de cuajo, cuajo liquido
         rose water, rosewater, edible rose water, gulab jal, rose essence, rose extract, orange blossom water
         orange flower water, lavender extract, agua de rosas, agua de azahar, agua de flor de azahar, blossom water
         rose petal, dried rose petal, dried rosebud, rose powder, lavender, culinary lavender, dried lavender
@@ -350,8 +350,8 @@ public nonisolated extension RecipeCountsNothing {
         mulled cider spice
         apple pie spice, apple pie spice mix, gingerbread spice, gingerbread spice mix, lebkuchen spice, speculaas spice
         speculoos spice, baking spice, baking spice blend, british mixed spice, ground mixed spice
-        vanilla pod, whole vanilla bean, vanilla bean seed, vanilla seed, vanilla stick, vanilla bean powder, ground vanilla
-        ground vanilla bean, vaina de vainilla, rama de vainilla, semilla de vainilla
+        vanilla bean seed, vanilla seed, vanilla bean powder, ground vanilla
+        ground vanilla bean, semilla de vainilla
         peppermint extract, pure peppermint extract, peppermint essence, peppermint flavoring, peppermint oil
         food grade peppermint oil, mint extract, mint essence, spearmint extract, extracto de menta, esencia de menta
         lemon extract, pure lemon extract, lemon essence, lemon flavoring, lemon flavouring, lemon emulsion, lime extract
@@ -364,7 +364,7 @@ public nonisolated extension RecipeCountsNothing {
         varak, vark, purpurina comestible
         citrus acid, ascorbic acid, vitamin c powder, malic acid, lactic acid, sodium citrate, acido ascorbico
         citrato de sodio
-        ceremonial matcha, culinary matcha, matcha green tea powder, green tea powder, hojicha powder, matcha en polvo
+        hojicha powder
         lime twist, grapefruit twist, lime peel strip, grapefruit peel strip
         """
 

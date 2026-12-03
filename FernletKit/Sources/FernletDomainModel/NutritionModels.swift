@@ -3529,7 +3529,7 @@ public nonisolated enum RecipeImportError: Error, Equatable {
 ///
 /// A bound row's amount is either `quantity` `unit`, or — when ``portion`` holds a named choice from
 /// the per-food picker (ingredient-search round, F4b: "medium (118 g)", "cup, sliced (150 g)", a USDA
-/// typical size) — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
+/// typical size) or an imported line's agreed weight ("head (36 g)") — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
 public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
 
     public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0, servingDescription: String? = nil) {
@@ -3578,7 +3578,8 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// amount can be chosen in grams later (owner, 2026-12-03). Until then it was shown and dropped.
     public var servingDescription: String?
     /// The named portion the amount is counted in (F4b) — one of the bound food's USDA portions, a
-    /// USDA typical size or the person's own grams for one — or nil when `unit` is the amount's unit.
+    /// USDA typical size, an agreed weight (``RecipeAgreedSize``) or the person's own grams for one — or nil when `unit` is
+    /// the amount's unit.
     /// Read only while the row is bound to a catalog food; never persisted itself (the saved line is
     /// its grams, ``recipeLine(for:)``).
     public var portion: RecipePortionOption?

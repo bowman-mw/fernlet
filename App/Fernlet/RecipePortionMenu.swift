@@ -202,9 +202,9 @@ struct RecipePortionMenuLabel: View {
     }
 }
 
-/// Beneath the menu when the row is counted in a USDA typical size or the person's own size: the badge
-/// that says which, and the grams one weighs, which the person may correct. A corrected typical size
-/// becomes the person's own size for that food, remembered when the recipe is saved
+/// Beneath the menu when the row is counted in a USDA typical size, an agreed size or the person's own size: the
+/// badge that says which, and the grams one weighs, which the person may correct. A corrected typical or agreed
+/// size becomes the person's own size for that food, remembered when the recipe is saved
 /// (``RecipePortionGramsMemory``).
 struct RecipePortionGramsRow: View {
     @Binding var ingredient: ManualRecipeIngredientInput
@@ -212,7 +212,7 @@ struct RecipePortionGramsRow: View {
     var body: some View {
         if let portion = ingredient.portion, portion.hasEditableGrams {
             VStack(alignment: .leading, spacing: 6) {
-                Text(portion.isEstimate ? "USDA typical size, estimate" : "Your size")
+                Text(badge(of: portion.source))
                     .font(.fernlet(.labelSmall))
                     .foregroundStyle(Color.slate)
                     .padding(.horizontal, 8)
@@ -234,6 +234,15 @@ struct RecipePortionGramsRow: View {
                         .foregroundStyle(Color.slate)
                 }
             }
+        }
+    }
+
+    /// The badge of a size: whose it is, or that it is an estimate.
+    private func badge(of source: RecipePortionOption.Source) -> LocalizedStringKey {
+        switch source {
+        case .agreedSize: "Rough estimate"
+        case .personal: "Your size"
+        case .typicalSize, .unit, .usdaPortion: "USDA typical size, estimate"
         }
     }
 

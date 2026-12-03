@@ -23,7 +23,8 @@ import Foundation
 /// A ``Source/unit`` option is a `RecipeUnit` the converter resolves for the food ("Grams", "Tablespoons");
 /// every other option names what ONE of something weighs — one of the food's own USDA household
 /// portions (``Source/usdaPortion``), a curated USDA typical size (``Source/typicalSize``, an estimate
-/// the person may edit), or the person's own grams for one (``Source/personal``). A named option's
+/// the person may edit), a weight agreed for what a recipe counts (``Source/agreedSize``, an estimate too), or
+/// the person's own grams for one (``Source/personal``). A named option's
 /// amount is saved as grams (``householdMeasure``), never as a new unit token.
 ///
 /// Not persisted: an option is rebuilt from the food every time the editor opens, and its ``id`` is a
@@ -139,6 +140,8 @@ public nonisolated struct RecipePortionOption: Identifiable, Equatable, Hashable
 /// 3. **USDA typical sizes** (``TypicalPortionTable``) — only for a dimension the food's own data
 ///    leaves empty: a typical count when the food offers no count, a typical cup when it offers no
 ///    volume. Estimates; the editor badges them "USDA typical size, estimate".
+///    An agreed weight (``RecipePortionOption/Source/agreedSize``) is not listed: an imported row holds one, and a saved
+///    line re-opens as it, badged "Rough estimate".
 /// 4. **The units that convert** — the rest are hidden. A unit whose one converts through exactly one
 ///    of the listed portions ("each" of a banana IS its medium, "cup" of garlic IS its stated cup) is
 ///    folded into that portion (``Choices/standIns``), so the menu never offers the same amount twice.
@@ -220,6 +223,7 @@ public nonisolated enum RecipePortionPicker {
     /// offers (a typical size edited, the food's data changed) still re-opens as "1 fruit (150 g)" and
     /// never silently as bare grams; else the line as saved.
     public static func reopened(_ line: RecipeIngredient, foodItem: FoodItem, choices: Choices) -> Reopened {
+        if let agreed = reopenedAgreed(line, foodItem: foodItem) { return agreed }
         let restored = line.restoringHouseholdAmount(using: [foodItem])
         guard restored == line, let measure = line.householdMeasure, measure.isValid,
               RecipeUnit.normalized(line.unit) == .gram, line.quantity.isFinite, line.quantity > 0 else {
@@ -237,16 +241,28 @@ public nonisolated enum RecipePortionPicker {
         return Reopened(quantity: count, unit: RecipeUnit.gram.rawValue, portion: match)
     }
 
-    /// Whose a saved measure is that the menu does not list: one of an agreed weight's, one of a portion the food states
-    /// several of ("10 sprigs"), else the person's own.
+    /// A line saved by an agreed weight, as it was saved: never as another measure of the same grams (a bunch of scallions
+    /// that weighs what USDA's cup of them does).
+    private static func reopenedAgreed(_ line: RecipeIngredient, foodItem: FoodItem) -> Reopened? {
+        guard line.isAgreedSizeEstimate(using: foodItem), let measure = line.householdMeasure, line.quantity.isFinite, line.quantity > 0 else { return nil }
+        let portion = RecipePortionOption(source: .agreedSize, label: measure.label, gramsPerOne: measure.gramsPerUnit,
+                                          dimension: RecipePortionOption.dimension(ofLabel: measure.label))
+        return Reopened(quantity: (line.quantity / measure.gramsPerUnit * 1_000).rounded() / 1_000, unit: RecipeUnit.gram.rawValue, portion: portion)
+    }
+
+    /// Whose a saved measure is that the menu does not list: one of a portion the food states several of ("10 sprigs"),
+    /// else the person's own.
     private static func savedSource(of measure: RecipeHouseholdMeasure, foodItem: FoodItem) -> RecipePortionOption.Source {
-        if RecipeAgreedSize.isAgreed(label: measure.label, grams: measure.gramsPerUnit, for: foodItem) { return .agreedSize }
-        let label = FoodWordStem.stems(in: measure.label)
-        let isOwn = foodItem.portions.prefix(FoodPortionReader.maxPortionsRead).contains { portion in
-            portion.hasValidGramMeasure && abs(portion.gramWeight / portion.amount - measure.gramsPerUnit) <= sameLabelTolerance
-                && label.isSubset(of: FoodWordStem.stems(in: portion.unit + " " + (portion.description ?? "")))
+        statesOne(measure.label, grams: measure.gramsPerUnit, foodItem: foodItem) ? .usdaPortion : .personal
+    }
+
+    /// Whether one `label` of `foodItem` at `grams` is a portion the food itself states, one of it or several ("10 sprigs").
+    public static func statesOne(_ label: String, grams: Double, foodItem: FoodItem) -> Bool {
+        let stems = FoodWordStem.stems(in: label)
+        return foodItem.portions.prefix(FoodPortionReader.maxPortionsRead).contains { portion in
+            portion.hasValidGramMeasure && abs(portion.gramWeight / portion.amount - grams) <= sameLabelTolerance
+                && stems.isSubset(of: FoodWordStem.stems(in: portion.unit + " " + (portion.description ?? "")))
         }
-        return isOwn ? .usdaPortion : .personal
     }
 
     /// The amount a row keeps when the person picks `option` from the menu while holding `quantity` in
@@ -405,7 +421,7 @@ public nonisolated enum RecipePortionPicker {
     }
 
     /// Whether two named options are one amount: the same label at the same grams (within `tolerance`).
-    static func sameAmount(
+    public static func sameAmount(
         _ first: RecipePortionOption, _ second: RecipePortionOption, tolerance: Double = sameGramsTolerance
     ) -> Bool {
         first.label == second.label && sameWeight(first, second, tolerance: tolerance)
@@ -429,14 +445,16 @@ public nonisolated enum RecipePortionPicker {
 }
 
 extension RecipeIngredient {
-    /// Whether this saved line's household amount is an agreed weight (``RecipeAgreedSize``) — an estimate too — and
-    /// none of `foodItem`'s own portions or typical sizes.
+    /// Whether this saved line's household amount is an agreed weight the import saved of this very row
+    /// (``RecipeAgreedSize/isAgreed(label:grams:for:)``) — an estimate too — and none of `foodItem`'s own portions or
+    /// typical sizes.
     public func isAgreedSizeEstimate(using foodItem: FoodItem) -> Bool {
         guard foodItem.id == foodItemId, let measure = householdMeasure, measure.isValid, RecipeUnit.normalized(unit) == .gram,
               !isTypicalSizeEstimate(using: foodItem) else { return false }
         let saved = RecipePortionOption(source: .personal, label: measure.label, gramsPerOne: measure.gramsPerUnit,
                                         dimension: RecipePortionOption.dimension(ofLabel: measure.label))
-        guard !RecipePortionPicker.usdaOptions(for: foodItem).contains(where: { RecipePortionPicker.sameAmount($0, saved) }) else { return false }
+        guard !RecipePortionPicker.usdaOptions(for: foodItem).contains(where: { RecipePortionPicker.sameAmount($0, saved) }),
+              !RecipePortionPicker.statesOne(measure.label, grams: measure.gramsPerUnit, foodItem: foodItem) else { return false }
         return RecipeAgreedSize.isAgreed(label: measure.label, grams: measure.gramsPerUnit, for: foodItem)
     }
 

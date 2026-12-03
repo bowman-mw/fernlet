@@ -1307,18 +1307,25 @@ public enum RecipeWebImporter {
     ) -> (macros: Macros, byTypicalSize: Bool)? {
         if case .byEye = line.unitReading { return nil }
         let text = original ?? line.name
-        let plain = RecipeFoodWording.openChoice(line.name).map { line.naming([$0]) } ?? line
-        // A seasoning blend or a sweetener counts nothing: the line is counted, at zero.
-        if let seasoning = RecipeFoodWording.seasoning(named: line.name, in: text), RecipeFoodWording.countsNothing(seasoning, amount: RecipeFoodWording.amount(of: line)),
-           matched(plain, line: text, catalog: catalog)?.match.kind != .own { return (.zero, false) }
-        guard let first = matched(plain, line: text, catalog: catalog) else { return nil }
-        var found = first.match, named = plain
+        let plain = RecipeLineRereading.reread((RecipeFoodWording.openChoice(line.name).map { line.naming([$0]) } ?? line).withoutItsSeasoning, line: text)
+        let seasoning = RecipeFoodWording.seasoning(named: line.name, in: text)
+        // A seasoning blend or a sweetener counts nothing: the line is counted, at zero; not one that names a food beside it.
+        if let seasoning, RecipeFoodWording.countsNothing(seasoning, amount: RecipeFoodWording.amount(of: line, line: text)),
+           matched(plain, line: text, catalog: catalog)?.match.kind != .own {
+            return RecipeLineBeside.food(beside: seasoning, in: text, catalog: catalog) == nil ? (.zero, false) : nil
+        }
+        let find = { (read: ParsedIngredientLine) in matched(read, line: text, catalog: catalog) }
+        let asked = PastedRecipeReader.sharingItsNoun(plain, line: text, match: find) ?? plain
+        guard !RecipeLineRereading.isOnlyAKind(asked.name), let first = find(asked) else { return nil }
+        // More of a seasoning than counts nothing is no row that does not say it, as the reviewed imports have it.
+        if let seasoning, first.match.kind != .own, !PastedRecipeReader.isNamed(seasoning, by: first.match.item) { return nil }
+        var found = first.match, named = asked
         // The kind written after the food, which no row says, is not counted as the plain food.
-        if let kind = PastedRecipeReader.ofItsKind(plain, line: text, match: { matched($0, line: text, catalog: catalog) }) {
+        if let kind = PastedRecipeReader.ofItsKind(asked, line: text, plain: found, catalog: catalog, match: find) {
             guard let row = kind.found?.match else { return nil }
             (found, named) = (row, kind.parsed)
         }
-        if let dry = PastedRecipeReader.dryPulse(named, line: text, found: found, match: { matched($0, line: text, catalog: catalog) }) {
+        if let dry = PastedRecipeReader.dryPulse(named, line: text, found: found, catalog: catalog, match: find) {
             (found, named) = (dry.match, dry.parsed)
         }
         guard !found.isAdjusted else { return nil }

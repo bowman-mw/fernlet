@@ -38,20 +38,24 @@ public nonisolated enum RecipeCountsNothing {
     ]
     /// Words that may follow a blend's name ("Old Bay seasoning", "five spice powder").
     static let blendEndings: Set<String> = ["seasoning", "powder", "blend"]
-    /// Words that may stand beside a sweetener and say its form ("Swerve confectioners", "stevia packet").
+    /// Words that may stand beside a sweetener named by its own name and say its form ("Swerve confectioners", "stevia packet").
+    /// Never beside the bare word: a "liquid sweetener" is honey or syrup.
     static let sweetenerForms: Set<String> = [
-        "brown", "golden", "granulated", "powdered", "powder", "confectioner", "icing", "packet", "drop", "liquid", "lakanto", "pure"
+        "golden", "granulated", "powdered", "powder", "confectioner", "icing", "packet", "drop", "liquid", "lakanto", "pure"
     ]
-    /// Words that say the sweetener stands in for sugar ("Swerve brown sugar").
-    static let sugarWords: Set<String> = ["sugar", "sweetener"]
+    /// Words that say a named sweetener is one ("Swerve sweetener"). Sugar is not among them: "Truvia brown sugar" is sold with it.
+    static let sweetenerWords: Set<String> = ["sweetener"]
     /// A sweetener blended with sugar counts ("Splenda Sugar Blend").
     static let blendWord = "blend"
     /// Words between two foods of one name, English and Spanish.
     static let joints: Set<String> = ["and", "or", "with", "in", "plus", "y", "o", "con"]
     /// Signs between two foods of one name.
     static let signs = "&+/,;()"
-    /// Words that name nothing beside a food.
-    static let fillers: Set<String> = ["a", "an", "the", "of", "to", "taste", "some", "your", "favorite", "favourite", "optional", "more", "extra"]
+    /// Words that name nothing beside a food, English and Spanish: how much of it, and what it is for.
+    static let fillers: Set<String> = [
+        "a", "an", "the", "of", "to", "taste", "some", "your", "favorite", "favourite", "optional", "more", "extra", "for", "serve", "serving", "garnish", "topping", "as", "needed",
+        "al", "gusto", "para", "servir", "decorar", "adornar"
+    ]
     /// Most foods of one name read (R2).
     static let maximumParts = 8
 
@@ -74,6 +78,26 @@ public nonisolated enum RecipeCountsNothing {
             case nil: false
             }
         }
+    }
+
+    /// Whether `name` is only sweeteners without calories, which stand in for as much sugar.
+    public static func isSweetener(named name: String) -> Bool {
+        let kinds = kinds(named: name)
+        return !kinds.isEmpty && kinds.allSatisfy { $0 == .sweetener }
+    }
+
+    /// Words and signs that join a food and the seasoning it comes with.
+    static let seasoningJoints = #"\s+(?:with|and|plus)\s+|\s*[&+]\s*"#
+
+    /// The food of a name that is a food and the seasonings or sweeteners it comes with, folded: "beef" of "beef with
+    /// seasoning", "brown sugar" of "brown sugar plus sugar substitute". Nil for any other name, a blend's own ("garlic and
+    /// herb seasoning") among them.
+    public static func food(besideSeasoningIn name: String) -> String? {
+        guard kinds(named: name).contains(where: { $0 != nil }) else { return nil }
+        let parts = plain(name).replacingOccurrences(of: seasoningJoints, with: "\n", options: .regularExpression).split(separator: "\n").prefix(maximumParts)
+        guard parts.count > 1, let food = parts.first.map(String.init), kind(part: words(of: food)) == nil,
+              !RecipeSeasonings.isSeasoning(named: food), parts.dropFirst().allSatisfy({ kind(part: words(of: String($0))) != nil }) else { return nil }
+        return food
     }
 
     /// What each food of `name` is; nil for one that counts. The name is one food when the lists write it whole.
@@ -112,9 +136,9 @@ public nonisolated enum RecipeCountsNothing {
         if let spice = spiceKind(part) ?? spiceKind(said) { return spice }
         if isOne(of: blendKeys, stems) || isOne(of: blendKeys, stems.filter { !blendEndings.contains($0) }) { return .seasoning }
         guard !stems.contains(blendWord) else { return nil }
-        let formed = stems.filter { !sweetenerForms.contains($0) }
-        let isSweetener = isOne(of: sweetenerKeys, stems) || isOne(of: sweetenerKeys, formed)
-            || isOne(of: sweetenerKeys, formed.filter { !sugarWords.contains($0) })
+        // "Granulated Swerve sweetener" is Swerve; a "liquid sweetener" is none of the list's.
+        let formed = stems.filter { !sweetenerForms.contains($0) }, named = formed.filter { !sweetenerWords.contains($0) }
+        let isSweetener = isOne(of: sweetenerKeys, stems) || (!named.isEmpty && (isOne(of: sweetenerKeys, formed) || isOne(of: sweetenerKeys, named)))
         return isSweetener ? .sweetener : nil
     }
 
