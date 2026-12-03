@@ -347,7 +347,9 @@ import Testing
         try await house.phone("a").session.takeOut(h.member, now: await house.now)
         await house.refresh(["a", "b", "h"])
         #expect(await h.replica.status.isTakenOut)
-        // Both phones are opened a few more times.
+        // For a day a phone that was taken out goes on reading, in case the statement turns out not
+        // to count; then it forgets its keys. Both phones are opened a few more times.
+        await house.advance(days: 1.1)
         await house.refresh(["c", "h"], rounds: 3)
         let leaverKeys = await c.replica.ring.keys.count
         let takenOutKeys = await h.replica.ring.keys.count

@@ -48,6 +48,7 @@ public nonisolated struct HouseholdFoundingDraft: Sendable {
         try replica.commit(statement)
         guard replica.roster.view.isCurrent(device: keys.signing, of: member) else { throw .invalid }
         replica.wasIn = true
+        replica.lastReadAt = statement.header.stamp.date
         return replica
     }
 }
@@ -88,17 +89,43 @@ extension HouseholdReplica {
         self.init(household: handover.household, me: me, device: device, namer: namer)
         ring = try HouseholdKeyRing(decoding: handover.ring)
         guard ring.keys.values.allSatisfy({ $0.certificate.household == household }) else { throw .malformed }
+        lastReadAt = now
         take(handedOver: handover.rows, now: now)
     }
 
+    /// One row handed over in person, from someone who is in: it replaces a copy this phone took
+    /// at somebody's last reading; a row signed by a phone that is out never replaces a held row.
+    mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
+        if row.header.kind.known == .roster { return store(row, name: name) }
+        // This person's own row, in somebody else's copy: never over the copy this phone holds.
+        if row.author == me, row.header.kind.known != .keyWrap {
+            return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
+        }
+        if let held = rows[name], held.bytes != row.bytes {
+            if provisional.remove(name) != nil { return replace(name, with: row) }
+            guard !isByAPhoneThatIsOut(row) else { return false }
+            return isByAPhoneThatIsOut(held) ? replace(name, with: row) : store(row, name: name)
+        }
+        // A row by a phone the roster has never known is not taken.
+        return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
+    }
+
     /// Takes in rows passed phone to phone, exactly as their authors wrote them: roster statements
-    /// first, then the rest. Returns how many were taken. A row that does not verify is left out.
+    /// first, then the rest. Returns how many were taken. A row that does not verify is left out; one
+    /// stamped more than a day ahead waits for its time. A row handed over in person replaces a copy
+    /// this phone took at somebody's last reading.
     @discardableResult
     public mutating func take(handedOver bytes: [Data], now: Date) -> Int {
         var decoded: [HouseholdLastingRow] = []
         for rowBytes in bytes.prefix(HouseholdBounds.maxRowsPerPhone) {
-            guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household,
-                  !row.header.stamp.isHeld(at: now) else { continue }
+            guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household else { continue }
+            let isMergedByStamp = row.header.kind.known != .roster && row.header.kind.known != .keyWrap
+                && row.header.kind.known?.mergeRule != .dayFlag
+            if row.header.stamp.isHeld(at: now), isMergedByStamp {
+                let name = namer.name(for: row)
+                if handedAhead[name] != nil || handedAhead.count < HouseholdBounds.maxHeldRows { handedAhead[name] = row }
+                continue
+            }
             decoded.append(row)
         }
         var statements: [HouseholdStatement] = []
@@ -106,12 +133,14 @@ extension HouseholdReplica {
             if let statement = HouseholdStatement(row: row) { statements.append(statement) }
         }
         roster.insert(statements)
-        if roster.view.isCurrent(device: device.signing, of: me) { wasIn = true }
+        // What is handed over can say this phone is out, like what is read from a shelf: it then
+        // stops writing at once.
+        noteOwnStanding(now: now)
         var taken = 0
         for row in decoded where isOn(row.header.kind) {
             if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
-            if row.header.kind.known?.mergeRule != .dayFlag { clock.observe(row.header.stamp) }
-            if store(row, name: namer.name(for: row)) { taken += 1 }
+            if row.header.kind.known?.mergeRule != .dayFlag, !row.header.stamp.isHeld(at: now) { clock.observe(row.header.stamp) }
+            if takeHandedOver(row, name: namer.name(for: row)) { taken += 1 }
         }
         isDirty = true
         return taken

@@ -59,9 +59,10 @@ public nonisolated struct HouseholdMembership: Hashable, Sendable {
     public let endedAt: HouseholdStamp?
     /// The ids of the valid statements that ended it, in id order.
     public let endings: [HouseholdItemID]
-    /// The members, other than the phone's own, whose phones have validly ended it. Until two have,
-    /// a later statement by the ended phone could still pass for one written at the same moment,
-    /// so another member's phone countersigns.
+    /// The other members whose phones have validly ended it. The person's own phones do not count,
+    /// this one or another of theirs. Until two other members have, a later statement by the ended
+    /// phone could still pass for one written at the same moment, so another member's phone
+    /// countersigns.
     public let endedBy: Set<HouseholdMemberID>
 }
 
@@ -71,6 +72,8 @@ nonisolated struct HouseholdLink: Equatable, Sendable {
     let stamp: HouseholdStamp
     /// How to reach the member's shelf.
     let access: Data
+    /// The phone that signed it.
+    let signer: Data
 }
 
 /// The roster as every phone reads it from the statements it holds.
@@ -79,8 +82,8 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
     public let memberships: [HouseholdMembership]
     /// The ids of the statements that count.
     public let validStatements: Set<HouseholdItemID>
-    /// The newest valid `link` of each member, and when it was signed.
-    let links: [HouseholdMemberID: HouseholdLink]
+    /// The valid `link` statements of each member.
+    let links: [HouseholdMemberID: [HouseholdLink]]
     /// A digest of the ids of every `added` that has ended. A key's certificate carries the one its
     /// maker saw; the two match only while nobody has gone since the key was made.
     public let endedDigest: Data
@@ -131,29 +134,32 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
         memberships.filter { $0.member == member && $0.endedAt == nil }.map(\.keys)
     }
 
-    /// Whether a row signed by `device` for `member` at `stamp` falls inside a time that phone was
-    /// in: any time while it is in, and up to the stamp of the statement that ended it otherwise.
-    public func accepts(device: Data, member: HouseholdMemberID, stamp: HouseholdStamp) -> Bool {
-        memberships.contains { membership in
-            guard membership.keys.signing == device, membership.member == member else { return false }
-            guard let endedAt = membership.endedAt else { return true }
-            return stamp <= endedAt
-        }
-    }
-
-    /// When the person went, if they are out: the first statement that ended the last of their
-    /// phones. Later statements about the same phone (countersigns) do not move it.
-    public func wentAt(_ member: HouseholdMemberID) -> HouseholdStamp? {
-        guard !isCurrent(member) else { return nil }
-        return memberships.filter { $0.member == member }.compactMap(\.endedAt).max()
+    /// Whether `device` is, or ever validly was, a phone of `member`. A row it signed is this
+    /// person's own. No stamp is asked here: a going hides nothing a phone already holds. What a
+    /// phone that is out may still bring is decided when a row arrives (`HouseholdReplica`: it
+    /// never replaces a row that is held).
+    public func accepts(device: Data, member: HouseholdMemberID) -> Bool {
+        memberships.contains { $0.keys.signing == device && $0.member == member }
     }
 
     /// How to reach the member's shelf: whichever is newest of their valid `link` statements and
-    /// the `added` statements that gave one.
+    /// the `added` statements that gave one. While the person is in, only their present phones'
+    /// statements are asked: a phone of theirs that is out (a lost one, or one somebody else added
+    /// under their name) cannot point everyone at another shelf with a statement dated far ahead.
+    /// Where no present phone of theirs has said anything (a new phone whose `added` gave no way
+    /// in, before its `link` has arrived), and for someone who has gone, whose shelf is read once
+    /// more, all of them are asked: it is the same shelf.
     public func access(for member: HouseholdMemberID) -> Data? {
-        let withAccess = memberships.filter { $0.member == member && $0.access != nil }
-        let newestAdd = withAccess.max { $0.addedAt < $1.addedAt }
-        guard let link = links[member] else { return newestAdd?.access }
+        let theirs = memberships.filter { $0.member == member }
+        let present = Set(theirs.filter { $0.endedAt == nil }.map(\.keys.signing))
+        var adds = theirs.filter { $0.access != nil && $0.endedAt == nil }
+        var said = (links[member] ?? []).filter { present.contains($0.signer) }
+        if adds.isEmpty, said.isEmpty {
+            adds = theirs.filter { $0.access != nil }
+            said = links[member] ?? []
+        }
+        let newestAdd = adds.max { $0.addedAt < $1.addedAt }
+        guard let link = said.max(by: { $0.stamp < $1.stamp }) else { return newestAdd?.access }
         guard let newestAdd, newestAdd.addedAt > link.stamp else { return link.access }
         return newestAdd.access
     }
@@ -416,8 +422,13 @@ nonisolated struct HouseholdRosterEvaluator {
     private func endings(of addition: Int) -> (own: [Int], others: [Int]) {
         var own: [Int] = []
         var others: [Int] = []
+        let member = ordered[addition].addition?.member
         for ending in endingsByTarget[ordered[addition].id] ?? [] {
             if isOwnEnding(ending, of: addition) {
+                own.append(ending)
+            } else if ordered[ending].signerMember == member, standing[ending] == .counts {
+                // The person's other phone: its list is the person's own word, like a `left`, and
+                // stops deciding once another member's phone has ended this one.
                 own.append(ending)
             } else if standing[ending] == .open || standing[ending] == .counts {
                 others.append(ending)
@@ -699,7 +710,7 @@ nonisolated struct HouseholdRosterEvaluator {
 
     private func makeView() -> HouseholdRosterView {
         var memberships: [HouseholdMembership] = []
-        var links: [HouseholdMemberID: HouseholdLink] = [:]
+        var links: [HouseholdMemberID: [HouseholdLink]] = [:]
         var ended: [HouseholdItemID] = []
         for (index, statement) in ordered.enumerated() where standing[index] == .counts {
             if let addition = statement.addition {
@@ -710,11 +721,11 @@ nonisolated struct HouseholdRosterEvaluator {
                     addID: statement.id, member: addition.member, keys: addition.keys, access: addition.access,
                     addedAt: statement.stamp, endedAt: stamps.min(),
                     endings: ends.map { ordered[$0].id }.sorted(),
-                    endedBy: Set(ends.filter { !isOwnEnding($0, of: index) }.map { ordered[$0].signerMember })))
+                    endedBy: Set(ends.map { ordered[$0].signerMember }.filter { $0 != addition.member })))
             }
             if case .link(let access) = statement.content {
-                if let held = links[statement.signerMember], held.stamp > statement.stamp { continue }
-                links[statement.signerMember] = HouseholdLink(stamp: statement.stamp, access: access)
+                links[statement.signerMember, default: []].append(
+                    HouseholdLink(stamp: statement.stamp, access: access, signer: statement.signer))
             }
         }
         let valid = Set(ordered.indices.filter { standing[$0] == .counts }.map { ordered[$0].id })

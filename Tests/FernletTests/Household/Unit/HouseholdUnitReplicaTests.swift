@@ -279,14 +279,14 @@ import Testing
         let forged = try impostor.row(HouseholdRowKind(.recipe), household: founder.replica.household, item: item,
                                       stamp: stamp(at(500)), body: Data("not soup".utf8))
         var early = founder.replica
-        // Arriving first, it is held and not shown.
-        #expect(early.take(handedOver: [forged.bytes], now: at(501)) == 1)
+        // Arriving first, it is not taken and not shown.
+        #expect(early.take(handedOver: [forged.bytes], now: at(501)) == 0)
         #expect(early.visibleRows(of: .recipe).isEmpty)
 
         let real = try founder.put(.recipe, item: item, body: Data("soup".utf8), now: at(10))
         #expect(founder.replica.take(handedOver: [forged.bytes], now: at(501)) == 0)
         #expect(founder.replica.ownRow(.recipe, item: item) == .authored(real))
-        // And the real row replaces it where it arrived first, older stamp and all.
+        // And the real row is taken where the forged one arrived first, older stamp and all.
         #expect(early.take(handedOver: [real.bytes], now: at(502)) == 1)
         #expect(early.visibleRows(of: .recipe).map(\.row.body) == [Data("soup".utf8)])
     }
@@ -606,7 +606,8 @@ import Testing
     /// Reads `row` as if it sat on `member`'s shelf, sealed under the replica's write key.
     private func read(_ row: HouseholdLastingRow, onShelfOf member: HouseholdMemberID, into replica: inout HouseholdReplica,
                       now: Date) throws -> HouseholdIngestReport {
-        let key = try #require(replica.writeKey)
+        // Any key the phone holds will do: right after someone went there is no key for new rows yet.
+        let key = try #require(replica.writeKey ?? replica.ring.keys.values.first)
         let name = replica.namer.name(for: row)
         let payload = try HouseholdSealer.seal(row.bytes, name: name, shelf: member, household: replica.household, key: key)
         let theirs = HouseholdShelfChanges(member: member.bytes, state: .readable,
@@ -619,6 +620,10 @@ import Testing
         var founder = try await HouseholdUnitFounder()
         let other = HouseholdUnitPerson()
         try founder.add(other, now: at(5))
+        // The other member's shelf has been read: only someone with a shelf can be picked as keeper.
+        let theirShelf = HouseholdShelfChanges(member: other.member.bytes, state: .readable)
+        let ownShelf = HouseholdShelfChanges(member: founder.replica.me.bytes, state: .readable)
+        _ = founder.replica.ingest(HouseholdFetchResult(own: ownShelf, others: [theirShelf]), now: at(6))
         // Two grocery lines: one this phone is the keeper of, one the other member is.
         var mine: HouseholdItemID?
         var theirs: HouseholdItemID?
@@ -710,9 +715,18 @@ import Testing
         _ = founder.replica.drainChanges()
 
         let day: TimeInterval = 86_400
+        // The phone goes on reading its shelf meanwhile (a phone with no reading for 60 days writes
+        // nothing until it has read everything again; that is another test).
+        func readOwnShelf(_ now: Date) {
+            let own = HouseholdShelfChanges(member: founder.replica.me.bytes, state: .readable)
+            _ = founder.replica.ingest(HouseholdFetchResult(own: own, others: []), now: now)
+        }
         // One second short of 60 days it stays.
+        readOwnShelf(at(20 + 30 * day))
+        readOwnShelf(at(20 + 60 * day - 2))
         #expect(founder.replica.outbox(now: at(20 + 60 * day - 1)).isEmpty)
         #expect(founder.replica.rows[name] != nil)
+        _ = founder.replica.drainChanges()
         let outbox = founder.replica.outbox(now: at(20 + 60 * day))
         #expect(founder.replica.rows[name] == nil)
         #expect(outbox.removals == [name])
@@ -874,10 +888,11 @@ import Testing
         let shown = founder.replica.visibleRows(of: .recipe)
         #expect(shown.map(\.row.body) == [Data("their soup".utf8)])
         #expect(shown.first?.authorHasLeft == true)
-        // What they sign after they went is not taken over the row they left.
+        // What they sign after they went, read from their own shelf, is not taken over the row the
+        // household already holds, whatever stamp it carries.
         let late = try other.row(HouseholdRowKind(.recipe), household: founder.replica.household, item: theirs.header.item,
                                  stamp: stamp(at(60)), body: Data("changed after leaving".utf8))
-        #expect(founder.replica.take(handedOver: [late.bytes], now: at(61)) == 0)
+        #expect(try read(.authored(late), onShelfOf: other.member, into: &founder.replica, now: at(61)).rowsTaken == 0)
         #expect(founder.replica.visibleRows(of: .recipe).map(\.row.body) == [Data("their soup".utf8)])
 
         try founder.replica.removeDeparted(rowNamed: name, now: at(70))

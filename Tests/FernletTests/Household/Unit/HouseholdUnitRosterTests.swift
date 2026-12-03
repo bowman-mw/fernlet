@@ -633,7 +633,7 @@ import Testing
 
     // MARK: - Accepts
 
-    @Test func acceptsCoversAPhonesTimeInUpToTheStampThatEndedIt() throws {
+    @Test func acceptsAsksWhosePhoneItIsAndNeverWhen() throws {
         let (kit, a, founded) = try house()
         let b = HouseholdUnitPerson()
         let addB = try #require(try kit.added(b, host: a, at: t(2)))
@@ -641,23 +641,17 @@ import Testing
         let inView = kit.roster([founded, addB]).view
         let outView = kit.roster([founded, addB, left]).view
 
-        // While in: any stamp.
-        #expect(inView.accepts(device: b.device, member: b.member, stamp: t(9)))
-        #expect(inView.accepts(device: b.device, member: b.member, stamp: t(1_000_000)))
-
-        // After the end: up to the end's stamp and no further.
-        #expect(outView.accepts(device: b.device, member: b.member, stamp: t(9)))
-        #expect(outView.accepts(device: b.device, member: b.member, stamp: t(10)))
-        let justPast = HouseholdStamp(milliseconds: t(10).milliseconds, counter: 0, tieBreak: t(10).tieBreak + 1)
-        #expect(!outView.accepts(device: b.device, member: b.member, stamp: justPast))
-        #expect(!outView.accepts(device: b.device, member: b.member, stamp: t(11)))
+        // A phone that is, or ever validly was, the person's. No stamp is asked: a stamp is the
+        // writer's claim and an ending's stamp the claim of whoever signed the ending, so a going
+        // hides nothing the person wrote, whatever either says.
+        #expect(inView.accepts(device: b.device, member: b.member))
+        #expect(outView.accepts(device: b.device, member: b.member))
 
         // The right phone under another member's id, or a phone nobody added, never.
-        #expect(!inView.accepts(device: b.device, member: a.member, stamp: t(5)))
-        #expect(!inView.accepts(device: a.device, member: b.member, stamp: t(5)))
-        #expect(!inView.accepts(device: HouseholdUnitPerson().device, member: b.member, stamp: t(5)))
-        // The founder is in throughout.
-        #expect(outView.accepts(device: a.device, member: a.member, stamp: t(11)))
+        #expect(!inView.accepts(device: b.device, member: a.member))
+        #expect(!inView.accepts(device: a.device, member: b.member))
+        #expect(!inView.accepts(device: HouseholdUnitPerson().device, member: b.member))
+        #expect(outView.accepts(device: a.device, member: a.member))
     }
 
     @Test func acceptsOpensAgainWhenThePhoneComesBack() throws {
@@ -667,7 +661,7 @@ import Testing
         let left = try #require(try kit.left(addB.id, by: b, at: t(10)))
         let again = try #require(try kit.added(b, host: a, at: t(20), after: [left.id]))
         let view = kit.roster([founded, addB, left, again]).view
-        #expect(view.accepts(device: b.device, member: b.member, stamp: t(25)))
+        #expect(view.accepts(device: b.device, member: b.member))
     }
 
     // MARK: - Access
@@ -1105,7 +1099,7 @@ import Testing
             let roster = kit.roster([founded, addB, addC, addD] + extra)
             #expect(!roster.view.isCurrent(device: forgedPhone.device))
             #expect(extra.allSatisfy { !roster.view.validStatements.contains($0.id) })
-            #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member, stamp: t(6)))
+            #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member))
             // B, B's phone, and D whom B added are exactly as they were.
             #expect(roster.view.memberships == honest.memberships)
             #expect(roster.view.currentDevices(of: b.member) == [b.keys])
@@ -1185,7 +1179,7 @@ import Testing
         #expect(!roster.view.isCurrent(device: forgedPhone.device))
         #expect(!roster.view.validStatements.contains(forged.id))
         #expect(roster.view.currentDevices(of: b.member) == [b.keys])
-        #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member, stamp: t(7)))
+        #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member))
         #expect(roster.view.memberships == settled.view.memberships)
     }
 

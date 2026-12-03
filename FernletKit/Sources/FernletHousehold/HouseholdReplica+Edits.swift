@@ -35,7 +35,7 @@ extension HouseholdReplica {
     public mutating func draftAuthored(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                        photo: Data? = nil, state: HouseholdRowState = .live,
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
-        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing, of: me) else { throw .notIn }
+        guard mayEdit else { throw .notIn }
         guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, state != .cleared else { throw .notAllowed }
         guard body.count <= HouseholdBounds.maxBodyBytes, (photo?.count ?? 0) <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
@@ -61,9 +61,25 @@ extension HouseholdReplica {
             resumeIfFewRemain()
         }
         clock.observe(row.header.stamp)
-        store(.authored(row), name: namer.name(for: .authored(row)))
+        let name = namer.name(for: .authored(row))
+        if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), held.header.stamp <= row.header.stamp {
+            // This phone's own signature over what a former phone signed: it takes its place.
+            _ = replace(name, with: .authored(row))
+        } else {
+            store(.authored(row), name: name)
+        }
         if accessToAnnounce == roster.view.access(for: me) { accessToAnnounce = nil }
         isDirty = true
+    }
+
+    /// Whether the person may edit: while their phone is in. When their own shelf is gone, or every
+    /// other shelf is, edits are taken and wait; nothing is written until that is over.
+    private var mayEdit: Bool {
+        guard roster.view.isCurrent(device: device.signing, of: me) else { return false }
+        switch status {
+        case .active, .ownShelfGone, .suspended, .askingToLeave: return true
+        case .leaving, .left, .takenOut: return false
+        }
     }
 
     private func draft(header: HouseholdRowHeader, body: Data) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
@@ -123,7 +139,7 @@ extension HouseholdReplica {
 
     private mutating func writeJoint(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                      stamp: HouseholdStamp, state: HouseholdRowState) throws(HouseholdEditError) {
-        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing, of: me) else { throw .notIn }
+        guard mayEdit else { throw .notIn }
         guard kind.rowClass == .joint else { throw .notAllowed }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
                                         stamp: stamp, state: state)
@@ -198,6 +214,7 @@ extension HouseholdReplica {
         }
         guard shelfIsGone else {
             status = .leaving
+            leavingSince = now
             return
         }
         status = .left(at: now)
@@ -245,6 +262,35 @@ extension HouseholdReplica {
             if let draft = try? endingDraft(membership, takenOut: true, alsoHonoring: [], now: now) {
                 drafts.append(draft)
             }
+        }
+        return drafts
+    }
+
+    /// The most rows signed again in one refresh.
+    static let resignBatch = 64
+
+    /// Drafts this phone's own signature over rows that a former phone of this person signed and
+    /// that this person's own shelf holds: the same kind, item, state, body, photo and stamp. The
+    /// stamp is kept, so the row is no newer than it was: a removal or an edit the person made
+    /// since, on any phone, still wins. Other phones never let a row by a phone that is out replace
+    /// what they hold, so without this a lost phone's last edits would reach nobody who held an
+    /// older copy; and once the present phone has signed them, nobody can undo them by showing an
+    /// older row of its. Only what the person's own shelf holds is signed again (only their own
+    /// account writes it): a row under their name that came from anywhere else is not theirs to
+    /// vouch for.
+    public mutating func draftResigns(now: Date) -> [HouseholdAuthoredDraft] {
+        guard status == .active, roster.view.isCurrent(device: device.signing, of: me),
+              roster.view.memberships.contains(where: { $0.member == me && $0.endedAt != nil }) else { return [] }
+        let mine = holdings[me] ?? [:]
+        var drafts: [HouseholdAuthoredDraft] = []
+        for name in mine.keys.sorted() {
+            guard drafts.count < HouseholdReplica.resignBatch, let row = rows[name], case .authored(let authored) = row,
+                  authored.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
+                  row.header.isReadable, isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
+            let header = HouseholdRowHeader(household: household, kind: row.header.kind, item: row.header.item,
+                                            stamp: row.header.stamp, state: row.header.state,
+                                            photoDigest: row.header.photoDigest)
+            if let draft = try? draft(header: header, body: authored.body) { drafts.append(draft) }
         }
         return drafts
     }
@@ -308,6 +354,11 @@ extension HouseholdReplica {
                           maker: device.signing, madeAt: clock.tick(now: now), ended: roster.view.endedDigest)
     }
 
+    /// Notes that a key was made because the person's own edits were waiting for one.
+    public mutating func noteKeyMadeForEdits(_ id: HouseholdKeyID) {
+        keyMadeForEdits = id
+    }
+
     /// Takes a key into the ring: one this phone made, one opened from a wrap, or one handed over.
     /// When the ring is full, the oldest key that seals nothing on any shelf makes room.
     @discardableResult
@@ -315,18 +366,26 @@ extension HouseholdReplica {
         guard key.certificate.household == household else { return false }
         let inUse = keyIDsInUse()
         isDirty = true
-        return ring.add(key) { inUse.contains($0) }
+        guard ring.add(key, isInUse: { inUse.contains($0) }) else { return false }
+        // Records were turned away for want of room while this key was missing: ask again. The
+        // whole reading that follows says afresh whether any still are.
+        if turnedAwayWaiting { needsEverything = true }
+        return true
     }
 
-    /// A wrap row's wrap, when the row is one this phone may act on: written by a phone that was in
-    /// when it says, naming the wrap it carries, for a key made by a phone that was in when it says.
+    /// A wrap row's wrap, when the row is one this phone may act on: written by a phone that is or
+    /// was a member's, naming the wrap it carries, for a key made by one.
     func vettedWrap(_ row: HouseholdLastingRow) -> HouseholdKeyWrap? {
-        guard row.header.kind.known == .keyWrap, row.header.state == .live, rank(row).standing == 2,
+        // A wrap written by a phone that is, or was, a member's. One by a phone that had gone when it
+        // was written was not taken in the first place (`take`): a wrap is a row like any other. A
+        // key only opens what was sealed under it; whether it may seal anything new is another
+        // question (`writeKey`).
+        guard case .authored(let authored) = row, row.header.kind.known == .keyWrap, row.header.state == .live,
+              roster.view.accepts(device: authored.device, member: authored.author),
               let wrap = try? HouseholdKeyWrap.decode(row.body), wrap.item == row.header.item,
               wrap.certificate.household == household else { return nil }
         let certificate = wrap.certificate
-        guard roster.view.accepts(device: certificate.maker, member: certificate.makerMember,
-                                  stamp: certificate.madeAt) else { return nil }
+        guard roster.view.accepts(device: certificate.maker, member: certificate.makerMember) else { return nil }
         return wrap
     }
 
@@ -338,9 +397,24 @@ extension HouseholdReplica {
         for row in rows.values where row.header.kind.known == .keyWrap {
             guard let wrap = vettedWrap(row), wrap.recipient == device.signing,
                   ring.keys[wrap.certificate.id] == nil else { continue }
+            guard !involvesAPhoneThatIsOut(row, wrap) || isWaitedFor(wrap.certificate.id) else { continue }
             out.append(wrap)
         }
         return out
+    }
+
+    /// Whether a wrap was written by, or carries a key made by, a phone that is out now.
+    private func involvesAPhoneThatIsOut(_ row: HouseholdLastingRow, _ wrap: HouseholdKeyWrap) -> Bool {
+        let certificate = wrap.certificate
+        return isByAPhoneThatIsOut(row) || !roster.view.isCurrent(device: certificate.maker, of: certificate.makerMember)
+    }
+
+    /// Whether some shelf holds a record sealed under this key that this phone has not opened. A
+    /// key from someone who is out is taken only for that: to read what they shared while they
+    /// were in (a recipe sealed under a key they made just before being taken out). It is never
+    /// taken for its own sake, so someone who has gone cannot fill the key ring.
+    private func isWaitedFor(_ key: HouseholdKeyID) -> Bool {
+        holdings.values.contains { shelf in shelf.values.contains { $0.keyID == key && $0.digest == nil } }
     }
 
     /// Drafts wraps for every phone that is in and has no copy, on a shelf that can be read, of a key
@@ -394,6 +468,13 @@ extension HouseholdReplica {
     }
 
     // MARK: - This person's own shelf
+
+    /// Blocks or unblocks someone: a blocked person is taken off this person's own shelf at the next
+    /// reading, so nothing new of theirs reaches them. What that person already holds stays.
+    public mutating func setBlocked(_ member: HouseholdMemberID, _ isBlocked: Bool) {
+        if isBlocked { blocked.insert(member) } else { blocked.remove(member) }
+        isDirty = true
+    }
 
     /// The person chose to keep waiting after every share stayed gone for a day. Looked at again a
     /// day from now.
