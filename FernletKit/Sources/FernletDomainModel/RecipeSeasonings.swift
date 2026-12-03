@@ -25,7 +25,7 @@ public nonisolated enum RecipeSeasonings {
         "basil", "dill", "thyme", "rosemary", "sage", "oregano", "marjoram", "tarragon", "mint", "spearmint",
         "peppermint", "chervil", "cumin", "paprika", "cayenne", "turmeric", "cinnamon", "nutmeg", "allspice",
         "cardamom", "saffron", "caraway", "anise", "sumac", "zaatar", "fenugreek", "epazote", "herbs", "spices",
-        "sazon", "tajin", "msg", "asafoetida", "erythritol", "swerve", "allulose", "stevia", "truvia", "splenda",
+        "sazon", "tajin", "msg", "asafoetida", "erythritol", "swerve", "allulose", "stevia", "truvia", "splenda", "monkfruit",
         "sal", "pimienta", "perejil", "cebollino", "cebollin", "albahaca", "eneldo", "tomillo", "romero",
         "salvia", "mejorana", "estragon", "menta", "hierbabuena", "laurel", "comino", "pimenton", "curcuma",
         "canela", "cardamomo", "azafran", "achiote", "hierbas", "especias"
@@ -40,10 +40,18 @@ public nonisolated enum RecipeSeasonings {
         ["bay", "leaves"], ["smoked", "paprika"], ["sweet", "paprika"], ["hot", "paprika"], ["garam", "masala"],
         ["italian", "seasoning"], ["poultry", "seasoning"], ["cajun", "seasoning"], ["ground", "cloves"],
         ["creole", "seasoning"], ["steak", "seasoning"], ["jerk", "seasoning"], ["blackening", "seasoning"], ["adobo", "seasoning"],
-        ["old", "bay"], ["tony", "chachere"], ["lemon", "pepper"], ["five", "spice"], ["star", "anise"], ["curry", "leaf"],
+        ["old", "bay"], ["tony", "chachere"], ["tony", "chacheres"], ["lemon", "pepper"], ["five", "spice"], ["star", "anise"], ["curry", "leaf"],
         ["curry", "leaves"], ["monk", "fruit"], ["zero", "calorie", "sweetener"], ["sugar", "substitute"],
         ["ajo", "polvo"], ["cebolla", "polvo"], ["chile", "polvo"], ["nuez", "moscada"], ["clavo", "olor"],
         ["pimenton", "dulce"], ["pimenton", "ahumado"], ["pimenton", "picante"], ["hojas", "laurel"]
+    ]
+
+    /// The sweeteners among ``seasoningWords``.
+    static let sweeteners: Set<String> = ["erythritol", "swerve", "allulose", "stevia", "truvia", "splenda", "monkfruit", "monk"]
+
+    /// Words a sweetener's line may add too ("Swerve brown sugar"); beside a spice they are a food ("cinnamon sugar").
+    static let sweetenerCompanions: Set<String> = [
+        "brown", "sugar", "golden", "granulated", "powdered", "packet", "packets", "lakanto"
     ]
 
     /// Words a seasoning's line may add: how it is kept or cut, how little of it there is, and what it
@@ -74,11 +82,13 @@ public nonisolated enum RecipeSeasonings {
     /// garnish", "Spices, oregano, dried", "sal y pimienta al gusto". "Bell pepper", "garlic" and
     /// "dill pickles" are not.
     public static func isSeasoning(named name: String) -> Bool {
-        let words = LanguagePack.folded(name).split { !$0.isLetter }.map(String.init)
+        // "Tony Chachere's" is one name.
+        let words = LanguagePack.folded(name).filter { $0 != "'" && $0 != "\u{2019}" }.split { !$0.isLetter }.map(String.init)
         guard !words.isEmpty, words.count <= maxNameWords else { return false }
         let said = Set(words)
         let phrased = seasoningPhrases.filter { $0.isSubset(of: said) }.reduce(into: Set<String>()) { $0.formUnion($1) }
         let named = said.intersection(seasoningWords).union(phrased)
-        return !named.isEmpty && said.subtracting(named).isSubset(of: companionWords)
+        let companions = named.isDisjoint(with: sweeteners) ? companionWords : companionWords.union(sweetenerCompanions)
+        return !named.isEmpty && said.subtracting(named).isSubset(of: companions)
     }
 }

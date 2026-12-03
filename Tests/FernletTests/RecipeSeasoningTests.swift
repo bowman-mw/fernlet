@@ -21,7 +21,8 @@ struct RecipeSeasoningTests {
             "Spices, oregano, dried", "Spices, garlic powder", "red pepper flakes", "a pinch of salt", "Parsley, fresh",
             "Coriander (cilantro) leaves, raw", "Chives, freeze-dried", "bay leaves", "Salt, table",
             "sal y pimienta al gusto", "perejil picado", "cilantro fresco", "pimentón dulce", "ajo en polvo", "nuez moscada",
-            "Old Bay seasoning", "cajun seasoning", "five spice powder", "tajin", "monk fruit sweetener", "stevia", "sugar substitute"
+            "Old Bay seasoning", "cajun seasoning", "five spice powder", "tajin", "monk fruit sweetener", "stevia", "sugar substitute",
+            "Swerve brown sugar", "Lakanto monkfruit sweetener", "Tony Chachere's"
         ] {
             #expect(RecipeSeasonings.isSeasoning(named: name), "\(name) is a seasoning")
         }
@@ -31,7 +32,7 @@ struct RecipeSeasoningTests {
         for name in [
             "bell pepper", "red pepper", "sweet pepper", "garlic", "Cheese, gouda", "dill pickles", "mint ice cream",
             "herb butter", "your pasta of choice", "celery", "fennel", "Mystery spice", "to taste", "fresh", "",
-            "curry", "salted butter", "pimiento", "ajo", "onion", "protein powder", "baking powder", "sugar", "fruit", "lemon"
+            "curry", "salted butter", "pimiento", "ajo", "onion", "protein powder", "baking powder", "sugar", "fruit", "lemon", "cinnamon sugar", "salt and sugar", "brown sugar"
         ] {
             #expect(!RecipeSeasonings.isSeasoning(named: name), "\(name) is not a seasoning")
         }
@@ -48,7 +49,7 @@ struct RecipeSeasoningTests {
 
     /// The word lists are frozen matching tokens, folded and never localized.
     @Test func theTokensAreFoldedAndDisjoint() {
-        let words = RecipeSeasonings.seasoningWords.union(RecipeSeasonings.companionWords)
+        let words = RecipeSeasonings.seasoningWords.union(RecipeSeasonings.companionWords).union(RecipeSeasonings.sweetenerCompanions)
             .union(RecipeSeasonings.seasoningPhrases.flatMap { $0 })
         #expect(words.allSatisfy { $0 == LanguagePack.folded($0) && $0.allSatisfy(\.isLetter) })
         #expect(RecipeSeasonings.seasoningWords.isDisjoint(with: RecipeSeasonings.companionWords))

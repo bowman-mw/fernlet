@@ -97,14 +97,21 @@ nonisolated enum RecipeAssumedAmount: Equatable {
             return words.contains("ground") ? "ground" : "leaves"
         }
         let cuts = volumes.map(qualifier).filter { !$0.isEmpty }
-        let exact = cuts.first { cut in cut.split(separator: " ").contains { words.contains(String($0)) } }
+        if let shelled = cuts.first(where: { $0 == "without shell" }), !words.contains("shell") { return shelled }
+        let stems = Set(words.map(FoodWordStem.of))
+        let exact = cuts.first { cut in cut.split(separator: " ").contains { stems.contains(FoodWordStem.of(String($0))) } }
         if let said = exact ?? cuts.first(where: { says(words, cut: $0) }) { return said }
         let preference = cutPreference(for: food)
         for wanted in preference {
             if let cut = cuts.first(where: { $0.split(separator: " ").contains(Substring(wanted)) }) { return cut }
         }
-        return volumes.first.map(qualifier)
+        // "1 cup orzo" is none of the shells, elbows and penne a row keeps a cup of.
+        let kinds = Set(cuts.filter { cut in !cutForms.contains { forms in cut.split(separator: " ").contains { forms.contains(String($0)) } } })
+        return kinds.count >= maximumKinds && !volumes.contains { qualifier(of: $0).isEmpty } ? nil : volumes.first.map(qualifier)
     }
+
+    /// From how many shapes on, a row's cups are of its shapes and not of the food.
+    static let maximumKinds = 3
 
     /// Whether the line's words say a cut ("sliced" says "slices").
     private static func says(_ words: Set<String>, cut: String) -> Bool {

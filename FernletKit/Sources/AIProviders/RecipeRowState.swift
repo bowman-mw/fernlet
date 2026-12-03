@@ -97,6 +97,8 @@ nonisolated struct RecipeRowState: Equatable {
         if !states.isDisjoint(with: [.raw, .uncooked, .dry]) {
             return isUncooked ? 0 : (isCooked ? Self.conflict : 1)
         }
+        // Canned food is not raw.
+        if states.contains(.canned), isCanned, !saysCooked { return 0 }
         if family == .soup { return isDried || isUncooked ? Self.conflict : 0 }
         guard family != .spice, family != .legume, family != .other else { return 0 }
         if isCooked { return family == .curedMeat && !isCoated ? 1 : Self.conflict }

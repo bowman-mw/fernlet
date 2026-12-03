@@ -152,9 +152,11 @@ struct RecipeImportIngredientLineTests {
         // …and how many it weighed by a USDA typical size, which the recipe now says too (F4b fix round
         // 1, finding s2-L-F4b-DT-3): those lines used to be left out and noted.
         // The garlic and the flour weigh on the rows the owner picked for them (2026-12-03), which state the
-        // clove and the cup; the chips are still weighed by a typical size.
+        // clove and the cup; the chips are still weighed by a typical size. So is the cup of FNDDS's chips
+        // (2026-12-03): its own cup was 225 g, where USDA's chips are 168 g.
         let estimated = Set(Self.pins.filter(\.byTypicalSize).map(\.line))
             .subtracting(["2 garlic cloves", "3 cloves garlic, minced", "2 cups all-purpose flour"])
+            .union(["1 cup chocolate chips"])
         #expect(estimate.estimatedLines == estimated.count)
         #expect(estimate.estimatedLines > 0, "the pins include typical-size lines")
     }

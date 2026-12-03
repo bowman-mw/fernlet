@@ -19,11 +19,13 @@ nonisolated struct RecipePackagedRanking {
     let catalog: FoodCatalog
     /// Its reference names.
     let index: FoodReferenceIndex
+    /// Words its maker's field or its name must say besides.
+    var brand: Set<String> = []
 
     /// Words a product's name may add and still be the plain product. FROZEN ENGLISH MATCHING INPUTS.
     static let variantWords: Set<String> = [
         "plain", "original", "classic", "regular", "natural", "organic", "raw", "fresh", "premium", "pure", "all", "traditional",
-        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of"
+        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of", "in", "with", "de", "plant", "based"
     ]
     /// Aisles whose products are named by their flavour, normalized. FROZEN, compared exactly.
     static let flavourAisles: Set<String> = [
@@ -47,6 +49,8 @@ nonisolated struct RecipePackagedRanking {
     static let origins: Set<String> = ["korean", "japanese", "turkish", "italian", "greek", "thai", "chinese", "mexican", "indian", "french", "spanish"]
     /// Most words of a name no reference row knows (a maker's, a line's) it may add.
     static let maximumUnknownWords = 2
+    /// From how many reference names on, a maker's word is a food's ("Honey" of "Honey, Chipotle Pepper").
+    static let foodWordCount = 12
     /// How many words longer than the shortest a name may be and still be compared.
     static let nameSlack = 1
     /// Most of a label's grams may be macros: a label over this is misprinted.
@@ -79,12 +83,14 @@ nonisolated struct RecipePackagedRanking {
         let name = FoodItemSearch.normalized(item.name).split(separator: " ").map { FoodWordStem.of(String($0)) }
         guard stems.isSubset(of: name), let head = words.last.map(FoodWordStem.of), let food = name.firstIndex(of: head) else { return false }
         let brand = Set(FoodItemSearch.normalized(item.brandSource ?? "").split(separator: " ").map { FoodWordStem.of(String($0)) })
+        guard self.brand.isSubset(of: brand.union(name)) else { return false }
         // "Burrata Cheese" is burrata; "Pistachio Cheese" is no pistachio, a word the reference rows know.
         let aisle = index.knows(head) ? [] : Self.aisleWords[item.category] ?? []
         let extra = name.indices.filter {
             let word = name[$0]
-            return !stems.contains(word) && !Self.variantWords.contains(word) && !Self.origins.contains(word)
-                && !brand.contains(word) && !aisle.contains(word) && word.count > 1
+            return !stems.contains(word) && !self.brand.contains(word) && !Self.variantWords.contains(word) && !Self.origins.contains(word)
+                && !(brand.contains(word) && index.documentCount(of: word) < Self.foodWordCount) && !aisle.contains(word)
+                && !(request.saysTail && word == "sauce") && word.count > 1
         }
         if extra.isEmpty { return true }
         return withMakerWords && Set(extra.map { name[$0] }).count <= Self.maximumUnknownWords && !words.allSatisfy(index.knows)

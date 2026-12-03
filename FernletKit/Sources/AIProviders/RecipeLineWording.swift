@@ -155,20 +155,27 @@ nonisolated enum RecipeFoodWording {
 
     /// Words that may follow a seasoning's name ("Old Bay seasoning", "five spice powder").
     static let seasoningEndings: Set<String> = ["seasoning", "powder", "blend"]
+    /// Words that may stand beside a sweetener's name ("swerve brown sugar", "Lakanto monkfruit sweetener").
+    static let sweetenerWords: Set<String> = ["sugar", "brown", "golden", "granulated", "powdered", "confectioner", "sweetener", "lakanto", "packet"]
 
     /// Whether `name` is a seasoning blend or a sweetener without calories, which counts nothing (the owner's
     /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched.
     static func countsNothing(_ name: String) -> Bool {
         if let entry = entry(for: name) { return entry.target == .nothing }
         let words = key(of: name).split(separator: " ").map(String.init)
-        let kept = words.filter { !seasoningEndings.contains($0) }
-        guard kept.count < words.count, let entry = entryByKey[kept.joined(separator: " ")] else { return false }
-        return entry.target == .nothing
+        let wordings = [words, words.filter { !seasoningEndings.contains($0) }, words.filter { !sweetenerWords.contains($0) }]
+        return wordings.contains { kept in
+            entryByKey[kept.joined(separator: " ")]?.target == .nothing || nothingJoined.contains(kept.joined())
+        }
     }
+
+    /// The names that count nothing written as one word ("monkfruit").
+    private static let nothingJoined: Set<String> = Set(entries.filter { $0.target == .nothing }.map { $0.words.replacingOccurrences(of: " ", with: "") })
 
     /// What two wordings of one food share: their words' stems in order, joiners left out.
     private static func key(of name: String) -> String {
-        LanguagePack.folded(name).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        LanguagePack.folded(name).replacingOccurrences(of: "['’]s\\b", with: "s", options: .regularExpression)
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
             .filter { !RecipeFoodWords.joiners.contains($0) }.map(FoodWordStem.of).joined(separator: " ")
     }
 

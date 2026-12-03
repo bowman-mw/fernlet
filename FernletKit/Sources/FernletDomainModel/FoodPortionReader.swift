@@ -228,10 +228,11 @@ public nonisolated enum FoodPortionReader {
     /// portions: the portion whose measure says one of `words`, at its weight per one ("10 sprigs" of 10 g
     /// is 1 g a sprig). `size` is the size the recipe says; without one the medium portion answers, else
     /// the only one, else the middle one by weight, which is not certain. Nil when no portion names it, or
-    /// only a yield does.
+    /// only a yield does. `leading` takes only a portion that opens with the word ("slice (12 oz package)" is no
+    /// package).
     /// R2: bounded by ``maxPortionsRead``.
     public static func one(
-        of words: Set<String>, size: String?, in portions: [FoodPortion]
+        of words: Set<String>, size: String?, in portions: [FoodPortion], leading: Bool = false
     ) -> (option: RecipePortionOption, isCertain: Bool)? {
         let named = portions.prefix(maxPortionsRead).filter { portion in
             // A half fillet of USDA's is half of a whole side, not half of what a recipe calls a fillet.
@@ -239,7 +240,7 @@ public nonisolated enum FoodPortionReader {
             let head = measureWords(portion).head
             // "cup whole" is a cup, not one whole.
             guard let first = head.first, RecipeUnit.normalized(first).map(\.isCount) ?? true else { return false }
-            return head.contains(where: words.contains)
+            return leading ? head.first { !sizeWords.contains($0) }.map(words.contains) == true : head.contains(where: words.contains)
         }
         guard !named.isEmpty else { return nil }
         let sizedAs = { (wanted: String) in

@@ -21,6 +21,8 @@ nonisolated struct RecipeWeighedAmount: Equatable {
     let isStated: Bool
     /// By an agreed weight, which a size written on the line replaces.
     var isAgreed = false
+    /// By another food's measure, or a liquid's volume as its weight: an estimate the row says it is.
+    var isEstimate = false
 }
 
 /// How well a row weighs a line's amount, worst first.
@@ -57,8 +59,19 @@ nonisolated enum RecipeLineWeight {
     static func amount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
         let own = own(parsed, line: line, on: food)
         let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: food)
-        if let agreed, agreed.isBeforeOwn || own?.isStated != true { return agreed.amount }
+        if let agreed, agreed.isBeforeOwn || own?.isStated != true || (agreed.isExact && areFarApart(own, agreed.amount, on: food)) {
+            return agreed.amount
+        }
         return own ?? assumed(parsed, line: line, on: food) ?? typical(parsed, on: food)
+    }
+
+    /// How many times one weight may be another and still be of one thing.
+    static let outlier = 2.0
+
+    /// Whether the row's own portion is another thing than the agreed one (a 139 g "slice" of French bread).
+    private static func areFarApart(_ own: RecipeWeighedAmount?, _ agreed: RecipeWeighedAmount, on food: FoodItem) -> Bool {
+        guard let first = own.flatMap({ grams($0, on: food) }), let second = grams(agreed, on: food), first > 0, second > 0 else { return false }
+        return first > second * outlier || second > first * outlier
     }
 
     /// What `amount` weighs on `food`, in grams, or nil.
@@ -86,7 +99,7 @@ nonisolated enum RecipeLineWeight {
     private static func own(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
         switch parsed.unitReading {
         case .byEye: return nil
-        case .countNoun(let noun): return counted(parsed.quantity, noun: noun, line: line, on: food)
+        case .countNoun(let noun): return counted(parsed.quantity, noun: noun, word: parsed.unit, line: line, on: food)
         case .bottle:
             return RecipeWebImporter.bottleGrams(of: parsed, on: food).map {
                 RecipeWeighedAmount(quantity: $0, unit: RecipeUnit.gram.rawValue, isStated: false)
@@ -101,10 +114,19 @@ nonisolated enum RecipeLineWeight {
         }
         let isTheSize = parsed.unitReading == .stated || saysItsSize(line: line, food: food)
         for unit in units(of: parsed, line: line, on: food)
-        where converts(parsed.quantity, unit, on: food) && !isYield(unit, of: food) && !isUnsaidStick(unit, line: line, food: food) {
+        where converts(parsed.quantity, unit, on: food) && !isYield(unit, of: food) && !isUnsaidStick(unit, line: line, food: food)
+            && !isAGroup(unit, of: food) && !isDoubtedCup(unit, quantity: parsed.quantity, line: line, food: food) {
             return RecipeWeighedAmount(quantity: parsed.quantity, unit: unit, isStated: isTheSize && !isForeignCup(unit, of: food))
         }
+        if RecipeUnit.normalized(parsed.unit) == .slice { return sliced(parsed.quantity, line: line, on: food) }
         return parsed.unitReading == .stated ? nil : named(parsed, line: line, on: food)
+    }
+
+    /// So many slices, of the size the line says, when the row states several.
+    private static func sliced(_ quantity: Double, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
+        guard !isPackaged(food), quantity <= RecipeConversionLimits.maxCount,
+              let one = FoodPortionReader.one(of: ["slice", "slices"], size: size(in: line), in: food.portions, leading: true) else { return nil }
+        return RecipeWeighedAmount(quantity: quantity, unit: RecipeUnit.each.rawValue, portion: one.option, isStated: one.isCertain)
     }
 
     /// What one of a vegetable is, when its row states no count by the vegetable's name: "1 cauliflower"
@@ -154,6 +176,54 @@ nonisolated enum RecipeLineWeight {
         return food.portions.contains { $0.recipeUnit?.isVolume == true && FoodPortionReader.statesYield($0) }
     }
 
+    /// Whether a food's own cup or spoon is not the one a recipe means: a powder that states a scoop is weighed by
+    /// it, a seed's cup is shelled, and a survey row's cup that USDA's own cup of the food contradicts.
+    private static func isDoubtedCup(_ unit: String, quantity: Double, line: String, food: FoodItem) -> Bool {
+        guard let wanted = RecipeUnit.normalized(unit), wanted.isVolume else { return false }
+        if isScooped(food) { return true }
+        if !shelledCups(of: food).isEmpty, !saysShell(line) { return true }
+        return isBesideTypical(unit, quantity: quantity, food: food)
+    }
+
+    /// Whether a survey row's cup is far from USDA's own cup of the food (a 225 g cup of chocolate chips).
+    private static func isBesideTypical(_ unit: String, quantity: Double, food: FoodItem) -> Bool {
+        guard food.dataType == .supplementalReference || food.dataType == .survey, quantity > 0,
+              let wanted = RecipeUnit.normalized(unit), wanted.isVolume,
+              let typical = TypicalPortionTable.grams(quantity: quantity, unit: wanted, for: food),
+              let own = RecipeIngredient(foodItemId: food.id, quantity: quantity, unit: unit).servingConversion(using: food)?.grams else { return false }
+        return abs(typical - own) > cupTolerance * max(typical, own)
+    }
+
+    /// Whether a food is weighed by its scoop, so a cup of it is another powder's or a drink's.
+    static func isScooped(_ food: FoodItem) -> Bool {
+        food.portions.contains { FoodItemSearch.normalized($0.unit) == "scoop" }
+    }
+
+    /// Whether one of a food is a group of them ("unit 2 large or 5 small" of scallops).
+    private static func isAGroup(_ unit: String, of food: FoodItem) -> Bool {
+        guard RecipeUnit.normalized(unit)?.isCount == true else { return false }
+        return food.portions.contains { portion in
+            let text = FoodItemSearch.normalized(portion.unit).split(separator: " ")
+            return text.first == "unit" && text.contains { Int($0).map { $0 > 1 } ?? false }
+        }
+    }
+
+    /// How far a survey row's cup may be from USDA's own, as a share of the larger.
+    static let cupTolerance = 0.2
+
+    /// A seed's or nut's cups without the shell, where its row states one with it too.
+    private static func shelledCups(of food: FoodItem) -> [RecipePortionOption] {
+        let volumes = RecipePortionPicker.usdaOptions(for: food).filter { $0.dimension == .volume }
+        guard volumes.contains(where: { FoodItemSearch.normalized($0.label).contains("in shell") || FoodItemSearch.normalized($0.label).contains("nfs") })
+        else { return [] }
+        return volumes.filter { FoodItemSearch.normalized($0.label).contains("without shell") }
+    }
+
+    private static func saysShell(_ line: String) -> Bool {
+        let folded = LanguagePack.folded(line)
+        return folded.contains("in shell") || folded.contains("in the shell") || folded.contains("unshelled")
+    }
+
     /// Whether one of a food is only its "stick", which the line does not say: a graham cracker is no stick.
     private static func isUnsaidStick(_ unit: String, line: String, food: FoodItem) -> Bool {
         guard RecipeUnit.normalized(unit) == .each, let one = FoodPortionReader.eachPortion(in: food.portions),
@@ -194,15 +264,20 @@ nonisolated enum RecipeLineWeight {
     }
 
     /// So many of what the line counts the food by, when the food states one ("2 stalks celery").
-    private static func counted(_ quantity: Double, noun: RecipeCountNoun, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
+    private static func counted(
+        _ quantity: Double, noun: RecipeCountNoun, word: String, line: String, on food: FoodItem
+    ) -> RecipeWeighedAmount? {
         guard quantity <= RecipeConversionLimits.maxCount,
-              let one = FoodPortionReader.one(of: noun.portionWords, size: size(in: line), in: food.portions) else { return nil }
+              let one = FoodPortionReader.one(of: noun == .container ? [word, word + "s"] : noun.portionWords, size: size(in: line), in: food.portions, leading: noun.isContainer)
+        else { return nil }
         return RecipeWeighedAmount(quantity: quantity, unit: RecipeUnit.each.rawValue, portion: one.option, isStated: one.isCertain && !noun.isContainer)
     }
 
     // MARK: - Assumptions and typical sizes
 
     private static func assumed(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
+        guard !(parsed.unitReading == .stated && (isScooped(food) || isBesideTypical(parsed.unit, quantity: parsed.quantity, food: food))
+                && RecipeUnit.normalized(parsed.unit)?.isVolume == true) else { return nil }
         guard !isPackaged(food) || RecipeAssumedAmount.cheeseCategories.contains(food.category) else { return nil }
         for unit in units(of: parsed, line: line, on: food) {
             guard let recipeUnit = RecipeUnit.normalized(unit),

@@ -31,8 +31,11 @@ nonisolated struct RecipeApprovedFood: Sendable, Equatable {
     }
 
     /// The row's catalog id.
-    var rowID: UUID? {
-        fdc.flatMap { UUID(uuidString: "00000000-0000-5000-8000-" + String(repeating: "0", count: max(0, 12 - String($0).count)) + String($0)) }
+    var rowID: UUID? { fdc.flatMap(Self.rowID(fdc:)) }
+
+    /// The catalog id of an FDC number's row.
+    static func rowID(fdc: Int) -> UUID? {
+        UUID(uuidString: "00000000-0000-5000-8000-" + String(repeating: "0", count: max(0, 12 - String(fdc).count)) + String(fdc))
     }
 }
 

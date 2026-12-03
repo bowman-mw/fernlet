@@ -55,7 +55,7 @@ struct RecipeImportMatchingTests {
         let catalog = try Self.catalog()
         let foods: [(food: String, name: String)] = [
             ("cold butter", "Butter, salted"), ("garlic", "Garlic, raw"), ("cinnamon", "Spices, cinnamon, ground"),
-            ("tomatoes", "Tomatoes, red, ripe, raw, year round average"), ("cheese", "Cheese, NFS"), ("whole chicken", "Chicken, broilers or fryers, meat only, raw"),
+            ("tomatoes", "Tomatoes, red, ripe, raw, year round average"), ("cheese", "Cheese, NFS"), ("whole chicken", "Chicken, broilers or fryers, meat and skin, raw"),
             ("full fat greek yogurt", "Yogurt, Greek, whole milk, plain"), ("salmon fillets", "Fish, salmon, Atlantic, farmed, raw"),
             ("broccoli florets", "Broccoli, flower clusters, raw"), ("full cream milk", "Milk, whole, 3.25% milkfat, with added vitamin D"), ("bok choy", "Cabbage, bok choy, raw"), ("pine nuts", "Nuts, pine nuts, raw"),
             ("chicken thighs", "Chicken, thigh, boneless, skinless, raw"), ("heavy cream", "Cream, heavy"),
@@ -274,7 +274,8 @@ struct RecipeImportMatchingTests {
         let catalog = try Self.catalog()
         let can = Self.bound(1, "can", "black beans", .countNoun(.can), alternate: RecipeLineMeasure(quantity: 15, unit: "oz"),
                              line: "1 can (15 oz) black beans", in: catalog)
-        #expect(Self.weighs(can, 425) && can.row.input.unit == "oz")
+        // The label's weight counts the can's liquid: the owner's drained weight of that size.
+        #expect(Self.weighs(can, 254) && can.row.input.unit == "g" && can.row.match == .check)
         let agreeing = Self.bound(1, "cup", "flour", alternate: RecipeLineMeasure(quantity: 120, unit: "g"), line: "1 cup (120 g) flour", in: catalog)
         #expect(agreeing.row.input.unit == "cup" && agreeing.row.match == .confident)
         let contradicting = Self.bound(1, "cup", "flour", alternate: RecipeLineMeasure(quantity: 300, unit: "g"), line: "1 cup (300 g) flour", in: catalog)
