@@ -214,10 +214,28 @@ it" opens with that amount as the new recipe's Makes.
 
 A text's lines are prepared once for every reader (`RecipeTextPreparation`, 2026-12-03): headings in the
 wordings posts use them, a card's times ("Prep: 15 min", `RecipeTimesCard`) told from a method's heading,
-a note on its own line kept as that line only, macros, requests, times and talk left out, an amount alone on its line or after
+a note on its own line kept as that line only, an amount alone on its line or after
 its food put with it, a part's name with no colon marked when something confirms it, and a recipe told in
 sentences put back whole (`RecipeNarrative`, which also reads the foods out of them). Preparing a prepared
-text changes nothing. Every line is plain before a pattern sees it (one space between words,
+text changes nothing.
+
+Nothing is lost on the way (2026-12-03): every line of a text ends as the name, the servings, a heading, an ingredient, a
+step or a note, and only a closed list of lines is left out: macros and a label's figures, requests, credits, tags and
+wishes, and the buttons, votes and scales of a page (`RecipeCardLines`). A line no rule claims is a step in the method and
+a note anywhere else. A note keeps its place among the lines behind a mark of its own (`RecipeLineText.noteMark`), so the
+readers step over it and no note moves a step; a block of notes, equipment or nutrition ends at a heading, a numbered line,
+a food before the steps, or a blank line with an instruction behind it. A line that opens as an instruction
+(`RecipeLineKind.isInstruction(_:)`) is a step whatever amounts stand in it; measured foods that come back behind the method
+open a list again. A reading that finds no ingredient is tried again as told sentences and as a run-on text before nothing
+is said.
+
+A method written as one paragraph of three sentences or more is one step per sentence, in the writer's words
+(`RecipeMethodSteps`, owner 2026-12-03): remarks and one- or two-word sentences stay with the step before them, and a method
+already in steps stays as it is. Two amounts of one food on a line ("1 cup / 240 ml", "2 sticks (226 g) butter", "225 g, 8 oz
+flour") are one amount and its alternate, and a smaller unit of the same system behind the first is added to it
+(`RecipeTwoAmounts`).
+
+Every line is plain before a pattern sees it (one space between words,
 `RecipeLineText.line(_:)`), one of more than 400 characters is prose, and a match takes a bounded number of
 steps, so no text keeps a reader long. A line that names several foods is several ingredients (`RecipeLineSeveral`), each
 with the part of the line that is its own, which reads the same again. The line parser makes an amount
