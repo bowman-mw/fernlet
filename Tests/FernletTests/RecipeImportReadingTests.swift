@@ -454,6 +454,8 @@ struct RecipeImportReadingTests {
         let draft = try Self.draft("Banana bread\nIngredients -\n3 ripe bananas\n1 cup flour\nMethod -\nMash the bananas.\nBake for 50 mins in a tin.\nTips:\nFreezes well for a month\nEquipment:\nA loaf tin\nNutrition\nCalories: 420\nProtein\n11g")
         #expect(draft.steps == ["Mash the bananas.", "Bake for 50 mins in a tin."], "\(draft.steps)")
         #expect(draft.notes == "Freezes well for a month" && draft.name == "Banana bread")
+        let kept = try Self.draft("Soup\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks.\nServes 6! Freezes great up to 3 months!")
+        #expect(kept.steps == ["Simmer the leeks."] && kept.servings == 6 && kept.notes.contains("Freezes great"), "\(kept)")
     }
 
     // MARK: - Noise

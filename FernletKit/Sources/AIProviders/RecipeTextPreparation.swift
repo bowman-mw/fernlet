@@ -361,8 +361,16 @@ nonisolated enum RecipeTextPreparation {
             walk.notes.append(RecipeLineText.withoutEmoji(line.text))
             return true
         }
+        // "Freezes well for a month!": how it keeps, after the list.
+        if walk.section != .opening, RecipeLineText.has(keeping, in: line.text) {
+            walk.notes.append(line.text)
+            return true
+        }
         return walk.section == .steps && RecipeLineNoise.isTalk(line.text)
     }
+
+    /// How a dish keeps, said of it and not told to the cook. FROZEN.
+    private static let keeping = #"^(?:it\s+)?(?:freezes|keeps|stores|lasts|reheats)\s+(?:well|great|beautifully|perfectly|fine|for|up|in|about|\d)"#
 
     /// Moves the walk on from a line's own shape: the first ingredient, the first step after the last.
     private static func advance(_ kind: RecipeLineKind, text: String, walk: inout NoiseWalk) {
