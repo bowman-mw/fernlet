@@ -1,20 +1,70 @@
-// RecipeAgreedWeights.swift
-// AIProviders
+// RecipeAgreedSizes.swift
+// FernletDomainModel
 //
 // The weights of things a recipe counts that the catalog's rows state no weight for (owner-approved
 // 2026-12-03): a head of garlic, a can of beans, a bunch of cilantro, a tortilla by its size. `isOwners`
-// marks the owner's own figure; the others are USDA's or Health Canada's, from a row of the same food.
-// A size written on the line and the bound row's own portion come first. Always one to check. `fdc` is the row
-// the figure is of, and `net` what the can or jar weighs on its label before it is drained.
+// marks the owner's own figure, which comes before the row's own portion; the others are USDA's or Health
+// Canada's, from a row of the same food, and answer where the row states none. A size written on the line comes
+// before both. Always one to check. `fdc` is the row the figure is of, and `net` what the can or jar weighs on its
+// label before it is drained. The recipe import weighs lines by them (`RecipeAgreedWeight`); the editor and the recipe
+// page know one again by its label and grams, so it is never taken for the person's own size.
 //
 // FROZEN ENGLISH MATCHING INPUTS, compared with a line's singular words and never shown:
-// `LocalizationBoundaryTests.frozenRecipeAgreedWeights` pins them.
+// `LocalizationBoundaryTests.frozenRecipeApprovedFoods` pins them by a digest.
 
 import Foundation
 
-nonisolated extension RecipeAgreedWeight {
+/// One agreed weight of something a recipe counts. See the file header.
+public nonisolated struct RecipeAgreedSize: Sendable, Equatable {
+    /// What the line counts the food by, separated by spaces: a `RecipeCountNoun` or `RecipeUnit` token, a
+    /// measure by eye's, or "each" for a bare count.
+    public let nouns: String
+    /// The foods it is of, separated by commas, each in the singular.
+    public let foods: String
+    /// What one weighs.
+    public let grams: Double
+    /// The owner's own figure, picked knowing what USDA's row states; else a figure of USDA's or Health Canada's.
+    public let isOwners: Bool
+    /// The FDC number of the row the figure is of, when one states it.
+    public let fdc: Int?
+    /// What the can or jar weighs on its label before it is drained.
+    public let net: Double?
+    /// The FDC number of the row whose portion states the figure, when the figure is all that is taken from it.
+    public let cited: Int?
+
+    init(_ nouns: String, _ foods: String, _ grams: Double, isOwners: Bool = false, fdc: Int? = nil, net: Double? = nil, cited: Int? = nil) {
+        self.nouns = nouns
+        self.foods = foods
+        self.grams = grams
+        self.isOwners = isOwners
+        self.fdc = fdc
+        self.net = net
+        self.cited = cited
+    }
+
+    /// How far a saved size may be from an agreed one and be it.
+    static let tolerance = 0.05
+
+    /// Whether one `label` of `food` at `grams` is an agreed weight of it: a saved line keeps only these.
+    /// R2: bounded by the table.
+    public static func isAgreed(label: String, grams: Double, for food: FoodItem) -> Bool {
+        let noun = label == RecipePortionPicker.gramsForOneLabel ? RecipeUnit.each.rawValue : label
+        let row = FoodWordStem.stems(in: food.name)
+        return table.contains { size in
+            abs(size.grams - grams) <= tolerance && size.nouns.split(separator: " ").contains { $0 == noun } && size.isOf(food, row: row)
+        }
+    }
+
+    /// Whether the size's food is `food`: the row it cites, or one whose name says a word of it.
+    private func isOf(_ food: FoodItem, row: Set<String>) -> Bool {
+        if let fdc, food.id.uuidString.hasSuffix(String(repeating: "0", count: max(0, 12 - String(fdc).count)) + String(fdc)) { return true }
+        return !FoodWordStem.stems(in: foods).isDisjoint(with: row)
+    }
+}
+
+nonisolated extension RecipeAgreedSize {
     /// What a vegetable, herb or fruit is counted by (owner-approved 2026-12-03).
-    static let grown1: [RecipeAgreedWeight] = [
+    static let grown1: [RecipeAgreedSize] = [
         .init("head bulb", "garlic", 36, isOwners: true),
         .init("head", "cauliflower", 588, fdc: 169986),
         .init("head", "cabbage", 908, fdc: 169975),
@@ -29,7 +79,7 @@ nonisolated extension RecipeAgreedWeight {
         .init("head", "broccoli", 350, isOwners: true),
         .init("head bunch", "celery", 400, isOwners: true),
         .init("heart", "romaine", 170, isOwners: true),
-        .init("head", "baby gem, little gem", 100, isOwners: true),
+        .init("head each", "baby gem, little gem, gem lettuce", 100, isOwners: true),
         .init("bunch", "spinach", 340, fdc: 168462),
         .init("bunch", "broccoli", 608, fdc: 170379),
         .init("bunch", "cilantro", 60, isOwners: true),
@@ -63,7 +113,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// What a vegetable, herb or fruit is counted by (owner-approved 2026-12-03).
-    static let grown2: [RecipeAgreedWeight] = [
+    static let grown2: [RecipeAgreedSize] = [
         .init("stalk", "broccoli", 151, fdc: 170379),
         .init("stalk", "lemongrass", 15, isOwners: true),
         .init("spear", "asparagus", 16, fdc: 168389),
@@ -74,7 +124,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// What a food is sold in (owner-approved 2026-12-03).
-    static let containers1: [RecipeAgreedWeight] = [
+    static let containers1: [RecipeAgreedSize] = [
         .init("can", "chickpea, garbanzo bean", 254, fdc: 173801, net: 425),
         .init("can", "pinto bean", 258, fdc: 173797, net: 425),
         .init("can", "kidney bean", 266, fdc: 174285, net: 425),
@@ -123,7 +173,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// What a food is sold in (owner-approved 2026-12-03).
-    static let containers2: [RecipeAgreedWeight] = [
+    static let containers2: [RecipeAgreedSize] = [
         .init("box package", "pasta", 454, isOwners: true),
         .init("box", "lasagna noodle, lasagna", 454, isOwners: true),
         .init("box carton", "broth, stock", 926),
@@ -162,7 +212,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// What meat, fish, bread and dough are cut or portioned as (owner-approved 2026-12-03).
-    static let cuts: [RecipeAgreedWeight] = [
+    static let cuts: [RecipeAgreedSize] = [
         .init("slice", "bread", 28, fdc: 2707598),
         .init("slice", "whole wheat bread", 32, fdc: 172688),
         .init("slice", "sourdough, sourdough bread", 31, fdc: 2707646),
@@ -179,13 +229,12 @@ nonisolated extension RecipeAgreedWeight {
         .init("slice", "deli turkey", 16, fdc: 172941),
         .init("sheet each", "phyllo, filo, phyllo dough, filo pastry", 19, fdc: 172791),
         .init("sheet each", "puff pastry", 245, fdc: 172738),
-        .init("sheet each", "lasagna noodle", 23, isOwners: true),
+        .init("sheet each", "lasagna noodle, lasagna sheet", 23, isOwners: true),
         .init("sheet each", "rice paper", 15, fdc: 2708166),
         .init("sheet each", "nori", 2.6),
         .init("scoop", "protein powder, whey, whey protein, protein", 31, fdc: 2710745),
         .init("scoop", "collagen, collagen peptide, collagen powder", 10, isOwners: true),
         .init("fillet", "salmon", 170, isOwners: true),
-        .init("fillet", "cod", 231, fdc: 171955),
         .init("fillet", "tilapia", 116, fdc: 175176),
         .init("fillet", "sea bass", 129, fdc: 175142),
         .init("link each", "italian sausage", 101, fdc: 171631),
@@ -200,7 +249,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// Cups and spoons of foods whose rows state none (owner-approved 2026-12-03).
-    static let spoons: [RecipeAgreedWeight] = [
+    static let spoons: [RecipeAgreedSize] = [
         .init("cup", "panko, panko breadcrumb", 60, isOwners: true),
         .init("cup", "almond flour, ground almond", 95),
         .init("cup", "coconut flour", 112, isOwners: true),
@@ -223,7 +272,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// One of a food (owner-approved 2026-12-03).
-    static let pieces1: [RecipeAgreedWeight] = [
+    static let pieces1: [RecipeAgreedSize] = [
         .init("each", "carrot stick", 10, fdc: 2709660),
         .init("each", "cinnamon stick", 2.6, isOwners: true),
         .init("each", "inch ginger", 11, isOwners: true),
@@ -234,7 +283,7 @@ nonisolated extension RecipeAgreedWeight {
         .init("each", "serrano pepper", 6.1, fdc: 169395),
         .init("each", "dried red chilli, dried red chili, dried chilli, dried chili", 0.5, fdc: 168570),
         .init("each", "ancho, ancho chile, ancho chili", 17, fdc: 169396),
-        .init("each", "chipotle, chipotle pepper, chipotle adobo", 10, isOwners: true),
+        .init("each", "chipotle, chipotle pepper, chipotle adobo, chipotle pepper adobo", 10, isOwners: true),
         .init("each", "zucchini, courgette", 196, fdc: 169291),
         .init("each", "eggplant, aubergine", 548, fdc: 169228),
         .init("each", "english cucumber", 301, fdc: 168409),
@@ -272,7 +321,7 @@ nonisolated extension RecipeAgreedWeight {
     ]
 
     /// One of a food (owner-approved 2026-12-03).
-    static let pieces2: [RecipeAgreedWeight] = [
+    static let pieces2: [RecipeAgreedSize] = [
         .init("each", "naan", 90, fdc: 171845),
         .init("each", "pita", 60, fdc: 174915),
         .init("each", "bagel", 105, fdc: 174899),
@@ -284,7 +333,6 @@ nonisolated extension RecipeAgreedWeight {
         .init("each", "egg roll wrapper", 32, fdc: 172802),
         .init("each", "chicken breast", 272, fdc: 171077),
         .init("each", "chicken thigh", 149, fdc: 173627),
-        .init("each", "bone chicken thigh, skin chicken thigh", 193, fdc: 172385),
         .init("each", "chicken drumstick, drumstick", 130, fdc: 172373),
         .init("each", "chicken leg, chicken leg quarter, leg quarter", 344, fdc: 172378),
         .init("each", "chicken wing", 107, fdc: 172390),
@@ -294,8 +342,6 @@ nonisolated extension RecipeAgreedWeight {
         .init("each", "pork tenderloin", 505, fdc: 168249),
         .init("each", "sausage, banger", 67, isOwners: true),
         .init("each", "hot dog, frankfurter", 48.6, fdc: 323121),
-        .init("each", "large shrimp, large prawn", 7, fdc: 174210),
-        .init("each", "medium shrimp, medium prawn", 6, fdc: 174210),
         .init("each", "anchovy fillet, anchovy", 4, fdc: 174183),
         .init("each", "egg yolk, yolk", 17, fdc: 172184),
         .init("each", "egg white", 33, fdc: 172183),
@@ -320,6 +366,6 @@ nonisolated extension RecipeAgreedWeight {
         .init("each", "cherry tomato", 17)
     ]
 
-    /// Every agreed weight.
-    static let table: [RecipeAgreedWeight] = grown1 + grown2 + containers1 + containers2 + cuts + spoons + pieces1 + pieces2
+    /// Every agreed weight, the second list's last.
+    public static let table: [RecipeAgreedSize] = grown1 + grown2 + containers1 + containers2 + cuts + spoons + pieces1 + pieces2 + secondList
 }

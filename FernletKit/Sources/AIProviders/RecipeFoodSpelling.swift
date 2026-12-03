@@ -30,21 +30,29 @@ nonisolated enum RecipeFoodSpelling {
     static let minimumAgreedLetters = 5
     /// Most wordings kept while a line's words are corrected.
     static let maximumBegun = 24
-    /// A word at least this many packaged products carry is a word of its own ("gochujang", "passata") …
-    static let knownProductCount = 8
-    /// … unless a reference word one edit away is carried by this many times as many ("mozarella").
+    /// How many times as many products must say a word one edit away for one that products say to be its misspelling.
     static let dominance = 15
+    /// The same for a word two edits away ("brocolli").
+    static let farDominance = 100
+    /// Letters up to which a word products say is a misspelling by another letter only of a far commoner one ("sause").
+    static let shortWordLetters = 5
+    /// Words that are foods or makers and no misspelling, whatever files are installed. FROZEN ENGLISH.
+    static let ownWords: Set<String> = [
+        "fanta", "pepsi", "coke", "sprite", "wheaties", "frisee", "skate", "milo", "trix", "crisco", "fluff", "kix", "tang", "jif", "spam", "ovaltine"
+    ]
+    /// Other spellings of a word the rows say, read when nothing else names the food. FROZEN ENGLISH.
+    static let variants: [String: String] = ["creme": "cream", "bleu": "blue", "coco": "cocoa", "nan": "naan"]
 
     /// `words` with one or more misspelt words replaced, likeliest first; empty when every word is one
     /// the reference rows or many products say.
-    /// `includingKnown` also corrects a word the rows do say, to a far commoner one a letter away ("chicken both").
+    /// `includingKnown` also corrects a word the rows do say, to a far commoner one a letter away ("white whine").
     static func corrections(
         of words: [String], in index: FoodReferenceIndex, catalog: FoodCatalog, includingKnown: Bool = false
     ) -> [[String]] {
         var wordings: [[String]] = [[]]
         var isCorrected = false
         for word in words.prefix(RecipeFoodMatcher.maximumWords) {
-            let nearest = includingKnown ? commoner(than: word, in: index) : corrections(of: word, in: index, catalog: catalog)
+            let nearest = includingKnown ? commoner(than: word, in: index, catalog: catalog) : corrections(of: word, in: index, catalog: catalog)
             if !nearest.isEmpty { isCorrected = true }
             // A word the rows do say may stay as it is beside a corrected one ("sour creme").
             let choices = nearest.isEmpty ? [word] : (includingKnown && index.knows(word) ? [word] + nearest : nearest)
@@ -58,7 +66,7 @@ nonisolated enum RecipeFoodSpelling {
     /// The reference words `word` may be a misspelling of, nearest and then commonest first; empty when
     /// it is a word itself.
     static func corrections(of word: String, in index: FoodReferenceIndex, catalog: FoodCatalog) -> [String] {
-        guard word.count >= minimumLetters, word.allSatisfy(\.isLetter) else { return [] }
+        guard word.count >= minimumLetters, word.allSatisfy(\.isLetter), !ownWords.contains(word) else { return [] }
         let isOnce = word.count > oneEditLetters && index.documentCount(of: word) == 1
         guard !index.knows(word) || isOnce || RecipeFoodWords.fillers.contains(FoodWordStem.of(word)) else { return [] }
         // A word made of two ("saltfish") is a word of its own: a letter's slip at most, not two.
@@ -68,29 +76,34 @@ nonisolated enum RecipeFoodSpelling {
         guard let nearest = found.first else { return [] }
         // USDA misspells too: a word one name says, one letter from a common one ("bluberries").
         if isOnce, nearest.documents < commonFloor { return [] }
+        let alike = found.filter { $0.distance == nearest.distance && index.namesAFood($0.term) || $0.documents == commonFloor && agreedVocabulary.contains($0.term) }
+        return alike.prefix(maximumCorrections).map(\.term).filter { !isAWord(word, beside: $0, distance: nearest.distance, catalog: catalog) }
+    }
+
+    /// Whether products say `word`, so that it is no misspelling of `term`: any product for a short word; for a longer
+    /// one unless `term` is one letter away and far more products say it ("mozarella").
+    private static func isAWord(_ word: String, beside term: String, distance: Int, catalog: FoodCatalog) -> Bool {
         let products = catalog.documentCount(of: word)
-        if products >= knownProductCount {
-            guard nearest.distance == 1, catalog.documentCount(of: nearest.term) >= dominance * products else { return [] }
-        }
-        return found.filter { $0.distance == nearest.distance }.prefix(maximumCorrections).map(\.term)
+        guard products > 0 else { return false }
+        // "Coke" is no cone: another letter written in a short word must make a far commoner one.
+        let isChanged = word.count == term.count && word.sorted() != term.sorted()
+        let isFar = distance > 1 || (word.count <= shortWordLetters && isChanged)
+        return catalog.documentCount(of: term) < (isFar ? farDominance : dominance) * products
     }
 
     /// How many times as many rows say a commoner word.
     static let commonness = 4
 
-    /// The far commoner words a letter from a word the rows say.
-    private static func commoner(than word: String, in index: FoodReferenceIndex) -> [String] {
-        guard word.count > minimumLetters else { return [] }
+    /// The far commoner food words a letter from a word the rows say.
+    private static func commoner(than word: String, in index: FoodReferenceIndex, catalog: FoodCatalog) -> [String] {
+        guard word.count > minimumLetters, !ownWords.contains(word) else { return [] }
         let floor = index.knows(word) ? max(index.documentCount(of: word), 1) * commonness : commonFloor
-        let near = nearest(to: word, within: 1, in: index).filter { $0.documents >= floor }
-        if !near.isEmpty || word.count <= minimumLetters + 1 { return Array(near.prefix(maximumCorrections).map(\.term)) }
-        // "creme cheese": two letters away, for a very much commoner word that starts alike.
-        return Array(nearest(to: word, within: 2, in: index).filter {
-            $0.documents >= max(floor, veryCommon) && $0.term.prefix(2) == word.prefix(2)
-        }.prefix(1).map(\.term))
+        return nearest(to: word, within: 1, in: index)
+            .filter { $0.documents >= floor && index.namesAFood($0.term) && !isAWord(word, beside: $0.term, distance: 1, catalog: catalog) }
+            .prefix(maximumCorrections).map(\.term)
     }
 
-    /// The owner's words (`RecipeApprovedFoods`, `RecipeAgreedWeights`) a misspelt word may be, which no reference
+    /// The owner's words (`RecipeApprovedFoods`, `RecipeAgreedSize`) a misspelt word may be, which no reference
     /// row says ("marscapone", "pannko").
     private static func agreedWords(near word: String, within limit: Int) -> [(term: String, documents: Int, distance: Int)] {
         agreedVocabulary.compactMap { term in
@@ -112,7 +125,8 @@ nonisolated enum RecipeFoodSpelling {
     ) -> [(term: String, documents: Int, distance: Int)] {
         let singular = FoodWordStem.of(word)
         var found = index.nearestWords(to: word, within: limit)
-        if singular != word {
+        // "brests" is one letter from "breasts"; "wheaties" is not "wheaty".
+        if singular != word, singular == word.dropLast() {
             found = (found + index.nearestWords(to: singular, within: limit)).sorted {
                 $0.distance != $1.distance ? $0.distance < $1.distance : $0.documents > $1.documents
             }

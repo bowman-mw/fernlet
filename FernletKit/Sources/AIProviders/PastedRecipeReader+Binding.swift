@@ -11,8 +11,8 @@ import FoodCatalog
 extension PastedRecipeReader {
     // MARK: - Binding
 
-    /// Binds every line in `draft` to an editor row (one catalog search per line; the draft is capped at
-    /// `RecipeWebImporter.maxImportedIngredients` lines).
+    /// Binds every line in `draft` to an editor row. R2: at most `RecipeWebImporter.maxImportedIngredients` lines, each
+    /// at most `RecipeFoodMatcher.maximumAttempts` rankings a wording.
     nonisolated public static func rows(for draft: PastedRecipeDraft, catalog: FoodCatalog) -> [PastedIngredientRow] {
         draft.ingredients.prefix(RecipeWebImporter.maxImportedIngredients).map { quotingWritten($0, bind($0, catalog: catalog)) }
     }
@@ -46,18 +46,23 @@ extension PastedRecipeReader {
         let unbound = PastedIngredientRow(
             input: unboundInput(named: food.isEmpty ? line.original : food, amount: stated),
             match: .noMatch, original: line.original)
-        if RecipeFoodWording.countsNothing(stated?.name ?? food) {
+        if RecipeFoodWording.countsNothing(stated?.name ?? food), !isOwn(stated?.name ?? food, line: line.original, catalog: catalog) {
             return PastedIngredientRow(input: unbound.input, match: .confident, original: line.original)
         }
-        guard let parsed = stated.map(\.countedByContainer), parsed.name.count >= FoodItemSearch.minimumQueryLength,
+        guard var parsed = stated.map(\.countedByContainer), parsed.name.count >= FoodItemSearch.minimumQueryLength,
               var found = foodMatch(for: parsed, line: line, catalog: catalog) else { return unbound }
+        let isWhole = parsed.name == stated?.name
+        if let kind = ofItsKind(parsed, line: line.original, match: { foodMatch(for: $0, line: line, catalog: catalog) }) {
+            found = kind.found ?? (found.match, true)
+            parsed = kind.parsed
+        }
         if case .byEye(let measure) = parsed.unitReading {
             return byEyeRow(measure, count: parsed.quantity, name: parsed.name, match: found.match.item, unbound: unbound)
         }
         let isRange = RecipeAmountRange.lowEnd(of: RecipeWebImporter.foldingVulgarFractions(line.original)) != nil
         let counted = parsed.counting(found.match.shape)
         var amount = found.match.isAnotherSize && parsed.unitReading != .stated
-            ? RecipeLineWeight.unweighed(counted, on: found.match.item)
+            ? sizedAmount(counted, line: line.original, on: found.match.item)
             : weighedAmount(counted, line: line.original, on: found.match.item, catalog: catalog)
         // "2 shallotts" weigh as the shallots they were found by.
         if let words = found.match.words, RecipeLineWeight.grams(amount, on: found.match.item) == nil, !found.match.isAnotherSize {
@@ -68,9 +73,23 @@ extension PastedRecipeReader {
         }
         amount = RecipeBorrowedWeight.asServed(amount, on: found.match.item)
         // A container read off the food's name ("ring of chorizo") may be another kind of it.
-        let isSure = found.match.isSure && !found.isToCheck && !isRange && amount.isStated && parsed.name == stated?.name
+        let isSure = found.match.isSure && !found.isToCheck && !isRange && amount.isStated && isWhole
             && !RecipeLineDoubts.isDoubted(parsed, line: line.original, food: found.match.item)
         return boundRow(found.match.item, amount: amount, match: isSure ? .confident : .check, original: line.original)
+    }
+
+    /// What a line counts of a size its row is not of: an agreed weight of that size ("2 mini cucumbers"), else unweighed.
+    private nonisolated static func sizedAmount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount {
+        guard let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: food), agreed.isExact else {
+            return RecipeLineWeight.unweighed(parsed, on: food)
+        }
+        return agreed.amount
+    }
+
+    /// Whether a food of the person's own answers `name` ("Truvia" with their label's numbers).
+    private nonisolated static func isOwn(_ name: String, line: String, catalog: FoodCatalog) -> Bool {
+        let parsed = ParsedIngredientLine(quantity: 1, unit: RecipeUnit.each.rawValue, name: name, unitReading: .bareCount)
+        return RecipeFoodMatcher.ownAnswer(foodRequest(for: parsed, name: name, line: line), catalog: catalog) != nil
     }
 
     /// The row an agreed weight is of, when it is the food the line names better than the one bound: "4 anchovy
@@ -82,7 +101,7 @@ extension PastedRecipeReader {
         guard amount.isAgreed, match.kind != .own, match.kind != .picked || match.isAdjusted || match.statePenalty > 0,
               let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: match.item), let id = agreed.rowID, id != match.item.id,
               let row = catalog.item(id: id) else { return nil }
-        let stems = Set(FoodItemSearch.normalized(row.name).split(separator: " ").map { FoodWordStem.of(String($0)) })
+        let stems = FoodWordStem.stems(in: row.name)
         let says = RecipeFoodMatcher.contentWords(parsed.name).allSatisfy { stems.contains(FoodWordStem.of($0)) }
         let states = [row, match.item].map { RecipeRowState(name: $0.name, category: $0.category) }
         return (agreed.isExact || says) && states[0].isCooked == states[1].isCooked ? row : nil
@@ -97,7 +116,7 @@ extension PastedRecipeReader {
             input: ManualRecipeIngredientInput(
                 name: food.name, selectedFoodItemId: food.id, quantity: amount.quantity, unit: amount.unit,
                 protein: grams.protein, carbs: grams.carbs, fat: grams.fat, portion: amount.portion),
-            match: match, original: original, isEstimatedAmount: amount.isEstimate)
+            match: match, original: original, isEstimatedAmount: amount.isEstimate || amount.isAgreed)
     }
 
     /// The row the line's food names, and whether it is one to check whatever it matched: the line leaves
@@ -118,6 +137,28 @@ extension PastedRecipeReader {
         if let found = agreedFood(for: parsed, line: line.original, catalog: catalog) { return (found, true) }
         guard let suggested = line.suggestedFood, suggested.count >= FoodItemSearch.minimumQueryLength else { return nil }
         return RecipeFoodMatcher.match(foodRequest(for: parsed, name: suggested, line: line.original), catalog: catalog).map { ($0, true) }
+    }
+
+    /// The row of the kind a line writes after its food ("greek yogurt, nonfat"), matched as if it were written before
+    /// it, with the line so named; no row when none says the kind. Nil when the line writes no kind.
+    nonisolated static func ofItsKind(
+        _ parsed: ParsedIngredientLine, line: String, match: (ParsedIngredientLine) -> (match: RecipeFoodMatch, isToCheck: Bool)?
+    ) -> (found: (match: RecipeFoodMatch, isToCheck: Bool)?, parsed: ParsedIngredientLine)? {
+        let kinds = RecipeLineKinds.said(in: line, name: parsed.name)
+        guard !kinds.isEmpty else { return nil }
+        for wording in RecipeLineKinds.wordings(of: kinds) {
+            let named = parsed.naming(wording + [parsed.name])
+            guard let found = match(named), kinds.allSatisfy({ saysKind($0, match: found.match, name: named.name) }) else { continue }
+            return (found, named)
+        }
+        return (nil, parsed)
+    }
+
+    /// Whether a match is the kind a line says: its row's name says it, or the owner picked the row for the wording.
+    private nonisolated static func saysKind(_ kind: String, match: RecipeFoodMatch, name: String) -> Bool {
+        if match.kind == .own || RecipeLineKinds.says(kind, name: match.item.name) { return true }
+        guard match.kind == .picked, !match.isAdjusted, case .row(let id)? = RecipeFoodWording.entry(for: name)?.target else { return false }
+        return id == match.item.id
     }
 
     /// The row of a food only the owner's weights name: the row a weight is of, else the plain food of its kind.
@@ -144,33 +185,46 @@ extension PastedRecipeReader {
         if case .countNoun(let noun) = parsed.unitReading, noun == .can { states.insert(.canned) }
         let words = Set(RecipeFoodMatcher.contentWords(name).map(FoodWordStem.of))
         if !words.isDisjoint(with: RecipeFoodWords.broths), words.contains("cube") || parsed.unit == RecipeCountNoun.cube.rawValue { states.insert(.dry) }
-        let lineWords = Set(LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+        let lineWords = Set(FoodWordStem.letters(of: line))
         return RecipeFoodRequest(
             name: name, states: states, lean: RecipeLeanRatio.stated(in: line),
             impliesFresh: parsed.unit == RecipeUnit.cup.rawValue || !lineWords.isDisjoint(with: RecipeFoodWords.freshSigns),
             isSpoonful: parsed.unit == RecipeUnit.teaspoon.rawValue || parsed.isPinched,
             isBySpoon: [RecipeUnit.teaspoon.rawValue, RecipeUnit.tablespoon.rawValue].contains(parsed.unit) || parsed.isPinched,
+            isTube: parsed.unit == RecipeCountNoun.tube.rawValue, isPacked: isPacked(parsed),
             isBottle: parsed.unitReading == .bottle, saysStateFirst: saysStateFirst(states, name: name, in: line),
             isDryBroth: parsed.unit == RecipeCountNoun.cube.rawValue,
             isPlantBased: RecipeFoodWords.saysPlantBased(lineWords), animal: RecipeFoodWords.animal(ofCutIn: lineWords),
             isWholeBird: lineWords.contains("whole") && !lineWords.isDisjoint(with: RecipeFoodWords.birds),
             saysSkin: lineWords.isSuperset(of: ["skin", "on"]) || lineWords.isSuperset(of: ["bone", "in"]),
-            phrases: phrases(around: name, in: line),
+            phrases: counted(parsed, name: name) + phrases(around: name, in: line),
             isSkinless: !lineWords.isDisjoint(with: RecipeFoodWords.skinlessWords),
             weighs: { food, shape in RecipeLineWeight.weighing(of: parsed.counting(shape), line: line, on: food) },
             countedGrams: parsed.unitReading == .bareCount || parsed.unitReading == .countWord
                 ? { food in RecipeLineWeight.amount(parsed, line: line, on: food).flatMap { RecipeLineWeight.grams($0, on: food) } } : nil)
     }
 
+    /// Whether a line weighs its food or counts it by what it is sold in.
+    private nonisolated static func isPacked(_ parsed: ParsedIngredientLine) -> Bool {
+        if case .countNoun(let noun) = parsed.unitReading { return noun.isContainer }
+        return parsed.unitReading == .bottle || RecipeUnit.normalized(parsed.unit)?.dimension == .mass
+    }
+
     /// Whether a line says its food's state otherwise than after it: "dried mint", or a can's food; not "linguine,
     /// cooked al dente", which is cooked by the recipe.
     private nonisolated static func saysStateFirst(_ states: Set<RecipeFoodState>, name: String, in line: String) -> Bool {
-        let words = LanguagePack.folded(line).split { !$0.isLetter }.map(String.init)
+        let words = FoodWordStem.letters(of: line)
         guard let first = LanguagePack.folded(name).split(whereSeparator: { !$0.isLetter }).first.map(String.init),
               let start = words.firstIndex(of: first) else { return false }
         // A can drained after its name is a can's food all the same.
         let said = states.subtracting([.drained, .melted]).map(\.rawValue)
         return !words[start...].contains(where: said.contains) || words[..<start].contains(where: said.contains)
+    }
+
+    /// The food's name with what it is counted by: "12 lasagne sheets" are the owner's "lasagne sheet".
+    private nonisolated static func counted(_ parsed: ParsedIngredientLine, name: String) -> [String] {
+        guard case .countNoun(let noun) = parsed.unitReading else { return [] }
+        return [name + " " + noun.rawValue]
     }
 
     /// Most words before a food's name that are read with it.
@@ -199,10 +253,11 @@ extension PastedRecipeReader {
         let isDoubted = RecipeLineWeight.isScooped(food) && RecipeUnit.normalized(stated.unit)?.isVolume == true
         if isDoubted || RecipeLineWeight.grams(stated, on: food) == nil,
            let borrowed = RecipeBorrowedWeight.amount(parsed, line: line, on: food, catalog: catalog) { return borrowed }
-        return RecipeDrainedCan.drained(stated, parsed: parsed, line: line, on: food)
+        let drained = RecipeDrainedCan.drained(stated, parsed: parsed, line: line, on: food)
+        return RecipeEdibleShare.eaten(drained, parsed: parsed, line: line, on: food)
     }
 
-    /// ``weighedAmount(_:line:on:)`` as the line states it, before a can is drained.
+    /// ``weighedAmount(_:line:on:catalog:)`` as the line states it, before a can is drained.
     private nonisolated static func statedAmount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount {
         let first = RecipeLineWeight.amount(parsed, line: line, on: food)
         guard let alternate = parsed.alternate else { return first ?? RecipeLineWeight.unweighed(parsed, on: food) }
@@ -275,7 +330,7 @@ extension PastedRecipeReader {
                 match: .check, original: unbound.original, isEstimatedAmount: true)
         }
         let agreed = RecipeAgreedWeight.grams(of: measure, name: name, on: match).map {
-            RecipePortionOption(source: .typicalSize, label: measure.rawValue, gramsPerOne: $0, dimension: .count)
+            RecipePortionOption(source: .agreedSize, label: measure.rawValue, gramsPerOne: $0, dimension: .count)
         }
         switch measure.weight {
         case .volume(let each, let unit):
@@ -373,16 +428,33 @@ nonisolated extension ParsedIngredientLine {
            let first = words.first, RecipeFoodWords.weighedContainers.contains(LanguagePack.folded(first)) {
             return naming(words.dropFirst().drop { LanguagePack.folded($0) == "of" }.map { $0 })
         }
+        if let contained = soldIn(words) { return contained }
         guard words.count > 1, let first = words.first, let noun = RecipeFoodWords.containerWords[FoodWordStem.of(LanguagePack.folded(first))],
               !RecipeCountNoun.ownNames.contains(LanguagePack.folded(words[1])) else { return self }
         let rest = words.dropFirst().drop { LanguagePack.folded($0) == "of" }.joined(separator: " ")
-        guard !rest.isEmpty else { return self }
+        // A rack of lamb is a cut.
+        guard !rest.isEmpty, !(LanguagePack.folded(first) == "rack" && RecipeFoodWords.animals.contains(LanguagePack.folded(rest))) else { return self }
         let isBare = unitReading == .bareCount || unitReading == .countWord
         var line = ParsedIngredientLine(
             quantity: quantity, unit: isBare ? FoodWordStem.of(LanguagePack.folded(first)) : unit, name: rest, unitReading: isBare ? .countNoun(noun) : unitReading)
         line.alternate = alternate
         line.states = states
         return line
+    }
+
+    /// The line with the pouch or punnet its food's name opens or ends with counted ("1 spinach pouch" as "1 pouch
+    /// spinach"), by the line reader's own table.
+    private func soldIn(_ words: [String]) -> ParsedIngredientLine? {
+        guard unitReading == .bareCount || unitReading == .countWord, words.count > 1 else { return nil }
+        for (position, rest) in [(0, words.dropFirst()), (words.count - 1, words.dropLast())] {
+            guard let noun = RecipeCountNoun.otherWords[LanguagePack.folded(words[position])], noun.isContainer else { continue }
+            let name = rest.drop { LanguagePack.folded($0) == "of" }.joined(separator: " ")
+            var line = ParsedIngredientLine(quantity: quantity, unit: noun.rawValue, name: name, unitReading: .countNoun(noun))
+            line.alternate = alternate
+            line.states = states
+            return line
+        }
+        return nil
     }
 
     /// The line with its food named by other words, when a match was found by them.

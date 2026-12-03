@@ -4,8 +4,8 @@
 // AI recipe paste-and-parse (roadmap G1, Phase P4a; owner-approved design 2026-11-13). A person pastes
 // recipe text; the on-device model reads it into a name, servings, ingredient lines (amount, unit,
 // food) and steps — never a nutrition number. Each ingredient then binds in CODE through the same
-// line parser and `FoodCatalog` machine-generated search the web importer uses, so a pasted recipe's
-// nutrition is always catalog values. The person reviews every row in the manual recipe editor before
+// line parser and matcher the web importer uses (`RecipeFoodMatcher`, on the catalog's reference index;
+// no search is made), so a pasted recipe's nutrition is always catalog values. The person reviews every row in the manual recipe editor before
 // anything is saved: a confident bind is an ordinary row, a low-confidence bind is bound and marked
 // "Check this match", and a line nothing matched stays unbound with its food typed into the search.
 //

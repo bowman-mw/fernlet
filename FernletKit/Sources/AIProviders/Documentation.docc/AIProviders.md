@@ -190,11 +190,19 @@ line stays unbound. The amount is weighed by `RecipeLineWeight` on the food's ow
 other USDA row); a count nothing weighs stays a count of "each" and is never servings of 100 g. The
 typed search and the editor's typeahead read none of this.
 
-The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` names one row for each of 710
-recipe words ("courgette", "chickpeas", "rice"), which a state the line says still overrides, and
-`RecipeAgreedWeights` what one of a thing weighs that the row states no weight for ("1 head garlic"), always
-a row to check. A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
-is not one nothing matched.
+The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` names one row for each word of two
+approved lists, 1,479 recipe words ("courgette", "chickpeas", "rice"), which a state the line says still overrides, and
+`RecipeAgreedSize` (FernletDomainModel) what one of a thing weighs that the row states no weight for ("1 head
+garlic"), always a row to check. Mussels, clams, wings, ribs, oxtail and a whole chicken bought by weight count the
+owner's share of it that is eaten (`RecipeEdibleShare`), an estimate. A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
+is not one nothing matched (`RecipeCountsNothing` in FernletDomainModel, the one rule the totals' warning
+reads too). The person's own answer and their own food of the same name come before the picks; an answer whose
+row says another state, lean or animal than the line is one to check.
+
+A row of the generic layers binds only when it is BARE for the words (`FoodPlainness.bareFloor`), a regional
+food named whole, or one of the owner's picks: `RecipeLayerRule`, one gate with one switch, the owner's decision
+of 2026-11-13 and 2026-11-29. A kind written behind a comma or in brackets ("cheese, cottage", "yogurt (Greek)")
+is put in front and read again (`RecipeLineKinds`, a closed list; a preparation never triggers it).
 
 What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
 a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual

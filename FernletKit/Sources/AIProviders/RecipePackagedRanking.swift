@@ -25,7 +25,7 @@ nonisolated struct RecipePackagedRanking {
     /// Words a product's name may add and still be the plain product. FROZEN ENGLISH MATCHING INPUTS.
     static let variantWords: Set<String> = [
         "plain", "original", "classic", "regular", "natural", "organic", "raw", "fresh", "premium", "pure", "all", "traditional",
-        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of", "in", "with", "de", "plant", "based"
+        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of", "in", "with", "de", "plant", "based", "patty", "grass", "fed", "cut", "style"
     ]
     /// Aisles whose products are named by their flavour, normalized. FROZEN, compared exactly.
     static let flavourAisles: Set<String> = [
@@ -45,8 +45,6 @@ nonisolated struct RecipePackagedRanking {
         "Oriental, Mexican & Ethnic Sauces": ["sauce", "paste"], "Other Cooking Sauces": ["sauce", "paste"],
         "Ketchup, Mustard, BBQ & Cheese Sauce": ["sauce"], "Seasoning Mixes, Salts, Marinades & Tenderizers": ["seasoning"]
     ]
-    /// Where a product is from, which its name may say besides. FROZEN.
-    static let origins: Set<String> = ["korean", "japanese", "turkish", "italian", "greek", "thai", "chinese", "mexican", "indian", "french", "spanish"]
     /// Most words of a name no reference row knows (a maker's, a line's) it may add.
     static let maximumUnknownWords = 2
     /// From how many reference names on, a maker's word is a food's ("Honey" of "Honey, Chipotle Pepper").
@@ -71,31 +69,46 @@ nonisolated struct RecipePackagedRanking {
     }
 
     /// Whether a flavour aisle's product is the food and not a sweet or drink named by it: the aisle names
-    /// the food ("Dark Chocolate Bars" in "Chocolate"), or a word is none a reference row says ("Oreos").
+    /// the food ("Dark Chocolate Bars" in "Chocolate"), or a word is none a reference row says ("Oreos") or only rows
+    /// of the aisle's own kind do ("Tzatziki").
     private func isNamedByItsAisle(_ item: FoodItem) -> Bool {
-        let aisle = Set(FoodItemSearch.normalized(item.category).split(separator: " ").map { FoodWordStem.of(String($0)) })
-        return !words.allSatisfy(index.knows) || (words.count > 1 && words.contains { aisle.contains(FoodWordStem.of($0)) })
+        let aisle = FoodWordStem.stems(in: item.category)
+        return !words.allSatisfy(index.knows) || (words.count > 1 && words.contains { aisle.contains(FoodWordStem.of($0)) }) || isOnlyOfKind(aisle)
+    }
+
+    /// Whether every reference row that says the words is filed with a word of `aisle`.
+    private func isOnlyOfKind(_ aisle: Set<String>) -> Bool {
+        let rows = index.rows(sayingAll: words.map(FoodWordStem.of)).prefix(RecipeFoodMatcher.maximumRanked)
+        return !rows.isEmpty && rows.allSatisfy { !FoodWordStem.stems(in: $0.reference.category).isDisjoint(with: aisle) }
     }
 
     /// Whether a product's name says every word and adds only variant words, its aisle's word and its
     /// brand, or words no reference row knows before the food ("Kikkoman, Kotteri Mirin").
     private func isPlainProduct(_ item: FoodItem, stems: Set<String>, withMakerWords: Bool) -> Bool {
-        let name = FoodItemSearch.normalized(item.name).split(separator: " ").map { FoodWordStem.of(String($0)) }
+        let name = FoodWordStem.words(in: item.name).map(FoodWordStem.of)
         guard stems.isSubset(of: name), let head = words.last.map(FoodWordStem.of), let food = name.firstIndex(of: head) else { return false }
-        let brand = Set(FoodItemSearch.normalized(item.brandSource ?? "").split(separator: " ").map { FoodWordStem.of(String($0)) })
+        let brand = FoodWordStem.stems(in: item.brandSource ?? "")
         guard self.brand.isSubset(of: brand.union(name)) else { return false }
         // "Burrata Cheese" is burrata; "Pistachio Cheese" is no pistachio, a word the reference rows know.
         let aisle = index.knows(head) ? [] : Self.aisleWords[item.category] ?? []
         let extra = name.indices.filter {
             let word = name[$0]
-            return !stems.contains(word) && !self.brand.contains(word) && !Self.variantWords.contains(word) && !Self.origins.contains(word)
+            return !stems.contains(word) && !self.brand.contains(word) && !Self.variantWords.contains(word) && !RecipeFoodWords.origins.contains(word)
                 && !(brand.contains(word) && index.documentCount(of: word) < Self.foodWordCount) && !aisle.contains(word)
-                && !(request.saysTail && word == "sauce") && word.count > 1
+                && !(request.saysTail && word == "sauce") && word.count > 1 && !isOfTheAnimal(word)
         }
+        // "Spanish Style Rice" is no plain rice; "Spanish Style Chorizo" is Spanish chorizo.
+        if name.contains("style"), name.contains(where: { RecipeFoodWords.origins.contains($0) && !stems.contains($0) }) { return false }
         if extra.isEmpty { return true }
         return withMakerWords && Set(extra.map { name[$0] }).count <= Self.maximumUnknownWords && !words.allSatisfy(index.knows)
             && extra.allSatisfy { $0 < food && !index.knows(name[$0]) }
             && !Self.flavourAisles.contains(FoodItemSearch.normalized(item.category))
+    }
+
+    /// Whether a word only says the animal the line means ("Angus Beef London Broil"), or "100%".
+    private func isOfTheAnimal(_ word: String) -> Bool {
+        if word.allSatisfy(\.isNumber) { return request.animal != nil }
+        return request.animal == word || (request.animal == "beef" && word == "angus")
     }
 
     /// Whether a label's numbers are possible: no more grams of nutrients than the serving weighs, and a

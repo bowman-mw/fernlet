@@ -17,7 +17,7 @@ public nonisolated enum FoodWordStem {
         "swiss": "swiss", "grits": "grits", "brussels": "brussel", "gas": "gas", "haas": "haas",
         "schnapps": "schnapps", "citrus": "citrus", "cactus": "cactus", "octopus": "octopus", "anise": "anise",
         "cookie": "cookie", "cookies": "cookie", "veggie": "veggie", "veggies": "veggie",
-        "chilies": "chili", "chillies": "chilli"
+        "chilies": "chili", "chillies": "chilli", "chile": "chili", "chiles": "chili", "chilis": "chili", "lasagne": "lasagna", "lasagnes": "lasagna"
     ]
     /// The endings a noun takes "es" after.
     static let esEndings = ["ch", "sh", "ss", "x", "z", "o"]
@@ -38,5 +38,18 @@ public nonisolated enum FoodWordStem {
         }
         guard word.hasSuffix("s"), !word.hasSuffix("ss"), !word.hasSuffix("us"), !singularsInIs.contains(word) else { return word }
         return String(word.dropLast())
+    }
+
+    /// The normalized words of `text`, in order.
+    public static func words(in text: String) -> [String] {
+        FoodItemSearch.normalized(text).split(separator: " ").map(String.init)
+    }
+
+    /// The stems of `text`'s normalized words.
+    public static func stems(in text: String) -> Set<String> { Set(words(in: text).map(of)) }
+
+    /// The folded words of a recipe line, letters only, in order.
+    public static func letters(of line: String) -> [String] {
+        LanguagePack.folded(line).split { !$0.isLetter }.map(String.init)
     }
 }

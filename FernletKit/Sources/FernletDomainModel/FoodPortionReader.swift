@@ -284,6 +284,9 @@ public nonisolated enum FoodPortionReader {
         return (words(parts.first), words(parts.count > 1 ? parts[1] : nil))
     }
 
+    /// The words of a portion's measure, qualifiers and parentheticals left out.
+    public static func measureText(of portion: FoodPortion) -> String { measureWords(portion).head.joined(separator: " ") }
+
     /// Whether `portion`'s text — unit and description, parentheticals included — names a yield.
     public static func statesYield(_ portion: FoodPortion) -> Bool {
         let text = "\(portion.unit.prefix(maxMeasureCharacters)) \((portion.description ?? "").prefix(maxMeasureCharacters))"

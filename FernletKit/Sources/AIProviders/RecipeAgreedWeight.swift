@@ -2,37 +2,16 @@
 // AIProviders
 //
 // A weight agreed for something a recipe counts (2026-12-03): "1 head garlic" is 36 g, "1 can chickpeas" 254 g
-// drained. The figures are the owner's table (`RecipeAgreedWeights.swift`); a weight is never invented.
+// drained. The figures are the owner's table (`RecipeAgreedSize`, FernletDomainModel); a weight is never invented.
 
 import Foundation
 import FernletDomainModel
 import FoodCatalog
 
-/// One agreed weight.
-nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
-    /// What the line counts the food by, separated by spaces: a `RecipeCountNoun` or `RecipeUnit` token, a
-    /// measure by eye's, or "each" for a bare count.
-    let nouns: String
-    /// The foods it is of, separated by commas, each in the singular.
-    let foods: String
-    /// What one weighs.
-    let grams: Double
-    /// The owner's own figure, picked knowing what USDA's row states; else a figure of USDA's or Health Canada's.
-    let isOwners: Bool
-    /// The FDC number of the row the figure is of, when one states it.
-    let fdc: Int?
-    /// What the can or jar weighs on its label before it is drained.
-    let net: Double?
+/// The owner's agreed weights, as a recipe line finds them.
+typealias RecipeAgreedWeight = RecipeAgreedSize
 
-    init(_ nouns: String, _ foods: String, _ grams: Double, isOwners: Bool = false, fdc: Int? = nil, net: Double? = nil) {
-        self.nouns = nouns
-        self.foods = foods
-        self.grams = grams
-        self.isOwners = isOwners
-        self.fdc = fdc
-        self.net = net
-    }
-
+nonisolated extension RecipeAgreedSize {
     /// One food of one weight.
     private struct Food {
         let stems: Set<String>
@@ -61,6 +40,8 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
         /// It comes before the row's own count: the owner's figure, or of a kind the row is not named for
         /// ("8 baby potatoes" on USDA's potato).
         let isBeforeOwn: Bool
+        /// The words of the food the figure is of.
+        let stems: Set<String>
         /// The row the figure is of, and whether the line's food is named exactly as the table names it.
         let rowID: UUID?
         let isExact: Bool
@@ -76,7 +57,7 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
             let amount: RecipeWeighedAmount
             if scale == nil {
                 let label = noun == RecipeUnit.each.rawValue ? RecipePortionPicker.gramsForOneLabel : noun
-                let option = RecipePortionOption(source: .typicalSize, label: label, gramsPerOne: agreed.weight.grams, dimension: .count)
+                let option = RecipePortionOption(source: .agreedSize, label: label, gramsPerOne: agreed.weight.grams, dimension: .count)
                 amount = RecipeWeighedAmount(
                     quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: option, isStated: false, isAgreed: true)
             } else {
@@ -84,10 +65,12 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
                 guard grams.isFinite, grams <= RecipeConversionLimits.maxGrams else { continue }
                 amount = RecipeWeighedAmount(quantity: grams, unit: RecipeUnit.gram.rawValue, isStated: false, isAgreed: true)
             }
+            // A label by the millilitre has no weight: its own spoon counts.
+            guard RecipeLineWeight.converts(1, RecipeUnit.gram.rawValue, on: food) else { continue }
             let isOther = !agreed.stems.isSubset(of: rowStems) && RecipeFoodWording.entry(for: agreed.name)?.target != .row(food.id)
             let rowID = agreed.weight.fdc.flatMap(RecipeApprovedFood.rowID(fdc:))
             let isExact = Set(RecipeFoodMatcher.contentWords(parsed.name).map(FoodWordStem.of)) == agreed.stems
-            return Amount(amount: amount, isBeforeOwn: agreed.weight.isOwners || isOther, rowID: rowID, isExact: isExact)
+            return Amount(amount: amount, isBeforeOwn: agreed.weight.isOwners || isOther, stems: agreed.stems, rowID: rowID, isExact: isExact)
         }
         return nil
     }
@@ -98,12 +81,17 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
         return agreed(noun: measure.rawValue, parsed: parsed, line: measure.rawValue + " " + name, on: food)?.weight.grams
     }
 
+    /// What a bottle is counted by.
+    private static let bottle = "bottle"
+
     /// The nouns a line counts by, each with how many of it one of the line's unit is; nil for a count.
     private static func nouns(of parsed: ParsedIngredientLine) -> [(noun: String, scale: Double?)] {
         switch parsed.unitReading {
+        case .countNoun where RecipeFoodWords.containerWords[parsed.unit] != nil: return [(parsed.unit, nil)]
         case .countNoun(let noun): return [(noun.rawValue, nil), (RecipeUnit.each.rawValue, nil)]
         case .bareCount, .countWord: return [(RecipeUnit.each.rawValue, nil)]
-        case .bottle, .byEye: return []
+        case .bottle: return [(Self.bottle, nil)]
+        case .byEye: return []
         case .stated: break
         }
         guard let unit = RecipeUnit.normalized(parsed.unit) else { return [] }
@@ -126,9 +114,20 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
         let name = RecipeFoodMatcher.contentWords(FoodQueryTranslation.english(for: parsed.name)).map(FoodWordStem.of)
         guard let head = name.last(where: { !Self.openHeads.contains($0) }) ?? name.last, let last = name.last else { return nil }
         let lead = line.prefix { $0 != "(" && $0 != "," }
-        let said = stems(in: String(lead)).union(name).union(parsed.states.map(\.rawValue))
+        // "12 shrimp (21/25)": the count to the pound may stand in brackets.
+        let numbers = stems(in: line).filter { $0.allSatisfy(\.isNumber) }
+        let said = stems(in: String(lead)).union(name).union(parsed.states.map(\.rawValue)).union(numbers)
         let row = stems(in: food.name)
-        if let named = foods.first(where: { $0.stems.isSubset(of: said) && ($0.stems.contains(head) || $0.stems.contains(last)) && isOf($0, name: name, food: food, row: row) }) { return named }
+        let named = foods.filter {
+            $0.stems.isSubset(of: said) && ($0.stems.contains(head) || $0.stems.contains(last)) && isOf($0, name: name, food: food, row: row)
+                && !isAnotherVariety($0, name: name, noun: noun, food: food) && !isAnotherCut($0, name: name)
+                && !isDryCup($0, noun: noun, parsed: parsed, food: food)
+        }
+        // "Dried ancho chiles" are anchos before they are dried chiles.
+        let closest = named.enumerated().max {
+            ($0.element.stems.intersection(name).count, $0.element.stems.count, $1.offset) < ($1.element.stems.intersection(name).count, $1.element.stems.count, $0.offset)
+        }
+        if let closest { return closest.element }
         guard noun != RecipeUnit.each.rawValue, RecipeUnit.normalized(noun)?.isVolume != true else { return nil }
         // "1 block monterey jack" is a block of cheese: the row's own name says it.
         let rowHeads = food.name.split(separator: ",").prefix(2).compactMap { segment in
@@ -178,6 +177,26 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
         return isBeside && rest.allSatisfy { !RecipeFoodWords.fatWords.contains($0) } ? last : nil
     }
 
+    /// Whether a count of a packaged product names a variety the weight is not of: "dried guajillo chiles" are no small
+    /// dried red ones.
+    private static func isAnotherVariety(_ weighed: Food, name: [String], noun: String, food: FoodItem) -> Bool {
+        guard noun == RecipeUnit.each.rawValue, RecipeLineWeight.isPackaged(food), weighed.weight.fdc.flatMap(RecipeApprovedFood.rowID(fdc:)) != food.id else { return false }
+        return name.contains { !weighed.stems.contains($0) && !RecipeFoodWords.besideTheFood.contains($0) && !openHeads.contains($0) && !RecipeFoodWords.shapes.contains($0) }
+    }
+
+    /// Whether a line names a cut more nearly than a weight does: a flank steak is no "steak".
+    private static func isAnotherCut(_ weighed: Food, name: [String]) -> Bool {
+        weighed.stems.count == 1 && RecipeFoodWords.cutKinds.contains(weighed.head)
+            && name.contains { !weighed.stems.contains($0) && !RecipeFoodWords.besideTheFood.contains($0) }
+    }
+
+    /// Whether a weight is of a cup of the dry grain and the line's is cooked. A cup of beans is cooked either way.
+    private static func isDryCup(_ weighed: Food, noun: String, parsed: ParsedIngredientLine, food: FoodItem) -> Bool {
+        guard RecipeUnit.normalized(noun)?.isVolume == true, !weighed.stems.contains("cooked") else { return false }
+        let state = RecipeRowState(name: food.name, category: food.category)
+        return state.family != .legume && (parsed.states.contains(.cooked) || state.saysCooked)
+    }
+
     /// Whether a weight's food is the bound row's: the row says one of its words, or is the owner's row for them.
     private static func isOf(_ weighed: Food, name: [String], food: FoodItem, row: Set<String>) -> Bool {
         // "1 bunch broccolini": the words are the table's own, whatever row they were bound to.
@@ -185,11 +204,9 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
         if !weighed.stems.isDisjoint(with: row) { return true }
         if !weighed.stems.isDisjoint(with: RecipeFoodWords.broths), !row.isDisjoint(with: RecipeFoodWords.broths) { return true }
         if let fdc = weighed.weight.fdc, RecipeApprovedFood.rowID(fdc: fdc) == food.id { return true }
-        guard case .row(let id)? = RecipeFoodWording.entry(for: weighed.name)?.target else { return false }
-        return id == food.id
+        // "2 jumbo prawns": a prawn is the owner's row for shrimp.
+        return [weighed.name, weighed.head].contains { RecipeFoodWording.entry(for: $0)?.target == .row(food.id) }
     }
 
-    private static func stems(in text: String) -> Set<String> {
-        Set(FoodItemSearch.normalized(text).split(separator: " ").map { FoodWordStem.of(String($0)) })
-    }
+    private static func stems(in text: String) -> Set<String> { FoodWordStem.stems(in: text) }
 }

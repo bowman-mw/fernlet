@@ -32,6 +32,8 @@ nonisolated struct RecipeRowState: Equatable {
     let isNut: Bool
     /// Breaded, battered or sauced: the food with something on it.
     let isCoated: Bool
+    /// A survey row of no one kind ("Blackeyed peas, NFS"), which is as it is eaten.
+    let isUnspecified: Bool
 
     /// Whether food of this family is raw unless a line says otherwise.
     var isSoldRaw: Bool {
@@ -54,20 +56,23 @@ nonisolated struct RecipeRowState: Equatable {
         let stems = Set(Self.stateWords(in: name).map(FoodWordStem.of))
         family = Self.family(ofCategory: category, stems: stems)
         isUncooked = !stems.isDisjoint(with: RecipeFoodWords.uncooked)
-        isCooked = !stems.isDisjoint(with: RecipeFoodWords.cooked)
+        // FNDDS's beans "from dried" are cooked; USDA's dry ones are "mature seeds, raw".
+        let isFromDried = family == .legume && stems.isSuperset(of: ["from", "dried"])
+        isCooked = !stems.isDisjoint(with: RecipeFoodWords.cooked) || isFromDried
         saysCooked = stems.contains("cooked")
-        isDried = !stems.isDisjoint(with: RecipeFoodWords.dried)
+        isDried = !stems.isDisjoint(with: RecipeFoodWords.dried) && !isFromDried
         isCanned = !stems.isDisjoint(with: RecipeFoodWords.canned)
         isFrozen = stems.contains("frozen")
         isFresh = stems.contains("fresh")
         isDrained = stems.contains("drained")
         isNut = FoodItemSearch.normalized(category).contains("nut and seed") && !stems.contains("coconut")
         isCoated = !stems.isDisjoint(with: RecipeFoodWords.coated)
+        isUnspecified = stems.contains("nfs")
     }
 
     /// The words of `name`, without the "dry" of "dry roasted": how a nut is cooked, not a dry one.
     static func stateWords(in name: String) -> [String] {
-        let words = FoodItemSearch.normalized(name).split(separator: " ").map(String.init)
+        let words = FoodWordStem.words(in: name)
         return words.indices.filter { !(words[$0] == "dry" && $0 + 1 < words.count && words[$0 + 1].hasPrefix("roast")) }.map { words[$0] }
     }
 
@@ -111,12 +116,13 @@ nonisolated struct RecipeRowState: Equatable {
     private func keepingPenalty(_ states: Set<RecipeFoodState>) -> Int {
         var penalty = 0
         if states.contains(.canned) {
-            penalty += isCanned ? (states.contains(.drained) && !isDrained ? 1 : 0) : 2
+            // Canned food is never raw.
+            penalty += isCanned ? (states.contains(.drained) && !isDrained ? 1 : 0) : (isUncooked && family != .other ? Self.conflict : 2)
         } else if isCanned, family == .meat || family == .curedMeat || family == .produce || family == .egg || !states.isDisjoint(with: [.fresh, .frozen, .dry, .dried]) {
             penalty += Self.conflict
         }
         if states.contains(.dried) {
-            penalty += isDried || isNut ? 0 : (isFresh || (isUncooked && family != .other) ? Self.conflict : 1)
+            penalty += isDried || isNut || (family == .legume && isUncooked) ? 0 : (isFresh || (isUncooked && family != .other) || (family == .legume && (isCanned || isCooked)) ? Self.conflict : 1)
         } else if states.contains(.fresh) {
             penalty += isDried || (family == .spice && !isFresh) ? Self.conflict : 0
         } else if isDried, family == .produce || family == .meat {
@@ -135,7 +141,7 @@ nonisolated struct RecipeRowState: Equatable {
     func isAssumed(for states: Set<RecipeFoodState>) -> Bool {
         if isCoated { return true }
         if isCooked, !isUncooked, family == .meat || family == .produce || family == .egg || saysCooked, !states.contains(.cooked) { return true }
-        if family == .legume, isCooked || isCanned || isUncooked, states.isEmpty { return true }
+        if family == .legume, isCooked || isCanned || isUncooked || isUnspecified, states.isEmpty { return true }
         if isCanned, isDrained, !states.contains(.drained) { return true }
         if isCanned, family == .meat || family == .produce, !states.contains(.canned) { return true }
         if isDried, family == .produce, states.isDisjoint(with: [.dried, .dry]) { return true }

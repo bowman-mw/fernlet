@@ -15,7 +15,7 @@ nonisolated struct RecipeLeanRatio: Equatable, Sendable {
     var isLabel = false
 
     /// Words that make a ratio one of meat. FROZEN ENGLISH MATCHING INPUTS.
-    static let meats: Set<String> = ["beef", "turkey", "chicken", "pork", "lamb", "bison", "veal", "mince", "meat", "chuck", "sirloin", "hamburger"]
+    static let meats: Set<String> = ["beef", "turkey", "chicken", "pork", "lamb", "bison", "veal", "mince", "meat", "chuck", "sirloin", "round", "hamburger"]
 
     /// The ratio `line` states of meat, or nil.
     static func stated(in line: String) -> RecipeLeanRatio? {

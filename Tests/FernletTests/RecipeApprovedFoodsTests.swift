@@ -43,7 +43,7 @@ struct RecipeApprovedFoodsTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 710)
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 1479)
         for pick in RecipeApprovedFoods.all {
             guard let id = pick.rowID else { continue }
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(pick.fdc ?? 0)")
@@ -51,16 +51,18 @@ struct RecipeApprovedFoodsTests {
     }
 
     @Test func everyWordIsLookedUpInEitherNumber() {
-        #expect(Set(RecipeFoodWording.entries.map(\.words)).count == RecipeFoodWording.entries.count, "no word is picked twice")
+        #expect(Set(RecipeFoodWording.entries.map { "\($0.words)|\($0.use)" }).count == RecipeFoodWording.entries.count, "no word is picked twice for one use")
         for entry in RecipeFoodWording.entries {
-            #expect(RecipeFoodWording.entry(for: entry.words)?.target == entry.target, "\(entry.words)")
-            #expect(RecipeFoodWording.entry(for: entry.words.uppercased())?.target == entry.target, "\(entry.words)")
+            #expect(RecipeFoodWording.entries(for: entry.words).contains(entry), "\(entry.words)")
+            #expect(RecipeFoodWording.entries(for: entry.words.uppercased()).contains(entry), "\(entry.words)")
+            let always = RecipeFoodWording.entries(for: entry.words).filter { $0.use == .always }.map(\.target)
+            #expect(always.allSatisfy { $0 == always.first }, "\(entry.words) means one row")
         }
         #expect(RecipeFoodWording.entry(for: "courgettes") == RecipeFoodWording.entry(for: "courgette"))
         #expect(RecipeFoodWording.entry(for: "red chillies") == RecipeFoodWording.entry(for: "red chilli"))
         #expect(RecipeFoodWording.entry(for: "Bay leaves") == RecipeFoodWording.entry(for: "bay leaf"))
         #expect(RecipeFoodWording.entry(for: "chocolate milk") == nil, "the words are in their order")
-        for left in ["gochujang", "mirin", "everything bagel seasoning", "italian seasoning", "garam masala", "gochugaru"] {
+        for left in ["gochujang", "mirin", "everything bagel seasoning", "ranch seasoning", "low carb tortilla", "gochugaru"] {
             #expect(RecipeFoodWording.entry(for: left) == nil && !RecipeFoodWording.countsNothing(left), "\(left) is left out on purpose")
         }
     }
@@ -115,7 +117,7 @@ struct RecipeApprovedFoodsTests {
         let lean = Self.bound(1, "lb", "ground beef", line: "1 lb ground beef (93/7)", in: catalog)
         #expect(lean.food?.name.contains("93% lean") == true)
         let skin = Self.bound(4, "serving", "chicken thighs", .bareCount, line: "4 bone-in, skin-on chicken thighs", in: catalog)
-        #expect(skin.food?.name.contains("skin") == true && Self.weighs(skin, 772), "\(skin.food?.name ?? "") \(skin.grams ?? -1)")
+        #expect(skin.food?.name.contains("skin") == true && Self.weighs(skin, 560), "\(skin.food?.name ?? "") \(skin.grams ?? -1)")
     }
 
     /// Words that mean one thing by the spoon and another counted.
@@ -187,7 +189,7 @@ struct RecipeApprovedFoodsTests {
         #expect(Self.weighs(named, 6), "a clove of garlic is not the spice")
         let stalks = Self.bound(2, "stalk", "celery", .countNoun(.stalk), line: "2 stalks celery", in: catalog)
         #expect(Self.weighs(stalks, 80) && stalks.row.match == .confident)
-        #expect(RecipeAgreedWeight.table.count == 275 && RecipeAgreedWeight.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
-        #expect(RecipeAgreedWeight.table.filter(\.isOwners).count == 109)
+        #expect(RecipeAgreedSize.table.count == 438 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
+        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 275)
     }
 }
