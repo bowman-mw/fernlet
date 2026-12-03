@@ -2,7 +2,7 @@
 // FernletTests
 //
 // Instagram / TikTok post reading (owner picks 2026-11-30): what a request to either site carries
-// (the cleaned address, the iPhone Safari name, `Accept-Language: en`, nothing else), what counts as
+// (the cleaned address, the Safari name its page is asked under, `Accept-Language: en`, nothing else), what counts as
 // a refusal, the pacing (40 posts a day per site, an hour's rest after a refusal, never a retry), how
 // the two sites' pages are read, how a run-on caption gets its lines back, and the tiers in order:
 // caption, the creator's own website, the post's pictures, TikTok's spoken words. Also (owner picks
@@ -321,19 +321,27 @@ struct RecipePostFetchTests {
         #expect(agents.dropFirst().allSatisfy { $0 == FoodProductWebImporter.safariUserAgent })
     }
 
-    /// The desktop page carries no photo post, so a short link that lands on one is asked for once more
-    /// as the phone, at the post's own address. It is one post of the day's forty.
-    @Test func aShortLinkToAPhotoPostIsAskedForAgainAsThePhone() async throws {
+    /// The desktop page carries no photo post, so a short link that leads to one is followed as the phone:
+    /// the hop's name changes and the post is still asked for once.
+    @Test func aShortLinkToAPhotoPostIsFollowedAsThePhone() async throws {
         let short = "https://vm.tiktok.com/ZMadeUp2/"
         let photo = "https://www.tiktok.com/@made.up.cook/photo/7700000000000000002"
+        let asked = try #require(RecipePostClient.request(for: try Self.url(short), accept: "text/html", as: .desktop))
+        func agent(hoppingTo address: String) throws -> String? {
+            var hop = asked
+            hop.url = try Self.url(address)
+            let next = RecipePostRedirectGuard.next(after: hop, stayingOn: .tiktok, hop: 1)
+            return try #require(next).value(forHTTPHeaderField: "User-Agent")
+        }
+        #expect(try agent(hoppingTo: photo + "?_r=1&_t=ZT-made-up") == FoodProductWebImporter.safariUserAgent)
+        #expect(try agent(hoppingTo: Self.tiktokVideo + "?_r=1") == FoodProductWebImporter.desktopSafariUserAgent)
+        #expect(try agent(hoppingTo: "https://www.tiktok.com/t/ZTmadeUp2/") == FoodProductWebImporter.desktopSafariUserAgent)
+
         let caption = "Made-up toast\nIngredients:\n2 slices bread\n1 tbsp butter"
-        let transport = CannedRecipePostTransport([
-            short: CannedRecipePostTransport.page("<html></html>", at: short, final: photo),
-            photo: CannedRecipePostTransport.page(try Self.tiktokPage(item: ["desc": caption, "imagePost": [:] as [String: Any]]), at: photo)
-        ])
+        let page = try Self.tiktokPage(item: ["desc": caption, "imagePost": [:] as [String: Any]])
+        let transport = CannedRecipePostTransport([short: CannedRecipePostTransport.page(page, at: short, final: photo)])
         let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(short), photos: [])
-        #expect(transport.addresses == [short, photo])
-        #expect(transport.requests.last?.value(forHTTPHeaderField: "User-Agent") == FoodProductWebImporter.safariUserAgent)
+        #expect(transport.addresses == [short])
         #expect(Self.seed(reading)?.ingredients.count == 2)
     }
 

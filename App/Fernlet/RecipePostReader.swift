@@ -7,10 +7,8 @@
 // post once, while the person is looking at the review, and reads it in tiers. Each tier runs only
 // when the one before it found no recipe:
 //
-// 1. The caption (one request to the address the person shared; a TikTok short link that turns out to
-//    be a photo post's takes a second, because the desktop page a TikTok video is asked for carries no
-//    photo posts). A caption that arrives on one line gets its lines back first
-//    (``AIProviders/RecipePostCaption``).
+// 1. The caption (one request to the address the person shared). A caption that arrives on one line
+//    gets its lines back first (``AIProviders/RecipePostCaption``).
 // 2. A link in the caption to the creator's own website, read as any shared page is (owner pick 10).
 //    That request goes to the creator's site, not to Instagram or TikTok.
 // 3. The post's pictures: an Instagram photo post's or carousel's slides (one more request, for the
@@ -69,13 +67,9 @@ struct RecipePostReader {
         }
         RecipePostTally.recordPost(for: site, in: defaults, now: now())
         let name = RecipePostClient.name(for: link)
-        var page: RecipePostPageAnswer
+        let page: RecipePostPageAnswer
         do {
             page = try await RecipePostClient.page(link.url, on: site, as: name, transport: transport)
-            if let landed = RecipePostLink(page.finalURL), name == .desktop, landed.isTikTokPhotoPost {
-                // A short link led to a photo post: asked for again as the phone, at its own address.
-                page = try await RecipePostClient.page(landed.url, on: site, transport: transport)
-            }
         } catch {
             return gap(for: error, site: site, source: source)
         }

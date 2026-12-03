@@ -13,7 +13,8 @@
 // tiers by ``RecipePostReader`` (owner picks 2026-11-30: caption, then the creator's own website,
 // then the post's pictures, then TikTok's spoken words); any other link is one page fetch. A post
 // shared from Safari is read by ``RecipePostReader`` too (owner pick 2026-12-02): the page Safari
-// loaded is a post's page, whose text is buttons and counts around a caption on one line.
+// loaded is a post's page, whose text holds the caption on one line among buttons and counts, without
+// the post's pictures or spoken words. That text is the fallback.
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): a share's pictures are
 // each read into positioned lines (``SharedRecipeTextRecognizer``), cleaned and joined by
@@ -445,7 +446,8 @@ struct SharedRecipeReader {
     /// exactly as a link-only share of the same post is (one request to the site, under its pacing).
     ///
     /// Safari hands over the text of the page it loaded, but a post's page is the site's own buttons
-    /// and counts around a caption on one line, which the page reader finds no ingredient list in.
+    /// and counts around a caption on one line: without the caption's line breaks, and without the
+    /// post's pictures or spoken words.
     /// When the post reader ends in a gap (the site refused or is resting, the day's limit, no recipe
     /// in the post), the page Safari loaded is still read, as it was before, with no request. When
     /// that holds no recipe either, the post reader's gap is the one shown: it says why.

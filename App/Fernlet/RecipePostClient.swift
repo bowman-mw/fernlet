@@ -11,7 +11,8 @@
 // - `User-Agent`: the iPhone Safari name the product importer already sends (the owner's explicit
 //   call, `f5-client-name` = B), for both sites; a TikTok video's page is asked for under the Mac
 //   Safari name an iPhone sends with "Request Desktop Website" (the owner's pick, 2026-12-02), because
-//   only that page keeps the caption's lines;
+//   only that page keeps the caption's lines. A short link that leads to a photo post changes to the
+//   iPhone's name as it is followed, so a post is asked for once;
 // - `Accept-Language: en`, fixed, so the phone's language list is not sent;
 // - `Accept`.
 // No cookie is sent or kept and no referrer is sent: every request goes through
@@ -127,7 +128,8 @@ nonisolated enum RecipePostClient {
 
     /// Which name the page of `link` is asked for under first: a TikTok video's is the desktop page,
     /// which keeps the caption's lines. The desktop layout carries no photo posts, so one whose address
-    /// says it is a photo post is asked for as the phone, as everything on Instagram is.
+    /// says it is a photo post is asked for as the phone, as everything on Instagram is. A short link
+    /// says neither: ``RecipePostRedirectGuard`` names the hop by where it leads.
     static func name(for link: RecipePostLink) -> RecipePostClientName {
         link.site == .tiktok && !link.isTikTokPhotoPost ? .desktop : .phone
     }
@@ -254,7 +256,8 @@ nonisolated struct EphemeralRecipePostTransport: RecipePostTransporting {
 /// A per-task delegate that decides each redirect. For a post's page it follows a hop only while it
 /// stays on the same site, on public https, away from the site's login and challenge pages, and it
 /// cuts the share parameters the site put on the hop (a short link's long address arrives with
-/// them). For a file it refuses every redirect. A refused hop leaves the 3xx as the final answer,
+/// them). The hop goes out under the name its own address is asked for as
+/// (``RecipePostClient/name(for:)``), so a short link to a photo post needs no second request. For a file it refuses every redirect. A refused hop leaves the 3xx as the final answer,
 /// which the client counts as a refusal.
 ///
 /// One per task. The hop count is the only state, guarded by a lock, which is why `@unchecked
@@ -279,6 +282,9 @@ nonisolated final class RecipePostRedirectGuard: NSObject, URLSessionTaskDelegat
               RecipePostSite.site(forHost: url.host()) == site, !RecipePostLink.isTurnedAway(url) else { return nil }
         var next = proposed
         next.url = RecipePostLink.withoutShareParameters(url)
+        if let link = RecipePostLink(url) {
+            next.setValue(RecipePostClient.name(for: link).userAgent, forHTTPHeaderField: "User-Agent")
+        }
         return next
     }
 
