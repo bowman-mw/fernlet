@@ -199,7 +199,8 @@ engine through its public seams.
   queued heart is not flowing is observable (``HeartDropService/DeliveryProblem``), and the purge seam
   takes this device's records off the public database, which the app runs before the delete-all wipe
   drops the record names that address them. Opt-in through the app's `heartsAwayDelivery` setting,
-  off by default.
+  off by default. A host may also pause it (`isPaused`, the app's duress decoy): hearts still queue and
+  the purge still runs, nothing is uploaded, fetched or cleaned up, and no delivery problem shows.
 - ``HeartDropSealer`` (`HeartSharing/HeartDropSealer.swift`): the drop's outer seal, a versioned
   wire form `[version][prekey id, all-zero for the static key][ephemeral X25519 key][ChaChaPoly]`,
   sealed-sender (the sender's static key is not in the KDF; its signature is inside), whose open

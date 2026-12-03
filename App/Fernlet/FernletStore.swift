@@ -251,12 +251,14 @@ final class FernletStore {
         aiRetryQueueService.retryQueue
     }
     var derivedSignals: [DerivedSignalRecord] {
-        derivedSignalsService.derivedSignals
+        guard journalSignalsAreStale else { return derivedSignalsService.derivedSignals }
+        return derivedSignalsService.derivedSignals.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     /// How many days each derived signal has of the days it needs (Trends' gathering card), from the
     /// same rebuild as ``derivedSignals``, so a wipe's rebuild clears both together.
     var signalDayProgress: [SignalDayProgress] {
-        derivedSignalsService.signalDayProgress
+        guard journalSignalsAreStale else { return derivedSignalsService.signalDayProgress }
+        return derivedSignalsService.signalDayProgress.filter { !Self.journalSignalNames.contains($0.signalName) }
     }
     var photowallSeeds: [PhotowallSeed] = []
     var lockState: FernletLockState = .notConfigured
@@ -308,6 +310,8 @@ final class FernletStore {
             if oldValue != duressSessionActive {
                 decoyJournal = DecoyJournal()
                 decoyProgressPhotos = DecoyProgressPhotos()
+                decoySwitches = DecoySwitches()
+                scheduleDecoySignalRebuild()
             }
             worryBoxDecoyHook?(duressSessionActive)
             // A walk recording when the decoy opens or closes is dropped: neither side keeps the other's.
@@ -326,6 +330,11 @@ final class FernletStore {
     /// like ``decoyJournal``. Written only through ``addProgressPhoto(data:capturedAt:)`` and its
     /// siblings while ``duressSessionActive`` is set.
     var decoyProgressPhotos = DecoyProgressPhotos()
+    /// What the duress decoy's own switches read, in memory only and emptied on both edges, like
+    /// ``decoyJournal``. Written only by the setters they belong to while ``duressSessionActive`` is set.
+    var decoySwitches = DecoySwitches()
+    /// Whether the derived signals were last rebuilt in a decoy (``journalSignalsAreStale``).
+    private var signalsAreDecoy = false
     /// One-shot request to show the "Turn on Nearby Friends?" prompt (set when the user keeps
     /// their FIRST friend and presence was never offered before). Observable, memory-only —
     /// the persistent never-re-prompt marker is `settings.hasPromptedForPresence`.
@@ -517,6 +526,8 @@ final class FernletStore {
         let service = HeartDropService(
             ledger: heartLedger,
             isEnabled: { [weak self] in self?.settings.heartsAwayDelivery ?? false },
+            // A decoy sends and fetches no hearts (owner's pick, 2026-12-03): they wait, unannounced.
+            isPaused: { [weak self] in self?.duressSessionActive ?? false },
             activeFriends: { [weak self] in
                 (self?.proximityTrustVault.trustedPeers ?? []).filter {
                     $0.blockedAt == nil && $0.revokedAt == nil && !$0.keyAgreementPublicKey.isEmpty
@@ -1472,7 +1483,11 @@ final class FernletStore {
     /// health context would otherwise keep its last cycle value forever (see `scrubHiddenHealthContext`).
     /// Hiding never deletes — the sealed rows and HealthKit samples are untouched and come back if
     /// the user un-hides.
+    ///
+    /// In a duress decoy it moves only the decoy's own switch: the real setting syncs, and hiding it for
+    /// real from inside a decoy would outlive the decoy.
     func setPeriodTrackingVisible(_ visible: Bool) {
+        guard !duressSessionActive else { return decoySwitches.period = visible }
         diary.setPeriodTrackingVisible(visible)
         // Record the explicit choice device-locally so a later mixed-version key-drop re-asserts exactly
         // what the user last chose here (fail-closed) rather than re-running the pin-to-visible.
@@ -1512,7 +1527,9 @@ final class FernletStore {
         sealedBackupCoordinator.engine.request([.periodData], trigger: .unhide)
     }
 
+    /// Flips the intimacy-visibility gate; in a duress decoy, only the decoy's own switch.
     func setIntimacyTrackingVisible(_ visible: Bool) {
+        guard !duressSessionActive else { return decoySwitches.intimacy = visible }
         diary.setIntimacyTrackingVisible(visible)
         recordSensitiveVisibilityResolution()
         if !visible {
@@ -3816,7 +3833,8 @@ final class FernletStore {
         }
 
         // A World walk's saved line goes with its workout (World build; nothing to do for any other row).
-        worldRoutes.delete(for: id)
+        // Never in a decoy, which hides every saved line and deletes nothing it hides.
+        if !duressSessionActive { worldRoutes.delete(for: id) }
 
         // Tombstone synchronously (survives relaunch; the observer anchor persists immediately while the
         // snapshot save is debounced), then delete the app-authored Health sample by `fernlet.workoutID`.
@@ -7173,11 +7191,15 @@ final class FernletStore {
         diary.addTexture(body, tags: tags)
     }
 
+    // A decoy shows no memories, and can't change or delete what it hides (FernletStore+DecoyLeftovers).
+
     func deleteMemory(_ memory: MemoryNote) {
+        guard !duressSessionActive else { return }
         diary.deleteMemory(memory)
     }
 
     func updateMemory(_ memory: MemoryNote, category: String, text: String) {
+        guard !duressSessionActive else { return }
         diary.updateMemory(memory, category: category, text: text)
     }
 
@@ -7188,7 +7210,8 @@ final class FernletStore {
     /// - Returns: How many memories were forgotten, Core and private together.
     @discardableResult
     func forgetMemories(ids: Set<UUID>) -> Int {
-        diary.forgetMemories(ids: ids) + forgetPrivateMemories(ids: ids)
+        guard !duressSessionActive else { return 0 }
+        return diary.forgetMemories(ids: ids) + forgetPrivateMemories(ids: ids)
     }
 
     /// Deletes every Core memory and, while Private is open, every private memory.
@@ -7196,14 +7219,19 @@ final class FernletStore {
     /// - Returns: How many memories were deleted, Core and private together.
     @discardableResult
     func deleteAllMemories() -> Int {
-        diary.deleteAllMemories() + deleteAllPrivateMemories()
+        guard !duressSessionActive else { return 0 }
+        return diary.deleteAllMemories() + deleteAllPrivateMemories()
     }
 
     func forgetPatterns() {
+        guard !duressSessionActive else { return }
         diary.forgetPatterns()
     }
 
+    /// "Let Fernlet remember". In a duress decoy it moves only the decoy's own switch: off deletes the
+    /// patterns, and the memories too when asked.
     func setMemoryExtraction(enabled: Bool, deleteExisting: Bool) {
+        guard !duressSessionActive else { return decoySwitches.remembers = enabled }
         diary.setMemoryExtraction(enabled: enabled, deleteExisting: deleteExisting)
     }
 
@@ -8433,8 +8461,30 @@ final class FernletStore {
         return incomplete
     }
 
+    /// Whether the mood and energy trends were worked out on the other side of a decoy's edge, so they
+    /// are the wrong journal's: hidden until the rebuild the edge scheduled.
+    private var journalSignalsAreStale: Bool { signalsAreDecoy != duressSessionActive }
+    /// The derived signals that come from the journal.
+    private static let journalSignalNames: Set<String> = ["moodTrend", "energyTrend"]
+
+    /// The days the launch's own rebuild reads, noting which side of a decoy they are from.
+    private func signalRebuildDays() -> [String: FernletDay] {
+        signalsAreDecoy = duressSessionActive
+        return visibleDays()
+    }
+
+    /// Rebuilds the trends for the side of the decoy now on screen — after the unlock has drawn, never
+    /// inside it: a duress unlock must take no longer than a real one.
+    private func scheduleDecoySignalRebuild() {
+        Task { [weak self] in
+            await Task.yield()
+            self?.rebuildDerivedSignals()
+        }
+    }
+
     private func rebuildDerivedSignals() {
-        derivedSignalsService.rebuild(allDays: loadDays(), todayKey: todayKey, isSickToday: isSick(on: todayKey))
+        signalsAreDecoy = duressSessionActive
+        derivedSignalsService.rebuild(allDays: visibleDays(), todayKey: todayKey, isSickToday: isSick(on: todayKey))
         // The exercise score's day call reads the two days before today; they are re-read whenever
         // the readiness line is, so a sync or an edit that changed them reaches today's score.
         diary.invalidateExerciseDayCall()
@@ -8714,7 +8764,7 @@ final class FernletStore {
     func deferredPostLaunchTasks() {
         let deferredDayKey = todayKey
         derivedSignalsService.scheduleDeferredRebuild(
-            allDaysProvider: { [weak self] in self?.loadDays() ?? [:] },
+            allDaysProvider: { [weak self] in self?.signalRebuildDays() ?? [:] },
             isSickTodayProvider: { [weak self] in self?.isSick(on: deferredDayKey) ?? false },
             todayKey: deferredDayKey
         )

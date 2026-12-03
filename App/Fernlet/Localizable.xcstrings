@@ -104995,31 +104995,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Entering your duress code opens Fernlet with nothing in it — no journal, no cycle history, no intimacy notes, and no sign that anything is hidden. Your data is untouched and sealed the whole time, and entering your real passcode brings it straight back."
+            "value" : "Entering your duress code opens Private with nothing in it: no journal, no cycle history, no intimacy notes. Your progress photos, memories and map history are hidden too. Friends, meals, workouts and everything else that needs no passcode stay as they are. Closing Fernlet brings your map and memories back, since they need no passcode either. Your data is untouched and sealed the whole time, and entering your real passcode brings it straight back."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al introducir tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al introducir tu código real vuelven de inmediato."
+            "value" : "Al introducir tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al introducir tu código real vuelven de inmediato."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al ingresar tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
+            "value" : "Al ingresar tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al ingresar tu código de coacción, Fernlet se abre vacío: sin diario, sin historial del ciclo, sin notas de intimidad y sin ninguna señal de que haya algo oculto. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
+            "value" : "Al ingresar tu código de coacción, Privado se abre vacío: sin diario, sin historial del ciclo y sin notas de intimidad. También se ocultan tus fotos de progreso, tus recuerdos y el historial del mapa. Los amigos, las comidas, los entrenamientos y todo lo demás que no pide código se quedan como están. Al cerrar Fernlet vuelven tu mapa y tus recuerdos, porque tampoco piden código. Tus datos no se tocan y siguen sellados todo el tiempo, y al ingresar tu código real vuelven de inmediato."
           }
         }
       }
     },
     "duress.mode.decoy.summary" : {
-      "comment" : "Duress code screen: the one-line summary under 'Show an empty Fernlet'.",
+      "comment" : "Duress code screen: the one-line summary under 'Hide what's private'.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -105049,31 +105049,31 @@
       }
     },
     "duress.mode.decoy.title" : {
-      "comment" : "Duress code response: the duress code opens an empty-looking Fernlet and deletes nothing.",
+      "comment" : "Duress code response: the duress code opens an empty Private tab, hides private things elsewhere and deletes nothing.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Show an empty Fernlet"
+            "value" : "Hide what's private"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar un Fernlet vacío"
+            "value" : "Ocultar lo privado"
           }
         }
       }
