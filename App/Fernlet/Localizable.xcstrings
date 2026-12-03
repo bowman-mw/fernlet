@@ -10855,19 +10855,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros de AESAN"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros de AESAN"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros de AESAN"
           }
         }
@@ -32680,19 +32680,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet calculó los platos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet calculó los platillos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet calculó los platillos regionales por su cuenta, a partir de una lista de ingredientes y de los valores del USDA para cada uno. Son estimaciones. Los nombres de los alimentos en otros idiomas son traducciones propias de Fernlet."
           }
         }
@@ -32725,19 +32725,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros estimados por Fernlet"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros estimados por Fernlet"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Macros estimados por Fernlet"
           }
         }
@@ -71756,19 +71756,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los hidratos de carbono y las grasas redondeados a gramos enteros."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los carbohidratos y las grasas redondeados a gramos enteros."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los alimentos cotidianos de España vienen de la base de datos de 2022 de alimentos comercializados en España que publica AESAN, la agencia española de seguridad alimentaria. Fernlet modificó los datos: cada alimento es el valor central de las etiquetas de sus productos, con las proteínas, los carbohidratos y las grasas redondeados a gramos enteros."
           }
         }
