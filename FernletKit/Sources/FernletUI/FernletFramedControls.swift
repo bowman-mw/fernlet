@@ -252,8 +252,12 @@ public struct FernletStepper: View {
     /// The row's drawn words, before the control, when the row shows them (``titled(_:)``).
     var title: AnyView?
     /// Whether the title stands over the control where the two don't fit side by side
-    /// (``stackingTitleWhenNarrow()``).
+    /// (``stackingTitleWhenNarrow(gap:followsTitle:)``).
     var stacksTitle = false
+    /// The least gap between that title and its control, side by side.
+    var titleGap: CGFloat = 20
+    /// Whether that control follows its title instead of sitting at the row's end.
+    var controlFollowsTitle = false
     /// The drawn row's height, measured, for the stand-in system stepper: laid out on its own it took
     /// the row's width but its own height, so at large text sizes its frame stopped short of the
     /// wrapped words (and overlapped the next row's) while the rows grew.
@@ -296,9 +300,14 @@ public struct FernletStepper: View {
     /// The same titled stepper with the control under its title where the two don't fit side by side, the
     /// value wrapping if it must: for a control wide enough ("2 servings") to squeeze the title until it
     /// breaks inside a word.
-    public func stackingTitleWhenNarrow() -> FernletStepper {
+    /// - Parameter gap: The least gap between the two, side by side.
+    /// - Parameter followsTitle: Whether the control follows the title, `gap` apart, instead of sitting at the
+    ///   row's end: for a titled stepper that keeps its ideal width while it fits.
+    public func stackingTitleWhenNarrow(gap: CGFloat = 20, followsTitle: Bool = false) -> FernletStepper {
         var stacking = self
         stacking.stacksTitle = true
+        stacking.titleGap = gap
+        stacking.controlFollowsTitle = followsTitle
         return stacking
     }
 
@@ -317,7 +326,7 @@ public struct FernletStepper: View {
     /// the title where they don't fit (``SpreadOrStackLayout``, so the audit's text-size pass can follow both).
     @ViewBuilder private var drawn: some View {
         if let title, stacksTitle {
-            SpreadOrStackLayout(spacing: 8, minimumGap: 20) {
+            SpreadOrStackLayout(spacing: 8, minimumGap: titleGap, followsFirst: controlFollowsTitle) {
                 title.fixedSize(horizontal: false, vertical: true)
                 control
             }

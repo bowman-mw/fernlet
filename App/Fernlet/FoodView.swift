@@ -7113,10 +7113,11 @@ struct RecipeDetailView: View {
         FernletStepper("Cook for", value: Binding(get: { effectiveYield }, set: { cookYield = $0 }),
                        in: RecipeScaling.yieldRange, step: 1, display: Text("\(effectiveYield)"))
             .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+            // Never squeezed (a squeezed "Cook for" broke per letter): where the two don't fit beside
+            // "Ingredients" the card's header stacks them, and where they don't fit the card's own width
+            // either (large text) the words stand over the control.
+            .stackingTitleWhenNarrow(gap: 32, followsTitle: true)
             .accessibilityIdentifier("recipeDetail.cookForYield")
-            // Its ideal width, never squeezed: where the label and the stepper don't fit beside
-            // "Ingredients", the card's header stacks them instead (a squeezed "Cook for" broke per letter).
-            .fixedSize()
     }
 
     /// The scaled-view note and its reset, under the ingredients while Cook for differs from the
