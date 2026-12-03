@@ -1,0 +1,377 @@
+// RecipeReferenceRanking.swift
+// AIProviders
+//
+// Which of the reference rows that name a food a recipe line means (2026-12-02): the row in the state the
+// line says, the plainest one for meat, eggs, vegetables and fruit, else the one the catalog's recipe order
+// puts first; and, when USDA keeps the same food twice, the row that can weigh the line's amount.
+
+import Foundation
+import FernletDomainModel
+import FoodCatalog
+
+/// The reference rows that are the food some words name, in the order a recipe line means them.
+nonisolated struct RecipeReferenceRanking {
+    /// The food's words.
+    let words: [String]
+    /// What the line says of the food.
+    let request: RecipeFoodRequest
+    /// The catalog the rows are fetched from.
+    let catalog: FoodCatalog
+    /// Its reference names.
+    let index: FoodReferenceIndex
+    /// Only rows filed as herbs and spices count.
+    var spicesOnly = false
+    /// A food may be named by its maker alone ("velveeta"); not once words were left out of it.
+    var allowsMaker = true
+    /// The shape left out of the words ("stalk" of "stalk celery"), which the line counts.
+    var shape: RecipeCountNoun?
+
+    /// What one set of rows is ranked by.
+    private struct RankingContext {
+        let stems: Set<String>
+        let order: [UUID: Int]
+        let isByPlainness: Bool
+        let hasUsualState: Bool
+        let prefersSpice: Bool
+    }
+
+    /// One row and its sort keys, lowest first.
+    struct Ranked {
+        let row: FoodReferenceRow
+        let state: RecipeRowState
+        let extras: Int
+        let keys: [Int]
+        let isByPlainness: Bool
+    }
+
+    /// The states the line says of a row; a cup or a cut of a herb says the fresh one.
+    private func states(for state: RecipeRowState) -> Set<RecipeFoodState> {
+        guard state.family == .spice, request.impliesFresh, request.states.isDisjoint(with: [.dried, .dry]) else { return request.states }
+        return request.states.union([.fresh])
+    }
+
+    /// The words name a whole class of foods ("cheese").
+    private var namesAClass: Bool { words.count == 1 && RecipeFoodWords.classWords.contains(FoodWordStem.of(words[0])) }
+
+    private var saysFresh: Bool { request.impliesFresh || request.states.contains(.fresh) }
+
+    private func penalty(of state: RecipeRowState) -> Int { state.penalty(for: states(for: state)) }
+
+    /// The row the words mean, or nil when no reference row is the food.
+    func best() -> RecipeFoodMatch? {
+        let ranked = rankedRows()
+        let shortlist = Array(ranked.prefix(RecipeFoodMatcher.maximumFetched))
+        let fetched = Dictionary(
+            catalog.items(ids: shortlist.map(\.row.reference.id)).map { ($0.id, $0) }, uniquingKeysWith: { kept, _ in kept })
+        let rows = shortlist.compactMap { ranked in fetched[ranked.row.reference.id].map { (ranked: ranked, item: $0) } }
+        guard let leader = rows.first else { return nil }
+        let twin = weighingTwin(of: leader, among: rows)
+        let chosen = twin?.fetched ?? leader
+        // A twin is the same food as the leader, so it is as plain as the leader's name is.
+        let judged = twin?.isSameFood == true ? leader : chosen
+        return RecipeFoodMatch(
+            item: chosen.item, kind: .reference, isPlain: isPlain(chosen, judged: judged, among: rows, ranked: ranked), shape: shape,
+            statePenalty: penalty(of: chosen.ranked.state))
+    }
+
+    /// Whether `chosen` is the plain food the words name, with nothing assumed of it: its name (or the one
+    /// it is `judged` by) says nothing the line does not, or every row the words could mean has its nutrition.
+    private func isPlain(_ chosen: Fetched, judged: Fetched, among rows: [Fetched], ranked: [Ranked]) -> Bool {
+        let state = chosen.ranked.state
+        guard !namesAClass, !state.isAssumed(for: request.states),
+              penalty(of: state) < (request.states.isEmpty ? RecipeRowState.conflict : 1),
+              // A regional row is another country's food; a maker's row is one brand of it.
+              chosen.ranked.keys.dropFirst().first == 0,
+              !isNamedByItsMaker(chosen.ranked.row, stems: Set(words.map(FoodWordStem.of))), !isSeedOfAHerb(chosen.ranked.row) else { return false }
+        // "Lean" is a label's claim, and a lean no row has is another's.
+        if let lean = request.lean, lean.isLabel || lean.distance(fromName: chosen.item.name) != 0 { return false }
+        // USDA's survey names a meat as it is eaten.
+        if state.family == .meat, !state.isUncooked, request.states.isEmpty { return false }
+        let others = rows.filter { $0.item.id != chosen.item.id && penalty(of: $0.ranked.state) == penalty(of: state) }
+        // A herb kept both fresh and dried, and a word that names a spice and a vegetable, could be either.
+        if state.family == .spice, states(for: state).isDisjoint(with: [.fresh, .dried, .dry]),
+           others.contains(where: { $0.ranked.state.family != .spice || $0.ranked.state.isFresh != state.isFresh }) { return false }
+        // A row that states a number the line does not ("70% lean") is one variety among several.
+        let saysNumber = request.lean == nil && judged.ranked.row.words.contains { $0.allSatisfy(\.isNumber) && !words.contains($0) }
+        if min(judged.ranked.extras, chosen.ranked.extras) == 0, !saysNumber { return true }
+        // Agreement is of every row the words could mean, so all of them must have been fetched.
+        let isWhole = ranked.filter { penalty(of: $0.state) == penalty(of: state) }.count <= RecipeFoodMatcher.maximumFetched
+        return isWhole && judged.ranked.extras <= 1 && !others.isEmpty
+            && others.allSatisfy { Self.isSameNutrition($0.item, chosen.item) }
+    }
+
+    /// Whether a row is the seed of a plant whose leaf is a herb too, and the line says neither: "1 tbsp
+    /// dill" is as likely the leaf.
+    private func isSeedOfAHerb(_ row: FoodReferenceRow) -> Bool {
+        let stems = words.map(FoodWordStem.of)
+        guard row.stems.contains("seed"), !stems.contains("seed"), row.words.first == "spices" else { return false }
+        return index.rows(sayingAll: stems).contains { !$0.stems.isDisjoint(with: RecipeFoodWords.leafSigns) }
+    }
+
+    // MARK: - Which rows are the food
+
+    /// The rows that are the food the words name, best first.
+    func rankedRows() -> [Ranked] {
+        let stems = words.map(FoodWordStem.of)
+        let candidates = index.rows(sayingAll: stems)
+        guard !candidates.isEmpty,
+              let head = FoodIngredientIdentity.QueryHead(searchTokens: words, normalizedQuery: words.joined(separator: " ")) else { return [] }
+        var rows = candidates.filter { isAllowed($0) && isTheFood($0, head: head) }
+        let isByKind = rows.isEmpty
+        if isByKind, !spicesOnly {
+            rows = candidates.filter { isAllowed($0) && isNamedByItsKind($0, stems: Set(stems)) }
+            if rows.isEmpty, allowsMaker { rows = candidates.filter { isAllowed($0, byMaker: true) && isNamedByItsMaker($0, stems: Set(stems)) } }
+        }
+        // "Cheese" alone is no one cheese: only a row that adds nothing ("Soup, NFS") answers.
+        if namesAClass {
+            rows = rows.filter { extras(of: $0, beyond: Set(stems)) == 0 && Self.segments(of: $0.reference.name).first?.contains(stems[0]) == true }
+        }
+        guard !rows.isEmpty else { return [] }
+        let order = catalogOrder(of: Array(rows.prefix(RecipeFoodMatcher.maximumRanked)))
+        let rowStates = rows.prefix(RecipeFoodMatcher.maximumRanked).map { RecipeRowState(name: $0.reference.name, category: $0.reference.category) }
+        // Meat, eggs, vegetables, fruit and soups lead with the plainest name; the rest keep the catalog's order.
+        let isByPlainness = isByKind || rowStates.filter(\.isByPlainness).count * 2 >= rowStates.count
+        // With no raw row among them (tomato sauce is always canned) no state is another than the usual one.
+        let hasUsualState = !request.states.isEmpty || rowStates.contains { $0.isSoldRaw && $0.penalty(for: []) == 0 }
+        let context = RankingContext(
+            stems: Set(stems), order: order, isByPlainness: isByPlainness, hasUsualState: hasUsualState,
+            prefersSpice: request.isSpoonful && rowStates.contains { $0.family == .spice })
+        return zip(rows, rowStates).map { rank($0, state: $1, in: context) }
+            .sorted { $0.keys.lexicographicallyPrecedes($1.keys) }
+    }
+
+    /// Whether a row may be an ingredient at all: no dish, baby food, stand-in or maker's product the line
+    /// does not name.
+    private func isAllowed(_ row: FoodReferenceRow, byMaker: Bool = false) -> Bool {
+        let said = Set(words.map(FoodWordStem.of))
+        if spicesOnly, row.words.first != "spices" { return false }
+        guard row.stems.intersection(RecipeFoodWords.analogs).isSubset(of: said) else { return false }
+        if let group = row.words.first.map(FoodWordStem.of), let members = RecipeFoodWords.namingGroups[group],
+           !said.contains(group), said.isDisjoint(with: members) { return false }
+        // "Chocolate malt powder, prepared with 1% milk" is no milk powder: the words must name the row itself.
+        guard request.saysTail || said.isSubset(of: Self.ownStems(of: row)) else { return false }
+        let category = FoodItemSearch.normalized(row.reference.category)
+        if RecipeFoodWords.infantCategories.contains(where: category.contains) { return false }
+        if RecipeFoodWords.candyCategories.contains(where: category.contains), !said.contains("candy") { return false }
+        if RecipeFoodWords.alcoholCategories.contains(where: category.contains), extras(of: row, beyond: said) > 0 { return false }
+        guard byMaker || Self.makerWords(in: row.reference.name).allSatisfy({ said.contains(FoodWordStem.of($0)) }) else { return false }
+        guard RecipeFoodWords.dishCategories.contains(where: category.contains) else { return true }
+        return words.last.map { RecipeFoodWords.dishNouns.contains(FoodWordStem.of($0)) } == true
+            || (extras(of: row, beyond: said) == 0 && row.stems.intersection(RecipeFoodWords.cooked).isSubset(of: said))
+    }
+
+    /// The stems a name says before what it is prepared or served with.
+    private static func ownStems(of row: FoodReferenceRow) -> Set<String> {
+        guard let tail = row.words.firstIndex(of: "with"), tail > 0, !RecipeFoodWords.keptTails.contains(row.words[tail...].dropFirst().first ?? "")
+        else { return row.stems }
+        return Set(row.words[..<tail].map(FoodWordStem.of))
+    }
+
+    /// Whether the row's head noun is the food's (`FoodIngredientIdentity`). A broth is filed as a soup.
+    private func isTheFood(_ row: FoodReferenceRow, head: FoodIngredientIdentity.QueryHead) -> Bool {
+        let name = row.reference.name
+        let heads = FoodIngredientIdentity.heads(ofName: name, referenceNaming: true, modifierForms: head.modifierForms)
+        let stems = Set(heads.map(FoodWordStem.of))
+        let wanted = Set(head.forms.map(FoodWordStem.of))
+        if !stems.isDisjoint(with: wanted) { return true }
+        let segments = Self.segments(of: name)
+        if !wanted.isDisjoint(with: RecipeFoodWords.broths), segments.first == ["soup"], let second = segments.dropFirst().first {
+            return second.contains { wanted.contains($0) }
+        }
+        // "Coriander (cilantro) leaves" is fresh coriander, "Dill weed" dill.
+        if segments.prefix(2).contains(where: { segment in
+            segment.last.map { $0 == "weed" || ($0 == "leaf" && saysFresh) } == true && !wanted.isDisjoint(with: segment.dropLast())
+        }) { return true }
+        // "Nuts, pistachio nuts" is pistachios, "Nuts, pine nuts" pine nuts.
+        if let group = segments.first, segments.count > 1, group.count == 1, segments[1].last == group[0],
+           Set(segments[1].dropLast()) == Set(words.map(FoodWordStem.of)) { return true }
+        return isACutOfMeat(row, segments: segments)
+    }
+
+    /// Whether a meat row names the cut in one of its segments: "short ribs" in "Beef, chuck, short ribs,
+    /// boneless", "pork tenderloin" in "Pork, fresh, loin, tenderloin". USDA writes a cut several
+    /// segments in.
+    private func isACutOfMeat(_ row: FoodReferenceRow, segments: [[String]]) -> Bool {
+        guard RecipeRowState.family(ofCategory: row.reference.category, stems: row.stems) == .meat, let group = segments.first,
+              RecipeFoodWords.groupSegments.contains(group.joined(separator: " ")) else { return false }
+        let cut = Set(words.map(FoodWordStem.of)).subtracting(group)
+        guard !cut.isSubset(of: RecipeFoodWords.notCuts) else { return false }
+        return segments.dropFirst().contains { segment in
+            guard cut.isSubset(of: segment), let last = segment.lastIndex(where: cut.contains) else { return false }
+            return segment[(last + 1)...].allSatisfy { RecipeFoodWords.cutFollowers.contains($0) || group.contains($0) && cut.count > 1 }
+        }
+    }
+
+    /// Whether a segment of the name is exactly the food's words after a segment that only says its
+    /// kind: "worcestershire" in "Sauce, worcestershire", "chorizo" in "Sausage, pork, chorizo".
+    private func isNamedByItsKind(_ row: FoodReferenceRow, stems: Set<String>) -> Bool {
+        let segments = Self.segments(of: row.reference.name)
+        guard let kind = segments.first, RecipeFoodWords.kindSegments.contains(kind.joined(separator: " ")),
+              kind.joined(separator: " ") != "soup", kind != ["bread"] else { return false }
+        return segments.dropFirst().contains { segment in
+            !segment.isEmpty && Set(segment).subtracting(kind).subtracting(RecipeFoodWords.plainWords) == stems
+                || Set(segment).subtracting(["dressing"]) == stems
+        }
+    }
+
+    /// Whether the words are a maker's own in the name: "velveeta" in "KRAFT VELVEETA Pasteurized Process
+    /// Cheese Spread". The only reference name of a food known by its brand.
+    private func isNamedByItsMaker(_ row: FoodReferenceRow, stems: Set<String>) -> Bool {
+        stems.isSubset(of: Self.makerWords(in: row.reference.name).map(FoodWordStem.of))
+    }
+
+    /// A name's first segments, each its words' stems.
+    private static func segments(of name: String) -> [[String]] {
+        name.split(separator: ",", maxSplits: 4, omittingEmptySubsequences: true).map { segment in
+            FoodItemSearch.normalized(String(segment)).split(separator: " ").map { FoodWordStem.of(String($0)) }
+        }
+    }
+
+    /// The maker's names a reference name carries, which USDA writes in capitals ("PREGO", "REESE'S").
+    static func makerWords(in name: String) -> [String] { FoodReferenceIndex.makerWords(in: name) }
+
+    // MARK: - Their order
+
+    private func rank(
+        _ row: FoodReferenceRow, state: RecipeRowState, in context: RankingContext
+    ) -> Ranked {
+        let extras = extras(of: row, beyond: context.stems)
+        let category = FoodItemSearch.normalized(row.reference.category)
+        let keys = [
+            request.lean?.distance(fromName: row.reference.name) ?? 0,
+            RecipeFoodWords.regionalCategories.contains(where: category.hasPrefix) ? 1 : 0,
+            (context.hasUsualState || !state.isSoldRaw ? penalty(of: state) : 0) + (context.prefersSpice && state.family != .spice ? 1 : 0)
+                + (row.stems.intersection(RecipeFoodWords.flavours).isSubset(of: context.stems) ? 0 : 1),
+            context.isByPlainness ? extras + trimPenalty(row, stems: context.stems) : 0,
+            context.order[row.reference.id] ?? RecipeFoodMatcher.maximumRanked
+        ]
+        return Ranked(row: row, state: state, extras: extras, keys: keys, isByPlainness: context.isByPlainness)
+    }
+
+    /// A cut's lean alone, its fat alone or its skin alone is not the cut as it is bought, nor is a peeled
+    /// fruit the fruit.
+    private func trimPenalty(_ row: FoodReferenceRow, stems: Set<String>) -> Int {
+        let name = row.words.joined(separator: " ")
+        if row.words.first == "chicken" || row.words.first == "turkey", stems.isDisjoint(with: ["skin", "skinless"]) {
+            let isSkinOn = !stems.isDisjoint(with: RecipeFoodWords.skinOnCuts)
+            if name.contains(isSkinOn ? "meat only" : "meat and skin") { return 1 }
+        }
+        if !stems.contains("peeled"), RecipeFoodWords.skinlessPhrases.contains(where: name.contains) { return 1 }
+        if name.contains("skin only"), !stems.contains("skin") { return 3 }
+        if row.stems.contains("skin"), !stems.contains("skin"), !RecipeFoodWords.skinPhrases.contains(where: name.contains) { return 3 }
+        guard name.contains("lean only") || (name.contains("separable fat") && !row.stems.contains("lean")) else { return 0 }
+        return stems.contains("lean") || stems.contains("fat") ? 0 : 2
+    }
+
+    /// How many words of a name say something the food's words do not.
+    private func extras(of row: FoodReferenceRow, beyond stems: Set<String>) -> Int {
+        extraWords(of: row, beyond: stems).count
+    }
+
+    private func extraWords(of row: FoodReferenceRow) -> Set<String> {
+        extraWords(of: row, beyond: Set(words.map(FoodWordStem.of)))
+    }
+
+    /// The words of a name that say something the food's words do not, beside its group, its state and
+    /// the words that keep it plain.
+    private func extraWords(of row: FoodReferenceRow, beyond stems: Set<String>) -> Set<String> {
+        let group = Self.segments(of: row.reference.name).first ?? []
+        let grouped = RecipeFoodWords.groupSegments.contains(group.joined(separator: " ")) ? Set(group) : []
+        let isSpice = RecipeFoodWords.spiceCategories.contains(FoodItemSearch.normalized(row.reference.category))
+        // "Pork, cured, bacon" is bacon, but "Pork, cured, salt pork" is no plain pork.
+        let saysGroupOnly = stems.isSubset(of: grouped)
+        return row.ownStems.filter { word in
+            !stems.contains(word) && !grouped.contains(word)
+                && (!RecipeFoodWords.plainWords.contains(word) || (saysGroupOnly && word == "cured"))
+                && !RecipeFoodWords.uncooked.contains(word) && !RecipeFoodWords.kept.contains(word) && !word.allSatisfy(\.isNumber)
+                && (!RecipeFoodWords.cooked.contains(word) || RecipeFoodWords.richlyCooked.contains(word))
+                && !(word == "ground" && isSpice) && !(word == "round" && row.stems.contains("year"))
+        }
+    }
+
+    /// The place of each row in the catalog's own recipe order (`FoodSearchRanking.ingredientIdentity`).
+    private func catalogOrder(of rows: [FoodReferenceRow]) -> [UUID: Int] {
+        let stubs = rows.map { row in
+            FoodItem(
+                id: row.reference.id, name: row.reference.name, servingSize: 100, servingUnit: RecipeUnit.gram.rawValue, macros: .zero,
+                micronutrients: Micronutrients(), category: row.reference.category, source: row.reference.source,
+                dataType: row.reference.dataType, tags: [])
+        }
+        let ordered = FoodItemSearch.results(
+            for: words.joined(separator: " "), in: stubs, limit: stubs.count, stripsStopwords: false, ranking: request.order)
+        return Dictionary(ordered.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { kept, _ in kept })
+    }
+
+    // MARK: - The same food twice
+
+    private typealias Fetched = (ranked: Ranked, item: FoodItem)
+
+    /// Another row that weighs the line's amount when `leader` cannot: a row that is the same food (the
+    /// same name or the same nutrition, and no other variety), else, among equally plain vegetables,
+    /// meats and fruit, any row that weighs it: "1 red pepper" is the vegetable, not the spice that
+    /// cannot be counted.
+    private func weighingTwin(of leader: Fetched, among rows: [Fetched]) -> (fetched: Fetched, isSameFood: Bool)? {
+        let weighed = weight(of: leader)
+        guard weighed < .stated else { return nil }
+        // Canada's cups are another size, so they answer only where USDA has no typical size either.
+        let alike = rows.dropFirst().filter {
+            $0.ranked.keys.prefix(3) == leader.ranked.keys.prefix(3) && weight(of: $0) > max(weighed, .typical)
+                && (weighed == .unweighed || $0.item.source != .canadianNutrientFile) && !(request.isSkinless && saysSkin($0.ranked.row))
+        }
+        let said = extraWords(of: leader.ranked.row).union(RecipeFoodWords.twinWords)
+        let twins = alike.filter {
+            $0.ranked.state.isSameState(as: leader.ranked.state) && extraWords(of: $0.ranked.row).isSubset(of: said)
+                && (weighed == .assumed ? isSameRow($0, leader) : isSameName($0, leader) || Self.isSameNutrition($0.item, leader.item))
+        }
+        // The one that says most nearly what the leader says.
+        if let twin = twins.min(by: { difference($0, leader) < difference($1, leader) }) { return (twin, true) }
+        guard weighed == .unweighed, leader.ranked.isByPlainness else { return nil }
+        return alike.first { $0.ranked.keys.prefix(4) == leader.ranked.keys.prefix(4) }.map { ($0, false) }
+    }
+
+    /// Whether a row is a cut with its skin on.
+    private func saysSkin(_ row: FoodReferenceRow) -> Bool {
+        let name = row.words.joined(separator: " ")
+        return name.contains("meat and skin") || name.contains("with skin")
+    }
+
+    private func weight(of fetched: Fetched) -> RecipeWeighing { request.weighs(fetched.item, shape) }
+
+    /// How many words one of two names says and the other does not.
+    private func difference(_ first: Fetched, _ second: Fetched) -> Int {
+        first.ranked.row.stems.symmetricDifference(second.ranked.row.stems).count
+    }
+
+    /// Whether two names say the same beside the words that keep a row plain.
+    private func isSameName(_ first: Fetched, _ second: Fetched) -> Bool {
+        first.ranked.row.stems.subtracting(RecipeFoodWords.plainWords) == second.ranked.row.stems.subtracting(RecipeFoodWords.plainWords)
+    }
+
+    /// Whether two USDA rows carry one name: its Foundation and its SR Legacy row of a food.
+    private func isSameRow(_ first: Fetched, _ second: Fetched) -> Bool {
+        first.item.dataType != .supplementalReference && second.item.dataType != .supplementalReference
+            && FoodItemSearch.normalized(first.item.name) == FoodItemSearch.normalized(second.item.name)
+    }
+
+    /// How far two rows' energy may differ and still be one food, as a share of the larger.
+    static let energyTolerance = 0.12
+    /// How far two rows' grams of a nutrient per 100 g may differ and still be one food.
+    static let gramTolerance = 3.0
+
+    /// Whether two rows' nutrition per 100 g is one food's: USDA keeps many foods twice, a newer thin row
+    /// beside the one that states its cups.
+    static func isSameNutrition(_ first: FoodItem, _ second: FoodItem) -> Bool {
+        guard let a = per100Grams(first), let b = per100Grams(second) else { return false }
+        func kilocalories(_ m: PreciseMacros) -> Double { m.protein * 4 + m.carbs * 4 + m.fat * 9 + m.alcohol * 7 }
+        let energies = (kilocalories(a), kilocalories(b))
+        guard abs(energies.0 - energies.1) <= max(energyTolerance * max(energies.0, energies.1), 12) else { return false }
+        return abs(a.protein - b.protein) <= gramTolerance && abs(a.fat - b.fat) <= gramTolerance
+            && abs(a.carbs - b.carbs) <= gramTolerance * 1.5
+    }
+
+    /// A row's grams per 100 g, when it is served by weight.
+    static func per100Grams(_ item: FoodItem) -> PreciseMacros? {
+        guard RecipeUnit.normalized(item.servingUnit) == .gram, item.servingSize > 0 else { return nil }
+        return item.scaledPreciseMacros(by: 100 / item.servingSize)
+    }
+}

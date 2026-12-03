@@ -1615,6 +1615,225 @@ struct LocalizationBoundaryTests {
         #expect(RecipeAssumedAmount.slicedWords == ["slice", "slices", "sliced", "single", "singles"])
     }
 
+    /// What a recipe line says of its food that is not the food (the importer's matcher, 2026-12-02).
+    @Test func frozenRecipeFoodLineWords() {
+        #expect(RecipeFoodWords.freshSigns.sorted() == [
+            "bunch", "chopped", "fresh", "grated", "handful", "leaf", "leaves", "minced", "packed", "picked", "sprig", "sprigs", "stems",
+            "torn"
+        ])
+        #expect(RecipeFoodWords.skinlessWords.sorted() == ["boneless", "skinless"])
+        #expect(RecipeFoodWords.joiners.sorted() == [
+            "an", "and", "as", "for", "from", "in", "my", "of", "on", "or", "plus", "some", "the", "to", "with"
+        ])
+        #expect(RecipeFoodWords.tailOpeners.sorted() == ["from", "in", "with"])
+        #expect(RecipeFoodWords.pairEnds.sorted() == ["bought", "fat", "free", "sodium", "temperature", "virgin"])
+        #expect(RecipeFoodWords.descriptors.sorted() == [
+            "authentic", "baby", "beaten", "best", "big", "bite", "blended", "bone", "boneless", "bought", "brand", "caught", "chilled",
+            "chopped", "classic", "coarse", "coarsely", "cold", "cooked", "crumbled", "crushed", "cubed", "cut", "deseeded", "deveined",
+            "diced", "divided", "drained", "everyday", "extra", "favorite", "favourite", "fed", "fine", "finely", "firmly", "flaky", "fresh",
+            "freshly", "giant", "good", "grade", "grass", "grated", "halved", "himalayan", "homemade", "julienned", "jumbo", "kosher",
+            "large", "leftover", "lightly", "loosely", "lukewarm", "mashed", "medium", "melted", "minced", "mini", "natural", "optional",
+            "organic", "original", "overripe", "packed", "pasture", "peeled", "petite", "pitted", "plain", "premium", "pure", "quality",
+            "quartered", "raised", "range", "raw", "real", "regular", "rinsed", "ripe", "roasted", "room", "roughly", "sea", "seeded",
+            "shaved", "shelled", "shredded", "sifted", "size", "sized", "skin", "skinless", "sliced", "small", "soft", "softened",
+            "squeezed", "store", "style", "table", "temperature", "thawed", "thick", "thickly", "thin", "thinly", "tightly", "toasted",
+            "torn", "traditional", "trimmed", "uncooked", "unpeeled", "virgin", "warm", "whisked", "whole", "wild"
+        ])
+        #expect(RecipeFoodWords.sizeChanging.sorted() == ["baby", "big", "bite", "giant", "jumbo", "mini", "petite"])
+        #expect(RecipeFoodWords.changingDescriptors.sorted() == [
+            "boiling", "canned", "dark", "dried", "dry", "fat", "free", "frozen", "full", "instant", "jarred", "light", "lite", "low",
+            "neutral", "pink", "quick", "reduced", "salted", "sodium", "unsalted", "unsweetened"
+        ])
+        #expect(RecipeFoodWords.shapes.sorted() == [
+            "ball", "block", "bulb", "chunk", "clove", "crumble", "cube", "filet", "fillet", "floret", "head", "kernel", "leaf", "link",
+            "piece", "pod", "round", "shred", "slice", "spear", "sprig", "stalk", "strip", "thread", "wedge"
+        ])
+        #expect(RecipeFoodWords.spiceForms.sorted() == [
+            "cracked", "crushed", "dried", "dry", "flake", "granulated", "ground", "pod", "powder", "powdered", "rubbed", "seed", "thread",
+            "whole"
+        ])
+        #expect(RecipeFoodWords.carriers.sorted() == [
+            "bar", "base", "bean", "berry", "blend", "bouillon", "bowl", "bread", "bun", "cake", "candy", "cereal", "cheese", "chip",
+            "concentrate", "cookie", "cracker", "dip", "dressing", "drink", "extract", "filling", "fish", "flake", "fruit", "glaze", "gum",
+            "ice", "jelly", "juice", "kit", "lettuce", "marinade", "meat", "mix", "noodle", "nut", "oil", "paste", "pepper", "pizza",
+            "powder", "protein", "pudding", "roll", "rub", "salad", "sandwich", "sauce", "seasoning", "seed", "shake", "snack", "soup",
+            "spice", "spread", "squash", "steak", "substitute", "supplement", "sweetener", "syrup", "tea", "topping", "vegetable", "vinegar",
+            "water", "wrap"
+        ])
+        #expect(RecipeFoodWords.dishNouns.sorted() == [
+            "burger", "burrito", "casserole", "cheeseburger", "chili", "coleslaw", "curry", "dumpling", "enchilada", "falafel", "fry",
+            "guacamole", "gyro", "hamburger", "hummus", "kimchi", "lasagna", "meatball", "nacho", "pizza", "potsticker", "quesadilla",
+            "ramen", "salad", "sandwich", "soup", "stew", "sushi", "taco", "tamale"
+        ])
+        #expect(RecipeFoodWords.broths.sorted() == ["bouillon", "broth", "consomme", "stock"])
+        #expect(RecipeFoodWords.fixedNames == [["half", "and", "half"]])
+    }
+
+    /// What a catalog row's name says beside the food (2026-12-02): how it is cooked, kept, cut or filed.
+    @Test func frozenRecipeFoodRowWords() {
+        #expect(RecipeFoodWords.kindSegments.sorted() == [
+            "bread", "candy", "cream", "fat", "luncheon meat", "noodle", "oil", "pasta", "roll", "salad dressing", "sauce", "sausage",
+            "seasoning mix", "snack", "soup", "sweetener", "syrup", "vinegar", "wheat flour"
+        ])
+        #expect(RecipeFoodWords.classWords.sorted() == [
+            "bean", "berry", "beverage", "bread", "bun", "cake", "candy", "cereal", "cheese", "chip", "cookie", "cracker", "curd",
+            "dressing", "drink", "herb", "juice", "meat", "noodle", "nut", "roll", "sauce", "seasoning", "seed", "snack", "soup", "spice",
+            "syrup", "vegetable"
+        ])
+        #expect(RecipeFoodWords.analogs.sorted() == [
+            "artificial", "babyfood", "formula", "imitation", "infant", "meatless", "simulated", "substitute", "vegan", "vegetarian",
+            "veggie"
+        ])
+        #expect(RecipeFoodWords.cooked.sorted() == [
+            "baked", "barbecue", "barbecued", "battered", "bbq", "blackened", "boiled", "braised", "breaded", "broiled", "browned", "cooked",
+            "fried", "glazed", "gratin", "grilled", "heated", "mashed", "microwaved", "omelet", "poached", "reheated", "roasted",
+            "rotisserie", "sauteed", "scalloped", "scrambled", "simmered", "steamed", "stewed"
+        ])
+        #expect(RecipeFoodWords.richlyCooked.sorted() == [
+            "barbecue", "barbecued", "battered", "bbq", "blackened", "breaded", "fried", "glazed", "gratin", "omelet", "scalloped"
+        ])
+        #expect(RecipeFoodWords.coated.sorted() == [
+            "barbecue", "barbecued", "battered", "bbq", "breaded", "flavored", "glazed", "marinated", "sauced", "stuffed"
+        ])
+        #expect(RecipeFoodWords.uncooked.sorted() == ["dry", "raw", "unbaked", "uncooked", "unheated", "unprepared"])
+        #expect(RecipeFoodWords.dried.sorted() == ["dehydrated", "dried", "dry", "flake", "freeze", "jerky", "powder", "sulfured"])
+        #expect(RecipeFoodWords.kept.sorted() == ["bottled", "canned", "dehydrated", "dried", "freeze", "fresh", "frozen"])
+        #expect(RecipeFoodWords.canned.sorted() == ["bottled", "canned", "jarred", "pickled"])
+        #expect(RecipeFoodWords.skinPhrases == [
+            "with skin", "without skin", "and skin", "includes skin", "skin not eaten", "skin eaten", "no skin", "skin on", "skin removed",
+            "or skin"
+        ])
+        #expect(RecipeFoodWords.skinOnCuts.sorted() == ["drumstick", "leg", "wing"])
+        #expect(RecipeFoodWords.leafSigns.sorted() == ["fresh", "leaf", "raw", "weed"])
+        #expect(RecipeFoodWords.skinlessPhrases == ["raw without skin", "without skin raw", "peeled raw"])
+        #expect(RecipeFoodWords.plainWords.sorted() == [
+            "a", "added", "all", "and", "approximately", "as", "average", "bleached", "boiled", "bone", "boneless", "bouillon", "broiler",
+            "bulb", "choice", "commercial", "commercially", "common", "composite", "cooked", "cooking", "crushed", "cubed", "cured", "cut",
+            "d", "diced", "distribution", "domestic", "drained", "dry", "e", "enriched", "fat", "fl", "flesh", "fluid", "food", "for",
+            "fortified", "fresh", "from", "frozen", "fryer", "grade", "granulated", "grated", "household", "imported", "in", "include",
+            "leaf", "lean", "liquid", "made", "mature", "meat", "mixed", "natural", "nfs", "no", "not", "ns", "of", "only", "or", "original",
+            "out", "part", "peel", "peeled", "plain", "portion", "prepared", "program", "raw", "ready", "regular", "retail", "ripe", "root",
+            "s", "salad", "salt", "salted", "season", "seed", "select", "separable", "serve", "shredded", "skin", "skinless", "sliced",
+            "solid", "species", "summer", "table", "the", "to", "top", "trimmed", "type", "unbleached", "uncooked", "unenriched", "unheated",
+            "unprepared", "unsalted", "unspecified", "us", "usda", "variety", "vitamin", "whole", "with", "without", "year"
+        ])
+        #expect(RecipeFoodWords.flavours.sorted() == [
+            "chicory", "chocolate", "flavor", "flavored", "fruit", "honey", "maple", "strawberry", "vanilla", "vegetable"
+        ])
+        #expect(RecipeFoodWords.groupSegments.sorted() == [
+            "alcoholic beverage", "bean", "beef", "beverage", "cabbage", "candy", "cereal", "cheese", "chicken", "crustacean", "duck", "egg",
+            "fish", "game meat", "lamb", "leavening agent", "leavening agents", "lettuce", "melon", "mollusk", "mushroom", "nut", "oil",
+            "onion", "pepper", "pork", "sauce", "seaweed", "seed", "soup", "spice", "squash", "sugar", "sweetener", "syrup", "turkey",
+            "veal"
+        ])
+        #expect(RecipeFoodWords.twinWords.sorted() == [
+            "added", "clarified", "creamed", "curd", "dried", "full", "industry", "kernel", "large", "low", "lowfat", "milk", "nonfat",
+            "reduced", "refrigerated", "shelf", "shoyu", "skim", "small", "stable", "toasted", "unsweetened", "wheat", "whipping", "white"
+        ])
+        #expect(RecipeFoodWords.cutFollowers.sorted() == [
+            "blade", "boneless", "chop", "cut", "end", "fillet", "for", "meat", "piece", "portion", "roast", "steak"
+        ])
+        #expect(RecipeFoodWords.notCuts.sorted() == [
+            "and", "bone", "center", "cut", "end", "fat", "half", "lean", "part", "piece", "skin", "whole"
+        ])
+        #expect(RecipeFoodWords.keptTails.sorted() == ["added", "bone", "juice", "liquid", "or", "peel", "rind", "salt", "seeds", "skin"])
+        #expect(RecipeFoodWords.fillers.subtracting(RecipeFoodWords.joiners).sorted() == [
+            "added", "approximately", "artificial", "assorted", "average", "based", "been", "brand", "chain", "choice", "commodity", "cut",
+            "distribution", "fast", "flavor", "flavored", "food", "form", "half", "home", "include", "includes", "kind", "lunch", "made",
+            "other", "part", "product", "program", "ready", "recipe", "restaurant", "retail", "school", "select", "separable", "serve",
+            "serving", "size", "specified", "style", "than", "trimmed", "type", "unknown", "various", "year"
+        ])
+        #expect(RecipeFoodWords.namingGroups.mapValues { $0.sorted() } == [
+            "egg": ["white", "yolk"], "fat": [], "cabbage": ["bok", "choy", "kimchi", "kohlrabi", "napa", "savoy"]
+        ])
+    }
+
+    /// Where the catalog files dishes, baby food, meat and spices (2026-12-02), compared with its normalized English categories.
+    @Test func frozenRecipeFoodCategories() {
+        #expect(RecipeFoodWords.dishCategories == [
+            "mixed dishes", "sandwiches", "burgers", "fried rice and lo chow mein", "egg rolls dumplings sushi", "burritos and tacos",
+            "nachos", "stir fry and soy based sauce mixtures", "turnovers and other grain based items", "macaroni and cheese",
+            "vegetable dishes", "legume dishes", "pizza", "fast foods", "meals entrees and side dishes", "restaurant foods",
+            "ramen and asian broth based soups", "smoothies and grain drinks", "chicken patties nuggets and tenders", "fried vegetables",
+            "french fries and other fried white potatoes", "coleslaw non lettuce salads", "lettuce and lettuce salads", "soups cream based",
+            "stews", "antojitos", "tacos", "tortas", "egg dishes", "dishes", "pancakes waffles french toast", "vegetables on a sandwich"
+        ])
+        #expect(RecipeFoodWords.infantCategories == ["baby food", "babyfood", "formula", "human milk", "baby juice", "baby water"])
+        #expect(RecipeFoodWords.curedMeatCategories == ["sausages", "luncheon", "cold cuts", "frankfurters"])
+        #expect(RecipeFoodWords.meatCategories == [
+            "poultry", "beef", "pork", "lamb", "veal", "finfish", "shellfish", "chicken", "turkey", "fish", "bacon", "liver", "game"
+        ])
+        #expect(RecipeFoodWords.alcoholCategories == ["liquor and cocktails", "fndds beer", "fndds wine"])
+        #expect(RecipeFoodWords.candyCategories == ["candy not containing chocolate", "gelatins ices sorbets"])
+        #expect(RecipeFoodWords.regionalCategories == ["spain", "mexico", "american indian"])
+        #expect(RecipeFoodWords.produceCategories == [
+            "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",
+            "potatoes", "apples", "bananas", "berries", "melons", "peaches", "pears", "pineapple", "grapes", "mango"
+        ])
+        #expect(RecipeFoodWords.spiceCategories.sorted() == ["herbs spices", "herbs spices extracts", "spices and herbs"])
+    }
+
+    /// The rest of the importer's matcher (2026-12-02): packaged names, lean meat, sizes, cuts, counted nouns and plurals.
+    @Test func frozenRecipeFoodMatching() {
+        #expect(RecipePackagedRanking.variantWords.sorted() == [
+            "all", "and", "chopped", "classic", "crumbled", "diced", "fresh", "grated", "ground", "natural", "of", "organic", "original",
+            "plain", "premium", "pure", "raw", "regular", "shredded", "sliced", "the", "traditional", "whole"
+        ])
+        #expect(RecipePackagedRanking.flavourAisles.sorted() == [
+            "alcohol", "baby infant foods beverages", "biscuits cookies", "butter spread", "cake cookie cupcake mixes",
+            "cakes cupcakes snack cakes", "candy", "chewing gum mints", "chips pretzels snacks", "chocolate", "confectionery products",
+            "cookies biscuits", "crackers biscotti", "dips salsa", "energy protein muscle recovery drinks", "entrees sides small meals",
+            "frozen dinners entrees", "fruit vegetable juice nectars fruit drinks", "gelatin gels pectins desserts",
+            "ice cream frozen yogurt", "iced bottle tea", "jam jelly fruit spreads", "liquid water enhancer",
+            "non alcoholic beverages ready to drink", "other deli", "other drinks", "other frozen desserts", "other snacks", "pizza",
+            "plant based water", "popcorn peanuts seeds related snacks", "powdered drinks", "prepared subs sandwiches", "puddings custards",
+            "snack energy granola bars", "snacks", "soda", "sport drinks", "sweet bakery products", "water", "wholesome snacks", "yogurt"
+        ])
+        #expect(RecipePackagedRanking.origins.sorted() == [
+            "chinese", "french", "greek", "indian", "italian", "japanese", "korean", "mexican", "spanish", "thai", "turkish"
+        ])
+        #expect(RecipePackagedRanking.aisleWords.mapValues { $0.sorted() } == [
+            "Cheese": ["cheese"], "Pasta by Shape & Type": ["pasta"], "Herbs & Spices": ["seasoning", "spice"], "Rice": ["rice"],
+            "Oriental, Mexican & Ethnic Sauces": ["paste", "sauce"], "Other Cooking Sauces": ["paste", "sauce"],
+            "Ketchup, Mustard, BBQ & Cheese Sauce": ["sauce"], "Seasoning Mixes, Salts, Marinades & Tenderizers": ["seasoning"]
+        ], "each key is an English catalog category, compared exactly")
+        #expect(RecipeLeanRatio.meats.sorted() == [
+            "beef", "bison", "chicken", "chuck", "hamburger", "lamb", "meat", "mince", "pork", "sirloin", "turkey", "veal"
+        ])
+        #expect(RecipeLeanRatio.groundWords.sorted() == ["ground", "mince", "minced"])
+        #expect(RecipeLineWeight.wholeNouns.sorted() == ["ear", "head"])
+        #expect(RecipeLineWeight.shortSizes == ["lg": "large", "lrg": "large", "med": "medium", "sm": "small", "xl": "extra large"])
+        #expect(RecipeAssumedAmount.cutForms.map { $0.sorted().joined(separator: " ") } == [
+            "chop chopped", "cubed cubes dice diced", "sliced slices slivered", "ground", "grated shredded", "whole", "halved halves",
+            "pieces", "crushed", "mashed", "packed", "unpacked", "sifted", "unsifted", "puree pureed", "melted", "crumbled",
+            "julienne julienned", "raw", "cooked", "leaves"
+        ])
+        #expect(RecipeAssumedAmount.usualCuts == [
+            "chopped", "diced", "shredded", "grated", "cubes", "cubed", "ground", "packed", "unsifted", "sliced", "pieces", "whole"
+        ])
+        #expect(RecipeAssumedAmount.nutCuts == ["whole", "shelled", "halves", "hulled", "pieces", "chopped"])
+        let counted = RecipeCountNoun.allCases.filter { $0.portionWords != [$0.rawValue, $0.rawValue + "s"] }
+            .map { "\($0.rawValue): \($0.portionWords.sorted().joined(separator: " "))" }
+        #expect(counted == [
+            "stalk: rib ribs stalk stalks", "rib: rib ribs stalk stalks", "ear: cob cobs ear ears", "cob: cob cobs ear ears",
+            "leaf: leaf leaves", "fillet: filet fillet fillets", "strip: rasher slice slices strip strips",
+            "rasher: rasher slice slices strip strips", "packet: envelope packet packets", "package: package pkg",
+            "envelope: envelope packet packets"
+        ], "a counted noun is also the English word USDA's portions say")
+        #expect(PastedRecipeReader.servingNumberWords.sorted() == [
+            "feeds", "people", "person", "personas", "persone", "personen", "persons", "portion", "portionen", "portions", "porzioni"
+        ])
+        #expect(FoodWordStem.irregular.map { "\($0.key) \($0.value)" }.sorted() == [
+            "anise anise", "asparagus asparagus", "brussels brussel", "cactus cactus", "calves calf", "citrus citrus", "cookie cookie",
+            "cookies cookie", "couscous couscous", "gas gas", "grits grits", "haas haas", "halves half", "hummus hummus", "knives knife",
+            "leaves leaf", "loaves loaf", "molasses molasses", "octopus octopus", "schnapps schnapps", "swiss swiss", "veggie veggie",
+            "veggies veggie"
+        ])
+        #expect(FoodWordStem.esEndings == ["ch", "sh", "ss", "x", "z", "o"])
+        #expect(FoodReferenceIndex.plainCapitals.sorted() == ["ARA", "BBQ", "DHA", "NFS", "USA", "USDA"])
+        #expect(RecipeAgreedWeight.table.isEmpty && RecipeFoodWording.entries.isEmpty, "an entry here is the owner's call")
+    }
+
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).
     ///
     /// They are stored text — synced, exported and read back — and two are matched as well: `MealRow`

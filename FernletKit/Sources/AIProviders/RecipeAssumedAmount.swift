@@ -8,6 +8,8 @@
 //   cheeses stating both, its unspecified "cup, NFS" weighs exactly its "cup, shredded". A line that
 //   says diced, cubed or melted takes that cup.
 // - A SPOON OF A DRIED HERB stated both as leaves and ground is the leaves, unless the line says ground.
+// - ANY OTHER FOOD whose cups or spoons disagree by how it is cut ("cup, chopped" of onion is 160 g and
+//   "cup, sliced" 115 g) is the one the line says, else the one ``cutPreference(for:)`` puts first.
 // - SLICE, PIECE, SINGLE AND EACH are one thing on a food with one such portion, and on a packaged
 //   cheese sold as slices or singles one is the label's serving (19-21 g).
 //
@@ -55,7 +57,7 @@ nonisolated enum RecipeAssumedAmount: Equatable {
         guard quantity.isFinite, quantity > 0 else { return nil }
         let words = Set(LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
         if unit.isVolume { return volume(quantity: quantity, unit: unit, words: words, food: food) }
-        return unit.isCount ? count(quantity: quantity, food: food) : nil
+        return unit.isCount ? count(quantity: quantity, unit: unit, food: food) : nil
     }
 
     /// The grams one reading weighs, for the web estimate; nil for a serving (its grams are the label's).
@@ -71,27 +73,75 @@ nonisolated enum RecipeAssumedAmount: Equatable {
 
     private static func volume(quantity: Double, unit: RecipeUnit, words: Set<String>, food: FoodItem) -> RecipeAssumedAmount? {
         let volumes = RecipePortionPicker.usdaOptions(for: food).filter { $0.dimension == .volume }
-        let wanted: String
-        if cheeseCategories.contains(food.category), volumes.contains(where: { qualifier(of: $0) == "shredded" }) {
-            wanted = cheeseCups.first { words.contains($0.word) }?.portion ?? "shredded"
-        } else if spiceCategories.contains(food.category), volumes.contains(where: { qualifier(of: $0) == "leaves" }) {
-            wanted = words.contains("ground") ? "ground" : "leaves"
-        } else {
-            return nil
-        }
+        guard let wanted = wantedQualifier(words: words, food: food, volumes: volumes) else { return nil }
         let stated = volumes.filter { qualifier(of: $0) == wanted }
-        if let own = stated.first(where: { TypicalPortionTable.volumeUnit(ofLabel: $0.label) == unit }) {
+        // Two of one name differ by the ice in the glass ("fl oz (with ice)"): the heavier is the food alone.
+        if let own = stated.last(where: { TypicalPortionTable.volumeUnit(ofLabel: $0.label) == unit }) {
             return .portion(own, quantity: quantity)
         }
-        guard let basis = stated.first, let perOne = basis.gramsPerOne,
+        guard let basis = stated.last, let perOne = basis.gramsPerOne,
               let basisUnit = TypicalPortionTable.volumeUnit(ofLabel: basis.label),
               let basisMilliliters = basisUnit.baseAmount(for: 1), let milliliters = unit.baseAmount(for: quantity) else { return nil }
         let grams = (milliliters / basisMilliliters * perOne * 10).rounded() / 10
         return grams > 0 && grams <= RecipeConversionLimits.maxGrams ? .grams(grams) : nil
     }
 
-    private static func count(quantity: Double, food: FoodItem) -> RecipeAssumedAmount? {
+    /// The cut a line's volume is measured in: cheese shredded, a dried herb as leaves, any other food the
+    /// cut the line says, else the first of the food's own in ``cutPreference(for:)``. Nil when the food
+    /// states no cut.
+    private static func wantedQualifier(words: Set<String>, food: FoodItem, volumes: [RecipePortionOption]) -> String? {
+        if cheeseCategories.contains(food.category), volumes.contains(where: { qualifier(of: $0) == "shredded" }) {
+            return cheeseCups.first { words.contains($0.word) }?.portion ?? "shredded"
+        }
+        if spiceCategories.contains(food.category), volumes.contains(where: { qualifier(of: $0) == "leaves" }) {
+            return words.contains("ground") ? "ground" : "leaves"
+        }
+        let cuts = volumes.map(qualifier).filter { !$0.isEmpty }
+        let exact = cuts.first { cut in cut.split(separator: " ").contains { words.contains(String($0)) } }
+        if let said = exact ?? cuts.first(where: { says(words, cut: $0) }) { return said }
+        let preference = cutPreference(for: food)
+        for wanted in preference {
+            if let cut = cuts.first(where: { $0.split(separator: " ").contains(Substring(wanted)) }) { return cut }
+        }
+        return volumes.first.map(qualifier)
+    }
+
+    /// Whether the line's words say a cut ("sliced" says "slices").
+    private static func says(_ words: Set<String>, cut: String) -> Bool {
+        cut.split(separator: " ").contains { word in
+            let word = String(word)
+            return cutForms.contains { $0.contains(word) && !words.isDisjoint(with: $0) }
+        }
+    }
+
+    /// Whether the line itself says the cut the amount is read in, so nothing is assumed.
+    static func isStated(unit: RecipeUnit, line: String, food: FoodItem) -> Bool {
+        guard unit.isVolume else { return false }
+        let words = Set(LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+        let volumes = RecipePortionPicker.usdaOptions(for: food).filter { $0.dimension == .volume }
+        return wantedQualifier(words: words, food: food, volumes: volumes).map { says(words, cut: $0) } ?? false
+    }
+
+    /// The words one cut is said by. FROZEN.
+    static let cutForms: [Set<String>] = [
+        ["chopped", "chop"], ["diced", "dice", "cubed", "cubes"], ["sliced", "slices", "slivered"], ["ground"],
+        ["shredded", "grated"], ["whole"], ["halves", "halved"], ["pieces"], ["crushed"], ["mashed"], ["packed"], ["unpacked"],
+        ["sifted"], ["unsifted"], ["pureed", "puree"], ["melted"], ["crumbled"], ["julienne", "julienned"], ["raw"], ["cooked"], ["leaves"]
+    ]
+    /// The cut assumed when the line says none, first the likeliest. FROZEN.
+    static let usualCuts = ["chopped", "diced", "shredded", "grated", "cubes", "cubed", "ground", "packed", "unsifted", "sliced", "pieces", "whole"]
+    /// The same for nuts and seeds, which a recipe measures whole unless it says otherwise. FROZEN.
+    static let nutCuts = ["whole", "shelled", "halves", "hulled", "pieces", "chopped"]
+
+    /// The cuts of `food` in the order they are assumed.
+    static func cutPreference(for food: FoodItem) -> [String] {
+        food.category == "Nut and Seed Products" ? nutCuts : usualCuts
+    }
+
+    private static func count(quantity: Double, unit: RecipeUnit, food: FoodItem) -> RecipeAssumedAmount? {
         guard quantity <= RecipeConversionLimits.maxCount else { return nil }
+        // One cauliflower is not its one "piece", nor one squash its "slice": a vegetable is counted whole.
+        if unit == .each, RecipeRowState(name: food.name, category: food.category).family == .produce { return nil }
         // One of slice, piece and each stated exactly, and no other: that is what one of the food is.
         let stated = Set(food.portions.compactMap(\.exactRecipeUnit).filter(\.isCount))
         if stated.count == 1, let unit = stated.first,
@@ -108,9 +158,9 @@ nonisolated enum RecipeAssumedAmount: Equatable {
         return .servings(quantity)
     }
 
-    /// What a volume label says after its unit ("cup, shredded" is "shredded").
+    /// What a volume label says after its unit ("cup, shredded" and "cup shredded" are "shredded").
     private static func qualifier(of option: RecipePortionOption) -> String {
-        guard let comma = option.label.firstIndex(of: ",") else { return "" }
-        return FoodItemSearch.normalized(String(option.label[option.label.index(after: comma)...]))
+        let words = FoodItemSearch.normalized(option.label).split(separator: " ")
+        return words.dropFirst(words.first == "fl" ? 2 : 1).joined(separator: " ")
     }
 }

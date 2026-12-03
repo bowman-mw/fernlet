@@ -106,6 +106,45 @@ nonisolated enum RecipeFoodWording {
         "mild", "medium", "sharp", "extra", "mature", "aged", "white", "yellow", "orange", "cheese", "and", "or"
     ]
 
+    /// One line of the wording table: words a recipe names a food by, and the food they mean.
+    struct Entry: Sendable, Equatable {
+        /// What the words mean.
+        enum Target: Sendable, Equatable {
+            /// One catalog row.
+            case row(UUID)
+            /// The words the catalog is searched with instead.
+            case words(String)
+        }
+        /// The words, in any order and either number ("spring onion" answers "spring onions").
+        let words: String
+        /// What they mean.
+        let target: Target
+        /// The food is close, not the same ("cotija" read as feta): the row is one to check.
+        var isToCheck = false
+    }
+
+    /// Words that mean one row or other words, looked up before anything is searched (``entry(for:)``).
+    ///
+    /// Empty on 2026-12-02: each entry is the owner's call. To add some, add lines here, for example
+    /// `Entry(words: "courgette", target: .words("zucchini"))` or
+    /// `Entry(words: "ap flour", target: .row(allPurposeID))`. An entry answers a food that is exactly its
+    /// words, in any order, plural-aware; a line that says more ("baby courgette") is searched as it
+    /// stands and reaches the entry again once the extra word is left out. The words are FROZEN ENGLISH
+    /// MATCHING INPUTS: pin them in `LocalizationBoundaryTests.frozenRecipeFoodMatching`.
+    static let entries: [Entry] = []
+
+    /// The entry whose words are exactly `name`'s, or nil.
+    static func entry(for name: String) -> Entry? {
+        guard !entries.isEmpty else { return nil }
+        let stems = Set(LanguagePack.folded(name).split { !$0.isLetter }.map { FoodWordStem.of(String($0)) })
+        return entryByStems[stems]
+    }
+
+    /// ``entries`` by their words' stems, the first of two alike kept.
+    private static let entryByStems: [Set<String>: Entry] = Dictionary(
+        entries.map { entry in (Set(entry.words.split(separator: " ").map { FoodWordStem.of(String($0)) }), entry) },
+        uniquingKeysWith: { kept, _ in kept })
+
     /// `name` without the words that leave the food to the cook ("your pasta of choice" is "pasta"), or
     /// nil when it carries none or nothing else is left.
     static func openChoice(_ name: String) -> String? {

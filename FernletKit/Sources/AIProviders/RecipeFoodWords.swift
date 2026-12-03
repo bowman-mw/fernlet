@@ -1,0 +1,234 @@
+// RecipeFoodWords.swift
+// AIProviders
+//
+// The words the recipe importer's food matcher knows (`RecipeFoodMatcher`, 2026-12-02): which words of a
+// recipe line say how the food is cut, sold or praised and not what it is, which words of a catalog name
+// say how a row is cooked or kept, and where the catalog files dishes.
+//
+// Recipe lines only: no typed search reads these. Every list is a FROZEN ENGLISH MATCHING INPUT, compared
+// with normalized words or with the catalog's English categories and never shown:
+// `LocalizationBoundaryTests.frozenRecipeFoodMatching` pins them.
+
+import Foundation
+import FernletDomainModel
+
+/// The frozen word lists of the recipe importer's matcher.
+nonisolated enum RecipeFoodWords {
+    /// What a line says of a herb that only a fresh one is: how it is cut or grown.
+    static let freshSigns: Set<String> = [
+        "fresh", "chopped", "minced", "grated", "torn", "leaf", "leaves", "sprig", "sprigs", "bunch", "handful", "stems", "packed", "picked"
+    ]
+
+    /// Words that join a food's words and name nothing.
+    static let joiners: Set<String> = ["and", "with", "of", "the", "an", "for", "in", "from", "my", "some", "plus", "to", "as", "on", "or"]
+
+    /// Words that open what a food is kept in or comes with.
+    static let tailOpeners: Set<String> = ["in", "with", "from"]
+
+    /// Words that qualify the word after them: both are left out or neither ("full fat" yogurt is not
+    /// "fat" yogurt).
+    static let pairEnds: Set<String> = ["fat", "sodium", "free", "virgin", "temperature", "bought"]
+    /// Foods whose name is joined by a joiner.
+    static let fixedNames: [[String]] = [["half", "and", "half"]]
+
+    /// Words a recipe adds to a food without changing what it is: how big, how good, how cold, how it is
+    /// cut. One of these may be left unsaid by the row that matches; the match is then one to check.
+    static let descriptors: Set<String> = [
+        "large", "medium", "small", "mini", "jumbo", "big", "giant", "petite", "thick", "thin", "sized", "baby", "bite", "size",
+        "fresh", "freshly", "ripe", "overripe", "organic", "quality", "good", "best", "favorite", "favourite", "premium", "homemade",
+        "store", "bought", "leftover", "pure", "real", "authentic", "traditional", "classic", "regular", "plain", "original",
+        "natural", "cold", "warm", "lukewarm", "chilled", "melted", "softened", "soft", "room", "temperature", "thawed",
+        "cooked", "uncooked", "raw", "toasted", "roasted", "chopped", "diced", "minced", "sliced", "shredded", "grated",
+        "crumbled", "cubed", "crushed", "mashed", "peeled", "unpeeled", "pitted", "seeded", "deseeded", "halved", "quartered",
+        "julienned", "shaved", "torn", "packed", "rinsed", "drained", "boneless", "skinless", "bone", "skin", "trimmed", "deveined",
+        "shelled", "cut", "finely", "roughly", "coarsely", "thinly", "thickly", "lightly", "loosely", "tightly", "firmly", "beaten",
+        "whisked", "sifted", "squeezed", "blended", "fine", "coarse", "flaky", "kosher", "sea", "himalayan", "table", "grade",
+        "range", "pasture", "raised", "wild", "caught", "grass", "fed", "everyday", "style", "brand", "divided", "optional", "extra",
+        "virgin", "whole"
+    ]
+
+    /// Size words that make one of a food weigh another amount: "8 baby potatoes" are not eight potatoes.
+    static let sizeChanging: Set<String> = ["baby", "mini", "jumbo", "petite", "giant", "big", "bite"]
+
+    /// Words that do change the food a little (its fat, salt or sugar, or how it is kept). Left out only
+    /// after a packaged product of exactly these words was looked for.
+    static let changingDescriptors: Set<String> = [
+        "full", "fat", "unsweetened", "unsalted", "salted", "sodium", "low", "reduced", "pink", "free",
+        "frozen", "dry", "dried", "canned", "jarred", "boiling", "instant", "quick", "neutral", "light", "lite", "dark"
+    ]
+
+    /// Words for the shape or part a food is cut as: "salmon fillets" is salmon, "broccoli florets"
+    /// broccoli. Dropped like a ``descriptors`` word, and the word before one is the food.
+    static let shapes: Set<String> = [
+        "fillet", "filet", "floret", "clove", "leaf", "sprig", "stalk", "spear", "piece", "chunk", "strip", "cube", "slice",
+        "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round"
+    ]
+
+    /// Forms of a spice: "cumin powder" and "ground cumin" are the spice cumin. One may be left unsaid
+    /// only by a spice row, so "garlic powder" is never raw garlic.
+    static let spiceForms: Set<String> = [
+        "ground", "powder", "powdered", "flake", "crushed", "cracked", "whole", "granulated", "seed", "pod", "thread", "dried", "dry",
+        "rubbed"
+    ]
+
+    /// Foods that are nothing without the word before them: "harissa paste" with an unknown "harissa" is
+    /// not any paste.
+    static let carriers: Set<String> = [
+        "paste", "sauce", "powder", "seasoning", "mix", "oil", "juice", "syrup", "spread", "dip", "dressing", "extract", "vinegar",
+        "spice", "blend", "base", "water", "drink", "seed", "marinade", "glaze", "rub", "flake", "chip", "snack", "bar", "kit",
+        "topping", "filling", "concentrate", "bouillon", "soup", "salad", "bowl", "wrap", "sandwich", "pizza", "roll", "substitute",
+        "sweetener", "supplement", "nut", "bean", "cracker", "cereal", "cookie", "candy", "noodle", "bread", "bun", "cheese", "fish",
+        "meat", "steak", "squash", "pepper", "fruit", "vegetable", "berry", "lettuce", "pudding", "jelly", "ice", "tea", "protein", "shake", "cake", "gum"
+    ]
+    /// Dishes a line may name by their own word, which lets a dish row answer.
+    static let dishNouns: Set<String> = [
+        "burger", "hamburger", "cheeseburger", "pizza", "sandwich", "taco", "burrito", "sushi", "ramen", "lasagna", "curry", "stew",
+        "casserole", "enchilada", "gyro", "salad", "nacho", "quesadilla", "soup", "chili", "hummus", "guacamole", "coleslaw", "meatball",
+        "dumpling", "potsticker", "falafel", "tamale", "kimchi", "fry"
+    ]
+
+    /// Words for a broth, whose rows USDA files as soups ("Soup, chicken broth, ready-to-serve").
+    static let broths: Set<String> = ["broth", "stock", "bouillon", "consomme"]
+
+    /// First name segments that only say what kind of thing the next segment names, for a food named by
+    /// its kind alone ("worcestershire" is "Sauce, worcestershire"). Never a class whose member is a
+    /// flavour of it (a soup, a bread, a cookie).
+    static let kindSegments: Set<String> = [
+        "sauce", "salad dressing", "cream", "seasoning mix", "sausage", "snack", "sweetener", "oil", "fat", "noodle", "pasta",
+        "roll", "luncheon meat", "candy", "syrup", "bread", "vinegar", "wheat flour", "soup"
+    ]
+
+    /// Words for a whole class of foods, whose rows are its members: "cheese" names no one cheese.
+    static let classWords: Set<String> = [
+        "cheese", "bread", "nut", "bean", "seed", "sauce", "cereal", "spice", "cookie", "candy", "seasoning", "bun", "roll", "cake", "meat",
+        "dressing", "soup", "snack", "cracker", "chip", "juice", "syrup", "herb", "drink", "beverage", "berry", "noodle", "vegetable", "curd"
+    ]
+
+    /// Words of a name that mark a stand-in for the food, never the food unless the line says one.
+    static let analogs: Set<String> = [
+        "meatless", "imitation", "substitute", "vegetarian", "vegan", "veggie", "simulated", "artificial", "babyfood", "infant", "formula"
+    ]
+
+    // MARK: - A row's state
+
+    /// Name words of a cooked, coated or ready-made row.
+    static let cooked: Set<String> = [
+        "cooked", "boiled", "baked", "roasted", "fried", "broiled", "braised", "stewed", "grilled", "steamed", "microwaved", "sauteed",
+        "rotisserie", "simmered", "poached", "reheated", "heated", "scrambled", "breaded", "battered", "glazed", "blackened",
+        "barbecue", "bbq", "barbecued", "mashed", "scalloped", "gratin", "browned", "omelet"
+    ]
+    /// Name words of a cooked row that is more than cooked: a plain row leads it.
+    static let richlyCooked: Set<String> = ["fried", "breaded", "battered", "glazed", "barbecue", "bbq", "barbecued", "scalloped", "gratin", "omelet", "blackened"]
+    /// Name words of a row with a coat or sauce on it.
+    static let coated: Set<String> = ["breaded", "battered", "glazed", "barbecue", "bbq", "barbecued", "marinated", "stuffed", "sauced", "flavored"]
+    /// Name words of a raw or not yet cooked row.
+    static let uncooked: Set<String> = ["raw", "uncooked", "unprepared", "unheated", "unbaked", "dry"]
+    /// Name words of a dried row.
+    static let dried: Set<String> = ["dried", "dehydrated", "freeze", "powder", "flake", "sulfured", "jerky", "dry"]
+    /// Name words of how a row is kept, which its state reads.
+    static let kept: Set<String> = ["dried", "dehydrated", "freeze", "canned", "bottled", "frozen", "fresh"]
+    /// Name words of a canned or bottled row.
+    static let canned: Set<String> = ["canned", "bottled", "pickled", "jarred"]
+
+    // MARK: - Where a row is filed
+
+    /// Category words of assembled dishes and ready meals, matched against the normalized category.
+    static let dishCategories: [String] = [
+        "mixed dishes", "sandwiches", "burgers", "fried rice and lo chow mein", "egg rolls dumplings sushi", "burritos and tacos",
+        "nachos", "stir fry and soy based sauce mixtures", "turnovers and other grain based items", "macaroni and cheese",
+        "vegetable dishes", "legume dishes", "pizza", "fast foods", "meals entrees and side dishes", "restaurant foods",
+        "ramen and asian broth based soups", "smoothies and grain drinks", "chicken patties nuggets and tenders", "fried vegetables",
+        "french fries and other fried white potatoes", "coleslaw non lettuce salads", "lettuce and lettuce salads", "soups cream based",
+        "stews", "antojitos", "tacos", "tortas", "egg dishes", "dishes", "pancakes waffles french toast", "vegetables on a sandwich"
+    ]
+    /// Categories of foods for infants, never a recipe's ingredient unless the line says so.
+    static let infantCategories: [String] = ["baby food", "babyfood", "formula", "human milk", "baby juice", "baby water"]
+    /// Category words of sausages and cold cuts, which are eaten as they are sold.
+    static let curedMeatCategories: [String] = ["sausages", "luncheon", "cold cuts", "frankfurters"]
+    /// Category words of meat, poultry and fish.
+    static let meatCategories: [String] = [
+        "poultry", "beef", "pork", "lamb", "veal", "finfish", "shellfish", "chicken", "turkey", "fish", "bacon", "liver", "game"
+    ]
+    /// Category words of drinks with alcohol, whose mixed and flavoured rows are named by a plain food
+    /// ("Hard seltzer", "Cape Cod").
+    static let alcoholCategories: [String] = ["liquor and cocktails", "fndds beer", "fndds wine"]
+    /// Category words of sweets that are named by their flavour ("Candy, mint").
+    static let candyCategories: [String] = ["candy not containing chocolate", "gelatins ices sorbets"]
+    /// Category words of regional foods, which answer a recipe only where nothing else does.
+    static let regionalCategories: [String] = ["spain", "mexico", "american indian"]
+    /// Category words of vegetables and fruit.
+    static let produceCategories: [String] = [
+        "vegetable", "fruit", "tomatoes", "carrots", "onions", "corn", "cabbage", "broccoli", "spinach", "lettuce", "string beans",
+        "potatoes", "apples", "bananas", "berries", "melons", "peaches", "pears", "pineapple", "grapes", "mango"
+    ]
+    /// Categories of the herbs and spices.
+    static let spiceCategories: Set<String> = ["spices and herbs", "herbs spices", "herbs spices extracts"]
+
+    /// How a name says the skin comes with the food or is off it; a name that says "skin" otherwise is the
+    /// skin alone.
+    static let skinPhrases = ["with skin", "without skin", "and skin", "includes skin", "skin not eaten", "skin eaten", "no skin", "skin on", "skin removed", "or skin"]
+
+    /// Cuts of a bird bought with their skin; the others are bought without.
+    static let skinOnCuts: Set<String> = ["wing", "drumstick", "leg"]
+    /// How a line says a bird comes without its skin or bone.
+    static let skinlessWords: Set<String> = ["skinless", "boneless"]
+    /// Words of a herb's leaf beside its seed ("Dill weed, fresh" beside dill seed).
+    static let leafSigns: Set<String> = ["fresh", "leaf", "weed", "raw"]
+    /// How a name says a fruit or vegetable is peeled.
+    static let skinlessPhrases = ["raw without skin", "without skin raw", "peeled raw"]
+
+    // MARK: - Words that keep a row plain
+
+    /// Words a reference name may add to the food's words and still name the plain food.
+    static let plainWords: Set<String> = [
+        "raw", "fresh", "uncooked", "unprepared", "unheated", "dry", "ripe", "mature", "seed", "year", "average", "include",
+        "food", "for", "usda", "distribution", "program", "all", "commercial", "variety", "common", "type", "grade", "with", "without",
+        "skin", "peel", "salt", "added", "no", "not", "and", "or", "of", "flesh", "regular", "whole", "from", "portion", "bulb",
+        "top", "peeled", "domestic", "imported", "nfs", "ns", "to", "as", "in", "the", "a", "only", "meat", "separable", "lean", "fat",
+        "trimmed", "choice", "select", "retail", "part", "cut", "boneless", "skinless", "bone", "out", "us", "broiler", "fryer", "fl",
+        "mixed", "species", "composite", "plain", "original", "natural", "salted", "unsalted", "enriched", "unenriched", "bleached",
+        "unbleached", "prepared", "commercially", "ready", "serve", "table", "salad", "cooking", "granulated", "bouillon",
+        "sliced", "diced", "grated", "shredded", "crushed", "cubed", "approximately", "root", "leaf", "drained", "cooked", "boiled", "frozen",
+        "solid", "summer", "s", "liquid", "unspecified", "household", "fortified", "vitamin", "d", "e", "made", "cured", "fluid", "season"
+    ]
+
+    /// Words that make a row a flavour of the food ("Yogurt, Greek, low fat milk, fruit"): a row without one leads it.
+    static let flavours: Set<String> = [
+        "fruit", "flavor", "flavored", "honey", "chocolate", "vanilla", "strawberry", "vegetable", "chicory", "maple"
+    ]
+
+    /// First name segments that only file a food under its group ("Spices, pepper, black"): their words
+    /// add nothing to the food's name.
+    static let groupSegments: Set<String> = [
+        "alcoholic beverage", "beef", "beverage", "cabbage", "candy", "cereal", "cheese", "chicken", "crustacean", "duck", "egg",
+        "fish", "game meat", "lamb", "leavening agent", "lettuce", "melon", "mollusk", "mushroom", "nut", "onion", "pepper", "pork",
+        "seaweed", "seed", "spice", "squash", "turkey", "veal", "sauce", "oil", "soup", "bean", "syrup", "sweetener", "sugar",
+        "leavening agents"
+    ]
+
+    /// Words USDA's second row of a food may add beside the first's and still be that food, when their
+    /// nutrition agrees: how it is kept or which milk it is made of, never a flavour.
+    static let twinWords: Set<String> = [
+        "milk", "low", "lowfat", "nonfat", "skim", "reduced", "creamed", "full", "clarified", "toasted", "shelf", "stable",
+        "refrigerated", "unsweetened", "dried", "kernel", "white", "wheat", "whipping", "large", "small", "curd", "industry", "added", "shoyu"
+    ]
+    /// What may follow a cut's name in its segment ("tri-tip roast").
+    static let cutFollowers: Set<String> = ["roast", "steak", "meat", "chop", "portion", "end", "cut", "for", "piece", "boneless", "blade", "fillet"]
+    /// Groups whose members carry another food's name, and the members that are named without the group:
+    /// "Egg, chicken" is no chicken and "Cabbage, mustard" no mustard, but "yolk" is the egg's.
+    static let namingGroups: [String: Set<String>] = [
+        "egg": ["yolk", "white"], "fat": [], "cabbage": ["bok", "choy", "napa", "savoy", "kimchi", "kohlrabi"]
+    ]
+    /// Meat words that are no cut by themselves.
+    static let notCuts: Set<String> = ["half", "whole", "piece", "part", "lean", "fat", "bone", "skin", "center", "cut", "end", "and"]
+    /// What "with" may open in a name and still belong to the food ("Apples, raw, with skin").
+    static let keptTails: Set<String> = ["skin", "peel", "salt", "added", "bone", "rind", "liquid", "juice", "seeds", "or"]
+
+    /// Words a typed word is never corrected to: they fill names and are no food.
+    static let fillers: Set<String> = joiners.union([
+        "serving", "product", "style", "other", "than", "includes", "include", "food", "type", "size", "made", "brand", "home", "recipe",
+        "restaurant", "fast", "commodity", "school", "lunch", "unknown", "specified", "form", "kind", "based", "added", "serve",
+        "ready", "average", "year", "distribution", "program", "separable", "trimmed", "choice", "select", "approximately",
+        "part", "retail", "cut", "half", "style", "flavor", "flavored", "artificial", "various", "assorted", "chain", "been"
+    ])
+}

@@ -104,6 +104,8 @@ cookie for "chocolate chips", a cereal bar for "milk") gets no typical size, and
 out. Such a line is COUNTED AS ESTIMATED (F4b fix round 1): ``ImportedRecipe/estimatedIngredientCount``
 carries how many lines leaned on a typical size, and the saved recipe says so beside its macros, so an
 estimate built partly on curated sizes never reads as one built on the rows' own data.
+Since 2026-12-02 the estimate names a line's food with the same matcher as the pasted recipes, and counts
+no respelled or shortened wording: nobody reviews it.
 
 Two pieces of that guard are deliberately PUBLIC so the app-target product importer can reuse them
 rather than grow a second, drifting copy (2026-08-18): ``RecipeWebImporter/isSafePublicHTTPSURL(_:)``
@@ -178,6 +180,19 @@ around its ingredients. A page's or caption's own nutrition comes back as a ``Sh
 show beside the totals Fernlet works out; it never replaces them. A page shared from Safari is read
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
 the guarded fetch for a bare link from another app.
+
+Which food a line binds is decided by `RecipeFoodMatcher` (2026-12-02), and only a row that IS the food
+is bound: the person's own answer, the hand-picked plain food, a generic row whose name says every word
+whole and whose head noun is the food's, in the state the line says, or a packaged product named by the
+words alone. A misspelt word is corrected to the reference rows' words, and words that do not name the
+food may be left out; such a match, and any packaged one, is a row to check. When nothing qualifies the
+line stays unbound. The amount is weighed by `RecipeLineWeight` on the food's own data (or the same food's
+other USDA row); a count nothing weighs stays a count of "each" and is never servings of 100 g. The
+typed search and the editor's typeahead read none of this.
+
+With AI on, the model decides which lines are ingredients, the name and the steps; amounts, units and
+foods are read in code from the lines it quotes, its own food is only a second wording, and its servings
+are kept only when the text states them (`PastedRecipeGrounding.swift`, 2026-12-02).
 
 A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
 it" opens with that amount as the new recipe's Makes.
