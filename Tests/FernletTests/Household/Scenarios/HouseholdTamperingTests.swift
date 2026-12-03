@@ -1,4 +1,5 @@
 import FernletCrypto
+import FernletDomainModel
 import Foundation
 import Testing
 @testable import FernletHousehold
