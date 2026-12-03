@@ -83,15 +83,19 @@ public nonisolated struct HouseholdShelfChanges: Equatable, Sendable {
     public var changed: [HouseholdSealedRecord]
     /// Names the shelf no longer holds. An absence is never a removal of the row itself.
     public var removedNames: [String]
+    /// `true` when the carrier knows it has not handed over everything that changed yet (a long
+    /// list comes in parts). A reading with more to come is never taken as a shelf's last reading.
+    public var moreComing: Bool
 
     /// Makes a report.
     public init(member: Data, state: HouseholdShelfState, isComplete: Bool = false,
-                changed: [HouseholdSealedRecord] = [], removedNames: [String] = []) {
+                changed: [HouseholdSealedRecord] = [], removedNames: [String] = [], moreComing: Bool = false) {
         self.member = member
         self.state = state
         self.isComplete = isComplete
         self.changed = changed
         self.removedNames = removedNames
+        self.moreComing = moreComing
     }
 }
 
@@ -128,11 +132,17 @@ public nonisolated struct HouseholdFetchResult: Equatable, Sendable {
     public var own: HouseholdShelfChanges
     /// The other shelves, in any order. A shelf left out is treated as unreachable.
     public var others: [HouseholdShelfChanges]
+    /// How this person's shelf is reached now, in the carrier's own opaque form, when the carrier
+    /// knows it. A shelf that was made again is reached another way than before; the core then
+    /// signs a statement saying so, which has to reach the others in person, because nobody can
+    /// read a shelf they cannot reach yet. `nil` when unknown or unchanged.
+    public var ownAccess: Data?
 
     /// Makes a result.
-    public init(own: HouseholdShelfChanges, others: [HouseholdShelfChanges]) {
+    public init(own: HouseholdShelfChanges, others: [HouseholdShelfChanges], ownAccess: Data? = nil) {
         self.own = own
         self.others = others
+        self.ownAccess = ownAccess
     }
 }
 

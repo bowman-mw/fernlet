@@ -19,6 +19,9 @@ actor HouseholdFakeCloud {
         var tagCounter = 0
         var readers: Set<Data> = []
         var formerReaders: Set<Data> = []
+        /// How the shelf is reached. `nil` means any way in works (a shelf never made again); a
+        /// shelf that was made again is reached only by its new way in.
+        var access: Data?
         /// Superseded copies, for late delivery.
         var history: [HouseholdSealedRecord] = []
     }
@@ -55,7 +58,7 @@ actor HouseholdFakeCloud {
     /// other phone saves between this phone's reading and its save.
     var staleOwnClients: Set<String> = []
     /// Every record any save ever stored, in order, shelves that were later deleted included.
-    private var log: [HouseholdSealedRecord] = []
+    private var log: [(shelf: Data, record: HouseholdSealedRecord)] = []
     /// How many saves stored or removed something, by shelf owner.
     private var writes: [Data: Int] = [:]
 
@@ -114,7 +117,10 @@ actor HouseholdFakeCloud {
     }
 
     /// Every record any save ever stored, including on shelves that were deleted since.
-    func everythingEverSaved() -> [HouseholdSealedRecord] { log }
+    func everythingEverSaved() -> [HouseholdSealedRecord] { log.map(\.record) }
+
+    /// The same, with the shelf each record was saved to.
+    func everythingEverSavedByShelf() -> [(shelf: Data, record: HouseholdSealedRecord)] { log }
 
     /// The record a shelf holds under a name, for building tampered copies.
     func record(named name: String, on member: Data) -> HouseholdSealedRecord? {
@@ -148,9 +154,9 @@ actor HouseholdFakeCloud {
         let others = plan.shelves.map { peer in
             cannotReach.contains(peer.member)
                 ? HouseholdShelfChanges(member: peer.member, state: .unreachable)
-                : read(shelf: peer.member, by: me, client: client, everything: plan.needsEverything)
+                : read(shelf: peer.member, by: me, client: client, everything: plan.needsEverything, access: peer.access)
         }
-        return HouseholdFetchResult(own: own, others: others)
+        return HouseholdFetchResult(own: own, others: others, ownAccess: shelves[me]?.access)
     }
 
     private func arrangeOwnShelf(_ plan: HouseholdTransportPlan) {
@@ -161,6 +167,7 @@ actor HouseholdFakeCloud {
             var fresh = Shelf()
             fresh.version = (shelves[me]?.version ?? 0) + 1
             fresh.tagCounter = shelves[me]?.tagCounter ?? 0
+            fresh.access = Data("remade-\(fresh.version)".utf8)
             shelves[me] = fresh
             for client in cursors.keys { cursors[client]?[me] = nil }
         }
@@ -176,10 +183,15 @@ actor HouseholdFakeCloud {
         }
     }
 
-    private func read(shelf owner: Data, by reader: Data, client: String, everything: Bool) -> HouseholdShelfChanges {
+    private func read(shelf owner: Data, by reader: Data, client: String, everything: Bool,
+                      access: Data? = nil) -> HouseholdShelfChanges {
         guard !unreachable.contains(owner) else { return HouseholdShelfChanges(member: owner, state: .unreachable) }
         guard let shelf = shelves[owner] else { return HouseholdShelfChanges(member: owner, state: .unreachable) }
         guard shelf.exists else { return HouseholdShelfChanges(member: owner, state: .gone(reason: "zone")) }
+        // A shelf made again is reached only by its new way in: the old one leads nowhere.
+        if owner != reader, let current = shelf.access, current != access {
+            return HouseholdShelfChanges(member: owner, state: .gone(reason: "old link"))
+        }
         if owner != reader, !shelf.readers.contains(reader) {
             let state: HouseholdShelfState = shelf.formerReaders.contains(reader) ? .gone(reason: "share") : .unreachable
             return HouseholdShelfChanges(member: owner, state: state)
@@ -213,7 +225,7 @@ actor HouseholdFakeCloud {
             cursors[client, default: [:]][owner] = shelf.version
         }
         return HouseholdShelfChanges(member: owner, state: .readable, isComplete: everything && !held,
-                                     changed: changed, removedNames: everything ? [] : removed)
+                                     changed: changed, removedNames: everything ? [] : removed, moreComing: held)
     }
 
     func save(_ records: [HouseholdSealedRecord], removing names: [String], member: Data, client: String) -> HouseholdSaveOutcome {
@@ -243,7 +255,7 @@ actor HouseholdFakeCloud {
                 shelf.changedAt[record.name] = shelf.version
                 shelf.removedAt[record.name] = nil
                 outcome.saved.append(stored)
-                log.append(stored)
+                log.append((member, stored))
             }
         }
         for name in names where shelf.records[name] != nil {

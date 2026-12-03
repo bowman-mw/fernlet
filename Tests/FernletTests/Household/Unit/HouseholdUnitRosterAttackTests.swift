@@ -111,9 +111,9 @@ import Testing
     // `aPhoneThatAddsItselfAndTakesTheFounderOutChangesNothing` below writes out the smallest case
     // this once found.
     @Test func nothingAnOutsiderSignsChangesTheRoster() throws {
-        var generator = HouseholdUnitSeededGenerator(seed: 11)
         var changed = 0
-        for round in 0 ..< 60 {
+        for round in 0 ..< 240 {
+            var generator = HouseholdUnitSeededGenerator(seed: 11 &+ UInt64(round) &* 97)
             var world = try world(size: Int.random(in: 1 ... 6, using: &generator), using: &generator)
             if world.people.count > 2, round % 2 == 0 {
                 try takeOut(world.people[2], by: world.people[1], countersigners: [], in: &world)
@@ -132,7 +132,7 @@ import Testing
             roster.insert(junk.shuffled(using: &generator))
             if roster.view != before { changed += 1 }
         }
-        #expect(changed == 0, "in \(changed) of 60 households an outsider's statements changed the roster")
+        #expect(changed == 0, "in \(changed) of 240 households an outsider's statements changed the roster")
     }
 
     // MARK: - Somebody who was taken out
@@ -141,10 +141,11 @@ import Testing
     // them, or a phone that was never in is in. Signed at random as the phone that was taken out,
     // with and without countersigns.
     @Test func aPhoneThatWasTakenOutCannotPutAnyoneInOrItselfBack() throws {
-        var generator = HouseholdUnitSeededGenerator(seed: 23)
         var gotIn = 0
         var cameBack = 0
-        for _ in 0 ..< 250 {
+        // Seeds 103 to 134 are ones where an earlier evaluator let a phone in.
+        for round in 0 ..< 1_000 {
+            var generator = HouseholdUnitSeededGenerator(seed: [23, 103, 111, 114, 117, 124, 128, 134][round % 8] &+ UInt64(round / 8) &* 1_000)
             var world = try world(size: Int.random(in: 2 ... 6, using: &generator), using: &generator)
             let victim = world.people[Int.random(in: 1 ..< world.people.count, using: &generator)]
             let others = world.people.filter { $0.device != victim.device }
@@ -161,8 +162,8 @@ import Testing
             if !after.isSubset(of: before) { gotIn += 1 }
             if roster.view.isCurrent(device: victim.device) { cameBack += 1 }
         }
-        #expect(gotIn == 0, "a phone that was out put a phone in, in \(gotIn) of 250 households")
-        #expect(cameBack == 0, "a phone that was out came back, in \(cameBack) of 250 households")
+        #expect(gotIn == 0, "a phone that was out put a phone in, in \(gotIn) of 1,000 households")
+        #expect(cameBack == 0, "a phone that was out came back, in \(cameBack) of 1,000 households")
     }
 
     // Rule 1: "A statement counts when the phone that signed it was validly added". The one stated
@@ -250,24 +251,16 @@ import Testing
         #expect(kit.roster([founded, addB, addC, first, second, byOther]).view == before)
     }
 
-    // ENGINE FINDING: HouseholdRoster.swift, `decide(_:)` (an ending signed by the phone it ends
-    // takes its target's standing at once) with `supports(_:_:)`, `endings(of:)` and `resolveStall()`
-    // (open endings by other phones are set aside, and are then not "in play"). Rule 2: a phone's
-    // "own list of what stays honoured is used only until another phone has ended the same `added`
-    // too". What must never happen: a phone that was never in is in; a member whom no counting
-    // ending names loses their membership through statements of a phone that was out.
+    // Rule 2: a phone's "own list of what stays honoured is used only until another phone has ended
+    // the same `added` too". What must never happen: a phone that was never in is in; a member whom
+    // no counting ending names loses their membership through statements of a phone that was out.
     //
     // The founder A added B, C and D, as in most households. B takes A out with an honest list; C
-    // and D countersign. A's phone then signs two statements: an `added` of a new phone X, and a
-    // `left` for the founding whose list names only that `added`. B, C and D were all put in by A, so
-    // their endings of A cannot be decided before their own `added`s; those wait on what ends the
-    // founding; the stall sets the three `takenOut`s aside; and then A's own `left` is the only
-    // ending in play, so its list decides: the `added`s of B, C and D are cancelled, their
-    // `takenOut`s with them, and the `added` of X, which the `left` honours, counts. Everyone is
-    // gone and a phone of the removed founder's choosing is in, against three signed removals.
-    // The same holds for anyone taken out only by people downstream of them (the seeded sweep found
-    // it as "a phone that was never in is in" for 8 of 4,800 random households, and as a forged
-    // phone under the founder's own id).
+    // and D countersign. A's phone then signs an `added` of a new phone X, and a `left` for the
+    // founding whose list names only that `added`. B, C and D were all put in by A, and still A's
+    // own list decides nothing: nobody goes and X is not in. (An earlier evaluator set the three
+    // `takenOut`s aside, let the `left` decide alone, cancelled B, C and D and counted X. The seeded
+    // sweep had found it as "a phone that was never in is in".)
     @Test func aRemovedFounderCannotCancelEveryoneAndPutAPhoneInWithALateLeft() throws {
         let kit = HouseholdUnitRosterKit(foundedAt: t(1))
         let a = kit.founder
@@ -291,22 +284,20 @@ import Testing
         let lateLeft = try #require(try kit.left(founded.id, by: a, at: t(21), honoring: [addX.id]))
         roster.insert([addX, lateLeft])
         #expect(!roster.view.isCurrent(a.member))
-        withKnownIssue("a removed founder's late left cancels every member and honours a new phone in") {
-            #expect(!roster.view.isCurrent(x.member))
-            #expect(!roster.view.validStatements.contains(addX.id))
-            #expect(roster.view.currentMembers == settled.currentMembers)
-            #expect(roster.view.memberships.first { $0.addID == founded.id }?.endedBy.count == 3)
-        }
+        #expect(!roster.view.isCurrent(x.member))
+        #expect(!roster.view.validStatements.contains(addX.id))
+        #expect(roster.view.currentMembers == settled.currentMembers)
+        #expect(roster.view.memberships.first { $0.addID == founded.id }?.endedBy.count == 3)
     }
 
     // What must never happen (three or more people): a member who is in, and whom no counting ending
     // names, loses their membership because of statements signed only by a phone that was out, once
     // two other members have countersigned that phone's removal.
     @Test func afterTwoCountersignsARemovedPhonePutsNobodyOut() throws {
-        var generator = HouseholdUnitSeededGenerator(seed: 41)
         var putOut = 0
         var households = 0
-        for _ in 0 ..< 300 {
+        for round in 0 ..< 900 {
+            var generator = HouseholdUnitSeededGenerator(seed: [41, 111, 7][round % 3] &+ UInt64(round / 3) &* 1_000)
             var world = try world(size: Int.random(in: 3 ... 6, using: &generator), using: &generator)
             let victim = world.people[Int.random(in: 1 ..< world.people.count, using: &generator)]
             let others = world.people.filter { $0.device != victim.device }
@@ -321,11 +312,9 @@ import Testing
             let after = Set(roster.view.currentDevices.map(\.signing))
             if !before.isSubset(of: after) { putOut += 1 }
         }
-        #expect(households > 100)
-        // ENGINE FINDING: the one household this seed finds is written out as
+        #expect(households > 300)
+        // The one household this seed once found is written out as
         // `aLeftSignedAfterBeingTakenOutCannotCancelThePeopleThatPhoneAdded` in HouseholdUnitRosterTests.
-        withKnownIssue("with two countersigns in place a removed phone still puts people out") {
-            #expect(putOut == 0, "with two countersigns in place, somebody was put out in \(putOut) of \(households) households")
-        }
+        #expect(putOut == 0, "with two countersigns in place, somebody was put out in \(putOut) of \(households) households")
     }
 }

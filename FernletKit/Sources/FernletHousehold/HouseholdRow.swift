@@ -96,6 +96,8 @@ public nonisolated struct HouseholdJointRow: Hashable, Sendable {
     /// Writes a joint row.
     public init(header: HouseholdRowHeader, body: Data) throws(HouseholdDecodingError) {
         guard body.count <= HouseholdBounds.maxBodyBytes else { throw .overLimit }
+        // A kind this build knows to be one person's can never be written without that person's signature.
+        guard header.kind.known?.rowClass != .authored else { throw .malformed }
         self.header = header
         self.body = Data(body)
         bytes = HouseholdRowLayout.prefix(header: header, rowClass: .joint, author: nil, device: nil,

@@ -133,6 +133,10 @@ public nonisolated struct HouseholdReplica: Sendable {
     public internal(set) var recreateOwnShelf = false
     /// Set while the person's own storage is full: others' things arrive, theirs wait.
     public internal(set) var storageIsFull = false
+    /// How the carrier says this person's shelf is reached now, when that differs from what the
+    /// roster says: the session signs a `link` statement for it. Not written down; the carrier says
+    /// it again at every reading.
+    public internal(set) var accessToAnnounce: Data?
     /// Whether this phone has ever been in. A phone that was in and is not any more has been taken
     /// out; a newcomer still waiting for its `added` has not.
     var wasIn = false
@@ -204,7 +208,9 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// author may have written it, then its stamp, then its state.
     struct Rank: Comparable {
         /// 2 for a row its author's phone could write when it says, 1 for a row by a phone that was
-        /// in but stamped after it went, 0 for a row by a phone the roster does not know.
+        /// in but stamped after it went, 0 for a row by a phone the roster does not know. Only 2 is
+        /// taken, shown or kept; a held row can drop to 1 when a going is learned late, and then
+        /// gives way to any copy that is 2.
         let standing: Int
         let stamp: HouseholdStamp
         let state: UInt8
@@ -252,7 +258,7 @@ public nonisolated struct HouseholdReplica: Sendable {
         let view = roster.view
         var out: [HouseholdVisibleRow] = []
         for (name, row) in rows where row.header.kind == wanted && row.header.state == .live {
-            guard rank(row).standing > 0, !isRemovedByOthers(name: name, row: row) else { continue }
+            guard rank(row).standing == 2, !isRemovedByOthers(name: name, row: row) else { continue }
             let gone = row.author.map { !view.isCurrent($0) } ?? false
             out.append(HouseholdVisibleRow(name: name, row: row, isReadable: row.header.isReadable,
                                            authorHasLeft: gone))

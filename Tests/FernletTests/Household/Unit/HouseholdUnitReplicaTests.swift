@@ -744,9 +744,10 @@ import Testing
         #expect(throws: HouseholdEditError.notAllowed) {
             try founder.replica.makeAddRequest(member: other.member, keys: other.keys, access: nil, now: at(7))
         }
-        // This person's own second phone: hosted by their own phone, nothing named.
+        // This person's own second phone: hosted by their own phone, naming the `added` it hosts from.
         let mySecond = HouseholdUnitPerson(member: founder.person.member)
-        #expect(try founder.replica.makeAddRequest(member: founder.person.member, keys: mySecond.keys, access: nil, now: at(8)).after.isEmpty)
+        let hostedFrom = try #require(founder.replica.roster.openMemberships(of: founder.person.member).first?.addID)
+        #expect(try founder.replica.makeAddRequest(member: founder.person.member, keys: mySecond.keys, access: nil, now: at(8)).after == [hostedFrom])
 
         // Once they have gone, anyone may add a new phone under the old id; the request names the ending.
         try founder.takeOut(other.member, now: at(10))

@@ -105,6 +105,7 @@ public actor HouseholdSession {
     private func write(now: Date, sending: HouseholdSending, report: inout HouseholdRefreshReport) async {
         guard replica.status == .active || replica.status == .leaving else { return }
         if replica.status == .active {
+            await announceNewAccess(now: now)
             // Never held back with the echoes: the sooner a going is countersigned, the shorter the
             // time in which the phone that went can still answer it.
             await countersign(now: now)
@@ -134,6 +135,16 @@ public actor HouseholdSession {
             report.saveFailure = outcome.failure
             guard outcome.failure == nil, outcome.conflicts.isEmpty else { return }
         }
+    }
+
+    /// Signs a `link` statement when the carrier says this person's shelf is reached another way
+    /// than the roster says (a shelf made again gets a new way in). It goes on this person's own
+    /// shelf, where nobody can read it yet: it reaches the others in person, and each who has it
+    /// repeats it on their own shelf.
+    private func announceNewAccess(now: Date) async {
+        guard let access = replica.accessToAnnounce, let draft = try? replica.draftLink(access: access, now: now),
+              let row = try? await identity.sign(draft) else { return }
+        do { try replica.commit(row) } catch { return }
     }
 
     /// Countersigns other people's goings, so a phone that went cannot later rewrite what it left
@@ -206,6 +217,15 @@ public actor HouseholdSession {
     public func takeOut(_ member: HouseholdMemberID, now: Date) async throws {
         guard mayRun() else { throw HouseholdEditError.notIn }
         for draft in try replica.draftTakeOut(member, now: now) {
+            try replica.commit(try await identity.sign(draft))
+        }
+        persist()
+    }
+
+    /// Takes one phone out and leaves its owner in on their others.
+    public func takeOut(phone signingKey: Data, now: Date) async throws {
+        guard mayRun() else { throw HouseholdEditError.notIn }
+        for draft in try replica.draftTakeOut(phone: signingKey, now: now) {
             try replica.commit(try await identity.sign(draft))
         }
         persist()

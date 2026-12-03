@@ -52,6 +52,12 @@ extension HouseholdReplica {
         }
         apply(opened, now: now, report: &report)
         settleStanding(after: result, now: now)
+        if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
+           access != roster.view.access(for: me) {
+            accessToAnnounce = access
+        } else {
+            accessToAnnounce = nil
+        }
         isDirty = true
         return report
     }
@@ -91,7 +97,10 @@ extension HouseholdReplica {
             if case .gone = shelves[shelf] { return false }
             shelves[shelf] = .gone(since: now)
             if shelf == me {
+                // Everything of this person's own goes up again once they share again, not only
+                // what was unsent: remember the joint rows this shelf carried.
                 for name in (holdings[me] ?? [:]).keys {
+                    if rows[name]?.author == nil, rows[name] != nil { pendingOwn.insert(name) }
                     setHolding(nil, name: name, shelf: me)
                 }
                 recreateOwnShelf = false
@@ -205,15 +214,19 @@ extension HouseholdReplica {
         }
         if header.kind.known == .roster {
             guard roster.statements[header.item] != nil else { return }
-        } else if rank(item.row).standing == 0 {
+        } else if rank(item.row).standing < 2 {
+            // By a phone the roster does not know (yet), or stamped after its phone went (plan
+            // section 4: "drops anything on it stamped after the statement"). It waits: a roster
+            // statement still on its way, or the person coming back, may change that.
             if wait(item.record, shelf: item.shelf) { report.recordsWaiting += 1 }
             return
         }
         guard mayComeFrom(item.shelf, item.row, name: item.record.name) else { return }
         if header.kind.known?.mergeRule != .dayFlag { clock.observe(header.stamp) }
-        guard store(item.row, name: item.record.name) else { return }
-        report.rowsTaken += 1
-        if let photo = item.photo, let digest = header.photoDigest {
+        if store(item.row, name: item.record.name) { report.rowsTaken += 1 }
+        // The photo of a row that is held is kept whether or not the row is new here: a newcomer
+        // was handed the rows in person and gets the photos from the shelves.
+        if let photo = item.photo, let digest = header.photoDigest, rows[item.record.name]?.bytes == item.row.bytes {
             report.photos[digest] = photo
         }
     }
@@ -228,8 +241,8 @@ extension HouseholdReplica {
         if shelf == me || view.isCurrent(shelf) || row.header.kind.known == .roster { return true }
         guard rows[name] == nil else { return false }
         guard case .joint = row else { return true }
-        guard let lastEnd = view.lastEnd(of: shelf) else { return false }
-        return row.header.stamp <= lastEnd
+        guard let wentAt = view.wentAt(shelf) else { return false }
+        return row.header.stamp <= wentAt
     }
 
     /// After the roster of a reading is in: is this phone still in?
@@ -257,7 +270,7 @@ extension HouseholdReplica {
     /// a network error means nothing").
     private mutating func settleStanding(after result: HouseholdFetchResult, now: Date) {
         let view = roster.view
-        for changes in result.others where changes.state == .readable {
+        for changes in result.others where changes.state == .readable && !changes.moreComing {
             guard let shelf = HouseholdMemberID(changes.member) else { continue }
             if view.isCurrent(shelf) {
                 finalRead.remove(shelf)

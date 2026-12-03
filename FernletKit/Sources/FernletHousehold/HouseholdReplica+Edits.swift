@@ -62,6 +62,7 @@ extension HouseholdReplica {
         }
         clock.observe(row.header.stamp)
         store(.authored(row), name: namer.name(for: .authored(row)))
+        if accessToAnnounce == roster.view.access(for: me) { accessToAnnounce = nil }
         isDirty = true
     }
 
@@ -217,6 +218,20 @@ extension HouseholdReplica {
         return drafts
     }
 
+    /// Drafts taking one phone out and leaving the person in on their others: a lost phone, before
+    /// its owner is added again on a new one. Any member may.
+    public mutating func draftTakeOut(phone signingKey: Data, now: Date) throws(HouseholdEditError) -> [HouseholdAuthoredDraft] {
+        try checkMaySign()
+        guard signingKey != device.signing else { throw .notAllowed }
+        let open = roster.view.memberships.filter { $0.keys.signing == signingKey && $0.endedAt == nil }
+        guard !open.isEmpty else { throw .notFound }
+        var drafts: [HouseholdAuthoredDraft] = []
+        for membership in open {
+            drafts.append(try endingDraft(membership, takenOut: true, alsoHonoring: [], now: now))
+        }
+        return drafts
+    }
+
     /// Drafts this phone's countersigning of other people's goings: a `takenOut` of every `added`
     /// that has ended without two other members' phones having said so. Until then a later statement
     /// by the phone that went could still pass for one written at the same moment (the roster's
@@ -317,6 +332,8 @@ extension HouseholdReplica {
 
     /// The wraps sealed to this phone for keys it does not hold yet.
     public func wrapsToOpen() -> [HouseholdKeyWrap] {
+        // Someone who has gone has forgotten the key ring, and takes no key back.
+        guard status.isIn else { return [] }
         var out: [HouseholdKeyWrap] = []
         for row in rows.values where row.header.kind.known == .keyWrap {
             guard let wrap = vettedWrap(row), wrap.recipient == device.signing,

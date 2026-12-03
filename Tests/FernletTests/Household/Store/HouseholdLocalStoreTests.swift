@@ -94,7 +94,7 @@ nonisolated struct HouseholdStoreHouse {
     /// Founds a household and writes one own row and one joint row.
     init() async throws {
         let identity = TestHouseholdIdentity()
-        let draft = try HouseholdFoundingDraft(member: .random(), keys: identity.keys, access: Data("a".utf8), now: now)
+        let draft = try HouseholdFoundingDraft(keys: identity.keys, access: Data("a".utf8), now: now)
         replica = try await identity.found(draft)
         self.identity = identity
         try await putRecipe(Self.recipeBody)

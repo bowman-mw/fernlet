@@ -57,8 +57,6 @@ public nonisolated struct HouseholdMembership: Hashable, Sendable {
     public let addedAt: HouseholdStamp
     /// The earliest valid statement that ended it, or `nil` while the phone is in.
     public let endedAt: HouseholdStamp?
-    /// The latest valid statement that ended it.
-    public let lastEndedAt: HouseholdStamp?
     /// The ids of the valid statements that ended it, in id order.
     public let endings: [HouseholdItemID]
     /// The members, other than the phone's own, whose phones have validly ended it. Until two have,
@@ -143,10 +141,11 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
         }
     }
 
-    /// When the person went, if they are out: the latest statement that ended any phone of theirs.
-    public func lastEnd(of member: HouseholdMemberID) -> HouseholdStamp? {
+    /// When the person went, if they are out: the first statement that ended the last of their
+    /// phones. Later statements about the same phone (countersigns) do not move it.
+    public func wentAt(_ member: HouseholdMemberID) -> HouseholdStamp? {
         guard !isCurrent(member) else { return nil }
-        return memberships.filter { $0.member == member }.compactMap(\.lastEndedAt).max()
+        return memberships.filter { $0.member == member }.compactMap(\.endedAt).max()
     }
 
     /// How to reach the member's shelf: whichever is newest of their valid `link` statements and
@@ -478,6 +477,18 @@ nonisolated struct HouseholdRosterEvaluator {
             if standing[other] == .cancelled { continue }
             let mine = names(index, anEndingOf: other)
             if mine == .counts || names(other, anEndingOf: index) != .cancelled { continue }
+            if mine == .cancelled, ordered[other].addition?.keys.signing == keys.signing {
+                // The same phone put in twice. A time of it that has ended must be named; one that
+                // has not ended is the later of the two, or simply the phone being in twice, and
+                // asks nothing of this one.
+                switch hasEnded(other) {
+                case .cancelled: continue
+                case .counts: break
+                case .open, .setAside:
+                    result = .open
+                    continue
+                }
+            }
             if mine == .cancelled, isFirstPhone(index, member: member), isUnrelatedClaim(other, toPhone: keys.signing, member: member) { continue }
             if mine == .cancelled, standing[other] == .counts { return .cancelled }
             result = .open
@@ -490,11 +501,22 @@ nonisolated struct HouseholdRosterEvaluator {
     /// is a digest of the first phone, so against such a claim the first phone is not asked for
     /// anything. This is the one thing the digest decides.
     private func isUnrelatedClaim(_ other: Int, toPhone signingKey: Data, member: HouseholdMemberID) -> Bool {
-        guard ordered[other].signerMember != member else { return false }
+        guard ordered[other].signerMember != member, ordered[other].addition?.keys.signing != signingKey else { return false }
         for mine in additionsByDevice[signingKey] ?? [] where ordered[mine].addition?.member == member {
             if names(other, anEndingOf: mine) != .cancelled { return false }
         }
         return true
+    }
+
+    /// Whether an `added` has an ending that counts (`.counts`), none in play (`.cancelled`), or one
+    /// still undecided (`.open`). A phone's own `left` counts whenever the phone does.
+    private func hasEnded(_ addition: Int) -> Standing {
+        var result = Standing.cancelled
+        for ending in endingsByTarget[ordered[addition].id] ?? [] {
+            if standing[ending] == .counts || isOwnEnding(ending, of: addition) { return .counts }
+            if standing[ending] == .open || standing[ending] == .setAside { result = .open }
+        }
+        return result
     }
 
     /// Whether the `added` at `index` names an ending of the `added` at `other`: `.counts` when it
@@ -686,7 +708,7 @@ nonisolated struct HouseholdRosterEvaluator {
                 if !ends.isEmpty { ended.append(statement.id) }
                 memberships.append(HouseholdMembership(
                     addID: statement.id, member: addition.member, keys: addition.keys, access: addition.access,
-                    addedAt: statement.stamp, endedAt: stamps.min(), lastEndedAt: stamps.max(),
+                    addedAt: statement.stamp, endedAt: stamps.min(),
                     endings: ends.map { ordered[$0].id }.sorted(),
                     endedBy: Set(ends.filter { !isOwnEnding($0, of: index) }.map { ordered[$0].signerMember })))
             }

@@ -78,7 +78,7 @@ extension HouseholdReplica {
     public func transportPlan(now: Date) -> HouseholdTransportPlan {
         let view = roster.view
         let justGone = view.everMembers.filter { member in
-            guard member != me, let end = view.lastEnd(of: member) else { return false }
+            guard member != me, let end = view.wentAt(member) else { return false }
             return now.timeIntervalSince(end.date) < HouseholdBounds.allGoneSeconds
         }
         let readers = (otherMembers + justGone).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
@@ -321,7 +321,7 @@ extension HouseholdReplica {
     /// its author is out, and this member is the keeper every phone picks, or holds a better copy
     /// than any shelf shows, or the row has been on no shelf for 14 days.
     private mutating func shouldKeep(name: String, row: HouseholdLastingRow, now: Date) -> Bool {
-        guard rank(row).standing > 0, !isRemovedByOthers(name: name, row: row) else { return false }
+        guard rank(row).standing == 2, !isRemovedByOthers(name: name, row: row) else { return false }
         let view = roster.view
         if let author = row.author, view.isCurrent(author) {
             // The author is in. Their own shelf is where the row lives: keep it only if that shelf
@@ -347,17 +347,24 @@ extension HouseholdReplica {
             orphanSince[name] = nil
             return isKeeper
         }
-        if isKeeper || worseCopyShows { return true }
+        // Already kept here and on no other shelf: it stays until the keeper everyone picks now
+        // (a newcomer, perhaps) shows it on theirs.
+        if isKeeper || worseCopyShows || holdings[me]?[name]?.digest == row.digest { return true }
         let since = orphanSince[name] ?? now
         orphanSince[name] = since
         return now.timeIntervalSince(since) >= HouseholdBounds.orphanKeepSeconds
     }
 
-    /// The member every phone picks to keep a row: the lowest digest of the record's name with each
-    /// current member's id.
+    /// The member every phone picks to keep a row: the lowest digest of the record's name with the
+    /// id of each member who is in and whose own shelf is not gone.
     func keeper(of name: String) -> HouseholdMemberID? {
         let purpose = FernletCryptoPurpose.Hash.householdKeeperV1
-        return roster.view.currentMembers.min { lhs, rhs in
+        // Someone whose own shelf is gone cannot keep anything on it.
+        let able = roster.view.currentMembers.filter { member in
+            if case .gone = shelves[member] { return false }
+            return true
+        }
+        return able.min { lhs, rhs in
             HouseholdDigest.full(purpose, [Data(name.utf8), lhs.bytes])
                 .lexicographicallyPrecedes(HouseholdDigest.full(purpose, [Data(name.utf8), rhs.bytes]))
         }
@@ -387,7 +394,9 @@ extension HouseholdReplica {
             let blocked = holdings.contains { shelf, held in
                 guard shelf != me, let holding = held[name] else { return false }
                 guard let stamp = holding.stamp else { return true }
-                return stamp < row.header.stamp
+                // A cleared row carries the stamp of the row it cleared: that row, still on a shelf,
+                // is older in the sense that matters and would come back.
+                return stamp < row.header.stamp || (stamp == row.header.stamp && holding.digest != row.digest)
             }
             guard !blocked else { continue }
             rows[name] = nil
