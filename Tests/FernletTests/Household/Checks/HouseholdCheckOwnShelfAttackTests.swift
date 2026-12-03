@@ -21,7 +21,7 @@ import Testing
         let house = SimHouse()
         try await house.foundHousehold(["a", "b", "s"])
         let a = await house.phone("a"), s = await house.phone("s")
-        let s2 = try await house.join("s2", host: "s", as: s.member)
+        try await house.join("s2", host: "s", as: s.member)
         await house.refresh(["a", "b", "s", "s2"], rounds: 3)
         let key = try #require(await a.replica.ring.keys.values.first)
         let namer = await a.replica.namer
