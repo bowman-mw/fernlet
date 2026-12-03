@@ -9,7 +9,9 @@
 // What a request carries, and nothing else:
 // - the post's address with every share parameter cut (`igsh`, `utm_…`, `_r`, `_t`: the whole query);
 // - `User-Agent`: the iPhone Safari name the product importer already sends (the owner's explicit
-//   call, `f5-client-name` = B), for both sites;
+//   call, `f5-client-name` = B), for both sites; a TikTok video's page is asked for under the Mac
+//   Safari name an iPhone sends with "Request Desktop Website" (the owner's pick, 2026-12-02), because
+//   only that page keeps the caption's lines;
 // - `Accept-Language: en`, fixed, so the phone's language list is not sent;
 // - `Accept`.
 // No cookie is sent or kept and no referrer is sent: every request goes through
@@ -72,6 +74,22 @@ nonisolated struct RecipePostPageAnswer: Equatable, Sendable {
     let finalURL: URL
 }
 
+/// Which Safari a post's page is asked for as. See the file header.
+nonisolated enum RecipePostClientName: Equatable, Sendable {
+    /// iPhone Safari.
+    case phone
+    /// Mac Safari, as an iPhone asks with "Request Desktop Website".
+    case desktop
+
+    /// The `User-Agent` sent.
+    var userAgent: String {
+        switch self {
+        case .phone: FoodProductWebImporter.safariUserAgent
+        case .desktop: FoodProductWebImporter.desktopSafariUserAgent
+        }
+    }
+}
+
 /// Asks Instagram and TikTok for a post's page, pictures and spoken-words file. See the file header.
 nonisolated enum RecipePostClient {
     /// The Instagram embed page's address, around a post's code. The one host this file hardcodes.
@@ -90,14 +108,14 @@ nonisolated enum RecipePostClient {
 
     /// The request for `url`: a plain GET with the three headers in the file header. Nil for an
     /// address that is not public https.
-    static func request(for url: URL, accept: String) -> URLRequest? {
+    static func request(for url: URL, accept: String, as name: RecipePostClientName = .phone) -> URLRequest? {
         guard RecipeWebImporter.isSafePublicHTTPSURL(url) else { return nil }
         var request = URLRequest(url: url, timeoutInterval: idleTimeoutSeconds)
         request.httpMethod = "GET"
         request.httpShouldHandleCookies = false
         request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue(acceptLanguage, forHTTPHeaderField: "Accept-Language")
-        request.setValue(FoodProductWebImporter.safariUserAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(name.userAgent, forHTTPHeaderField: "User-Agent")
         return request
     }
 
@@ -107,15 +125,22 @@ nonisolated enum RecipePostClient {
         return URL(string: instagramEmbedPrefix + code + instagramEmbedSuffix)
     }
 
-    /// Fetches a post's page on `site`: one request, redirects followed only within the site.
+    /// Which name the page of `link` is asked for under first: a TikTok video's is the desktop page,
+    /// which keeps the caption's lines. The desktop layout carries no photo posts, so one whose address
+    /// says it is a photo post is asked for as the phone, as everything on Instagram is.
+    static func name(for link: RecipePostLink) -> RecipePostClientName {
+        link.site == .tiktok && !link.isTikTokPhotoPost ? .desktop : .phone
+    }
+
+    /// Fetches a post's page on `site` under `name`: one request, redirects followed only within the site.
     ///
     /// - Throws: ``RecipePostFailure/refused`` for any status but 200 or a final address that is off
     ///   the site or one of its login or challenge pages; ``RecipePostFailure/unreachable`` when no
     ///   answer arrived.
     static func page(
-        _ url: URL, on site: RecipePostSite, transport: some RecipePostTransporting
+        _ url: URL, on site: RecipePostSite, as name: RecipePostClientName = .phone, transport: some RecipePostTransporting
     ) async throws(RecipePostFailure) -> RecipePostPageAnswer {
-        guard let request = request(for: url, accept: "text/html,application/xhtml+xml") else { throw .unreachable }
+        guard let request = request(for: url, accept: "text/html,application/xhtml+xml", as: name) else { throw .unreachable }
         let answer: RecipePostAnswer
         do {
             answer = try await withDeadline { try await transport.answer(for: request, maxBytes: maxPageBytes, stayingOn: site) }

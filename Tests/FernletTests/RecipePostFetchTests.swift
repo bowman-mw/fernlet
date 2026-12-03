@@ -296,6 +296,42 @@ struct RecipePostFetchTests {
         #expect(RecipePostClient.request(for: try Self.url("https://127.0.0.1/x"), accept: "text/html") == nil)
     }
 
+    /// A TikTok video's page is asked for as desktop Safari, which keeps the caption's lines (the
+    /// owner's pick, 2026-12-02); a photo post, Instagram, pictures and the spoken words stay the phone's.
+    @Test func aTikTokVideosPageIsAskedForAsDesktopSafariAndNothingElseIs() async throws {
+        func name(_ text: String) throws -> RecipePostClientName {
+            RecipePostClient.name(for: try #require(RecipePostLink(try Self.url(text))))
+        }
+        #expect(try name(Self.tiktokVideo) == .desktop)
+        #expect(try name("https://vm.tiktok.com/ZMadeUp1/") == .desktop)
+        #expect(try name("https://www.tiktok.com/@made.up.cook/photo/7700000000000000002") == .phone)
+        #expect(try name(Self.instagramPost) == .phone && name(Self.instagramReel) == .phone)
+        let desktop = FoodProductWebImporter.desktopSafariUserAgent
+        #expect(desktop.contains("Macintosh") && desktop.contains("Safari") && !desktop.contains("iPhone"))
+
+        let transport = try Self.tiktokTransport(caption: "Made-up toast Ingredients: 2 slices bread 1 tbsp butter", spoken: nil)
+        _ = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])
+        let agents = transport.requests.map { $0.value(forHTTPHeaderField: "User-Agent") }
+        #expect(agents.first == desktop)
+        #expect(agents.dropFirst().allSatisfy { $0 == FoodProductWebImporter.safariUserAgent })
+    }
+
+    /// The desktop page carries no photo post, so a short link that lands on one is asked for once more
+    /// as the phone, at the post's own address. It is one post of the day's forty.
+    @Test func aShortLinkToAPhotoPostIsAskedForAgainAsThePhone() async throws {
+        let short = "https://vm.tiktok.com/ZMadeUp2/"
+        let photo = "https://www.tiktok.com/@made.up.cook/photo/7700000000000000002"
+        let caption = "Made-up toast\nIngredients:\n2 slices bread\n1 tbsp butter"
+        let transport = CannedRecipePostTransport([
+            short: CannedRecipePostTransport.page("<html></html>", at: short, final: photo),
+            photo: CannedRecipePostTransport.page(try Self.tiktokPage(item: ["desc": caption, "imagePost": [:] as [String: Any]]), at: photo)
+        ])
+        let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(short), photos: [])
+        #expect(transport.addresses == [short, photo])
+        #expect(transport.requests.last?.value(forHTTPHeaderField: "User-Agent") == FoodProductWebImporter.safariUserAgent)
+        #expect(Self.seed(reading)?.ingredients.count == 2)
+    }
+
     @Test func theEmbedAddressIsBuiltOnlyFromARealPostCode() {
         #expect(RecipePostClient.instagramEmbedAddress(code: "AbCdEf12345")?.absoluteString == Self.instagramEmbed)
         #expect(RecipePostClient.instagramEmbedAddress(code: "../accounts/login") == nil)
