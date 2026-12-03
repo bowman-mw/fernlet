@@ -2,7 +2,7 @@
 // FernletHousehold
 //
 // Every cap the household core holds itself to, in one place (Power of 10, rule 3: growth fed by
-// input has a named maximum). The numbers are the plan's (Docs/Plan-Household-2026-12-03.md,
+// input has a named maximum). The numbers are the plan's (the household plan of 2026-12-03,
 // section 2, "Bounds"), plus the caps the core needs to stay bounded on any input.
 
 import Foundation

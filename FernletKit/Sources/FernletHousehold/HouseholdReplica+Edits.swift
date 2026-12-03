@@ -35,7 +35,7 @@ extension HouseholdReplica {
     public mutating func draftAuthored(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                        photo: Data? = nil, state: HouseholdRowState = .live,
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
-        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing) else { throw .notIn }
+        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing, of: me) else { throw .notIn }
         guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, state != .cleared else { throw .notAllowed }
         guard body.count <= HouseholdBounds.maxBodyBytes, (photo?.count ?? 0) <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
@@ -58,6 +58,7 @@ extension HouseholdReplica {
         if row.header.kind.known == .roster {
             guard let statement = HouseholdStatement(row: row) else { throw .invalid }
             roster.insert([statement])
+            resumeIfFewRemain()
         }
         clock.observe(row.header.stamp)
         store(.authored(row), name: namer.name(for: .authored(row)))
@@ -121,7 +122,7 @@ extension HouseholdReplica {
 
     private mutating func writeJoint(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                      stamp: HouseholdStamp, state: HouseholdRowState) throws(HouseholdEditError) {
-        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing) else { throw .notIn }
+        guard status == .active || status == .ownShelfGone, roster.view.isCurrent(device: device.signing, of: me) else { throw .notIn }
         guard kind.rowClass == .joint else { throw .notAllowed }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
                                         stamp: stamp, state: state)
@@ -135,7 +136,11 @@ extension HouseholdReplica {
     // MARK: - The roster
 
     /// Starts adding a phone: checks the seats and hands back what the newcomer's phone consents to.
-    /// A person coming back, or bringing a new phone, keeps their member id.
+    ///
+    /// A new person's id is ``HouseholdMemberID/init(firstPhone:)`` of the phone they join with. A
+    /// further phone of someone who is in is added by one of that person's own phones. Someone who
+    /// has gone (left, taken out, a lost phone taken out first) is added again under their old id by
+    /// anyone; the statement names the endings of their earlier phones.
     public mutating func makeAddRequest(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?,
                                         now: Date) throws(HouseholdEditError) -> HouseholdAddRequest {
         try checkMaySign()
@@ -146,8 +151,14 @@ extension HouseholdReplica {
         }
         guard view.currentDevices(of: member).count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
         guard !view.isCurrent(device: keys.signing) else { throw .notAllowed }
+        var after: [HouseholdItemID] = []
+        if member != me, member != HouseholdMemberID(firstPhone: keys.signing) {
+            let earlier = view.memberships.filter { $0.member == member }
+            guard !earlier.isEmpty, earlier.allSatisfy({ $0.endedAt != nil }) else { throw .notAllowed }
+            after = Array(earlier.compactMap(\.endings.first).sorted().prefix(HouseholdAddRequest.maxAfter))
+        }
         return HouseholdAddRequest(household: household, host: device.signing, member: member, keys: keys,
-                                   access: access, stamp: clock.tick(now: now))
+                                   access: access, stamp: clock.tick(now: now), after: after)
     }
 
     /// Drafts the `added` statement for a request the newcomer's phone has consented to.
@@ -170,12 +181,19 @@ extension HouseholdReplica {
         return drafts
     }
 
-    /// Takes in the signed `left` statements. They are still to be written to the shelf.
-    public mutating func commitLeave(_ rows: [HouseholdAuthoredRow]) throws(HouseholdEditError) {
+    /// Takes in the signed `left` statements. They are still to be written to the shelf; when this
+    /// person's shelf is gone there is nowhere to write them, and the person has left at once.
+    public mutating func commitLeave(_ rows: [HouseholdAuthoredRow], now: Date) throws(HouseholdEditError) {
+        let shelfIsGone = status == .ownShelfGone
         for row in rows {
             try commit(row)
         }
-        status = .leaving
+        guard shelfIsGone else {
+            status = .leaving
+            return
+        }
+        status = .left(at: now)
+        ring.forgetAll()
     }
 
     /// Drafts taking a person out: one `takenOut` for each of their phones that is in. Any member may,
@@ -192,6 +210,23 @@ extension HouseholdReplica {
         return drafts
     }
 
+    /// Drafts this phone's countersigning of other people's goings: a `takenOut` of every `added`
+    /// that has ended without two other members' phones having said so. Until then a later statement
+    /// by the phone that went could still pass for one written at the same moment (the roster's
+    /// rules 2 and 3). One copy from one phone is enough; a second is harmless.
+    public mutating func draftCountersigns(now: Date) -> [HouseholdAuthoredDraft] {
+        guard status == .active || status == .ownShelfGone, (try? checkMaySign(allowingGoneShelf: true)) != nil else { return [] }
+        var drafts: [HouseholdAuthoredDraft] = []
+        for membership in roster.view.memberships where membership.endedAt != nil && membership.member != me {
+            guard !membership.endedBy.contains(me), membership.endedBy.count < 2,
+                  drafts.count < HouseholdBounds.maxDevicesPerMember * HouseholdBounds.maxMembers else { continue }
+            if let draft = try? endingDraft(membership, takenOut: true, alsoHonoring: [], now: now) {
+                drafts.append(draft)
+            }
+        }
+        return drafts
+    }
+
     /// Drafts a statement that this person's shelf is now reached another way.
     public mutating func draftLink(access: Data, now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         try checkMaySign()
@@ -202,8 +237,7 @@ extension HouseholdReplica {
     private mutating func endingDraft(_ membership: HouseholdMembership, takenOut: Bool,
                                       alsoHonoring extra: [HouseholdItemID],
                                       now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
-        let honored = roster.honoredStatements(signedBy: membership.keys.signing) + extra
-        guard honored.count <= HouseholdBounds.maxHonoredStatements else { throw .rosterFull }
+        let honored = roster.honoredStatements(signedBy: membership.keys.signing, alsoHonoring: extra)
         let body = HouseholdStatementBody.ending(takenOut: takenOut, target: membership.addID, honored: honored)
         return try statementDraft(body, stamp: clock.tick(now: now))
     }
@@ -217,35 +251,69 @@ extension HouseholdReplica {
         }
     }
 
-    /// A phone may sign roster statements while it is in and has room left for its own leaving.
-    private func checkMaySign() throws(HouseholdEditError) {
-        guard status == .active, roster.view.isCurrent(device: device.signing) else { throw .notIn }
-        let signed = roster.honoredStatements(signedBy: device.signing).count
+    /// A phone may sign roster statements while it is in and has room left for its own leaving. A
+    /// phone that is waiting because every share is gone may still sign: taking the vanished people
+    /// out is how one person carries a household on.
+    private func checkMaySign(allowingGoneShelf: Bool = false) throws(HouseholdEditError) {
+        switch status {
+        case .active, .suspended, .askingToLeave: break
+        case .ownShelfGone:
+            if !allowingGoneShelf { throw .notIn }
+        case .leaving, .left, .takenOut: throw .notIn
+        }
+        guard roster.view.isCurrent(device: device.signing, of: me) else { throw .notIn }
+        let signed = roster.statements.values.filter { $0.signer == device.signing }.count
         guard signed < HouseholdBounds.maxHonoredStatements - HouseholdBounds.maxDevicesPerMember - 1 else { throw .rosterFull }
+    }
+
+    /// A phone that was waiting because every share was gone goes on once fewer than two other
+    /// people remain: one share gone means nothing.
+    private mutating func resumeIfFewRemain() {
+        switch status {
+        case .suspended, .askingToLeave:
+            if otherMembers.count < 2 { status = .active }
+        default:
+            break
+        }
     }
 
     // MARK: - Keys
 
-    /// Drafts a new key, numbered above every key heard of, for this phone's identity to sign.
+    /// Drafts a new key, numbered above every key held, for this phone's identity to sign. Its
+    /// certificate records who this phone sees as gone.
     public mutating func draftKey(now: Date) -> HouseholdKeyDraft {
-        HouseholdKeyDraft(number: ring.highestNumber + 1, household: household, makerMember: me,
-                          maker: device.signing, madeAt: clock.tick(now: now))
+        HouseholdKeyDraft(number: ring.nextNumber, household: household, makerMember: me,
+                          maker: device.signing, madeAt: clock.tick(now: now), ended: roster.view.endedDigest)
     }
 
     /// Takes a key into the ring: one this phone made, one opened from a wrap, or one handed over.
+    /// When the ring is full, the oldest key that seals nothing on any shelf makes room.
     @discardableResult
     public mutating func accept(_ key: HouseholdKey) -> Bool {
         guard key.certificate.household == household else { return false }
+        let inUse = keyIDsInUse()
         isDirty = true
-        return ring.add(key)
+        return ring.add(key) { inUse.contains($0) }
+    }
+
+    /// A wrap row's wrap, when the row is one this phone may act on: written by a phone that was in
+    /// when it says, naming the wrap it carries, for a key made by a phone that was in when it says.
+    func vettedWrap(_ row: HouseholdLastingRow) -> HouseholdKeyWrap? {
+        guard row.header.kind.known == .keyWrap, row.header.state == .live, rank(row).standing == 2,
+              let wrap = try? HouseholdKeyWrap.decode(row.body), wrap.item == row.header.item,
+              wrap.certificate.household == household else { return nil }
+        let certificate = wrap.certificate
+        guard roster.view.accepts(device: certificate.maker, member: certificate.makerMember,
+                                  stamp: certificate.madeAt) else { return nil }
+        return wrap
     }
 
     /// The wraps sealed to this phone for keys it does not hold yet.
     public func wrapsToOpen() -> [HouseholdKeyWrap] {
         var out: [HouseholdKeyWrap] = []
-        for row in rows.values where row.header.kind.known == .keyWrap && row.header.state == .live {
-            guard let wrap = try? HouseholdKeyWrap.decode(row.body), wrap.recipient == device.signing,
-                  wrap.certificate.household == household, ring.keys[wrap.certificate.id] == nil else { continue }
+        for row in rows.values where row.header.kind.known == .keyWrap {
+            guard let wrap = vettedWrap(row), wrap.recipient == device.signing,
+                  ring.keys[wrap.certificate.id] == nil else { continue }
             out.append(wrap)
         }
         return out
@@ -255,7 +323,7 @@ extension HouseholdReplica {
     /// still in use (plan section 4: "any phone holding a key in use seals it to any current device
     /// that has no copy on a readable shelf").
     public mutating func draftMissingWraps(now: Date) throws(HouseholdEditError) -> [HouseholdAuthoredDraft] {
-        guard status == .active, roster.view.isCurrent(device: device.signing) else { return [] }
+        guard status == .active, roster.view.isCurrent(device: device.signing, of: me) else { return [] }
         let covered = coveredWraps()
         var drafts: [HouseholdAuthoredDraft] = []
         for key in keysInUse() {
@@ -271,8 +339,8 @@ extension HouseholdReplica {
         return drafts
     }
 
-    /// The held keys that still seal something on a shelf, and the key that seals new rows.
-    private func keysInUse() -> [HouseholdKey] {
+    /// The ids of the keys that seal something on a shelf, and of the key that seals new rows.
+    func keyIDsInUse() -> Set<HouseholdKeyID> {
         var ids = Set<HouseholdKeyID>()
         for shelf in holdings.values {
             for holding in shelf.values {
@@ -280,13 +348,19 @@ extension HouseholdReplica {
             }
         }
         if let writeKey { ids.insert(writeKey.certificate.id) }
-        return ids.sorted().compactMap { ring.keys[$0] }
+        return ids
     }
 
-    /// The wrap items some shelf that can be read already holds.
+    /// The held keys that still seal something on a shelf, and the key that seals new rows.
+    private func keysInUse() -> [HouseholdKey] {
+        keyIDsInUse().sorted().compactMap { ring.keys[$0] }
+    }
+
+    /// The wrap items some shelf that can be read already holds, and those this phone has written.
     private func coveredWraps() -> Set<HouseholdItemID> {
         var covered = Set<HouseholdItemID>()
-        for (name, row) in rows where row.header.kind.known == .keyWrap && row.header.state == .live {
+        for (name, row) in rows where row.header.kind.known == .keyWrap {
+            guard vettedWrap(row) != nil else { continue }
             let onShelf = holdings.contains { shelf, held in
                 shelves[shelf] == .readable && held[name]?.digest == row.digest
             }
@@ -296,6 +370,14 @@ extension HouseholdReplica {
     }
 
     // MARK: - This person's own shelf
+
+    /// The person chose to keep waiting after every share stayed gone for a day. Looked at again a
+    /// day from now.
+    public mutating func keepWaiting(now: Date) {
+        guard case .askingToLeave = status else { return }
+        status = .suspended(since: now)
+        isDirty = true
+    }
 
     /// The person chose to share again after their shelf went away. The next reading makes a new one.
     public mutating func shareAgain() {

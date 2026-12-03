@@ -136,7 +136,8 @@ extension HouseholdReplica {
         writer.appendFixed(device.agreement)
         clock.latest.write(to: &writer)
         HouseholdMetaCoding.write(status, to: &writer)
-        writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0))
+        writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0) | (wasIn ? 8 : 0))
+        HouseholdMetaCoding.write(lastReadAt ?? Date(timeIntervalSince1970: 0), to: &writer)
         writer.appendUInt32(UInt32(truncatingIfNeeded: shelves.count))
         for member in shelves.keys.sorted() {
             writer.appendFixed(member.bytes)
@@ -150,10 +151,10 @@ extension HouseholdReplica {
         return writer.bytes
     }
 
-    /// Records waiting for a key or for their time are not written down; a restart asks every shelf
+    /// Records that are waiting are not written down; a restart asks every shelf
     /// for everything once instead.
     private var hasWaitingRecords: Bool {
-        needsEverything || !held.isEmpty || unopened.values.contains { !$0.isEmpty }
+        needsEverything || unopened.values.contains { !$0.isEmpty }
     }
 
     private mutating func readMeta(_ reader: inout HouseholdByteReader) throws(HouseholdDecodingError) {
@@ -163,6 +164,9 @@ extension HouseholdReplica {
         recreateOwnShelf = flags & 1 != 0
         storageIsFull = flags & 2 != 0
         needsEverything = flags & 4 != 0
+        wasIn = flags & 8 != 0
+        let read = try HouseholdMetaCoding.readDate(&reader)
+        lastReadAt = read.timeIntervalSince1970 > 0 ? read : nil
         let shelfCount = Int(try reader.readUInt32())
         guard shelfCount <= HouseholdBounds.maxRosterStatements else { throw .overLimit }
         for _ in 0 ..< shelfCount {
@@ -203,6 +207,9 @@ nonisolated enum HouseholdMetaCoding {
         case .takenOut(let at):
             writer.appendByte(5)
             write(at, to: &writer)
+        case .askingToLeave(let since):
+            writer.appendByte(6)
+            write(since, to: &writer)
         }
     }
 
@@ -214,6 +221,7 @@ nonisolated enum HouseholdMetaCoding {
         case 3: return .leaving
         case 4: return .left(at: try readDate(&reader))
         case 5: return .takenOut(at: try readDate(&reader))
+        case 6: return .askingToLeave(since: try readDate(&reader))
         default: throw .malformed
         }
     }

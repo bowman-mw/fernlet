@@ -11,7 +11,8 @@
 //
 // Body:  u8 type, then
 //   founded   32 nonce ‖ 32 agreement key ‖ u32+n access
-//   added     16 member ‖ 32 signing key ‖ 32 agreement key ‖ u32+n access ‖ u16+n the newcomer's consent
+//   added     16 member ‖ 32 signing key ‖ 32 agreement key ‖ u32+n access ‖ u8 count ‖ count × 16
+//             ids of the endings relied on ‖ u16+n the newcomer's consent
 //   left      16 target ‖ u16 count ‖ count × 16 honoured ids
 //   takenOut  as left
 //   link      u32+n access
@@ -24,7 +25,9 @@ public nonisolated enum HouseholdStatementContent: Hashable, Sendable {
     /// "I founded this household with this phone."
     case founded(keys: HouseholdDeviceKeys, access: Data?)
     /// "This person's phone is in", signed by a host and consented to by the newcomer's phone.
-    case added(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?)
+    /// `after` names the endings of the person's earlier phones that the host relied on, when the
+    /// phone is neither the person's first nor hosted by one of their own.
+    case added(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?, after: [HouseholdItemID])
     /// "My phone is out", by the member whose phone it is. Names what that phone signed that stays.
     case left(target: HouseholdItemID, honored: [HouseholdItemID])
     /// "That phone is out", by any member. Names what that phone signed that stays.
@@ -52,7 +55,7 @@ public nonisolated struct HouseholdStatement: Hashable, Sendable {
     public var addition: (member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?)? {
         switch content {
         case .founded(let keys, let access): return (signerMember, keys, access)
-        case .added(let member, let keys, let access): return (member, keys, access)
+        case .added(let member, let keys, let access, _): return (member, keys, access)
         case .left, .takenOut, .link: return nil
         }
     }
@@ -89,10 +92,15 @@ public nonisolated struct HouseholdStatement: Hashable, Sendable {
         return HouseholdItemID(unchecked: HouseholdDigest.sixteen(purpose, [signer, writer.bytes, body]))
     }
 
-    /// The id of the household a founder's phone and nonce make.
-    static func householdID(founder: Data, nonce: Data) -> HouseholdID {
+    /// The id of the household a founding statement makes: a digest of the founder's phone, the
+    /// founder's member id, the statement's stamp and its whole body (which carries a random nonce).
+    /// A household therefore has exactly one founding statement: change anything in it and it founds
+    /// another household.
+    static func householdID(founder: Data, member: HouseholdMemberID, stamp: HouseholdStamp, body: Data) -> HouseholdID {
+        var writer = HouseholdByteWriter()
+        stamp.write(to: &writer)
         let purpose = FernletCryptoPurpose.Hash.householdIDV1
-        return HouseholdID(unchecked: HouseholdDigest.sixteen(purpose, [founder, nonce]))
+        return HouseholdID(unchecked: HouseholdDigest.sixteen(purpose, [founder, member.bytes, writer.bytes, body]))
     }
 
     /// Drafts the row for a statement body, with the id its contents give it.
@@ -118,6 +126,13 @@ public nonisolated struct HouseholdAddRequest: Hashable, Sendable {
     public let access: Data?
     /// The stamp the statement will carry, from the host's clock.
     public let stamp: HouseholdStamp
+    /// The endings of the person's earlier phones that the host relies on. A statement's id is a
+    /// digest of the statement, so only endings that already exist can be named: this is what shows,
+    /// without trusting any stamp, that the person had gone before this phone was put in.
+    public let after: [HouseholdItemID]
+
+    /// The most endings one `added` may name.
+    static let maxAfter = 24
 
     /// The bytes the newcomer's phone signs, under the roster purpose.
     public var consentTranscript: Data {
@@ -130,6 +145,10 @@ public nonisolated struct HouseholdAddRequest: Hashable, Sendable {
         writer.appendFixed(keys.agreement)
         writer.appendData(access ?? Data())
         stamp.write(to: &writer)
+        writer.appendByte(UInt8(truncatingIfNeeded: after.count))
+        for id in after {
+            writer.appendFixed(id.bytes)
+        }
         return writer.bytes
     }
 }
@@ -159,6 +178,11 @@ nonisolated enum HouseholdStatementBody {
         writer.appendFixed(request.keys.signing)
         writer.appendFixed(request.keys.agreement)
         writer.appendData(request.access ?? Data())
+        let after = request.after.prefix(HouseholdAddRequest.maxAfter)
+        writer.appendByte(UInt8(truncatingIfNeeded: after.count))
+        for id in after {
+            writer.appendFixed(id.bytes)
+        }
         writer.appendUInt16(UInt16(truncatingIfNeeded: consent.count))
         writer.appendFixed(consent)
         return writer.bytes
@@ -203,7 +227,10 @@ nonisolated enum HouseholdStatementBody {
         let nonce = try reader.readFixed(nonceByteCount)
         let agreement = try reader.readFixed(HouseholdDeviceKeys.keyByteCount)
         let access = try reader.readData(limit: HouseholdBounds.maxAccessBytes)
-        guard HouseholdStatement.householdID(founder: row.device, nonce: nonce) == row.header.household,
+        let founded = HouseholdStatement.householdID(founder: row.device, member: row.author,
+                                                     stamp: row.header.stamp, body: row.body)
+        guard nonce.count == nonceByteCount, founded == row.header.household,
+              row.author == HouseholdMemberID(firstPhone: row.device),
               let keys = HouseholdDeviceKeys(signing: row.device, agreement: agreement) else { throw .malformed }
         return .founded(keys: keys, access: access.isEmpty ? nil : access)
     }
@@ -214,17 +241,24 @@ nonisolated enum HouseholdStatementBody {
         let signing = try reader.readFixed(HouseholdDeviceKeys.keyByteCount)
         let agreement = try reader.readFixed(HouseholdDeviceKeys.keyByteCount)
         let access = try reader.readData(limit: HouseholdBounds.maxAccessBytes)
+        let afterCount = Int(try reader.readByte())
+        guard afterCount <= HouseholdAddRequest.maxAfter else { throw .overLimit }
+        var after: [HouseholdItemID] = []
+        for _ in 0 ..< afterCount {
+            guard let id = HouseholdItemID(try reader.readFixed(HouseholdItemID.byteCount)) else { throw .malformed }
+            after.append(id)
+        }
         let consent = try reader.readFixed(Int(try reader.readUInt16()))
         guard let keys = HouseholdDeviceKeys(signing: signing, agreement: agreement) else { throw .malformed }
         let request = HouseholdAddRequest(household: row.header.household, host: row.device, member: member,
                                           keys: keys, access: access.isEmpty ? nil : access,
-                                          stamp: row.header.stamp)
+                                          stamp: row.header.stamp, after: after)
         // purpose: FernletCryptoPurpose.Signature.householdRosterV1, the newcomer's consent.
         guard HouseholdSignature.isValid(consent, over: request.consentTranscript, by: signing,
                                          purpose: FernletCryptoPurpose.Signature.householdRosterV1) else {
             throw .malformed
         }
-        return .added(member: member, keys: keys, access: request.access)
+        return .added(member: member, keys: keys, access: request.access, after: after)
     }
 
     private static func readEnding(_ reader: inout HouseholdByteReader,

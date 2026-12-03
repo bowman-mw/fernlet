@@ -2,7 +2,7 @@
 import PackageDescription
 
 // FernletKit — the local Swift package for the SPM module carve-up (plan §6).
-// The layered DAG below (27 targets, one umbrella product) IS the S3 privacy
+// The layered DAG below (29 targets, one umbrella product) IS the S3 privacy
 // wall: the walled AI (`AIProviders`) and iCloud-sync (`CloudKitSync`) targets
 // have no dependency edge to the sealed `Private*` stores, and the build runs with
 // `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR` so a forbidden import is a
@@ -39,7 +39,7 @@ let package = Package(
         // repository beside it (an umbrella names its own targets only, so it carries no remote one).
         // An extension that needs only a portable exchange boundary links `FernletExchange` directly,
         // avoiding the app's wider module graph.
-        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore"]),
+        .library(name: "FernletKit", targets: ["FernletFoundation", "FernletCrypto", "WebScrapingKit", "FernletDomainModel", "FernletExchange", "FernletScoring", "FoodCatalog", "FernletPersistence", "LocalPersistence", "PrivateStoreCore", "PrivateHealthStore", "PrivateMemoryStore", "PrivateMediaStore", "PeriodContextBridge", "AIContext", "AIProviders", "CloudKitSync", "StoreCore", "DiaryStore", "HealthKitGateway", "FernletLock", "FernletLockUI", "AppServices", "FernletUI", "FernletProximityUI", "FernletConnections", "FernletSocial", "WorldMapStore", "FernletHousehold"]),
         .library(name: "FernletExchange", targets: ["FernletExchange"]),
         // The Mac-ready set, each module named: FernletFoundation, FernletCrypto and FernletDomainModel,
         // which a Mac host of Fernlet's (workstream B, the Coach app) needs. Each is named rather than
@@ -537,6 +537,33 @@ let package = Package(
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]
+        ),
+        // Household step 2a: the household core, with no screen, no CloudKit, no radio and no entry
+        // point. It holds the sealed rows (a person's own signed rows and the joint ones, with their
+        // merge rules), the roster and the rule for which statements count, the key ring and its
+        // wraps, the record names and the padded seal, one phone's state machine (`HouseholdReplica`),
+        // the session that drives it (`HouseholdSession`) and the local store that keeps it
+        // (`HouseholdLocalStore`). Nothing in the app uses it yet: the entry point arrives in a later
+        // step.
+        // Deps, as the household plan's section 11 lists them: FernletDomainModel
+        // (`HouseholdTransporting` and the sealed-record values it carries, the carrier seam the core
+        // talks to) + FernletFoundation (the keychain helpers the name key and the key ring are kept
+        // through) + FernletCrypto (`FernletCryptoPurpose`: the fourteen `fernlet.household.*` labels
+        // its signatures, digests, record names and seals are bound to) + FernletConnections (declared
+        // for the joining step, which reads a kept friend's device keys there; no file imports it yet).
+        // It reaches ProximityKit through no edge of its own: the phone's identity comes in behind the
+        // `HouseholdDeviceIdentity` protocol.
+        // It must NEVER import CloudKit: the carrier is injected through `HouseholdTransporting`, as
+        // the heart dead-drop's is, so iCloud only ever holds sealed records under opaque names
+        // (S3BoundaryTests holds the import, since CloudKit is an SDK framework and needs no edge).
+        // `CloudKitSync` and `AIProviders` have no dependency edge to this target, so the strict build
+        // (Scripts/spm-wall-check.sh) fails either of them that imports it: the two walled modules
+        // never see a household row or key.
+        // NO defaultIsolation(MainActor.self): pure value types, one actor and one Core Data store,
+        // like PrivateStoreCore, never called from a view.
+        .target(
+            name: "FernletHousehold",
+            dependencies: ["FernletDomainModel", "FernletFoundation", "FernletCrypto", "FernletConnections"]
         ),
     ]
 )

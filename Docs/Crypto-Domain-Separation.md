@@ -99,6 +99,13 @@ ProximityKit's namespace (§8). `heartDropPairV1` and `presencePairV1` are twinn
 feature salts `.fernlet` declares for ProximityKit's pair-secret door (§8): FernletSocial's heart-drop
 and presence pair secrets derive under the declared twins.
 
+On 2026-12-03 the household core (step 2a, the `FernletHousehold` module) registered fourteen more:
+three signatures, two key derivations, one HMAC label, three AEAD labels and five hashes, all spelled
+`fernlet.household.*`. Each has a row in the tables below. With them the registry holds **116**
+entries, which is what `CryptographicDomainSeparationTests.allDomains` lists (102 before them); the
+counts in the paragraph above are older and were not brought forward. None of the fourteen is a twin:
+ProximityKit's namespace carries no household label.
+
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
 disk and requires its own pinned list to match, so a purpose added without a test line fails loudly.
 This table is not machine-checked and can drift; the test is the authority on the SET, this document
@@ -128,6 +135,9 @@ on the reasoning.
 | `meshRoutedInventoryDigestV1` | `fernlet.mesh.routed-inventory-digest.v1` | `.lengthPrefixed` | `CanonicalSignatureSerializer`, `MeshRoutedInventory`, `MeshRoutedInventoryVerifier` |
 | `meshRoutedDrainAnswerV1` | `fernlet.mesh.routed-drain-answer.v1` | `.lengthPrefixed` | `CanonicalSignatureSerializer`, `MeshRoutedDrainAnswer`, `MeshRoutedDrainAnswerVerifier` |
 | `meshKeyAgreementV1` | `fernlet.mesh.key-agreement.v1` | `.lengthPrefixed` | `CanonicalSignatureSerializer`, `MeshKeyAgreementAdvertisement`, `MeshMembershipRecordVerifier` |
+| `householdRowV1` | `fernlet.household.row.v1` | `.lengthPrefixed` | `HouseholdRowLayout` (FernletHousehold: the transcript an authored row is signed over, built by `HouseholdAuthoredDraft` and checked when `HouseholdLastingRow` decodes; household step 2a, 2026-12-03) |
+| `householdRosterV1` | `fernlet.household.roster.v1` | `.lengthPrefixed` | `HouseholdAddRequest` (FernletHousehold: a newcomer's consent inside an `added` roster statement, checked when `HouseholdStatement` decodes) |
+| `householdKeyCertificateV1` | `fernlet.household.key-certificate.v1` | `.lengthPrefixed` | `HouseholdKeyDraft`, `HouseholdKeyCertificate` (FernletHousehold: the key maker's signature over a household key's certificate) |
 
 #### KeyDerivation
 
@@ -151,6 +161,8 @@ on the reasoning.
 | `menstrualNarrativeLegacyV1` | `menstrual-narrative` | `ColumnCrypto`, `MenstrualNarrativeRepository` |
 | `intimacyLogLegacyV1` | `intimacy-log` | `ColumnCrypto`, `IntimacyLogRepository` |
 | `cycleRecordV1` | `fernlet.cycle-record.v1` | `ColumnCrypto`, `CycleRecordRepository` (the sealed cycle record's one blob column — period-data design 2026-09-30, §5.2) |
+| `householdRowKeyV1` | `fernlet.household.row-key.v1` | `HouseholdSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by the key's id, that turns one key of the ring into the ChaChaPoly key rows and photos are sealed under (salt: the household id; household step 2a, 2026-12-03) |
+| `householdKeyWrapV1` | `fernlet.household.key-wrap.v1` | `HouseholdKeyWrap` (FernletHousehold): the HKDF-SHA256 `info` that turns the X25519 secret between a fresh ephemeral key and one phone's agreement key into the key a household key is sealed to that phone under |
 
 #### HMAC
 
@@ -159,6 +171,7 @@ on the reasoning.
 | `heartDropDayTagV1` | `fernlet.heartdrop.day.v1` | `IdentityService+HeartDrop` (FernletSocial) |
 | `presenceEpochTagV1` | `fernlet.presence.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial) |
 | `recipeFriendEpochTagV1` | `fernlet.recipe.friend.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial): the recipe radio's friend tag (SEC-L29), never the presence tag |
+| `householdRecordNameV1` | `fernlet.household.record-name.v1` | `HouseholdRecordNamer` (FernletHousehold): the label that leads the HMAC-SHA256 message a record's name is, over a row's class, kind, author and item under the household's name key (household step 2a, 2026-12-03) |
 
 #### AEAD
 
@@ -186,6 +199,9 @@ on the reasoning.
 | `recipePhotoV2` | `fernlet.private-media.recipe-photo.aead.v2` | `FernletStore`, `OwnPhotoBackupCoordinator`, `OwnPhotoKeyMigration`, `MediaAtRestFormatMigration` |
 | `progressPhotoV2` | `fernlet.private-media.progress-photo.aead.v2` | `OwnPhotoKeyMigration`, `ProgressPhotoStore`, `MediaAtRestFormatMigration` |
 | `progressPhotoIndexV2` | `fernlet.private-media.progress-photo.index.aead.v2` | `OwnPhotoKeyMigration`, `ProgressPhotoStore`, `MediaAtRestFormatMigration` |
+| `householdRowV1` | `fernlet.household.row.aead.v1` | `HouseholdSealer` (FernletHousehold): leads a sealed row's authenticated data, before the household, the record's name and the key's id (household step 2a, 2026-12-03) |
+| `householdPhotoV1` | `fernlet.household.photo.aead.v1` | `HouseholdSealer` (FernletHousehold): the same for a row's sealed photo, so a photo never opens as a row or the reverse |
+| `householdKeyWrapV1` | `fernlet.household.key-wrap.aead.v1` | `HouseholdKeyWrap` (FernletHousehold): leads a key wrap's authenticated data, before the key's certificate and the receiving phone |
 
 #### Hash
 
@@ -201,6 +217,11 @@ on the reasoning.
 | `recoveryContentKeyV1` | `fernlet.lock.recovery.contentkey.v1` | `FernletLockService` |
 | `moderationBanReporterTagV1` | `fernlet.moderation.ban-evidence.reporter-tag.hash.v1` | `ModerationBanStore` (the salted reporter tag a store ban's evidence records instead of a key — 2026-09-24, tracker §3.5) |
 | `sealedBackupWriterTagV1` | `fernlet.sealed-backup.writer-tag.v1` | The Sealed backup v2 writer tag (period-data design §9.10; journal and intimacy Sealed backup v2 design 2026-09-30 §5.1): the first 16 bytes of `SHA256(tag ‖ DeviceBindingID)`, hex, carried inside every chunk of a v2 set's escrow-sealed plaintext (`SealedBackupWriterTag`, `App/Fernlet/SealedBackupV2Format.swift`) — the writer-first compare-and-swap that keeps two iPhones from silently overwriting one account-wide slot, and the acceptor stamp that binds the accepted and observed heads to this install. One purpose for every v2 payload (no new purpose for journal or intimacy). An identifier, not a secret |
+| `householdIDV1` | `fernlet.household.id.hash.v1` | `HouseholdStatement` (FernletHousehold): a household's id, 16 bytes of the digest of the founder's signing key and a nonce (household step 2a, 2026-12-03) |
+| `householdStatementIDV1` | `fernlet.household.statement-id.hash.v1` | `HouseholdStatement` (FernletHousehold): a roster statement's id, 16 bytes of the digest of the signer's key, the stamp and the statement |
+| `householdRowDigestV1` | `fernlet.household.row-digest.hash.v1` | `HouseholdLastingRow`, `HouseholdSealer`, `HouseholdReplica` (FernletHousehold): the digest of a row as held, the digest of a photo (inner tag `0x01`) and the item id of a departed member's removal row (inner tag `0x02`) |
+| `householdKeeperV1` | `fernlet.household.keeper.hash.v1` | `HouseholdReplica` (FernletHousehold): which member keeps a row whose shelf is gone, the lowest digest of the record's name with each current member's id |
+| `householdKeyCommitmentV1` | `fernlet.household.key-commitment.hash.v1` | `HouseholdKey`, `HouseholdKeyWrap` (FernletHousehold): the commitment to a key's secret its certificate carries (inner tag `0x01`), and the item id of a wrap row |
 
 ### A drift note, 2026-09-03 (P5 item 3)
 

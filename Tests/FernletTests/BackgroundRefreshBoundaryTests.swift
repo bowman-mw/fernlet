@@ -41,7 +41,7 @@ import Testing
 ///
 /// ## Why the module allowlist alone is not the wall
 ///
-/// **The umbrella is not porous.** There is no module called `FernletKit`: it is a PRODUCT over 28
+/// **The umbrella is not porous.** There is no module called `FernletKit`: it is a PRODUCT over 29
 /// targets and no target carries that name, so nothing can `import FernletKit`. There is no
 /// `@_exported` anywhere in the tree, `FernletDomainModel` depends only on `FernletFoundation`, and
 /// the app target builds with `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES` — so a file
@@ -265,6 +265,7 @@ struct BackgroundRefreshBoundaryTests {
         "FernletConnections": "Fernlet's connection rules over the mesh, starting with its wire identity — a refresh that names them is one step from a radio, §17.2's first prohibition.",
         "FernletSocial": "Fernlet's social features over the proximity stack (the mesh composition that owns the mesh engine, with the session's photos, chat and hearts, the clothing shop, activities and the moderation and friend-state exchanges; moderation's ban store and ledger, closeness, friend state, the heart dead-drop, whose sync reaches CloudKit, and presence's radio manager) — the refresh handler reads none of them, and a refresh that names the module is one step from the radios they ride, §17.2's first prohibition.",
         "FernletCrypto": "the sealing primitives; the handler seals nothing — the widget snapshot is the benign mirror by design.",
+        "FernletHousehold": "the household core (its local store, key ring and sealed rows); the refresh handler reads none of it, and nothing in a household runs in the background in the first version.",
         "CryptoSwift": "FernletLock's Scrypt KDF, a dependency from outside this repository; nothing here derives a key."
     ]
 

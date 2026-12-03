@@ -2,9 +2,10 @@
 // FernletHousehold
 //
 // How a row leaves the phone (plan sections 2 and 4): padded to a fixed size, sealed with ChaChaPoly
-// under a key derived from the newest key of the ring, with the household, the record's name and the
-// key's id as authenticated data, and stored under a name that is an HMAC. Whoever stores the record
-// learns one of nine sizes and nothing else.
+// under a key derived from the newest key of the ring, with the household, the shelf it is written
+// to, the record's name and the key's id as authenticated data, and stored under a name that is an
+// HMAC. Whoever stores the record learns one of nine sizes and nothing else, and cannot move a record
+// to another shelf, name, household or key.
 //
 // Sealed payload:  u8 version (1) ‖ 16 key id ‖ ChaChaPoly combined (12 nonce ‖ ciphertext ‖ 16 tag)
 // Plaintext:       u32 length ‖ row bytes ‖ zero padding, so that the whole payload is 1, 2, 4 … 256 KB
@@ -44,6 +45,7 @@ public nonisolated struct HouseholdRecordNamer: Sendable {
         writer.appendData(Data(kind.token.utf8))
         if let author { writer.appendFixed(author.bytes) }
         writer.appendFixed(item.bytes)
+        // purpose: FernletCryptoPurpose.HMAC.householdRecordNameV1, the first field of the message.
         let code = HMAC<SHA256>.authenticationCode(for: writer.bytes, using: key)
         return HouseholdHex.string(Data(code))
     }
@@ -68,17 +70,17 @@ nonisolated enum HouseholdSealer {
     }
 
     /// Seals a row for the record `name` under `key`.
-    static func seal(_ rowBytes: Data, name: String, household: HouseholdID,
+    static func seal(_ rowBytes: Data, name: String, shelf: HouseholdMemberID, household: HouseholdID,
                      key: HouseholdKey) throws(HouseholdCryptoError) -> Data {
-        try sealPadded(rowBytes, name: name, household: household, key: key,
+        try sealPadded(rowBytes, name: name, shelf: shelf, household: household, key: key,
                        purpose: FernletCryptoPurpose.AEAD.householdRowV1)
     }
 
     /// Seals a photo for the record `name` under `key`.
-    static func sealPhoto(_ photo: Data, name: String, household: HouseholdID,
+    static func sealPhoto(_ photo: Data, name: String, shelf: HouseholdMemberID, household: HouseholdID,
                           key: HouseholdKey) throws(HouseholdCryptoError) -> Data {
         guard photo.count <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
-        return try sealPadded(photo, name: name, household: household, key: key,
+        return try sealPadded(photo, name: name, shelf: shelf, household: household, key: key,
                               purpose: FernletCryptoPurpose.AEAD.householdPhotoV1)
     }
 
@@ -89,16 +91,16 @@ nonisolated enum HouseholdSealer {
     }
 
     /// Opens a sealed row.
-    static func open(_ payload: Data, name: String, household: HouseholdID,
+    static func open(_ payload: Data, name: String, shelf: HouseholdMemberID, household: HouseholdID,
                      key: HouseholdKey) throws(HouseholdCryptoError) -> Data {
-        try openPadded(payload, name: name, household: household, key: key,
+        try openPadded(payload, name: name, shelf: shelf, household: household, key: key,
                        purpose: FernletCryptoPurpose.AEAD.householdRowV1)
     }
 
     /// Opens a sealed photo.
-    static func openPhoto(_ payload: Data, name: String, household: HouseholdID,
+    static func openPhoto(_ payload: Data, name: String, shelf: HouseholdMemberID, household: HouseholdID,
                           key: HouseholdKey) throws(HouseholdCryptoError) -> Data {
-        try openPadded(payload, name: name, household: household, key: key,
+        try openPadded(payload, name: name, shelf: shelf, household: household, key: key,
                        purpose: FernletCryptoPurpose.AEAD.householdPhotoV1)
     }
 
@@ -107,13 +109,14 @@ nonisolated enum HouseholdSealer {
         HouseholdDigest.full(FernletCryptoPurpose.Hash.householdRowDigestV1, [Data([0x01]), photo])
     }
 
-    private static func sealPadded(_ value: Data, name: String, household: HouseholdID, key: HouseholdKey,
+    private static func sealPadded(_ value: Data, name: String, shelf: HouseholdMemberID,
+                                   household: HouseholdID, key: HouseholdKey,
                                    purpose: CryptographicPurpose) throws(HouseholdCryptoError) -> Data {
         guard let size = bucket(for: value.count) else { throw .tooLarge }
         var writer = HouseholdByteWriter()
         writer.appendData(value)
         writer.appendFixed(Data(count: size - overhead - lengthPrefix - value.count))
-        let authenticated = authenticatedData(purpose: purpose, name: name, household: household,
+        let authenticated = authenticatedData(purpose: purpose, name: name, shelf: shelf, household: household,
                                               keyID: key.certificate.id)
         do {
             let box = try ChaChaPoly.seal(writer.bytes, using: sealingKey(key, household: household),
@@ -127,11 +130,12 @@ nonisolated enum HouseholdSealer {
         }
     }
 
-    private static func openPadded(_ payload: Data, name: String, household: HouseholdID, key: HouseholdKey,
+    private static func openPadded(_ payload: Data, name: String, shelf: HouseholdMemberID,
+                                   household: HouseholdID, key: HouseholdKey,
                                    purpose: CryptographicPurpose) throws(HouseholdCryptoError) -> Data {
         guard payload.count >= overhead, payload.count <= HouseholdBounds.maxPayloadBytes,
               keyID(ofPayload: payload) == key.certificate.id else { throw .openFailed }
-        let authenticated = authenticatedData(purpose: purpose, name: name, household: household,
+        let authenticated = authenticatedData(purpose: purpose, name: name, shelf: shelf, household: household,
                                               keyID: key.certificate.id)
         do {
             let box = try ChaChaPoly.SealedBox(combined: payload.dropFirst(1 + HouseholdKeyID.byteCount))
@@ -154,11 +158,12 @@ nonisolated enum HouseholdSealer {
                                       outputByteCount: 32)
     }
 
-    private static func authenticatedData(purpose: CryptographicPurpose, name: String,
+    private static func authenticatedData(purpose: CryptographicPurpose, name: String, shelf: HouseholdMemberID,
                                           household: HouseholdID, keyID: HouseholdKeyID) -> Data {
         var writer = HouseholdByteWriter()
         writer.appendPurpose(purpose)
         writer.appendFixed(household.bytes)
+        writer.appendFixed(shelf.bytes)
         writer.appendData(Data(name.utf8))
         writer.appendFixed(keyID.bytes)
         return writer.bytes

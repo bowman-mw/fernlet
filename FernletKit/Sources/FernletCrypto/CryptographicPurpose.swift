@@ -677,8 +677,9 @@ public nonisolated enum FernletCryptoPurpose {
         /// authenticates, this one bytes that are hashed. Neither spelling prefixes the other.
         public static let sealedBackupWriterTagV1 = CryptographicPurpose("fernlet.sealed-backup.writer-tag.v1")
         /// **Registered 2026-12-03 (household step 2a).** A household's id: SHA-256 over this label, the
-        /// founder's signing key and a random nonce, of which 16 bytes are kept. The founding statement
-        /// carries the nonce, so anyone can check who founded a household from its id alone.
+        /// founder's signing key and member id, and the founding statement's stamp and whole body (which
+        /// carries a random nonce), of which 16 bytes are kept. A household has exactly one founding
+        /// statement, and anyone can check who founded it from its id alone.
         public static let householdIDV1 = CryptographicPurpose("fernlet.household.id.hash.v1")
         /// **Registered 2026-12-03 (household step 2a).** A roster statement's id: SHA-256 over this label,
         /// the signer's key and the statement, of which 16 bytes are kept. An id is therefore one statement

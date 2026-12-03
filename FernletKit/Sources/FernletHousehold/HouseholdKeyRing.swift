@@ -30,6 +30,10 @@ public nonisolated struct HouseholdKeyCertificate: Hashable, Sendable {
     public let madeAt: HouseholdStamp
     /// SHA-256 over the commitment label and the secret, so a wrap cannot carry another secret.
     public let commitment: Data
+    /// The roster's digest of every `added` that had ended when the key was made
+    /// (``HouseholdRosterView/endedDigest``). The key may seal new rows only while a phone's own view
+    /// gives the same digest: once anyone else goes, it no longer matches, whatever the clocks say.
+    public let ended: Data
     /// The maker's signature.
     public let signature: Data
     /// The certificate exactly as written.
@@ -56,7 +60,7 @@ public nonisolated struct HouseholdKeyCertificate: Hashable, Sendable {
         return HouseholdKeyCertificate(number: fields.number, id: fields.id, household: fields.household,
                                        makerMember: fields.makerMember, maker: fields.maker,
                                        madeAt: fields.madeAt, commitment: fields.commitment,
-                                       signature: signature, bytes: Data(bytes))
+                                       ended: fields.ended, signature: signature, bytes: Data(bytes))
     }
 }
 
@@ -71,14 +75,16 @@ public nonisolated struct HouseholdKeyDraft: Sendable {
         let maker: Data
         let madeAt: HouseholdStamp
         let commitment: Data
+        let ended: Data
     }
 
     private let secret: Data
     private let unsigned: Data
 
-    /// Makes a fresh key: a random secret and id, the given number, made now by this phone.
+    /// Makes a fresh key: a random secret and id, the given number, made now by this phone, which
+    /// sees `ended` as the roster's digest of everyone who has gone.
     public init(number: UInt32, household: HouseholdID, makerMember: HouseholdMemberID,
-                maker: Data, madeAt: HouseholdStamp) {
+                maker: Data, madeAt: HouseholdStamp, ended: Data) {
         let secret = HouseholdRandom.bytes(HouseholdKey.secretByteCount)
         var writer = HouseholdByteWriter()
         writer.appendByte(HouseholdFormat.layout)
@@ -89,6 +95,7 @@ public nonisolated struct HouseholdKeyDraft: Sendable {
         writer.appendFixed(Data(maker.prefix(HouseholdDeviceKeys.keyByteCount)))
         madeAt.write(to: &writer)
         writer.appendFixed(HouseholdKey.commitment(to: secret))
+        writer.appendFixed(Data(ended.prefix(SHA256.byteCount)) + Data(count: max(0, SHA256.byteCount - ended.count)))
         self.secret = secret
         unsigned = writer.bytes
     }
@@ -125,8 +132,9 @@ public nonisolated struct HouseholdKeyDraft: Sendable {
         let maker = try reader.readFixed(HouseholdDeviceKeys.keyByteCount)
         let madeAt = try HouseholdStamp.read(from: &reader)
         let commitment = try reader.readFixed(SHA256.byteCount)
+        let ended = try reader.readFixed(SHA256.byteCount)
         return Fields(number: number, id: id, household: household, makerMember: makerMember,
-                      maker: maker, madeAt: madeAt, commitment: commitment)
+                      maker: maker, madeAt: madeAt, commitment: commitment, ended: ended)
     }
 }
 
@@ -153,34 +161,32 @@ public nonisolated struct HouseholdKey: Hashable, Sendable {
     }
 }
 
-/// The keys this phone holds, and the certificates of keys it has heard of.
+/// The keys this phone holds.
 public nonisolated struct HouseholdKeyRing: Equatable, Sendable {
     /// Keys this phone can seal and open with, by id.
     public private(set) var keys: [HouseholdKeyID: HouseholdKey] = [:]
-    /// Every certificate seen, including keys this phone holds no secret for.
-    public private(set) var certificates: [HouseholdKeyID: HouseholdKeyCertificate] = [:]
 
     /// An empty ring.
     public init() {}
 
-    /// Adds a key. Returns `false` when the ring is full or already holds it.
+    /// Adds a key. When the ring is full, the oldest key that `isInUse` says nothing needs is dropped
+    /// to make room. Returns `false` when the ring already holds the key or nothing can be dropped.
     @discardableResult
-    public mutating func add(_ key: HouseholdKey) -> Bool {
-        note(key.certificate)
-        guard keys[key.certificate.id] == nil, keys.count < HouseholdBounds.maxKeys else { return false }
+    public mutating func add(_ key: HouseholdKey, isInUse: (HouseholdKeyID) -> Bool = { _ in true }) -> Bool {
+        guard keys[key.certificate.id] == nil else { return false }
+        if keys.count >= HouseholdBounds.maxKeys {
+            let spare = keys.values.filter { !isInUse($0.certificate.id) }
+            guard let oldest = spare.min(by: { $1.certificate.isNewer(than: $0.certificate) }) else { return false }
+            keys[oldest.certificate.id] = nil
+        }
         keys[key.certificate.id] = key
         return true
     }
 
-    /// Remembers a certificate without its secret.
-    public mutating func note(_ certificate: HouseholdKeyCertificate) {
-        guard certificates[certificate.id] == nil, certificates.count < HouseholdBounds.maxKeys else { return }
-        certificates[certificate.id] = certificate
-    }
-
-    /// The highest key number heard of.
-    public var highestNumber: UInt32 {
-        certificates.values.map(\.number).max() ?? 0
+    /// The number for the next key: one above the highest held, and never past the largest number.
+    public var nextNumber: UInt32 {
+        let highest = keys.values.map(\.certificate.number).max() ?? 0
+        return highest == UInt32.max ? highest : highest + 1
     }
 
     /// The newest held key whose certificate passes `mayWrite`.
@@ -196,7 +202,6 @@ public nonisolated struct HouseholdKeyRing: Equatable, Sendable {
     /// Forgets every key, as leaving does.
     public mutating func forgetAll() {
         keys.removeAll()
-        certificates.removeAll()
     }
 
     /// The ring's keys as bytes, for the keychain and the hand-over to a newcomer.

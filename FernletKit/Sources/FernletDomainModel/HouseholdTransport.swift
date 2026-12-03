@@ -9,7 +9,7 @@
 //
 // What is deliberately NOT here: how a person is given read access, what a member can see of another's
 // account, whose storage a record counts against, and which reason the carrier gives when a shelf goes
-// away. Nobody has proved those about iCloud yet (Docs/Plan-Household-2026-12-03.md, the claims marked
+// away. Nobody has proved those about iCloud yet (the household plan of 2026-12-03, the claims marked
 // unproven or conflict), so they stay inside the carrier that step 2b writes. The core hands over
 // opaque access tokens and reads back only "readable", "nothing to say" or "gone".
 

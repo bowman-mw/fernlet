@@ -83,6 +83,9 @@ struct CryptographicDomainSeparationTests {
         Domain("Signature.proximityQRResponseV1", FernletCryptoPurpose.Signature.proximityQRResponseV1),
         Domain("Signature.duressRecoveryRequestV1", FernletCryptoPurpose.Signature.duressRecoveryRequestV1),
         Domain("Signature.duressRecoveryReplyV1", FernletCryptoPurpose.Signature.duressRecoveryReplyV1),
+        Domain("Signature.householdRowV1", FernletCryptoPurpose.Signature.householdRowV1),
+        Domain("Signature.householdRosterV1", FernletCryptoPurpose.Signature.householdRosterV1),
+        Domain("Signature.householdKeyCertificateV1", FernletCryptoPurpose.Signature.householdKeyCertificateV1),
         // KeyDerivation
         Domain("KeyDerivation.sealedBackupLegacyV1", FernletCryptoPurpose.KeyDerivation.sealedBackupLegacyV1),
         Domain("KeyDerivation.sealedBackupV2", FernletCryptoPurpose.KeyDerivation.sealedBackupV2),
@@ -107,10 +110,13 @@ struct CryptographicDomainSeparationTests {
         Domain("KeyDerivation.cycleRecordV1", FernletCryptoPurpose.KeyDerivation.cycleRecordV1),
         Domain("KeyDerivation.bodyTallyV1", FernletCryptoPurpose.KeyDerivation.bodyTallyV1),
         Domain("KeyDerivation.privateMemoryV1", FernletCryptoPurpose.KeyDerivation.privateMemoryV1),
+        Domain("KeyDerivation.householdRowKeyV1", FernletCryptoPurpose.KeyDerivation.householdRowKeyV1),
+        Domain("KeyDerivation.householdKeyWrapV1", FernletCryptoPurpose.KeyDerivation.householdKeyWrapV1),
         // HMAC
         Domain("HMAC.heartDropDayTagV1", FernletCryptoPurpose.HMAC.heartDropDayTagV1),
         Domain("HMAC.presenceEpochTagV1", FernletCryptoPurpose.HMAC.presenceEpochTagV1),
         Domain("HMAC.recipeFriendEpochTagV1", FernletCryptoPurpose.HMAC.recipeFriendEpochTagV1),
+        Domain("HMAC.householdRecordNameV1", FernletCryptoPurpose.HMAC.householdRecordNameV1),
         // AEAD
         Domain("AEAD.sealedBackupV2", FernletCryptoPurpose.AEAD.sealedBackupV2),
         Domain("AEAD.sealedPhotoBackupV3", FernletCryptoPurpose.AEAD.sealedPhotoBackupV3),
@@ -149,6 +155,9 @@ struct CryptographicDomainSeparationTests {
         Domain("AEAD.recipePhotoV2", FernletCryptoPurpose.AEAD.recipePhotoV2),
         Domain("AEAD.progressPhotoV2", FernletCryptoPurpose.AEAD.progressPhotoV2),
         Domain("AEAD.progressPhotoIndexV2", FernletCryptoPurpose.AEAD.progressPhotoIndexV2),
+        Domain("AEAD.householdRowV1", FernletCryptoPurpose.AEAD.householdRowV1),
+        Domain("AEAD.householdPhotoV1", FernletCryptoPurpose.AEAD.householdPhotoV1),
+        Domain("AEAD.householdKeyWrapV1", FernletCryptoPurpose.AEAD.householdKeyWrapV1),
         // Hash
         Domain("Hash.sealedPhotoContentV2", FernletCryptoPurpose.Hash.sealedPhotoContentV2),
         Domain("Hash.lockVerifierV2", FernletCryptoPurpose.Hash.lockVerifierV2),
@@ -161,6 +170,11 @@ struct CryptographicDomainSeparationTests {
         Domain("Hash.recoveryContentKeyV1", FernletCryptoPurpose.Hash.recoveryContentKeyV1),
         Domain("Hash.moderationBanReporterTagV1", FernletCryptoPurpose.Hash.moderationBanReporterTagV1),
         Domain("Hash.sealedBackupWriterTagV1", FernletCryptoPurpose.Hash.sealedBackupWriterTagV1),
+        Domain("Hash.householdIDV1", FernletCryptoPurpose.Hash.householdIDV1),
+        Domain("Hash.householdStatementIDV1", FernletCryptoPurpose.Hash.householdStatementIDV1),
+        Domain("Hash.householdRowDigestV1", FernletCryptoPurpose.Hash.householdRowDigestV1),
+        Domain("Hash.householdKeeperV1", FernletCryptoPurpose.Hash.householdKeeperV1),
+        Domain("Hash.householdKeyCommitmentV1", FernletCryptoPurpose.Hash.householdKeyCommitmentV1),
     ]
 
     /// Fixed, non-secret material. Deterministic on purpose: a failure here must reproduce.

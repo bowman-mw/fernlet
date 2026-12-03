@@ -58,12 +58,20 @@ public nonisolated struct HouseholdID: HouseholdSixteenBytes {
     public init(unchecked bytes: Data) { self.bytes = bytes }
 }
 
-/// One person in a household. Random, and the same when the person comes back or gets a new phone.
+/// One person in a household: a digest of the signing key of the first phone they joined with, and
+/// the same when the person comes back or gets a new phone. It says nothing about the person, and
+/// only that first phone can be put in under it without anyone having gone first.
 public nonisolated struct HouseholdMemberID: HouseholdSixteenBytes {
     /// The 16 bytes.
     public let bytes: Data
     /// Wraps bytes already known to be 16 long.
     public init(unchecked bytes: Data) { self.bytes = bytes }
+
+    /// The id of the person whose first phone signs with `signingKey`.
+    public init(firstPhone signingKey: Data) {
+        let purpose = FernletCryptoPurpose.Hash.householdIDV1
+        bytes = HouseholdDigest.sixteen(purpose, [Data([0x02]), signingKey])
+    }
 }
 
 /// One thing in a household: a recipe, a product, a grocery line, a pet.

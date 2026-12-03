@@ -67,12 +67,14 @@ public actor HouseholdSession {
 
     // MARK: - Refresh
 
-    /// Reads every shelf, takes in what it finds, and writes this person's shelf.
-    public func refresh(now: Date) async -> HouseholdRefreshReport {
+    /// Reads every shelf, takes in what it finds, and writes this person's shelf. With `.editsOnly`
+    /// the rows this phone would write in answer to what it read (echoes) wait for a later refresh:
+    /// no wraps are made, and a key only if the person's own edits are waiting for one.
+    public func refresh(now: Date, sending: HouseholdSending = .everything) async -> HouseholdRefreshReport {
         var report = HouseholdRefreshReport()
         guard mayRun() else { return report }
         report.ran = true
-        let fetched = await transport.fetch(replica.transportPlan)
+        let fetched = await transport.fetch(replica.transportPlan(now: now))
         var ingest = replica.ingest(fetched, now: now)
         report.rowsTaken += ingest.rowsTaken
         keep(ingest.photos)
@@ -83,7 +85,7 @@ public actor HouseholdSession {
             report.rowsTaken += ingest.rowsTaken
             keep(ingest.photos)
         }
-        await write(now: now, report: &report)
+        if mayRun() { await write(now: now, sending: sending, report: &report) }
         persist()
         report.status = replica.status
         return report
@@ -100,21 +102,29 @@ public actor HouseholdSession {
         return gained
     }
 
-    private func write(now: Date, report: inout HouseholdRefreshReport) async {
+    private func write(now: Date, sending: HouseholdSending, report: inout HouseholdRefreshReport) async {
         guard replica.status == .active || replica.status == .leaving else { return }
         if replica.status == .active {
-            await makeKeyIfNeeded(now: now)
-            await writeMissingWraps(now: now)
+            // Never held back with the echoes: the sooner a going is countersigned, the shorter the
+            // time in which the phone that went can still answer it.
+            await countersign(now: now)
+            if sending == .everything || replica.outbox(now: now, sending: .editsOnly).needsKey {
+                await makeKeyIfNeeded(now: now)
+            }
+            if sending == .everything { await writeMissingWraps(now: now) }
         }
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
-            let outbox = replica.outbox(now: now)
+            let outbox = replica.outbox(now: now, sending: sending)
             guard !outbox.isEmpty else { return }
             var records: [HouseholdSealedRecord] = []
             for item in outbox.items {
                 var photoBytes: Data?
                 if let digest = item.row.header.photoDigest { photoBytes = photo(digest: digest) }
-                guard let record = try? replica.seal(item, photo: photoBytes) else { continue }
+                guard let record = try? replica.seal(item, photo: photoBytes) else {
+                    replica.skip(item.name)
+                    continue
+                }
                 records.append(record)
             }
             guard !records.isEmpty || !outbox.removals.isEmpty else { return }
@@ -126,10 +136,19 @@ public actor HouseholdSession {
         }
     }
 
+    /// Countersigns other people's goings, so a phone that went cannot later rewrite what it left
+    /// (the roster's rules 2 and 3).
+    private func countersign(now: Date) async {
+        for draft in replica.draftCountersigns(now: now) {
+            guard let row = try? await identity.sign(draft) else { continue }
+            do { try replica.commit(row) } catch { continue }
+        }
+    }
+
     /// Makes a key when no held key may seal new rows (plan section 4: "makes one itself if none has
     /// reached it").
     private func makeKeyIfNeeded(now: Date) async {
-        guard replica.writeKey == nil, replica.roster.view.isCurrent(device: identity.keys.signing) else { return }
+        guard replica.writeKey == nil, replica.roster.view.isCurrent(device: identity.keys.signing, of: replica.me) else { return }
         let draft = replica.draftKey(now: now)
         let purpose = FernletCryptoPurpose.Signature.householdKeyCertificateV1
         guard let signature = try? await identity.sign(draft.transcript, purpose: purpose),
@@ -194,11 +213,12 @@ public actor HouseholdSession {
 
     /// Leaves. The statement is written to this person's shelf by the next refresh; nobody is told.
     public func leave(now: Date) async throws {
+        guard mayRun() else { throw HouseholdEditError.notIn }
         var signed: [HouseholdAuthoredRow] = []
         for draft in try replica.draftLeave(now: now) {
             signed.append(try await identity.sign(draft))
         }
-        try replica.commitLeave(signed)
+        try replica.commitLeave(signed, now: now)
         persist()
     }
 
@@ -230,13 +250,17 @@ public actor HouseholdSession {
         guard let store else { return }
         let changes = replica.drainChanges()
         guard !changes.isEmpty else { return }
-        do { try store.apply(changes) } catch { replica.markUnsaved() }
+        do { try store.apply(changes) } catch { replica.markUnsaved(changes) }
     }
 }
 
 extension HouseholdReplica {
-    /// Notes that a save to the store failed, so the next one writes the small state again.
-    mutating func markUnsaved() {
+    /// Notes that a save to the store failed (a phone that locked mid-refresh), so the next one
+    /// writes the same rows, holdings, small state and secrets again.
+    mutating func markUnsaved(_ changes: HouseholdStoreChanges) {
+        dirtyRows.formUnion(changes.rows.keys)
+        dirtyHoldings.formUnion(changes.holdings.keys)
+        if changes.secrets != nil { savedSecrets = nil }
         isDirty = true
     }
 }

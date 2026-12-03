@@ -10,7 +10,7 @@ import Foundation
 
 /// Everything a founder's phone has to sign to start a household.
 public nonisolated struct HouseholdFoundingDraft: Sendable {
-    /// The new household's id: a digest of the founder's phone and a nonce.
+    /// The new household's id: a digest of its one founding statement.
     public let household: HouseholdID
     /// The founder.
     public let member: HouseholdMemberID
@@ -22,20 +22,22 @@ public nonisolated struct HouseholdFoundingDraft: Sendable {
     public let key: HouseholdKeyDraft
     private let nameKey: Data
 
-    /// Drafts a household founded by `member` on the phone with `keys`.
-    public init(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?,
-                now: Date) throws(HouseholdDecodingError) {
+    /// Drafts a household founded on the phone with `keys`. The founder's member id is that of their
+    /// first phone, like everyone's.
+    public init(keys: HouseholdDeviceKeys, access: Data?, now: Date) throws(HouseholdDecodingError) {
+        let member = HouseholdMemberID(firstPhone: keys.signing)
         var clock = HouseholdClock()
         let nonce = HouseholdRandom.bytes(HouseholdStatementBody.nonceByteCount)
-        household = HouseholdStatement.householdID(founder: keys.signing, nonce: nonce)
+        let body = HouseholdStatementBody.founded(nonce: nonce, agreement: keys.agreement, access: access)
+        let stamp = clock.tick(now: now)
+        household = HouseholdStatement.householdID(founder: keys.signing, member: member, stamp: stamp, body: body)
         self.member = member
         self.keys = keys
         nameKey = HouseholdRandom.bytes(HouseholdRecordNamer.keyByteCount)
-        let body = HouseholdStatementBody.founded(nonce: nonce, agreement: keys.agreement, access: access)
         statement = try HouseholdStatement.draft(body: body, household: household, author: member,
-                                                 device: keys.signing, stamp: clock.tick(now: now))
+                                                 device: keys.signing, stamp: stamp)
         key = HouseholdKeyDraft(number: 1, household: household, makerMember: member, maker: keys.signing,
-                                madeAt: clock.tick(now: now))
+                                madeAt: clock.tick(now: now), ended: HouseholdRosterView.empty.endedDigest)
     }
 
     /// The founder's replica, once the statement and the key are signed.
@@ -44,7 +46,8 @@ public nonisolated struct HouseholdFoundingDraft: Sendable {
         var replica = HouseholdReplica(household: household, me: member, device: keys, namer: namer)
         guard replica.accept(key) else { throw .invalid }
         try replica.commit(statement)
-        guard replica.roster.view.isCurrent(device: keys.signing) else { throw .invalid }
+        guard replica.roster.view.isCurrent(device: keys.signing, of: member) else { throw .invalid }
+        replica.wasIn = true
         return replica
     }
 }
@@ -103,8 +106,10 @@ extension HouseholdReplica {
             if let statement = HouseholdStatement(row: row) { statements.append(statement) }
         }
         roster.insert(statements)
+        if roster.view.isCurrent(device: device.signing, of: me) { wasIn = true }
         var taken = 0
         for row in decoded where isOn(row.header.kind) {
+            if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
             if row.header.kind.known?.mergeRule != .dayFlag { clock.observe(row.header.stamp) }
             if store(row, name: namer.name(for: row)) { taken += 1 }
         }

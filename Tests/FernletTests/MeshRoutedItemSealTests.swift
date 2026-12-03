@@ -584,7 +584,11 @@ struct MeshRoutedItemSealGoldenTests {
         // `KeyDerivation.meshDialProofV1` and `HMAC.recipeFriendEpochTagV1`, none of which an item seal touches;
         // 102 since G9-3 (owner call M6 = A, 2026-11-15) registered `KeyDerivation.privateMemoryV1`, the sealed
         // private memory's column, which no item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 102)
+        // 2026-12-03 household step 2a: 102 → 116. The household core registered fourteen domains
+        // (`Signature.household{Row,Roster,KeyCertificate}V1`, `KeyDerivation.household{RowKey,KeyWrap}V1`,
+        // `HMAC.householdRecordNameV1`, `AEAD.household{Row,Photo,KeyWrap}V1` and
+        // `Hash.household{ID,StatementID,RowDigest,Keeper,KeyCommitment}V1`), none of which an item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 116)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }

@@ -45,6 +45,19 @@ actor HouseholdFakeCloud {
     /// Fraction of changed records dropped from a delivery and delivered on a later reading instead.
     var dropEveryNth = 0
     private var deliveryCounter = 0
+    /// Shelves one client cannot reach for a while (a share not accepted yet, one zone's error:
+    /// means nothing), by client.
+    var blocked: [String: Set<Data>] = [:]
+    /// Record names held back from everyone but their owner until the set is cleared: they arrive
+    /// on a later reading.
+    var delayedNames: Set<String> = []
+    /// Clients whose reading of their own shelf shows nothing new for a while, as when the person's
+    /// other phone saves between this phone's reading and its save.
+    var staleOwnClients: Set<String> = []
+    /// Every record any save ever stored, in order, shelves that were later deleted included.
+    private var log: [HouseholdSealedRecord] = []
+    /// How many saves stored or removed something, by shelf owner.
+    private var writes: [Data: Int] = [:]
 
     func setUnreachable(_ members: Set<Data>) { unreachable = members }
     func setOffline(_ client: String, _ offline: Bool) {
@@ -58,6 +71,18 @@ actor HouseholdFakeCloud {
     func setDeliversLate(_ value: Bool) { deliversLate = value }
     func setDropEveryNth(_ value: Int) { dropEveryNth = value }
     func setLost(_ names: Set<String>) { lostNames = names }
+    func setBlocked(_ client: String, from members: Set<Data>) { blocked[client] = members }
+    func setDelayed(_ names: Set<String>) { delayedNames = names }
+    func setStaleOwnReads(_ client: String, _ stale: Bool) {
+        if stale { staleOwnClients.insert(client) } else { staleOwnClients.remove(client) }
+    }
+
+    /// Takes one member off one shelf, until that shelf's owner next lists them again.
+    func revoke(_ member: Data, from owner: Data) {
+        if shelves[owner]?.readers.remove(member) != nil {
+            shelves[owner]?.formerReaders.insert(member)
+        }
+    }
 
     /// Deletes a member's shelf outright, as a zone delete or a purge would.
     func deleteShelf(_ member: Data) {
@@ -88,6 +113,27 @@ actor HouseholdFakeCloud {
         shelves.values.flatMap { Array($0.records.values) + $0.history }
     }
 
+    /// Every record any save ever stored, including on shelves that were deleted since.
+    func everythingEverSaved() -> [HouseholdSealedRecord] { log }
+
+    /// The record a shelf holds under a name, for building tampered copies.
+    func record(named name: String, on member: Data) -> HouseholdSealedRecord? {
+        shelves[member]?.records[name]
+    }
+
+    /// Everything a shelf holds.
+    func records(on member: Data) -> [HouseholdSealedRecord] {
+        Array((shelves[member]?.records ?? [:]).values)
+    }
+
+    /// How many times a shelf has been written to (a save that stored or removed something).
+    func writeCount(_ member: Data) -> Int { writes[member] ?? 0 }
+
+    /// The shelf owners that hold a record under this name.
+    func shelvesHolding(_ name: String) -> Set<Data> {
+        Set(shelves.filter { $0.value.exists && $0.value.records[name] != nil }.keys)
+    }
+
     // MARK: - The carrier's two calls
 
     func fetch(_ plan: HouseholdTransportPlan, client: String) -> HouseholdFetchResult {
@@ -98,7 +144,12 @@ actor HouseholdFakeCloud {
         }
         arrangeOwnShelf(plan)
         let own = read(shelf: me, by: me, client: client, everything: plan.needsEverything)
-        let others = plan.shelves.map { read(shelf: $0.member, by: me, client: client, everything: plan.needsEverything) }
+        let cannotReach = blocked[client] ?? []
+        let others = plan.shelves.map { peer in
+            cannotReach.contains(peer.member)
+                ? HouseholdShelfChanges(member: peer.member, state: .unreachable)
+                : read(shelf: peer.member, by: me, client: client, everything: plan.needsEverything)
+        }
         return HouseholdFetchResult(own: own, others: others)
     }
 
@@ -133,12 +184,19 @@ actor HouseholdFakeCloud {
             let state: HouseholdShelfState = shelf.formerReaders.contains(reader) ? .gone(reason: "share") : .unreachable
             return HouseholdShelfChanges(member: owner, state: state)
         }
+        if owner == reader, staleOwnClients.contains(client) {
+            return HouseholdShelfChanges(member: owner, state: .readable)
+        }
         let since = everything ? -1 : (cursors[client]?[owner] ?? -1)
         var changed: [HouseholdSealedRecord] = []
         var held = false
         for name in shelf.records.keys.sorted() where (shelf.changedAt[name] ?? 0) > since {
             guard let record = shelf.records[name] else { continue }
             if owner != reader, lostNames.contains(name) { continue }
+            if owner != reader, delayedNames.contains(name) {
+                held = true
+                continue
+            }
             deliveryCounter += 1
             if dropEveryNth > 0, deliveryCounter % dropEveryNth == 0 {
                 held = true
@@ -185,6 +243,7 @@ actor HouseholdFakeCloud {
                 shelf.changedAt[record.name] = shelf.version
                 shelf.removedAt[record.name] = nil
                 outcome.saved.append(stored)
+                log.append(stored)
             }
         }
         for name in names where shelf.records[name] != nil {
@@ -195,6 +254,7 @@ actor HouseholdFakeCloud {
             outcome.removedNames.append(name)
         }
         shelves[member] = shelf
+        if !outcome.saved.isEmpty || !outcome.removedNames.isEmpty { writes[member, default: 0] += 1 }
         return outcome
     }
 }

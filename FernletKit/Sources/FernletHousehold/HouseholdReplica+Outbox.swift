@@ -5,14 +5,41 @@
 //   - every roster statement that counts (plan section 2: "Every phone repeats all roster statements
 //     on its own shelf, so someone's leaving is still seen after their shelf is gone");
 //   - every row this person owns, and every wrap they made for a phone that is in;
-//   - the current row of every joint item this shelf already carries or this phone just wrote;
+//   - every joint row this phone wrote (one that somebody's newer row has overtaken is left as it
+//     is: it loses on every phone anyway, and rewriting it would make eight phones answer one edit);
 //   - rows it keeps for people who are out or whose shelf is gone (plan section 5, "Keeping").
 // Rows are sealed here, when they are uploaded, so an edit made offline before a key change goes up
 // under the new key.
+//
+// EDITS AND ECHOES (plan section 2, "Echoes"). A reading may make this phone write. Such rows come
+// out marked apart from the person's own edits, in two kinds, because the carrier's driver delays
+// them so eight open phones do not all answer at once: rows that belong on every phone's shelf
+// (repeated roster statements, a day flag's repeat), compared with this phone's own shelf only and
+// never dropped because another phone has them; and rows of which one copy is enough (kept rows, key
+// wraps), which are looked at again each time and dropped if another phone did it. Taking in the
+// same rows twice writes nothing, so it always ends.
 
 import FernletCrypto
 import FernletDomainModel
 import Foundation
+
+/// Why a row is being written to this person's shelf.
+public nonisolated enum HouseholdOutboxReason: Equatable, Sendable {
+    /// The person edited something.
+    case edit
+    /// Something read belongs on every phone's shelf: a roster statement, a day flag's repeat.
+    case everyShelf
+    /// Something read needs one copy somewhere: a kept row, a key wrap.
+    case once
+}
+
+/// What a refresh may send.
+public nonisolated enum HouseholdSending: Equatable, Sendable {
+    /// The person's edits and every echo.
+    case everything
+    /// The person's edits only. Echoes wait.
+    case editsOnly
+}
 
 /// One row to write to this person's shelf.
 public nonisolated struct HouseholdOutboxItem: Equatable, Sendable {
@@ -20,6 +47,8 @@ public nonisolated struct HouseholdOutboxItem: Equatable, Sendable {
     public let name: String
     /// The row.
     public let row: HouseholdLastingRow
+    /// Whether the person edited it or this phone is answering something it read.
+    public let reason: HouseholdOutboxReason
     /// The carrier's version mark of the copy being replaced.
     public let changeTag: String?
 }
@@ -30,7 +59,8 @@ public nonisolated struct HouseholdOutbox: Equatable, Sendable {
     public var items: [HouseholdOutboxItem] = []
     /// Record names to take off the shelf.
     public var removals: [String] = []
-    /// `true` when rows are waiting and no key may seal them: this phone has to make one first.
+    /// `true` when the person's own edits are waiting and no key may seal them: this phone makes one
+    /// at once.
     public var needsKey = false
 
     /// Whether there is nothing to do.
@@ -42,13 +72,21 @@ extension HouseholdReplica {
     static let outboxBatch = 200
 
     /// What the carrier should arrange and read: who may read this person's shelf, and whose shelves
-    /// to read. Someone who is out is read once more and then never again.
-    public var transportPlan: HouseholdTransportPlan {
-        guard status.isIn || status == .leaving else {
-            return HouseholdTransportPlan(ownMember: me.bytes, readers: [], shelves: [])
-        }
+    /// to read. Someone who went less than a day ago still reads every shelf for that day, so that
+    /// their phone can read that it was taken out; someone who is out is read once more and then
+    /// never again.
+    public func transportPlan(now: Date) -> HouseholdTransportPlan {
         let view = roster.view
-        let readers = otherMembers.map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
+        let justGone = view.everMembers.filter { member in
+            guard member != me, let end = view.lastEnd(of: member) else { return false }
+            return now.timeIntervalSince(end.date) < HouseholdBounds.allGoneSeconds
+        }
+        let readers = (otherMembers + justGone).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
+        guard status.isIn || status == .leaving else {
+            // Out: read nobody. This person's own shelf stays as it is, with nothing new, so the
+            // others can read it once more; their phone deletes it 30 days after leaving.
+            return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: [])
+        }
         let departed = view.everMembers.filter { !view.isCurrent($0) && !finalRead.contains($0) && $0 != me }
         let shelves = (otherMembers + departed).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
         return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: shelves,
@@ -56,37 +94,45 @@ extension HouseholdReplica {
     }
 
     /// What to write to and take off this person's shelf now. Also the moment old removals are
-    /// dropped and rows on no shelf start their 14 days.
-    public mutating func outbox(now: Date) -> HouseholdOutbox {
+    /// dropped and rows on no shelf start their 14 days. With `.editsOnly`, echoes and tidying wait.
+    public mutating func outbox(now: Date, sending: HouseholdSending = .everything) -> HouseholdOutbox {
         var out = HouseholdOutbox()
         guard status == .active || status == .leaving else { return out }
         if status == .active { dropOldRemovals(now: now) }
         let wanted = wantedOnOwnShelf(now: now)
         let mine = holdings[me] ?? [:]
-        for name in wanted.keys.sorted() {
-            guard let row = wanted[name], mine[name]?.digest != row.digest else { continue }
-            guard sealingKey(for: row) != nil else {
-                out.needsKey = true
+        for name in wanted.rows.keys.sorted() where !skipped.contains(name) {
+            guard let entry = wanted.rows[name], mine[name]?.digest != entry.row.digest else { continue }
+            guard sending == .everything || entry.reason == .edit else { continue }
+            guard sealingKey(for: entry.row) != nil else {
+                if entry.reason == .edit { out.needsKey = true }
                 continue
             }
-            out.items.append(HouseholdOutboxItem(name: name, row: row, changeTag: mine[name]?.changeTag))
+            out.items.append(HouseholdOutboxItem(name: name, row: entry.row, reason: entry.reason,
+                                                 changeTag: mine[name]?.changeTag))
         }
         out.items.sort { ($0.row.header.photoDigest == nil ? 0 : 1, $0.name) < ($1.row.header.photoDigest == nil ? 0 : 1, $1.name) }
         out.items = Array(out.items.prefix(HouseholdReplica.outboxBatch))
-        if status == .active {
+        if status == .active, sending == .everything {
             out.removals = removals(wanted: wanted, mine: mine)
         }
         return out
     }
 
+    /// Leaves a row out of the outbox until the next reading: it could not be sealed (its photo is
+    /// not held), and must not keep others from being sent.
+    public mutating func skip(_ name: String) {
+        skipped.insert(name)
+    }
+
     /// Seals one outbox item for the carrier. `photo` is the photo's bytes when the row has one.
     public func seal(_ item: HouseholdOutboxItem, photo: Data?) throws(HouseholdCryptoError) -> HouseholdSealedRecord {
         guard let key = sealingKey(for: item.row) else { throw .noWriteKey }
-        let payload = try HouseholdSealer.seal(item.row.bytes, name: item.name, household: household, key: key)
+        let payload = try HouseholdSealer.seal(item.row.bytes, name: item.name, shelf: me, household: household, key: key)
         var sealedPhoto: Data?
         if let digest = item.row.header.photoDigest {
             guard let photo, HouseholdSealer.photoDigest(photo) == digest else { throw .openFailed }
-            sealedPhoto = try HouseholdSealer.sealPhoto(photo, name: item.name, household: household, key: key)
+            sealedPhoto = try HouseholdSealer.sealPhoto(photo, name: item.name, shelf: me, household: household, key: key)
         }
         return HouseholdSealedRecord(name: item.name, payload: payload, photo: sealedPhoto, changeTag: item.changeTag)
     }
@@ -107,9 +153,14 @@ extension HouseholdReplica {
             droppedNames.remove(name)
         }
         storageIsFull = outcome.failure == .storageFull
-        if outcome.failure == .shelfGone, status == .active {
-            status = .ownShelfGone
+        if outcome.failure == .shelfGone {
             shelves[me] = .gone(since: now)
+            if status == .active { status = .ownShelfGone }
+            if status == .leaving {
+                // Nowhere to write the `left`: the person has left all the same.
+                status = .left(at: now)
+                ring.forgetAll()
+            }
         }
         if !outcome.conflicts.isEmpty {
             let own = HouseholdShelfChanges(member: me.bytes, state: .readable, changed: outcome.conflicts)
@@ -125,7 +176,7 @@ extension HouseholdReplica {
         let mine = holdings[me] ?? [:]
         let unsent = rows.contains { name, row in
             row.header.kind.known == .roster && row.author == me && mine[name]?.digest != row.digest
-                && roster.view.validStatements.contains(row.header.item)
+                && roster.view.validStatements.contains(row.header.item) && !skipped.contains(name)
         }
         guard !unsent else { return }
         status = .left(at: now)
@@ -140,48 +191,125 @@ extension HouseholdReplica {
 
     // MARK: - What belongs on the shelf
 
-    /// The key a row is sealed under. A roster statement is sealed under the newest key that existed
-    /// when it was made, so someone who is being taken out can still read that they were; a wrap under
-    /// the newest key older than the one it carries, so the phone it is for can open the record;
-    /// everything else under the key that may seal new rows.
+    /// The key a row is sealed under. A roster statement is sealed under the newest established key
+    /// that existed when it was made, so someone who is being taken out can still read that they
+    /// were; a wrap under the newest established key older than the one it carries, so the phone it
+    /// is for can open the record; everything else under the key that may seal new rows.
     func sealingKey(for row: HouseholdLastingRow) -> HouseholdKey? {
-        let oldest = ring.keys.values.min { $1.certificate.isNewer(than: $0.certificate) }
         switch row.header.kind.known {
         case .roster:
-            return ring.newestKey { $0.madeAt <= row.header.stamp } ?? oldest
+            let established = establishedKeys()
+            return newest(of: established) { $0.madeAt <= row.header.stamp } ?? oldest(of: established)
         case .keyWrap:
+            let established = establishedKeys()
             guard let wrap = try? HouseholdKeyWrap.decode(row.body) else { return writeKey }
-            return ring.newestKey { $0.madeAt < wrap.certificate.madeAt } ?? oldest
+            return newest(of: established) { $0.madeAt < wrap.certificate.madeAt } ?? oldest(of: established)
         default:
-            return status == .leaving ? oldest : writeKey
+            return status == .leaving ? oldest(of: establishedKeys()) : writeKey
         }
     }
 
-    private mutating func wantedOnOwnShelf(now: Date) -> [String: HouseholdLastingRow] {
-        var own: [String: HouseholdLastingRow] = [:]
+    /// The held keys the household is known to use: those this phone made, those that seal something
+    /// on the shelf of someone who is in or on this person's own, and the key that seals new rows. A
+    /// key that only ever arrived from the shelf of someone who is out is not among them.
+    private func establishedKeys() -> [HouseholdKey] {
+        var ids = Set<HouseholdKeyID>()
+        for (shelf, held) in holdings where shelf == me || roster.view.isCurrent(shelf) {
+            for holding in held.values {
+                if let keyID = holding.keyID { ids.insert(keyID) }
+            }
+        }
+        if let writeKey { ids.insert(writeKey.certificate.id) }
+        return ring.keys.values.filter { ids.contains($0.certificate.id) || $0.certificate.maker == device.signing }
+    }
+
+    private func newest(of keys: [HouseholdKey], where passes: (HouseholdKeyCertificate) -> Bool) -> HouseholdKey? {
+        keys.filter { passes($0.certificate) }.max { $1.certificate.isNewer(than: $0.certificate) }
+    }
+
+    private func oldest(of keys: [HouseholdKey]) -> HouseholdKey? {
+        keys.min { $1.certificate.isNewer(than: $0.certificate) }
+    }
+
+    /// What belongs on this person's shelf, why, and which records there are to be left as they are.
+    struct Wanted {
+        var rows: [String: (row: HouseholdLastingRow, reason: HouseholdOutboxReason)] = [:]
+        var leftAlone: Set<String> = []
+    }
+
+    private mutating func wantedOnOwnShelf(now: Date) -> Wanted {
+        var wanted = Wanted()
         var kept: [String: HouseholdLastingRow] = [:]
-        let mine = holdings[me] ?? [:]
         let view = roster.view
+        let wrapsElsewhere = wrapsHeldByOthers()
         for (name, row) in rows where isOn(row.header.kind) {
             switch row.header.kind.known {
             case .roster:
-                if view.validStatements.contains(row.header.item) { own[name] = row }
+                guard view.validStatements.contains(row.header.item) else { continue }
+                let isOwn: Bool
+                if case .authored(let authored) = row { isOwn = authored.device == device.signing } else { isOwn = false }
+                wanted.rows[name] = (row, isOwn ? .edit : .everyShelf)
             case .keyWrap:
-                if row.author == me, wrapIsForCurrentDevice(row) { own[name] = row }
+                guard row.author == me else { continue }
+                if wantsOwnWrap(name: name, row: row, heldElsewhere: wrapsElsewhere) { wanted.rows[name] = (row, .once) }
             default:
-                if status == .leaving { continue }
-                if row.author == me || (row.author == nil && (mine[name] != nil || pendingOwn.contains(name))) {
-                    own[name] = row
-                } else if shouldKeep(name: name, row: row, now: now) {
+                guard status != .leaving else { continue }
+                if row.author == me {
+                    wanted.rows[name] = (row, .edit)
+                } else if row.author == nil, let reason = ownJointReason(name: name, row: row, now: now, wanted: &wanted) {
+                    wanted.rows[name] = (row, reason)
+                } else if !wanted.leftAlone.contains(name), shouldKeep(name: name, row: row, now: now) {
                     kept[name] = row
                 }
             }
         }
-        let room = max(0, HouseholdBounds.maxRowsPerShelf - own.count)
+        let room = max(0, HouseholdBounds.maxRowsPerShelf - wanted.rows.count - wanted.leftAlone.count)
         for name in kept.keys.sorted().prefix(room) {
-            own[name] = kept[name]
+            if let row = kept[name] { wanted.rows[name] = (row, .once) }
         }
-        return own
+        return wanted
+    }
+
+    /// Why a joint row goes on this shelf, or `nil` when it does not: the person just wrote it, or
+    /// the shelf already has exactly it, or it is a day flag this shelf repeats. A copy on this shelf
+    /// that somebody's newer row has overtaken is left alone, unless the newer row is an old removal:
+    /// then the overtaken copy comes off, so that the removal can be dropped one day.
+    private mutating func ownJointReason(name: String, row: HouseholdLastingRow, now: Date,
+                                         wanted: inout Wanted) -> HouseholdOutboxReason? {
+        if pendingOwn.contains(name) { return .edit }
+        guard let mine = holdings[me]?[name] else { return nil }
+        if mine.digest == row.digest { return .edit }
+        if row.header.kind.known?.mergeRule == .dayFlag { return .everyShelf }
+        let isOldRemoval = row.header.state != .live
+            && now.timeIntervalSince(row.header.stamp.date) >= HouseholdBounds.removalKeepSeconds
+        if isOldRemoval { return nil }
+        if shouldKeep(name: name, row: row, now: now) { return .once }
+        wanted.leftAlone.insert(name)
+        return nil
+    }
+
+    /// Whether a wrap this phone made still belongs on its shelf. One that has not gone up yet is
+    /// dropped when another phone's wrap of the same key for the same phone is already on a shelf.
+    private mutating func wantsOwnWrap(name: String, row: HouseholdLastingRow, heldElsewhere: Set<HouseholdItemID>) -> Bool {
+        guard wrapIsForCurrentDevice(row) else { return false }
+        if holdings[me]?[name] != nil { return true }
+        guard heldElsewhere.contains(row.header.item) else { return true }
+        rows[name] = nil
+        dirtyRows.insert(name)
+        return false
+    }
+
+    /// The wrap items some other phone's wrap already covers on a shelf that can be read.
+    private func wrapsHeldByOthers() -> Set<HouseholdItemID> {
+        var covered = Set<HouseholdItemID>()
+        for (name, row) in rows where row.header.kind.known == .keyWrap && row.author != me {
+            guard vettedWrap(row) != nil else { continue }
+            let onShelf = holdings.contains { shelf, held in
+                shelves[shelf] == .readable && held[name]?.digest == row.digest
+            }
+            if onShelf { covered.insert(row.header.item) }
+        }
+        return covered
     }
 
     private func wrapIsForCurrentDevice(_ row: HouseholdLastingRow) -> Bool {
@@ -195,12 +323,24 @@ extension HouseholdReplica {
     private mutating func shouldKeep(name: String, row: HouseholdLastingRow, now: Date) -> Bool {
         guard rank(row).standing > 0, !isRemovedByOthers(name: name, row: row) else { return false }
         let view = roster.view
-        if let author = row.author, view.isCurrent(author), shelves[author] == .readable { return false }
+        if let author = row.author, view.isCurrent(author) {
+            // The author is in. Their own shelf is where the row lives: keep it only if that shelf
+            // has been read, is gone or no longer shows this row.
+            guard let standing = shelves[author] else { return false }
+            if standing == .readable, holdings[author]?[name]?.digest == row.digest { return false }
+        } else if row.author == nil {
+            // A joint row is kept only when some shelf is known to have held it.
+            guard holdings.contains(where: { $0.key != me && $0.value[name] != nil }) else { return false }
+        }
         var isHeldElsewhere = false
         var worseCopyShows = false
         for member in otherMembers {
             guard shelves[member] == .readable, let holding = holdings[member]?[name] else { continue }
-            if holding.digest == row.digest { isHeldElsewhere = true } else if holding.digest != nil { worseCopyShows = true }
+            if holding.digest == row.digest {
+                isHeldElsewhere = true
+            } else if holding.digest != nil, row.author != nil {
+                worseCopyShows = true
+            }
         }
         let isKeeper = keeper(of: name) == me
         if isHeldElsewhere {
@@ -225,9 +365,9 @@ extension HouseholdReplica {
 
     /// The record names to take off this shelf: rows this phone holds and no longer wants there, and
     /// rows it dropped. A record it cannot open, or does not hold, is left alone.
-    private func removals(wanted: [String: HouseholdLastingRow], mine: [String: HouseholdHolding]) -> [String] {
+    private func removals(wanted: Wanted, mine: [String: HouseholdHolding]) -> [String] {
         var out: [String] = []
-        for name in mine.keys.sorted() where wanted[name] == nil {
+        for name in mine.keys.sorted() where wanted.rows[name] == nil && !wanted.leftAlone.contains(name) {
             guard mine[name]?.digest != nil else { continue }
             if let row = rows[name] {
                 if isOn(row.header.kind) { out.append(name) }

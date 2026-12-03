@@ -23,6 +23,9 @@ public nonisolated enum HouseholdStatus: Equatable, Sendable {
     case ownShelfGone
     /// Every other shelf is gone at once. Nothing is written or kept; looked at again a day later.
     case suspended(since: Date)
+    /// Every other shelf stayed gone for a day. The phone asks the person: leave, or keep waiting.
+    /// It never leaves by itself, because this is also what a fault in the carrier would look like.
+    case askingToLeave(since: Date)
     /// The person chose to leave; the statement saying so is still to be written to their shelf.
     case leaving
     /// The person left.
@@ -33,7 +36,7 @@ public nonisolated enum HouseholdStatus: Equatable, Sendable {
     /// Whether the phone still takes part.
     public var isIn: Bool {
         switch self {
-        case .active, .ownShelfGone, .suspended: return true
+        case .active, .ownShelfGone, .suspended, .askingToLeave: return true
         case .leaving, .left, .takenOut: return false
         }
     }
@@ -113,13 +116,12 @@ public nonisolated struct HouseholdReplica: Sendable {
     public internal(set) var status: HouseholdStatus = .active
     /// The best row held under each record name.
     public internal(set) var rows: [String: HouseholdLastingRow] = [:]
-    /// Rows stamped more than a day ahead, waiting for their time.
-    public internal(set) var held: [String: HouseholdLastingRow] = [:]
     /// What each shelf holds, by owner then record name.
     public internal(set) var holdings: [HouseholdMemberID: [String: HouseholdHolding]] = [:]
     /// What this phone last knew of each shelf.
     public internal(set) var shelves: [HouseholdMemberID: HouseholdShelfStanding] = [:]
-    /// Sealed records waiting for a key, by owner then record name.
+    /// Sealed records waiting for a key, for the roster to know their author, or for their time,
+    /// by owner then record name. Tried again at every reading; not written down.
     public internal(set) var unopened: [HouseholdMemberID: [String: HouseholdSealedRecord]] = [:]
     /// When each record name was first seen to be on no shelf.
     public internal(set) var orphanSince: [String: Date] = [:]
@@ -131,6 +133,13 @@ public nonisolated struct HouseholdReplica: Sendable {
     public internal(set) var recreateOwnShelf = false
     /// Set while the person's own storage is full: others' things arrive, theirs wait.
     public internal(set) var storageIsFull = false
+    /// Whether this phone has ever been in. A phone that was in and is not any more has been taken
+    /// out; a newcomer still waiting for its `added` has not.
+    var wasIn = false
+    /// When this phone last read its own shelf and every other shelf it asked for.
+    var lastReadAt: Date?
+    /// Rows that could not be sealed this time (a photo not held), left out until the next reading.
+    var skipped: Set<String> = []
     /// Joint rows this phone wrote that are not on its shelf yet.
     var pendingOwn: Set<String> = []
     /// Record names this phone dropped and still has to take off its shelf.
@@ -169,19 +178,23 @@ public nonisolated struct HouseholdReplica: Sendable {
 
     /// Switches a part on or off for this phone. Nothing already put in moves.
     public mutating func setPart(_ part: HouseholdPart, on: Bool) {
-        if on { disabledParts.remove(part) } else { disabledParts.insert(part) }
+        if on {
+            // Rows of this part were opened and dropped while it was off; read every shelf from the start.
+            if disabledParts.remove(part) != nil { needsEverything = true }
+        } else {
+            disabledParts.insert(part)
+        }
         isDirty = true
     }
 
-    /// The key that may seal new rows: the newest held key that a phone still in made after the
-    /// last time anyone left. `nil` means this phone has to make one.
+    /// The key that may seal new rows: the newest held key made by a phone that is in, whose
+    /// certificate saw the same people gone as this phone does. Once anyone else goes, no older key
+    /// matches, whatever any clock says. `nil` means this phone has to make one.
     public var writeKey: HouseholdKey? {
         let view = roster.view
         return ring.newestKey { certificate in
-            guard view.accepts(device: certificate.maker, member: certificate.makerMember,
-                               stamp: certificate.madeAt) else { return false }
-            guard let latestEnd = view.latestEnd else { return true }
-            return certificate.madeAt > latestEnd
+            certificate.ended == view.endedDigest
+                && view.isCurrent(device: certificate.maker, of: certificate.makerMember)
         }
     }
 
