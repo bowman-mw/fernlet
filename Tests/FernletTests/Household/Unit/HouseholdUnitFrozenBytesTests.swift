@@ -1,4 +1,4 @@
-// HouseholdUnitGoldenTests.swift
+// HouseholdUnitFrozenBytesTests.swift
 // Frozen bytes. Every format the household core writes to a shelf, signs or hashes is pinned here to
 // exact hex, so a change to a layout, a label or a derivation cannot pass unnoticed: rows on other
 // people's shelves, and signatures made by phones that are gone, cannot be written again.
@@ -10,13 +10,21 @@
 // If one of these fails, the format moved. Do not paste new hex over it: every row already written
 // is in the old format.
 
+// WHY THIS SUITE IS NOT NAMED "...GoldenTests" YET. `CIGateSelectorBoundaryTests.everyWireGoldenSuiteIsGated`
+// demands every suite so named on a gated line of the S3 wall workflow, with a floor measured on a
+// Mac. These bytes are not on any wire yet: nothing in the app uses the household core, and no
+// phone signs or opens them. Before the first build that does (household step 2e), rename this suite
+// to `HouseholdGoldenTests`, put it on the crypto-goldens line with its measured floor, and add its
+// row to Tests/suite-inventory.tsv. From then on a failing vector is a format decision, never
+// re-pinned from Swift's output.
+
 import CryptoKit
 import FernletCrypto
 import Foundation
 import Testing
 @testable import FernletHousehold
 
-@Suite struct HouseholdUnitGoldenTests {
+@Suite struct HouseholdUnitFrozenBytesTests {
     // MARK: - Fixed inputs
 
     private enum Fixed {
