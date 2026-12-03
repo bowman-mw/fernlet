@@ -5570,7 +5570,29 @@ struct MealCorrectionSheet: View {
             }
 
             SheetSaveBar(label: "Save", disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
-                save()
+                guard !didSave else { return }
+                didSave = true
+                store.updateMealCorrection(
+                    mealID: meal.id,
+                    name: FoodNames.savedName(editing: name, drawn: meal.shownName, stored: meal.name),
+                    mealType: mealType,
+                    macros: components.isEmpty ? handTypedMacros : componentMacros,
+                    // nil ONLY for a meal that never had matched items (a raw-macros edit). A
+                    // component-backed meal always hands its current list through — including an
+                    // EMPTY one, which means "the user removed every item": mapping empty to nil
+                    // here made the store keep the old snapshots and resurrect the removals.
+                    componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot),
+                    amount: amountCorrection,
+                    date: dayKey
+                )
+                // Fix 1.10, after the correction is committed: the searches this save corrected are
+                // remembered on THIS device only, so the same search answers with the user's own pick
+                // first next time. A no-op when nothing was replaced.
+                store.rememberFoodSearchCorrections(correctionDraft.corrections)
+                if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) {
+                    store.setFreeMeal(isFreeMeal, mealID: meal.id, on: dayKey)
+                }
+                dismiss()
             }
         }
         .foodSheetBackground()
@@ -5674,32 +5696,6 @@ struct MealCorrectionSheet: View {
         guard let amountBasis else { return MealAmountBasis.oneItemCorrection(of: meal, items: components) }
         let follows = amountBasis.itemsFollow(components, of: meal, at: amount)
         return amountBasis.correction(of: meal, to: amount, editedContents: didTypeMacros || !follows)
-    }
-
-    private func save() {
-        guard !didSave else { return }
-        didSave = true
-        store.updateMealCorrection(
-            mealID: meal.id,
-            name: FoodNames.savedName(editing: name, drawn: meal.shownName, stored: meal.name),
-            mealType: mealType,
-            macros: components.isEmpty ? handTypedMacros : componentMacros,
-            // nil ONLY for a meal that never had matched items (a raw-macros edit). A
-            // component-backed meal always hands its current list through — including an
-            // EMPTY one, which means "the user removed every item": mapping empty to nil
-            // here made the store keep the old snapshots and resurrect the removals.
-            componentSnapshots: meal.componentSnapshots.isEmpty ? nil : components.map(\.snapshot),
-            amount: amountCorrection,
-            date: dayKey
-        )
-        // Fix 1.10, after the correction is committed: the searches this save corrected are
-        // remembered on THIS device only, so the same search answers with the user's own pick
-        // first next time. A no-op when nothing was replaced.
-        store.rememberFoodSearchCorrections(correctionDraft.corrections)
-        if store.isBathroomTileAvailable, isFreeMeal != store.isFreeMeal(meal.id, on: dayKey) {
-            store.setFreeMeal(isFreeMeal, mealID: meal.id, on: dayKey)
-        }
-        dismiss()
     }
 
     /// The typed protein, carbohydrate and fat as the meal's macros. A meal that never had matched
