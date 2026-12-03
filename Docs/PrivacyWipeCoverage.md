@@ -400,6 +400,23 @@ past-day journal scrub's latch and retry counter — moved to the cleared-by tab
 (`clearSettingsAndRunMarkersForWipe`, a registered leg of `resetAll`). The table stays so the next
 gap the discovery wall finds has somewhere honest to go.
 
+**Declared but not created yet, 2026-12-03 (household step 2a).** The household core
+(`FernletHousehold`) declares three surfaces that no wipe reaches, and none of them exists on any
+phone: the module has no entry point, so nothing in the app can create them. They are written here,
+and not in the cleared-by table, because that table is checked against the wipe manifest and nothing
+wipes them yet.
+
+- The keychain service `com.fernlet.household`: a household's name key and its key ring, readable
+  only while the phone is unlocked, this device only, never synced.
+- The Core Data store `Household.sqlite` in `Application Support/Household`: every row as received,
+  the roster, this phone's switches and what is waiting to be sent. Not mirrored to iCloud.
+- The `Photos` folder beside it: the photos that came with rows, one file each.
+
+`HouseholdLocalStore.wipe()` removes all three. It is not called from anywhere. The step that gives
+the household an entry point must call it from `deleteAllData` and from the silent wipe, add the
+cleared-by rows with their tokens to this document and to `wipeManifest`, and move this note out of
+this section in the same commit (household plan, section 11, "Delete Everything" and "Keys").
+
 | Surface | What actually survives | Why it matters | Severity |
 | --- | --- | --- | --- |
 
@@ -576,6 +593,7 @@ preprocessor conditional at all inside the wipe path throws.
 
 ## Audit trail
 
+- **2026-12-03, household core (step 2a).** No row added, no token added, no `UserDefaults` key added. The new module `FernletHousehold` declares a keychain service (`com.fernlet.household`), a Core Data store and a photo folder, and has no entry point, so none of them is ever created. They are listed under "Open gaps" as declared and not yet wired, with the wipe function that exists for them (`HouseholdLocalStore.wipe()`) and the step that must call it. `knownKeychainServices` gained the service (13 to 14).
 - **2026-12-02 — Game feel integration.** One row added (Closet sort: `fernlet.closet.sort`, `fernlet.closet.folded`, cleared in `resetAll`'s recipe-book leg; the Wardrobe branch had left both undeclared). No token added. Two seams written down that their branches had declared in `PersistedSurfaceWipeBoundaryTests` only: Settings' read of the haptics level for its tile (kept, a Deliberate exceptions row), and Settings' "talks in panels" switch on `WorldPlateVoice`'s key (cleared by `WorldPlateVoice.clearAll`, named on the Sprout on panel plates row).
 - **2026-12-02 — Game feel item 1: Sprout on every panel's plate.** One row added (Sprout on panel plates), one token added (`WorldPlateVoice.clearAll`, in `resetAll`'s `clearSettingsAndRunMarkersForWipe` leg beside `CompanionEmotionPreferences.clearAll`). Two `UserDefaults` keys: `fernlet.worldPlate.linesEnabled` (the "Sprout talks in panels" switch, on by default) and `fernlet.worldPlate.spokenToday` (today's date and the panels Sprout has already spoken on that day; an earlier day's record is dropped on the next write). Neither holds anything that was logged. Both resolve to their literals in `WorldPlateVoice.swift` and are declared in `PersistedSurfaceWipeBoundaryTests`; no `@AppStorage` binding reads them, so no symbolic seam was added. A decoy session keeps neither: its record of panels spoken on lives in memory (`WorldPlateMoments`).
 - **2026-11-20 — World tracker diary.** No row added, no token added. One `UserDefaults` key was added to the World map location history row, `fernlet.worldMap.trackerDiary` (the diary's switch, off by default), cleared by `WorldMapPreferences.clearAll` and declared in `PersistedSurfaceWipeBoundaryTests`. The diary's one file, `tracker-diary.bin` (the last 48 hours of what background mapping did: event tokens, times and counts, with no field for a coordinate), is sealed in the World map vault under the device side's purpose and the buffer key with its own context, so `WorldMapVault.clearAll()` removes it on every path that clears the map (Delete map history, Delete everything, the recovery lock), all of which go through `worldFog.clearAll`; the fog keeper's `onCleared` has the diary forget its lines in memory at the same moment, and turning the switch off forgets it too. Nothing is written in a decoy session. `WorldTrackerDiaryTests` pins each of these.

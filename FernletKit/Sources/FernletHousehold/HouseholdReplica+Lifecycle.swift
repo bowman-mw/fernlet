@@ -1,0 +1,119 @@
+// HouseholdReplica+Lifecycle.swift
+// FernletHousehold
+//
+// How a replica begins (founding a household, or being handed one in person) and how it is written
+// down and read back. The hand-over is plain values: the step that adds joining seals and sends it
+// over a verified link (plan section 4, "Joining, in a hangout"); nothing here touches a radio.
+
+import FernletCrypto
+import Foundation
+
+/// Everything a founder's phone has to sign to start a household.
+public nonisolated struct HouseholdFoundingDraft: Sendable {
+    /// The new household's id: a digest of its one founding statement.
+    public let household: HouseholdID
+    /// The founder.
+    public let member: HouseholdMemberID
+    /// The founder's phone.
+    public let keys: HouseholdDeviceKeys
+    /// The founding statement, to be signed as a row.
+    public let statement: HouseholdAuthoredDraft
+    /// The first key, to be signed as a certificate.
+    public let key: HouseholdKeyDraft
+    private let nameKey: Data
+
+    /// Drafts a household founded on the phone with `keys`. The founder's member id is that of their
+    /// first phone, like everyone's.
+    public init(keys: HouseholdDeviceKeys, access: Data?, now: Date) throws(HouseholdDecodingError) {
+        let member = HouseholdMemberID(firstPhone: keys.signing)
+        var clock = HouseholdClock()
+        let nonce = HouseholdRandom.bytes(HouseholdStatementBody.nonceByteCount)
+        let body = HouseholdStatementBody.founded(nonce: nonce, agreement: keys.agreement, access: access)
+        let stamp = clock.tick(now: now)
+        household = HouseholdStatement.householdID(founder: keys.signing, member: member, stamp: stamp, body: body)
+        self.member = member
+        self.keys = keys
+        nameKey = HouseholdRandom.bytes(HouseholdRecordNamer.keyByteCount)
+        statement = try HouseholdStatement.draft(body: body, household: household, author: member,
+                                                 device: keys.signing, stamp: stamp)
+        key = HouseholdKeyDraft(number: 1, household: household, makerMember: member, maker: keys.signing,
+                                madeAt: clock.tick(now: now), ended: HouseholdRosterView.empty.endedDigest)
+    }
+
+    /// The founder's replica, once the statement and the key are signed.
+    public func replica(statement: HouseholdAuthoredRow, key: HouseholdKey) throws(HouseholdEditError) -> HouseholdReplica {
+        guard let namer = HouseholdRecordNamer(nameKey: nameKey) else { throw .invalid }
+        var replica = HouseholdReplica(household: household, me: member, device: keys, namer: namer)
+        guard replica.accept(key) else { throw .invalid }
+        try replica.commit(statement)
+        guard replica.roster.view.isCurrent(device: keys.signing, of: member) else { throw .invalid }
+        replica.wasIn = true
+        return replica
+    }
+}
+
+/// What a newcomer is handed, in person, before anything else: the household, its keys, and every
+/// row the host holds as its author wrote it. A host cannot alter a row: each is checked on arrival.
+public nonisolated struct HouseholdHandover: Equatable, Sendable {
+    /// The household.
+    public let household: HouseholdID
+    /// The key that names records.
+    public let nameKey: Data
+    /// The key ring, as ``HouseholdKeyRing/encoded()`` writes it.
+    public let ring: Data
+    /// Roster statements and text rows, exactly as written. Photos follow from each shelf.
+    public let rows: [Data]
+
+    /// Makes a hand-over.
+    public init(household: HouseholdID, nameKey: Data, ring: Data, rows: [Data]) {
+        self.household = household
+        self.nameKey = nameKey
+        self.ring = ring
+        self.rows = rows
+    }
+}
+
+extension HouseholdReplica {
+    /// What this phone hands a newcomer.
+    public func handover() -> HouseholdHandover {
+        let ordered = rows.keys.sorted().compactMap { rows[$0]?.bytes }
+        return HouseholdHandover(household: household, nameKey: namer.nameKey, ring: ring.encoded(), rows: ordered)
+    }
+
+    /// A newcomer's replica from a hand-over. The newcomer is not in until the `added` statement they
+    /// consent to reaches them, through ``take(handedOver:now:)`` or a shelf.
+    public init(joining handover: HouseholdHandover, me: HouseholdMemberID, device: HouseholdDeviceKeys,
+                now: Date) throws(HouseholdDecodingError) {
+        guard let namer = HouseholdRecordNamer(nameKey: handover.nameKey) else { throw .malformed }
+        self.init(household: handover.household, me: me, device: device, namer: namer)
+        ring = try HouseholdKeyRing(decoding: handover.ring)
+        guard ring.keys.values.allSatisfy({ $0.certificate.household == household }) else { throw .malformed }
+        take(handedOver: handover.rows, now: now)
+    }
+
+    /// Takes in rows passed phone to phone, exactly as their authors wrote them: roster statements
+    /// first, then the rest. Returns how many were taken. A row that does not verify is left out.
+    @discardableResult
+    public mutating func take(handedOver bytes: [Data], now: Date) -> Int {
+        var decoded: [HouseholdLastingRow] = []
+        for rowBytes in bytes.prefix(HouseholdBounds.maxRowsPerPhone) {
+            guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household,
+                  !row.header.stamp.isHeld(at: now) else { continue }
+            decoded.append(row)
+        }
+        var statements: [HouseholdStatement] = []
+        for case .authored(let row) in decoded where row.header.kind.known == .roster {
+            if let statement = HouseholdStatement(row: row) { statements.append(statement) }
+        }
+        roster.insert(statements)
+        if roster.view.isCurrent(device: device.signing, of: me) { wasIn = true }
+        var taken = 0
+        for row in decoded where isOn(row.header.kind) {
+            if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
+            if row.header.kind.known?.mergeRule != .dayFlag { clock.observe(row.header.stamp) }
+            if store(row, name: namer.name(for: row)) { taken += 1 }
+        }
+        isDirty = true
+        return taken
+    }
+}

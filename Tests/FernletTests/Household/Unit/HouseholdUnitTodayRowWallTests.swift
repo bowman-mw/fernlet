@@ -1,0 +1,107 @@
+// HouseholdUnitTodayRowWallTests.swift
+// A source wall. Plan section 11, "Today rows": "the transport protocol takes lasting rows only; a
+// source test that no `HouseholdToday*` symbol is in CloudKitSync". Today rows (dishes on the table,
+// tubs, walks) arrive with step 3 and pass only in person. This wall is written now, before they
+// exist, so that no API that seals a row or hands one to a carrier can come to accept one later by
+// accident: such a change has to edit this test, in view of a reviewer.
+
+import Foundation
+import Testing
+
+@Suite struct HouseholdUnitTodayRowWallTests {
+    private static let banned = "HouseholdToday"
+
+    /// The text of one declaration: from the first line that holds `opening` to the brace that
+    /// closes the first `{` after it. `nil` when the declaration is not found.
+    private func declaration(_ opening: String, in text: String) -> String? {
+        guard let start = text.range(of: opening) else { return nil }
+        var depth = 0
+        var seenBrace = false
+        var index = start.lowerBound
+        while index < text.endIndex {
+            let character = text[index]
+            if character == "{" {
+                depth += 1
+                seenBrace = true
+            } else if character == "}" {
+                depth -= 1
+                if seenBrace, depth == 0 { return String(text[start.lowerBound ... index]) }
+            }
+            index = text.index(after: index)
+        }
+        return nil
+    }
+
+    @Test func theRepositoryIsFoundFromThisFile() throws {
+        let root = try #require(HouseholdUnitRepoRoot.url())
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("FernletKit/Package.swift").path))
+        #expect(FileManager.default.fileExists(
+            atPath: root.appendingPathComponent("FernletKit/Sources/FernletHousehold/HouseholdRow.swift").path))
+    }
+
+    @Test func theCarrierSeamNamesNoTodayRow() throws {
+        let transport = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdTransport.swift"))
+        let seam = try #require(declaration("public protocol HouseholdTransporting", in: transport))
+        #expect(seam.contains("func fetch("))
+        #expect(seam.contains("func save("))
+        #expect(!seam.contains(Self.banned))
+        let record = try #require(declaration("public nonisolated struct HouseholdSealedRecord", in: transport))
+        #expect(record.contains("var payload: Data"))
+        #expect(!record.contains(Self.banned))
+        // Nothing else a carrier is handed may name one either: the whole seam file.
+        #expect(!transport.contains(Self.banned))
+    }
+
+    @Test func nothingThatSealsARowOrFillsTheOutboxNamesATodayRow() throws {
+        let outbox = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletHousehold/HouseholdReplica+Outbox.swift"))
+        let replicaSeal = try #require(declaration("public func seal(_ item: HouseholdOutboxItem", in: outbox))
+        #expect(replicaSeal.contains("HouseholdSealedRecord"))
+        #expect(!replicaSeal.contains(Self.banned))
+        let outboxFunction = try #require(declaration("public mutating func outbox(now: Date", in: outbox))
+        #expect(!outboxFunction.contains(Self.banned))
+        let item = try #require(declaration("public nonisolated struct HouseholdOutboxItem", in: outbox))
+        #expect(item.contains("HouseholdLastingRow"))
+        #expect(!item.contains(Self.banned))
+        // The whole outbox file: everything in it decides what goes on a shelf.
+        #expect(!outbox.contains(Self.banned))
+
+        let sealing = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletHousehold/HouseholdSealing.swift"))
+        let sealer = try #require(declaration("nonisolated enum HouseholdSealer", in: sealing))
+        #expect(sealer.contains("static func seal(_ rowBytes: Data"))
+        #expect(!sealer.contains(Self.banned))
+        #expect(!sealing.contains(Self.banned))
+    }
+
+    @Test func theLastingRowTypeAndTheSessionThatUploadsNameNoTodayRow() throws {
+        let row = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletHousehold/HouseholdRow.swift"))
+        let lasting = try #require(declaration("public nonisolated enum HouseholdLastingRow", in: row))
+        #expect(lasting.contains("case authored(HouseholdAuthoredRow)"))
+        #expect(lasting.contains("case joint(HouseholdJointRow)"))
+        #expect(!lasting.contains(Self.banned))
+        // Exactly two cases: a third would be a third kind of lasting row.
+        #expect(lasting.components(separatedBy: "\n    case ").count == 3)
+        let session = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletHousehold/HouseholdSession.swift"))
+        #expect(session.contains("transport.save("))
+        #expect(!session.contains(Self.banned))
+    }
+
+    @Test func noFileInCloudKitSyncNamesATodayRow() {
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/CloudKitSync")
+        // A wall that scanned nothing proves nothing.
+        #expect(sources.count >= 10, "scanned \(sources.count) files under CloudKitSync")
+        let offenders = sources.filter { $0.value.contains(Self.banned) }.keys.sorted()
+        #expect(offenders.isEmpty, "\(Self.banned) in \(offenders)")
+    }
+
+    @Test func theScannerFindsTheBannedWordWhenItIsThere() {
+        // The wall's own negative test: the extraction and the search do find a planted symbol.
+        let planted = """
+        public protocol HouseholdTransporting: Sendable {
+            func save(_ rows: [HouseholdTodayRow]) async
+        }
+        """
+        let seam = declaration("public protocol HouseholdTransporting", in: planted)
+        #expect(seam?.contains(Self.banned) == true)
+        #expect(declaration("public protocol Missing", in: planted) == nil)
+    }
+}
