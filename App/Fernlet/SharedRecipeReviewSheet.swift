@@ -56,11 +56,32 @@ extension View {
         onReceive(NotificationCenter.default.publisher(for: SharedRecipeReviewRequest.requestNotification)) { _ in
             onRequest()
         }
-        .sheet(item: item, onDismiss: onDismiss) { record in
+        .modifier(SharedRecipeReviewPresenter(
+            item: item, store: store, onMealsLogged: onMealsLogged, onDismiss: onDismiss))
+    }
+}
+
+/// Presents ``SharedRecipeReviewSheet`` for the root, and holds the meals its editors log until the sheet
+/// has closed (``HeldMealLogs``): a share of several recipes opens one editor after another.
+private struct SharedRecipeReviewPresenter: ViewModifier {
+    @Binding var item: SharedRecipeInboxRecord?
+    let store: FernletStore
+    let onMealsLogged: MealLogReporter
+    let onDismiss: () -> Void
+    @State private var heldLogs = HeldMealLogs()
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $item, onDismiss: closed) { record in
             SharedRecipeReviewSheet(
-                store: store, record: record, inbox: store.sharedRecipeInbox, onMealsLogged: onMealsLogged)
+                store: store, record: record, inbox: store.sharedRecipeInbox,
+                onMealsLogged: .holding(in: $heldLogs, store: store))
                 .fernletSheetChrome(anchor: "sheet.sharedRecipeReview", detents: [.large])
         }
+    }
+
+    private func closed() {
+        heldLogs.release(to: onMealsLogged)
+        onDismiss()
     }
 }
 

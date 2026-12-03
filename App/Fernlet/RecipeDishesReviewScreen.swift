@@ -78,8 +78,8 @@ extension View {
 }
 
 /// Implements ``SwiftUICore/View/recipeDishesReview(_:store:onMealsLogged:onReadAsOneDish:onSaved:)``.
-/// What comes next runs only after the sheet has closed, so the host's own navigation never runs
-/// under it.
+/// What comes next, and the toast for the meals its editors logged, runs only after the sheet has
+/// closed, so neither runs under it.
 private struct RecipeDishesReviewPresenter: ViewModifier {
     @Binding var item: RecipeDishesReviewItem?
     let store: FernletStore
@@ -88,11 +88,12 @@ private struct RecipeDishesReviewPresenter: ViewModifier {
     let onSaved: (String) -> Void
     @State private var savedName: String?
     @State private var readsAsOne = false
+    @State private var heldLogs = HeldMealLogs()
 
     func body(content: Content) -> some View {
         content.sheet(item: $item, onDismiss: closed) { presented in
             RecipeDishesReviewFlow(
-                store: store, seed: presented.seed, onMealsLogged: onMealsLogged,
+                store: store, seed: presented.seed, onMealsLogged: .holding(in: $heldLogs, store: store),
                 onReadAsOneDish: {
                     readsAsOne = true
                     item = nil
@@ -103,8 +104,10 @@ private struct RecipeDishesReviewPresenter: ViewModifier {
         }
     }
 
-    /// Hands on what the sheet came to, once it has closed.
+    /// Hands on what the sheet came to, once it has closed: its logs first (a recipe book that is a sheet
+    /// closes on them).
     private func closed() {
+        heldLogs.release(to: onMealsLogged)
         let (name, again) = (savedName, readsAsOne)
         (savedName, readsAsOne) = (nil, false)
         if again {
@@ -120,7 +123,7 @@ private struct RecipeDishesReviewPresenter: ViewModifier {
 struct RecipeDishesReviewFlow: View {
     /// The store the recipes are saved to.
     let store: FernletStore
-    /// Reports a meal logged from inside an editor to the root.
+    /// Reports a meal logged from inside an editor to the presenter, which holds it until the sheet closes.
     let onMealsLogged: MealLogReporter
     /// Told that the person said the pictures are ONE dish; the host reads them again as one.
     let onReadAsOneDish: () -> Void

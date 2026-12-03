@@ -1436,12 +1436,11 @@ nonisolated enum FoodRoute: Hashable {
 
 /// Navigation destinations inside ``MealSheet``'s log-meal `NavigationStack`.
 ///
-/// Covers the barcode scanner, the embedded recipe editor, web product import/search, and the
-/// auto-router landings for a captured photo. `Hashable` so the cases can drive
+/// Covers the barcode scanner, web product import/search, the auto-router landings for a captured
+/// photo, and the camera's hand entry. `Hashable` so the cases can drive
 /// `navigationDestination(for:)` path values.
 private enum MealFlowDestination: Hashable {
     case scanBarcode
-    case recipeSearch
     case productPageImport
     case productSearch(String)
     /// Auto-router landings for a captured photo (Food Capture mockup §2b–2c): a barcode the router
@@ -3348,7 +3347,7 @@ struct MealSheet: View {
         mealPresentations(mealNavigation)
     }
 
-    /// The log-meal stack itself: the composer plus its seven flow destinations, and the modifiers
+    /// The log-meal stack itself: the composer plus its flow destinations, and the modifiers
     /// that guard a resolve in flight.
     private var mealNavigation: some View {
         NavigationStack(path: $path) {
@@ -3458,12 +3457,10 @@ struct MealSheet: View {
         return false
     }
 
-    /// One pushed destination in the log-meal flow (scanner, embedded recipe editor, web import /
-    /// search, and the auto-router landings for a captured photo).
+    /// One pushed destination in the log-meal flow (scanner, web import / search, and the capture
+    /// landings).
     @ViewBuilder private func flowDestination(for destination: MealFlowDestination) -> some View {
         switch destination {
-        case .recipeSearch:
-            RecipeSheet(store: store, isEmbeddedInNavigationStack: true)
         case .scanBarcode:
             #if canImport(UIKit)
             // Barcode hit (or a just-remembered product): hand off to the quick serving
@@ -3483,10 +3480,8 @@ struct MealSheet: View {
         case .captureBarcode, .captureLabel, .rememberByHand:
             captureDestination(for: destination)
         case .productPageImport:
-            FoodProductPageImportView(store: store) { product in
-                description = product.name
-                notice = Self.productSavedNotice(product.name)
-                path.removeLast()
+            FoodProductPageImportView(store: store) { product, lookup in
+                pickSavedProduct(product, typed: lookup)
             }
         case .productSearch(let query):
             FoodProductPageImportView(
@@ -3498,12 +3493,19 @@ struct MealSheet: View {
                     if path.isEmpty == false { path.removeLast() }
                     resolveTypedMeal(query, type: filingMealType)
                 }
-            ) { product in
-                description = product.name
-                notice = Self.productSavedNotice(product.name)
-                path.removeLast()
+            ) { product, _ in
+                pickSavedProduct(product, typed: query)
             }
         }
+    }
+
+    /// Back from the Import screen with a saved product: its row is picked, as a tap on it would, in the
+    /// amount `typed` asks for ("2 kind bars from costco"), which the amount under the row then shows. The
+    /// product's name alone went into the field before, and the count with it was lost.
+    private func pickSavedProduct(_ product: FoodItem, typed: String) {
+        selectCatalogFood(product, amount: WebProductServings.typed(in: typed, of: product)?.choice ?? .oneServing)
+        notice = Self.productSavedNotice(FoodNames.shown(product))
+        path.removeLast()
     }
 
     /// The capture landings: a barcode the camera (or a photo) read, a nutrition label it read, and the
@@ -4039,12 +4041,13 @@ struct MealSheet: View {
         catalogResults.clear()
     }
 
-    private func selectCatalogFood(_ foodItem: FoodItem) {
+    /// Picks a catalog row, its amount starting at `amount`.
+    private func selectCatalogFood(_ foodItem: FoodItem, amount: ChosenAmount = .oneServing) {
         let drawn = FoodNames.shown(foodItem)
         recipePick = nil
         showPickedAmount()
         pickQuestion = store.howMuchQuestion(for: foodItem)
-        pickChoice = .oneServing
+        pickChoice = amount
         description = drawn
         drawnPick = MealFieldPick(text: drawn, value: foodItem.name)
         catalogPick = MealFieldPick(text: drawn, value: foodItem)
@@ -4711,7 +4714,8 @@ struct RecentMealsSheet: View {
 /// resolve when the web can't help.
 private struct FoodProductPageImportView: View {
     var store: FernletStore
-    var onSaved: (ImportedFoodProduct) -> Void
+    /// Told the saved product and the text it was looked up by, with the screen still up: the host pops it.
+    var onSaved: (_ product: FoodItem, _ lookup: String) -> Void
     /// Optional escape hatch offered when the web lookup fails or is disabled: log what the user typed
     /// through the normal meal resolve path instead of stranding them on the import screen. Nil when
     /// there's no typed-meal flow to fall back to (e.g. the explicit "Import" entry point).
@@ -4727,7 +4731,7 @@ private struct FoodProductPageImportView: View {
     /// One lookup at a time; leaving the screen cancels it (state-map `product-web-search#0`).
     @State private var lookupRun = ProductLookupRun()
 
-    init(store: FernletStore, initialLookup: String = "", onLogAsTyped: (() -> Void)? = nil, onSaved: @escaping (ImportedFoodProduct) -> Void) {
+    init(store: FernletStore, initialLookup: String = "", onLogAsTyped: (() -> Void)? = nil, onSaved: @escaping (FoodItem, String) -> Void) {
         self.store = store
         self.onSaved = onSaved
         self.onLogAsTyped = onLogAsTyped
@@ -4898,7 +4902,7 @@ private struct FoodProductPageImportView: View {
             return
         }
         if let cachedProduct = store.cachedWebImportedFoodProduct(for: lookupText) {
-            onSaved(ImportedFoodProduct(foodItem: cachedProduct, lookupQuery: lookupText))
+            onSaved(cachedProduct, lookupText)
             return
         }
         isLoading = true
@@ -4942,8 +4946,7 @@ private struct FoodProductPageImportView: View {
         guard let importedProduct else { return }
         let product = WebProductAlcoholQuestion.counting(confirmedAlcoholGrams, in: importedProduct)
         showingProductReview = false
-        store.saveWebImportedFoodProduct(product)
-        onSaved(product)
+        onSaved(store.saveWebImportedFoodProduct(product), product.lookupQuery ?? lookupText)
     }
 
     private func searchAgain() {
