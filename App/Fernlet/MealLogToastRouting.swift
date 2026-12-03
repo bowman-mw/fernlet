@@ -21,6 +21,7 @@
 //
 
 import FernletDomainModel
+import SwiftUI
 
 /// The host's meal-logged toast, as the food surfaces that report to it see it.
 ///
@@ -57,9 +58,10 @@ struct MealLogReporter {
         report(meals, nil, false)
     }
 
-    /// Reports meals logged to `dayKey`, which may be a day other than today.
-    func callAsFunction(_ meals: [Meal], loggedTo dayKey: String) {
-        report(meals, dayKey, false)
+    /// Reports meals logged to `dayKey`, which may be a day other than today, and whether they landed
+    /// with a caveat.
+    func callAsFunction(_ meals: [Meal], loggedTo dayKey: String, landedWithCaveat: Bool = false) {
+        report(meals, dayKey, landedWithCaveat)
     }
 
     /// Reports meals logged to today that landed with a caveat when `landedWithCaveat` is true: the log
@@ -101,6 +103,60 @@ struct MealLogReporter {
         guard let dayKey else { return self }
         return MealLogReporter { meals, reportedDay, landedWithCaveat in
             report(meals, reportedDay ?? dayKey, landedWithCaveat)
+        }
+    }
+
+    /// A reporter that keeps what it is handed in `held`, for a sheet that opens one editor after another
+    /// (``HeldMealLogs``). The map's note of where the meals were logged is made at once: it wants a meal
+    /// logged just now, and the sheet may be open for minutes more.
+    static func holding(in held: Binding<HeldMealLogs>, store: FernletStore) -> MealLogReporter {
+        MealLogReporter { meals, dayKey, landedWithCaveat in
+            store.noteMealsLoggedHere(meals, loggedTo: dayKey)
+            held.wrappedValue.hold(meals, loggedTo: dayKey ?? store.todayKey, landedWithCaveat: landedWithCaveat)
+        }
+    }
+}
+
+/// The meals logged inside a sheet that opens one editor after another, held until the whole sheet has gone.
+///
+/// The import of several recipes (a share's list, a dish's parts) opens an editor for each, and each has
+/// "Log & save". Raised from inside, the toast spent its window behind the next editor, Undo and all, and
+/// the next log replaced it unseen; a recipe book that is itself a sheet was told to close with the recipes
+/// still to come. So the sheet's presenter holds what was logged and releases it from
+/// the sheet's `onDismiss`: one toast, whose Undo takes back every meal in it.
+///
+/// A plain value in the presenter's `@State`, written by ``MealLogReporter/holding(in:store:)``. A sheet
+/// closed without a log releases nothing.
+struct HeldMealLogs {
+    /// The meals logged to one day, in the order they were logged.
+    private struct DayLogs {
+        let dayKey: String
+        var meals: [Meal]
+        var landedWithCaveat: Bool
+    }
+
+    /// The logs held, by day, the latest day last: two days only when midnight passed inside the sheet.
+    private var days: [DayLogs] = []
+
+    /// Holds what an editor logged beside what it already holds.
+    mutating func hold(_ meals: [Meal], loggedTo dayKey: String, landedWithCaveat: Bool = false) {
+        guard !meals.isEmpty else { return }
+        if let index = days.firstIndex(where: { $0.dayKey == dayKey }) {
+            days[index].meals += meals
+            days[index].landedWithCaveat = days[index].landedWithCaveat || landedWithCaveat
+        } else {
+            days.append(DayLogs(dayKey: dayKey, meals: meals, landedWithCaveat: landedWithCaveat))
+        }
+    }
+
+    /// Hands the held meals to `reporter`, one report a day, then forgets them, so a second dismissal
+    /// cannot confirm them twice. Holding nothing reports nothing.
+    mutating func release(to reporter: MealLogReporter) {
+        let released = days
+        days = []
+        // R2: bounded by the days a sheet was open across.
+        for day in released {
+            reporter(day.meals, loggedTo: day.dayKey, landedWithCaveat: day.landedWithCaveat)
         }
     }
 }

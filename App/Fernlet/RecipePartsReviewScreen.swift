@@ -40,18 +40,22 @@ extension View {
     }
 }
 
-/// Implements ``SwiftUICore/View/recipePartsReview(_:store:onMealsLogged:onSaved:)``. The dish's name
-/// is handed on only after the sheet has closed, so the host's own navigation never runs under it.
+/// Implements ``SwiftUICore/View/recipePartsReview(_:store:onMealsLogged:onSaved:)``. The meals its editors
+/// logged and the dish's name are handed on only after the sheet has closed, so the toast shows and the
+/// host's own navigation never runs under it.
 private struct RecipePartsReviewPresenter: ViewModifier {
     @Binding var item: RecipePartsReviewItem?
     let store: FernletStore
     let onMealsLogged: MealLogReporter
     let onSaved: (String) -> Void
     @State private var savedDishName: String?
+    @State private var heldLogs = HeldMealLogs()
 
     func body(content: Content) -> some View {
-        content.sheet(item: $item, onDismiss: handOnSavedName) { presented in
-            RecipePartsReviewFlow(store: store, parts: presented.parts, onMealsLogged: onMealsLogged) { finish in
+        content.sheet(item: $item, onDismiss: closed) { presented in
+            RecipePartsReviewFlow(
+                store: store, parts: presented.parts, onMealsLogged: .holding(in: $heldLogs, store: store)
+            ) { finish in
                 if case .saved(let dishName) = finish { savedDishName = dishName }
                 item = nil
             }
@@ -59,7 +63,10 @@ private struct RecipePartsReviewPresenter: ViewModifier {
         }
     }
 
-    private func handOnSavedName() {
+    /// Hands on what the sheet came to, once it has closed: its logs first (a recipe book that is a sheet
+    /// closes on them).
+    private func closed() {
+        heldLogs.release(to: onMealsLogged)
         guard let name = savedDishName else { return }
         savedDishName = nil
         onSaved(name)
