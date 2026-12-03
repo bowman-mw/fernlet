@@ -102,7 +102,9 @@ extension HouseholdReplica {
         var decoded: [HouseholdLastingRow] = []
         for rowBytes in bytes.prefix(HouseholdBounds.maxRowsPerPhone) {
             guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household else { continue }
-            if row.header.stamp.isHeld(at: now), row.header.kind.known?.mergeRule != .dayFlag {
+            let isMergedByStamp = row.header.kind.known != .roster && row.header.kind.known != .keyWrap
+                && row.header.kind.known?.mergeRule != .dayFlag
+            if row.header.stamp.isHeld(at: now), isMergedByStamp {
                 let name = namer.name(for: row)
                 if handedAhead[name] != nil || handedAhead.count < HouseholdBounds.maxHeldRows { handedAhead[name] = row }
                 continue
@@ -118,7 +120,7 @@ extension HouseholdReplica {
         var taken = 0
         for row in decoded where isOn(row.header.kind) {
             if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
-            if row.header.kind.known?.mergeRule != .dayFlag { clock.observe(row.header.stamp) }
+            if row.header.kind.known?.mergeRule != .dayFlag, !row.header.stamp.isHeld(at: now) { clock.observe(row.header.stamp) }
             let name = namer.name(for: row)
             if provisional.remove(name) != nil, rows[name]?.bytes != row.bytes {
                 rows[name] = row

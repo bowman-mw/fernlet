@@ -228,8 +228,11 @@ extension HouseholdReplica {
     private mutating func apply(_ opened: [Opened], now: Date, report: inout HouseholdIngestReport) {
         var statements: [HouseholdStatement] = []
         for item in opened {
+            // A roster statement is never held for being ahead of this phone's clock: who is in does
+            // not hang on any stamp, and a phone whose clock is slow must still learn that someone
+            // went, or it would go on sealing under a key they hold.
             guard case .authored(let row) = item.row, row.header.kind.known == .roster,
-                  !row.header.stamp.isHeld(at: now), let statement = HouseholdStatement(row: row) else { continue }
+                  let statement = HouseholdStatement(row: row) else { continue }
             statements.append(statement)
         }
         if roster.insert(statements) > 0, turnedAwayWaiting {
@@ -267,7 +270,9 @@ extension HouseholdReplica {
                 report.recordsRefused += 1
                 return
             }
-        } else if header.stamp.isHeld(at: now) {
+        } else if header.stamp.isHeld(at: now), header.kind.known != .roster, header.kind.known != .keyWrap {
+            // Held: its stamp would win a merge it has not earned yet. Roster statements and key
+            // wraps are not merged by stamp, and a slow clock must not keep them from this phone.
             if wait(item.record, shelf: item.shelf) { report.rowsHeld += 1 }
             return
         }
@@ -279,7 +284,7 @@ extension HouseholdReplica {
             if wait(item.record, shelf: item.shelf) { report.recordsWaiting += 1 }
             return
         }
-        if header.kind.known?.mergeRule != .dayFlag { clock.observe(header.stamp) }
+        if header.kind.known?.mergeRule != .dayFlag, !header.stamp.isHeld(at: now) { clock.observe(header.stamp) }
         if take(item.row, name: item.record.name, from: item.shelf) { report.rowsTaken += 1 }
         // The photo of a row that is held is kept whether or not the row is new here: a newcomer
         // was handed the rows in person and gets the photos from the shelves.
