@@ -52,8 +52,9 @@ import Testing
 
     @Test func twoHouseholdsFoundedByOnePhoneAreDifferentHouseholds() async throws {
         let person = HouseholdUnitPerson()
-        let one = try HouseholdFoundingDraft(member: person.member, keys: person.keys, access: nil, now: start)
-        let two = try HouseholdFoundingDraft(member: person.member, keys: person.keys, access: nil, now: start)
+        let one = try HouseholdFoundingDraft(keys: person.keys, access: nil, now: start)
+        let two = try HouseholdFoundingDraft(keys: person.keys, access: nil, now: start)
+        #expect(one.member == HouseholdMemberID(firstPhone: person.device))
         #expect(one.household != two.household)
         // A founding statement signed for one does not found the other.
         let statement = try person.sign(one.statement)
@@ -602,6 +603,89 @@ import Testing
         #expect(edited.items.first { $0.name == name }?.reason == .edit)
     }
 
+    /// Reads `row` as if it sat on `member`'s shelf, sealed under the replica's write key.
+    private func read(_ row: HouseholdLastingRow, onShelfOf member: HouseholdMemberID, into replica: inout HouseholdReplica,
+                      now: Date) throws -> HouseholdIngestReport {
+        let key = try #require(replica.writeKey)
+        let name = replica.namer.name(for: row)
+        let payload = try HouseholdSealer.seal(row.bytes, name: name, shelf: member, household: replica.household, key: key)
+        let theirs = HouseholdShelfChanges(member: member.bytes, state: .readable,
+                                           changed: [HouseholdSealedRecord(name: name, payload: payload, changeTag: "t1")])
+        let own = HouseholdShelfChanges(member: replica.me.bytes, state: .readable)
+        return replica.ingest(HouseholdFetchResult(own: own, others: [theirs]), now: now)
+    }
+
+    @Test func anOvertakenJointRowIsRewrittenByTheKeeperOnlyAndThenOnlyOnce() async throws {
+        var founder = try await HouseholdUnitFounder()
+        let other = HouseholdUnitPerson()
+        try founder.add(other, now: at(5))
+        // Two grocery lines: one this phone is the keeper of, one the other member is.
+        var mine: HouseholdItemID?
+        var theirs: HouseholdItemID?
+        for _ in 0 ..< 200 where mine == nil || theirs == nil {
+            let item = HouseholdItemID.random()
+            if founder.replica.keeper(of: jointName(founder.replica, .grocery, item)) == founder.replica.me {
+                mine = mine ?? item
+            } else {
+                theirs = theirs ?? item
+            }
+        }
+        let kept = try #require(mine)
+        let notKept = try #require(theirs)
+        try founder.replica.putJoint(.grocery, item: kept, body: Data("leeks".utf8), now: at(10))
+        try founder.replica.putJoint(.grocery, item: notKept, body: Data("milk".utf8), now: at(10))
+        try founder.upload(now: at(11))
+        #expect(founder.replica.outbox(now: at(12)).isEmpty)
+
+        // The other member edits both lines; this phone reads them from that member's shelf.
+        for (item, body) in [(kept, "three leeks"), (notKept, "oat milk")] {
+            let newer = try jointRow(founder.replica, .grocery, item, body: body, stamp: stamp(at(20)))
+            let report = try read(newer, onShelfOf: other.member, into: &founder.replica, now: at(21))
+            #expect(report.rowsTaken == 1)
+        }
+        #expect(Set(founder.replica.visibleRows(of: .grocery).map(\.row.body)) == [Data("three leeks".utf8), Data("oat milk".utf8)])
+        let outbox = founder.replica.outbox(now: at(22))
+        // The line this phone does not keep is left exactly as it is on the shelf.
+        #expect(!outbox.items.contains { $0.name == jointName(founder.replica, .grocery, notKept) })
+        #expect(outbox.removals.isEmpty)
+        // The one it keeps goes up once, as an echo, not as an edit.
+        let echo = outbox.items.filter { $0.name == jointName(founder.replica, .grocery, kept) }
+        #expect(echo.count == 1)
+        #expect(echo.first?.reason == .once)
+        #expect(echo.first?.row.body == Data("three leeks".utf8))
+        #expect(outbox.items.count == 1)
+        #expect(founder.replica.outbox(now: at(22), sending: .editsOnly).items.isEmpty)
+        try founder.upload(now: at(23))
+        #expect(founder.replica.outbox(now: at(24)).isEmpty)
+    }
+
+    @Test func aRowReadFromAShelfIsNotedAsHeldThere() async throws {
+        var founder = try await HouseholdUnitFounder()
+        let other = HouseholdUnitPerson()
+        try founder.add(other, now: at(5))
+        _ = founder.replica.drainChanges()
+        let item = HouseholdItemID.random()
+        let row = try jointRow(founder.replica, .basic, item, body: "salt", stamp: stamp(at(20)))
+        let report = try read(row, onShelfOf: other.member, into: &founder.replica, now: at(21))
+        #expect(report.rowsTaken == 1)
+        #expect(report.recordsRefused == 0)
+        let name = jointName(founder.replica, .basic, item)
+        let holding = try #require(founder.replica.holdings[other.member]?[name])
+        #expect(holding.digest == row.digest)
+        #expect(holding.stamp == row.header.stamp)
+        #expect(holding.keyID == founder.replica.writeKey?.certificate.id)
+        #expect(holding.changeTag == "t1")
+        #expect(founder.replica.shelves[other.member] == .readable)
+        // The store hears of the row and of the holding.
+        let changes = founder.replica.drainChanges()
+        #expect(Array(changes.rows.keys) == [name])
+        #expect(changes.holdings[HouseholdHoldingKey(shelf: other.member, name: name)] == .some(holding))
+        // The same reading again takes nothing and writes nothing.
+        let again = try read(row, onShelfOf: other.member, into: &founder.replica, now: at(22))
+        #expect(again.rowsTaken == 0)
+        #expect(founder.replica.drainChanges().rows.isEmpty)
+    }
+
     @Test func aDayFlagThisShelfCarriesIsRepeatedWhenANewerOneArrives() async throws {
         var founder = try await HouseholdUnitFounder()
         let pet = HouseholdItemID.random()
@@ -637,6 +721,108 @@ import Testing
         #expect(changes.rows.count == 1)
         #expect(changes.rows.keys.contains(name))
         #expect(changes.rows[name] == .some(nil))
+    }
+
+    // MARK: - Adding and countersigning
+
+    @Test func anAddRequestNamesTheEndingsItReliesOnAndRefusesWhatRuleFiveWouldNotCount() async throws {
+        var founder = try await HouseholdUnitFounder()
+        let other = HouseholdUnitPerson()
+        // A new person: their id is the digest of the phone they join with, and nothing is named.
+        let first = try founder.replica.makeAddRequest(member: other.member, keys: other.keys, access: nil, now: at(5))
+        #expect(first.after.isEmpty)
+        #expect(first.member == HouseholdMemberID(firstPhone: other.device))
+        #expect(first.host == founder.person.device)
+        let added = try founder.add(other, now: at(6))
+
+        // Another phone under their id while they are in: not this phone's to add.
+        let secondPhone = HouseholdUnitPerson(member: other.member)
+        #expect(throws: HouseholdEditError.notAllowed) {
+            try founder.replica.makeAddRequest(member: other.member, keys: secondPhone.keys, access: nil, now: at(7))
+        }
+        // The phone that is already in cannot be added again.
+        #expect(throws: HouseholdEditError.notAllowed) {
+            try founder.replica.makeAddRequest(member: other.member, keys: other.keys, access: nil, now: at(7))
+        }
+        // This person's own second phone: hosted by their own phone, nothing named.
+        let mySecond = HouseholdUnitPerson(member: founder.person.member)
+        #expect(try founder.replica.makeAddRequest(member: founder.person.member, keys: mySecond.keys, access: nil, now: at(8)).after.isEmpty)
+
+        // Once they have gone, anyone may add a new phone under the old id; the request names the ending.
+        try founder.takeOut(other.member, now: at(10))
+        let ending = try #require(founder.replica.roster.view.memberships.first { $0.addID == added.header.item }?.endings.first)
+        let comeback = try founder.replica.makeAddRequest(member: other.member, keys: secondPhone.keys, access: nil, now: at(11))
+        #expect(comeback.after == [ending])
+        let consent = try secondPhone.signature(over: comeback.consentTranscript)
+        try founder.replica.commit(try founder.person.sign(try founder.replica.draftAdd(comeback, consent: consent)))
+        #expect(founder.replica.roster.view.isCurrent(device: secondPhone.device))
+        #expect(founder.replica.roster.view.currentDevices(of: other.member) == [secondPhone.keys])
+        // While the new phone is in, their first phone is theirs to add, not this phone's.
+        #expect(throws: HouseholdEditError.notAllowed) {
+            try founder.replica.makeAddRequest(member: other.member, keys: other.keys, access: nil, now: at(12))
+        }
+        // A phone under a made-up id that is not the digest of that phone is refused.
+        #expect(throws: HouseholdEditError.notAllowed) {
+            try founder.replica.makeAddRequest(member: .random(), keys: HouseholdUnitPerson().keys, access: nil, now: at(12))
+        }
+        // A token too long for a statement is refused.
+        #expect(throws: HouseholdEditError.tooLarge) {
+            try founder.replica.makeAddRequest(member: HouseholdMemberID(firstPhone: mySecond.device), keys: mySecond.keys,
+                                               access: Data(count: HouseholdBounds.maxAccessBytes + 1), now: at(13))
+        }
+    }
+
+    @Test func aRequestSignedForAnotherHostOrHouseholdIsNotDrafted() async throws {
+        var founder = try await HouseholdUnitFounder()
+        let other = HouseholdUnitPerson()
+        let request = try founder.replica.makeAddRequest(member: other.member, keys: other.keys, access: nil, now: at(5))
+        let consent = try other.signature(over: request.consentTranscript)
+        let wrongHost = HouseholdAddRequest(household: request.household, host: other.device, member: request.member,
+                                            keys: request.keys, access: nil, stamp: request.stamp, after: [])
+        #expect(throws: HouseholdEditError.invalid) { try founder.replica.draftAdd(wrongHost, consent: consent) }
+        let wrongHousehold = HouseholdAddRequest(household: .random(), host: request.host, member: request.member,
+                                                 keys: request.keys, access: nil, stamp: request.stamp, after: [])
+        #expect(throws: HouseholdEditError.invalid) { try founder.replica.draftAdd(wrongHousehold, consent: consent) }
+        // A consent that is not the newcomer's makes a row that is not a statement, and it is not committed.
+        let badConsent = try founder.person.signature(over: request.consentTranscript)
+        let row = try founder.person.sign(try founder.replica.draftAdd(request, consent: badConsent))
+        #expect(throws: HouseholdEditError.invalid) { try founder.replica.commit(row) }
+        #expect(!founder.replica.roster.view.isCurrent(other.member))
+    }
+
+    @Test func aPhoneCountersignsAGoingItLearnsOfOnceAndNeverItsOwn() async throws {
+        var founder = try await HouseholdUnitFounder()
+        let other = HouseholdUnitPerson()
+        let third = HouseholdUnitPerson()
+        let added = try founder.add(other, now: at(5))
+        try founder.add(third, now: at(6))
+        #expect(founder.replica.draftCountersigns(now: at(7)).isEmpty)
+
+        // The other person leaves; this phone hears of it.
+        let left = try other.sign(try HouseholdStatement.draft(
+            body: HouseholdStatementBody.ending(takenOut: false, target: added.header.item, honored: []),
+            household: founder.replica.household, author: other.member, device: other.device, stamp: stamp(at(20))))
+        #expect(founder.replica.take(handedOver: [left.bytes], now: at(21)) == 1)
+        #expect(!founder.replica.roster.view.isCurrent(other.member))
+        #expect(founder.replica.roster.view.memberships.first { $0.addID == added.header.item }?.endedBy.isEmpty == true)
+
+        let drafts = founder.replica.draftCountersigns(now: at(22))
+        #expect(drafts.count == 1)
+        for draft in drafts { try founder.replica.commit(try founder.person.sign(draft)) }
+        let countersign = try #require(founder.replica.roster.statements.values.first {
+            if case .takenOut = $0.content { return true } else { return false }
+        })
+        #expect(countersign.ending?.target == added.header.item)
+        #expect(countersign.signer == founder.person.device)
+        // It honours the leaver's own `left`, so the leaving itself still stands.
+        #expect(countersign.ending?.honored.contains(left.header.item) == true)
+        #expect(founder.replica.roster.view.memberships.first { $0.addID == added.header.item }?.endedBy == [founder.person.member])
+        // Once is enough.
+        #expect(founder.replica.draftCountersigns(now: at(23)).isEmpty)
+        // It goes to the shelf as this person's own statement.
+        #expect(founder.replica.outbox(now: at(24)).items.contains { $0.row.header.item == countersign.id && $0.reason == .edit })
+        // The key that sealed new rows no longer may: someone has gone since it was made.
+        #expect(founder.replica.writeKey == nil)
     }
 
     // MARK: - Parts

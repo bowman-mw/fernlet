@@ -25,8 +25,8 @@ public nonisolated enum HouseholdStatementContent: Hashable, Sendable {
     /// "I founded this household with this phone."
     case founded(keys: HouseholdDeviceKeys, access: Data?)
     /// "This person's phone is in", signed by a host and consented to by the newcomer's phone.
-    /// `after` names the endings of the person's earlier phones that the host relied on, when the
-    /// phone is neither the person's first nor hosted by one of their own.
+    /// `after` names what the host relied on: for a phone hosted by the person's own phone, the
+    /// `added` of that hosting phone; otherwise the endings of the person's earlier phones.
     case added(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?, after: [HouseholdItemID])
     /// "My phone is out", by the member whose phone it is. Names what that phone signed that stays.
     case left(target: HouseholdItemID, honored: [HouseholdItemID])
@@ -126,9 +126,10 @@ public nonisolated struct HouseholdAddRequest: Hashable, Sendable {
     public let access: Data?
     /// The stamp the statement will carry, from the host's clock.
     public let stamp: HouseholdStamp
-    /// The endings of the person's earlier phones that the host relies on. A statement's id is a
-    /// digest of the statement, so only endings that already exist can be named: this is what shows,
-    /// without trusting any stamp, that the person had gone before this phone was put in.
+    /// What the host relies on: the hosting phone's own `added` when the person's own phone hosts,
+    /// otherwise the endings of the person's earlier phones. A statement's id is a digest of the
+    /// statement, so only statements that already exist can be named: this is what shows, without
+    /// trusting any stamp, that the person had gone before this phone was put in.
     public let after: [HouseholdItemID]
 
     /// The most endings one `added` may name.

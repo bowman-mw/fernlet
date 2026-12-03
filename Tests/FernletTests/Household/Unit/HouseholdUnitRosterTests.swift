@@ -115,7 +115,8 @@ import Testing
         let (kit, a, founded) = try house()
         let b = HouseholdUnitPerson()
         let added = try #require(try kit.added(b, host: a, at: t(2), access: Data("b-shelf".utf8)))
-        #expect(added.content == .added(member: b.member, keys: b.keys, access: Data("b-shelf".utf8)))
+        #expect(added.content == .added(member: b.member, keys: b.keys, access: Data("b-shelf".utf8), after: []))
+        #expect(b.member == HouseholdMemberID(firstPhone: b.device))
         let roster = kit.roster([founded, added])
         #expect(roster.view.currentMembers == [a.member, b.member].sorted())
         #expect(roster.view.isCurrent(device: b.device))
@@ -140,7 +141,7 @@ import Testing
         #expect(try kit.added(b, host: a, at: t(2), consentStamp: t(3)) == nil)
         // An empty consent.
         let request = HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: b.keys,
-                                          access: nil, stamp: t(2))
+                                          access: nil, stamp: t(2), after: [])
         #expect(try kit.statement(HouseholdStatementBody.added(request, consent: Data()), by: a, at: t(2)) == nil)
     }
 
@@ -149,17 +150,21 @@ import Testing
         let b = HouseholdUnitPerson()
         let c = HouseholdUnitPerson()
         let request = HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: b.keys,
-                                          access: nil, stamp: t(2))
+                                          access: nil, stamp: t(2), after: [])
         let consent = try b.signature(over: request.consentTranscript)
         let body = HouseholdStatementBody.added(request, consent: consent)
         #expect(try kit.statement(body, by: a, at: t(2)) != nil)
         #expect(try kit.statement(body, by: c, at: t(2)) == nil)
         // Nor for another member id, other keys, another access token or another household.
         let variants = [
-            HouseholdAddRequest(household: kit.household, host: a.device, member: .random(), keys: b.keys, access: nil, stamp: t(2)),
-            HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: c.keys, access: nil, stamp: t(2)),
+            HouseholdAddRequest(household: kit.household, host: a.device, member: .random(), keys: b.keys, access: nil,
+                                stamp: t(2), after: []),
+            HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: c.keys, access: nil,
+                                stamp: t(2), after: []),
             HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: b.keys,
-                                access: Data("elsewhere".utf8), stamp: t(2)),
+                                access: Data("elsewhere".utf8), stamp: t(2), after: []),
+            HouseholdAddRequest(household: kit.household, host: a.device, member: b.member, keys: b.keys, access: nil,
+                                stamp: t(2), after: [.random()]),
         ]
         for variant in variants {
             #expect(try kit.statement(HouseholdStatementBody.added(variant, consent: consent), by: a, at: t(2)) == nil)
@@ -206,8 +211,8 @@ import Testing
         _ = try add(try kit.link(Data("b-link".utf8), by: b, at: t(7)))
         _ = try add(try kit.link(Data("d-link".utf8), by: d, at: t(8)))
         // B leaves, honouring what B's phone signed; then comes back on a new phone.
-        _ = try add(try kit.left(addB.id, by: b, at: t(9), honoring: roster.honoredStatements(signedBy: b.device)))
-        _ = try add(try kit.added(bNewPhone, host: a, at: t(10), access: Data("b2".utf8)))
+        let leftB = try add(try kit.left(addB.id, by: b, at: t(9), honoring: roster.honoredStatements(signedBy: b.device)))
+        _ = try add(try kit.added(bNewPhone, host: a, at: t(10), access: Data("b2".utf8), after: [leftB.id]))
         // A takes D out; D, already out, adds E and takes C out. Neither counts.
         let honoredOfD = roster.honoredStatements(signedBy: d.device)
         _ = try add(try kit.takenOut(addD.id, by: a, at: t(11), honoring: honoredOfD))
@@ -283,7 +288,8 @@ import Testing
         #expect(roster.view.currentDevices(of: phone1.member).count == 2)
         #expect(roster.view.currentMembers.count == 2)
 
-        let left1 = try #require(try kit.left(add1.id, by: phone1, at: t(4)))
+        // Leaving on one phone honours what that phone signed, the other phone's `added` included.
+        let left1 = try #require(try kit.left(add1.id, by: phone1, at: t(4), honoring: roster.honoredStatements(signedBy: phone1.device)))
         roster.insert([left1])
         #expect(roster.view.isCurrent(phone1.member))
         #expect(!roster.view.isCurrent(device: phone1.device))
@@ -326,7 +332,8 @@ import Testing
 
         // On a new phone.
         let newPhone = HouseholdUnitPerson(member: b.member)
-        let again = try #require(try kit.added(newPhone, host: a, at: t(4)))
+        // It is not their first phone, so the statement names the ending it relies on (rule 5).
+        let again = try #require(try kit.added(newPhone, host: a, at: t(4), after: [left.id]))
         roster.insert([again])
         #expect(roster.view.isCurrent(b.member))
         #expect(roster.view.currentMembers.count == 2)
@@ -336,8 +343,10 @@ import Testing
         #expect(roster.view.isCurrent(device: newPhone.device))
         #expect(again.id != add.id)
 
-        // On the same phone: a new stamp makes a new `added`.
-        let samePhone = try #require(try kit.added(b, host: a, at: t(5)))
+        // On the same phone: a new stamp makes a new `added`, and it names the ending of the old one too.
+        #expect(try #require(try kit.added(b, host: a, at: t(5))).id != add.id)
+        #expect(!kit.roster([founded, add, left, try #require(try kit.added(b, host: a, at: t(5)))]).view.isCurrent(b.member))
+        let samePhone = try #require(try kit.added(b, host: a, at: t(5), after: [left.id]))
         var other = kit.roster([founded, add, left, samePhone])
         #expect(other.view.isCurrent(b.member))
         #expect(other.view.isCurrent(device: b.device))
@@ -509,7 +518,7 @@ import Testing
         #expect(roster.view.validStatements.contains(cTakesB.id))
         #expect(roster.view.endedDigest != HouseholdRosterView.empty.endedDigest)
         // Anyone left can add either again.
-        roster.insert([try #require(try kit.added(b, host: a, at: t(6)))])
+        roster.insert([try #require(try kit.added(b, host: a, at: t(6), after: [cTakesB.id]))])
         #expect(roster.view.currentMembers == [a.member, b.member].sorted())
         #expect(!roster.view.isCurrent(c.member))
     }
@@ -654,7 +663,7 @@ import Testing
         let b = HouseholdUnitPerson()
         let addB = try #require(try kit.added(b, host: a, at: t(2)))
         let left = try #require(try kit.left(addB.id, by: b, at: t(10)))
-        let again = try #require(try kit.added(b, host: a, at: t(20)))
+        let again = try #require(try kit.added(b, host: a, at: t(20), after: [left.id]))
         let view = kit.roster([founded, addB, left, again]).view
         #expect(view.accepts(device: b.device, member: b.member, stamp: t(25)))
     }
@@ -706,7 +715,8 @@ import Testing
         let b = HouseholdUnitPerson()
         let addB = try #require(try kit.added(b, host: a, at: t(2), access: Data("b-first".utf8)))
         let left = try #require(try kit.left(addB.id, by: b, at: t(3)))
-        let again = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: a, at: t(4), access: Data("b-second".utf8)))
+        let again = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: a, at: t(4),
+                                               access: Data("b-second".utf8), after: [left.id]))
         #expect(kit.roster([founded, addB, left, again]).view.access(for: b.member) == Data("b-second".utf8))
     }
 
@@ -720,7 +730,7 @@ import Testing
         let link = try #require(try kit.link(Data("b-old-link".utf8), by: b, at: t(3)))
         let left = try #require(try kit.left(addB.id, by: b, at: t(4), honoring: [link.id]))
         let newPhone = HouseholdUnitPerson(member: b.member)
-        let again = try #require(try kit.added(newPhone, host: a, at: t(6), access: Data("b-new-shelf".utf8)))
+        let again = try #require(try kit.added(newPhone, host: a, at: t(6), access: Data("b-new-shelf".utf8), after: [left.id]))
         var roster = kit.roster([founded, addB, link, left, again])
         #expect(roster.view.isCurrent(b.member))
         #expect(roster.view.access(for: b.member) == Data("b-new-shelf".utf8))
@@ -801,6 +811,48 @@ import Testing
         #expect(roster.view.endedDigest == settled.endedDigest)
     }
 
+    // ENGINE FINDING: HouseholdRoster.swift, `decide(_:)` (an own ending takes its target's standing)
+    // with `supports(_:_:)` / `endings(of:)`. Rule 2: a phone's "own list of what stays honoured is
+    // used only until another phone has ended the same `added` too. From then on only other phones'
+    // lists decide". And what must never happen: a member whom no counting ending names loses their
+    // membership through statements signed only by a phone that was out, once two others have
+    // countersigned. Here A added V; V added P3; P3 added P4 and P5. P4 takes V out and honours V's
+    // `added` of P3; P5 and P3 countersign with the same list. V's phone then signs a `left` whose
+    // list leaves out its `added` of P3. Every phone that ended V hangs on that `added`, so their
+    // endings cannot be decided before it, and V's own list decides it: P3's `added` is cancelled,
+    // and with it P4, P5 and all three `takenOut`s. Three people are not members any more, and never
+    // were, by one statement from a phone that was out. (Found by the seeded fuzz in
+    // HouseholdUnitRosterAttackTests.)
+    @Test func aLeftSignedAfterBeingTakenOutCannotCancelThePeopleThatPhoneAdded() throws {
+        let (kit, a, founded) = try house()
+        let v = HouseholdUnitPerson()
+        let p2 = HouseholdUnitPerson(), p3 = HouseholdUnitPerson(), p4 = HouseholdUnitPerson(), p5 = HouseholdUnitPerson()
+        let addV = try #require(try kit.added(v, host: a, at: t(2)))
+        let addP2 = try #require(try kit.added(p2, host: a, at: t(3)))
+        let addP3 = try #require(try kit.added(p3, host: v, at: t(4)))
+        let addP4 = try #require(try kit.added(p4, host: p3, at: t(5)))
+        let addP5 = try #require(try kit.added(p5, host: p3, at: t(6)))
+        var roster = kit.roster([founded, addV, addP2, addP3, addP4, addP5])
+        let honored = roster.honoredStatements(signedBy: v.device)
+        #expect(honored == [addP3.id])
+        for (signer, n) in [(p4, UInt64(10)), (p5, 11), (p3, 12)] {
+            roster.insert([try #require(try kit.takenOut(addV.id, by: signer, at: t(n), honoring: honored))])
+        }
+        let settled = roster.view
+        #expect(settled.currentMembers == [a.member, p2.member, p3.member, p4.member, p5.member].sorted())
+        #expect(settled.memberships.first { $0.addID == addV.id }?.endedBy.count == 3)
+
+        let lateLeft = try #require(try kit.left(addV.id, by: v, at: t(20), honoring: [founded.id, addV.id, addP2.id]))
+        roster.insert([lateLeft])
+        #expect(!roster.view.isCurrent(v.member))
+        withKnownIssue("a late left that leaves out the phone's own addeds cancels everyone downstream, countersigns included") {
+            #expect(roster.view.currentMembers == settled.currentMembers)
+            #expect(roster.view.validStatements.contains(addP3.id))
+            #expect(roster.view.memberships.first { $0.addID == addV.id }?.endedBy.count == 3)
+            #expect(roster.view.everMembers.count == 6)
+        }
+    }
+
     // Rule 2, the other half, written down so a change is seen: until another phone has ended the
     // same `added`, the leaver's own lists decide, a second one included. That is why a phone that
     // learns of a `left` countersigns it.
@@ -822,47 +874,11 @@ import Testing
         #expect(closed.view.currentMembers == [a.member])
     }
 
-    // Rule 3: "An ending that stands this way honours everything its target signed, so nobody else
-    // is put out with them." A took B out long ago. B's phone now signs a `takenOut` of A with an
-    // empty honoured list. Both stand; the people A added do not go with A.
-    @Test func aRetaliationWithAnEmptyListDoesNotEraseThePeopleTheRemoverAdded() throws {
-        let (kit, a, founded) = try house()
-        let b = HouseholdUnitPerson()
-        let c = HouseholdUnitPerson()
-        let d = HouseholdUnitPerson()
-        let e = HouseholdUnitPerson()
-        let addB = try #require(try kit.added(b, host: a, at: t(2)))
-        let addC = try #require(try kit.added(c, host: a, at: t(3)))
-        let addD = try #require(try kit.added(d, host: a, at: t(4)))
-        let addE = try #require(try kit.added(e, host: c, at: t(5)))
-        let before = kit.roster([founded, addB, addC, addD, addE])
-        let aTakesB = try #require(try kit.takenOut(addB.id, by: a, at: t(10), honoring: before.honoredStatements(signedBy: b.device)))
-        let retaliation = try #require(try kit.takenOut(founded.id, by: b, at: t(500), honoring: []))
-        let roster = kit.roster([founded, addB, addC, addD, addE, aTakesB, retaliation])
-        #expect(!roster.view.isCurrent(b.member))
-        #expect(roster.view.isCurrent(c.member))
-        #expect(roster.view.isCurrent(d.member))
-        #expect(roster.view.isCurrent(e.member))
-        #expect(roster.view.validStatements.contains(addC.id))
-        #expect(roster.view.validStatements.contains(addD.id))
-        // Neither can be shown to have come first: the remover is out too, and anyone left can add them again.
-        #expect(!roster.view.isCurrent(a.member))
-        #expect(roster.view.currentMembers == [c.member, d.member, e.member].sorted())
-        // The same with a stamp that claims the retaliation came first.
-        let backdated = try #require(try kit.takenOut(founded.id, by: b, at: t(1), honoring: []))
-        #expect(kit.roster([founded, addB, addC, addD, addE, aTakesB, backdated]).view.currentMembers
-            == [c.member, d.member, e.member].sorted())
-    }
-
-    // ENGINE FINDING: HouseholdRoster.swift, `resolveStall()` (every ending in a ring is put in
-    // `honorsAll`) with `honors(_:_:)` and `supports(_:_:)`. Rule 1: "nothing here trusts a stamp",
-    // a statement of an ended phone counts only if "an ending of it names the statement as
-    // honoured". Rule 3 gives "honours everything its target signed" to an ending that stands in a
-    // ring, so that a retaliation does not erase the people its target added. But the remover's own
-    // `takenOut` is in the ring too, and it now honours everything the removed phone signed: here
-    // B's phone, already taken out by A, signs a `takenOut` of A (the ring) and a `takenOut` of C
-    // and an `added` of D. Both of those count: C is out and D is in. The retaliating ending should
-    // honour everything; the ending it answers should keep the list it was written with.
+    // Rule 3: "Each keeps the list it was written with, so what neither honours does not count: that
+    // can put out people one of them added, which is mended by adding them again, and can never let
+    // anyone in." A took B out. B's phone then signs a `takenOut` of A (the two stand together), a
+    // `takenOut` of C and an `added` of D. A's list did not name those two, so they do not count: C
+    // stays, D is not in. (For a while a ring made A's `takenOut` honour everything B signed.)
     @Test func aRetaliationDoesNotMakeTheRemovedPhonesOtherLateStatementsCount() throws {
         let (kit, a, founded) = try house()
         let b = HouseholdUnitPerson()
@@ -872,21 +888,76 @@ import Testing
         let addC = try #require(try kit.added(c, host: a, at: t(3)))
         let before = kit.roster([founded, addB, addC])
         let aTakesB = try #require(try kit.takenOut(addB.id, by: a, at: t(10), honoring: before.honoredStatements(signedBy: b.device)))
-        let bTakesA = try #require(try kit.takenOut(founded.id, by: b, at: t(11), honoring: []))
+        let bTakesA = try #require(try kit.takenOut(founded.id, by: b, at: t(11), honoring: before.honoredStatements(signedBy: a.device)))
         let bTakesC = try #require(try kit.takenOut(addC.id, by: b, at: t(12)))
         let bAddsD = try #require(try kit.added(d, host: b, at: t(13)))
         let roster = kit.roster([founded, addB, addC, aTakesB, bTakesA, bTakesC, bAddsD])
         #expect(!roster.view.isCurrent(b.member))
-        withKnownIssue("in a ring the remover's takenOut honours everything the removed phone signs afterwards") {
-            #expect(roster.view.isCurrent(c.member))
-            #expect(!roster.view.isCurrent(d.member))
-            #expect(!roster.view.validStatements.contains(bTakesC.id))
-            #expect(!roster.view.validStatements.contains(bAddsD.id))
+        #expect(!roster.view.isCurrent(a.member))
+        #expect(roster.view.isCurrent(c.member))
+        #expect(!roster.view.isCurrent(d.member))
+        #expect(!roster.view.validStatements.contains(bTakesC.id))
+        #expect(!roster.view.validStatements.contains(bAddsD.id))
+        #expect(roster.view.currentMembers == [c.member])
+    }
+
+    // Rule 3 again, the cost it names, written down so a change is seen: before any third phone has
+    // countersigned, a removed phone that answers with a `takenOut` of its remover, honouring only
+    // its own `added`, puts out the remover and everyone the remover added. Nobody new gets in. In
+    // a household of two that is the end of the household: nobody is left to add anyone.
+    @Test func beforeACountersignARetaliationPutsOutTheRemoverAndThoseTheRemoverAdded() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let c = HouseholdUnitPerson()
+        let d = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addC = try #require(try kit.added(c, host: a, at: t(3)))
+        let before = kit.roster([founded, addB, addC])
+        let aTakesB = try #require(try kit.takenOut(addB.id, by: a, at: t(10), honoring: before.honoredStatements(signedBy: b.device)))
+        let retaliation = try #require(try kit.takenOut(founded.id, by: b, at: t(500), honoring: [addB.id]))
+        let bAddsD = try #require(try kit.added(d, host: b, at: t(501)))
+        let roster = kit.roster([founded, addB, addC, aTakesB, retaliation, bAddsD])
+        #expect(!roster.view.isCurrent(b.member))
+        #expect(!roster.view.isCurrent(d.member))
+        #expect(!roster.view.isCurrent(a.member))
+        #expect(!roster.view.isCurrent(c.member))
+        #expect(roster.view.currentMembers.isEmpty)
+        // Two people: the one who was taken out ends the household for the one who stayed.
+        let two = kit.roster([founded, addB, aTakesB, retaliation])
+        #expect(two.view.currentMembers.isEmpty)
+    }
+
+    // Rule 4: "An ending that would cancel the `added` of its own signer defeats itself and does not
+    // count." B was added by A. B's `takenOut` of A with an EMPTY list does not honour B's own
+    // `added`, so it defeats itself, whether or not A had taken B out first. A and C stay, B is out.
+    // (An earlier evaluator looked for rings before rule 4, counted it, and ended with nobody in.)
+    @Test func aRetaliationThatDoesNotHonourItsOwnAddedDefeatsItselfEvenInARing() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let c = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addC = try #require(try kit.added(c, host: a, at: t(3)))
+        let before = kit.roster([founded, addB, addC])
+        let aTakesB = try #require(try kit.takenOut(addB.id, by: a, at: t(10), honoring: before.honoredStatements(signedBy: b.device)))
+        let retaliation = try #require(try kit.takenOut(founded.id, by: b, at: t(500), honoring: []))
+        let roster = kit.roster([founded, addB, addC, aTakesB, retaliation])
+        #expect(!roster.view.isCurrent(b.member))
+        #expect(!roster.view.validStatements.contains(retaliation.id))
+        #expect(roster.view.currentMembers == [a.member, c.member].sorted())
+        // Every statement that counts was signed by a phone whose own `added` counts.
+        for id in roster.view.validStatements {
+            let statement = try #require(roster.statements[id])
+            #expect(roster.view.memberships.contains { $0.keys.signing == statement.signer && $0.member == statement.signerMember },
+                    "a statement counts whose signer was never validly added")
         }
     }
 
-    // Rule 3, last sentence: "Once a third phone has countersigned a removal, a later statement by
-    // the removed phone no longer blocks anything: it simply does not count."
+    // Rule 3: "Every other phone countersigns a going at once. From then on an answer by the phone
+    // that went does not count". The usual household: the founder A added B and C. A takes B out, C
+    // countersigns. B's phone then answers A (honouring its own `added`, so rule 4 does not apply),
+    // takes C out, adds D, and signs a `left` that honours all of it. Nothing changes. (An earlier
+    // evaluator could not decide C's countersign first, because C's `added` hangs on A, and ended
+    // with nobody in.)
     @Test func afterAThirdPhoneCountersignsARemovalTheRemovedPhoneCanDoNothing() throws {
         let (kit, a, founded) = try house()
         let b = HouseholdUnitPerson()
@@ -898,16 +969,50 @@ import Testing
         let honored = before.honoredStatements(signedBy: b.device)
         let aTakesB = try #require(try kit.takenOut(addB.id, by: a, at: t(10), honoring: honored))
         let cCountersigns = try #require(try kit.takenOut(addB.id, by: c, at: t(11), honoring: honored))
-        let bTakesA = try #require(try kit.takenOut(founded.id, by: b, at: t(12), honoring: []))
+        let settled = kit.roster([founded, addB, addC, aTakesB, cCountersigns])
+        #expect(settled.view.currentMembers == [a.member, c.member].sorted())
+        #expect(settled.view.memberships.first { $0.addID == addB.id }?.endedBy == [a.member, c.member])
+
+        // The retaliation honours B's own `added` and nothing else, so rule 4 does not apply to it.
+        let bTakesA = try #require(try kit.takenOut(founded.id, by: b, at: t(12), honoring: [addB.id]))
         let bTakesC = try #require(try kit.takenOut(addC.id, by: b, at: t(13)))
         let bAddsD = try #require(try kit.added(d, host: b, at: t(14)))
         let bLeft = try #require(try kit.left(addB.id, by: b, at: t(15), honoring: [bTakesA.id, bTakesC.id, bAddsD.id]))
         let roster = kit.roster([founded, addB, addC, aTakesB, cCountersigns, bTakesA, bTakesC, bAddsD, bLeft])
+        #expect(!roster.view.isCurrent(b.member))
+        #expect(!roster.view.isCurrent(d.member))
         #expect(roster.view.currentMembers == [a.member, c.member].sorted())
         #expect(!roster.view.validStatements.contains(bTakesA.id))
         #expect(!roster.view.validStatements.contains(bTakesC.id))
         #expect(!roster.view.validStatements.contains(bAddsD.id))
         #expect(roster.view.memberships.first { $0.addID == addB.id }?.endedBy == [a.member, c.member])
+        // Answering only one of the two who signed is no better.
+        let onlyA = kit.roster([founded, addB, addC, aTakesB, cCountersigns, bTakesA])
+        #expect(onlyA.view.currentMembers == [a.member, c.member].sorted())
+        let onlyC = kit.roster([founded, addB, addC, aTakesB, cCountersigns, bTakesC])
+        #expect(onlyC.view.currentMembers == [a.member, c.member].sorted())
+    }
+
+    // The same, where it does hold today: the countersigner does not hang on the remover. B added C
+    // and D; C takes D out; B (who is upstream of C) countersigns; D's retaliation against C does
+    // not count.
+    @Test func aCountersignByAPhoneThatDoesNotHangOnTheRemoverStopsARetaliation() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let c = HouseholdUnitPerson()
+        let d = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addC = try #require(try kit.added(c, host: b, at: t(3)))
+        let addD = try #require(try kit.added(d, host: b, at: t(4)))
+        let cTakesD = try #require(try kit.takenOut(addD.id, by: c, at: t(10)))
+        let bCountersigns = try #require(try kit.takenOut(addD.id, by: b, at: t(11)))
+        let dTakesC = try #require(try kit.takenOut(addC.id, by: d, at: t(12)))
+        let roster = kit.roster([founded, addB, addC, addD, cTakesD, bCountersigns, dTakesC])
+        #expect(roster.view.currentMembers == [a.member, b.member, c.member].sorted())
+        #expect(!roster.view.validStatements.contains(dTakesC.id))
+        // Without the countersign the two stand together and both are out.
+        let without = kit.roster([founded, addB, addC, addD, cTakesD, dTakesC])
+        #expect(without.view.currentMembers == [a.member, b.member].sorted())
     }
 
     // Rule 4: "An ending that would cancel the `added` of its own signer defeats itself and does not
@@ -940,35 +1045,40 @@ import Testing
 
     // MARK: - One person's id on more than one phone (rule 5)
 
-    @Test func aPhoneAddedUnderTheIdOfSomeoneStillInCountsOnlyWhenTheirOwnPhoneHostedIt() throws {
+    @Test func aPersonsIdIsTheDigestOfTheirFirstPhone() throws {
         let (kit, a, founded) = try house()
-        let b = HouseholdUnitPerson()
-        let c = HouseholdUnitPerson()
-        let addB = try #require(try kit.added(b, host: a, at: t(2)))
-        let addC = try #require(try kit.added(c, host: a, at: t(3)))
-        // C makes up a phone and adds it as B's. B's own phone had no part in it.
-        let forgedPhone = HouseholdUnitPerson(member: b.member)
-        let forged = try #require(try kit.added(forgedPhone, host: c, at: t(4)))
-        let roster = kit.roster([founded, addB, addC, forged])
-        #expect(!roster.view.isCurrent(device: forgedPhone.device))
-        #expect(!roster.view.validStatements.contains(forged.id))
-        #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member, stamp: t(5)))
-        // B, whose phone was in all along, is untouched by it.
-        #expect(roster.view.isCurrent(device: b.device))
-        #expect(roster.view.currentDevices(of: b.member) == [b.keys])
-        #expect(roster.view.currentMembers == [a.member, b.member, c.member].sorted())
-        #expect(roster.view.validStatements.contains(addB.id))
-
-        // Hosted by B's own phone, a second phone counts.
-        let second = HouseholdUnitPerson(member: b.member)
-        let byOwnPhone = try #require(try kit.added(second, host: b, at: t(6)))
-        let both = kit.roster([founded, addB, addC, byOwnPhone])
-        #expect(both.view.isCurrent(device: second.device))
-        #expect(both.view.isCurrent(device: b.device))
-        #expect(both.view.currentDevices(of: b.member).count == 2)
+        #expect(a.member == HouseholdMemberID(firstPhone: a.device))
+        #expect(founded.signerMember == HouseholdMemberID(firstPhone: founded.signer))
+        #expect(HouseholdMemberID(firstPhone: a.device) != HouseholdMemberID(firstPhone: HouseholdUnitPerson().device))
+        // A founding statement authored under any other id is not one.
+        let body = HouseholdStatementBody.founded(nonce: kit.nonce, agreement: a.keys.agreement, access: nil)
+        let other = HouseholdMemberID.random()
+        let household = HouseholdStatement.householdID(founder: a.device, member: other, stamp: t(1), body: body)
+        let draft = try HouseholdStatement.draft(body: body, household: household, author: other, device: a.device, stamp: t(1))
+        #expect(HouseholdStatement(row: try a.sign(draft)) == nil)
     }
 
-    @Test func aForgedAddedUnderSomeonesIdDoesNotUndoWhatTheySigned() throws {
+    @Test func aSecondPhoneHostedByThePersonsOwnPhoneCounts() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let second = HouseholdUnitPerson(member: b.member)
+        let third = HouseholdUnitPerson(member: b.member)
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addSecond = try #require(try kit.added(second, host: b, at: t(3)))
+        // And a phone hosted by the second, which hangs on it in turn.
+        let addThird = try #require(try kit.added(third, host: second, at: t(4)))
+        let roster = kit.roster([founded, addB, addSecond, addThird])
+        #expect(roster.view.currentDevices(of: b.member).count == 3)
+        #expect(roster.view.currentMembers == [a.member, b.member].sorted())
+        #expect(roster.view.validStatements.contains(addSecond.id))
+        #expect(roster.view.validStatements.contains(addThird.id))
+        // The founder's own second phone, hosted by the founder.
+        let foundersSecond = HouseholdUnitPerson(member: a.member)
+        let addFoundersSecond = try #require(try kit.added(foundersSecond, host: a, at: t(5)))
+        #expect(kit.roster([founded, addFoundersSecond]).view.currentDevices(of: a.member).count == 2)
+    }
+
+    @Test func aPhoneAddedUnderTheIdOfSomeoneStillInByAnotherMemberDoesNotCountAndDisturbsNothing() throws {
         let (kit, a, founded) = try house()
         let b = HouseholdUnitPerson()
         let c = HouseholdUnitPerson()
@@ -976,12 +1086,126 @@ import Testing
         let addB = try #require(try kit.added(b, host: a, at: t(2)))
         let addC = try #require(try kit.added(c, host: a, at: t(3)))
         let addD = try #require(try kit.added(d, host: b, at: t(4)))
-        let forged = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: c, at: t(5)))
-        let roster = kit.roster([founded, addB, addC, addD, forged])
-        // D, whom B added, stays in; and B is still on the list of everyone who has ever been in.
-        #expect(roster.view.isCurrent(d.member))
-        #expect(roster.view.everMembers.contains(b.member))
-        #expect(roster.view.currentMembers.count == 4)
+        let honest = kit.roster([founded, addB, addC, addD]).view
+        // C makes up a phone and adds it as B's, naming nothing. B's own phone had no part in it.
+        let forgedPhone = HouseholdUnitPerson(member: b.member)
+        let forged = try #require(try kit.added(forgedPhone, host: c, at: t(5)))
+        // The same with a stamp from before B joined, and one from the far future.
+        let backdated = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: c, at: t(0)))
+        let postdated = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: c, at: t(9_000)))
+        for extra in [[forged], [backdated], [postdated], [forged, backdated, postdated]] {
+            let roster = kit.roster([founded, addB, addC, addD] + extra)
+            #expect(!roster.view.isCurrent(device: forgedPhone.device))
+            #expect(extra.allSatisfy { !roster.view.validStatements.contains($0.id) })
+            #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member, stamp: t(6)))
+            // B, B's phone, and D whom B added are exactly as they were.
+            #expect(roster.view.memberships == honest.memberships)
+            #expect(roster.view.currentDevices(of: b.member) == [b.keys])
+            #expect(roster.view.isCurrent(d.member))
+            #expect(roster.view.everMembers == honest.everMembers)
+            #expect(roster.view.endedDigest == honest.endedDigest)
+        }
+    }
+
+    @Test func anAddedUnderSomeonesIdMustNameACountingEndingOfEveryOtherPhoneOfTheirs() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let bSecond = HouseholdUnitPerson(member: b.member)
+        let c = HouseholdUnitPerson()
+        let e = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addSecond = try #require(try kit.added(bSecond, host: b, at: t(3)))
+        let addC = try #require(try kit.added(c, host: a, at: t(4)))
+        let addE = try #require(try kit.added(e, host: a, at: t(5)))
+        let base = [founded, addB, addSecond, addC, addE]
+        func counts(_ after: [HouseholdItemID], with extra: [HouseholdStatement], host: HouseholdUnitPerson? = nil) throws -> Bool {
+            let phone = HouseholdUnitPerson(member: b.member)
+            let added = try #require(try kit.added(phone, host: host ?? c, at: t(50), after: after))
+            let roster = kit.roster(base + extra + [added])
+            // Whatever the answer, a phone of B's that nothing has ended is still in.
+            for membership in roster.view.memberships where membership.member == b.member && membership.addID != added.id {
+                #expect(membership.endedAt != nil || roster.view.isCurrent(device: membership.keys.signing))
+            }
+            return roster.view.isCurrent(device: phone.device)
+        }
+        // An ending that targets somebody else's phone.
+        let eTakenOut = try #require(try kit.takenOut(addE.id, by: a, at: t(10)))
+        #expect(try counts([eTakenOut.id], with: [eTakenOut]) == false)
+        // An id that is no statement at all, and the id of a statement that is not an ending.
+        #expect(try counts([.random()], with: []) == false)
+        #expect(try counts([addB.id, addSecond.id], with: []) == false)
+        // An ending of B's phone that does not count: signed by a stranger, or a `left` forged by C.
+        let byStranger = try #require(try kit.takenOut(addB.id, by: HouseholdUnitPerson(), at: t(11)))
+        let forgedLeft = try #require(try kit.left(addB.id, by: c, at: t(12)))
+        #expect(try counts([byStranger.id, forgedLeft.id], with: [byStranger, forgedLeft]) == false)
+        // A real ending of one of B's two phones: the other is still in.
+        let firstTakenOut = try #require(try kit.takenOut(addB.id, by: a, at: t(13), honoring: [addSecond.id]))
+        #expect(try counts([firstTakenOut.id], with: [firstTakenOut]) == false)
+        // Nothing named, with both of B's phones ended.
+        let secondTakenOut = try #require(try kit.takenOut(addSecond.id, by: a, at: t(14)))
+        #expect(try counts([], with: [firstTakenOut, secondTakenOut]) == false)
+        // Both named: it counts, whoever in the household hosts it.
+        #expect(try counts([firstTakenOut.id, secondTakenOut.id], with: [firstTakenOut, secondTakenOut]) == true)
+        #expect(try counts([secondTakenOut.id, firstTakenOut.id, .random()], with: [firstTakenOut, secondTakenOut], host: e) == true)
+        // Named, but the endings themselves have not reached this phone yet: not yet.
+        #expect(try counts([firstTakenOut.id, secondTakenOut.id], with: [firstTakenOut]) == false)
+    }
+
+    // ENGINE FINDING: HouseholdRoster.swift, `memberConsent(_:)` / `precedence(of:over:member:)`.
+    // Rule 5: a phone not hosted by the person's own phone counts only if "its `added` names an
+    // ending of every other phone of theirs that counts". B is in on two phones: the first, and a
+    // second that the first hosted. C takes out the SECOND only, and then adds a phone of C's own
+    // under B's id, naming that one ending. B's first phone and the forged one were both "put in by
+    // other people" and name nothing of each other, so `precedence` compares how many endings each
+    // names: 1 against 0. The forged phone holds and B's first phone gives way: its `added` is
+    // CANCELLED. B's real phone is not a member any more (and nothing was said about it), the forged
+    // phone is in as B, and rows it signs are taken as B's. Every first phone is put in by somebody
+    // else, so anyone with two phones can be replaced this way by any member.
+    @Test func aPhoneUnderSomeonesIdMustNameAnEndingOfTheirFirstPhoneTooWhileItIsIn() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let bSecond = HouseholdUnitPerson(member: b.member)
+        let c = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addSecond = try #require(try kit.added(bSecond, host: b, at: t(3)))
+        let addC = try #require(try kit.added(c, host: a, at: t(4)))
+        let cTakesSecond = try #require(try kit.takenOut(addSecond.id, by: c, at: t(5)))
+        let settled = kit.roster([founded, addB, addSecond, addC, cTakesSecond])
+        #expect(settled.view.currentDevices(of: b.member) == [b.keys])
+        let forgedPhone = HouseholdUnitPerson(member: b.member)
+        let forged = try #require(try kit.added(forgedPhone, host: c, at: t(6), after: [cTakesSecond.id]))
+        let roster = kit.roster([founded, addB, addSecond, addC, cTakesSecond, forged])
+        #expect(!roster.view.isCurrent(device: bSecond.device))
+        withKnownIssue("naming an ending of one of a person's phones lets a forged phone replace the other") {
+            #expect(roster.view.isCurrent(device: b.device))
+            #expect(roster.view.validStatements.contains(addB.id))
+            #expect(!roster.view.isCurrent(device: forgedPhone.device))
+            #expect(!roster.view.validStatements.contains(forged.id))
+            #expect(roster.view.currentDevices(of: b.member) == [b.keys])
+            #expect(!roster.view.accepts(device: forgedPhone.device, member: b.member, stamp: t(7)))
+        }
+    }
+
+    @Test func aPhoneUnderSomeonesIdNamesAnEndingOfEachOfTheirPhones() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let bSecond = HouseholdUnitPerson(member: b.member)
+        let c = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addSecond = try #require(try kit.added(bSecond, host: b, at: t(3)))
+        let addC = try #require(try kit.added(c, host: a, at: t(4)))
+        let firstTakenOut = try #require(try kit.takenOut(addB.id, by: a, at: t(5), honoring: [addSecond.id]))
+        let secondTakenOut = try #require(try kit.takenOut(addSecond.id, by: a, at: t(6)))
+        let base = [founded, addB, addSecond, addC, firstTakenOut, secondTakenOut]
+        let both = HouseholdUnitPerson(member: b.member)
+        let namesBoth = try #require(try kit.added(both, host: c, at: t(7), after: [firstTakenOut.id, secondTakenOut.id]))
+        #expect(kit.roster(base + [namesBoth]).view.isCurrent(device: both.device))
+        let firstOnly = HouseholdUnitPerson(member: b.member)
+        let namesFirst = try #require(try kit.added(firstOnly, host: c, at: t(8), after: [firstTakenOut.id]))
+        #expect(!kit.roster(base + [namesFirst]).view.isCurrent(device: firstOnly.device))
+        let secondOnly = HouseholdUnitPerson(member: b.member)
+        let namesSecond = try #require(try kit.added(secondOnly, host: c, at: t(9), after: [secondTakenOut.id]))
+        #expect(!kit.roster(base + [namesSecond]).view.isCurrent(device: secondOnly.device))
     }
 
     @Test func someoneWhoIsOutMayBeAddedAgainUnderTheirIdByAnyone() throws {
@@ -993,17 +1217,55 @@ import Testing
         // A lost phone: someone takes it out, and then anyone adds the new one under the old id.
         let takenOut = try #require(try kit.takenOut(addB.id, by: a, at: t(4)))
         let newPhone = HouseholdUnitPerson(member: b.member)
-        let again = try #require(try kit.added(newPhone, host: c, at: t(5)))
+        let again = try #require(try kit.added(newPhone, host: c, at: t(5), after: [takenOut.id]))
         let roster = kit.roster([founded, addB, addC, takenOut, again])
         #expect(roster.view.isCurrent(device: newPhone.device))
         #expect(!roster.view.isCurrent(device: b.device))
         #expect(roster.view.currentDevices(of: b.member) == [newPhone.keys])
         #expect(roster.view.everMembers.count == 3)
-        // An ending stamped after the `added` does not make room for it after the fact.
-        let early = try #require(try kit.added(HouseholdUnitPerson(member: b.member), host: c, at: t(3)))
-        let late = kit.roster([founded, addB, addC, takenOut, early])
-        #expect(!late.view.validStatements.contains(early.id))
-        #expect(late.view.memberships.contains { $0.addID == addB.id })
+        // No stamp is consulted: the same statement stamped before the ending it names reads the same.
+        let oddStamp = try #require(try kit.added(newPhone, host: c, at: t(1), after: [takenOut.id]))
+        #expect(kit.roster([founded, addB, addC, takenOut, oddStamp]).view.isCurrent(device: newPhone.device))
+    }
+
+    // B's first phone was lost and taken out, and B came back on a new phone whose `added` names
+    // that ending. Later the old phone turns up and another member adds it again, naming nothing.
+    // The newer phone names more of B's past, so it holds, and so does everyone it added; the old
+    // phone is not in until one of B's own phones hosts it. (An earlier evaluator cancelled the newer
+    // phone instead: it was out, with everyone it had added, and nothing had been said about it.)
+    @Test func puttingAPersonsFirstPhoneBackDoesNotPutTheirOtherPhoneOut() throws {
+        let (kit, a, founded) = try house()
+        let b = HouseholdUnitPerson()
+        let c = HouseholdUnitPerson()
+        let d = HouseholdUnitPerson()
+        let addB = try #require(try kit.added(b, host: a, at: t(2)))
+        let addC = try #require(try kit.added(c, host: a, at: t(3)))
+        let takenOut = try #require(try kit.takenOut(addB.id, by: a, at: t(4)))
+        let newPhone = HouseholdUnitPerson(member: b.member)
+        let again = try #require(try kit.added(newPhone, host: c, at: t(5), after: [takenOut.id]))
+        let addD = try #require(try kit.added(d, host: newPhone, at: t(6)))
+        let settled = kit.roster([founded, addB, addC, takenOut, again, addD])
+        #expect(settled.view.isCurrent(device: newPhone.device))
+        #expect(settled.view.isCurrent(d.member))
+
+        let oldPhoneBack = try #require(try kit.added(b, host: c, at: t(7)))
+        let roster = kit.roster([founded, addB, addC, takenOut, again, addD, oldPhoneBack])
+        #expect(roster.view.isCurrent(device: newPhone.device))
+        #expect(roster.view.validStatements.contains(again.id))
+        #expect(roster.view.isCurrent(d.member))
+        #expect(!roster.view.isCurrent(device: b.device))
+        #expect(!roster.view.validStatements.contains(oldPhoneBack.id))
+        #expect(roster.view.memberships == settled.view.memberships)
+        // Hosted by B's own new phone, the old one is in beside it.
+        let byOwnPhone = try #require(try kit.added(b, host: newPhone, at: t(8)))
+        let both = kit.roster([founded, addB, addC, takenOut, again, addD, byOwnPhone])
+        #expect(both.view.currentDevices(of: b.member).count == 2)
+        #expect(both.view.isCurrent(d.member))
+        // With nobody else of theirs in, the first phone goes back in once its `added` names the
+        // ending of its earlier one; with nothing named it does not.
+        #expect(!kit.roster([founded, addB, addC, takenOut, oldPhoneBack]).view.isCurrent(device: b.device))
+        let named = try #require(try kit.added(b, host: c, at: t(9), after: [takenOut.id]))
+        #expect(kit.roster([founded, addB, addC, takenOut, named]).view.isCurrent(device: b.device))
     }
 
     // MARK: - Bounds

@@ -76,12 +76,20 @@ import Testing
             04b0b1b2b3b4b5b6b7b8b9babbbcbdbebf0002e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfc\
             fdfeff
             """
+        static let addedBody = """
+            02a0a1a2a3a4a5a6a7a8a9aaabacadaeaf79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad0496\
+            645869aff450549732cbaaed5e5df9b30a6da31cb0e5742bad5ad4a1a768f1a67b0000000b7368656c662d746f6b656e\
+            02e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0040303132333435363738393a3b3c\
+            3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c\
+            6d6e6f
+            """
+        static let firstPhoneMemberID = "f10b273ed35a12159d860267c60840ba"
         static let consentTranscript = """
             000000000000001b6665726e6c65742e686f757365686f6c642e726f737465722e7631101112131415161718191a1b1c\
             1d1e1f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafa0a1a2a3a4a5a6a7a8a9aaabac\
             adaeaf79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad0496645869aff450549732cbaaed5e5d\
             f9b30a6da31cb0e5742bad5ad4a1a768f1a67b0000000b7368656c662d746f6b656e000001a3185c5000000000030102\
-            030405060708
+            03040506070802e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
             """
         static let draftUnsigned = """
             010001000101101112131415161718191a1b1c1d1e1f06726563697065a0a1a2a3a4a5a6a7a8a9aaabacadaeaf79b556\
@@ -122,81 +130,81 @@ import Testing
         static let signedRow = """
             010001000101101112131415161718191a1b1c1d1e1f06726563697065a0a1a2a3a4a5a6a7a8a9aaabacadaeaf79b556\
             2e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664b0b1b2b3b4b5b6b7b8b9babbbcbdbebf000001\
-            a3185c5000000000030102030405060708000000000004736f7570004090ce6d224fcdcd2376bf4ed96b5997667198bb\
-            0b231c64f53c62cbee235e6b90d7b5d2511c8b2d2e5eb1229daef49947a1197ab1e7dfbdc3dca3d6b26666f707
+            a3185c5000000000030102030405060708000000000004736f75700040b3dbfe48b8d84d2cb4cd5a1181b2df3e235932\
+            f5ae9b9931a8676f9963b942f62d344711261d48329f0cadc7ec9b3d307ebb35c6c1ecb8b881e81ad7555e7107
             """
         static let certificate = """
             0100000007c0c1c2c3c4c5c6c7c8c9cacbcccdcecf101112131415161718191a1b1c1d1e1fa0a1a2a3a4a5a6a7a8a9aa\
             abacadaeaf79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664000001a3185c5000000000\
             030102030405060708cf968a8309a0c745feab4cbf993a63a400263c8cfbfa288e7b0583aaf1447fc830a2dd5611634d\
-            2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc004067e0fdfd27e10d795fa988e4e6e883a00a1e7989dc\
-            0bc207afeb60a7cb1312b5f7c4d6782a139ba5e3399447d7a348e0218ffb66afb7e8e8c13c5697c9cc4e02
+            2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc00405f9af2fae49693734aebcf37219b9010f9dc24f9f2\
+            ffe2d6fd3e89e1a937e53b76eeb638ebf1152cb3bee5cc3d8df48f79bb0dade7ec4873670ab762fa494b0c
             """
         static let sealedRow = """
-            01c0c1c2c3c4c5c6c7c8c9cacbcccdcecf26bab7d916b637663e5e51553ded98ccfaa926f8e478a982b26c296e5713bd\
-            0ae314a2296ee1cb10ff33e4c28d4352b0015da2f44e64bd48ce597f3918f4a3fc6c258f4c83094dfae09d26fc24652d\
-            ab5a877ae05c8b5fabe676aae606bdfee3d50873af641f4709fc48d9386ed0a68df89530f80e1b526c505d96655b707c\
-            f7304e0dc21a579118621556e1a1ea4eb0b9bb8798cd422283a4a60195b5328c3453c1fa733617457d606ed1c95ff035\
-            ff6df3e608f9fe6d503eac68af08535a15e405b46ea8964d923f56e7c8d12cc4be59655af6e58e8e72e114cd85257891\
-            43d6284a7e1c729b6bcfe416acba90c5c5b2544e16e38a0101af6c601a587adc2f7dca8b3ed7f173d268a60d9f1ec3cf\
-            73728cac456b34f066d62a497eb6a725558d8f464549d043f20d76dc59d234e5873ed120c3a89f252966cc76515b5118\
-            744a4d50a7a8ff1f19134202d6428c11fdd94c56ed16320fdea877c7500281148c39eabe09b8e40a6b16e2a368633890\
-            b26b557d8dcb568271dedf9247ecb9df8b35168b406323eab29ec6fe6aa64019b9f9bd77b25a222bd03ee30fbb3d0f75\
-            c890099a28bc328bf6a61417da2fcbd58283a9ebff72f2f3da9542947e2dbfc6cb3affa7bd22dc41183165362add1d67\
-            272239545239aae155133c4119578e6d3bc0fa422750dc14bf2d89c86f1a92457f3b29210fed70df8948e0fc68d24b65\
-            c785d068928e78d930fee8aab155bdc8aecfa706f334a2b8a08c65c38406bfb370182d1f1694ec6611d5f5157d1245e0\
-            8857a7de24b32db78a471fa09a6e45473350e3f588a47fbb6a3c0d4d7947b24d33cb7ccb3619ebeb6666670c074b1fa7\
-            cad57b6013a0af8224f63ea40fade678d99716111da0a0b263e19140d4d442b37ed39a8dd4aa7ff84cefda85e071045c\
-            d5aa08530b74d4f1f8c9998f3954e18f7d9c7331cbee0f18d4f0b1df8d3a41a02cca028669d5a743c25f36aaf7183dd7\
-            b489d04d16e6613e3360e50215c4f544d4699f56ecbe52d3dc5a6ea75fc6a9fd546121e9dc56c46ee98629d4c2f3466e\
-            0d6d9ed8d256c4124e23ee0356c4e805428394abe1b08e15ab8bb571e40a3541fd2ecd83971c0f87321efff55f584453\
-            46e5f6d14b4d3a5a726075b500705f3bc963ec494715ae39fe8c2129744e10931e8faa21fca64753d619c43268c3ed09\
-            1709ad311f09315ebbdd3cab8c01f24a1871eb2ef8a7c76a810abe4907fc040940bca47461c06c294aa4090278991687\
-            a37b53f500d42c042b9d36b99f735f6ab85fbe9a97d714e8d3dff4c71412ee8dc3177993d2b48e35e1ab84bb96bfa4b4\
-            e5367ddb2f583915e367febd205ccbe57abb9da438f9f6170be4cc90ad061fd8bb430d336a39967cd84dbd02ce70706d\
-            4d49d7f7b5e32e7682dc575fecb550c1
+            01c0c1c2c3c4c5c6c7c8c9cacbcccdcecfa9eab64da914a41304f131041f72b19892425a7ae6ee43897f1b2a4eafade7\
+            c893f946daf11aeb86685e2d44d25feaba3d9509e38ec933bfbf6b96f3311f3f1bb1229c214ad28366957d5f0d90df05\
+            09a08cb6e9a6b4bcdfabb95057f0858dd4219e5a395b1b92eb91b20ee75020345bc5c66d2640b3165944a25b7a67a099\
+            f0e2fe10f8455394048c42239a2f59eb99c279a4c2e9108b156ec2b7da8d68ed01b914f40eb9d5d4425ffb1afe1df29e\
+            b74bcbe19dbea6d1bb3b5f0441b8b0a2addbe709e897df561b6a7566c3aaee558d4ad19268397196f32c750bdbbab0c9\
+            a2664e54b3e61883085ab0f5e8bdf150a2ff50a794aaac3d8db81d689e8439141d01284ccecb3358e2b9aa5b702652dd\
+            8168c76cbd6b8f490f31196555dce173424340f24e656ce55880e36f30ca5f1bf77b65bdc314b0d6d9d694debb66ff4a\
+            ca5caae33654142124d95338dd08af9e00ff4dbca9258135da0ebadee7e45bf28e32056282d57e70a04f040ba60b4876\
+            203d8b9b5927b39093193fdc6d60ca34bdf29b176c770a51b3d7ea270fa290dc88d9262c7d8161ce6c02e3fde1693d62\
+            a7002ebf5be7546624af03e0e441db7a17407bfe24e3ee2438d356f5fb1fc5c83c0875d38e478772dcc3a9ed9ea0532a\
+            883aeac811812aba130d6ede6a486937f47ddbf22ea614b1cf210e6153d6c059281ca2349f06b0fdfca8703c7365430b\
+            2cb1388027426c2c36ae888859bddb21454c3ad98817a33ac20ac67ba33bc984e3e06cfeb0c235897c03b02524dfd7a3\
+            2d65699b5071776a50e5a49f622165f9147110fec9f76c10bd1bdf39a994cb5d3e120c24f77282d639f2cf6df35c694a\
+            b35bbd323351a81890c2c9c856aba1a35ba3b0e97cc6ab7a7f573f77588b0fe558ed3eec90b0475be277820c74882f16\
+            b9a90a8bcc7dad1280137269d5ab1e3363251e268f8c4b91cc907ff1d7a5ad01ffb039f689626752562ca7cfc3340348\
+            34e9f67914fcfdbdafee7e582d78d082adb516a22794761709bdc573aa4a5d617796d654e0dd61e0ca2f6fd31945e1cd\
+            a0af3ca4a2c0ad47b75d881f28fa829529fcdac5b63b00384adfa0a48ddccdd8154d07ee297857672a348ff4ae9c2fbe\
+            3271adda9075f209c30fab24b93bc8fbdfbdea6ac2f11f2cef282104eba96be0650aa74a082f987045469a6c0c3381bc\
+            e3687ce28320fe8a2c6035c4d8be36c678eeef0c845ee49cb6373df65cfa7a9ea7f5c6cfa0cdc32c6a048746ed0ab97d\
+            da52aad346a8a9416333526713fc1f4232e3a30e65e955e09d0b1140e30db4435b18215be2145bf48831d8c1339ab864\
+            66e8812a478afbb866bee356a1583e159cb5012cf767018863ef05551cd4a1689c160dee92b4f86d54c5fe43d3215a77\
+            66a84ccf8e2e652024e5da5abe670608
             """
         static let sealedPhoto = """
-            01c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd751df834bf09e438d41b1015ff899835df7c37773ae944deac1f59b2a2417\
-            cb800106d514e5488e477d9092de67c2d0127c4fa8833572b1ff7ddeefbae128d58321642f580f1eae747e2f24e9dcd4\
-            00c1776bc3e368d487292771da1c93e2a43d6bf2d31955a94bb8d0fcdaa3539d103fda9fcc59ddeec0917fadb55f80c8\
-            ad789ed765121bf5ed517d5ab226d234923e14d37181376e703ef0011648aedb3243aa3bd645655aa5445d837013b44a\
-            cdafbfa50eb8412c875bf00acfcec1a3af636cecc65417f6038efe7644924bd4ce4e734dc182c00df2a47c15a89bdcfb\
-            57ebc942c8b1177698d24876728ca1dda1443a91b417c72fa0ad4cffe0838304253a24af031cc665877f4f947772ba0c\
-            738b559930ac951356c2dd84dff04e0e158ee295b76a61d60e1af5f561e0ddf60c3f8f6244f0254cbbb950728c7aae80\
-            c3a4861ba9b3a08d723d07765a43bdb91df2765009b74753019625fef2b390be309facd65832906c3fa6c95f9f74e014\
-            c08d7b01159863ee0d94663724575b7e182c1f2d33fe53673510bd2dcfd81f431e79cb184dd3b614f7239e7bebf1636c\
-            3f1451f7fdea896b44fc3d9cfa094680274c5ea242f8e7422cccf5c190855de09131da55d461152b21fb655cc0136cbe\
-            bbb86aa02f135f174d8f6dd643a147f40fb4f03eb6f6655142524ccac8308eeeb065c6294861653d3f8018f839522d5e\
-            15bfcf13324024e9dd16a39935b4d5b3b2185dc0c02b3c18a11bd48e0a5aea57d678d6d4ed4d85af1ccdd267628df22c\
-            509ad19fdc306e0634526e89c8a4f3229e3e0afc8b6bb5a7206c3972aebf18f4eed1903d37753012a1c294bbbbbfacf4\
-            f28d1bdf1bffd97426854a440f34280435fac6385004e0b3532d97346277e8253b9a9769d1ab395d4915c77364eb65b6\
-            e8df94fb95fc2c905eb5a56677558794e32171c4b2d57ac85675c3ae192e9ba192544a3bb0ad23e3e9b148de1f4c4b11\
-            e06ba41a71d48df0decf49bb8c15d7642fccbc5da9f0a5761e125af1eaeaf38979a86277932db18cbbf9c409216628b2\
-            aefc3ea657c860180542ee07e773f8c2980769cc1a59799a2d7dc7ea01c1bdc63f7249a8a89f366434da9acc42467379\
-            d07251571a28c1722db67d1e9d864dd3d75ea897e5ad18fc38efd51a52a7594d75504846ef150fd41ab15d4b14714bd6\
-            338eae0ad79bb1c833104d4ca9cd1ace23b75d0b63135e0ece0f7aa392c7af3a0730cef68504172da1d70b497223b49f\
-            82c6db55e0b1195dd9e46f248f50627049e21932ed39abf0062830cdd2af9aabfa67cd9a1345f748921d76a48d49fa40\
-            e4c5ba12329ac4f15f3df66b5ce38464b228c1bd0d7bc1496ee3dac661ce639371f54f64116fd022933a9eb11751cb42\
-            a5f1a0cd341cc6aef8803bcdd4003549
+            01c0c1c2c3c4c5c6c7c8c9cacbcccdcecf4fce0b61abd3463a58047eb2c6ccf44348110051e73b4d2f63059e14619dca\
+            43134dda99c320a336c3883944139fcbfe9153dd00b0348fe34400af3dc8e948426250ec8b8a70ffb552aee79f36d1c3\
+            76d4ceefde34711af2f63d2cad81aafba31a239513935e0f46566e20d2216331285dcb7e402694879eb655ead201f381\
+            be1510dfd05ba822387e1b1447409e59afb0bd30cccd1f6dc5e4ea790b221bb6e8f22b0c2d2c953cdf43a8bf50e24600\
+            3bae44cf5fe30d1bd011a002bba17a52ae37807f98117c061fb2a136ec3563f56c18d0ec0e02b800c007109489d5fee9\
+            4387f4b51a22c7f81202eb59e3bda45d7c6432f14de836ff7caa929200674961eb1b980e29aa4cbf184264844fabc992\
+            fcfa3e7767a49a7cf962d46fb2176ceef7279e52bc2d340ea4d5684fd6264d23a8fc4748f735abe5b3ca4379a7b2f72c\
+            996b3fa058d9ca59b3605fb98d3848abc662e246e56689822eed25ea04922662a6e775f0f1aef3af14d150155c54f639\
+            7943425a49f1b608e2c131a8fd3680de62ec6df45d09be5c3ccf48072cad220799398b29e6801cbc5291d8cc23c7426c\
+            f8860588ea8eb88f90ff798374242077150d09f4f1991cc5edd954a0c123f1877b1c9632dbccd8d9fefbc5dcf90cf5b0\
+            5f3660ce6cc82e38a32bf0c2f76dec5e6d6e5fd66fc6d6daec914e68154b93a80d1772b0eeb6719a7693959f459fe2b4\
+            26bb3dfea3aa4de6758f3b8de28c08d10939c06ab3e4001abb5a35f1f6530d3428dfd9cbe04c52a17318a8b4617f38c0\
+            05a427b3dbdd11f3a49657ba6a890600439002c8a9cfac6358695e065c8537969f016fe6e60498ad4905bf4c4f32bbe4\
+            cd7bbc38865b10d9e93dcc77468f32630b66d9d85e838eed2551e229a22d74d1b37a0c43680bfb269411fe1b7fad19df\
+            0b69716ee12b07e3e9d14a2474dd3381414d0d8576465e96e0641dfe5e0855d19e639b1d4e78d0e0365f74fafa4ffd6d\
+            7279a9c25f0f32b1c83c2681addbd97265cf325411d01943a51e55c06847fb7cce24fe599391f81f0d8c522c24c2ff03\
+            85a535964168beec6d16525d1c428947c118e6ccc6b670f7b2e7ce47bea4812f4e62fd87f4e7dc2fdd5f308e720b15ab\
+            0d7b0f26c3d8bb6ce9b5a3c4ffb353147fe5dc9557ef2300e98df94f70c7e96e6c8f4f44351824d2ccc0ecb3b2099e86\
+            c363ec3213788b31107d5b3c4ac13896b4096b799f63d1db58fba7352ee870f5eae7a7b14521b40e4565ab740f264495\
+            5f3b85359536dc88ffeccb4d3e92798bb313f1ee7326e2c06e4310779ac41900848b479ce36bf0ac9eeb1658eea86616\
+            1601d8b62d21dde8be7c72f0a9af9382ef9083b4417c2c1986c6e0f89b89e3ec3d6faf3b392bac5f98be95c29217c0e2\
+            0bd2fc2cb3e9c95af6f08c9f12f894ed
             """
         static let wrapBody = """
             000000eb0100000007c0c1c2c3c4c5c6c7c8c9cacbcccdcecf101112131415161718191a1b1c1d1e1fa0a1a2a3a4a5a6\
             a7a8a9aaabacadaeaf79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664000001a3185c50\
             00000000030102030405060708cf968a8309a0c745feab4cbf993a63a400263c8cfbfa288e7b0583aaf1447fc830a2dd\
-            5611634d2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc004067e0fdfd27e10d795fa988e4e6e883a00a\
-            1e7989dc0bc207afeb60a7cb1312b5f7c4d6782a139ba5e3399447d7a348e0218ffb66afb7e8e8c13c5697c9cc4e0279\
-            b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664949ab9aa5fa524b98a512fd8520fa7fdc7\
-            d9892786f95b0951b32315341d817d0000003ca9d0c56ae645a2248ab60c007685ef88617e4eee0a3f5504c1d8823b67\
-            8177b177123c5bec40680c90c8e14dbcda35720cf1695466feddae2fb0b391
+            5611634d2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc00405f9af2fae49693734aebcf37219b9010f9\
+            dc24f9f2ffe2d6fd3e89e1a937e53b76eeb638ebf1152cb3bee5cc3d8df48f79bb0dade7ec4873670ab762fa494b0c79\
+            b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad0496649d84722db72613b79ed9732b076edaab2d\
+            0b66f000b3db721e21a5fa2b8c21240000003c51c4d90eb576939d27b8c074922d328902014417273950dbaf99008d58\
+            8a7369dfb5cb35a7a2f21b155cc97bd0581e01ff3509d936e5800de43cc29c
             """
         static let ring = """
             010001000000eb0100000007c0c1c2c3c4c5c6c7c8c9cacbcccdcecf101112131415161718191a1b1c1d1e1fa0a1a2a3\
             a4a5a6a7a8a9aaabacadaeaf79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664000001a3\
             185c5000000000030102030405060708cf968a8309a0c745feab4cbf993a63a400263c8cfbfa288e7b0583aaf1447fc8\
-            30a2dd5611634d2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc004067e0fdfd27e10d795fa988e4e6e8\
-            83a00a1e7989dc0bc207afeb60a7cb1312b5f7c4d6782a139ba5e3399447d7a348e0218ffb66afb7e8e8c13c5697c9cc\
-            4e02707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f
+            30a2dd5611634d2bab3df6f2f88e368939c3aeb72d946bdbb31c5cc5778bf0dc00405f9af2fae49693734aebcf37219b\
+            9010f9dc24f9f2ffe2d6fd3e89e1a937e53b76eeb638ebf1152cb3bee5cc3d8df48f79bb0dade7ec4873670ab762fa49\
+            4b0c707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f
             """
     }
 
@@ -225,6 +233,16 @@ import Testing
     @Test func theFixedKeysHaveTheFrozenPublicKeys() throws {
         #expect(hex(try Fixed.signingKey().publicKey.rawRepresentation) == Frozen.signingPublicKey)
         #expect(hex(try Fixed.agreementKey().publicKey.rawRepresentation) == Frozen.agreementPublicKey)
+    }
+
+    @Test func theMemberIdOfAFixedFirstPhone() throws {
+        let phone = try Fixed.signingKey().publicKey.rawRepresentation
+        #expect(HouseholdMemberID(firstPhone: phone).hex == Frozen.firstPhoneMemberID)
+        // Written out: SHA-256 over the household-id label behind a 64-bit length, then the byte 02
+        // and the signing key, each behind a 32-bit length; the first 16 bytes.
+        var message = Data([0, 0, 0, 0, 0, 0, 0, 28]) + Data("fernlet.household.id.hash.v1".utf8)
+        message += Data([0, 0, 0, 1, 0x02]) + Data([0, 0, 0, 32]) + phone
+        #expect(hex(Data(SHA256.hash(data: message).prefix(16))) == Frozen.firstPhoneMemberID)
     }
 
     @Test func theHouseholdIdOfAFixedFoundingStatement() throws {
@@ -258,8 +276,13 @@ import Testing
         let keys = try #require(HouseholdDeviceKeys(signing: try Fixed.signingKey().publicKey.rawRepresentation,
                                                     agreement: try Fixed.agreementKey().publicKey.rawRepresentation))
         let request = HouseholdAddRequest(household: Fixed.household, host: HouseholdUnitBytes.run(0x90, 32),
-                                          member: Fixed.author, keys: keys, access: Fixed.access, stamp: Fixed.stamp)
+                                          member: Fixed.author, keys: keys, access: Fixed.access, stamp: Fixed.stamp,
+                                          after: Fixed.ended)
         #expect(hex(request.consentTranscript) == Frozen.consentTranscript)
+        // An `added` body: type 2, the member, the two keys, the access token, the endings relied on, the consent.
+        #expect(hex(HouseholdStatementBody.added(request, consent: HouseholdUnitBytes.run(0x30, 64))) == Frozen.addedBody)
+        #expect(Frozen.addedBody.hasPrefix("02" + Fixed.author.hex + Frozen.signingPublicKey + Frozen.agreementPublicKey))
+        #expect(Frozen.addedBody.hasSuffix("0040" + hex(HouseholdUnitBytes.run(0x30, 64))))
         #expect(FernletCryptoPurpose.Signature.householdRosterV1.signingBytes(request.consentTranscript) != nil)
         #expect(FernletCryptoPurpose.Signature.householdRowV1.signingBytes(request.consentTranscript) == nil)
     }

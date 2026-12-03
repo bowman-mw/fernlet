@@ -152,9 +152,16 @@ extension HouseholdReplica {
         guard view.currentDevices(of: member).count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
         guard !view.isCurrent(device: keys.signing) else { throw .notAllowed }
         var after: [HouseholdItemID] = []
-        if member != me, member != HouseholdMemberID(firstPhone: keys.signing) {
+        if member == me {
+            // This person's own further phone: name the `added` this phone is in by.
+            after = roster.openMemberships(of: me).filter { $0.keys.signing == device.signing }.map(\.addID)
+            guard !after.isEmpty else { throw .notIn }
+        } else {
             let earlier = view.memberships.filter { $0.member == member }
-            guard !earlier.isEmpty, earlier.allSatisfy({ $0.endedAt != nil }) else { throw .notAllowed }
+            if earlier.isEmpty {
+                guard member == HouseholdMemberID(firstPhone: keys.signing) else { throw .notAllowed }
+            }
+            guard earlier.allSatisfy({ $0.endedAt != nil }) else { throw .notAllowed }
             after = Array(earlier.compactMap(\.endings.first).sorted().prefix(HouseholdAddRequest.maxAfter))
         }
         return HouseholdAddRequest(household: household, host: device.signing, member: member, keys: keys,

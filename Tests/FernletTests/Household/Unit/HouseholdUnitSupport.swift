@@ -87,7 +87,15 @@ struct HouseholdUnitPerson {
     let identity: TestHouseholdIdentity
     let member: HouseholdMemberID
 
-    init(member: HouseholdMemberID = .random()) {
+    /// A person with their first phone: their member id is the digest of that phone's signing key.
+    init() {
+        identity = TestHouseholdIdentity()
+        member = HouseholdMemberID(firstPhone: identity.keys.signing)
+    }
+
+    /// Another phone under an existing member id: a person's second phone, a new phone after the old
+    /// one went, or somebody else's phone borrowing the id.
+    init(member: HouseholdMemberID) {
         identity = TestHouseholdIdentity()
         self.member = member
     }
@@ -167,13 +175,15 @@ struct HouseholdUnitRosterKit {
     }
 
     /// `host` adds `newcomer`, who consents. `consentBy` lets a test have somebody else sign the consent.
+    /// `after` names the endings of the person's earlier phones that the host relies on.
     func added(_ newcomer: HouseholdUnitPerson, host: HouseholdUnitPerson, at stamp: HouseholdStamp,
-               access: Data? = nil, consentBy: HouseholdUnitPerson? = nil,
-               consentStamp: HouseholdStamp? = nil) throws -> HouseholdStatement? {
+               access: Data? = nil, after: [HouseholdItemID] = [], consentBy: HouseholdUnitPerson? = nil,
+               consentStamp: HouseholdStamp? = nil, consentAfter: [HouseholdItemID]? = nil) throws -> HouseholdStatement? {
         let request = HouseholdAddRequest(household: household, host: host.device, member: newcomer.member,
-                                          keys: newcomer.keys, access: access, stamp: stamp)
+                                          keys: newcomer.keys, access: access, stamp: stamp, after: after)
         let consented = HouseholdAddRequest(household: household, host: host.device, member: newcomer.member,
-                                            keys: newcomer.keys, access: access, stamp: consentStamp ?? stamp)
+                                            keys: newcomer.keys, access: access, stamp: consentStamp ?? stamp,
+                                            after: consentAfter ?? after)
         let consent = try (consentBy ?? newcomer).signature(over: consented.consentTranscript)
         return try statement(HouseholdStatementBody.added(request, consent: consent), by: host, at: stamp)
     }
@@ -245,8 +255,7 @@ struct HouseholdUnitFounder {
 
     init(now: Date = HouseholdUnitFounder.start) async throws {
         person = HouseholdUnitPerson()
-        let draft = try HouseholdFoundingDraft(member: person.member, keys: person.keys,
-                                               access: Data("founder-shelf".utf8), now: now)
+        let draft = try HouseholdFoundingDraft(keys: person.keys, access: Data("founder-shelf".utf8), now: now)
         replica = try await person.identity.found(draft)
     }
 

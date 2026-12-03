@@ -16,21 +16,29 @@
 //      lists decide, so a phone that left cannot sign a second `left` that honours something new.
 //      A phone that learns of a `left` therefore countersigns it with a `takenOut` of its own.
 //   3. Two people who take each other out, each before seeing the other's statement, cannot be told
-//      apart from one retaliating later. Both stand and both are out; anyone left can add either
+//      apart from one answering later. Both stand and both are out; anyone left can add either
 //      again. Letting either cancel the other would let a person who was taken out put themselves
 //      back by signing one more statement, the one outcome that must not happen. Each keeps the
 //      list it was written with, so what neither honours does not count: that can put out people
 //      one of them added, which is mended by adding them again, and can never let anyone in.
-//      Once a third phone has countersigned a removal, a later statement by the removed phone no
-//      longer blocks anything: it simply does not count. Every phone countersigns at once.
+//      Every other phone countersigns a going at once. From then on an answer by the phone that went
+//      does not count: either an undisputed countersign already has it out, or, if it answers
+//      everyone who signed, it is a lone answer against two or more people. Where there is no third
+//      phone (a household of two), or several people who are out act together, an answer cannot be
+//      told from an honest dispute, and everyone named in it stays out.
 //   4. An ending that would cancel the `added` of its own signer defeats itself and does not count.
-//   5. A person's id is a digest of the first phone they joined with, so that phone may always be
-//      put in under it. Any other phone under that id counts only if one of the person's own phones
-//      hosted it, or its `added` names an ending of every other phone of theirs that counts. An id
-//      of a statement is a digest of it, so only endings that already existed can be named: no
-//      stamp is trusted to say the person had gone first. Anyone may add a person who has gone
-//      again under their old id (a new phone, coming back); that is the plan's rule, and it means
-//      a member id is not proof of who holds the phone once its owner has been taken out.
+//   5. A person's id is a digest of the first phone they joined with. Any phone under that id
+//      counts only if one of the person's own phones hosted it (its `added` then names the `added`
+//      of the hosting phone), or its `added` names an ending of every other phone of theirs that
+//      counts, the same phone's earlier time included. An id of a statement is a digest of it, so only
+//      endings that already existed can be named: no stamp is trusted to say the person had gone
+//      first. Anyone may add a person who has gone again under their old id (a new phone, coming
+//      back); that is the plan's rule, and it means a member id is not proof of who holds the phone
+//      once its owner has been taken out. The digest decides one thing only: next to a bare claim
+//      to the same id by another phone, the phone the id was made from holds. Two phones that each
+//      fail to show they came after the other both give way, which a member can bring about for a
+//      person who is back on a phone that somebody else's phone hosted; it puts that person out
+//      (they can be added again) and never lets the other phone in.
 
 import FernletCrypto
 import Foundation
@@ -212,12 +220,30 @@ public nonisolated struct HouseholdRoster: Equatable, Sendable {
 }
 
 /// Reads a set of statements into a roster view. Pure, bounded, and the same on every phone.
+///
+/// The reading goes in layers, so that a statement somebody disputes can never change the standing
+/// of one nobody disputes:
+///
+/// 1. Endings that are *answered* (the phone they end has itself signed, or been ended by, an ending
+///    the other does not honour) are set aside.
+/// 2. Everything else is decided as if those did not exist.
+/// 3. Each set-aside ending is then looked at against that result: one that defeats its own signer,
+///    one whose signer is already out by an undisputed ending that does not honour it, and one that
+///    is a lone answer (rule 3) do not count.
+/// 4. Whatever is still set aside stands, with the list it was written with, and everything else is
+///    decided once more with those in place.
+///
+/// Before any of that, statements by phones that were never put in are dropped. In a ring an ending
+/// may stand although the `added` of its own signer ends up not counting: everyone named in a ring
+/// stays out.
 nonisolated struct HouseholdRosterEvaluator {
     /// Where a statement stands while the roster is being read.
     private enum Standing {
         case open
         case counts
         case cancelled
+        /// An answered ending, set aside until the rest is decided. Treated as absent meanwhile.
+        case setAside
     }
 
     private let ordered: [HouseholdStatement]
@@ -245,12 +271,81 @@ nonisolated struct HouseholdRosterEvaluator {
     /// The roster these statements give.
     func view() -> HouseholdRosterView {
         var work = self
-        work.settle()
+        work.read()
         return work.makeView()
     }
 
-    /// Decides every statement. Each round either decides at least one statement or ends, so the
-    /// rounds are bounded by the number of statements.
+    private mutating func read() {
+        cancelUnfounded()
+        for index in ordered.indices where standing[index] == .open && isAnswered(index) {
+            standing[index] = .setAside
+        }
+        // R2: each pass fixes at least one set-aside ending for good, or returns.
+        for _ in 0 ..< ordered.count + 2 {
+            settle()
+            // R2: each pass cancels at least one set-aside ending, or stops.
+            for _ in 0 ..< ordered.count + 2 {
+                guard judgeSetAside() else { break }
+            }
+            let aside = ordered.indices.filter { standing[$0] == .setAside }
+            guard !aside.isEmpty else { return }
+            // Endings that keep each other from counting stand together. One that is merely not
+            // honoured by an ending that now stands is looked at again in the next pass, and falls.
+            for index in nextToStand(among: aside) {
+                standing[index] = .counts
+                fixed.insert(index)
+            }
+            for index in ordered.indices where !fixed.contains(index) && standing[index] != .setAside {
+                standing[index] = .open
+            }
+        }
+        settle()
+    }
+
+    /// Which set-aside endings stand next: those in a ring; failing that, those no other set-aside
+    /// ending keeps from counting (what they answered has been cancelled); failing that, all of
+    /// them (endings that wait on each other through the people who added their signers). The rest
+    /// are judged again with these in place.
+    private func nextToStand(among aside: [Int]) -> [Int] {
+        let ringed = aside.filter { isInRing($0, among: aside) }
+        if !ringed.isEmpty { return ringed }
+        var blocked = Set<Int>()
+        for blocker in aside {
+            blocked.formUnion(self.blocked(by: blocker, among: aside))
+        }
+        let free = aside.filter { !blocked.contains($0) }
+        return free.isEmpty ? aside : free
+    }
+
+    /// Statements decided for good: later passes leave them as they are.
+    private var fixed: Set<Int> = []
+
+    /// Cancels, before anything else, every statement signed by a phone that no chain of `added`
+    /// statements leads back to the founding: an outsider, a phone that added itself, two that added
+    /// each other. Endings are not looked at here: this only asks whether the phone was ever put in.
+    private mutating func cancelUnfounded() {
+        var founded = Set<Int>()
+        for index in ordered.indices {
+            if case .founded = ordered[index].content { founded.insert(index) }
+        }
+        // R2: each pass reaches at least one more `added`, or stops.
+        for _ in 0 ..< ordered.count {
+            let next = ordered.indices.filter { index in
+                guard !founded.contains(index), case .added = ordered[index].content else { return false }
+                return ownAdditions(of: ordered[index]).contains { founded.contains($0) }
+            }
+            guard !next.isEmpty else { break }
+            founded.formUnion(next)
+        }
+        for index in ordered.indices where !founded.contains(index) {
+            guard !ownAdditions(of: ordered[index]).contains(where: { founded.contains($0) }) else { continue }
+            standing[index] = .cancelled
+            fixed.insert(index)
+        }
+    }
+
+    /// Decides every open statement. Each round either decides at least one statement or ends, so
+    /// the rounds are bounded by the number of statements.
     private mutating func settle() {
         // R2: bounded by two rounds a statement, with a named floor.
         for _ in 0 ..< ordered.count * 2 + 4 {
@@ -285,9 +380,16 @@ nonisolated struct HouseholdRosterEvaluator {
         }
         let consent = memberConsent(index)
         if consent == .cancelled { return .cancelled }
+        let bySigner = decideBySigner(index)
+        return bySigner == .counts ? consent : bySigner
+    }
+
+    /// Whether the phone that signed the statement was in a position to: rule 1.
+    private func decideBySigner(_ index: Int) -> Standing {
+        let statement = ordered[index]
         let own = ownAdditions(of: statement)
         guard !own.isEmpty else { return .cancelled }
-        if own.contains(where: { supports($0, statement.id) }) { return consent }
+        if own.contains(where: { supports($0, statement.id) }) { return .counts }
         if own.allSatisfy({ rulesOut($0, statement.id) }) { return .cancelled }
         return .open
     }
@@ -310,15 +412,15 @@ nonisolated struct HouseholdRosterEvaluator {
         return addition.keys.signing == ordered[index].signer && addition.member == ordered[index].signerMember
     }
 
-    /// The endings of an `added`: those its own phone signed (which count when it does), and those
-    /// by other phones that have not been cancelled.
+    /// The endings of an `added` that are in play: those its own phone signed (which count when it
+    /// does), and those by other phones that are neither cancelled nor set aside.
     private func endings(of addition: Int) -> (own: [Int], others: [Int]) {
         var own: [Int] = []
         var others: [Int] = []
         for ending in endingsByTarget[ordered[addition].id] ?? [] {
             if isOwnEnding(ending, of: addition) {
                 own.append(ending)
-            } else if standing[ending] != .cancelled {
+            } else if standing[ending] == .open || standing[ending] == .counts {
                 others.append(ending)
             }
         }
@@ -336,8 +438,10 @@ nonisolated struct HouseholdRosterEvaluator {
         let (own, others) = endings(of: addition)
         let ownAllow = own.isEmpty || own.contains { honors($0, id) }
         if others.isEmpty { return ownAllow }
-        if others.contains(where: { standing[$0] == .counts && honors($0, id) }) { return true }
-        return ownAllow && others.allSatisfy { honors($0, id) }
+        // Rule 2: once another phone has ended this `added`, the phone's own list no longer
+        // decides. If every other phone's ending in play honours the statement, it counts however
+        // those turn out: a late `left` with a short list cannot cancel what the others honour.
+        return others.contains { standing[$0] == .counts && honors($0, id) } || others.allSatisfy { honors($0, id) }
     }
 
     /// Whether the signer's `added` at `addition` can no longer let the statement count.
@@ -351,93 +455,205 @@ nonisolated struct HouseholdRosterEvaluator {
         return !ownAllow || others.contains { standing[$0] == .counts }
     }
 
-    /// Rule 5: whether an `added` may put a phone in under this member id.
+    // MARK: - Rule 5: whose phone
+
+    /// Whether an `added` may put a phone in under this member id.
+    ///
+    /// One hosted by the person's own phone may, and names (in `after`) the `added` that put that
+    /// hosting phone in, so it is plain which time of that phone it belongs to. Any other must show
+    /// it came after every other phone of theirs that counts, by naming an ending of it. Not asked
+    /// for: phones hosted from this very `added`, and phones that name an ending of this one (they
+    /// came after it). There is deliberately no weighing of one claim against another: whatever
+    /// could be weighed, a member could forge more of. Two phones that each fail to show they came
+    /// after the other both give way.
     private func memberConsent(_ index: Int) -> Standing {
         let statement = ordered[index]
         guard case .added(let member, let keys, _, let after) = statement.content else { return .counts }
-        if statement.signerMember == member || member == HouseholdMemberID(firstPhone: keys.signing) { return .counts }
+        if statement.signerMember == member {
+            return ownAdditions(of: statement).contains { after.contains(ordered[$0].id) } ? .counts : .cancelled
+        }
         let descendants = phonesHosted(from: index, member: member)
         var result = Standing.counts
         for other in additionsByMember[member] ?? [] where other != index && !descendants.contains(other) {
             if standing[other] == .cancelled { continue }
-            let named = (endingsByTarget[ordered[other].id] ?? []).filter { after.contains(ordered[$0].id) }
-            if standing[other] == .counts, named.contains(where: { standing[$0] == .counts }) { continue }
-            if standing[other] == .open || named.contains(where: { standing[$0] == .open }) {
-                result = .open
-                continue
-            }
-            return .cancelled
+            let mine = names(index, anEndingOf: other)
+            if mine == .counts || names(other, anEndingOf: index) != .cancelled { continue }
+            if mine == .cancelled, isFirstPhone(index, member: member), isUnrelatedClaim(other, toPhone: keys.signing, member: member) { continue }
+            if mine == .cancelled, standing[other] == .counts { return .cancelled }
+            result = .open
         }
         return result
     }
 
-    /// The person's phones that were put in by the phone the `added` at `index` adds, or by phones
-    /// those put in: they stand or fall with it, so it does not wait for them.
+    /// Whether another `added` under a person's id is a bare claim next to their first phone: put
+    /// in by somebody else's phone, and naming no ending of any time the first phone was in. The id
+    /// is a digest of the first phone, so against such a claim the first phone is not asked for
+    /// anything. This is the one thing the digest decides.
+    private func isUnrelatedClaim(_ other: Int, toPhone signingKey: Data, member: HouseholdMemberID) -> Bool {
+        guard ordered[other].signerMember != member else { return false }
+        for mine in additionsByDevice[signingKey] ?? [] where ordered[mine].addition?.member == member {
+            if names(other, anEndingOf: mine) != .cancelled { return false }
+        }
+        return true
+    }
+
+    /// Whether the `added` at `index` names an ending of the `added` at `other`: `.counts` when it
+    /// names one that counts (the phone's own `left` counts whenever the phone does), `.open` when
+    /// one it names is undecided, `.cancelled` when it names none in play.
+    private func names(_ index: Int, anEndingOf other: Int) -> Standing {
+        guard case .added(_, _, _, let after) = ordered[index].content else { return .cancelled }
+        var result = Standing.cancelled
+        for ending in endingsByTarget[ordered[other].id] ?? [] where after.contains(ordered[ending].id) {
+            if standing[ending] == .counts || isOwnEnding(ending, of: other) { return .counts }
+            if standing[ending] == .open || standing[ending] == .setAside { result = .open }
+        }
+        return result
+    }
+
+    private func isFirstPhone(_ index: Int, member: HouseholdMemberID) -> Bool {
+        guard let addition = ordered[index].addition else { return false }
+        return member == HouseholdMemberID(firstPhone: addition.keys.signing)
+    }
+
+    /// The person's phones that were hosted from the `added` at `index`, or from phones hosted from
+    /// it: each names the `added` it was hosted from. They stand or fall with it, so it does not
+    /// wait for them.
     private func phonesHosted(from index: Int, member: HouseholdMemberID) -> Set<Int> {
-        guard let root = ordered[index].addition else { return [] }
-        var hosts: Set<Data> = [root.keys.signing]
+        var from: Set<HouseholdItemID> = [ordered[index].id]
         var found = Set<Int>()
         let candidates = (additionsByMember[member] ?? []).filter { $0 != index && ordered[$0].signerMember == member }
         // R2: each pass finds at least one more phone or stops; bounded by the candidates.
         for _ in 0 ..< candidates.count {
-            let next = candidates.filter { !found.contains($0) && hosts.contains(ordered[$0].signer) }
+            let next = candidates.filter { candidate in
+                guard !found.contains(candidate), case .added(_, _, _, let after) = ordered[candidate].content else { return false }
+                return after.contains { from.contains($0) }
+            }
             guard !next.isEmpty else { break }
             for candidate in next {
                 found.insert(candidate)
-                if let keys = ordered[candidate].addition?.keys { hosts.insert(keys.signing) }
+                from.insert(ordered[candidate].id)
             }
         }
         return found
     }
 
-    /// Nothing more can be decided one statement at a time. Endings that block each other in a ring
-    /// (two people taking each other out) all stand, each with the list it was written with: a
-    /// statement neither list honours does not count, because failing towards "out" can be mended in
-    /// person and failing towards "in" cannot be taken back. Otherwise endings that
-    /// defeat their own signer are cancelled and reading goes on; if there are none, what is left
-    /// cannot count.
-    private mutating func resolveStall() {
-        let openEndings = ordered.indices.filter { index in
-            guard standing[index] == .open, let target = targetAddition(of: index) else { return false }
-            return !isOwnEnding(index, of: target)
-        }
-        let ringed = openEndings.filter { isInRing($0, among: openEndings) }
-        if !ringed.isEmpty {
-            for index in ringed {
-                standing[index] = .counts
+    // MARK: - Rules 3 and 4: answered endings
+
+    /// The endings by other phones against the phone(s) that signed the statement at `index`, that
+    /// are still in play and do not honour it.
+    private func answers(to index: Int) -> [Int] {
+        let statement = ordered[index]
+        var out: [Int] = []
+        for addition in ownAdditions(of: statement) {
+            for ending in endingsByTarget[ordered[addition].id] ?? [] where ending != index {
+                guard standing[ending] != .cancelled, !isOwnEnding(ending, of: addition),
+                      !honors(ending, statement.id) else { continue }
+                out.append(ending)
             }
-            return
         }
-        let defeated = openEndings.filter { defeatsItsSigner($0) }
-        let toCancel = defeated.isEmpty ? ordered.indices.filter { standing[$0] == .open } : defeated
-        for index in toCancel {
-            standing[index] = .cancelled
-        }
+        return out
     }
 
-    /// The open endings that `blocker` keeps from counting: those signed by the phone `blocker`
-    /// ends, and not honoured by it.
-    private func blocked(by blocker: Int, among openEndings: [Int]) -> [Int] {
+    /// Whether the statement is an ending of another phone that something answers.
+    private func isAnswered(_ index: Int) -> Bool {
+        guard let target = targetAddition(of: index), !isOwnEnding(index, of: target) else { return false }
+        return !answers(to: index).isEmpty
+    }
+
+    /// Looks at each set-aside ending against what has been decided, as if the others set aside
+    /// were absent. One that defeats its own signer, one whose signer is out by an ending in play
+    /// that does not honour it, and a lone answer are cancelled for good. Returns whether any was.
+    private mutating func judgeSetAside() -> Bool {
+        var cancel: [Int] = []
+        for index in ordered.indices where standing[index] == .setAside {
+            if defeatsItsSigner(index) || decideBySigner(index) == .cancelled || isLoneAnswer(index) {
+                cancel.append(index)
+            }
+        }
+        for index in cancel {
+            standing[index] = .cancelled
+            fixed.insert(index)
+        }
+        return !cancel.isEmpty
+    }
+
+    /// Rule 3's last part: an ending is a lone answer when two or more other members' phones have
+    /// ended its signer, the person it ends is one of them, and nobody but its signer's member has
+    /// ended that person. One person who was taken out cannot undo it by answering; two or more
+    /// acting together are not told apart from an honest dispute, and then everyone named stays out.
+    private func isLoneAnswer(_ index: Int) -> Bool {
+        guard let target = targetAddition(of: index), let ended = ordered[target].addition else { return false }
+        let signerMember = ordered[index].signerMember
+        var againstSigner = Set<HouseholdMemberID>()
+        for addition in ownAdditions(of: ordered[index]) {
+            againstSigner.formUnion(membersEnding(addition, except: signerMember))
+        }
+        guard againstSigner.count >= 2, againstSigner.contains(ended.member) else { return false }
+        var againstTarget = Set<HouseholdMemberID>()
+        for addition in additionsByMember[ended.member] ?? [] {
+            againstTarget.formUnion(membersEnding(addition, except: ended.member))
+        }
+        return againstTarget.isSubset(of: [signerMember])
+    }
+
+    /// The members, other than `own`, whose phones have endings in play against an `added`.
+    private func membersEnding(_ addition: Int, except own: HouseholdMemberID) -> Set<HouseholdMemberID> {
+        var members = Set<HouseholdMemberID>()
+        for ending in endingsByTarget[ordered[addition].id] ?? [] where standing[ending] != .cancelled {
+            if ordered[ending].signerMember != own { members.insert(ordered[ending].signerMember) }
+        }
+        return members
+    }
+
+    /// The endings among `candidates` that `blocker` keeps from counting: those signed by the phone
+    /// `blocker` ends, and not honoured by it.
+    private func blocked(by blocker: Int, among candidates: [Int]) -> [Int] {
         guard let target = targetAddition(of: blocker), let addition = ordered[target].addition else { return [] }
-        return openEndings.filter { candidate in
+        return candidates.filter { candidate in
             candidate != blocker && ordered[candidate].signer == addition.keys.signing
                 && ordered[candidate].signerMember == addition.member && !honors(blocker, ordered[candidate].id)
         }
     }
 
     /// Whether following "keeps from counting" from `start` leads back to `start`.
-    private func isInRing(_ start: Int, among openEndings: [Int]) -> Bool {
-        var queue = blocked(by: start, among: openEndings)
+    private func isInRing(_ start: Int, among candidates: [Int]) -> Bool {
+        var queue = blocked(by: start, among: candidates)
         var seen = Set(queue)
-        // R2: every open ending enters the queue at most once.
-        for cursor in 0 ..< openEndings.count {
+        // R2: every candidate enters the queue at most once.
+        for cursor in 0 ..< candidates.count {
             guard cursor < queue.count else { return false }
-            for next in blocked(by: queue[cursor], among: openEndings) {
+            for next in blocked(by: queue[cursor], among: candidates) {
                 if next == start { return true }
                 if seen.insert(next).inserted { queue.append(next) }
             }
         }
         return false
+    }
+
+    /// Nothing more can be decided one statement at a time. Endings that defeat their own signer are
+    /// cancelled. Otherwise the endings still open are waiting on each other through the people who
+    /// added their signers: they are set aside like answered endings, so that nobody else's standing
+    /// hangs on them. Only when no ending is open is what is left (phones of one person that cannot
+    /// be told apart) cancelled.
+    private mutating func resolveStall() {
+        let openEndings = ordered.indices.filter { index in
+            guard standing[index] == .open, let target = targetAddition(of: index) else { return false }
+            return !isOwnEnding(index, of: target)
+        }
+        let defeated = openEndings.filter { defeatsItsSigner($0) }
+        if !defeated.isEmpty {
+            for index in defeated {
+                standing[index] = .cancelled
+            }
+        } else if !openEndings.isEmpty {
+            for index in openEndings {
+                standing[index] = .setAside
+            }
+        } else {
+            for index in ordered.indices where standing[index] == .open {
+                standing[index] = .cancelled
+            }
+        }
     }
 
     /// Rule 4: whether an ending would cancel an `added` its own signer was put in by, directly or
