@@ -146,12 +146,18 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
     /// the `added` statements that gave one. While the person is in, only their present phones'
     /// statements are asked: a phone of theirs that is out (a lost one, or one somebody else added
     /// under their name) cannot point everyone at another shelf with a statement dated far ahead.
-    /// For someone who has gone, whose shelf is read once more, all of them are asked.
+    /// Where no present phone of theirs has said anything (a new phone whose `added` gave no way
+    /// in, before its `link` has arrived), and for someone who has gone, whose shelf is read once
+    /// more, all of them are asked: it is the same shelf.
     public func access(for member: HouseholdMemberID) -> Data? {
         let theirs = memberships.filter { $0.member == member }
         let present = Set(theirs.filter { $0.endedAt == nil }.map(\.keys.signing))
-        let adds = theirs.filter { $0.access != nil && (present.isEmpty || $0.endedAt == nil) }
-        let said = (links[member] ?? []).filter { present.isEmpty || present.contains($0.signer) }
+        var adds = theirs.filter { $0.access != nil && $0.endedAt == nil }
+        var said = (links[member] ?? []).filter { present.contains($0.signer) }
+        if adds.isEmpty, said.isEmpty {
+            adds = theirs.filter { $0.access != nil }
+            said = links[member] ?? []
+        }
         let newestAdd = adds.max { $0.addedAt < $1.addedAt }
         guard let link = said.max(by: { $0.stamp < $1.stamp }) else { return newestAdd?.access }
         guard let newestAdd, newestAdd.addedAt > link.stamp else { return link.access }

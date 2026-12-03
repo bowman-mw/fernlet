@@ -94,4 +94,26 @@ import Testing
         let name = await house.name(.recipe, item, by: person, asSeenBy: "a")
         #expect(names.contains(name), "and still on the person's shelf")
     }
+
+    @Test func afterShareAgainOnOneDeviceTheOtherDevicesRecipesGoBackUpToo() async throws {
+        // The shelf is made anew by the phone while the tablet stays shut. Whichever device is opened
+        // first puts back the recipes of both.
+        let (house, person) = try await house()
+        let fromPhone = HouseholdItemID.random(), fromTablet = HouseholdItemID.random()
+        try await house.put("p", .recipe, fromPhone, "phone's")
+        try await house.put("t", .recipe, fromTablet, "tablet's")
+        await house.refresh(["a", "p", "c", "t"], rounds: 4)
+        await house.cloud.deleteShelf(person.bytes)
+        await house.refresh(["p"])
+        try await house.phone("p").session.edit { $0.shareAgain() }
+        await house.refresh(["p"], rounds: 3)
+        let phoneName = await house.name(.recipe, fromPhone, by: person, asSeenBy: "p")
+        let tabletName = await house.name(.recipe, fromTablet, by: person, asSeenBy: "p")
+        var names = await house.cloud.recordNames(on: person.bytes)
+        #expect(names.contains(phoneName), "the phone's own recipe is back")
+        #expect(names.contains(tabletName), "and the tablet's, put back by the phone")
+        await house.refresh(["t"], rounds: 3)
+        names = await house.cloud.recordNames(on: person.bytes)
+        #expect(names.contains(phoneName) && names.contains(tabletName), "still both once the tablet has opened")
+    }
 }

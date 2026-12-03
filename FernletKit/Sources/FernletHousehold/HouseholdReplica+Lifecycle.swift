@@ -99,9 +99,7 @@ extension HouseholdReplica {
         if row.header.kind.known == .roster { return store(row, name: name) }
         // This person's own row, in somebody else's copy: never over the copy this phone holds.
         if row.author == me, row.header.kind.known != .keyWrap {
-            guard rows[name] == nil, rank(row).standing == 2, store(row, name: name) else { return false }
-            ownRowsFromElsewhere.insert(name)
-            return true
+            return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
         }
         if let held = rows[name], held.bytes != row.bytes {
             if provisional.remove(name) != nil { return replace(name, with: row) }

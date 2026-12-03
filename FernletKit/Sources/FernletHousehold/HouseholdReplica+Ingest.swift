@@ -46,6 +46,7 @@ extension HouseholdReplica {
         let turnedAwayBefore = turnedAwayWaiting
         turnedAwayWaiting = false
         let alreadyFinal = finalRead
+        firstSightOnOwnShelf = []
         var opened = openWaiting(report: &report)
         for changes in [result.own] + result.others {
             guard let shelf = HouseholdMemberID(changes.member) else { continue }
@@ -57,7 +58,7 @@ extension HouseholdReplica {
         apply(opened, now: now, report: &report)
         releaseHandedAhead(now: now)
         settleStanding(after: result, alreadyFinal: alreadyFinal, now: now)
-        settleFormerPhones(after: result)
+        settleFormerPhones(after: result, now: now)
         settleTurnedAway(result, before: turnedAwayBefore, now: now)
         if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
            access != roster.view.access(for: me) {
@@ -72,6 +73,7 @@ extension HouseholdReplica {
     /// Tries the waiting records again, after a key arrived.
     public mutating func reopenWaiting(now: Date) -> HouseholdIngestReport {
         var report = HouseholdIngestReport()
+        firstSightOnOwnShelf = []
         let opened = openWaiting(report: &report)
         apply(opened, now: now, report: &report)
         isDirty = true
@@ -191,6 +193,7 @@ extension HouseholdReplica {
         }
         holding.digest = row.digest
         holding.stamp = row.header.stamp
+        if shelf == me, holdings[me]?[record.name]?.digest == nil { firstSightOnOwnShelf.insert(record.name) }
         guard remember(holding, name: record.name, shelf: shelf) else { return }
         var photo: Data?
         if let sealed = record.photo, let digest = row.header.photoDigest, isOn(row.header.kind),
@@ -322,14 +325,13 @@ extension HouseholdReplica {
             // else's shelf at any time, it never replaces the copy this phone holds: nobody is a
             // better witness of this person's rows than their own present phone.
             if shelf == me, !isByASettledFormerPhone(row) {
-                if ownRowsFromElsewhere.remove(name) != nil, let held = rows[name], held.bytes != row.bytes {
+                if firstSightOnOwnShelf.contains(name), let held = rows[name], held.bytes != row.bytes,
+                   case .authored(let copy) = held, copy.device != device.signing {
                     return replace(name, with: row)
                 }
                 return store(row, name: name)
             }
-            guard rows[name] == nil, store(row, name: name) else { return false }
-            if shelf != me { ownRowsFromElsewhere.insert(name) }
-            return true
+            return rows[name] == nil && store(row, name: name)
         }
         let fromSomeoneIn = shelf == me || roster.view.isCurrent(shelf)
         if let held = rows[name], held.bytes != row.bytes {
@@ -351,23 +353,35 @@ extension HouseholdReplica {
         return settledFormerPhones.contains(authored.device)
     }
 
-    /// After a whole reading of this person's own shelf (everything on it, not only what is new: a
-    /// carrier may answer "nothing new" a moment before it shows what another phone saved), with
-    /// nothing on it still to be opened (a new phone gets its keys a moment after its first
-    /// reading): every phone of theirs that is out has had its say. Until then one whole reading is
-    /// asked for.
-    private mutating func settleFormerPhones(after result: HouseholdFetchResult) {
+    /// A former phone of this person is settled after a whole reading of their own shelf (everything
+    /// on it, not only what is new: a carrier may answer "nothing new" a moment before it shows what
+    /// another phone saved) with nothing on it still to be opened (a new phone gets its keys a moment
+    /// after its first reading). A record that never opens (sealed under a key the lost phone made
+    /// and nobody else got) does not hold this up for ever: 14 days after the phone was noticed, the
+    /// time a record waits for its key, it is settled all the same. One whole reading is asked for,
+    /// once.
+    private mutating func settleFormerPhones(after result: HouseholdFetchResult, now: Date) {
         let view = roster.view
         settledFormerPhones = settledFormerPhones.filter { !view.isCurrent(device: $0, of: me) }
         let former = Set(view.memberships.filter { $0.member == me && $0.endedAt != nil }.map(\.keys.signing))
             .filter { !view.isCurrent(device: $0, of: me) }
-        guard !former.isSubset(of: settledFormerPhones) else { return }
-        guard result.own.state == .readable, result.own.isComplete, !result.own.moreComing, (unopened[me] ?? [:]).isEmpty,
-              !(holdings[me] ?? [:]).values.contains(where: { $0.digest == nil }) else {
-            if status.isIn { needsEverything = true }
-            return
+        let open = former.subtracting(settledFormerPhones)
+        formerPhonesNoticed = formerPhonesNoticed.filter { open.contains($0.key) }
+        formerPhonesReadWhole.formIntersection(open)
+        guard !open.isEmpty else { return }
+        if result.own.state == .readable, result.own.isComplete, !result.own.moreComing { formerPhonesReadWhole.formUnion(open) }
+        let nothingWaits = (unopened[me] ?? [:]).isEmpty && !(holdings[me] ?? [:]).values.contains(where: { $0.digest == nil })
+        for device in open {
+            let noticed = formerPhonesNoticed[device] ?? now
+            formerPhonesNoticed[device] = noticed
+            guard formerPhonesReadWhole.contains(device) else {
+                if status.isIn { needsEverything = true }
+                continue
+            }
+            if nothingWaits || now.timeIntervalSince(noticed) >= HouseholdBounds.orphanKeepSeconds {
+                settledFormerPhones.insert(device)
+            }
         }
-        settledFormerPhones.formUnion(former)
     }
 
     /// Puts a row in the place of the held one, without asking the stamps.

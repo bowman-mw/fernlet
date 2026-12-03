@@ -153,12 +153,16 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// The key this phone made because the person's own edits were waiting for one. Its wraps go up
     /// with those edits instead of waiting with the other echoes.
     var keyMadeForEdits: HouseholdKeyID?
-    /// Names of this person's own rows that this phone holds in somebody else's copy (handed over in
-    /// person, or read from another shelf) and has not yet seen on the person's own shelf. What the
-    /// own shelf shows under such a name takes that copy's place whatever the stamps say: a host
-    /// must not be able to hand a new phone a row that beats its person's own shelf. Not written
-    /// down: a new phone reads its own shelf in its first refresh.
-    var ownRowsFromElsewhere: Set<String> = []
+    /// Record names this phone is seeing opened on its person's own shelf for the first time, in the
+    /// run of rows in hand. If it already holds a copy under such a name that it did not sign
+    /// itself (handed over by a host, or read from somebody's shelf), the shelf's copy takes its
+    /// place whatever the stamps say: a host must not be able to hand a new phone a row that beats
+    /// its person's own shelf. Worked out from what is written down, so a restart loses nothing.
+    var firstSightOnOwnShelf: Set<String> = []
+    /// When this phone first noticed each former phone of its person that is not settled yet.
+    var formerPhonesNoticed: [Data: Date] = [:]
+    /// Former phones for which this run of Fernlet has had a whole reading of the own shelf.
+    var formerPhonesReadWhole: Set<Data> = []
     /// Former phones of this person whose rows on the person's own shelf this phone has read to the
     /// end at least once since it learned they were out. What such a phone signed up to then is
     /// the person's own (a lost phone's last edits); what appears on the shelf from it afterwards

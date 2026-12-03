@@ -280,13 +280,16 @@ extension HouseholdReplica {
             default:
                 guard status != .leaving else { continue }
                 if row.author == me {
-                    // This phone puts on the shelf only what it signed itself. A row another phone of
-                    // this person signed is on the shelf because that phone put it there, and stays
-                    // as it is; a copy that came from anywhere else (handed over, or on somebody's
-                    // shelf) stays here. So nobody can get this phone to publish, as its person's
-                    // own, a row signed by a phone somebody else added under their name. What a
-                    // former phone signed goes up once this phone has signed it again (`draftResigns`).
-                    guard case .authored(let authored) = row, authored.device == device.signing else {
+                    // A row a phone of this person that is out signed is never put on the shelf by
+                    // this phone: what the shelf holds of it stays as it is until this phone has
+                    // signed it again (`draftResigns`), and a copy that came from anywhere else
+                    // (handed over, or on somebody's shelf) stays here. So nobody can get this phone
+                    // to publish, as its person's own, a row signed by a phone somebody else added
+                    // under their name: such a phone can only be in while this one is out, and a
+                    // phone that is out writes nothing. A row another present device of this person
+                    // signed goes up like its own (after Share again, whichever device is opened
+                    // first puts back the rows of both).
+                    if isByAPhoneThatIsOut(row) {
                         if holdings[me]?[name] != nil { wanted.leftAlone.insert(name) }
                         continue
                     }

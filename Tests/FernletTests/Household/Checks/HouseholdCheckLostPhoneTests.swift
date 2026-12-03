@@ -368,3 +368,41 @@ import Testing
         }
     }
 }
+
+/// A former phone is settled even when its shelf holds something that never opens.
+@Suite struct HouseholdCheckLostPhoneSettlingTests {
+    @Test(arguments: [false, true])
+    func aRecordNoKeyOpensDoesNotKeepThePhoneAskingForEverything(planted: Bool) async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["a", "b", "c"])
+        let a = await house.phone("a"), b = await house.phone("b")
+        try await house.put("b", .recipe, .random(), "bread")
+        await house.refresh(["a", "b", "c"], rounds: 3)
+        if planted {
+            // On b's shelf, sealed under a key the lost phone made and never handed on.
+            let replica = await b.replica
+            let now = await house.now
+            let draft = HouseholdKeyDraft(number: 9, household: replica.household, makerMember: b.member,
+                                          maker: b.identity.keys.signing, madeAt: handStamp(now, plus: 0),
+                                          ended: replica.roster.view.endedDigest)
+            let signature = try await b.identity.sign(draft.transcript, purpose: FernletCryptoPurpose.Signature.householdKeyCertificateV1)
+            let key = try draft.signed(with: signature)
+            let name = replica.namer.name(kind: HouseholdRowKind(.recipe), author: b.member, item: .random())
+            try await house.plant(Data("x".utf8), named: name, on: b.member, key: key, household: replica.household)
+        }
+        try await a.session.takeOut(phone: b.identity.keys.signing, now: await house.now)
+        await house.advance(60)
+        try await house.join("b2", host: "a", as: b.member)
+        await house.refresh(["b2", "a", "c"], rounds: 2)
+        var replica = await house.phone("b2").replica
+        // With nothing unopened it is settled at once; with a record that never opens, not yet.
+        #expect(replica.settledFormerPhones.contains(b.identity.keys.signing) == !planted)
+        // A whole reading was had: nothing more is asked for meanwhile.
+        #expect(!replica.transportPlan(now: await house.now).needsEverything)
+        await house.advance(days: 15)
+        await house.refresh(["b2", "a", "c"], rounds: 2)
+        replica = await house.phone("b2").replica
+        #expect(replica.settledFormerPhones.contains(b.identity.keys.signing), "14 days on it is settled all the same")
+        #expect(!replica.transportPlan(now: await house.now).needsEverything)
+    }
+}

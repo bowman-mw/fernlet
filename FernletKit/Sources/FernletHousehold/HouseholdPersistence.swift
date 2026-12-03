@@ -171,6 +171,11 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(staleShelves.sorted().map(\.bytes), to: &writer)
         HouseholdMetaCoding.write(heldBackOwn.sorted().map { Data($0.utf8) }, to: &writer)
         HouseholdMetaCoding.write(settledFormerPhones.sorted { $0.lexicographicallyPrecedes($1) }, to: &writer)
+        let noticed = formerPhonesNoticed.keys.sorted { $0.lexicographicallyPrecedes($1) }
+        HouseholdMetaCoding.write(noticed, to: &writer)
+        for device in noticed {
+            HouseholdMetaCoding.write(formerPhonesNoticed[device] ?? Date(timeIntervalSince1970: 0), to: &writer)
+        }
         return writer.bytes
     }
 
@@ -213,6 +218,9 @@ extension HouseholdReplica {
         staleShelves = Set(try HouseholdMetaCoding.readList(&reader).compactMap { HouseholdMemberID($0) })
         heldBackOwn = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
         settledFormerPhones = Set(try HouseholdMetaCoding.readList(&reader))
+        for device in try HouseholdMetaCoding.readList(&reader) {
+            formerPhonesNoticed[device] = try HouseholdMetaCoding.readDate(&reader)
+        }
         try reader.finish()
     }
 }
