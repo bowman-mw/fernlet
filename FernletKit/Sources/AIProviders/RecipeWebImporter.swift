@@ -149,6 +149,10 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// A measure by eye ("2 pinches of salt"; owner, 2026-12-02): the review estimates it and shows
         /// the estimate (``PastedRecipeReader``); the web estimate leaves the line out, and says so.
         case byEye(SubjectiveMeasure)
+        /// Things counted by what they come in or are cut as ("1 head garlic", "2 stalks celery", "3
+        /// sprigs thyme", "1 can coconut milk"; 2026-12-02): weighed by the portion of that name the
+        /// bound row states, else by an agreed typical weight, else left for the person to weigh.
+        case countNoun(RecipeCountNoun)
     }
 
     /// The leading amount.
@@ -161,6 +165,11 @@ nonisolated struct ParsedIngredientLine: Equatable {
     let name: String
     /// How ``unit`` was read.
     let unitReading: UnitReading
+    /// A second amount the line states for the same food ("1 cup (125 g) flour", "200g/7oz chicken"),
+    /// tried when the first cannot be weighed; nil when it states one only.
+    var alternate: RecipeLineMeasure?
+    /// What the line says of the food's state, taken off its name ("cooked rice", "flour, sifted").
+    var states: Set<RecipeFoodState> = []
 
     /// The unit tokens tried on `row`, the row the line bound, in order; the first that converts
     /// counts the line, and none converting leaves it out.
@@ -170,7 +179,7 @@ nonisolated struct ParsedIngredientLine: Equatable {
         case .countWord: [RecipeUnit.each.rawValue]
         case .bareCount: Self.servingIsAnItem(row)
             ? [RecipeUnit.each.rawValue, RecipeUnit.serving.rawValue] : [RecipeUnit.each.rawValue]
-        case .bottle, .byEye: []
+        case .bottle, .byEye, .countNoun: []
         }
     }
 

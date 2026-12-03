@@ -420,8 +420,17 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         "CREATE VIRTUAL TABLE IF NOT EXISTS temp.food_vocab USING fts5vocab(main, 'food_fts', 'row');"
 
     public func item(id: UUID) -> FoodItem? {
-        let sql = "SELECT \(selectColumns) FROM food WHERE id = ? LIMIT 1;"
-        return fetchRows(sql) { stmt in sqliteBindText(stmt, 1, id.uuidString) }.first
+        items(ids: [id]).first
+    }
+
+    /// The spellings `id` may be stored under. The bundled files store upper case, as `UUID.uuidString`
+    /// writes it; the branded file (built by a Python script) stores lower case, and SQLite compares text
+    /// exactly, so a lookup by the upper-case spelling alone found none of its 364,457 rows: a recipe row
+    /// bound to one lost its food the moment it was read back (found 2026-12-02).
+    static func storedSpellings(of id: UUID) -> [String] {
+        let upper = id.uuidString
+        let lower = upper.lowercased()
+        return lower == upper ? [upper] : [upper, lower]
     }
 
     /// The largest number of ids one `IN (...)` query may carry.
@@ -436,15 +445,15 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     public func items(ids: [UUID]) -> [FoodItem] {
         guard !ids.isEmpty else { return [] }
         var results: [FoodItem] = []
-        var remaining = ids[...]
+        var remaining = ids.flatMap(Self.storedSpellings(of:))[...]
         while !remaining.isEmpty {
             let chunk = Array(remaining.prefix(Self.maxIDsPerQuery))
             remaining = remaining.dropFirst(chunk.count)
             let placeholders = Array(repeating: "?", count: chunk.count).joined(separator: ", ")
             let sql = "SELECT \(selectColumns) FROM food WHERE id IN (\(placeholders));"
             results += fetchRows(sql) { stmt in
-                for (offset, id) in chunk.enumerated() {
-                    sqliteBindText(stmt, Int32(offset + 1), id.uuidString)
+                for (offset, spelling) in chunk.enumerated() {
+                    sqliteBindText(stmt, Int32(offset + 1), spelling)
                 }
             }
         }

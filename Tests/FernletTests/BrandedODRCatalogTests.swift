@@ -60,6 +60,14 @@ struct BrandedODRCatalogTests {
         // All-searchable: branded products surface in text search too.
         #expect(!catalog.results(for: "granola", context: .userTyped).isEmpty)
 
+        // A branded row is found again by its id. The branded file stores ids in lower case and
+        // `UUID.uuidString` is upper case, so every id lookup missed until 2026-12-02: a recipe row
+        // bound to one lost its food the moment it was read back.
+        let row = try #require(branded.items(ids: [scanned.id]).first)
+        #expect(row.id == scanned.id)
+        #expect(catalog.item(id: scanned.id)?.name == scanned.name)
+        #expect(catalog.items(ids: [scanned.id]).map(\.id) == [scanned.id])
+
         // Detach → graceful fallback to the base floor; the ODR-only product no longer resolves.
         catalog.detachBrandedSource()
         #expect(!catalog.hasBrandedSource)
