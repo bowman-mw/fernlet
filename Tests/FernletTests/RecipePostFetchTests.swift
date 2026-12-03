@@ -228,8 +228,9 @@ struct RecipePostFetchTests {
     }
 
     /// A share from Safari: the address and what Safari read from the page it had loaded.
-    private static func safariRecord(_ link: String, jsonLD: [String]? = nil, pageText: String = safariPageText) -> SharedRecipeInboxRecord {
-        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD, pageText: pageText)
+    private static func safariRecord(_ link: String, jsonLD: [String]? = nil, pageText: String? = nil) -> SharedRecipeInboxRecord {
+        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD,
+                                pageText: pageText ?? safariPageText)
     }
 
     /// A transport that answers the made-up TikTok video with `caption` and its spoken-words file with `spoken`.
