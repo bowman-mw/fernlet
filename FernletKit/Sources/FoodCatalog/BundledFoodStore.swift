@@ -264,6 +264,9 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
 
     /// Opens the database file at `url` read-only; returns nil when it cannot be opened.
     ///
+    /// The connection holds no lock on the file (``CatalogDatabaseFile``), so a query still running
+    /// when the app is suspended never gets the app killed.
+    ///
     /// - Parameters:
     ///   - url: The SQLite catalog file to open read-only.
     ///   - skipPriorityOrder: Pass true for a single-`data_type` file (the branded/ODR catalog) to
@@ -278,11 +281,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         // R5: a non-positive cap is not a cap — SQLite reads `LIMIT -1` as NO limit, the exact
         // opposite of what the parameter means.
         guard candidateCap > 0 else { return nil }
-        var handle: OpaquePointer?
-        guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let handle else {
-            sqlite3_close(handle)
-            return nil
-        }
+        guard let handle = CatalogDatabaseFile.open(url) else { return nil }
         self.db = handle
         self.count = Self.scalarCount(handle)
         self.hasBarcodeColumn = Self.columnExists(handle, table: "food", column: "gtin_upc")
