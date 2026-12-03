@@ -18,9 +18,10 @@ nonisolated enum RecipeTimesCard {
         "prep", "preparation", "cook", "cooking", "total", "rest", "resting", "chill", "chilling", "active", "inactive", "hands-on", "hands on", "ready in", "ready", "bake", "baking", "additional", "marinating", "marinate",
         "rise", "rising", "proofing", "soak", "soaking", "freeze", "freezing", "cooling", "time", "duration", "takes", "preparacion", "coccion", "elaboracion", "tiempo", "reposo", "horneado", "listo en"
     ]
-    /// How hard a recipe is.
+    /// How hard a recipe is, and for whom it is.
     static let difficulties: Set<String> = [
-        "easy", "very easy", "medium", "moderate", "hard", "difficult", "intermediate", "advanced", "beginner", "simple", "super easy", "more effort", "a challenge", "facil", "muy facil", "media", "dificil", "intermedia"
+        "easy", "very easy", "medium", "moderate", "hard", "difficult", "intermediate", "advanced", "beginner", "simple", "super easy", "more effort", "a challenge", "facil", "muy facil", "media", "dificil", "intermedia",
+        "vegetarian", "vegan", "gluten-free", "gluten free", "dairy-free", "dairy free", "nut-free", "nut free", "egg-free", "keto", "paleo", "low-carb", "low carb", "vegetariano", "vegana", "sin gluten"
     ]
     /// What else a card states behind a colon.
     static let facts: Set<String> = ["difficulty", "level", "skill", "skill level", "course", "cuisine", "category", "cost", "author", "diet", "dificultad", "categoria", "cocina", "autor"]
@@ -29,7 +30,10 @@ nonisolated enum RecipeTimesCard {
     /// A length of time, as a pattern. FROZEN.
     static let time = #"(?:about\s|approx\.?\s|around\s|under\s|~\s?)?\d[\d./½¼¾]*(?:\s?(?:-|–|to|a)\s?\d[\d./½¼¾]*)?(?:\s\d/\d)?\s?(?:mins?|minutes?|minutos?|hours?|hrs?|hr|h|horas?|m|days?|dias?)\b\.?(?:\s?(?:,|and|y)?\s?\d{1,2}(?:\s?(?:-|–)\s?\d{1,2})?\s?(?:mins?|minutes?|minutos?|m)\b\.?)?(?:\s?(?:plus|\+|y|and)\s[\p{L}\d\s]{2,40})?"#
     /// The space before a label and its colon, as a pattern.
-    private static let beforeLabel = "\\s(?=(?:" + labels.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|") + ")(?:\\stime)?\\s?:)"
+    private static let beforeLabel: String = {
+        let times = labels.filter { $0 != "time" }.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        return "\\s(?=(?:" + times + ")(?:\\stime)?\\s?(?::|\\d))|\\s(?=(?:serves|servings?|makes|yields?|feeds|raciones|porciones|comensales|" + facts.sorted().joined(separator: "|") + ")\\s?(?::|\\d))|\\s(?=(?:easy|medium|moderate|hard|facil|media|dificil)(?:\\s|$))|(?<=\\d|people|servings|mins|min|hrs|hr)\\s(?=time\\s?:)"
+    }()
     /// Most pieces of a card on one line (R2), and most words in what one states.
     static let maxPieces = 10
     static let maxFactWords = 6
@@ -76,7 +80,7 @@ nonisolated enum RecipeTimesCard {
     private static func isLabelledTime(_ piece: String, isAlone: Bool) -> Bool {
         let folded = LanguagePack.folded(piece)
         guard let label = labels.first(where: { folded.hasPrefix($0) && folded.dropFirst($0.count).first?.isLetter != true }) else { return false }
-        guard !isAlone || !RecipeLineKind.opensStep(label) || RecipeLineText.has(#"^\s?(?:time\b|[:=])"#, in: String(folded.dropFirst(label.count))) else { return false }
+        guard !isAlone || !(RecipeLineKind.opensStep(label) || RecipeLineKind.instructionVerbs.contains(label)) || RecipeLineText.has(#"^\s?(?:time\b|[:=])"#, in: String(folded.dropFirst(label.count))) else { return false }
         let rest = RecipeLineText.replacing(#"^\s?(?:time|de\s\p{L}+)?\s?[:=–—-]?\s?"#, in: String(folded.dropFirst(label.count)), with: "")
         return isTimeAlone(rest) || ["overnight", "none", "0"].contains(rest)
     }
@@ -84,7 +88,7 @@ nonisolated enum RecipeTimesCard {
     /// Whether a piece states servings, how hard it is, or another of a card's facts.
     private static func isFact(_ piece: String) -> Bool {
         let folded = LanguagePack.folded(piece).trimmingCharacters(in: CharacterSet(charactersIn: ":. "))
-        if difficulties.contains(folded) || PastedRecipeReader.servingsCount(in: folded) != nil || RecipeSectionHeadings.servings(in: folded) != nil { return true }
+        if difficulties.contains(folded) || RecipeCardLines.isFact(piece) || PastedRecipeReader.servingsCount(in: folded) != nil || RecipeSectionHeadings.servings(in: folded) != nil { return true }
         guard let colon = folded.firstIndex(of: ":") else { return false }
         return facts.contains(folded[..<colon].trimmingCharacters(in: .whitespaces)) && PastedRecipeReader.wordCount(String(folded[colon...])) <= maxFactWords
     }

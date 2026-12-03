@@ -23,15 +23,15 @@ nonisolated enum RecipeLineAmounts {
     /// `line` (fractions folded, trimmed) with its leading amount in plain form; unchanged when it opens
     /// with none.
     static func normalized(_ line: String, languages: InputLanguages) -> String {
-        var text = withoutLead(line)
+        var text = withoutLead(RecipeCardLines.withoutPrice(line))
         text = wordsAsDigits(withoutHedge(text), languages: languages)
         text = withoutHedge(text)
         guard text.first?.isNumber == true else { return text }
-        text = RecipeLineText.replacing(glovesOfGarlic, in: joined(text), with: "$1 cloves ")
+        text = RecipeTwoAmounts.canonical(RecipeLineText.replacing(glovesOfGarlic, in: joined(text), with: "$1 cloves "), languages: languages)
         text = withoutReadPast(text, languages: languages)
         text = unitRespelled(text, languages: languages)
         text = RecipeLineText.replacing(bracketedPiece, in: text, with: "$1 piece ")
-        text = dozens(RecipeLineText.replacing(sizedPiece, in: text, with: "$1 piece "))
+        text = dozens(RecipeLineText.replacing(sizedPiece, in: centimetresAsInches(text), with: "$1 piece "))
         text = withoutReadPast(text, languages: languages)
         text = RecipeLineText.replacing(sizedCount, in: text, with: "$1 ")
         text = RecipeLineText.replacing(imperialPint, in: text, with: "$1")
@@ -43,7 +43,17 @@ nonisolated enum RecipeLineAmounts {
     static let glovesOfGarlic = #"^("# + number + #")\s+(?:large\s+|small\s+|fat\s+)?gloves?\s+(?:of\s+)?(?=(?:fresh\s+|minced\s+|chopped\s+)?garl)"#
 
     /// "1 inch piece of ginger", "2-inch ginger": so much of a root, counted as a piece. FROZEN.
-    static let sizedPiece = #"^("# + number + #")\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#
+    static let sizedPiece = #"^("# + number + #")\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)(?:\s*[/(]\s*\d[\d.]*\s*(?:cm|inch(?:es)?|in)\b\)?)?\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?|knobs?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#
+
+    /// "5cm piece of ginger" is two inches of it, each a piece; "1 x 5cm piece" so many of that.
+    private static func centimetresAsInches(_ line: String) -> String {
+        guard let found = RecipeLineText.groups("^(?:(\\d+)\\s*[x×]\\s*)?(" + number + #")\s*-?\s*cm\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?|knobs?)\s+)(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#, in: line), let whole = found[0],
+              let size = found[2].flatMap(value) else { return line }
+        return text(of: ((found[1].flatMap(value) ?? 1) * size / centimetresInAPiece * 10).rounded() / 10) + " piece " + line.dropFirst(whole.count)
+    }
+
+    /// A piece of a root is an inch of it.
+    private static let centimetresInAPiece = 2.5
 
     /// "1 (2-inch) piece of ginger". FROZEN.
     static let bracketedPiece = #"^("# + number + #")\s*\(\s*[\d./\s-]+\s*-?\s*(?:inch(?:es)?|in|cm)\b[^()]*\)\s*(?:pieces?|knobs?|chunks?|thumbs?)\s+(?:of\s+)?(?=\p{L})"#

@@ -1428,8 +1428,16 @@ public enum RecipeWebImporter {
         // "1 12 oz bottle beer" is "1 (12 oz) bottle beer".
         let bottled = RecipeLineText.replacing(#"^(\d+)\s+(\d+(?:\.\d+)?\s*-?\s*(?:fl\.?\s*oz|oz|ml|cl))\s+(?=bottles?\b)"#, in: s, with: "$1 ($2) ")
         if let sized = sizedBottleLine(bottled, languages: languages) ?? packageLine(s, languages: languages) { return sized }
-        if let byEye = SubjectiveMeasure.reading(of: s) { return byEyeLine(byEye, languages: languages) }
+        if let byEye = SubjectiveMeasure.reading(of: s) { return writtenBeside(byEye, in: s, languages: languages) ?? byEyeLine(byEye, languages: languages) }
         return measuredLine(s, languages: languages)
+    }
+
+    /// A measure by eye with the amount the writer gave beside it ("a handful of peas (80g)", "a splash of cream, 50 ml"):
+    /// what they wrote is how much it is. Nil when they gave none.
+    nonisolated private static func writtenBeside(_ byEye: SubjectiveMeasure.Reading, in s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        guard let second = RecipeLineMeasures.second(s, languages: languages), let unit = RecipeUnit.normalized(second.measure.unit), unit.dimension == .mass || unit.dimension == .volume,
+              let read = byEyeLine(SubjectiveMeasure.reading(of: second.line) ?? byEye, languages: languages) else { return nil }
+        return ParsedIngredientLine(quantity: second.measure.quantity, unit: second.measure.unit, name: read.name, unitReading: .stated, states: read.states)
     }
 
     /// A line that opens with an amount, its second amount set beside the first
@@ -1867,7 +1875,8 @@ public enum RecipeWebImporter {
     /// - an array of `HowToStep` dictionaries → one step each (`text`, falling back to `name`);
     /// - `HowToSection` dictionaries (those with `itemListElement`) → their sub-steps flattened in
     ///   place, so sections concatenate section-by-section in order;
-    /// - a single string → one step.
+    /// - a single string, or a list of one → its lines, or its instructions when it is one paragraph
+    ///   (`RecipeMethodSteps`, 2026-12-03).
     /// Each step's method, time and heat (2026-11-30) are read from its words in code
     /// (`RecipeStepReader.filled`), the words kept as written; the page's own JSON-LD timing is not
     /// used. Blank steps are dropped. The walk is purely shape-based.
@@ -1875,7 +1884,15 @@ public enum RecipeWebImporter {
     /// Public so `RecipeStepsTests` can drive it directly (plain `import AIProviders`, matching the other
     /// importer tests) — it needs no network fetch or `FoodCatalog`, unlike the full import path.
     public nonisolated static func orderedSteps(from value: Any?) -> [RecipeStep] {
-        RecipeStepReader.filled(plainOrderedSteps(from: value))
+        RecipeStepReader.filled(wholeMethod(value) ?? plainOrderedSteps(from: value))
+    }
+
+    /// A method the page gives as one text, cut into its steps; nil when it gives several.
+    private nonisolated static func wholeMethod(_ value: Any?) -> [RecipeStep]? {
+        let only = (value as? [Any]).flatMap { $0.count == 1 ? $0.first : nil } ?? value
+        let item = only as? [String: Any]
+        guard let text = stringValue(only) ?? (item?["itemListElement"] == nil ? stringValue(item?["text"]) : nil) else { return nil }
+        return RecipeMethodSteps.steps(ofWhole: text).map { RecipeStep(text: String($0.prefix(maxImportedStepTextCharacters))) }
     }
 
     /// The walk behind ``orderedSteps(from:)``: the steps in order, as text only, before any is read.

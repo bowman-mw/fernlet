@@ -52,12 +52,12 @@ nonisolated enum RecipeSectionHeadings {
         "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "to make it", "to make", "let's cook", "lets cook", "let's make it",
         "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
         "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
-        "process", "procedure", "prep", "cooking", "como hacerlo", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
+        "process", "procedure", "prep", "cooking", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
     ]
     /// Headings of notes.
     static let notePhrases: Set<String> = [
         "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
-        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "trucos", "serving suggestions"
+        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "opiniones", "comentarios"
     ]
     /// Of those, the ones that only say that a note follows.
     static let plainNotes: Set<String> = ["note", "notes", "tip", "tips", "pro tip", "pro tips", "top tip", "top tips", "nota", "notas", "consejo", "consejos", "trucos", "chef's tip", "chef tip", "cook's tip"]
@@ -125,7 +125,7 @@ nonisolated enum RecipeSectionHeadings {
             guard (inside[2] ?? "").isEmpty || kind != .notes else { return nil }
             return Reading(kind: kind, servings: servingsLine(inside[1] ?? ""), rest: inside[2] ?? "")
         }
-        return wordsBehind(kind, tail: tail)
+        return wordsBehind(kind, tail: tail, isHowTo: ["how to make", "how to cook", "how to prepare", "how to assemble"].contains(phrase))
     }
 
     /// Every heading phrase, longest first.
@@ -144,10 +144,13 @@ nonisolated enum RecipeSectionHeadings {
 
     /// Words straight behind a heading: its servings or the part it is for. Nil for any others, which make
     /// it a sentence.
-    private static func wordsBehind(_ kind: Kind, tail: String) -> Reading? {
+    private static func wordsBehind(_ kind: Kind, tail: String, isHowTo: Bool) -> Reading? {
         let text = tail.trimmingCharacters(in: CharacterSet(charactersIn: ",:-–— ").union(.whitespaces))
         if RecipeLineText.has(#"^(?:below|needed|list)\W*$"#, in: text) { return Reading(kind: kind) }
         if let servings = servingsLine(text) { return Reading(kind: kind, servings: servings) }
+        // "How to make cinnamon rolls" over the method.
+        if kind == .steps, RecipeLineText.has(#"^\s+(?:the\s+|a\s+|an\s+|your\s+|these\s+|this\s+)?\p{L}[\p{L}' -]{2,40}:?\s*$"#, in: tail), isHowTo, PastedRecipeReader.wordCount(text) <= 5 { return Reading(kind: kind) }
+        if opensList(kind, rest: tail.trimmingCharacters(in: .whitespaces)) { return Reading(kind: kind, rest: tail.trimmingCharacters(in: CharacterSet(charactersIn: ":").union(.whitespaces))) }
         guard kind == .ingredients || kind == .steps,
               RecipeLineText.has(#"^for\s+(?:the\s+)?\p{L}"#, in: text), PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords,
               !text.contains("."), !text.contains(",") else { return nil }
@@ -155,6 +158,23 @@ nonisolated enum RecipeSectionHeadings {
         guard tail.trimmingCharacters(in: .whitespaces).hasSuffix(":") || text.lowercased().hasPrefix("for the ") else { return nil }
         return Reading(kind: kind, part: text)
     }
+
+    /// Whether the list, or the method, stands straight behind a heading with no colon ("Ingredients 2 chicken breasts, 1
+    /// lemon", "METHOD Slice it.", "Method - Slice it - Fry it").
+    private static func opensList(_ kind: Kind, rest: String) -> Bool {
+        let bare = String(rest.drop { !$0.isLetter && !$0.isNumber && RecipeWebImporter.vulgarFractions[$0] == nil })
+        guard let first = bare.first, PastedRecipeReader.wordCount(bare) >= fewestBehind else { return false }
+        if kind == .ingredients {
+            let tokens = bare.split(separator: " ").prefix(RecipePostCaption.maxTokens).map(String.init)
+            return RecipePostCaption.opensWithNumber(tokens[0]) && (RecipePostCaption.amountStarts(tokens).count >= 2 || bare != rest)
+        }
+        guard kind == .steps else { return false }
+        if RecipeLineText.has(#"^\W*1\s?[.):]\s*\p{L}"#, in: rest) { return true }
+        return first.isUppercase && RecipeLineKind.isInstruction(bare) && !bare.contains(":")
+    }
+
+    /// Fewest words behind a heading with no colon.
+    private static let fewestBehind = 2
 
     /// Whether `phrase` ends at a word's end in `folded`.
     private static func endsAWord(_ folded: String, after phrase: String) -> Bool {
@@ -173,13 +193,15 @@ nonisolated enum RecipeSectionHeadings {
     static let numberWord = RecipeLineAmounts.numberWords.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }.joined(separator: "|")
     /// "serves 4", "makes 12", "feeds 4-6", "for 4 people", "per 2", "4 servings", "Per Serving - 6 Total".
     static let servingPatterns: [String] = [
-        #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|"# + numberWord + #")\b"#,
+        #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(?:serves\s+)?(\d{1,2}|"# + numberWord + #")\b"#,
         #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
-        #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
+        #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\b"#,
         #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
         #"[(,|🍽]\s*(?:serves|feeds|makes|yields|servings?:?)\s+(\d{1,2})\b"#,
         #"\(\s*(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people)\s*\)"#,
-        #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#
+        #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#,
+        #"^original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#,
+        #"^comensales\s*:?\s*(\d{1,2})\b"#
     ]
     /// Servings at the end of a title ("Sausage traybake serves 4").
     static let titleServings = #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#
@@ -194,6 +216,12 @@ nonisolated enum RecipeSectionHeadings {
         return Int(word) ?? RecipeLineAmounts.numberWords[word]
     }
 
+    /// How many a title says it is for in a bracket ("Pizza dough (2 pies)" says none; "(for 2)", "(makes 4)", "(4 portions)").
+    static func bracketCount(_ line: String) -> Int? {
+        guard let inside = RecipeLineText.groups(#"\(([^()]{3,24})\)\W*$"#, in: line)?[1] else { return nil }
+        return RecipeLineText.groups(#"^\s*(?:for|makes|serves|feeds|yields|para)\s+(\d{1,2})\b|^\s*(\d{1,2})\s+(?:servings|portions|people)\b"#, in: inside).flatMap { $0[1] ?? $0[2] }.flatMap(Int.init)
+    }
+
     /// How many servings a short piece of text states, or nil.
     static func servings(in text: String) -> Int? {
         let folded = LanguagePack.folded(RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutBullet(text)))
@@ -204,6 +232,19 @@ nonisolated enum RecipeSectionHeadings {
             return min(count, RecipeWebImporter.maxImportedServings)
         }
         return nil
+    }
+
+    /// A servings line without the size of one ("8 (1½ cups each)", "two 12-inch pizzas").
+    static func withoutSizes(_ text: String) -> String {
+        RecipeLineText.replacing(#"\(\s*[\d½¼¾⅓⅔./ ]+\s*(?:cups?|tbsp|tablespoons?|g|oz|ml|tacos?|slices?|pieces?|bars?|cookies?|each)\b[^()]*\beach\)|\b\d+(?:\.\d+)?\s*-?\s*(?:inch(?:es)?|in|cm|oz|ml|g)\b"#, in: text, with: "")
+    }
+
+    /// The count a servings line gives in words, in dozens or in the pieces behind its one loaf; nil for a plain figure.
+    static func countOf(_ rest: String) -> Int? {
+        if let dozens = RecipeLineText.groups(#"^\W*(\d{1,2})\s*(?:dozens?|doz)\b"#, in: rest)?[1].flatMap(Int.init) { return min(dozens * 12, RecipeWebImporter.maxImportedServings) }
+        if let pieces = RecipeLineText.groups(#"^\W*(?:1|one)\s+\p{L}+\W*\(\s*(\d{1,2})\s+(?:slices|servings|pieces|portions|bars|squares)"#, in: rest)?[1].flatMap(Int.init) { return min(pieces, RecipeWebImporter.maxImportedServings) }
+        guard let word = RecipeLineText.groups("^\\W*(" + numberWord + #")\b"#, in: rest)?[1], let count = RecipeLineAmounts.numberWords[word] else { return nil }
+        return count
     }
 
     /// A step that divides the dish among containers ("Divide into 5 containers"). FROZEN.

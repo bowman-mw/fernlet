@@ -19,12 +19,18 @@ nonisolated enum RecipePostName {
     /// Where a title ends inside its line: a spaced dash, a bar, "??", a bracket, a clause about the dish. A
     /// ICU pattern each, its match and all behind it taken off. FROZEN.
     static let endings: [String] = [
+        #"\s*[,.!:;]?\s+(?:ready\s+|done\s+|made\s+)?(?:in|under|at|with|over|for)\s+(?:only\s+|just\s+|about\s+|under\s+|over\s+|less\s+than\s+)*\d{1,3}\s*(?:(?:-|–|to)\s*\d{1,3}\s*)?(?:mins?|minutes?|hours?|hrs?|kcal|cals?|calories|g\s+(?:of\s+)?(?:p|protein|carbs?))\b.*$"#,
         #"\s+[—–-]\s+.*$"#, #"\s*(?:\?\?+|\?!|!\?|\|\||//).*$"#, #"\s+[|/•·]\s+.*$"#, #"\s*[(\[][^()\[\]]*[)\]]?\s*$"#,
         #"\s*[,.!:;]*\s+(?:serves|feeds|makes|serving)\s+\d.*$"#, #"\s*[,.!:;]?\s+\d{1,3}\s*(?:-|–)?\s*(?:mins?|minutes?|hours?|hrs?|kcal|cals?|calories)\b.*$"#,
         #"\s*[,.!:;]?\s+\d{1,3}\s*g\s+(?:of\s+)?(?:p|protein|carbs?)\b.*$"#, #"\s+(?:in|under)\s+(?:only\s+|just\s+|about\s+)?\d{1,3}\s*(?:mins?|minutes?|calories|cals?)\b.*$"#,
         #"\s*,?\s+no\s+[\p{L}-]+\s+(?:needed|required|necessary)\b.*$"#,
         #"\s*,\s+(?:the|a)\s+(?:only|best|perfect|ultimate|\p{L}+est)\b.*$"#, #"\s+for\s+(?:my|all|you|your|rainy|busy|cold|lazy|chilly|cozy|fall|winter|summer|sick|hungry|date|game|weeknights?|meal\s+prep)\b.*$"#, #"\s+@.*$"#, #"\s*[,:]?\s+(?:part|pt\.?|ep\.?|episode|day|vol\.?)\s*\d+.*$"#, #"\s+at\s+home$"#, #"\s+recipe$"#
     ]
+    /// A heading of several dishes, or of a post, that names none ("MEAL PREP FOR THE WEEK", "Easy dinners"). FROZEN.
+    static let menu = #"\b(?:meal\s+prep|dinners|lunches|breakfasts|recipes|ideas|sides|desserts|for\s+the\s+week|what\s+i\s+eat)\b"#
+    /// A word no name ends on. FROZEN.
+    static let hanging = #"(?<!\bmade)\s+(?:in|under|at|with|for|only|just|about|and|or|of|by|on|from|ready|the|a|an)$"#
+    static let mostHanging = 3
     /// A clause about the dish behind its name ("Sheet pan fajitas that cost under $10"). FROZEN.
     static let clause = #"\s+(?:that|which|made\s+with|like\s+(?:my|mom|mum|grandma|nonna)|you\s+(?:need|have|will|can)|i\s+(?:make|made|can|could|eat))\b.*$"#
     /// How a hook opens, and no name ("The creamiest ramen you will ever make"). FROZEN.
@@ -38,7 +44,18 @@ nonisolated enum RecipePostName {
     static func title(of line: String) -> String {
         let cut = withoutTails(line)
         guard !RecipeLineText.has(hookOpening, in: cut) else { return cut }
-        return withoutLead(withoutClause(cut))
+        return withoutLead(withoutHanging(withoutClause(cut)))
+    }
+
+    /// `title` without a word a cut left hanging ("Noodles in").
+    static func withoutHanging(_ title: String) -> String {
+        var text = title
+        for _ in 0..<mostHanging {
+            let cut = RecipeLineText.replacing(hanging, in: text, with: "")
+            guard cut != text, cut.contains(where: \.isLetter) else { break }
+            text = cut
+        }
+        return text
     }
 
     /// `title` without a clause about the dish behind its name.
@@ -147,6 +164,8 @@ nonisolated enum RecipePostName {
         // A hook says its dish in a word the recipe or the rest of the caption says again.
         let hooked = [opening, candidates.read].lazy.compactMap { dish(inHook: $0, saidIn: candidates.body, lines: candidates.lines, caption: candidates.caption) }.first
         guard let title else {
+            // "YOU WERE RIGHT ABOUT THESE!" over "Meet my Harvest bars, they travel well." and "#harvestbars".
+            if found.map({ isHook($0, candidates) }) ?? RecipeNameLine.isSentence(opening), let told = toldAndTagged(candidates) { return told }
             // "#marrymechicken" under "… to make this Marry Me Chicken Orzo".
             if let found, let hooked, SpokenStepText.squashed(hooked).contains(SpokenStepText.squashed(found)) { return hooked }
             // "#cookiedough" under "Protein cookie dough for one", of which the recipe says no word.
@@ -169,10 +188,25 @@ nonisolated enum RecipePostName {
         return holds || said(title, in: candidates.body) > said(found, in: candidates.body) ? title : found
     }
 
+    /// Whether a candidate is only the post's hook: a sentence, of which the recipe says no word.
+    private static func isHook(_ name: String, _ candidates: Candidates) -> Bool {
+        RecipeNameLine.isSentence(name) && said(name, in: candidates.body) == 0
+    }
+
+    /// Most sentences of a caption looked through for a tag's dish (R2).
+    static let maxTold = 40
+
+    /// The dish that a sentence of the caption names and a tag says too; nil when none does.
+    private static func toldAndTagged(_ candidates: Candidates) -> String? {
+        let caption = RecipeLineText.plain(String(candidates.caption.prefix(SpokenStepText.maxCaptionCharacters)))
+        let told = caption.split(whereSeparator: \.isNewline).prefix(maxTold).map { RecipeLineText.replacing(#"#[\p{L}\p{N}_]+"#, in: String($0), with: "") }
+        return SpokenStepText.taggedName(tags: SpokenStepText.tags(in: caption), texts: Array(told.flatMap { RecipeMethodSteps.sentences($0) }.prefix(maxTold)))
+    }
+
     /// A short line the reader took, which is kept as the name whatever it says, without its emoji and notes.
     private static func shortName(_ candidates: Candidates) -> String? {
         let read = candidates.read
-        let name = withoutTails(read)
+        let name = withoutHanging(withoutTails(read))
         guard PastedRecipeReader.wordCount(read) <= SpokenStepText.mostTitleWords, PastedRecipeReader.wordCount(name) >= fewestWords, name != read,
               RecipeNameLine.isTitle(name), !RecipeNameLine.isSentence(name), isDishsName(name, candidates), !RecipeLineText.withoutEmoji(read).contains("?") else { return nil }
         return name

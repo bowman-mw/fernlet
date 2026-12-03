@@ -23,7 +23,21 @@ public nonisolated enum RecipeStepWords {
         for step in read.prefix(RecipeWebImporter.maxImportedSteps) where !key(step).isEmpty { own[key(step)] = own[key(step)] ?? step }
         let steps = model.prefix(RecipeWebImporter.maxImportedSteps)
         let isAll = steps.allSatisfy { own[key($0)] != nil }
-        return isAll ? Array(read.prefix(RecipeWebImporter.maxImportedSteps)) : steps.map { own[key($0)] ?? $0 }
+        return isAll ? Array(read.prefix(RecipeWebImporter.maxImportedSteps)) : steps.flatMap { step in own[key(step)].map { [$0] } ?? run(of: read, saying: step) ?? [step] }
+    }
+
+    /// The text's own steps one after another that say just what the model gave as one step; nil when none do.
+    private static func run(of read: [String], saying step: String) -> [String]? {
+        let wanted = key(step)
+        let keys = read.prefix(RecipeWebImporter.maxImportedSteps).map { key($0) }
+        guard !wanted.isEmpty, let start = keys.indices.first(where: { !keys[$0].isEmpty && wanted.hasPrefix(keys[$0]) }) else { return nil }
+        var said = ""
+        for index in start..<keys.count {
+            said += keys[index]
+            if said == wanted { return Array(read[start...index]) }
+            guard wanted.hasPrefix(said) else { return nil }
+        }
+        return nil
     }
 
     /// The notes of a recipe the model read: its own, else the ones the line-by-line reader keeps.

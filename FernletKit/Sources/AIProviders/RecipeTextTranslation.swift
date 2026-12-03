@@ -33,6 +33,16 @@ public nonisolated struct TranslatedRecipeLine: Equatable, Sendable {
     public var isToCheck: Bool
     /// It is an ingredient line (its amount was read from the original).
     public var isIngredient: Bool
+    /// The sentences it was translated by, each a line of its own, for the steps a method's paragraph is cut into; empty
+    /// for one sentence.
+    public var pieces: [TranslatedRecipeLine] = []
+
+    /// One line made of `pieces`, one behind the other.
+    static func joined(_ pieces: [TranslatedRecipeLine]) -> TranslatedRecipeLine {
+        TranslatedRecipeLine(
+            original: pieces.map(\.original).joined(separator: " "), english: pieces.map(\.english).joined(separator: " "), display: pieces.map(\.display).joined(separator: " "),
+            isToCheck: pieces.contains(where: \.isToCheck), isIngredient: false)
+    }
 }
 
 /// A recipe's text put into English for the readers. See the file header.
@@ -65,7 +75,24 @@ public nonisolated struct TranslatedRecipeText: Equatable, Sendable {
     /// ``line(forEnglish:)`` for a row, step or note, which may be a part of its line. A title never is: a word
     /// of it stands in lines of its own meaning.
     nonisolated func line(readAs text: String) -> TranslatedRecipeLine? {
-        line(forEnglish: text) ?? line(holding: text)
+        line(forEnglish: text) ?? pieces(saying: text, as: \.english) ?? line(holding: text)
+    }
+
+    /// The sentences of one line that say `text`, one behind the other, as a line: a step its method's paragraph was
+    /// cut into.
+    private func pieces(saying text: String, as side: KeyPath<TranslatedRecipeLine, String>) -> TranslatedRecipeLine? {
+        let wanted = Self.key(text)
+        guard !wanted.isEmpty else { return nil }
+        for line in lines where !line.pieces.isEmpty {
+            for start in line.pieces.indices where wanted.hasPrefix(Self.key(line.pieces[start][keyPath: side])) {
+                // R2: a line holds at most `maxSentences`.
+                for end in start..<line.pieces.count {
+                    let said = TranslatedRecipeLine.joined(Array(line.pieces[start...end]))
+                    if Self.key(said[keyPath: side]) == wanted { return said }
+                }
+            }
+        }
+        return nil
     }
 
     /// The line a reader made `text` from when it is not the whole of it: one food of several ("pepper" of
@@ -91,7 +118,7 @@ public nonisolated struct TranslatedRecipeText: Equatable, Sendable {
     /// The line shown to the person as `text`, for putting a step back into its original words.
     public func line(forDisplay text: String) -> TranslatedRecipeLine? {
         let wanted = Self.key(text)
-        return wanted.isEmpty ? nil : lines.first { Self.key($0.display) == wanted }
+        return wanted.isEmpty ? nil : lines.first { Self.key($0.display) == wanted } ?? pieces(saying: text, as: \.display)
     }
 
     /// `text` without a step's number, which the readers take off and the editor draws itself.
@@ -353,15 +380,14 @@ public struct RecipeTextTranslation {
                 original: whole.original,
                 english: plan.translatesForMatching ? read.map(\.english).joined(separator: " ") : whole.text,
                 display: read.map(\.display).joined(separator: " "),
-                isToCheck: read.contains(where: \.isToCheck), isIngredient: false)
+                isToCheck: read.contains(where: \.isToCheck), isIngredient: false, pieces: read)
         }
     }
 
     /// A line of text as its sentences; any other line as itself.
     nonisolated static func pieces(_ line: ForeignRecipeText.Line) -> [ForeignRecipeText.Line] {
         guard case .text = line.kind else { return [line] }
-        let sentences = line.text.replacingOccurrences(of: #"(?<=[^\d\s][.!?])\s+(?=[\p{Lu}¿¡"“«(])"#, with: "\n", options: .regularExpression)
-            .split(whereSeparator: \.isNewline).prefix(maxSentences).map(String.init)
+        let sentences = RecipeMethodSteps.sentences(line.text).prefix(maxSentences)
         guard sentences.count > 1 else { return [line] }
         return sentences.map { ForeignRecipeText.Line(original: $0, text: $0, kind: .text) }
     }

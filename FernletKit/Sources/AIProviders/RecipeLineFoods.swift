@@ -74,7 +74,9 @@ nonisolated enum RecipeLineFoods {
     /// The food `text` (a line after its amount) names.
     static func reading(_ text: String, languages: InputLanguages) -> Reading {
         // "5 g instant yeast or 12 g cake yeast": the second choice, with an amount of its own, is not this one.
-        let chosen = RecipeLineText.replacing(#"\s+or\s+(?:about\s+)?\d[\d./½¼¾]*\s*\p{L}.*$"#, in: text, with: "")
+        // "tomatoes sun dried", "tomato, sun dried": what it is, not what was done to it.
+        let said = RecipeLineText.replacing(#"^(.+?\p{L}),?\s+(sun|oven|freeze)[\s-]dried$"#, in: text, with: "$2-dried $1")
+        let chosen = RecipeLineText.replacing(#"\s+or\s+(?:about\s+)?\d[\d./½¼¾]*\s*\p{L}.*$"#, in: said, with: "")
         // "soft butter" is butter; a soft cheese is a cheese of its own.
         let softened = RecipeLineText.replacing(#"\bsoft\s+(?=(?:(?:un)?salted\s+)?butter\b)"#, in: chosen, with: "")
         // "150g noodles, cooked according to the packet" is 150 g of dry noodles.

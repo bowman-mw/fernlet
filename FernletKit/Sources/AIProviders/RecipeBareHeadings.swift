@@ -134,7 +134,7 @@ nonisolated enum RecipeBareHeadings {
     static func wholeRecipes(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Set<Int> {
         guard !kinds.contains(.stepsHeading), !kinds.contains(.ingredientsHeading) else { return [] }
         var names: [Int] = []
-        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && kinds[index] == .phrase && !isPartName(lines[index].text) {
+        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && kinds[index] == .phrase && !isOpener(lines[index].text) && !sectionWords.contains(key(lines[index].text)) {
             guard let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }), kinds[next] == .amount else { continue }
             names.append(index)
         }
@@ -226,6 +226,12 @@ nonisolated enum RecipeBareHeadings {
     static func isCapitals(_ text: String) -> Bool {
         let letters = text.filter(\.isLetter)
         return letters.count >= 3 && letters.allSatisfy(\.isUppercase)
+    }
+
+    /// Whether a word is two letters or more, all capitals.
+    static func isShouted(_ word: String) -> Bool {
+        let letters = word.filter(\.isLetter)
+        return letters.count >= 2 && letters.allSatisfy(\.isUppercase)
     }
 
     /// `text` as it is compared: folded, without "for the", marks or a colon.

@@ -185,8 +185,7 @@ public nonisolated enum ForeignRecipeText {
         guard let words, lines.count >= 2, let last = lines.last else { return lines }
         let heading = LanguagePack.folded(lines[lines.count - 2]).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         guard words.stepHeadings.contains(heading) else { return lines }
-        let sentences = RecipePostCaption.sentences(last)
-        return sentences.count >= RecipePostCaption.fewestSentences ? lines.dropLast() + sentences : lines
+        return lines.dropLast() + RecipeMethodSteps.paragraph(last)
     }
 
     private static func headingRules(_ words: RecipeSourceWords?) -> [(String, String)] {
@@ -201,7 +200,8 @@ public nonisolated enum ForeignRecipeText {
             ("\\s+((?:IN\\s+)?ENGLISH(?:\\s+VERSION)?|English\\s+version)\\b", "\n$1"),
             ("(?<![\\p{L}\\p{N}])(INGREDIENTS|Ingredients|INSTRUCTIONS|Instructions|DIRECTIONS|Directions|METHOD|Method)\\s*:\\s*", "\n$1:\n"),
             // With a colon or its servings, wherever it stands.
-            ("(?i)" + before + "((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))\\s*", "\n$1\n"),
+            // "Tiempo de preparación: 15 min" is a card's line.
+            ("(?i)" + before + "(?<!tiempo de )(?<!tempo di )(?<!temps de )((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))(?!" + RecipePostCaption.timeBehind + ")\\s*", "\n$1\n"),
             // Without one, only capitalised and before a bullet or an emoji, never in a sentence
             // ("Mescolare tutti gli ingredienti.").
             (before + "((?=\\p{Lu})(?i:" + headings + "))[ \\t]*(?=[-–—•▪·*\\n]|\\p{Extended_Pictographic})", "\n$1\n"),
