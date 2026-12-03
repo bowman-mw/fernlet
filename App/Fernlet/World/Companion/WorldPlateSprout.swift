@@ -179,7 +179,7 @@ struct WorldPlateSprout: View {
         withAnimation(.easeInOut(duration: 0.22)) {
             saying = WorldPlateSaying(text: text, serial: (saying?.serial ?? 0) + 1)
         }
-        AccessibilityNotification.Announcement(text).post()
+        FernletAnnouncer.system.announce(.status, resolved: text)
     }
 
     /// Fades the line away.

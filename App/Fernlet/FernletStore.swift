@@ -3134,6 +3134,9 @@ final class FernletStore {
         diary.copyMeal(meal, mealType: mealType, date: date)
     }
 
+    /// Removes one of today's meals: from the day, from the recent meals (so it is not offered again in
+    /// Recent, nor counted among the usuals), from its place's kept names and the AI retry queue, with
+    /// its photo when no other of today's meals points at it.
     func deleteMeal(_ meal: Meal) {
         aiRetryQueueService.clearForSourceID(meal.id)
         // A deleted meal (the toast's Undo above all) leaves no name with the place it was logged at.
@@ -3146,6 +3149,7 @@ final class FernletStore {
                 }
             }
             day.meals.removeAll { $0.id == meal.id }
+            diary.forgetRecentMeal(id: meal.id)
         }
     }
 
@@ -3154,7 +3158,8 @@ final class FernletStore {
     /// Today goes through ``deleteMeal(_:)`` unchanged. Any other day (a cook that began before
     /// midnight logs to the day it began, and a toast can outlive midnight) round-trips through the
     /// repository the way ``retryOldestMeal()`` removes a past day's meal, with the same sealed-photo
-    /// rule as today: the photo goes when no other meal on that day still points at it.
+    /// rule as today: the photo goes when no other meal on that day still points at it. Either way the
+    /// meal leaves the recent meals too, but only once it is off its day.
     ///
     /// - Returns: Whether the removal was written. Today's always is. A past day's repository write can
     ///   fail (R7), and the toast must not say "removed" over a meal that is still there, so the result
@@ -3177,6 +3182,7 @@ final class FernletStore {
             FernletAuditLog.log("meal.undo.pastDayRemoveFailed")
             return false
         }
+        diary.forgetRecentMeal(id: meal.id)
         aiRetryQueueService.clearForSourceID(meal.id)
         forgetMealLoggedHere(meal.id)
         if let photoID = meal.photoID, !photoStillReferenced {
@@ -7302,10 +7308,11 @@ final class FernletStore {
     /// meal type, so the meal came back without its photo, possibly in another slot, at the retry's
     /// time. Now the meal is re-resolved in its own slot, and only a better answer replaces it: the
     /// new rows keep the photo, the slot and the time it was logged (``retriedResolution(_:keeping:)``),
-    /// and the photo is never deleted. A retry that comes back with the same rough guess leaves the
-    /// meal exactly as it was and drops the record: the model ran and had nothing better, so asking
-    /// again would only churn. Nothing happens at all while a retry could not reach the model
-    /// (``mealRetryCanUseAI``).
+    /// and the photo is never deleted. The replaced guess leaves the recent meals with its day, so one
+    /// log is offered once in Recent and counts once toward the usuals (owner, 2026-12-03). A retry that
+    /// comes back with the same rough guess leaves the meal exactly as it was and drops the record: the
+    /// model ran and had nothing better, so asking again would only churn. Nothing happens at all while
+    /// a retry could not reach the model (``mealRetryCanUseAI``).
     ///
     /// Consumes only meal-payload records. Records of any other payloadType are left in the queue
     /// untouched — the sourceId-miss clear below must never fire for a non-meal record, or the first
@@ -7343,6 +7350,8 @@ final class FernletStore {
             FernletAuditLog.log("meal.retry.removeFailed", context: ["dayKey": dayKey])
             return
         }
+        // The new rows take its place in the recent meals too: left there, one log would count as two.
+        diary.forgetRecentMeal(id: meal.id)
         aiRetryQueueService.clearForSourceID(meal.id)
         commitResolution(Self.retriedResolution(resolution, keeping: meal), date: dayKey)
     }

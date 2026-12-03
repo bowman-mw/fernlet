@@ -127,9 +127,13 @@ struct WorldPanelFrame<Content: View>: View {
     private var plateTitle: String { title ?? panel.title }
 
     /// The wooden title plate (`.pt`): icon and title, or Back and the pushed page's title; then ✕ (or
-    /// Done). 4 pt under the status bar, 10 pt above its 4-pt dark band and 3-pt ink edge.
+    /// Done). 4 pt under the status bar, 10 pt above its 4-pt dark band and 3-pt ink edge. At accessibility
+    /// sizes a title with a word too long for the row ("Planificador" on a 375-pt phone) takes the whole
+    /// width on a line of its own under it, the same views either way.
     private var plate: some View {
-        HStack(spacing: 10) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(WholeWordsLayout(spacing: 10, stackSpacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             if let page = navigation.top {
                 FernletBackButton(verbatim: navigation.topBackTitle,
                                   compact: FernletBackButton.isCompact(title: page.title) || backYieldsToSprout) {
@@ -180,8 +184,9 @@ struct WorldPanelFrame<Content: View>: View {
             .foregroundStyle(appColors.wood.tones.label)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
             .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
+            .keepsWholeWords(text, font: WorldType.plateTitle)
             // The approved largest-text plate draws its title at 31 pt, not the full accessibility size,
-            // so a one-word title ("Appearance") never breaks inside the word.
+            // and a word too long even for that moves under the row (`plate`), never broken.
             .dynamicTypeSize(...WorldType.plateTitleCap)
             // The cap is the owner's (2026-11-15: keep it, as a system bar title does); the long press
             // shows the title at full size, and the id lets the audit's one exemption name this title.

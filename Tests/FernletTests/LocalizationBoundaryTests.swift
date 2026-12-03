@@ -158,6 +158,7 @@ import Testing
 import CloudKitSync
 @testable import FernletDomainModel
 import FernletFoundation
+import FernletHousehold
 import FernletUI
 import FernletScoring
 import LocalPersistence
@@ -575,6 +576,40 @@ struct LocalizationBoundaryTests {
             every already-logged symptom that no longer matches is silently dropped from the user's \
             cycle history, and the plaintext to recover it from does not exist anywhere else. If you \
             are localizing symptom names, add a display property and leave `rawValue` alone.
+            """
+        )
+    }
+
+    /// Household row kinds and parts (household step 2a). A `HouseholdKnownKind` raw value is the kind
+    /// token written into every row: it is inside the bytes an author's phone signs, and inside the
+    /// HMAC that names the row's record. A `HouseholdPart` raw value is the token a phone's
+    /// part switches are kept under.
+    ///
+    /// A changed byte in a kind is not an error anywhere: the row still opens and its signature still
+    /// holds, but every phone now reads it as a kind it does not know (kept, passed on, never shown),
+    /// and a new copy of the same item gets a different record name, so the old one is never replaced.
+    /// The order is pinned too, so a case is only ever appended. Localize a title beside these; never
+    /// the `rawValue`.
+    @Test func frozenHouseholdRowKindAndPartTokens() {
+        #expect(
+            HouseholdKnownKind.allCases.map(\.rawValue) == [
+                "roster", "key-wrap", "member", "recipe", "product", "food",
+                "household-name", "sharing-setting", "grocery", "basic", "gym-item", "house-item",
+                "plant", "plant-drink", "pet", "walk-line", "departed-removal"
+            ],
+            """
+            HouseholdKnownKind raw values changed. These tokens are inside signed household rows and \
+            inside the HMAC that names a record: a changed token turns every row of that kind, on every \
+            shelf, into one no phone shows, and it can never be replaced under its old name. Add a new \
+            kind at the end; never respell or reorder one.
+            """
+        )
+        #expect(
+            HouseholdPart.allCases.map(\.rawValue) == ["recipes", "products", "groceries", "home-gym", "house"],
+            """
+            HouseholdPart raw values changed. A part's token is what a phone's switch for that part is \
+            kept under, so a changed token loses the switch a person set. Add a display name beside \
+            these and leave `rawValue` alone.
             """
         )
     }

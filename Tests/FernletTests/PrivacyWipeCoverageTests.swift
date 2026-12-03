@@ -1195,7 +1195,7 @@ struct PrivacyWipeCoverageTests {
         "com.fernlet.healthkit-anchors", "com.fernlet.private-media", "com.fernlet.narrative-buffer",
         "com.fernlet.heartdrop", "com.fernlet.identity", "com.fernlet.moderation",
         "com.fernlet.device-binding", "com.fernlet.mesh-session",
-        "com.fernlet.mesh-routed", "com.fernlet.world-map"
+        "com.fernlet.mesh-routed", "com.fernlet.world-map", "com.fernlet.household"
     ]
 
     /// `com.fernlet.*` keychain SERVICE literals in `source`, found by anchoring on the binding that

@@ -245,6 +245,11 @@ struct S3BoundaryTests {
     ///   allowed to carry, and would invert that injection seam. The same holds for
     ///   `FernletConnections`, the home of Fernlet's wire identity, its payload vocabulary and its
     ///   trust records, and for `FernletSocial`, the home of those device-local social records.
+    /// - The household core (`FernletHousehold`, household step 2a) is held the same way, in both
+    ///   directions. It never names CloudKit: its carrier lives behind `HouseholdTransporting` in
+    ///   FernletDomainModel, as the dead-drop's lives behind `HeartDropTransporting`, so iCloud is handed
+    ///   sealed records under opaque names and nothing else. And the two walled modules, CloudKitSync
+    ///   and AIProviders, never import it, so neither ever sees a household row or a household key.
     ///
     /// Comments naming CloudKit are fine and expected (the dead-drop is documented in both modules) —
     /// only an actual `import` line is a breach.
@@ -257,7 +262,10 @@ struct S3BoundaryTests {
             ("FernletKit/Sources/FernletSocial", "CloudKit"),
             ("FernletKit/Sources/CloudKitSync", "ProximityKit"),
             ("FernletKit/Sources/CloudKitSync", "FernletConnections"),
-            ("FernletKit/Sources/CloudKitSync", "FernletSocial")
+            ("FernletKit/Sources/CloudKitSync", "FernletSocial"),
+            ("FernletKit/Sources/FernletHousehold", "CloudKit"),
+            ("FernletKit/Sources/CloudKitSync", "FernletHousehold"),
+            ("FernletKit/Sources/AIProviders", "FernletHousehold")
         ] {
             let moduleURL = repoRoot.appendingPathComponent(module)
             var scanned = 0

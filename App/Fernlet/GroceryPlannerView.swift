@@ -376,10 +376,10 @@ struct WeeklyMealPlannerView: View {
     }
 
     /// A day card's heading row: the day name (with a "N planned" count on today, beside the name while
-    /// both fit, else under it), and the add affordance. The `mealPlanner.add` identifier is a UI-test
-    /// token and stays on the button.
+    /// both fit, else under it), and the add affordance, under the name where the weekday would break beside
+    /// it (large text). The `mealPlanner.add` identifier is a UI-test token and stays on the button.
     private func dayCardHeader(_ key: String, plannedCount: Int, isToday: Bool) -> some View {
-        HStack(spacing: 8) {
+        WholeWordsLayout(spacing: 8) {
             // The same two views either way (`SpreadOrStackLayout`), so the audit's text-size pass can
             // follow them; squeezed beside the tag, the day's name broke inside the word.
             SpreadOrStackLayout(spacing: 6, minimumGap: 8, followsFirst: true) {
@@ -391,6 +391,7 @@ struct WeeklyMealPlannerView: View {
                     FernletTag(text: Text("\(plannedCount) planned"))
                 }
             }
+            .keepsWholeWords(isToday ? spokenWeekday(key) : dayHeading(key), font: RecipeType.cardTitle)
             Button { pickingForDay = DayPick(id: key) } label: {
                 RecipeSpriteTile(sprite: WorldSprites.plus, size: 34, isControl: true)
                     .frame(minWidth: 44, minHeight: 44)
@@ -407,34 +408,31 @@ struct WeeklyMealPlannerView: View {
 
     /// One planned recipe on a day card: name over its planned meal slot, with a Log pill (today
     /// only — logging Saturday's dinner on Friday is almost always a mis-tap) and the
-    /// destructive-tinted remove. At accessibility sizes the controls drop to their own line so
-    /// neither target shrinks.
-    @ViewBuilder
+    /// destructive-tinted remove. At accessibility sizes, and wherever a word of the name would break beside
+    /// them, the controls drop to their own line. The same views either way (`WholeWordsLayout`), so the
+    /// audit's text-size pass can follow them.
     private func plannedEntryRow(_ entry: PlannedMealEntry, recipe: RecipeDefinition, dayKey: String, isToday: Bool) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                plannedEntrySummary(entry, recipe: recipe)
-                HStack(spacing: 12) {
-                    if isToday { logPill(entry, recipe: recipe) }
-                    Spacer(minLength: 0)
-                    removeButton(entry, recipe: recipe, dayKey: dayKey)
-                }
-            }
-        } else {
-            HStack(spacing: 12) {
-                plannedEntrySummary(entry, recipe: recipe)
-                Spacer(minLength: 0)
-                if isToday { logPill(entry, recipe: recipe) }
-                removeButton(entry, recipe: recipe, dayKey: dayKey)
-            }
+        WholeWordsLayout(spacing: 12, wordsGap: 24, stacks: dynamicTypeSize.isAccessibilitySize) {
+            plannedEntrySummary(entry, recipe: recipe)
+                // The name and its slot, both measured in the name's larger font.
+                .keepsWholeWords([recipe.name, entry.mealType?.displayName ?? ""].joined(separator: " "),
+                                 font: FernletFramedFont.bodyBold,
+                                 beside: Self.plannedThumbSize + Self.plannedThumbGap)
+            if isToday { logPill(entry, recipe: recipe) }
+            removeButton(entry, recipe: recipe, dayKey: dayKey)
         }
     }
+
+    /// A planned row's photo and the gap before its words.
+    private static let plannedThumbSize: CGFloat = 44
+    private static let plannedThumbGap: CGFloat = 10
 
     /// The planned recipe's photo (or its bowl tile), its name over its meal slot (the slot omitted for
     /// a legacy slotless entry), as `b2-planner` draft 2 draws a planned meal.
     private func plannedEntrySummary(_ entry: PlannedMealEntry, recipe: RecipeDefinition) -> some View {
-        HStack(spacing: 10) {
-            RecipePhotoThumb(recipeID: recipe.id, load: { store.recipePhotoData(for: recipe.id) })
+        HStack(spacing: Self.plannedThumbGap) {
+            RecipePhotoThumb(recipeID: recipe.id, load: { store.recipePhotoData(for: recipe.id) },
+                             size: Self.plannedThumbSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.name)
                     .font(FernletFramedFont.bodyBold)

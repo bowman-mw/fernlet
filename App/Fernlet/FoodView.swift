@@ -1542,6 +1542,10 @@ struct RecipeSheet: View {
     @State private var refusedRecipe: RecipeDefinition?
     /// Told the recipe a create-mode save made: "Make a recipe for it" binds the row that asked.
     private var onCreated: ((RecipeDefinition) -> Void)?
+    /// Whether a new recipe offers "Log & save" beside "Save recipe". Not in the editor "Make a recipe
+    /// for it" opens (owner, 2026-12-03): it makes a part of the recipe under it, and a meal logged
+    /// there had its strip and Undo hidden behind that recipe's editor.
+    private var offersLogAndSave: Bool
     /// Where this editor stands in a sequence of editors ("Recipe 2 of 3"), drawn under the sheet's
     /// title; nil for every editor that is not one of several (`RecipePartsReviewFlow`).
     private var sequenceNote: Text?
@@ -1567,6 +1571,7 @@ struct RecipeSheet: View {
         self.store = store
         self.editingRecipe = recipe
         self.onCreated = onCreated
+        self.offersLogAndSave = newRecipe == nil
         self.sequenceNote = sequenceNote
         self.onCancelRequested = onCancelRequested
         self.isEmbeddedInNavigationStack = isEmbeddedInNavigationStack
@@ -2017,8 +2022,9 @@ struct RecipeSheet: View {
         }
     }
 
-    /// Create mode offers Save / Log & save; edit mode a single Done bar. Binding `editingRecipe`
-    /// here is what lets the update call take the recipe by value instead of force-unwrapping it.
+    /// Create mode offers Save / Log & save (Save alone for "Make a recipe for it"); edit mode a single
+    /// Done bar. Binding `editingRecipe` here is what lets the update call take the recipe by value
+    /// instead of force-unwrapping it.
     @ViewBuilder private var saveBar: some View {
         let block = saveBlock
         if let block {
@@ -2055,7 +2061,8 @@ struct RecipeSheet: View {
     /// screen edge and broke mid-word.
     private func createButtons(canSave: Bool) -> some View {
         // b3-recipe-new: Save recipe and Log & save share the bottom, both faded until there's a name
-        // and an ingredient (`RecipeSaveBlockNote` above them says which is missing).
+        // and an ingredient (`RecipeSaveBlockNote` above them says which is missing). An editor that
+        // doesn't log (`offersLogAndSave`) has Save recipe alone, as its one main action.
         AdaptiveStack(spacing: 10) {
             Button {
                 let recipe = addDraftRecipe()
@@ -2064,21 +2071,23 @@ struct RecipeSheet: View {
             } label: {
                 Text("Save recipe").frame(maxWidth: .infinity)
             }
-            .buttonStyle(ActionPillButtonStyle(.secondary))
+            .buttonStyle(ActionPillButtonStyle(offersLogAndSave ? .secondary : .primary))
 
-            Button {
-                let recipe = addDraftRecipe()
-                onCreated?(recipe)
-                // Reported before the save finishes, so a host that pops or closes on save already
-                // knows a meal toast is coming (the recipe book then leaves the speaking to it).
-                if let meal = store.logRecipe(recipe) {
-                    onMealsLogged([meal])
+            if offersLogAndSave {
+                Button {
+                    let recipe = addDraftRecipe()
+                    onCreated?(recipe)
+                    // Reported before the save finishes, so a host that pops or closes on save already
+                    // knows a meal toast is coming (the recipe book then leaves the speaking to it).
+                    if let meal = store.logRecipe(recipe) {
+                        onMealsLogged([meal])
+                    }
+                    finishAfterSave(named: name)
+                } label: {
+                    Text("Log & save").frame(maxWidth: .infinity)
                 }
-                finishAfterSave(named: name)
-            } label: {
-                Text("Log & save").frame(maxWidth: .infinity)
+                .buttonStyle(ActionPillButtonStyle(.primary))
             }
-            .buttonStyle(ActionPillButtonStyle(.primary))
         }
         .disabled(!canSave)
         .opacity(canSave ? 1 : 0.55)
@@ -4260,7 +4269,9 @@ struct MealSheet: View {
         let selectedMealType = filingMealType
         if FoodProductWebSearch.shouldSearch(for: mealDescription, foodItems: store.foodItems) {
             if let cachedProduct = store.cachedWebImportedFoodProduct(for: mealDescription) {
-                let meal = store.logWebImportedFoodProduct(cachedProduct, mealType: selectedMealType, date: dateKey)
+                // A count typed for it ("2 kind bars from costco") is its amount, as the amount row's would be.
+                let amount = WebProductServings.typed(in: mealDescription, of: cachedProduct)
+                let meal = store.logWebImportedFoodProduct(cachedProduct, mealType: selectedMealType, date: dateKey, amount: amount)
                 logReporter([meal])
                 dismiss()
                 return
@@ -7109,10 +7120,11 @@ struct RecipeDetailView: View {
         FernletStepper("Cook for", value: Binding(get: { effectiveYield }, set: { cookYield = $0 }),
                        in: RecipeScaling.yieldRange, step: 1, display: Text("\(effectiveYield)"))
             .titled(Text("Cook for").font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark))
+            // Never squeezed (a squeezed "Cook for" broke per letter): where the two don't fit beside
+            // "Ingredients" the card's header stacks them, and where they don't fit the card's own width
+            // either (large text) the words stand over the control.
+            .stackingTitleWhenNarrow(gap: 32, followsTitle: true)
             .accessibilityIdentifier("recipeDetail.cookForYield")
-            // Its ideal width, never squeezed: where the label and the stepper don't fit beside
-            // "Ingredients", the card's header stacks them instead (a squeezed "Cook for" broke per letter).
-            .fixedSize()
     }
 
     /// The scaled-view note and its reset, under the ingredients while Cook for differs from the

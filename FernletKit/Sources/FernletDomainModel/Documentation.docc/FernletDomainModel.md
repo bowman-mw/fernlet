@@ -432,6 +432,7 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``MealAmountText``
 - ``OnePickPerItem``
 - ``SavedRecipeMatch``
+- ``WebProductServings``
 - ``FoodSearchHistory``
 - ``FoodBrandLexicon``
 - ``CustomIngredientUpsert``
@@ -1330,6 +1331,34 @@ role and ranging mode are ProximityKit's own.
 - ``ConnectionSessionLog``
 - ``ProximityTrustedPeerRecord``
 - ``TrainerAuditEvent``
+
+### Household transport seam
+
+The seam between the household core (`FernletHousehold`, household step 2a) and whatever carries a
+household's sealed records between its members' phones. It lives here because both sides can see
+this module and neither may see the other: `FernletHousehold` must never import CloudKit, and
+`CloudKitSync` must never import `FernletHousehold` (`S3BoundaryTests` holds both), the same shape as
+the heart dead-drop's ``HeartDropTransporting``. Everything on the seam is opaque: a record's name is
+an HMAC, its payload is padded and sealed before it gets here, and a member is 16 bytes, so no row,
+key, kind or name crosses it in the clear. ``HouseholdTransporting`` has two calls, a fetch and a
+save. A fetch takes a ``HouseholdTransportPlan`` (who may read this person's shelf, as
+``HouseholdShelfPeer`` values, and whose shelves to read) and answers with a ``HouseholdFetchResult``:
+one ``HouseholdShelfChanges`` per shelf, each with a ``HouseholdShelfState`` (readable, unreachable,
+or gone) and its ``HouseholdSealedRecord`` values. A save writes records to the person's own shelf
+and answers with a ``HouseholdSaveOutcome``: what was saved, what the shelf refused because it held
+another version, and a ``HouseholdSaveFailure`` when it stopped early. The core never assumes a
+delivery is complete, ordered, single or prompt, and never reads an absence as a removal. No
+carrier exists yet (the CloudKit one is step 2b), and nothing in the app calls the seam.
+
+- ``HouseholdTransporting``
+- ``HouseholdSealedRecord``
+- ``HouseholdShelfChanges``
+- ``HouseholdTransportPlan``
+- ``HouseholdFetchResult``
+- ``HouseholdSaveOutcome``
+- ``HouseholdShelfPeer``
+- ``HouseholdShelfState``
+- ``HouseholdSaveFailure``
 
 ### Settings and navigation
 
