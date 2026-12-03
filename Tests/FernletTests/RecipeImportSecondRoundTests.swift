@@ -163,12 +163,12 @@ struct RecipeImportSecondRoundTests {
     @Test func wordsBesideTheFoodDoNotHideIt() throws {
         let catalog = try Self.catalog()
         let foods: [(food: String, says: String)] = [
-            ("hot vegetable stock", "vegetable broth"), ("whole black peppercorns", "pepper, black"), ("white rum", "Rum")
+            ("hot vegetable stock", "vegetable broth"), ("white rum", "Rum")
         ]
         // The owner's own words since the second list.
         for (food, says) in [("stale bread", "Bread, white"), ("ready rolled puff pastry", "Puff pastry"), ("flat leaf parsley", "Parsley, fresh"),
                              ("cooking apples", "Apples, raw"), ("english cucumber", "Cucumber"), ("granulated garlic", "garlic powder"),
-                             ("rigatoni noodles", "Pasta, dry"), ("light mozzarella", "part skim")] {
+                             ("rigatoni noodles", "Pasta, dry"), ("light mozzarella", "part skim"), ("whole black peppercorns", "pepper, black")] {
             #expect(Self.bound(100, "g", food, in: catalog).food?.name.contains(says) == true, "\(food)")
         }
         for expected in foods {

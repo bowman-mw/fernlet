@@ -1982,7 +1982,7 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 351 && digest(foods) == 5828565337539687185)
+        #expect(foods.count == 487 && digest(foods) == 15440959695020826277)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
         #expect(weights.count == 438 && digest(weights) == 18175682824432043181)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }

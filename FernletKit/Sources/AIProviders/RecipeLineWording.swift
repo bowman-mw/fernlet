@@ -120,6 +120,10 @@ nonisolated enum RecipeFoodWording {
         case spoonOrTube
         /// Not by weight or in a can, jar or other pack: a cup of "diced tomatoes" is fresh.
         case loose
+        /// By the spoon or the pinch and not chopped: a spoon of "thyme" is the dried herb, a sprig or a cup the fresh one.
+        case drySpoon
+        /// By the spoon, the pinch or the weight: a counted "pimenton" is the vegetable.
+        case spoonOrWeight
         /// By the teaspoon it may be another form ("dill" may be dried): one to check.
         case checkByTeaspoon
     }
@@ -166,12 +170,45 @@ nonisolated enum RecipeFoodWording {
     /// Whether `name` is only seasoning blends or sweeteners without calories, which count nothing (the owner's
     /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched. The rule is
     /// `RecipeCountsNothing`'s, which a saved recipe reads too.
-    static func countsNothing(_ name: String) -> Bool { RecipeCountsNothing.isNothing(named: name) }
+    static func countsNothing(_ name: String, amount: RecipeCountsNothing.Amount = .unstated) -> Bool {
+        RecipeCountsNothing.isNothing(named: name, amount: amount)
+    }
+
+    /// Most words beside a food's name, on either side, that are read with it.
+    static let maximumBeside = 3
+
+    /// What of a line counts nothing in little: the food's name, or the third list's exact words around it, which the reader
+    /// keeps apart ("dried celery leaf", "oregano sprig"), the longest first. Nil when it is a food that counts.
+    static func seasoning(named name: String, in line: String) -> String? {
+        let split = { (text: String) in LanguagePack.folded(text).split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let words = split(line), named = split(name)
+        if !named.isEmpty, named.count <= words.count,
+           let start = (0...(words.count - named.count)).first(where: { Array(words[$0..<($0 + named.count)]) == named }) {
+            let end = start + named.count
+            for before in (0...min(start, maximumBeside)).reversed() {
+                for after in (0...min(words.count - end, maximumBeside)).reversed() where before + after > 0 {
+                    let wording = words[(start - before)..<(end + after)].joined(separator: " ")
+                    // "Dried sage leaf" is the owner's row, "sage leaf" in it no other spice.
+                    if entries(for: wording).contains(where: { $0.target != .nothing }) { return nil }
+                    if RecipeCountsNothing.isListedSpice(wording) { return wording }
+                }
+            }
+        }
+        return countsNothing(name) ? name : nil
+    }
+
+    /// How much of its food a line says, as far as counting nothing goes; a line with no amount says none.
+    static func amount(of line: ParsedIngredientLine?) -> RecipeCountsNothing.Amount {
+        guard let line else { return .unstated }
+        if line.unitReading == .bottle { return .packed }
+        return RecipeCountsNothing.amount(line.quantity, unit: line.unit, of: line.name)
+    }
 
     /// What two wordings of one food share: their words' stems in order, joiners left out.
     private static func key(of name: String) -> String {
-        LanguagePack.folded(name).replacingOccurrences(of: "['’]s\\b", with: "s", options: .regularExpression)
-            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        let folded = LanguagePack.folded(name)
+        let joined = folded.contains { $0 == "'" || $0 == "’" } ? folded.replacingOccurrences(of: "['’]s\\b", with: "s", options: .regularExpression) : folded
+        return joined.split { !$0.isLetter && !$0.isNumber }.map(String.init)
             .filter { !RecipeFoodWords.joiners.contains($0) }.map(FoodWordStem.of).joined(separator: " ")
     }
 

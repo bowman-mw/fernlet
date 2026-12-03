@@ -121,7 +121,7 @@ nonisolated extension RecipeAgreedSize {
         let named = foods.filter {
             $0.stems.isSubset(of: said) && ($0.stems.contains(head) || $0.stems.contains(last)) && isOf($0, name: name, food: food, row: row)
                 && !isAnotherVariety($0, name: name, noun: noun, food: food) && !isAnotherCut($0, name: name)
-                && !isDryCup($0, noun: noun, parsed: parsed, food: food)
+                && !isDryCup($0, noun: noun, parsed: parsed, food: food) && !isWholeSeed($0, name: name, noun: noun)
         }
         // "Dried ancho chiles" are anchos before they are dried chiles.
         let closest = named.enumerated().max {
@@ -188,6 +188,12 @@ nonisolated extension RecipeAgreedSize {
     private static func isAnotherCut(_ weighed: Food, name: [String]) -> Bool {
         weighed.stems.count == 1 && RecipeFoodWords.cutKinds.contains(weighed.head)
             && name.contains { !weighed.stems.contains($0) && !RecipeFoodWords.besideTheFood.contains($0) }
+    }
+
+    /// Whether a weight is of a whole seed and the line's is ground ("ground mustard seed").
+    private static func isWholeSeed(_ weighed: Food, name: [String], noun: String) -> Bool {
+        guard RecipeUnit.normalized(noun)?.isVolume == true, weighed.head == "seed" else { return false }
+        return name.contains { $0 == "ground" || $0 == "powder" || $0 == "powdered" }
     }
 
     /// Whether a weight is of a cup of the dry grain and the line's is cooked. A cup of beans is cooked either way.

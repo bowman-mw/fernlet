@@ -49,8 +49,9 @@ struct RecipeImportWeighingTests {
             let (row, food) = try Self.bound(expected.line, catalog)
             #expect(food?.name == expected.name, "\(expected.line) binds \(food?.name ?? "nothing")")
             // American cheese and pasta are the plain food for exactly their word; a range, a choice and a
-            // variety are rows to check.
-            #expect(row.match == .check || expected.name == "Cheese, American", "\(expected.line) is a row to check")
+            // variety are rows to check. Smoked paprika is a kind the owner has since matched with no check.
+            let isSure = expected.name == "Cheese, American" || expected.name == "Spices, paprika"
+            #expect(row.match == .check || isSure, "\(expected.line) is a row to check")
             let grams = Self.grams(row, food)
             #expect(grams.map { abs($0 - expected.grams) <= expected.grams * 0.03 } == true,
                     "\(expected.line) weighs about \(expected.grams) g, not \(grams ?? -1)")

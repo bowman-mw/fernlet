@@ -1309,7 +1309,8 @@ public enum RecipeWebImporter {
         let text = original ?? line.name
         let plain = RecipeFoodWording.openChoice(line.name).map { line.naming([$0]) } ?? line
         // A seasoning blend or a sweetener counts nothing: the line is counted, at zero.
-        if RecipeFoodWording.countsNothing(line.name), matched(plain, line: text, catalog: catalog)?.match.kind != .own { return (.zero, false) }
+        if let seasoning = RecipeFoodWording.seasoning(named: line.name, in: text), RecipeFoodWording.countsNothing(seasoning, amount: RecipeFoodWording.amount(of: line)),
+           matched(plain, line: text, catalog: catalog)?.match.kind != .own { return (.zero, false) }
         guard let first = matched(plain, line: text, catalog: catalog) else { return nil }
         var found = first.match, named = plain
         // The kind written after the food, which no row says, is not counted as the plain food.

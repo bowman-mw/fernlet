@@ -128,12 +128,16 @@ struct RecipeImportMatchingTests {
     @Test func aMisspeltFoodIsCorrectedAndOneToCheck() throws {
         let catalog = try Self.catalog()
         let foods: [(food: String, says: String)] = [
-            ("chicken breats", "Chicken, broiler or fryers, breast"), ("groud beef", "Beef, ground"), ("parsely", "Parsley"), ("cinammon", "Spices, cinnamon"),
-            ("parmesean", "Cheese, parmesan"), ("tumeric", "Spices, turmeric"), ("brocolli", "Broccoli, raw"),
+            ("chicken breats", "Chicken, broiler or fryers, breast"), ("groud beef", "Beef, ground"), ("cinammon", "Spices, cinnamon"),
+            ("parmesean", "Cheese, parmesan"), ("brocolli", "Broccoli, raw"),
             ("zuchini", "Squash, summer, zucchini"), ("avacado", "Avocados, raw"), ("mozarella", "Cheese, mozzarella"),
             ("worchestershire sauce", "Sauce, worcestershire"), ("siracha", "Sauce, hot chile, sriracha"), ("spagetti", "Pasta, dry"),
-            ("buter", "Butter"), ("onoin", "Onions, raw"), ("cilanto", "Coriander (cilantro) leaves")
+            ("buter", "Butter"), ("onoin", "Onions, raw")
         ]
+        // Misspellings the owner has since put in the spice list are words of their own.
+        for (food, says) in [("parsely", "Parsley"), ("tumeric", "Spices, turmeric"), ("cilanto", "Coriander (cilantro) leaves")] {
+            #expect(Self.gramsOf(food, in: catalog).food?.name.hasPrefix(says) == true, "\(food)")
+        }
         for expected in foods {
             let bound = Self.gramsOf(expected.food, in: catalog)
             #expect(bound.food?.name.hasPrefix(expected.says) == true, "\(expected.food) binds \(bound.food?.name ?? "nothing")")
