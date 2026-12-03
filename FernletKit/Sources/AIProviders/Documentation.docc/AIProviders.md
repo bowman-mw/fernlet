@@ -196,6 +196,15 @@ recipe words ("courgette", "chickpeas", "rice"), which a state the line says sti
 a row to check. A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
 is not one nothing matched.
 
+What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
+a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual
+animal, a plant food is never meat, fat stated as fat chooses the lean, and stock by the cube is dry. A cup the row
+weighs far from USDA's own, a heaped spoon, a shell or bone weighed as meat, a food left to a choice and a word read
+as another are doubts (`RecipeLineDoubts`). A spoon or cup the row cannot weigh takes the measure of the plain food of
+its kind, or for a thin liquid its volume as water (`RecipeBorrowedWeight`): an estimate, which the row says. When
+nothing names the food, its colour, its origin, its brand or what it is kept in is left out (`RecipeFoodAttempt`'s
+`relaxed`), always one to check.
+
 With AI on, the model decides which lines are ingredients, the name and the steps; amounts, units and
 foods are read in code from the lines it quotes, its own food is only a second wording, and its servings
 are kept only when the text states them (`PastedRecipeGrounding.swift`, 2026-12-02).
@@ -344,6 +353,11 @@ owns Vision, the parts screen and saving.
    rule links. The model call is a seam, so tests feed a stand-in answer; a line code cannot refute
    ("2 tbsp olive oil" pointed at a chilli oil made with sunflower oil) is kept, unsure, for the
    person to turn off.
+
+   A line that names a food of the catalog by itself then loses such a link (2026-12-03,
+   `RecipePartsReading.droppingHelperLinks(onFoodsOf:)`, called by the app after every parts and dishes
+   reading): on real posts the model tied butter, a cucumber and pasta to a part. A line that names none
+   ("90 ml dill oil", "3 tbsp green sauce") keeps it, and the rules' own links are never touched.
 4. A ``RecipePartsReading`` is plain value types the parts screen edits through its own mutating
    functions: rename a part, join it with the part above, leave it out, switch it between the dish
    and its own recipe, turn a link off or point it at another part. A ``RecipePart``'s role follows

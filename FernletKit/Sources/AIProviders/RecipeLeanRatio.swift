@@ -25,6 +25,9 @@ nonisolated struct RecipeLeanRatio: Equatable, Sendable {
             let parts = folded[range].split(separator: "/").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
             if parts.count == 2, parts[0] + parts[1] == 100 { return RecipeLeanRatio(lean: parts[0]) }
         }
+        // "500 g beef mince (5% fat)" says the fat instead.
+        if let range = folded.range(of: #"\b[1-4]?\d\s*(?:%|percent)\s*fat\b"#, options: .regularExpression),
+           let fat = Int(folded[range].prefix { $0.isNumber }), fat > 0, fat < 50 { return RecipeLeanRatio(lean: 100 - fat) }
         guard let range = folded.range(of: #"\b[5-9]\d\s*(?:%|percent)\s*lean"#, options: .regularExpression),
               let lean = Int(folded[range].prefix { $0.isNumber }) else { return labelled(folded) }
         return RecipeLeanRatio(lean: lean)
@@ -43,11 +46,14 @@ nonisolated struct RecipeLeanRatio: Equatable, Sendable {
         return RecipeLeanRatio(lean: isExtra ? labels.extraLean : labels.lean, isLabel: true)
     }
 
+    /// The percent lean of a row named fat free.
+    static let fatFree = 99
     /// How far a row that states no lean is taken to be.
     static let unstated = 12
 
     /// How many points of lean a row's name states away from this, ``unstated`` when it states none.
     func distance(fromName name: String) -> Int {
+        if FoodItemSearch.normalized(name).contains("fat free") { return abs(Self.fatFree - lean) }
         guard let range = name.range(of: #"\b[5-9]\d\s*%\s*lean"#, options: [.regularExpression, .caseInsensitive]),
               let stated = Int(name[range].prefix { $0.isNumber }) else { return Self.unstated }
         return abs(stated - lean)

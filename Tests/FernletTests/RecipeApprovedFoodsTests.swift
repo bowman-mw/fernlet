@@ -180,7 +180,7 @@ struct RecipeApprovedFoodsTests {
         let catalog = try Self.catalog()
         let sized = Self.bound(1, "can", "chickpeas", .countNoun(.can), alternate: RecipeLineMeasure(quantity: 400, unit: "g"),
                                line: "1 can chickpeas (400 g)", in: catalog)
-        #expect(Self.weighs(sized, 400))
+        #expect(Self.weighs(sized, 239.1), "a can's size counts its liquid: the owner's drained weight, in proportion")
         let cloves = Self.bound(4, "each", "garlic", .countWord, line: "4 cloves garlic", in: catalog)
         #expect(Self.weighs(cloves, 12) && cloves.row.match == .confident)
         let named = Self.bound(2, "serving", "garlic cloves", .bareCount, line: "2 garlic cloves", in: catalog)

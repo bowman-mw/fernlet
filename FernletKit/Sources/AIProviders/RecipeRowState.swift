@@ -28,6 +28,8 @@ nonisolated struct RecipeRowState: Equatable {
     let isFrozen: Bool
     let isFresh: Bool
     let isDrained: Bool
+    /// A nut or seed, which is sold dried whether a line says so or not.
+    let isNut: Bool
     /// Breaded, battered or sauced: the food with something on it.
     let isCoated: Bool
 
@@ -59,6 +61,7 @@ nonisolated struct RecipeRowState: Equatable {
         isFrozen = stems.contains("frozen")
         isFresh = stems.contains("fresh")
         isDrained = stems.contains("drained")
+        isNut = FoodItemSearch.normalized(category).contains("nut and seed") && !stems.contains("coconut")
         isCoated = !stems.isDisjoint(with: RecipeFoodWords.coated)
     }
 
@@ -97,6 +100,8 @@ nonisolated struct RecipeRowState: Equatable {
         if !states.isDisjoint(with: [.raw, .uncooked, .dry]) {
             return isUncooked ? 0 : (isCooked ? Self.conflict : 1)
         }
+        // Canned food is not raw.
+        if states.contains(.canned), isCanned, !saysCooked { return 0 }
         if family == .soup { return isDried || isUncooked ? Self.conflict : 0 }
         guard family != .spice, family != .legume, family != .other else { return 0 }
         if isCooked { return family == .curedMeat && !isCoated ? 1 : Self.conflict }
@@ -111,7 +116,7 @@ nonisolated struct RecipeRowState: Equatable {
             penalty += Self.conflict
         }
         if states.contains(.dried) {
-            penalty += isDried ? 0 : (isFresh || (isUncooked && family != .other) ? Self.conflict : 1)
+            penalty += isDried || isNut ? 0 : (isFresh || (isUncooked && family != .other) ? Self.conflict : 1)
         } else if states.contains(.fresh) {
             penalty += isDried || (family == .spice && !isFresh) ? Self.conflict : 0
         } else if isDried, family == .produce || family == .meat {

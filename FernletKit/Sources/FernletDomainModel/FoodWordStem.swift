@@ -22,6 +22,9 @@ public nonisolated enum FoodWordStem {
     /// The endings a noun takes "es" after.
     static let esEndings = ["ch", "sh", "ss", "x", "z", "o"]
 
+    /// Singulars that end in "is" ("kiwis" is a plural).
+    static let singularsInIs: Set<String> = ["cassis", "pastis", "basis", "cannabis", "chassis"]
+
     /// `word` (one normalized word) in the singular: "berries" and "berry" are both "berry", "brownies"
     /// and "brownie" both "browny" (a spelling of its own that nothing shows). R2: bounded by the endings.
     public static func of(_ word: String) -> String {
@@ -33,7 +36,7 @@ public nonisolated enum FoodWordStem {
             let bare = String(word.dropLast(2))
             if esEndings.contains(where: bare.hasSuffix) { return bare }
         }
-        guard word.hasSuffix("s"), !word.hasSuffix("ss"), !word.hasSuffix("us"), !word.hasSuffix("is") else { return word }
+        guard word.hasSuffix("s"), !word.hasSuffix("ss"), !word.hasSuffix("us"), !singularsInIs.contains(word) else { return word }
         return String(word.dropLast())
     }
 }

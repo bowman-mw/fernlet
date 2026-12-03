@@ -16,6 +16,7 @@ import Foundation
 import Testing
 import AIContext
 import FernletDomainModel
+import FoodCatalog
 @testable import AIProviders
 
 @MainActor
@@ -162,6 +163,28 @@ struct RecipePartHelperLinksTests {
         #expect(plan.recipes.last?.isDish == true)
         let dishUses = Set(plan.recipes.last?.uses.map(\.recipeID) ?? [])
         #expect(dishUses == [0, 1, 2], "the dish has a row for each sub-recipe")
+    }
+
+    /// What the real helper did on every post it was tried on (2026-12-03): it tied plain ingredients to a part.
+    /// A line that names a food of the catalog by itself loses such a link; one that names none keeps it.
+    @Test func aStandInThatLinksPlainFoodsIsNotBelieved() async throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        var parts = Self.hardCases().parts
+        parts[3] = Self.part(3, "To serve", parts[3].lines.map(\.line.original) + ["2 tbsp butter", "1 cucumber", "300 g pasta", "90 ml dill oil"])
+        var reading = Self.reading(parts)
+        let rules = reading.links
+        let standIn = StandIn { question in
+            let named = Self.hardAnswers.compactMap { Self.answer(question, $0.line, uses: $0.title) }
+            let rest = question.lines.filter { line in !named.contains { $0.line == line.number } }
+            return named + rest.map { RecipePartHelperAnswer(line: $0.number, part: 1) }
+        }
+        reading.links += await Self.helperLinks(reading, standIn: standIn)
+        #expect(reading.links.count > rules.count + 4, "the stand-in links plain foods too")
+        let kept = reading.droppingHelperLinks(onFoodsOf: catalog)
+        let texts = kept.links.compactMap { link in parts[3].lines.first { $0.id == link.lineID }?.line.original }
+        #expect(Set(texts) == Set(Self.hardAnswers.map(\.line) + ["90 ml dill oil"]), "\(texts)")
+        #expect(kept.parts == reading.parts && rules.allSatisfy(kept.links.contains))
     }
 
     @Test func theQuestionListsEarlierPartsAndUnlinkedLinesByNumber() throws {
