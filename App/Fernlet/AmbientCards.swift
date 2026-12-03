@@ -43,7 +43,7 @@ struct AmbientCardsView: View {
 
     @State private var didLoad = false
     @State private var lookBack: LookBack?
-    @State private var forgottenFavorites: [String] = []
+    @State private var forgottenFavorites: [Meal] = []
     @State private var forgottenWorkout: String?
     /// Today's gentle reminders after the caps (meal chips and the workout nudge among them).
     @State private var reminders: [AmbientReminder] = []
@@ -91,7 +91,7 @@ struct AmbientCardsView: View {
             guard !didLoad else { return }
             didLoad = true
             let days = store.loadDays()
-            let favorites = computeForgottenFavorites()
+            let favorites = ForgottenFavorites.meals(from: store.recentMeals)
             let workout = computeForgottenWorkout(days: days)
             forgottenFavorites = favorites
             forgottenWorkout = workout
@@ -330,13 +330,13 @@ struct AmbientCardsView: View {
                         .foregroundStyle(Color.bark)
                         .fernletWrappingText()
                     FlowLayout(spacing: 8) {
-                        ForEach(forgottenFavorites, id: \.self) { name in
+                        ForEach(forgottenFavorites) { favorite in
                             Button {
-                                let meal = store.addMeal(from: name, date: store.todayKey)
-                                forgottenFavorites.removeAll { $0 == name }
+                                let meal = store.logForgottenFavorite(favorite)
+                                forgottenFavorites.removeAll { $0.id == favorite.id }
                                 onMealsLogged([meal])
                             } label: {
-                                Text(verbatim: shownFavorite(name))
+                                Text(verbatim: favorite.shownName)
                                     .font(.fernlet(.label))
                                     .foregroundStyle(Color.bark)
                                     .padding(.horizontal, 10)
@@ -350,23 +350,6 @@ struct AmbientCardsView: View {
                 }
             }
         }
-    }
-
-    /// A favourite's name as drawn: the recent meal's title (the name itself logs the meal again).
-    private func shownFavorite(_ name: String) -> String {
-        store.recentMeals.first { $0.name == name }?.shownName ?? name
-    }
-
-    private func computeForgottenFavorites() -> [String] {
-        let meals = store.recentMeals
-        guard meals.count >= 5 else { return [] }
-        let recentNames = Set(meals.prefix(7).map { $0.name.lowercased() })
-        let counts = Dictionary(grouping: meals, by: { $0.name }).mapValues(\.count)
-        return counts
-            .filter { $0.value >= 2 && !recentNames.contains($0.key.lowercased()) }
-            .sorted { $0.value > $1.value }
-            .prefix(3)
-            .map(\.key)
     }
 
     // MARK: - Forgotten-good workout

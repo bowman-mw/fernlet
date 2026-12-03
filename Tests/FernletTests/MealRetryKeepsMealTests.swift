@@ -95,6 +95,46 @@ struct MealRetryKeepsMealTests {
         #expect(store.pendingRetryCount == 0)
     }
 
+    // MARK: - The replaced guess leaves Recent (owner's yes, 2026-12-03)
+
+    /// One log stays one in Recent and is no usual: the guess a retry replaced used to stay there beside
+    /// the new row, so the pair read as two logs of the same food.
+    @Test func retryTakesTodaysGuessOutOfRecent() async throws {
+        let store = makeTestStore(foodCatalog: Self.catalog())
+        store.settings.aiStatus = .ready
+        store.aiCapabilityProvider = Self.capable(true)
+        let roughGuess = store.addMeal(from: "cheese cheddar", type: .dinner)
+        store.queueMealRetry(roughGuess)
+        #expect(store.recentMeals.map(\.id) == [roughGuess.id], "precondition: the guess is in Recent")
+
+        await store.retryOldestMeal()
+
+        let retried = try #require(store.day.meals.first)
+        #expect(retried.id != roughGuess.id, "precondition: the guess was replaced")
+        #expect(store.recentMeals.map(\.id) == [retried.id])
+        let suite = "test.mealRetryRecent.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(store.mealUsualsBoard(defaults: defaults).usuals(for: .dinner).isEmpty, "one log is not a usual")
+    }
+
+    /// The same for a guess logged to a past day; another log of the same food stays in Recent.
+    @Test func retryTakesAPastDaysGuessOutOfRecent() async throws {
+        let store = makeTestStore(foodCatalog: Self.catalog())
+        store.settings.aiStatus = .ready
+        store.aiCapabilityProvider = Self.capable(true)
+        let pastDay = "2020-01-01"
+        let kept = store.addMeal(from: "cheese cheddar", type: .lunch)
+        let roughGuess = store.addMeal(from: "cheese cheddar", type: .dinner, date: pastDay)
+        store.queueMealRetry(roughGuess, dayKey: pastDay)
+
+        await store.retryOldestMeal()
+
+        let retried = try #require(store.loadDay(for: pastDay).meals.first)
+        #expect(retried.id != roughGuess.id, "precondition: the guess was replaced")
+        #expect(Set(store.recentMeals.map(\.id)) == [kept.id, retried.id])
+    }
+
     // MARK: - #1: offered only while a retry could use AI
 
     @Test func cardHidesWhileARetryCannotUseAI() {
@@ -123,10 +163,12 @@ struct MealRetryKeepsMealTests {
         let roughGuess = store.addMeal(from: "cheese cheddar", type: .dinner)
         store.queueMealRetry(roughGuess)
         let before = store.day.meals
+        let recentBefore = store.recentMeals
 
         await store.retryOldestMeal()
 
         #expect(store.day.meals == before)
+        #expect(store.recentMeals == recentBefore)
         #expect(store.pendingRetryCount == 1)
     }
 
