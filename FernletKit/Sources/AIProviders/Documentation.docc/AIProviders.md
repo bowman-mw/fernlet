@@ -213,10 +213,13 @@ A line nothing matched keeps the amount and unit it states on its unbound row, s
 it" opens with that amount as the new recipe's Makes.
 
 A text's lines are prepared once for every reader (`RecipeTextPreparation`, 2026-12-03): headings in the
-wordings posts use them, macros, requests, times and talk left out, an amount alone on its line or after
+wordings posts use them, a card's times ("Prep: 15 min", `RecipeTimesCard`) told from a method's heading,
+a note on its own line kept as that line only, macros, requests, times and talk left out, an amount alone on its line or after
 its food put with it, a part's name with no colon marked when something confirms it, and a recipe told in
 sentences put back whole (`RecipeNarrative`, which also reads the foods out of them). Preparing a prepared
-text changes nothing. A line that names several foods is several ingredients (`RecipeLineSeveral`), each
+text changes nothing. Every line is plain before a pattern sees it (one space between words,
+`RecipeLineText.line(_:)`), one of more than 400 characters is prose, and a match takes a bounded number of
+steps, so no text keeps a reader long. A line that names several foods is several ingredients (`RecipeLineSeveral`), each
 with the part of the line that is its own, which reads the same again. The line parser makes an amount
 plain first (`RecipeLineAmounts`), reads a package that states its size, a counted thing, the juice of a
 fruit and a second amount (`RecipeLineMeasures`, `RecipeCountNoun`), and takes the food's name clean of
@@ -298,8 +301,11 @@ text and shared pictures do.
 A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
 plate), and a caption can do the same with part headings: "For the sauce:", a name in decoration
 marks ("~caramelized onions~"), or, among the ingredients, a bare line straight before an amount that
-repeats the dish's own name ("Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese"; any other bare
-line stays an ingredient). Owner picks 2026-11-30:
+repeats the dish's own name ("Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese"). Any other bare
+line is a part's name only when something confirms it (`RecipeBareHeadings`, 2026-12-03): the same name
+under the steps, capitals or no bullet unlike the lines around it, a paragraph of its own, or a word
+recipes head their parts with; a word that is also a food ("Salsa", "Slaw") needs more, and is an
+ingredient when no other part is named. Owner picks 2026-11-30:
 each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
 (`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
 with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
@@ -319,9 +325,11 @@ owns Vision, the parts screen and saving.
    goes through ``PastedRecipeReader`` on its own (the model when AI is on, else line by line; the
    4,000-character cut is per block). A part's title is its heading, else its first short line with
    no amount; "Makes about 1 litre" is read as the part's Makes and never as servings; a block with
-   steps but no ingredients joins the part before it; a picture with no recipe text is a candidate
-   for the dish's photo. No ingredient line is parsed here: the pasted reader and the web importer's
-   line parser do that.
+   steps but no ingredients joins the part before it, unless they tell the whole dish (2026-12-03).
+   A picture of tips is the notes of the part before it, one that states the servings gives the
+   dish's and is no photo, a cover's one line names a first part with no name of its own, and any
+   other picture with no recipe text is a candidate for the dish's photo. No ingredient line is
+   parsed here: the pasted reader and the web importer's line parser do that.
 3. Links are FUZZY by the owner's rule ("herb oil and dill oil are named differently, but mean the
    same thing"): a line in a later part is compared with each earlier part's title words and its
    ingredients' food words, plurals folded. "90 ml dill oil" links to "Herb oil" when that part
@@ -331,7 +339,8 @@ owns Vision, the parts screen and saving.
    "Roast garlic mayonnaise"), and an amount worded as a batch ("1 batch pizza dough") is a cue
    with which a shared generic head noun is enough, unsure. Without that cue a
    generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
-   own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
+   own raw ingredients is that food. Water or a liquid ("pasta water", "reserved liquid") is the pot's
+   and links only to a part its own words name ("poaching liquid"). Each ``RecipePartLink`` says whether it is sure; unsure ones
    are still proposed for the person to confirm.
 
    Words cannot link the same thing under another name ("3 tbsp green sauce" and a part titled
