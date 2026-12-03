@@ -22,20 +22,38 @@ nonisolated enum RecipeLineText {
     /// Most marks taken off the front of one line (R2).
     static let maxMarks = 12
 
+    /// Whether a control character is a space or a line's end.
+    private static func isSpace(_ scalar: Unicode.Scalar) -> Bool { (0x09...0x0D).contains(scalar.value) || scalar.value == 0x85 }
+
     /// `text` with styled letters plain, odd spaces ordinary and zero-width characters gone.
     static func plain(_ text: String) -> String {
-        guard text.unicodeScalars.contains(where: { styledScalars.contains($0.value) || $0.value >= 0x00A0 }) else { return text }
+        guard text.unicodeScalars.contains(where: { $0.value >= 0x007F || ($0.value < 0x20 && !isSpace($0)) }) else { return text }
         var scalars = String.UnicodeScalarView()
         for scalar in text.unicodeScalars {
             if styledScalars.contains(scalar.value) {
                 scalars.append(contentsOf: String(scalar).precomposedStringWithCompatibilityMapping.unicodeScalars)
             } else if scalar.properties.generalCategory == .spaceSeparator {
                 scalars.append(" ")
+            } else if scalar.properties.generalCategory == .control, !isSpace(scalar) {
+                // A control character shows nothing.
+                continue
             } else if scalar.value != 0x200B && scalar.value != 0xFEFF && scalar.value != 0x2060 {
                 scalars.append(scalar)
             }
         }
         return String(scalars)
+    }
+
+    /// What a prepared line that is a note opens with: a mark no text shows, so that a note keeps its place among the
+    /// lines and no reader takes it for another. FROZEN.
+    static let noteMark: Character = "\u{2063}"
+
+    /// Whether a prepared line is a note (``noteMark``).
+    static func isNote(_ line: String) -> Bool { line.first == noteMark }
+
+    /// A note's own words, or a line as it is.
+    static func withoutNoteMark(_ line: String) -> String {
+        isNote(line) ? line.drop { $0 == noteMark }.trimmingCharacters(in: .whitespaces) : line
     }
 
     /// `text` as one line: plain (``plain(_:)``), every run of spaces, tabs and odd spaces one space, trimmed. The
@@ -97,7 +115,8 @@ nonisolated enum RecipeLineText {
     /// `line` trimmed, without the marks and emoji it opens with ("✅ 2 eggs", "→ 1 onion", "• salt"). A
     /// keycap number becomes a list number ("1️⃣ Melt" is "1. Melt").
     static func withoutBullet(_ line: String) -> String {
-        var rest = Substring(line.trimmingCharacters(in: .whitespaces))
+        // "[ ] 200g pasta", "[x] 2 lemons": a list's box.
+        var rest = Substring(replacing(#"^#{1,6}\s+(?=\p{L})|^(?:[-•*]\s*)?(?:\[\s?[xX✓✔]?\s?\]|\(\s?\))\s+"#, in: line.trimmingCharacters(in: .whitespaces), with: "", caseless: false))
         // R2: a line opens with a few marks at most.
         for _ in 0..<maxMarks {
             guard let first = rest.first else { break }

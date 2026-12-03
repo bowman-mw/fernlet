@@ -1,0 +1,101 @@
+// RecipeCardLines.swift
+// AIProviders
+//
+// What a recipe's page or card says around its recipe (2026-12-03): the votes it got, a page's buttons and its scale ("1x
+// 2x 3x"), which are no part of it; and the card's facts ("Course: Dinner", "Author: Jo", "Dificultad: fácil"), which are
+// notes. Neither is an ingredient, a step, a dish's name or a servings count.
+//
+// Every word is a FROZEN matching input, compared folded, never display copy:
+// `LocalizationBoundaryTests.frozenRecipeCardLines` pins them.
+
+import Foundation
+import FernletDomainModel
+
+/// Tells a card's own lines from a recipe's. See the file header.
+nonisolated enum RecipeCardLines {
+    /// Lines of a page that are no part of a recipe, each pattern over the whole line.
+    static let furniture: [String] = [
+        // "4.9 from 212 votes", "★★★★★ 5 from 48 reviews", "Rating: 4.8 out of 5 (97 ratings)", "Valoración: 4,8/5 (126 votos)".
+        #"^\W*(?:(?:rating|rated|valoracion|puntuacion)\s*:?\s*)?\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:from|de|by|based\s+on)?\W*\d[\d.,]*\s*(?:votes?|reviews?|ratings?|votos?|resenas?|opiniones|valoraciones)\b\W*$"#,
+        #"^\W*(?:rating|rated|valoracion|puntuacion)\s*:?\s*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:\(\s*\d[\d.,]*\s*\))?\W*$"#,
+        #"^\W*\d[.,]\d\s*\(\s*\d[\d.,]*\s*\)\W*$"#,
+        #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:reviews?|ratings?|votes?|comments?)\W*$"#,
+        #"^\W*(?:notes\s+)?(?:rate|write|leave|read)\s+(?:this\s+recipe|a\s+(?:review|comment)|(?:all\s+)?(?:reviews|comments)|community\s+notes)\b.{0,30}$"#,
+        // "SCALE 1x 2x 3x", "1/2x", "0/10 Ingredients".
+        #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#, #"^\W*scale\W*$"#, #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#, #"^\W*adjust\s+servings?\b.{0,20}$"#, #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
+        #"^\W*(?:print|pin|save|share|email|rate|jump\s+to|go\s+to|skip\s+to|view|copy|download)\s*(?:the\s+|this\s+)?(?:recipe|it|to\s+recipe|recipe\s+card|video|content|main\s+content|primary\s+(?:navigation|sidebar)|footer|ingredients|page)\b.{0,24}$"#,
+        #"^\W*(?:print|advertisement|cook\s+mode\b.{0,60}|prevent\s+your\s+screen\b.{0,40}|continue\s+reading|read\s+more|share\s+this.{0,20}|get\s+(?:the\s+)?ingredients|shop\s+(?:the\s+)?ingredients|add\s+to\s+(?:your\s+)?(?:cart|favou?rites|collection|(?:shopping|grocery)\s+list))\W*$"#,
+        #"^\W*(?:filed\s+under|tagged(?:\s+(?:with|in|as))?|categorie?s?|posted\s+in|archivado\s+en)\s*:.{0,120}$"#, #"^\W*(?:home|inicio)\s*(?:»|>|›|/).{0,120}$"#, #"^\W*(?:did\s+you\s+make\s+this(?:\s+recipe)?|tag\s+(?:us|me|@\S+)\b|mention\s+@).{0,120}$"#
+    ]
+    /// A card's facts, each pattern over the whole line.
+    static let facts: [String] = [
+        #"^\W*(?:course|cuisine|category|keywords?|author|diet|difficulty|level|skill(?:\s+level)?|cost|occasion|special\s+diet|plato|cocina|autora?|dificultad|coste|categoria|tipo\s+de\s+plato|dieta)\s*:\s*\S.{0,80}$"#,
+        #"^\W*(?:recipe\s+)?by\s*:\s*\S.{0,40}$"#, #"^\W*(?:submitted|updated|published|posted|written|photographed|tested)\s+(?:by|on)\b.{0,40}$"#, #"^\W*time\s+of\s+\p{L}+\s*:?\s*\d.{0,30}$"#, #"^\W*tiempo\s+(?:de\s+\p{L}+|total)\s*:?\s*\d.{0,40}$"#,
+        #"^\W*(?:difficulty|dificultad)\s+(?:easy|medium|hard|facil|media|dificil)\W*$"#
+    ]
+    /// The lists as one pattern each: every line of a text is asked them.
+    private static let anyFurniture = furniture.map { "(?:" + $0 + ")" }.joined(separator: "|")
+    private static let anyFact = facts.map { "(?:" + $0 + ")" }.joined(separator: "|")
+    /// A card's facts with no colon, capitals telling them from words ("Course Main Course", "By Anika Rao").
+    static let capitalFacts = #"^(?:Course|Cuisine|Author|Keywords?|Diet)\s+\p{Lu}[\p{L} ,&-]{2,50}$|^(?:Recipe\s+)?By\s+\p{Lu}[\p{L}.'’-]+(?:\s+\p{Lu}[\p{L}.'’-]+){0,2}$"#
+    /// How many ingredients a recipe has, said on a line of its own ("_2 ingredient_", "Only 5 ingredients!"). FROZEN.
+    static let ingredientCount = #"^[\W_]*(?:only\s+|just\s+|solo\s+)?\d{1,2}[\s-](?:ingredients?|ingredientes?)(?:\s+only)?[\W_]*$"#
+    /// The servings of a page's own scale ("Original recipe (1X) yields 4 servings").
+    static func originalYield(_ line: String) -> Int? {
+        RecipeLineText.groups(#"^\W*original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#, in: line)?[1].flatMap(Int.init)
+    }
+
+    /// Whether a line states several of a card's facts ("Category: Dinner   Method: Slow Cooker   Cuisine: Italian").
+    static func isFactsLine(_ line: String) -> Bool {
+        let folded = LanguagePack.folded(String(line.prefix(maxCharacters)))
+        return RecipeLineText.ranges(of: factLabels, in: folded, limit: 4).count >= 2
+    }
+
+    /// What a card's facts are labelled, several on one line. FROZEN.
+    static let factLabels = #"\b(?:course|cuisine|category|keywords?|author|diet|difficulty|yields?|servings?|(?:prep|cook|total|active)(?:\s+time)?)\s*:"#
+
+    /// A servings line that says so twice, or shows the page's scale, as it would be said once ("Serves: Serves 10", "Yield: 8
+    /// servings 1x").
+    static func saidOnce(_ line: String) -> String {
+        guard line.count <= maxCharacters, RecipeLineText.has(#"\b(?:serves|servings?|yields?|makes)\b"#, in: line) else { return line }
+        let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: line, with: "")
+        return RecipeLineText.replacing(#"(?<=servings|portions|people)\s+(?:1x|x1)(?=\s|$)"#, in: once, with: "")
+    }
+
+    /// The servings a line of facts states, or nil.
+    static func statedServings(_ line: String) -> Int? {
+        RecipeLineText.groups(#"\b(?:yields?|serves|servings?|makes|raciones|porciones)\s*:?\s*(?:about\s+)?(\d{1,2})\b(?!\s?(?:x|min|g\b|ml|oz))"#, in: line)?[1].flatMap(Int.init)
+    }
+
+    /// The price a budget page prints behind a food ("1 can pinto beans $0.89"), no part of its name. FROZEN.
+    static let price = #"(?<=[\p{L})])\s+\(?\$\d{1,3}\.\d{2}\)?\*?$"#
+
+    /// `line` without its ``price``.
+    static func withoutPrice(_ line: String) -> String {
+        line.contains("$") ? RecipeLineText.replacing(price, in: line, with: "") : line
+    }
+
+    /// Longest line asked.
+    static let maxCharacters = 160
+
+    /// Whether a line is a page's own and no part of a recipe.
+    static func isFurniture(_ line: String) -> Bool {
+        guard line.count <= maxCharacters else { return false }
+        let folded = LanguagePack.folded(RecipeLineText.plain(line))
+        return RecipeLineText.has(anyFurniture, in: folded)
+    }
+
+    /// Whether a line states one of a card's facts.
+    static func isFact(_ line: String) -> Bool {
+        guard line.count <= maxCharacters else { return false }
+        let folded = LanguagePack.folded(RecipeLineText.plain(line))
+        if RecipeLineText.has(ingredientCount, in: folded) { return true }
+        guard !RecipeWebImporter.startsWithAmount(line) else { return false }
+        return isFactsLine(line) && !folded.contains("ingredient") || RecipeLineText.has(anyFact, in: folded) || RecipeLineText.has(capitalFacts, in: RecipeLineText.plain(line), caseless: false)
+    }
+
+    /// Whether a line states servings and opens by saying so, or is a count of them ("Servings: 10 biscuits", "4 servings").
+    static func isServingsLine(_ line: String) -> Bool {
+        RecipeLineText.has(#"^\W*(?:serves|servings?|yields?|makes|feeds|raciones|porciones|comensales|rinde|para\s+\d+\s+personas|\d{1,2}\s+(?:servings|portions|people|personas|raciones|porciones))\b"#, in: LanguagePack.folded(line))
+    }
+}

@@ -348,7 +348,7 @@ struct RecipeImportReadingTests {
         let caption = "Bean soup Ingredients: 2 cans beans 1 l stock 1 onion Method: Soften the onion in hot oil. Add the beans and the stock and simmer for 10 minutes. Blend until smooth. Follow for more soups!"
         #expect(try Self.captionDraft(caption).steps == ["Soften the onion in hot oil.", "Add the beans and the stock and simmer for 10 minutes.", "Blend until smooth."])
         let lined = "Bean soup\nIngredients:\n2 cans beans\n1 l stock\nMethod:\nSoften the onion. Add the beans. Blend until smooth."
-        #expect(try Self.captionDraft(lined).steps.count == 1, "a paragraph the writer laid out stays theirs")
+        #expect(try Self.captionDraft(lined).steps == ["Soften the onion.", "Add the beans.", "Blend until smooth."], "a method in one paragraph is its instructions (owner, 2026-12-03)")
     }
 
     /// Cut before its amounts, every amount of a list written food first goes to the next food.
@@ -453,7 +453,7 @@ struct RecipeImportReadingTests {
     @Test func notesAndTipsAreNotStepsAndNutritionIsNothing() throws {
         let draft = try Self.draft("Banana bread\nIngredients -\n3 ripe bananas\n1 cup flour\nMethod -\nMash the bananas.\nBake for 50 mins in a tin.\nTips:\nFreezes well for a month\nEquipment:\nA loaf tin\nNutrition\nCalories: 420\nProtein\n11g")
         #expect(draft.steps == ["Mash the bananas.", "Bake for 50 mins in a tin."], "\(draft.steps)")
-        #expect(draft.notes == "Freezes well for a month" && draft.name == "Banana bread")
+        #expect(draft.notes == "Freezes well for a month\nA loaf tin" && draft.name == "Banana bread", "what a page says of its tins is kept as a note")
         let kept = try Self.draft("Soup\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks.\nServes 6! Freezes great up to 3 months!")
         #expect(kept.steps == ["Simmer the leeks."] && kept.servings == 6 && kept.notes.contains("Freezes great"), "\(kept)")
     }

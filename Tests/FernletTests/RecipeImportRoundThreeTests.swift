@@ -202,30 +202,34 @@ struct RecipeImportRoundThreeTests {
     /// How long each text is: a length's square shows, and an unoptimised build is still quick.
     private static let hostileLength = 1_000
 
+    /// The seconds `work` keeps its thread busy: what else the machine does at the time is no part of it.
+    private static func seconds(_ work: () -> Void) -> Double {
+        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        work()
+        return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9
+    }
+
     @Test func noTextKeepsTheReadersLong() {
         var slowest = (seconds: 0.0, text: "")
-        let clock = ContinuousClock()
         for piece in Self.hostilePieces {
             for opening in ["", "Soup Ingredients: 1 cup flour "] {
                 let whole = opening + String(repeating: piece, count: Self.hostileLength / piece.unicodeScalars.count + 1)
-                let taken = clock.measure {
+                let seconds = Self.seconds {
                     _ = PastedRecipeReader.readLineByLine(RecipePostCaption.lines(fromRunOn: String(whole.unicodeScalars.prefix(Self.hostileLength)), languages: Self.english), languages: Self.english)
                 }
-                let seconds = Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18
                 if seconds > slowest.seconds { slowest = (seconds, opening + piece) }
             }
         }
-        // Each takes a fraction of a second on its own; the room is for a machine running other suites beside this one.
+        // Each takes a fraction of a second on its own; the room is for an unoptimised build.
         #expect(slowest.seconds < 5, "\(slowest)")
     }
 
     @Test func noLineKeepsItsReadersLong() {
         var slowest = (seconds: 0.0, text: "")
-        let clock = ContinuousClock()
         for piece in Self.hostilePieces {
             let line = String(String(repeating: piece, count: RecipeLineText.maxLineCharacters).unicodeScalars.prefix(RecipeLineText.maxLineCharacters - 1))
             for opening in ["", "1 cup ", "Salt "] {
-                let taken = clock.measure {
+                let seconds = Self.seconds {
                     _ = RecipeSectionHeadings.reading(of: opening + line)
                     _ = RecipeTimesCard.pieces(of: opening + line)
                     _ = RecipeLineNoise.isRequest(opening + line)
@@ -234,7 +238,6 @@ struct RecipeImportRoundThreeTests {
                     _ = RecipeLineKind(opening + line, languages: Self.english)
                     _ = RecipeWebImporter.parseIngredientLine(opening + line, languages: Self.english)
                 }
-                let seconds = Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18
                 if seconds > slowest.seconds { slowest = (seconds, opening + piece) }
             }
         }

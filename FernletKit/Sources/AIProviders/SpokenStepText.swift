@@ -401,7 +401,7 @@ public nonisolated enum SpokenStepText {
         let ends = Array(sentences.prefix(spokenEnds)) + Array(sentences.suffix(spokenEnds))
         let name = startingTitle(of: opening, echoedIn: text + "\n" + spokenWords) ?? taggedName(tags: tags(in: text), texts: [opening] + ends)
             ?? helperName.flatMap { helped in isNamed(helped, in: text + "\n" + spokenWords) ? helped.trimmingCharacters(in: .whitespacesAndNewlines) : nil }
-            ?? shortTitle(opening).map { shortTitle(RecipePostName.withoutTails(opening)) ?? $0 }
+            ?? shortTitle(opening).map { shortTitle(RecipePostName.withoutHanging(RecipePostName.withoutTails(opening))) ?? $0 }
         return name.map(RecipePostName.undoubled).map { String($0.prefix(maxNameCharacters)) }
     }
 

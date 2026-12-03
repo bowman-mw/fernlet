@@ -17,7 +17,7 @@ nonisolated enum RecipeTrailingAmount {
     /// Words that open a line whose last number is no amount of a food.
     static let notFoods: Set<String> = [
         "step", "steps", "part", "day", "days", "week", "weeks", "vol", "volume", "episode", "ep", "oven", "temp", "temperature", "prep", "total", "time", "phase", "level", "no", "number", "chapter", "version",
-        "recipe", "page", "bake", "cook", "cooking", "ready", "preheat", "air", "until", "for", "in", "at", "about", "only", "just", "under", "top", "makes", "teil", "parte"
+        "recipe", "page", "bake", "cook", "cooking", "ready", "preheat", "air", "until", "for", "in", "at", "about", "only", "just", "under", "top", "makes", "teil", "parte", "optional", "opcional"
     ]
     /// What may stand between a food and its amount.
     static let separator = #"(\s*[-–—:=,]\s*|\s+[x×]\s*|\s+)"#
@@ -30,10 +30,15 @@ nonisolated enum RecipeTrailingAmount {
     /// `line` with its amount first, or nil when it states none after its food.
     static func first(_ line: String, languages: InputLanguages) -> String? {
         let text = RecipeWebImporter.foldingVulgarFractions(line).trimmingCharacters(in: .whitespaces)
-        guard let opener = LanguagePack.folded(text).split(whereSeparator: { !$0.isLetter }).first.map(String.init),
-              !PastedRecipeReader.servingWords.contains(opener), !PastedRecipeReader.nutritionWords.contains(opener),
-              !RecipeLineKind.opensStep(opener) || RecipeLineKind.foodVerbs.contains(opener), !notFoods.contains(opener), !RecipeLineNoise.isMacros(text), !RecipeLineNoise.isTime(text) else { return nil }
+        guard mayBeFood(text), !RecipeLineNoise.isMacros(text), !RecipeLineNoise.isTime(text) else { return nil }
         return measured(text, languages: languages) ?? byEye(text, languages: languages)
+    }
+
+    /// Whether a line opens on a word that may be a food: no servings, no step's verb, no card's label.
+    static func mayBeFood(_ text: String) -> Bool {
+        guard let opener = LanguagePack.folded(text).split(whereSeparator: { !$0.isLetter }).first.map(String.init) else { return false }
+        return !PastedRecipeReader.servingWords.contains(opener) && !PastedRecipeReader.nutritionWords.contains(opener)
+            && (!RecipeLineKind.opensStep(opener) || RecipeLineKind.foodVerbs.contains(opener)) && !notFoods.contains(opener)
     }
 
     /// "Flour - 2 cups", "Eggs x2", "Onion – 1 medium, chopped".
@@ -42,6 +47,8 @@ nonisolated enum RecipeTrailingAmount {
         guard let found = RecipeLineText.groups(pattern, in: text), let food = found[1]?.trimmingCharacters(in: .whitespaces),
               let between = found[2], let amount = found[3] else { return nil }
         let unit = found[4] ?? "", tail = found[5] ?? ""
+        // "ball x2, fridge 24h": what is done with it.
+        guard !RecipeLineText.has(#",.*\b(?:fridge|freezer|overnight|\d+\s?(?:h|hrs?|hours?|mins?|minutes?))\b"#, in: tail) else { return nil }
         let words = PastedRecipeReader.wordCount(food)
         // "Farina 00" is a kind of flour.
         guard words >= 1, words <= PastedRecipeReader.maxFoodWords, !food.hasSuffix("."),

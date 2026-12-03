@@ -107,6 +107,7 @@ nonisolated enum RecipeNarrative {
                 continue
             }
             let kind = RecipeLineKind(line, languages: languages)
+            if kind == .note { joined.append(line); continue }
             if isOpen, let last = joined.indices.last, let link = link(joined[last], to: line, kind: kind) {
                 joined[last] += link + line
             } else {
@@ -137,7 +138,7 @@ nonisolated enum RecipeNarrative {
             guard let first = line.first else { return nil }
             if first.isLowercase { return " " }
             return RecipeLineText.has(#"^And\b"#, in: line, caseless: false) ? " " : nil
-        case .ingredientsHeading, .stepsHeading, .makes, .servings, .heading: return nil
+        case .ingredientsHeading, .stepsHeading, .makes, .servings, .heading, .note: return nil
         }
     }
 

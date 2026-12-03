@@ -31,22 +31,32 @@ nonisolated extension RecipePostCaption {
         return RunOnCaption(text, languages: languages).lines().joined(separator: "\n")
     }
 
+    /// Longest line asked whether it heads the list or the method.
+    private static let maxHeadingLine = 60
+
     /// A caption with its lines: each kept, its own heading and list apart.
     private static func linedCaption(_ text: String, languages: InputLanguages) -> String {
         var lines: [String] = []
         let raws = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(maxLines).map(String.init)
         for raw in RecipeBareHeadings.paragraphsMarked(raws, languages: languages) {
             let line = RecipeLineText.line(raw)
-            guard !line.isEmpty else { continue }
+            // A blank line says what stands apart, here as in pasted text.
+            guard !line.isEmpty else {
+                if !(lines.last ?? "").isEmpty { lines.append("") }
+                continue
+            }
+            // Over the list's or the method's own heading it says nothing the heading does not.
+            if lines.last?.isEmpty ?? false, line.count <= maxHeadingLine, let heading = RecipeSectionHeadings.reading(of: line), heading.kind == .ingredients || heading.kind == .steps { lines.removeLast() }
             var broken = line
             // R2: a fixed list of rules.
-            for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) }
+            if !RecipeCardLines.isFactsLine(line) { for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) } }
             for part in broken.split(whereSeparator: \.isNewline).map(String.init) {
                 let piece = part.trimmingCharacters(in: .whitespaces)
                 lines.append(contentsOf: (RecipeLineSeveral.labelApart(piece, languages: languages) ?? [piece]).flatMap { listedApart($0) })
             }
         }
-        return lines.map { unbulleted($0) }.filter { !$0.isEmpty }.joined(separator: "\n")
+        while lines.last?.isEmpty ?? false { lines.removeLast() }
+        return lines.map { unbulleted($0) }.joined(separator: "\n")
     }
 
     /// A line without a bullet a caption's list uses; a decorated name and a list's plain dash are kept for
@@ -77,7 +87,9 @@ nonisolated extension RecipePostCaption {
             let amounts = pieces.filter { RecipeWebImporter.startsWithAmount($0) }
             // "2 cups rice / 2 tazas de arroz 1 onion / …" is two languages, not a list.
             let crowded = pieces.filter { amountStarts($0.split(separator: " ").map(String.init)).count > 1 }.count
-            guard pieces.count >= 3, pieces.count <= maxLines, amounts.count >= 2, crowded * 2 < pieces.count, !RecipeLineNoise.isMacros(line), !RecipeLineNoise.isMacros(pieces[0]) else { continue }
+            // "1 cup / 240 ml / 8 oz milk" is one food's amounts.
+            let alone = pieces.filter { RecipeTwoAmounts.isAmountAlone([$0], languages: .current) }.count
+            guard pieces.count >= 3, pieces.count <= maxLines, amounts.count >= 2, alone < 2, crowded * 2 < pieces.count, !RecipeLineNoise.isMacros(line), !RecipeLineNoise.isMacros(pieces[0]) else { continue }
             return pieces
         }
         return [line]
@@ -110,8 +122,6 @@ nonisolated extension RecipePostCaption {
 
     /// Fewest words in a sentence that stands as a step of its own.
     static let shortestSentence = 3
-    /// Fewest sentences in a run-on method for each to be a step.
-    static let fewestSentences = 3
 
     // MARK: - Words
 
@@ -122,7 +132,7 @@ nonisolated extension RecipePostCaption {
     }
 
     /// Words that join two numbers into one amount ("1 to 2", "2 x 400g"). FROZEN matching inputs.
-    static let amountJoiners: Set<String> = ["x", "×", "to", "or", "and", "&", "+", "-", "–", "a", "o", "y", "à", "bis", "/", "plus", "about", "approx", "approximately", "~", "="]
+    static let amountJoiners: Set<String> = ["x", "×", "to", "or", "and", "&", "+", "-", "–", "a", "o", "y", "à", "bis", "/", "plus", "about", "approx", "approximately", "~", "=", "≈", "|", "aka", "equals"]
     /// Words that make the number before them a time, a heat or a count of times, not an amount.
     static let notAmountFollowers: Set<String> = [
         "minutes", "minute", "mins", "min", "minuten", "hours", "hour", "hrs", "hr", "seconds", "secs", "sec", "degrees",
@@ -151,12 +161,15 @@ nonisolated extension RecipePostCaption {
         return starts
     }
 
+    /// Of those, the ones that join only straight behind a number or a unit. FROZEN matching inputs.
+    static let joinsAmounts: Set<String> = ["and", "&", "+", "plus", "y", "-", "–", "about", "approx", "approximately", "~", "=", "≈", "|", "aka", "equals"]
+
     /// Whether a word joins the number after it to the amount before it. "and" and its kin do so only
     /// straight after a number or a unit ("1 and 1/2", "1 cup + 2 tbsp"): "carrots and 1 tsp salt" is two.
     private static func joins(_ token: String, after before: String) -> Bool {
-        let word = token.lowercased()
+        let word = token.lowercased() == "approx." ? "approx" : token.lowercased()
         guard amountJoiners.contains(word) else { return false }
-        guard ["and", "&", "+", "plus", "y", "-", "–"].contains(word) else { return true }
+        guard joinsAmounts.contains(word) else { return true }
         return opensWithNumber(before) || RecipeUnit.englishSpellings[bare(before)] != nil
     }
 

@@ -51,7 +51,7 @@ nonisolated enum RecipeLineSeveral {
     /// Labels that are also parts' names: before amounts they head a part, before foods with none they only
     /// say what the foods are for.
     static let listLabels: Set<String> = [
-        "toppings", "optional toppings", "topping ideas", "garnish", "garnishes", "to serve", "serve with", "for serving", "to garnish", "add ins", "mix ins", "extras"
+        "toppings", "optional toppings", "topping ideas", "garnish", "garnishes", "to serve", "serve with", "for serving", "to garnish", "for garnish", "to top", "for topping", "to finish", "to decorate", "add ins", "mix ins", "extras"
     ]
     /// "S&P": salt and pepper.
     static let saltAndPepper = #"^(?:s\s*[&+]\s*p|s\s*and\s*p|s/p|salt\s*/\s*pepper)\b\W*(?:to taste)?\W*$"#
@@ -64,7 +64,7 @@ nonisolated enum RecipeLineSeveral {
         "for", "to", "of", "divided", "more", "in", "at", "if", "or", "from", "per", "each", "total", "and", "with", "plus", "thick", "wide", "long", "inch", "inches", "cm", "mm", "%", "minutes", "mins", "hours", "x"
     ]
     /// Most pieces one line is cut into (R2).
-    static let maxPieces = 20
+    static let maxPieces = 80
     /// Most words in one piece of a list with no amounts.
     static let maxPieceWords = 4
 
@@ -104,12 +104,17 @@ nonisolated enum RecipeLineSeveral {
         return pieces
     }
 
+    /// A label that says what foods with an amount are for ("To assemble: 4 buns"). FROZEN.
+    static let servedLabel = #"^to\s+(?:serve|assemble|garnish|finish|top|decorate)$"#
+
     /// A part's name and the first of its list on one line ("Sauce: 3 tbsp mayo"), as two lines; nil for any
     /// other. A food before its amount ("Soy sauce: 3 tbsp") names no part.
     static func labelApart(_ line: String, languages: InputLanguages) -> [String]? {
         guard let found = RecipeLineText.groups(#"^(\p{Lu}[\p{L} '’&]{1,30}?\s*:)\s*(\S.*)$"#, in: line, caseless: false), let label = found[1], let rest = found[2],
               RecipeWebImporter.startsWithAmount(rest), !labels.contains(LanguagePack.folded(label).trimmingCharacters(in: CharacterSet(charactersIn: ": "))),
               PastedRecipeReader.servingsCount(in: LanguagePack.folded(line)) == nil, holdsFood(rest, languages: languages) else { return nil }
+        let named = LanguagePack.folded(label).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+        guard !PastedRecipeReader.servingWords.contains(named), !RecipeTimesCard.isLabel(named), !RecipeLineNoise.isMacros(line), !RecipeLineKind.isInstruction(named), !named.hasPrefix("to ") || RecipeLineText.has(servedLabel, in: named), named != "optional" else { return nil }
         let words = rest.split(separator: " ").prefix(2).map(String.init)
         guard let second = words.last, !RecipePostCaption.notAmountFollowers.contains(RecipePostCaption.bare(second)) else { return nil }
         return [label, rest]
@@ -143,8 +148,10 @@ nonisolated enum RecipeLineSeveral {
             ?? SubjectiveMeasure.reading(of: text).flatMap { RecipeWebImporter.byEyeLine($0, languages: languages) }
         guard let name = parsed?.name, !RecipeLineNoise.isTime(text), !RecipeLineNoise.isMacros(text) else { return false }
         let words = LanguagePack.folded(name).split { !$0.isLetter && $0 != "%" }.map(String.init)
-        guard let first = words.first, !noteOpeners.contains(first) else { return false }
-        return words.contains { !RecipeLineFoods.preparation.contains($0) && !RecipeLineFoods.joins.contains($0) && $0.count > 1 && !isUnitWord($0, languages: languages) && !countsGarlic.contains($0) }
+        guard let first = words.first, !noteOpeners.contains(first), !(words.count == 1 && RecipeTwoAmounts.namesNoFood(first)) else { return false }
+        // "1/2 tsp cloves", "4 whole cloves": the spice, where no garlic is meant.
+        let isSpice = parsed?.unitReading == .stated || words.contains("whole") || text.lowercased().contains("whole clove")
+        return words.contains { !RecipeLineFoods.preparation.contains($0) && !RecipeLineFoods.joins.contains($0) && $0.count > 1 && !isUnitWord($0, languages: languages) && (!countsGarlic.contains($0) || isSpice) }
     }
 
     /// "Garlic: 4 cloves": what the food before it is counted by.

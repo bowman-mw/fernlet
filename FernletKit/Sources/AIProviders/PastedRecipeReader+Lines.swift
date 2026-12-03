@@ -21,12 +21,12 @@ extension PastedRecipeReader {
     /// Words a servings line opens with ("Serves 4", "Makes 12", "Raciones: 4"). FROZEN matching inputs.
     nonisolated static let servingWords: [String] = [
         "serves", "servings", "serving", "makes", "feeds", "yield", "yields",
-        "raciones", "porciones", "rinde", "para"
+        "raciones", "porciones", "comensales", "rinde", "para"
     ]
 
     /// Most description lines kept as notes, and their characters.
-    nonisolated static let maxNoteLines = 6
-    nonisolated static let maxNoteCharacters = 1_000
+    nonisolated static let maxNoteLines = 80
+    nonisolated static let maxNoteCharacters = 6_000
 
     /// Most lines read (R2): the text is already capped at ``maxPastedCharacters``.
     nonisolated static let maxLinesRead = 400
@@ -37,8 +37,50 @@ extension PastedRecipeReader {
     /// several foods; every other line after the first ingredient (or under a steps heading) is a step,
     /// and the rest of the opening is the notes. A part's name is a heading: never an ingredient or a
     /// step. Nil when no ingredient line is found.
+    ///
+    /// A text whose lines hold no list that way is read once more as one that lost its line breaks (`RunOnCaption`), and
+    /// that reading is kept when it finds measured foods: a list the first reading swallowed is not lost.
     nonisolated public static func readLineByLine(_ text: String, languages: InputLanguages = .current) -> PastedRecipeDraft? {
         let lines = RecipeTextPreparation.lines(of: text, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead)
+        if let draft = readLines(lines, languages: languages) { return draft }
+        // A text with no figure in it states no amount to find another way.
+        guard text.contains(where: \.isNumber) else { return nil }
+        if let told = readTold(lines, languages: languages) { return told }
+        guard statesMeasures(text, languages: languages) else { return nil }
+        let broken = RunOnCaption(String(text.prefix(RecipePostCaption.maxCaptionCharacters).unicodeScalars.prefix(RecipePostCaption.maxCaptionScalars)), languages: languages).lines()
+        guard broken.count >= 2, let draft = readLines(RecipeTextPreparation.lines(of: broken, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead), languages: languages),
+              draft.ingredients.filter({ ($0.unit.flatMap { RecipeUnit.normalized($0) }).map { $0.dimension == .mass || $0.dimension == .volume } ?? false }).count >= fewestMeasured else { return nil }
+        return draft
+    }
+
+    /// A text that lists nothing and states its amounts in its steps ("Step 1: Cook 8 oz pasta."), as those; nil when they
+    /// take fewer than three foods.
+    nonisolated private static func readTold(_ prepared: ArraySlice<String>, languages: InputLanguages) -> PastedRecipeDraft? {
+        let said = prepared.filter { !RecipeLineText.isNote($0) }.flatMap { numberedStep($0) == nil ? RecipeMethodSteps.sentences($0) : [$0] }
+        guard let first = said.firstIndex(where: { numberedStep($0) != nil || RecipeLineKind.isInstruction($0) }) else { return nil }
+        let servings = said.lazy.compactMap { servingsCount(in: LanguagePack.folded($0)) }.first ?? 1
+        let steps = said[first...].filter { servingsCount(in: LanguagePack.folded($0)) == nil }.map { numberedStep($0) ?? $0 }
+        let foods = steps.flatMap { RecipeNarrative.ingredients(in: $0, languages: languages) }.compactMap { ingredientLine($0, inList: true, languages: languages) }
+        guard steps.count >= fewestMeasured, foods.count > fewestMeasured else { return nil }
+        let notes = said[..<first].dropFirst().filter { servingsCount(in: LanguagePack.folded($0)) == nil } + prepared.filter { RecipeLineText.isNote($0) }.map { RecipeLineText.withoutNoteMark($0) }
+        return PastedRecipeDraft(name: first > 0 ? RecipeNameLine.name(said[0]) : "", servings: servings, ingredients: Array(foods.prefix(RecipeWebImporter.maxImportedIngredients)),
+                                 steps: RecipeMethodSteps.split(Array(steps), numbered: Set(steps.indices)), reader: .lineByLine, notes: String(notes.joined(separator: "\n").prefix(maxNoteCharacters)))
+    }
+
+    /// Whether a text states two measured amounts or more, wherever they stand.
+    nonisolated private static func statesMeasures(_ text: String, languages: InputLanguages) -> Bool {
+        let tokens = text.split(whereSeparator: \.isWhitespace).prefix(mostTokens).map(String.init)
+        let units = RecipePostCaption.unitWords(languages: languages)
+        return RecipePostCaption.amountStarts(tokens).filter { RecipePostCaption.isMeasured(tokens, at: $0, units: units) }.count >= fewestMeasured
+    }
+
+    /// Most words of a text asked for its amounts (R2).
+    nonisolated private static let mostTokens = 1_200
+
+    /// Fewest measured foods for a text read as a run-on one to be a recipe.
+    nonisolated private static let fewestMeasured = 2
+
+    nonisolated private static func readLines(_ lines: ArraySlice<String>, languages: InputLanguages) -> PastedRecipeDraft? {
         var reading = RecipeLineReading(isNarrative: RecipeNarrative.isNarrative(Array(lines), languages: languages), languages: languages)
         for (index, line) in lines.enumerated() {
             reading.take(line, next: index + 1 < lines.count ? lines[index + 1] : nil)
@@ -58,6 +100,11 @@ extension PastedRecipeReader {
             var read = PastedIngredientLine(original: original, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
             read.isDoubted = isMoreOrLess(original)
             return read
+        }
+        // "a handful of peas (80g)", "pinch of salt (1/4 tsp)": what the writer gave beside the measure by eye.
+        if original.contains(where: \.isNumber), SubjectiveMeasure.reading(of: original, inList: inList) != nil,
+           let written = RecipeWebImporter.parseIngredientLine("1 " + RecipeLineText.replacing(#"^(?:an?|one|una?)\s+"#, in: original, with: ""), languages: languages), written.unitReading == .stated {
+            return PastedIngredientLine(original: original, quantity: written.quantity, unit: written.unit, food: written.name)
         }
         if let byEye = SubjectiveMeasure.reading(of: original, inList: inList), inList || byEye.isCounted,
            let parsed = RecipeWebImporter.byEyeLine(byEye, languages: languages) {
@@ -117,18 +164,32 @@ extension PastedRecipeReader {
     /// with a digit ("Nutmeg (a dusting)"), a food longer than six words (a sentence), or a rewrite the
     /// ingredient parser still cannot read.
     nonisolated static func amountFirst(_ line: String, languages: InputLanguages, isIngredient: Bool = false) -> String {
-        guard !RecipeWebImporter.startsWithAmount(line), !opensWithNumberWord(line, languages: languages) else { return line }
-        guard let tail = RecipeLineText.range(of: #"\s*\((\d[^()]*)\)\s*$"#, in: line, caseless: false) else {
+        guard !RecipeWebImporter.startsWithAmount(line), !RecipeLineKind.isInstruction(line), !opensWithNumberWord(line, languages: languages) else { return line }
+        // "flour: 250 g or 2 cups": two amounts of it.
+        if let both = RecipeTwoAmounts.amountsFirst(line, languages: languages) { return both }
+        guard RecipeTrailingAmount.mayBeFood(line), let tail = RecipeLineText.range(of: #"\s*\((\d[^()]*)\)\s*$"#, in: line, caseless: false) else {
             return isIngredient ? RecipeTrailingAmount.first(line, languages: languages) ?? line : line
         }
         let food = line[line.startIndex..<tail.lowerBound].trimmingCharacters(in: .whitespaces)
         let amount = line[tail].trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespaces))
         let reordered = amount + " " + food
-        guard !food.isEmpty, food.split(separator: " ").count <= maxFoodWords, !RecipeLineNoise.isMacros(line), RecipeLineNoise.withoutMacroNotes(line) == line,
+        guard !food.isEmpty, food.split(separator: " ").count <= maxFoodWords, statesMeasure(amount, languages: languages), !RecipeLineNoise.isMacros(line), RecipeLineNoise.withoutMacroNotes(line) == line,
               RecipeWebImporter.parseIngredientLine(reordered, languages: languages) != nil else {
             return isIngredient ? RecipeTrailingAmount.first(line, languages: languages) ?? line : line
         }
         return reordered
+    }
+
+    /// Sizes a bracket counts a food by ("Eggs (2 medium)").
+    nonisolated static let bracketSizes: Set<String> = ["small", "medium", "large", "big", "heaped", "level", "rounded", "whole", "half", "x", "each", "about", "approx", "approximately", "drained", "cooked", "uncooked"]
+
+    /// Whether a bracket behind a food says how much of it there is: a unit, what it is counted by, a size, how it is
+    /// prepared, or a figure alone. "(4 portions)", "(2 pies)" and "(3 ingredients)" are a dish's.
+    nonisolated static func statesMeasure(_ bracket: String, languages: InputLanguages) -> Bool {
+        let words = LanguagePack.folded(bracket).split { !$0.isLetter }.map(String.init)
+        guard let first = words.first else { return true }
+        guard !["portions", "servings", "people", "persons", "meals", "raciones", "porciones", "personas", "ingredients", "ingredientes"].contains(first) else { return false }
+        return words.contains { RecipeLineAmounts.isUnit($0, languages: languages) || RecipeUnit.englishSpellings[$0] != nil || RecipeCountNoun.word($0) != nil || bracketSizes.contains($0) || RecipeLineFoods.preparation.contains($0) || SubjectiveMeasure.words[$0] != nil }
     }
 
     /// Most words in a food written before its amount.
@@ -155,7 +216,8 @@ extension PastedRecipeReader {
         if RecipeLineText.has(servingsAlone, in: foldedLine), let count = RecipeSectionHeadings.servings(in: foldedLine) { return count }
         guard let word = servingWords.first(where: { foldedLine == $0 || foldedLine.hasPrefix($0 + " ") || foldedLine.hasPrefix($0 + ":") }),
               foldedLine.count <= 40 else { return nil }
-        let rest = foldedLine.dropFirst(word.count)
+        let rest = RecipeSectionHeadings.withoutSizes(String(foldedLine.dropFirst(word.count)))
+        if word != "para", let count = RecipeSectionHeadings.countOf(rest) { return count }
         guard let digits = rest.split(whereSeparator: { !$0.isNumber }).first, let count = Int(digits) else {
             // "Serves two".
             return word == "para" ? nil : RecipeSectionHeadings.servings(in: foldedLine)
@@ -164,7 +226,7 @@ extension PastedRecipeReader {
     }
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
-    nonisolated static let servingsAlone = #"^\W*\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|raciones|porciones|personas)\W*$"#
+    nonisolated static let servingsAlone = #"^\W*\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
 
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").
@@ -201,7 +263,7 @@ extension PastedRecipeReader {
     /// The food an amount-less line names (``RecipeLineFoods/reading(_:languages:)``): no parenthetical,
     /// nothing after a comma, no "to taste", "to serve" or "for frying".
     nonisolated static func unamountedFood(_ line: String) -> String {
-        let food = RecipeLineFoods.reading(line, languages: .current).name
+        let food = RecipeLineFoods.reading(RecipeCardLines.withoutPrice(line), languages: .current).name
         return food.isEmpty ? line : food
     }
 }

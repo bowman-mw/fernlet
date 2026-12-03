@@ -51,6 +51,8 @@ nonisolated struct RunOnCaption {
         (#"(?<![\p{L}\p{N}])(\p{Lu}[\p{L}'’&-]*+(?:[ ]\p{Lu}[\p{L}'’&-]*+){0,3})\s?[\x{1F447}\x{2B07}][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*+\s*+(?="# + amount + ")", "\n$1:\n"),
         // "- salt CONSOMMÉ TOPPINGS - chopped cilantro": a part's name in capitals between two lists.
         (#"(?<=[\p{Ll})])\s+(\p{Lu}{2,}(?:\s+\p{Lu}{2,}){1,3}|\p{Lu}{4,})\s+(?=[-•·▪✅]\s)"#, "\n$1:\n"),
+        // "… for the weekend 🥕 RECIPE (below!) 2 cups oats".
+        (#"\s+(?=(?:FULL\s+|THE\s+)?RECIPE\s*(?:\(|BELOW\b))"#, "\n"),
         // "… for the tops METHOD whisk the dry stuff."
         (#"(?<![\p{L}\p{N}])(METHOD|INSTRUCTIONS|DIRECTIONS|HOW TO MAKE IT|HOW TO MAKE)\s+(?=\p{Ll})"#, "\n$1:\n"),
         // "3 garlic cloves S&P Chop everything …".
@@ -66,8 +68,8 @@ nonisolated struct RunOnCaption {
         (#"\s+(?=(?:Calories|Protein|Carbs|Fat)\s*:\s*\d)"#, "\n"),
         // List bullets.
         (#"\s*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓➖][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
-        // An emoji straight in front of an amount is a bullet too ("🧄 4 cloves garlic").
-        (#"[ \t]*"# + emoji + #"[ \t]*(?="# + amount + ")", "\n"),
+        // An emoji straight in front of an amount is a bullet too ("🧄 4 cloves garlic"); asked once of a row of them.
+        (#"(?<![\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}])[ \t]*"# + emoji + #"[ \t]*(?="# + amount + ")", "\n"),
         // "Step 3" / "Paso 3". (Plain "1." steps are found by `breakingBeforeNumberedSteps(_:)`.)
         (#"\s+(?=(?i:step|paso)\s+\d{1,2}\b)"#, "\n"),
         // "… together. Serves 2." / "Makes enough for 5 4 chicken legs": the servings on a line of their
@@ -146,7 +148,8 @@ nonisolated struct RunOnCaption {
     private func dashBullets(_ text: String) -> String {
         var broken = text
         broken = RecipeLineText.replacing(#"\s+(?=~[ \t]*"# + Self.amount + ")", in: broken, with: "\n", caseless: false)
-        return broken.split(separator: "\n", omittingEmptySubsequences: false).map { dashItems(String($0), listed: dashBreaks(broken).count) }
+        let listed = dashBreaks(broken).count
+        return broken.split(separator: "\n", omittingEmptySubsequences: false).map { dashItems(String($0), listed: listed) }
             .joined(separator: "\n")
     }
 
@@ -178,7 +181,7 @@ nonisolated struct RunOnCaption {
         for range in RecipeLineText.ranges(of: #"(?<=\S) ++[-–—] *+(?=\S)|(?<=\n)[-–—] ++(?=\S)"#, in: text, limit: RecipePostCaption.maxLines) {
             guard !isInBrackets(text, at: range.lowerBound) else { continue }
             let hasSpace = text[range].last == " "
-            let before = text[..<range.lowerBound].split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
+            let before = text[..<range.lowerBound].suffix(Self.longestWord).split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
             let after = text[range.upperBound...].prefix { !$0.isWhitespace }
             // "-chopped" is a note; "- chopped" may be an item.
             guard hasSpace || RecipePostCaption.opensWithNumber(String(after)) else { continue }
@@ -187,6 +190,9 @@ nonisolated struct RunOnCaption {
         }
         return found
     }
+
+    /// Longest word looked at before a dash.
+    private static let longestWord = 40
 
     /// Words a note behind a dash opens with ("2/3 cup sugar - I use palm sugar", "Salt – to taste"). FROZEN.
     static let noteOpeners: Set<String> = ["to", "as", "for", "optional", "the", "i", "or", "about", "approx", "approximately", "not", "see", "you", "we", "this", "it", "plus", "if"]
@@ -338,9 +344,8 @@ nonisolated struct RunOnCaption {
     private func method(_ steps: [String]) -> [String] {
         let said = steps.filter { !RecipeLineNoise.isRequest($0) && !RecipeLineNoise.isMacros($0) && PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) == nil }
         guard said.count == 1, let only = said.first, PastedRecipeReader.numberedStep(only) == nil else { return steps }
-        let sentences = RecipePostCaption.sentences(RecipeLineNoise.withoutTrailingRequest(only))
-        guard sentences.count >= RecipePostCaption.fewestSentences else { return steps }
-        return steps.flatMap { $0 == only ? sentences : [$0] }
+        let cut = RecipeMethodSteps.paragraph(RecipeLineNoise.withoutTrailingRequest(only))
+        return cut.count < 2 ? steps : steps.flatMap { $0 == only ? cut : [$0] }
     }
 
     /// A line before the steps, cut into its ingredients, or into an opening's lines.
@@ -363,8 +368,8 @@ nonisolated struct RunOnCaption {
         let words = tokens(of: line)
         guard words.count >= 6, RecipePostCaption.amountStarts(words).isEmpty, let first = words.first, first.first?.isUppercase == true else { return nil }
         let word = LanguagePack.folded(first).trimmingCharacters(in: .punctuationCharacters)
-        let sentences = RecipePostCaption.sentences(RecipeLineNoise.withoutTrailingRequest(line))
-        return RecipeLineKind.plainVerbs.contains(word) && startsSentence(words, word: word) && sentences.count >= RecipePostCaption.fewestSentences ? sentences : nil
+        let method = RecipeMethodSteps.paragraph(RecipeLineNoise.withoutTrailingRequest(line))
+        return RecipeLineKind.plainVerbs.contains(word) && startsSentence(words, word: word) && method.count >= 2 ? method : nil
     }
 
     /// Where the writer speaks in a list ("I used extra ground cumin", "Also I usually …"). FROZEN.
@@ -446,7 +451,7 @@ nonisolated struct RunOnCaption {
         var lines: [String] = []
         var current: [String] = []
         for (index, token) in tokens.enumerated() {
-            if starts.contains(index), !current.isEmpty, !(numbers.contains(index) && holds(current)) {
+            if starts.contains(index), !current.isEmpty, !(numbers.contains(index) && (holds(current) || isOtherAmount(of: current, tokens, at: index))) {
                 lines.append(current.joined(separator: " "))
                 current = []
             }
@@ -455,6 +460,20 @@ nonisolated struct RunOnCaption {
         if !current.isEmpty { lines.append(current.joined(separator: " ")) }
         return lines
     }
+
+    /// Whether the amount at `index` is another of the food still to come: the words so far are an amount alone, and
+    /// one of the two is measured ("1 lb" before "450g mince", "1 stick /" before "113 g butter").
+    private func isOtherAmount(of words: [String], _ tokens: [String], at index: Int) -> Bool {
+        let isMeasured = { (start: Int, all: [String]) -> Bool in
+            let glued = RecipePostCaption.bare(String(all[start].drop(while: { RecipePostCaption.isNumberCharacter($0) })))
+            let unit = glued.isEmpty && all.indices.contains(start + 1) ? RecipePostCaption.bare(all[start + 1]) : glued
+            return RecipeUnit.englishSpellings[unit] != nil
+        }
+        return words.count <= Self.maxAmountWords && (isMeasured(0, words) || isMeasured(index, tokens)) && RecipeTwoAmounts.isAmountAlone(words, languages: languages)
+    }
+
+    /// Most words of an amount alone.
+    private static let maxAmountWords = 8
 
     /// Whether the words so far hold the amount after them: "juice of", "zest of", "about".
     private func holds(_ words: [String]) -> Bool {
@@ -465,11 +484,36 @@ nonisolated struct RunOnCaption {
     /// Amounts that are the size of the package before them ("1 can (15 oz)", "2 14oz cans"): no item starts there.
     private func heldStarts(_ tokens: [String]) -> Set<Int> {
         var held: Set<Int> = []
-        for index in tokens.indices.dropFirst() where RecipePostCaption.opensWithNumber(tokens[index]) {
+        var ended: Int?
+        for index in tokens.indices.dropFirst() {
+            if Self.endsSentence(tokens[index - 1]) { ended = index - 1 }
+            guard RecipePostCaption.opensWithNumber(tokens[index]) else { continue }
             let before = RecipePostCaption.bare(tokens[index - 1])
-            if before == "-" || before == "each" { held.insert(index) }
+            if before == "-" || before == "each" || isSaid(tokens, at: index, behind: ended) { held.insert(index) }
         }
         return held
+    }
+
+    /// Words an amount inside a sentence stands behind ("shape into 3 oz rounds").
+    static let sayingWords: Set<String> = [
+        "into", "for", "at", "to", "about", "with", "in", "the", "another", "remaining", "reserved", "until", "by", "per", "extra", "than", "your", "over", "under", "from", "on", "of", "add", "use", "every", "least", "minimum", "only", "other", "last", "first", "a"
+    ]
+
+    /// Whether the amount at `index` is said inside a sentence of a method, and opens no ingredient: a sentence ended
+    /// before it, and the one it stands in opens as an instruction or leads up to it.
+    private func isSaid(_ tokens: [String], at index: Int, behind ended: Int?) -> Bool {
+        guard let ended, ended + 1 < index, let last = tokens[..<index].last else { return false }
+        let opener = LanguagePack.folded(tokens[ended + 1]).trimmingCharacters(in: .punctuationCharacters)
+        return RecipeLineKind.opensStep(opener) || Self.sayingWords.contains(RecipePostCaption.bare(last))
+    }
+
+    /// Whether a word ends a sentence: a mark that no unit, figure or abbreviation carries.
+    private static func endsSentence(_ token: String) -> Bool {
+        guard token.utf8.contains(where: { $0 == 0x2E || $0 == 0x21 || $0 == 0x3F }) else { return false }
+        let bare = token.trimmingCharacters(in: CharacterSet(charactersIn: ")]}\"'”’"))
+        guard let mark = bare.last, ".!?".contains(mark) else { return false }
+        let word = LanguagePack.folded(String(bare.dropLast()))
+        return mark != "." || !(RecipeMethodSteps.abbreviations.contains(word) || word.isEmpty || word.last?.isNumber ?? true || word.last == ".")
     }
 
     /// Where an item opens on a measure by eye or a seasoning: "Pinch of salt", "Dash Of Cayenne", "salt to
@@ -483,6 +527,11 @@ nonisolated struct RunOnCaption {
             let word = RecipePostCaption.bare(tokens[index]), next = tokens.indices.contains(index + 1) ? RecipePostCaption.bare(tokens[index + 1]) : ""
             let before = RecipePostCaption.bare(tokens[index - 1])
             guard !["a", "an", "the", "of", "with", "and", "or", "&", "good", "generous", "small", "big", "healthy", "few", "each", "a few"].contains(before), !RecipePostCaption.isBareNumber(tokens[index - 1]) else { continue }
+            // "1 thumb-sized knob of ginger", "3 leafy sprigs of tarragon": the size of what is counted.
+            let isCounted = (max(0, index - Self.mostSizeWords)..<index).contains { start in
+                RecipePostCaption.opensWithNumber(tokens[start]) && RecipePostCaption.isBareNumber(tokens[start]) && start + 1 < index && tokens[(start + 1)..<index].allSatisfy { !$0.hasSuffix(",") && !units.contains(RecipePostCaption.bare($0)) } && !tokens[(start + 1)..<index].contains { RecipeLineSeveral.isListed(RecipePostCaption.bare($0)) }
+            }
+            guard !isCounted else { continue }
             let isMeasure = SubjectiveMeasure.words[word] != nil && (next == "of" || (tokens[index].first?.isUppercase == true && SubjectiveMeasure.verbWords.contains(word) && !PastedRecipeReader.methodWords.contains(next)))
             let isFew = word == "few" && SubjectiveMeasure.words[next] != nil
             let isJuice = (word == "juice" || word == "zest") && next == "of"
@@ -493,6 +542,9 @@ nonisolated struct RunOnCaption {
         }
         return starts
     }
+
+    /// Most words between a count and the measure it counts.
+    private static let mostSizeWords = 4
 
     /// Whether a measure by eye with no "of" opens an item behind a food ("1 tablespoon tamari handful basil").
     private func opensByEye(_ word: String, next: String, before: String) -> Bool {
@@ -613,15 +665,17 @@ nonisolated struct RunOnCaption {
         for index in tokens.indices.prefix(Self.maxItemWords) {
             defer { depth = max(0, depth + tokens[index].reduce(0) { $0 + ($1 == "(" ? 1 : ($1 == ")" ? -1 : 0)) }) }
             guard index >= (hasAmount ? 2 : 1), depth == 0, let initial = tokens[index].first, initial.isUppercase else { continue }
+            // "NOBODY ASKED BUT HERE GOES": a shout goes on.
+            guard hasAmount || !(RecipeBareHeadings.isShouted(tokens[index]) && RecipeBareHeadings.isShouted(tokens[index - 1])) else { continue }
             let word = LanguagePack.folded(tokens[index]).trimmingCharacters(in: .punctuationCharacters)
             let before = RecipePostCaption.bare(tokens[index - 1])
             guard !tokens[index - 1].hasSuffix(":"), !RecipePostCaption.amountJoiners.contains(before), !["of", "with", "de", "in", "for", "like", "the"].contains(before) else { continue }
             let head = Array(tokens[..<index]), tail = Array(tokens[index...])
             guard holdsFood(head, hasAmount: hasAmount) else { continue }
-            if startsSentence(tail, word: word) {
-                let text = RecipeLineNoise.withoutTrailingRequest(tail.joined(separator: " "))
-                let sentences = RecipePostCaption.sentences(text)
-                return [head.joined(separator: " ")] + (sentences.count >= RecipePostCaption.fewestSentences ? sentences : verbsApart(text))
+            if startsSentence(tail, word: word, isWhole: !hasAmount) {
+                let text = RecipeLineNoise.withoutTrailingWish(RecipeLineNoise.withoutTrailingRequest(tail.joined(separator: " ")))
+                let method = RecipeMethodSteps.paragraph(text)
+                return [head.joined(separator: " ")] + (method.count >= 2 ? method : verbsApart(text))
             }
             guard !hasAmount || hasLowercaseFood(head), !Self.properWords.contains(word) || capitals(tail) >= 2, isUnamountedList(tail) else { continue }
             let groups = capitalisedGroups(hasAmount ? tail : tokens)
@@ -635,6 +689,9 @@ nonisolated struct RunOnCaption {
     /// Most words of an item before what is run on behind it.
     private static let maxItemWords = 60
 
+    /// Fewest words of a sentence behind an item.
+    private static let fewestSentenceWords = 4
+
     private func holdsFood(_ head: [String], hasAmount: Bool) -> Bool {
         let text = head.joined(separator: " ")
         if hasAmount { return RecipeLineSeveral.holdsFood(text, languages: languages) }
@@ -644,14 +701,15 @@ nonisolated struct RunOnCaption {
         }
     }
 
-    /// Whether the words behind an item start a sentence: an instruction's verb, or enough words with a mark.
-    private func startsSentence(_ tail: [String], word: String) -> Bool {
+    /// Whether the words behind an item start a sentence: an instruction's verb, or enough words with a mark. Behind a word
+    /// with no amount (`isWhole`) the sentence is one by itself: "Grandma's Sunday sauce. Brown …" is the rest of a title.
+    private func startsSentence(_ tail: [String], word: String, isWhole: Bool = false) -> Bool {
         let rest = tail.dropFirst()
         let follows = rest.first.map { ($0.first?.isLowercase ?? false) || RecipePostCaption.opensWithNumber($0) } ?? false
         let isVerb = RecipeLineKind.opensStep(word) && follows && rest.first.map { RecipePostCaption.bare($0) } != "of"
         if isVerb, RecipeLineKind.plainVerbs.contains(word) || rest.contains(where: { PastedRecipeReader.methodWords.contains(RecipePostCaption.bare($0)) }) { return true }
         let text = tail.joined(separator: " ")
-        let isLong = tail.count >= 6 && RecipeLineText.has(#"[.!?](?:\s|$)"#, in: text)
+        let isLong = tail.count >= 6 && RecipeLineText.has(#"[.!?](?:\s|$)"#, in: text) && (!isWhole || (RecipeMethodSteps.sentences(text).first.map { PastedRecipeReader.wordCount($0) } ?? 0) >= Self.fewestSentenceWords)
         return isLong && rest.prefix(3).contains { $0.first?.isLowercase ?? false }
     }
 

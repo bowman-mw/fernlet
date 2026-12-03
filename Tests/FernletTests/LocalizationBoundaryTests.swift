@@ -2066,15 +2066,35 @@ struct LocalizationBoundaryTests {
             #"(?<![\p{L}'’])(?:I|I['’](?:m|ve|ll|d))(?![\p{L}'’])"#,
             #"^(?:anyway|anyways|sorry|btw|by the way|p\.?s\.?|hope you|happy \p{L}+ing|cheers|and that['’]?s it|that['’]?s all|enjoy|bon app)\b"#
         ], "N patterns")
-        expectFrozenPatterns([RecipeTextPreparation.inlineHeading, RecipeTextPreparation.servingsThenTalk, RecipeTextPreparation.leadingTags, RecipeTextPreparation.notePrefix, RecipeTextPreparation.oneFigure, RecipeTextPreparation.keeping, RecipeTextPreparation.wrapOpener], [
+        expectFrozenPatterns([RecipeLineNoise.wishes, RecipeLineNoise.recipeTalk, RecipeLineNoise.ovenLine, RecipeLineNoise.panSize], [
+            #"^(?:(?:and\s+)?happy\s+\p{L}+ing|(?:and\s+)?enjoy(?!\s+(?:with|over|on|in|warm|hot|cold|chilled|immediately|fresh|straight|right|as|while|for|at|within|or)\b)|bon\s+app[eé]tit|buen\s+provecho|provecho|que\s+aproveche|cheers|xoxo|happy\s+(?:holidays|thanksgiving|easter|christmas|weekend)|merry\s+christmas|love\s+you|lots\s+of\s+love|you['’]re\s+welcome|happy\s+eating)\b"#,
+            #"^(?:the\s+|full\s+)?recipe\s*(?:\(.*\)|[-–—:]?\s*(?:is\s+)?(?:below|down\s+below)\b.*)$"#,
+            #"^\W*[2-5]\d{2}\s*(?:\*|°|º|degrees?|deg)?\s*(?:f|c)?\s*,?\s*(?:for\s+)?\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*(?:mins?|minutes?|hrs?|hours?|h)\b"#,
+            #"^\W*\d{1,2}\s?[x×]\s?\d{1,2}(?:\s*(?:inch(?:es)?|in|cm|"|”))?(?:\s+(?:baking\s+)?(?:pan|dish|tin))?\W*$"#
+        ], "N morePatterns")
+        expectFrozenPatterns([RecipeTextPreparation.inlineHeading, RecipeTextPreparation.servingsThenTalk, RecipeTextPreparation.leadingTags, RecipeTextPreparation.oneFigure, RecipeTextPreparation.keeping, RecipeTextPreparation.wrapOpener, RecipeTextPreparation.keepingVerb, RecipeTextPreparation.nutritionRow, RecipeTextPreparation.inlineBullet, RecipeTextPreparation.inlineNumber, RecipeTextPreparation.nutritionFigure, RecipeTextPreparation.dishLabel, RecipeTextSplit.finishing, String(RecipeLineText.noteMark)], [
             #"(?<=\S)\s+(?=(?:ingredients?|ingredientes|ingredienti|zutaten)\s*(?:\([^()]{0,30}\)\s*)?:\s*\S*\d)"#,
             #"^((?:makes|serves|feeds|yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{L}+){0,3})\s*(?:[\p{Extended_Pictographic}\x{FE0F}]+|[.!])\s+(\p{Lu}.*)$"#,
             #"^(?:#[\p{L}\p{N}_]+\s+)+(?=\p{L})"#,
-            #"Note: "#,
             #"^\W*+(?:\d[\d.,/]*\s?(?:g|grams?|oz|servings?)\s(?:of\s)?(?:protein|fat|fib(?:re|er)|carbs?)(?:\s\(\d[\d.]*\s?g\))?|(?:protein|fat|fib(?:re|er))\s?[-–—:]?\s?\d[\d.,]*\s?g)\W*$"#,
-            #"^(?:it\s+)?(?:freezes|keeps|stores|lasts|reheats)\s+(?:well|great|beautifully|perfectly|fine|for|up|in|about|\d)"#,
-            #"^(?:\d+\s+times\b|(?:and|then|or)\s+\p{Ll})"#
+            #"^(?:it\s+)?(?:freezes|keeps|stores|lasts|reheats)\s+(?:well|great|beautifully|perfectly|fine|for|up|in|about|\d)|^(?:it|they|these|leftovers?)\s+(?:will\s+)?(?:freeze|keep|store|last|reheat)s?\s+(?:well|great|fine|for|up|in|about|\d)"#,
+            #"^(?:\d+\s+times\b|(?:and|then|or)\s+\p{Ll})"#,
+            #"^(?:store|keep|freeze|refrigerate|reheat|thaw|defrost|substitute|swap|use|serve\s+with|leftovers?|make\s+ahead|conserva|guarda|congela|recalienta|sustituye)\b"#,
+            #"^\W*(?:vitamins?\b|calcium|iron|potassium|sodium|cholesterol|sugars?|fib(?:re|er)|saturated|trans|serving\s+size|amount\s+per|%?\s*daily|unsaturated|polyunsaturated|monounsaturated|net\s+carbs?)\b.{0,40}$"#,
+            #"\s*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s+(?=\S)"#,
+            #"(?:^|(?<=\s))(?:(?i:step|paso)\s+)?(\d{1,2})(?:\s?[.):]|-(?=\s))\s*(?=[\p{L}¿¡\d¼½¾⅓⅔⅛])"#,
+            #"\b(?:calories|kcal|kj|energy)\b|^\W*(?:of\s+which\s+)?(?:\d[\d.,]*\s*(?:g|mg|mcg|µg|%|iu)?\s*)(?:saturates|saturated|salt|sugars?|fats?|fib(?:re|er)|protein|carbs?|carbohydrates?|sodium|cholesterol|potassium|iron|calcium|ww\s+points?|points?|vitamin\s+\p{L})\b.{0,20}$|^\W*(?:of\s+which\s+)?(?:saturates|saturated(?:\s+fat)?|salt|sugars?|fats?|fib(?:re|er)|protein|carbs?|carbohydrates?|sodium|cholesterol)\s*:?\s*<?\d[\d.,]*\s*(?:g|mg)\W*$|\bww\s+points\b"#,
+            #"^(?:(?:recipe|meal|dish|dinner|lunch|breakfast|snack|receta)\s*\d{0,2}|day\s*\d{1,2}|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s*[:.–-]\s*(?=\p{Lu})"#,
+            #"^\W*(?:to\s+(?:finish|assemble|serve|bake|cook|put\s+(?:it\s+)?together|build|plate)|assembly|assemble(?:\s+and\s+bake)?|putting\s+it\s+(?:all\s+)?together|finish|finishing|bake|para\s+(?:montar|terminar|servir)|montaje)\W*$"#,
+            #"⁣"#
         ], "L patterns")
+        expectFrozenPatterns([RecipeTextPreparation.servingsSentence, RecipeTextPreparation.servingHeading, RecipeTextPreparation.servingsSeparator, RecipeTextPreparation.madeMeasure, RecipeLineSeveral.servedLabel], [
+            #"(?<=[.!?])\s+((?:yields?|serves|servings?|feeds)\s*:?\s*(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+(?:servings|people|portions))?)\s*(?:[.!]\s*|$)"#,
+            #"^(?:to\s+(?:serve|garnish|finish|decorate|top)|for\s+(?:serving|garnish|the\s+topping)|para\s+(?:servir|decorar|acompanar))(?:\s+\(?(?:optional|opcional)\)?)?$"#,
+            #"\s+[·|•]\s+"#,
+            #"\d\s*(?:cups?|quarts?|pints?|oz|ounces?|lbs?|pounds?|g|kg|ml|l|lit(?:er|re)s?|tbsp|tablespoons?)\b"#,
+            #"^to\s+(?:serve|assemble|garnish|finish|top|decorate)$"#
+        ], "L morePatterns")
     }
 
     /// The headings a recipe's lines stand under.
@@ -2090,12 +2110,14 @@ struct LocalizationBoundaryTests {
             "how to make this|how to make|how to cook it|how to cook|how to prepare it|how to prepare|how to prep|how i make it|how to do it|how to assemble|",
             "how to|how it's made|what to do|what you do|to make it|to make|let's cook|lets cook|let's make it|the method|the steps|the process|the directions|",
             "the instructions|instruction|direction|instructions below|directions below|method below|cooking instructions|cooking directions|cooking method|",
-            "recipe steps|recipe instructions|recipe method|method of preparation|step by step|process|procedure|prep|cooking|como hacerlo|como se hace|",
-            "como prepararlo|modo de preparacion|paso a paso|"
+            "recipe steps|recipe instructions|recipe method|method of preparation|step by step|process|procedure|prep|cooking|como hacerlo|como hacerla|",
+            "como hacerlos|como hacerlas|como hacer|procedimiento|como se hace|como prepararlo|modo de preparacion|paso a paso|"
         ], "stepPhrases")
         expectFrozen(RecipeSectionHeadings.notePhrases.sorted(), [
-            "chef notes|chef tip|chef tips|chef's notes|chef's tip|chef's tips|consejo|consejos|cook's notes|cook's tips|make ahead|nota|notas|note|notes|pro tip|",
-            "pro tips|recipe notes|serving suggestions|storage|substitutions|tip|tips|tips & tricks|tips and tricks|to store|top tip|top tips|trucos|variations|"
+            "chef notes|chef tip|chef tips|chef's notes|chef's tip|chef's tips|comentarios|comments|consejo|consejos|conservacion|cook's notes|cook's tips|",
+            "footnotes|how-to videos|make ahead|more recipes|nota|notas|note|notes|opiniones|pro tip|pro tips|ratings & reviews|ratings and reviews|recipe notes|",
+            "related recipes|reviews|serving suggestions|storage|substitutions|sugerencia|sugerencias|swaps|tip|tips|tips & tricks|tips and tricks|to store|",
+            "top tip|top tips|truco|trucos|user reviews|variations|you may also like|you might also like|"
         ], "notePhrases")
         expectFrozen(RecipeSectionHeadings.leftOutPhrases.sorted(), [
             "equipment|equipment needed|special equipment|tools|utensilios|utensils|you may also need|"
@@ -2107,13 +2129,15 @@ struct LocalizationBoundaryTests {
             "ingredients=ingredients|instructions=steps|directions=steps|preparation=steps|"
         ], "spelledHeadings")
         expectFrozenPatterns(RecipeSectionHeadings.servingPatterns, [
-            #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|eleven|twelve|eight|seven|three|five|four|nine|one|six|ten|two)\b"#,
+            #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(?:serves\s+)?(\d{1,2}|eleven|twelve|eight|seven|three|five|four|nine|one|six|ten|two)\b"#,
             #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
-            #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
+            #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\b"#,
             #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
             #"[(,|🍽]\s*(?:serves|feeds|makes|yields|servings?:?)\s+(\d{1,2})\b"#,
             #"\(\s*(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people)\s*\)"#,
-            #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#
+            #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#,
+            #"^original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#,
+            #"^comensales\s*:?\s*(\d{1,2})\b"#
         ], "H servingPatterns")
         expectFrozenPatterns([RecipeSectionHeadings.titleServings, RecipeSectionHeadings.titleFor, RecipeSectionHeadings.dividedPattern], [
             #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#,
@@ -2170,7 +2194,7 @@ struct LocalizationBoundaryTests {
         ], "A fractionPatterns")
         expectFrozenPatterns([RecipeLineAmounts.glovesOfGarlic, RecipeLineAmounts.sizedPiece, RecipeLineAmounts.bracketedPiece, RecipeLineAmounts.sizedCount, RecipeLineAmounts.imperialPint, RecipeLineAmounts.leadPattern, RecipeLineAmounts.articleBeforeAmount, RecipeLineAmounts.hedge, RecipeLineAmounts.uncountedNoun, RecipeLineAmounts.readPast], [
             #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))\s+(?:large\s+|small\s+|fat\s+)?gloves?\s+(?:of\s+)?(?=(?:fresh\s+|minced\s+|chopped\s+)?garl)"#,
-            #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#,
+            #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)(?:\s*[/(]\s*\d[\d.]*\s*(?:cm|inch(?:es)?|in)\b\)?)?\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?|knobs?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#,
             #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))\s*\(\s*[\d./\s-]+\s*-?\s*(?:inch(?:es)?|in|cm)\b[^()]*\)\s*(?:pieces?|knobs?|chunks?|thumbs?)\s+(?:of\s+)?(?=\p{L})"#,
             #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))\s+(?:large|small|medium|fat|big|plump|thick|thin)\s+(?=(?:cloves?|slices?)\s)"#,
             #"^((?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:ml|l|litres?|liters?))\s*/\s*[\d./\s]+(?:fl\.?\s*oz|pints?|pt)\b"#,
@@ -2357,7 +2381,8 @@ struct LocalizationBoundaryTests {
             "black|brown|green|orange|purple|red|white|yellow|"
         ], "colours")
         expectFrozen(RecipeLineSeveral.listLabels.sorted(), [
-            "add ins|extras|for serving|garnish|garnishes|mix ins|optional toppings|serve with|to garnish|to serve|topping ideas|toppings|"
+            "add ins|extras|for garnish|for serving|for topping|garnish|garnishes|mix ins|optional toppings|serve with|to decorate|to finish|to garnish|to serve|",
+            "to top|topping ideas|toppings|"
         ], "listLabels")
         expectFrozen(RecipeLineSeveral.countsGarlic.sorted(), [
             "clove|cloves|"
@@ -2436,16 +2461,14 @@ struct LocalizationBoundaryTests {
     /// What opens a line whose last number is no amount.
     @Test func frozenRecipeTrailingAmount() {
         expectFrozen(RecipeTrailingAmount.notFoods.sorted(), [
-            "about|air|at|bake|chapter|cook|cooking|day|days|ep|episode|for|in|just|level|makes|no|number|only|oven|page|part|parte|phase|preheat|prep|ready|",
-            "recipe|step|steps|teil|temp|temperature|time|top|total|under|until|version|vol|volume|week|weeks|"
+            "about|air|at|bake|chapter|cook|cooking|day|days|ep|episode|for|in|just|level|makes|no|number|only|opcional|optional|oven|page|part|parte|phase|",
+            "preheat|prep|ready|recipe|step|steps|teil|temp|temperature|time|top|total|under|until|version|vol|volume|week|weeks|"
         ], "notFoods")
     }
 
     /// What joins and follows a number in a run-on caption.
     @Test func frozenRecipeCaptionBreaks() {
-        expectFrozen(RecipePostCaption.amountJoiners.sorted(), [
-            "&|+|-|/|=|a|about|and|approx|approximately|bis|o|or|plus|to|x|y|~|×|à|–|"
-        ], "amountJoiners")
+        expectFrozenPatterns(RecipePostCaption.amountJoiners.sorted(), ["&", "+", "-", "/", "=", "a", "about", "aka", "and", "approx", "approximately", "bis", "equals", "o", "or", "plus", "to", "x", "y", "|", "~", "×", "à", "–", "≈"], "P.amountJoiners")
         expectFrozen(RecipePostCaption.notAmountFollowers.sorted(), [
             "c|cal|calories|cals|cm|day|days|degrees|f|grados|hora|horas|hour|hours|hr|hrs|inch|inches|ingredient|ingredients|kcal|min|mins|minute|minuten|minutes|",
             "minuti|minuto|minutos|mm|month|months|of|ore|people|personas|persone|personen|sec|second|seconds|secs|segundos|sekunden|serving|servings|stunden|",
@@ -2473,6 +2496,11 @@ struct LocalizationBoundaryTests {
         expectFrozen(RunOnFoodFirst.methodOpeners.sorted(), [
             "a|all|everything|in|into|it|the|together|until|up|with|your|"
         ], "methodOpeners")
+        expectFrozen(RunOnCaption.sayingWords.sorted(), [
+            "a|about|add|another|at|by|every|extra|first|for|from|in|into|last|least|minimum|of|on|only|other|over|per|remaining|reserved|than|the|to|under|until|",
+            "use|with|your|"
+        ], "sayingWords")
+        expectFrozenPatterns(RecipePostCaption.joinsAmounts.sorted(), ["&", "+", "-", "=", "about", "aka", "and", "approx", "approximately", "equals", "plus", "y", "|", "~", "–", "≈"], "P.joinsAmounts")
         expectFrozenPatterns([RunOnCaption.sectionOpeners, RunOnCaption.trailingFoods, RunOnCaption.toppingFoods, RunOnCaption.writersWords, RecipePostCaption.headingWords, RecipePostCaption.ingredientOpeners, RecipePostCaption.stepOpeners, RecipePostCaption.timeBehind, RecipePostCaption.dashStepStart], [
             #"MARINADE|SAUCE|DRESSING|TOPPINGS?|FILLING|CRUST|DOUGH|GLAZE|SLAW|GRAVY|GARNISH|BATTER|FROSTING|SALAD|Marinade|Dressing|Toppings?|Filling|Crust|Dough|Glaze|Slaw|Gravy|Garnish|Batter|Frosting|To serve|To assemble|For serving|The (?:sauce|chicken|marinade|dressing|filling|topping|beef|salad)"#,
             #"(?:sesame seeds?|cilantro|green onions?|spring onions?|scallions?|chives|parsley|(?:thai )?basil(?: leaves)?|dill|mint(?: leaves)?|(?:lime|lemon) wedges|chill?i flakes|red pepper flakes|salt (?:and|&|\+) pepper|cooking spray)"#,
@@ -2498,6 +2526,7 @@ struct LocalizationBoundaryTests {
             #"(?<![\p{L}\p{N}])(For the (?:\p{Lu}[\p{L}'’&-]*+\s+){0,4}?\p{Lu}[\p{L}'’&-]*+)\s*+(?=\n|[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+|[\d¼½¾⅓⅔⅛⅜⅝⅞]|[•·▪✅*~-]\s)"#,
             #"(?<![\p{L}\p{N}])(\p{Lu}[\p{L}'’&-]*+(?:[ ]\p{Lu}[\p{L}'’&-]*+){0,3})\s?[\x{1F447}\x{2B07}][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*+\s*+(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])"#,
             #"(?<=[\p{Ll})])\s+(\p{Lu}{2,}(?:\s+\p{Lu}{2,}){1,3}|\p{Lu}{4,})\s+(?=[-•·▪✅]\s)"#,
+            #"\s+(?=(?:FULL\s+|THE\s+)?RECIPE\s*(?:\(|BELOW\b))"#,
             #"(?<![\p{L}\p{N}])(METHOD|INSTRUCTIONS|DIRECTIONS|HOW TO MAKE IT|HOW TO MAKE)\s+(?=\p{Ll})"#,
             #"\s+(S\s?[&+]\s?P)\s+(?=\p{Lu}\p{Ll})"#,
             #"\s+(ENGLISH(?:\s+VERSION)?|English\s+version|IN\s+ENGLISH|ESPA[ÑN]OL|EN\s+ESPA[ÑN]OL)\b\s*(?:[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+)?\s*:?\s*(?=\p{L})"#,
@@ -2506,7 +2535,7 @@ struct LocalizationBoundaryTests {
             #"((?:Makes|Serves|Feeds|Yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{Ll}+){0,3})\s*[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+\s+(?=\p{Lu})"#,
             #"\s+(?=(?:Calories|Protein|Carbs|Fat)\s*:\s*\d)"#,
             #"\s*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓➖][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#,
-            #"[ \t]*[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+[ \t]*(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])"#,
+            #"(?<![\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}])[ \t]*[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}][\x{FE0F}\x{200D}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}]*+[ \t]*(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])"#,
             #"\s+(?=(?i:step|paso)\s+\d{1,2}\b)"#,
             #"(?<!dish)(?<!recipe)(?<!batch)\s+(?=(?i:serves|feeds|servings?\s*:)\s*:?\s*(?:about\s+|around\s+)?\d|(?:Makes|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d)"#,
             #"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#,
@@ -2533,6 +2562,7 @@ struct LocalizationBoundaryTests {
             "vegetarian|winter|"
         ], "notNames")
         expectFrozenPatterns(RecipePostName.endings, [
+            #"\s*[,.!:;]?\s+(?:ready\s+|done\s+|made\s+)?(?:in|under|at|with|over|for)\s+(?:only\s+|just\s+|about\s+|under\s+|over\s+|less\s+than\s+)*\d{1,3}\s*(?:(?:-|–|to)\s*\d{1,3}\s*)?(?:mins?|minutes?|hours?|hrs?|kcal|cals?|calories|g\s+(?:of\s+)?(?:p|protein|carbs?))\b.*$"#,
             #"\s+[—–-]\s+.*$"#,
             #"\s*(?:\?\?+|\?!|!\?|\|\||//).*$"#,
             #"\s+[|/•·]\s+.*$"#,
@@ -2561,6 +2591,10 @@ struct LocalizationBoundaryTests {
             #"^(?:the\s+(?:best|\p{L}+est)|run\s+don|stop\s+scrolling|pov)\b"#,
             #"^(?:(?:a|an|the|my|our|some|more|big|huge|full|whole|giant|another|easy|best|easiest|simple|viral|famous|homemade|plate|bowl|batch|pan|tray|pot|slice|of|new|favou?rite|absolute)\s+)+"#
         ], "Y patterns")
+        expectFrozenPatterns([RecipePostName.hanging, RecipePostName.menu], [
+            #"(?<!\bmade)\s+(?:in|under|at|with|for|only|just|about|and|or|of|by|on|from|ready|the|a|an)$"#,
+            #"\b(?:meal\s+prep|dinners|lunches|breakfasts|recipes|ideas|sides|desserts|for\s+the\s+week|what\s+i\s+eat)\b"#
+        ], "Y morePatterns")
     }
 
     /// What a site's page says around a post.
@@ -2608,9 +2642,17 @@ struct LocalizationBoundaryTests {
 
     /// Foods a list with no heading opens on.
     @Test func frozenRecipeLineReading() {
+        expectFrozen(PastedRecipeReader.bracketSizes.sorted(), [
+            "about|approx|approximately|big|cooked|drained|each|half|heaped|large|level|medium|rounded|small|uncooked|whole|x|"
+        ], "bracketSizes")
         expectFrozen(RecipeLineReading.plainFirstFoods.sorted(), [
             "bread|butter|cooking spray|eggs|ice|oil|olive oil|pepper|rice|salt|salt and pepper|water|"
         ], "plainFirstFoods")
+        expectFrozenPatterns([RecipeLineReading.foodHeadings, RecipeNameLine.seriesNumber, RecipeLineReading.timeHeading], [
+            #"^\W*(?:(?:optional\s+)?toppings?(?:\s+ideas)?|topping\s+options|garnish(?:es)?|serve\s+(?:it\s+)?with|to\s+serve|for\s+serving|guarnicion|acompanamiento)\W*$"#,
+            #"\b(?:no\.|number|part|day|week|ep\.?|episode|vol\.?|#)\s*\d{1,3}$"#,
+            #"^\W*(?:the\s+)?(?:night|day)\s+before\W*$|^\W*(?:in\s+the\s+(?:morning|evening)|the\s+next\s+(?:day|morning)|(?:the\s+)?day\s+of|to\s+bake|to\s+cook|when\s+ready\s+to\s+(?:bake|cook|eat|serve))\W*$"#
+        ], "Z patterns")
     }
 
     /// What a recipe card says of its times.
@@ -2621,8 +2663,9 @@ struct LocalizationBoundaryTests {
             "listo en|"
         ], "labels")
         expectFrozen(RecipeTimesCard.difficulties.sorted(), [
-            "a challenge|advanced|beginner|difficult|dificil|easy|facil|hard|intermedia|intermediate|media|medium|moderate|more effort|muy facil|simple|super easy|",
-            "very easy|"
+            "a challenge|advanced|beginner|dairy free|dairy-free|difficult|dificil|easy|egg-free|facil|gluten free|gluten-free|hard|intermedia|intermediate|keto|",
+            "low carb|low-carb|media|medium|moderate|more effort|muy facil|nut free|nut-free|paleo|simple|sin gluten|super easy|vegan|vegana|vegetarian|",
+            "vegetariano|very easy|"
         ], "difficulties")
         expectFrozen(RecipeTimesCard.facts.sorted(), [
             "author|autor|categoria|category|cocina|cost|course|cuisine|diet|difficulty|dificultad|level|skill|skill level|"
@@ -2640,6 +2683,96 @@ struct LocalizationBoundaryTests {
         expectFrozen(RecipePartLinker.wateryWords.sorted(), [
             "liquid|water|"
         ], "wateryWords")
+    }
+
+    /// What stands between two amounts of one food.
+    @Test func frozenRecipeTwoAmounts() {
+        expectFrozen(RecipeTwoAmounts.packages.sorted(), [
+            "bag|bags|block|blocks|bottle|bottles|box|boxes|brick|bricks|can|cans|carton|cartons|container|containers|jar|jars|log|logs|pack|package|packages|",
+            "packet|packets|packs|pkg|pouch|pouches|tin|tins|tub|tubs|"
+        ], "packages")
+        expectFrozen(RecipeTwoAmounts.shapeWords.sorted(), [
+            "knob|knobs|pat|pats|stick|sticks|"
+        ], "shapeWords")
+        expectFrozen(RecipeTwoAmounts.countsOfFood.sorted(), [
+            "bulb|bulbs|bunch|bunches|sprig|sprigs|"
+        ], "countsOfFood")
+        expectFrozenPatterns([RecipeTwoAmounts.joiner, RecipeTwoAmounts.adds], [
+            #"^\s*([/|=≈~;,–—-]|\b(?:or|o|aka|a\.k\.a\.|equals?|equal\s+to|is)\b)?\s*(\(|\[)?\s*((?:about|approx(?:imately|\.)?|around|roughly|circa|ca\.?|~|≈|=)\s*)?(?=\d)"#,
+            #"^\s*(?:\+|&|plus\b|and\b|y\b|m[aá]s\b)"#
+        ], "O patterns")
+    }
+
+    /// What ends no sentence of a method, and what is no step of its own.
+    @Test func frozenRecipeMethodSteps() {
+        expectFrozen(RecipeMethodSteps.abbreviations.sorted(), [
+            "approx|aprox|c|ca|cda|cdas|cdita|cditas|cdta|cdtas|deg|dr|e.g|eg|etc|f|fl|g|gal|gr|h|hr|hrs|i.e|ie|in|incl|kg|l|lb|lbs|min|mins|ml|mr|mrs|no|nr|opt|",
+            "oz|ozs|pkg|pkt|pt|qt|sec|secs|st|tbs|tbsp|tbsps|temp|tsp|tsps|ud|uds|vs|"
+        ], "abbreviations")
+        expectFrozenPatterns([RecipeMethodSteps.remark, RecipeMethodSteps.hanging, RecipeMethodSteps.leading], [
+            #"^(?:(?:but|and|so|just|also|again|please)[,\s]+)?(?:be\s+(?:careful|sure|gentle|patient)|careful|carefully\s+not|make\s+sure|don['’]?t|do\s+not|never|avoid|try\s+not|no\s+need|remember|note\s+that|trust\s+me|keep\s+in\s+mind|(?:it|they)(?:['’](?:s|ll|re|d)|\s+(?:should|will|may|might|can|could|must|is|are|won['’]?t|shouldn['’]?t|does|do|looks?|needs?|gets?|tastes?|helps?|makes?|turns?|takes?)\b)|(?:this|that|these|those)(?:['’](?:s|ll)|\s+(?:should|will|may|might|can|is|are|was|helps?|makes?|gives?|keeps?|allows?|prevents?|ensures?|takes?|step|way|part|adds?|brings?)\b)|(?:you|we)(?:['’](?:ll|re|d|ve)|\s+(?:want|should|will|may|might|can|could|don['’]?t|need|know|just)\b)|there\s+(?:should|will|may|might)|the\s+[\p{L}-]+(?:\s+[\p{L}-]+)?\s+(?:should|will|may|might|won['’]?t|shouldn['’]?t)\b|i\s|i['’]|my\s|no\s+[\p{L}]+\s+(?:needed|required)|cuidado|ten\s+cuidado|aseg[uú]rate|no\s+(?:lo|la|los|las|te|se)\b|debe(?:n|r[ií]an?)?\b|quedar[aá]n?\b|recuerda\b|procura\b|as[ií]\s+)"#,
+            #"^\p{L}+(?:\s\p{L}+){0,3}\s(?:with|in|into|using|con)$|^(?:add|with|frost\s+with|top\s+with|anadir)$"#,
+            #"(?:^|\s)(?:add|mix|combine|stir\s+in|toss\s+in|fold\s+in|beat\s+in|whisk\s+in|top\s+with|toss\s+with|mix\s+in|frost\s+with|layer\s+with|blend|whisk|together)\s*:$"#
+        ], "E patterns")
+    }
+
+    /// How a line that tells the cook to do something opens.
+    @Test func frozenRecipeInstruction() {
+        expectFrozen(RecipeLineKind.instructionVerbs.sorted(), [
+            "agrega|amasa|anade|bake|baste|bate|blend|boil|butterfly|calienta|caramelize|cocina|coloca|cook|core|corta|crimp|crumble|cubre|decorate|deja|dock|",
+            "dredge|drop|escurre|flatten|fluff|frie|frost|fry|glaze|grill|halve|hierve|hornea|hull|ice|incorpora|invert|licua|lower|mark|mezcla|pela|pica|pon|",
+            "pound|precalienta|prick|process|proof|prove|pulse|punch|push|quarter|raise|refrigerate|reheat|rehydrate|remueve|reserva|reserve|retira|rise|rub|score|",
+            "seal|shake|sift|sirve|skewer|smear|smooth|soak|sofrie|spatchcock|split|sprinkle|stack|steep|stretch|stuff|take|temper|tenderize|thread|tie|tip|",
+            "tritura|truss|tuck|turn|twist|uncover|unmold|vierte|wait|"
+        ], "instructionVerbs")
+        expectFrozen(RecipeLineKind.eitherVerbs.sorted(), [
+            "bake|bate|beat|blend|boil|brown|brush|butterfly|char|chill|chop|coat|cocina|combine|cook|cool|core|corta|cover|crack|cream|crumble|crush|cubre|cure|",
+            "cut|dice|dip|dock|dress|drizzle|drop|dust|eat|fill|finish|first|form|freeze|frost|fry|garnish|glaze|grate|grill|halve|ice|in|keep|lay|layer|line|load|",
+            "lower|make|mark|mash|melt|mezcla|mince|next|once|pat|peel|pica|pit|plate|pound|press|process|proof|puree|quarter|raise|reserva|reserve|rest|rise|",
+            "roast|roll|rub|scoop|score|season|set|shake|shape|shred|slice|smooth|soften|split|spoon|spread|sprinkle|squeeze|stack|start|steam|steep|stuff|taste|",
+            "then|tip|to|toast|top|turn|warm|whip|wrap|"
+        ], "eitherVerbs")
+        expectFrozen(RecipeLineKind.instructionFollowers.sorted(), [
+            "a|again|all|an|and|another|around|at|between|bien|both|bowl|briefly|con|down|durante|each|el|en|everything|for|from|gently|half|hasta|if|in|into|it|",
+            "la|las|lightly|los|not|off|on|one|onto|out|over|pan|por|slowly|that|the|them|then|these|this|those|through|til|till|to|todo|together|until|up|w|w/|",
+            "well|with|your|"
+        ], "instructionFollowers")
+    }
+
+    /// What a page and a card say around a recipe.
+    @Test func frozenRecipeCardLines() {
+        expectFrozenPatterns(RecipeCardLines.furniture, [
+            #"^\W*(?:(?:rating|rated|valoracion|puntuacion)\s*:?\s*)?\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:from|de|by|based\s+on)?\W*\d[\d.,]*\s*(?:votes?|reviews?|ratings?|votos?|resenas?|opiniones|valoraciones)\b\W*$"#,
+            #"^\W*(?:rating|rated|valoracion|puntuacion)\s*:?\s*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:\(\s*\d[\d.,]*\s*\))?\W*$"#,
+            #"^\W*\d[.,]\d\s*\(\s*\d[\d.,]*\s*\)\W*$"#,
+            #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#,
+            #"^\W*(?:no|\d[\d.,]*)\s+(?:reviews?|ratings?|votes?|comments?)\W*$"#,
+            #"^\W*(?:notes\s+)?(?:rate|write|leave|read)\s+(?:this\s+recipe|a\s+(?:review|comment)|(?:all\s+)?(?:reviews|comments)|community\s+notes)\b.{0,30}$"#,
+            #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#,
+            #"^\W*scale\W*$"#,
+            #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#,
+            #"^\W*adjust\s+servings?\b.{0,20}$"#,
+            #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
+            #"^\W*(?:print|pin|save|share|email|rate|jump\s+to|go\s+to|skip\s+to|view|copy|download)\s*(?:the\s+|this\s+)?(?:recipe|it|to\s+recipe|recipe\s+card|video|content|main\s+content|primary\s+(?:navigation|sidebar)|footer|ingredients|page)\b.{0,24}$"#,
+            #"^\W*(?:print|advertisement|cook\s+mode\b.{0,60}|prevent\s+your\s+screen\b.{0,40}|continue\s+reading|read\s+more|share\s+this.{0,20}|get\s+(?:the\s+)?ingredients|shop\s+(?:the\s+)?ingredients|add\s+to\s+(?:your\s+)?(?:cart|favou?rites|collection|(?:shopping|grocery)\s+list))\W*$"#,
+            #"^\W*(?:filed\s+under|tagged(?:\s+(?:with|in|as))?|categorie?s?|posted\s+in|archivado\s+en)\s*:.{0,120}$"#,
+            #"^\W*(?:home|inicio)\s*(?:»|>|›|/).{0,120}$"#,
+            #"^\W*(?:did\s+you\s+make\s+this(?:\s+recipe)?|tag\s+(?:us|me|@\S+)\b|mention\s+@).{0,120}$"#
+        ], "J furniture")
+        expectFrozenPatterns(RecipeCardLines.facts, [
+            #"^\W*(?:course|cuisine|category|keywords?|author|diet|difficulty|level|skill(?:\s+level)?|cost|occasion|special\s+diet|plato|cocina|autora?|dificultad|coste|categoria|tipo\s+de\s+plato|dieta)\s*:\s*\S.{0,80}$"#,
+            #"^\W*(?:recipe\s+)?by\s*:\s*\S.{0,40}$"#,
+            #"^\W*(?:submitted|updated|published|posted|written|photographed|tested)\s+(?:by|on)\b.{0,40}$"#,
+            #"^\W*time\s+of\s+\p{L}+\s*:?\s*\d.{0,30}$"#,
+            #"^\W*tiempo\s+(?:de\s+\p{L}+|total)\s*:?\s*\d.{0,40}$"#,
+            #"^\W*(?:difficulty|dificultad)\s+(?:easy|medium|hard|facil|media|dificil)\W*$"#
+        ], "J facts")
+        expectFrozenPatterns([RecipeCardLines.capitalFacts, RecipeCardLines.ingredientCount, RecipeCardLines.factLabels, RecipeCardLines.price], [
+            #"^(?:Course|Cuisine|Author|Keywords?|Diet)\s+\p{Lu}[\p{L} ,&-]{2,50}$|^(?:Recipe\s+)?By\s+\p{Lu}[\p{L}.'’-]+(?:\s+\p{Lu}[\p{L}.'’-]+){0,2}$"#,
+            #"^[\W_]*(?:only\s+|just\s+|solo\s+)?\d{1,2}[\s-](?:ingredients?|ingredientes?)(?:\s+only)?[\W_]*$"#,
+            #"\b(?:course|cuisine|category|keywords?|author|diet|difficulty|yields?|servings?|(?:prep|cook|total|active)(?:\s+time)?)\s*:"#,
+            #"(?<=[\p{L})])\s+\(?\$\d{1,3}\.\d{2}\)?\*?$"#
+        ], "J patterns")
     }
 
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).

@@ -19,9 +19,16 @@ nonisolated struct RecipeLineReading {
     private var servings: Int?
     private var ingredients: [PastedIngredientLine] = []
     private var steps: [String] = []
+    /// What stands among the lines as a note, and how many of them stand before the first ingredient.
+    private var notes: [String] = []
+    private var notesBeforeList = 0
+    /// Which of them the writer numbered.
+    private var numberedSteps: Set<Int> = []
     /// The part whose ingredients are being read ("Garnish"), and the first step under its list: the part's
     /// own when a method of the dish follows.
     private var partName: String?
+    /// Whether the line before was an instruction among the ingredients.
+    private var lastWasStep = false
     private var partStep: (index: Int, name: String)?
 
     /// A reading of a text told in sentences, or of any other.
@@ -34,13 +41,15 @@ nonisolated struct RecipeLineReading {
 
     /// Adds one prepared line; `next` is the line after it.
     mutating func take(_ line: String, next: String?) {
+        if ingredients.isEmpty { notesBeforeList = notes.count }
+        if RecipeLineText.isNote(line) { return notes.append(RecipeLineText.withoutNoteMark(line)) }
         let decorated = RecipePartsReader.decoratedHeading(line)
         let text = PastedRecipeReader.strippedBullet(decorated ?? line)
         guard !text.isEmpty else { return }
         let folded = LanguagePack.folded(text.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if PastedRecipeReader.ingredientHeadings.contains(folded) { section = .ingredients; return }
         if PastedRecipeReader.stepHeadings.contains(folded) { return beginMethod() }
-        if RecipeLineKind.statedMakes(folded, languages: languages) != nil { return }
+        if RecipeLineKind.statedMakes(folded, languages: languages) != nil { return notes.append(text) }
         if let count = PastedRecipeReader.servingsCount(in: folded) { servings = servings ?? count; return }
         if decorated != nil {
             // "~caramelized onions~": the recipe's name when it comes first, else a part's name.
@@ -48,14 +57,21 @@ nonisolated struct RecipeLineReading {
             return
         }
         if text.hasSuffix(":"), !RecipeWebImporter.startsWithAmount(text) {
+            // "Brown together. Add:" over the list it leads to.
+            if section != .opening || !opening.isEmpty, RecipeLineText.has(RecipeMethodSteps.leading, in: text) { return file(text) }
+            // "My pesto:" over the list: the recipe's name when nothing else is.
+            if section == .opening, opening.isEmpty { opening.append(text.trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }
             partName = section == .ingredients ? RecipePartsReader.partTitle(text) : nil
+            if section == .steps, opensFoods(text, next: next) { section = .ingredients }
             return
         }
         if let step = PastedRecipeReader.numberedStep(text) {
             if section != .steps { beginMethod() }
+            numberedSteps.insert(steps.count)
             steps.append(step)
             return
         }
+        if section == .steps, beginsSecondList(text, next: next) { section = .ingredients }
         guard section != .steps else { return addStep(text) }
         if isNarrative, takesSentence(text) { return }
         takeIngredient(text, next: next)
@@ -64,6 +80,8 @@ nonisolated struct RecipeLineReading {
     /// A line before the steps: an ingredient or several, a step among them, or an opening line.
     private mutating func takeIngredient(_ text: String, next: String?) {
         let inList = section == .ingredients
+        if inList, let next, RecipeLineText.has(Self.timeHeading, in: LanguagePack.folded(text)), RecipeLineKind.isInstruction(next) { return addInstruction(text, next: next) }
+        if RecipeLineKind.isInstruction(text) { return inList ? addInstruction(text, next: next) : openOrNote(text) }
         let shares = inList || opensList(text)
             ? RecipeLineSeveral.shares(of: PastedRecipeReader.amountFirst(text, languages: languages, isIngredient: inList), languages: languages) : []
         if shares.count < 2, isInstruction(text) {
@@ -85,9 +103,15 @@ nonisolated struct RecipeLineReading {
             guard inList, text.contains(where: \.isLetter) else { return inList ? () : openOrNote(text) }
             return addInstruction(text, next: next)
         }
+        // What a line says past the longest kept is not lost.
+        if text.count > RecipeWebImporter.maxImportedIngredientLineCharacters { notes.append(text) }
         ingredients.append(contentsOf: read.prefix(max(0, RecipeWebImporter.maxImportedIngredients - ingredients.count)))
         section = .ingredients
+        lastWasStep = false
     }
+
+    /// When a stretch of the method is done, said over it ("The night before", "To bake"). FROZEN.
+    static let timeHeading = #"^\W*(?:the\s+)?(?:night|day)\s+before\W*$|^\W*(?:in\s+the\s+(?:morning|evening)|the\s+next\s+(?:day|morning)|(?:the\s+)?day\s+of|to\s+bake|to\s+cook|when\s+ready\s+to\s+(?:bake|cook|eat|serve))\W*$"#
 
     /// Foods a list with no heading opens on with no amount. FROZEN (`LocalizationBoundaryTests.frozenRecipeLineReading`).
     static let plainFirstFoods: Set<String> = ["ice", "salt", "pepper", "oil", "butter", "water", "eggs", "cooking spray", "olive oil", "salt and pepper", "bread", "rice"]
@@ -133,9 +157,15 @@ nonisolated struct RecipeLineReading {
             }
         }
         file(text)
+        // A method in one paragraph is all of it.
+        if RecipeMethodSteps.paragraph(text).count > 1, !ingredients.isEmpty { section = .steps }
+        guard section != .steps else { return }
         let nextOpens = next.map { RecipeWebImporter.startsWithAmount($0) || PastedRecipeReader.ingredientHeadings.contains(RecipeLineNoise.bare($0)) } ?? false
         let nextIsShort = next.map { !isInstruction($0) && PastedRecipeReader.looksLikeIngredient($0) } ?? false
-        if !nextOpens, !nextIsShort, !ingredients.isEmpty { section = .steps }
+        // Two instructions in a row: the method has begun.
+        let followsStep = lastWasStep
+        lastWasStep = true
+        if !nextOpens, !nextIsShort || followsStep, !ingredients.isEmpty { section = .steps }
     }
 
     /// A sentence of a recipe told in them: its foods, and itself as a step.
@@ -156,8 +186,25 @@ nonisolated struct RecipeLineReading {
     }
 
     private mutating func addStep(_ text: String) {
-        guard !RecipeLineNoise.isTalk(text) else { return }
+        guard !RecipeLineNoise.isTalk(text) else { return notes.append(text) }
         file(text)
+    }
+
+    /// Whether a line among the steps opens a list of its own ("Frosting" over "8 oz cream cheese"): a measured food, and
+    /// another behind it, or a step before it that says no food yet ("Toss with").
+    private func beginsSecondList(_ text: String, next: String?) -> Bool {
+        guard RecipeMethodSteps.isListLine(text, languages: languages) else { return false }
+        if let last = steps.last, RecipeLineText.has(RecipeMethodSteps.hanging, in: last) { return true }
+        return next.map { RecipeMethodSteps.isListLine($0, languages: languages) } ?? false
+    }
+
+    /// What foods with no amount are listed under behind the method. FROZEN.
+    static let foodHeadings = #"^\W*(?:(?:optional\s+)?toppings?(?:\s+ideas)?|topping\s+options|garnish(?:es)?|serve\s+(?:it\s+)?with|to\s+serve|for\s+serving|guarnicion|acompanamiento)\W*$"#
+
+    /// Whether a heading among the steps heads foods: one of those, over a short line that is no instruction.
+    private func opensFoods(_ heading: String, next: String?) -> Bool {
+        guard let next, RecipeLineText.has(Self.foodHeadings, in: LanguagePack.folded(heading)), !RecipeLineText.isNote(next), !RecipeLineKind.isInstruction(next), PastedRecipeReader.numberedStep(next) == nil else { return false }
+        return PastedRecipeReader.wordCount(next) <= PastedRecipeReader.maxFoodWords && next.last.map { !".!?".contains($0) } ?? false
     }
 
     /// Files a step, under its part's name when it is the first below that part's list.
@@ -182,16 +229,29 @@ nonisolated struct RecipeLineReading {
     /// The recipe read; nil when no ingredient was.
     func draft() -> PastedRecipeDraft? {
         guard !ingredients.isEmpty else { return nil }
+        guard steps.isEmpty else { return settled() }
+        // A method that stood in a block of notes is the method all the same.
+        let told = notes.indices.filter { $0 >= notesBeforeList && RecipeLineKind.isInstruction(notes[$0]) && !RecipeLineText.has(RecipeTextPreparation.keepingVerb, in: notes[$0]) }
+        var kept = self
+        kept.steps = told.map { notes[$0] }
+        kept.notes = notes.indices.filter { !told.contains($0) }.map { notes[$0] }
+        return kept.settled()
+    }
+
+    /// The recipe as it stands.
+    private func settled() -> PastedRecipeDraft? {
         let body = ingredients.map(\.food) + steps
         let nameIndex = RecipeNameLine.index(in: opening, body: body)
         let name = nameIndex.map { RecipeNameLine.name(opening[$0]) } ?? ""
-        let notes = opening.enumerated().filter { $0.offset != nameIndex }.map(\.element).prefix(PastedRecipeReader.maxNoteLines)
+        let rest = nameIndex.flatMap { RecipeNameLine.rest(of: opening[$0], name: name) }.map { [$0] } ?? []
+        let said = rest + opening.enumerated().filter { $0.offset != nameIndex }.map(\.element) + notes
+        let method = isNarrative ? Array(steps.prefix(RecipeWebImporter.maxImportedSteps)) : RecipeMethodSteps.split(steps, numbered: numberedSteps)
         return PastedRecipeDraft(
             name: name, servings: servings ?? RecipeSectionHeadings.divided(steps) ?? 1,
             ingredients: Array(ingredients.prefix(RecipeWebImporter.maxImportedIngredients)),
-            steps: Array(steps.prefix(RecipeWebImporter.maxImportedSteps)),
+            steps: method,
             reader: .lineByLine,
-            notes: String(notes.joined(separator: "\n").prefix(PastedRecipeReader.maxNoteCharacters)))
+            notes: String(said.prefix(PastedRecipeReader.maxNoteLines).joined(separator: "\n").prefix(PastedRecipeReader.maxNoteCharacters)))
     }
 }
 
@@ -206,14 +266,33 @@ nonisolated enum RecipeNameLine {
         let named = { (line: String) -> Int in RecipePartLinker.contentWords(line).filter { RecipePartLinker.says(said, $0) }.count }
         let isPlainTitle = isTitle(first)
         if isPlainTitle, named(first) > 0 { return 0 }
-        // Two of the recipe's own words: "Butter" over a grilled cheese is an ingredient, not its name.
-        let later = opening.indices.dropFirst().first { isTitle(opening[$0]) && named(opening[$0]) >= 2 }
+        // Two of the recipe's own words: "Butter" over a grilled cheese is an ingredient, not its name. Under a title that is
+        // no hook ("Shakshuka") only another title is, never what is said of it ("Eggs poached in a tomato sauce").
+        let isName = isPlainTitle && !isHook(first)
+        let later = opening.indices.dropFirst().first { isTitle(opening[$0]) && named(opening[$0]) >= 2 && (!isName || isCapitalised(opening[$0])) }
         if let later { return later }
         // A shout before the ingredients, under a line that is no name ("Careful: you will want these daily").
-        if !isCapitalised(first), let shout = opening.indices.dropFirst().first(where: { isTitle(opening[$0]) && isShout(opening[$0]) }) { return shout }
+        if !isCapitalised(first), !isName || PastedRecipeReader.wordCount(first) >= fewestHookWords, let shout = opening.indices.dropFirst().first(where: { isTitle(opening[$0]) && isShout(opening[$0]) }) { return shout }
         if isPlainTitle { return 0 }
         return opening.indices.dropFirst().first { isTitle(opening[$0]) && isCapitalised(opening[$0]) } ?? 0
     }
+
+    /// Fewest words of a first line that a shout under it takes the name from.
+    private static let fewestHookWords = 5
+
+    /// Whether a first line is only a post's hook, however short: a question, a shout, a sentence, a word in lower case, or
+    /// the foods of a list.
+    private static func isHook(_ line: String) -> Bool {
+        // Longer than any name.
+        guard line.count <= maxWholeCharacters else { return true }
+        let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(line))
+        guard let first = text.first(where: \.isLetter), let last = line.trimmingCharacters(in: .whitespaces).last else { return true }
+        return first.isLowercase || "?!…".contains(last) || "?!".contains(text.last ?? " ") || isSentence(text) || RecipeLineText.has(RecipePostName.hookOpening, in: text) || RecipeLineSeveral.isListed(text) || text.hasSuffix(",")
+            || RecipeLineText.has(RecipePostName.menu, in: text) || RecipeLineText.has(seriesNumber, in: text)
+    }
+
+    /// A post's number in its series ("Desk lunch no. 7", "Dinners, part 2"). FROZEN.
+    static let seriesNumber = #"\b(?:no\.|number|part|day|week|ep\.?|episode|vol\.?|#)\s*\d{1,3}$"#
 
     /// The dish's name when `line`, the name a reader took, is a title a person wrote and no hook: as long
     /// as a title, with a word of it said again in `body` (the recipe's lines and steps). A longer line gives
@@ -273,6 +352,16 @@ nonisolated enum RecipeNameLine {
 
     /// Longest line kept whole as a name.
     static let maxWholeCharacters = 100
+
+    /// What a line says behind the name taken from it, when that is more than marks and a word or two: a note.
+    static func rest(of line: String, name: String) -> String? {
+        guard name.count < line.count, line.hasPrefix(name) else { return nil }
+        let rest = RecipeLineText.withoutEmoji(String(line.dropFirst(name.count))).trimmingCharacters(in: CharacterSet(charactersIn: "-–—|:.,!?").union(.whitespaces))
+        return PastedRecipeReader.wordCount(rest) >= fewestRestWords ? String(line.dropFirst(name.count)).trimmingCharacters(in: CharacterSet(charactersIn: "-–—|:.,!?").union(.whitespaces)) : nil
+    }
+
+    /// Fewest words behind a name that are a note.
+    private static let fewestRestWords = 3
 
     /// A line as a name: whole when it is short enough, else its first sentence, else cut to a name's length.
     static func name(_ line: String) -> String {

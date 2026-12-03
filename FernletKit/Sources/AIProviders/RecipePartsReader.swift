@@ -143,6 +143,7 @@ public enum RecipePartsReader {
     ]
     /// What a part heading opens with, dropped from its title. FROZEN matching inputs, longest first.
     nonisolated static let headingOpeners: [String] = [
+        "ingredientes para la ", "ingredientes para el ", "ingredientes para los ", "ingredientes para las ", "ingredientes para ", "ingredients for the ", "ingredients for ",
         "for the ", "for ", "the ", "para la ", "para el ", "para los ", "para las ", "para "
     ]
 
@@ -192,11 +193,11 @@ public enum RecipePartsReader {
     nonisolated static func partHeadingTitle(_ line: String, kind: RecipeLineKind) -> String? {
         let plain = decoratedHeading(line) ?? line
         let folded = LanguagePack.folded(PastedRecipeReader.strippedBullet(plain))
-        let opensAsPart = headingOpeners.prefix(1).contains { folded.hasPrefix($0) }
+        let opensAsPart = folded.hasPrefix("for the ")
         guard kind == .heading || (kind == .phrase && opensAsPart),
               PastedRecipeReader.wordCount(plain) <= maxTitleWords else { return nil }
         let bare = folded.trimmingCharacters(in: CharacterSet(charactersIn: ": "))
-        guard !otherHeadings.contains(bare) else { return nil }
+        guard !otherHeadings.contains(bare), !RecipeLineText.has(RecipeMethodSteps.leading, in: plain) else { return nil }
         return partTitle(plain)
     }
 
@@ -278,6 +279,8 @@ nonisolated enum RecipeLineKind: Equatable {
     case step
     /// A short phrase with no amount: a title, or an ingredient with no amount ("flaky salt").
     case phrase
+    /// A note the preparation found (``RecipeLineText/noteMark``): part of nothing else.
+    case note
 
     /// Verbs a step opens with. FROZEN matching inputs, never display copy.
     static let cookingVerbs: Set<String> = [
@@ -316,9 +319,13 @@ nonisolated enum RecipeLineKind: Equatable {
     static let makesPattern = #"^(makes|yields?|rinde)\s*:?\s+(about|approximately|approx\.?|around|roughly|unos|unas|aprox\.?)?\s*"#
 
     init(_ line: String, languages: InputLanguages) {
+        if RecipeLineText.isNote(line) {
+            self = .note
+            return
+        }
         let decorated = RecipePartsReader.decoratedHeading(line)
-        let cleaned = PastedRecipeReader.amountFirst(
-            PastedRecipeReader.strippedBullet(decorated ?? line), languages: languages)
+        let bare = PastedRecipeReader.strippedBullet(decorated ?? line)
+        let cleaned = Self.isInstruction(bare) ? bare : PastedRecipeReader.amountFirst(bare, languages: languages)
         let folded = LanguagePack.folded(cleaned).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if RecipeLineText.isProse(line) {
             // Too long for anything but a paragraph: a step, or a list written as one.
@@ -335,6 +342,8 @@ nonisolated enum RecipeLineKind: Equatable {
             self = .step
         } else if RecipeWebImporter.startsWithAmount(cleaned) {
             self = Self.isNumberedTitle(cleaned) ? .phrase : RecipeLineNoise.isTime(cleaned) ? .step : .amount
+        } else if Self.isInstruction(line) {
+            self = .step
         } else if Self.measuresInWords(cleaned, languages: languages) || Self.labelsAmount(cleaned) {
             self = .amount
         } else if cleaned.hasSuffix(":") || decorated != nil {
@@ -372,7 +381,8 @@ nonisolated enum RecipeLineKind: Equatable {
 
     /// Whether a line that states no amount ends as a sentence does.
     static func endsAsSentence(_ line: String) -> Bool {
-        let text = RecipeLineText.withoutTrailingMarks(line)
+        // "Sal c.s.": as much as is needed.
+        let text = RecipeLineText.replacing(#"\s+(?:c\.?\s?s\.?|c/n)$"#, in: RecipeLineText.withoutTrailingMarks(line), with: "")
         // A long list of seasonings is no sentence.
         if text.contains(","), RecipeLineSeveral.plainShares(RecipeLineSeveral.withoutLabel(text)) != nil { return false }
         return !PastedRecipeReader.looksLikeIngredient(text) || text.hasSuffix("!") || text.hasSuffix("?")
@@ -422,13 +432,17 @@ nonisolated struct RecipeBlockOutline: Equatable {
     /// Every line that is not the title, a heading, a servings or a makes line, numbered steps
     /// without their numbers: the block's steps when it holds no ingredient.
     var steps: [String] = []
+    /// Which of ``steps`` the writer numbered.
+    private var numberedSteps: Set<Int> = []
     /// Of ``steps``, how many come before the block's steps heading: a caption's description.
     var stepsBeforeHeading = 0
     /// Whether the block holds step text (a numbered step, a sentence, a line that opens with a
     /// cooking verb). A picture with neither ingredients nor step text holds no recipe text.
     var hasStepText = false
-    /// What the block says under a heading of notes or tips.
+    /// What a picture says under a heading of notes or tips.
     var notes: [String] = []
+    /// The notes among its lines, those among them.
+    var asides: [String] = []
 
     init(block: RecipeTextBlock, languages: InputLanguages) {
         let prepared = RecipeTextPreparation.lines(of: Array(block.lines.prefix(RecipePartsReader.maxBlockLines)), languages: languages)
@@ -458,7 +472,13 @@ nonisolated struct RecipeBlockOutline: Equatable {
         hasStepText = stepLines > 0 && !(amounts == 0 && Self.closes(block)) && (block.pictureIndex == nil || hasIngredients || zip(lines, kinds).contains { $1 == .step && Self.cooks($0) })
         notes = RecipeTextPreparation.notes(of: block.lines)
         if let title { body.append(title) }
+        if let longName, let title, let rest = RecipeNameLine.rest(of: PastedRecipeReader.strippedBullet(lines[longName]), name: title) { asides.append(rest) }
         fill(lines, kinds: kinds, titleIndex: titleIndex, isList: isList, isHeaded: isHeadedText && hasIngredients)
+    }
+
+    /// The ``steps`` from `start` on as a method, its paragraph cut into its instructions (`RecipeMethodSteps`).
+    func method(from start: Int = 0) -> [String] {
+        RecipeMethodSteps.split(Array(steps.dropFirst(start)), numbered: Set(numberedSteps.filter { $0 >= start }.map { $0 - start }))
     }
 
     /// A picture's lines with a title broken over two ("SERVE WITH" / "CHIVES") on one.
@@ -491,7 +511,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
             case .phrase, .heading:
                 guard PastedRecipeReader.wordCount(lines[index]) <= RecipePartsReader.maxTitleWords else { return nil }
                 return index
-            case .servings, .makes:
+            case .servings, .makes, .note:
                 continue
             case .amount, .step, .ingredientsHeading, .stepsHeading:
                 return nil
@@ -510,7 +530,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
     static func openingNameIndex(_ lines: [String], kinds: [RecipeLineKind]) -> Int? {
         for index in kinds.indices.prefix(RecipePartsReader.maxTitleScan) {
             switch kinds[index] {
-            case .servings, .makes:
+            case .servings, .makes, .note:
                 continue
             case .phrase, .heading:
                 return index
@@ -549,6 +569,9 @@ nonisolated struct RecipeBlockOutline: Equatable {
             case .makes(let stated):
                 makes = makes ?? stated
                 continue
+            case .note:
+                asides.append(RecipeLineText.withoutNoteMark(line))
+                continue
             case .servings(let count):
                 countsPieces = servings == nil && RecipeLineText.has(Self.pieceCount, in: line)
                 servings = servings ?? count
@@ -559,7 +582,8 @@ nonisolated struct RecipeBlockOutline: Equatable {
                 sawStepsHeading = true
                 stepsBeforeHeading = steps.count
             case .heading:
-                break
+                // "Brown together. Add:" is said to the cook.
+                if section != .opening, RecipeLineText.has(RecipeMethodSteps.leading, in: line) { steps.append(line) }
             case .amount, .phrase:
                 // "Salt and pepper" straight under a part's name opens its list.
                 let opensHeaded = isHeaded && kinds[index] == .phrase && (RecipeLineSeveral.plainShares(line) != nil || (RecipeLineSeveral.isListed(line) && PastedRecipeReader.wordCount(line) <= Self.maxOpeningFoodWords))
@@ -573,7 +597,9 @@ nonisolated struct RecipeBlockOutline: Equatable {
                     body.append(RecipePartsReader.stepsHeadingLine)
                     section = .steps
                 }
-                steps.append(PastedRecipeReader.numberedStep(PastedRecipeReader.strippedBullet(line)) ?? line)
+                let numbered = PastedRecipeReader.numberedStep(PastedRecipeReader.strippedBullet(line))
+                if numbered != nil { numberedSteps.insert(steps.count) }
+                steps.append(numbered ?? line)
             }
             body.append(line)
         }
@@ -606,8 +632,17 @@ nonisolated struct RecipeTextSplit {
     /// Whether the ingredients have begun: an ingredients heading or a line with an amount was filed.
     var hasReachedIngredients = false
 
+    /// How the steps that bring the parts together are headed. FROZEN.
+    static let finishing = #"^\W*(?:to\s+(?:finish|assemble|serve|bake|cook|put\s+(?:it\s+)?together|build|plate)|assembly|assemble(?:\s+and\s+bake)?|putting\s+it\s+(?:all\s+)?together|finish|finishing|bake|para\s+(?:montar|terminar|servir)|montaje)\W*$"#
+
     /// Files one line.
     mutating func take(_ line: String, kind: RecipeLineKind, nextIsAmount: Bool) {
+        // Behind the parts a note is the dish's.
+        if kind == .note { return append(line, to: isUnderSteps && target == .shared ? .shared : target) }
+        // "To finish" over the last steps: the whole dish's again.
+        if isUnderSteps, case .part = target, RecipeLineText.has(Self.finishing, in: line) {
+            return target = .shared
+        }
         if kind == .stepsHeading {
             returnShared()
             sharedOwner = target == .shared ? sharedOwner : target
@@ -667,16 +702,21 @@ nonisolated struct RecipeTextSplit {
     mutating func shareLastSteps(languages: InputLanguages) {
         guard parts.count >= 2, shared.isEmpty, let last = parts.last, !last.hasStepsHeading else { return }
         let isStep = { (line: String) -> Bool in RecipeLineKind(line, languages: languages) == .step }
-        guard !parts.dropLast().contains(where: { $0.hasStepsHeading || $0.lines.contains(where: isStep) }),
+        guard !parts.dropLast().contains(where: { $0.hasStepsHeading || $0.lines.contains(where: isStep) }), !opening.dropFirst().contains(where: isStep),
               let start = last.lines.indices.first(where: { index in
                   isStep(last.lines[index]) && index > (last.lines.lastIndex(where: { RecipeLineKind($0, languages: languages) == .amount }) ?? -1)
               }) else { return }
         let steps = Array(last.lines[start...])
         let said = RecipePartLinker.forms(steps.flatMap { RecipePartLinker.contentWords($0) })
         let own = RecipePartLinker.forms(last.lines[..<start].flatMap { RecipePartLinker.contentWords($0) })
-        let others = parts.dropLast().flatMap { [$0.title] + $0.lines }.flatMap { RecipePartLinker.contentWords($0) }
+        let others = (opening.dropFirst() + parts.dropLast().flatMap { [$0.title] + $0.lines }).flatMap { RecipePartLinker.contentWords($0) }
         let named = Set(others.filter { RecipePartLinker.says(said, $0) && !RecipePartLinker.says(own, $0) })
-        guard named.count >= Self.fewestOtherFoods else { return }
+        // "Mix the meatloaf ingredients": another part by its name.
+        let titled = parts.dropLast().contains { part in
+            let words = RecipePartLinker.contentWords(part.title)
+            return !words.isEmpty && words.allSatisfy { RecipePartLinker.says(said, $0) && !RecipePartLinker.says(own, $0) }
+        }
+        guard titled || named.count >= Self.fewestOtherFoods else { return }
         parts[parts.count - 1].lines.removeSubrange(start...)
         shared = [RecipePartsReader.stepsHeadingLine] + steps
     }
@@ -729,7 +769,8 @@ nonisolated struct RecipePartsBuilder {
         } else if !outline.hasStepText {
             addWords(outline, pictures: pictures)
         } else if let last = result.parts.indices.last {
-            let steps = result.parts[last].steps + outline.steps
+            result.parts[last].notes = Self.noted(result.parts[last].notes, outline.asides)
+            let steps = result.parts[last].steps + outline.method()
             result.parts[last].steps = Array(steps.prefix(RecipeWebImporter.maxImportedSteps))
             result.parts[last].pictureIndexes += pictures
             result.parts[last].servings = result.parts[last].servings ?? outline.servings
@@ -737,19 +778,25 @@ nonisolated struct RecipePartsBuilder {
         } else {
             result.parts.append(RecipePart(
                 id: result.parts.count, title: outline.title, lines: [],
-                steps: Array(outline.steps.prefix(RecipeWebImporter.maxImportedSteps)),
+                steps: Array(outline.method().prefix(RecipeWebImporter.maxImportedSteps)), notes: Self.noted("", outline.asides),
                 pictureIndexes: pictures, servings: outline.servings, statedMakes: outline.makes))
         }
+    }
+
+    /// Notes with more behind them, each line once.
+    private static func noted(_ notes: String, _ more: [String]) -> String {
+        let own = notes.split(whereSeparator: \.isNewline).map(String.init)
+        return String((own + more.filter { !own.contains($0) }).joined(separator: "\n").prefix(PastedRecipeReader.maxNoteCharacters))
     }
 
     /// A picture with no recipe in it: its tips are the part's before it, the servings it states the dish's, and
     /// a cover's one short line the name of a dish whose own slides give none. Any other is a candidate photo.
     private mutating func addWords(_ outline: RecipeBlockOutline, pictures: [Int]) {
         if !outline.notes.isEmpty, let last = result.parts.indices.last {
-            let joined = ([result.parts[last].notes] + outline.notes).filter { !$0.isEmpty }.joined(separator: "\n")
-            result.parts[last].notes = String(joined.prefix(PastedRecipeReader.maxNoteCharacters))
+            result.parts[last].notes = Self.noted(result.parts[last].notes, outline.notes + outline.asides.filter { !outline.notes.contains($0) })
             return
         }
+        if !outline.asides.isEmpty { result.dishNotes = Self.noted(result.dishNotes, outline.asides) }
         if let servings = outline.servings { result.dishServings = result.dishServings ?? servings }
         // An intro slide's instructions ("Freeze the stock a day ahead.") are the dish's notes.
         let told = outline.steps.filter { Self.isInstruction($0) }
@@ -787,7 +834,7 @@ nonisolated struct RecipePartsBuilder {
         }
         if outline.countsPieces, !block.isDishText { pieceParts.insert(result.parts.count) }
         result.parts.append(RecipePart(
-            id: result.parts.count, title: title, lines: lines, steps: draft.steps, notes: draft.notes,
+            id: result.parts.count, title: title, lines: lines, steps: draft.steps, notes: Self.noted(draft.notes, outline.asides),
             pictureIndexes: pictures,
             servings: outline.servings ?? (draft.servings > 1 ? draft.servings : nil),
             statedMakes: outline.makes, reader: draft.reader, wasShortened: draft.wasShortened,
@@ -800,9 +847,8 @@ nonisolated struct RecipePartsBuilder {
         result.dishTitle = result.dishTitle ?? outline.title
         result.dishServings = result.dishServings ?? outline.servings
         let notes = outline.steps.prefix(outline.stepsBeforeHeading).prefix(PastedRecipeReader.maxNoteLines)
-        let steps = outline.steps.dropFirst(outline.stepsBeforeHeading)
-        let joinedNotes = ([result.dishNotes] + notes).filter { !$0.isEmpty }.joined(separator: "\n")
-        result.dishNotes = String(joinedNotes.prefix(PastedRecipeReader.maxNoteCharacters))
+        let steps = outline.method(from: outline.stepsBeforeHeading)
+        result.dishNotes = Self.noted(result.dishNotes, Array(notes) + outline.asides)
         result.dishSteps = Array((result.dishSteps + steps).prefix(RecipeWebImporter.maxImportedSteps))
     }
 
