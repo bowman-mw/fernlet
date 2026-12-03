@@ -61,6 +61,7 @@ extension PastedRecipeReader {
         let isSure = found.match.isSure && !found.isToCheck && !isRange && amount.isStated
             && !offersAChoice(line.original) && isSaid(parsed.name, in: line.original)
             && !weighsItsLiquid(line.original, states: parsed.states, food: found.match.item)
+            && !(parsed.unitReading != .stated && countsAnotherSize(line.original, food: found.match.item))
         return boundRow(found.match.item, amount: amount, match: isSure ? .confident : .check, original: line.original)
     }
 
@@ -75,6 +76,13 @@ extension PastedRecipeReader {
     private nonisolated static func weighsItsLiquid(_ line: String, states: Set<RecipeFoodState>, food: FoodItem) -> Bool {
         guard !states.contains(.drained), RecipeRowState(name: food.name, category: food.category).isDrained else { return false }
         return !RecipeFoodWords.liquidContainers.isDisjoint(with: LanguagePack.folded(line).split { !$0.isLetter }.map(String.init))
+    }
+
+    /// Whether the line counts a size the row's one is not ("12 jumbo shrimp").
+    private nonisolated static func countsAnotherSize(_ line: String, food: FoodItem) -> Bool {
+        let said = LanguagePack.folded(line).split { !$0.isLetter }.prefix(4).map(String.init)
+        let named = Set(FoodItemSearch.normalized(food.name).split(separator: " ").map(String.init))
+        return said.contains { RecipeFoodWords.sizeChanging.contains($0) && !named.contains($0) }
     }
 
     /// Whether the line says every word of its food's name: a name read as another word ("flower" as

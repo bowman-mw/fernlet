@@ -262,6 +262,8 @@ struct RecipeImportMatchingTests {
             let bound = Self.bound(2, expected.unit == .bareCount ? "serving" : "each", "onions", expected.unit, line: expected.line, in: catalog)
             #expect(Self.weighs(bound, expected.grams) && bound.row.match == .confident, "\(expected.line) weighs \(bound.grams ?? -1)")
         }
+        let jumbo = Self.bound(12, "serving", "shrimp", .bareCount, line: "12 jumbo shrimp", in: catalog)
+        #expect(jumbo.food?.name.contains("shrimp") == true && jumbo.row.match == .check, "a jumbo shrimp is not the row's medium one")
         // The shape a name ends in is what a bare count counts.
         let stalks = Self.bound(3, "serving", "celery stalks", .bareCount, line: "3 celery stalks", in: catalog)
         #expect(Self.weighs(stalks, 120) && stalks.row.match == .confident)

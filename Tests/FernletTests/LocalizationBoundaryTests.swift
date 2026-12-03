@@ -1825,10 +1825,10 @@ struct LocalizationBoundaryTests {
             "feeds", "people", "person", "personas", "persone", "personen", "persons", "portion", "portionen", "portions", "porzioni"
         ])
         #expect(FoodWordStem.irregular.map { "\($0.key) \($0.value)" }.sorted() == [
-            "anise anise", "asparagus asparagus", "brussels brussel", "cactus cactus", "calves calf", "citrus citrus", "cookie cookie",
-            "cookies cookie", "couscous couscous", "gas gas", "grits grits", "haas haas", "halves half", "hummus hummus", "knives knife",
-            "leaves leaf", "loaves loaf", "molasses molasses", "octopus octopus", "schnapps schnapps", "swiss swiss", "veggie veggie",
-            "veggies veggie"
+            "anise anise", "asparagus asparagus", "brussels brussel", "cactus cactus", "calves calf", "chilies chili", "chillies chilli",
+            "citrus citrus", "cookie cookie", "cookies cookie", "couscous couscous", "gas gas", "grits grits", "haas haas", "halves half",
+            "hummus hummus", "knives knife", "leaves leaf", "loaves loaf", "molasses molasses", "octopus octopus", "schnapps schnapps",
+            "swiss swiss", "veggie veggie", "veggies veggie"
         ])
         #expect(FoodWordStem.esEndings == ["ch", "sh", "ss", "x", "z", "o"])
         #expect(FoodReferenceIndex.plainCapitals.sorted() == ["ARA", "BBQ", "DHA", "NFS", "USA", "USDA"])

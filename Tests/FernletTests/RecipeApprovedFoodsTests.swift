@@ -57,6 +57,7 @@ struct RecipeApprovedFoodsTests {
             #expect(RecipeFoodWording.entry(for: entry.words.uppercased())?.target == entry.target, "\(entry.words)")
         }
         #expect(RecipeFoodWording.entry(for: "courgettes") == RecipeFoodWording.entry(for: "courgette"))
+        #expect(RecipeFoodWording.entry(for: "red chillies") == RecipeFoodWording.entry(for: "red chilli"))
         #expect(RecipeFoodWording.entry(for: "Bay leaves") == RecipeFoodWording.entry(for: "bay leaf"))
         #expect(RecipeFoodWording.entry(for: "chocolate milk") == nil, "the words are in their order")
         for left in ["gochujang", "mirin", "everything bagel seasoning", "italian seasoning", "garam masala", "gochugaru"] {
@@ -160,7 +161,7 @@ struct RecipeApprovedFoodsTests {
         let counts: [(line: String, quantity: Double, food: String, grams: Double)] = [
             ("2 shallots", 2, "shallots", 60), ("8 baby potatoes", 8, "baby potatoes", 360), ("2 bay leaves", 2, "bay leaves", 0.4),
             ("1 whole chicken", 1, "chicken", 920), ("2 chicken breasts", 2, "chicken breasts", 544), ("3 large tortillas", 3, "tortillas", 216),
-            ("10 cherry tomatoes", 10, "cherry tomatoes", 170), ("2 cinnamon sticks", 2, "cinnamon sticks", 5.2)
+            ("10 cherry tomatoes", 10, "cherry tomatoes", 170), ("2 red chillies", 2, "red chillies", 30), ("2 cinnamon sticks", 2, "cinnamon sticks", 5.2)
         ]
         for expected in counts {
             let bound = Self.bound(expected.quantity, "serving", expected.food, .bareCount, line: expected.line, in: catalog)

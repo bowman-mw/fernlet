@@ -16,7 +16,8 @@ public nonisolated enum FoodWordStem {
         "hummus": "hummus", "asparagus": "asparagus", "couscous": "couscous", "molasses": "molasses",
         "swiss": "swiss", "grits": "grits", "brussels": "brussel", "gas": "gas", "haas": "haas",
         "schnapps": "schnapps", "citrus": "citrus", "cactus": "cactus", "octopus": "octopus", "anise": "anise",
-        "cookie": "cookie", "cookies": "cookie", "veggie": "veggie", "veggies": "veggie"
+        "cookie": "cookie", "cookies": "cookie", "veggie": "veggie", "veggies": "veggie",
+        "chilies": "chili", "chillies": "chilli"
     ]
     /// The endings a noun takes "es" after.
     static let esEndings = ["ch", "sh", "ss", "x", "z", "o"]
