@@ -170,8 +170,9 @@ public enum SharedRecipePageReader {
     /// One page ingredient line split into amount, unit and food by the web importer's parser; a line
     /// with no amount ("salt to taste") keeps its food words and binds nothing until a food is picked.
     nonisolated static func ingredientLine(_ text: String, languages: InputLanguages = .current) -> PastedIngredientLine {
-        let line = String(PastedRecipeReader.strippedBullet(text)
-            .prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
+        let line = PastedRecipeReader.amountFirst(
+            String(PastedRecipeReader.strippedBullet(text).prefix(RecipeWebImporter.maxImportedIngredientLineCharacters)),
+            languages: languages, isIngredient: true)
         if let parsed = RecipeWebImporter.parseIngredientLine(line, languages: languages) {
             return PastedIngredientLine(original: line, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
         }
@@ -210,16 +211,31 @@ public enum SharedRecipePageReader {
         of text: String, limit: Int = PastedRecipeReader.maxPastedCharacters, heading: String = ingredientHeading
     ) -> String {
         guard text.count > limit, limit > 0 else { return String(text.prefix(max(0, limit))) }
-        var anchor: String.Index?
-        var searchRange = text.startIndex..<text.endIndex
-        for _ in 0..<maxHeadingHits {
-            guard let hit = text.range(of: heading, options: .caseInsensitive, range: searchRange) else { break }
-            if amountFollows(in: text, from: hit.upperBound) { anchor = hit.lowerBound }
-            searchRange = hit.upperBound..<text.endIndex
-        }
+        // The default heading also stands for the other languages' own ("Zutaten"): the ones that don't
+        // already hold it.
+        let headings = heading == ingredientHeading ? [heading] + otherIngredientHeadings : [heading]
+        // R2: a fixed list of headings, each searched a bounded number of times.
+        let anchor = headings.compactMap { lastHeading($0, in: text) }.max()
         guard let anchor else { return String(text.prefix(limit)) }
         let start = text.index(anchor, offsetBy: -windowLeadCharacters, limitedBy: text.startIndex) ?? text.startIndex
         return String(text[start...].prefix(limit))
+    }
+
+    /// Ingredient headings of the languages recipes arrive in that don't hold ``ingredientHeading``. FROZEN
+    /// matching inputs (`RecipeSourceWords`).
+    nonisolated static let otherIngredientHeadings: [String] = RecipeSourceWords.all.flatMap(\.ingredientHeadings)
+        .filter { !$0.contains(ingredientHeading) }
+
+    /// Where the last `heading` that an amount follows stands, or nil.
+    nonisolated private static func lastHeading(_ heading: String, in text: String) -> String.Index? {
+        var anchor: String.Index?
+        var searchRange = text.startIndex..<text.endIndex
+        for _ in 0..<maxHeadingHits {
+            guard let hit = text.range(of: heading, options: [.caseInsensitive, .diacriticInsensitive], range: searchRange) else { break }
+            if amountFollows(in: text, from: hit.upperBound) { anchor = hit.lowerBound }
+            searchRange = hit.upperBound..<text.endIndex
+        }
+        return anchor
     }
 
     /// Whether a digit or a fraction character appears within ``headingAmountReach`` characters of `index`.
@@ -254,20 +270,41 @@ public enum SharedRecipePageReader {
     /// pasted-recipe reader. Nil when neither yields an ingredient line.
     public static func read(
         jsonLD: [String], pageText: String, sourceURL: URL?, aiEnabled: Bool, gate: FernletAIGate,
-        promptLanguage: AIPromptLanguage = .english
+        promptLanguage: AIPromptLanguage = .english, translation: RecipeTextTranslation? = nil
     ) async -> SharedPageRecipe? {
-        if let structured = structuredRecipe(fromJSONLD: jsonLD, sourceURL: sourceURL) { return structured }
+        if let structured = structuredRecipe(fromJSONLD: jsonLD, sourceURL: sourceURL) {
+            return await translated(structured, by: translation)
+        }
         let window = recipeWindow(of: pageText)
-        guard let draft = await PastedRecipeReader.read(
-            window, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage) else { return nil }
+        let outcome = await translation?.text(window) ?? .notNeeded
+        var text = window, language = promptLanguage
+        if case .translated(let translated) = outcome { (text, language) = (translated.english, .english) }
+        guard var draft = await PastedRecipeReader.read(
+            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language) else { return nil }
+        switch outcome {
+        case .translated(let translated): draft = translated.applied(to: draft)
+        case .unavailable(let plan, let reason): draft.translation = .unavailable(plan, reason)
+        case .notNeeded: break
+        }
         return SharedPageRecipe(draft: draft, label: nil, imageURL: nil)
+    }
+
+    /// `recipe`, a page's own data, translated when it is in another language than the app's.
+    public static func translated(_ recipe: SharedPageRecipe, by translation: RecipeTextTranslation?) async -> SharedPageRecipe {
+        var read = recipe
+        switch await translation?.draft(recipe.draft) ?? .notNeeded {
+        case .translated(let draft): read.draft = draft
+        case .unavailable(let plan, let reason): read.draft.translation = .unavailable(plan, reason)
+        case .notNeeded: break
+        }
+        return read
     }
 
     /// Reads a page Fernlet fetched itself (a link shared from an app other than Safari). The JSON-LD
     /// scan and text cleaning run off the main actor (M10: up to 3 MB of page-controlled markup).
     public static func read(
         fetchedHTML html: String, sourceURL: URL, aiEnabled: Bool, gate: FernletAIGate,
-        promptLanguage: AIPromptLanguage = .english
+        promptLanguage: AIPromptLanguage = .english, translation: RecipeTextTranslation? = nil
     ) async -> SharedPageRecipe? {
         let scripts = await Task.detached(priority: .userInitiated) { JSONLDScraper.scriptContents(from: html) }.value
         let text = await Task.detached(priority: .userInitiated) {
@@ -275,7 +312,7 @@ public enum SharedRecipePageReader {
         }.value ?? ""
         guard var read = await read(
             jsonLD: scripts, pageText: text, sourceURL: sourceURL, aiEnabled: aiEnabled, gate: gate,
-            promptLanguage: promptLanguage) else { return nil }
+            promptLanguage: promptLanguage, translation: translation) else { return nil }
         if read.imageURL == nil { read.imageURL = RecipeWebImporter.extractedImageURL(from: html, sourceURL: sourceURL) }
         return read
     }

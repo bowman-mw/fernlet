@@ -56,6 +56,12 @@ struct SharedRecipeSource: Equatable {
     /// "What was said" row (owner pick 2A, 2026-12-02). Shown on the review only: never saved with
     /// the recipe, and gone when the review closes.
     var spokenWords: [String] = []
+    /// Whether the video's words are in another language and arrived without sentence marks, so they
+    /// are shown translated and no step was made from them (owner pick 5, 2026-12-02).
+    var speechMadeNoSteps = false
+    /// Why nothing could translate a recipe that then read to no ingredient, so the review still asks for
+    /// the translated caption. A reading with ingredients carries its own.
+    var untranslated: RecipeTranslationNote?
 
     /// This source saying that the recipe's steps were written from the words spoken in the video:
     /// what was said, and whether the helper wrote any of them. A recipe read whole from the speech
@@ -174,6 +180,9 @@ struct SharedRecipeDishesSeed {
     /// the page says they are separate, so "one dish" is not offered.
     var isFromPage = false
 
+    /// What became of recipes in another language, kept for reading them again as one dish.
+    var translation: RecipeTranslationNote?
+
     /// Whether the recipes were read from text, so the list has no pictures to show or name.
     var isFromText: Bool { text != nil }
 }
@@ -238,6 +247,43 @@ enum SharedRecipeReading {
         }
     }
 
+    /// What became of a recipe in another language; nil for one read as written.
+    var translation: RecipeTranslationNote? {
+        switch self {
+        case .recipe(let seed): seed.translation
+        case .parts(let seed): seed.reading.translation
+        case .dishes(let seed): seed.translation
+        case .gap(_, let source): source.untranslated
+        }
+    }
+
+    /// Where what was read came from; an empty source for text pasted in the app.
+    var source: SharedRecipeSource {
+        switch self {
+        case .recipe(let seed): seed.shared ?? SharedRecipeSource()
+        case .parts(let seed): seed.source ?? SharedRecipeSource()
+        case .dishes(let seed): seed.source
+        case .gap(_, let source): source
+        }
+    }
+
+    /// This reading with the video's words to look at and no step made from them, in place of leftover
+    /// lines that are not steps (owner pick 5, 2026-12-02).
+    func withSpeechOnly(_ said: [String]) -> SharedRecipeReading {
+        switch self {
+        case .recipe(var seed):
+            seed.setSpeechOnly(said)
+            return .recipe(seed)
+        case .parts(let seed):
+            var source = seed.source ?? SharedRecipeSource()
+            source.spokenWords = said
+            source.speechMadeNoSteps = true
+            return .parts(SharedRecipePartsSeed(reading: seed.reading, pictures: seed.pictures, source: source))
+        case .dishes, .gap:
+            return self
+        }
+    }
+
     /// This reading named after its dish (owner picks 2026-12-02): the name
     /// `AIProviders/SpokenStepText/dishName(caption:spokenWords:helperName:)` finds in the post's
     /// caption and speech, which counts the name the on-device model read as one candidate (after a
@@ -288,6 +334,14 @@ struct SharedRecipeReader {
     var recognizeLines: (Data) async -> [RecognizedTextLine] = { await SharedRecipeTextRecognizer.lines(in: $0) }
     /// Reads a link to an Instagram or TikTok post in tiers; its transport and tally are injected in tests.
     var postReader = RecipePostReader()
+    /// Who translates a recipe in another language (Apple's, on the phone), and the app's own languages.
+    var translator: any RecipeTranslating = AppleRecipeTranslator()
+    var localizations: [String] = Bundle.main.preferredLocalizations
+
+    /// The one place a recipe's text is translated, for every source (owner, 2026-12-02).
+    var translation: RecipeTextTranslation {
+        RecipeTextTranslation(aiEnabled: aiEnabled, translator: translator, localizations: localizations)
+    }
 
     /// Tells how far a reading of several pictures has got.
     typealias Progress = (SharedRecipeReadProgress) -> Void
@@ -334,9 +388,10 @@ struct SharedRecipeReader {
         do {
             let html = try await fetchPage(url)
             let recipes = await SharedRecipePageReader.structuredRecipes(fetchedHTML: html, sourceURL: url)
-            if let dishes = Self.pageDishes(recipes, source: source) { return .dishes(dishes) }
+            if let dishes = Self.pageDishes(await translated(recipes), source: source) { return .dishes(dishes) }
             guard let page = await SharedRecipePageReader.read(
-                fetchedHTML: html, sourceURL: url, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
+                fetchedHTML: html, sourceURL: url, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
+                translation: translation)
             else { return .gap(.noRecipeOnPage, source) }
             var kept = source
             kept.label = page.label
@@ -347,13 +402,24 @@ struct SharedRecipeReader {
         }
     }
 
+    /// A page's separate recipes, each translated when it is in another language.
+    private func translated(_ recipes: [SharedPageRecipe]) async -> [SharedPageRecipe] {
+        guard recipes.count >= 2 else { return recipes }
+        var read: [SharedPageRecipe] = []
+        // R2: only as many as the list shows.
+        for recipe in recipes.prefix(RecipeDishSplitter.maxDishes) {
+            read.append(await SharedRecipePageReader.translated(recipe, by: translation))
+        }
+        return read + recipes.dropFirst(RecipeDishSplitter.maxDishes)
+    }
+
     /// The page Safari already loaded: its recipe data, else its text. No request is made.
     private func readSafariPage(_ record: SharedRecipeInboxRecord, source: SharedRecipeSource) async -> SharedRecipeReading {
         let recipes = SharedRecipePageReader.structuredRecipes(fromJSONLD: record.jsonLD ?? [], sourceURL: source.url)
-        if let dishes = Self.pageDishes(recipes, source: source) { return .dishes(dishes) }
+        if let dishes = Self.pageDishes(await translated(recipes), source: source) { return .dishes(dishes) }
         guard let page = await SharedRecipePageReader.read(
             jsonLD: record.jsonLD ?? [], pageText: record.pageText ?? "", sourceURL: source.url,
-            aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
+            aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage, translation: translation)
         else { return .gap(.noRecipeOnPage, source) }
         var kept = source
         kept.label = page.label
@@ -395,28 +461,80 @@ struct SharedRecipeReader {
     /// Text that holds two or more separate recipes (`AIProviders/RecipeDishSplitter/split(text:languages:)`:
     /// each with its own name, ingredients and method) comes back as ``SharedRecipeReading/dishes(_:)``
     /// (owner, 2026-12-02), unless `allowsDishes` is false: the person has said it is one recipe.
+    ///
+    /// Text in another language is translated first (``translation``); `preparing` is what is done to
+    /// text that is not (a run-on caption's line breaks, whose marks are English and Spanish).
     func read(
-        text: String, source: SharedRecipeSource, allowsParts: Bool = true, allowsDishes: Bool = true
+        text: String, source: SharedRecipeSource, allowsParts: Bool = true, allowsDishes: Bool = true,
+        preparing: (String) -> String = { $0 }
+    ) async -> SharedRecipeReading {
+        switch await translation.text(text, preparing: preparing) {
+        case .notNeeded:
+            return await readAsIs(preparing(text), source: source, allowsParts: allowsParts, allowsDishes: allowsDishes)
+        case .unavailable(let plan, let reason):
+            return await readAsIs(
+                preparing(text), source: source, allowsParts: allowsParts, allowsDishes: allowsDishes,
+                note: .unavailable(plan, reason))
+        case .translated(let translated):
+            return await readAsIs(
+                translated.english, source: source, allowsParts: allowsParts, allowsDishes: allowsDishes,
+                note: .translated(translated))
+        }
+    }
+
+    /// Reads text that is already in a language the readers know, with what became of its translation.
+    func readAsIs(
+        _ text: String, source: SharedRecipeSource, allowsParts: Bool = true, allowsDishes: Bool = true,
+        note: RecipeTranslationNote? = nil
     ) async -> SharedRecipeReading {
         var kept = source
         kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
-        if allowsParts, allowsDishes, let dishes = await textDishes(in: text, source: source) {
+        if allowsParts, allowsDishes, let dishes = await textDishes(in: text, source: source, note: note) {
             return .dishes(dishes)
         }
-        if allowsParts, let reading = await partsReading(inText: text) {
+        if allowsParts, let reading = await partsReading(inText: text, note: note) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: kept))
         }
         guard let draft = await PastedRecipeReader.read(
-            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
-        else { return .gap(.noIngredients, source) }
-        return .recipe(seed(draft, source: kept))
+            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note))
+        else {
+            var kept = source
+            if case .unavailable = note { kept.untranslated = note }
+            return .gap(.noIngredients, kept)
+        }
+        return .recipe(seed(Self.noting(note, on: draft), source: kept))
+    }
+
+    /// The language the on-device model is told to write in: a translated text is English throughout,
+    /// and its name and steps are put into the app's language afterwards.
+    private func language(for note: RecipeTranslationNote?) -> AIPromptLanguage {
+        if case .translated = note { return .english }
+        return promptLanguage
+    }
+
+    /// `draft` with what became of its translation, and the way back when it was translated.
+    static func noting(_ note: RecipeTranslationNote?, on draft: PastedRecipeDraft) -> PastedRecipeDraft {
+        if case .translated(let text) = note { return text.applied(to: draft) }
+        var noted = draft
+        noted.translation = note
+        return noted
+    }
+
+    /// `reading` with what became of its translation, and the way back when it was translated.
+    static func noting(_ note: RecipeTranslationNote?, on reading: RecipePartsReading) -> RecipePartsReading {
+        if case .translated(let text) = note { return text.applied(to: reading) }
+        var noted = reading
+        noted.translation = note
+        return noted
     }
 
     /// `text` read as two or more separate recipes, or nil for any other text. Shared with the in-app
     /// paste path (``FernletStore/pastedRecipeReading(from:allowsDishes:)``).
-    func textDishes(in text: String, source: SharedRecipeSource) async -> SharedRecipeDishesSeed? {
+    func textDishes(
+        in text: String, source: SharedRecipeSource, note: RecipeTranslationNote? = nil
+    ) async -> SharedRecipeDishesSeed? {
         guard let split = RecipeDishSplitter.split(text: text) else { return nil }
-        return await readDishes(split, lines: [], pictures: [], source: source, text: text, progress: nil)
+        return await readDishes(split, lines: [], pictures: [], source: source, text: text, note: note, progress: nil)
     }
 
     /// A web page's separate recipes as the list's seed, each with its own nutrition and picture
@@ -430,7 +548,8 @@ struct SharedRecipeReader {
             let part = RecipePart(
                 id: 0, title: draft.name, lines: lines, steps: draft.steps, notes: draft.notes,
                 servings: draft.servings, reader: draft.reader)
-            let reading = RecipePartsReading(parts: [part], dishTitle: draft.name, dishServings: draft.servings)
+            var reading = RecipePartsReading(parts: [part], dishTitle: draft.name, dishServings: draft.servings)
+            reading.translation = draft.translation
             var kept = source
             kept.label = recipe.label
             kept.imageURL = recipe.imageURL
@@ -439,17 +558,18 @@ struct SharedRecipeReader {
         }
         return SharedRecipeDishesSeed(
             dishes: dishes, isSure: true, pictures: [], lines: [], source: source,
-            leftOutCount: recipes.count - listed.count, isFromPage: true)
+            leftOutCount: recipes.count - listed.count, isFromPage: true,
+            translation: listed.lazy.compactMap(\.draft.translation).first)
     }
 
     /// `text` read into parts when it has part headings and reads as two or more parts; nil for any
     /// other text, which is one recipe. Shared with the in-app paste path
     /// (``FernletStore/pastedRecipeReading(from:)``).
-    func partsReading(inText text: String) async -> RecipePartsReading? {
+    func partsReading(inText text: String, note: RecipeTranslationNote? = nil) async -> RecipePartsReading? {
         guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
         let reading = await RecipePartsReader.read(
-            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage)
-        return reading.parts.count >= 2 ? reading : nil
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note))
+        return reading.parts.count >= 2 ? Self.noting(note, on: reading) : nil
     }
 
     /// Most pictures read from one share: the share's own limit, and the parts reader's.
@@ -479,11 +599,20 @@ struct SharedRecipeReader {
         if lines.count == 1, let only = lines.first {
             return await read(text: only.text, source: source)
         }
+        var note: RecipeTranslationNote?
+        switch await translation.pictures(lines) {
+        case .notNeeded: break
+        case .unavailable(let plan, let reason): note = .unavailable(plan, reason)
+        case .translated(let translated):
+            note = .translated(translated.text)
+            lines = translated.pictures
+        }
         if let split = RecipeDishSplitter.split(lines),
-           let dishes = await readDishes(split, lines: lines, pictures: pictures, source: source, text: nil, progress: progress) {
+           let dishes = await readDishes(
+            split, lines: lines, pictures: pictures, source: source, text: nil, note: note, progress: progress) {
             return .dishes(dishes)
         }
-        return await readAsOneDish(lines: lines, pictures: pictures, source: source, progress: progress)
+        return await readAsOneDish(lines: lines, pictures: pictures, source: source, note: note, progress: progress)
     }
 
     /// Reads a split's dishes, each on its own through the parts reader. A dish that reads to no
@@ -491,7 +620,7 @@ struct SharedRecipeReader {
     /// or the text as one dish after all.
     private func readDishes(
         _ split: RecipeDishSplit, lines: [PictureRecipeLines], pictures: [Data], source: SharedRecipeSource,
-        text: String?, progress: Progress?
+        text: String?, note: RecipeTranslationNote?, progress: Progress?
     ) async -> SharedRecipeDishesSeed? {
         let proposed = Set(split.dishes.compactMap(\.proposedPhoto))
         let unclaimed = split.photoPictures.filter { !proposed.contains($0) }
@@ -500,12 +629,13 @@ struct SharedRecipeReader {
         for group in split.dishes.prefix(RecipeDishSplitter.maxDishes) {
             let slide = (group.pictureIndexes.first ?? 0) + 1
             var reading = await RecipePartsReader.read(
-                blocks: group.blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
+                blocks: group.blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
                 progress: { _, _ in
                     progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: slide, count: pictures.count))
                 })
             guard reading.parts.contains(where: { !$0.lines.isEmpty }) else { continue }
             if reading.dishTitle == nil, reading.dishName == nil, !group.title.isEmpty { reading.dishTitle = group.title }
+            reading = Self.noting(note, on: reading)
             // The dish's own photo first, then the pictures no dish was given.
             reading.textlessPictures = (group.proposedPhoto.map { [$0] } ?? []) + unclaimed
             dishes.append(SharedRecipeDish(
@@ -515,7 +645,7 @@ struct SharedRecipeReader {
         guard dishes.count >= 2 else { return nil }
         return SharedRecipeDishesSeed(
             dishes: dishes, isSure: split.isSure, pictures: pictures, lines: lines, source: source,
-            leftOutCount: split.leftOutCount, text: text)
+            leftOutCount: split.leftOutCount, text: text, translation: note)
     }
 
     /// Reads a list of recipes' pictures or text again as ONE dish: what "These are parts of one
@@ -523,23 +653,25 @@ struct SharedRecipeReader {
     /// parts), never as several recipes again.
     func readAsOneDish(_ seed: SharedRecipeDishesSeed, progress: Progress? = nil) async -> SharedRecipeReading {
         if let text = seed.text {
-            return await read(text: text, source: seed.source, allowsDishes: false)
+            return await readAsIs(text, source: seed.source, allowsDishes: false, note: seed.translation)
         }
-        return await readAsOneDish(lines: seed.lines, pictures: seed.pictures, source: seed.source, progress: progress)
+        return await readAsOneDish(
+            lines: seed.lines, pictures: seed.pictures, source: seed.source, note: seed.translation, progress: progress)
     }
 
     /// Reads several pictures' lines as ONE dish, one part per picture: what a share's pictures are
     /// read as unless they hold separate recipes, and what the list of recipes reads them as again
     /// when the person says they are parts of one dish. See ``read(photos:source:progress:)``.
     func readAsOneDish(
-        lines: [PictureRecipeLines], pictures: [Data], source: SharedRecipeSource, progress: Progress? = nil
+        lines: [PictureRecipeLines], pictures: [Data], source: SharedRecipeSource,
+        note: RecipeTranslationNote? = nil, progress: Progress? = nil
     ) async -> SharedRecipeReading {
         let blocks = lines.enumerated().map { RecipeTextBlock(picture: $0.element, pictureIndex: $0.offset) }
-        let reading = await RecipePartsReader.read(
-            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
+        let reading = Self.noting(note, on: await RecipePartsReader.read(
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
             progress: { block, count in
                 progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: block, count: count))
-            })
+            }))
         var kept = source
         let allText = lines.map(\.text).joined(separator: "\n")
         kept.label = SharedRecipePageReader.statedLabel(in: allText) ?? source.label
@@ -678,6 +810,10 @@ extension FernletStore {
             catalog: foodCatalog, aiEnabled: settings.aiStatus != .off, gate: aiGate,
             promptLanguage: AIPromptLanguage.forApp())
     }
+
+    /// Translates a recipe in another language into the app's, on the phone (owner, 2026-12-02), when
+    /// Fernlet's AI is not off.
+    var recipeTranslation: RecipeTextTranslation { sharedRecipeReader().translation }
 
     /// After a shared recipe is saved: downloads its page's main picture as the recipe's photo.
     ///

@@ -404,7 +404,12 @@ public enum RecipeWebImporter {
     ///   waiting); `false` for the ambient share-extension queue drain. Ambient work falls back in the
     ///   `.sleepy` band (a user tap still runs), so the drain leaves the record queued for tomorrow
     ///   rather than consuming a retry attempt on a state that clears at midnight.
-    public static func importRecipe(from url: URL, catalog: FoodCatalog, aiEnabled: Bool, userInvoked: Bool, gate: FernletAIGate) async throws -> ImportedRecipe {
+    /// - Parameter translation: Translates a page in another language (owner, 2026-12-02); nil reads it as
+    ///   written. There is no review here, so a line that fails a check keeps its own words.
+    public static func importRecipe(
+        from url: URL, catalog: FoodCatalog, aiEnabled: Bool, userInvoked: Bool, gate: FernletAIGate,
+        translation: RecipeTextTranslation? = nil
+    ) async throws -> ImportedRecipe {
         guard isSafePublicHTTPSURL(url) else {
             throw RecipeWebImportError.invalidURL
         }
@@ -421,7 +426,7 @@ public enum RecipeWebImporter {
         // The page's main food picture, as a URL only — no second fetch happens here, so the
         // background queue drain stays image-free; user-present callers download it later.
         let imageURL = extractedImageURL(from: html, sourceURL: url)
-        if var recipe = try jsonLDRecipe(from: scripts, sourceURL: url, catalog: catalog) {
+        if var recipe = try await jsonLDRecipe(from: scripts, sourceURL: url, catalog: catalog, translation: translation) {
             recipe.imageURL = imageURL
             return recipe
         }
@@ -433,7 +438,17 @@ public enum RecipeWebImporter {
         // ai-provider-call#1 (owner's pick 2026-12-01): only the part around the ingredients goes to
         // the model, as a shared page's does; 12,000 characters overflowed its context window.
         let cleanedText = SharedRecipePageReader.recipeWindow(of: try await cleanedBodyText(from: html))
-        var recipe = try await extractWithFoundationModel(from: cleanedText, sourceURL: url, catalog: catalog, userInvoked: userInvoked, gate: gate)
+        var read = cleanedText
+        var translated: TranslatedRecipeText?
+        if case .translated(let text) = await translation?.text(cleanedText) ?? .notNeeded { (read, translated) = (text.english, text) }
+        var recipe = try await extractWithFoundationModel(from: read, sourceURL: url, catalog: catalog, userInvoked: userInvoked, gate: gate)
+        if let translated {
+            recipe.name = translated.line(forEnglish: recipe.name)?.display ?? recipe.name
+            recipe.ingredients = recipe.ingredients.map { line in
+                guard let found = translated.line(forEnglish: line) else { return line }
+                return found.isToCheck ? found.original : found.display
+            }
+        }
         recipe.imageURL = imageURL
         return recipe
     }
@@ -836,16 +851,38 @@ public enum RecipeWebImporter {
     ///
     /// Takes the extracted blocks rather than the raw HTML so the caller can run the scan off the main
     /// actor (M10) — the catalog conversion below is MainActor work and cannot move with it.
-    private static func jsonLDRecipe(from scripts: [String], sourceURL: URL, catalog: FoodCatalog) throws -> ImportedRecipe? {
+    private static func jsonLDRecipe(
+        from scripts: [String], sourceURL: URL, catalog: FoodCatalog, translation: RecipeTextTranslation?
+    ) async throws -> ImportedRecipe? {
         for rawJSON in scripts {
             guard let jsonData = htmlDecoded(rawJSON).data(using: .utf8) else { continue }
             guard let object = try? JSONSerialization.jsonObject(with: jsonData) else { continue }
-            if let recipe = JSONLDScraper.object(ofType: "Recipe", in: object),
-               let imported = importedRecipe(from: recipe, sourceURL: sourceURL, catalog: catalog) {
+            guard let recipe = JSONLDScraper.object(ofType: "Recipe", in: object) else { continue }
+            let translated = await translatedDraft(of: recipe, sourceURL: sourceURL, translation: translation)
+            if let imported = importedRecipe(from: recipe, sourceURL: sourceURL, catalog: catalog, translated: translated) {
                 return imported
             }
         }
         return nil
+    }
+
+    /// A page's own data translated, or nil when it needs none or can't be.
+    private static func translatedDraft(
+        of recipe: [String: Any], sourceURL: URL, translation: RecipeTextTranslation?
+    ) async -> PastedRecipeDraft? {
+        guard let translation, let page = SharedRecipePageReader.structuredRecipe(from: recipe, sourceURL: sourceURL),
+              case .translated(let draft) = await translation.draft(page.draft) else { return nil }
+        return draft
+    }
+
+    /// The ingredient lines a recipe saved without a review keeps from a translated draft: each in the
+    /// app's language, or as written when it failed a check.
+    nonisolated static func keptLines(of draft: PastedRecipeDraft) -> [String] {
+        guard case .translated(let text) = draft.translation else { return draft.ingredients.map(\.original) }
+        return draft.ingredients.map { line in
+            if line.isDoubted { return line.shown }
+            return text.lines.first { $0.original == line.written && $0.isIngredient }?.display ?? line.original
+        }
     }
 
     /// Reduces the page to model-ready plain text: body only, nav/footer/script/style stripped, tags
@@ -939,15 +976,29 @@ public enum RecipeWebImporter {
     /// One schema.org `Recipe` object as an ``ImportedRecipe``, or nil when it has no name, no
     /// ingredient lines, or neither its own nutrition nor a line the catalog can count. Internal
     /// rather than private so a test can hand it a literal object with a small catalog.
-    static func importedRecipe(from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog) -> ImportedRecipe? {
-        let name = stringValue(dictionary["name"]).map { String($0.prefix(maxImportedNameCharacters)) }
+    ///
+    /// `translated` is the same data put into the app's language (``RecipeTextTranslation/draft(_:)``): its
+    /// English lines are the ones counted, and what is kept is in the app's language.
+    static func importedRecipe(
+        from dictionary: [String: Any], sourceURL: URL, catalog: FoodCatalog, translated: PastedRecipeDraft? = nil
+    ) -> ImportedRecipe? {
+        let name = (translated?.name ?? stringValue(dictionary["name"])).map { String($0.prefix(maxImportedNameCharacters)) }
         // R3: `recipeIngredient` is page-controlled and otherwise bounded only by the 3 MB HTML cap;
         // every kept line costs one main-actor catalog search in ingredientEstimate.
-        let ingredients = Array(stringArrayValue(dictionary["recipeIngredient"]).prefix(maxImportedIngredients))
-        let fullSummary = instructionsText(from: dictionary["recipeInstructions"])
+        let stated = Array(stringArrayValue(dictionary["recipeIngredient"]).prefix(maxImportedIngredients))
+        let ingredients = translated.map(keptLines) ?? stated
+        let countedLines = translated?.ingredients.map(\.original) ?? stated
+        let fullSummary = translated?.steps.joined(separator: " ") ?? instructionsText(from: dictionary["recipeInstructions"])
         let summary = briefSummary(from: fullSummary)
         // F5: keep the ordered steps separately (briefSummary above still destroys them into a blurb).
-        let steps = orderedSteps(from: dictionary["recipeInstructions"])
+        var steps = orderedSteps(from: dictionary["recipeInstructions"])
+        if let translated {
+            steps = zip(steps, translated.steps).map { step, text in
+                var shown = step
+                shown.text = text
+                return shown
+            }
+        }
         guard let name, name.isEmpty == false, ingredients.isEmpty == false else {
             return nil
         }
@@ -970,11 +1021,11 @@ public enum RecipeWebImporter {
             // A page states protein, carbohydrate and fat and no alcohol, so the wine in its lines
             // is counted from the lines, under the page's own calories as a ceiling.
             alcohol = alcoholWithinStatedCalories(
-                estimate: ingredientEstimate(ingredients, servings: servings, catalog: catalog, steps: steps)?.alcohol ?? 0,
+                estimate: ingredientEstimate(countedLines, servings: servings, catalog: catalog, steps: steps)?.alcohol ?? 0,
                 statedCalories: statedCalories(from: dictionary),
                 protein: protein, carbs: carbs, fat: fat)
         } else {
-            guard let estimate = ingredientEstimate(ingredients, servings: servings, catalog: catalog, steps: steps) else {
+            guard let estimate = ingredientEstimate(countedLines, servings: servings, catalog: catalog, steps: steps) else {
                 return nil
             }
             (protein, carbs, fat) = (estimate.protein, estimate.carbs, estimate.fat)
@@ -1361,7 +1412,7 @@ public enum RecipeWebImporter {
     ) -> ParsedIngredientLine? {
         // "1 and 1/2 cup milk", "2 & ½ cups", "1 y 1/2 taza": a whole number joined to its fraction
         // by a word is one amount, read as "1 1/2".
-        let folded = foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let folded = metricAmount(foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines))
             .replacingOccurrences(
                 of: #"^(\d+)\s+(?:and|&|y)\s+(\d+/\d+)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
         // A range is its low end: "3-4 cups milk" is 3 cups (owner, 2026-12-02). It read as 3 servings.
@@ -1408,6 +1459,17 @@ public enum RecipeWebImporter {
         if reading.measure == .squeeze, SubjectiveMeasure.squeezedFruits.contains(LanguagePack.folded(name)) { name += " juice" }
         return ParsedIngredientLine(
             quantity: reading.count, unit: reading.measure.rawValue, name: name, unitReading: .byEye(reading.measure))
+    }
+
+    /// `line` with a decimal comma made a point ("0,5 l") and centilitres and decilitres made millilitres
+    /// ("60 cl" is 600 ml), which no unit here names. A thousands comma ("1,000 g") is left alone.
+    nonisolated static func metricAmount(_ line: String) -> String {
+        let text = line.replacingOccurrences(of: #"^(\d+),(\d{1,2})(?!\d)"#, with: "$1.$2", options: .regularExpression)
+        guard let range = text.range(of: #"(?i)^\d+(?:\.\d+)?\s*[cd]l\b"#, options: .regularExpression),
+              let amount = Double(text[range].prefix { $0.isNumber || $0 == "." }) else { return text }
+        let milliliters = (amount * (text[range].lowercased().hasSuffix("cl") ? 10 : 100) * 10).rounded() / 10
+        let number = milliliters == milliliters.rounded() ? String(Int(milliliters)) : String(milliliters)
+        return number + " ml" + text[range.upperBound...]
     }
 
     /// Foods whose own name opens with "bottle": the word before one is part of the name. FROZEN

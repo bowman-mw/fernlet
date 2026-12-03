@@ -39282,6 +39282,28 @@
         }
       }
     },
+    "I couldn't tell the steps apart in what's said in the video, so I made none. “What was said” has the words." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No he podido separar los pasos de lo que se dice en el vídeo, así que no he creado ninguno. En “Lo que se dijo” están las palabras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No pude separar los pasos de lo que se dice en el video, así que no creé ninguno. En “Lo que se dijo” están las palabras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No pude separar los pasos de lo que se dice en el video, así que no creé ninguno. En “Lo que se dijo” están las palabras."
+          }
+        }
+      }
+    },
     "I found %lld named recipes in these pictures: %@. Are they one dish, or separate recipes?" : {
       "localizations" : {
         "en" : {
@@ -42387,6 +42409,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir sugiriendo %@"
+          }
+        }
+      }
+    },
+    "Keep the original" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar el original"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar el original"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar el original"
           }
         }
       }
@@ -55302,6 +55346,28 @@
         }
       }
     },
+    "Original words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Texto original"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Texto original"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Texto original"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "es" : {
@@ -56514,6 +56580,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pega la respuesta"
+          }
+        }
+      }
+    },
+    "Paste the translated caption here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pega aquí el texto traducido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pega aquí el texto traducido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pega aquí el texto traducido"
           }
         }
       }
@@ -60269,6 +60357,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se lee"
+          }
+        }
+      }
+    },
+    "Read it as it is" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leerla como está"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leerla como está"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leerla como está"
           }
         }
       }
@@ -77047,6 +77157,28 @@
         }
       }
     },
+    "The recipe says “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta dice “%@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta dice “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta dice “%@”."
+          }
+        }
+      }
+    },
     "The recipe's photo goes along, if it has one." : {
       "localizations" : {
         "es" : {
@@ -79336,6 +79468,116 @@
         }
       }
     },
+    "This recipe is in %@ and I couldn't translate it, so I read it as it is. Paste a translated copy for better matches." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no he podido traducirla, así que la he leído como está. Pega una copia traducida para que coincidan mejor los alimentos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no pude traducirla, así que la leí como está. Pega una copia traducida para que coincidan mejor los alimentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no pude traducirla, así que la leí como está. Pega una copia traducida para que coincidan mejor los alimentos."
+          }
+        }
+      }
+    },
+    "This recipe is in %@, and I can't translate it on this iPhone. Copy a translated version of it and paste it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
+          }
+        }
+      }
+    },
+    "This recipe is in %@, and I can't translate it on this iPhone. In the post, tap See translation, copy the translated caption and paste it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        }
+      }
+    },
+    "This recipe is in %@, and I don't translate while the quiet helper is off. Copy a translated version of it and paste it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
+          }
+        }
+      }
+    },
+    "This recipe is in %@, and I don't translate while the quiet helper is off. In the post, tap See translation, copy the translated caption and paste it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
+          }
+        }
+      }
+    },
     "This recipe is too long for a Messages card. Share it as text, or with someone nearby." : {
       "localizations" : {
         "es" : {
@@ -81185,6 +81427,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grasa trans"
+          }
+        }
+      }
+    },
+    "Translated from %@ on your iPhone. Check the foods, amounts and steps against the original words." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
+          }
+        }
+      }
+    },
+    "Translating a recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducción de una receta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducción de una receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducción de una receta"
           }
         }
       }
@@ -83197,6 +83483,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa la linterna si hay poca luz."
+          }
+        }
+      }
+    },
+    "Use the translation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la traducción"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la traducción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la traducción"
           }
         }
       }

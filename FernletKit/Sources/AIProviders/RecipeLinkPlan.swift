@@ -158,6 +158,8 @@ nonisolated enum RecipeLinkPlanner {
         planned.append(dishRecipe(
             reading, parts: kept.filter { !subs.contains($0.id) }, honoured: honoured,
             unusedSubs: kept.filter { subs.contains($0.id) && !used.contains($0.id) }))
+        // Every recipe of a translated reading says so in its review, and quotes the same words.
+        for index in planned.indices { planned[index].draft.translation = reading.translation }
         return withMakes(planned, parts: kept)
     }
 

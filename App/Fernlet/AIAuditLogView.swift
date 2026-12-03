@@ -170,6 +170,7 @@ struct AIAuditRow: Identifiable, Equatable {
         case "ingredient-substitution": return .known("Ingredient substitution")
         case "recipe-extraction": return .known("Reading a recipe page")
         case "recipe-text-parse": return .known("Reading pasted recipe text")
+        case "recipe-translation": return .known("Translating a recipe")
         case "journal-memory-summary": return .known("Journal memory summary")
         default: return .recorded(payloadKind)
         }

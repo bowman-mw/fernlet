@@ -139,6 +139,8 @@ public nonisolated struct RecipePartsReading: Equatable, Sendable {
     public var dishSteps: [String]
     /// A caption's description, for the dish's notes.
     public var dishNotes: String
+    /// What became of a recipe in another language: translated, or why not. Nil for one read as written.
+    public var translation: RecipeTranslationNote?
 
     public init(
         parts: [RecipePart] = [], links: [RecipePartLink] = [], textlessPictures: [Int] = [],

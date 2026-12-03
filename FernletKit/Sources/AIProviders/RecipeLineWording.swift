@@ -16,8 +16,9 @@ import FernletDomainModel
 nonisolated enum RecipeAmountRange {
     /// One amount: "1 1/2", "3/4", "2.5" or "3".
     static let number = #"(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)"#
-    /// What stands between a range's two amounts: a dash, or "to", "or", "a", "o" (Spanish).
-    static let joiner = #"(?:\s*[-–—]\s*|\s+(?:to|or|a|o)\s+)"#
+    /// What stands between a range's two amounts: a dash, or "to", "or", "a", "o" (Spanish),
+    /// "à" (French) and "bis" (German).
+    static let joiner = #"(?:\s*[-–—]\s*|\s+(?:to|or|a|o|à|bis)\s+)"#
     /// A container after the second amount: "1 - 15 oz can beans" is one can, not a range.
     static let containerPattern =
         #"^[\s-]*(?:oz|ounces?|g|grams?|ml|l|lbs?|pounds?)\.?\)?\s+(?:can|jar|tin|package|pkg|packet|bag|box|bottle|carton|container|tub|block|stick)s?\b"#

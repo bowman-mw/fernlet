@@ -1058,7 +1058,7 @@ private struct RecipeImportSheet: View {
 
         Task {
             do {
-                let importedRecipe = try await RecipeWebImporter.importRecipe(from: url, catalog: store.foodCatalog, aiEnabled: store.settings.aiStatus != .off, userInvoked: true, gate: store.aiGate)
+                let importedRecipe = try await RecipeWebImporter.importRecipe(from: url, catalog: store.foodCatalog, aiEnabled: store.settings.aiStatus != .off, userInvoked: true, gate: store.aiGate, translation: store.recipeTranslation)
                 let recipe = RecipeDefinition(importedRecipe: importedRecipe)
                 store.addSavedRecipe(recipe)
                 // Foreground import path (owner decision 2026-08-09): the user is present, so fetch
@@ -1514,6 +1514,8 @@ struct RecipeSheet: View {
     @State private var pastedRowNotes: [UUID: PastedRecipeSeed.RowNote] = [:]
     /// The line above a pasted recipe's rows: read line by line, and/or the text was cut.
     @State private var pastedReadNote: PastedReadNote?
+    /// A translated recipe's name and steps are in its original words (owner pick 4, 2026-12-02).
+    @State private var keepsOriginalWords = false
     /// The recipe's optional "Makes" amount (recipes as building blocks, owner pick P02a): how much the
     /// whole recipe makes, so another recipe can use it by the cup or gram.
     @State private var makesQuantity: Double?
@@ -1859,10 +1861,32 @@ struct RecipeSheet: View {
 
     /// The pasted recipe's opening line: it was read line by line, and/or the text was cut.
     private func pastedReadNoteView(_ note: PastedReadNote) -> some View {
-        FernletNotice(text: note.text) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+        VStack(alignment: .leading, spacing: 10) {
+            FernletNotice(text: note.text) {
+                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+            }
+            .accessibilityIdentifier("recipeEditor.pastedNote")
+            originalWordsRow
         }
-        .accessibilityIdentifier("recipeEditor.pastedNote")
+    }
+
+    /// A translated recipe as it was written, with the way to keep its own words for the name and steps.
+    @ViewBuilder private var originalWordsRow: some View {
+        if let note = pastedReadNote, !note.originalWords.isEmpty {
+            RecipeOriginalWordsRow(
+                lines: note.originalWords, keepsOriginal: keepsOriginalWords, onToggle: toggleOriginalWords)
+        }
+    }
+
+    /// Puts the name and every step that still reads as translated into its original words, or back. A
+    /// step or name the person changed is theirs and stays.
+    private func toggleOriginalWords() {
+        guard case .translated(let text) = pastedReadNote?.translation else { return }
+        keepsOriginalWords.toggle()
+        let turned = keepsOriginalWords ? text.inOriginalWords : text.inTranslation
+        name = turned(name)
+        // R2: bounded by the recipe's own steps.
+        for index in steps.indices { steps[index].text = turned(steps[index].text) }
     }
 
     /// A multipart recipe's parts, each with its own ingredients and steps (see `RecipePartsEditor`).

@@ -87,6 +87,9 @@ struct SharedRecipeReviewSheet: View {
         case dishes(SharedRecipeDishesSeed)
         /// Nothing could be read into a recipe; the source is kept for a pasted caption.
         case gap(SharedRecipeGap, SharedRecipeSource)
+        /// The recipe is in another language and this iPhone can't translate it: the page that asks for
+        /// the translated caption (the owner's words, 2026-12-02), or opens it as it was read.
+        case untranslated(SharedRecipeReading)
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -120,6 +123,8 @@ struct SharedRecipeReviewSheet: View {
                     onReadAsOneDish: { readAsOneDish(dishes) }, onFinished: { _ in dismiss() })
             case .gap(let gap, let source):
                 gapPage(gap, source: source)
+            case .untranslated(let reading):
+                untranslatedPage(reading)
             }
         }
         .task { await readShare() }
@@ -169,6 +174,15 @@ struct SharedRecipeReviewSheet: View {
     }
 
     private func show(_ reading: SharedRecipeReading) {
+        if case .unavailable = reading.translation {
+            phase = .untranslated(reading)
+        } else {
+            open(reading)
+        }
+    }
+
+    /// Opens what was read, whatever language it is in.
+    private func open(_ reading: SharedRecipeReading) {
         switch reading {
         case .recipe(let seed): open(seed)
         case .parts(let parts): phase = .parts(parts)
@@ -314,8 +328,70 @@ struct SharedRecipeReviewSheet: View {
 
     /// The source a second reading keeps: the gap's own (its link), or none once the editor is open.
     private var gapSource: SharedRecipeSource {
-        if case .gap(_, let source) = phase { return source }
-        return SharedRecipeSource()
+        switch phase {
+        case .gap(_, let source): source
+        case .untranslated(let reading): reading.source
+        default: SharedRecipeSource()
+        }
+    }
+
+    // MARK: - A recipe this iPhone can't translate
+
+    private func untranslatedPage(_ reading: SharedRecipeReading) -> some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    FernletNotice(text: Self.untranslatedMessage(reading)) {
+                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                    }
+                    .accessibilityIdentifier("sharedRecipe.untranslatedNote")
+                    SectionLabel("Recipe text")
+                    SheetTextEditor(text: $pastedText, placeholder: "Paste the translated caption here", minHeight: 150)
+                    AdaptiveStack(spacing: 10) {
+                        Button { open(reading) } label: {
+                            Text("Read it as it is").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .disabled(isReadingAgain)
+                        .accessibilityIdentifier("sharedRecipe.readAsIs")
+
+                        Button { readPasted(source: reading.source) } label: {
+                            Group {
+                                if isReadingAgain { Text("Reading recipe") } else { Text("Read this text") }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(ActionPillButtonStyle(.primary))
+                        .disabled(isReadingAgain || pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("sharedRecipe.readTranslated")
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+            .background(WorldPalette.paper)
+            .keyboardDoneToolbar()
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
+        }
+    }
+
+    /// Asks for the translated caption, saying which language the recipe is in and, when Fernlet's AI
+    /// is off, that this is why.
+    static func untranslatedMessage(_ reading: SharedRecipeReading) -> Text {
+        guard case .unavailable(let plan, let reason) = reading.translation else { return Text(verbatim: "") }
+        let language = RecipeLanguageName.name(of: plan.source)
+        let isPost = reading.source.url.flatMap(RecipePostLink.init) != nil
+        switch (reason, isPost) {
+        case (.off, true):
+            return Text("This recipe is in \(language), and I don't translate while the quiet helper is off. In the post, tap See translation, copy the translated caption and paste it here.")
+        case (.off, false):
+            return Text("This recipe is in \(language), and I don't translate while the quiet helper is off. Copy a translated version of it and paste it here.")
+        case (_, true):
+            return Text("This recipe is in \(language), and I can't translate it on this iPhone. In the post, tap See translation, copy the translated caption and paste it here.")
+        case (_, false):
+            return Text("This recipe is in \(language), and I can't translate it on this iPhone. Copy a translated version of it and paste it here.")
+        }
     }
 
     private func readPasted(source: SharedRecipeSource) {

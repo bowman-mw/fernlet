@@ -193,7 +193,7 @@ struct RecipePartsReviewModel {
             guard let link = reading.link(forLine: line.id) else { return nil }
             let isLinked = linkedLines.contains(line.id)
             return LinkRow(
-                id: line.id, text: line.line.original, chosenPartID: isLinked ? link.partID : nil,
+                id: line.id, text: line.line.shown, chosenPartID: isLinked ? link.partID : nil,
                 needsCheck: isLinked && !link.isSure,
                 choices: reading.linkChoices(forLine: line.id).map(\.id))
         }

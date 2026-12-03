@@ -141,7 +141,7 @@ extension FernletStore {
             let line = planned.draft.ingredients[use.ingredientIndex]
             let rowID = seed.ingredients[use.ingredientIndex].id
             // The line the note quotes; the whole-batch row the plan adds for a part no line names has none.
-            let quoted = use.lineID == nil ? "" : line.original
+            let quoted = use.lineID == nil ? "" : line.shown
             if let sub = liveRecipe(save.saved[use.recipeID]),
                let bound = linkedRow(use, to: sub, levelsAbove: levelsAbove, keeping: rowID) {
                 seed.setRow(at: use.ingredientIndex, to: bound.input, note: PastedRecipeSeed.RowNote(
@@ -152,7 +152,7 @@ extension FernletStore {
             let unmatched = PastedRecipeSeed.unmatchedInput(for: line, keeping: rowID)
             if unmatched.trimmedName.isEmpty { emptyRows.insert(rowID) }
             seed.setRow(at: use.ingredientIndex, to: unmatched, note: PastedRecipeSeed.RowNote(
-                match: .noMatch, original: line.original, seededFoodItemId: nil, isShared: source != nil))
+                match: .noMatch, original: line.shown, seededFoodItemId: nil, isShared: source != nil))
         }
         // An unnamed part that was never saved leaves a row with nothing to say: dropped.
         seed.ingredients.removeAll { emptyRows.contains($0.id) }

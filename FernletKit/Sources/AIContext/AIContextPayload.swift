@@ -448,6 +448,25 @@ public struct RecipeTextParsePayload: AIContextPayload {
     }
 }
 
+/// Fields allowed for translating a recipe on device (owner picks 2026-12-02).
+///
+/// Built by `AIProviders`' `RecipeTextTranslation`, whose translator is Apple's Translation framework on
+/// the phone. Only the text's length is recorded; the text itself is never logged.
+public struct RecipeTranslationPayload: AIContextPayload {
+    /// Frozen English token — **DO NOT LOCALIZE**. Audit-log key and `MemoryAgent` gate input;
+    /// never rendered. See ``AIContextPayload/payloadKind``.
+    public let payloadKind = "recipe-translation"
+    /// How many characters were translated.
+    public let charCount: Int
+
+    public var includedFieldNames: [String] { ["charCount"] }
+
+    /// A payload for `charCount` characters.
+    public init(charCount: Int) {
+        self.charCount = max(charCount, 0)
+    }
+}
+
 /// Fields allowed for on-device recipe extraction from a webpage.
 ///
 /// Built by `AIProviders`' `RecipeWebImporter` when the on-device model parses an already-fetched

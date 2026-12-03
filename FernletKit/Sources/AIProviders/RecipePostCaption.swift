@@ -206,7 +206,7 @@ public nonisolated enum RecipePostCaption {
     }
 
     /// Words that join two numbers into one amount ("1 to 2", "2 x 400g"). FROZEN matching inputs.
-    static let amountJoiners: Set<String> = ["x", "×", "to", "or", "and", "&", "+", "-", "–", "a", "o", "y"]
+    static let amountJoiners: Set<String> = ["x", "×", "to", "or", "and", "&", "+", "-", "–", "a", "o", "y", "à", "bis"]
     /// Words that make the number before them a time, a heat or a count of times, not an amount.
     static let notAmountFollowers: Set<String> = [
         "minutes", "minute", "mins", "min", "hours", "hour", "hrs", "hr", "seconds", "secs", "sec", "degrees",
