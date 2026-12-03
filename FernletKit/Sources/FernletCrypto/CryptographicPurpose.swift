@@ -294,6 +294,22 @@ public nonisolated enum FernletCryptoPurpose {
         public static let proximityQRResponseV1 = CryptographicPurpose("fernlet.verify.response.v1")
         public static let duressRecoveryRequestV1 = CryptographicPurpose("fernlet.duress.recovery.request.v1")
         public static let duressRecoveryReplyV1 = CryptographicPurpose("fernlet.duress.recovery.reply.v1")
+        /// **Registered 2026-12-03 (household step 2a, plan section 2).** The author's signature over an
+        /// authored household row: the row's frozen header (household, kind, author, device, item, stamp,
+        /// state, photo digest) and its body, byte for byte. Signed by the author's phone only; a keeper
+        /// copies the signed bytes and never signs again. Length-prefixed, like every canonical transcript.
+        /// `row.v1` and the `row-key`, `row-digest` and `row.aead` spellings below diverge at the character
+        /// after `row`, so none is a prefix of another.
+        public static let householdRowV1 = CryptographicPurpose("fernlet.household.row.v1", framing: .lengthPrefixed)
+        /// **Registered 2026-12-03 (household step 2a, plan section 4).** A newcomer's consent inside an
+        /// `added` roster statement: "this household, this host, this member id, these device keys, this
+        /// stamp". Its own domain, so a consent can never be replayed as a row and a row never as a consent.
+        public static let householdRosterV1 = CryptographicPurpose("fernlet.household.roster.v1", framing: .lengthPrefixed)
+        /// **Registered 2026-12-03 (household step 2a, plan section 4).** A key maker's signature over a
+        /// household key's certificate: its number, id, the stamp it was made at and a commitment to the
+        /// secret. Travels inside every wrap of that key, so a phone that passes a key on cannot say
+        /// somebody else made it, or when.
+        public static let householdKeyCertificateV1 = CryptographicPurpose("fernlet.household.key-certificate.v1", framing: .lengthPrefixed)
     }
 
     /// HKDF or otherwise named key-derivation purposes. The legacy spellings stay present because
@@ -413,6 +429,15 @@ public nonisolated enum FernletCryptoPurpose {
         /// Its own versioned spelling: no registered spelling is a prefix of it and it prefixes none
         /// (`noPurposeIsAPrefixOfAnother`). Changing it orphans every private memory on every device.
         public static let privateMemoryV1 = CryptographicPurpose("fernlet.private-memory.v1")
+        /// **Registered 2026-12-03 (household step 2a, plan section 4).** The HKDF-SHA256 `info` that turns
+        /// one key of a household's key ring into the ChaChaPoly key its rows and photos are sealed under
+        /// (salt: the household id; the key's id follows the label). Changing it orphans every sealed row.
+        public static let householdRowKeyV1 = CryptographicPurpose("fernlet.household.row-key.v1")
+        /// **Registered 2026-12-03 (household step 2a).** The HKDF-SHA256 `info` for a key wrap: the X25519
+        /// secret between a fresh ephemeral key and one device's agreement key becomes the key that seals a
+        /// household key to that device. The derivation half of the pair whose sealing half is
+        /// ``FernletCryptoPurpose/AEAD/householdKeyWrapV1``.
+        public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -422,6 +447,10 @@ public nonisolated enum FernletCryptoPurpose {
         /// The recipe radio's friend tag (SEC-L29, 2026-11-15): the presence pair secret over this
         /// label instead of presence's, so the two radios never publish the same token.
         public static let recipeFriendEpochTagV1 = CryptographicPurpose("fernlet.recipe.friend.epoch.v1")
+        /// **Registered 2026-12-03 (household step 2a, plan section 2).** The label a household record's
+        /// name is computed under: HMAC-SHA256 with the household's name key over this label and the row's
+        /// (kind, author, item). Names are stable and say nothing to whoever stores the records.
+        public static let householdRecordNameV1 = CryptographicPurpose("fernlet.household.record-name.v1")
     }
 
     /// Additional-authenticated-data domains for symmetric encryption formats.
@@ -538,6 +567,16 @@ public nonisolated enum FernletCryptoPurpose {
         /// **World build only.** The trip photos' sealed index (`RoadTripPhotoIndex.sealed`): each photo's trip,
         /// who took it, its id on their phone, when it was taken and whether it is hidden from the map.
         public static let privateRoadTripPhotoIndexV1 = CryptographicPurpose("fernlet.private-media.road-trip-photo.index.aead.v1")
+        /// **Registered 2026-12-03 (household step 2a, plan section 4).** Authenticated data for a sealed
+        /// household row, with the household, the record's name and the key's id, so a sealed row cannot be
+        /// moved to another household, record or key.
+        public static let householdRowV1 = CryptographicPurpose("fernlet.household.row.aead.v1")
+        /// **Registered 2026-12-03 (household step 2a).** Authenticated data for a household row's sealed
+        /// photo, bound like the row. Its own domain, so a photo can never open as a row or the reverse.
+        public static let householdPhotoV1 = CryptographicPurpose("fernlet.household.photo.aead.v1")
+        /// **Registered 2026-12-03 (household step 2a).** Authenticated data for a household key wrap, with
+        /// the key's certificate and the receiving device, so a wrap opens only as that key for that device.
+        public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.aead.v1")
         public static let mealPhotoV2 = CryptographicPurpose("fernlet.private-media.meal-photo.aead.v2")
         public static let recipePhotoV2 = CryptographicPurpose("fernlet.private-media.recipe-photo.aead.v2")
         public static let progressPhotoV2 = CryptographicPurpose("fernlet.private-media.progress-photo.aead.v2")
@@ -637,5 +676,23 @@ public nonisolated enum FernletCryptoPurpose {
         /// backup's AEAD domain (`fernlet.sealed-backup.aad.v2`): that one tags bytes a seal
         /// authenticates, this one bytes that are hashed. Neither spelling prefixes the other.
         public static let sealedBackupWriterTagV1 = CryptographicPurpose("fernlet.sealed-backup.writer-tag.v1")
+        /// **Registered 2026-12-03 (household step 2a).** A household's id: SHA-256 over this label, the
+        /// founder's signing key and a random nonce, of which 16 bytes are kept. The founding statement
+        /// carries the nonce, so anyone can check who founded a household from its id alone.
+        public static let householdIDV1 = CryptographicPurpose("fernlet.household.id.hash.v1")
+        /// **Registered 2026-12-03 (household step 2a).** A roster statement's id: SHA-256 over this label,
+        /// the signer's key and the statement, of which 16 bytes are kept. An id is therefore one statement
+        /// and no other, which is what lets a `left` or `takenOut` name the statements it still honours.
+        public static let householdStatementIDV1 = CryptographicPurpose("fernlet.household.statement-id.hash.v1")
+        /// **Registered 2026-12-03 (household step 2a).** The digest of a household row or photo as held:
+        /// what a phone compares to tell whether a shelf already has the bytes it would upload.
+        public static let householdRowDigestV1 = CryptographicPurpose("fernlet.household.row-digest.hash.v1")
+        /// **Registered 2026-12-03 (household step 2a, plan section 5).** Which member keeps a row whose
+        /// shelf is gone: SHA-256 over this label, the record's name and each member's id; the lowest wins,
+        /// so every phone picks the same keeper without asking.
+        public static let householdKeeperV1 = CryptographicPurpose("fernlet.household.keeper.hash.v1")
+        /// **Registered 2026-12-03 (household step 2a).** A commitment to a household key's secret, carried
+        /// in its certificate, and (under a second inner tag) the item id of a wrap row.
+        public static let householdKeyCommitmentV1 = CryptographicPurpose("fernlet.household.key-commitment.hash.v1")
     }
 }
