@@ -62,6 +62,7 @@ extension HouseholdReplica {
         }
         clock.observe(row.header.stamp)
         let name = namer.name(for: .authored(row))
+        ownRowsFromElsewhere.remove(name)
         if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), held.header.stamp <= row.header.stamp {
             // This phone's own signature over what a former phone signed: it takes its place.
             _ = replace(name, with: .authored(row))

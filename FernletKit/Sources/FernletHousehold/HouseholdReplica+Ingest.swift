@@ -321,8 +321,15 @@ extension HouseholdReplica {
             // removal is not undone by the phone that replaces it. After that, and from anybody
             // else's shelf at any time, it never replaces the copy this phone holds: nobody is a
             // better witness of this person's rows than their own present phone.
-            if shelf == me, !isByASettledFormerPhone(row) { return store(row, name: name) }
-            return rows[name] == nil && store(row, name: name)
+            if shelf == me, !isByASettledFormerPhone(row) {
+                if ownRowsFromElsewhere.remove(name) != nil, let held = rows[name], held.bytes != row.bytes {
+                    return replace(name, with: row)
+                }
+                return store(row, name: name)
+            }
+            guard rows[name] == nil, store(row, name: name) else { return false }
+            if shelf != me { ownRowsFromElsewhere.insert(name) }
+            return true
         }
         let fromSomeoneIn = shelf == me || roster.view.isCurrent(shelf)
         if let held = rows[name], held.bytes != row.bytes {

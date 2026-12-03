@@ -149,6 +149,40 @@ import Testing
         }
         #expect(!(await house.cloud.recordNames(on: s.member.bytes).contains(name)))
     }
+
+    /// A host hands a person's new phone a copy of their recipe that their own shelf never held,
+    /// dated later than the real one. The new phone's own shelf wins, whatever the stamps say, and
+    /// once the new phone has signed the real one again the host shows it too.
+    @Test func whatAHostHandsANewPhoneDoesNotBeatWhatThatPersonsOwnShelfShows() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["a", "b", "c"])
+        let a = await house.phone("a"), b = await house.phone("b")
+        let item = HouseholdItemID.random()
+        try await house.put("b", .recipe, item, "bread")
+        await house.refresh(["a", "b", "c"], rounds: 3)
+        // Signed by b's phone while it is in, dated an hour ahead of the real one, and never on b's shelf.
+        let household = await a.replica.household
+        let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(.recipe), item: item,
+                                        stamp: handStamp(await house.now, plus: 3_600))
+        let planted = try await b.identity.sign(HouseholdAuthoredDraft(
+            header: header, author: b.member, device: b.identity.keys.signing, body: Data("poison".utf8)))
+        let now = await house.now
+        _ = try await a.session.edit { $0.take(handedOver: [planted.bytes], now: now) }
+        #expect(await house.text("a", .recipe, item, by: b.member) == "poison", "the host holds the planted copy")
+
+        await house.advance(2 * 3_600)
+        try await a.session.takeOut(phone: b.identity.keys.signing, now: await house.now)
+        await house.advance(60)
+        try await house.join("b2", host: "a", as: b.member)
+        #expect(await house.text("b2", .recipe, item, by: b.member) == "poison", "handed over by the host")
+
+        await house.refresh(["b2"], rounds: 2)
+        #expect(await house.text("b2", .recipe, item, by: b.member) == "bread", "the person's own shelf wins")
+        await house.refresh(["a", "c", "b2"], rounds: 3)
+        for label in ["a", "c", "b2"] {
+            #expect(await house.text(label, .recipe, item, by: b.member) == "bread", "\(label) shows the real recipe")
+        }
+    }
 }
 
 /// Helpers for the attacks above.
