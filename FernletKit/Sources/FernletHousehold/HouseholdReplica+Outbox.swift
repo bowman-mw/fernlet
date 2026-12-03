@@ -99,6 +99,19 @@ extension HouseholdReplica {
                                       needsEverything: needsEverything || isBackFromAbsence(now: now))
     }
 
+    /// Whether this device may tell the carrier who reads its person's shelf. Only a device that is
+    /// in by its own roster may, or one whose roster shows its person was in and is now out on
+    /// every device (their shelf is then read once more by the others, and by nobody new). A device
+    /// that is still joining, or holds a roster it can read nothing in, would take everyone off; a
+    /// device that is out while its person is still in would go on setting the readers of a live
+    /// shelf from a roster that no longer moves.
+    public var arrangesReaders: Bool {
+        let view = roster.view
+        if view.isCurrent(device: device.signing, of: me) { return true }
+        let wentForGood = view.memberships.contains { $0.member == me && $0.endedAt != nil } && !view.isCurrent(me)
+        return wasIn && wentForGood
+    }
+
     /// What to write to and take off this person's shelf now. Also the moment old removals are
     /// dropped and rows on no shelf start their 14 days. With `.editsOnly`, echoes and tidying wait.
     public mutating func outbox(now: Date, sending: HouseholdSending = .everything) -> HouseholdOutbox {
@@ -189,8 +202,14 @@ extension HouseholdReplica {
     }
 
     /// When this person's shelf may be deleted by their own phone: 30 days after they left or were
-    /// taken out, which has the same effect as leaving.
+    /// taken out, which has the same effect as leaving. The shelf is the person's, not the
+    /// device's: it is never due while this device's roster shows the person in on any device (an
+    /// iPad taken out while its owner stays in on their phone must not delete the shelf the phone
+    /// writes). A device that is out stops reading, so its roster can be old; the carrier therefore
+    /// also has to drop the deletion when anything was written to the shelf after this device
+    /// stopped (`HouseholdTransportPlan.deleteOwnShelf`).
     public func ownShelfDeletionIsDue(now: Date) -> Bool {
+        guard !roster.view.isCurrent(me) else { return false }
         switch status {
         case .left(let at), .takenOut(let at):
             return now.timeIntervalSince(at) >= HouseholdBounds.leaverShelfSeconds

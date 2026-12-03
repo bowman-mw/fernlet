@@ -90,6 +90,10 @@ public actor HouseholdSession {
             report.rowsTaken += ingest.rowsTaken
             keep(ingest.photos)
         }
+        // Who may read this person's shelf is arranged after the reading, from the roster as it is
+        // now, never from the one this phone held before it read: a phone that was shut for weeks
+        // would take off people who joined since and put back people who went.
+        if mayRun(), replica.arrangesReaders { await transport.arrange(replica.transportPlan(now: now)) }
         if mayRun() { await write(now: now, sending: sending, report: &report) }
         persist()
         report.recordsWaiting = replica.waitingCount

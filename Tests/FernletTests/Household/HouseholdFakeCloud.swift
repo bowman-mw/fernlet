@@ -148,7 +148,7 @@ actor HouseholdFakeCloud {
             return HouseholdFetchResult(own: HouseholdShelfChanges(member: me, state: .unreachable),
                                         others: plan.shelves.map { HouseholdShelfChanges(member: $0.member, state: .unreachable) })
         }
-        arrangeOwnShelf(plan)
+        makeOrDeleteOwnShelf(plan)
         let own = read(shelf: me, by: me, client: client, everything: plan.needsEverything)
         let cannotReach = blocked[client] ?? []
         let others = plan.shelves.map { peer in
@@ -159,8 +159,15 @@ actor HouseholdFakeCloud {
         return HouseholdFetchResult(own: own, others: others, ownAccess: shelves[me]?.access)
     }
 
-    private func arrangeOwnShelf(_ plan: HouseholdTransportPlan) {
+    /// How often each client arranged the readers of its person's shelf, and with whom last.
+    private(set) var arrangements: [String: [Set<Data>]] = [:]
+
+    private func makeOrDeleteOwnShelf(_ plan: HouseholdTransportPlan) {
         let me = plan.ownMember
+        if plan.deleteOwnShelf, shelves[me]?.exists == true {
+            deleteShelf(me)
+            return
+        }
         if shelves[me] == nil {
             shelves[me] = Shelf()
         } else if shelves[me]?.exists == false, plan.recreateOwnShelf {
@@ -171,8 +178,13 @@ actor HouseholdFakeCloud {
             shelves[me] = fresh
             for client in cursors.keys { cursors[client]?[me] = nil }
         }
-        guard var shelf = shelves[me], shelf.exists else { return }
+    }
+
+    func arrange(_ plan: HouseholdTransportPlan, client: String) {
+        let me = plan.ownMember
+        guard !offlineClients.contains(client), var shelf = shelves[me], shelf.exists else { return }
         let wanted = Set(plan.readers.map(\.member))
+        arrangements[client, default: []].append(wanted)
         shelf.formerReaders.formUnion(shelf.readers.subtracting(wanted))
         let grewToTwo = wanted.count >= 2 && shelf.readers.count < 2
         shelf.readers = wanted
@@ -280,6 +292,10 @@ struct HouseholdFakeTransport: HouseholdTransporting {
 
     func fetch(_ plan: HouseholdTransportPlan) async -> HouseholdFetchResult {
         await cloud.fetch(plan, client: client)
+    }
+
+    func arrange(_ plan: HouseholdTransportPlan) async {
+        await cloud.arrange(plan, client: client)
     }
 
     func save(_ records: [HouseholdSealedRecord], removing names: [String]) async -> HouseholdSaveOutcome {

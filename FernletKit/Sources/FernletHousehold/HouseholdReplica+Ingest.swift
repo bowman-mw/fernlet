@@ -250,14 +250,21 @@ extension HouseholdReplica {
         noteOwnStanding(now: now)
     }
 
-    /// Notes, on this phone's own clock, when it learned that each person had gone.
+    /// Notes, on this phone's own clock, when it learned that each person had gone. Someone who
+    /// went may read every shelf for a day more, counted from then. One exception: a device that
+    /// had not read for a day or longer, of a person who has another device in, gives nobody that
+    /// day. The other device, which shares this shelf, was there to give it, and this one would
+    /// only put back, weeks later, someone the other took off long ago.
     private mutating func noteWhoHasGone(now: Date) {
         let view = roster.view
+        let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
+        let wasShut = lastReadAt.map { now.timeIntervalSince($0) >= HouseholdBounds.allGoneSeconds } ?? false
+        let learned = hasAnotherDevice && wasShut ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
         for member in view.everMembers {
             if view.isCurrent(member) {
                 learnedGone[member] = nil
             } else if learnedGone[member] == nil {
-                learnedGone[member] = now
+                learnedGone[member] = learned
             }
         }
     }
