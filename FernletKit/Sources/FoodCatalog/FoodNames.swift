@@ -40,9 +40,7 @@ public nonisolated final class FoodNames: @unchecked Sendable {
 
     /// The names in one file, a region's own where it has one.
     init?(url: URL, region: String?) {
-        var handle: OpaquePointer?
-        guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            sqlite3_close(handle)
+        guard let handle = CatalogDatabaseFile.open(url, flags: SQLITE_OPEN_FULLMUTEX) else {
             FernletAuditLog.log("foodNames.open.failed", context: ["resource": url.lastPathComponent])
             return nil
         }
