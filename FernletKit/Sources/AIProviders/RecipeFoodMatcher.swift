@@ -79,6 +79,10 @@ nonisolated struct RecipeFoodRequest {
     var isSpoonful = false
     /// The line measures the food by the spoon or pinch.
     var isBySpoon = false
+    /// The line counts the food by the tube.
+    var isTube = false
+    /// The line weighs the food or counts it by what it is sold in.
+    var isPacked = false
     /// The line counts the food by the bottle.
     var isBottle = false
     /// The line writes the food's state before it ("dried mint", not "200 g linguine, cooked al dente").
@@ -266,7 +270,8 @@ nonisolated struct RecipeFoodAttempt {
         let states = request.states.map(\.rawValue).sorted()
         for said in states.map({ $0 + " " + name }) + [name] {
             let saysState = said.split(separator: " ").contains { states.contains(String($0)) }
-            if let entry = RecipeFoodWording.entry(for: said), let found = answer(entry, name: name, saysState: saysState) { return found }
+            let found = RecipeFoodWording.entries(for: said).lazy.compactMap { answer($0, name: name, saysState: saysState) }.first
+            if let found { return found }
         }
         return nil
     }
@@ -281,7 +286,9 @@ nonisolated struct RecipeFoodAttempt {
         if request.isBottle, FoodPortionReader.bottleGrams(in: item.portions) == nil,
            let other = searched(RecipeFoodMatcher.contentWords(name)) { return other }
         guard isAnimalAllowed(item) else { return nil }
-        if let lean = request.lean, lean.distance(fromName: item.name) != 0 { return groundMeat(like: item) }
+        // "Lean ground pork" is the row the owner picked for it, however lean a label's "lean" is.
+        let saysLean = request.lean?.isLabel == true && entry.words.split(separator: " ").contains("lean")
+        if let lean = request.lean, !saysLean, lean.distance(fromName: item.name) != 0 { return groundMeat(like: item) }
         let isSaid = saysState || request.states.isSubset(of: Self.passingStates)
         let penalty = isSaid ? 0 : RecipeRowState(name: item.name, category: item.category).penalty(for: request.states)
         if penalty > 0 {
@@ -317,6 +324,8 @@ nonisolated struct RecipeFoodAttempt {
         case .always, .checkByTeaspoon: true
         case .spoonOnly: request.isBySpoon
         case .notBySpoon: !request.isBySpoon
+        case .spoonOrTube: request.isBySpoon || request.isTube
+        case .loose: !request.isPacked
         case .notByTeaspoon: !request.isSpoonful || request.impliesFresh
         }
     }
@@ -498,7 +507,12 @@ nonisolated struct RecipeFoodAttempt {
     /// not a shortened wording; a bare count counts the shape ("1 head garlic" is no clove).
     func withoutShape(_ words: [String]) -> RecipeFoodMatch? {
         let saysFish = !RecipeFoodWords.sea.isDisjoint(with: words)
-        let isShape = words.map { RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) || (saysFish && FoodWordStem.of($0) == "steak") }
+        let isShape = words.indices.map { index in
+            let stem = FoodWordStem.of(words[index])
+            // A cube steak is a cut of its own.
+            if index + 1 < words.count, RecipeFoodWords.cutKinds.contains(FoodWordStem.of(words[index + 1])), !saysFish { return false }
+            return RecipeFoodWords.shapes.contains(stem) || (saysFish && stem == "steak")
+        }
         let kept = zip(words, isShape).filter { !$0.1 }.map(\.0)
         guard !kept.isEmpty, kept.count < words.count, !kept.allSatisfy(RecipeFoodWords.nameless.contains) else { return nil }
         let dropped = zip(words, isShape).filter { $0.1 }.map { FoodWordStem.of($0.0) }

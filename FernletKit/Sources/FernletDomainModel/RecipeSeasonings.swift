@@ -75,6 +75,7 @@ public nonisolated enum RecipeSeasonings {
     public static func isSeasoning(named name: String) -> Bool {
         let parts = RecipeCountsNothing.parts(of: name)
         guard !parts.isEmpty, parts.reduce(0, { $0 + $1.count }) <= maxNameWords else { return false }
+        if RecipeCountsNothing.isNothing(named: name) { return true }
         // "Steak with seasoning" is a steak: each food of the name must be one.
         var isNamed = false
         for part in parts {

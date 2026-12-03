@@ -103,7 +103,7 @@ nonisolated enum RecipeFoodSpelling {
             .prefix(maximumCorrections).map(\.term)
     }
 
-    /// The owner's words (`RecipeApprovedFoods`, `RecipeAgreedWeights`) a misspelt word may be, which no reference
+    /// The owner's words (`RecipeApprovedFoods`, `RecipeAgreedSize`) a misspelt word may be, which no reference
     /// row says ("marscapone", "pannko").
     private static func agreedWords(near word: String, within limit: Int) -> [(term: String, documents: Int, distance: Int)] {
         agreedVocabulary.compactMap { term in

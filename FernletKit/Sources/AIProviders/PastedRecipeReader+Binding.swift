@@ -62,7 +62,7 @@ extension PastedRecipeReader {
         let isRange = RecipeAmountRange.lowEnd(of: RecipeWebImporter.foldingVulgarFractions(line.original)) != nil
         let counted = parsed.counting(found.match.shape)
         var amount = found.match.isAnotherSize && parsed.unitReading != .stated
-            ? RecipeLineWeight.unweighed(counted, on: found.match.item)
+            ? sizedAmount(counted, line: line.original, on: found.match.item)
             : weighedAmount(counted, line: line.original, on: found.match.item, catalog: catalog)
         // "2 shallotts" weigh as the shallots they were found by.
         if let words = found.match.words, RecipeLineWeight.grams(amount, on: found.match.item) == nil, !found.match.isAnotherSize {
@@ -76,6 +76,14 @@ extension PastedRecipeReader {
         let isSure = found.match.isSure && !found.isToCheck && !isRange && amount.isStated && isWhole
             && !RecipeLineDoubts.isDoubted(parsed, line: line.original, food: found.match.item)
         return boundRow(found.match.item, amount: amount, match: isSure ? .confident : .check, original: line.original)
+    }
+
+    /// What a line counts of a size its row is not of: an agreed weight of that size ("2 mini cucumbers"), else unweighed.
+    private nonisolated static func sizedAmount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount {
+        guard let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: food), agreed.isExact else {
+            return RecipeLineWeight.unweighed(parsed, on: food)
+        }
+        return agreed.amount
     }
 
     /// Whether a food of the person's own answers `name` ("Truvia" with their label's numbers).
@@ -183,6 +191,7 @@ extension PastedRecipeReader {
             impliesFresh: parsed.unit == RecipeUnit.cup.rawValue || !lineWords.isDisjoint(with: RecipeFoodWords.freshSigns),
             isSpoonful: parsed.unit == RecipeUnit.teaspoon.rawValue || parsed.isPinched,
             isBySpoon: [RecipeUnit.teaspoon.rawValue, RecipeUnit.tablespoon.rawValue].contains(parsed.unit) || parsed.isPinched,
+            isTube: parsed.unit == RecipeCountNoun.tube.rawValue, isPacked: isPacked(parsed),
             isBottle: parsed.unitReading == .bottle, saysStateFirst: saysStateFirst(states, name: name, in: line),
             isDryBroth: parsed.unit == RecipeCountNoun.cube.rawValue,
             isPlantBased: RecipeFoodWords.saysPlantBased(lineWords), animal: RecipeFoodWords.animal(ofCutIn: lineWords),
@@ -193,6 +202,12 @@ extension PastedRecipeReader {
             weighs: { food, shape in RecipeLineWeight.weighing(of: parsed.counting(shape), line: line, on: food) },
             countedGrams: parsed.unitReading == .bareCount || parsed.unitReading == .countWord
                 ? { food in RecipeLineWeight.amount(parsed, line: line, on: food).flatMap { RecipeLineWeight.grams($0, on: food) } } : nil)
+    }
+
+    /// Whether a line weighs its food or counts it by what it is sold in.
+    private nonisolated static func isPacked(_ parsed: ParsedIngredientLine) -> Bool {
+        if case .countNoun(let noun) = parsed.unitReading { return noun.isContainer }
+        return parsed.unitReading == .bottle || RecipeUnit.normalized(parsed.unit)?.dimension == .mass
     }
 
     /// Whether a line says its food's state otherwise than after it: "dried mint", or a can's food; not "linguine,
@@ -238,7 +253,8 @@ extension PastedRecipeReader {
         let isDoubted = RecipeLineWeight.isScooped(food) && RecipeUnit.normalized(stated.unit)?.isVolume == true
         if isDoubted || RecipeLineWeight.grams(stated, on: food) == nil,
            let borrowed = RecipeBorrowedWeight.amount(parsed, line: line, on: food, catalog: catalog) { return borrowed }
-        return RecipeDrainedCan.drained(stated, parsed: parsed, line: line, on: food)
+        let drained = RecipeDrainedCan.drained(stated, parsed: parsed, line: line, on: food)
+        return RecipeEdibleShare.eaten(drained, parsed: parsed, line: line, on: food)
     }
 
     /// ``weighedAmount(_:line:on:catalog:)`` as the line states it, before a can is drained.

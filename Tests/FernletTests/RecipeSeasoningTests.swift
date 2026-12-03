@@ -78,11 +78,23 @@ struct RecipeSeasoningTests {
         #expect(RecipeCountsNothing.blends == [
             "cajun seasoning", "creole seasoning", "old bay", "tony chachere", "lemon pepper", "steak seasoning", "jerk seasoning",
             "blackening seasoning", "adobo seasoning", "sazon", "tajin", "zaatar", "sumac", "msg", "five spice", "star anise", "asafoetida",
-            "curry leaf"
+            "curry leaf",
+            "italian seasoning", "mixed herb", "dried mixed herb", "italian herb", "herbes de provence", "herb de provence",
+            "garam masala", "chaat masala", "tandoori masala", "curry masala", "all purpose seasoning", "mixed spice",
+            "herb and garlic seasoning", "garlic and herb seasoning", "greek seasoning", "bbq seasoning", "bbq rub", "dry rub",
+            "burger seasoning", "montreal steak seasoning", "fajita spice", "taco spice", "jerk spice", "cajun", "cajun spice",
+            "shawarma spice", "shawarma seasoning", "piri piri seasoning", "peri peri seasoning", "ras el hanout", "baharat",
+            "togarashi", "shichimi togarashi", "adobo", "mrs dash", "chinese 5 spice", "chinese five spice", "5 spice",
+            "za'atar"
         ])
         #expect(RecipeCountsNothing.sweeteners == [
             "erythritol", "monk fruit", "monk fruit sweetener", "swerve", "allulose", "stevia", "truvia", "zero calorie sweetener",
-            "sugar substitute", "splenda"
+            "sugar substitute", "splenda",
+            "monkfruit", "monkfruit sweetener", "monk fruit sweetener with erythritol", "lakanto",
+            "lakanto monkfruit sweetener", "brown sugar swerve", "swerve brown sugar", "brown swerve", "brown sugar substitute",
+            "brown sugar erythritol", "powdered erythritol", "powdered swerve", "powdered sweetener", "confectioners swerve",
+            "sweetener", "granulated sweetener", "sweetener of choice", "stevia drop", "liquid stevia",
+            "zero calorie brown sugar", "sugar free sweetener", "golden monk fruit sweetener", "brown monk fruit sweetener"
         ])
         #expect(RecipeCountsNothing.blendEndings.sorted() == [
             "blend", "powder", "seasoning"
@@ -93,6 +105,7 @@ struct RecipeSeasoningTests {
         #expect(RecipeCountsNothing.sugarWords.sorted() == [
             "sugar", "sweetener"
         ])
+        #expect(RecipeCountsNothing.signs == "&+/,;()")
         #expect(RecipeCountsNothing.joints.sorted() == [
             "and", "con", "in", "o", "or", "plus", "with", "y"
         ])

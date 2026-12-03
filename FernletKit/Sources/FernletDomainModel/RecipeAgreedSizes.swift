@@ -29,14 +29,17 @@ public nonisolated struct RecipeAgreedSize: Sendable, Equatable {
     public let fdc: Int?
     /// What the can or jar weighs on its label before it is drained.
     public let net: Double?
+    /// The FDC number of the row whose portion states the figure, when the figure is all that is taken from it.
+    public let cited: Int?
 
-    init(_ nouns: String, _ foods: String, _ grams: Double, isOwners: Bool = false, fdc: Int? = nil, net: Double? = nil) {
+    init(_ nouns: String, _ foods: String, _ grams: Double, isOwners: Bool = false, fdc: Int? = nil, net: Double? = nil, cited: Int? = nil) {
         self.nouns = nouns
         self.foods = foods
         self.grams = grams
         self.isOwners = isOwners
         self.fdc = fdc
         self.net = net
+        self.cited = cited
     }
 
     /// How far a saved size may be from an agreed one and be it.
@@ -76,7 +79,7 @@ nonisolated extension RecipeAgreedSize {
         .init("head", "broccoli", 350, isOwners: true),
         .init("head bunch", "celery", 400, isOwners: true),
         .init("heart", "romaine", 170, isOwners: true),
-        .init("head", "baby gem, little gem", 100, isOwners: true),
+        .init("head each", "baby gem, little gem, gem lettuce", 100, isOwners: true),
         .init("bunch", "spinach", 340, fdc: 168462),
         .init("bunch", "broccoli", 608, fdc: 170379),
         .init("bunch", "cilantro", 60, isOwners: true),
@@ -232,7 +235,6 @@ nonisolated extension RecipeAgreedSize {
         .init("scoop", "protein powder, whey, whey protein, protein", 31, fdc: 2710745),
         .init("scoop", "collagen, collagen peptide, collagen powder", 10, isOwners: true),
         .init("fillet", "salmon", 170, isOwners: true),
-        .init("fillet", "cod", 231, fdc: 171955),
         .init("fillet", "tilapia", 116, fdc: 175176),
         .init("fillet", "sea bass", 129, fdc: 175142),
         .init("link each", "italian sausage", 101, fdc: 171631),
@@ -281,7 +283,7 @@ nonisolated extension RecipeAgreedSize {
         .init("each", "serrano pepper", 6.1, fdc: 169395),
         .init("each", "dried red chilli, dried red chili, dried chilli, dried chili", 0.5, fdc: 168570),
         .init("each", "ancho, ancho chile, ancho chili", 17, fdc: 169396),
-        .init("each", "chipotle, chipotle pepper, chipotle adobo", 10, isOwners: true),
+        .init("each", "chipotle, chipotle pepper, chipotle adobo, chipotle pepper adobo", 10, isOwners: true),
         .init("each", "zucchini, courgette", 196, fdc: 169291),
         .init("each", "eggplant, aubergine", 548, fdc: 169228),
         .init("each", "english cucumber", 301, fdc: 168409),
@@ -331,7 +333,6 @@ nonisolated extension RecipeAgreedSize {
         .init("each", "egg roll wrapper", 32, fdc: 172802),
         .init("each", "chicken breast", 272, fdc: 171077),
         .init("each", "chicken thigh", 149, fdc: 173627),
-        .init("each", "bone chicken thigh, skin chicken thigh", 193, fdc: 172385),
         .init("each", "chicken drumstick, drumstick", 130, fdc: 172373),
         .init("each", "chicken leg, chicken leg quarter, leg quarter", 344, fdc: 172378),
         .init("each", "chicken wing", 107, fdc: 172390),
@@ -341,8 +342,6 @@ nonisolated extension RecipeAgreedSize {
         .init("each", "pork tenderloin", 505, fdc: 168249),
         .init("each", "sausage, banger", 67, isOwners: true),
         .init("each", "hot dog, frankfurter", 48.6, fdc: 323121),
-        .init("each", "large shrimp, large prawn", 7, fdc: 174210),
-        .init("each", "medium shrimp, medium prawn", 6, fdc: 174210),
         .init("each", "anchovy fillet, anchovy", 4, fdc: 174183),
         .init("each", "egg yolk, yolk", 17, fdc: 172184),
         .init("each", "egg white", 33, fdc: 172183),
@@ -367,6 +366,6 @@ nonisolated extension RecipeAgreedSize {
         .init("each", "cherry tomato", 17)
     ]
 
-    /// Every agreed weight.
-    public static let table: [RecipeAgreedSize] = grown1 + grown2 + containers1 + containers2 + cuts + spoons + pieces1 + pieces2
+    /// Every agreed weight, the second list's last.
+    public static let table: [RecipeAgreedSize] = grown1 + grown2 + containers1 + containers2 + cuts + spoons + pieces1 + pieces2 + secondList
 }

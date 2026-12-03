@@ -116,6 +116,10 @@ nonisolated enum RecipeFoodWording {
         case notBySpoon
         /// Not by the teaspoon or the pinch: a teaspoon of "coriander" is the ground seed.
         case notByTeaspoon
+        /// By the spoon or the tube: a spoon of British "tomato puree" is the paste.
+        case spoonOrTube
+        /// Not by weight or in a can, jar or other pack: a cup of "diced tomatoes" is fresh.
+        case loose
         /// By the teaspoon it may be another form ("dill" may be dried): one to check.
         case checkByTeaspoon
     }
@@ -150,8 +154,14 @@ nonisolated enum RecipeFoodWording {
         }
     }
 
-    /// The entry whose words are exactly `name`'s, or nil.
-    static func entry(for name: String) -> Entry? { entryByKey[key(of: name)] }
+    /// The entry whose words are exactly `name`'s, or nil; the one that is always meant when several are.
+    static func entry(for name: String) -> Entry? {
+        let entries = entries(for: name)
+        return entries.first { $0.use == .always } ?? entries.first
+    }
+
+    /// Every entry whose words are exactly `name`'s: one food by the spoon and another by the can.
+    static func entries(for name: String) -> [Entry] { entriesByKey[key(of: name)] ?? [] }
 
     /// Whether `name` is only seasoning blends or sweeteners without calories, which count nothing (the owner's
     /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched. The rule is
@@ -165,9 +175,8 @@ nonisolated enum RecipeFoodWording {
             .filter { !RecipeFoodWords.joiners.contains($0) }.map(FoodWordStem.of).joined(separator: " ")
     }
 
-    /// ``entries`` by their words, the first of two alike kept.
-    private static let entryByKey: [String: Entry] = Dictionary(
-        entries.map { (key(of: $0.words), $0) }, uniquingKeysWith: { kept, _ in kept })
+    /// ``entries`` by their words, in the table's order.
+    private static let entriesByKey: [String: [Entry]] = Dictionary(grouping: entries) { key(of: $0.words) }
 
     /// `name` without the words that leave the food to the cook ("your pasta of choice" is "pasta"), or
     /// nil when it carries none or nothing else is left.

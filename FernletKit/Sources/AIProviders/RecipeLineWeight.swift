@@ -59,8 +59,17 @@ nonisolated enum RecipeLineWeight {
     /// named for ("8 baby potatoes"), comes before the row's own count.
     static func amount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
         let own = own(parsed, line: line, on: food)
+        // A row's own bottle is the bottle it is sold in.
+        if parsed.unitReading == .bottle, let own { return own }
+        // An agreed slice of bacon is raw: "6 slices bacon, cooked" are the cooked row's own.
+        if parsed.states.contains(.cooked), let own, own.isStated { return own }
         let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: food)
-        if let agreed, agreed.isBeforeOwn || own?.isStated != true || (agreed.isExact && areFarApart(own, agreed.amount, on: food)) {
+        // USDA's size where the owner has only a bare one is one to check.
+        if let agreed, let own, saysItsOwnSize(own, beside: agreed, line: line) {
+            return RecipeWeighedAmount(quantity: own.quantity, unit: own.unit, portion: own.portion, isStated: false)
+        }
+        if let agreed, agreed.isBeforeOwn || own?.isStated != true || (agreed.isExact && areFarApart(own, agreed.amount, on: food))
+            || (agreed.rowID == food.id && size(in: line) == nil && differs(own, from: agreed.amount, on: food)) {
             return agreed.amount
         }
         return own ?? (isAMelon(parsed) ? nil : assumed(parsed, line: line, on: food) ?? typical(parsed, on: food))
@@ -79,6 +88,18 @@ nonisolated enum RecipeLineWeight {
     private static func areFarApart(_ own: RecipeWeighedAmount?, _ agreed: RecipeWeighedAmount, on food: FoodItem) -> Bool {
         guard let first = own.flatMap({ grams($0, on: food) }), let second = grams(agreed, on: food), first > 0, second > 0 else { return false }
         return first > second * outlier || second > first * outlier
+    }
+
+    /// Whether the line says a size that the row states and the agreed weight does not ("10 small shrimp").
+    private static func saysItsOwnSize(_ own: RecipeWeighedAmount, beside agreed: RecipeAgreedWeight.Amount, line: String) -> Bool {
+        guard own.isStated, let size = size(in: line), size != FoodPortionReader.defaultSize, let label = own.portion?.label else { return false }
+        return !agreed.stems.isSuperset(of: size.split(separator: " ").map(String.init)) && FoodItemSearch.normalized(label).split(separator: " ").contains(Substring(size))
+    }
+
+    /// Whether the row's own one is another than the one of its portions the owner's table takes ("ear, small").
+    private static func differs(_ own: RecipeWeighedAmount?, from agreed: RecipeWeighedAmount, on food: FoodItem) -> Bool {
+        guard let first = own.flatMap({ grams($0, on: food) }), let second = grams(agreed, on: food) else { return false }
+        return abs(first - second) > cupTolerance * max(first, second)
     }
 
     /// What `amount` weighs on `food`, in grams, or nil.

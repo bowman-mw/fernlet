@@ -13,7 +13,7 @@ nonisolated enum RecipeLineDoubts {
     static func isDoubted(_ parsed: ParsedIngredientLine, line: String, food: FoodItem) -> Bool {
         offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, food: food)
             || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
-            || isHeaped(parsed, line: line)
+            || isHeaped(parsed, line: line) || isACubeSteak(parsed, line: line)
             || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line))
     }
 
@@ -32,6 +32,16 @@ nonisolated enum RecipeLineDoubts {
     private static func countsAnotherSize(_ line: String, food: FoodItem) -> Bool {
         let named = Set(FoodWordStem.words(in: food.name))
         return words(of: line).prefix(4).contains { RecipeFoodWords.sizeChanging.contains($0) && !named.contains($0) }
+    }
+
+    /// Words straight before "steak" that may make it a cut of its own. FROZEN ENGLISH MATCHING INPUTS.
+    static let steakWords: Set<String> = ["cube", "cubed", "minute"]
+
+    /// Whether a steak may be a cube steak, a cut of its own the reader takes for cubes of steak.
+    private static func isACubeSteak(_ parsed: ParsedIngredientLine, line: String) -> Bool {
+        guard RecipeFoodMatcher.contentWords(parsed.name).map(FoodWordStem.of) == ["steak"] else { return false }
+        let said = words(of: line)
+        return said.indices.dropFirst().contains { FoodWordStem.of(said[$0]) == "steak" && steakWords.contains(said[$0 - 1]) }
     }
 
     /// Whether a spoon or cup is heaped, which no portion states.

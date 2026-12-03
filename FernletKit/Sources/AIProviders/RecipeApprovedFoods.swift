@@ -4,11 +4,12 @@
 // The catalog row the owner picked for a recipe's words (approved 2026-12-03, on the Ingredient picks page):
 // "courgette" is USDA's zucchini with its skin, "chickpeas" the drained can, "rice" the dry grain. Looked up
 // by the exact words before anything is searched (`RecipeFoodWording.entry(for:)`), by recipe imports only:
-// the typed search and the editor's typeahead read none of it. Left out on purpose: gochujang, mirin,
-// everything bagel seasoning, Italian seasoning, garam masala, gochugaru.
+// the typed search and the editor's typeahead read none of it. This is the first list, as the second
+// (`RecipeApprovedFoodsSecondList.swift`) corrected it. Left out on purpose: gochujang, mirin, gochugaru, everything
+// bagel seasoning.
 //
 // FROZEN ENGLISH MATCHING INPUTS, singular, never shown: `LocalizationBoundaryTests.frozenRecipeApprovedFoods`
-// pins them and `RecipeApprovedFoodsTests` that every row is in the shipped catalog.
+// pins them, and `RecipeApprovedFoodsTests` that every row is in the shipped catalog.
 
 import Foundation
 import FernletDomainModel
@@ -19,6 +20,8 @@ nonisolated struct RecipeApprovedFood: Sendable, Equatable {
     let fdc: Int?
     /// The words, separated by commas, each in the singular.
     let words: String
+    /// The row's catalog id, when no FDC number is it (Canada's, or a brand's).
+    var row: String?
     /// When the words mean the row.
     var use = RecipeFoodWording.Use.always
     /// The row stands in for the food (a brand's, another cream): one to check.
@@ -31,8 +34,13 @@ nonisolated struct RecipeApprovedFood: Sendable, Equatable {
         self.isStandIn = isStandIn
     }
 
+    init(row: String, _ words: String, isStandIn: Bool = false) {
+        self.init(nil, words, isStandIn: isStandIn)
+        self.row = row
+    }
+
     /// The row's catalog id.
-    var rowID: UUID? { fdc.flatMap(Self.rowID(fdc:)) }
+    var rowID: UUID? { row.flatMap(UUID.init(uuidString:)) ?? fdc.flatMap(Self.rowID(fdc:)) }
 
     /// The catalog id of an FDC number's row.
     static func rowID(fdc: Int) -> UUID? {
@@ -58,7 +66,8 @@ nonisolated enum RecipeApprovedFoods {
         .init(170427, "bell pepper, green pepper, green bell pepper, capsicum, green capsicum, sweet pepper"),
         .init(170108, "red bell pepper, red capsicum"),
         .init(170108, "red pepper", use: .notBySpoon),
-        .init(170106, "chilli, red chilli, red chili, fresh chilli, chili pepper, thai chili, bird eye chilli, green chilli"),
+        .init(170106, "chilli, red chilli, red chili, fresh chilli, chili pepper, thai chili, bird eye chilli"),
+        .init(170497, "green chilli"),
         .init(2709792, "mixed green, spring mix, salad green, mixed leaf, salad leaf, mesclun"),
         .init(169387, "rocket"),
         .init(169961, "green bean, french bean, haricot vert, fine bean, runner bean"),
@@ -75,7 +84,9 @@ nonisolated enum RecipeApprovedFoods {
         .init(169997, "fresh coriander, coriander leaf, green coriander, dhania, cilantro"),
         .init(169997, "coriander", use: .notByTeaspoon),
         .init(170922, "ground coriander, coriander powder"),
-        .init(172233, "fresh dill, dill weed"),
+        .init(172233, "fresh dill"),
+        .init(171322, "dill weed", use: .spoonOnly),
+        .init(172233, "dill weed", use: .notBySpoon),
         .init(172233, "dill", use: .checkByTeaspoon),
         .init(173475, "mint, fresh mint, mint leaf, mint leaves"),
         .init(173468, "kosher salt, sea salt, flaky salt, pink salt, himalayan salt, rock salt, coarse salt, garlic salt, celery salt, seasoned salt"),
@@ -220,8 +231,12 @@ nonisolated enum RecipeApprovedFoods {
         .init(171579, "pesto, basil pesto, green pesto"),
         .init(2705809, "alfredo sauce, alfredo"),
         .init(2709745, "marinara, marinara sauce, pasta sauce, tomato pasta sauce, spaghetti sauce, rao marinara"),
-        .init(170460, "passata, tomato passata, sieved tomato, tomato puree"),
-        .init(333281, "canned tomato, tinned tomato, chopped tomato, diced tomato, canned diced tomato, fire roasted tomato, petite diced tomato"),
+        .init(170460, "passata, tomato passata, sieved tomato"),
+        .init(170459, "tomato puree", use: .spoonOrTube),
+        .init(170460, "tomato puree"),
+        .init(333281, "canned tomato, tinned tomato, canned diced tomato, fire roasted tomato, petite diced tomato"),
+        .init(170457, "chopped tomato, diced tomato", use: .loose),
+        .init(333281, "chopped tomato, diced tomato"),
         .init(173469, "apple cider vinegar, acv"),
         .init(174536, "chicken broth, chicken stock, low sodium chicken broth, chicken bone broth"),
         .init(171538, "beef broth, beef stock, beef bone broth"),
@@ -249,7 +264,7 @@ nonisolated enum RecipeApprovedFoods {
             + "ice, ice cube"),
         .init(171890, "coffee, brewed coffee, black coffee"),
         .init(168746, "beer, lager, ale, stout, guinness"),
-        .init(2710745, "protein powder, whey protein, whey, vanilla protein powder, chocolate protein powder, vanilla whey protein, "
+        .init(173180, "protein powder, whey protein, whey, vanilla protein powder, chocolate protein powder, vanilla whey protein, "
             + "whey protein powder, casein protein"),
         .init(2710743, "vegan protein powder, plant protein powder, pea protein"),
         .init(169599, "collagen, collagen peptide, collagen powder", isStandIn: true),
@@ -257,5 +272,5 @@ nonisolated enum RecipeApprovedFoods {
     ]
 
     /// Every pick.
-    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness
+    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness + secondList
 }

@@ -183,7 +183,7 @@ struct RecipeImportMatchingTests {
             ("1 lb 93% lean ground turkey", "ground turkey", "93% lean", .confident),
             // "Lean" is a label's claim, not a number: the owner's row for it, else the nearest, to check.
             ("1 lb lean ground beef", "lean ground beef", "90% lean", .confident),
-            ("1 lb extra lean ground turkey", "extra lean ground turkey", "93% lean", .check)
+            ("1 lb extra lean ground turkey", "extra lean ground turkey", "fat free", .confident), ("1 lb lean ground chicken", "lean ground chicken", "Chicken, ground", .check)
         ]
         for expected in lines {
             let bound = Self.bound(1, "lb", expected.food, line: expected.line, in: catalog)

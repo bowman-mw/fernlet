@@ -12,16 +12,28 @@ import Foundation
 
 /// Whether a recipe's food words name only what counts nothing. Pure word matching.
 public nonisolated enum RecipeCountsNothing {
-    /// The owner's seasoning blends, in the singular.
+    /// The owner's seasoning blends, in the singular, the first list's and the second's.
     public static let blends: [String] = [
         "cajun seasoning", "creole seasoning", "old bay", "tony chachere", "lemon pepper", "steak seasoning", "jerk seasoning",
         "blackening seasoning", "adobo seasoning", "sazon", "tajin", "zaatar", "sumac", "msg", "five spice", "star anise", "asafoetida",
-        "curry leaf"
+        "curry leaf",
+        "italian seasoning", "mixed herb", "dried mixed herb", "italian herb", "herbes de provence", "herb de provence",
+        "garam masala", "chaat masala", "tandoori masala", "curry masala", "all purpose seasoning", "mixed spice",
+        "herb and garlic seasoning", "garlic and herb seasoning", "greek seasoning", "bbq seasoning", "bbq rub", "dry rub",
+        "burger seasoning", "montreal steak seasoning", "fajita spice", "taco spice", "jerk spice", "cajun", "cajun spice",
+        "shawarma spice", "shawarma seasoning", "piri piri seasoning", "peri peri seasoning", "ras el hanout", "baharat",
+        "togarashi", "shichimi togarashi", "adobo", "mrs dash", "chinese 5 spice", "chinese five spice", "5 spice",
+        "za'atar"
     ]
     /// The owner's sweeteners without calories.
     public static let sweeteners: [String] = [
         "erythritol", "monk fruit", "monk fruit sweetener", "swerve", "allulose", "stevia", "truvia", "zero calorie sweetener",
-        "sugar substitute", "splenda"
+        "sugar substitute", "splenda",
+        "monkfruit", "monkfruit sweetener", "monk fruit sweetener with erythritol", "lakanto",
+        "lakanto monkfruit sweetener", "brown sugar swerve", "swerve brown sugar", "brown swerve", "brown sugar substitute",
+        "brown sugar erythritol", "powdered erythritol", "powdered swerve", "powdered sweetener", "confectioners swerve",
+        "sweetener", "granulated sweetener", "sweetener of choice", "stevia drop", "liquid stevia",
+        "zero calorie brown sugar", "sugar free sweetener", "golden monk fruit sweetener", "brown monk fruit sweetener"
     ]
     /// Words that may follow a blend's name ("Old Bay seasoning", "five spice powder").
     static let blendEndings: Set<String> = ["seasoning", "powder", "blend"]
@@ -35,6 +47,8 @@ public nonisolated enum RecipeCountsNothing {
     static let blendWord = "blend"
     /// Words between two foods of one name, English and Spanish.
     static let joints: Set<String> = ["and", "or", "with", "in", "plus", "y", "o", "con"]
+    /// Signs between two foods of one name.
+    static let signs = "&+/,;()"
     /// Words that name nothing beside a food.
     static let fillers: Set<String> = ["a", "an", "the", "of", "to", "taste", "some", "your", "favorite", "favourite", "optional", "more", "extra"]
     /// Most foods of one name read (R2).
@@ -42,18 +56,29 @@ public nonisolated enum RecipeCountsNothing {
 
     /// Whether every food `name` names counts nothing.
     public static func isNothing(named name: String) -> Bool {
+        // "Herb and garlic seasoning" is one blend, "steak + seasoning" two foods.
+        if !name.contains(where: signs.contains) {
+            let whole = words(of: plain(name)).map(FoodWordStem.of)
+            if isOne(of: blendKeys, whole) || isOne(of: sweetenerKeys, whole) { return true }
+        }
         let parts = parts(of: name)
         return !parts.isEmpty && parts.allSatisfy(isNothing(part:))
     }
 
+    /// `name` folded, with "Tony Chachere's" and "confectioners'" one word each.
+    private static func plain(_ name: String) -> String {
+        LanguagePack.folded(name).filter { $0 != "'" && $0 != "\u{2019}" }
+    }
+
+    private static func words(of text: String) -> [String] {
+        text.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
     /// The foods of `name`, each its folded words, cut at commas, joints and signs.
     static func parts(of name: String) -> [[String]] {
-        // "Tony Chachere's" and "confectioners'" are one word.
-        let folded = LanguagePack.folded(name).filter { $0 != "'" && $0 != "\u{2019}" }
-        let pieces = folded.split { "&+/,;()".contains($0) }
+        let pieces = plain(name).split { signs.contains($0) }
         return pieces.prefix(maximumParts).flatMap { piece -> [[String]] in
-            let words = piece.split { !$0.isLetter && !$0.isNumber }.map(String.init)
-            return words.split { joints.contains($0) }.map(Array.init)
+            return words(of: String(piece)).split { joints.contains($0) }.map(Array.init)
         }.prefix(maximumParts).map { $0 }
     }
 

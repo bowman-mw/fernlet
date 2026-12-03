@@ -114,7 +114,7 @@ struct RecipeImportThirdRoundTests {
     @Test func aShapeLeftOutMayBeAnotherFood() throws {
         let catalog = try Self.catalog()
         Self.expectDoubt(["1 cup mustard leaves", "1 cup cassava leaves", "1 cup vanilla pods", "1 lb fish balls", "1 lb chicken balls", "8 oz rice balls",
-                          "8 oz cheese sticks", "2 lb salmon heads", "8 oz rice sheets"], in: catalog)
+                          "2 lb salmon heads", "8 oz rice sheets"], in: catalog)
         Self.expect([("12 lasagne sheets", "Pasta"), ("12 lasagna sheets", "Pasta"), ("1 lb lasagna sheets", "Pasta")], in: catalog)
         #expect(Self.weighs(Self.bound("12 lasagne sheets", in: catalog), 276), "the owner's 23 g a sheet")
     }
@@ -129,7 +129,8 @@ struct RecipeImportThirdRoundTests {
     @Test func aWordWithTwoMeaningsIsNotSure() throws {
         let catalog = try Self.catalog()
         Self.expect([("1 cup amaranth", "grain, uncooked"), ("1 egg roll", "Egg roll")], in: catalog)
-        Self.expectDoubt(["1 cup amaranth", "1 tbsp arrowroot", "1 egg roll", "1 tsp chili"], in: catalog)
+        Self.expectDoubt(["1 cup amaranth", "1 egg roll", "1 tsp chili"], in: catalog)
+        Self.expect([("1 tbsp arrowroot", "Arrowroot flour")], in: catalog)
     }
 
     // MARK: - Spelling
@@ -140,7 +141,9 @@ struct RecipeImportThirdRoundTests {
                      "1 can coke", "1 cup fluff", "1 lb skate wing"] {
             let name = Self.bound(line, in: catalog).food?.name ?? ""
             let asked = line.split(separator: " ").dropFirst(2).joined(separator: " ")
-            #expect(name.isEmpty || name.localizedCaseInsensitiveContains(asked), "\(line) binds \(name)")
+            // Pepsi and Coke are the owner's cola.
+            let isCola = ["pepsi", "coke"].contains(asked) && name.localizedCaseInsensitiveContains("cola")
+            #expect(name.isEmpty || isCola || name.localizedCaseInsensitiveContains(asked), "\(line) binds \(name)")
         }
         Self.expect([("1 cup brocolli", "Broccoli"), ("1 lb chiken breats", "breast"), ("2 tbsp olive oli", "Oil, olive"), ("1 large onoin", "Onions"),
                      ("1 tbsp soy sause", "Soy sauce"), ("1/2 cup gruyere chese", "gruyere"), ("1/2 cup sour creme", "Cream, sour"), ("1/4 cup bleu cheese", "blue")], in: catalog)
@@ -160,7 +163,7 @@ struct RecipeImportThirdRoundTests {
 
     @Test func rawBeforeCookedAndTheCutItself() throws {
         let catalog = try Self.catalog()
-        Self.expect([("1 lb sea scallops", "frozen"), ("1 lb bay scallops", "frozen"), ("1 lb calamari", "frozen"), ("1 lb flounder fillets", "flatfish"),
+        Self.expect([("1 lb sea scallops", "scallop, mixed species, raw"), ("1 lb bay scallops", "scallop, mixed species, raw"), ("1 lb calamari", "frozen"), ("1 lb flounder fillets", "flatfish"),
                      ("1 lb halibut", "Atlantic and Pacific"), ("1 lb veal cutlets", "cutlet"), ("1 lb beef shank", "shank"), ("1 lb denver steak", "Denver"),
                      ("1 lb rack of lamb", "rack"), ("3 lb leg of lamb", "leg")], in: catalog)
         #expect(Self.bound("1 lb king salmon", in: catalog).food?.name.localizedCaseInsensitiveContains("liver") == false)

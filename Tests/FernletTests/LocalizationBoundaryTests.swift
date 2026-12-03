@@ -1924,6 +1924,10 @@ struct LocalizationBoundaryTests {
         ])
         #expect(RecipeDrainedCan.statedDrained == #"\d\s*(?:g|grams?|oz|ounces?)\s*(?:net\s+)?drained|drained\s+weight"#)
         #expect(RecipeLineDoubts.misspeltPlurals.sorted() == ["potatoe", "potatos", "tomatoe", "tomatos"])
+        #expect(RecipeLineDoubts.steakWords.sorted() == ["cube", "cubed", "minute"])
+        #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded()))" } == ["mussel 250", "clam 170", "wing 540", "oxtail 500", "rib 600", "chicken 608"])
+        #expect(RecipeEdibleShare.offTheBone.sorted() == ["country", "jar", "smoked", "tin", "tinned"])
+        #expect(RecipeEdibleShare.preparedAisles == ["cooked", "prepared", "entree", "appetizer"])
         #expect(RecipeLineKinds.kinds == [
             "fat free", "non fat", "nonfat", "low fat", "lowfat", "reduced fat", "full fat", "half fat", "light", "lite", "part skim",
             "skim", "skimmed", "semi skimmed", "0%", "1%", "2%", "4%", "5%", "0% fat", "1% fat", "2% fat", "4% fat", "5% fat", "extra lean",
@@ -1972,10 +1976,10 @@ struct LocalizationBoundaryTests {
         func digest(_ lines: [String]) -> UInt64 {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
-        let foods = RecipeApprovedFoods.all.map { "\($0.fdc ?? 0)|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 179 && digest(foods) == 1454482483695040765)
-        let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)" }
-        #expect(weights.count == 275 && digest(weights) == 7909810961918945725)
+        let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
+        #expect(foods.count == 351 && digest(foods) == 5828565337539687185)
+        let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
+        #expect(weights.count == 438 && digest(weights) == 18175682824432043181)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }
