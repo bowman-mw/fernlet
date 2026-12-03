@@ -59,7 +59,13 @@ public nonisolated struct TranslatedRecipeText: Equatable, Sendable {
     public func line(forEnglish text: String) -> TranslatedRecipeLine? {
         let wanted = Self.key(text)
         guard !wanted.isEmpty else { return nil }
-        return lines.first { Self.key($0.english) == wanted } ?? line(holding: text)
+        return lines.first { Self.key($0.english) == wanted }
+    }
+
+    /// ``line(forEnglish:)`` for a row, step or note, which may be a part of its line. A title never is: a word
+    /// of it stands in lines of its own meaning.
+    nonisolated func line(readAs text: String) -> TranslatedRecipeLine? {
+        line(forEnglish: text) ?? line(holding: text)
     }
 
     /// The line a reader made `text` from when it is not the whole of it: one food of several ("pepper" of

@@ -199,6 +199,9 @@ public nonisolated enum ForeignRecipeText {
         let serving = "(?:\\s+(?:" + openers + ")\\s+\\d+\\s+(?:" + nouns + "))"
         let before = "(?<![\\p{L}\\p{N}])"
         return [
+            // A second copy in English: "… la sal. ENGLISH 🇺🇸 INGREDIENTS: …".
+            ("\\s+((?:IN\\s+)?ENGLISH(?:\\s+VERSION)?|English\\s+version)\\b", "\n$1"),
+            ("(?<![\\p{L}\\p{N}])(INGREDIENTS|Ingredients|INSTRUCTIONS|Instructions|DIRECTIONS|Directions|METHOD|Method)\\s*:\\s*", "\n$1:\n"),
             // With a colon or its servings, wherever it stands.
             ("(?i)" + before + "((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))\\s*", "\n$1\n"),
             // Without one, only capitalised and before a bullet or an emoji, never in a sentence

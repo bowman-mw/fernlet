@@ -296,18 +296,16 @@ enum SharedRecipeReading {
     /// A title the reader took from a line under the caption's first words comes before all of it
     /// (2026-12-03): a post often opens on a hook, with the dish's name on a line of its own below.
     func namedAsDish(caption: String, spokenWords: String) -> SharedRecipeReading {
-        let found = SpokenStepText.dishName(caption: caption, spokenWords: spokenWords)
-        /// The reader's own name against what the caption's front gives.
-        func settled(_ name: String, lines: [String], steps: [String]) -> String? {
-            let title = SpokenStepText.readTitle(name, lines: lines, steps: steps)
-            return SpokenStepText.opens(caption, with: name) ? found ?? title : title ?? found
+        /// The reader's own name against what the caption's front gives. The helper's is one of the candidates
+        /// when the helper read the caption.
+        func settled(_ name: String, isHelper: Bool = false, lines: [String], steps: [String]) -> String? {
+            SpokenStepText.postName(
+                read: name, isHelper: isHelper, lines: lines, steps: steps, caption: caption, spokenWords: spokenWords)
         }
         switch self {
         case .recipe(var seed):
-            // The helper's own name is one of the candidates when the helper read the caption.
-            let named = seed.readLineByLine
-                ? settled(seed.name, lines: seed.ingredients.map(\.name), steps: seed.steps.map(\.text))
-                : SpokenStepText.dishName(caption: caption, spokenWords: spokenWords, helperName: seed.name)
+            let lines = seed.ingredients.map(\.name)
+            let named = settled(seed.name, isHelper: !seed.readLineByLine, lines: lines, steps: seed.steps.map(\.text))
             if let named {
                 seed.name = named
             } else if !seed.readLineByLine || seed.name.split(whereSeparator: \.isWhitespace).count > Self.mostWordsInAName {

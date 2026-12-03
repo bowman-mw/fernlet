@@ -396,13 +396,13 @@ public nonisolated enum SpokenStepText {
     ///   - helperName: The name the on-device model read, or nil when the model did not read the caption.
     public static func dishName(caption: String, spokenWords: String, helperName: String? = nil) -> String? {
         let text = String(caption.prefix(maxCaptionCharacters))
-        let opening = openingLine(of: text)
+        let opening = RecipeLineText.plain(openingLine(of: text))
         let sentences = spokenWords.split(whereSeparator: \.isNewline).map(String.init)
         let ends = Array(sentences.prefix(spokenEnds)) + Array(sentences.suffix(spokenEnds))
         let name = startingTitle(of: opening, echoedIn: text + "\n" + spokenWords) ?? taggedName(tags: tags(in: text), texts: [opening] + ends)
             ?? helperName.flatMap { helped in isNamed(helped, in: text + "\n" + spokenWords) ? helped.trimmingCharacters(in: .whitespacesAndNewlines) : nil }
-            ?? shortTitle(opening)
-        return name.map { String($0.prefix(maxNameCharacters)) }
+            ?? shortTitle(opening).map { shortTitle(RecipePostName.withoutTails(opening)) ?? $0 }
+        return name.map(RecipePostName.undoubled).map { String($0.prefix(maxNameCharacters)) }
     }
 
     /// The dish's title among what a reader of the post's lines took for its name, or nil when that is a

@@ -44,8 +44,19 @@ nonisolated struct RunOnCaption {
         (#"(?<![\p{L}\p{N}])((?:"# + RecipePostCaption.stepOpeners + #")(?:\s*\([^()\n]{0,30}\))?)(?!\s+(?:IT|It|it|THIS|This)\b)\s+(?=\d{1,2}[.)]\s|(?!Time\b|For\b|On\b|To\b|And\b)\p{Lu})"#, "\n$1:\n"),
         // "For the Filling ✅ …", "For the Sauce 2 tbsp …": a part's name in capitals with no colon.
         (#"(?<![\p{L}\p{N}])(For the (?:\p{Lu}[\p{L}'’&-]*\s*){0,4}?\p{Lu}[\p{L}'’&-]*)\s*(?=\n|"# + emoji + #"|"# + amount + #"|[•·▪✅*~-]\s)"#, "\n$1:\n"),
+        // "- salt CONSOMMÉ TOPPINGS - chopped cilantro": a part's name in capitals between two lists.
+        (#"(?<=[\p{Ll})])\s+(\p{Lu}{2,}(?:\s+\p{Lu}{2,}){1,3}|\p{Lu}{4,})\s+(?=[-•·▪✅]\s)"#, "\n$1:\n"),
+        // "… for the tops METHOD whisk the dry stuff."
+        (#"(?<![\p{L}\p{N}])(METHOD|INSTRUCTIONS|DIRECTIONS|HOW TO MAKE IT|HOW TO MAKE)\s+(?=\p{Ll})"#, "\n$1:\n"),
+        // "3 garlic cloves S&P Chop everything …".
+        (#"\s+(S\s?[&+]\s?P)\s+(?=\p{Lu}\p{Ll})"#, "\n$1\n"),
+        // A second copy under a language's name: "… la sal. ENGLISH 🇺🇸 INGREDIENTS:".
+        (#"\s+(ENGLISH(?:\s+VERSION)?|English\s+version|IN\s+ENGLISH|ESPA[ÑN]OL|EN\s+ESPA[ÑN]OL)\b\s*(?:"# + emoji + #")?\s*:?\s*(?=\p{L})"#, "\n$1\n"),
+        (#"((?i:Serves|Feeds)\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s+(?=(?!People\b|Persons\b|Adults\b|Servings\b)\p{Lu}\p{Ll}+\s)"#, "$1\n"),
         // What ends a recipe: macros, notes, requests.
-        (#"\s+(?=(?:"# + emoji + #"\s*)?(?:MACROS\b|Macros\s*(?:\(|:|per\b|for\b|exclude)|Nutrition\b|NUTRITION\b|Estimated (?:Calories|Macros)|Tips?\s*:|TIPS?\s*:|Notes?\s*:|NOTES?\s*:|Storage\s*:|HALF THE RECIPE|Recipe Credit|Recipe (?:by|inspired by|from) @|Save this|Save for later|Follow (?:me|for|@|along)|Comment ["“A-Z]{3}|Full [Rr]ecipe (?:is )?(?:on|in|at)|Link in bio|Tag a friend|DM me|Let me know in|Don['’]?t forget to (?:check|save|follow)|Which recipe should))"#, "\n"),
+        (#"\s+(?=(?:"# + emoji + #"\s*)?(?:MACROS\b|Macros\s*(?:\(|:|per\b|for\b|exclude)|Nutrition\b|NUTRITION\b|Estimated (?:Calories|Macros)|Tips?\s*:|TIPS?\s*:|Notes?\s*:|NOTES?\s*:|Storage\s*:|HALF THE RECIPE|Recipe Credit|Recipe (?:by|inspired by|from) @|Save this|Save for later|Follow (?:me|for|@|along)|Comment ["“A-Z]{3}|Full [Rr]ecipe (?:is )?(?:on|in|at)|Link in bio|Tag a friend|DM me|Let me know in|Don['’]?t forget to (?:check|save|follow)|Which recipe should|Per (?:serving|portion|bowl|wrap|slice|cup)\b|Whole (?:thing|batch)\s*:))"#, "\n"),
+        // "Makes 12 pancakes 🥞 Grab a bag …".
+        (#"((?:Makes|Serves|Feeds|Yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{Ll}+){0,3})\s*"# + emoji + #"\s+(?=\p{Lu})"#, "$1\n"),
         // The macros' own labels, so each figure is on its line: "450 Protein: 42g".
         (#"\s+(?=(?:Calories|Protein|Carbs|Fat)\s*:\s*\d)"#, "\n"),
         // List bullets.
@@ -71,12 +82,39 @@ nonisolated struct RunOnCaption {
         for rule in Self.breakRules {
             broken = broken.replacingOccurrences(of: rule.pattern, with: rule.template, options: .regularExpression)
         }
+        broken = foodFirst(broken)
         broken = emojiBullets(broken)
         broken = dashBullets(broken)
         broken = RecipePostCaption.breakingBeforeNumberedSteps(broken)
         broken = dashNames(broken)
         let pieces = broken.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return cut(pieces.prefix(RecipePostCaption.maxLines).flatMap { labelled($0) })
+    }
+
+    /// `text` with each stretch before the steps that is written food first as lines of its own
+    /// (``RunOnFoodFirst``).
+    private func foodFirst(_ text: String) -> String {
+        var isHeaded = false
+        var isOver = false
+        let pieces = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return pieces.prefix(RecipePostCaption.maxLines).flatMap { piece -> [String] in
+            if let heading = RecipeSectionHeadings.reading(of: piece) {
+                isHeaded = heading.kind == .ingredients
+                isOver = isOver || heading.kind == .steps
+            } else if !isOver, let lines = RunOnFoodFirst(piece, units: units, languages: languages).lines(isHeaded: isHeaded) {
+                return lines
+            }
+            return [piece]
+        }.joined(separator: "\n")
+    }
+
+    /// The stretch as the items of a list, when it is nothing else.
+    func items() -> [String] {
+        let items = amountItems(text, place: .ingredients)
+        guard let last = items.last, items.count >= 2 else { return items }
+        // Behind the last one may stand the method ("2 cloves garlic Boil it all for four minutes.").
+        let tail = last.hasSuffix(".") || last.hasSuffix("!") ? tailApart(last) : [last]
+        return items.dropLast().flatMap { unmeasuredApart($0) } + tail
     }
 
     // MARK: - Bullets
@@ -310,13 +348,23 @@ nonisolated struct RunOnCaption {
         guard !RecipeLineNoise.isMacros(piece), !RecipeLineNoise.isRequest(piece), !isNumbered(piece),
               PastedRecipeReader.servingsCount(in: LanguagePack.folded(piece).trimmingCharacters(in: CharacterSet(charactersIn: ": "))) == nil else { return [piece] }
         let line = piece.hasPrefix("- ") ? String(piece.dropFirst(2)) : piece
+        if place == .ingredients, let method = methodBehindList(line) { return method }
         let listed = RecipePostCaption.listedApart(line)
         guard listed.count == 1 else { return listed.flatMap { tailApart($0) } }
         if let bracketed = bracketedItems(line) { return bracketed.flatMap { tailApart($0) } }
         if !hasSteps, isTold(line) { return RecipePostCaption.sentences(line).flatMap { verbsApart($0) }.map { withListCommas($0) } }
         if place == .opening, !holdsList(line) { return openingLines(line) }
         let spoken = place == .ingredients ? line.replacingOccurrences(of: Self.writersWords, with: "\n", options: .regularExpression) : line
-        return spoken.split(whereSeparator: \.isNewline).flatMap { amountItems(String($0), place: place) }.flatMap { tailApart($0) }
+        return spoken.split(whereSeparator: \.isNewline).flatMap { amountItems(String($0), place: place) }.flatMap { tailApart($0) }.flatMap { unmeasuredApart($0) }
+    }
+
+    /// A method run on behind a list as its sentences, a step each; nil for any other line.
+    private func methodBehindList(_ line: String) -> [String]? {
+        let words = tokens(of: line)
+        guard words.count >= 6, RecipePostCaption.amountStarts(words).isEmpty, let first = words.first, first.first?.isUppercase == true else { return nil }
+        let word = LanguagePack.folded(first).trimmingCharacters(in: .punctuationCharacters)
+        let sentences = RecipePostCaption.sentences(RecipeLineNoise.withoutTrailingRequest(line))
+        return RecipeLineKind.plainVerbs.contains(word) && startsSentence(words, word: word) && sentences.count >= RecipePostCaption.fewestSentences ? sentences : nil
     }
 
     /// Where the writer speaks in a list ("I used extra ground cumin", "Also I usually …"). FROZEN.
@@ -440,10 +488,64 @@ nonisolated struct RunOnCaption {
             let isFew = word == "few" && SubjectiveMeasure.words[next] != nil
             let isJuice = (word == "juice" || word == "zest") && next == "of"
             let isSalt = word == "salt" && ["to", "&", "and", "pepper"].contains(next) && !["sea", "kosher", "garlic", "celery", "tsp", "tbsp", "teaspoon"].contains(before) && !units.contains(before)
-            if isMeasure || isFew || isJuice || isSalt { starts.insert(index) }
-            if word == "a", SubjectiveMeasure.words[next] != nil { starts.insert(index) }
+            if isMeasure || isFew || isJuice || isSalt || opensByEye(word, next: next, before: before) { starts.insert(index) }
+            let third = tokens.indices.contains(index + 2) ? RecipePostCaption.bare(tokens[index + 2]) : ""
+            if word == "a", SubjectiveMeasure.words[next] != nil || (next == "few" && SubjectiveMeasure.words[third] != nil) { starts.insert(index) }
         }
         return starts
+    }
+
+    /// Whether a measure by eye with no "of" opens an item behind a food ("1 tablespoon tamari handful basil").
+    private func opensByEye(_ word: String, next: String, before: String) -> Bool {
+        guard ["handful", "handfuls", "bunch", "pinch"].contains(word), before.count > 2, !next.isEmpty, !RecipePostCaption.opensWithNumber(next) else { return false }
+        return !units.contains(before) && !RecipeLineFoods.preparation.contains(before) && !RecipeLineFoods.joins.contains(before) && SubjectiveMeasure.sizeWords.contains(before) == false
+            && PastedRecipeReader.methodWords.contains(next) == false
+    }
+
+    /// Foods a list names last and with no amount, as a pattern. FROZEN.
+    static let trailingFoods = #"(?:sesame seeds?|cilantro|green onions?|spring onions?|scallions?|chives|parsley|(?:thai )?basil(?: leaves)?|dill|mint(?: leaves)?|(?:lime|lemon) wedges|chill?i flakes|red pepper flakes|salt (?:and|&|\+) pepper|cooking spray)"#
+    /// Words that belong to the food behind them, so no item ends there. FROZEN.
+    static let bindingWords: Set<String> = [
+        "white", "black", "raw", "fresh", "virgin", "extra", "light", "dark", "large", "small", "medium", "cooked", "italian", "flat", "leaf", "curly", "holy", "sweet", "thai", "ground", "hot", "good", "more", "bunch", "handful", "handfuls",
+        "sprigs", "sprig", "pinch", "head", "stalks", "stalk", "of", "with", "or", "in", "and", "&", "+", "leftover", "day-old", "cold", "warm", "red", "green", "dry", "dried", "mixed", "unsalted", "salted", "few", "some", "de", "del", "con", "y"
+    ]
+
+    /// Foods that stand two or more together behind the last measured one, as a pattern. FROZEN.
+    static let toppingFoods = #"(?:salsa|hot sauce|sour cream|avocado|cilantro|cheese|lettuce|tomato(?:es)?|onions?|guacamole|guac|limes?|olive oil|parsley|basil|sesame seeds|soy sauce|ketchup|mustard|mayo|pickles|jalape[nñ]os?|sriracha|green onions?|chives)"#
+
+    /// An item with two foods or more with no amount run on behind it ("1 cup cheddar salsa hot sauce"), each on
+    /// its own; nil for any other.
+    private func toppingsApart(_ line: String) -> [String]? {
+        guard RecipePostCaption.opensWithNumber(line) else { return nil }
+        let text = RecipeLineText.withoutTrailingMarks(line)
+        guard let found = RecipeLineText.groups("^(.+?\\S)((?:\\s+" + Self.toppingFoods + "){2,})$", in: text), let head = found[1], let tail = found[2] else { return nil }
+        let before = RecipePostCaption.bare(head.split(separator: " ").last.map(String.init) ?? "")
+        guard !Self.bindingWords.contains(before), !RecipeLineFoods.preparation.contains(before), !units.contains(before), RecipeLineSeveral.holdsFood(head, languages: languages) else { return nil }
+        let foods = RecipeLineText.replacing("\\s+(" + Self.toppingFoods + ")(?=\\s|$)", in: tail, with: "\u{1E}$1").split(separator: "\u{1E}").map { $0.trimmingCharacters(in: .whitespaces) }
+        return [head] + foods.filter { !$0.isEmpty }
+    }
+
+    /// An item with a food of its own run on behind it ("200g jasmine rice sesame seeds", "1 lime cooked
+    /// jasmine rice, for serving"), as the two; any other as it is.
+    private func unmeasuredApart(_ line: String) -> [String] {
+        guard RecipePostCaption.opensWithNumber(line) || SubjectiveMeasure.reading(of: line, inList: true) != nil else { return [line] }
+        if let toppings = toppingsApart(line) { return toppings }
+        let patterns = [
+            #"\s+(?="# + Self.trailingFoods + #"\s*(?:$|[,+&(]|and\b|to\b|for\b))"#,
+            #"\s+(?=(?:cooked|toasted|steamed|crushed|crusty|warm|extra|grilled|pickled|shredded|grated|chopped|sliced|lime|lemon)\s+\p{L}[\p{L} ]{2,30},?\s+(?:to|for)\s+(?:serve|serving|garnish|garnishing|top|topping)\W*$)"#
+        ]
+        for pattern in patterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { continue }
+            for match in regex.matches(in: line, range: NSRange(line.startIndex..<line.endIndex, in: line)).prefix(4) {
+                guard let range = Range(match.range, in: line), !isInBrackets(line, at: range.lowerBound) else { continue }
+                let head = String(line[..<range.lowerBound])
+                let before = RecipePostCaption.bare(head.split(separator: " ").last.map(String.init) ?? "")
+                guard !before.isEmpty, !head.hasSuffix(","), !Self.bindingWords.contains(before), !RecipeLineFoods.preparation.contains(before), !RecipeLineFoods.adverbs.contains(before),
+                      !units.contains(before), RecipeLineSeveral.holdsFood(head, languages: languages) else { continue }
+                return [head, String(line[range.upperBound...])]
+            }
+        }
+        return [line]
     }
 
     /// A list written food first ("Garlic - 4 cloves Soy sauce: 3 tbsp Honey 2 tbsp"), each item ending with
@@ -594,7 +696,7 @@ nonisolated struct RunOnCaption {
             let isCapital = token.first?.isUppercase ?? false
             let nextIsLower = tokens.indices.contains(index + 1) && (tokens[index + 1].first.map { $0.isLowercase || $0.isNumber } ?? false || RecipePostCaption.opensWithNumber(tokens[index + 1]))
             let nextWord = tokens.indices.contains(index + 1) ? RecipePostCaption.bare(tokens[index + 1]) : ""
-            let isVerb = RecipeLineKind.opensStep(word) && (!RecipeLineKind.foodVerbs.contains(word) || PastedRecipeReader.methodWords.contains(nextWord))
+            let isVerb = RecipeLineKind.opensStep(word) && (!RecipeLineKind.foodVerbs.contains(word) || PastedRecipeReader.methodWords.contains(nextWord) || (word == "in" && ["a", "an", "another"].contains(nextWord)))
             if index > 1, isCapital, nextIsLower, isVerb, pieces[pieces.count - 1].count >= 2,
                !(tokens[index - 1].last.map { ".!?".contains($0) } ?? false) {
                 pieces.append([])

@@ -55,13 +55,25 @@ extension PastedRecipeReader {
         let original = String(line.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
         if let parsed = RecipeWebImporter.parseIngredientLine(original, languages: languages),
            inList || RecipeWebImporter.startsWithAmount(original) || parsed.unitReading.isMeasured {
-            return PastedIngredientLine(original: original, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
+            var read = PastedIngredientLine(original: original, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
+            read.isDoubted = isMoreOrLess(original)
+            return read
         }
         if let byEye = SubjectiveMeasure.reading(of: original, inList: inList), inList || byEye.isCounted,
            let parsed = RecipeWebImporter.byEyeLine(byEye, languages: languages) {
             return PastedIngredientLine(original: original, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
         }
         return inList ? unparsedIngredient(original) : nil
+    }
+
+    /// A spoon or cup filled higher than its measure, and an amount that is not all eaten. FROZEN.
+    nonisolated static let heapedMeasure = #"\b(?:heaped|heaping|rounded|generous)\s+(?:tbsps?|tsps?|tablespoons?|teaspoons?|cups?|spoons?)\b|\b(?:tbsps?|tsps?|tablespoons?|teaspoons?|cups?)\s+(?:\(?heaped|heaping|rounded)\b"#
+    nonisolated static let notAllUsed = #"\b(?:not\s+all|only\s+some|won['’]?t\s+(?:use|need)\s+(?:it\s+|them\s+)?all|some)\s+(?:of\s+(?:it|this|the\s+\p{L}+)\s+)?(?:(?:is|gets?|will\s+be)\s+(?:used|eaten|absorbed|left)|sticks)|\bwon['’]?t\s+(?:use|need)\s+(?:it\s+|them\s+)?all\b|\bmost\s+(?:of\s+it\s+)?(?:is|gets)\s+(?:discarded|left)\b"#
+
+    /// Whether a line says its amount is more or less than what it states, so its row is one to check
+    /// whatever it bound: "2 heaped tbsp", "120g flour (not all of it gets used)".
+    nonisolated static func isMoreOrLess(_ line: String) -> Bool {
+        RecipeLineText.has(heapedMeasure, in: line) || RecipeLineText.has(notAllUsed, in: line)
     }
 
     /// Words that make a cooking verb before them an instruction ("drizzle THE oil", "season WITH salt").
@@ -112,7 +124,7 @@ extension PastedRecipeReader {
         let food = line[line.startIndex..<tail.lowerBound].trimmingCharacters(in: .whitespaces)
         let amount = line[tail].trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespaces))
         let reordered = amount + " " + food
-        guard !food.isEmpty, food.split(separator: " ").count <= maxFoodWords, !RecipeLineNoise.isMacros(line),
+        guard !food.isEmpty, food.split(separator: " ").count <= maxFoodWords, !RecipeLineNoise.isMacros(line), RecipeLineNoise.withoutMacroNotes(line) == line,
               RecipeWebImporter.parseIngredientLine(reordered, languages: languages) != nil else {
             return isIngredient ? RecipeTrailingAmount.first(line, languages: languages) ?? line : line
         }
@@ -152,7 +164,7 @@ extension PastedRecipeReader {
     }
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
-    nonisolated static let servingsAlone = #"^\W*\d{1,2}\s+(?:servings?|portions?|people|raciones|porciones|personas)\W*$"#
+    nonisolated static let servingsAlone = #"^\W*\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|raciones|porciones|personas)\W*$"#
 
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").

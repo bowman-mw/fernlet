@@ -1928,13 +1928,13 @@ struct LocalizationBoundaryTests {
     @Test func frozenRecipeLineNoise() {
         expectFrozen(RecipeLineNoise.macroWords.sorted(), [
             "cal|calorias|calorie|calories|cals|carb|carbohidratos|carbohydrate|carbohydrates|carbs|fat|fats|fiber|fibre|grasa|grasas|kcal|kcals|kj|protein|",
-            "proteina|proteinas|proteins|"
+            "proteina|proteinas|proteins|protien|"
         ], "macroWords")
         expectFrozen(RecipeLineNoise.macroCompanions.sorted(), [
             "a|about|and|approx|approximately|around|bagel|bar|batch|bowl|breakfast|c|cookie|dinner|dish|each|energy|entire|estimated|f|facts|for|g|half|high|if|",
             "in|info|information|is|just|kcal/serving|low|lunch|macro|macros|make|makes|meal|muffin|net|nutrition|nutritional|of|only|p|pancake|per|piece|plate|",
-            "portion|portions|prep|recipe|roughly|sat|saturated|serve|serves|serving|servings|slice|sodium|split|sugar|sugars|the|total|value|values|whole|with|",
-            "wrap|x|you|"
+            "portion|portions|prep|recipe|roughly|sat|saturated|serve|serves|serving|servings|slice|sodium|split|sugar|sugars|the|thing|total|value|values|whole|",
+            "with|wrap|x|you|"
         ], "macroCompanions")
         expectFrozen(RecipeLineNoise.nutritionHeadings, [
             "macros|macro|nutrition|nutritional|estimated calories|estimated macros|estimated nutrition|calories and macros|calories & macros|calories per|",
@@ -1960,6 +1960,9 @@ struct LocalizationBoundaryTests {
             "great with|guten appetit|happy cooking|here is the recipe|here's the recipe|heres the recipe|make it|pairs with|provecho|que aproveche|recipe|",
             "recipe below|recipe down below|save|save it|share|so good|that's it|thats it|the recipe|with|xo|xx|you're welcome|yum|"
         ], "signOffs")
+        expectFrozen(RecipeLineNoise.foodOfMacros.sorted(), [
+            "isolate|powder|scoop|scoops|shake|"
+        ], "foodOfMacros")
         expectFrozen(RecipeTextPreparation.languageNames.map { "\($0.key)=\($0.value)" }.sorted(), [
             "castellano=false|deutsch=false|en espanol=false|eng=true|english recipe=true|english version=true|english=true|espanol=false|francais=false|",
             "in english=true|ingles=true|italiano=false|portugues=false|spanish=false|version en espanol=false|"
@@ -2033,13 +2036,14 @@ struct LocalizationBoundaryTests {
     @Test func frozenRecipeCountNouns() {
         expectFrozen(RecipeCountNoun.words.map { "\($0.key)=\($0.value.rawValue)" }.sorted(), [
             "bag=bag|bags=bag|ball=ball|balls=ball|bar=bar|bars=bar|block=block|blocks=block|box=box|boxes=box|boxs=box|bulb=bulb|bulbs=bulb|bunch=bunch|",
-            "bunches=bunch|bunchs=bunch|can=can|cans=can|carton=carton|cartons=carton|cob=cob|cobs=cob|container=container|containers=container|cube=cube|",
-            "cubes=cube|ear=ear|ears=ear|envelope=envelope|envelopes=envelope|filet=fillet|filets=fillet|fillet=fillet|fillets=fillet|floret=floret|florets=floret|",
-            "head=head|heads=head|heart=heart|hearts=heart|jar=jar|jars=jar|leaf=leaf|leafs=leaf|leaves=leaf|link=link|links=link|loaf=loaf|loafs=loaf|loaves=loaf|",
-            "log=log|logs=log|pack=package|package=package|packages=package|packet=packet|packets=packet|packs=package|pkg=package|pkgs=package|pkt=packet|",
-            "pkts=packet|rasher=rasher|rashers=rasher|rib=rib|ribs=rib|sachet=packet|sachets=packet|scoop=scoop|scoops=scoop|sheet=sheet|sheets=sheet|",
-            "sleeve=sleeve|sleeves=sleeve|spear=spear|spears=spear|sprig=sprig|sprigs=sprig|stalk=stalk|stalks=stalk|strip=strip|strips=strip|tin=can|tins=can|",
-            "tub=tub|tube=tube|tubes=tube|tubs=tub|wedge=wedge|wedges=wedge|"
+            "bunches=bunch|bunchs=bunch|can=can|cans=can|carton=carton|cartons=carton|cob=cob|cobs=cob|container=container|containers=container|crown=head|",
+            "crowns=head|cube=cube|cubes=cube|ear=ear|ears=ear|envelope=envelope|envelopes=envelope|filet=fillet|filets=fillet|fillet=fillet|fillets=fillet|",
+            "floret=floret|florets=floret|head=head|heads=head|heart=heart|hearts=heart|jar=jar|jars=jar|leaf=leaf|leafs=leaf|leaves=leaf|link=link|links=link|",
+            "loaf=loaf|loafs=loaf|loaves=loaf|log=log|logs=log|pack=package|package=package|packages=package|packet=packet|packets=packet|packs=package|",
+            "pkg=package|pkgs=package|pkt=packet|pkts=packet|pouch=packet|pouches=packet|punnet=package|punnets=package|rasher=rasher|rashers=rasher|rib=rib|",
+            "ribs=rib|sachet=packet|sachets=packet|scoop=scoop|scoops=scoop|sheet=sheet|sheets=sheet|sleeve=sleeve|sleeves=sleeve|spear=spear|spears=spear|",
+            "sprig=sprig|sprigs=sprig|stalk=stalk|stalks=stalk|strip=strip|strips=strip|tin=can|tins=can|tub=tub|tube=tube|tubes=tube|tubs=tub|wedge=wedge|",
+            "wedges=wedge|"
         ], "words")
         expectFrozen(RecipeCountNoun.followingNouns.map(\.rawValue).sorted(), [
             "bulb|bunch|cob|cube|ear|fillet|floret|head|heart|leaf|link|rasher|rib|sheet|spear|sprig|stalk|strip|wedge|"
@@ -2065,9 +2069,9 @@ struct LocalizationBoundaryTests {
             "deveined|diced|divided|drained|dried|finely|finely-chopped|finely-grated|firmly|firmly-packed|fresh|freshly|freshly-grated|frozen|gently|good-quality|",
             "grated|halved|heaped|heaping|heated|hulled|jarred|juiced|julienned|large|large-size|large-sized|leftover|level|lightly|lightly-packed|loosely|",
             "loosely-packed|lukewarm|mashed|medium|medium-large|medium-size|medium-sized|melted|minced|organic|overripe|packed|patted|peeled|picked|pitted|pulled|",
-            "quality|quartered|raw|reserved|rinsed|ripe|room-temperature|roughly|roughly-chopped|scant|seeded|separated|shaved|shredded|sifted|skin-off|skin-on|",
-            "skinless|sliced|slivered|small|small-size|small-sized|smashed|softened|spiralized|split|squeezed|stemmed|strained|thawed|thick-cut|thickly|thin-cut|",
-            "thinly|thinly-sliced|tightly|tightly-packed|tinned|toasted|torn|trimmed|uncooked|undrained|unpeeled|warm|warmed|washed|well|zested|"
+            "quality|quartered|raw|reserved|rinsed|ripe|room-temperature|roughly|roughly-chopped|rounded|scant|seeded|separated|shaved|shredded|sifted|skin-off|",
+            "skin-on|skinless|sliced|slivered|small|small-size|small-sized|smashed|softened|spiralized|split|squeezed|stemmed|strained|thawed|thick-cut|thickly|",
+            "thin-cut|thinly|thinly-sliced|tightly|tightly-packed|tinned|toasted|torn|trimmed|uncooked|undrained|unpeeled|warm|warmed|washed|well|zested|"
         ], "preparation")
         expectFrozen(RecipeLineFoods.adverbs.sorted(), [
             "coarsely|finely|firmly|freshly|gently|good|lightly|loosely|nicely|roughly|thickly|thinly|tightly|very|well|"
@@ -2107,8 +2111,8 @@ struct LocalizationBoundaryTests {
             "tomatoes|tortillas|vinegar|wine|yoghurt|yogurt|"
         ], "sharedHeads")
         expectFrozen(RecipeLineFoods.wholeFoods.sorted(), [
-            "bacon|basil|beef|beer|breasts|broth|butter|chicken|cilantro|cornflour|cornstarch|cream|feta|garlic|ghee|ham|honey|kale|ketchup|lard|leek|leeks|legs|",
-            "lemon|lime|linguine|macaroni|margarine|mayo|mayonnaise|milk|oil|onion|onions|oregano|parsley|pasta|penne|pork|prawns|rice|rosemary|salt|shallot|",
+            "bacon|basil|beef|beer|breasts|broth|butter|chicken|cilantro|cornflour|cornstarch|cream|dashi|feta|garlic|ghee|ham|honey|kale|ketchup|lard|leek|leeks|",
+            "legs|lemon|lime|linguine|macaroni|margarine|mayo|mayonnaise|milk|oil|onion|onions|oregano|parsley|pasta|penne|pork|prawns|rice|rosemary|salt|shallot|",
             "shallots|shortening|shrimp|spaghetti|spinach|spray|stock|sugar|tallow|tamari|thighs|thyme|tofu|turkey|vinegar|water|wine|yoghurt|yogurt|"
         ], "wholeFoods")
         expectFrozen(RecipeLineFoods.meatsAndFowl.sorted(), [
@@ -2119,10 +2123,10 @@ struct LocalizationBoundaryTests {
             "goat|goats|grandma|granny|hunter|lady|lamb|mother|nature|pig|pot|reese|sheep|shepherd|"
         ], "ownPossessives")
         expectFrozen(RecipeLineFoods.wholeNameSlips.map { "\($0.key)=\($0.value)" }.sorted(), [
-            "ap flower=ap flour|bread crums=bread crumbs|bred=bread|flower=flour|leak=leek|leaks=leeks|"
+            "ap flower=ap flour|bread crums=bread crumbs|bred=bread|flower=flour|leak=leek|leaks=leeks|pb=peanut butter|"
         ], "wholeNameSlips")
         expectFrozen(RecipeLineFoods.realWordSlips.map(\.meant), [
-            "lime|cloves |cloves|powder|flour|"
+            "string cheese|ginger|lime|cloves |cloves|powder|flour|"
         ], "realWordSlips")
         expectFrozen(RecipeLineFoods.herbs.sorted(), [
             "arugula|basil|celery|chervil|cilantro|coriander|dill|kale|marjoram|mint|oregano|parsley|rocket|rosemary|sage|savory|spinach|tarragon|thyme|"
@@ -2172,10 +2176,10 @@ struct LocalizationBoundaryTests {
     /// The names parts are headed by.
     @Test func frozenRecipeBareHeadings() {
         expectFrozen(RecipeBareHeadings.sectionWords.sorted(), [
-            "aderezo|assembly|base|batter|brine|broth|crumb|crumble|crust|dough|dressing|drizzle|dry ingredients|dry rub|filling|for serving|frosting|garnish|",
-            "garnishes|glaze|gravy|icing|marinade|marinade ingredients|masa|optional toppings|para la salsa|para servir|pickles|relleno|rub|salad|salsa|",
-            "salsa verde|sauce|sauce ingredients|side|sides|slaw|soup|spice blend|spice mix|spice rub|streusel|syrup|the base|the chicken|the dough|the dressing|",
-            "the filling|the marinade|the sauce|the topping|to assemble|to decorate|to finish|to garnish|to serve|to top|topping|toppings|vinaigrette|",
+            "aderezo|assembly|base|batter|brine|broth|crumb|crumble|crust|dough|dressing|drizzle|dry ingredients|dry rub|everything else|filling|for serving|",
+            "frosting|garnish|garnishes|glaze|gravy|icing|marinade|marinade ingredients|masa|optional toppings|para la salsa|para servir|pickles|relleno|rub|salad|",
+            "salsa|salsa verde|sauce|sauce ingredients|side|sides|slaw|soup|spice blend|spice mix|spice rub|streusel|syrup|the base|the chicken|the dough|",
+            "the dressing|the filling|the marinade|the sauce|the topping|to assemble|to decorate|to finish|to garnish|to serve|to top|topping|toppings|vinaigrette|",
             "wet ingredients|"
         ], "sectionWords")
         expectFrozen(RecipeBareHeadings.alsoFoods.sorted(), [
@@ -2231,8 +2235,8 @@ struct LocalizationBoundaryTests {
         ], "amountJoiners")
         expectFrozen(RecipePostCaption.notAmountFollowers.sorted(), [
             "c|cal|calories|cals|cm|day|days|degrees|f|grados|hora|horas|hour|hours|hr|hrs|inch|inches|ingredient|ingredients|kcal|min|mins|minute|minuten|minutes|",
-            "minuti|minuto|minutos|mm|month|months|of|ore|people|personas|persone|personen|sec|seconds|secs|segundos|sekunden|serving|servings|stunden|times|total|",
-            "veces|way|ways|week|weeks|year|years|"
+            "minuti|minuto|minutos|mm|month|months|of|ore|people|personas|persone|personen|sec|second|seconds|secs|segundos|sekunden|serving|servings|stunden|",
+            "times|total|veces|way|ways|week|weeks|year|years|"
         ], "notAmountFollowers")
         expectFrozen(RunOnCaption.properWords.sorted(), [
             "american|asian|bbq|bell|cajun|cheddar|cheese|chinese|colby|cup|cups|dijon|dutch|english|french|gouda|granny|greek|gruyere|himalayan|i|indian|italian|",
@@ -2242,6 +2246,29 @@ struct LocalizationBoundaryTests {
         expectFrozen(RunOnCaption.noteOpeners.sorted(), [
             "about|approx|approximately|as|for|i|if|it|not|optional|or|plus|see|the|this|to|we|you|"
         ], "noteOpeners")
+        expectFrozen(RunOnCaption.bindingWords.sorted(), [
+            "&|+|and|black|bunch|cold|con|cooked|curly|dark|day-old|de|del|dried|dry|extra|few|flat|fresh|good|green|ground|handful|handfuls|head|holy|hot|in|",
+            "italian|large|leaf|leftover|light|medium|mixed|more|of|or|pinch|raw|red|salted|small|some|sprig|sprigs|stalk|stalks|sweet|thai|unsalted|virgin|warm|",
+            "white|with|y|"
+        ], "bindingWords")
+        expectFrozen(RunOnFoodFirst.counters.sorted(), [
+            "day|ep|episode|idea|no|nr|number|part|recipe|top|vol|week|"
+        ], "counters")
+        expectFrozen(RunOnFoodFirst.amountWords.sorted(), [
+            "big|heaped|large|level|medium|small|whole|x|"
+        ], "amountWords")
+        expectFrozen(RunOnFoodFirst.methodOpeners.sorted(), [
+            "a|all|everything|in|into|it|the|together|until|up|with|your|"
+        ], "methodOpeners")
+    }
+
+    /// Words no dish is named by alone.
+    @Test func frozenRecipePostNames() {
+        expectFrozen(RecipePostName.notNames.sorted(), [
+            "about|air|at|autumn|bites|boy|bucks|budget|college|cooker|copycat|dad|dairy|dollars|eats|fall|for|free|friendly|fryer|game|girl|gluten|home|instant|",
+            "keto|kid|kids|less|life|lover|lovers|mom|over|recreating|season|sheet|slow|spring|story|student|style|summer|than|time|toddler|two|under|vegan|",
+            "vegetarian|winter|"
+        ], "notNames")
     }
 
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).

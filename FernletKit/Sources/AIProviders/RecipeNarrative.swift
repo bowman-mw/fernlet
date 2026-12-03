@@ -43,8 +43,10 @@ nonisolated enum RecipeNarrative {
             holdsAmount(lines[index], kind: kinds[index], languages: languages)
                 || (leadsOn(lines[index], kind: kinds[index]) && kinds.indices.contains(index + 1) && kinds[index + 1] == .amount)
         }
-        guard holding.count >= minInstructions, let first = holding.first else { return false }
         let listed = kinds.indices.first { kinds[$0] == .amount }
+        // "Mix 3 tbsp chia seeds, 1 cup milk and 1 tbsp honey.": one instruction with the whole list in it.
+        if holding.count == 1, listed == nil, let only = holding.first { return ingredients(in: lines[only], languages: languages).count >= minInstructions }
+        guard holding.count >= minInstructions, let first = holding.first else { return false }
         return listed.map { first < $0 } ?? true
     }
 

@@ -19,6 +19,10 @@ nonisolated struct RecipeLineReading {
     private var servings: Int?
     private var ingredients: [PastedIngredientLine] = []
     private var steps: [String] = []
+    /// The part whose ingredients are being read ("Garnish"), and the first step under its list: the part's
+    /// own when a method of the dish follows.
+    private var partName: String?
+    private var partStep: (index: Int, name: String)?
 
     /// A reading of a text told in sentences, or of any other.
     init(isNarrative: Bool, languages: InputLanguages) {
@@ -35,7 +39,7 @@ nonisolated struct RecipeLineReading {
         guard !text.isEmpty else { return }
         let folded = LanguagePack.folded(text.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if PastedRecipeReader.ingredientHeadings.contains(folded) { section = .ingredients; return }
-        if PastedRecipeReader.stepHeadings.contains(folded) { section = .steps; return }
+        if PastedRecipeReader.stepHeadings.contains(folded) { return beginMethod() }
         if RecipeLineKind.statedMakes(folded, languages: languages) != nil { return }
         if let count = PastedRecipeReader.servingsCount(in: folded) { servings = servings ?? count; return }
         if decorated != nil {
@@ -43,10 +47,13 @@ nonisolated struct RecipeLineReading {
             if opening.isEmpty && section == .opening { opening.append(text) }
             return
         }
-        if text.hasSuffix(":"), !RecipeWebImporter.startsWithAmount(text) { return }
+        if text.hasSuffix(":"), !RecipeWebImporter.startsWithAmount(text) {
+            partName = section == .ingredients ? RecipePartsReader.partTitle(text) : nil
+            return
+        }
         if let step = PastedRecipeReader.numberedStep(text) {
+            if section != .steps { beginMethod() }
             steps.append(step)
-            section = .steps
             return
         }
         guard section != .steps else { return addStep(text) }
@@ -63,7 +70,15 @@ nonisolated struct RecipeLineReading {
             guard inList else { return openOrNote(text) }
             return addInstruction(text, next: next)
         }
-        guard !shares.isEmpty else { return openOrNote(text) }
+        guard !shares.isEmpty else {
+            // "ICE" over "1 scoop protein", under the title: a food with no amount.
+            if opensListUnamounted(text, next: next), let line = PastedRecipeReader.unparsedIngredient(text) {
+                ingredients.append(line)
+                section = .ingredients
+                return
+            }
+            return openOrNote(text)
+        }
         let read = shares.compactMap { PastedRecipeReader.ingredientLine($0, inList: inList || shares.count > 1, languages: languages) }
         guard !read.isEmpty else {
             // A bare mark ("~" alone above its amount) names no food.
@@ -72,6 +87,15 @@ nonisolated struct RecipeLineReading {
         }
         ingredients.append(contentsOf: read.prefix(max(0, RecipeWebImporter.maxImportedIngredients - ingredients.count)))
         section = .ingredients
+    }
+
+    /// Foods a list with no heading opens on with no amount. FROZEN.
+    static let plainFirstFoods: Set<String> = ["ice", "salt", "pepper", "oil", "butter", "water", "eggs", "cooking spray", "olive oil", "salt and pepper", "bread", "rice"]
+
+    /// Whether a line under the title is a plain food straight above the first amount.
+    private func opensListUnamounted(_ text: String, next: String?) -> Bool {
+        guard section == .opening, !opening.isEmpty, let next, RecipeWebImporter.startsWithAmount(next), !RecipeLineNoise.isTime(next) else { return false }
+        return Self.plainFirstFoods.contains(RecipeLineNoise.bare(text))
     }
 
     /// Whether a line before any ingredient starts the list: it opens with an amount and is no title.
@@ -108,7 +132,7 @@ nonisolated struct RecipeLineReading {
                 if let line = PastedRecipeReader.ingredientLine(food, inList: true, languages: languages) { ingredients.append(line) }
             }
         }
-        steps.append(String(text.prefix(RecipeWebImporter.maxImportedStepTextCharacters)))
+        file(text)
         let nextOpens = next.map { RecipeWebImporter.startsWithAmount($0) || PastedRecipeReader.ingredientHeadings.contains(RecipeLineNoise.bare($0)) } ?? false
         let nextIsShort = next.map { !isInstruction($0) && PastedRecipeReader.looksLikeIngredient($0) } ?? false
         if !nextOpens, !nextIsShort, !ingredients.isEmpty { section = .steps }
@@ -133,7 +157,24 @@ nonisolated struct RecipeLineReading {
 
     private mutating func addStep(_ text: String) {
         guard !RecipeLineNoise.isTalk(text) else { return }
+        file(text)
+    }
+
+    /// Files a step, under its part's name when it is the first below that part's list.
+    private mutating func file(_ text: String) {
+        if let name = partName { partStep = (steps.count, name) }
+        partName = nil
         steps.append(String(text.prefix(RecipeWebImporter.maxImportedStepTextCharacters)))
+    }
+
+    /// The dish's method begins: a step filed under a part's list before it is that part's own, and says so
+    /// ("Garnish: Toss the crumbs and toast them.").
+    private mutating func beginMethod() {
+        section = .steps
+        partName = nil
+        guard let own = partStep, steps.indices.contains(own.index) else { return }
+        steps[own.index] = String((own.name + ": " + steps[own.index]).prefix(RecipeWebImporter.maxImportedStepTextCharacters))
+        partStep = nil
     }
 
     // MARK: - The recipe
@@ -146,7 +187,7 @@ nonisolated struct RecipeLineReading {
         let name = nameIndex.map { RecipeNameLine.name(opening[$0]) } ?? ""
         let notes = opening.enumerated().filter { $0.offset != nameIndex }.map(\.element).prefix(PastedRecipeReader.maxNoteLines)
         return PastedRecipeDraft(
-            name: name, servings: servings ?? 1,
+            name: name, servings: servings ?? RecipeSectionHeadings.divided(steps) ?? 1,
             ingredients: Array(ingredients.prefix(RecipeWebImporter.maxImportedIngredients)),
             steps: Array(steps.prefix(RecipeWebImporter.maxImportedSteps)),
             reader: .lineByLine,
@@ -180,17 +221,34 @@ nonisolated enum RecipeNameLine {
     /// title in capitals is written with ordinary ones. Nil for anything else.
     static func dishTitle(_ line: String, saidIn body: [String]) -> String? {
         let said = RecipePartLinker.forms(body.flatMap { RecipePartLinker.contentWords($0) })
-        let pieces = isTitle(line) ? [line] : RecipePostCaption.sentences(line)
+        let sentences = RecipePostCaption.sentences(line)
+        let pieces = isTitle(RecipePostName.title(of: line)) && sentences.count < 2 ? [line] : sentences
+        var best: (text: String, words: Int)?
         // R2: a name line holds a sentence or two.
-        for piece in pieces.prefix(RecipePartsReader.maxTitleScan) {
-            let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(piece))
-                .trimmingCharacters(in: CharacterSet(charactersIn: ".!").union(.whitespaces))
+        for (index, piece) in pieces.flatMap(segments).prefix(RecipePartsReader.maxTitleScan).enumerated() {
+            let text = RecipePostName.title(of: piece)
             let words = RecipePartLinker.contentWords(text)
-            guard isTitle(text), !words.isEmpty, pieces.count == 1 || isCapitalised(text),
-                  words.contains(where: { RecipePartLinker.says(said, $0) }) else { continue }
-            return isShout(text) ? text.capitalized : text
+            let named = words.filter { RecipePartLinker.says(said, $0) }.count
+            guard isTitle(text), !isSentence(text), !RecipeLineText.has(RecipePostName.hookOpening, in: text), !RecipeLineText.withoutEmoji(piece).trimmingCharacters(in: .whitespaces).hasSuffix("?"), index == 0 || pieces.count == 1 || isCapitalised(text),
+                  index == 0 || best == nil || isCapitalised(text), named > best?.words ?? 0,
+                  RecipeSectionHeadings.reading(of: piece) == nil, !RecipeLineText.has(#"^(?:ingredients?|ingredientes|instructions|method|directions)\b"#, in: piece), !RecipeWebImporter.startsWithAmount(text) || RecipeLineKind.isNumberedTitle(text) else { continue }
+            best = (isShout(text) ? SpokenStepText.titled(text.lowercased().split(separator: " ").map(String.init)) : text, named)
         }
-        return nil
+        return best?.text
+    }
+
+    /// A line as what stands between its emoji ("Lunch box idea no. 12 🍱 Pesto pasta salad").
+    private static func segments(_ line: String) -> [String] {
+        line.split(whereSeparator: { RecipeLineText.isPictograph($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.contains(where: \.isLetter) }
+    }
+
+    /// Whether a title's words are a sentence's about the dish ("This one is a must").
+    static func isSentence(_ text: String) -> Bool {
+        SpokenStepText.nameWords(text).contains { word in
+            let folded = word.lowercased().replacingOccurrences(of: "’", with: "'")
+            // "Marry Me Chicken", "My Big Fat Greek Salad": a title's own words.
+            return SpokenStepText.sentenceWords.contains(folded) && !["me", "my", "ever"].contains(folded)
+        }
     }
 
     /// Whether a line is as long as a title and ends like one.

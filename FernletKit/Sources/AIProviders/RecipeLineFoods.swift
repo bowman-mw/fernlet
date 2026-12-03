@@ -24,7 +24,7 @@ nonisolated enum RecipeLineFoods {
         "squeezed", "picked", "slivered", "mashed", "ripe", "organic", "reserved", "cold", "warm", "lukewarm", "room-temperature", "bite-sized", "thick-cut", "thin-cut",
         "fresh", "frozen", "dried", "raw", "cooked", "uncooked", "canned", "tinned", "jarred", "unpeeled", "undrained", "separated", "leftover", "good-quality",
         "quality", "large", "medium", "small", "thinly", "thickly", "finely", "roughly", "coarsely", "freshly", "lightly", "loosely", "firmly", "tightly", "gently", "well",
-        "heaping", "heaped", "scant", "level", "patted", "split", "pulled", "spiralized", "skin-on", "bone-in", "skin-off", "overripe", "medium-sized", "large-sized", "small-sized", "medium-size", "large-size", "small-size", "medium-large", "loosely-packed", "firmly-packed", "tightly-packed", "lightly-packed", "freshly-grated", "finely-chopped", "finely-grated", "roughly-chopped", "thinly-sliced", "smashed"
+        "heaping", "heaped", "rounded", "scant", "level", "patted", "split", "pulled", "spiralized", "skin-on", "bone-in", "skin-off", "overripe", "medium-sized", "large-sized", "small-sized", "medium-size", "large-size", "small-size", "medium-large", "loosely-packed", "firmly-packed", "tightly-packed", "lightly-packed", "freshly-grated", "finely-chopped", "finely-grated", "roughly-chopped", "thinly-sliced", "smashed"
     ]
     /// Adverbs that only say how the cutting after them is done.
     static let adverbs: Set<String> = [
@@ -53,7 +53,7 @@ nonisolated enum RecipeLineFoods {
         #"\s+to\s+(?:taste|serve|garnish|finish|fry|deglaze|make|loosen|cook|coat|grease|top|drizzle|season|thin|thicken|brush|cover|decorate|bind|dust|sprinkle|bake|spray|roast|saut[eé]|assemble|your|use|go|dip|cut|fill|stir|add|melt)\b.*$"#,
         #"\s+for\s+\p{L}.*$"#,
         #"\s+(?:at\s+)?room\s+temp(?:erature)?\b.*$"#,
-        #"\s+(?:cut|sliced|chopped|broken|torn|shredded|separated|divided|halved|split|diced|minced|mashed|cubed|peeled|grated|crushed|pulled|drained|rinsed|melted|softened|mixed|thawed)\s+(?:in|into|to|from|on|up|with|and|lengthwise|crosswise|thin|thinly|thick|small|finely|roughly|for|off|at|over|through|if)\b.*$"#,
+        #"\s+(?:cut|sliced|chopped|broken|torn|shredded|separated|divided|halved|split|diced|minced|mashed|cubed|peeled|grated|crushed|pulled|drained|rinsed|melted|softened|mixed|thawed|dissolved|soaked|stirred|whisked|crumbled|blended|combined)\s+(?:in|into|to|from|on|up|with|and|lengthwise|crosswise|thin|thinly|thick|small|finely|roughly|for|off|at|over|through|if)\b.*$"#,
         #"\s+such\s+as\b.*$"#, #"\s+like\s+\p{Lu}.*$"#, #"\s+on\s+the\s+vine\b.*$"#, #"\s+\(?optional\)?\s*$"#, #"\s+of\s+course$"#, #"\s+(?:i|we)\s+(?:used?|like|love|prefer)\b.*$"#,
         #"\s+from\s+(?:the|a)\s+(?:can|jar|packet|tin|store|freezer)\b.*$"#, #"\s+in\s+total\b.*$"#, #"\s+about\s+\d.*$"#, #"\s+with\s+(?:the\s+)?(?:skin|bone|stem|tops?|rind)s?\b.*$"#,
         #"\s+(?:leaves|leaf)\s+only$"#, #"\s+al\s+gusto$"#, #"\s+para\s+(?:servir|decorar|adornar)$"#
@@ -237,7 +237,7 @@ nonisolated enum RecipeLineFoods {
     static let wholeFoods: Set<String> = [
         "butter", "milk", "cream", "ghee", "water", "shallot", "shallots", "margarine", "lard", "mayo", "mayonnaise", "yogurt", "yoghurt", "honey", "salt", "sugar", "ketchup", "parsley",
         "cilantro", "basil", "oil", "spray", "tallow", "shortening", "bacon", "ham", "chicken", "turkey", "beef", "pork", "shrimp", "prawns", "tofu", "feta", "spinach", "kale", "thyme", "rosemary", "oregano", "leek", "leeks",
-        "lemon", "lime", "stock", "broth", "tamari", "rice", "pasta", "spaghetti", "penne", "linguine", "macaroni", "cornstarch", "cornflour", "vinegar", "wine", "beer", "legs", "breasts", "thighs", "onion", "onions", "garlic"
+        "lemon", "lime", "stock", "broth", "tamari", "dashi", "rice", "pasta", "spaghetti", "penne", "linguine", "macaroni", "cornstarch", "cornflour", "vinegar", "wine", "beer", "legs", "breasts", "thighs", "onion", "onions", "garlic"
     ]
 
     /// The first of "X or Y" and "X/Y", with the head noun the two share.
@@ -275,18 +275,21 @@ nonisolated enum RecipeLineFoods {
     static func withoutBrand(_ name: String) -> String {
         guard let found = RecipeLineText.groups(#"^((?:\p{Lu}[\p{L}&.]*\s+){0,2})(\p{Lu}[\p{L}]*)['’]s\s+(\S.*)$"#, in: name, caseless: false),
               let owner = found[2], let rest = found[3], !ownPossessives.contains(LanguagePack.folded(owner)) else { return name }
+        // One made-up word is the brand's product, not a food ("Frank's RedHot").
+        guard rest.contains(" ") || !RecipeLineText.has(#"\p{Ll}\p{Lu}"#, in: rest, caseless: false) else { return name }
         return rest
     }
 
     /// Real words a spelling check cannot see, right only beside the word that tells: the pattern and what
     /// it means. FROZEN.
     static let realWordSlips: [(pattern: String, meant: String)] = [
+        (#"^sticks?\s+string cheese"#, "string cheese"), (#"^root\s+ginger"#, "ginger"),
         (#"\blines?(?= juice\b| zest\b)"#, "lime"), (#"\bgloves?\s+(?:of\s+)?(?=garl)"#, "cloves "), (#"(?<=garlic )gloves?\b"#, "cloves"),
         (#"(?<=\b(?:garlic|onion|chili|chilli|baking|cocoa|curry|mustard) )power\b"#, "powder"),
         (#"(?<=\b(?:all-purpose|all purpose|plain|self-rising|self rising|self-raising|bread|cake|wheat|almond|oat|coconut|rice) )flower\b"#, "flour")
     ]
     /// A whole name that is a slip ("1 cup flower", "2 leaks"). FROZEN.
-    static let wholeNameSlips: [String: String] = ["flower": "flour", "ap flower": "ap flour", "leak": "leek", "leaks": "leeks", "bred": "bread", "bread crums": "bread crumbs"]
+    static let wholeNameSlips: [String: String] = ["flower": "flour", "ap flower": "ap flour", "leak": "leek", "leaks": "leeks", "pb": "peanut butter", "bred": "bread", "bread crums": "bread crumbs"]
 
     /// `name` with a real-word slip put right.
     static func respelled(_ name: String) -> String {
@@ -314,10 +317,19 @@ nonisolated enum RecipeLineFoods {
 
     /// `name` with the lean ratio the line states elsewhere ("ground beef (93/7)"), for a ground meat.
     static func withLeanRatio(_ name: String, of text: String) -> String {
-        guard RecipeLineText.has(groundMeat, in: name),
-              let found = RecipeLineText.groups(#"(?<!\d)(\d{2})\s*/\s*(\d{1,2})(?!\d)"#, in: text),
-              let lean = found[1].flatMap(Int.init), let fat = found[2].flatMap(Int.init), lean + fat == 100 else { return name }
-        let ratio = "\(lean)/\(fat)"
-        return name.contains(ratio) ? name : name + " " + ratio
+        // "lean beef mince 5%" is 5 % fat.
+        let bare = RecipeLineText.replacing(#"\s+\d{1,2}\s*%$"#, in: name, with: "")
+        guard RecipeLineText.has(groundMeat, in: name), !RecipeLineText.has(#"\d\s*(?:%|/\s*\d)"#, in: bare), let lean = leanShare(of: text) else { return name }
+        return bare + " \(lean)/\(100 - lean)"
+    }
+
+    /// How lean a line says its meat is: "93/7", "(5% fat)", "(99%)", "95% lean". FROZEN.
+    private static func leanShare(of text: String) -> Int? {
+        if let found = RecipeLineText.groups(#"(?<!\d)(\d{2})\s*/\s*(\d{1,2})(?!\d)"#, in: text),
+           let lean = found[1].flatMap(Int.init), let fat = found[2].flatMap(Int.init), lean + fat == 100 { return lean }
+        if let found = RecipeLineText.groups(#"(?<!\d)(\d{1,2})\s*%\s*fat\b"#, in: text), let fat = found[1].flatMap(Int.init), fat <= 40 { return 100 - fat }
+        if let found = RecipeLineText.groups(#"(?<!\d)(\d{2})\s*%(?:\s*lean)?(?!\s*\p{L})"#, in: text), let lean = found[1].flatMap(Int.init), lean >= 60 { return lean }
+        if let found = RecipeLineText.groups(#"(?<!\d)(\d{1,2})\s*%\W*$"#, in: text), let fat = found[1].flatMap(Int.init), fat > 0, fat <= 30 { return 100 - fat }
+        return nil
     }
 }

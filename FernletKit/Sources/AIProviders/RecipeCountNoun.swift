@@ -36,7 +36,7 @@ nonisolated extension RecipeCountNoun {
     static let otherWords: [String: RecipeCountNoun] = [
         "leaves": .leaf, "leafs": .leaf, "bunches": .bunch, "filet": .fillet, "filets": .fillet, "boxes": .box, "loaves": .loaf,
         "tin": .can, "tins": .can, "pkt": .packet, "pkts": .packet, "sachet": .packet, "sachets": .packet,
-        "pkg": .package, "pkgs": .package, "pack": .package, "packs": .package
+        "pouch": .packet, "pouches": .packet, "punnet": .package, "punnets": .package, "crown": .head, "crowns": .head, "pkg": .package, "pkgs": .package, "pack": .package, "packs": .package
     ]
     /// Every word read as a count noun.
     static let words: [String: RecipeCountNoun] = {
