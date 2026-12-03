@@ -153,7 +153,8 @@ public enum SharedRecipePageReader {
     nonisolated static func structuredRecipe(from recipe: [String: Any], sourceURL: URL?) -> SharedPageRecipe? {
         let lines = RecipeWebImporter.stringArrayValue(recipe["recipeIngredient"])
             .prefix(RecipeWebImporter.maxImportedIngredients)
-            .map { ingredientLine($0) }
+            .flatMap { ingredientLines($0) }
+            .prefix(RecipeWebImporter.maxImportedIngredients)
         guard !lines.isEmpty else { return nil }
         let name = RecipeWebImporter.stringValue(recipe["name"])
             .map { String($0.prefix(RecipeWebImporter.maxImportedNameCharacters)) } ?? ""
@@ -167,6 +168,17 @@ public enum SharedRecipePageReader {
         return SharedPageRecipe(draft: draft, label: pageLabel(from: recipe), imageURL: image)
     }
 
+    /// A page ingredient line as the foods it names ("salt and pepper", "1 tsp each cumin and paprika"), each a
+    /// line of its own (``RecipeLineSeveral``), as every other reader gives them (2026-12-03).
+    nonisolated static func ingredientLines(_ text: String, languages: InputLanguages = .current) -> [PastedIngredientLine] {
+        let line = PastedRecipeReader.amountFirst(PastedRecipeReader.strippedBullet(text), languages: languages, isIngredient: true)
+        let shares = RecipeLineSeveral.shares(of: line, languages: languages)
+        guard shares.count >= 2 else { return [ingredientLine(text, languages: languages)] }
+        return shares.map { share in
+            PastedRecipeReader.ingredientLine(share, inList: true, languages: languages) ?? ingredientLine(share, languages: languages)
+        }
+    }
+
     /// One page ingredient line split into amount, unit and food by the web importer's parser; a line
     /// with no amount ("salt to taste") keeps its food words and binds nothing until a food is picked.
     nonisolated static func ingredientLine(_ text: String, languages: InputLanguages = .current) -> PastedIngredientLine {
@@ -174,7 +186,9 @@ public enum SharedRecipePageReader {
             String(PastedRecipeReader.strippedBullet(text).prefix(RecipeWebImporter.maxImportedIngredientLineCharacters)),
             languages: languages, isIngredient: true)
         if let parsed = RecipeWebImporter.parseIngredientLine(line, languages: languages) {
-            return PastedIngredientLine(original: line, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
+            var read = PastedIngredientLine(original: line, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)
+            read.isDoubted = PastedRecipeReader.isMoreOrLess(line)
+            return read
         }
         return PastedIngredientLine(original: line, quantity: nil, unit: nil, food: PastedRecipeReader.unamountedFood(line))
     }

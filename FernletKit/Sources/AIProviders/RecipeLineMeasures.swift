@@ -44,21 +44,21 @@ nonisolated enum RecipeLineMeasures {
 
     /// The shapes of a sized package: the pattern, and which groups hold the count, size, unit, container
     /// and food. FROZEN.
-    private static let shapes: [(pattern: String, count: Int?, container: Int?)] = [
+    private static let shapes: [(pattern: String, count: Int?, container: Int?, isBracketed: Bool)] = [
         // "1 (15 oz) can black beans", "2 (6 oz) chicken breasts", "1 (14 oz/400 g) can".
-        ("^(" + RecipeLineAmounts.number + #")\s*[x×]?\s*\(\s*(?:about|approx\.?|approximately|~)?\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?[^()]{0,24}\)\s*"# + sizeWord + "(?:" + containers + #"\b\.?\s*)?(?:of\s+)?(.+)$"#, 1, 4),
+        ("^(" + RecipeLineAmounts.number + #")\s*[x×]?\s*\(\s*(?:about|approx\.?|approximately|~)?\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?[^()]{0,24}\)\s*"# + sizeWord + "(?:" + containers + #"\b\.?\s*)?(?:of\s+)?(.+)$"#, 1, 4, false),
         // "2 x 400g tins chopped tomatoes", "2 x 200g salmon fillets".
-        (#"^(\d+)\s*[x×]\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s+"# + sizeWord + "(?:" + containers + #"\b\.?\s+)?(?:of\s+)?(.+)$"#, 1, 4),
+        (#"^(\d+)\s*[x×]\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s+"# + sizeWord + "(?:" + containers + #"\b\.?\s+)?(?:of\s+)?(.+)$"#, 1, 4, false),
         // "1 15-oz can black beans", "2 14oz cans diced tomatoes".
-        (#"^(\d+)\s+(?:[-–]\s*)?"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s*-?\s*"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?(.+)$"#, 1, 4),
+        (#"^(\d+)\s+(?:[-–]\s*)?"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s*-?\s*"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?(.+)$"#, 1, 4, false),
         // "2 6-oz salmon fillets", "2 200g steaks": no container, the size glued to its unit.
-        (#"^(\d+)\s+(\d+(?:\.\d+)?)(?:-\s*|)"# + sizeUnits + #"\b\.?(?=\s)()\s+(?:of\s+)?(.+)$"#, 1, nil),
+        (#"^(\d+)\s+(\d+(?:\.\d+)?)(?:-\s*|)"# + sizeUnits + #"\b\.?(?=\s)()\s+(?:of\s+)?(.+)$"#, 1, nil, false),
         // "15 oz can black beans", "8oz block of cheddar".
-        (#"^()"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s*-?\s*"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?(.+)$"#, nil, 4),
+        (#"^()"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?"# + otherSize + #"\s*-?\s*"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?(.+)$"#, nil, 4, false),
         // "1 can (14 oz) coconut milk".
-        ("^(" + RecipeLineAmounts.number + #")\s+"# + sizeWord + containers + #"\b\.?\s*\(\s*(?:about|approx\.?|approximately|~)?\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?[^()]{0,24}\)\s*(?:of\s+)?(.+)$"#, 1, 2),
+        ("^(" + RecipeLineAmounts.number + #")\s+"# + sizeWord + containers + #"\b\.?\s*\(\s*(?:about|approx\.?|approximately|~)?\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?[^()]{0,24}\)\s*(?:of\s+)?(.+)$"#, 1, 2, true),
         // "1 can black beans (15 oz)", "1 can black beans, 15 oz".
-        ("^(" + RecipeLineAmounts.number + #")\s+"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?([^(),]+?)\s*(?:\(|,)\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?\s*(?:each)?\)?([^()]{0,40})$"#, 1, 2)
+        ("^(" + RecipeLineAmounts.number + #")\s+"# + sizeWord + containers + #"\b\.?\s+(?:of\s+)?([^(),]+?)\s*(?:\(|,)\s*"# + size + #"\s*-?\s*"# + sizeUnits + #"\b\.?\s*(?:each)?\)?([^()]{0,40})$"#, 1, 2, true)
     ]
 
     /// `line` (normalized) as a sized package, or nil.
@@ -68,11 +68,15 @@ nonisolated enum RecipeLineMeasures {
             let read = index == 5 ? (size: found[3], unit: found[4], food: found[5])
                 : index == 6 ? (size: found[4], unit: found[5], food: found[3].map { $0 + ", " + (found[6] ?? "") })
                 : (size: found[2], unit: found[3], food: found[5])
-            guard let size = read.size.flatMap(Double.init), let unit = read.unit.flatMap(sizeUnit), let food = read.food,
+            // "1 5.3oz cup vanilla yogurt": what it is sold in is none of its name.
+            let named = read.food.map { index == 3 ? RecipeLineText.replacing(#"^(?:cups?|pots?|trays?|punnets?|pouch(?:es)?)\s+(?:of\s+)?(?=\p{L}{3})"#, in: $0, with: "") : $0 }
+            guard let size = read.size.flatMap(Double.init), let unit = read.unit.flatMap(sizeUnit), let food = named,
                   food.contains(where: \.isLetter) else { continue }
             let count = shape.count.flatMap { found[$0] }.flatMap(RecipeLineAmounts.value) ?? 1
             let container = shape.container.flatMap { found[$0] }.flatMap { RecipeCountNoun.word(LanguagePack.folded($0)) }
-            let total = count * size
+            // "2 scoops (62g) protein powder" is 62 g in all; "(30g each)" is of one.
+            let isOfAll = container == .scoop && shape.isBracketed && !RecipeLineText.has(#"\beach\b|\bper\b"#, in: line)
+            let total = isOfAll ? size : count * size
             guard total.isFinite, total > 0 else { continue }
             return Package(quantity: total, unit: unit, food: food, container: container)
         }
@@ -184,6 +188,8 @@ nonisolated enum RecipeLineMeasures {
         var measure: RecipeLineMeasure
         /// It is what one of a counted food weighs ("(6 oz each)"), so it is multiplied by the count.
         var isEach = false
+        /// It stands in a bracket with no "about" before it, so it is what the food weighs.
+        var isWeight = false
     }
 
     /// `line` (normalized) without a second amount of the same food, and that amount; nil when it states one.
@@ -200,7 +206,8 @@ nonisolated enum RecipeLineMeasures {
         if let found = RecipeLineText.groups(#"^([^(]+)\(\s*"# + amount + #"([^()]*)\)(.*)$"#, in: line),
            let measure = measure(found[2], found[3], languages: languages), let before = found[1] {
             let says = LanguagePack.folded(found[4] ?? "")
-            return Second(line: before + (found[5] ?? ""), measure: measure, isEach: says.contains("each") || says.contains("per "))
+            let isHedged = RecipeLineText.has(#"\(\s*(?:about|approx|around|roughly|~|≈|or\b)|\(\s*[^()]*(?:-|–|\bto\b|/|ish\b)[^()]*\)"#, in: line)
+            return Second(line: before + (found[5] ?? ""), measure: measure, isEach: says.contains("each") || says.contains("per "), isWeight: !isHedged)
         }
         // "3 chops — loin or leg, around 150–180 g each".
         if let found = RecipeLineText.groups(#"^(\d.*?)[,\s]+"# + amount + #"\s+each\W*$"#, in: line), let measure = measure(found[2], found[3], languages: languages), let before = found[1],
