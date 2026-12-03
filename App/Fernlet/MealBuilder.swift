@@ -139,7 +139,8 @@ struct MealBuilder {
             quality: perServing.protein >= Macros.goodProteinThreshold ? .good : .ok,
             confidence: MealConfidence.recipe.token,
             note: "Logged from saved recipe.",
-            source: mealLogSource(for: recipe, foodItems: foodItems)
+            source: mealLogSource(for: recipe, foodItems: foodItems),
+            loggedAmount: LoggedAmount(ChosenAmount(quantity: servings, unit: .servings), of: AmountSubject(recipe: recipe))
         )
         let uncounted = RecipeNutritionGaps.uncountedLines(in: recipe, foodItems: foodItems)
         meal.note = StoredFoodNote.loggedFromRecipe(notCounting: uncounted, foodItems: foodItems)

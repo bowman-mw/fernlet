@@ -551,6 +551,14 @@ Recipes saved before step tags (a step's method, time range and heat) have their
 device (``RecipeStepTagsMigration``); the hash-covered exchange packet sends steps without tags and the
 nearby `.local` share drops a timer an older build refuses (`RecipeStepTagsWire.swift`).
 
+How much of a dish or product was had (owner 2026-12-03): ``AmountSubject`` says which units a recipe or
+product offers (servings always, shares of the whole dish for a recipe, a weight or volume only where the
+person's "Makes" or the product's own serving states one, never summed raw ingredients),
+``ChosenAmount`` is a number in one of them (one serving until it is changed), ``AmountLadder`` is what −
+and + step through, and ``AmountNumber`` writes and reads "1½". A meal logged whole keeps a
+``LoggedAmount`` (``Meal/loggedAmount``): words, and where Adjust scales from, never nutrition. It is
+optional and decoded tolerantly, so an older device that drops it keeps the meal's numbers right.
+
 A step's method, time and heat (owner 2026-11-30) are read from its own words, English and Spanish,
 in code by ``RecipeStepReader``: ``RecipeStepReader/read(_:carriedOven:)`` for one step,
 ``RecipeStepReader/filled(_:)`` for a recipe's steps (a "Preheat" temperature carried to a later bake,
@@ -574,6 +582,14 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``RecipeIngredientChoices``
 - ``RecipeYield``
 - ``RecipeAmountUnit``
+- ``AmountSubject``
+- ``AmountUnit``
+- ``ServingMeasure``
+- ``ServingLineGrams``
+- ``ChosenAmount``
+- ``AmountLadder``
+- ``AmountNumber``
+- ``LoggedAmount``
 - ``RecipePartsMigration``
 - ``RecipeStepTagsMigration``
 - ``RecipeStep``

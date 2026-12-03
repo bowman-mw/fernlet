@@ -984,26 +984,34 @@ public final class DiaryStore {
         }
     }
 
-    /// Logs a saved recipe as a meal (built by `SavedRecipeService.makeMeal`) on `date`
-    /// (today when nil) and returns it.
-    @discardableResult public func logSavedRecipe(_ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil) -> Meal {
+    /// Logs `amount` of a saved recipe (one serving when nil) as a meal (built by
+    /// `SavedRecipeService.makeMeal`) on `date` (today when nil) and returns it.
+    @discardableResult public func logSavedRecipe(
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
         let targetDate = date ?? todayKey
         assert(!targetDate.isEmpty, "saved recipe meal date required")
-        let meal = SavedRecipeService.makeMeal(from: recipe, mealType: mealType)
+        var meal = SavedRecipeService.makeMeal(from: recipe, mealType: mealType, servings: amount?.servings ?? 1)
+        if let amount { meal.loggedAmount = amount }
         appendMeal(meal, date: targetDate)
         return meal
     }
 
-    /// Logs a previously web-imported product as a one-serving meal with truthful
-    /// web-import provenance.
-    @discardableResult public func logWebImportedFoodProduct(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil) -> Meal {
+    /// Logs `amount` of a previously web-imported product (one serving when nil) with truthful
+    /// web-import provenance. The meal carries no component whatever the amount: Adjust changes the
+    /// whole product's amount, or its three macros.
+    @discardableResult public func logWebImportedFoodProduct(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
         logFoodItemMeal(
             foodItem, mealType: mealType, date: date,
-            confidence: MealConfidence.savedProduct.token, note: "Logged from saved product.", source: MealLogSource.webImport
+            confidence: MealConfidence.savedProduct.token, note: "Logged from saved product.", source: MealLogSource.webImport,
+            amount: amount ?? LoggedAmount(.oneServing, of: foodItem.amountSubject)
         )
     }
 
-    /// Logs the exact food the user picked from catalog search as one editable serving.
+    /// Logs the exact food the user picked from catalog search: `amount` of it (one serving when nil), as
+    /// one editable component.
     ///
     /// This must not feed the picked name back through the free-text resolver: doing so can bind a
     /// different same-name row and makes the catalog search look selectable without preserving the
@@ -1011,35 +1019,49 @@ public final class DiaryStore {
     @discardableResult public func logCatalogFoodItem(
         _ foodItem: FoodItem,
         mealType: MealType? = nil,
-        date: String? = nil
+        date: String? = nil,
+        amount: LoggedAmount? = nil
     ) -> Meal {
-        logFoodItemMeal(
+        let logged = amount ?? LoggedAmount(.oneServing, of: foodItem.amountSubject)
+        return logFoodItemMeal(
             foodItem, mealType: mealType, date: date,
             confidence: MealConfidence.foodMatch.token,
-            note: "Selected from the food catalog.", source: MealLogSource.manual, servings: 1
+            note: "Selected from the food catalog.", source: MealLogSource.manual, servings: logged.servings, amount: logged
         )
     }
 
     /// Logs a product resolved from a barcode scan (user-item pairing or a barcode-carrying catalog)
     /// as a single meal. `servings` scales the known per-serving macros/micros and is persisted as a
     /// single editable component (see `logFoodItemMeal`) so the count can be corrected later.
-    @discardableResult public func logBarcodeScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
+    @discardableResult public func logBarcodeScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
         logFoodItemMeal(
             foodItem, mealType: mealType, date: date,
             confidence: MealConfidence.scannedProduct.token, note: "Logged from a barcode scan.", source: MealLogSource.barcodeScan,
-            servings: servings
+            servings: amount?.servings ?? servings, amount: amount ?? Self.loggedServings(servings, of: foodItem)
         )
     }
 
     /// Logs a product whose macros came from a scanned nutrition label (the photo-capture label path)
     /// as a single meal — truthful label-scan provenance. `servings` scales the per-serving macros/micros
     /// and is persisted as a single editable component so the count can be corrected later.
-    @discardableResult public func logLabelScannedFoodItem(_ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1) -> Meal {
+    @discardableResult public func logLabelScannedFoodItem(
+        _ foodItem: FoodItem, mealType: MealType? = nil, date: String? = nil, servings: Double = 1, amount: LoggedAmount? = nil
+    ) -> Meal {
         logFoodItemMeal(
             foodItem, mealType: mealType, date: date,
             confidence: MealConfidence.scannedLabel.token, note: "Logged from a nutrition label scan.", source: MealLogSource.labelScan,
-            servings: servings
+            servings: amount?.servings ?? servings, amount: amount ?? Self.loggedServings(servings, of: foodItem)
         )
+    }
+
+    /// `servings` of `foodItem` as the amount a scan records, counted as ``normalizedServings(_:)`` does;
+    /// nil for a count no amount can say, so the words never disagree with the numbers.
+    private static func loggedServings(_ servings: Double, of foodItem: FoodItem) -> LoggedAmount? {
+        let choice = ChosenAmount(quantity: normalizedServings(servings), unit: .servings)
+        guard choice.isLoggable(for: foodItem.amountSubject) else { return nil }
+        return LoggedAmount(choice, of: foodItem.amountSubject)
     }
 
     /// Logs the curated good-source food behind the F2 micronutrient nudge as a single serving.
@@ -1072,7 +1094,13 @@ public final class DiaryStore {
     /// so the meal opens the component editor and the count stays correctable via MealCorrectionSheet.
     /// The component's macros/micros are the already-scaled totals (the convention every consumer of
     /// `MealComponentSnapshot` relies on — `MealBuilder.totals` sums them directly).
-    private func logFoodItemMeal(_ foodItem: FoodItem, mealType: MealType?, date: String?, confidence: String, note: String, source: String, servings: Double? = nil) -> Meal {
+    ///
+    /// `amount` is what the meal remembers it was. Without `servings` it also scales the meal (the saved
+    /// product, which carries no component); with them it is only the words.
+    private func logFoodItemMeal(
+        _ foodItem: FoodItem, mealType: MealType?, date: String?, confidence: String, note: String, source: String,
+        servings: Double? = nil, amount: LoggedAmount? = nil
+    ) -> Meal {
         let targetDate = date ?? todayKey
         assert(!targetDate.isEmpty, "food product meal date required")
         let loggedMacros: Macros
@@ -1099,8 +1127,10 @@ public final class DiaryStore {
                 )
             ]
         } else {
-            loggedMacros = foodItem.macros
-            loggedMicros = foodItem.micronutrients
+            let count = amount?.servings ?? 1
+            // One serving keeps the food's own whole-gram figures exactly as they always logged.
+            loggedMacros = count == 1 ? foodItem.macros : foodItem.scaledMacros(by: count)
+            loggedMicros = count == 1 ? foodItem.micronutrients : foodItem.micronutrients.scaled(by: count)
             components = []
         }
         let meal = Meal(
@@ -1114,7 +1144,8 @@ public final class DiaryStore {
             quality: foodItem.macros.protein >= Macros.goodProteinThreshold ? .good : .ok,
             confidence: confidence,
             note: note,
-            source: source
+            source: source,
+            loggedAmount: amount
         )
         appendMeal(meal, date: targetDate)
         return meal

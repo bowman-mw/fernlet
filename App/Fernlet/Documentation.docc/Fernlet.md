@@ -167,6 +167,16 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``BarcodeScanView``
 - ``BarcodeNotFoundView``
 - ``BarcodeServingStepView``
+- ``HowMuchSheet``
+- ``HowMuchQuestion``
+- ``AmountRow``
+- ``AmountText``
+- ``RecipeAmountSheet``
+- ``PlannedMealLogButton``
+- ``MealPickAmount``
+- ``MealAmountCard``
+- ``MealAmountBasis``
+- ``MealAmountCorrection``
 - ``OpenFoodFactsLookupCard``
 - ``OpenFoodFactsClient``
 - ``OpenFoodFactsProductParser``

@@ -1,11 +1,13 @@
 import FernletDomainModel
+import FernletScoring
 import FernletUI
 import SwiftUI
 
 // The card a held recipe tile raises (game-feel item 5, review page `Rg2AnDCS4BJo8h9ULevfxu`, draft 3,
 // `#book-hold`, approved by the owner 2026-12-02): log or share without opening the page. Drawn in the
 // World's own look (paper, ink frame, solid shadow), not the system context menu, which can't be
-// restyled. A stand-in for the shared-pieces session's World menu until that lands.
+// restyled. Since 2026-12-03 it also chooses the amount (owner, review page F7y3NznvgrXdvhHGwowksR), and a
+// held Log button of a planned meal raises it too (``PlannedMealLogButton``).
 
 /// A held tile: what the card is about.
 struct RecipeTileHold: Identifiable, Equatable {
@@ -15,6 +17,8 @@ struct RecipeTileHold: Identifiable, Equatable {
         case recipe(RecipeDefinition, isSaved: Bool)
         /// A saved product (it has no page and can't be shared).
         case product(FoodItem)
+        /// A planned recipe and the meal it was planned for (nil: filed as Auto would).
+        case planned(RecipeDefinition, isSaved: Bool, MealType?)
     }
 
     /// The tile's id, so the tile knows its card is up.
@@ -27,8 +31,8 @@ struct RecipeTileHold: Identifiable, Equatable {
 nonisolated enum RecipeTileHoldChoice: Equatable, Sendable {
     /// Tapped outside, or VoiceOver's escape.
     case close
-    /// A meal-type chip: log one serving (a recipe) or the product's serving as this meal.
-    case log(MealType)
+    /// A meal-type chip, a planned meal's Log, or the amount sheet's: log this much as this meal.
+    case log(MealType, LoggedAmount)
     /// Share (recipes only).
     case share
     /// Open recipe (recipes only).
@@ -38,16 +42,22 @@ nonisolated enum RecipeTileHoldChoice: Equatable, Sendable {
 /// The dimmed scrim and the card over it. It fades in (and the card rises a little unless Reduce Motion
 /// is on); a tap outside, or VoiceOver's escape, closes it. Modal to VoiceOver, with the scrim read as
 /// Close so Voice Control can close it too.
+///
+/// "Other…" opens the amount sheet over the card; Log there closes both.
 struct RecipeTileHoldLayer: View {
     let hold: RecipeTileHold
+    /// The amount sheet's questions, and where a weighed dish is kept.
+    var store: FernletStore
     let onChoose: (RecipeTileHoldChoice) -> Void
     @State private var isShown = false
+    @State private var otherAmount: AmountRequest?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                RecipeTileHoldCard(hold: hold, onChoose: onChoose)
+                RecipeTileHoldCard(hold: hold, subject: store.amountSubject(of: hold.item), onChoose: onChoose,
+                                   onOther: { otherAmount = request(from: $0) })
                     .contentShape(Rectangle())
                     // A tap on the card's words is not a tap outside.
                     .onTapGesture {}
@@ -76,15 +86,38 @@ struct RecipeTileHoldLayer: View {
         .onAppear {
             withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.25, bounce: 0.2)) { isShown = true }
         }
+        .sheet(item: $otherAmount) { request in
+            RecipeAmountSheet(store: store, request: request, onCancel: { otherAmount = nil }) { amount, mealType in
+                otherAmount = nil
+                onChoose(.log(mealType, amount))
+            }
+        }
+    }
+
+    /// The amount sheet's request for what the card is about, from the amount chosen on it.
+    private func request(from choice: ChosenAmount) -> AmountRequest {
+        switch hold.item {
+        case .recipe(let recipe, _): .recipe(recipe, initial: choice)
+        case .product(let product): .product(product, initial: choice)
+        case .planned(let recipe, _, let mealType):
+            AmountRequest(item: .recipe(recipe), initial: choice,
+                          mealType: mealType ?? MealParser.classifyMealType(recipe.name))
+        }
     }
 }
 
 /// The card itself (`.hold`): the picture, the name and "2 servings" (a recipe) or the brand, serving and
-/// macro tags (a product); "Log a serving as" / "Log as" over a wrap of meal-type chips; then, for a
-/// recipe, Share and Open recipe. A chip logs at once.
+/// macro tags (a product); "How much?" on one serving; "Log it as" over a wrap of meal-type chips; then, for
+/// a recipe, Share and Open recipe. A chip logs at once. A planned meal's card has no picture and one
+/// button, "Log as dinner".
 struct RecipeTileHoldCard: View {
     let hold: RecipeTileHold
+    /// The dish or product whose amount the card chooses.
+    let subject: AmountSubject
     let onChoose: (RecipeTileHoldChoice) -> Void
+    /// Opens the amount sheet on the amount chosen so far.
+    let onOther: (ChosenAmount) -> Void
+    @State private var choice = ChosenAmount.oneServing
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
@@ -98,7 +131,12 @@ struct RecipeTileHoldCard: View {
                     }
                 }
             }
-            mealChips
+            amount
+            if case .planned(let recipe, _, let mealType) = hold.item {
+                plannedLogButton(mealType ?? MealParser.classifyMealType(recipe.name))
+            } else {
+                mealChips
+            }
             if case .recipe = hold.item {
                 recipeButtons
             }
@@ -115,8 +153,10 @@ struct RecipeTileHoldCard: View {
     /// The small picture, the name, and the second line.
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
-            RecipeTilePicture(model: hold.model, loadPhoto: nil, iconScale: 3, showsMark: false)
-                .frame(width: 52)
+            if showsPicture {
+                RecipeTilePicture(model: hold.model, loadPhoto: nil, iconScale: 3, showsMark: false)
+                    .frame(width: 52)
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: hold.model.name)
                     .font(FoodFont.cardTitle)
@@ -131,11 +171,24 @@ struct RecipeTileHoldCard: View {
         }
     }
 
-    /// "2 servings" for a recipe; the brand or source and the serving for a product.
+    /// A planned meal's card says its name and slot alone, as its row does.
+    private var showsPicture: Bool {
+        if case .planned = hold.item { return false }
+        return true
+    }
+
+    /// "2 servings" for a recipe; the brand or source and the serving for a product; the slot and the
+    /// servings for a planned meal.
     @ViewBuilder private var detail: some View {
         switch hold.item {
         case .recipe(let recipe, _):
             Text("^[\(recipe.servings) serving](inflect: true)")
+        case .planned(let recipe, _, let mealType):
+            if let mealType {
+                Text("\(mealType.displayName) · ^[\(recipe.servings) serving](inflect: true)")
+            } else {
+                Text("^[\(recipe.servings) serving](inflect: true)")
+            }
         case .product(let product):
             VStack(alignment: .leading, spacing: 2) {
                 if let source = product.brandSource ?? product.sourceURL?.host() {
@@ -150,25 +203,41 @@ struct RecipeTileHoldCard: View {
         }
     }
 
-    /// "Log a serving as" (a recipe) or "Log as" (a product), over one chip per meal type.
+    /// "How much?" over the amount row, on one serving.
+    private var amount: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("How much?")
+                .font(FoodFont.noteStrong)
+                .foregroundStyle(look?.text ?? WorldPalette.bark)
+            AmountRow(choice: $choice, subject: subject) { onOther(choice) }
+        }
+    }
+
+    /// The amount on the card, as a log records it.
+    private var logged: LoggedAmount { LoggedAmount(choice, of: subject) }
+
+    /// "Log it as", over one chip per meal type.
     private var mealChips: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Group {
-                if case .recipe = hold.item {
-                    Text("Log a serving as")
-                } else {
-                    Text("Log as")
-                }
-            }
-            .font(FoodFont.noteStrong)
-            .foregroundStyle(look?.text ?? WorldPalette.bark)
+            Text("Log it as")
+                .font(FoodFont.noteStrong)
+                .foregroundStyle(look?.text ?? WorldPalette.bark)
             FlowLayout(spacing: 8) {
                 ForEach(MealType.allCases) { mealType in
-                    Button { onChoose(.log(mealType)) } label: { Text(verbatim: mealType.displayName) }
+                    Button { onChoose(.log(mealType, logged)) } label: { Text(verbatim: mealType.displayName) }
                         .buttonStyle(ChipButtonStyle(selected: false))
                 }
             }
         }
+    }
+
+    /// A planned meal's one button: the plan already says which meal.
+    private func plannedLogButton(_ mealType: MealType) -> some View {
+        Button { onChoose(.log(mealType, logged)) } label: {
+            Text("Log as \(mealType.displayName)").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ActionPillButtonStyle(.primary))
+        .accessibilityIdentifier("plannedHold.log")
     }
 
     /// Share and Open recipe, side by side (stacked at accessibility sizes).

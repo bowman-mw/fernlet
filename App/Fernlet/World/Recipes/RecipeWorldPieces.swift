@@ -177,7 +177,12 @@ struct RecipeWoodButtonStyle: ButtonStyle {
 
 /// "Log" as one menu of meal types (owner, 2026-10-24: "Meal type is one dropdown, on every meal
 /// screen"), replacing the row of chips a tap used to open. Choosing a meal logs at once.
+///
+/// The amount sits on top of the meals, on one serving each time the menu opens (owner, 2026-12-03), so
+/// logging one serving is the same two taps. "Other…" closes the menu and opens the amount sheet.
 struct RecipeLogMenu: View {
+    /// What is logged: its amount's units.
+    let subject: AmountSubject
     /// The button's word ("Log", "Log it").
     let title: Text
     /// Its spoken name, when it says more than the word.
@@ -187,12 +192,22 @@ struct RecipeLogMenu: View {
     /// Spread the button across its slot (the recipe page's three equal secondaries).
     var fillsWidth = false
     var identifier: String?
-    let onLog: (MealType) -> Void
+    let onLog: (MealType, ChosenAmount) -> Void
+    /// Opens the amount sheet on the amount chosen so far.
+    let onOther: (ChosenAmount) -> Void
+    @State private var choice = ChosenAmount.oneServing
+    @State private var isOpen = false
 
     var body: some View {
-        FernletMenu {
+        FernletMenu(isPresented: $isOpen) {
+            FernletMenuControl { close in
+                AmountMenuHeader(choice: $choice, subject: subject) {
+                    let chosen = choice
+                    close { onOther(chosen) }
+                }
+            }
             for mealType in MealType.allCases {
-                FernletMenuButton(Text(verbatim: mealType.displayName)) { onLog(mealType) } icon: {
+                FernletMenuButton(Text(verbatim: mealType.displayName)) { onLog(mealType, choice) } icon: {
                     MealTypeIcon(type: mealType)
                 }
             }
@@ -214,6 +229,9 @@ struct RecipeLogMenu: View {
         .accessibilityLabel(spokenLabel ?? title)
         .accessibilityInputLabels([title])
         .accessibilityIdentifier(identifier ?? "recipe.logMenu")
+        .onChange(of: isOpen) { _, open in
+            if open { choice = .oneServing }
+        }
     }
 }
 

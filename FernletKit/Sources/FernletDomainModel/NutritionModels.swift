@@ -385,6 +385,11 @@ public nonisolated struct Meal: Identifiable, Codable, Equatable {
     public var source: String
     public var loggedAt = Date()
     public var photoID: UUID?
+    /// How much of a recipe or product this meal was ("1½ servings", "310 g"), for the meals logged
+    /// whole from one; nil for a typed meal, which has no one amount, and for every meal logged before
+    /// 2026-12. Words and Adjust's starting point only: the nutrition was frozen when it was logged.
+    /// A re-logged meal keeps it, because it repeats the same amount.
+    public var loggedAmount: LoggedAmount?
 
     public var calories: Int {
         macros.calories
@@ -445,7 +450,8 @@ public nonisolated struct Meal: Identifiable, Codable, Equatable {
         note: String,
         source: String,
         loggedAt: Date = Date(),
-        photoID: UUID? = nil
+        photoID: UUID? = nil,
+        loggedAmount: LoggedAmount? = nil
     ) {
         self.id = id
         self.name = name
@@ -463,6 +469,7 @@ public nonisolated struct Meal: Identifiable, Codable, Equatable {
         self.source = source
         self.loggedAt = loggedAt
         self.photoID = photoID
+        self.loggedAmount = loggedAmount
     }
 
     public init(from decoder: Decoder) throws {
@@ -494,6 +501,8 @@ public nonisolated struct Meal: Identifiable, Codable, Equatable {
         source = try container.decodeIfPresent(String.self, forKey: .source) ?? MealLogSource.manual
         loggedAt = try container.decodeIfPresent(Date.self, forKey: .loggedAt) ?? Date()
         photoID = try container.decodeIfPresent(UUID.self, forKey: .photoID)
+        // Tolerant: a shape only a newer build writes, or an unusable figure, reads as no amount.
+        loggedAmount = ((try? container.decodeIfPresent(LoggedAmount.self, forKey: .loggedAmount)) ?? nil)?.validated
     }
 }
 
@@ -3523,7 +3532,7 @@ public nonisolated enum RecipeImportError: Error, Equatable {
 /// typical size) — `quantity` of that portion, which ``recipeLine(for:)`` turns into its grams.
 public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
 
-    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0) {
+    public init(id: UUID = UUID(), name: String = "", selectedFoodItemId: UUID? = nil, quantity: Double = 1, unit: String = "serving", protein: Double = 0, carbs: Double = 0, fat: Double = 0, scannedMicronutrients: Micronutrients? = nil, barcode: String? = nil, portion: RecipePortionOption? = nil, alcohol: Double = 0, servingDescription: String? = nil) {
         self.id = id
         self.name = name
         self.selectedFoodItemId = selectedFoodItemId
@@ -3536,6 +3545,7 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
         self.scannedMicronutrients = scannedMicronutrients
         self.barcode = barcode
         self.portion = portion
+        self.servingDescription = servingDescription
     }
     public var id = UUID()
     public var name: String = ""
@@ -3564,6 +3574,9 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// Product barcode to remember on the created/updated user food item (barcode-scan flow), so
     /// the next scan of the same code resolves instantly. Normalized at upsert time.
     public var barcode: String?
+    /// The scanned label's own serving line ("1 bar (40 g)"), kept on the food the scan saves so its
+    /// amount can be chosen in grams later (owner, 2026-12-03). Until then it was shown and dropped.
+    public var servingDescription: String?
     /// The named portion the amount is counted in (F4b) — one of the bound food's USDA portions, a
     /// USDA typical size or the person's own grams for one — or nil when `unit` is the amount's unit.
     /// Read only while the row is bound to a catalog food; never persisted itself (the saved line is
