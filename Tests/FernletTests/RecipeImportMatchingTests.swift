@@ -55,9 +55,9 @@ struct RecipeImportMatchingTests {
         let catalog = try Self.catalog()
         let foods: [(food: String, name: String)] = [
             ("cold butter", "Butter, salted"), ("garlic", "Garlic, raw"), ("cinnamon", "Spices, cinnamon, ground"),
-            ("tomatoes", "Tomatoes, raw"), ("cheese", "Cheese, NFS"), ("whole chicken", "Chicken, broilers or fryers, meat only, raw"),
-            ("full fat greek yogurt", "Yogurt, Greek, plain, whole milk"), ("salmon fillets", "Fish, salmon, raw"),
-            ("broccoli florets", "Broccoli, raw"), ("bok choy", "Cabbage, bok choy, raw"), ("pine nuts", "Nuts, pine nuts, raw"),
+            ("tomatoes", "Tomatoes, red, ripe, raw, year round average"), ("cheese", "Cheese, NFS"), ("whole chicken", "Chicken, broilers or fryers, meat only, raw"),
+            ("full fat greek yogurt", "Yogurt, Greek, whole milk, plain"), ("salmon fillets", "Fish, salmon, Atlantic, farmed, raw"),
+            ("broccoli florets", "Broccoli, flower clusters, raw"), ("full cream milk", "Milk, whole, 3.25% milkfat, with added vitamin D"), ("bok choy", "Cabbage, bok choy, raw"), ("pine nuts", "Nuts, pine nuts, raw"),
             ("chicken thighs", "Chicken, thigh, boneless, skinless, raw"), ("heavy cream", "Cream, heavy"),
             ("half and half", "Cream, fluid, half and half"), ("vegetable broth", "Soup, vegetable broth, ready to serve"),
             ("kosher salt", "Salt, table"), ("egg yolk", "Egg, yolk, raw, fresh")
@@ -93,8 +93,8 @@ struct RecipeImportMatchingTests {
     @Test func aShortenedWordingIsOneToCheck() throws {
         let catalog = try Self.catalog()
         let foods: [(food: String, name: String)] = [
-            ("toasted walnuts", "Nuts, walnuts, english"), ("fresh mozzarella", "Cheese, mozzarella, whole milk"),
-            ("finely chopped onion", "Onions, raw"), ("portobello mushroom", "Mushrooms, raw"),
+            ("toasted walnuts", "Nuts, walnuts, english"), ("toasted pecans", "Nuts, pecans"),
+            ("finely chopped onion", "Onions, raw"), ("portobello mushroom", "Mushrooms, white, raw"),
             ("full fat unsweetened coconut milk", "Nuts, coconut milk")
         ]
         for expected in foods {
@@ -128,11 +128,11 @@ struct RecipeImportMatchingTests {
     @Test func aMisspeltFoodIsCorrectedAndOneToCheck() throws {
         let catalog = try Self.catalog()
         let foods: [(food: String, says: String)] = [
-            ("chicken breats", "Chicken, breast"), ("groud beef", "Beef, ground"), ("parsely", "Parsley"), ("cinammon", "Spices, cinnamon"),
+            ("chicken breats", "Chicken, broiler or fryers, breast"), ("groud beef", "Beef, ground"), ("parsely", "Parsley"), ("cinammon", "Spices, cinnamon"),
             ("parmesean", "Cheese, parmesan"), ("tumeric", "Spices, turmeric"), ("brocolli", "Broccoli, raw"),
             ("zuchini", "Squash, summer, zucchini"), ("avacado", "Avocados, raw"), ("mozarella", "Cheese, mozzarella"),
-            ("worchestershire sauce", "Sauce, worcestershire"), ("siracha", "Sauce, hot chile, sriracha"), ("spagetti", "Spaghetti"),
-            ("buter", "Butter"), ("onoin", "Onions, raw"), ("cilanto", "Cilantro, raw")
+            ("worchestershire sauce", "Sauce, worcestershire"), ("siracha", "Sauce, hot chile, sriracha"), ("spagetti", "Pasta, dry"),
+            ("buter", "Butter"), ("onoin", "Onions, raw"), ("cilanto", "Coriander (cilantro) leaves")
         ]
         for expected in foods {
             let bound = Self.gramsOf(expected.food, in: catalog)
@@ -141,7 +141,7 @@ struct RecipeImportMatchingTests {
             #expect(bound.row.original.contains(expected.food), "the line is quoted as written")
         }
         // A plural spelt without its e is the plural, not another word.
-        #expect(Self.gramsOf("tomatos", in: catalog).food?.name == "Tomatoes, raw")
+        #expect(Self.gramsOf("tomatos", in: catalog).food?.name.hasPrefix("Tomatoes, red, ripe, raw") == true)
         #expect(Self.gramsOf("potatos", in: catalog).food?.name.hasPrefix("Potatoes") == true)
         // A word many products carry is a word of its own.
         #expect(Self.gramsOf("gochujang", in: catalog).food?.name.localizedCaseInsensitiveContains("gochujang") == true)
@@ -162,7 +162,7 @@ struct RecipeImportMatchingTests {
             ("thyme", .dried, "Spices, thyme, dried"), ("thyme", .fresh, "Thyme, fresh"), ("parsley", .dried, "Spices, parsley, dried"),
             ("parsley", .fresh, "Parsley, fresh"), ("quinoa", .cooked, "Quinoa, cooked"), ("figs", .dried, "Figs, dried, uncooked"),
             ("shrimp", .cooked, "Crustaceans, shrimp, cooked"), ("salmon", .canned, "Fish, salmon, canned"),
-            ("chicken breast", .raw, "Chicken, breast, boneless, skinless, raw"), ("black beans", .canned, "Beans, black turtle, mature seeds, canned")
+            ("chicken breast", .raw, "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"), ("black beans", .canned, "Beans, black, canned, sodium added, drained and rinsed")
         ]
         for expected in foods {
             let line = "100 g \(expected.state.rawValue) \(expected.food)"
@@ -181,9 +181,9 @@ struct RecipeImportMatchingTests {
         let lines: [(line: String, food: String, says: String, match: PastedIngredientMatch)] = [
             ("1 lb 80/20 ground beef", "ground beef", "80% lean", .confident), ("1 lb ground beef (90% lean)", "ground beef", "90% lean", .confident),
             ("1 lb 93% lean ground turkey", "ground turkey", "93% lean", .confident),
-            // "Lean" is a label's claim, not a number.
-            ("1 lb lean ground beef", "lean ground beef", "90% lean", .check),
-            ("1 lb extra lean ground beef", "extra lean ground beef", "95% lean", .check)
+            // "Lean" is a label's claim, not a number: the owner's row for it, else the nearest, to check.
+            ("1 lb lean ground beef", "lean ground beef", "90% lean", .confident),
+            ("1 lb extra lean ground turkey", "extra lean ground turkey", "93% lean", .check)
         ]
         for expected in lines {
             let bound = Self.bound(1, "lb", expected.food, line: expected.line, in: catalog)
@@ -228,20 +228,19 @@ struct RecipeImportMatchingTests {
     /// A count nothing weighs stays a count the editor asks about: never 100 g of a reference row, never
     /// a label's serving.
     @Test func aCountNothingWeighsIsNeverServings() throws {
-        let catalog = try Self.catalog()
-        for food in ["shallots", "bay leaf"] {
-            let bound = Self.bound(2, "serving", food, .bareCount, line: "2 \(food)", in: catalog)
-            #expect(bound.food != nil && bound.grams == nil && bound.row.input.unit == "each" && bound.row.match == .check, "\(food)")
+        func food(_ name: String, type: FoodDataType, size: Double, category: String) -> FoodItem {
+            FoodItem(name: name, servingSize: size, servingUnit: "g", macros: Macros(protein: 2, carbs: 20, fat: 1),
+                     micronutrients: Micronutrients(), category: category, source: .usda, dataType: type, tags: [])
         }
-        let naan = Self.bound(2, "serving", "naan", .bareCount, line: "2 naan", in: catalog)
-        #expect(naan.grams == nil && naan.row.match == .check, "a label's serving is not one item")
-        let baby = Self.bound(8, "serving", "baby potatoes", .bareCount, line: "8 baby potatoes", in: catalog)
-        #expect(baby.grams == nil && baby.row.match == .check, "a baby potato is not a potato's size")
-        let head = Self.bound(1, "head", "garlic", .countNoun(.head), line: "1 head garlic", in: catalog)
-        #expect(head.food?.name == "Garlic, raw" && head.grams == nil && head.row.input.unit == "each" && head.row.match == .check)
-        let roasted = Self.bound(1, "serving", "head roasted garlic", .bareCount, line: "1 head roasted garlic", in: catalog)
-        #expect(roasted.grams == nil, "a head is no clove")
-        #expect(RecipeAgreedWeight.table.isEmpty, "the owner's weights are not in yet: a weight is never invented")
+        let root = food("Zorp root, raw", type: .srLegacy, size: 100, category: "Vegetables and Vegetable Products")
+        let wrap = food("Zorp Wraps", type: .branded, size: 42, category: "Breads & Buns")
+        let catalog = FoodCatalog(source: InMemoryBundledFoodSource([root, wrap]))
+        let roots = Self.bound(2, "serving", "zorp roots", .bareCount, line: "2 zorp roots", in: catalog)
+        #expect(roots.food?.id == root.id && roots.grams == nil && roots.row.input.unit == "each" && roots.row.match == .check)
+        let wraps = Self.bound(2, "serving", "zorp wraps", .bareCount, line: "2 zorp wraps", in: catalog)
+        #expect(wraps.food?.id == wrap.id && wraps.grams == nil && wraps.row.match == .check, "a label's serving is not one item")
+        let bag = Self.bound(1, "bag", "zorp root", .countNoun(.bag), line: "1 bag zorp root", in: catalog)
+        #expect(bag.food?.id == root.id && bag.grams == nil && bag.row.input.unit == "each" && bag.row.match == .check)
     }
 
     @Test func aCountIsWeighedByTheFoodsOwnPortion() throws {
@@ -278,11 +277,6 @@ struct RecipeImportMatchingTests {
         #expect(agreeing.row.input.unit == "cup" && agreeing.row.match == .confident)
         let contradicting = Self.bound(1, "cup", "flour", alternate: RecipeLineMeasure(quantity: 300, unit: "g"), line: "1 cup (300 g) flour", in: catalog)
         #expect(Self.weighs(contradicting, 300) && contradicting.row.match == .check)
-    }
-
-    @Test func aWordingEntryIsLookedUpWithItsPlural() {
-        #expect(RecipeFoodWording.entries.isEmpty, "each entry is the owner's call")
-        #expect(RecipeFoodWording.entry(for: "courgettes") == nil)
     }
 
     // MARK: - The helper's reading

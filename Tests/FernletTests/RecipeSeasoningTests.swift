@@ -20,7 +20,8 @@ struct RecipeSeasoningTests {
             "Salt and pepper", "salt and pepper to taste", "Chives to garnish", "fresh parsley", "Smoked Paprika",
             "Spices, oregano, dried", "Spices, garlic powder", "red pepper flakes", "a pinch of salt", "Parsley, fresh",
             "Coriander (cilantro) leaves, raw", "Chives, freeze-dried", "bay leaves", "Salt, table",
-            "sal y pimienta al gusto", "perejil picado", "cilantro fresco", "pimentón dulce", "ajo en polvo", "nuez moscada"
+            "sal y pimienta al gusto", "perejil picado", "cilantro fresco", "pimentón dulce", "ajo en polvo", "nuez moscada",
+            "Old Bay seasoning", "cajun seasoning", "five spice powder", "tajin", "monk fruit sweetener", "stevia", "sugar substitute"
         ] {
             #expect(RecipeSeasonings.isSeasoning(named: name), "\(name) is a seasoning")
         }
@@ -30,7 +31,7 @@ struct RecipeSeasoningTests {
         for name in [
             "bell pepper", "red pepper", "sweet pepper", "garlic", "Cheese, gouda", "dill pickles", "mint ice cream",
             "herb butter", "your pasta of choice", "celery", "fennel", "Mystery spice", "to taste", "fresh", "",
-            "curry", "salted butter", "pimiento", "ajo", "onion"
+            "curry", "salted butter", "pimiento", "ajo", "onion", "protein powder", "baking powder", "sugar", "fruit", "lemon"
         ] {
             #expect(!RecipeSeasonings.isSeasoning(named: name), "\(name) is not a seasoning")
         }

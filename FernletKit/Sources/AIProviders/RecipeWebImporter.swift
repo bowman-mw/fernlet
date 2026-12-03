@@ -1306,6 +1306,8 @@ public enum RecipeWebImporter {
         for line: ParsedIngredientLine, catalog: FoodCatalog
     ) -> (macros: Macros, byTypicalSize: Bool)? {
         if case .byEye = line.unitReading { return nil }
+        // A seasoning blend or a sweetener counts nothing: the line is counted, at zero.
+        if RecipeFoodWording.countsNothing(line.name) { return (.zero, false) }
         let named = RecipeFoodWording.openChoice(line.name) ?? line.name
         var request = PastedRecipeReader.foodRequest(for: line, name: named, line: line.name)
         request.order = .standard

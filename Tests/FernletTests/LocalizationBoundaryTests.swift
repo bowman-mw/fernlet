@@ -1622,6 +1622,7 @@ struct LocalizationBoundaryTests {
             "torn"
         ])
         #expect(RecipeFoodWords.skinlessWords.sorted() == ["boneless", "skinless"])
+        #expect(RecipeFoodWords.liquidContainers.sorted() == ["can", "cans", "jar", "jars", "tin", "tins"])
         #expect(RecipeFoodWords.joiners.sorted() == [
             "an", "and", "as", "for", "from", "in", "my", "of", "on", "or", "plus", "some", "the", "to", "with"
         ])
@@ -1641,12 +1642,12 @@ struct LocalizationBoundaryTests {
         ])
         #expect(RecipeFoodWords.sizeChanging.sorted() == ["baby", "big", "bite", "giant", "jumbo", "mini", "petite"])
         #expect(RecipeFoodWords.changingDescriptors.sorted() == [
-            "boiling", "canned", "dark", "dried", "dry", "fat", "free", "frozen", "full", "instant", "jarred", "light", "lite", "low",
-            "neutral", "pink", "quick", "reduced", "salted", "sodium", "unsalted", "unsweetened"
+            "boiling", "brown", "canned", "dark", "dried", "dry", "fat", "free", "frozen", "full", "instant", "jarred", "light", "lite",
+            "low", "neutral", "pink", "quick", "reduced", "salted", "sodium", "unsalted", "unsweetened", "yellow"
         ])
         #expect(RecipeFoodWords.shapes.sorted() == [
             "ball", "block", "bulb", "chunk", "clove", "crumble", "cube", "filet", "fillet", "floret", "head", "kernel", "leaf", "link",
-            "piece", "pod", "round", "shred", "slice", "spear", "sprig", "stalk", "strip", "thread", "wedge"
+            "piece", "pod", "round", "shred", "slice", "spear", "sprig", "stalk", "stick", "strip", "thread", "wedge"
         ])
         #expect(RecipeFoodWords.spiceForms.sorted() == [
             "cracked", "crushed", "dried", "dry", "flake", "granulated", "ground", "pod", "powder", "powdered", "rubbed", "seed", "thread",
@@ -1718,7 +1719,7 @@ struct LocalizationBoundaryTests {
             "unprepared", "unsalted", "unspecified", "us", "usda", "variety", "vitamin", "whole", "with", "without", "year"
         ])
         #expect(RecipeFoodWords.flavours.sorted() == [
-            "chicory", "chocolate", "flavor", "flavored", "fruit", "honey", "maple", "strawberry", "vanilla", "vegetable"
+            "chicory", "chocolate", "flavor", "flavored", "fruit", "honey", "maple", "sodium", "strawberry", "vanilla", "vegetable"
         ])
         #expect(RecipeFoodWords.groupSegments.sorted() == [
             "alcoholic beverage", "bean", "beef", "beverage", "cabbage", "candy", "cereal", "cheese", "chicken", "crustacean", "duck", "egg",
@@ -1831,7 +1832,22 @@ struct LocalizationBoundaryTests {
         ])
         #expect(FoodWordStem.esEndings == ["ch", "sh", "ss", "x", "z", "o"])
         #expect(FoodReferenceIndex.plainCapitals.sorted() == ["ARA", "BBQ", "DHA", "NFS", "USA", "USDA"])
-        #expect(RecipeAgreedWeight.table.isEmpty && RecipeFoodWording.entries.isEmpty, "an entry here is the owner's call")
+        #expect(RecipeAgreedWeight.openHeads.sorted() == ["cheese", "nut"])
+        #expect(RecipeFoodWording.seasoningEndings.sorted() == ["blend", "powder", "seasoning"])
+    }
+
+    /// The owner's approved recipe words and weights (2026-12-03): English matching inputs, pinned whole by a
+    /// digest because the tables are long. One that changes is the owner's call; change the digest with it.
+    @Test func frozenRecipeApprovedFoods() {
+        func digest(_ lines: [String]) -> UInt64 {
+            lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+        }
+        let foods = RecipeApprovedFoods.all.map { "\($0.fdc ?? 0)|\($0.words)|\($0.use)|\($0.isStandIn)" }
+        #expect(foods.count == 179 && digest(foods) == 1454482483695040765)
+        let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)" }
+        #expect(weights.count == 275 && digest(weights) == 5649981658748395652)
+        let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
+        #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }
 
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).

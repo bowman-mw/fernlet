@@ -241,7 +241,9 @@ nonisolated struct RecipeReferenceRanking {
             request.lean?.distance(fromName: row.reference.name) ?? 0,
             RecipeFoodWords.regionalCategories.contains(where: category.hasPrefix) ? 1 : 0,
             (context.hasUsualState || !state.isSoldRaw ? penalty(of: state) : 0) + (context.prefersSpice && state.family != .spice ? 1 : 0)
-                + (row.stems.intersection(RecipeFoodWords.flavours).isSubset(of: context.stems) ? 0 : 1),
+                + (row.stems.intersection(RecipeFoodWords.flavours).isSubset(of: context.stems) ? 0 : 1)
+                // A teaspoon of "thyme" is the dried herb.
+                + (request.isSpoonful && !saysFresh && state.family == .spice && state.isFresh ? 1 : 0),
             context.isByPlainness ? extras + trimPenalty(row, stems: context.stems) : 0,
             context.order[row.reference.id] ?? RecipeFoodMatcher.maximumRanked
         ]

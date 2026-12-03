@@ -19,6 +19,8 @@ nonisolated struct RecipeWeighedAmount: Equatable {
     var portion: RecipePortionOption?
     /// The amount weighs on the food's own data as the line states it; nothing was assumed.
     let isStated: Bool
+    /// By an agreed weight, which a size written on the line replaces.
+    var isAgreed = false
 }
 
 /// How well a row weighs a line's amount, worst first.
@@ -45,13 +47,18 @@ nonisolated enum RecipeLineWeight {
             return parsed.unitReading == .stated ? .assumed : .typical
         }
         if assumed(parsed, line: line, on: food) != nil { return .assumed }
-        return typical(parsed, on: food) == nil ? .unweighed : .typical
+        let isTypical = typical(parsed, on: food) != nil || RecipeAgreedWeight.amount(parsed, line: line, on: food) != nil
+        return isTypical ? .typical : .unweighed
     }
 
-    /// The line's amount on `food`, by the first of the readings above that weighs it, or nil.
+    /// The line's amount on `food`, or nil: on its own data as the line states it, by an agreed weight, as a
+    /// recipe means it, or by a typical size. An agreed weight of the owner's, or of a kind the row is not
+    /// named for ("8 baby potatoes"), comes before the row's own count.
     static func amount(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
-        own(parsed, line: line, on: food) ?? assumed(parsed, line: line, on: food) ?? typical(parsed, on: food)
-            ?? RecipeAgreedWeight.amount(parsed, line: line, on: food)
+        let own = own(parsed, line: line, on: food)
+        let agreed = RecipeAgreedWeight.amount(parsed, line: line, on: food)
+        if let agreed, agreed.isBeforeOwn || own?.isStated != true { return agreed.amount }
+        return own ?? assumed(parsed, line: line, on: food) ?? typical(parsed, on: food)
     }
 
     /// What `amount` weighs on `food`, in grams, or nil.

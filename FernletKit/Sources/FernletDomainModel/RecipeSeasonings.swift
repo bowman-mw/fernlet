@@ -4,7 +4,8 @@
 // Herbs, spices, salt and pepper in a recipe (owner, 2026-12-02: "some ingredients don't matter in the
 // grand scheme of things so it's ok that they don't match. Think of spices and herbs"). A recipe line
 // that is one of them and has no nutrition never makes the recipe's totals "low". A seasoning that can
-// be weighed still counts in the totals like any other food.
+// be weighed still counts in the totals like any other food. Seasoning blends and sweeteners without
+// calories ("Old Bay", stevia) count nothing either (the owner's pick 11, 2026-12-03).
 //
 // Every word and category below is a FROZEN MATCHING TOKEN, English and Spanish, written folded
 // (`LanguagePack.folded`) and compared whole. `RecipeSeasoningTests` pins the sets.
@@ -24,6 +25,7 @@ public nonisolated enum RecipeSeasonings {
         "basil", "dill", "thyme", "rosemary", "sage", "oregano", "marjoram", "tarragon", "mint", "spearmint",
         "peppermint", "chervil", "cumin", "paprika", "cayenne", "turmeric", "cinnamon", "nutmeg", "allspice",
         "cardamom", "saffron", "caraway", "anise", "sumac", "zaatar", "fenugreek", "epazote", "herbs", "spices",
+        "sazon", "tajin", "msg", "asafoetida", "erythritol", "swerve", "allulose", "stevia", "truvia", "splenda",
         "sal", "pimienta", "perejil", "cebollino", "cebollin", "albahaca", "eneldo", "tomillo", "romero",
         "salvia", "mejorana", "estragon", "menta", "hierbabuena", "laurel", "comino", "pimenton", "curcuma",
         "canela", "cardamomo", "azafran", "achiote", "hierbas", "especias"
@@ -37,6 +39,9 @@ public nonisolated enum RecipeSeasonings {
         ["mustard", "seed"], ["mustard", "seeds"], ["fennel", "seed"], ["fennel", "seeds"], ["bay", "leaf"],
         ["bay", "leaves"], ["smoked", "paprika"], ["sweet", "paprika"], ["hot", "paprika"], ["garam", "masala"],
         ["italian", "seasoning"], ["poultry", "seasoning"], ["cajun", "seasoning"], ["ground", "cloves"],
+        ["creole", "seasoning"], ["steak", "seasoning"], ["jerk", "seasoning"], ["blackening", "seasoning"], ["adobo", "seasoning"],
+        ["old", "bay"], ["tony", "chachere"], ["lemon", "pepper"], ["five", "spice"], ["star", "anise"], ["curry", "leaf"],
+        ["curry", "leaves"], ["monk", "fruit"], ["zero", "calorie", "sweetener"], ["sugar", "substitute"],
         ["ajo", "polvo"], ["cebolla", "polvo"], ["chile", "polvo"], ["nuez", "moscada"], ["clavo", "olor"],
         ["pimenton", "dulce"], ["pimenton", "ahumado"], ["pimenton", "picante"], ["hojas", "laurel"]
     ]
@@ -49,6 +54,7 @@ public nonisolated enum RecipeSeasonings {
         "dry", "ground", "cracked", "crushed", "chopped", "finely", "minced", "sea", "kosher", "table", "flaky",
         "coarse", "fine", "black", "white", "leaf", "leaves", "sprig", "sprigs", "pinch", "dash", "sprinkle",
         "handful", "bunch", "seed", "seeds", "spice", "weed", "raw", "freeze", "iodized", "favorite", "favourite",
+        "seasoning", "powder", "blend", "sweetener",
         "y", "o", "al", "a", "de", "del", "la", "el", "para", "en", "un", "una", "unas", "unos", "gusto", "decorar",
         "adornar", "servir", "fresco", "fresca", "frescas", "frescos", "seco", "seca", "picado", "picada", "molido",
         "molida", "negra", "blanca", "marina", "fina", "gruesa", "hoja", "hojas", "ramita", "ramitas", "pizca",

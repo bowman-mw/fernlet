@@ -54,14 +54,14 @@ nonisolated enum RecipeFoodWords {
     /// after a packaged product of exactly these words was looked for.
     static let changingDescriptors: Set<String> = [
         "full", "fat", "unsweetened", "unsalted", "salted", "sodium", "low", "reduced", "pink", "free",
-        "frozen", "dry", "dried", "canned", "jarred", "boiling", "instant", "quick", "neutral", "light", "lite", "dark"
+        "frozen", "dry", "dried", "canned", "jarred", "boiling", "instant", "quick", "neutral", "light", "lite", "dark", "yellow", "brown"
     ]
 
     /// Words for the shape or part a food is cut as: "salmon fillets" is salmon, "broccoli florets"
     /// broccoli. Dropped like a ``descriptors`` word, and the word before one is the food.
     static let shapes: Set<String> = [
         "fillet", "filet", "floret", "clove", "leaf", "sprig", "stalk", "spear", "piece", "chunk", "strip", "cube", "slice",
-        "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round"
+        "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round", "stick"
     ]
 
     /// Forms of a spice: "cumin powder" and "ground cumin" are the spice cumin. One may be left unsaid
@@ -170,6 +170,8 @@ nonisolated enum RecipeFoodWords {
 
     /// Cuts of a bird bought with their skin; the others are bought without.
     static let skinOnCuts: Set<String> = ["wing", "drumstick", "leg"]
+    /// What a food comes in with its liquid.
+    static let liquidContainers: Set<String> = ["can", "cans", "tin", "tins", "jar", "jars"]
     /// How a line says a bird comes without its skin or bone.
     static let skinlessWords: Set<String> = ["skinless", "boneless"]
     /// Words of a herb's leaf beside its seed ("Dill weed, fresh" beside dill seed).
@@ -192,9 +194,10 @@ nonisolated enum RecipeFoodWords {
         "solid", "summer", "s", "liquid", "unspecified", "household", "fortified", "vitamin", "d", "e", "made", "cured", "fluid", "season"
     ]
 
-    /// Words that make a row a flavour of the food ("Yogurt, Greek, low fat milk, fruit"): a row without one leads it.
+    /// Words that make a row a flavour of the food ("Yogurt, Greek, low fat milk, fruit"; "baking powder,
+    /// low-sodium"): a row without one leads it.
     static let flavours: Set<String> = [
-        "fruit", "flavor", "flavored", "honey", "chocolate", "vanilla", "strawberry", "vegetable", "chicory", "maple"
+        "fruit", "flavor", "flavored", "honey", "chocolate", "vanilla", "strawberry", "vegetable", "chicory", "maple", "sodium"
     ]
 
     /// First name segments that only file a food under its group ("Spices, pepper, black"): their words

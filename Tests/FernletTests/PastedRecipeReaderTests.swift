@@ -183,15 +183,13 @@ struct PastedRecipeReaderTests {
         #expect(PastedRecipeReader.nameAddsOnlyPreparation("Butter, salted", query: "butter"))
     }
 
-    @Test func spinachSpaghettiOnTheShippedCatalogIsAMatchToCheck() throws {
+    /// Bound to spinach spaghetti and marked to check until the owner picked the dry pasta (2026-12-03).
+    @Test func spaghettiOnTheShippedCatalogIsTheDryPasta() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
         let line = PastedIngredientLine(original: "300 g spaghetti", quantity: 300, unit: "g", food: "spaghetti")
         let row = PastedRecipeReader.bind(line, catalog: catalog)
-        let name = try #require(row.input.selectedFoodItemId.flatMap { catalog.items(ids: [$0]).first?.name })
-        if !PastedRecipeReader.nameAddsOnlyPreparation(name, query: "spaghetti") {
-            #expect(row.match == .check, "bound to \(name)")
-        }
+        #expect(row.input.name == "Pasta, dry, enriched" && row.match == .confident, "bound to \(row.input.name)")
     }
 
     /// The owner's import of 2026-12-01: "2 tbsp flour" bound "Flour, 00", a row with no cup or spoon,

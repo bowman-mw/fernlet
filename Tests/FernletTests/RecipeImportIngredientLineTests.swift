@@ -149,8 +149,10 @@ struct RecipeImportIngredientLineTests {
         #expect(estimate.uncountedLines == Self.pins.filter { $0.countedUnit == nil }.count)
         // …and how many it weighed by a USDA typical size, which the recipe now says too (F4b fix round
         // 1, finding s2-L-F4b-DT-3): those lines used to be left out and noted.
-        // "2 garlic cloves" is one of them since 2026-12-02: it bound a soft cheese named with the words.
-        let estimated = Set(Self.pins.filter(\.byTypicalSize).map(\.line)).union(["2 garlic cloves"])
+        // The garlic and the flour weigh on the rows the owner picked for them (2026-12-03), which state the
+        // clove and the cup; the chips are still weighed by a typical size.
+        let estimated = Set(Self.pins.filter(\.byTypicalSize).map(\.line))
+            .subtracting(["3 cloves garlic, minced", "2 cups all-purpose flour"])
         #expect(estimate.estimatedLines == estimated.count)
         #expect(estimate.estimatedLines > 0, "the pins include typical-size lines")
     }
@@ -161,8 +163,8 @@ struct RecipeImportIngredientLineTests {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
         let estimate = try #require(RecipeWebImporter.ingredientEstimate(
-            ["3 cloves garlic, minced", "2 cups all-purpose flour", "2 large eggs"], servings: 1, catalog: catalog))
-        #expect(estimate.uncountedLines == 0 && estimate.estimatedLines == 2, "\(estimate)")
+            ["1 cup semisweet chocolate chips", "2 shallots", "2 large eggs"], servings: 1, catalog: catalog))
+        #expect(estimate.uncountedLines == 0 && estimate.estimatedLines == 2, "a typical size and an agreed weight: \(estimate)")
         let imported = ImportedRecipe(sourceURL: try #require(URL(string: "https://example.com/r")), name: "Bread",
                                       ingredients: ["3 cloves garlic"], summary: "", servings: 1, protein: 1, carbs: 1, fat: 1,
                                       estimatedIngredientCount: estimate.estimatedLines)
@@ -373,8 +375,9 @@ struct RecipeImportIngredientLineTests {
         #expect(line?.candidateUnits(on: reference) == ["each"])
         #expect(line?.candidateUnits(on: label) == ["each", "serving"])
         let catalog = FoodCatalog(source: InMemoryBundledFoodSource([reference]))
-        #expect(RecipeWebImporter.ingredientEstimate(["1 bay leaf"], servings: 1, catalog: catalog) == nil,
-                "no line counted — the estimate is nil, not 100 g of bay leaf")
+        #expect(RecipeWebImporter.ingredientEstimate(["1 bay leaf"], servings: 1, catalog: catalog)
+                == IngredientMacroEstimate(protein: 0, carbs: 0, fat: 0, uncountedLines: 0, estimatedLines: 1),
+                "a leaf is the owner's 0.2 g (2026-12-03), never 100 g of bay leaf; left out before")
     }
 
     /// A Unicode fraction is an amount (fix round 1, u3-L-U3-2): ICU's `\d` never matched "½", so

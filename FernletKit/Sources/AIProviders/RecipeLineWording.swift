@@ -106,44 +106,75 @@ nonisolated enum RecipeFoodWording {
         "mild", "medium", "sharp", "extra", "mature", "aged", "white", "yellow", "orange", "cheese", "and", "or"
     ]
 
+    /// When a wording's words mean its row.
+    enum Use: Sendable, Equatable {
+        /// Whatever the line says.
+        case always
+        /// Only by the spoon or the pinch: a counted "pepper" is the vegetable.
+        case spoonOnly
+        /// Not by the spoon: a spoon of "red pepper" is the spice.
+        case notBySpoon
+        /// Not by the teaspoon or the pinch: a teaspoon of "coriander" is the ground seed.
+        case notByTeaspoon
+        /// By the teaspoon it may be another form ("dill" may be dried): one to check.
+        case checkByTeaspoon
+    }
+
     /// One line of the wording table: words a recipe names a food by, and the food they mean.
     struct Entry: Sendable, Equatable {
         /// What the words mean.
         enum Target: Sendable, Equatable {
             /// One catalog row.
             case row(UUID)
-            /// The words the catalog is searched with instead.
-            case words(String)
+            /// A seasoning or sweetener that counts nothing.
+            case nothing
         }
-        /// The words, in any order and either number ("spring onion" answers "spring onions").
+        /// The words, in either number ("spring onion" answers "spring onions").
         let words: String
         /// What they mean.
         let target: Target
-        /// The food is close, not the same ("cotija" read as feta): the row is one to check.
+        /// When they mean it.
+        var use = Use.always
+        /// The food is close, not the same (cream cheese for "philadelphia"): the row is one to check.
         var isToCheck = false
     }
 
-    /// Words that mean one row or other words, looked up before anything is searched (``entry(for:)``).
-    ///
-    /// Empty on 2026-12-02: each entry is the owner's call. To add some, add lines here, for example
-    /// `Entry(words: "courgette", target: .words("zucchini"))` or
-    /// `Entry(words: "ap flour", target: .row(allPurposeID))`. An entry answers a food that is exactly its
-    /// words, in any order, plural-aware; a line that says more ("baby courgette") is searched as it
-    /// stands and reaches the entry again once the extra word is left out. The words are FROZEN ENGLISH
-    /// MATCHING INPUTS: pin them in `LocalizationBoundaryTests.frozenRecipeFoodMatching`.
-    static let entries: [Entry] = []
-
-    /// The entry whose words are exactly `name`'s, or nil.
-    static func entry(for name: String) -> Entry? {
-        guard !entries.isEmpty else { return nil }
-        let stems = Set(LanguagePack.folded(name).split { !$0.isLetter }.map { FoodWordStem.of(String($0)) })
-        return entryByStems[stems]
+    /// Words that mean one row, looked up before anything is searched (``entry(for:)``): the owner's picks
+    /// (`RecipeApprovedFoods`). To add one, add its words to a line there, or a line with the row's FDC number;
+    /// each is the owner's call. An entry answers a food that is exactly its words in their order ("chocolate
+    /// milk" is no milk chocolate), plural-aware; a line that says more ("baby courgette") is searched as it stands and reaches the entry
+    /// again once the extra word is left out. The words are FROZEN ENGLISH MATCHING INPUTS.
+    static let entries: [Entry] = RecipeApprovedFoods.all.flatMap { pick in
+        pick.words.components(separatedBy: ", ").map { words in
+            Entry(words: words, target: pick.rowID.map(Entry.Target.row) ?? .nothing, use: pick.use, isToCheck: pick.isStandIn)
+        }
     }
 
-    /// ``entries`` by their words' stems, the first of two alike kept.
-    private static let entryByStems: [Set<String>: Entry] = Dictionary(
-        entries.map { entry in (Set(entry.words.split(separator: " ").map { FoodWordStem.of(String($0)) }), entry) },
-        uniquingKeysWith: { kept, _ in kept })
+    /// The entry whose words are exactly `name`'s, or nil.
+    static func entry(for name: String) -> Entry? { entryByKey[key(of: name)] }
+
+    /// Words that may follow a seasoning's name ("Old Bay seasoning", "five spice powder").
+    static let seasoningEndings: Set<String> = ["seasoning", "powder", "blend"]
+
+    /// Whether `name` is a seasoning blend or a sweetener without calories, which counts nothing (the owner's
+    /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched.
+    static func countsNothing(_ name: String) -> Bool {
+        if let entry = entry(for: name) { return entry.target == .nothing }
+        let words = key(of: name).split(separator: " ").map(String.init)
+        let kept = words.filter { !seasoningEndings.contains($0) }
+        guard kept.count < words.count, let entry = entryByKey[kept.joined(separator: " ")] else { return false }
+        return entry.target == .nothing
+    }
+
+    /// What two wordings of one food share: their words' stems in order, joiners left out.
+    private static func key(of name: String) -> String {
+        LanguagePack.folded(name).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            .filter { !RecipeFoodWords.joiners.contains($0) }.map(FoodWordStem.of).joined(separator: " ")
+    }
+
+    /// ``entries`` by their words, the first of two alike kept.
+    private static let entryByKey: [String: Entry] = Dictionary(
+        entries.map { (key(of: $0.words), $0) }, uniquingKeysWith: { kept, _ in kept })
 
     /// `name` without the words that leave the food to the cook ("your pasta of choice" is "pasta"), or
     /// nil when it carries none or nothing else is left.
