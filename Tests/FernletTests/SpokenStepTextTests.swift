@@ -273,6 +273,18 @@ struct SpokenStepTextTests {
                 "one made-up step sends the steps back to the line-by-line reader's")
     }
 
+    /// The model changes a figure's marks and leaves a step or a note out; the text's own come back (2026-12-03).
+    @Test func stepsTheModelReadKeepTheTextsOwnWords() {
+        let text = Self.ingredientsOnly + "\nMethod:\n1. Melt the butter, then whisk in the flour.\n2. Pour in the milk and simmer for 20-25 minutes.\n3. Serve hot."
+        let model = ["Melt the butter, then whisk in the flour.", "Pour in the milk and simmer for 20--25 minutes."]
+        let draft = PastedRecipeDraft(name: "Tomato Soup", servings: 1, ingredients: [], steps: model, reader: .model)
+        let kept = PastedRecipeReader.keepingReadSteps(draft, from: text, languages: .current)
+        #expect(kept.steps == ["Melt the butter, then whisk in the flour.", "Pour in the milk and simmer for 20-25 minutes.", "Serve hot."])
+        var noted = draft
+        noted.notes = "Freezes well."
+        #expect(PastedRecipeReader.keepingReadSteps(noted, from: text, languages: .current).notes == "Freezes well.")
+    }
+
     // MARK: - Why the helper did not read, and the review's sentences
 
     @Test func theGatesReasonBecomesTheReadersReason() {

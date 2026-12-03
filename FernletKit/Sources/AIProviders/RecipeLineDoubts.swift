@@ -14,6 +14,7 @@ nonisolated enum RecipeLineDoubts {
         offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, states: parsed.states, food: food)
             || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
             || isHeaped(parsed, line: line) || notesAnotherKind(line, food: food)
+            || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line))
     }
 
     /// Whether a line offers a choice of foods ("butter or oil"), outside a note in brackets.
@@ -55,6 +56,7 @@ nonisolated enum RecipeLineDoubts {
         let isWeighed = (RecipeUnit.normalized(parsed.unit) ?? .each).dimension == .mass || parsed.alternate.flatMap { RecipeUnit.normalized($0.unit) }?.dimension == .mass
         guard isWeighed, RecipeFoodWords.wasteGone.isDisjoint(with: said) else { return false }
         if said.contains("whole"), !said.isDisjoint(with: RecipeFoodWords.birds) { return true }
+        if said.isSuperset(of: ["bone", "in"]) { return true }
         return RecipeFoodMatcher.contentWords(parsed.name).contains { RecipeFoodWords.boughtWithWaste.contains(FoodWordStem.of($0)) }
     }
 
@@ -66,6 +68,8 @@ nonisolated enum RecipeLineDoubts {
         guard !said.contains(where: isMisspeltPlural) else { return false }
         let stems = said.map(FoodWordStem.of)
         return RecipeFoodMatcher.contentWords(name).allSatisfy { word in
+            // The reader writes "5% fat" as 95/5.
+            if word.allSatisfy(\.isNumber) { return true }
             let stem = FoodWordStem.of(word)
             return stems.contains { $0.hasPrefix(stem) } || said.contains { $0.hasPrefix(stem) }
         }

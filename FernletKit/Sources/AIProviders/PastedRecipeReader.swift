@@ -192,11 +192,15 @@ public enum PastedRecipeReader {
     /// text. For a caption that lists only ingredients the model writes a whole method all the same,
     /// with times and heats nobody stated (checked on the on-device model, 2026-12-02); such steps are
     /// replaced by the ones the line-by-line reader finds in the same text, which may be none. A
-    /// caption left with no steps is what sends a post's reading on to the video's spoken words.
+    /// caption left with no steps is what sends a post's reading on to the video's spoken words. Steps that
+    /// were read keep the text's own words and figures, and a note the model left out is kept (2026-12-03).
     nonisolated static func keepingReadSteps(_ draft: PastedRecipeDraft, from text: String, languages: InputLanguages) -> PastedRecipeDraft {
-        guard !draft.steps.isEmpty, !SpokenStepText.areRead(draft.steps, from: text) else { return draft }
+        let read = readLineByLine(text, languages: languages)
         var kept = draft
-        kept.steps = readLineByLine(text, languages: languages)?.steps ?? []
+        kept.notes = RecipeStepWords.notes(draft.notes, from: read?.notes ?? "")
+        guard !draft.steps.isEmpty else { return kept }
+        let isRead = SpokenStepText.areRead(draft.steps, from: text)
+        kept.steps = isRead ? RecipeStepWords.restored(draft.steps, from: read?.steps ?? []) : read?.steps ?? []
         return kept
     }
 

@@ -119,7 +119,7 @@ nonisolated extension RecipeAgreedWeight {
         .init("package packet", "ramen, ramen noodle, instant noodle", 81, fdc: 171177),
         .init("packet", "sazon", 5, isOwners: true),
         .init("box", "cake mix", 524, fdc: 174947),
-        .init("bag package", "microwave rice", 250, isOwners: true, fdc: 168878)
+        .init("bag package packet", "microwave rice", 250, isOwners: true, fdc: 168878)
     ]
 
     /// What a food is sold in (owner-approved 2026-12-03).

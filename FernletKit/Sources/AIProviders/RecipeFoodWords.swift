@@ -47,6 +47,9 @@ nonisolated enum RecipeFoodWords {
         "wheel": .container, "shot": .container
     ]
 
+    /// Shapes only another kind of a food is sold in: a ring of chorizo is cured.
+    static let curedShapes: Set<String> = ["ring", "rings"]
+
     /// The noun a shape or container word counts by, or nil.
     static func noun(of stem: String) -> RecipeCountNoun? { RecipeCountNoun(rawValue: stem) ?? containerWords[stem] }
 

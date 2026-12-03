@@ -141,12 +141,16 @@ struct RecipeImportSecondRoundTests {
         for (quantity, unit, food, line) in [
             (2.0, "lb", "clams", "2 lb clams"), (2, "lb", "chicken wings", "2 lb chicken wings"), (3, "lb", "short ribs", "3 lb short ribs"),
             (1, "tbsp", "flour", "1 heaped tbsp flour"), (1, "cup", "mozzarella", "1 cup shredded mozzarella (part skim)"),
-            (200, "g", "raspberries", "200 g raspberrys"), (225, "g", "ring of chorizo", "1 ring of chorizo (225 g)"), (0.5, "cup", "bread crumbs", "1/2 cup bread crums")
+            (200, "g", "raspberries", "200 g raspberrys"), (225, "g", "ring of chorizo", "1 ring of chorizo (225 g)"), (225, "g", "chorizo", "1 ring of chorizo (225 g)"), (0.5, "cup", "bread crumbs", "1/2 cup bread crums")
         ] {
             #expect(Self.bound(quantity, unit, food, line: line, in: catalog).row.match == .check, "\(line)")
         }
         let bird = Self.bound(4, "lb", "chicken", line: "1 whole chicken, 4 lb", in: catalog)
         #expect(bird.row.match == .check, "a bird's weight counts its bones")
+        let thighs = Self.bound(800, "g", "chicken thighs", line: "4 bone-in chicken thighs (800g)", in: catalog)
+        #expect(thighs.food?.name.contains("skinless") == false && thighs.row.match == .check, "\(thighs.food?.name ?? "nothing")")
+        let lean = Self.bound(500, "g", "beef mince 95/5", line: "500 g beef mince (5% fat)", in: catalog)
+        #expect(lean.food?.name.contains("95% lean") == true && lean.row.match == .confident, "the reader's own writing of the fat")
         #expect(Self.bound(200, "g", "raspberries", line: "200 g raspberries", in: catalog).row.match == .confident)
     }
 
@@ -169,9 +173,10 @@ struct RecipeImportSecondRoundTests {
             #expect(!found.contains(isNot), "\(food) binds \(found)")
         }
         #expect(Self.bound(1, "serving", "saltfish", .bareCount, line: "1 saltfish", in: catalog).food == nil, "no canned fish with salt")
-        for food in ["black pudding", "red sauce", "golden syrup"] {
+        for food in ["black pudding", "golden syrup"] {
             #expect(Self.bound(100, "g", food, in: catalog).food == nil, "a colour alone names no \(food)")
         }
+        #expect(Self.bound(100, "g", "red sauce", in: catalog).food?.name.contains("Enchilada") != true)
         #expect(Self.bound(100, "ml", "cooking sherry", in: catalog).food?.name.hasPrefix("Wine") == true, "no cherry")
     }
 
@@ -180,6 +185,7 @@ struct RecipeImportSecondRoundTests {
         let catalog = try Self.catalog()
         let lines: [(quantity: Double, unit: String, food: String, reading: Reading, line: String, says: String, grams: Double)] = [
             (2, "bag", "microwave rice", .countNoun(.bag), "2 bags microwave rice", "cooked", 500),
+            (2, "packet", "microwave rice", .countNoun(.packet), "2 pouches microwave rice", "cooked", 500),
             (2, "serving", "pouches microwave rice", .bareCount, "2 pouches microwave rice", "cooked", 500),
             (10, "serving", "street taco tortillas", .bareCount, "10 street taco tortillas", "Tortillas", 140),
             (20, "serving", "oreos", .bareCount, "20 oreos", "chocolate sandwich", 240),

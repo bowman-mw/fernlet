@@ -298,7 +298,8 @@ nonisolated struct RecipeReferenceRanking {
     private func trimPenalty(_ row: FoodReferenceRow, stems: Set<String>) -> Int {
         let name = row.words.joined(separator: " ")
         if row.words.first == "chicken" || row.words.first == "turkey", stems.isDisjoint(with: ["skin", "skinless"]) {
-            let isSkinOn = request.isWholeBird || !stems.isDisjoint(with: RecipeFoodWords.skinOnCuts)
+            if request.saysSkin, name.contains("skinless") { return 3 }
+            let isSkinOn = request.isWholeBird || request.saysSkin || !stems.isDisjoint(with: RecipeFoodWords.skinOnCuts)
             if name.contains(isSkinOn ? "meat only" : "meat and skin") { return 1 }
         }
         // A cup of corn is loose kernels.

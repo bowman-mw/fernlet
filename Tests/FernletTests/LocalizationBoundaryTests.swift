@@ -1696,6 +1696,7 @@ struct LocalizationBoundaryTests {
             "brisket", "chuck", "flank", "hanger", "porterhouse", "ribeye", "rump", "sirloin", "skirt", "steak", "steaks", "topside"
         ])
         #expect(RecipeFoodWords.sea.sorted() == ["cod", "fish", "halibut", "salmon", "shark", "swordfish", "tuna"])
+        #expect(RecipeFoodWords.curedShapes.sorted() == ["ring", "rings"])
         #expect(RecipeFoodWords.boughtWithWaste.sorted() == ["clam", "mussel", "oxtail", "rib", "shank", "wing"])
         #expect(RecipeFoodWords.wasteGone.sorted() == ["boneless", "canned", "eye", "eyes", "fillet", "meat", "prime", "shelled", "shucked"])
         #expect(RecipeFoodWords.fixedNames == [["half", "and", "half"]])
@@ -1910,7 +1911,7 @@ struct LocalizationBoundaryTests {
         let foods = RecipeApprovedFoods.all.map { "\($0.fdc ?? 0)|\($0.words)|\($0.use)|\($0.isStandIn)" }
         #expect(foods.count == 179 && digest(foods) == 1454482483695040765)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)" }
-        #expect(weights.count == 275 && digest(weights) == 5303358743934987593)
+        #expect(weights.count == 275 && digest(weights) == 15772391866592425391)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }

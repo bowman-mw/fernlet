@@ -358,7 +358,7 @@ nonisolated struct RecipeFoodAttempt {
         guard let item = catalog.item(id: id) else { return nil }
         let said = Set(FoodItemSearch.normalized(item.name).split(separator: " ").map { FoodWordStem.of(String($0)) })
         guard words.allSatisfy({ said.contains(FoodWordStem.of($0)) }),
-              isAnimalAllowed(item),
+              isAnimalAllowed(item), !(request.saysSkin && item.name.localizedCaseInsensitiveContains("skinless")),
               RecipeRowState(name: item.name, category: item.category).penalty(for: request.states) < RecipeRowState.conflict else { return nil }
         return RecipeFoodMatch(item: item, kind: .picked, isPlain: true)
     }
