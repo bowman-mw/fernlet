@@ -30,6 +30,43 @@ nonisolated enum RecipeCountNoun: String, CaseIterable, Sendable {
     }
 }
 
+nonisolated extension RecipeCountNoun {
+    /// The other ways a line writes a count noun, folded, beside its singular and its plurals in "s". A pack
+    /// is a package, a tin a can, a sachet a packet. FROZEN.
+    static let otherWords: [String: RecipeCountNoun] = [
+        "leaves": .leaf, "leafs": .leaf, "bunches": .bunch, "filet": .fillet, "filets": .fillet, "boxes": .box, "loaves": .loaf,
+        "tin": .can, "tins": .can, "pkt": .packet, "pkts": .packet, "sachet": .packet, "sachets": .packet,
+        "pkg": .package, "pkgs": .package, "pack": .package, "packs": .package
+    ]
+    /// Every word read as a count noun.
+    static let words: [String: RecipeCountNoun] = {
+        var all = otherWords
+        for noun in allCases {
+            all[noun.rawValue] = noun
+            all[noun.rawValue + "s"] = all[noun.rawValue + "s"] ?? noun
+        }
+        return all
+    }()
+
+    /// The count noun `word` (folded) writes, or nil.
+    static func word(_ word: String) -> RecipeCountNoun? { words[word] }
+
+    /// The nouns a line writes after its food ("2 celery stalks", "3 sage leaves"), as well as before it.
+    static let followingNouns: Set<RecipeCountNoun> = [
+        .head, .bulb, .stalk, .rib, .spear, .ear, .cob, .leaf, .sprig, .fillet, .strip, .rasher, .link, .heart, .floret, .wedge, .cube, .sheet, .bunch
+    ]
+    /// Foods whose leaf is the food, so it stays a bare count ("2 bay leaves"). FROZEN.
+    static let leafFoods: Set<String> = ["bay", "curry", "lime", "grape", "vine", "banana", "tea", "fig"]
+    /// A stick of one of these is a stalk; any other stick is the food's own ("1 stick butter"). FROZEN.
+    static let stalkSticks: Set<String> = ["celery", "rhubarb", "lemongrass", "carrot"]
+    /// Drinks, whose can is what they are poured from: never canned food. FROZEN.
+    static let cannedDrinks: Set<String> = ["beer", "lager", "ale", "cider", "soda", "cola", "coke", "pepsi", "sprite", "seltzer", "water", "drink", "tonic", "lemonade", "coffee", "tea"]
+    /// Words that make the noun before them a food's own name ("strip steak", "rib eye", "head cheese"). FROZEN.
+    static let ownNames: Set<String> = [
+        "eye", "eyes", "steak", "steaks", "roast", "cheese", "mignon", "park", "pan", "pans", "mix", "soda", "lettuce", "chop", "chops", "tip", "tips", "cake", "cakes"
+    ]
+}
+
 /// One amount of a line: how many of which unit token.
 nonisolated struct RecipeLineMeasure: Equatable, Sendable {
     /// The amount.

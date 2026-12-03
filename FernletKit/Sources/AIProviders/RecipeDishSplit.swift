@@ -220,8 +220,7 @@ public nonisolated enum RecipeDishSplitter {
     static func lines(ofText text: String, languages: InputLanguages) -> [TextLine] {
         var lines: [TextLine] = []
         var afterBlank = true
-        for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(PastedRecipeReader.maxLinesRead) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+        for line in RecipeTextPreparation.lines(of: text, languages: languages).prefix(PastedRecipeReader.maxLinesRead) {
             guard !line.isEmpty else {
                 afterBlank = true
                 continue
@@ -255,7 +254,7 @@ public nonisolated enum RecipeDishSplitter {
     /// Whether a short phrase can be a recipe's name: at most a title's words, and not a clause left
     /// hanging on a comma.
     static func isName(_ text: String) -> Bool {
-        guard let last = text.last, !",;:".contains(last) else { return false }
+        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text) else { return false }
         return PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords
     }
 

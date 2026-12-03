@@ -1,0 +1,215 @@
+// RecipeSectionHeadings.swift
+// AIProviders
+//
+// The headings a post puts over its recipe (2026-12-02): "INGREDIENTS 👇", "What you'll need:",
+// "Ingredients, makes 1 big roll", "Directions for the broth:", "HOW TO MAKE IT 👨‍🍳", "Method -". The
+// readers knew a handful of exact words, so any other heading was an ingredient, the first words of step
+// 1 or a part of the dish. One reading of a heading serves every reader.
+//
+// Every word is a FROZEN matching input, compared folded, never display copy:
+// `LocalizationBoundaryTests.frozenRecipeSectionHeadings` pins them.
+
+import Foundation
+import FernletDomainModel
+
+/// Reads the headings of a recipe. See the file header.
+nonisolated enum RecipeSectionHeadings {
+    /// What a heading heads.
+    enum Kind: Equatable, Sendable {
+        /// The ingredients.
+        case ingredients
+        /// The steps.
+        case steps
+        /// Notes, tips and storage: kept as notes.
+        case notes
+        /// Macros, equipment: left out.
+        case leftOut
+    }
+
+    /// One heading read from a line.
+    struct Reading: Equatable, Sendable {
+        /// What it heads.
+        var kind: Kind
+        /// The part of the dish it names ("Directions for the broth" names "For the broth").
+        var part: String?
+        /// What its own line says of the servings, as a line of its own ("serves 4", "makes 1 big roll").
+        var servings: String?
+        /// The text behind it on its line; empty for a heading alone on its line.
+        var rest = ""
+    }
+
+    /// Words for the ingredients beside `PastedRecipeReader.ingredientHeadings`.
+    static let ingredientPhrases: [String] = [
+        "here's what you'll need", "heres what youll need", "here's what you need", "heres what you need", "here is what you need",
+        "what you'll need", "what youll need", "what you will need", "what you need", "everything you need", "all you need is", "all you need",
+        "you will need", "you'll need", "youll need", "you need", "shopping list", "grocery list", "ingredients list", "ingredient list",
+        "the ingredients", "recipe ingredients", "ingredients needed", "ingredients below", "ingredient", "lista de ingredientes", "necesitas", "lo que necesitas"
+    ]
+    /// Words for the steps beside `PastedRecipeReader.stepHeadings`.
+    static let stepPhrases: [String] = [
+        "here's how to make it", "heres how to make it", "here's how i make it", "here's how you make it", "here's how to", "here's how", "heres how",
+        "how to make it", "how to make this", "how to make", "how to cook it", "how to cook", "how to prepare it", "how to prepare", "how to prep",
+        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "to make it", "to make", "let's cook", "lets cook", "let's make it",
+        "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
+        "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
+        "process", "procedure", "prep", "cooking", "como hacerlo", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
+    ]
+    /// Headings of notes.
+    static let notePhrases: Set<String> = [
+        "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
+        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "trucos", "serving suggestions"
+    ]
+    /// Headings of what is left out.
+    static let leftOutPhrases: Set<String> = ["equipment", "tools", "you may also need", "utensils", "equipment needed", "special equipment", "utensilios"]
+    /// Words a heading of a single long word may be misspelled from ("Ingrediants", "Directons").
+    static let spelledHeadings: [(word: String, kind: Kind)] = [
+        ("ingredients", .ingredients), ("instructions", .steps), ("directions", .steps), ("preparation", .steps)
+    ]
+    /// Most words in a heading with its tail.
+    static let maxHeadingWords = 12
+
+    /// `line` read as a heading, or nil.
+    static func reading(of line: String) -> Reading? {
+        let plain = RecipeLineText.withoutBullet(RecipeLineText.plain(RecipePartsReader.decoratedHeading(line) ?? line))
+        let text = RecipeLineText.withoutTrailingMarks(plain).trimmingCharacters(in: .whitespaces)
+        guard let first = text.first, first.isLetter else { return nil }
+        if let exact = wholeLine(text) { return exact }
+        return opening(text)
+    }
+
+    /// A heading alone on its line.
+    private static func wholeLine(_ text: String) -> Reading? {
+        guard PastedRecipeReader.wordCount(text) <= maxHeadingWords else { return nil }
+        let folded = RecipeLineNoise.bare(apostrophes(text))
+        if let kind = kind(ofPhrase: folded) { return Reading(kind: kind) }
+        let halves = folded.split { "/|".contains($0) }.map { $0.trimmingCharacters(in: .whitespaces) }
+        if halves.count == 2, let one = kind(ofPhrase: halves[0]), one == kind(ofPhrase: halves[1]) { return Reading(kind: one) }
+        // A picture's words arrive a letter out ("Chef Lips").
+        if folded.count >= 8, notePhrases.contains(where: { $0.contains(" ") && $0.count >= 8 && RecipeLineText.distance(folded, $0, limit: 1) != nil }) {
+            return Reading(kind: .notes)
+        }
+        if !folded.contains(" "), folded.count >= 8, let near = spelledHeadings.first(where: {
+            RecipeLineText.distance(folded, $0.word, limit: 2) != nil
+        }) { return Reading(kind: near.kind) }
+        return nil
+    }
+
+    /// What a whole folded phrase heads, or nil.
+    static func kind(ofPhrase folded: String) -> Kind? {
+        if PastedRecipeReader.ingredientHeadings.contains(folded) || ingredientPhrases.contains(folded) { return .ingredients }
+        if PastedRecipeReader.stepHeadings.contains(folded) || stepPhrases.contains(folded) { return .steps }
+        if notePhrases.contains(folded) { return .notes }
+        if leftOutPhrases.contains(folded) { return .leftOut }
+        return nil
+    }
+
+    /// A heading with something behind it on its line: a colon, a dash, a bracket, its servings, the part it
+    /// is for. "Method man", "Steps to success" and "Prep the veg" head nothing.
+    private static func opening(_ text: String) -> Reading? {
+        let simple = apostrophes(text)
+        let folded = simple.lowercased()
+        let phrases = allPhrases
+        guard let phrase = phrases.first(where: { folded.hasPrefix($0) && endsAWord(folded, after: $0) }),
+              let kind = kind(ofPhrase: LanguagePack.folded(phrase)) else { return nil }
+        let tail = String(simple.dropFirst(phrase.count))
+        guard let next = tail.first(where: { !$0.isWhitespace }) else { return Reading(kind: kind) }
+        if next == ":" { return behindColon(kind, tail: tail) }
+        if "-–—".contains(next), RecipeLineText.has(#"^\s*[-–—]\s*$"#, in: tail) { return Reading(kind: kind) }
+        if next == "(" , let inside = RecipeLineText.groups(#"^\s*\(([^()]{0,40})\)\s*[:\-–—]?\s*(.*)$"#, in: tail) {
+            guard (inside[2] ?? "").isEmpty || kind != .notes else { return nil }
+            return Reading(kind: kind, servings: servingsLine(inside[1] ?? ""), rest: inside[2] ?? "")
+        }
+        return wordsBehind(kind, tail: tail)
+    }
+
+    /// Every heading phrase, longest first.
+    static let allPhrases: [String] = {
+        let all = Set(PastedRecipeReader.ingredientHeadings).union(ingredientPhrases).union(PastedRecipeReader.stepHeadings).union(stepPhrases)
+            .union(notePhrases).union(leftOutPhrases).union(["preparación", "elaboración", "modo de preparación"])
+        return all.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+    }()
+
+    /// "Ingredients: Serves 3:", "Method: sauté the onion …", "Ingredients for the broth:".
+    private static func behindColon(_ kind: Kind, tail: String) -> Reading {
+        let rest = tail.drop { $0.isWhitespace || $0 == ":" }.trimmingCharacters(in: .whitespaces)
+        if let servings = servingsLine(rest) { return Reading(kind: kind, servings: servings) }
+        return Reading(kind: kind, rest: rest)
+    }
+
+    /// Words straight behind a heading: its servings or the part it is for. Nil for any others, which make
+    /// it a sentence.
+    private static func wordsBehind(_ kind: Kind, tail: String) -> Reading? {
+        let text = tail.trimmingCharacters(in: CharacterSet(charactersIn: ",:-–— ").union(.whitespaces))
+        if RecipeLineText.has(#"^(?:below|needed|list)\W*$"#, in: text) { return Reading(kind: kind) }
+        if let servings = servingsLine(text) { return Reading(kind: kind, servings: servings) }
+        guard kind == .ingredients || kind == .steps,
+              RecipeLineText.has(#"^for\s+(?:the\s+)?\p{L}"#, in: text), PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords,
+              !text.contains("."), !text.contains(",") else { return nil }
+        // "Steps for success" is prose: the part a heading is for is named with "the", or ends with a colon.
+        guard tail.trimmingCharacters(in: .whitespaces).hasSuffix(":") || text.lowercased().hasPrefix("for the ") else { return nil }
+        return Reading(kind: kind, part: text)
+    }
+
+    /// Whether `phrase` ends at a word's end in `folded`.
+    private static func endsAWord(_ folded: String, after phrase: String) -> Bool {
+        guard let next = folded.dropFirst(phrase.count).first else { return true }
+        return !next.isLetter && !next.isNumber && next != "'"
+    }
+
+    /// Curly apostrophes made straight, so "you’ll" and "you'll" are one word.
+    static func apostrophes(_ text: String) -> String {
+        text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'")
+    }
+
+    // MARK: - Servings
+
+    /// The numbers servings are stated in words.
+    static let servingNumbers: [String: Int] = [
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12
+    ]
+    /// "serves 4", "makes 12", "feeds 4-6", "for 4 people", "per 2", "4 servings", "Per Serving - 6 Total".
+    static let servingPatterns: [String] = [
+        #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b"#,
+        #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
+        #"^(\d{1,2})\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
+        #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
+        #"[(,|🍽]\s*(?:serves|feeds|servings?:?)\s+(\d{1,2})\b"#,
+        #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#
+    ]
+    /// Servings at the end of a title ("Sausage traybake serves 4").
+    static let titleServings = #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#
+
+    /// A title that ends with how many it is for ("Spicy rigatoni for two ❤️"). FROZEN.
+    static let titleFor = #"\sfor\s+(one|two|three|four|five|six|eight|[2-9]|1[0-2])\s*(?:people)?\W*$"#
+
+    /// How many a title says it is for, or nil.
+    static func titleCount(_ line: String) -> Int? {
+        guard let first = line.first, first.isLetter, PastedRecipeReader.wordCount(line) <= RecipePartsReader.maxTitleWords,
+              let found = RecipeLineText.groups(titleFor, in: RecipeLineText.withoutTrailingMarks(line)), let word = found[1]?.lowercased() else { return nil }
+        return Int(word) ?? servingNumbers[word]
+    }
+
+    /// How many servings a short piece of text states, or nil.
+    static func servings(in text: String) -> Int? {
+        let folded = LanguagePack.folded(RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutBullet(text)))
+        guard folded.count <= maxServingsCharacters else { return nil }
+        for pattern in servingPatterns {
+            guard let found = RecipeLineText.groups(pattern, in: folded), let word = found[1] else { continue }
+            guard let count = Int(word) ?? servingNumbers[word], count > 0 else { continue }
+            return min(count, RecipeWebImporter.maxImportedServings)
+        }
+        return nil
+    }
+
+    /// Longest text a servings statement is looked for in.
+    static let maxServingsCharacters = 60
+
+    /// `text` as a servings line of its own ("serves 4", "makes 1 big roll"), or nil when it states none.
+    static func servingsLine(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: CharacterSet(charactersIn: ":()[] ").union(.whitespaces))
+        guard !trimmed.isEmpty, PastedRecipeReader.wordCount(trimmed) <= maxHeadingWords, let count = servings(in: trimmed) else { return nil }
+        // Nothing but the servings: "Makes 2 cups flour …" is not one.
+        guard !RecipeLineText.has(#"\b(?:cups?|tbsp|tsp|g|kg|ml|oz|lb|litres?|liters?)\b"#, in: trimmed) else { return nil }
+        return "Serves \(count)"
+    }
+}

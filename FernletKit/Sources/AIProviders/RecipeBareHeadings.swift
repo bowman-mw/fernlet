@@ -1,0 +1,196 @@
+// RecipeBareHeadings.swift
+// AIProviders
+//
+// A part's name on a line of its own with no colon ("Meatballs", "Gravy", "MARINADE", "For the Filling"),
+// told from an ingredient with no amount ("Butter", "Crusty bread") by what confirms it (2026-12-02): the
+// same line again under the steps, capitals or a missing bullet unlike the lines around it, or a word
+// recipes head their parts with, straight before an amount. A confirmed name gains its colon, so every
+// reader knows it.
+//
+// Every word is a FROZEN matching input, compared folded, never display copy:
+// `LocalizationBoundaryTests.frozenRecipeBareHeadings` pins them.
+
+import Foundation
+import FernletDomainModel
+
+/// Marks the part names of a prepared text. See the file header.
+nonisolated enum RecipeBareHeadings {
+    /// Most words in a part's name with no colon.
+    static let maxWords = 5
+    /// Names recipes head a part with, and never an ingredient on their own.
+    static let sectionWords: Set<String> = [
+        "marinade", "sauce", "dressing", "garnish", "garnishes", "topping", "toppings", "filling", "dough", "crust", "gravy", "glaze", "slaw", "batter", "frosting", "icing", "base",
+        "to serve", "for serving", "to garnish", "to finish", "to assemble", "assembly", "to top", "brine", "rub", "spice rub", "spice mix", "spice blend", "dry rub", "crumb", "crumble", "streusel", "drizzle", "vinaigrette",
+        "wet ingredients", "dry ingredients", "the sauce", "the marinade", "the dressing", "the filling", "the dough", "the chicken", "the base", "the topping", "optional toppings", "to decorate", "sides", "side",
+        "marinade ingredients", "sauce ingredients", "salsa", "salad", "pickles", "soup", "broth", "syrup", "para servir", "para la salsa", "salsa verde", "relleno", "masa", "aderezo"
+    ]
+    /// Of those, the ones that are also a food bought ready: they head a part only after a blank line, or
+    /// with another sign.
+    static let alsoFoods: Set<String> = ["slaw", "gravy", "salsa", "salad", "pickles", "soup", "broth", "syrup", "dough", "glaze", "icing", "frosting", "base", "sides", "side", "salsa verde", "drizzle", "crust", "garnish", "sauce", "crumble", "batter"]
+    /// The last words of a longer part name ("Walnut Sauce", "Carrot Pickles").
+    static let sectionHeads: Set<String> = [
+        "sauce", "marinade", "dressing", "gravy", "glaze", "slaw", "filling", "dough", "crust", "topping", "toppings", "salad", "pickles", "batter", "frosting", "vinaigrette", "salsa", "mash", "rub", "crumb", "cream", "syrup", "broth", "pesto", "puree",
+        "meatballs", "patties", "croutons"
+    ]
+    /// The share of amount lines with a bullet for a line without one to stand out.
+    static let bulletedShare = 0.6
+
+    /// `lines` with each confirmed part name ending in a colon.
+    static func marked(_ lines: [RecipeTextPreparation.Line], languages: InputLanguages) -> [RecipeTextPreparation.Line] {
+        let kinds = lines.map { $0.isBlank ? RecipeLineKind.phrase : RecipeLineKind($0.text, languages: languages) }
+        let signs = Signs(lines: lines, kinds: kinds)
+        guard signs.hasAmounts else { return lines }
+        var marked = lines
+        let openers = paragraphOpeners(lines, kinds: kinds)
+        for index in openers { marked[index].text += ":" }
+        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && !openers.contains(index) {
+            let next = lines.indices.first { $0 > index && !lines[$0].isBlank }
+            if lines[index].section == .steps {
+                // Under the steps: the name of a part the ingredients have.
+                if signs.ingredientNames.contains(key(lines[index].text)), let next, kinds[next] != .amount || signs.isRepeated(lines[index].text) {
+                    marked[index].text += ":"
+                }
+                continue
+            }
+            guard let next, kinds[next] == .amount || isListedFood(lines[next], kind: kinds[next], opener: lines[index]),
+                  signs.reachedIngredients(at: index) || headsFirstPart(lines, at: index) || isOpener(lines[index].text) || signs.isRepeated(lines[index].text) else { continue }
+            let follows = lines[..<index].last.map(\.isBlank) ?? true
+            if confirms(lines[index], follows: follows, nextIsAmount: kinds[next] == .amount, signs: signs) { marked[index].text += ":" }
+        }
+        return marked
+    }
+
+    // MARK: - Paragraphs
+
+    /// The lines that open a paragraph of the ingredients and name it: short, with no amount, a blank line
+    /// before, and the list straight behind or after another blank line ("Sponge" / "" / "40 g rye"). Two
+    /// paragraphs opened so confirm each other; one with a blank line on both sides stands out alone. Never in
+    /// a text whose every line is a paragraph.
+    static func paragraphOpeners(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Set<Int> {
+        let isAmount = { (index: Int) -> Bool in lines.indices.contains(index) && !lines[index].isBlank && kinds[index] == .amount }
+        guard lines.indices.contains(where: { isAmount($0) && isAmount($0 + 1) }), let title = lines.firstIndex(where: { !$0.isBlank }) else { return [] }
+        let start = lines.indices.first { kinds[$0] == .ingredientsHeading || isAmount($0) } ?? lines.count
+        var open: [Int] = []
+        var alone: Set<Int> = []
+        for index in lines.indices where index > title && lines[index].section != .steps && isCandidate(lines[index], kind: kinds[index]) {
+            guard lines[index - 1].isBlank, let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }) else { continue }
+            let isIsolated = next > index + 1
+            let standsOut = !lines[index].isBulleted && lines[next].isBulleted && lines[next].section != .steps
+            guard isAmount(next) || (isIsolated && standsOut), index > start || !isIsolated else { continue }
+            open.append(index)
+            if isIsolated, index > start { alone.insert(index) }
+        }
+        return open.count >= 2 ? Set(open) : alone.filter { isAmount($0 + 2) || isAmount($0 + 1) }
+    }
+
+    /// `raw`, a caption's lines with its blank ones, with each paragraph's name ending in a colon: asked while
+    /// the blank lines are still there.
+    static func paragraphsMarked(_ raw: [String], languages: InputLanguages) -> [String] {
+        var section = RecipeTextPreparation.Section.opening
+        let lines = raw.map { line -> RecipeTextPreparation.Line in
+            let plain = line.trimmingCharacters(in: .whitespaces)
+            if let heading = RecipeSectionHeadings.reading(of: plain) { section = heading.kind == .ingredients ? .ingredients : .steps }
+            let bare = RecipeLineText.withoutBullet(plain)
+            let isItem = plain.first.map { RecipeLineText.bulletMarks.contains($0) } ?? false
+            return RecipeTextPreparation.Line(
+                text: bare, isBulleted: isItem, isDecorated: RecipePartsReader.decoratedHeading(plain) != nil, section: section)
+        }
+        let kinds = lines.map { $0.isBlank ? RecipeLineKind.phrase : RecipeLineKind($0.text, languages: languages) }
+        let openers = paragraphOpeners(lines, kinds: kinds)
+        return raw.enumerated().map { openers.contains($0.offset) ? $0.element.trimmingCharacters(in: .whitespaces) + ":" : $0.element }
+    }
+
+    /// Whether a part's name stands over the first list of a text with no ingredients heading ("MARINADE"
+    /// under the title).
+    private static func headsFirstPart(_ lines: [RecipeTextPreparation.Line], at index: Int) -> Bool {
+        guard lines[..<index].contains(where: { !$0.isBlank }), lines[..<index].last?.isBlank ?? false else { return false }
+        let folded = key(lines[index].text)
+        return sectionWords.contains(folded) || folded.split(separator: " ").last.map { sectionHeads.contains(String($0)) } ?? false
+    }
+
+    /// Whether a line could be a part's name: a short phrase with letters only.
+    private static func isCandidate(_ line: RecipeTextPreparation.Line, kind: RecipeLineKind) -> Bool {
+        guard !line.isBlank, !line.isDecorated, kind == .phrase || kind == .step, let last = line.text.last, !".!?:,;".contains(last),
+              !line.text.contains(where: { $0.isNumber || ",/&+".contains($0) }) || isOpener(line.text) else { return false }
+        return PastedRecipeReader.wordCount(line.text) <= (isOpener(line.text) ? RecipePartsReader.maxTitleWords : maxWords)
+            && RecipeLineText.withoutEmoji(line.text).contains(where: \.isLetter)
+    }
+
+    /// "For the Filling" over a first food with no amount ("For the salad" / "Mixed leaves").
+    private static func isListedFood(_ line: RecipeTextPreparation.Line, kind: RecipeLineKind, opener: RecipeTextPreparation.Line) -> Bool {
+        isOpener(opener.text) && kind == .phrase && !isOpener(line.text)
+    }
+
+    /// Whether a line opens as a part's name does ("For the Smoky Bean Dip").
+    static func isOpener(_ text: String) -> Bool {
+        RecipeLineText.has(#"^for\s+the\s+\p{L}|^para\s+(?:la|el|los|las)\s+\p{L}|^for\s+\p{L}+ing$"#, in: text)
+    }
+
+    /// What confirms a name.
+    private static func confirms(_ line: RecipeTextPreparation.Line, follows blank: Bool, nextIsAmount: Bool, signs: Signs) -> Bool {
+        let folded = key(line.text)
+        if isOpener(line.text) || signs.isRepeated(line.text) { return true }
+        guard nextIsAmount else { return false }
+        if isCapitals(line.text), !signs.areCapitals { return true }
+        if !line.isBulleted, signs.areBulleted { return true }
+        if RecipeLineNoise.bare(line.text).hasPrefix("the "), sectionWords.contains(folded) || sectionWords.contains("the " + folded) { return true }
+        if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) }
+        guard blank, let head = folded.split(separator: " ").last.map(String.init) else { return false }
+        return sectionHeads.contains(head)
+    }
+
+    /// Whether `text` is written in capitals.
+    static func isCapitals(_ text: String) -> Bool {
+        let letters = text.filter(\.isLetter)
+        return letters.count >= 3 && letters.allSatisfy(\.isUppercase)
+    }
+
+    /// `text` as it is compared: folded, without "for the", marks or a colon.
+    static func key(_ text: String) -> String {
+        var folded = RecipeLineNoise.bare(text)
+        folded = RecipeLineText.replacing(#"\s*\([^()]*\)"#, in: folded, with: "")
+        if let opener = RecipePartsReader.headingOpeners.first(where: { folded.hasPrefix($0) }) { folded = String(folded.dropFirst(opener.count)) }
+        return folded.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// What the text as a whole says of its lines.
+    private struct Signs {
+        /// Whether any line states an amount.
+        let hasAmounts: Bool
+        /// The names the ingredients could have, keyed.
+        let ingredientNames: Set<String>
+        /// The short lines under the steps, keyed.
+        private let stepNames: Set<String>
+        /// Whether most ingredient lines are in capitals, and whether most have bullets.
+        let areCapitals: Bool
+        let areBulleted: Bool
+        private let firstIngredient: Int
+        private let firstKey: String
+
+        init(lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) {
+            let amounts = lines.indices.filter { kinds[$0] == .amount && lines[$0].section != .steps }
+            hasAmounts = !amounts.isEmpty
+            let heading = lines.indices.first { kinds[$0] == .ingredientsHeading }
+            firstIngredient = min(heading ?? Int.max, amounts.first ?? Int.max)
+            let short = lines.indices.filter { !lines[$0].isBlank && PastedRecipeReader.wordCount(lines[$0].text) <= RecipePartsReader.maxTitleWords }
+            let names = short.filter { lines[$0].section != .steps && kinds[$0] != .amount }
+            ingredientNames = Set(names.map { RecipeBareHeadings.key(lines[$0].text) })
+            stepNames = Set(short.filter { lines[$0].section == .steps && PastedRecipeReader.numberedStep(lines[$0].text) == nil }
+                .map { RecipeBareHeadings.key(lines[$0].text) })
+            areCapitals = amounts.filter { RecipeBareHeadings.isCapitals(lines[$0].text) }.count * 2 > amounts.count
+            areBulleted = amounts.count >= 3 && Double(amounts.filter { lines[$0].isBulleted }.count) >= RecipeBareHeadings.bulletedShare * Double(amounts.count)
+            let first = names.first { $0 > (heading ?? -1) }
+            firstKey = first.map { RecipeBareHeadings.key(lines[$0].text) } ?? ""
+        }
+
+        /// Whether the ingredients have begun by `index`.
+        func reachedIngredients(at index: Int) -> Bool { index > firstIngredient }
+        /// Whether a name stands both among the ingredients and under the steps.
+        func isRepeated(_ text: String) -> Bool {
+            let key = RecipeBareHeadings.key(text)
+            return !key.isEmpty && stepNames.contains(key) && ingredientNames.contains(key)
+        }
+        /// Whether `text` is the first short line after the ingredients heading: a list that opens on a name.
+        func isFirst(_ text: String) -> Bool { !firstKey.isEmpty && RecipeBareHeadings.key(text) == firstKey }
+    }
+}

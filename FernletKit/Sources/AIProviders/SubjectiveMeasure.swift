@@ -71,7 +71,7 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
     /// Sizes a measure may carry ("a generous drizzle", "a small knob"). Read past, never scaled.
     static let sizeWords: Set<String> = [
         "small", "little", "tiny", "big", "large", "generous", "good", "heavy", "light", "healthy", "hefty",
-        "heaping", "pequeno", "pequena", "buen", "buena", "gran", "grande"
+        "heaping", "heaped", "scant", "pequeno", "pequena", "buen", "buena", "gran", "grande"
     ]
     /// Words that join a measure to its food.
     static let joiners: Set<String> = ["of", "de"]
@@ -89,9 +89,16 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
         let isCounted: Bool
     }
 
+    /// Words that only open a measure in a list ("drizzled of sesame oil"), never a step's verb there; a drop
+    /// is the smallest measure there is an agreed amount of. FROZEN.
+    static let listWords: [String: SubjectiveMeasure] = ["drop": .dash, "drops": .dash, "drizzled": .drizzle, "sprinkled": .sprinkle, "splashed": .splash, "pinched": .pinch]
+    /// Most words in a line of a list that opens on a measure with no "of" ("Pinch sea salt").
+    static let maxListWords = 5
+
     /// `line` read as `[a | a few | 2] [generous] drizzle [of] olive oil`, or nil. A line opening on a
-    /// word that is also a verb needs "of" after it, so "Drizzle olive oil over the top" stays a step.
-    static func reading(of line: String) -> Reading? {
+    /// word that is also a verb needs "of" after it, so "Drizzle olive oil over the top" stays a step;
+    /// in a list of ingredients a short line needs none ("pinch salt", "Dash hot sauce").
+    static func reading(of line: String, inList: Bool = false) -> Reading? {
         let words = line.split(whereSeparator: \.isWhitespace).map(String.init)
         let folded = words.prefix(maxLeadWords).map { LanguagePack.folded($0) }
         var index = 0
@@ -104,15 +111,23 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
             index = lead.words.count
         }
         if index < folded.count, sizeWords.contains(folded[index]), index + 1 < folded.count { index += 1 }
-        guard index < folded.count, let measure = Self.words[folded[index]] else { return nil }
+        guard index < folded.count, let measure = Self.words[folded[index]] ?? listWords[folded[index]] else { return nil }
         let measureWord = folded[index]
         index += 1
         let isJoined = index < folded.count && joiners.contains(folded[index])
         if isJoined { index += 1 }
-        guard isJoined || count != nil || !verbWords.contains(measureWord), index < words.count else { return nil }
+        let isVerb = verbWords.contains(measureWord) || listWords[measureWord] != nil
+        guard index < words.count else { return nil }
+        guard isJoined || count != nil || !isVerb || (inList && isShortList(folded, from: index)) else { return nil }
         let food = words[index...].joined(separator: " ")
         guard food.contains(where: \.isLetter) else { return nil }
         return Reading(count: count ?? 1, measure: measure, food: food, isCounted: count != nil)
+    }
+
+    /// Whether a line of a list that opens on a verb-like measure is short and names a food straight after it.
+    private static func isShortList(_ folded: [String], from index: Int) -> Bool {
+        guard folded.count <= maxListWords, index < folded.count else { return false }
+        return !PastedRecipeReader.methodWords.contains(folded[index]) && !folded[index...].contains { PastedRecipeReader.methodWords.contains($0) }
     }
 
     /// The count a first word states in digits ("2", "1/2", "½" folded by the caller), within the bound.
