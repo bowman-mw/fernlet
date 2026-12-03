@@ -50,11 +50,16 @@ extension PastedRecipeReader {
             return PastedIngredientRow(input: unbound.input, match: .confident, original: line.original)
         }
         guard var parsed = stated.map(\.countedByContainer), parsed.name.count >= FoodItemSearch.minimumQueryLength,
-              var found = foodMatch(for: parsed, line: line, catalog: catalog) else { return unbound }
+              var found = foodMatch(for: parsed, line: line, catalog: catalog) ?? layeredMatch(for: parsed, line: line.original, catalog: catalog)
+        else { return unbound }
         let isWhole = parsed.name == stated?.name
         if let kind = ofItsKind(parsed, line: line.original, match: { foodMatch(for: $0, line: line, catalog: catalog) }) {
             found = kind.found ?? (found.match, true)
             parsed = kind.parsed
+        }
+        if let dry = dryPulse(parsed, line: line.original, found: found.match, match: { foodMatch(for: $0, line: line, catalog: catalog) }) {
+            found = (dry.match, true)
+            parsed = dry.parsed
         }
         if case .byEye(let measure) = parsed.unitReading {
             return byEyeRow(measure, count: parsed.quantity, name: parsed.name, match: found.match.item, unbound: unbound)
@@ -137,6 +142,24 @@ extension PastedRecipeReader {
         if let found = agreedFood(for: parsed, line: line.original, catalog: catalog) { return (found, true) }
         guard let suggested = line.suggestedFood, suggested.count >= FoodItemSearch.minimumQueryLength else { return nil }
         return RecipeFoodMatcher.match(foodRequest(for: parsed, name: suggested, line: line.original), catalog: catalog).map { ($0, true) }
+    }
+
+    /// The layers' row of a line nothing else answers, one to check.
+    private nonisolated static func layeredMatch(
+        for parsed: ParsedIngredientLine, line: String, catalog: FoodCatalog
+    ) -> (match: RecipeFoodMatch, isToCheck: Bool)? {
+        let name = RecipeFoodWording.openChoice(parsed.name) ?? parsed.name
+        return RecipeFoodMatcher.layered(foodRequest(for: parsed, name: name, line: line), catalog: catalog).map { ($0, true) }
+    }
+
+    /// The dry row of beans or peas weighed by the half pound or more (`RecipeDryPulses`), with the line so read; nil when
+    /// the line says otherwise or no dry row is the food.
+    nonisolated static func dryPulse(
+        _ parsed: ParsedIngredientLine, line: String, found: RecipeFoodMatch, match: (ParsedIngredientLine) -> (match: RecipeFoodMatch, isToCheck: Bool)?
+    ) -> (match: RecipeFoodMatch, parsed: ParsedIngredientLine)? {
+        guard let read = RecipeDryPulses.dried(parsed, line: line, on: found), let dry = match(read)?.match,
+              !dry.isAdjusted, RecipeDryPulses.isDry(dry.item) else { return nil }
+        return (dry, read)
     }
 
     /// The row of the kind a line writes after its food ("greek yogurt, nonfat"), matched as if it were written before

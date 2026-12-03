@@ -1317,6 +1317,9 @@ public enum RecipeWebImporter {
             guard let row = kind.found?.match else { return nil }
             (found, named) = (row, kind.parsed)
         }
+        if let dry = PastedRecipeReader.dryPulse(named, line: text, found: found, match: { matched($0, line: text, catalog: catalog) }) {
+            (found, named) = (dry.match, dry.parsed)
+        }
         guard !found.isAdjusted else { return nil }
         let counted = named.counting(found.shape)
         let amount = PastedRecipeReader.weighedAmount(counted, line: text, on: found.item, catalog: catalog)

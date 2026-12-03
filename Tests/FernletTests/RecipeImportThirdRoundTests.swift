@@ -274,20 +274,49 @@ struct RecipeImportThirdRoundTests {
         Self.expect([("8 sprays olive oil", "olive")], in: catalog)
     }
 
-    /// The owner's decision of 2026-11-13, the exception of 2026-11-29: an automatic bind reads the base and a layer's bare
-    /// rows. Changing the setting is the owner's call, so it is pinned.
-    @Test func onlyBareLayerRowsAreBound() throws {
-        #expect(RecipeLayerRule.setting == .bareOnly)
+    /// The owner's decision of 2026-12-03: a layer's row that is not bare for the words, a regional food or a pick answers only
+    /// when nothing else does, and is one to check. Changing the setting is the owner's call, so it is pinned.
+    @Test func otherLayerRowsAnswerLastAndToCheck() throws {
+        #expect(RecipeLayerRule.setting == .othersLast)
         let catalog = try Self.catalog()
-        for line in ["1 400g can lentils", "1 cup cooked corn", "1 package smoked salmon", "1 lb flounder fillets", "1 cup asiago", "1 can cheddar cheese soup"] {
-            guard let food = Self.bound(line, in: catalog).food, food.dataType == .supplementalReference else { continue }
-            let words = RecipeFoodMatcher.contentWords(RecipeWebImporter.parseIngredientLine(line)?.name ?? "")
-            let states = RecipeWebImporter.parseIngredientLine(line)?.states ?? []
-            let name = FoodItemSearch.normalized(food.name)
-            let levels = RecipeLayerRule.readings(of: words, states: states).map {
+        for line in ["1 ham hock", "2 cups special k cereal", "1 lb arctic char", "1/2 cup crushed pork rinds", "1 lb carnitas", "1 cup emmental"] {
+            let bound = Self.bound(line, in: catalog)
+            #expect(bound.food?.dataType == .supplementalReference && bound.row.match == .check, "\(line) binds \(bound.food?.name ?? "nothing")")
+        }
+        for line in ["1 400g can lentils", "1 cup cooked corn", "1 package smoked salmon", "1 lb flounder fillets", "1 lb king salmon", "1 cup asiago",
+                     "1 cup consomme", "1 lb lamb leg", "1 can cheddar cheese soup", "1 cup coffee", "8 oz string cheese", "1 tbsp sprinkles"] {
+            let bound = Self.bound(line, in: catalog)
+            guard let food = bound.food, food.dataType == .supplementalReference, bound.row.match == .confident else { continue }
+            let parsed = RecipeWebImporter.parseIngredientLine(line)
+            let words = RecipeFoodMatcher.contentWords(parsed?.name ?? ""), name = FoodItemSearch.normalized(food.name)
+            let levels = RecipeLayerRule.readings(of: words, states: parsed?.states ?? []).map {
                 $0.plainness.level(of: food, nameTokens: Set(FoodWordStem.words(in: name)), normalizedName: name)
             }
-            #expect(levels.contains { $0 >= FoodPlainness.bareFloor }, "\(line) binds \(food.name)")
+            let isPick = RecipeFoodWording.entries.contains { $0.target == .row(food.id) }
+            #expect(isPick || levels.contains { $0 >= FoodPlainness.bareFloor }, "\(line) is sure of \(food.name)")
         }
+        #expect(Self.bound("1 lb king salmon", in: catalog).food?.name.contains("Indigenous") == false, "a row of the base answers first")
+        let estimate = RecipeWebImporter.parseIngredientLine("1 ham hock").flatMap { RecipeWebImporter.lineEstimate(for: $0, catalog: catalog) }
+        #expect(estimate == nil, "nobody checks the web estimate")
+    }
+
+    // MARK: - Beans by the pound
+
+    /// The owner's decision of 2026-12-03.
+    @Test func beansByThePoundAreDry() throws {
+        let catalog = try Self.catalog()
+        for (line, says) in [("1 lb black beans", "Beans, black, mature seeds, raw"), ("500 g chickpeas", "Chickpeas"), ("8 oz kidney beans", "Beans, kidney"),
+                             ("1 lb black eyed peas", "Cowpeas"), ("1 kg pinto beans, soaked overnight", "Beans, pinto"), ("250 g white beans", "Beans, ")] {
+            let bound = Self.bound(line, in: catalog)
+            #expect(bound.food.map(RecipeDryPulses.isDry) == true && bound.food?.name.hasPrefix(says) == true, "\(line) binds \(bound.food?.name ?? "nothing")")
+            #expect(bound.row.match == .check, "\(line)")
+        }
+        for line in ["1 cup black beans", "1 can black beans", "1 (15 oz) can black beans", "400 g tinned chickpeas", "1 lb cooked black beans", "500 g chickpeas, drained",
+                     "200 g chickpeas", "4 oz black beans", "1 lb green beans", "1 lb baked beans", "1 lb frozen peas"] {
+            #expect(Self.bound(line, in: catalog).food.map(RecipeDryPulses.isDry) != true, "\(line)")
+        }
+        let parsed = try #require(RecipeWebImporter.parseIngredientLine("1 lb black beans"))
+        let estimate = try #require(RecipeWebImporter.lineEstimate(for: parsed, original: "1 lb black beans", catalog: catalog))
+        #expect(estimate.macros.carbs > 250, "the web estimate weighs them as the reviewed import does")
     }
 }

@@ -6,6 +6,10 @@
 // (`RecipeFoodMatcher`) asks this before it looks at any packaged product, and its spelling fix takes
 // its vocabulary from here, because packaged names carry the same misspellings people write.
 //
+// The layers' rows are in it beside the base's. Which of them may answer an imported line is not decided here: that
+// is AIProviders' `RecipeLayerRule` (the owner's decision of 2026-12-03: a bare row, a regional food or a pick as
+// before, any other layer row only when nothing else does, and to check).
+//
 // Names only, so one index of all ~16,600 rows is cheap to build and to ask; the few rows the matcher
 // settles on are then fetched in full by id.
 

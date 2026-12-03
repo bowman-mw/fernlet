@@ -103,6 +103,8 @@ nonisolated struct RecipeFoodRequest {
     var isSkinless = false
     /// The name says what the food is kept in or comes with ("tomatoes in oil").
     var saysTail: Bool { FoodItemSearch.normalized(name).split(separator: " ").contains { RecipeFoodWords.tailOpeners.contains(String($0)) } }
+    /// Nothing else named the food, so the layers' other rows may (`RecipeLayerRule`).
+    var opensLayers = false
     /// How well a row weighs the line's amount. The noun is the shape the words counted the food by, when
     /// one was left out of them.
     var weighs: (FoodItem, RecipeCountNoun?) -> RecipeWeighing = { _, _ in .stated }
@@ -135,6 +137,24 @@ nonisolated enum RecipeFoodMatcher {
         let english = FoodQueryTranslation.english(for: request.name)
         if let found = englishMatch(english, request: request, catalog: catalog) { return found }
         return english == request.name ? nil : englishMatch(request.name, request: request, catalog: catalog)
+    }
+
+    /// The layers' row a line names when nothing else does (the owner's decision of 2026-12-03, `RecipeLayerRule`): by its
+    /// words as they stand, without the shape they count or the words that say how it looks. Always one to check.
+    static func layered(_ request: RecipeFoodRequest, catalog: FoodCatalog) -> RecipeFoodMatch? {
+        guard RecipeLayerRule.setting == .othersLast, !RecipeFoodWording.countsNothing(request.name) else { return nil }
+        var last = request
+        last.opensLayers = true
+        let english = FoodQueryTranslation.english(for: request.name)
+        last.states.formUnion(RecipeRowState.stateWords(in: english).compactMap { RecipeFoodState(rawValue: $0) })
+        let words = contentWords(english), index = catalog.referenceIndex()
+        // A word no row says names no row.
+        guard !words.isEmpty, words.allSatisfy(index.knows), !words.allSatisfy(RecipeFoodWords.nameless.contains) else { return nil }
+        let attempt = RecipeFoodAttempt(request: last, catalog: catalog, index: index)
+        guard var found = attempt.reference(words) ?? attempt.withoutShape(words)
+            ?? attempt.shortened(words, dropping: RecipeFoodWords.descriptors) else { return nil }
+        found.isAdjusted = true
+        return found
     }
 
     /// The person's own answer for the words, else a food of their own that is exactly what the words name: before
