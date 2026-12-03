@@ -583,8 +583,10 @@ struct SharedRecipeReader {
     /// (``FernletStore/pastedRecipeReading(from:)``).
     func partsReading(inText text: String, note: RecipeTranslationNote? = nil) async -> RecipePartsReading? {
         guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
+        // A line that names a food of its own is not another part (2026-12-03).
         let reading = await RecipePartsReader.read(
-            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note))
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note)
+        ).droppingHelperLinks(onFoodsOf: catalog)
         return reading.parts.count >= 2 ? Self.noting(note, on: reading) : nil
     }
 
@@ -648,7 +650,7 @@ struct SharedRecipeReader {
                 blocks: group.blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
                 progress: { _, _ in
                     progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: slide, count: pictures.count))
-                })
+                }).droppingHelperLinks(onFoodsOf: catalog)
             guard reading.parts.contains(where: { !$0.lines.isEmpty }) else { continue }
             if reading.dishTitle == nil, reading.dishName == nil, !group.title.isEmpty { reading.dishTitle = group.title }
             reading = Self.noting(note, on: reading)
@@ -687,7 +689,7 @@ struct SharedRecipeReader {
             blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
             progress: { block, count in
                 progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: block, count: count))
-            }))
+            }).droppingHelperLinks(onFoodsOf: catalog))
         var kept = source
         let allText = lines.map(\.text).joined(separator: "\n")
         kept.label = SharedRecipePageReader.statedLabel(in: allText) ?? source.label
