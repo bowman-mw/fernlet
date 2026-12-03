@@ -935,9 +935,9 @@ public final class DiaryStore {
         }
     }
 
-    /// Takes a removed meal out of ``recentMeals``, so a meal that was undone or deleted is not offered
-    /// again in Recent and no longer counts toward the usuals or the food search's history. No-op when
-    /// the recent meals no longer hold it.
+    /// Takes a removed meal out of ``recentMeals``, so a meal that was undone, deleted or replaced by an
+    /// AI retry is not offered again in Recent and no longer counts toward the usuals or the food
+    /// search's history. No-op when the recent meals no longer hold it.
     ///
     /// - Parameter mealID: The removed meal. Other logs of the same food, with their own ids, stay.
     public func forgetRecentMeal(id mealID: UUID) {

@@ -7308,10 +7308,11 @@ final class FernletStore {
     /// meal type, so the meal came back without its photo, possibly in another slot, at the retry's
     /// time. Now the meal is re-resolved in its own slot, and only a better answer replaces it: the
     /// new rows keep the photo, the slot and the time it was logged (``retriedResolution(_:keeping:)``),
-    /// and the photo is never deleted. A retry that comes back with the same rough guess leaves the
-    /// meal exactly as it was and drops the record: the model ran and had nothing better, so asking
-    /// again would only churn. Nothing happens at all while a retry could not reach the model
-    /// (``mealRetryCanUseAI``).
+    /// and the photo is never deleted. The replaced guess leaves the recent meals with its day, so one
+    /// log is offered once in Recent and counts once toward the usuals (owner, 2026-12-03). A retry that
+    /// comes back with the same rough guess leaves the meal exactly as it was and drops the record: the
+    /// model ran and had nothing better, so asking again would only churn. Nothing happens at all while
+    /// a retry could not reach the model (``mealRetryCanUseAI``).
     ///
     /// Consumes only meal-payload records. Records of any other payloadType are left in the queue
     /// untouched — the sourceId-miss clear below must never fire for a non-meal record, or the first
@@ -7349,6 +7350,8 @@ final class FernletStore {
             FernletAuditLog.log("meal.retry.removeFailed", context: ["dayKey": dayKey])
             return
         }
+        // The new rows take its place in the recent meals too: left there, one log would count as two.
+        diary.forgetRecentMeal(id: meal.id)
         aiRetryQueueService.clearForSourceID(meal.id)
         commitResolution(Self.retriedResolution(resolution, keeping: meal), date: dayKey)
     }
