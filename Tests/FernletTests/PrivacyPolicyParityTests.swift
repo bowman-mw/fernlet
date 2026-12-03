@@ -294,6 +294,7 @@ struct PrivacyPolicyParityTests {
         "Reading a post you share from Instagram or TikTok",
         "The site sees your internet address and which post was asked for",
         "Fernlet never does this in the background",
+        "Apple may collect which languages were used and that Fernlet asked, but not the text.",
         // Meals kept with a known place (2026-12-02, owner's option A; the wording as proposed on the review page).
         "it keeps the meal's name with that place so it can offer the meal there again",
         "It keeps no time or day with it",

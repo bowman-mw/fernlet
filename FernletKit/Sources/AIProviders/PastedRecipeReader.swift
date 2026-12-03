@@ -31,6 +31,15 @@ public nonisolated struct PastedIngredientLine: Equatable, Sendable {
     public var unit: String?
     /// The food name the catalog is searched for.
     public var food: String
+    /// The line in the language the recipe was written in, when it was translated before it was read
+    /// (``TranslatedRecipeText``): what the review quotes, where ``original`` is the English the
+    /// matcher reads. Nil for a line read as written.
+    public var written: String?
+    /// The translated line failed a check, so its row is one to check whatever it bound.
+    public var isDoubted = false
+
+    /// The line as the person would recognise it.
+    public var shown: String { written ?? original }
 
     public init(original: String, quantity: Double?, unit: String?, food: String) {
         self.original = original
@@ -80,6 +89,8 @@ public nonisolated struct PastedRecipeDraft: Equatable, Sendable {
     public var notes: String
     /// Whether the pasted text was longer than ``PastedRecipeReader/maxPastedCharacters`` and cut.
     public var wasShortened: Bool
+    /// What became of a recipe in another language: translated, or why not. Nil for one read as written.
+    public var translation: RecipeTranslationNote?
 
     public init(
         name: String, servings: Int, ingredients: [PastedIngredientLine], steps: [String],
@@ -118,6 +129,9 @@ public nonisolated struct PastedIngredientRow: Equatable {
     /// The amount is Fernlet's estimate of a measure stated by eye ("a drizzle of oil"), so the note
     /// under the row says so (owner, 2026-12-02).
     public var isEstimatedAmount = false
+    /// The line was translated before it was read, so the review quotes it under the row even when
+    /// the match is confident (owner pick 3, 2026-12-02).
+    public var isTranslated = false
 }
 
 /// Reads pasted recipe text and binds its ingredients. See the file header.
@@ -254,10 +268,11 @@ public enum PastedRecipeReader {
 
     /// Section headings, FROZEN matching inputs compared folded and without a trailing colon. Not display
     /// copy — they are the words recipe text arrives with.
-    nonisolated static let ingredientHeadings: Set<String> = ["ingredients", "ingredientes"]
+    nonisolated static let ingredientHeadings: Set<String> = ["ingredients", "ingredientes", "ingredienti", "zutaten"]
     nonisolated static let stepHeadings: Set<String> = [
         "instructions", "directions", "method", "steps", "preparation",
-        "instrucciones", "preparacion", "elaboracion", "pasos", "modo de preparacion"
+        "instrucciones", "preparacion", "elaboracion", "pasos", "modo de preparacion",
+        "procedimento", "preparazione", "zubereitung", "modo de preparo"
     ]
     /// Words a servings line opens with ("Serves 4", "Makes 12", "Raciones: 4"). FROZEN matching inputs.
     nonisolated static let servingWords: [String] = [
@@ -289,7 +304,7 @@ public enum PastedRecipeReader {
         let lines = text.split(whereSeparator: \.isNewline).prefix(maxLinesRead)
         for raw in lines {
             let decorated = RecipePartsReader.decoratedHeading(String(raw))
-            let line = amountFirst(strippedBullet(decorated ?? String(raw)), languages: languages)
+            let line = amountFirst(strippedBullet(decorated ?? String(raw)), languages: languages, isIngredient: section == .ingredients)
             guard !line.isEmpty else { continue }
             let folded = LanguagePack.folded(line.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
             if ingredientHeadings.contains(folded) { section = .ingredients; continue }
@@ -375,20 +390,38 @@ public enum PastedRecipeReader {
         return PastedIngredientLine(original: line, quantity: nil, unit: nil, food: unamountedFood(line))
     }
 
-    /// A line that states its amount last, in parentheses, rewritten amount first: "Flour (250g)" reads
+    /// A line that states its amount last, rewritten amount first: in parentheses ("Flour (250g)" reads
     /// "250g Flour" and "Eggs (2 medium)" reads "2 medium Eggs", the way video captions often list
-    /// ingredients. Any other line comes back unchanged: one that already opens with an amount, one
+    /// ingredients), or, for a line known to be an ingredient, a weight or volume with its unit
+    /// ("Spaghetti 320 g", the way Italian recipe sites do). Any other line comes back unchanged: one that already opens with an amount, one
     /// whose parenthetical does not open with a digit ("Nutmeg (a dusting)"), a food longer than six
     /// words (a sentence), or a rewrite the ingredient parser still cannot read.
-    nonisolated static func amountFirst(_ line: String, languages: InputLanguages) -> String {
+    nonisolated static func amountFirst(_ line: String, languages: InputLanguages, isIngredient: Bool = false) -> String {
         guard !RecipeWebImporter.startsWithAmount(line),
-              let tail = line.range(of: #"\s*\((\d[^()]*)\)\s*$"#, options: .regularExpression) else { return line }
+              let tail = line.range(of: #"\s*\((\d[^()]*)\)\s*$"#, options: .regularExpression)
+                ?? (isIngredient ? trailingMeasure(in: line) : nil)
+        else { return line }
         let food = line[line.startIndex..<tail.lowerBound].trimmingCharacters(in: .whitespaces)
         let amount = line[tail].trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespaces))
         let reordered = amount + " " + food
         guard !food.isEmpty, food.split(separator: " ").count <= 6,
               RecipeWebImporter.parseIngredientLine(reordered, languages: languages) != nil else { return line }
         return reordered
+    }
+
+    /// What opens a nutrition line ("Protein 40g"), which states no ingredient. FROZEN matching inputs.
+    nonisolated static let nutritionWords: Set<String> = [
+        "protein", "proteins", "carb", "carbs", "carbohydrate", "carbohydrates", "fat", "fats", "fiber", "fibre", "calories", "kcal",
+        "energy", "sodium", "saturated", "net", "proteinas", "proteina", "carbohidratos", "hidratos", "grasa", "grasas", "fibra"
+    ]
+
+    /// Where a weight or volume ends a line of the form "Spaghetti 320 g"; nil when the line opens as a
+    /// servings line ("Makes 500ml") or with a cooking verb ("Add the milk, 200 ml").
+    nonisolated private static func trailingMeasure(in line: String) -> Range<String.Index>? {
+        guard let first = LanguagePack.folded(line).split(whereSeparator: { !$0.isLetter }).first.map(String.init),
+              !servingWords.contains(first), !nutritionWords.contains(first),
+              !RecipeLineKind.cookingVerbs.contains(first) else { return nil }
+        return line.range(of: #"(?i)\s+\d+(?:[.,]\d+)?\s*(?:g|kg|ml|cl|dl|l|oz|lb)\s*$"#, options: .regularExpression)
     }
 
     /// `line` trimmed, without a leading bullet ("-", "•", "*", "▢", "□", "·").
@@ -471,7 +504,17 @@ public enum PastedRecipeReader {
     /// Binds every line in `draft` to an editor row (one catalog search per line; the draft is capped at
     /// `RecipeWebImporter.maxImportedIngredients` lines).
     nonisolated public static func rows(for draft: PastedRecipeDraft, catalog: FoodCatalog) -> [PastedIngredientRow] {
-        draft.ingredients.prefix(RecipeWebImporter.maxImportedIngredients).map { bind($0, catalog: catalog) }
+        draft.ingredients.prefix(RecipeWebImporter.maxImportedIngredients).map { quotingWritten($0, bind($0, catalog: catalog)) }
+    }
+
+    /// `row` quoting the line as written when it was translated first, and one to check when the
+    /// translation failed a check.
+    nonisolated static func quotingWritten(_ line: PastedIngredientLine, _ row: PastedIngredientRow) -> PastedIngredientRow {
+        guard line.written != nil || line.isDoubted else { return row }
+        let match = line.isDoubted && row.match == .confident ? .check : row.match
+        return PastedIngredientRow(
+            input: row.input, match: match, original: line.shown, isEstimatedAmount: row.isEstimatedAmount,
+            isTranslated: line.written != nil)
     }
 
     /// One line's editor row.

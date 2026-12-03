@@ -100,14 +100,20 @@ struct RecipePostReader {
     ) async -> SharedRecipeReading {
         if let reading = await captionReading(content.caption, source: source, reader: reader) {
             let spoken = await addingSpokenSteps(to: reading, from: content.spokenWordsURL, reader: reader)
-            return spoken.reading.namedAsDish(caption: content.caption, spokenWords: spoken.words)
+            return spoken.reading.namedAsDish(caption: Self.caption(of: reading, or: content.caption), spokenWords: spoken.words)
         }
         if let reading = await creatorSiteReading(content.caption, source: source, reader: reader) { return reading }
         if let reading = await picturesReading(post: post, content: content, source: source, reader: reader, progress: progress) {
             return reading
         }
         if let reading = await spokenWordsReading(content, source: source, reader: reader) { return reading }
-        return .gap(.postNoRecipe(post.site), source)
+        var kept = source
+        // A caption that lists ingredients nothing here could read or translate is asked for translated.
+        let listed = ForeignRecipeText.lines(of: content.caption, words: nil).filter(\.isIngredient).count
+        if listed >= Self.minIngredients, case .unavailable(let plan, let reason) = await reader.translation.text(content.caption) {
+            kept.untranslated = .unavailable(plan, reason)
+        }
+        return .gap(.postNoRecipe(post.site), kept)
     }
 
     /// The review's gap for a failed request. A refusal starts the site's hour of rest.
@@ -130,15 +136,21 @@ struct RecipePostReader {
         }
     }
 
+    /// The caption the dish's name is looked for in: in the app's language when it was translated.
+    private static func caption(of reading: SharedRecipeReading, or caption: String) -> String {
+        if case .translated(let text) = reading.translation { return text.display }
+        return caption
+    }
+
     // MARK: - Tier 1: the caption
 
     private func captionReading(_ caption: String, source: SharedRecipeSource, reader: SharedRecipeReader) async -> SharedRecipeReading? {
         let caption = caption.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !caption.isEmpty else { return nil }
         // Always: a caption that has its lines keeps them, and one that packs its ingredients into a
-        // paragraph is broken at the same marks as a run-on one.
-        let text = RecipePostCaption.lines(fromRunOn: caption)
-        let reading = await reader.read(text: text, source: source)
+        // paragraph is broken at the same marks as a run-on one. A caption in another language is
+        // broken at its own marks on the way to being translated.
+        let reading = await reader.read(text: caption, source: source, preparing: { RecipePostCaption.lines(fromRunOn: $0) })
         return Self.holdsRecipe(reading) ? reading : nil
     }
 
@@ -212,13 +224,54 @@ struct RecipePostReader {
         guard !words.isEmpty else { return nil }
         var spoken = source
         spoken.isSpokenWords = true
+        let heard = await Self.heard(words, by: reader)
+        // Speech in another language with no sentence marks runs together when it is translated: no
+        // recipe is made from it (owner pick 5, 2026-12-02).
+        if case .translated(let speech) = heard.speech, !speech.hasSentenceMarks { return nil }
         // Speech has no lines of its own: it is broken at the same marks as a run-on caption.
-        let text = RecipePostCaption.lines(fromRunOn: words)
-        let reading = await reader.read(text: text, source: spoken, allowsParts: false)
+        let text = RecipePostCaption.lines(fromRunOn: heard.words)
+        let reading = await reader.readAsIs(text, source: spoken, allowsParts: false, note: heard.unavailable)
         guard Self.holdsRecipe(reading) else { return nil }
-        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: words)
+        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: heard.words)
         let written = sentences.isEmpty ? SpokenSteps(steps: [], writtenByHelper: 0) : await reader.spokenSteps(from: sentences)
-        return reading.withSpokenSteps(written, said: sentences).namedAsDish(caption: content.caption, spokenWords: words)
+        return await reading.withSpokenSteps(heard.shown(written, by: reader), said: heard.said(sentences))
+            .namedAsDish(caption: Self.caption(of: reading, or: content.caption), spokenWords: heard.words)
+    }
+
+    /// A video's words as the steps are looked for in them.
+    private struct Heard {
+        /// English when the speech was translated, as spoken otherwise.
+        let words: String
+        /// What became of speech in another language.
+        let speech: RecipeTranslationOutcome<TranslatedSpeech>
+
+        /// The note for a recipe read whole from speech nothing could translate.
+        var unavailable: RecipeTranslationNote? {
+            if case .unavailable(let plan, let reason) = speech { return .unavailable(plan, reason) }
+            return nil
+        }
+
+        /// What was said where `sentences` come from: translated speech as the app's language has it,
+        /// with the words as spoken under each.
+        func said(_ sentences: [String]) -> [String] {
+            guard case .translated(let speech) = speech else { return sentences }
+            let wanted = Set(sentences)
+            return speech.english.indices.filter { wanted.contains(speech.english[$0]) }
+                .map { speech.display[$0] + "\n" + speech.spoken[$0] }
+        }
+
+        /// `written` in the app's language when it was written from translated speech.
+        @MainActor func shown(_ written: SpokenSteps, by reader: SharedRecipeReader) async -> SpokenSteps {
+            guard case .translated = speech else { return written }
+            return SpokenSteps(steps: await reader.translation.forReading(written.steps), writtenByHelper: written.writtenByHelper)
+        }
+    }
+
+    /// `words`, translated when they are in another language.
+    private static func heard(_ words: String, by reader: SharedRecipeReader) async -> Heard {
+        let speech = await reader.translation.speech(words)
+        guard case .translated(let translated) = speech else { return Heard(words: words, speech: speech) }
+        return Heard(words: translated.english.joined(separator: "\n"), speech: speech)
     }
 
     /// The words in the spoken-words file at `address`, one sentence to a line (one request). Empty
@@ -251,10 +304,20 @@ struct RecipePostReader {
             if error == .refused { RecipePostTally.recordRefusal(for: .tiktok, in: defaults, now: now()) }
             return (reading, "")
         }
-        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: words)
-        guard !sentences.isEmpty else { return (reading, words) }
+        let heard = await Self.heard(words, by: reader)
+        switch heard.speech {
+        case .unavailable:
+            // Nothing here can read it: the rules that find steps know English and the app's language.
+            return (reading, "")
+        case .translated(let speech) where !speech.hasSentenceMarks:
+            return (reading.withSpeechOnly(heard.said(speech.english)), "")
+        case .translated, .notNeeded:
+            break
+        }
+        let sentences = RecipePostCaption.spokenSteps(inSpokenWords: heard.words)
+        guard !sentences.isEmpty else { return (reading, heard.words) }
         let written = await reader.spokenSteps(from: sentences)
-        return (reading.withSpokenSteps(written, said: sentences), words)
+        return (reading.withSpokenSteps(await heard.shown(written, by: reader), said: heard.said(sentences)), heard.words)
     }
 }
 

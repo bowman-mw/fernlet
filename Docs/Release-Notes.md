@@ -155,6 +155,18 @@ listed below.
 - *Kept on your iPhone.* A count of posts asked for today from each site, and when a pause after a
   refusal ends. Nothing about which posts. "Delete everything" removes it.
 
+**A recipe in another language can be translated on your iPhone.**
+- *What leaves your iPhone.* Not the recipe. Apple's own translation works on the iPhone; Apple may
+  collect that Fernlet asked and which two languages, never the text. No new site is contacted, and no
+  language is downloaded.
+- *When.* Only while the AI helper is on, on iOS 26.4 or later with Apple Intelligence, for recipes from
+  posts, web pages, pictures and pasted text. A recipe a friend sends is never translated.
+- *The amounts.* Fernlet reads them from the recipe's own lines (in Italian, French, German, Portuguese
+  and Spanish), and quotes each line as written under its row. "Original words" shows the recipe as it
+  was, and "Keep the original" puts the name and steps back.
+- *Without it.* Fernlet asks you to paste the translated caption, or reads the recipe as it is.
+- *Privacy policy.* §7 gains three sentences on this. Effective date unchanged (December 2, 2026).
+
 **Live planes nearby: a new site Fernlet can contact, off by default.**
 
 - *What changed.* With **Live planes nearby** turned on (Settings → Home map; off by default), Home's

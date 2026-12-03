@@ -105,6 +105,8 @@ public struct AIAuditEntry: Identifiable, Sendable, Codable {
     /// instead of a live SDK version string (the installed SDK exposes none) so the audit log carries
     /// a durable, greppable constant rather than a build-specific token.
     public static let onDeviceFoundationModel = "apple.ondevice.foundation-models"
+    /// Stable identifier for Apple's on-device Translation framework.
+    public static let onDeviceTranslation = "apple.ondevice.translation"
 
     /// Creates an entry. The defaults model the common completion-time on-device record: a fresh id,
     /// `.succeeded`, no model identifier, no memory context, and no parked tokens.

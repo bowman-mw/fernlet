@@ -297,7 +297,14 @@
      (`TrainingPlaceVotes` in `places-device.bin`: the workout's id and the building it points to, at most 30 a
      place), so the map can pick its building; it says nothing of time, because the workout it names has one in
      the log. A description of what the code already keeps, sealed on this iPhone; nothing new leaves the iPhone,
-     no promise is weakened under §13, and the effective date stays December 2, 2026. -->
+     no promise is weakened under §13, and the effective date stays December 2, 2026.
+     2026-12-02 (recipe translation; the owner approved the paragraph as drafted on 2026-12-02, pick 9 of page
+     CwAHZkSmw9LEzdagTYGxhg): §7 gains three sentences after "Reading a post you share": a recipe in another
+     language can be translated by Apple's Translation framework on the iPhone, its text stays there, and Apple may
+     collect that the app used the framework and between which languages (Apple's own documentation of
+     `TranslationSession`). It runs only while Fernlet's AI is on and only for languages already on the iPhone.
+     Nothing is sent to us or to a new address; no promise is weakened under §13, and the effective date stays
+     December 2, 2026. -->
 
 **Effective date:** December 2, 2026
 **Developer:** Michael Bowman Olay
@@ -699,6 +706,8 @@ lookups send only the minimal query needed (such as a product name, a recipe URL
 barcode number) and never attach your identity, health data, or any sensitive information.
 
 **Reading a post you share from Instagram or TikTok.** When you share a post from Instagram or TikTok to Fernlet and the share doesn't already include the recipe, Fernlet asks that site for the post, once, to read its caption. If the recipe isn't there, it may also fetch the post's pictures, which are read on your phone and then discarded, or, for a TikTok video, the text of what is said in it. The site sees your internet address and which post was asked for, as it would if you opened the link in a browser, with no cookies, no login and nothing that identifies you. Fernlet never does this in the background.
+
+When a recipe you import is in another language, Apple's translation on your iPhone can translate it. The recipe's text stays on your iPhone. Apple may collect which languages were used and that Fernlet asked, but not the text.
 
 **Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes, you
 can tap to look it up on **Open Food Facts**, a free, open food database run by a non-profit — one

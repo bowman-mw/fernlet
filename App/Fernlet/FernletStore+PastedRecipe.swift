@@ -39,6 +39,10 @@ struct PastedRecipeSeed {
         /// note says (owner, 2026-12-02).
         var isEstimatedAmount = false
 
+        /// The line was translated, so the note quotes it as written even under a confident match
+        /// (owner pick 3, 2026-12-02).
+        var isTranslated = false
+
         /// Nothing matched the line: the row waits for a food.
         var isUnmatched: Bool { match == .noMatch }
 
@@ -68,6 +72,8 @@ struct PastedRecipeSeed {
     let helperMiss: PastedRecipeDraft.HelperMiss?
     /// The text was longer than the reader takes and was cut.
     let wasShortened: Bool
+    /// What became of a recipe in another language; nil for one read as written.
+    let translation: RecipeTranslationNote?
     /// Where a shared recipe came from (``SharedRecipeSource``); nil for pasted text.
     private(set) var shared: SharedRecipeSource?
     /// The "Makes" amount the editor's field opens with, or nil to leave it empty: set for a recipe
@@ -97,17 +103,27 @@ struct PastedRecipeSeed {
         steps = RecipeStepReader.filled(draft.steps.map { RecipeStep(text: $0) })
         ingredients = rows.map(\.input)
         var notesByRow: [UUID: RowNote] = [:]
-        for row in rows where row.match != .confident || checkEveryRow {
+        for row in rows where row.match != .confident || checkEveryRow || row.isTranslated {
             notesByRow[row.input.id] = RowNote(
-                match: row.match == .confident ? .check : row.match, original: row.original,
+                match: row.match == .confident && checkEveryRow ? .check : row.match, original: row.original,
                 seededFoodItemId: row.input.selectedFoodItemId, isShared: shared != nil,
-                isEstimatedAmount: row.isEstimatedAmount)
+                isEstimatedAmount: row.isEstimatedAmount, isTranslated: row.isTranslated)
         }
         rowNotes = notesByRow
         readLineByLine = draft.reader == .lineByLine
         helperMiss = draft.reader == .lineByLine ? draft.helperMiss : nil
         wasShortened = draft.wasShortened
+        translation = draft.translation
         self.shared = shared
+    }
+
+    /// Keeps the video's words to look at, with no step made from them (``SharedRecipeSource/speechMadeNoSteps``).
+    mutating func setSpeechOnly(_ said: [String]) {
+        steps = []
+        var source = shared ?? SharedRecipeSource()
+        source.spokenWords = said
+        source.speechMadeNoSteps = true
+        shared = source
     }
 
     /// Replaces the steps with ones written from the words spoken in the post's video (owner picks
@@ -135,11 +151,14 @@ struct PastedRecipeSeed {
 extension FernletStore {
     /// Reads pasted recipe text and binds its ingredients against the catalog; nil when no ingredient
     /// line was found. Runs the on-device model only when AI is not off (a user tap, standard tier).
-    func pastedRecipeSeed(from text: String) async -> PastedRecipeSeed? {
+    func pastedRecipeSeed(from text: String, note: RecipeTranslationNote? = nil) async -> PastedRecipeSeed? {
+        var language = AIPromptLanguage.forApp()
+        if case .translated = note { language = .english }
         guard let draft = await PastedRecipeReader.read(
-            text, aiEnabled: settings.aiStatus != .off, gate: aiGate, promptLanguage: AIPromptLanguage.forApp()
+            text, aiEnabled: settings.aiStatus != .off, gate: aiGate, promptLanguage: language
         ) else { return nil }
-        return PastedRecipeSeed(draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: foodCatalog))
+        let noted = SharedRecipeReader.noting(note, on: draft)
+        return PastedRecipeSeed(draft: noted, rows: PastedRecipeReader.rows(for: noted, catalog: foodCatalog))
     }
 
     /// Reads pasted recipe text as ``pastedRecipeSeed(from:)`` does, except that text with part
@@ -147,8 +166,18 @@ extension FernletStore {
     /// seed (owner pick 7B, 2026-11-30), and text with several separate recipes as the list of them
     /// (owner, 2026-12-02), unless `allowsDishes` is false: the person has said it is one recipe. Nil
     /// when no ingredient line was found.
-    func pastedRecipeReading(from text: String, allowsDishes: Bool = true) async -> PastedRecipeReading? {
-        if allowsDishes, var dishes = await sharedRecipeReader().textDishes(in: text, source: SharedRecipeSource()) {
+    ///
+    /// Text in another language is translated first, as shared text is.
+    func pastedRecipeReading(from pasted: String, allowsDishes: Bool = true) async -> PastedRecipeReading? {
+        let reader = sharedRecipeReader()
+        var text = pasted
+        var note: RecipeTranslationNote?
+        switch await reader.translation.text(pasted) {
+        case .notNeeded: break
+        case .unavailable(let plan, let reason): note = .unavailable(plan, reason)
+        case .translated(let translated): (text, note) = (translated.english, .translated(translated))
+        }
+        if allowsDishes, var dishes = await reader.textDishes(in: text, source: SharedRecipeSource(), note: note) {
             // Pasted text was not shared from anywhere: its recipes carry no source.
             for index in dishes.dishes.indices {
                 let parts = dishes.dishes[index].parts
@@ -156,10 +185,10 @@ extension FernletStore {
             }
             return .dishes(dishes)
         }
-        if let reading = await sharedRecipeReader().partsReading(inText: text) {
+        if let reading = await reader.partsReading(inText: text, note: note) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: nil))
         }
-        return await pastedRecipeSeed(from: text).map(PastedRecipeReading.recipe)
+        return await pastedRecipeSeed(from: text, note: note).map(PastedRecipeReading.recipe)
     }
 }
 
@@ -196,6 +225,10 @@ struct PastedReadNote: Equatable {
     let spokenWords: [String]
     /// Why the on-device model did not read the text, when the reader says.
     let helperMiss: PastedRecipeDraft.HelperMiss?
+    /// What became of a recipe in another language; nil for one read as written.
+    let translation: RecipeTranslationNote?
+    /// The video's words are in another language and no step was made from them.
+    let speechMadeNoSteps: Bool
 
     init?(seed: PastedRecipeSeed) {
         let host = seed.shared?.displayHost
@@ -205,7 +238,9 @@ struct PastedReadNote: Equatable {
         stepsWrittenByHelper = seed.shared?.stepsWrittenByHelper == true
         spokenWords = seed.shared?.spokenWords ?? []
         helperMiss = seed.helperMiss
-        guard seed.readLineByLine || seed.wasShortened || host != nil || label != nil
+        translation = seed.translation
+        speechMadeNoSteps = seed.shared?.speechMadeNoSteps == true
+        guard seed.readLineByLine || translation != nil || speechMadeNoSteps || seed.wasShortened || host != nil || label != nil
                 || isSpokenWords || stepsAreSpokenWords else { return nil }
         readLineByLine = seed.readLineByLine
         wasShortened = seed.wasShortened
@@ -218,6 +253,10 @@ struct PastedReadNote: Equatable {
         var lines: [String] = []
         if let sourceHost {
             lines.append(String(localized: "From \(sourceHost)."))
+        }
+        if let translation { lines.append(Self.translationSentence(translation)) }
+        if speechMadeNoSteps {
+            lines.append(String(localized: "I couldn't tell the steps apart in what's said in the video, so I made none. “What was said” has the words."))
         }
         if isSpokenWords {
             lines.append(String(localized: "I read this from the words spoken in the video, so check every ingredient and amount."))
@@ -272,6 +311,25 @@ struct PastedReadNote: Equatable {
         }
     }
 
+    /// What the note says about a recipe in another language: it was translated, or it was read as
+    /// written and the person may paste a translated one.
+    static func translationSentence(_ translation: RecipeTranslationNote) -> String {
+        let language = RecipeLanguageName.name(of: translation.source)
+        return switch translation {
+        case .translated:
+            String(localized: "Translated from \(language) on your iPhone. Check the foods, amounts and steps against the original words.")
+        case .unavailable:
+            String(localized: "This recipe is in \(language) and I couldn't translate it, so I read it as it is. Paste a translated copy for better matches.")
+        }
+    }
+
+    /// The recipe as written, for the review's "Original words" row (owner pick 6, 2026-12-02). Empty
+    /// for a recipe that was not translated.
+    var originalWords: [String] {
+        guard case .translated(let text) = translation else { return [] }
+        return text.originalLines
+    }
+
     var text: Text { Text(verbatim: sentences.joined(separator: " ")) }
 
     /// What the page or caption says its nutrition is, or nil when it states neither figure. A page's
@@ -319,6 +377,8 @@ struct PastedRowNoteView: View {
     static func text(for note: PastedRecipeSeed.RowNote) -> Text {
         if let recipe = note.linkedRecipeName { return linkedText(for: note, recipe: recipe) }
         switch (note.match, note.isShared) {
+        case (.confident, _):
+            return Text("The recipe says “\(note.original)”.")
         case (.noMatch, _):
             return Text("Pick a food for “\(note.original)”.")
         case (_, true) where note.isEstimatedAmount:

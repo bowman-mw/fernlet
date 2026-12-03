@@ -1375,6 +1375,7 @@ checks every pack is filled and folded.
 - ``FernletLanguage``
 - ``InputLanguages``
 - ``LanguagePack``
+- ``RecipeSourceWords``
 - ``PluralRule``
 
 ### Addressing the user

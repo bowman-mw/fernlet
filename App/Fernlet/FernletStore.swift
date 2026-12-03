@@ -3588,7 +3588,7 @@ final class FernletStore {
                 // budget is reserved for the user's own taps. A JSON-LD page still imports here without
                 // AI (that path runs before any gate check), so a resting device only defers pages that
                 // genuinely need the model.
-                let importedRecipe = try await RecipeWebImporter.importRecipe(from: url, catalog: foodCatalog, aiEnabled: settings.aiStatus != .off, userInvoked: false, gate: aiGate)
+                let importedRecipe = try await RecipeWebImporter.importRecipe(from: url, catalog: foodCatalog, aiEnabled: settings.aiStatus != .off, userInvoked: false, gate: aiGate, translation: recipeTranslation)
                 addSavedRecipe(RecipeDefinition(importedRecipe: importedRecipe))
                 noteSharedRecipeQueueRewrite(queue.remove(record), operation: "removeImported")
             } catch {
@@ -6767,7 +6767,8 @@ final class FernletStore {
             catalog: foodCatalog,
             aiEnabled: settings.aiStatus != .off,
             userInvoked: true,
-            gate: aiGate
+            gate: aiGate,
+            translation: recipeTranslation
         )
         return applyReimportedRecipe(imported, to: recipe)
     }

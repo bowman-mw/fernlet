@@ -74496,19 +74496,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AESAN, España"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AESAN, España"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AESAN, España"
           }
         }
@@ -74616,19 +74616,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estimación de Fernlet"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estimación de Fernlet"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estimación de Fernlet"
           }
         }
@@ -74766,19 +74766,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fuente: AESAN, alimentos comercializados en España, etiquetas de 2022. Fernlet tomó el valor central de las etiquetas de cada alimento."
           }
         }

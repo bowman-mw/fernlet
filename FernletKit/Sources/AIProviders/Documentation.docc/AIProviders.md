@@ -233,6 +233,21 @@ text and shared pictures do.
 - ``SpokenStepText``
 - ``SpokenStepPrompt``
 - ``SpokenStepWriter``
+- ``RecipeTextTranslation``
+- ``TranslatedRecipeText``
+- ``TranslatedRecipeLine``
+- ``TranslatedSpeech``
+- ``RecipeTranslationNote``
+- ``RecipeTranslationOutcome``
+- ``RecipeTranslating``
+- ``RecipeTranslatorStanding``
+- ``RecipeTranslationMismatch``
+- ``AppleRecipeTranslator``
+- ``RecipeSourceLanguage``
+- ``RecipeTranslationPlan``
+- ``ForeignRecipeText``
+- ``ForeignRecipeLine``
+- ``RecipeTranslationCheck``
 - ``SpokenSteps``
 
 ### A recipe in several pictures, as linked recipes
