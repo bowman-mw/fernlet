@@ -10,7 +10,6 @@
 
 import SwiftUI
 import FernletDomainModel
-import FoodCatalog
 import FernletUI
 
 /// What the recipe editor's ingredient rows need to offer saved recipes: the recipes this recipe may
