@@ -405,6 +405,27 @@ public nonisolated enum SpokenStepText {
         return name.map { String($0.prefix(maxNameCharacters)) }
     }
 
+    /// The dish's title among what a reader of the post's lines took for its name, or nil when that is a
+    /// hook or a sentence: ``dishName(caption:spokenWords:helperName:)`` reads a caption from its front, hook
+    /// and all, so a title further down is read here (2026-12-03).
+    public static func readTitle(_ name: String, lines: [String], steps: [String]) -> String? {
+        RecipeNameLine.dishTitle(name, saidIn: lines + steps)
+    }
+
+    /// Whether `name` is how `caption` opens, so it is not a title found further down.
+    public static func opens(_ caption: String, with name: String) -> Bool {
+        let letters = squashed(name).prefix(openingLetters)
+        return !letters.isEmpty && squashed(String(caption.prefix(maxCaptionCharacters))).hasPrefix(letters)
+    }
+
+    /// Whether `name` is as long as a title and ends like one.
+    public static func isTitleLong(_ name: String) -> Bool {
+        RecipeNameLine.isTitle(name)
+    }
+
+    /// How many letters of a name are compared with a caption's front.
+    static let openingLetters = 24
+
     /// The caption's first line: up to its first line break, run of spaces or ingredients heading,
     /// without tags.
     static func openingLine(of caption: String) -> String {

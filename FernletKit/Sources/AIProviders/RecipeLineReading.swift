@@ -174,6 +174,25 @@ nonisolated enum RecipeNameLine {
         return opening.indices.dropFirst().first { isTitle(opening[$0]) && isCapitalised(opening[$0]) } ?? 0
     }
 
+    /// The dish's name when `line`, the name a reader took, is a title a person wrote and no hook: as long
+    /// as a title, with a word of it said again in `body` (the recipe's lines and steps). A longer line gives
+    /// its first sentence that is one ("…, part 2. Leek and Potato Soup."). Emoji and end marks go, and a
+    /// title in capitals is written with ordinary ones. Nil for anything else.
+    static func dishTitle(_ line: String, saidIn body: [String]) -> String? {
+        let said = RecipePartLinker.forms(body.flatMap { RecipePartLinker.contentWords($0) })
+        let pieces = isTitle(line) ? [line] : RecipePostCaption.sentences(line)
+        // R2: a name line holds a sentence or two.
+        for piece in pieces.prefix(RecipePartsReader.maxTitleScan) {
+            let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(piece))
+                .trimmingCharacters(in: CharacterSet(charactersIn: ".!").union(.whitespaces))
+            let words = RecipePartLinker.contentWords(text)
+            guard isTitle(text), !words.isEmpty, pieces.count == 1 || isCapitalised(text),
+                  words.contains(where: { RecipePartLinker.says(said, $0) }) else { continue }
+            return isShout(text) ? text.capitalized : text
+        }
+        return nil
+    }
+
     /// Whether a line is as long as a title and ends like one.
     static func isTitle(_ line: String) -> Bool {
         let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(line))

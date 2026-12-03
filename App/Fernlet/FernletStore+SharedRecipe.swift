@@ -290,13 +290,23 @@ enum SharedRecipeReading {
     /// title the caption opens with and after the creator's tag). When it finds none, a line-by-line
     /// reading keeps its name only when that is at most six words (a caption's first line is
     /// otherwise a sentence about the dish); any other name is emptied, and the review asks for one.
-    /// Parts keep their title unless a name is found.
+    /// Parts keep their title unless a name is found, or it is a hook: then the dish is named after its
+    /// first part.
+    ///
+    /// A title the reader took from a line under the caption's first words comes before all of it
+    /// (2026-12-03): a post often opens on a hook, with the dish's name on a line of its own below.
     func namedAsDish(caption: String, spokenWords: String) -> SharedRecipeReading {
         let found = SpokenStepText.dishName(caption: caption, spokenWords: spokenWords)
+        /// The reader's own name against what the caption's front gives.
+        func settled(_ name: String, lines: [String], steps: [String]) -> String? {
+            let title = SpokenStepText.readTitle(name, lines: lines, steps: steps)
+            return SpokenStepText.opens(caption, with: name) ? found ?? title : title ?? found
+        }
         switch self {
         case .recipe(var seed):
             // The helper's own name is one of the candidates when the helper read the caption.
-            let named = seed.readLineByLine ? found
+            let named = seed.readLineByLine
+                ? settled(seed.name, lines: seed.ingredients.map(\.name), steps: seed.steps.map(\.text))
                 : SpokenStepText.dishName(caption: caption, spokenWords: spokenWords, helperName: seed.name)
             if let named {
                 seed.name = named
@@ -305,9 +315,15 @@ enum SharedRecipeReading {
             }
             return .recipe(seed)
         case .parts(let seed):
-            guard let found else { return self }
             var reading = seed.reading
-            reading.dishTitle = found
+            let lines = reading.parts.flatMap(\.lines).map(\.line.original)
+            let steps = reading.dishSteps + reading.parts.flatMap(\.steps)
+            if let named = settled(reading.dishTitle ?? "", lines: lines, steps: steps) {
+                reading.dishTitle = named
+            } else if let kept = reading.dishTitle, !SpokenStepText.isTitleLong(kept) {
+                // A question or a sentence about the dish: the dish is named after its first part.
+                reading.dishTitle = nil
+            }
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: seed.pictures, source: seed.source))
         case .dishes, .gap:
             return self

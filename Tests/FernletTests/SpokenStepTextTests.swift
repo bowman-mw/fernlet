@@ -342,4 +342,25 @@ struct SpokenStepTextTests {
         #expect(named("bean dip", reader: .model, caption: untitled + " for the bean dip") == "bean dip", "the model's name, every word in the caption")
         #expect(named("Classic Bean Dip", reader: .model, caption: untitled) == "", "the model's name with a word nobody wrote")
     }
+
+    /// A title on a line under the caption's first words is the dish's name, not the hook it opens on
+    /// (2026-12-03); what the caption opens with still goes through the order the owner picked.
+    @Test func aTitleUnderAHookIsTheDishsName() {
+        let lines = ["1 cup cooked rice", "2 eggs", "1 tbsp soy sauce"]
+        #expect(SpokenStepText.readTitle("Ten Minute Egg Fried Rice 🍳", lines: lines, steps: []) == "Ten Minute Egg Fried Rice")
+        #expect(SpokenStepText.readTitle("EGG FRIED RICE", lines: lines, steps: []) == "Egg Fried Rice")
+        #expect(SpokenStepText.readTitle("Late night snacks, part 3. Egg Fried Rice for Two.", lines: lines, steps: []) == "Egg Fried Rice for Two")
+        #expect(SpokenStepText.readTitle("Who else is hungry at midnight?", lines: lines, steps: []) == nil, "a question")
+        #expect(SpokenStepText.readTitle("Stop scrolling", lines: lines, steps: []) == nil, "no word of the recipe")
+        let caption = "STOP or SCROLL\nTen Minute Egg Fried Rice\nIngredients:\n1 cup cooked rice\n2 eggs"
+        #expect(SpokenStepText.opens(caption, with: "STOP or SCROLL") && !SpokenStepText.opens(caption, with: "Ten Minute Egg Fried Rice"))
+        var seed = PastedRecipeSeed(
+            draft: PastedRecipeDraft(
+                name: "Ten Minute Egg Fried Rice", servings: 1,
+                ingredients: [PastedIngredientLine(original: "2 eggs", quantity: 2, unit: "serving", food: "eggs")],
+                steps: ["Fry the rice."], reader: .lineByLine), rows: [])
+        seed.ingredients = [ManualRecipeIngredientInput(name: "Eggs")]
+        guard case .recipe(let result) = SharedRecipeReading.recipe(seed).namedAsDish(caption: caption, spokenWords: "") else { return }
+        #expect(result.name == "Ten Minute Egg Fried Rice")
+    }
 }
