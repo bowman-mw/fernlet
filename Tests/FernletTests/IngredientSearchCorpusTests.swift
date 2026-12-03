@@ -225,14 +225,16 @@ struct IngredientSearchCorpusTests {
     /// cow's milk; sheep's milk had led), "sugar" 4 → 1 ("Sugars, granulated"), "mayonnaise" 5 → 1
     /// ("Mayonnaise, regular", a survey-layer row the named level lifts over the layer rule; its
     /// judge was widened in the same commit to accept that plainly regular name). No pin moved down.
-    static let measuredBaseline = (plainAtOne: 143, plainVisible: 153)
+    /// 144 / 154 with "egg" a hen's (owner 2026-12-02): from out of view to #1, "Eggs, Grade A, Large,
+    /// egg whole"; a duck's had led. No other pin moved.
+    static let measuredBaseline = (plainAtOne: 144, plainVisible: 154)
 
     /// The names-only baseline beside it — the report's §4.1 table (97 at #1, 132 visible on
     /// cf46b8eb), which judged names without nutrition. Kept so the gap between the two is visible.
     /// 113 / 145 before F5, 137 / 152 with it, 140 / 152 with its fix round 1 (the gap is still white
     /// chocolate chips). 141 / 153 with the recipe defaults ("flour"). 144 / 154 with the owner's plain
-    /// defaults of 2026-12-02 (milk, sugar, mayonnaise).
-    static let nameOnlyBaseline = (plainAtOne: 144, plainVisible: 154)
+    /// defaults of 2026-12-02 (milk, sugar, mayonnaise). 145 / 155 with "egg".
+    static let nameOnlyBaseline = (plainAtOne: 145, plainVisible: 155)
 
     /// Count-noun queries whose first plausible plain VISIBLE row takes "1 each". Zero on cf46b8eb:
     /// the report's §4.3 "1 of 26" counted "1 each" OR "1 piece" on the first plain row of the top
@@ -248,7 +250,8 @@ struct IngredientSearchCorpusTests {
     /// again with F5's fix round 1, which stopped counting a label serving as an item
     /// (`countsOneItem`): "9 graham crackers" on that row is nine 35 g servings, not nine crackers, so
     /// the F5 "gain" was a unit regression, now named in the round's worsened list.
-    static let eachBaseline = 17
+    /// Eighteen with "egg" (owner 2026-12-02), on the Foundation row's own 50.3 g egg.
+    static let eachBaseline = 18
 
     /// Count-noun queries whose first plausible plain VISIBLE row the recipe editor lets a person count
     /// (F4b, ``IngredientCorpusPin/offersCount``) — the 17 "1 each" rows above plus nine whose menu lists
@@ -256,7 +259,8 @@ struct IngredientSearchCorpusTests {
     /// size where the row states none (apple(s), avocado, roma tomato, bell pepper(s), chicken thighs —
     /// estimates, badged). Still false: egg, potato and sweet potato (no plausible plain row in the six)
     /// and graham crackers (its only count is a label serving).
-    static let menuCountBaseline = 26
+    /// Plus "egg" (owner 2026-12-02).
+    static let menuCountBaseline = 27
 
     /// How many of the 960 visible rows (160 queries × six) the judges accept by name — the six
     /// lists' composition in one number, derived from the pins' `plainInSix` (fix round 1 of F5, from
@@ -280,7 +284,8 @@ struct IngredientSearchCorpusTests {
     /// 465 with the recipe defaults (2026-12-01): flour 0 → 1. 468 with the owner's plain defaults
     /// (2026-12-02): milk 0 → 1, sour cream 3 → 4 (the regular "Cream, sour, cultured" joined the six)
     /// and mayonnaise 1 → 2 (with its widened judge).
-    static let plainRowsInSixBaseline = 468
+    /// Plus "egg"'s hen's egg (owner 2026-12-02).
+    static let plainRowsInSixBaseline = 469
 
     /// The description `BundledRowCorrection.rebasingBrandedNutrients` gives a branded label serving
     /// it keeps as the row's count portion — a serving, not an item.
@@ -537,7 +542,7 @@ struct IngredientSearchCorpusTests {
         .init("butter", 1, 1, plain: 5),
         .init("unsalted butter", 1, 1, plain: 2),
         .init("eggs", 1, 1, plain: 1, each: true, count: true),
-        .init("egg", nil, nil, plain: 0, each: false, count: false),
+        .init("egg", 1, 1, plain: 1, each: true, count: true),
         .init("egg whites", 1, 1, plain: 4),
         .init("yeast", 1, 1, plain: 3),
         .init("cornstarch", 1, 1, plain: 2),

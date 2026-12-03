@@ -373,8 +373,8 @@ struct FoodPlainnessTests {
 
     /// The hand-picked recipe defaults (owner 2026-12-01 and 2026-12-02): a recipe's bare "flour" is
     /// all-purpose wheat flour, "mozzarella" the whole-milk cheese, "milk" whole cow's milk, "sugar"
-    /// white granulated, "mayonnaise" and "sour cream" the regular ones, "yogurt" plain whole-milk and
-    /// "ricotta" whole-milk. The list names a row only for a query that is exactly one of its entries,
+    /// white granulated, "mayonnaise" and "sour cream" the regular ones, "yogurt" plain whole-milk,
+    /// "ricotta" whole-milk and "egg" a hen's. The list names a row only for a query that is exactly one of its entries,
     /// ranks it first on the recipe surfaces only, and never above a person's own food.
     @Test func aRecipeDefaultLeadsTheRecipeOrderOnly() throws {
         let defaults: [(query: [String], id: String, name: String)] = [
@@ -387,7 +387,8 @@ struct FoodPlainnessTests {
             (["sour", "cream"], "171257", "Cream, sour, cultured"),
             (["yogurt"], "171284", "Yogurt, plain, whole milk"),
             (["ricotta"], "170851", "Cheese, ricotta, whole milk"),
-            (["ricotta", "cheese"], "170851", "Cheese, ricotta, whole milk")
+            (["ricotta", "cheese"], "170851", "Cheese, ricotta, whole milk"),
+            (["egg"], "748967", "Eggs, Grade A, Large, egg whole")
         ]
         func id(_ fdc: String) -> UUID? { UUID(uuidString: "00000000-0000-5000-8000-" + String(repeating: "0", count: 12 - fdc.count) + fdc) }
         for entry in defaults {
@@ -395,10 +396,12 @@ struct FoodPlainnessTests {
         }
         #expect(FoodPlainness.recipeDefaultID(for: ["flours"]) == id("168894"), "a regular plural apart")
         #expect(FoodPlainness.recipeDefaultID(for: ["sugars"]) == id("169655"), "a regular plural apart")
+        #expect(FoodPlainness.recipeDefaultID(for: ["eggs"]) == id("748967"), "a regular plural apart")
         let others = [
             ["almond", "flour"], ["bread", "flour"], ["flour", "tortillas"], ["mozzarella", "sticks"], ["oat", "milk"],
             ["coconut", "milk"], ["milk", "chocolate"], ["brown", "sugar"], ["powdered", "sugar"], ["light", "mayonnaise"],
-            ["light", "sour", "cream"], ["greek", "yogurt"], ["cream"], ["sour"], []
+            ["light", "sour", "cream"], ["greek", "yogurt"], ["cream"], ["sour"], ["duck", "egg"], ["egg", "white"],
+            ["egg", "yolk"], ["egg", "noodles"], []
         ]
         for other in others {
             #expect(FoodPlainness.recipeDefaultID(for: other) == nil, "\(other) names no default")

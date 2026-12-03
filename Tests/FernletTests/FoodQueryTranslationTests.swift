@@ -144,6 +144,16 @@ struct FoodQueryTranslationTests {
         #expect(english == inSpanish && !english.isEmpty)
     }
 
+    @Test func aSpanishRecipeLinesEggIsAHens() throws {
+        let catalog = FoodCatalog.bundled()
+        InputLanguages.$testOverride.withValue(Self.spain) {
+            for line in ["huevo", "huevos", "huevos grandes"] {
+                let row = catalog.results(for: line, limit: 1, context: .machineGenerated, ranking: .ingredientIdentity).first
+                #expect(row?.name == "Eggs, Grade A, Large, egg whole", "\(line): \(row?.name ?? "nothing")")
+            }
+        }
+    }
+
     // MARK: - Log meal
 
     @MainActor

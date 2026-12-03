@@ -1391,7 +1391,7 @@ struct LocalizationBoundaryTests {
             """)
         #expect(FoodPlainness.recipeDefaults.map(\.word) == [
             "flour", "mozzarella", "mozzarella cheese", "milk", "sugar", "mayonnaise", "sour cream", "yogurt", "ricotta",
-            "ricotta cheese", "pasta", "american cheese", "swiss", "swiss cheese"
+            "ricotta cheese", "pasta", "american cheese", "swiss", "swiss cheese", "egg"
         ], """
             The hand-picked recipe defaults changed. Each word is compared with the English food a \
             recipe line names and ranks one catalog row first on the recipe surfaces, so adding one \
