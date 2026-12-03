@@ -1398,65 +1398,122 @@ public enum RecipeWebImporter {
         parseIngredientLine(text).map { (quantity: $0.quantity, unit: $0.unit, name: $0.name) }
     }
 
-    /// One line as the USDA fallback reads it: a leading amount (mixed fraction "1 1/2", fraction
-    /// "3/4", decimal or integer — a Unicode "½" or "1½" folds to those first, and "1 and 1/2" reads
-    /// "1 1/2"), an optional unit from
-    /// ``unitAlternatives`` that must END there (whitespace, a comma, the line's end, or a period then
-    /// one of those — "2 tbsp. butter"), then the food name, cleaned. nil when there is no leading
-    /// amount, no name, or a unit word the reader matched but cannot use. A bottle that states its
-    /// size is read first, as that volume (``sizedBottleLine(_:languages:)``).
+    /// One line as its amount, unit and food: a leading amount (mixed fraction "1 1/2", fraction "3/4",
+    /// decimal or integer; "½", a number word, a hedge or another spelling of the unit is made plain
+    /// first, ``RecipeLineAmounts``), an optional unit from ``unitAlternatives(languages:)`` that must END
+    /// there (whitespace, a comma, the line's end, or a period then one of those — "2 tbsp. butter"), then
+    /// the food name, cleaned (``RecipeLineFoods``). A package or bottle that states its size is read as
+    /// that much, a counted thing by its noun, the juice of a fruit by the fruit, and a second amount of
+    /// the same food beside the first (``RecipeLineMeasures``). nil when there is no amount, no name, or
+    /// a unit word the reader matched but cannot use.
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
-        // "1 and 1/2 cup milk", "2 & ½ cups", "1 y 1/2 taza": a whole number joined to its fraction
-        // by a word is one amount, read as "1 1/2".
-        let folded = metricAmount(foldingVulgarFractions(text).trimmingCharacters(in: .whitespacesAndNewlines))
-            .replacingOccurrences(
-                of: #"^(\d+)\s+(?:and|&|y)\s+(\d+/\d+)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
+        let plain = RecipeLineFoods.withoutMarks(RecipeLineText.plain(foldingVulgarFractions(text)))
+            .trimmingCharacters(in: CharacterSet(charactersIn: "*,;|").union(.whitespacesAndNewlines))
+        let counted = RecipeLineAmounts.leadingMultiple(RecipeLineAmounts.withoutHedge(plain))
+        if let citrus = RecipeLineMeasures.citrusPart(
+            RecipeLineAmounts.normalized(counted, languages: languages), languages: languages) {
+            // The fruit is what is counted: the matcher weighs each on the juice's own data.
+            return ParsedIngredientLine(
+                quantity: citrus.quantity, unit: RecipeUnit.each.rawValue, name: citrus.name, unitReading: .bareCount)
+        }
+        // "1 and 1/2 cup milk" is one amount, "half an onion" 1/2, "2 T" 2 tbsp (`RecipeLineAmounts`).
+        let folded = RecipeLineAmounts.normalized(metricAmount(counted), languages: languages)
         // A range is its low end: "3-4 cups milk" is 3 cups (owner, 2026-12-02). It read as 3 servings.
-        let s = RecipeAmountRange.lowEnd(of: folded) ?? RecipeAmountRange.droppingApproximateMark(folded)
-        let units = unitAlternatives(languages: languages).joined(separator: "|")
-        if let sized = sizedBottleLine(s, languages: languages) { return sized }
-        if startsWithAmount(s), let byEye = SubjectiveMeasure.reading(of: s) {
-            return byEyeLine(byEye, languages: languages)
+        let s = RecipeLineAmounts.normalized(
+            RecipeAmountRange.lowEnd(of: folded) ?? RecipeAmountRange.droppingApproximateMark(folded), languages: languages)
+        guard s.first?.isNumber == true else { return nil }
+        if let sized = sizedBottleLine(s, languages: languages) ?? packageLine(s, languages: languages) { return sized }
+        if let byEye = SubjectiveMeasure.reading(of: s) { return byEyeLine(byEye, languages: languages) }
+        return measuredLine(s, languages: languages)
+    }
+
+    /// A line that opens with an amount, its second amount set beside the first
+    /// (``RecipeLineMeasures/second(_:languages:)``): a counted thing, else the one pattern.
+    nonisolated private static func measuredLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        let second = RecipeLineMeasures.second(s, languages: languages)
+        let line = second?.line ?? s
+        guard var parsed = countNounLine(line, languages: languages) ?? patternLine(line, languages: languages) else {
+            return second == nil ? nil : patternLine(s, languages: languages)
+        }
+        guard let second else { return parsed }
+        parsed.states.formUnion(RecipeLineFoods.states(in: s))
+        let isCount = parsed.unitReading != .stated
+        let total = second.isEach && isCount ? second.measure.quantity * parsed.quantity : second.measure.quantity
+        if total.isFinite, total > 0 { parsed.alternate = RecipeLineMeasure(quantity: total, unit: second.measure.unit) }
+        return parsed
+    }
+
+    /// A package that states its size, read as that much of its food ("1 (15 oz) can black beans" is 15 oz,
+    /// "2 x 400g tins chopped tomatoes" 800 g). A can's food is canned.
+    nonisolated private static func packageLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        guard let package = RecipeLineMeasures.package(s) else { return nil }
+        let food = RecipeLineFoods.reading(package.food, languages: languages)
+        guard food.name.count >= 3 else { return nil }
+        return ParsedIngredientLine(
+            quantity: package.quantity, unit: package.unit.rawValue, name: food.name, unitReading: .stated,
+            states: food.states.union(package.container == .can && RecipeLineFoods.isCannedFood(food.name) ? [.canned] : []))
+    }
+
+    /// A food counted by what it grows as, is cut as or comes in ("1 head garlic", "2 celery stalks").
+    nonisolated private static func countNounLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        guard let counted = RecipeLineMeasures.counted(s) else { return nil }
+        let food = RecipeLineFoods.reading(counted.food, languages: languages)
+        guard food.name.count >= 3 else { return nil }
+        return ParsedIngredientLine(
+            quantity: counted.quantity, unit: counted.noun.rawValue, name: food.name, unitReading: .countNoun(counted.noun),
+            states: food.states.union(counted.noun == .can && RecipeLineFoods.isCannedFood(food.name) ? [.canned] : []))
+    }
+
+    /// "2 cups all-purpose flour": an amount, the unit word the pattern knows, the food.
+    nonisolated private static func patternLine(_ s: String, languages: InputLanguages) -> ParsedIngredientLine? {
+        let units = RecipeLineText.kept("alternatives " + languages.languages.map(\.rawValue).joined(separator: " ")) {
+            unitAlternatives(languages: languages).joined(separator: "|")
         }
         let pattern = #"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(?:("# + units + #")\.?(?=[\s,]|$))?[\s,]*(.+)$"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
-              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)),
-              match.numberOfRanges >= 4 else { return nil }
-
-        guard let qRange = Range(match.range(at: 1), in: s),
-              let quantity = parseQuantity(String(s[qRange])) else { return nil }
-
-        let unitStr: String
-        if match.range(at: 2).location != NSNotFound, let uRange = Range(match.range(at: 2), in: s) {
-            unitStr = String(s[uRange])
-        } else {
-            unitStr = ""
-        }
-
-        guard let nRange = Range(match.range(at: 3), in: s) else { return nil }
-        let name = cleanFoodName(String(s[nRange]), languages: languages)
-        guard name.count >= 3 else { return nil }
-
-        guard let (unit, reading) = resolveUnit(unitStr, languages: languages) else { return nil }
-        if reading == .bottle, let first = name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
+        guard let found = RecipeLineText.groups(pattern, in: s), let quantity = found[1].flatMap(parseQuantity),
+              let rest = found[3] else { return nil }
+        let unitStr = found[2] ?? ""
+        let food = RecipeLineFoods.reading(rest, languages: languages)
+        // "1 cup" is an amount of nothing, never one of a food called cup.
+        guard food.name.count >= 3, let (unit, reading) = resolveUnit(unitStr, languages: languages),
+              !(unitStr.isEmpty && RecipeLineSeveral.isUnitWord(food.name.lowercased(), languages: languages)) else { return nil }
+        if reading == .bottle, let first = food.name.split(separator: " ").first, bottleNamedFoods.contains(first.lowercased()) {
             // "1 bottle gourd" is one gourd, not a bottle of anything.
             return ParsedIngredientLine(
-                quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + name, unitReading: .bareCount)
+                quantity: quantity, unit: RecipeUnit.serving.rawValue, name: unitStr + " " + food.name, unitReading: .bareCount)
         }
-        return ParsedIngredientLine(quantity: quantity, unit: unit, name: name, unitReading: reading)
+        if reading == .bareCount || reading == .countWord, let clove = clovesAfterFood(food.name) {
+            // "4 garlic cloves" is 4 cloves of garlic, as "4 cloves garlic" is.
+            return ParsedIngredientLine(
+                quantity: quantity, unit: RecipeUnit.each.rawValue, name: clove, unitReading: .countWord, states: food.states)
+        }
+        return ParsedIngredientLine(quantity: quantity, unit: unit, name: food.name, unitReading: reading, states: food.states)
+    }
+
+    /// "garlic" for "garlic cloves": the count word written after its food. A FROZEN matching input.
+    nonisolated private static func clovesAfterFood(_ name: String) -> String? {
+        RecipeLineText.groups(#"^(?:(?:fat|big|plump|thick)\s+)?((?:[\p{L}]+\s+)?garlic)\s+cloves?$"#, in: name)?[1] ?? nil
     }
 
     /// A measure by eye as a line: its count, the measure's own word as the unit (no `RecipeUnit`) and
     /// the food's words cleaned. Nil when no food is named.
     nonisolated static func byEyeLine(_ reading: SubjectiveMeasure.Reading, languages: InputLanguages) -> ParsedIngredientLine? {
-        var name = cleanFoodName(reading.food, languages: languages)
+        let food = RecipeLineFoods.reading(reading.food, languages: languages)
+        var name = food.name
         guard name.count >= 3 else { return nil }
         // A squeeze is of the juice, whichever way the line words it.
         if reading.measure == .squeeze, SubjectiveMeasure.squeezedFruits.contains(LanguagePack.folded(name)) { name += " juice" }
+        // A bunch and a sprig are counted, as "3 thyme sprigs" is.
+        let noun: RecipeCountNoun? = switch reading.measure {
+        case .bunch: .bunch
+        case .sprig: .sprig
+        default: nil
+        }
         return ParsedIngredientLine(
-            quantity: reading.count, unit: reading.measure.rawValue, name: name, unitReading: .byEye(reading.measure))
+            quantity: reading.count, unit: noun?.rawValue ?? reading.measure.rawValue, name: name,
+            unitReading: noun.map { .countNoun($0) } ?? .byEye(reading.measure), states: food.states)
     }
 
     /// `line` with a decimal comma made a point ("0,5 l") and centilitres and decilitres made millilitres
@@ -1534,7 +1591,11 @@ public enum RecipeWebImporter {
     /// a quantity of something, so when it cannot be read it is counted as left out rather than
     /// passed over like "salt to taste".
     nonisolated static func startsWithAmount(_ text: String) -> Bool {
-        RecipeAmountRange.droppingApproximateMark(text.trimmingCharacters(in: .whitespacesAndNewlines)).first?.isNumber == true
+        let trimmed = RecipeAmountRange.droppingApproximateMark(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        // "x2 eggs" and ".5 oz" open with an amount too.
+        let line = RecipeLineAmounts.leadingMultiple(trimmed).drop { $0 == "." }
+        guard let first = line.first else { return false }
+        return first.isNumber && !RecipeLineText.isKeycap(first)
     }
 
     nonisolated private static func parseQuantity(_ text: String) -> Double? {
@@ -1578,28 +1639,11 @@ public enum RecipeWebImporter {
         return nil
     }
 
-    /// The food name a line's text after its amount and unit names: no parenthetical notes, nothing
-    /// after the comma that ends the food (``foodSegment(of:)``), no note on what it is suitable for
-    /// (``suitabilityTail``), and no leading preparation word or connector — English "of", and each
-    /// active pack's ``LanguagePack/quantityConnectors`` ("2 tazas de harina" names "harina"). A table
-    /// wine's leading "dry" goes too (``droppingDryBeforeWine(_:)``).
+    /// The food name a line's text after its amount and unit names (``RecipeLineFoods/reading(_:languages:)``):
+    /// no notes, nothing after the comma that ends the food (``foodSegment(of:)``), no preparation at either
+    /// end, and no connector of an active pack ("2 tazas de harina" names "harina").
     nonisolated private static func cleanFoodName(_ text: String, languages: InputLanguages) -> String {
-        var s = text
-        // Strip parenthetical notes: "(optional)", "(about 2 cups)"
-        s = s.replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
-        // Cut at comma: "chicken, boneless skinless" → "chicken"
-        s = foodSegment(of: s)
-        // What the food is suitable for is no part of its name: "trout fillet suitable for eating raw".
-        if let tail = s.range(of: suitabilityTail, options: .caseInsensitive) { s = String(s[s.startIndex..<tail.lowerBound]) }
-        // Remove common prep descriptors that reduce search accuracy
-        let prefixes = ["fresh ", "frozen ", "chopped ", "diced ", "sliced ", "minced ",
-                        "grated ", "shredded ", "cooked ", "uncooked ", "raw ",
-                        "dried ", "canned ", "packed ", "of "]
-            + languages.packs.flatMap(\.quantityConnectors).map { $0 + " " }
-        for prefix in prefixes where s.lowercased().hasPrefix(prefix) {
-            s = String(s.dropFirst(prefix.count))
-        }
-        return droppingDryBeforeWine(s.trimmingCharacters(in: .whitespacesAndNewlines))
+        RecipeLineFoods.reading(text, languages: languages).name
     }
 
     /// The words a table wine may carry between "dry" and "wine" ("dry white wine"). FROZEN English
@@ -1664,7 +1708,19 @@ public enum RecipeWebImporter {
     /// Whether `segment` has words and every one is a descriptor.
     nonisolated static func holdsOnlyDescriptors(_ segment: String) -> Bool {
         let words = descriptorWords(segment)
-        return !words.isEmpty && words.allSatisfy { RecipePartLinker.preparationWords.contains($0) }
+        return !words.isEmpty && words.allSatisfy(isDescriptor)
+    }
+
+    /// Words for a food's kind that a list of descriptors may open with ("low-fat, unsweetened almond
+    /// milk"), beside `RecipePartLinker.preparationWords`. FROZEN English matching inputs, compared folded.
+    nonisolated static let kindDescriptors: Set<String> = [
+        "full", "fat", "low", "reduced", "unsweetened", "unsalted", "peeled", "deveined", "pitted", "trimmed", "thick", "thin", "cut", "bone", "skin", "in", "on",
+        "free", "range", "organic", "seedless", "halved", "cubed", "drained", "rinsed", "cooled", "toasted", "and", "quartered", "thawed"
+    ]
+
+    /// Whether one folded word describes a food without naming it.
+    nonisolated private static func isDescriptor(_ word: String) -> Bool {
+        RecipePartLinker.preparationWords.contains(word) || kindDescriptors.contains(word)
     }
 
     /// `segment` without the descriptor words it opens with ("boneless trout fillet" reads "trout
@@ -1675,8 +1731,7 @@ public enum RecipeWebImporter {
         for _ in 0..<maxFoodSegments {
             let word = rest.prefix { $0.isLetter }
             let after = rest.dropFirst(word.count)
-            guard !word.isEmpty, after.first == " ",
-                  RecipePartLinker.preparationWords.contains(LanguagePack.folded(String(word))) else { break }
+            guard !word.isEmpty, after.first == " ", isDescriptor(LanguagePack.folded(String(word))) else { break }
             rest = after.drop { $0 == " " }
         }
         return String(rest)

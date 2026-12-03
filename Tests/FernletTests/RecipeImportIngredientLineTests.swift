@@ -64,8 +64,10 @@ struct RecipeImportIngredientLineTests {
         // line counts.
         LinePin(line: "1 lemon", quantity: 1, unit: "serving", name: "lemon", reading: .bareCount,
                 boundName: "Lemon, raw", countedUnit: "each"),
-        LinePin(line: "2 garlic cloves", quantity: 2, unit: "serving", name: "garlic cloves", reading: .bareCount,
-                boundName: "Garlic Cloves With Fine Herbs", countedUnit: "each"),
+        // Counted as "2 cloves garlic" is (2026-12-03): the count word is written after its food. It was two
+        // label servings of a garlic dip.
+        LinePin(line: "2 garlic cloves", quantity: 2, unit: "each", name: "garlic", reading: .countWord,
+                boundName: "Garlic, raw", countedUnit: "each", byTypicalSize: true),
         // F1 (2026-11-29): FNDDS's bare "Chocolate chips", which states a cup. The bind was a
         // marshmallow cookie that only says the words, and the line was left out.
         LinePin(line: "1 cup chocolate chips", quantity: 1, unit: "cup", name: "chocolate chips", reading: .stated,
@@ -182,8 +184,8 @@ struct RecipeImportIngredientLineTests {
         let cases: [(line: String, unit: String, name: String)] = [
             ("1 lime", "serving", "lime"), ("1 leek", "serving", "leek"), ("1 glass milk", "glass", "milk"),
             ("2 liters water", "l", "water"), ("1 l milk", "l", "milk"), ("250g sugar", "g", "sugar"),
-            ("2 lbs chicken", "lb", "chicken"), ("1 gallon milk", "serving", "gallon milk"),
-            ("2 cups, sifted flour", "cup", "sifted flour"), ("4 oz. cheddar", "oz", "cheddar"),
+            ("2 lbs chicken", "lb", "chicken"), ("1 gallon milk", "cup", "milk"),
+            ("2 cups, sifted flour", "cup", "flour"), ("4 oz. cheddar", "oz", "cheddar"),
         ]
         for (line, unit, name) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
@@ -263,9 +265,9 @@ struct RecipeImportIngredientLineTests {
             ("2 (12 oz) bottles of lager beer", 24, "fl oz", "lager beer", .stated),
             ("1 bottle (375 ml) dessert wine", 375, "ml", "dessert wine", .stated),
             ("1 (1 liter) bottle sparkling wine", 1, "l", "sparkling wine", .stated),
-            // A food named "bottle …" is that food, and a can is still not read.
+            // A food named "bottle …" is that food, and a can that states its size is that much (2026-12-03).
             ("1 bottle gourd", 1, "serving", "bottle gourd", .bareCount),
-            ("1 (14 oz) can tomatoes", 1, "serving", "can tomatoes", .bareCount),
+            ("1 (14 oz) can tomatoes", 14, "oz", "tomatoes", .stated),
             ("3 bottlebrush flowers", 3, "serving", "bottlebrush flowers", .bareCount),
         ]
         for (line, quantity, unit, name, reading) in cases {

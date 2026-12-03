@@ -1,0 +1,73 @@
+// RecipeTrailingAmount.swift
+// AIProviders
+//
+// An amount written after its food (2026-12-02), the way Italian sites, Indian creators and fitness posts
+// list ingredients: "Spaghetti 320 g", "Flour - 2 cups", "Garlic – 4 cloves", "Eggs: 3", "Eggs x2",
+// "Chicken breast, 2 lbs", "Pepper, a pinch", "Rapeseed Oil, ¾ tsp (for frying)". Rewritten amount first, so
+// the one line parser reads it. Asked only of lines known to be ingredients.
+//
+// Every word is a FROZEN matching input, compared folded, never display copy:
+// `LocalizationBoundaryTests.frozenRecipeTrailingAmount` pins them.
+
+import Foundation
+import FernletDomainModel
+
+/// Puts an amount written after its food in front of it. See the file header.
+nonisolated enum RecipeTrailingAmount {
+    /// Words that open a line whose last number is no amount of a food.
+    static let notFoods: Set<String> = [
+        "step", "steps", "part", "day", "days", "week", "weeks", "vol", "volume", "episode", "ep", "oven", "temp", "temperature", "prep", "total", "time", "phase", "level", "no", "number", "chapter", "version",
+        "recipe", "page", "bake", "cook", "cooking", "ready", "preheat", "air", "until", "for", "in", "at", "about", "only", "just", "under", "top", "makes", "teil", "parte"
+    ]
+    /// What may stand between a food and its amount.
+    static let separator = #"(\s*[-–—:=,]\s*|\s+[x×]\s*|\s+)"#
+    /// Most words in a food with a bare count and nothing between them ("Eggs 3").
+    static let maxBareWords = 3
+
+    /// Most of a thing counted with no unit: "Circa 2012" counts nothing.
+    static let maxBareCount = 60.0
+
+    /// `line` with its amount first, or nil when it states none after its food.
+    static func first(_ line: String, languages: InputLanguages) -> String? {
+        let text = RecipeWebImporter.foldingVulgarFractions(line).trimmingCharacters(in: .whitespaces)
+        guard let opener = LanguagePack.folded(text).split(whereSeparator: { !$0.isLetter }).first.map(String.init),
+              !PastedRecipeReader.servingWords.contains(opener), !PastedRecipeReader.nutritionWords.contains(opener),
+              !RecipeLineKind.opensStep(opener) || RecipeLineKind.foodVerbs.contains(opener), !notFoods.contains(opener), !RecipeLineNoise.isMacros(text), !RecipeLineNoise.isTime(text) else { return nil }
+        return measured(text, languages: languages) ?? byEye(text, languages: languages)
+    }
+
+    /// "Flour - 2 cups", "Eggs x2", "Onion – 1 medium, chopped".
+    private static func measured(_ text: String, languages: InputLanguages) -> String? {
+        let pattern = #"^([@\p{L}][^\d]{0,60}?)"# + separator + #"((?:about\s+|approx\.?\s+|~\s*)?(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)(?:\s*(?:-|–|to)\s*(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?))?)\s*([\p{L}#]+(?:\s+(?:oz|cloves?|heads?|bunch(?:es)?))?)?\.?\s*((?:[,(].*|[-–—]\s*\d.*|\s+(?:chopped|diced|minced|sliced|grated|each|total))?)$"#
+        guard let found = RecipeLineText.groups(pattern, in: text), let food = found[1]?.trimmingCharacters(in: .whitespaces),
+              let between = found[2], let amount = found[3] else { return nil }
+        let unit = found[4] ?? "", tail = found[5] ?? ""
+        let words = PastedRecipeReader.wordCount(food)
+        // "Farina 00" is a kind of flour.
+        guard words >= 1, words <= PastedRecipeReader.maxFoodWords, !food.hasSuffix("."),
+              !RecipeLineText.has(#"^0\d"#, in: amount) else { return nil }
+        if unit.isEmpty {
+            // A bare count needs a mark between, or a short name: "Eggs 3", never "We met in 2019".
+            let isMarked = between.contains { "-–—:=x×X".contains($0) }
+            guard isMarked || words <= maxBareWords, !between.contains(",") || words <= maxBareWords,
+                  (RecipeLineAmounts.value(amount) ?? 0) <= maxBareCount else { return nil }
+        } else {
+            let first = unit.split(separator: " ").first.map(String.init) ?? unit
+            guard RecipeLineAmounts.isUnit(first, languages: languages) || RecipeWebImporter.bottleWords.contains(first.lowercased()) else { return nil }
+        }
+        let noted = tail.isEmpty || tail.hasPrefix(",") ? tail : " " + tail
+        let reordered = [amount, unit, food].filter { !$0.isEmpty }.joined(separator: " ") + noted
+        guard let parsed = RecipeWebImporter.parseIngredientLine(reordered, languages: languages), parsed.name.contains(where: \.isLetter) else { return nil }
+        return reordered
+    }
+
+    /// "Pepper, a pinch", "Lime Juice, a dash", "Cilantro - a handful".
+    private static func byEye(_ text: String, languages: InputLanguages) -> String? {
+        let words = SubjectiveMeasure.words.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }.joined(separator: "|")
+        let pattern = #"^(\p{L}[^\d,:–-]{1,40}?)\s*[,:–-]\s*((?:(?:an?|one|two|a few|few|un|una)\s+)?(?:good\s+|small\s+|big\s+|generous\s+)?(?:"# + words + #"))\b\.?\s*((?:[,(].*)?)$"#
+        guard let found = RecipeLineText.groups(pattern, in: LanguagePack.folded(text).count == text.count ? text : LanguagePack.folded(text)),
+              let food = found[1], let measure = found[2] else { return nil }
+        let reordered = measure + " of " + food + (found[3].map { $0.isEmpty ? "" : " " + $0 } ?? "")
+        return SubjectiveMeasure.reading(of: reordered) == nil ? nil : reordered
+    }
+}

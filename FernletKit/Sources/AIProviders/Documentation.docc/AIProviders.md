@@ -203,6 +203,16 @@ are kept only when the text states them (`PastedRecipeGrounding.swift`, 2026-12-
 A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
 it" opens with that amount as the new recipe's Makes.
 
+A text's lines are prepared once for every reader (`RecipeTextPreparation`, 2026-12-03): headings in the
+wordings posts use them, macros, requests, times and talk left out, an amount alone on its line or after
+its food put with it, a part's name with no colon marked when something confirms it, and a recipe told in
+sentences put back whole (`RecipeNarrative`, which also reads the foods out of them). Preparing a prepared
+text changes nothing. A line that names several foods is several ingredients (`RecipeLineSeveral`), each
+with the part of the line that is its own, which reads the same again. The line parser makes an amount
+plain first (`RecipeLineAmounts`), reads a package that states its size, a counted thing, the juice of a
+fruit and a second amount (`RecipeLineMeasures`, `RecipeCountNoun`), and takes the food's name clean of
+its preparation, notes and brand, with its state beside it (`RecipeLineFoods`).
+
 The importer's line parser, which every reader here uses, names a line's food by its first comma
 segment ("chicken, boneless skinless" names "chicken"). A line that OPENS with a list of descriptors
 is the exception: "600 g skinless, boneless trout fillet suitable for eating raw" names the trout
@@ -231,7 +241,8 @@ caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop
 carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
 file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
 third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
-phone layout's; a numbered step stays whole, and the run of tags a caption ends with is dropped),
+phone layout's, cut by where each piece stands: `RunOnCaption`; a numbered step stays whole, and the run
+of tags a caption ends with is dropped) and keeps the lines of one that has them (2026-12-03),
 finds a caption's link to the creator's own website, takes the words out of a WEBVTT
 spoken-words file, and, for a caption that lists the ingredients and gives no steps, keeps the
 stretch of that speech that is the method, sentence by sentence

@@ -58,7 +58,28 @@ public nonisolated struct TranslatedRecipeText: Equatable, Sendable {
     /// without bullets or step numbers, which a reader takes off.
     public func line(forEnglish text: String) -> TranslatedRecipeLine? {
         let wanted = Self.key(text)
-        return wanted.isEmpty ? nil : lines.first { Self.key($0.english) == wanted }
+        guard !wanted.isEmpty else { return nil }
+        return lines.first { Self.key($0.english) == wanted } ?? line(holding: text)
+    }
+
+    /// The line a reader made `text` from when it is not the whole of it: one food of several ("pepper" of
+    /// "Salt, pepper"), or its amount put first ("225 ml egg whites" of "Egg whites, 225ml"; 2026-12-02). The
+    /// shortest line that has every word of it.
+    private func line(holding text: String) -> TranslatedRecipeLine? {
+        let wanted = Self.words(of: text)
+        guard !wanted.isEmpty, wanted.contains(where: { $0.count > 2 }) else { return nil }
+        return lines.filter { wanted.isSubset(of: Self.words(of: $0.english)) && $0.english.count <= Self.maxHoldingCharacters }
+            .min { $0.english.count < $1.english.count }
+    }
+
+    /// Longest line looked into for one of its foods.
+    private static let maxHoldingCharacters = RecipeWebImporter.maxImportedIngredientLineCharacters
+
+    /// The words and numbers of `text`, folded, a unit apart from its number.
+    private static func words(of text: String) -> Set<String> {
+        let folded = LanguagePack.folded(RecipeWebImporter.foldingVulgarFractions(text))
+            .replacingOccurrences(of: #"(?<=\d)(?=\p{L})"#, with: " ", options: .regularExpression)
+        return Set(folded.split { !$0.isLetter && !$0.isNumber && $0 != "/" && $0 != "." }.map(String.init))
     }
 
     /// The line shown to the person as `text`, for putting a step back into its original words.

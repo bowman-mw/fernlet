@@ -841,8 +841,9 @@ struct RecipePostFetchTests {
             "fry the onion in some oil until soft (about 5 mins)", "add the beans and a splash of water",
             "cover and simmer for 15 - 20 mins, stirring now and then", "season to taste"
         ], "four steps, and the dash of a range stays in its step")
-        #expect(draft.ingredients.map(\.original).contains("Salt & Pepper"), "the last ingredient is not glued to the heading")
-        #expect(draft.ingredients.count == 3)
+        // "Salt & Pepper" is two ingredients (2026-12-03).
+        #expect(draft.ingredients.map(\.original) == ["2 cans beans", "1 onion (chopped)", "Salt", "Pepper"],
+                "the last ingredient is not glued to the heading")
     }
 
     @Test func aStepsHeadingFollowedByAnEmojiIsAHeading() throws {

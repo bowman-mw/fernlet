@@ -164,7 +164,9 @@ public nonisolated enum ForeignRecipeText {
         var rules: [(String, String)] = [
             // "PASTA CON LE NOCI 😍 Vi piace?": a title in capitals is a line of its own.
             (#"^\s*((?:[\p{Lu}'’]+\s+){2,}[\p{Lu}'’]{2,})\s+(?=[^\p{L}\d\s]|\p{Lu}\p{Ll})"#, "$1\n"),
-            (#"[ \t]*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
+            // "Pfanne 🥬 Teil 4": a title ends at the emoji after it.
+            (#"^\s*([^\n.!?]{3,80}?\p{Extended_Pictographic}[\x{FE0F}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}]*)\s+(?=\p{Lu}\p{Ll}*\s)"#, "$1\n"),
+            (#"[ \t]*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
             (#"\t+|[ ]{2,}"#, "\n"),
             (#"(?<![\d¼½¾⅓⅔⅛])\s+[-–—]\s*(?=[\p{L}\d¼½¾⅓⅔⅛(])"#, "\n")
         ]
@@ -173,9 +175,20 @@ public nonisolated enum ForeignRecipeText {
         for (pattern, template) in rules {
             s = s.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
         }
-        return s.split(whereSeparator: \.isNewline).prefix(maxLines)
+        let lines = s.split(whereSeparator: \.isNewline).prefix(maxLines)
             .flatMap { amountsBroken(String($0), words: words).split(whereSeparator: \.isNewline) }
-            .map { sentencesBroken(String($0), words: words) }.joined(separator: "\n")
+            .map { sentencesBroken(String($0), words: words) }
+        return methodApart(lines, words: words).joined(separator: "\n")
+    }
+
+    /// `lines` with a method that arrived as one paragraph cut into its sentences, as a run-on English one is
+    /// (2026-12-02): the one line after a steps heading.
+    private static func methodApart(_ lines: [String], words: RecipeSourceWords?) -> [String] {
+        guard let words, lines.count >= 2, let last = lines.last else { return lines }
+        let heading = LanguagePack.folded(lines[lines.count - 2]).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+        guard words.stepHeadings.contains(heading) else { return lines }
+        let sentences = RecipePostCaption.sentences(last)
+        return sentences.count >= RecipePostCaption.fewestSentences ? lines.dropLast() + sentences : lines
     }
 
     private static func headingRules(_ words: RecipeSourceWords?) -> [(String, String)] {
@@ -190,7 +203,9 @@ public nonisolated enum ForeignRecipeText {
             ("(?i)" + before + "((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))\\s*", "\n$1\n"),
             // Without one, only capitalised and before a bullet or an emoji, never in a sentence
             // ("Mescolare tutti gli ingredienti.").
-            (before + "((?=\\p{Lu})(?i:" + headings + "))\\s*(?=[-–—•▪·*]|\\p{Extended_Pictographic})", "\n$1\n"),
+            (before + "((?=\\p{Lu})(?i:" + headings + "))[ \\t]*(?=[-–—•▪·*\\n]|\\p{Extended_Pictographic})", "\n$1\n"),
+            // A steps heading before its first sentence ("Zubereitung Den Ofen vorheizen …"), never after an article.
+            ("(?<![\\p{L}\\p{N}])(?<!\\b(?:der|die|das|zur|fur|für|la|le|il|del|de|di|da|do)\\s)((?=\\p{Lu})(?i:" + alternatives(words.stepHeadings.filter { !lateStepHeadings.contains($0) }) + "))\\s+(?=\\p{Lu}\\p{Ll}+\\s+\\p{Ll})", "\n$1\n"),
             ("(?i)(?<=\\s)((?:" + parts + ")[ '’]\\p{L}[\\p{L} ]{1,28}:)\\s*", "\n$1\n")
         ]
     }
