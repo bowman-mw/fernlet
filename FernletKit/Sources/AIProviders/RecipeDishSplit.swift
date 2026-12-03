@@ -322,6 +322,8 @@ public nonisolated enum RecipeDishSplitter {
             }
             break
         }
+        // A name written as one straight above the list, under a hook that is not ("Dinner + dessert under $15").
+        if lowest == 0, let near = phrases.first, let far = phrases.last, near != far, RecipeNameLine.isCapitalised(lines[near].text) || RecipeBareHeadings.isCapitals(lines[near].text), !RecipeNameLine.isCapitalised(lines[far].text) { return near }
         // `phrases` runs upward from the ingredients: its first is the nearest.
         return phrases.first { lines[$0].opensParagraph && $0 > 0 } ?? (lowest == 0 ? phrases.last : phrases.first)
     }

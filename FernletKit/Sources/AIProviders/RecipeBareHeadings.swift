@@ -19,7 +19,7 @@ nonisolated enum RecipeBareHeadings {
     static let maxWords = 5
     /// Names recipes head a part with, and never an ingredient on their own.
     static let sectionWords: Set<String> = [
-        "marinade", "sauce", "dressing", "garnish", "garnishes", "topping", "toppings", "filling", "dough", "crust", "gravy", "glaze", "slaw", "batter", "frosting", "icing", "base",
+        "marinade", "sauce", "everything else", "dressing", "garnish", "garnishes", "topping", "toppings", "filling", "dough", "crust", "gravy", "glaze", "slaw", "batter", "frosting", "icing", "base",
         "to serve", "for serving", "to garnish", "to finish", "to assemble", "assembly", "to top", "brine", "rub", "spice rub", "spice mix", "spice blend", "dry rub", "crumb", "crumble", "streusel", "drizzle", "vinaigrette",
         "wet ingredients", "dry ingredients", "the sauce", "the marinade", "the dressing", "the filling", "the dough", "the chicken", "the base", "the topping", "optional toppings", "to decorate", "sides", "side",
         "marinade ingredients", "sauce ingredients", "salsa", "salad", "pickles", "soup", "broth", "syrup", "para servir", "para la salsa", "salsa verde", "relleno", "masa", "aderezo"
@@ -38,12 +38,14 @@ nonisolated enum RecipeBareHeadings {
     /// `lines` with each confirmed part name ending in a colon.
     static func marked(_ lines: [RecipeTextPreparation.Line], languages: InputLanguages) -> [RecipeTextPreparation.Line] {
         let kinds = lines.map { $0.isBlank ? RecipeLineKind.phrase : RecipeLineKind($0.text, languages: languages) }
-        let signs = Signs(lines: lines, kinds: kinds)
+        var signs = Signs(lines: lines, kinds: kinds)
+        signs.hasPlainHeading = hasPlainHeading(lines, kinds: kinds)
         guard signs.hasAmounts else { return lines }
         var marked = lines
+        let recipes = wholeRecipes(lines, kinds: kinds)
         let openers = paragraphOpeners(lines, kinds: kinds)
         for index in openers { marked[index].text += ":" }
-        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && !openers.contains(index) {
+        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && !openers.contains(index) && !recipes.contains(index) {
             let next = lines.indices.first { $0 > index && !lines[$0].isBlank }
             if lines[index].section == .steps {
                 // Under the steps: the name of a part the ingredients have.
@@ -52,8 +54,11 @@ nonisolated enum RecipeBareHeadings {
                 }
                 continue
             }
+            let headsBullets = next.map { isCapitals(lines[index].text) && !lines[index].isBulleted && lines[$0].isBulleted && signs.areBulleted && !signs.areCapitals } ?? false
+            let isPlainCapitals = isCapitals(lines[index].text) && !signs.areCapitals && sectionWords.contains(key(lines[index].text)) && !alsoFoods.contains(key(lines[index].text)) && next != nil
+            if headsBullets || isPlainCapitals, signs.reachedIngredients(at: index) { marked[index].text += ":"; continue }
             guard let next, kinds[next] == .amount || isListedFood(lines[next], kind: kinds[next], opener: lines[index]),
-                  signs.reachedIngredients(at: index) || headsFirstPart(lines, at: index) || isOpener(lines[index].text) || signs.isRepeated(lines[index].text) else { continue }
+                  signs.reachedIngredients(at: index) || headsFirstPart(lines, at: index) || (signs.hasPlainHeading && index > 0 && isPartName(lines[index].text)) || isOpener(lines[index].text) || signs.isRepeated(lines[index].text) else { continue }
             let follows = lines[..<index].last.map(\.isBlank) ?? true
             if confirms(lines[index], follows: follows, nextIsAmount: kinds[next] == .amount, signs: signs) { marked[index].text += ":" }
         }
@@ -80,7 +85,46 @@ nonisolated enum RecipeBareHeadings {
             open.append(index)
             if isIsolated, index > start { alone.insert(index) }
         }
+        let recipes = wholeRecipes(lines, kinds: kinds)
+        if !recipes.isEmpty { return Set(open).subtracting(recipes).filter { alone.contains($0) } }
         return open.count >= 2 ? Set(open) : alone.filter { isAmount($0 + 2) || isAmount($0 + 1) }
+    }
+
+    /// The names of a text's separate recipes ("BUFFALO DIP", its list and its method, then "SPINACH DIP", its
+    /// list and its method): two names or more, each over ingredients and then steps of its own, and no word
+    /// a part is named by. They are no part's headings, so the several-dishes reader finds them.
+    static func wholeRecipes(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Set<Int> {
+        guard !kinds.contains(.stepsHeading), !kinds.contains(.ingredientsHeading) else { return [] }
+        var names: [Int] = []
+        for index in lines.indices where isCandidate(lines[index], kind: kinds[index]) && kinds[index] == .phrase && !isPartName(lines[index].text) {
+            guard let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }), kinds[next] == .amount else { continue }
+            names.append(index)
+        }
+        guard names.count >= 2 else { return [] }
+        let whole = names.indices.filter { position in
+            let end = position + 1 < names.count ? names[position + 1] : lines.count
+            let own = lines.indices.filter { $0 > names[position] && $0 < end && !lines[$0].isBlank }
+            guard let last = own.last(where: { kinds[$0] == .amount }) else { return false }
+            let method = own.contains { kinds[$0] == .step && ($0 > last || PastedRecipeReader.numberedStep(lines[$0].text) != nil) }
+            return method && own.filter { kinds[$0] == .amount }.count >= 2
+        }
+        return whole.count >= 2 && whole.count == names.count ? Set(names) : []
+    }
+
+    /// Whether a name is a word parts are named by ("Sauce", "For the dough", "Quick pickles").
+    private static func isPartName(_ text: String) -> Bool {
+        let folded = key(text)
+        return isOpener(text) || sectionWords.contains(folded) || folded.split(separator: " ").last.map { sectionHeads.contains(String($0)) } ?? false
+    }
+
+    /// Whether some line heads a part by a word that is never a food ("Everything else" over an amount): then a
+    /// list that lost its blank lines has headings, and a word that may be either is one too.
+    private static func hasPlainHeading(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Bool {
+        lines.indices.contains { index in
+            guard lines[index].section == .ingredients, isCandidate(lines[index], kind: kinds[index]), let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }) else { return false }
+            let folded = key(lines[index].text)
+            return kinds[next] == .amount && sectionWords.contains(folded) && !alsoFoods.contains(folded)
+        }
     }
 
     /// `raw`, a caption's lines with its blank ones, with each paragraph's name ending in a colon: asked while
@@ -134,8 +178,8 @@ nonisolated enum RecipeBareHeadings {
         if isCapitals(line.text), !signs.areCapitals { return true }
         if !line.isBulleted, signs.areBulleted { return true }
         if RecipeLineNoise.bare(line.text).hasPrefix("the "), sectionWords.contains(folded) || sectionWords.contains("the " + folded) { return true }
-        if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) }
-        guard blank, let head = folded.split(separator: " ").last.map(String.init) else { return false }
+        if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) || signs.hasPlainHeading }
+        guard blank || signs.hasPlainHeading, let head = folded.split(separator: " ").last.map(String.init) else { return false }
         return sectionHeads.contains(head)
     }
 
@@ -166,6 +210,8 @@ nonisolated enum RecipeBareHeadings {
         let areBulleted: Bool
         private let firstIngredient: Int
         private let firstKey: String
+        /// Whether some line heads a part by a word that is never a food.
+        var hasPlainHeading = false
 
         init(lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) {
             let amounts = lines.indices.filter { kinds[$0] == .amount && lines[$0].section != .steps }

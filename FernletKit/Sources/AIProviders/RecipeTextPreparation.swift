@@ -50,15 +50,41 @@ nonisolated enum RecipeTextPreparation {
 
     /// ``lines(of:languages:)`` for lines already cut.
     static func lines(of raw: [String], languages: InputLanguages) -> [String] {
-        var lines = raw.prefix(maxLines).flatMap { exploded($0) }
-        lines = withoutListNumbers(oneLanguage(lines)).flatMap { labelled($0, languages: languages) }
+        var lines = RecipeSiteLines.removed(from: Array(raw.prefix(maxLines))).flatMap { headingApart($0) }.flatMap { exploded($0) }
+        lines = withoutListNumbers(oneLanguage(lines)).flatMap { labelled($0, languages: languages) }.flatMap { listApart($0, languages: languages) }
         lines = withoutNoise(lines, languages: languages)
+        lines = lines.flatMap { itemsApart($0, languages: languages) }
         lines = wrapsJoined(lines, languages: languages)
         lines = amountsJoined(lines, languages: languages)
         lines = amountsFirst(lines, languages: languages)
         lines = stepTitlesJoined(lines)
         lines = RecipeBareHeadings.marked(lines, languages: languages)
         return RecipeNarrative.joined(lines.map(\.text), languages: languages)
+    }
+
+    // MARK: - Run-on lines
+
+    /// An ingredients heading inside a line, before the list. FROZEN.
+    private static let inlineHeading = #"(?<=\S)\s+(?=(?:ingredients?|ingredientes|ingredienti|zutaten)\s*(?:\([^()]{0,30}\)\s*)?:\s*\S*\d)"#
+
+    /// A line with its ingredients heading inside it ("Garlic Ramen  Ingredients: 200 g ramen …"), as two.
+    private static func headingApart(_ raw: String) -> [String] {
+        RecipeLineText.replacing(inlineHeading, in: raw, with: "\n").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    }
+
+    /// Fewest words in a line that could be several items.
+    private static let fewestItemWords = 5
+
+    /// A line that lists several measured foods with nothing between them ("200 g ramen 2 cloves garlic"), each
+    /// on its own; any other line as it is. Only where every piece has a food of its own.
+    private static func itemsApart(_ line: Line, languages: InputLanguages) -> [Line] {
+        guard line.section != .steps, !line.isDecorated, RecipeWebImporter.startsWithAmount(line.text), PastedRecipeReader.wordCount(line.text) >= fewestItemWords,
+              PastedRecipeReader.numberedStep(line.text) == nil, !RecipeLineNoise.isMacros(line.text) else { return [line] }
+        let items = RunOnCaption(line.text, languages: languages).items()
+        guard items.count >= 2, items.filter({ RecipeLineSeveral.holdsFood($0, languages: languages) }).count >= 2,
+              items.allSatisfy({ !RecipeWebImporter.startsWithAmount($0) || RecipeLineSeveral.holdsFood($0, languages: languages) }),
+              !items.dropLast().contains(where: { RecipeLineText.has(#"(?:[,;/+&]|\b(?:and|plus|or|y|with|in|into|of|from|at|to|for|by|about|approx|than))\s*$"#, in: $0) }) else { return [line] }
+        return items.map { Line(text: $0, isBulleted: line.isBulleted, section: line.section) }
     }
 
     // MARK: - 1. Headings
@@ -78,7 +104,7 @@ nonisolated enum RecipeTextPreparation {
             rest = heading.rest
             guard !rest.isEmpty else { return lines }
         }
-        return lines + servingsApart(line(rest))
+        return lines + servingsApart(line(rest)).flatMap(saidBehindServings)
     }
 
     /// The heading a line becomes: itself when the readers know it as it stands, else the one they know.
@@ -122,6 +148,33 @@ nonisolated enum RecipeTextPreparation {
         guard let apart = RecipeLineSeveral.labelApart(line.text, languages: languages) else { return [line] }
         return apart.map { Line(text: $0, isBulleted: line.isBulleted) }
     }
+
+    /// Fewest amounts in a line for it to be a list written as a paragraph.
+    static let minParagraphAmounts = 3
+
+    /// A list and its method written as one paragraph ("8 oz pasta, 2 tbsp butter, 1 tsp pepper. Boil the
+    /// pasta. Toss. Serves 2!"), as the list, the method and the servings; any other line as it is.
+    private static func listApart(_ line: Line, languages: InputLanguages) -> [Line] {
+        guard RecipeWebImporter.startsWithAmount(line.text), RecipeLineText.has(#"\p{L}[.!]\s+\p{Lu}"#, in: line.text, caseless: false),
+              PastedRecipeReader.numberedStep(line.text) == nil else { return [line] }
+        let sentences = RecipePostCaption.sentences(line.text)
+        guard sentences.count >= 2, let list = sentences.first, !RecipeWebImporter.startsWithAmount(sentences[1]),
+              RecipeLineSeveral.amountPieces(list, languages: languages).count >= minParagraphAmounts else { return [line] }
+        let rest = sentences.dropFirst()
+        let isServings = { (sentence: String) -> Bool in PastedRecipeReader.servingsCount(in: LanguagePack.folded(sentence)) != nil }
+        let method = rest.filter { !isServings($0) }.joined(separator: " ")
+        return ([list, method] + rest.filter(isServings)).filter { !$0.isEmpty }.map { Line(text: $0) }
+    }
+
+    /// "Makes 12 pancakes 🥞 Grab a bag …": the servings and what is said behind them, as two lines.
+    private static func saidBehindServings(_ line: Line) -> [Line] {
+        guard let found = RecipeLineText.groups(servingsThenTalk, in: line.text), let servings = found[1], let rest = found[2],
+              PastedRecipeReader.servingsCount(in: LanguagePack.folded(servings)) != nil else { return [line] }
+        return [Line(text: servings), Line(text: rest)]
+    }
+
+    /// A servings line, its emoji, and more. FROZEN.
+    private static let servingsThenTalk = #"^((?:makes|serves|feeds|yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{L}+){0,3})\s*(?:[\p{Extended_Pictographic}\x{FE0F}]+|[.!])\s+(\p{Lu}.*)$"#
 
     /// A title with its servings ("Sausage traybake 🌭 serves 4"), as two lines.
     private static func servingsApart(_ line: Line) -> [Line] {
@@ -214,6 +267,9 @@ nonisolated enum RecipeTextPreparation {
         return Array(walk.kept[..<start]) + noted + Array(walk.kept[start...])
     }
 
+    /// The tags a line opens with. FROZEN.
+    private static let leadingTags = #"^(?:#[\p{L}\p{N}_]+\s+)+(?=\p{L})"#
+
     private static func take(_ line: Line, next: Line?, languages: InputLanguages, walk: inout NoiseWalk) {
         guard !line.isBlank else {
             walk.kept.append(Line(text: "", section: walk.section))
@@ -223,13 +279,14 @@ nonisolated enum RecipeTextPreparation {
         if takesNutrition(line, next: next, walk: &walk) { return }
         guard !RecipeLineNoise.isRequest(line.text) || RecipeLineKind(line.text, languages: languages) == .amount else { return }
         if walk.isNotes {
-            walk.notes.append(line.text)
+            walk.notes.append(RecipeLineNoise.withoutTrailingRequest(line.text))
             return
         }
         // A lone "3." in a method is a number whose step stands elsewhere.
         guard walk.section != .steps || line.text.contains(where: \.isLetter) else { return }
         var kept = line
-        kept.text = RecipeLineNoise.withoutTrailingRequest(RecipeLineText.replacing(#"^(?:#[\p{L}\p{N}_]+\s+)+(?=\p{L})"#, in: line.text, with: ""))
+        let untagged = RecipeLineText.replacing(leadingTags, in: line.text, with: "")
+        kept.text = RecipeLineNoise.withoutTrailingRequest(untagged)
         guard kept.text.contains(where: { $0.isLetter || $0.isNumber }) || kept.text.hasPrefix("~"),
               kept.text == line.text || !RecipeLineNoise.isRequest(kept.text) else { return }
         if takesAside(kept, walk: &walk) { return }
@@ -284,6 +341,8 @@ nonisolated enum RecipeTextPreparation {
     /// The servings a macros line also states ("Serves: 2 | Cal 450", "(Macros: Per Serving - 6 Total)").
     private static func servingsBeside(_ text: String) -> String? {
         if let total = RecipeLineText.groups(#"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#, in: text), let count = total[1] { return "Serves " + count }
+        // "Per serving (serves 3): 430 cal", "MACROS (4 servings): …".
+        if let inside = RecipeLineText.groups(#"\(([^()]{1,30})\)"#, in: text)?[1], let count = RecipeSectionHeadings.servings(in: "(" + inside + ")") { return "Serves \(count)" }
         let cut = text.split(separator: "|").first.map(String.init) ?? text
         let head = RecipeLineText.replacing(#"\s+[-–—]\s+\d.*$"#, in: cut, with: "")
         let count = RecipeSectionHeadings.servings(in: RecipeLineText.withoutEmoji(head)) ?? RecipeSectionHeadings.servings(in: RecipeLineText.withoutEmoji(text))

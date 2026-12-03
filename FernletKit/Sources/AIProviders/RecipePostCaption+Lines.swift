@@ -125,7 +125,7 @@ nonisolated extension RecipePostCaption {
     /// Words that make the number before them a time, a heat or a count of times, not an amount.
     static let notAmountFollowers: Set<String> = [
         "minutes", "minute", "mins", "min", "minuten", "hours", "hour", "hrs", "hr", "seconds", "secs", "sec", "degrees",
-        "days", "day", "times", "minutos", "minuto", "minuti", "horas", "hora", "ore", "segundos", "grados", "veces", "c", "f", "weeks", "week", "months", "month", "years", "year", "of",
+        "second", "sec", "days", "day", "times", "minutos", "minuto", "minuti", "horas", "hora", "ore", "segundos", "grados", "veces", "c", "f", "weeks", "week", "months", "month", "years", "year", "of",
         "inch", "inches", "cm", "mm", "kcal", "calories", "cals", "cal", "ingredient", "ingredients", "people", "persone", "personen", "personas", "servings", "serving", "ways", "way", "stunden", "sekunden", "total"
     ]
 

@@ -241,7 +241,8 @@ caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop
 carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
 file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
 third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
-phone layout's, cut by where each piece stands: `RunOnCaption`; a numbered step stays whole, and the run
+phone layout's, cut by where each piece stands: `RunOnCaption`, and by which way its list is written,
+`RunOnFoodFirst`; a numbered step stays whole, and the run
 of tags a caption ends with is dropped) and keeps the lines of one that has them (2026-12-03),
 finds a caption's link to the creator's own website, takes the words out of a WEBVTT
 spoken-words file, and, for a caption that lists the ingredients and gives no steps, keeps the
@@ -253,7 +254,8 @@ on-device model writes each one short when the quiet helper can run (``SpokenSte
 sentence at a time), and a step it writes is used only when it passes the check against its own
 sentence (``SpokenStepText/refusal(of:for:context:)``); otherwise the trimmed sentence stands.
 ``SpokenStepText/dishName(caption:spokenWords:helperName:)`` names the dish from a title the caption opens with or from its tags, with no
-model. Comments are never read (neither page carries any) and the video is never
+model; ``SpokenStepText/postName(read:isHelper:lines:steps:caption:spokenWords:)`` settles that name with the
+title the line reader took and the dish a hook names, the one that says more of the recipe first (2026-12-03). Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.
 

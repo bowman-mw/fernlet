@@ -48,6 +48,11 @@ nonisolated enum RecipeLineSeveral {
     static let labels: Set<String> = [
         "herbs", "herb", "spices", "spice", "seasoning", "seasonings", "seasoned with", "optional", "aromatics", "veggies", "vegetables", "veg", "other", "also", "plus", "condiments", "hierbas", "especias"
     ]
+    /// Labels that are also parts' names: before amounts they head a part, before foods with none they only
+    /// say what the foods are for.
+    static let listLabels: Set<String> = [
+        "toppings", "optional toppings", "topping ideas", "garnish", "garnishes", "to serve", "serve with", "for serving", "to garnish", "add ins", "mix ins", "extras"
+    ]
     /// "S&P": salt and pepper.
     static let saltAndPepper = #"^(?:s\s*[&+]\s*p|s\s*and\s*p|s/p|salt\s*/\s*pepper)\b\W*(?:to taste)?\W*$"#
     /// What stands between two foods with no amounts.
@@ -71,6 +76,7 @@ nonisolated enum RecipeLineSeveral {
         let folded = LanguagePack.folded(text)
         guard !compounds.contains(where: { folded.contains($0) }) else { return [text] }
         let body = withoutLabel(text)
+        if body != text, let labelled = labelledFoods(body) { return labelled }
         if let citrus = juiceAndZest(body) { return citrus }
         if let each = eachShares(body, languages: languages) { return each }
         let pieces = amountPieces(body, languages: languages)
@@ -84,8 +90,18 @@ nonisolated enum RecipeLineSeveral {
     /// `line` without a label before its foods ("Herbs: dill and tarragon").
     static func withoutLabel(_ line: String) -> String {
         guard let found = RecipeLineText.groups(#"^([\p{L} ]{2,24}?)\s*:\s*(\S.*)$"#, in: line), let label = found[1], let rest = found[2],
-              labels.contains(LanguagePack.folded(label)) else { return line }
+              labels.contains(LanguagePack.folded(label)) || (listLabels.contains(LanguagePack.folded(label)) && !RecipeWebImporter.startsWithAmount(rest)) else { return line }
         return rest
+    }
+
+    /// The foods behind a label, however they are worded ("Toppings: sour cream, cheddar, fritos"): a label
+    /// says that each piece is one. Nil when they state amounts or are a sentence.
+    private static func labelledFoods(_ body: String) -> [String]? {
+        let bare = RecipeLineText.replacing(#"\s*\([^()]*\)"#, in: body, with: "")
+        guard !bare.contains(where: { $0.isNumber || "!?:".contains($0) }), !RecipeLineText.has(#"\.\s+\p{L}"#, in: bare) else { return nil }
+        let pieces = list(RecipeLineText.withoutTrailingMarks(bare))
+        guard pieces.count >= 2, pieces.count <= maxPieces, pieces.allSatisfy({ PastedRecipeReader.wordCount($0) <= maxPieceWords }) else { return nil }
+        return pieces
     }
 
     /// A part's name and the first of its list on one line ("Sauce: 3 tbsp mayo"), as two lines; nil for any
@@ -243,7 +259,7 @@ nonisolated enum RecipeLineSeveral {
         let aside = line.range(of: #"\s*\([^()]*\)\s*$"#, options: .regularExpression)
         let body = aside.map { String(line[line.startIndex..<$0.lowerBound]) } ?? line
         let tailless = RecipeLineText.replacing(#"\s*,?\s+(?:to taste|for serving|to serve|for garnish|to garnish|as needed|al gusto)\W*$"#, in: body, with: "")
-        var pieces = list(tailless)
+        var pieces = list(RecipeLineText.replacing(#"\bs\s?[&+]\s?p\b"#, in: tailless, with: "salt, pepper"))
         guard pieces.count >= 2, pieces.count <= maxPieces, pieces.allSatisfy(isListed) else { return nil }
         // "Cheese, parmesan" is one food by its class.
         let first = LanguagePack.folded(pieces[0])

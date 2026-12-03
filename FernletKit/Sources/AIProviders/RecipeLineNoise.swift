@@ -20,7 +20,7 @@ nonisolated enum RecipeLineNoise {
 
     /// Words that name a macro or an energy.
     static let macroWords: Set<String> = [
-        "protein", "proteins", "carb", "carbs", "carbohydrate", "carbohydrates", "fat", "fats", "fibre", "fiber", "kcal", "kcals",
+        "protein", "proteins", "protien", "carb", "carbs", "carbohydrate", "carbohydrates", "fat", "fats", "fibre", "fiber", "kcal", "kcals",
         "cal", "cals", "calorie", "calories", "kj", "proteinas", "proteina", "carbohidratos", "grasa", "grasas", "calorias"
     ]
     /// Words a macros line holds besides.
@@ -29,7 +29,7 @@ nonisolated enum RecipeLineNoise {
         "energy", "sodium", "sugar", "sugars", "net", "sat", "saturated", "total", "per", "serve", "serving", "servings", "each", "approx",
         "approximately", "about", "around", "only", "just", "estimated", "whole", "entire", "recipe", "dish", "batch", "portion",
         "portions", "the", "for", "in", "of", "and", "a", "with", "meal", "breakfast", "lunch", "dinner", "prep", "makes", "serves", "bowl", "wrap", "bar", "slice", "cookie",
-        "bagel", "piece", "muffin", "pancake", "plate", "half", "if", "you", "make", "split", "roughly", "is", "high", "low", "x", "kcal/serving"
+        "bagel", "piece", "muffin", "pancake", "plate", "half", "thing", "if", "you", "make", "split", "roughly", "is", "high", "low", "x", "kcal/serving"
     ]
     /// A number with a macro's mark glued on ("84gC", "45P", "12gF", "114g", "460kcal", "20%").
     static let gluedMacro = #"^\d[\d.,]*(?:g|mg|kcal|kcals|cals?|kj|%)?(?:p|c|f|protein|carbs?|fats?|fib(?:re|er))?$"#
@@ -60,11 +60,42 @@ nonisolated enum RecipeLineNoise {
         // "1 protein bar" is a food: a figure has its unit, or another beside it.
         guard named >= 2 || hasMarks || tokens.contains(where: { RecipeLineText.has(#"^\d[\d.,]*(?:g|mg|kcal|cals?|kj|%)"#, in: $0) })
             || tokens.contains(where: { $0.hasPrefix("cal") || $0.hasPrefix("kcal") || $0 == "g" }) else { return false }
-        let unknown = tokens.filter {
-            !macroWords.contains($0) && !macroCompanions.contains($0) && !RecipeLineText.has(gluedMacro, in: $0)
-        }.count
-        let afterPer = tokens.contains("per") || tokens.contains("each") ? 2 : 0
-        return unknown <= afterPer
+        // "1 wrap (70 cal, 12g net carbs)" is a wrap and its macros.
+        guard !RecipeLineText.has(countedFood, in: LanguagePack.folded(line)) else { return false }
+        let isUnknown = { (token: String) -> Bool in
+            !macroWords.contains(token) && !macroCompanions.contains(token) && !RecipeLineText.has(gluedMacro, in: token)
+        }
+        // What a figure is per ("450 calories per enchilada") is the one unknown a macros line may hold.
+        let per = tokens.firstIndex { $0 == "per" || $0 == "each" } ?? tokens.count
+        return !tokens.prefix(per).contains(where: isUnknown) && tokens.dropFirst(per).filter(isUnknown).count <= 2
+            && !tokens.contains { foodOfMacros.contains($0) }
+    }
+
+    /// A counted food with its macros in a bracket behind it. FROZEN.
+    static let countedFood = #"^\W*\d+\s+(?:[\p{L}-]+\s+){0,2}(?:wraps?|bagels?|bars?|muffins?|cookies?|pancakes?|tortillas?|slices?|scoops?)\s*\("#
+    /// Words that make a macro's word a food's ("2 scoops protein powder (30g each)"). FROZEN.
+    static let foodOfMacros: Set<String> = ["powder", "scoop", "scoops", "shake", "isolate"]
+
+    /// A figure of a macro or an energy ("26g protein", "12g net carbs", "120 kcal", "P: 26g"). FROZEN.
+    static let macroFigure = #"(?:\d[\d.,]*\s*(?:g|mg)?\s*(?:of\s+)?(?:net\s+)?(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|sugars?|k?cals?|calories?|kj|p|c|f)\b|\b(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|k?cals?|calories?|p|c|f)\s*[:=–-]?\s*\d[\d.,]*\s*(?:g|mg)?\b)"#
+    /// Most pieces in a bracket that states macros (R2).
+    static let maxNotePieces = 8
+
+    /// `line` without what its brackets state of macros ("4 oz chicken breast (26g protein)"): never an
+    /// amount of the food. What else a bracket holds stays ("(250g, 40g protein)" is "(250g)").
+    static func withoutMacroNotes(_ line: String) -> String {
+        guard line.contains("("), let found = RecipeLineText.groups(#"^(.*?)\(([^()]*)\)(.*)$"#, in: line),
+              let before = found[1], let inside = found[2], let after = found[3] else { return line }
+        let pieces = inside.split(whereSeparator: { ",;|/•·".contains($0) }).prefix(maxNotePieces).map { $0.trimmingCharacters(in: .whitespaces) }
+        let kept = pieces.filter { !isMacroNote($0) }
+        guard kept.count < pieces.count else { return line }
+        guard !kept.isEmpty else { return (before.trimmingCharacters(in: .whitespaces) + " " + after.trimmingCharacters(in: .whitespaces)).trimmingCharacters(in: .whitespaces) }
+        return before + "(" + kept.joined(separator: ", ") + ")" + after
+    }
+
+    /// Whether a piece of a bracket states a macro: a figure of one, and no share of the food ("5% fat").
+    private static func isMacroNote(_ piece: String) -> Bool {
+        !piece.contains("%") && RecipeLineText.has(macroFigure, in: piece) && !RecipeLineText.has(#"\b(?:tbsps?|tsps?|tablespoons?|teaspoons?|cups?|powder|bars?)\b"#, in: piece)
     }
 
     /// Headings of what is no part of the recipe: what they head is left out. Each opens its line.
@@ -148,6 +179,9 @@ nonisolated enum RecipeLineNoise {
         "recipe below", "full recipe below", "recipe down below", "here's the recipe", "heres the recipe", "here is the recipe", "that's it", "thats it", "save", "follow",
         "share", "save it", "make it", "best with", "best served with", "best", "with", "goes with", "great with", "pairs with", "enjoy enjoy", "provecho", "que aproveche", "guten appetit", "delicious", "xo", "xx"
     ]
+    /// A question put to the readers ("Which one are you making first??"), and where to buy a product. FROZEN.
+    static let askedOfReaders = #"^(?:so\s+)?(?:which|what|who|would|will|have|are|did|do|how)\b.*\b(?:you|your|you're|y'all)\b.*\?+$"#
+    static let shopTalk = #"\b(?:at|in|from)\s+(?:your|the|any|all)\s+(?:local\s+|nearest\s+)?(?:stores?|shops?|supermarkets?|grocery\s+stores?|grocers?)\b"#
     /// Most words a request may have: longer ones are prose.
     static let maxRequestWords = 40
     /// What a comment's or a message's word looks like: "Comment RECIPE", "DM me \"DOUGH\"".
@@ -159,8 +193,9 @@ nonisolated enum RecipeLineNoise {
         let folded = RecipeSectionHeadings.apostrophes(bare(line))
         guard folded.contains(where: \.isLetter) || folded.contains(where: \.isNumber) else { return true }
         guard !isOnlyTags(text), !isSearchPhrases(text) else { return true }
-        guard !signOffs.contains(folded.replacingOccurrences(of: "!", with: "")) else { return true }
+        guard !signOffs.contains(folded.replacingOccurrences(of: "!", with: "")), !RecipeLineText.has(askedOfReaders, in: folded) else { return true }
         guard PastedRecipeReader.wordCount(folded) <= maxRequestWords else { return false }
+        if RecipeLineText.has(shopTalk, in: folded), !namesCooking(RecipeLineText.replacing(shopTalk, in: folded, with: "")) { return true }
         guard let opener = requestOpeners.first(where: { folded.hasPrefix($0.trimmingCharacters(in: .whitespaces)) && boundary(folded, after: $0) })
         else { return false }
         if opener == "comment " { return RecipeLineText.has(commentWord, in: text) }
@@ -193,7 +228,7 @@ nonisolated enum RecipeLineNoise {
 
     /// Where a request starts inside a line of steps or a name ("… and serve. Save this for later"): a
     /// FROZEN matching input, at a sentence's start.
-    static let trailingRequest = #"(?<=[.!?)\p{Extended_Pictographic}\x{FE0F}])\s+(?=(?:save this|save for later|follow (?:me|for|@|along|us)|comment ["“A-Z]{4,}|link in (?:my )?bio|tag (?:a friend|someone)|share this|dm me|let me know|full recipe (?:is )?(?:on|in|at)|would you (?:try|eat)|don['’]?t forget to (?:save|follow|check|like)|thanks for watching)\b).*$"#
+    static let trailingRequest = #"(?<=[.!?)\p{Extended_Pictographic}\x{FE0F}])\s+(?=(?:save this|save for later|follow (?:me|for|@|along|us)|comment ["“A-Z]{4,}|link in (?:my )?bio|tag (?:a friend|someone)|share this|dm me|let me know|(?:which|what|who|would|have|are|did|do)\b[^.!?]*\b(?:you|your|you're)\b[^.!?]*\?|full recipe (?:is )?(?:on|in|at)|would you (?:try|eat)|don['’]?t forget to (?:save|follow|check|like)|thanks for watching)\b).*$"#
 
     /// `line` without the request it runs on into, and without the tags and handles it ends with.
     static func withoutTrailingRequest(_ line: String) -> String {
@@ -217,8 +252,9 @@ nonisolated enum RecipeLineNoise {
     /// Whether `line` is the writer talking rather than a step: it speaks of themselves and names no
     /// cooking action ("Anyway, sorry I was away! I filmed the next few …").
     static func isTalk(_ line: String) -> Bool {
+        if RecipeLineText.has(#"\b(?:tag|follow)\s+me\b"#, in: line), !RecipeWebImporter.startsWithAmount(line) { return true }
         guard !namesCooking(line) else { return false }
-        if RecipeLineText.has(talkOpener, in: line) || RecipeLineText.has(#"\b(?:tag|follow)\s+me\b"#, in: line) { return true }
+        if RecipeLineText.has(talkOpener, in: line) { return true }
         return PastedRecipeReader.wordCount(line) >= minTalkWords && RecipeLineText.has(firstPerson, in: line, caseless: false)
     }
 
@@ -234,5 +270,6 @@ nonisolated enum RecipeLineNoise {
     static func isAside(_ line: String) -> Bool {
         RecipeLineText.has(#"^(?:also,?\s+|and\s+|ps:?\s+|p\.s\.?\s+)?I\s+(?:wanted|would|usually|always|forgot|love|like|think|also|never|don)\b"#, in: line)
             && PastedRecipeReader.wordCount(line) >= minTalkWords
+            || RecipeLineText.has(#"^I\s+\p{L}+\s+(?:mine|it|them|this|these|my|ours)\b"#, in: line)
     }
 }

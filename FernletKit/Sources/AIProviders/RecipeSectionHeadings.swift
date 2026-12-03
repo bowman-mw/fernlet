@@ -171,9 +171,10 @@ nonisolated enum RecipeSectionHeadings {
     static let servingPatterns: [String] = [
         #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b"#,
         #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
-        #"^(\d{1,2})\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
+        #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|raciones|porciones|personas)\b"#,
         #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
-        #"[(,|🍽]\s*(?:serves|feeds|servings?:?)\s+(\d{1,2})\b"#,
+        #"[(,|🍽]\s*(?:serves|feeds|makes|yields|servings?:?)\s+(\d{1,2})\b"#,
+        #"\(\s*(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people)\s*\)"#,
         #"\b(?:dish|recipe|batch)\s+(?:serves|feeds|makes)\s+(\d{1,2})\b"#
     ]
     /// Servings at the end of a title ("Sausage traybake serves 4").
@@ -196,6 +197,18 @@ nonisolated enum RecipeSectionHeadings {
         for pattern in servingPatterns {
             guard let found = RecipeLineText.groups(pattern, in: folded), let word = found[1] else { continue }
             guard let count = Int(word) ?? servingNumbers[word], count > 0 else { continue }
+            return min(count, RecipeWebImporter.maxImportedServings)
+        }
+        return nil
+    }
+
+    /// A step that divides the dish among containers ("Divide into 5 containers"). FROZEN.
+    static let dividedPattern = #"\b(?:divide|split|portion|separate)\w*\s+(?:(?:it|them|this|all|everything|evenly|equally|out|up|the\s+\p{L}+(?:\s+\p{L}+)?)\s+)*(?:into|between|among|over|across)\s+(\d{1,2})\s+(?:\p{L}+\s+){0,2}?(?:containers?|bowls?|plates?|boxes|tupperwares?|meal\s+preps?|servings?)\b"#
+
+    /// How many servings a method divides its dish into, or nil.
+    static func divided(_ steps: [String]) -> Int? {
+        for step in steps.prefix(RecipeWebImporter.maxImportedSteps) {
+            guard let count = RecipeLineText.groups(dividedPattern, in: step)?[1].flatMap(Int.init), count > 0 else { continue }
             return min(count, RecipeWebImporter.maxImportedServings)
         }
         return nil

@@ -248,7 +248,8 @@ nonisolated enum RecipePartLinker {
         for (index, part) in bounded.enumerated() where index > 0 {
             let earlier = Array(words[..<index])
             for line in part.lines.prefix(RecipeWebImporter.maxImportedIngredients) {
-                guard let match = bestMatch(LineWords(line: line.line), among: earlier) else { continue }
+                // Water something was cooked in is water, not the dish it cooked.
+                guard !RecipeLineText.has(#"\b(?:water|liquid)$"#, in: line.line.food), let match = bestMatch(LineWords(line: line.line), among: earlier) else { continue }
                 links.append(RecipePartLink(lineID: line.id, partID: match.partID, isSure: match.isSure))
             }
         }

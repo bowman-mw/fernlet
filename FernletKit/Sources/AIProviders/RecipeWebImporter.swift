@@ -1409,8 +1409,9 @@ public enum RecipeWebImporter {
     nonisolated static func parseIngredientLine(
         _ text: String, languages: InputLanguages = .current
     ) -> ParsedIngredientLine? {
-        let plain = RecipeLineFoods.withoutMarks(RecipeLineText.plain(foldingVulgarFractions(text)))
+        let plain = RecipeLineNoise.withoutMacroNotes(RecipeLineFoods.withoutMarks(RecipeLineText.plain(foldingVulgarFractions(text))))
             .trimmingCharacters(in: CharacterSet(charactersIn: "*,;|").union(.whitespacesAndNewlines))
+            .replacingOccurrences(of: #"(?<=\p{L}{4})[.!]+$"#, with: "", options: .regularExpression)
         let counted = RecipeLineAmounts.leadingMultiple(RecipeLineAmounts.withoutHedge(plain))
         if let citrus = RecipeLineMeasures.citrusPart(
             RecipeLineAmounts.normalized(counted, languages: languages), languages: languages) {
@@ -1424,7 +1425,9 @@ public enum RecipeWebImporter {
         let s = RecipeLineAmounts.normalized(
             RecipeAmountRange.lowEnd(of: folded) ?? RecipeAmountRange.droppingApproximateMark(folded), languages: languages)
         guard s.first?.isNumber == true else { return nil }
-        if let sized = sizedBottleLine(s, languages: languages) ?? packageLine(s, languages: languages) { return sized }
+        // "1 12 oz bottle beer" is "1 (12 oz) bottle beer".
+        let bottled = RecipeLineText.replacing(#"^(\d+)\s+(\d+(?:\.\d+)?\s*-?\s*(?:fl\.?\s*oz|oz|ml|cl))\s+(?=bottles?\b)"#, in: s, with: "$1 ($2) ")
+        if let sized = sizedBottleLine(bottled, languages: languages) ?? packageLine(s, languages: languages) { return sized }
         if let byEye = SubjectiveMeasure.reading(of: s) { return byEyeLine(byEye, languages: languages) }
         return measuredLine(s, languages: languages)
     }
@@ -1438,10 +1441,19 @@ public enum RecipeWebImporter {
             return second == nil ? nil : patternLine(s, languages: languages)
         }
         guard let second else { return parsed }
+        // "1 ring of chorizo (225g)": the weight says how much, so the word for its shape is none of the food.
+        if parsed.unitReading == .bareCount, let found = RecipeLineText.groups(#"^(?:ring|roll|slab|hunk|lump|wheel|length|side|rack|wedge|portion|pouch|punnet|nest)(?:e?s)?\s+(?:of\s+)?(\p{L}.{2,})$"#, in: parsed.name), let food = found[1] {
+            parsed = ParsedIngredientLine(quantity: parsed.quantity, unit: parsed.unit, name: food, unitReading: parsed.unitReading, states: parsed.states)
+        }
         parsed.states.formUnion(RecipeLineFoods.states(in: s))
         let isCount = parsed.unitReading != .stated
         let total = second.isEach && isCount ? second.measure.quantity * parsed.quantity : second.measure.quantity
-        if total.isFinite, total > 0 { parsed.alternate = RecipeLineMeasure(quantity: total, unit: second.measure.unit) }
+        guard total.isFinite, total > 0 else { return parsed }
+        // "1 banana (140g)", "4 chicken thighs (400g)": so many that weigh that much, so the weight is the amount.
+        if isCount, second.isWeight, RecipeUnit.normalized(second.measure.unit)?.dimension == .mass {
+            return ParsedIngredientLine(quantity: total, unit: second.measure.unit, name: parsed.name, unitReading: .stated, states: parsed.states)
+        }
+        parsed.alternate = RecipeLineMeasure(quantity: total, unit: second.measure.unit)
         return parsed
     }
 
@@ -1461,8 +1473,10 @@ public enum RecipeWebImporter {
         guard let counted = RecipeLineMeasures.counted(s) else { return nil }
         let food = RecipeLineFoods.reading(counted.food, languages: languages)
         guard food.name.count >= 3 else { return nil }
+        // A scoop of protein is of the powder.
+        let name = counted.noun == .scoop && LanguagePack.folded(food.name).hasSuffix("protein") ? food.name + " powder" : food.name
         return ParsedIngredientLine(
-            quantity: counted.quantity, unit: counted.noun.rawValue, name: food.name, unitReading: .countNoun(counted.noun),
+            quantity: counted.quantity, unit: counted.noun.rawValue, name: name, unitReading: .countNoun(counted.noun),
             states: food.states.union(counted.noun == .can && RecipeLineFoods.isCannedFood(food.name) ? [.canned] : []))
     }
 

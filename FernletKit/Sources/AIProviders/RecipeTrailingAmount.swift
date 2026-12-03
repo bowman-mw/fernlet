@@ -55,7 +55,7 @@ nonisolated enum RecipeTrailingAmount {
             let first = unit.split(separator: " ").first.map(String.init) ?? unit
             guard RecipeLineAmounts.isUnit(first, languages: languages) || RecipeWebImporter.bottleWords.contains(first.lowercased()) else { return nil }
         }
-        let noted = tail.isEmpty || tail.hasPrefix(",") ? tail : " " + tail
+        let noted = tail.isEmpty || tail.hasPrefix(",") ? tail : " " + tail.trimmingCharacters(in: .whitespaces)
         let reordered = [amount, unit, food].filter { !$0.isEmpty }.joined(separator: " ") + noted
         guard let parsed = RecipeWebImporter.parseIngredientLine(reordered, languages: languages), parsed.name.contains(where: \.isLetter) else { return nil }
         return reordered

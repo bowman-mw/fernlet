@@ -43,7 +43,7 @@ nonisolated enum RecipeLineAmounts {
     static let glovesOfGarlic = #"^("# + number + #")\s+(?:large\s+|small\s+|fat\s+)?gloves?\s+(?:of\s+)?(?=(?:fresh\s+|minced\s+|chopped\s+)?garl)"#
 
     /// "1 inch piece of ginger", "2-inch ginger": so much of a root, counted as a piece. FROZEN.
-    static let sizedPiece = #"^("# + number + #")\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#
+    static let sizedPiece = #"^("# + number + #")\s*-?\s*(?:inch(?:es)?|in\.?|cm|["”″]|thumbs?(?:[\s-]*sized?)?)\s*-?\s*(?:(?:pieces?|chunks?|slices?|lengths?)\s+)?(?:of\s+)?(?=(?:fresh\s+|peeled\s+|grated\s+|root\s+)*(?:ginger|galangal|turmeric|horseradish|cinnamon)\b)"#
 
     /// "1 (2-inch) piece of ginger". FROZEN.
     static let bracketedPiece = #"^("# + number + #")\s*\(\s*[\d./\s-]+\s*-?\s*(?:inch(?:es)?|in|cm)\b[^()]*\)\s*(?:pieces?|knobs?|chunks?|thumbs?)\s+(?:of\s+)?(?=\p{L})"#
@@ -53,7 +53,7 @@ nonisolated enum RecipeLineAmounts {
     static let imperialPint = #"^("# + number + #"\s*(?:ml|l|litres?|liters?))\s*/\s*[\d./\s]+(?:fl\.?\s*oz|pints?|pt)\b"#
 
     /// What a line may say before its amount. FROZEN.
-    static let leadPattern = #"^(?:\*?\s*optional\s*[:\-–]?\s*|\+\s*|&\s*|plus\s+|and\s+(?=\d)|extra:\s*)(?=\S)"#
+    static let leadPattern = #"^(?:the\s+)?(?:meat|flesh|leaves|seeds)\s+(?:from|of)\s+(?:about\s+)?(?=\d)|^(?:\*?\s*optional\s*[:\-–]?\s*|\+\s*|&\s*|plus\s+|and\s+(?=\d)|extra:\s*)(?=\S)"#
 
     /// `line` without "optional:", "+" or "plus" before its amount.
     static func withoutLead(_ line: String) -> String {
@@ -145,7 +145,7 @@ nonisolated enum RecipeLineAmounts {
     }
 
     /// "can of black beans", "head of garlic": one of a counted thing. FROZEN.
-    static let uncountedNoun = #"^(?:can|tin|jar|packet|packets|bag|box|head|bulb|block|tub|scoop|ball|stalk|clove|bottle|cup|tablespoon|teaspoon|tbsp|tsp)\s+of\s+(?=\p{L})"#
+    static let uncountedNoun = #"^(?:thumb(?:[\s-]*sized?)?(?:\s+piece)?|can|tin|jar|packet|packets|bag|box|head|bulb|block|tub|scoop|ball|stalk|clove|bottle|cup|tablespoon|teaspoon|tbsp|tsp)\s+of\s+(?=\p{L})"#
 
     private static func firstWord(_ text: Substring) -> String {
         LanguagePack.folded(String(text.prefix { !$0.isWhitespace })).trimmingCharacters(in: .punctuationCharacters)

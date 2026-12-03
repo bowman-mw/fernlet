@@ -104,6 +104,10 @@ struct RecipePostFetchTests {
     static let safariPageText = "Log in\nFor You\nExplore\nmade.up.cook\nFollow\n12.4K\n318\n"
         + "Garlic Ramen  Ingredients: 200 g ramen 2 cloves garlic 1 tbsp soy sauce  #ramen #dinner\n"
         + "original sound - made.up.cook\nYou may like\nLog in to comment"
+    /// The same page around a caption with no recipe in it.
+    static let safariChatterText = "Log in\nFor You\nExplore\nmade.up.cook\nFollow\n12.4K\n318\n"
+        + "Rainy night noodles, you have to come over for these  #ramen #dinner\n"
+        + "original sound - made.up.cook\nYou may like\nLog in to comment"
     static let recipeJSONLD = """
     {"@type":"Recipe","name":"Garlic Ramen","recipeYield":"2",
      "recipeIngredient":["200 g ramen","2 cloves garlic"],"recipeInstructions":["Boil the ramen."]}
@@ -224,8 +228,8 @@ struct RecipePostFetchTests {
     }
 
     /// A share from Safari: the address and what Safari read from the page it had loaded.
-    private static func safariRecord(_ link: String, jsonLD: [String]? = nil) -> SharedRecipeInboxRecord {
-        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD, pageText: safariPageText)
+    private static func safariRecord(_ link: String, jsonLD: [String]? = nil, pageText: String = safariPageText) -> SharedRecipeInboxRecord {
+        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD, pageText: pageText)
     }
 
     /// A transport that answers the made-up TikTok video with `caption` and its spoken-words file with `spoken`.
@@ -994,7 +998,7 @@ struct RecipePostFetchTests {
         let defaults = try Self.scratchDefaults()
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let reader = Self.reader(refusing, defaults: defaults, now: now)
-        #expect(Self.gap(await reader.read(Self.safariRecord(Self.tiktokVideo), photos: [])) == .postRefused(.tiktok),
+        #expect(Self.gap(await reader.read(Self.safariRecord(Self.tiktokVideo, pageText: Self.safariChatterText), photos: [])) == .postRefused(.tiktok),
                 "nothing in the page either: the gap says the site refused, not that the page held no recipe")
         #expect(RecipePostTally.standing(for: .tiktok, in: defaults, now: now) == .resting)
         // During the rest nothing is asked, and a page that does hold a recipe is still read.
@@ -1009,11 +1013,25 @@ struct RecipePostFetchTests {
         let reader = Self.reader(transport, defaults: try Self.scratchDefaults())
         // R2: three addresses.
         for address in ["https://www.tiktok.com/@made.up.cook", "https://www.instagram.com/a.made.up.cook/", "https://noodles.example.com/garlic-ramen"] {
-            #expect(Self.gap(await reader.read(Self.safariRecord(address), photos: [])) == .noRecipeOnPage, "\(address)")
+            #expect(Self.gap(await reader.read(Self.safariRecord(address, pageText: Self.safariChatterText), photos: [])) == .noRecipeOnPage, "\(address)")
         }
         #expect(transport.requests.isEmpty)
         let page = Self.safariRecord("https://noodles.example.com/garlic-ramen", jsonLD: [Self.recipeJSONLD])
         #expect(Self.seed(await reader.read(page, photos: []))?.name == "Garlic Ramen", "any other page Safari loaded is read as before")
+    }
+
+    /// The caption Safari had loaded holds the whole recipe, so it is read from there (2026-12-03): the site's
+    /// own lines around it are none of it, and the site is asked for nothing.
+    @Test func aPageSafariLoadedIsReadForTheRecipeInItsCaption() async throws {
+        let transport = CannedRecipePostTransport()
+        let reader = Self.reader(transport, defaults: try Self.scratchDefaults())
+        let seed = try #require(Self.seed(await reader.read(Self.safariRecord("https://www.tiktok.com/@made.up.cook"), photos: [])))
+        #expect(seed.name == "Garlic Ramen")
+        #expect(seed.ingredients.map(\.quantity) == [200, 2, 1], "the caption's three lines and nothing of the site's")
+        #expect(seed.steps.isEmpty)
+        let quoted = Set(seed.rowNotes.values.map(\.original))
+        #expect(quoted.isSubset(of: ["200 g ramen", "2 cloves garlic", "1 tbsp soy sauce"]), "\(quoted)")
+        #expect(transport.requests.isEmpty)
     }
 
     // MARK: - Refusals and limits

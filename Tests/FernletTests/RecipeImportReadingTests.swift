@@ -115,7 +115,7 @@ struct RecipeImportReadingTests {
             ("1 bunch cilantro", "1 bunch|cilantro"), ("2 salmon fillets", "2 fillet|salmon"), ("4 bacon strips", "4 strip|bacon"), ("4 rashers bacon", "4 rasher|bacon"),
             ("1 can coconut milk", "1 can|coconut milk"), ("1 packet taco seasoning", "1 packet|taco seasoning"), ("1 pkg cream cheese", "1 package|cream cheese"),
             ("1 small can tomato paste", "1 can|tomato paste"), ("2 garlic cloves", "2 each|garlic"), ("5 garlic cloves minced", "5 each|garlic"),
-            ("3 large cloves garlic", "3 each|garlic"), ("1 fat garlic clove, grated", "1 each|garlic"), ("1 inch piece of ginger", "1 piece|ginger"),
+            ("3 large cloves garlic", "3 each|garlic"), ("1 fat garlic clove, grated", "1 each|garlic"), ("1 inch piece of ginger", "1 piece|ginger"), ("thumb sized piece of root ginger", "1 piece|ginger"), ("2 crowns broccoli", "2 head|broccoli"), ("1 pouch microwave rice", "1 packet|microwave rice"),
             ("a thumb-sized piece of ginger, peeled", "1 piece|ginger"), ("a 2-inch piece of ginger", "2 piece|ginger"), ("2 medium-size potatoes", "2 serving|potatoes")
         ])
         #expect(try Self.parsed("1 head garlic").unitReading == .countNoun(.head))
@@ -136,7 +136,6 @@ struct RecipeImportReadingTests {
             ("1 cup (125 g) flour", 1, "cup", "flour", .init(quantity: 125, unit: "g")),
             ("100g (1 cup) rice", 100, "g", "rice", .init(quantity: 1, unit: "cup")),
             ("2 chicken breasts (about 1 lb)", 2, "serving", "chicken breasts", .init(quantity: 1, unit: "lb")),
-            ("2 chicken breasts (6 oz each)", 2, "serving", "chicken breasts", .init(quantity: 12, unit: "oz")),
             ("1 medium cabbage (about 1½ lb / 650-700 g), shredded", 1, "each", "cabbage", .init(quantity: 1.5, unit: "lb")),
             ("1/4 cup Honey (4 1/4 ish tbsp)", 0.25, "cup", "Honey", .init(quantity: 4.25, unit: "tbsp"))
         ]
@@ -146,6 +145,14 @@ struct RecipeImportReadingTests {
             #expect(line.alternate == expected.alternate, "\(expected.line): \(String(describing: line.alternate))")
         }
         #expect(try Self.parsed("110g cornstarch (some is left over - about 20g goes in)").alternate == nil, "a note that says an amount in passing")
+        // A counted food with its weight in a bracket is that much, in all or of each.
+        Self.expect([("1 banana (140g)", "140 g|banana"), ("4 chicken thighs (400g)", "400 g|chicken thighs"), ("2 chicken breasts (6 oz each)", "12 oz|chicken breasts"),
+                     ("2 scoops (62g) protein powder", "62 g|protein powder"), ("2 scoops whey protein (60g)", "60 g|whey protein"), ("2 scoops (30g each) protein powder", "60 g|protein powder"),
+                     ("1 ring of chorizo (225g)", "225 g|chorizo"), ("1 12 oz bottle dark beer", "12 fl oz|dark beer")])
+        // What a bracket says of macros is no amount.
+        Self.expect([("4 oz chicken breast (26g protein)", "4 oz|chicken breast"), ("1 cup rice (45g carbs)", "1 cup|rice"), ("1 wrap (70 cal, 12g net carbs)", "1 serving|wrap"),
+                     ("2 eggs (12g P)", "2 serving|eggs"), ("1 tub (250g, 40g protein) cottage cheese", "250 g|cottage cheese"), ("1 tbsp oil (120 cal)", "1 tbsp|oil")])
+        #expect(try Self.parsed("4 oz chicken breast (26g protein)").alternate == nil)
         // Added when both are volumes or both masses; with a food between they are two foods.
         Self.expect([("1 cup + 2 tbsp flour", "1.125 cup|flour"), ("¾ cup olive oil + 2 tablespoons", "0.875 cup|olive oil"), ("2 tbsp + 1 tsp taco seasoning", "2.3333 tbsp|taco seasoning"), ("1 lb 4 oz ground pork", "1.25 lb|ground pork")])
         #expect(Self.readings("2 tbsp butter + 1 tbsp oil") == ["2 tbsp|butter", "1 tbsp|oil"])
@@ -183,6 +190,15 @@ struct RecipeImportReadingTests {
         #expect(SubjectiveMeasure.reading(of: "pinch salt") == nil, "outside a list the word is a verb")
     }
 
+    /// An amount that is more or less than it says is one to check, whatever its food binds.
+    @Test func aHeapedSpoonAndAnAmountNotAllUsedAreDoubted() throws {
+        for line in ["2 heaped tbsp peanut butter", "1 tbsp heaped plain flour", "1 rounded teaspoon cocoa", "110g cornflour (not all of it gets used, about 20g goes in)"] {
+            let read = try #require(PastedRecipeReader.ingredientLine(line, inList: true, languages: Self.english))
+            #expect(read.isDoubted, "\(line)")
+        }
+        #expect(PastedRecipeReader.ingredientLine("2 tbsp peanut butter", inList: true, languages: Self.english)?.isDoubted == false)
+    }
+
     // MARK: - The food's name
 
     @Test func theFoodIsNamedWithoutItsPreparationAndNotes() {
@@ -195,6 +211,8 @@ struct RecipeImportReadingTests {
             ("200g chicken breast - 46g protein", "chicken breast"), ("3 ripe bananas - the spottier the better", "bananas"), ("1 tbsp oil (I used the good one", "oil"),
             ("8oz Corner Shop's smoked cheddar cheese", "smoked cheddar cheese"), ("1 cup confectioner's sugar", "confectioner's sugar"),
             ("1 carton of low-fat, unsweetened almond milk", "almond milk"), ("2 tbsp cracked black pepper", "black pepper"), ("1/4 cup hot water", "water"),
+            ("1 beef stock cube dissolved in 500ml boiling water", "beef stock cube"), ("2 tbsp pb", "peanut butter"), ("1/2 cup Frank's RedHot", "Frank's RedHot"),
+            ("1 scoop chocolate protein", "chocolate protein powder"), ("500g beef mince (5% fat)", "beef mince 95/5"), ("500g lean beef mince 5%", "lean beef mince 95/5"), ("4 sticks string cheese", "string cheese"), ("1 5.3oz cup vanilla yogurt", "vanilla yogurt"), ("1 lb ground turkey (99%)", "ground turkey 99/1"),
             // Words that are the food stay.
             ("1 lb ground beef", "ground beef"), ("1 cup crushed tomatoes", "crushed tomatoes"), ("1 cup whole milk", "whole milk"), ("1 cup brown sugar", "brown sugar"),
             ("1/4 cup sun-dried tomatoes", "sun-dried tomatoes"), ("2 tsp red pepper flakes", "red pepper flakes"), ("1 tsp ground ginger", "ground ginger"),
@@ -231,14 +249,15 @@ struct RecipeImportReadingTests {
 
     @Test func aLineThatNamesSeveralFoodsIsEachOfThem() {
         let cases: [(String, [String])] = [
-            ("Salt & pepper as needed", ["- -|Salt", "- -|pepper"]), ("S&P", ["- -|Salt", "- -|Pepper"]), ("Salt/pepper", ["- -|Salt", "- -|Pepper"]),
+            ("Salt & pepper as needed", ["- -|Salt", "- -|pepper"]), ("S&P", ["- -|Salt", "- -|Pepper"]), ("Salt/pepper", ["- -|Salt", "- -|Pepper"]), ("s+p, chili flakes", ["- -|salt", "- -|pepper", "- -|chili flakes"]),
             ("Salt, pepper, dried Greek herbs", ["- -|Salt", "- -|pepper", "- -|Greek herbs"]), ("salt, pepper, garlic powder & paprika", ["- -|salt", "- -|pepper", "- -|garlic powder", "- -|paprika"]),
             ("Herbs: Dill and tarragon", ["- -|Dill", "- -|tarragon"]), ("1 tsp each salt, pepper and paprika", ["1 tsp|salt", "1 tsp|pepper", "1 tsp|paprika"]),
             ("1 tsp salt and 1/2 tsp pepper", ["1 tsp|salt", "0.5 tsp|pepper"]), ("1 Tsp Salt, 1/4 Tsp Celery Seed, 2 Tsp Sweet Paprika", ["1 tsp|Salt", "0.25 tsp|Celery Seed", "2 tsp|Sweet Paprika"]),
             ("1 tsp curry powder and 2 tsp mustard seeds", ["1 tsp|curry powder", "2 tsp|mustard seeds"]), ("a pinch of salt and cumin", ["1 pinch|salt", "1 pinch|cumin"]),
             ("1 red and 1 green bell pepper", ["1 serving|red bell pepper", "1 serving|green bell pepper"]), ("2 large eggs plus 1 yolk", ["2 each|eggs", "1 serving|egg yolk"]),
             ("4 cups stock, salt, pepper, lemon juice", ["4 cup|stock", "- -|salt", "- -|pepper", "- -|lemon juice"]),
-            ("1/2 cup mozzarella and parmesan", ["0.25 cup|mozzarella", "0.25 cup|parmesan"])
+            ("1/2 cup mozzarella and parmesan", ["0.25 cup|mozzarella", "0.25 cup|parmesan"]),
+            ("Toppings: avocado, queso fresco, crushed chips", ["- -|avocado", "- -|queso fresco", "- -|chips"])
         ]
         for (line, expected) in cases { #expect(Self.readings(line) == expected, "\(line) reads \(Self.readings(line))") }
         // One food, however its line is worded.
@@ -332,6 +351,80 @@ struct RecipeImportReadingTests {
         #expect(try Self.captionDraft(lined).steps.count == 1, "a paragraph the writer laid out stays theirs")
     }
 
+    /// Cut before its amounts, every amount of a list written food first goes to the next food.
+    @Test func aRunOnListWrittenFoodFirstKeepsItsAmounts() throws {
+        let dashed = "The softest pumpkin loaf (one bowl) pumpkin puree - 1 cup brown sugar - 3/4 cup egg - 1, beaten cinnamon - 2 tsp salt - pinch plain flour - 2 cups pecans - 1/2 cup chopped "
+            + "mix the sugar into the pumpkin, then the egg. fold in the flour and bake at 180C for 50 mins."
+        let loaf = try Self.captionDraft(dashed)
+        #expect(loaf.ingredients.map(\.food) == ["pumpkin puree", "brown sugar", "egg", "cinnamon", "salt", "plain flour", "pecans"], "\(loaf.ingredients.map(\.original))")
+        #expect(loaf.ingredients.map(\.quantity) == [1, 0.75, 1, 2, 1, 2, 0.5] && !loaf.steps.isEmpty)
+        let plain = "Desk lunch no. 7 🥗 Chickpea tuna salad Chickpeas 240g Tuna 120g Red onion 30g Olive oil 2 tbsp Lemon juice 1 tbsp Mash the chickpeas, then stir in the rest."
+        let salad = try Self.captionDraft(plain)
+        #expect(salad.ingredients.map(\.food) == ["Chickpeas", "Tuna", "Red onion", "Olive oil", "Lemon juice"] && salad.name == "Chickpea tuna salad", "\(salad.ingredients.map(\.original))")
+        let mixed = "Glazed tofu 🍱 INGREDIENTS Tofu 400g Ginger - 2 tsp Soy sauce: 4 tbsp Maple syrup - 1 tbsp Spring onions x 3 Rice 180g METHOD Press and fry the tofu."
+        #expect(try Self.captionDraft(mixed).ingredients.map(\.quantity) == [400, 2, 4, 1, 3, 180])
+        // Amounts first, with dashes for bullets and a title in front.
+        let bullets = "Banana loaf - 3 bananas - 1/3 cup sugar - 1 egg - 1 cup flour Mash the bananas and stir in the rest."
+        #expect(try Self.captionDraft(bullets).ingredients.map(\.food) == ["bananas", "sugar", "egg", "flour"])
+    }
+
+    @Test func aFoodWithNoAmountBehindAMeasuredOneIsItsOwn() {
+        let cases: [(String, [String])] = [
+            ("Bowl Ingredients: 250g brown rice sesame seeds + spring onion to garnish Method: Cook the rice.", ["250g brown rice", "sesame seeds + spring onion to garnish"]),
+            ("Curry Ingredients: 2 tbsp tamari handful mint 1 lime cooked basmati rice, to serve Method: Simmer it all.", ["2 tbsp tamari", "handful mint", "1 lime", "cooked basmati rice, to serve"]),
+            ("Tacos Ingredients: 8 corn tortillas cilantro 1 lb steak Method: Grill the steak.", ["8 corn tortillas", "cilantro", "1 lb steak"]),
+            ("Wraps Ingredients: 6 wraps 1 cup shredded gouda salsa hot sauce METHOD fill and fold the wraps.", ["6 wraps", "1 cup shredded gouda", "salsa", "hot sauce", "METHOD:", "fill and fold the wraps."]),
+            ("Beans Ingredients: - 2 cans beans - salt TO FINISH - chopped cilantro - lime wedges Method: Warm the beans.", ["2 cans beans", "salt", "TO FINISH:", "chopped cilantro"])
+        ]
+        for (caption, expected) in cases {
+            let lines = Self.lined(caption).map { $0.replacingOccurrences(of: "- ", with: "") }
+            for line in expected { #expect(lines.contains(line), "missing \(line) in \(lines)") }
+        }
+        #expect(Self.lined("Rice Ingredients: 2 tbsp toasted sesame seeds 1 bunch fresh cilantro 1 cup chopped parsley Method: Mix.").contains("2 tbsp toasted sesame seeds"))
+    }
+
+    /// A line that lost its breaks inside a text that has them.
+    @Test func aRunOnLineOfALinedTextIsItsItems() throws {
+        let speech = try Self.captionDraft("Today it is leek soup.\nIngredients: 300 g leeks 2 cloves garlic Boil it all for nine minutes.")
+        #expect(speech.ingredients.map(\.food) == ["leeks", "garlic"] && speech.steps == ["Boil it all for nine minutes."], "\(speech.ingredients.map(\.original))")
+        for line in ["1 pouch Uncle Tom's 90 second rice", "1 stock cube dissolved in 500ml water", "1 lb 4 oz ground pork", "2 cups 00 flour", "1 (15 oz) can beans", "1 cup 2% milk"] {
+            #expect(Self.readings(line).count == 1, "\(line) reads \(Self.readings(line))")
+        }
+        // What Safari reads of a post's page: the site's own lines are none of it.
+        let page = "Log in\nFor You\nExplore\na.made.up.cook\nFollow\n9.1K\n204\nLeek Soup  Ingredients: 300 g leeks 2 cloves garlic 1 l stock  #soup #dinner\noriginal sound - a.made.up.cook\nYou may like\nLog in to comment"
+        let read = try Self.draft(page)
+        #expect(read.name == "Leek Soup" && read.ingredients.map(\.food) == ["leeks", "garlic", "stock"] && read.steps.isEmpty && read.notes.isEmpty, "\(read)")
+        #expect(PastedRecipeReader.readLineByLine("Log in\nFor You\nExplore\nFollow\n9.1K\nRainy night soup, come over\nYou may like", languages: Self.english) == nil)
+    }
+
+    @Test func aListAndItsMethodInOneParagraphAreApart() throws {
+        let draft = try Self.captionDraft("The dip I bring everywhere!!\n\n6oz block feta, 3oz cream cheese, 1 tbsp olive oil, 1 clove garlic, zest of 1 lemon. Whip it all in a blender for 2 minutes. Serve with bread. Serves 5 as a starter!")
+        #expect(draft.ingredients.map(\.food) == ["feta", "cream cheese", "olive oil", "garlic", "lemon zest"], "\(draft.ingredients.map(\.original))")
+        #expect(draft.steps == ["Whip it all in a blender for 2 minutes. Serve with bread."] && draft.servings == 5)
+        let one = try Self.captionDraft("Easy chia pot\nMix 4 tbsp chia seeds, 1 cup oat milk, 1 tbsp maple syrup and 1/2 tsp cinnamon. Chill overnight.")
+        #expect(one.ingredients.map(\.food) == ["chia seeds", "oat milk", "maple syrup", "cinnamon"] && !one.steps.isEmpty)
+    }
+
+    @Test func twoDishesUnderAHookAreTwo() throws {
+        let post = "Two bakes for a rainy day 🌧️\n\n🍞 CHEDDAR SCONES\n2 cups flour\n1 cup cheddar\nMix it all and bake at 200C for 15 minutes.\n\n🍪 GINGER COOKIES\n1 cup flour\n2 tsp ginger\nRoll, then bake at 180C for 10 minutes.\n\nWhich one will you make first?? 👇"
+        let split = try #require(RecipeDishSplitter.split(text: RecipePostCaption.lines(fromRunOn: post, languages: Self.english), languages: Self.english))
+        #expect(split.dishes.map(\.title) == ["CHEDDAR SCONES", "GINGER COOKIES"])
+        #expect(split.dishes[1].blocks.flatMap(\.lines).allSatisfy { !$0.contains("Which one") }, "a question to the readers is no step")
+    }
+
+    @Test func aPartsYieldAndTheWholeDishsStepsAreNotAPartsOwn() throws {
+        let tray = "Cheesecake tray\n\n➕ BASE ➕\n100g biscuits\n30g melted butter\n\n➕ TOP ➕\n300g cream cheese\n2 eggs\n\n1) Crush the biscuits with the butter and press down\n2) Beat the cream cheese and eggs and pour over"
+        let blocks = try #require(RecipePartsReader.blocks(fromText: tray, languages: Self.english))
+        #expect(blocks.last?.isDishText == true && blocks.last?.lines.contains { $0.contains("Crush the biscuits") } == true, "\(blocks.map(\.lines))")
+        var builder = RecipePartsBuilder()
+        for (index, lines) in [["Filling", "200g ricotta", "1 egg", "Makes 20-24 ravioli"], ["Sauce", "50g butter", "6 sage leaves", "Melt the butter with the sage."]].enumerated() {
+            let block = RecipeTextBlock(picture: PictureRecipeLines(lines: lines, title: nil), pictureIndex: index)
+            let outline = RecipeBlockOutline(block: block, languages: Self.english)
+            builder.add(block, outline: outline, draft: PastedRecipeReader.readLineByLine(outline.body.joined(separator: "\n"), languages: Self.english))
+        }
+        #expect(builder.reading().parts.map(\.servings) == [nil, nil], "ravioli are no servings")
+    }
+
     // MARK: - Headings
 
     @Test func everyWordingOfAHeadingIsOne() throws {
@@ -349,7 +442,10 @@ struct RecipeImportReadingTests {
             ("Soup\nIngredients (serves 4):\n2 leeks\n1 l stock", 4), ("Soup\nINGREDIENTS per 2\n2 leeks\n1 l stock", 2), ("Soup\nIngredients: Serves 3:\n- 2 leeks\n- 1 l stock", 3),
             ("Soup\nIngredients, makes 1 big roll\n2 leeks\n1 l stock", 1), ("Soup\nServes: 2 | Cal 450 | P 40g\nIngredients:\n2 leeks", 2), ("Soup\n4 servings\n450 calories per serving\nIngredients\n2 leeks", 4),
             ("Soup 🌭 serves 4\n\n2 leeks\n1 l stock", 4), ("Spicy soup for two ❤️\nIngredients\n2 leeks", 2), ("Soup\n(Macros: Per Serving - 6 Total)\n540 Calories\nIngredients:\n2 leeks", 6),
-            ("Soup\nFeeds 2\n2 leeks\n1 l stock", 2), ("Soup\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks.\nNutrition (whole recipe serves 5)\nCalories per serve – 412 kcal", 5)
+            ("Soup\nFeeds 2\n2 leeks\n1 l stock", 2), ("Soup\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks.\nNutrition (whole recipe serves 5)\nCalories per serve – 412 kcal", 5),
+            ("Soup\nIngredients (3-4 servings):\n2 leeks", 3), ("Cups\nMacros per cup (makes 7):\n140 calories\nIngredients:\n2 leeks", 7), ("Soup\n2 leeks\nSimmer the leeks.\nPer serving (serves 3): 430 cal | 43P | 14C", 3),
+            ("Soup\n2 leeks\nSimmer the leeks.\nMACROS (4 servings): 472 cal, 44g protein, 58g carbs, 6g fat", 4), ("Crumpets\nIngredients:\n2 eggs\nMethod:\nFry them.\nMakes 9 crumpets 🥞 Grab a pack at your local shop!", 9),
+            ("Bowls\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks. Divide evenly into 5 containers.", 5)
         ]
         for (text, count) in servings { #expect(try Self.draft(text).servings == count, "\(text)") }
     }
@@ -406,6 +502,9 @@ struct RecipeImportReadingTests {
         // Capitals, a decoration, a word parts are named by.
         let tacos = "Korean beef tacos\n\nMARINADE\n1 lb steak\n2 tbsp soy sauce\n\nSlaw 👇\n2 cups cabbage\n\n*Sauce*\n1/2 cup mayo\n\n➕ TOPPING ➕\n2 limes\n\nSteps:\n1. Marinate the steak."
         #expect(RecipePartsReader.blocks(fromText: tacos, languages: Self.english)?.compactMap(\.heading) == ["MARINADE", "Slaw", "Sauce", "TOPPING"])
+        // Capitals over foods with no amount, under a list that is not in capitals.
+        let rolls = "Rice rolls\n\nRICE BASE\n2 cups rice\n1 tbsp vinegar\n\nFISH\n8 oz tuna\n1 tsp sesame oil\n\nTOPPINGS\ncucumber\navocado\n\nSteps:\n1. Roll it all."
+        #expect(RecipePartsReader.blocks(fromText: rolls, languages: Self.english)?.compactMap(\.heading).contains("TOPPINGS") == true)
         // Nothing confirms these.
         for text in ["Chicken\nIngredients\nChicken thighs\nSoy sauce\n1 tbsp honey\nHot sauce\n2 cloves garlic\nSalad\n1 lime\nMethod\nBake.", "Toast\nIngredients:\nCrusty bread\nButter\n2 eggs\nOlive oil\n1 tsp salt"] {
             #expect(RecipePartsReader.blocks(fromText: text, languages: Self.english) == nil)
@@ -509,10 +608,77 @@ struct RecipeImportReadingTests {
         #expect(plain.name == "Grilled Cheese", "one shared word names no dish")
         let numbered = try Self.draft("3 ingredient banana pancakes 🥞\nYou will need\n2 bananas\n2 eggs\n1/2 cup oats")
         #expect(numbered.name.hasPrefix("3 ingredient banana pancakes") && numbered.ingredients.count == 3)
+        #expect(try Self.draft("1-pot beans & greens, 20 mins ⏱️\n2 cans beans\n1 bunch kale").name.hasPrefix("1-pot beans"))
+        #expect(try Self.draft("Iced mocha ☕ 150 cals\n\nICE\n1 scoop chocolate protein\n1 cup milk").ingredients.map(\.food) == ["ICE", "chocolate protein powder", "milk"])
         #expect(try Self.draft("15 minute noodles 🍜\nFeeds 2\n8 oz noodles\n2 tbsp butter").name.hasPrefix("15 minute noodles"))
     }
 
+    /// The name a post's recipe gets, settled between the title, the caption's front, its tags and its hook.
+    @Test func aPostIsNamedAfterItsDish() {
+        func named(_ caption: String, _ lines: [String], steps: [String] = []) -> String? {
+            let read = PastedRecipeReader.readLineByLine(RecipePostCaption.lines(fromRunOn: caption, languages: Self.english), languages: Self.english)
+            return SpokenStepText.postName(read: read?.name ?? "", isHelper: false, lines: lines, steps: steps, caption: caption, spokenWords: "")
+        }
+        let cases: [(String, [String], String?)] = [
+            ("Nonna's timballo — the real thing, don't skip the peas 😤\n1 lb pasta", ["1 lb pasta", "timballo tin"], "Nonna's timballo"),
+            ("Vegan Malay yellow curry 🌱\n2 tbsp curry paste #vegan", ["2 tbsp yellow curry paste"], "Vegan Malay yellow curry"),
+            ("Dinner + snacks under $12 💸\n2 cups rice #under12", ["2 cups rice"], nil),
+            ("Protein brownie batter for one 🍪\n30g whey\n2 tbsp cocoa #browniebatter", ["30g protein whey", "brownie mix"], "Protein brownie batter for one"),
+            ("Easy date loaf 🍌 (no mixer needed)\n2 cups dates", ["2 cups dates"], "Easy date loaf"),
+            ("Loaded nacho skins 🍟 feeds 4-6\n4 potatoes", ["nacho cheese"], "Loaded nacho skins"),
+            ("Marry me lentils?? YES please 😍\n1 cup lentils", ["1 cup lentils"], "Marry me lentils"),
+            ("𝗦𝗠𝗢𝗞𝗬 𝗕𝗘𝗔𝗡 𝗦𝗧𝗘𝗪 🍋\n2 cans beans", ["2 cans beans"], "Smoky Bean Stew"),
+            ("POV: you found the best lentil soup recipe on the internet 🌶️\n1 cup lentils", ["1 cup lentils"], "Lentil Soup"),
+            ("Let's make dan dan noodles at home 🍜\n200g noodles", ["200g noodles"], "Dan Dan Noodles"),
+            ("Who wants a big bowl of Irish beef stew?\n1 lb beef", ["1 lb beef"], "Irish Beef Stew"),
+            ("Who wants dinner in bed tomorrow?\n1 lb beef", ["1 lb beef"], nil),
+            ("The creamiest ramen you will ever make, recipe in the comments! #ramen #easydinner\n200 g ramen", ["200 g ramen"], nil),
+            ("DUK GALBO / spicy stir fry\n1 lb chicken", ["1 lb chicken"], "Duk Galbo"),
+            ("Overnite oats that taste like a cake\n1/2 cup rolled oatss", ["1/2 cup rolled oatss"], "Overnite oats"),
+            ("I tried making you the fluffiest crumpets ever 🥞 You'll need: 2 cups flour Makes 9 crumpets", ["2 cups flour"], "Crumpets"),
+            ("Easy barbacoa (slow cooker) 🤤 INGREDIENTS: - 3 lb chuck roast - salt METHOD: Cook it low and slow.", ["3 lb chuck roast"], "Easy barbacoa"),
+            ("My go to spinach smoothie 💚\n1 cup spinach", ["1 cup spinach"], "Spinach smoothie"),
+            ("Chana dal like mom makes it 💛\n1 cup chana dal", ["1 cup chana dal"], "Chana dal"),
+            ("All About the Stew, Part 2. Leek and Potato Stew with Herby Dumplings.\n2 leeks\n4 potatoes", ["2 leeks", "4 potatoes"], "Leek and Potato Stew with Herby Dumplings"),
+            ("Run don't walk to make this Marry Me Salmon Orzo 😍 it's all I eat\n2 cups orzo #marrymesalmon", ["2 cups orzo", "1 lb salmon"], "Marry Me Salmon Orzo")
+        ]
+        for (caption, lines, expected) in cases { #expect(named(caption, lines) == expected, "\(caption) is named \(String(describing: named(caption, lines)))") }
+    }
+
+    /// The text's own step words, for a reading the model made of it.
+    @Test func aModelsStepIsPutBackInTheTextsWords() {
+        let read = ["Line a 23–25 cm tin.", "Bake for 30–35 minutes.", "Cool."]
+        #expect(RecipeStepWords.restored(["Line a 23°-25° cm tin.", "Bake for 30°-35° minutes."], from: read) == read, "and none is dropped")
+        #expect(RecipeStepWords.restored(["Bake for 30--35 minutes.", "Let it cool down."], from: read) == ["Bake for 30–35 minutes.", "Let it cool down."])
+        #expect(RecipeStepWords.notes("", from: "Freezes well") == "Freezes well" && RecipeStepWords.notes("Mine", from: "Other") == "Mine")
+    }
+
+    /// A web page's line names its foods as any other line does.
+    @Test func aWebPagesLineWithSeveralFoodsIsEachOfThem() {
+        #expect(SharedRecipePageReader.ingredientLines("1 tsp each cumin and paprika", languages: Self.english).map(\.food) == ["cumin", "paprika"])
+        #expect(SharedRecipePageReader.ingredientLines("Salt and pepper", languages: Self.english).map(\.food) == ["Salt", "pepper"])
+        #expect(SharedRecipePageReader.ingredientLines("2 cups flour", languages: Self.english).map(\.original) == ["2 cups flour"])
+    }
+
     // MARK: - Two languages, and a picture's lines
+
+    /// A part's title is never another line that holds its word ("Pasta" in "Walnut pasta"), and a line's food
+    /// quotes the line that holds it.
+    @Test func aTranslatedPartsTitleIsItsOwn() throws {
+        let written = [("Gnocchi alle noci", "Walnut gnocchi", false), ("Per gli gnocchi:", "For the gnocchi:", false), ("400 g gnocchi freschi", "400 g fresh gnocchi", true),
+                       ("Per la salsa:", "For the sauce:", false), ("sale e pepe qb", "salt and pepper to taste", true), ("80 g noci", "80 g walnuts", true)]
+        let text = TranslatedRecipeText(
+            plan: RecipeTranslationPlan(source: "it", display: "en"),
+            lines: written.map { TranslatedRecipeLine(original: $0.0, english: $0.1, display: $0.1, isToCheck: false, isIngredient: $0.2) })
+        var builder = RecipePartsBuilder()
+        for block in try #require(RecipePartsReader.blocks(fromText: text.english, languages: Self.english)) {
+            let outline = RecipeBlockOutline(block: block, languages: Self.english)
+            builder.add(block, outline: outline, draft: outline.hasIngredients ? PastedRecipeReader.readLineByLine(outline.body.joined(separator: "\n"), languages: Self.english) : nil)
+        }
+        let applied = text.applied(to: builder.reading())
+        #expect(applied.parts.map(\.title) == ["Gnocchi", "Sauce"], "\(applied.parts.map(\.title))")
+        #expect(applied.parts[1].lines.map(\.line.written) == ["sale e pepe qb", "sale e pepe qb", "80 g noci"])
+    }
 
     @Test func aCaptionInTwoLanguagesIsReadOnce() throws {
         let slashed = try Self.draft("Arroz con pollo\nIngredients / Ingredientes:\n2 lbs chicken / 2 lb pollo\n2 cups rice / 2 tazas de arroz\n1 onion / 1 cebolla\nInstructions / Instrucciones:\nBrown the chicken. / Dorar el pollo.")
