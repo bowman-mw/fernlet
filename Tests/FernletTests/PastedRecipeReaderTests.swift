@@ -257,6 +257,26 @@ struct PastedRecipeReaderTests {
         }
     }
 
+    /// A recipe's bare egg is a hen's (the owner, 2026-12-02): "1 egg" bound a duck's egg of 70 g as a
+    /// confident match. One egg, and each of several, weighs the row's own 50.3 g egg; a line that names
+    /// another egg or a part of one keeps it.
+    @Test func aBareEggIsAHensEggOfItsOwnWeight() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
+        for (original, quantity, food) in [
+            ("1 egg", 1.0, "egg"), ("1 egg, beaten", 1, "egg, beaten"), ("3 eggs", 3, "eggs"), ("2 large eggs", 2, "eggs")
+        ] {
+            let (row, item) = try Self.bound(original, quantity, "each", food, catalog)
+            #expect(item.name == "Eggs, Grade A, Large, egg whole", "\(original) binds \(item.name)")
+            #expect(row.match == .confident && row.input.portion == nil, "\(original)")
+            let grams = RecipeIngredient(foodItemId: item.id, quantity: row.input.quantity, unit: row.input.unit)
+                .servingConversion(using: item)?.grams
+            #expect(grams.map { abs($0 - quantity * 50.3) < 0.1 } == true, "\(original) weighs \(grams ?? -1) g")
+        }
+        #expect(try Self.bound("1 duck egg", 1, "each", "duck egg", catalog).1.name.contains("duck"))
+        #expect(try Self.bound("1 egg yolk", 1, "each", "egg yolk", catalog).1.name.contains("yolk"))
+    }
+
     /// Binds one pasted line and fetches the row it bound.
     private static func bound(
         _ original: String, _ quantity: Double, _ unit: String, _ food: String, _ catalog: FoodCatalog

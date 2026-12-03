@@ -330,6 +330,10 @@ public nonisolated enum FoodPlainness {
     ///     base row "Cheese, American, restaurant" states no portion at all;
     ///   - swiss, swiss cheese: "Cheese, swiss" (SR Legacy, FDC 171251), its slice and cups; its newer
     ///     twin (FDC 746767) states two slices and no cup.
+    /// - egg: "Eggs, Grade A, Large, egg whole" (FDC 748967), a hen's egg (the owner, 2026-12-02: "1 egg"
+    ///   bound a duck's, the shortest name, at 70 g). It states its own egg of 50.3 g; SR Legacy's "Egg,
+    ///   whole, raw, fresh" (FDC 171287) states sizes only, so one of it weighed the medium's 44 g. The
+    ///   plural already led with this row.
     ///
     /// FROZEN ENGLISH MATCHING INPUTS; adding a word moves what a pasted or shared recipe binds for
     /// it, so each is the owner's call (`LocalizationBoundaryTests.frozenPlainFoodWords`).
@@ -347,7 +351,8 @@ public nonisolated enum FoodPlainness {
         NamedDefault(word: "pasta", targetID: "00000000-0000-5000-8000-000000169736"),
         NamedDefault(word: "american cheese", targetID: "00000000-0000-5000-8000-000002705764"),
         NamedDefault(word: "swiss", targetID: "00000000-0000-5000-8000-000000171251"),
-        NamedDefault(word: "swiss cheese", targetID: "00000000-0000-5000-8000-000000171251")
+        NamedDefault(word: "swiss cheese", targetID: "00000000-0000-5000-8000-000000171251"),
+        NamedDefault(word: "egg", targetID: "00000000-0000-5000-8000-000000748967")
     ]
 
     /// The row ``recipeDefaults`` names for a query that is exactly one of its entries (a regular
