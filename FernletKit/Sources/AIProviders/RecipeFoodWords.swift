@@ -37,6 +37,10 @@ nonisolated enum RecipeFoodWords {
     /// Words that change how fat or sweet a food is.
     static let fatWords: Set<String> = ["less", "low", "reduced", "free", "light", "lite", "fat", "zero", "skinny"]
 
+    /// A label's words for a leaner kind, and how USDA names one, the nearest first.
+    static let leanLabels: Set<String> = ["light", "lite", "reduced", "less", "low", "skinny"]
+    static let leanKinds: [[String]] = [["part", "skim"], ["reduced", "fat"], ["low", "fat"], ["lowfat"]]
+
     /// How dry stock is sold.
     static let dryBroths: Set<String> = ["cube", "powder", "granule", "pot", "concentrate", "base"]
 
@@ -78,7 +82,7 @@ nonisolated enum RecipeFoodWords {
         "shelled", "cut", "finely", "roughly", "coarsely", "thinly", "thickly", "lightly", "loosely", "tightly", "firmly", "beaten",
         "whisked", "sifted", "squeezed", "blended", "fine", "coarse", "flaky", "kosher", "sea", "himalayan", "table", "grade",
         "range", "pasture", "raised", "wild", "caught", "grass", "fed", "everyday", "style", "brand", "divided", "optional", "extra",
-        "virgin", "whole", "stale", "ready", "rolled", "flat", "curly", "cooking", "eating", "center", "centre", "dissolved"
+        "virgin", "whole", "stale", "ready", "rolled", "flat", "curly", "cooking", "eating", "center", "centre", "dissolved", "milled"
     ]
 
     /// Size words that make one of a food weigh another amount: "8 baby potatoes" are not eight potatoes.
@@ -135,7 +139,7 @@ nonisolated enum RecipeFoodWords {
     /// Words for a whole class of foods, whose rows are its members: "cheese" names no one cheese.
     static let classWords: Set<String> = [
         "cheese", "bread", "nut", "bean", "seed", "sauce", "cereal", "spice", "cookie", "candy", "seasoning", "bun", "roll", "cake", "meat",
-        "dressing", "soup", "snack", "cracker", "chip", "juice", "syrup", "herb", "drink", "beverage", "berry", "noodle", "vegetable", "curd", "pastry", "dough", "crust", "pudding"
+        "dressing", "soup", "snack", "cracker", "chip", "juice", "syrup", "herb", "drink", "beverage", "berry", "noodle", "vegetable", "curd", "pastry", "dough", "crust", "pudding", "sweetener"
     ]
     /// Classes a colour alone does not name one of.
     static let colouredClasses: Set<String> = ["sauce", "pudding"]

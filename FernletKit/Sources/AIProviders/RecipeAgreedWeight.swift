@@ -139,7 +139,7 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
 
     /// Last words a food's name may carry and be weighed as the word before them ("mascarpone cheese").
     /// FROZEN ENGLISH MATCHING INPUTS.
-    static let openHeads: Set<String> = ["cheese", "nut", "bread"]
+    static let openHeads: Set<String> = ["cheese", "nut", "bread", "lettuce"]
 
     /// What a can or jar of `food` weighs drained and on its label, or nil.
     static func drained(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> (grams: Double, net: Double)? {
@@ -181,7 +181,7 @@ nonisolated struct RecipeAgreedWeight: Sendable, Equatable {
     /// Whether a weight's food is the bound row's: the row says one of its words, or is the owner's row for them.
     private static func isOf(_ weighed: Food, name: [String], food: FoodItem, row: Set<String>) -> Bool {
         // "1 bunch broccolini": the words are the table's own, whatever row they were bound to.
-        if Set(name) == weighed.stems { return true }
+        if Set(name) == weighed.stems || Set(name.filter { !openHeads.contains($0) }) == weighed.stems { return true }
         if !weighed.stems.isDisjoint(with: row) { return true }
         if !weighed.stems.isDisjoint(with: RecipeFoodWords.broths), !row.isDisjoint(with: RecipeFoodWords.broths) { return true }
         if let fdc = weighed.weight.fdc, RecipeApprovedFood.rowID(fdc: fdc) == food.id { return true }

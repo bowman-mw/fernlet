@@ -9,11 +9,11 @@ import FernletDomainModel
 
 /// The drained weight of a sized can.
 nonisolated enum RecipeDrainedCan {
-    /// `amount` of `food`, drained when it is a can's or jar's label weight and the row is of drained food; as it
-    /// is when the line states the drained weight itself, or no can of the food has an agreed one.
+    /// `amount` of `food`, drained when it is a can's or jar's label weight and the row is of drained food or the line
+    /// drains it; as it is when the line states the drained weight itself, or no can of the food has an agreed one.
     static func drained(_ amount: RecipeWeighedAmount, parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount {
         guard RecipeUnit.normalized(amount.unit)?.dimension == .mass, amount.portion == nil,
-              leavesLiquidOut(food), isSizedCan(line),
+              leavesLiquidOut(food) || parsed.states.contains(.drained), isSizedCan(line),
               let net = RecipeLineWeight.grams(amount, on: food),
               let can = RecipeAgreedWeight.drained(parsed, line: line, on: food) else { return amount }
         let grams = (net * can.grams / can.net * 10).rounded() / 10

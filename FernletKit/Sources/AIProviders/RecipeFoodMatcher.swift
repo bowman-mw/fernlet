@@ -288,6 +288,7 @@ nonisolated struct RecipeFoodAttempt {
         if let found = firstMatch(of: respelled, { spice($0) ?? withoutShape($0) }) { return marked(found) }
         if let found = spice(words) { return marked(found) }
         if let found = withoutShape(words) { return found }
+        if let found = leaner(words) { return marked(found) }
         if respelled.isEmpty, let found = shortened(words, dropping: RecipeFoodWords.descriptors) { return marked(found) }
         for whole in Self.wholeMilkWords(words) {
             if let found = asWritten(whole) { return marked(found) }
@@ -477,6 +478,8 @@ nonisolated struct RecipeFoodAttempt {
     /// The packaged product named by `words` and nothing else, the most ordinary one. `inAnyAisle`
     /// false leaves out the aisles whose products are named by a flavour (drinks, sweets, snacks).
     func packaged(_ words: [String], inAnyAisle: Bool) -> RecipeFoodMatch? {
-        RecipePackagedRanking(words: words, request: request, catalog: catalog, index: index).best(inAnyAisle: inAnyAisle)
+        // "Sweetener" is no one product.
+        if words.count == 1, RecipeFoodWords.classWords.contains(FoodWordStem.of(words[0])) { return nil }
+        return RecipePackagedRanking(words: words, request: request, catalog: catalog, index: index).best(inAnyAisle: inAnyAisle)
     }
 }

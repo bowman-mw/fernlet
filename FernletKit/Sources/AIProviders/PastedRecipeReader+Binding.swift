@@ -168,8 +168,9 @@ extension PastedRecipeReader {
         let words = LanguagePack.folded(line).split { !$0.isLetter }.map(String.init)
         guard let first = LanguagePack.folded(name).split(whereSeparator: { !$0.isLetter }).first.map(String.init),
               let start = words.firstIndex(of: first) else { return false }
-        let isLater = words[start...].contains { word in states.contains { $0.rawValue == word } }
-        return !isLater || words[..<start].contains { word in states.contains { $0.rawValue == word } }
+        // A can drained after its name is a can's food all the same.
+        let said = states.subtracting([.drained, .melted]).map(\.rawValue)
+        return !words[start...].contains(where: said.contains) || words[..<start].contains(where: said.contains)
     }
 
     /// Most words before a food's name that are read with it.

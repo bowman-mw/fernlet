@@ -55,6 +55,8 @@ struct RecipeImportSecondRoundTests {
             #expect(Self.weighs(bound, expected.grams), "\(expected.line) weighs \(bound.grams ?? -1)")
             #expect(bound.row.match == .check, "\(expected.line)")
         }
+        let hearts = Self.bound(14, "oz", "artichoke hearts", states: [.canned, .drained], line: "1 can (14 oz) artichoke hearts, drained and chopped", in: catalog)
+        #expect((hearts.grams ?? 0) < 300 && hearts.row.match == .check, "a can the line drains: \(hearts.grams ?? -1)")
         let stated = Self.bound(240, "g", "black beans", states: [.drained], line: "240 g drained black beans (1 can)", in: catalog)
         #expect(Self.weighs(stated, 240), "a drained weight the line states is the drained weight")
         let plain = Self.bound(200, "g", "black beans", line: "200 g black beans", in: catalog)
@@ -70,6 +72,8 @@ struct RecipeImportSecondRoundTests {
         #expect(sauce.food?.name.contains("chili") == false, "\(sauce.food?.name ?? "nothing")")
         let corn = Self.bound(1, "can", "sweetcorn", .countNoun(.can), line: "1 tin sweetcorn, drained", in: catalog)
         #expect(corn.food?.name.contains("canned") == true, "\(corn.food?.name ?? "nothing")")
+        let sized = Self.bound(325, "g", "sweetcorn", states: [.canned, .drained], line: "1 tin sweetcorn (325g), drained", in: catalog)
+        #expect(sized.food?.name.contains("canned") == true && Self.weighs(sized, 227.9), "\(sized.food?.name ?? "nothing") \(sized.grams ?? -1)")
     }
 
     // MARK: - The wrong food
@@ -162,19 +166,24 @@ struct RecipeImportSecondRoundTests {
         let foods: [(food: String, says: String)] = [
             ("hot vegetable stock", "vegetable broth"), ("stale bread", "Bread, white"), ("ready rolled puff pastry", "Puff pastry"),
             ("flat leaf parsley", "Parsley, fresh"), ("cooking apples", "Apples, raw"), ("english cucumber", "Cucumber"),
-            ("granulated garlic", "garlic powder"), ("whole black peppercorns", "pepper, black"), ("white rum", "Rum")
+            ("granulated garlic", "garlic powder"), ("whole black peppercorns", "pepper, black"), ("rigatoni noodles", "Pasta, dry"), ("white rum", "Rum")
         ]
         for expected in foods {
             let bound = Self.bound(100, "g", expected.food, in: catalog)
             #expect(bound.food?.name.contains(expected.says) == true && bound.row.match == .check, "\(expected.food) binds \(bound.food?.name ?? "nothing")")
         }
+        for (food, says) in [("light mozzarella", "part skim"), ("lite cheddar", "reduced fat"), ("1/3 less fat cream cheese", "low fat")] {
+            let bound = Self.bound(100, "g", food, in: catalog)
+            #expect(bound.food?.name.contains(says) == true && bound.row.match == .check, "\(food) binds \(bound.food?.name ?? "nothing")")
+        }
+        #expect(Self.bound(100, "g", "walnuts", states: [.dried], line: "100 g dried walnuts", in: catalog).food?.name.contains("english") == true)
         for (food, isNot) in [("cacao powder", "drink"), ("rice krispies", "TREATS")] {
             let found = Self.bound(1, "cup", food, in: catalog).food?.name ?? ""
             #expect(!found.contains(isNot), "\(food) binds \(found)")
         }
         #expect(Self.bound(1, "serving", "saltfish", .bareCount, line: "1 saltfish", in: catalog).food == nil, "no canned fish with salt")
-        for food in ["black pudding", "golden syrup"] {
-            #expect(Self.bound(100, "g", food, in: catalog).food == nil, "a colour alone names no \(food)")
+        for food in ["black pudding", "golden syrup", "sweetener"] {
+            #expect(Self.bound(100, "g", food, in: catalog).food == nil, "\(food) is a whole class of foods")
         }
         #expect(Self.bound(100, "g", "red sauce", in: catalog).food?.name.contains("Enchilada") != true)
         #expect(Self.bound(100, "ml", "cooking sherry", in: catalog).food?.name.hasPrefix("Wine") == true, "no cherry")
@@ -184,6 +193,7 @@ struct RecipeImportSecondRoundTests {
     @Test func theOwnersWeightsAreReached() throws {
         let catalog = try Self.catalog()
         let lines: [(quantity: Double, unit: String, food: String, reading: Reading, line: String, says: String, grams: Double)] = [
+            (2, "head", "baby gem lettuce", .countNoun(.head), "2 heads baby gem lettuce", "Lettuce", 200),
             (2, "bag", "microwave rice", .countNoun(.bag), "2 bags microwave rice", "cooked", 500),
             (2, "packet", "microwave rice", .countNoun(.packet), "2 pouches microwave rice", "cooked", 500),
             (2, "serving", "pouches microwave rice", .bareCount, "2 pouches microwave rice", "cooked", 500),

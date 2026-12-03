@@ -19,7 +19,27 @@ nonisolated extension RecipeFoodAttempt {
             found.words = kept
             return found
         }
+        return pastaByItsShape(words)
+    }
+
+    /// The row of a food's leaner kind for a label's word for it: "light mozzarella" is part skim, "lite cheddar" reduced fat.
+    func leaner(_ words: [String]) -> RecipeFoodMatch? {
+        let base = words.filter { !RecipeFoodWords.leanLabels.contains($0) && $0 != "fat" }
+        guard !base.isEmpty, words.contains(where: RecipeFoodWords.leanLabels.contains) else { return nil }
+        for kind in RecipeFoodWords.leanKinds {
+            guard var found = reference(kind + base, byMaker: false) else { continue }
+            found.words = kind + base
+            return found
+        }
         return nil
+    }
+
+    /// The owner's pasta for "rigatoni noodles", whose last word only says it is pasta.
+    private func pastaByItsShape(_ words: [String]) -> RecipeFoodMatch? {
+        guard words.count > 1, let last = words.last.map(FoodWordStem.of), last == "noodle" || last == "pasta",
+              var found = worded(words.dropLast().joined(separator: " ")), found.item.category.localizedCaseInsensitiveContains("pasta") else { return nil }
+        found.words = Array(words.dropLast())
+        return found
     }
 
     /// The row of the words with one that says how the food was prepared put in full: "powder sugar" is powdered sugar.
@@ -58,7 +78,7 @@ nonisolated extension RecipeFoodAttempt {
     func relaxed(_ words: [String]) -> RecipeFoodMatch? {
         if let found = withoutTail(words) ?? byBrand(words) { return marked(found) }
         let plain = words.filter { !RecipeFoodWords.descriptors.contains($0) }
-        if !plain.isEmpty, plain.count < words.count, let found = packaged(plain, inAnyAisle: true) { return marked(found) }
+        if !plain.isEmpty, plain.count < words.count, let found = packaged(plain, inAnyAisle: plain.count > 1) { return marked(found) }
         for kept in Self.shortenings(of: words, dropping: RecipeFoodWords.besideTheFood, knows: index.knows) {
             // "Brown sauce" is no sauce of any kind.
             if kept.count == 1, RecipeFoodWords.classWords.contains(FoodWordStem.of(kept[0])) { continue }
