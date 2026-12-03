@@ -138,6 +138,13 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(status, to: &writer)
         writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0) | (wasIn ? 8 : 0))
         HouseholdMetaCoding.write(lastReadAt ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(leavingSince ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(learnedGone.keys.sorted().map(\.bytes), to: &writer)
+        for member in learnedGone.keys.sorted() {
+            HouseholdMetaCoding.write(learnedGone[member] ?? Date(timeIntervalSince1970: 0), to: &writer)
+        }
+        HouseholdMetaCoding.write(provisional.sorted().map { Data($0.utf8) }, to: &writer)
+        HouseholdMetaCoding.write(blocked.sorted().map(\.bytes), to: &writer)
         writer.appendUInt32(UInt32(truncatingIfNeeded: shelves.count))
         for member in shelves.keys.sorted() {
             writer.appendFixed(member.bytes)
@@ -154,7 +161,7 @@ extension HouseholdReplica {
     /// Records that are waiting are not written down; a restart asks every shelf
     /// for everything once instead.
     private var hasWaitingRecords: Bool {
-        needsEverything || unopened.values.contains { !$0.isEmpty }
+        needsEverything || turnedAwayWaiting || !handedAhead.isEmpty || unopened.values.contains { !$0.isEmpty }
     }
 
     private mutating func readMeta(_ reader: inout HouseholdByteReader) throws(HouseholdDecodingError) {
@@ -167,6 +174,14 @@ extension HouseholdReplica {
         wasIn = flags & 8 != 0
         let read = try HouseholdMetaCoding.readDate(&reader)
         lastReadAt = read.timeIntervalSince1970 > 0 ? read : nil
+        let leaving = try HouseholdMetaCoding.readDate(&reader)
+        leavingSince = leaving.timeIntervalSince1970 > 0 ? leaving : nil
+        for bytes in try HouseholdMetaCoding.readList(&reader) {
+            let learned = try HouseholdMetaCoding.readDate(&reader)
+            if let member = HouseholdMemberID(bytes) { learnedGone[member] = learned }
+        }
+        provisional = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
+        blocked = Set(try HouseholdMetaCoding.readList(&reader).compactMap { HouseholdMemberID($0) })
         let shelfCount = Int(try reader.readUInt32())
         guard shelfCount <= HouseholdBounds.maxRosterStatements else { throw .overLimit }
         for _ in 0 ..< shelfCount {

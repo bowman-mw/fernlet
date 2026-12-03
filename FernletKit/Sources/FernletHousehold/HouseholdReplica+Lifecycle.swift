@@ -48,6 +48,7 @@ public nonisolated struct HouseholdFoundingDraft: Sendable {
         try replica.commit(statement)
         guard replica.roster.view.isCurrent(device: keys.signing, of: member) else { throw .invalid }
         replica.wasIn = true
+        replica.lastReadAt = statement.header.stamp.date
         return replica
     }
 }
@@ -88,17 +89,24 @@ extension HouseholdReplica {
         self.init(household: handover.household, me: me, device: device, namer: namer)
         ring = try HouseholdKeyRing(decoding: handover.ring)
         guard ring.keys.values.allSatisfy({ $0.certificate.household == household }) else { throw .malformed }
+        lastReadAt = now
         take(handedOver: handover.rows, now: now)
     }
 
     /// Takes in rows passed phone to phone, exactly as their authors wrote them: roster statements
-    /// first, then the rest. Returns how many were taken. A row that does not verify is left out.
+    /// first, then the rest. Returns how many were taken. A row that does not verify is left out; one
+    /// stamped more than a day ahead waits for its time. A row handed over in person replaces a copy
+    /// this phone took at somebody's last reading.
     @discardableResult
     public mutating func take(handedOver bytes: [Data], now: Date) -> Int {
         var decoded: [HouseholdLastingRow] = []
         for rowBytes in bytes.prefix(HouseholdBounds.maxRowsPerPhone) {
-            guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household,
-                  !row.header.stamp.isHeld(at: now) else { continue }
+            guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household else { continue }
+            if row.header.stamp.isHeld(at: now), row.header.kind.known?.mergeRule != .dayFlag {
+                let name = namer.name(for: row)
+                if handedAhead[name] != nil || handedAhead.count < HouseholdBounds.maxHeldRows { handedAhead[name] = row }
+                continue
+            }
             decoded.append(row)
         }
         var statements: [HouseholdStatement] = []
@@ -111,7 +119,14 @@ extension HouseholdReplica {
         for row in decoded where isOn(row.header.kind) {
             if row.header.kind.known == .roster, roster.statements[row.header.item] == nil { continue }
             if row.header.kind.known?.mergeRule != .dayFlag { clock.observe(row.header.stamp) }
-            if store(row, name: namer.name(for: row)) { taken += 1 }
+            let name = namer.name(for: row)
+            if provisional.remove(name) != nil, rows[name]?.bytes != row.bytes {
+                rows[name] = row
+                dirtyRows.insert(name)
+                taken += 1
+            } else if store(row, name: name) {
+                taken += 1
+            }
         }
         isDirty = true
         return taken

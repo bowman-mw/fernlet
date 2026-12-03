@@ -59,9 +59,10 @@ public nonisolated struct HouseholdMembership: Hashable, Sendable {
     public let endedAt: HouseholdStamp?
     /// The ids of the valid statements that ended it, in id order.
     public let endings: [HouseholdItemID]
-    /// The members, other than the phone's own, whose phones have validly ended it. Until two have,
-    /// a later statement by the ended phone could still pass for one written at the same moment,
-    /// so another member's phone countersigns.
+    /// The other members whose phones have validly ended it. The person's own phones do not count,
+    /// this one or another of theirs. Until two other members have, a later statement by the ended
+    /// phone could still pass for one written at the same moment, so another member's phone
+    /// countersigns.
     public let endedBy: Set<HouseholdMemberID>
 }
 
@@ -131,21 +132,13 @@ public nonisolated struct HouseholdRosterView: Equatable, Sendable {
         memberships.filter { $0.member == member && $0.endedAt == nil }.map(\.keys)
     }
 
-    /// Whether a row signed by `device` for `member` at `stamp` falls inside a time that phone was
-    /// in: any time while it is in, and up to the stamp of the statement that ended it otherwise.
-    public func accepts(device: Data, member: HouseholdMemberID, stamp: HouseholdStamp) -> Bool {
-        memberships.contains { membership in
-            guard membership.keys.signing == device, membership.member == member else { return false }
-            guard let endedAt = membership.endedAt else { return true }
-            return stamp <= endedAt
-        }
-    }
-
-    /// When the person went, if they are out: the first statement that ended the last of their
-    /// phones. Later statements about the same phone (countersigns) do not move it.
-    public func wentAt(_ member: HouseholdMemberID) -> HouseholdStamp? {
-        guard !isCurrent(member) else { return nil }
-        return memberships.filter { $0.member == member }.compactMap(\.endedAt).max()
+    /// Whether `device` is, or ever validly was, a phone of `member`. A row it signed is this
+    /// person's own. No stamp is asked: a stamp is the writer's claim, and an ending's stamp is the
+    /// claim of whoever signed the ending, so neither can say what a person wrote "while in". What
+    /// a person who has gone may still change is decided by where a row is read from, not by when
+    /// it says it was written (`HouseholdReplica`, the last reading of a shelf).
+    public func accepts(device: Data, member: HouseholdMemberID) -> Bool {
+        memberships.contains { $0.keys.signing == device && $0.member == member }
     }
 
     /// How to reach the member's shelf: whichever is newest of their valid `link` statements and
@@ -416,8 +409,13 @@ nonisolated struct HouseholdRosterEvaluator {
     private func endings(of addition: Int) -> (own: [Int], others: [Int]) {
         var own: [Int] = []
         var others: [Int] = []
+        let member = ordered[addition].addition?.member
         for ending in endingsByTarget[ordered[addition].id] ?? [] {
             if isOwnEnding(ending, of: addition) {
+                own.append(ending)
+            } else if ordered[ending].signerMember == member, standing[ending] == .counts {
+                // The person's other phone: its list is the person's own word, like a `left`, and
+                // stops deciding once another member's phone has ended this one.
                 own.append(ending)
             } else if standing[ending] == .open || standing[ending] == .counts {
                 others.append(ending)
@@ -710,7 +708,7 @@ nonisolated struct HouseholdRosterEvaluator {
                     addID: statement.id, member: addition.member, keys: addition.keys, access: addition.access,
                     addedAt: statement.stamp, endedAt: stamps.min(),
                     endings: ends.map { ordered[$0].id }.sorted(),
-                    endedBy: Set(ends.filter { !isOwnEnding($0, of: index) }.map { ordered[$0].signerMember })))
+                    endedBy: Set(ends.map { ordered[$0].signerMember }.filter { $0 != addition.member })))
             }
             if case .link(let access) = statement.content {
                 if let held = links[statement.signerMember], held.stamp > statement.stamp { continue }

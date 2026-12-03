@@ -72,32 +72,37 @@ extension HouseholdReplica {
     static let outboxBatch = 200
 
     /// What the carrier should arrange and read: who may read this person's shelf, and whose shelves
-    /// to read. Someone who went less than a day ago still reads every shelf for that day, so that
-    /// their phone can read that it was taken out; someone who is out is read once more and then
-    /// never again.
+    /// to read. Someone this phone learned less than a day ago had gone still reads every shelf for
+    /// that day, so that their phone can read that it was taken out; someone who is out is read once
+    /// more and then never again. Someone this person blocked reads nothing of theirs.
     public func transportPlan(now: Date) -> HouseholdTransportPlan {
         let view = roster.view
         let justGone = view.everMembers.filter { member in
-            guard member != me, let end = view.wentAt(member) else { return false }
-            return now.timeIntervalSince(end.date) < HouseholdBounds.allGoneSeconds
+            guard member != me, !view.isCurrent(member), let learned = learnedGone[member] else { return false }
+            return now.timeIntervalSince(learned) < HouseholdBounds.allGoneSeconds
         }
-        let readers = (otherMembers + justGone).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
-        guard status.isIn || status == .leaving else {
+        let readers = (otherMembers + justGone).filter { !blocked.contains($0) }
+            .map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
+        guard status.isIn || status == .leaving || isReadingOn(now: now) else {
             // Out: read nobody. This person's own shelf stays as it is, with nothing new, so the
-            // others can read it once more; their phone deletes it 30 days after leaving.
-            return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: [])
+            // others can read it once more; it is deleted 30 days after they went.
+            return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: [],
+                                          deleteOwnShelf: ownShelfDeletionIsDue(now: now))
         }
         let departed = view.everMembers.filter { !view.isCurrent($0) && !finalRead.contains($0) && $0 != me }
         let shelves = (otherMembers + departed).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
         return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: shelves,
-                                      recreateOwnShelf: recreateOwnShelf, needsEverything: needsEverything)
+                                      recreateOwnShelf: recreateOwnShelf,
+                                      needsEverything: needsEverything || isBackFromAbsence(now: now))
     }
 
     /// What to write to and take off this person's shelf now. Also the moment old removals are
     /// dropped and rows on no shelf start their 14 days. With `.editsOnly`, echoes and tidying wait.
     public mutating func outbox(now: Date, sending: HouseholdSending = .everything) -> HouseholdOutbox {
         var out = HouseholdOutbox()
-        guard status == .active || status == .leaving else { return out }
+        finishLeavingIfNowhereToWrite(now: now)
+        // Back after 60 days: nothing is written until every shelf has been read from the start.
+        guard status == .active || status == .leaving, !isBackFromAbsence(now: now) else { return out }
         if status == .active { dropOldRemovals(now: now) }
         let wanted = wantedOnOwnShelf(now: now)
         let mine = holdings[me] ?? [:]
@@ -155,17 +160,14 @@ extension HouseholdReplica {
         storageIsFull = outcome.failure == .storageFull
         if outcome.failure == .shelfGone {
             shelves[me] = .gone(since: now)
-            if status == .active { status = .ownShelfGone }
+            ownShelfWentAway()
             if status == .leaving {
                 // Nowhere to write the `left`: the person has left all the same.
                 status = .left(at: now)
                 ring.forgetAll()
             }
         }
-        if !outcome.conflicts.isEmpty {
-            let own = HouseholdShelfChanges(member: me.bytes, state: .readable, changed: outcome.conflicts)
-            _ = ingest(HouseholdFetchResult(own: own, others: []), now: now)
-        }
+        if !outcome.conflicts.isEmpty { mergeOwnConflicts(outcome.conflicts, now: now) }
         finishLeaving(now: now)
         isDirty = true
     }
@@ -183,10 +185,26 @@ extension HouseholdReplica {
         ring.forgetAll()
     }
 
-    /// When this person's shelf may be deleted by their own phone: 30 days after they left.
+    /// When this person's shelf may be deleted by their own phone: 30 days after they left or were
+    /// taken out, which has the same effect as leaving.
     public func ownShelfDeletionIsDue(now: Date) -> Bool {
-        guard case .left(let at) = status else { return false }
-        return now.timeIntervalSince(at) >= HouseholdBounds.leaverShelfSeconds
+        switch status {
+        case .left(let at), .takenOut(let at):
+            return now.timeIntervalSince(at) >= HouseholdBounds.leaverShelfSeconds
+        case .active, .ownShelfGone, .suspended, .askingToLeave, .leaving:
+            return false
+        }
+    }
+
+    /// A person with no shelf of their own (no iCloud) has nowhere to write that they left. A day
+    /// after choosing, they have left all the same: the statement stays in what this phone holds
+    /// and can pass in person.
+    private mutating func finishLeavingIfNowhereToWrite(now: Date) {
+        guard status == .leaving, shelves[me] != .readable, let leavingSince,
+              now.timeIntervalSince(leavingSince) >= HouseholdBounds.allGoneSeconds else { return }
+        status = .left(at: now)
+        ring.forgetAll()
+        isDirty = true
     }
 
     // MARK: - What belongs on the shelf
@@ -242,7 +260,7 @@ extension HouseholdReplica {
         var kept: [String: HouseholdLastingRow] = [:]
         let view = roster.view
         let wrapsElsewhere = wrapsHeldByOthers()
-        for (name, row) in rows where isOn(row.header.kind) {
+        for (name, row) in rows where isOn(row.header.kind) && !provisional.contains(name) {
             switch row.header.kind.known {
             case .roster:
                 guard view.validStatements.contains(row.header.item) else { continue }
@@ -251,7 +269,11 @@ extension HouseholdReplica {
                 wanted.rows[name] = (row, isOwn ? .edit : .everyShelf)
             case .keyWrap:
                 guard row.author == me else { continue }
-                if wantsOwnWrap(name: name, row: row, heldElsewhere: wrapsElsewhere) { wanted.rows[name] = (row, .once) }
+                guard wantsOwnWrap(name: name, row: row, heldElsewhere: wrapsElsewhere) else { continue }
+                // The wraps of a key this phone made for its own waiting edits go up with them:
+                // otherwise nobody else could read those edits until this phone opens again.
+                let carriesIt = keyMadeForEdits != nil && (try? HouseholdKeyWrap.decode(row.body))?.certificate.id == keyMadeForEdits
+                wanted.rows[name] = (row, carriesIt ? .edit : .once)
             default:
                 guard status != .leaving else { continue }
                 if row.author == me {
@@ -356,14 +378,11 @@ extension HouseholdReplica {
     }
 
     /// The member every phone picks to keep a row: the lowest digest of the record's name with the
-    /// id of each member who is in and whose own shelf is not gone.
+    /// id of each member who is in and whose own shelf has been read and is not gone.
     func keeper(of name: String) -> HouseholdMemberID? {
         let purpose = FernletCryptoPurpose.Hash.householdKeeperV1
-        // Someone whose own shelf is gone cannot keep anything on it.
-        let able = roster.view.currentMembers.filter { member in
-            if case .gone = shelves[member] { return false }
-            return true
-        }
+        // Someone whose own shelf is gone, or who never had one (no iCloud), cannot keep anything.
+        let able = roster.view.currentMembers.filter { $0 == me || shelves[$0] == .readable }
         return able.min { lhs, rhs in
             HouseholdDigest.full(purpose, [Data(name.utf8), lhs.bytes])
                 .lexicographicallyPrecedes(HouseholdDigest.full(purpose, [Data(name.utf8), rhs.bytes]))

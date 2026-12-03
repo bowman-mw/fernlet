@@ -30,7 +30,8 @@ public nonisolated enum HouseholdStatus: Equatable, Sendable {
     case leaving
     /// The person left.
     case left(at: Date)
-    /// This phone was taken out, or every shelf stayed gone for a day.
+    /// This phone was taken out. For a day it goes on reading (and writes nothing), so that a
+    /// statement that turns out not to count does not put it out for good; then it forgets its keys.
     case takenOut(at: Date)
 
     /// Whether the phone still takes part.
@@ -133,6 +134,25 @@ public nonisolated struct HouseholdReplica: Sendable {
     public internal(set) var recreateOwnShelf = false
     /// Set while the person's own storage is full: others' things arrive, theirs wait.
     public internal(set) var storageIsFull = false
+    /// When this phone learned that each person had gone. For a day from then they may still read
+    /// every shelf, so that their phone can read why. This phone's own clock, never a stamp.
+    var learnedGone: [HouseholdMemberID: Date] = [:]
+    /// Record names taken at the last reading of the shelf of someone who had gone. They are shown
+    /// here and never passed on, and give way to any copy a shelf of someone who is in shows: an
+    /// old key can add to what one phone shows, and can change nothing the household holds.
+    var provisional: Set<String> = []
+    /// People this person has blocked: taken off this person's own shelf.
+    public internal(set) var blocked: Set<HouseholdMemberID> = []
+    /// Rows handed over in person that are stamped more than a day ahead, waiting for their time.
+    var handedAhead: [String: HouseholdLastingRow] = [:]
+    /// When the person chose to leave, while the statement is still to be written to their shelf.
+    var leavingSince: Date?
+    /// The key this phone made because the person's own edits were waiting for one. Its wraps go up
+    /// with those edits instead of waiting with the other echoes.
+    var keyMadeForEdits: HouseholdKeyID?
+    /// Set when waiting records were turned away for want of room: once a key arrives or the roster
+    /// grows, every shelf is asked for everything again.
+    var turnedAwayWaiting = false
     /// How the carrier says this person's shelf is reached now, when that differs from what the
     /// roster says: the session signs a `link` statement for it. Not written down; the carrier says
     /// it again at every reading.
@@ -207,20 +227,15 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// How much a copy of a row counts against another copy under the same name: first whether its
     /// author may have written it, then its stamp, then its state.
     struct Rank: Comparable {
-        /// 2 for a row its author's phone could write when it says, 1 for a row by a phone that was
-        /// in but stamped after it went, 0 for a row by a phone the roster does not know. Only 2 is
-        /// taken, shown or kept; a held row can drop to 1 when a going is learned late, and then
-        /// gives way to any copy that is 2.
+        /// 2 for a row by a phone that is or was its author's, 0 for a row by a phone the roster does
+        /// not know. Only 2 is taken, shown or kept.
         let standing: Int
         let stamp: HouseholdStamp
         let state: UInt8
 
         static func < (lhs: Rank, rhs: Rank) -> Bool {
             if lhs.standing != rhs.standing { return lhs.standing < rhs.standing }
-            if lhs.stamp != rhs.stamp {
-                // Among rows stamped after their author went, the oldest is nearest the truth.
-                return lhs.standing == 1 ? lhs.stamp > rhs.stamp : lhs.stamp < rhs.stamp
-            }
+            if lhs.stamp != rhs.stamp { return lhs.stamp < rhs.stamp }
             return lhs.state < rhs.state
         }
     }
@@ -230,14 +245,8 @@ public nonisolated struct HouseholdReplica: Sendable {
         guard case .authored(let authored) = row else {
             return Rank(standing: 2, stamp: header.stamp, state: header.state.rawValue)
         }
-        let view = roster.view
-        var standing = 0
-        if view.accepts(device: authored.device, member: authored.author, stamp: header.stamp) {
-            standing = 2
-        } else if view.memberships.contains(where: { $0.keys.signing == authored.device && $0.member == authored.author }) {
-            standing = 1
-        }
-        return Rank(standing: standing, stamp: header.stamp, state: header.state.rawValue)
+        let isTheirs = roster.view.accepts(device: authored.device, member: authored.author)
+        return Rank(standing: isTheirs ? 2 : 0, stamp: header.stamp, state: header.state.rawValue)
     }
 
     /// Whether `candidate` should replace `current` under one record name.
