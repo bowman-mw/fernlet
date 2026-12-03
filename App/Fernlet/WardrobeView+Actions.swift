@@ -58,7 +58,7 @@ extension WardrobeView {
         // goes in escaped (the drawn line above is a `Text` and needs none).
         let spokenName = AddressedCopy.argument(name)
         let spoken = piece.isWorn ? ClosetCopy.tookOff(spokenName) : ClosetCopy.nowWearing(spokenName)
-        AccessibilityNotification.Announcement(AddressedCopy.plain(spoken)).post()
+        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(spoken))
     }
 
     func design(_ slot: ItemSlot?) {
