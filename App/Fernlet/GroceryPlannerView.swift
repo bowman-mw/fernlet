@@ -375,18 +375,22 @@ struct WeeklyMealPlannerView: View {
         )
     }
 
-    /// A day card's heading row: the day name (with a "N planned" count on today), and the add
-    /// affordance. The `mealPlanner.add` identifier is a UI-test token and stays on the button.
+    /// A day card's heading row: the day name (with a "N planned" count on today, beside the name while
+    /// both fit, else under it), and the add affordance. The `mealPlanner.add` identifier is a UI-test
+    /// token and stays on the button.
     private func dayCardHeader(_ key: String, plannedCount: Int, isToday: Bool) -> some View {
         HStack(spacing: 8) {
-            dayHeadingText(key, isToday: isToday)
-                .font(RecipeType.cardTitle)
-                .foregroundStyle(WorldPalette.bark)
-                .fixedSize(horizontal: false, vertical: true)
-            if isToday, plannedCount > 0 {
-                FernletTag(text: Text("\(plannedCount) planned"))
+            // The same two views either way (`SpreadOrStackLayout`), so the audit's text-size pass can
+            // follow them; squeezed beside the tag, the day's name broke inside the word.
+            SpreadOrStackLayout(spacing: 6, minimumGap: 8, followsFirst: true) {
+                dayHeadingText(key, isToday: isToday)
+                    .font(RecipeType.cardTitle)
+                    .foregroundStyle(WorldPalette.bark)
+                    .fixedSize(horizontal: false, vertical: true)
+                if isToday, plannedCount > 0 {
+                    FernletTag(text: Text("\(plannedCount) planned"))
+                }
             }
-            Spacer()
             Button { pickingForDay = DayPick(id: key) } label: {
                 RecipeSpriteTile(sprite: WorldSprites.plus, size: 34, isControl: true)
                     .frame(minWidth: 44, minHeight: 44)

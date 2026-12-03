@@ -5799,10 +5799,11 @@ private struct MealCorrectionItemsEditor: View {
         let item = component.wrappedValue
         let isLowConfidence = lowConfidenceComponentIDs.contains(item.id)
         return FoodMatchedItemCard(component: component, isLowConfidence: isLowConfidence) {
-            HStack(spacing: 12) {
-                if isLowConfidence { lowConfidenceNotice(item) }
-                Spacer(minLength: 0)
+            if isLowConfidence {
+                lowConfidenceNotice(item)
+            } else {
                 removeButton(item)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if replacingComponentID == item.id {
                 replaceField(for: item)
@@ -5817,21 +5818,26 @@ private struct MealCorrectionItemsEditor: View {
     }
 
     /// "Probably not what you meant" in words beside the Replace affordance — a bad match can be
-    /// replaced rather than deleted-and-re-logged.
+    /// replaced rather than deleted-and-re-logged — and the remove. Where the words don't fit beside
+    /// the two buttons (large text) they stand over them, and Replace over the remove where those two don't
+    /// fit side by side: squeezed into one row, each broke inside its words.
     private func lowConfidenceNotice(_ component: MealComponentCorrectionInput) -> some View {
-        HStack(spacing: 12) {
+        WrapOrStackLayout(spacing: 12) {
             Text("Probably not what you meant")
                 .font(FoodFont.noteStrong)
                 .foregroundStyle(Color.goldenrodInk)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Replace") {
-                replacingComponentID = replacingComponentID == component.id ? nil : component.id
-                isAddingItem = false
+            SpreadOrStackLayout(spacing: 4, minimumGap: 12) {
+                Button("Replace") {
+                    replacingComponentID = replacingComponentID == component.id ? nil : component.id
+                    isAddingItem = false
+                }
+                .buttonStyle(.plain)
+                .font(FernletFramedFont.button)
+                .foregroundStyle(look?.link ?? Color.moss)
+                .fernletTapTarget()
+                removeButton(component)
             }
-            .buttonStyle(.plain)
-            .font(FernletFramedFont.button)
-            .foregroundStyle(look?.link ?? Color.moss)
-            .fernletTapTarget()
         }
     }
 

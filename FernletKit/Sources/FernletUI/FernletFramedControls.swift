@@ -251,6 +251,9 @@ public struct FernletStepper: View {
     let value: Text?
     /// The row's drawn words, before the control, when the row shows them (``titled(_:)``).
     var title: AnyView?
+    /// Whether the title stands over the control where the two don't fit side by side
+    /// (``stackingTitleWhenNarrow()``).
+    var stacksTitle = false
     /// The drawn row's height, measured, for the stand-in system stepper: laid out on its own it took
     /// the row's width but its own height, so at large text sizes its frame stopped short of the
     /// wrapped words (and overlapped the next row's) while the rows grew.
@@ -290,6 +293,15 @@ public struct FernletStepper: View {
         return titled
     }
 
+    /// The same titled stepper with the control under its title where the two don't fit side by side, the
+    /// value wrapping if it must: for a control wide enough ("2 servings") to squeeze the title until it
+    /// breaks inside a word.
+    public func stackingTitleWhenNarrow() -> FernletStepper {
+        var stacking = self
+        stacking.stacksTitle = true
+        return stacking
+    }
+
     public var body: some View {
         // The element is the whole drawn row: the system stepper stands in for it at the row's own size,
         // its label hidden from the layout (still its accessibility name), so the name is never laid out
@@ -301,21 +313,33 @@ public struct FernletStepper: View {
             }
     }
 
-    /// The title when there is one, then the framed control under the look, or the value and the system
-    /// stepper without it.
-    private var drawn: some View {
-        HStack(spacing: 12) {
-            if let title {
+    /// The title when there is one, then the control: in a row, or as the caller asked the control under
+    /// the title where they don't fit (``SpreadOrStackLayout``, so the audit's text-size pass can follow both).
+    @ViewBuilder private var drawn: some View {
+        if let title, stacksTitle {
+            SpreadOrStackLayout(spacing: 8, minimumGap: 20) {
                 title.fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
+                control
             }
-            if let look {
-                framed(look)
-            } else {
-                HStack(spacing: 10) {
-                    if let value { value.font(.fernlet(.stat)).foregroundStyle(Color.bark) }
-                    system.labelsHidden()
+        } else {
+            HStack(spacing: 12) {
+                if let title {
+                    title.fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
                 }
+                control
+            }
+        }
+    }
+
+    /// The framed control under the look, or the value and the system stepper without it.
+    @ViewBuilder private var control: some View {
+        if let look {
+            framed(look)
+        } else {
+            HStack(spacing: 10) {
+                if let value { value.font(.fernlet(.stat)).foregroundStyle(Color.bark) }
+                system.labelsHidden()
             }
         }
     }
@@ -353,6 +377,7 @@ public struct FernletStepper: View {
                     .font(FernletFramedFont.fieldBold)
                     .foregroundStyle(look.text)
                     .monospacedDigit()
+                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 10)
                     .frame(minWidth: 40, minHeight: 36)
                     // Both rules on the value, the tallest piece, so they run the control's full depth.
@@ -362,7 +387,9 @@ public struct FernletStepper: View {
             stepButton("+", enabled: canIncrement, action: onIncrement, look: look)
                 .overlay(alignment: .leading) { if value == nil { rule } }
         }
-        .fixedSize()
+        // Its ideal width, never squeezed, except under its own title, where it has the whole row and a
+        // value too wide even for that wraps between its words.
+        .fixedSize(horizontal: !stacksTitle, vertical: true)
         .background(look.raised)
         .clipShape(shape)
         .overlay(shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth))
