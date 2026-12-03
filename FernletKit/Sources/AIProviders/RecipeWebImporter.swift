@@ -1287,58 +1287,47 @@ public enum RecipeWebImporter {
         return Int(ceiling)
     }
 
-    /// One parsed line's macros on the row its name binds, or nil when the line is not counted: its
-    /// name matches nothing, or none of its ``ParsedIngredientLine/candidateUnits(on:)`` converts on
-    /// the row — by the row's own data, or, where that data cannot weigh the amount, by the USDA
-    /// typical size of the ingredient the row IS (ingredient-search round F4b, `TypicalPortionTable`:
-    /// "3 cloves garlic" on a row with no clove is 3 × 3 g, "2 cups all-purpose flour" on a row with no
-    /// cup 2 × 125 g). Machine-generated context — cold, unaliased, one row.
+    /// One parsed line's macros on the row its name binds, or nil when the line is not counted: no row
+    /// is the food its words name, or its amount does not weigh on that row: by the row's own data, else
+    /// as a recipe means it (`RecipeAssumedAmount`), else by the USDA typical size of the ingredient the
+    /// row IS (ingredient-search round F4b, `TypicalPortionTable`: "3 cloves garlic" on a row with no
+    /// clove is 3 × 3 g, "2 cups all-purpose flour" on a row with no cup 2 × 125 g).
     nonisolated static func estimatedMacros(for line: ParsedIngredientLine, catalog: FoodCatalog) -> Macros? {
         lineEstimate(for: line, catalog: catalog)?.macros
     }
 
     /// ``estimatedMacros(for:catalog:)``, and whether a typical size weighed the line
     /// (``IngredientMacroEstimate/estimatedLines``).
+    ///
+    /// The same matcher as the reviewed imports (``RecipeFoodMatcher``), but nobody reviews this total: a
+    /// packaged product is taken only when the line's words name it as they stand, and a wording that was
+    /// respelled or shortened not at all.
     nonisolated static func lineEstimate(
         for line: ParsedIngredientLine, catalog: FoodCatalog
     ) -> (macros: Macros, byTypicalSize: Bool)? {
-        // The same wordings the reviewed imports read: "your pasta of choice" is pasta, "smoked paprika"
-        // paprika, "mild-medium cheddar" cheddar.
+        if case .byEye = line.unitReading { return nil }
+        // A seasoning blend or a sweetener counts nothing: the line is counted, at zero.
+        if RecipeFoodWording.countsNothing(line.name) { return (.zero, false) }
         let named = RecipeFoodWording.openChoice(line.name) ?? line.name
-        let query = RecipeFoodWording.plainQuery(for: named) ?? named
-        guard let match = catalog.results(for: query, limit: 1, context: .machineGenerated).first else { return nil }
-        if line.unitReading == .bottle {
-            // The row's own bottle, in grams; a row that states none leaves the line out.
-            guard let grams = bottleGrams(of: line, on: match),
-                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
-                    .servingConversion(using: match) else { return nil }
-            return (conversion.scaledMacros(for: match), false)
-        }
-        let units = line.candidateUnits(on: match)
-        for unit in units {
-            let ingredient = RecipeIngredient(foodItemId: match.id, quantity: line.quantity, unit: unit)
-            if let conversion = ingredient.servingConversion(using: match) {
-                return (conversion.scaledMacros(for: match), false)
-            }
-        }
-        // An amount the row's own portions disagree on, read as a recipe means it: a cup of cheese is
-        // shredded (USDA's own unspecified cup). Counted as an estimate, like a typical size.
-        for unit in units {
-            guard let recipeUnit = RecipeUnit.normalized(unit),
-                  let grams = RecipeAssumedAmount.reading(
-                    quantity: line.quantity, unit: recipeUnit, line: line.name, food: match)?.grams(on: match),
-                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
-                    .servingConversion(using: match) else { continue }
-            return (conversion.scaledMacros(for: match), true)
-        }
-        for unit in units {
-            guard let recipeUnit = RecipeUnit.normalized(unit),
-                  let grams = TypicalPortionTable.grams(quantity: line.quantity, unit: recipeUnit, for: match),
-                  let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
-                    .servingConversion(using: match) else { continue }
-            return (conversion.scaledMacros(for: match), true)
-        }
-        return nil
+        var request = PastedRecipeReader.foodRequest(for: line, name: named, line: line.name)
+        request.order = .standard
+        // A typical size is counted and said to be one, so no other row is looked for beside it.
+        let weighs = request.weighs
+        request.weighs = { food, shape in weighs(food, shape) == .typical ? .stated : weighs(food, shape) }
+        guard let found = RecipeFoodMatcher.match(request, catalog: catalog), !found.isAdjusted else { return nil }
+        let counted = line.counting(found.shape)
+        guard let amount = RecipeLineWeight.amount(counted, line: line.name, on: found.item)
+                ?? line.alternate.flatMap({ alternate in
+                    RecipeLineWeight.amount(
+                        ParsedIngredientLine(quantity: alternate.quantity, unit: alternate.unit, name: line.name, unitReading: .stated),
+                        line: line.name, on: found.item)
+                }) else { return nil }
+        let held = amount.portion.flatMap(\.gramsPerOne).map { (quantity: $0 * amount.quantity, unit: RecipeUnit.gram.rawValue) }
+            ?? (quantity: amount.quantity, unit: amount.unit)
+        guard let conversion = RecipeIngredient(foodItemId: found.item.id, quantity: held.quantity, unit: held.unit)
+            .servingConversion(using: found.item) else { return nil }
+        let isOwn = RecipeLineWeight.weighing(of: counted, line: line.name, on: found.item) == .stated || line.unitReading == .bottle
+        return (conversion.scaledMacros(for: found.item), !isOwn)
     }
 
     /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when

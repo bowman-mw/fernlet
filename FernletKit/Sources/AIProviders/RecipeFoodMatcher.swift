@@ -1,0 +1,424 @@
+// RecipeFoodMatcher.swift
+// AIProviders
+//
+// Which catalog row a recipe line's food words name (2026-12-02). Until then a line took the first row
+// of a search whatever it was: "1 head garlic" bound Boar's Head ham, "cold butter" lobster tails,
+// "tomatos" tomatoseed oil, "minced beef" stew meat. A row is bound here only when it IS the food:
+//
+// 1. the person's own answer for the words, their own food, or the owner's hand-picked plain food;
+// 2. a generic reference row whose name says every word whole and whose head noun is the food's
+//    (`FoodIngredientIdentity`), never a dish, a baby food or a stand-in, in the state the line says;
+// 3. a packaged product whose name says nothing but the words;
+// 4. the same again with the words respelled (`RecipeFoodSpelling`) or with words that do not name the
+//    food left out. Such a match is one to check, and the head noun is never left out.
+//
+// When nothing qualifies the line stays unbound: no food is better than a wrong one.
+//
+// Import only. The typed food search and the recipe editor's typeahead keep their own order
+// (`FoodItemSearch`), which this only asks for tie-breaks.
+
+import Foundation
+import FernletDomainModel
+import FoodCatalog
+
+/// A catalog row a recipe line's words name, and how surely.
+nonisolated struct RecipeFoodMatch: Equatable {
+    /// How the row was found.
+    enum Kind: Equatable {
+        /// The person's own answer for the words, or their own food.
+        case own
+        /// The owner's hand-picked plain food for the words.
+        case picked
+        /// A generic reference row that is the food.
+        case reference
+        /// A packaged product named by the words.
+        case packaged
+    }
+
+    /// The row.
+    let item: FoodItem
+    /// How it was found.
+    let kind: Kind
+    /// Words were respelled or left out to find it.
+    var isAdjusted = false
+    /// The words are another wording of the food's, or leave a choice ("butter or oil"), so it is one to check.
+    var isLoose = false
+    /// The name says nothing the line does not, in the state the line says, or every other row the
+    /// words could mean has the same nutrition.
+    let isPlain: Bool
+    /// The shape left out of the words ("stalk" of "stalk celery"), which a bare count counts.
+    var shape: RecipeCountNoun?
+    /// A size word was left out of the words ("baby potatoes"), so one of the row is not one of the line's.
+    var isAnotherSize = false
+    /// How far the row is from the state the line says (`RecipeRowState.penalty(for:)`).
+    var statePenalty = 0
+
+    /// Whether the food itself needs no second look (its amount still may).
+    var isSure: Bool {
+        guard !isAdjusted, !isLoose else { return false }
+        return kind == .packaged ? false : isPlain
+    }
+}
+
+/// What a line says of the food it names, and what the food must weigh.
+nonisolated struct RecipeFoodRequest {
+    /// The food's words as the line reads them.
+    let name: String
+    /// What the line says of the food's state.
+    var states: Set<RecipeFoodState> = []
+    /// The lean of ground meat the line states ("80/20").
+    var lean: RecipeLeanRatio?
+    /// The catalog order that settles what the matcher's own rules leave open. The reviewed imports take
+    /// the recipe order; the web estimate, which nobody reviews, keeps the standard one it always had.
+    var order = FoodSearchRanking.ingredientIdentity
+    /// The line measures or cuts the food as only a fresh herb is ("1/4 cup chopped parsley").
+    var impliesFresh = false
+    /// The line measures the food by the teaspoon or pinch, as spices are.
+    var isSpoonful = false
+    /// The line measures the food by the spoon or pinch.
+    var isBySpoon = false
+    /// The line counts the food by the bottle.
+    var isBottle = false
+    /// The line says the meat comes with its skin or bone.
+    var saysSkin = false
+    /// The food's name with the line's words straight before it, the longest first.
+    var phrases: [String] = []
+    /// The line says the bird comes without its skin or bone.
+    var isSkinless = false
+    /// The name says what the food is kept in or comes with ("tomatoes in oil").
+    var saysTail: Bool { FoodItemSearch.normalized(name).split(separator: " ").contains { RecipeFoodWords.tailOpeners.contains(String($0)) } }
+    /// How well a row weighs the line's amount. The noun is the shape the words counted the food by, when
+    /// one was left out of them.
+    var weighs: (FoodItem, RecipeCountNoun?) -> RecipeWeighing = { _, _ in .stated }
+}
+
+/// Finds the row a recipe line's food words name. Stateless; every loop is bounded by the words of one
+/// line and ``maximumRanked`` rows.
+nonisolated enum RecipeFoodMatcher {
+    /// Most words of a food read.
+    static let maximumWords = 8
+    /// Most reference rows ranked for one set of words.
+    static let maximumRanked = 600
+    /// Most rows fetched in full.
+    static let maximumFetched = 32
+    /// Most sets of words tried for one line.
+    static let maximumAttempts = 48
+    /// Most packaged products read for one set of words, from each file.
+    static let maximumPackaged = 400
+
+    /// The row `request` names, or nil when none is the food.
+    static func match(_ request: RecipeFoodRequest, catalog: FoodCatalog) -> RecipeFoodMatch? {
+        guard !RecipeFoodWording.countsNothing(request.name) else { return nil }
+        if let own = catalog.rememberedRecipeFood(for: request.name) { return RecipeFoodMatch(item: own, kind: .own, isPlain: true) }
+        let english = FoodQueryTranslation.english(for: request.name)
+        if let found = englishMatch(english, request: request, catalog: catalog) { return found }
+        return english == request.name ? nil : englishMatch(request.name, request: request, catalog: catalog)
+    }
+
+    /// ``match(_:catalog:)`` for one English wording: as it stands, its first alternative ("butter or
+    /// oil"), and then respelled or shortened.
+    private static func englishMatch(_ name: String, request asked: RecipeFoodRequest, catalog: FoodCatalog) -> RecipeFoodMatch? {
+        var request = asked
+        request.states.formUnion(RecipeRowState.stateWords(in: name).compactMap { RecipeFoodState(rawValue: $0) })
+        let attempt = RecipeFoodAttempt(request: request, catalog: catalog, index: catalog.referenceIndex())
+        if let picked = (request.phrases + [name]).lazy.compactMap({ attempt.worded($0) }).first { return picked }
+        let plain = RecipeFoodWording.plainQuery(for: name)
+        var words = contentWords(plain ?? name)
+        if request.lean != nil { words = RecipeLeanRatio.dropping(from: words) }
+        guard !words.isEmpty else { return nil }
+        for alternative in alternatives(of: name) {
+            guard var found = attempt.asWritten(contentWords(alternative)) ?? attempt.adjusted(contentWords(alternative)) else { continue }
+            found.isLoose = true
+            return found
+        }
+        if plain != nil, var found = attempt.asWritten(words) {
+            // A variety read as the one row USDA keeps ("smoked paprika") is one to check.
+            found.isLoose = words != contentWords(name)
+            return found
+        }
+        if words.contains(where: { attempt.index.documentCount(of: $0) == 1 }), let found = attempt.respelledMatch(words) { return found }
+        return attempt.asWritten(words).map { attempt.weighed($0, words) } ?? attempt.adjusted(words)
+    }
+
+    /// The words of `text` that name something: normalized, without joiners, a lone digit kept only
+    /// where the search keeps it ("2% milk"), and the words that trail the food put before it ("chicken
+    /// breast boneless skinless"), so the last word is the food's head noun.
+    static func contentWords(_ text: String) -> [String] {
+        let tokens = FoodItemSearch.searchTokens(in: text, stripsStopwords: false)
+        if let fixed = RecipeFoodWords.fixedNames.first(where: { $0 == tokens }) { return fixed }
+        // What the food is kept in or comes with ("tomatoes in oil") is said before it, so it is not the head.
+        let tail = tokens.firstIndex { RecipeFoodWords.tailOpeners.contains($0) } ?? tokens.endIndex
+        let said = tail > 0 ? tokens[tail...] + tokens[..<tail] : tokens[...]
+        let words = said.filter { !RecipeFoodWords.joiners.contains($0) }.prefix(maximumWords)
+        let trailing = words.reversed().prefix {
+            RecipeFoodWords.descriptors.contains($0) || RecipeFoodWords.changingDescriptors.contains($0)
+        }.count
+        guard trailing > 0, trailing < words.count else { return Array(words) }
+        return Array(words.suffix(trailing)) + Array(words.dropLast(trailing))
+    }
+
+    /// The foods of "A or B", first as written and then with B's last word ("flank or skirt steak").
+    static func alternatives(of name: String) -> [String] {
+        let folded = LanguagePack.folded(name)
+        guard let joint = folded.range(of: " or ") else { return [] }
+        let first = String(folded[..<joint.lowerBound]).trimmingCharacters(in: .whitespaces)
+        guard !first.isEmpty else { return [] }
+        let last = folded[joint.upperBound...].split(separator: " ").last.map(String.init) ?? ""
+        // "butter or oil" is butter; "flank or skirt steak" is flank steak.
+        return folded[joint.upperBound...].contains(" ") && !last.isEmpty && !first.hasSuffix(last) ? [first + " " + last, first] : [first]
+    }
+}
+
+/// One line's search through the catalog, for one ``RecipeFoodRequest``.
+nonisolated struct RecipeFoodAttempt {
+    /// What the line names.
+    let request: RecipeFoodRequest
+    /// The catalog searched.
+    let catalog: FoodCatalog
+    /// Its reference rows.
+    let index: FoodReferenceIndex
+
+    /// `found`, or when nothing weighs the line on it, the same food under a shorter wording that does:
+    /// "full fat cottage cheese" has no cup, "cottage cheese" of the same nutrition has.
+    func weighed(_ found: RecipeFoodMatch, _ words: [String]) -> RecipeFoodMatch {
+        guard found.kind == .reference, request.weighs(found.item, found.shape) == .unweighed,
+              let other = shortened(words, dropping: nil), !other.isAnotherSize, request.weighs(other.item, other.shape) > .typical,
+              RecipeReferenceRanking.isSameNutrition(found.item, other.item) else { return found }
+        return marked(other)
+    }
+
+    /// The row `words` name with nothing respelled or left out.
+    func asWritten(_ words: [String]) -> RecipeFoodMatch? {
+        guard !words.isEmpty else { return nil }
+        return worded(words.joined(separator: " ")) ?? searched(words)
+    }
+
+    /// The row `words` name as searched for, beside the owner's wordings.
+    private func searched(_ words: [String]) -> RecipeFoodMatch? {
+        plainPick(words) ?? ownFood(words) ?? reference(words)
+    }
+
+    /// The row the owner picked for exactly `name` (`RecipeFoodWording`), tried with a state the line says
+    /// first ("cooked rice"). A state the row is not in wins over it.
+    func worded(_ name: String) -> RecipeFoodMatch? {
+        let states = request.states.map(\.rawValue).sorted()
+        for said in states.map({ $0 + " " + name }) + [name] {
+            let saysState = said.split(separator: " ").contains { states.contains(String($0)) }
+            if let entry = RecipeFoodWording.entry(for: said), let found = answer(entry, name: name, saysState: saysState) { return found }
+        }
+        return nil
+    }
+
+    /// States that say nothing of which row a food is.
+    private static let passingStates: Set<RecipeFoodState> = [.drained, .melted]
+
+    /// `entry`'s row, unless the line says it is not meant. `saysState`: the entry's words say the state too.
+    private func answer(_ entry: RecipeFoodWording.Entry, name: String, saysState: Bool) -> RecipeFoodMatch? {
+        guard case .row(let id) = entry.target, isMeant(entry.use), let item = catalog.item(id: id) else { return nil }
+        if request.saysSkin, item.name.localizedCaseInsensitiveContains("skinless") { return nil }
+        if request.isBottle, FoodPortionReader.bottleGrams(in: item.portions) == nil,
+           let other = searched(RecipeFoodMatcher.contentWords(name)) { return other }
+        if let lean = request.lean, lean.distance(fromName: item.name) != 0 { return nil }
+        let isSaid = saysState || request.states.isSubset(of: Self.passingStates)
+        let penalty = isSaid ? 0 : RecipeRowState(name: item.name, category: item.category).penalty(for: request.states)
+        if penalty > 0 {
+            if let agreeing = searched(RecipeFoodMatcher.contentWords(name)), agreeing.statePenalty < penalty { return agreeing }
+            guard penalty < RecipeRowState.conflict else { return nil }
+        }
+        let isDoubted = entry.isToCheck || (entry.use == .checkByTeaspoon && request.isSpoonful)
+        return RecipeFoodMatch(item: item, kind: .picked, isLoose: isDoubted, isPlain: penalty == 0, statePenalty: penalty)
+    }
+
+    private func isMeant(_ use: RecipeFoodWording.Use) -> Bool {
+        switch use {
+        case .always, .checkByTeaspoon: true
+        case .spoonOnly: request.isBySpoon
+        case .notBySpoon: !request.isBySpoon
+        case .notByTeaspoon: !request.isSpoonful || request.impliesFresh
+        }
+    }
+
+    /// The row `words` name once respelled, as a packaged product, or with words left out.
+    func adjusted(_ words: [String]) -> RecipeFoodMatch? {
+        guard !words.isEmpty else { return nil }
+        for joined in RecipeFoodSpelling.joinings(of: words, in: index) {
+            if let found = asWritten(joined) { return found }
+        }
+        let respelled = RecipeFoodSpelling.corrections(of: words, in: index, catalog: catalog)
+        if let found = firstMatch(of: respelled, { asWritten($0) }) { return marked(found) }
+        if let found = firstMatch(of: respelled, { spice($0) ?? withoutShape($0) }) { return marked(found) }
+        if let found = spice(words) { return marked(found) }
+        if let found = withoutShape(words) { return found }
+        if respelled.isEmpty, let found = shortened(words, dropping: RecipeFoodWords.descriptors) { return marked(found) }
+        for whole in Self.wholeMilkWords(words) {
+            if let found = asWritten(whole) { return marked(found) }
+        }
+        if respelled.isEmpty, let found = packaged(words, inAnyAisle: false) { return found }
+        if let found = firstMatch(of: respelled + [words], { shortened($0, dropping: nil) }) { return marked(found) }
+        let spaced = RecipeFoodSpelling.splits(of: words, in: index)
+        if let found = firstMatch(of: respelled + [words] + spaced, { packaged($0, inAnyAisle: true) }) { return respelled.isEmpty ? found : marked(found) }
+        let plain = words.filter { !RecipeFoodWords.descriptors.contains($0) }
+        return plain.isEmpty || plain.count == words.count ? nil : packaged(plain, inAnyAisle: true).map(marked)
+    }
+
+    /// `words` with "full fat" ("full cream" of milk) as USDA says it of milk, yogurt and cheese: whole, the
+    /// plain one first.
+    static func wholeMilkWords(_ words: [String]) -> [[String]] {
+        guard let full = words.firstIndex(of: "full"), full + 1 < words.count,
+              words[full + 1] == "fat" || (words[full + 1] == "cream" && words.last == "milk") else { return [] }
+        let whole = Array(words[..<full]) + ["whole"] + Array(words[(full + 2)...])
+        return [["plain"] + whole, whole]
+    }
+
+    /// The row `words` name once their misspelt words are corrected, and nothing else is changed.
+    func respelledMatch(_ words: [String]) -> RecipeFoodMatch? {
+        firstMatch(of: RecipeFoodSpelling.corrections(of: words, in: index, catalog: catalog), { asWritten($0) }).map(marked)
+    }
+
+    /// The best of what `find` answers for `wordings`: the first that weighs the line, else the first.
+    private func firstMatch(of wordings: [[String]], _ find: ([String]) -> RecipeFoodMatch?) -> RecipeFoodMatch? {
+        var fallback: RecipeFoodMatch?
+        for words in wordings.prefix(RecipeFoodSpelling.maximumWordings) {
+            guard let found = find(words) else { continue }
+            if request.weighs(found.item, found.shape) > .typical { return found }
+            fallback = fallback ?? found
+        }
+        return fallback
+    }
+
+    /// `match` marked as respelled or shortened.
+    private func marked(_ match: RecipeFoodMatch) -> RecipeFoodMatch {
+        var match = match
+        match.isAdjusted = true
+        return match
+    }
+
+    // MARK: - Picked and own foods
+
+    /// The owner's plain food for exactly `words`, or for their last word when its name says the others too
+    /// ("whole milk" is the plain milk's own name); unless the line says a state it is not in.
+    private func plainPick(_ words: [String]) -> RecipeFoodMatch? {
+        let id = FoodPlainness.recipeDefaultID(for: words) ?? FoodPlainness.reachedByID(for: words, recipeOrder: true)?.id
+        if let id, let picked = picked(id, words: []) { return picked }
+        // The web estimate keeps the rows it always bound for longer wordings.
+        guard id == nil, request.order != .standard, words.count >= 2, let head = words.last, let own = FoodPlainness.recipeDefaultID(for: [head]) else { return nil }
+        return picked(own, words: words)
+    }
+
+    /// The hand-picked food `id`, when its name says every one of `words` and it is in the state the line says.
+    private func picked(_ id: UUID, words: [String]) -> RecipeFoodMatch? {
+        guard let item = catalog.item(id: id) else { return nil }
+        let said = Set(FoodItemSearch.normalized(item.name).split(separator: " ").map { FoodWordStem.of(String($0)) })
+        guard words.allSatisfy({ said.contains(FoodWordStem.of($0)) }),
+              RecipeRowState(name: item.name, category: item.category).penalty(for: request.states) < RecipeRowState.conflict else { return nil }
+        return RecipeFoodMatch(item: item, kind: .picked, isPlain: true)
+    }
+
+    /// The person's own food that is the food the words name.
+    private func ownFood(_ words: [String]) -> RecipeFoodMatch? {
+        let own = catalog.ownFoods()
+        guard !own.isEmpty, let head = FoodIngredientIdentity.QueryHead(searchTokens: words, normalizedQuery: words.joined(separator: " ")) else { return nil }
+        let query = words.joined(separator: " ")
+        let found = FoodItemSearch.results(for: query, in: own, limit: 1, stripsStopwords: false, ranking: .ingredientIdentity).first
+        guard let found, head.isNamed(by: found), FoodItemSearch.nameStatesQueryAsWords(found.name, query: query, stripsStopwords: false)
+        else { return nil }
+        return RecipeFoodMatch(item: found, kind: .own, isPlain: PastedRecipeReader.nameAddsOnlyPreparation(found.name, query: query))
+    }
+
+    // MARK: - Reference rows
+
+    /// The reference row that is the food `words` name, or nil.
+    func reference(_ words: [String], byMaker: Bool = true, shape: RecipeCountNoun? = nil) -> RecipeFoodMatch? {
+        RecipeReferenceRanking(words: words, request: request, catalog: catalog, index: index, allowsMaker: byMaker, shape: shape).best()
+    }
+
+    /// A spice named by its form ("cumin powder", "ground coriander", "saffron threads").
+    private func spice(_ words: [String]) -> RecipeFoodMatch? {
+        let forms = words.filter { RecipeFoodWords.spiceForms.contains(FoodWordStem.of($0)) }
+        guard !forms.isEmpty, forms.count < words.count else { return nil }
+        let rest = words.filter { !RecipeFoodWords.spiceForms.contains(FoodWordStem.of($0)) }
+        guard let found = RecipeReferenceRanking(words: rest, request: request, catalog: catalog, index: index, spicesOnly: true).best() else { return nil }
+        return found
+    }
+
+    // MARK: - Words left out
+
+    /// The food `words` name without the shape it is cut as: "salmon fillets" is salmon. The same food, so
+    /// not a shortened wording; a bare count counts the shape ("1 head garlic" is no clove).
+    private func withoutShape(_ words: [String]) -> RecipeFoodMatch? {
+        let isShape = words.map { RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) }
+        let kept = zip(words, isShape).filter { !$0.1 }.map(\.0)
+        guard !kept.isEmpty, kept.count < words.count else { return nil }
+        let noun = zip(words, isShape).first { $0.1 }.flatMap { RecipeCountNoun(rawValue: FoodWordStem.of($0.0)) }
+        if var picked = plainPick(kept) {
+            picked.shape = noun
+            return picked
+        }
+        return RecipeReferenceRanking(words: kept, request: request, catalog: catalog, index: index, shape: noun).best()
+    }
+
+    /// The reference row `words` name once words that are no part of the food are left out: first the
+    /// fewest, and among equally few a ``RecipeFoodWords/descriptors`` word before an unknown one. Never
+    /// the head noun, and never a known word that could be what the food is ("peanut" of peanut butter).
+    /// `allowed` limits what may be left out; nil allows every descriptor and any unknown word.
+    private func shortened(_ words: [String], dropping allowed: Set<String>?) -> RecipeFoodMatch? {
+        var fallback: RecipeFoodMatch?
+        for kept in Self.shortenings(of: words, dropping: allowed, knows: index.knows) {
+            let noun = words.first { !kept.contains($0) && RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) }
+                .flatMap { RecipeCountNoun(rawValue: FoodWordStem.of($0)) }
+            guard var found = wordedOrVariety(kept) ?? plainPick(kept) ?? reference(kept, byMaker: false, shape: noun) else { continue }
+            found.shape = found.shape ?? noun
+            found.isAnotherSize = words.contains { RecipeFoodWords.sizeChanging.contains($0) && !kept.contains($0) }
+            // "finely chopped onion" is the raw onion, not the frozen chopped one.
+            if found.statePenalty == 0 { return found }
+            fallback = fallback ?? found
+        }
+        return fallback
+    }
+
+    /// The row the wording tables name for exactly these words ("sharp cheddar" of "block sharp cheddar").
+    private func wordedOrVariety(_ words: [String]) -> RecipeFoodMatch? {
+        let name = words.joined(separator: " ")
+        return worded(name) ?? RecipeFoodWording.plainQuery(for: name).flatMap { reference(RecipeFoodMatcher.contentWords($0)) }
+    }
+
+    /// The wordings ``shortened(_:dropping:)`` tries, in order.
+    static func shortenings(of words: [String], dropping allowed: Set<String>?, knows: (String) -> Bool) -> [[String]] {
+        guard words.count >= 2 else { return [] }
+        let isDescriptor = words.map { word in
+            guard let allowed else {
+                return RecipeFoodWords.descriptors.contains(word) || RecipeFoodWords.changingDescriptors.contains(word)
+                    || RecipeFoodWords.shapes.contains(FoodWordStem.of(word))
+            }
+            return allowed.contains(word)
+        }
+        // A descriptor or shape at the end is no food: the head is the word before it.
+        let head = words.indices.last { !isDescriptor[$0] } ?? words.count - 1
+        let droppable = words.indices.filter { $0 != head && (isDescriptor[$0] || (allowed == nil && !knows(words[$0]))) }
+        guard !droppable.isEmpty, droppable.count <= RecipeFoodMatcher.maximumWords else { return [] }
+        var wordings: [(cost: Int, words: [String])] = []
+        for mask in 1..<(1 << droppable.count) {
+            let dropped = droppable.indices.filter { mask & (1 << $0) != 0 }.map { droppable[$0] }
+            let kept = words.indices.filter { !dropped.contains($0) }.map { words[$0] }
+            let dropsUnknown = dropped.contains { !isDescriptor[$0] }
+            let splitsPair = dropped.contains { position in
+                let next = position + 1, previous = position - 1
+                if next < words.count, RecipeFoodWords.pairEnds.contains(words[next]), !dropped.contains(next) { return true }
+                return previous >= 0 && RecipeFoodWords.pairEnds.contains(words[position]) && isDescriptor[previous] && !dropped.contains(previous)
+            }
+            if splitsPair { continue }
+            if dropsUnknown, kept.count == 1, RecipeFoodWords.carriers.contains(FoodWordStem.of(words[head])) { continue }
+            let cost = dropped.reduce(0) { $0 + (isDescriptor[$1] ? 10 : 11) }
+            wordings.append((cost, kept))
+        }
+        return wordings.sorted { $0.cost < $1.cost }.prefix(RecipeFoodMatcher.maximumAttempts).map(\.words)
+    }
+
+    // MARK: - Packaged products
+
+    /// The packaged product named by `words` and nothing else, the most ordinary one. `inAnyAisle`
+    /// false leaves out the aisles whose products are named by a flavour (drinks, sweets, snacks).
+    func packaged(_ words: [String], inAnyAisle: Bool) -> RecipeFoodMatch? {
+        RecipePackagedRanking(words: words, request: request, catalog: catalog, index: index).best(inAnyAisle: inAnyAisle)
+    }
+}

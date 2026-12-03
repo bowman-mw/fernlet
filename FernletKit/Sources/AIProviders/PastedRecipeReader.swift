@@ -31,6 +31,9 @@ public nonisolated struct PastedIngredientLine: Equatable, Sendable {
     public var unit: String?
     /// The food name the catalog is searched for.
     public var food: String
+    /// The food the on-device model names in the line, when that is not the food the line's own words
+    /// name: a second wording for the matcher, tried when the words find nothing surely (2026-12-02).
+    public var suggestedFood: String?
     /// The line in the language the recipe was written in, when it was translated before it was read
     /// (``TranslatedRecipeText``): what the review quotes, where ``original`` is the English the
     /// matcher reads. Nil for a line read as written.
@@ -221,7 +224,9 @@ public enum PastedRecipeReader {
                 let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
                     try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
                 }
-                let draft = response.content.draft(languages: languages).map { keepingReadSteps($0, from: text, languages: languages) }
+                let draft = response.content.draft(languages: languages)
+                    .flatMap { grounded($0, in: text, languages: languages) }
+                    .map { keepingReadSteps($0, from: text, languages: languages) }
                 await AIAuditLog.shared.record(
                     payloadKind: payload.payloadKind, destination: destination,
                     modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
@@ -292,7 +297,9 @@ extension PastedRecipeReader {
             ingredients: lines, steps: Array(cappedSteps), reader: .model)
     }
 
-    /// One model ingredient as a line; nil without a food.
+    /// One model ingredient as a line; nil without a food. The amount, unit and food are read from the
+    /// line the model quotes when that line states an amount, else from its own words; its food is kept
+    /// beside the line's as a second wording (``PastedIngredientLine/suggestedFood``).
     nonisolated static func modelLine(_ ingredient: ModelIngredient, languages: InputLanguages) -> PastedIngredientLine? {
         let cap = RecipeWebImporter.maxImportedIngredientLineCharacters
         let original = String(ingredient.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(cap))
@@ -300,10 +307,13 @@ extension PastedRecipeReader {
         guard !foodName.isEmpty else { return nil }
         let composed = [ingredient.amount, ingredient.unit, foodName].map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }.joined(separator: " ")
-        let parsed = RecipeWebImporter.parseIngredientLine(composed, languages: languages)
-        return PastedIngredientLine(
+        let quoted = RecipeWebImporter.parseIngredientLine(original, languages: languages).flatMap { $0.isByEye ? nil : $0 }
+        let parsed = quoted ?? RecipeWebImporter.parseIngredientLine(composed, languages: languages)
+        var line = PastedIngredientLine(
             original: original.isEmpty ? composed : original,
             quantity: parsed?.quantity, unit: parsed?.unit, food: parsed?.name ?? foodName)
+        if quoteKey(foodName) != quoteKey(line.food) { line.suggestedFood = foodName }
+        return line
     }
 }
 

@@ -98,7 +98,7 @@ public nonisolated struct FoodSearchVocabulary: Sendable {
 
     /// Optimal-string-alignment distance between `a` and `b`, or nil once it exceeds `limit`.
     /// R2: bounded by the two words' lengths.
-    static func distance(_ a: String, _ b: String, limit: Int) -> Int? {
+    public static func distance(_ a: String, _ b: String, limit: Int) -> Int? {
         let x = Array(a), y = Array(b)
         guard abs(x.count - y.count) <= limit else { return nil }
         guard !x.isEmpty, !y.isEmpty else { return max(x.count, y.count) <= limit ? max(x.count, y.count) : nil }
