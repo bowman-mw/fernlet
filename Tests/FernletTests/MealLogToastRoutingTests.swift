@@ -18,6 +18,7 @@
 // source-pinned.
 
 import Foundation
+import SwiftUI
 import Testing
 import FernletDomainModel
 import FernletFoundation
@@ -42,6 +43,12 @@ private final class ReportLog {
             reports.append(Report(names: meals.map(\.name), dayKey: dayKey, landedWithCaveat: landedWithCaveat))
         }
     }
+}
+
+/// Stands in for a presenter's `@State`.
+@MainActor
+private final class HeldLogsBox {
+    var logs = HeldMealLogs()
 }
 
 /// Records the events a ``FernletFeedback`` was asked to play.
@@ -114,6 +121,72 @@ private final class PlayedLog {
         builtNothing.release(to: log.reporter)
 
         #expect(log.reports.isEmpty)
+    }
+
+    // MARK: An import of several recipes
+
+    /// What its editors logged is one report when the sheet has gone, so its Undo takes them all back.
+    @Test func editorsLogsAreOneReportOnceTheSheetHasGone() {
+        let log = ReportLog()
+        var held = HeldMealLogs()
+        held.hold([meal("Lemon gnocchi")], loggedTo: "2026-12-03")
+        held.hold([meal("Trout toast")], loggedTo: "2026-12-03")
+        #expect(log.reports.isEmpty)
+
+        held.release(to: log.reporter)
+        held.release(to: log.reporter)
+
+        #expect(log.reports == [ReportLog.Report(names: ["Lemon gnocchi", "Trout toast"], dayKey: "2026-12-03")])
+    }
+
+    /// Midnight inside the sheet: each day's meals are named and undone as that day's. A caveat is kept, and
+    /// a sheet that logged nothing confirms nothing.
+    @Test func heldLogsKeepTheirDaysAndCaveats() {
+        let log = ReportLog()
+        var held = HeldMealLogs()
+        held.release(to: log.reporter)
+        held.hold([], loggedTo: "2026-12-03")
+        held.release(to: log.reporter)
+        #expect(log.reports.isEmpty)
+
+        held.hold([meal("Soup")], loggedTo: "2026-12-03", landedWithCaveat: true)
+        held.hold([meal("Bread")], loggedTo: "2026-12-04")
+        held.hold([meal("Stew")], loggedTo: "2026-12-03")
+        held.release(to: log.reporter)
+        #expect(log.reports == [
+            ReportLog.Report(names: ["Soup", "Stew"], dayKey: "2026-12-03", landedWithCaveat: true),
+            ReportLog.Report(names: ["Bread"], dayKey: "2026-12-04")
+        ])
+    }
+
+    /// The reporter an import hands its editors reports nothing while the sheet is open, and names today.
+    @Test func theHoldingReporterKeepsALogForToday() throws {
+        let store = makeTestStore(date: Date(timeIntervalSince1970: 1_779_664_800))
+        let log = ReportLog()
+        let box = HeldLogsBox()
+        let reporter = MealLogReporter.holding(in: Binding(get: { box.logs }, set: { box.logs = $0 }), store: store)
+        reporter([meal("Lemon gnocchi")])
+        reporter([meal("Trout toast")], loggedTo: "2020-01-01")
+        #expect(log.reports.isEmpty)
+        box.logs.release(to: log.reporter)
+        #expect(log.reports == [
+            ReportLog.Report(names: ["Lemon gnocchi"], dayKey: store.todayKey),
+            ReportLog.Report(names: ["Trout toast"], dayKey: "2020-01-01")
+        ])
+    }
+
+    /// Every sheet that opens one editor after another holds their logs and releases them as it closes.
+    @Test(arguments: [
+        ("App/Fernlet/RecipePartsReviewScreen.swift", "private struct RecipePartsReviewPresenter"),
+        ("App/Fernlet/RecipeDishesReviewScreen.swift", "private struct RecipeDishesReviewPresenter"),
+        ("App/Fernlet/SharedRecipeReviewSheet.swift", "private struct SharedRecipeReviewPresenter")
+    ])
+    func importsOfSeveralRecipesReportOnceTheyHaveGone(path: String, start: String) throws {
+        let presenter = try #require(region(try RepoRoot.source(path), from: start, to: "\n}\n"), "\(path): presenter not found")
+        #expect(presenter.contains("onDismiss: closed)"))
+        #expect(presenter.contains("onMealsLogged: .holding(in: $heldLogs, store: store)"), "\(path): a log shows behind the next editor")
+        let closed = try #require(region(String(presenter), from: "private func closed() {", to: "\n    }\n"))
+        #expect(closed.contains("heldLogs.release(to: onMealsLogged)"), "\(path): what was logged is never confirmed")
     }
 
     // MARK: The toast's payload

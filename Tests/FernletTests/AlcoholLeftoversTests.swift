@@ -104,9 +104,8 @@ struct AlcoholLeftoversTests {
         let saved = store.saveWebImportedFoodProduct(WebProductAlcoholQuestion.counting(14, in: Self.spirit))
         #expect(saved.macros.alcohol == 14)
         #expect(saved.macros.calories == 98)
-        // The cached fast path rebuilds the product from the saved food, alcohol and all.
-        let cached = ImportedFoodProduct(foodItem: saved, lookupQuery: "whisky")
-        #expect(cached.macros.alcohol == 14)
+        // The cached fast path hands on the saved food itself, alcohol and all.
+        #expect(store.webImportedFoodItems.first { $0.id == saved.id }?.macros.alcohol == 14)
         // "No, save as it is": the product as the page gave it.
         let asItIs = store.saveWebImportedFoodProduct(Self.spirit)
         #expect(asItIs.macros == Macros(protein: 0, carbs: 0, fat: 0))
