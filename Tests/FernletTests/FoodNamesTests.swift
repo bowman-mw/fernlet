@@ -276,7 +276,7 @@ struct FoodNamesTests {
             ("App/Fernlet/ContentView.swift", "\\(meal.shownName) logged", 1, "the meal toast"),
             ("App/Fernlet/JournalView.swift", "meal.shownName", 2, "Journal's meals"),
             ("App/Fernlet/RecentBites.swift", "name: meal.shownName", 1, "the polaroids"),
-            ("App/Fernlet/AmbientCards.swift", "shownFavorite(name)", 1, "Haven't had these in a while"),
+            ("App/Fernlet/AmbientCards.swift", "favorite.shownName", 1, "Haven't had these in a while"),
             ("App/Fernlet/FernletStore+WorldEatingOut.swift", "?.shownName", 2, "Log your usual"),
         ]
         for site in sites {

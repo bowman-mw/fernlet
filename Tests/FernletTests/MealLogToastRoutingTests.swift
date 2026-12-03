@@ -345,7 +345,7 @@ private final class PlayedLog {
     // MARK: Census
 
     /// The store calls that log a meal. A view that calls one must hand the result to the toast.
-    private static let mealLoggingCall = #/\bstore\.(logRecipe|logSavedRecipe|addMeal|addResolvedMeals?|commitResolution|copyMeal|logNutrientSuggestionFood|logCatalogFoodItem|logWebImportedFoodProduct|logBarcodeScannedFoodItem|logLabelScannedFoodItem|logHandEnteredMacroMeal)\(/#
+    private static let mealLoggingCall = #/\bstore\.(logRecipe|logSavedRecipe|addMeal|addResolvedMeals?|commitResolution|copyMeal|logNutrientSuggestionFood|logForgottenFavorite|logCatalogFoodItem|logWebImportedFoodProduct|logBarcodeScannedFoodItem|logLabelScannedFoodItem|logHandEnteredMacroMeal)\(/#
 
     /// What counts as handing a logged meal to the toast near the call: the reporter, the meal
     /// sheet's `onLogged` (or its `logReporter`, the same reporter with the Free meal tag sealed first;

@@ -935,6 +935,18 @@ public final class DiaryStore {
         }
     }
 
+    /// Takes a removed meal out of ``recentMeals``, so a meal that was undone or deleted is not offered
+    /// again in Recent and no longer counts toward the usuals or the food search's history. No-op when
+    /// the recent meals no longer hold it.
+    ///
+    /// - Parameter mealID: The removed meal. Other logs of the same food, with their own ids, stay.
+    public func forgetRecentMeal(id mealID: UUID) {
+        guard recentMeals.contains(where: { $0.id == mealID }) else { return }
+        batchSnapshotPersistence {
+            recentMeals.removeAll { $0.id == mealID }
+        }
+    }
+
     /// Duplicates a past meal onto today (fresh identity via `copyForToday(mealType:)`) and returns
     /// the copy. The copy always drops the source meal's note and is stamped "Repeated" — see
     /// `Meal.copyForToday(mealType:)`.
