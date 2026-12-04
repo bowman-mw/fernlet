@@ -71,6 +71,11 @@ On-Demand Resource and attached at runtime as an additional ``BundledFoodSource`
 source priority user > base > branded, and the whole feature degrades gracefully: a
 missing or purged database simply narrows results back to the bundled floor.
 
+Every food database is opened by one internal helper, `CatalogDatabaseFile`, read-only and with no lock
+on the file. A locking reader suspended in the middle of a search gets the app killed (`0xdead10cc`)
+when the file is outside the app's own container, and the On-Demand Resource pack is. The invariant
+that makes it safe: nothing ever writes to a file opened there.
+
 The SQLite file itself is generated at build/test time, not authored: the repo-only
 source JSON under `FoodDataSource/` is decoded by ``FoodDataCatalog`` (whose
 `USDAFoodItemRecord` workhorse accepts both the compact bundled schema and raw USDA FDC
