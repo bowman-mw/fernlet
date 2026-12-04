@@ -15,7 +15,7 @@ nonisolated enum RecipeLineDoubts {
             || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
             || isHeaped(parsed, line: line) || isACubeSteak(parsed, line: line)
             || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line)) || isInACarton(parsed, line: line, food: food)
-            || RecipeFractionPack.isDoubted(parsed, line: line, on: food) || RecipeDryPulses.isACan(parsed, line: line, on: food)
+            || RecipeLineInches.isOpen(parsed, line: line, on: food) || RecipeFractionPack.isDoubted(parsed, line: line, on: food) || RecipeDryPulses.isACan(parsed, line: line, on: food)
     }
 
     /// Words that say a food is sold in a carton. FROZEN ENGLISH MATCHING INPUTS.

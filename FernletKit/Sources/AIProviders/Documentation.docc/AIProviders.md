@@ -213,6 +213,13 @@ is put in front and read again (`RecipeLineKinds`, a closed list; a preparation 
 may name a food ("cheese, cottage", `RecipeLineTails`), and when no row says it the plain one is to check. What a line says
 of its food that the name leaves out is read before the match (`RecipeLineRereading`): leftover or cold rice is cooked,
 popcorn kernels are unpopped, "red or green grapes" are grapes, and the bracket of half a pack says how much it is.
+A unit of weight or volume before a food is never part of its name ("250 grams flour" is no gram flour), "whole" before
+wheat is the kind, and a bracket behind a name nothing names is its other name (`RecipeLineNames`). A row the line's own
+words rule out by its numbers answers nothing (`RecipeRowRefusals`): a dry polenta for "cooked polenta", a can for "dried
+borlotti", a full-fat feta for "fat free feta", dairy for "coconut yogurt", and a reference row that states no carbohydrate.
+A size in inches picks the portion of those inches, else the row is to check (`RecipeLineInches`). A short word is
+respelled only by two letters swapped or one doubled, or beside a food word of its line: "smen", "maida" and "pisco" are
+names of their own (`RecipeFoodSpelling`).
 
 What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
 a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual

@@ -25,8 +25,8 @@ nonisolated struct RecipeLeanRatio: Equatable, Sendable {
             let parts = folded[range].split(separator: "/").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
             if parts.count == 2, parts[0] + parts[1] == 100 { return RecipeLeanRatio(lean: parts[0]) }
         }
-        // "500 g beef mince (5% fat)" says the fat instead.
-        if let range = folded.range(of: #"\b[1-4]?\d\s*(?:%|percent)\s*fat\b"#, options: .regularExpression),
+        // "500 g beef mince (5% fat)" says the fat instead, and so does "5% lean", which no meat is.
+        if let range = folded.range(of: #"\b[1-4]?\d\s*(?:%|percent)\s*(?:fat|lean)\b"#, options: .regularExpression),
            let fat = Int(folded[range].prefix { $0.isNumber }), fat > 0, fat < 50 { return RecipeLeanRatio(lean: 100 - fat) }
         guard let range = folded.range(of: #"\b[5-9]\d\s*(?:%|percent)\s*lean"#, options: .regularExpression),
               let lean = Int(folded[range].prefix { $0.isNumber }) else { return labelled(folded) }

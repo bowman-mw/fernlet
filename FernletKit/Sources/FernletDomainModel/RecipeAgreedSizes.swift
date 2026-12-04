@@ -241,6 +241,8 @@ nonisolated extension RecipeAgreedSize {
     /// Cups and spoons of foods whose rows state none (owner-approved 2026-12-03).
     static let spoons: [RecipeAgreedSize] = [
         .init("cup", "panko, panko breadcrumb", 60, isOwners: true),
+        // The labels' 7 g in two tablespoons: 56 g a cup, 3.5 g a tablespoon (the owner, 2026-12-03).
+        .init("cup", "crispy fried onion, crispy onion, french fried onion, crispy french fried onion, fried crispy onion, fried onion", 56, isOwners: true),
         .init("cup", "almond flour, ground almond", 95),
         .init("cup", "coconut flour", 112, isOwners: true),
         .init("cup", "tapioca flour, tapioca starch, potato starch", 120, isOwners: true),

@@ -43,9 +43,10 @@ struct RecipeApprovedFoodsTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2843)
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2844)
         for pick in RecipeApprovedFoods.all {
-            guard let id = pick.rowID else { continue }
+            // The crispy garlic is the on-demand file's.
+            guard let id = pick.rowID, RecipeApprovedFoods.onlyRow(of: String(pick.words.prefix { $0 != "," })) == nil else { continue }
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(pick.fdc ?? 0)")
         }
     }
@@ -189,7 +190,7 @@ struct RecipeApprovedFoodsTests {
         #expect(Self.weighs(named, 6), "a clove of garlic is not the spice")
         let stalks = Self.bound(2, "stalk", "celery", .countNoun(.stalk), line: "2 stalks celery", in: catalog)
         #expect(Self.weighs(stalks, 80) && stalks.row.match == .confident)
-        #expect(RecipeAgreedSize.table.count == 438 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
-        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 275)
+        #expect(RecipeAgreedSize.table.count == 439 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
+        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 276)
     }
 }

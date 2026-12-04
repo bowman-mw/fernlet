@@ -135,13 +135,14 @@ nonisolated enum RecipeLineWeight {
         case .stated, .countWord, .bareCount: break
         }
         if isAMelon(parsed) { return wholeMelon(parsed, line: line, on: food) }
-        if parsed.unitReading != .stated, let sized = sized(parsed.quantity, line: line, on: food) { return sized }
+        if parsed.unitReading != .stated, let sized = RecipeLineInches.sized(parsed.quantity, line: line, on: food) ?? sized(parsed.quantity, line: line, on: food) { return sized }
         if parsed.unitReading == .bareCount || parsed.unitReading == .countWord, !isPackaged(food), size(in: line) == nil,
            let whole = FoodPortionReader.one(of: ["whole"], size: nil, in: food.portions), whole.option.label == "whole" {
             // USDA's survey calls one of a vegetable "whole".
             return RecipeWeighedAmount(quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: whole.option, isStated: true)
         }
-        let isTheSize = parsed.unitReading == .stated || saysItsSize(line: line, food: food)
+        let isTheSize = parsed.unitReading == .stated || (saysItsSize(line: line, food: food) && RecipeLineInches.stated(in: line) == nil)
+        if let plain = besideItsSize(parsed, line: line, on: food) { return plain }
         for unit in units(of: parsed, line: line, on: food)
         where converts(parsed.quantity, unit, on: food) && !isYield(unit, of: food) && !isUnsaidStick(unit, line: line, food: food)
             && !isAGroup(unit, of: food) && !isDoubtedCup(unit, quantity: parsed.quantity, line: line, food: food) {
@@ -150,6 +151,27 @@ nonisolated enum RecipeLineWeight {
         if let patty = patty(parsed, on: food) { return patty }
         if RecipeUnit.normalized(parsed.unit) == .slice { return sliced(parsed.quantity, line: line, on: food) }
         return parsed.unitReading == .stated ? nil : named(parsed, line: line, on: food)
+    }
+
+    /// The portion a survey row calls its usual one.
+    static let usualSize = "regular"
+
+    /// So many of the portion a survey row calls its usual one.
+    private static func usual(_ quantity: Double, of food: FoodItem) -> RecipeWeighedAmount? {
+        let usual = RecipePortionPicker.usdaOptions(for: food).first { $0.dimension == .count && $0.label == usualSize }
+        guard let usual, quantity <= RecipeConversionLimits.maxCount else { return nil }
+        return RecipeWeighedAmount(quantity: quantity, unit: RecipeUnit.each.rawValue, portion: usual, isStated: true)
+    }
+
+    /// So many of the portion named by the food's own noun, where the one the row counts by is of a size the line does not say: a
+    /// "cookie" beside a "large" one of 32 g.
+    private static func besideItsSize(_ parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> RecipeWeighedAmount? {
+        guard parsed.unitReading != .stated, !isPackaged(food), let each = FoodPortionReader.eachPortion(in: food.portions),
+              RecipeLineInches.saysUnsaidSize(each, line: line, food: food) else { return nil }
+        if let usual = usual(parsed.quantity, of: food) { return usual }
+        guard let named = named(parsed, line: line, on: food), let label = named.portion?.label,
+              RecipeLineInches.unsaid.isDisjoint(with: FoodWordStem.words(in: label)) else { return nil }
+        return named
     }
 
     /// Products whose label's serving is one of them. FROZEN ENGLISH MATCHING INPUTS.
@@ -189,6 +211,8 @@ nonisolated enum RecipeLineWeight {
         let portions = wholes(of: food, line: line)
         guard let one = FoodPortionReader.one(of: nouns, size: size(in: line), in: portions)
             ?? (isProduce ? FoodPortionReader.one(of: wholeNouns, size: size(in: line), in: portions) : nil) else { return nil }
+        // "Bagel Thin" is no bagel where the row states a regular one.
+        if size(in: line) == nil, !RecipeLineInches.unsaid.isDisjoint(with: FoodWordStem.words(in: one.option.label)), let usual = usual(parsed.quantity, of: food) { return usual }
         return RecipeWeighedAmount(quantity: parsed.quantity, unit: RecipeUnit.each.rawValue, portion: one.option, isStated: one.isCertain)
     }
 
