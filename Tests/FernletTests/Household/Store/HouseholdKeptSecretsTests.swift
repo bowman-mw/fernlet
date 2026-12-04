@@ -14,11 +14,14 @@ import Testing
         let kept = try #require(HouseholdKeptSecrets(replica.persistedState.secrets))
         #expect(kept.household == replica.household)
         #expect(kept.member == rae.member)
+        #expect(kept.device == rae.identity.keys.signing, "and which device they belong to")
         // A whole replica still reads back from them.
         #expect(try HouseholdReplica(restoring: replica.persistedState).ring == replica.ring)
         // Secrets written before step 2c do not say whose they are; junk is nothing.
-        let older = replica.persistedState.secrets.dropLast(HouseholdID.byteCount + HouseholdMemberID.byteCount)
+        let whose = HouseholdID.byteCount + HouseholdMemberID.byteCount + HouseholdDeviceKeys.keyByteCount
+        let older = replica.persistedState.secrets.dropLast(whose)
         #expect(HouseholdKeptSecrets(Data(older)) == nil)
+        #expect(HouseholdKeptSecrets(Data(replica.persistedState.secrets.dropLast(HouseholdDeviceKeys.keyByteCount))) == nil)
         #expect(HouseholdKeptSecrets(Data()) == nil)
         #expect(HouseholdKeptSecrets(replica.persistedState.secrets + Data([0])) == nil)
     }
@@ -49,6 +52,29 @@ import Testing
         #expect(await house.agree(everyone))
         #expect(await sam.replica.roster.statements.count == statements, "no new statement")
         #expect(await house.keyIDs("sam") == keys, "no key change")
+    }
+
+    /// Secrets kept for one device are begun again from on that device only: another identity in the
+    /// keychain (its keys made again, or another device's secrets copied over) is refused, and a replica
+    /// is not read back over secrets of another device either.
+    @Test func secretsAreBegunAgainOnlyOnTheirOwnDevice() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["sam", "rae"])
+        let rae = await house.phone("rae")
+        let state = await rae.replica.persistedState
+        let kept = try #require(HouseholdKeptSecrets(state.secrets))
+        #expect(throws: HouseholdDecodingError.malformed) {
+            _ = try HouseholdReplica(beginningAgainFrom: kept, device: TestHouseholdIdentity().keys, now: Date())
+        }
+        _ = try HouseholdReplica(beginningAgainFrom: kept, device: rae.identity.keys, now: Date())
+        // Rae's own secrets, said to be another device's.
+        let anothers = Data(state.secrets.dropLast(HouseholdDeviceKeys.keyByteCount)) + TestHouseholdIdentity().keys.signing
+        let relabelled = try #require(HouseholdKeptSecrets(anothers))
+        #expect(throws: HouseholdDecodingError.malformed) {
+            _ = try HouseholdReplica(beginningAgainFrom: relabelled, device: rae.identity.keys, now: Date())
+        }
+        let mixed = HouseholdPersistedState(meta: state.meta, secrets: anothers, rows: state.rows, holdings: state.holdings)
+        #expect(throws: HouseholdDecodingError.malformed) { _ = try HouseholdReplica(restoring: mixed) }
     }
 
     @Test func theStoreGivesTheSecretsWhenTheRestOfItIsGone() async throws {
