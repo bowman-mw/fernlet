@@ -781,8 +781,8 @@ struct RecipePostFetchTests {
         let everyRowIsFlagged = seed.rowNotes.values.allSatisfy { $0.match != .confident }
         #expect(everyRowIsFlagged)
         #expect(seed.rowNotes.values.contains { $0.match == .check }, "a bound row reads Check, not confident")
-        #expect(seed.name.isEmpty, "a sentence of speech is not a name: the review asks for one")
-        #expect(SharedRecipeReviewSheet.needsName(seed))
+        #expect(seed.name == "Ramen", "the dish the post's tag names: a sentence of speech is never a name")
+        #expect(!SharedRecipeReviewSheet.needsName(seed))
         #expect(PastedReadNote(seed: seed)?.isSpokenWords == true)
     }
 
@@ -896,7 +896,11 @@ struct RecipePostFetchTests {
         let named = try #require(Self.seed(await Self.reader(spoken, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
         #expect(named.name == "Garlic Ramen", "the tag #garlicramen, found as words in what is said first")
         let silent = try Self.tiktokTransport(caption: caption, spoken: nil)
-        let unnamed = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        let tagged = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(tagged.name == "Ramen", "without the speech, the one tag that is a dish by itself")
+        let untagged = caption.replacingOccurrences(of: "#ramen #garlicramen #dinner", with: "#dinner #easymeals")
+        let nameless = try Self.tiktokTransport(caption: untagged, spoken: nil)
+        let unnamed = try #require(Self.seed(await Self.reader(nameless, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
         #expect(unnamed.name.isEmpty, "a sentence about the dish is not its name")
         #expect(SharedRecipeReviewSheet.needsName(unnamed), "so the review asks for one")
     }
