@@ -3,7 +3,8 @@
 //
 // The household's lifecycle on this device (household step 2c, with 2b's API: the shared note
 // household-cloudkit-2b.md, "For 2c"). Nothing runs unless a household store already exists on this device,
-// and nothing here makes one: before step 2e no screen can. `HouseholdBuild.isSwitchedOn` stays false.
+// and nothing here makes one: before step 2e no screen can, and the DEBUG test scenes stage a screen model
+// only (`HouseholdTestScenes`). `HouseholdBuild.isSwitchedOn` stays false.
 //
 // - ONE GATE. `HouseholdRunGate` is closed by Delete Everything while it runs, the duress decoy, and the age
 //   pause (`ProximityRunPolicy.belowMinimumAge`, as the radios), through `HouseholdRefresher.stop(_:)`, which
@@ -53,6 +54,9 @@ extension FernletStore {
     /// Fernlet came to the front (and at launch, with it in front): opens a household store that exists here,
     /// once, and tells the refresher. In a decoy, nothing.
     func householdCameToFront() {
+        #if DEBUG
+        if stageHouseholdTestScene() { return }
+        #endif
         guard !duressSessionActive else { return }
         if householdRuntime == nil { openHouseholdIfPresent() }
         applyHouseholdGate()
@@ -154,4 +158,18 @@ extension FernletStore {
         householdRuntime = nil
         return await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
     }
+
+    // MARK: - Test scenes
+
+    #if DEBUG
+    /// Stages the DEBUG test scene `FERNLET_UI_TEST_HOUSEHOLD` asks for (``HouseholdTestScenes``), once. Never
+    /// in a decoy. Returns whether a scene is on the screens.
+    func stageHouseholdTestScene() -> Bool {
+        guard !duressSessionActive, let name = HouseholdTestScenes.requested else { return false }
+        if household.isStaged { return true }
+        guard let fixture = HouseholdTestScenes.fixture(named: name) else { return false }
+        household.stage(fixture)
+        return true
+    }
+    #endif
 }

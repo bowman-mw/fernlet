@@ -404,6 +404,14 @@ struct SettingsSheet: View {
             // The page the Friends tab's header used to push (b2-friend-list), with Back to Settings.
             FriendListView(store: store, isTabBarCompact: .constant(false), tabResetToken: .constant(0))
                 .fernletPushedPage("Friends & Blocks")
+        case .household:
+            // DEBUG only until step 2e: a readout of the household's screen model; the approved pages replace it.
+            #if DEBUG
+            HouseholdPlaceholderPage(household: store.household, opened: { store.householdScreenOpened() },
+                                     closed: { store.householdScreenClosed() })
+            #else
+            EmptyView()
+            #endif
         case .periodSensitive:
             PeriodSensitiveSettingsView(store: store)
         }
@@ -513,6 +521,12 @@ struct SettingsSheet: View {
                 hubTile("Nearby friends", value: nearbyFriendsRowSubtitle, .nearbyFriends)
                     .accessibilityIdentifier("settings.row.nearbyFriends")
             }
+            #if DEBUG
+            // Household (step 2c, `set1`): its own wide tile under Friends. DEBUG only until step 2e; never in a decoy.
+            if !store.duressSessionActive {
+                tileRow(single: true) { householdTile }
+            }
+            #endif
         }
         SettingsHubGroup("Data & sources") {
             tileRow {
@@ -549,6 +563,24 @@ struct SettingsSheet: View {
     }
 
     #if DEBUG
+    /// The Household tile (`set1`): its own wide tile, the household's name or "Not in one". DEBUG only until
+    /// step 2e switches households on.
+    private var householdTile: some View {
+        NavigationLink(value: SettingsRoute.household) {
+            SettingsTileFace(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
+                             value: householdTileValue, wide: true)
+        }
+        .buttonStyle(SettingsTileButtonStyle())
+        .accessibilityLabel(Text(HouseholdCopy.title))
+        .accessibilityValue(householdTileValue)
+        .accessibilityIdentifier("settings.row.household")
+    }
+
+    /// The Household tile's value: the household's name, or "Not in one".
+    private var householdTileValue: Text {
+        store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
+    }
+
     /// The debug-only Advanced group as slim rows (development pages; no tiles).
     private var advancedTiles: some View {
         SettingsHubGroup("Advanced") {
@@ -769,6 +801,16 @@ struct SettingsSheet: View {
                 .accessibilityIdentifier("settings.row.friendsBlocks")
             hubLink("Nearby friends", subtitle: nearbyFriendsRowSubtitle, .nearbyFriends)
                 .accessibilityIdentifier("settings.row.nearbyFriends")
+            #if DEBUG
+            // Household (step 2c): DEBUG only until step 2e; never in a decoy.
+            if !store.duressSessionActive {
+                NavigationLink(value: SettingsRoute.household) {
+                    SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
+                                         value: householdTileValue)
+                }
+                .accessibilityIdentifier("settings.row.household")
+            }
+            #endif
         } header: {
             hubSectionHeader("Friends")
         }

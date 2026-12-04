@@ -40,6 +40,7 @@ enum SettingsTileArt {
         case .sharing: WorldSprites.share
         case .nearbyFriends: WorldSprites.waves
         case .friendsBlocks: FriendsSprites.people
+        case .household: YourSpacesSprites.house
         case .periodSensitive: WorldSprites.diary
         }
     }
