@@ -143,7 +143,7 @@ engine through its public seams.
   joining a household in person, both sides of it, under the one `.householdJoin` token, sealed, over the
   captured-slot feature send, never a routed row. Eight kinds in ``HouseholdJoinPayload``: the ask (the
   household's name, who lives there and how it shares food — ``HouseholdJoinAsk``, never a key, a row or a link),
-  the answer (yes or not yet — "Not now" and "already in a household" are the same bytes), the bounded
+  the answer (yes or not yet; a phone already in a household sends none, so its timing tells nothing), the bounded
   hand-over, the newcomer's way in to their new shelf (made after the hand-over, before any consent), the request,
   the consent (written on the newcomer's phone from what it was handed, never taken from the host), the signed
   `added` statement, and a withdrawal. Its invariants: only a committed, verified, direct link to a person not

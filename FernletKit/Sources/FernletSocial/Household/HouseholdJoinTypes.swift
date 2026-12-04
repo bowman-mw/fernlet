@@ -63,7 +63,7 @@ public nonisolated enum HouseholdJoinRefusal: Error, Equatable, Sendable {
 }
 
 /// An ask as the person asked sees it: which ask, who asked (their verified fingerprint), what they asked, and
-/// whether this phone is already in a household (then it answered Not yet by itself, and only this person is told).
+/// whether this phone is already in a household (then only this person is told, and nothing is sent back).
 public nonisolated struct HouseholdJoinIncomingAsk: Equatable, Sendable {
     /// The ask.
     public let id: UUID

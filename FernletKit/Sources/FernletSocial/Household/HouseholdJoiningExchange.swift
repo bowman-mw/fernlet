@@ -6,7 +6,7 @@
 // people it picks and adds whoever says yes; an asked phone shows the ask, answers, and joins.
 //
 //   host                                     asked
-//   ask(…) ───────────── ask ──────────────▶ onAsked            (already in one: Not yet by itself)
+//   ask(…) ───────────── ask ──────────────▶ onAsked            (already in one: told here only, no answer)
 //                       ◀──── answer ──────── answer(…)          (yes: name, look, account mark)
 //   sessionForYes (founds at the first yes)
 //   ───────────────── handover ────────────▶ replica made, the host checked in it, prepareShelf
