@@ -334,6 +334,9 @@ public actor HouseholdSession {
     public func completeAdd(_ request: HouseholdAddRequest, consent: Data) async throws -> HouseholdAuthoredRow {
         guard mayRun() else { throw HouseholdEditError.notIn }
         let row = try await identity.sign(try replica.draftAdd(request, consent: consent))
+        // Asked again after signing, with nothing awaited before the statement is kept: another add may have
+        // been kept while this phone signed (two consents at once), and only one may take the last seat.
+        try replica.checkSeats(member: request.member, keys: request.keys, in: replica.roster.view)
         try replica.commit(row)
         persist()
         return row

@@ -5,7 +5,8 @@
 // first yes) and the bounded hand-over; the newcomer's way in gets the request (for a new device of someone who
 // lives there, after their old devices are taken out); their consent gets the signed `added` statement. Eight
 // people and three devices a person are checked here, by the core's own `makeAddRequest`, and the seats before
-// anything is handed over; one iCloud account is never let in twice.
+// anything is handed over, and again by the core when the consent comes (two yeses at once may not both take the
+// last seat); one iCloud account is never let in twice.
 
 import FernletCrypto
 import FernletFoundation

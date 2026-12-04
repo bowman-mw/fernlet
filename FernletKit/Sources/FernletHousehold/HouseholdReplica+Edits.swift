@@ -199,10 +199,7 @@ extension HouseholdReplica {
         try checkMaySign()
         guard (access?.count ?? 0) <= HouseholdBounds.maxAccessBytes else { throw .tooLarge }
         let view = roster.view
-        if !view.isCurrent(member) {
-            guard view.currentMembers.count < HouseholdBounds.maxMembers else { throw .householdFull }
-        }
-        guard view.currentDevices(of: member).count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
+        try checkSeats(member: member, keys: keys, in: view)
         guard !view.isCurrent(device: keys.signing) else { throw .notAllowed }
         var after: [HouseholdItemID] = []
         var access = access
@@ -229,10 +226,30 @@ extension HouseholdReplica {
                                    access: access, stamp: clock.tick(now: now), after: after)
     }
 
-    /// Drafts the `added` statement for a request the newcomer's phone has consented to.
+    /// Drafts the `added` statement for a request the newcomer's phone has consented to. The seats are
+    /// checked again, as the roster stands now: two requests made at once (two runs of the codes, two
+    /// yeses in a hangout) each passed ``makeAddRequest(member:keys:access:now:)``, and only the first
+    /// to finish may take the last of eight seats or a person's third device.
     public func draftAdd(_ request: HouseholdAddRequest, consent: Data) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard request.household == household, request.host == device.signing else { throw .invalid }
+        try checkSeats(member: request.member, keys: request.keys, in: roster.view)
         return try statementDraft(HouseholdStatementBody.added(request, consent: consent), stamp: request.stamp)
+    }
+
+    /// Whether `member` may have the phone with `keys` put in, as `view` stands: a person who is not in
+    /// needs a free seat of eight, and a person has three phones in at most. The phone itself is not
+    /// counted, so the same request finished twice asks nothing more the second time; phones whose
+    /// `added` is in `ending` are about to be taken out and are not counted either.
+    func checkSeats(member: HouseholdMemberID, keys: HouseholdDeviceKeys, in view: HouseholdRosterView,
+                    ending: Set<HouseholdItemID> = []) throws(HouseholdEditError) {
+        if !view.isCurrent(member) {
+            guard view.currentMembers.count < HouseholdBounds.maxMembers else { throw .householdFull }
+        }
+        let others = view.memberships.filter { membership in
+            membership.member == member && membership.endedAt == nil && membership.keys.signing != keys.signing
+                && !ending.contains(membership.addID)
+        }
+        guard others.count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
     }
 
     /// Drafts this person's leaving: one `left` for each of their phones that is in, this phone's
