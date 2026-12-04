@@ -178,6 +178,8 @@ extension HouseholdReplica {
             HouseholdMetaCoding.write(formerPhonesNoticed[device] ?? Date(timeIntervalSince1970: 0), to: &writer)
         }
         HouseholdMetaCoding.write(ownShelfCheckedAt ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(echoDue, to: &writer)
+        writer.appendByte(readersAreOwed ? 1 : 0)
         return writer.bytes
     }
 
@@ -227,6 +229,8 @@ extension HouseholdReplica {
         }
         let checked = try HouseholdMetaCoding.readDate(&reader)
         ownShelfCheckedAt = checked.timeIntervalSince1970 > 0 ? checked : nil
+        echoDue = try HouseholdMetaCoding.readDates(&reader)
+        readersAreOwed = try reader.readByte() != 0
         try reader.finish()
     }
 }

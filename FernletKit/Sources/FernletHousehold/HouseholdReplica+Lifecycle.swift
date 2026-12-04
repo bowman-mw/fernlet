@@ -93,6 +93,9 @@ extension HouseholdReplica {
         // A device that has never read its person's shelf arranges no readers until it has read it
         // whole: what it was handed is the host's picture, not the shelf's.
         ownShelfIsStale = true
+        // Everything from the start: a phone that was in before may keep a carrier that remembers how far
+        // it had read, and what it read then is not in this new replica.
+        needsEverything = true
         take(handedOver: handover.rows, now: now)
     }
 

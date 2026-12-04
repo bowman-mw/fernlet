@@ -12,6 +12,7 @@
 // unlocked and never leaves this device (plan section 11, "Keys").
 
 import CoreData
+import FernletDomainModel
 import FernletFoundation
 import Foundation
 import Security
@@ -115,7 +116,7 @@ nonisolated final class HouseholdMemorySecrets: HouseholdSecretKeeping {
     }
 }
 
-/// The store's Core Data model, built in code: three entities and no relationships.
+/// The store's Core Data model, built in code: four entities and no relationships.
 nonisolated enum HouseholdStoreModel {
     /// The model's version, written into the store's metadata.
     static let version = "FernletHousehold.v1"
@@ -125,11 +126,13 @@ nonisolated enum HouseholdStoreModel {
     static let holdingEntity = "HouseholdHoldingEntity"
     /// The small state. One row at most.
     static let metaEntity = "HouseholdMetaEntity"
+    /// One of the person's private zones, as one block. One row a zone at most.
+    static let drawerEntity = "HouseholdDrawerEntity"
 
     /// A fresh model. One is made per store: a model belongs to the coordinator it is given to.
     static func make() -> NSManagedObjectModel {
         let model = NSManagedObjectModel()
-        model.entities = [makeRowEntity(), makeHoldingEntity(), makeMetaEntity()]
+        model.entities = [makeRowEntity(), makeHoldingEntity(), makeMetaEntity(), makeDrawerEntity()]
         model.versionIdentifiers = [version]
         return model
     }
@@ -162,6 +165,13 @@ nonisolated enum HouseholdStoreModel {
 
     private static func makeMetaEntity() -> NSEntityDescription {
         makeEntity(metaEntity, [CoreDataModelBuilding.makeAttribute("meta", type: .binaryDataAttributeType)])
+    }
+
+    private static func makeDrawerEntity() -> NSEntityDescription {
+        makeEntity(drawerEntity, [
+            CoreDataModelBuilding.makeAttribute("zone", type: .stringAttributeType),
+            CoreDataModelBuilding.makeAttribute("state", type: .binaryDataAttributeType)
+        ])
     }
 
     private static func makeEntity(_ name: String, _ attributes: [NSAttributeDescription]) -> NSEntityDescription {
@@ -522,6 +532,9 @@ public nonisolated final class HouseholdLocalStore: HouseholdStoring, Sendable {
                                names: [String]) throws -> [String: NSManagedObject] {
         guard !names.isEmpty else { return [:] }
         let request = NSFetchRequest<NSManagedObject>(entityName: entity)
+        // What this save staged already is never among them: one save names each row, and each holding of a
+        // shelf, once. Leaving it out keeps a large save from looking through everything staged at each chunk.
+        request.includesPendingChanges = false
         if let shelf {
             request.predicate = NSPredicate(format: "shelf == %@ AND name IN %@", shelf.bytes as NSData, names)
         } else {
@@ -605,11 +618,36 @@ public nonisolated final class HouseholdLocalStore: HouseholdStoring, Sendable {
         guard storeIsClean, photosGone else { throw HouseholdLocalStoreError.wipeIncomplete }
     }
 
-    /// Deletes every object of the three entities without loading any. Returns whether all went.
+    /// Removes what a household left in its ordinary places on this phone, when no store is open: the
+    /// keychain item, and the folder with the store and photos if there is one. A phone that never had a
+    /// household gets no folder from it. Returns whether everything is gone.
+    ///
+    /// - Parameters:
+    ///   - directory: The store's own folder, in place of `Household` in Application Support.
+    ///   - keychainService: The keychain service for the secrets.
+    public static func wipeOrdinaryPlaces(directory: URL? = nil,
+                                          keychainService: String = HouseholdLocalStore.keychainService) -> Bool {
+        let secretsGone = HouseholdKeychainSecrets(service: keychainService).remove()
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        guard let folder = directory ?? support?.appendingPathComponent(folderName, isDirectory: true),
+              FileManager.default.fileExists(atPath: folder.path) else { return secretsGone }
+        do {
+            // The whole folder, the store's file, its sidecars and the photos: no store is open, and one
+            // that cannot be opened (damaged, or from a newer build) goes all the same. Nothing is left that
+            // says a household was here.
+            try FileManager.default.removeItem(at: folder)
+            return secretsGone
+        } catch {
+            return false
+        }
+    }
+
+    /// Deletes every object of the four entities without loading any. Returns whether all went.
     private func removeAllRows() -> Bool {
         context.reset()
         var allGone = true
-        let entities = [HouseholdStoreModel.rowEntity, HouseholdStoreModel.holdingEntity, HouseholdStoreModel.metaEntity]
+        let entities = [HouseholdStoreModel.rowEntity, HouseholdStoreModel.holdingEntity, HouseholdStoreModel.metaEntity,
+                        HouseholdStoreModel.drawerEntity]
         for entity in entities {
             let request = NSBatchDeleteRequest(fetchRequest: NSFetchRequest<NSFetchRequestResult>(entityName: entity))
             do {
@@ -663,5 +701,42 @@ public nonisolated final class HouseholdLocalStore: HouseholdStoring, Sendable {
         } catch {
             return false
         }
+    }
+}
+
+// MARK: - The drawer
+
+extension HouseholdLocalStore: HouseholdDrawerStoring {
+    /// The block kept for one of the person's private zones, or `nil` when there is none.
+    public func loadDrawer(_ zone: HouseholdDrawerZone) throws -> Data? {
+        try context.performAndWait { () throws -> Data? in
+            try requireStore()
+            defer { context.reset() }
+            return try storedDrawer(zone)?.value(forKey: "state") as? Data
+        }
+    }
+
+    /// Keeps a block. When it fails what was kept before stays.
+    public func saveDrawer(_ data: Data, zone: HouseholdDrawerZone) throws {
+        try context.performAndWait {
+            try requireStore()
+            defer { context.reset() }
+            do {
+                let object = try storedDrawer(zone) ?? insert(HouseholdStoreModel.drawerEntity)
+                object.setValue(zone.rawValue, forKey: "zone")
+                object.setValue(data, forKey: "state")
+                try context.save()
+            } catch {
+                context.rollback()
+                throw error
+            }
+        }
+    }
+
+    private func storedDrawer(_ zone: HouseholdDrawerZone) throws -> NSManagedObject? {
+        let request = NSFetchRequest<NSManagedObject>(entityName: HouseholdStoreModel.drawerEntity)
+        request.predicate = NSPredicate(format: "zone == %@", zone.rawValue)
+        request.fetchLimit = 1
+        return try context.fetch(request).first
     }
 }

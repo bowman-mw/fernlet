@@ -37,6 +37,8 @@ public nonisolated enum HouseholdOutboxReason: Equatable, Sendable {
 public nonisolated enum HouseholdSending: Equatable, Sendable {
     /// The person's edits and every echo.
     case everything
+    /// The person's edits, and each echo whose wait is over (`HouseholdReplica+Echoes.swift`).
+    case dueEchoes
     /// The person's edits only. Echoes wait.
     case editsOnly
 }
@@ -90,14 +92,23 @@ extension HouseholdReplica {
             // Out: read nobody. This person's own shelf stays as it is, with nothing new, so the
             // others can read it once more; it is deleted 30 days after they went.
             return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: [],
-                                          deleteOwnShelf: ownShelfDeletionIsDue(now: now))
+                                          deleteOwnShelf: ownShelfDeletionIsDue(now: now),
+                                          ownZones: ownZoneNames, ownAccess: view.access(for: me),
+                                          barred: barredPeers, isOut: true)
         }
         let departed = view.everMembers.filter { !view.isCurrent($0) && !finalRead.contains($0) && $0 != me }
         let shelves = (otherMembers + departed).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
         return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: shelves,
                                       recreateOwnShelf: recreateOwnShelf,
                                       needsEverything: needsEverything || isBackFromAbsence(now: now),
-                                      needsOwnShelfWhole: ownShelfIsStale)
+                                      needsOwnShelfWhole: ownShelfIsStale,
+                                      ownZones: ownZoneNames, ownAccess: view.access(for: me),
+                                      rotationIsDue: justGone.isEmpty && view.goingCount > 0, barred: barredPeers)
+    }
+
+    /// The people this person blocked, as a carrier is told of them.
+    private var barredPeers: [HouseholdShelfPeer] {
+        blocked.sorted().map { HouseholdShelfPeer(member: $0.bytes, access: roster.view.access(for: $0)) }
     }
 
     /// Whether this device may tell the carrier who reads its person's shelf: only while it is in
@@ -119,6 +130,9 @@ extension HouseholdReplica {
     public mutating func outbox(now: Date, sending: HouseholdSending = .everything) -> HouseholdOutbox {
         var out = HouseholdOutbox()
         finishLeavingIfNowhereToWrite(now: now)
+        // The `left` statements may be on the shelf already: saved, and the process ended before that was
+        // written down here. Reading the shelf shows them, and the leaving ends.
+        finishLeaving(now: now)
         // Back after 60 days: nothing is written until every shelf has been read from the start.
         guard status == .active || status == .leaving, !isBackFromAbsence(now: now) else { return out }
         if status == .active { dropOldRemovals(now: now) }
@@ -126,7 +140,10 @@ extension HouseholdReplica {
         let mine = holdings[me] ?? [:]
         for name in wanted.rows.keys.sorted() where !skipped.contains(name) {
             guard let entry = wanted.rows[name], mine[name]?.digest != entry.row.digest else { continue }
-            guard sending == .everything || entry.reason == .edit else { continue }
+            // The wraps of a key whose own wait is over have waited with it.
+            let isDue = echoIsDue(name, now: now)
+                || (entry.row.header.kind.known == .keyWrap && echoIsDue(Self.keysEcho, now: now))
+            guard sending == .everything || entry.reason == .edit || (sending == .dueEchoes && isDue) else { continue }
             guard sealingKey(for: entry.row) != nil else {
                 if entry.reason == .edit { out.needsKey = true }
                 continue
@@ -136,7 +153,7 @@ extension HouseholdReplica {
         }
         out.items.sort { ($0.row.header.photoDigest == nil ? 0 : 1, $0.name) < ($1.row.header.photoDigest == nil ? 0 : 1, $1.name) }
         out.items = Array(out.items.prefix(HouseholdReplica.outboxBatch))
-        if status == .active, sending == .everything {
+        if status == .active, sending == .everything || (sending == .dueEchoes && echoIsDue(Self.tidyingEcho, now: now)) {
             out.removals = removals(wanted: wanted, mine: mine)
         }
         return out
@@ -157,7 +174,9 @@ extension HouseholdReplica {
             guard let photo, HouseholdSealer.photoDigest(photo) == digest else { throw .openFailed }
             sealedPhoto = try HouseholdSealer.sealPhoto(photo, name: item.name, shelf: me, household: household, key: key)
         }
-        return HouseholdSealedRecord(name: item.name, payload: payload, photo: sealedPhoto, changeTag: item.changeTag)
+        let kind = item.row.header.kind.known
+        return HouseholdSealedRecord(name: item.name, payload: payload, photo: sealedPhoto, changeTag: item.changeTag,
+                                     showsTheWay: kind == .roster || kind == .keyWrap)
     }
 
     /// Takes in what a save did.
@@ -169,7 +188,9 @@ extension HouseholdReplica {
                                            keyID: HouseholdSealer.keyID(ofPayload: record.payload),
                                            changeTag: record.changeTag)
             setHolding(holding, name: record.name, shelf: me)
-            pendingOwn.remove(record.name)
+            // Only what was sent is no longer waiting: the person may have edited it again meanwhile.
+            if rows[record.name]?.digest == item.row.digest { pendingOwn.remove(record.name) }
+            echoDue[record.name] = nil
         }
         for name in outcome.removedNames {
             setHolding(nil, name: name, shelf: me)
@@ -271,6 +292,10 @@ extension HouseholdReplica {
     /// is for can open the record; everything else under the key that may seal new rows.
     func sealingKey(for row: HouseholdLastingRow) -> HouseholdKey? {
         switch row.header.kind.known {
+        case .roster where status == .active && HouseholdReplica.isLink(row):
+            // How a shelf is reached is for those who are in, and for nobody who has gone: it goes under
+            // the key that seals new rows, which a device that was shut gets as a wrap first.
+            return writeKey
         case .roster:
             let established = establishedKeys()
             return newest(of: established) { $0.madeAt <= row.header.stamp } ?? oldest(of: established)
@@ -297,6 +322,13 @@ extension HouseholdReplica {
         return ring.keys.values.filter { ids.contains($0.certificate.id) || $0.certificate.maker == device.signing }
     }
 
+    /// Whether a row is a statement of how a shelf is reached.
+    private static func isLink(_ row: HouseholdLastingRow) -> Bool {
+        guard case .authored(let authored) = row, let statement = HouseholdStatement(row: authored) else { return false }
+        if case .link = statement.content { return true }
+        return false
+    }
+
     private func newest(of keys: [HouseholdKey], where passes: (HouseholdKeyCertificate) -> Bool) -> HouseholdKey? {
         keys.filter { passes($0.certificate) }.max { $1.certificate.isNewer(than: $0.certificate) }
     }
@@ -311,7 +343,7 @@ extension HouseholdReplica {
         var leftAlone: Set<String> = []
     }
 
-    private mutating func wantedOnOwnShelf(now: Date) -> Wanted {
+    mutating func wantedOnOwnShelf(now: Date) -> Wanted {
         var wanted = Wanted()
         var kept: [String: HouseholdLastingRow] = [:]
         let view = roster.view
@@ -321,15 +353,22 @@ extension HouseholdReplica {
             case .roster:
                 guard view.validStatements.contains(row.header.item) else { continue }
                 let isOwn: Bool
-                if case .authored(let authored) = row { isOwn = authored.device == device.signing } else { isOwn = false }
+                if case .authored(let authored) = row {
+                    // A person who is leaving has nothing else to wait for: what their other device signed
+                    // goes with it, or the leaving would never end.
+                    isOwn = authored.device == device.signing || (status == .leaving && authored.author == me)
+                } else {
+                    isOwn = false
+                }
                 wanted.rows[name] = (row, isOwn ? .edit : .everyShelf)
             case .keyWrap:
                 guard row.author == me else { continue }
                 guard wantsOwnWrap(name: name, row: row, heldElsewhere: wrapsElsewhere) else { continue }
-                // The wraps of a key this phone made for its own waiting edits go up with them:
-                // otherwise nobody else could read those edits until this phone opens again.
-                let carriesIt = keyMadeForEdits != nil && (try? HouseholdKeyWrap.decode(row.body))?.certificate.id == keyMadeForEdits
-                wanted.rows[name] = (row, carriesIt ? .edit : .once)
+                // The wraps of a key this phone made go up with whatever is sealed under it: otherwise
+                // nobody else could read that until this phone opens again. The key itself has waited
+                // its turn already, unless the person's own edits needed it.
+                let isOfOwnKey = (try? HouseholdKeyWrap.decode(row.body))?.certificate.maker == device.signing
+                wanted.rows[name] = (row, isOfOwnKey ? .edit : .once)
             default:
                 guard status != .leaving else { continue }
                 if row.author == me {
@@ -473,7 +512,7 @@ extension HouseholdReplica {
 
     /// The record names to take off this shelf: rows this phone holds and no longer wants there, and
     /// rows it dropped. A record it cannot open, or does not hold, is left alone.
-    private func removals(wanted: Wanted, mine: [String: HouseholdHolding]) -> [String] {
+    func removals(wanted: Wanted, mine: [String: HouseholdHolding]) -> [String] {
         var out: [String] = []
         for name in mine.keys.sorted() where wanted.rows[name] == nil && !wanted.leftAlone.contains(name) {
             guard mine[name]?.digest != nil else { continue }

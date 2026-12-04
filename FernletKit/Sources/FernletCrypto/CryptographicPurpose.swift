@@ -438,6 +438,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// household key to that device. The derivation half of the pair whose sealing half is
         /// ``FernletCryptoPurpose/AEAD/householdKeyWrapV1``.
         public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The HKDF-SHA256 `info`, followed
+        /// by one byte naming the zone and the member id, that turns a household's name key into the
+        /// ChaChaPoly key one person's drawer (or their list of blocked people) is sealed under (salt: the
+        /// household id). Housemates could derive it and cannot reach the zone. Changing it orphans every
+        /// drawer row.
+        public static let householdDrawerKeyV1 = CryptographicPurpose("fernlet.household.drawer-key.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -451,6 +457,16 @@ public nonisolated enum FernletCryptoPurpose {
         /// name is computed under: HMAC-SHA256 with the household's name key over this label and the row's
         /// (kind, author, item). Names are stable and say nothing to whoever stores the records.
         public static let householdRecordNameV1 = CryptographicPurpose("fernlet.household.record-name.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The label the names of a person's
+        /// own zones are computed under: HMAC-SHA256 with the household's name key over this label, one byte
+        /// naming the zone (shelf, drawer, blocks), the member id and a generation number, of which 16 bytes
+        /// are kept. Every device of the person works out the same names. Frozen before the first zone exists.
+        public static let householdZoneNameV1 = CryptographicPurpose("fernlet.household.zone-name.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The label a drawer record's name is
+        /// computed under: HMAC-SHA256 with the household's name key over this label, one byte naming the
+        /// zone, the member id and the row's (kind, item). Its own label, so no drawer record is ever named
+        /// like a shelf's.
+        public static let householdDrawerRecordNameV1 = CryptographicPurpose("fernlet.household.drawer-record-name.v1")
     }
 
     /// Additional-authenticated-data domains for symmetric encryption formats.
@@ -577,6 +593,10 @@ public nonisolated enum FernletCryptoPurpose {
         /// **Registered 2026-12-03 (household step 2a).** Authenticated data for a household key wrap, with
         /// the key's certificate and the receiving device, so a wrap opens only as that key for that device.
         public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.aead.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** Authenticated data for a sealed
+        /// drawer row, with the household, the person, the zone it is written to and the record's name, so a
+        /// drawer row put on a shelf opens as nothing, and the other way round.
+        public static let householdDrawerRowV1 = CryptographicPurpose("fernlet.household.drawer-row.aead.v1")
         public static let mealPhotoV2 = CryptographicPurpose("fernlet.private-media.meal-photo.aead.v2")
         public static let recipePhotoV2 = CryptographicPurpose("fernlet.private-media.recipe-photo.aead.v2")
         public static let progressPhotoV2 = CryptographicPurpose("fernlet.private-media.progress-photo.aead.v2")

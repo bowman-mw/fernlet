@@ -63,8 +63,11 @@ extension HouseholdReplica {
         settleStanding(after: result, alreadyFinal: alreadyFinal, now: now)
         settleFormerPhones(after: result, now: now)
         settleTurnedAway(result, before: turnedAwayBefore, now: now)
+        // Said whenever it differs from what THIS device last said, not from what the roster shows: a
+        // statement that a wrong clock dated later must not make a device say the same thing at every
+        // reading, and each device's word has to be on record when another of the person's is lost.
         if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
-           access != roster.view.access(for: me) {
+           access != accessThisDeviceSaid {
             accessToAnnounce = access
         } else {
             accessToAnnounce = nil
@@ -146,13 +149,16 @@ extension HouseholdReplica {
             shelves[shelf] = .readable
             if shelf == me, status == .ownShelfGone {
                 status = .active
-                if recreateOwnShelf { sharedAgainAt = now }
+                // Made again here, or by the person's other device, which may have left every share
+                // when it deleted everything: what was noted about the others being gone says nothing.
+                sharedAgainAt = now
+                if !recreateOwnShelf { dropGoneNotes() }
                 recreateOwnShelf = false
             }
         }
         var absent = changes.removedNames
         if changes.isComplete {
-            let present = Set(changes.changed.map(\.name))
+            let present = Set(changes.changed.map(\.name)).union(changes.namesInEarlierParts)
             absent += (holdings[shelf] ?? [:]).keys.filter { !present.contains($0) }
         }
         for name in absent {
@@ -346,6 +352,13 @@ extension HouseholdReplica {
             if shelf == me, !isByASettledFormerPhone(row) {
                 if firstSightOnOwnShelf.contains(name), let held = rows[name], held.bytes != row.bytes,
                    case .authored(let copy) = held, copy.device != device.signing {
+                    return replace(name, with: row)
+                }
+                // A present phone's signature over what a phone that is out signed takes its place, as it
+                // does on every other device (and as `commit` does for this device's own): otherwise two
+                // equal copies would be told apart by their bytes alone, differently on each device.
+                if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), !isByAPhoneThatIsOut(row),
+                   held.header.stamp <= row.header.stamp {
                     return replace(name, with: row)
                 }
                 return store(row, name: name)

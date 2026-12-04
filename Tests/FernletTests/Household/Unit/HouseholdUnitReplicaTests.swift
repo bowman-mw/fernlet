@@ -559,10 +559,11 @@ import Testing
         #expect(repeated.reason == .everyShelf)
         #expect(repeated.row.bytes == link.bytes)
         let wrap = try #require(outbox.items.first { $0.row.header.kind.known == .keyWrap })
-        #expect(wrap.reason == .once)
+        // A wrap of a key this phone made goes up with whatever is sealed under it (step 2b): it is not
+        // held back with the echoes. The repeated statement is.
+        #expect(wrap.reason == .edit)
         #expect(outbox.items.count == 2)
-        // Echoes wait when only edits are asked for.
-        #expect(founder.replica.outbox(now: at(24), sending: .editsOnly).items.isEmpty)
+        #expect(founder.replica.outbox(now: at(24), sending: .editsOnly).items.map(\.name) == [wrap.name])
         // The wrap is for the newcomer's phone and opens there.
         let decoded = try HouseholdKeyWrap.decode(wrap.row.body)
         #expect(decoded.recipient == other.device)

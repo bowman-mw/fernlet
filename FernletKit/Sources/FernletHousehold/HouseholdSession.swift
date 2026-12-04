@@ -39,6 +39,13 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var recordsWaiting = 0
     /// Why the last save stopped early, if it did.
     public var saveFailure: HouseholdSaveFailure?
+    /// `true` when some shelf has more to come: whoever drives the session refreshes again at once.
+    public var moreComing = false
+    /// When the next thing this phone holds back (an echo) may go up. `nil` when nothing waits.
+    public var nextEchoDue: Date?
+    /// Whether this phone's roster shows its person out on every device: only then is anything done
+    /// for the whole account.
+    public var personIsOut = false
     /// Where the phone stands afterwards.
     public var status: HouseholdStatus = .active
 }
@@ -79,16 +86,20 @@ public actor HouseholdSession {
         guard mayRun() else { return report }
         report.ran = true
         let fetched = await transport.fetch(replica.transportPlan(now: now))
+        // Stopped while reading: nothing of it is taken in or written down, and the carrier, which is
+        // not told to settle, hands it over again.
+        guard mayRun() else { return report }
         var ingest = replica.ingest(fetched, now: now)
         report.rowsTaken += ingest.rowsTaken
         report.rowsHeld = ingest.rowsHeld
-        keep(ingest.photos)
+        report.moreComing = fetched.own.moreComing || fetched.others.contains { $0.moreComing }
+        var keptEveryPhoto = keep(ingest.photos)
         // R2: bounded by maxKeyRounds.
         for _ in 0 ..< Self.maxKeyRounds {
-            guard await openWraps() > 0 else { break }
+            guard await openWraps() > 0, mayRun() else { break }
             ingest = replica.reopenWaiting(now: now)
             report.rowsTaken += ingest.rowsTaken
-            keep(ingest.photos)
+            keptEveryPhoto = keep(ingest.photos) && keptEveryPhoto
         }
         // Who may read this person's shelf is arranged after the reading, from the roster as it is
         // now, never from the one this phone held before it read: a phone that was shut for weeks
@@ -99,14 +110,28 @@ public actor HouseholdSession {
         let readToTheEnd = fetched.own.state == .readable && !fetched.own.moreComing
             && fetched.others.allSatisfy { !$0.moreComing }
         if mayRun(), readToTheEnd, replica.arrangesReaders {
-            await transport.arrange(replica.transportPlan(now: now))
+            let plan = replica.transportPlan(now: now)
+            if await transport.arrange(plan), Set(plan.barred.map(\.member)) == Set(replica.blocked.map(\.bytes)) {
+                replica.readersAreOwed = false
+            }
         }
         let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending
+        replica.noteEchoes(now: now)
         if mayRun() { await write(now: now, sending: sending, report: &report) }
-        persist()
+        // Again: what went up is no longer waited for, and the next time is the next one's.
+        replica.noteEchoes(now: now)
+        // The carrier's reading positions move only once what was read is written down here, photos too.
+        if persist(), keptEveryPhoto, mayRun() { await transport.settle() }
+        finish(&report, now: now)
+        return report
+    }
+
+    /// The end of every report.
+    private func finish(_ report: inout HouseholdRefreshReport, now: Date) {
         report.recordsWaiting = replica.waitingCount
         report.status = replica.status
-        return report
+        report.personIsOut = replica.personIsOut
+        report.nextEchoDue = replica.nextEchoDue
     }
 
     /// Writes this person's shelf without reading first: what a driver uses to send edits a few
@@ -118,8 +143,7 @@ public actor HouseholdSession {
         report.ran = true
         await write(now: now, sending: sending, report: &report)
         persist()
-        report.recordsWaiting = replica.waitingCount
-        report.status = replica.status
+        finish(&report, now: now)
         return report
     }
 
@@ -135,18 +159,37 @@ public actor HouseholdSession {
     }
 
     private func write(now: Date, sending: HouseholdSending, report: inout HouseholdRefreshReport) async {
-        guard replica.status == .active || replica.status == .leaving else { return }
-        if replica.status == .active {
+        switch replica.status {
+        case .suspended, .askingToLeave:
+            // Nothing is written, but a new way to this shelf is signed all the same: when every share
+            // ended at once, it is what meeting in person passes on to mend it.
             await announceNewAccess(now: now)
+            return
+        case .active, .leaving:
+            break
+        case .ownShelfGone, .left, .takenOut:
+            return
+        }
+        // Somebody was blocked and is maybe still on the shelf: nothing new may reach them. Leaving is the
+        // exception, since nothing but roster statements and wraps goes up then, and a device that has left
+        // never arranges again.
+        guard !replica.readersAreOwed || replica.status == .leaving else { return }
+        if replica.status == .active {
             // Never held back with the echoes: the sooner a going is countersigned, the shorter the
             // time in which the phone that went can still answer it.
             await countersign(now: now)
             await signAgainWhatAFormerPhoneSigned(now: now)
             let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
-            if sending == .everything || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
+            let keysAreDue = sending == .everything || (sending == .dueEchoes && replica.echoIsDue(HouseholdReplica.keysEcho, now: now))
+            if keysAreDue || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
             // A key made for waiting edits is wrapped at once: its wraps go up with the edits.
-            if sending == .everything || editsNeedKey { await writeMissingWraps(now: now) }
+            if keysAreDue || editsNeedKey { await writeMissingWraps(now: now) }
+            // After the key: a new way in is then sealed under a key no one who has gone holds.
+            await announceNewAccess(now: now)
         }
+        // Written down before anything goes up: a key that seals what a save carries, or a statement this
+        // phone has signed, must not be lost with a process that is ended between the two.
+        guard persist() else { return }
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
             let outbox = replica.outbox(now: now, sending: sending)
@@ -161,7 +204,9 @@ public actor HouseholdSession {
                 }
                 records.append(record)
             }
-            guard !records.isEmpty || !outbox.removals.isEmpty else { return }
+            // Asked before every save: this phone may have been stopped while a key was made or a row
+            // signed, or between two saves.
+            guard !records.isEmpty || !outbox.removals.isEmpty, mayRun() else { return }
             let outcome = await transport.save(records, removing: outbox.removals)
             replica.apply(outcome, sent: outbox, now: now)
             report.recordsSaved += outcome.saved.count
@@ -302,14 +347,25 @@ public actor HouseholdSession {
 
     // MARK: - Photos and the store
 
-    private func keep(_ photos: [Data: Data]) {
+    /// Keeps photos that came with rows. Returns whether each is written down: one that is only held in
+    /// memory is lost with the process, so the carrier is then not told to move on.
+    @discardableResult
+    private func keep(_ photos: [Data: Data]) -> Bool {
+        guard mayRun() else { return photos.isEmpty }
+        var keptAll = true
         for (digest, photo) in photos {
             guard let store else {
                 photoCache[digest] = photo
                 continue
             }
-            do { try store.savePhoto(photo, digest: digest) } catch { photoCache[digest] = photo }
+            do {
+                try store.savePhoto(photo, digest: digest)
+            } catch {
+                photoCache[digest] = photo
+                keptAll = false
+            }
         }
+        return keptAll
     }
 
     /// The photo with this digest, if this phone holds it.
@@ -317,11 +373,22 @@ public actor HouseholdSession {
         photoCache[digest] ?? store?.photo(digest: digest)
     }
 
-    private func persist() {
-        guard let store else { return }
+    /// Writes down what changed. Returns whether nothing is left unwritten.
+    @discardableResult
+    private func persist() -> Bool {
+        // A household that was stopped meanwhile (a decoy, a wipe) writes nothing down: after a wipe it
+        // would make the store again. What changed stays marked and goes with the next one that may.
+        guard mayRun() else { return false }
+        guard let store else { return true }
         let changes = replica.drainChanges()
-        guard !changes.isEmpty else { return }
-        do { try store.apply(changes) } catch { replica.markUnsaved(changes) }
+        guard !changes.isEmpty else { return true }
+        do {
+            try store.apply(changes)
+            return true
+        } catch {
+            replica.markUnsaved(changes)
+            return false
+        }
     }
 }
 
@@ -329,7 +396,11 @@ extension HouseholdReplica {
     /// Notes that a save to the store failed (a phone that locked mid-refresh), so the next one
     /// writes the same rows, holdings, small state and secrets again.
     mutating func markUnsaved(_ changes: HouseholdStoreChanges) {
-        dirtyRows.formUnion(changes.rows.keys)
+        // Rows handed over ahead of their time are written again from `handedAhead`, the next time.
+        for name in changes.rows.keys where name.hasPrefix(HouseholdReplica.aheadPrefix) {
+            if changes.rows[name] ?? nil == nil { aheadSaved.insert(name) } else { aheadSaved.remove(name) }
+        }
+        dirtyRows.formUnion(changes.rows.keys.filter { !$0.hasPrefix(HouseholdReplica.aheadPrefix) })
         dirtyHoldings.formUnion(changes.holdings.keys)
         if changes.secrets != nil { savedSecrets = nil }
         isDirty = true

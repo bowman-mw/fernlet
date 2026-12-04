@@ -146,6 +146,9 @@ public nonisolated struct HouseholdReplica: Sendable {
     var aheadSaved: Set<String> = []
     /// People this person has blocked: taken off this person's own shelf.
     public internal(set) var blocked: Set<HouseholdMemberID> = []
+    /// Set when somebody was blocked, until a carrier says the shelf's readers are arranged without them.
+    /// Nothing goes up meanwhile: what this person puts in must not reach them.
+    public internal(set) var readersAreOwed = false
     /// Rows handed over in person that are stamped more than a day ahead, waiting for their time.
     var handedAhead: [String: HouseholdLastingRow] = [:]
     /// When the person chose to leave, while the statement is still to be written to their shelf.
@@ -206,6 +209,11 @@ public nonisolated struct HouseholdReplica: Sendable {
     var wasIn = false
     /// When this phone last read its own shelf and every other shelf it asked for.
     var lastReadAt: Date?
+    /// When each thing this phone would write in answer to what it read (an echo) may go up: the time
+    /// it was first noticed plus a random wait, by record name, and two marks that are not record
+    /// names. Written down, so someone who opens Fernlet for ten seconds at a time sends it at their
+    /// next opening.
+    var echoDue: [String: Date] = [:]
     /// Rows that could not be sealed this time (a photo not held), left out until the next reading.
     var skipped: Set<String> = []
     /// Joint rows this phone wrote that are not on its shelf yet.

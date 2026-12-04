@@ -459,7 +459,7 @@ import Testing
 
     // MARK: - (g) Purposes
 
-    @Test func theFourteenPurposeSpellings() {
+    @Test func theHouseholdsPurposeSpellings() {
         #expect(FernletCryptoPurpose.Signature.householdRowV1.rawValue == "fernlet.household.row.v1")
         #expect(FernletCryptoPurpose.Signature.householdRosterV1.rawValue == "fernlet.household.roster.v1")
         #expect(FernletCryptoPurpose.Signature.householdKeyCertificateV1.rawValue == "fernlet.household.key-certificate.v1")
@@ -474,6 +474,11 @@ import Testing
         #expect(FernletCryptoPurpose.Hash.householdRowDigestV1.rawValue == "fernlet.household.row-digest.hash.v1")
         #expect(FernletCryptoPurpose.Hash.householdKeeperV1.rawValue == "fernlet.household.keeper.hash.v1")
         #expect(FernletCryptoPurpose.Hash.householdKeyCommitmentV1.rawValue == "fernlet.household.key-commitment.hash.v1")
+        // Step 2b: the names of a person's own zones, and the drawer.
+        #expect(FernletCryptoPurpose.KeyDerivation.householdDrawerKeyV1.rawValue == "fernlet.household.drawer-key.v1")
+        #expect(FernletCryptoPurpose.HMAC.householdZoneNameV1.rawValue == "fernlet.household.zone-name.v1")
+        #expect(FernletCryptoPurpose.HMAC.householdDrawerRecordNameV1.rawValue == "fernlet.household.drawer-record-name.v1")
+        #expect(FernletCryptoPurpose.AEAD.householdDrawerRowV1.rawValue == "fernlet.household.drawer-row.aead.v1")
     }
 
     @Test func noHouseholdPurposeIsAPrefixOfAnother() {
@@ -482,8 +487,10 @@ import Testing
                    "fernlet.household.row.aead.v1", "fernlet.household.photo.aead.v1", "fernlet.household.key-wrap.aead.v1",
                    "fernlet.household.id.hash.v1", "fernlet.household.statement-id.hash.v1",
                    "fernlet.household.row-digest.hash.v1", "fernlet.household.keeper.hash.v1",
-                   "fernlet.household.key-commitment.hash.v1"]
-        #expect(Set(all).count == 14)
+                   "fernlet.household.key-commitment.hash.v1", "fernlet.household.drawer-key.v1",
+                   "fernlet.household.zone-name.v1", "fernlet.household.drawer-record-name.v1",
+                   "fernlet.household.drawer-row.aead.v1"]
+        #expect(Set(all).count == 18)
         for one in all {
             for other in all where one != other {
                 #expect(!other.hasPrefix(one), "\(one) is a prefix of \(other)")
