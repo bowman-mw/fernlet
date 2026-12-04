@@ -521,7 +521,10 @@ let package = Package(
         // (`KeychainItem`, `MonotonicClock` and `FernletAuditLog`, for the ban store and the heart
         // dead-drop, `FernletAuditLog` for presence and the mesh features too, and `FernletDate`, for a
         // presence or session heart's day key) + PrivateMediaStore (the session photos' friend wall and
-        // sealed pending corpus, their keychain key providers and the capture's resize). No CloudKit edge
+        // sealed pending corpus, their keychain key providers and the capture's resize) + FernletHousehold
+        // (household step 2c: `HouseholdDeviceIdentity`, which the identity adapter conforms ProximityKit's
+        // identity to, and the replica, session and hand-over the joining exchange drives; the edge runs
+        // FernletSocial → FernletHousehold, never the reverse: the core reaches no radio). No CloudKit edge
         // and no UI module edge (the dead-drop's CloudKit transport is injected by the app; the photo
         // capture's resize reads UIKit's `UIImage`, a system framework). Its one string catalog holds
         // the camera's hold-failure line, resolved through FernletSocialCopy with `bundle: .module`.
@@ -533,7 +536,7 @@ let package = Package(
         // storage scope, the format census, the heart-drop tag statics and the presence tag length).
         .target(
             name: "FernletSocial",
-            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletConnections", "FernletCrypto", "FernletDomainModel", "FernletFoundation", "PrivateMediaStore"],
+            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletConnections", "FernletCrypto", "FernletDomainModel", "FernletFoundation", "PrivateMediaStore", "FernletHousehold"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]

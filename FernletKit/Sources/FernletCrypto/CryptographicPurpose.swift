@@ -96,16 +96,20 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// twin. ProximityKit names no entry here and has no FernletCrypto edge (plan step A1.0): its
 /// identity signs and verifies only under its own purpose type.
 ///
-/// **6 more are twins** of the signature labels Fernlet mints with ProximityKit's
+/// **9 more are twins** of the signature labels Fernlet mints with ProximityKit's
 /// `ProximityCryptographicPurpose.featureSignature(_:framing:)`, the labels its identity signs and
 /// verifies them under: FernletSocial's activity join token, roster snapshot and moderation report
-/// (`FernletFeatureSignatures`), and the app's duress recovery request and reply
+/// (`FernletFeatureSignatures`) and, since household step 2c, its household row, roster statement and
+/// key certificate (`HouseholdSignatureLabels`, the household core's three, which it signs through the
+/// identity adapter `HouseholdProximityIdentity`), and the app's duress recovery request and reply
 /// (`DuressRecoveryTranscript`) and DEBUG probe introduction (`MeshProbeConstants`), each spelled and
 /// framed identically until the twins retire (plan step C1). `ProximityNamespaceGoldenTests` holds
 /// each pair to the same spelling, framing and accepted bytes. FernletSocial names this registry for
 /// the heart dead-drop's sealing salt, day-tag prefix and sidecar authenticated data, for presence's
-/// epoch-tag prefix, for the ban evidence's reporter tag and for the 4 feature labels of the
-/// activities and the moderation report, which frame its canonical bytes; the app names the
+/// epoch-tag prefix, for the ban evidence's reporter tag, for the 4 feature labels of the
+/// activities and the moderation report, which frame its canonical bytes, and for the household
+/// core's 3 signature purposes, which its identity adapter maps to their twins (the roster's also
+/// frames the consent a newcomer writes when joining in person); the app names the
 /// sealed-backup escrow's two (its `SealedBackupEscrowKey`) and frames its duress and probe
 /// transcripts under entries here.
 public nonisolated enum FernletCryptoPurpose {

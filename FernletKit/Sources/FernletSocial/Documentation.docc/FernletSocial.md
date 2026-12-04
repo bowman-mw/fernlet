@@ -139,6 +139,11 @@ engine through its public seams.
   **A leave (PR 4):** ``RoadTripJoinPayload/left`` turns a Not this time into "I was on this trip and left it",
   so the app can end a trip once every other member has; one optional flag on the existing kind, version 1
   kept, and an answer without it reads as before.
+- ``HouseholdProximityIdentity`` (`Household/HouseholdProximityIdentity.swift`, household step 2c): the household
+  core's `HouseholdDeviceIdentity` over the live `IdentityService` (it builds none), signing the household's three
+  purposes through their ProximityKit twins (``HouseholdSignatureLabels``, one line of its twin table a purpose) and
+  opening a key wrap sealed to this phone through the identity's static key agreement. It refuses a purpose with
+  no twin, a transcript that does not begin with its purpose, and an identity whose key changed since it was made.
 - ``FernletMeshCapabilities`` and ``FernletVouchList`` (`Mesh/`): the capability tokens the mesh
   advertises, composed from the features' switches in their signed order (photos, the namespace's wire2
   token, then away hearts, the shop, messages, moderation, friend state, activities and hearts, each
@@ -647,3 +652,8 @@ decode or a derivation never hops an actor.
 - ``RoadTripPhotoChunker``
 - ``RoadTripReceivedPhoto``
 - ``RoadTripOutgoingPhoto``
+
+### Households
+
+- ``HouseholdProximityIdentity``
+- ``HouseholdSignatureLabels``
