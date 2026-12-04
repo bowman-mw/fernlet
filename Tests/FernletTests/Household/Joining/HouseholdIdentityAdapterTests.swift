@@ -36,13 +36,13 @@ struct HouseholdIdentityAdapterTests {
         #expect(HouseholdProximityIdentity(identity: bare) == nil, "no keys, no adapter")
     }
 
-    /// Each twin is its purpose's spelling and framing, and the table maps exactly the core's three.
+    /// Each twin is its purpose's spelling and framing, and the table maps exactly the core's four.
     @Test func eachTwinIsItsPurpose() {
         typealias Signature = FernletCryptoPurpose.Signature
         let twins = HouseholdSignatureLabels.twins
         #expect(twins.map(\.purpose) == [Signature.householdRowV1, Signature.householdRosterV1,
-                                         Signature.householdKeyCertificateV1])
-        // R2: bounded by the three twins.
+                                         Signature.householdKeyCertificateV1, Signature.householdDeviceCodeV1])
+        // R2: bounded by the four twins.
         for twin in twins {
             #expect(twin.label.rawValue == twin.purpose.rawValue && twin.label.data == twin.purpose.data)
             #expect(twin.label.role == .signature(.lengthPrefixed))

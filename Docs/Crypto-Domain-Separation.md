@@ -24,7 +24,7 @@ which is why several of the notes below read as archaeology rather than design.
 (2026-10-02): they are fields of the namespace its host supplies, with roles ProximityKit fixes. §8
 says how that relates to the registry, which keeps 38 twins of them, twins of the two feature
 salts Fernlet's namespace declares, and, since plan step A1.0, twins of the signature labels
-Fernlet mints for its own features with ProximityKit's host mint (six, and nine since household
+Fernlet mints for its own features with ProximityKit's host mint (six, and ten since household
 step 2c), until they retire.
 
 ---
@@ -798,17 +798,17 @@ labels.
   plan step A1.0 ProximityKit has no FernletCrypto edge and its identity has no overload that takes
   this registry's `CryptographicPurpose`. Such a label is declared in no namespace, so the
   soundness verdict does not judge it: keeping it distinct from every other label, and no byte
-  prefix of one, is §6's review in the host's own module. Fernlet mints nine:
+  prefix of one, is §6's review in the host's own module. Fernlet mints ten:
   `FernletFeatureSignatures` in FernletSocial (`activityJoinTokenV2`, `activityRosterSnapshotV2`,
   `moderationReportV2`, length-prefixed), `HouseholdSignatureLabels` in FernletSocial since
-  household step 2c (`householdRowV1`, `householdRosterV1`, `householdKeyCertificateV1`,
-  length-prefixed: the household core's three, which it signs through the identity adapter
+  household step 2c (`householdRowV1`, `householdRosterV1`, `householdKeyCertificateV1`, `householdDeviceCodeV1`,
+  length-prefixed: the household core's four, which it signs through the identity adapter
   `HouseholdProximityIdentity`, one line of its twin table a purpose) and, in the app, `DuressRecoveryTranscript`'s
   `requestPurpose` and `replyPurpose` and `MeshProbeConstants.channelIntroductionPurpose` (raw
   prefix), each spelled and framed exactly as the registry entry it was copied from, its twin
   here until plan step C1. `ProximityNamespaceGoldenTests` holds each pair to the same spelling,
   framing and accepted bytes over every fixed transcript, so a drift on either side is red, and
-  the twins keep the nine inside this registry's all-pairs and prefix checks.
+  the twins keep the ten inside this registry's all-pairs and prefix checks.
 - **Fernlet's namespace is `.fernlet`, in FernletConnections.** `ProximityNamespace.fernlet`
   (`FernletKit/Sources/FernletConnections/FernletProtocolNamespace.swift`) spells the 39 labels
   byte for byte as they shipped, and declares the two feature salts beside them. It lives in a

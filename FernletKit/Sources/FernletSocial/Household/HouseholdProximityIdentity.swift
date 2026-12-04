@@ -42,6 +42,10 @@ public nonisolated enum HouseholdSignatureLabels {
     /// `FernletCryptoPurpose.Signature.householdKeyCertificateV1`.
     public nonisolated static let householdKeyCertificateV1 = ProximityCryptographicPurpose.featureSignature(
         "fernlet.household.key-certificate.v1", framing: .lengthPrefixed)
+    /// A device code's label (adding one's own device by four codes), `fernlet.household.device-code.v1`,
+    /// length-prefixed: the twin of `FernletCryptoPurpose.Signature.householdDeviceCodeV1`.
+    public nonisolated static let householdDeviceCodeV1 = ProximityCryptographicPurpose.featureSignature(
+        "fernlet.household.device-code.v1", framing: .lengthPrefixed)
 
     /// One FernletCrypto purpose the core signs under, beside the label the identity signs it under.
     public typealias Twin = (purpose: CryptographicPurpose, label: ProximityCryptographicPurpose)
@@ -52,7 +56,8 @@ public nonisolated enum HouseholdSignatureLabels {
     public nonisolated static let twins: [Twin] = [
         (FernletCryptoPurpose.Signature.householdRowV1, householdRowV1),
         (FernletCryptoPurpose.Signature.householdRosterV1, householdRosterV1),
-        (FernletCryptoPurpose.Signature.householdKeyCertificateV1, householdKeyCertificateV1)
+        (FernletCryptoPurpose.Signature.householdKeyCertificateV1, householdKeyCertificateV1),
+        (FernletCryptoPurpose.Signature.householdDeviceCodeV1, householdDeviceCodeV1)
     ]
 
     /// The label `purpose` is signed under, or nil for a purpose the household does not sign under.

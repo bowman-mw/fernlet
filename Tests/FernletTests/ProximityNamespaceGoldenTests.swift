@@ -1293,6 +1293,8 @@ struct ProximityNamespaceGoldenTests {
              HouseholdSignatureLabels.householdRosterV1, Signature.householdRosterV1),
             ("fernlet.household.key-certificate.v1", .lengthPrefixed,
              HouseholdSignatureLabels.householdKeyCertificateV1, Signature.householdKeyCertificateV1),
+            ("fernlet.household.device-code.v1", .lengthPrefixed,
+             HouseholdSignatureLabels.householdDeviceCodeV1, Signature.householdDeviceCodeV1),
             ("fernlet.duress.recovery.request.v1", .rawPrefix,
              DuressRecoveryTranscript.requestPurpose, Signature.duressRecoveryRequestV1),
             ("fernlet.duress.recovery.reply.v1", .rawPrefix,
@@ -1309,9 +1311,9 @@ struct ProximityNamespaceGoldenTests {
     /// refused. The twins retire at plan step C1; until then a drift in either side is red here.
     @Test func everyHostSignatureLabelHandsTheBoundaryWhatItsFernletCryptoTwinHands() {
         let twins = Self.hostSignatureTwins
-        #expect(twins.count == 9 && Set(twins.map(\.spelling)).count == 9, "\(twins.count) host labels listed")
+        #expect(twins.count == 10 && Set(twins.map(\.spelling)).count == 10, "\(twins.count) host labels listed")
         let body = Data("golden transcript body".utf8)
-        // R2: bounded by the nine host labels.
+        // R2: bounded by the ten host labels.
         for entry in twins {
             let label = entry.label
             #expect(label.rawValue == entry.spelling && label.data == Data(entry.spelling.utf8),
