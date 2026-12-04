@@ -190,7 +190,8 @@ extension HouseholdReplica {
     /// Starts adding a phone: checks the seats and hands back what the newcomer's phone consents to.
     ///
     /// A new person's id is ``HouseholdMemberID/init(firstPhone:)`` of the phone they join with. A
-    /// further phone of someone who is in is added by one of that person's own phones. Someone who
+    /// further phone of someone who is in is added by one of that person's own phones, with the way to
+    /// their shelf they have now (`access` `nil` means that one; another is refused). Someone who
     /// has gone (left, taken out, a lost phone taken out first) is added again under their old id by
     /// anyone; the statement names the endings of their earlier phones.
     public mutating func makeAddRequest(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?,
@@ -204,10 +205,18 @@ extension HouseholdReplica {
         guard view.currentDevices(of: member).count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
         guard !view.isCurrent(device: keys.signing) else { throw .notAllowed }
         var after: [HouseholdItemID] = []
+        var access = access
         if member == me {
             // This person's own further phone: name the `added` this phone is in by.
             after = roster.openMemberships(of: me).filter { $0.keys.signing == device.signing }.map(\.addID)
             guard !after.isEmpty else { throw .notIn }
+            // It writes to the person's own shelf, in their own account, so it is put in with the way
+            // to that shelf the person has now, never another (plan section 18, J3): a device under
+            // another account would otherwise point everyone at a shelf in that account. None given is
+            // the person's current one, so that every device has it on record (K2).
+            let current = view.access(for: me)
+            if let access, access != current { throw .notAllowed }
+            access = current
         } else {
             let earlier = view.memberships.filter { $0.member == member }
             if earlier.isEmpty {

@@ -79,8 +79,10 @@ actor SimHouse {
         }
         var replica = try HouseholdReplica(joining: handover, me: member, device: identity.keys, now: now(for: label))
         let at = now(for: hostLabel)
+        // A person's own further device goes in with the way to their shelf they have now.
+        let access = member == host.member ? nil : Data(label.utf8)
         var request = try await host.session.edit { replica in
-            try replica.makeAddRequest(member: member, keys: identity.keys, access: Data(label.utf8), now: at)
+            try replica.makeAddRequest(member: member, keys: identity.keys, access: access, now: at)
         }
         if let endings {
             // The host names these endings of the person's earlier phones instead of the ones
