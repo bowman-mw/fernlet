@@ -1461,8 +1461,8 @@ final class FernletStore {
     }
 
     /// Whether intimate-activity surfaces are visible. Age is a separate, non-overridable floor —
-    /// an adult who hides the feature and an under-18 user are both invisible, but for different
-    /// reasons, and the UI must say the right one (see `intimacyHiddenReason`).
+    /// someone 16 or older who hides the feature and an under-16 user are both invisible, but for different
+    /// reasons, and the UI must say the right one (see `AgeGateNotice`).
     ///
     /// A duress session forces it shut too, on the same terms as `isPeriodTrackingVisible`.
     var isIntimacyTrackingVisible: Bool {

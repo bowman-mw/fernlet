@@ -11,6 +11,9 @@ import FernletUI
 /// Also the only path back for two real cases the onboarding prompt cannot reach: someone who installed
 /// before this gate existed and therefore never saw the prompt, and someone who was below the line when
 /// they answered and has since had a birthday.
+///
+/// One state says nothing at all: intimacy tracking for someone Apple placed under its line. Nothing
+/// names that feature to them (`FernletStore.mayNameIntimacyTracking`), so only the re-check stays.
 struct AgeGateNotice: View {
     let gate: AgeGate
     /// The feature this notice stands in for. Its sentences are whole per feature
@@ -27,10 +30,12 @@ struct AgeGateNotice: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(message)
-                .font(.fernlet(.bodySmall))
-                .foregroundStyle(Color.slate)
-                .fixedSize(horizontal: false, vertical: true)
+            if namesFeature {
+                Text(message)
+                    .font(.fernlet(.bodySmall))
+                    .foregroundStyle(Color.slate)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             // Offered for every locked state, including `.below`. A birthday is the ordinary way out of
             // that one — a 12-year-old turns 13 — and without this the verdict would be permanent.
@@ -63,6 +68,9 @@ struct AgeGateNotice: View {
             Text(verbatim: feature.selfAttestationWarning(minimumAge: gate.minimumAge))
         }
     }
+
+    /// Whether the notice says its sentence. False only for intimacy below its line (the type's doc).
+    private var namesFeature: Bool { gate != .intimacy || verdict != .below }
 
     /// The notice's sentence, already resolved, for the state the gate is in.
     private var message: String {

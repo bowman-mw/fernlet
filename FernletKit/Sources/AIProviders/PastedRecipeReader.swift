@@ -599,7 +599,7 @@ public enum PastedRecipeReader {
 
     /// The units a line is tried in on `match`. "2 american cheese slices" counts slices before anything
     /// else one of the food may be.
-    private nonisolated static func triedUnits(for parsed: ParsedIngredientLine, on match: FoodItem, original: String) -> [String] {
+    nonisolated static func triedUnits(for parsed: ParsedIngredientLine, on match: FoodItem, original: String) -> [String] {
         let slices = parsed.unitReading == .bareCount && RecipeAssumedAmount.countsSlices(original)
         return (slices ? [RecipeUnit.slice.rawValue] : []) + parsed.candidateUnits(on: match)
     }

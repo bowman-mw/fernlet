@@ -45,7 +45,9 @@ struct RecipeImportIngredientLineTests {
         let name: String
         /// How the parser read the unit.
         let reading: ParsedIngredientLine.UnitReading
-        /// The catalog row the importer binds (`results(for:limit: 1, context: .machineGenerated)`).
+        /// The catalog row the importer binds: the owner's recipe default for a line that is exactly its
+        /// word (`FoodPlainness.recipeDefaults`, since 2026-12-03), else `results(for:limit: 1, context:
+        /// .machineGenerated)`.
         let boundName: String?
         /// The unit token the line was counted in on that row; nil when it was left out.
         let countedUnit: String?
@@ -58,7 +60,9 @@ struct RecipeImportIngredientLineTests {
         LinePin(line: "2 large eggs", quantity: 2, unit: "each", name: "eggs", reading: .countWord,
                 boundName: "Eggs, Grade A, Large, egg whole", countedUnit: "each"),
         LinePin(line: "100 grams flour", quantity: 100, unit: "g", name: "flour", reading: .stated,
-                boundName: "Flour, 00", countedUnit: "g"),
+                // The owner's recipe default for a bare "flour" (2026-12-01; the web estimate reads it since
+                // 2026-12-03): all-purpose wheat flour, SR Legacy FDC 168894.
+                boundName: "Wheat flour, white, all-purpose, enriched, bleached", countedUnit: "g"),
         // The machine bind was lemongrass (report F5) and the line was left out. F1 (food search
         // review 2026-11-29): the bind is FNDDS's bare "Lemon, raw", which states one lemon, so the
         // line counts.
@@ -97,7 +101,8 @@ struct RecipeImportIngredientLineTests {
         // The machine bind for "milk" was a cereal bar (its identity is "bar", not milk) and the line
         // was left out. F1 (2026-11-29): the bind is FNDDS's bare "Milk, NFS", which states a cup.
         LinePin(line: "1 cup milk", quantity: 1, unit: "cup", name: "milk", reading: .stated,
-                boundName: "Milk, NFS", countedUnit: "cup"),
+                // Since 2026-12-03 the owner's recipe default for a bare "milk": whole cow's milk (FDC 171265).
+                boundName: "Milk, whole, 3.25% milkfat, with added vitamin D", countedUnit: "cup"),
         LinePin(line: "1 medium onion, diced", quantity: 1, unit: "each", name: "onion", reading: .countWord,
                 boundName: "Onions, raw", countedUnit: "each"),
         // F1 (2026-11-29): butter, not an omelet made with it — FNDDS's bare "Butter, NFS".
@@ -126,7 +131,9 @@ struct RecipeImportIngredientLineTests {
         try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
         for pin in Self.pins {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(pin.line))
-            let bound = catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first
+            let preset = FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: parsed.name))
+                .flatMap { catalog.items(ids: [$0]).first }
+            let bound = preset ?? catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first
             #expect(bound?.name == pin.boundName, "\(pin.line) now binds \(bound?.name ?? "nothing")")
             let own = bound.flatMap { row in
                 parsed.candidateUnits(on: row).first {

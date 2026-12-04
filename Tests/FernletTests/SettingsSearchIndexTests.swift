@@ -169,7 +169,8 @@ struct SettingsSearchIndexTests {
             #if !DEBUG
             if entry.route == .debug { continue }
             #endif
-            let selfHits = SettingsSearchIndex.results(for: entry.title)
+            // Every requirement met: the gated rows (`SettingsSearchRequirement`) are findable too.
+            let selfHits = SettingsSearchIndex.results(for: entry.title, met: Set(SettingsSearchRequirement.allCases))
             #expect(selfHits.contains { $0.id == entry.id },
                     "entry '\(entry.title)' is no longer findable by its own frozen title")
         }

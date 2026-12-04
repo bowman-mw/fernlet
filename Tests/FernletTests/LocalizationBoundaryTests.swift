@@ -1338,7 +1338,7 @@ struct LocalizationBoundaryTests {
             CuratedSearchAlias.entries.map(\.phrase) == [
                 "chocolate chips", "chocolate chip", "choc chips", "choc chip", "semisweet chocolate chips",
                 "semisweet chocolate chip", "semisweet chocolate", "garlic cloves", "garlic clove",
-                "red pepper flakes", "red pepper flake", "crushed red pepper", "vegetable oil"
+                "red pepper flakes", "red pepper flake", "crushed red pepper", "vegetable oil", "nutella", "nutella spread"
             ],
             """
             The curated alias phrases changed. Each is compared with the typed English query; a \
