@@ -217,6 +217,59 @@ struct AgeAssuranceRecordTests {
         #expect(!cleared.allows(.chat))
     }
 
+    // MARK: - A below verdict is final (spec §5.2 rule 3)
+
+    /// Every later answer that carries no age at all: declined or unavailable, and "sharing" with no
+    /// bracket. None of them is evidence the person got older, so none may reopen what Apple closed —
+    /// by itself, or by putting the manual confirmation back on the table.
+    @Test(arguments: [
+        (lower: nil, upper: 13), (lower: 13, upper: 16), (lower: 13, upper: nil),
+    ] as [(lower: Int?, upper: Int?)])
+    func aBelowVerdictOutlivesALaterAnswerWithNoAge(bracket: (lower: Int?, upper: Int?)) {
+        let below = determined(bracket.lower, bracket.upper, .guardianDeclared)
+        #expect(below.verdict(for: .intimacy) == .below)
+        let later = [
+            below.undetermined(now: .now),
+            below.determining(lowerBound: nil, upperBound: nil, provenance: nil, now: .now),
+            below.undetermined(now: .now).undetermined(now: .now),
+        ]
+        for record in later {
+            #expect(record.verdict(for: .intimacy) == .below, "a re-check that shared nothing undid a below verdict")
+            #expect(!record.mayOfferSelfAttestation(for: .intimacy), "the manual confirmation came back")
+            #expect(!record.selfAttesting(.intimacy).allows(.intimacy), "a tap reopened a gate Apple closed")
+        }
+    }
+
+    /// Only the closing half is kept. Chat, which the 13–15 bracket had opened, shuts with the bracket
+    /// (a stale bracket may never hold a gate open) and reads as unknown rather than "too young".
+    @Test func aLaterDeclineKeepsOnlyTheClosingHalfOfABracket() {
+        let record = determined(13, 16).undetermined(now: .now)
+        #expect(!record.isDetermined)
+        #expect(!record.allows(.chat))
+        #expect(record.verdict(for: .chat) == .undetermined)
+        #expect(record.verdict(for: .intimacy) == .below)
+        #expect(record.verdict(for: .adult) == .below)
+    }
+
+    /// A birthday is the ordinary way out: the next answer that does carry an age replaces the verdict.
+    @Test func aLaterAnswerOldEnoughLiftsTheBelowVerdict() {
+        let older = determined(13, 16).undetermined(now: .now)
+            .determining(lowerBound: 16, upperBound: 18, provenance: .selfDeclared, now: .now)
+        #expect(older.verdict(for: .intimacy) == .meets)
+        #expect(older.allows(.intimacy))
+        // Declining after that closes the gate, but nobody is "too young" any more.
+        #expect(older.undetermined(now: .now).verdict(for: .intimacy) == .undetermined)
+    }
+
+    /// An adult who declines was never placed below anything: nothing about them is remembered.
+    @Test func anAnswerWithNoAgeRemembersNothingForSomeoneNeverPlacedBelow() {
+        for record in [AgeAssuranceRecord.unknown, determined(18, nil)] {
+            let declined = record.undetermined(now: .now)
+            #expect(declined.verdict(for: .intimacy) == .undetermined)
+            #expect(declined.mayOfferSelfAttestation(for: .intimacy))
+        }
+    }
+
     /// Both shapes the sidecar can hold, since a record never carries a bracket and a confirmation at
     /// once: the bracket supersedes the claim.
     @Test(arguments: [
