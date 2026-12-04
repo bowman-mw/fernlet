@@ -180,6 +180,9 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(ownShelfCheckedAt ?? Date(timeIntervalSince1970: 0), to: &writer)
         HouseholdMetaCoding.write(echoDue, to: &writer)
         writer.appendByte(readersAreOwed ? 1 : 0)
+        // Step 2c, appended: what each device this one added by code said it was.
+        let kinds = addedDeviceKinds.keys.sorted { $0.lexicographicallyPrecedes($1) }
+        HouseholdMetaCoding.write(kinds.map { $0 + Data([addedDeviceKinds[$0]?.rawValue ?? 0]) }, to: &writer)
         return writer.bytes
     }
 
@@ -231,6 +234,12 @@ extension HouseholdReplica {
         ownShelfCheckedAt = checked.timeIntervalSince1970 > 0 ? checked : nil
         echoDue = try HouseholdMetaCoding.readDates(&reader)
         readersAreOwed = try reader.readByte() != 0
+        // Written by step 2c and later; a state written down before has none.
+        if reader.remaining > 0 {
+            for entry in try HouseholdMetaCoding.readList(&reader) where entry.count == HouseholdDeviceKeys.keyByteCount + 1 {
+                addedDeviceKinds[Data(entry.prefix(HouseholdDeviceKeys.keyByteCount))] = HouseholdDeviceKind(byte: entry[entry.endIndex - 1])
+            }
+        }
         try reader.finish()
     }
 }

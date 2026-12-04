@@ -310,6 +310,14 @@ public nonisolated enum FernletCryptoPurpose {
         /// secret. Travels inside every wrap of that key, so a phone that passes a key on cannot say
         /// somebody else made it, or when.
         public static let householdKeyCertificateV1 = CryptographicPurpose("fernlet.household.key-certificate.v1", framing: .lengthPrefixed)
+        /// **Registered 2026-12-04 (household step 2c, plan section 18, "Adding one's own device by
+        /// code").** The signature over each of the four codes a person's two devices show each other to
+        /// add one of them: the new device's offer (its keys, a random number, the time, a digest of its
+        /// account, what it is), the add request, the new device's consent with the number, and the keys
+        /// handed over. Each transcript carries the code's step and the run's random number, so a code of
+        /// one step or one run never passes for another. Its own domain, so a code can never be replayed as
+        /// a row, a consent or a certificate, nor one of those as a code.
+        public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.v1", framing: .lengthPrefixed)
     }
 
     /// HKDF or otherwise named key-derivation purposes. The legacy spellings stay present because
@@ -444,6 +452,13 @@ public nonisolated enum FernletCryptoPurpose {
         /// household id). Housemates could derive it and cannot reach the zone. Changing it orphans every
         /// drawer row.
         public static let householdDrawerKeyV1 = CryptographicPurpose("fernlet.household.drawer-key.v1")
+        /// **Registered 2026-12-04 (household step 2c, plan section 18).** The HKDF-SHA256 `info`, followed
+        /// by one byte naming the code's step, the ephemeral public key and the new device's agreement key,
+        /// that turns the X25519 secret between a fresh ephemeral key and the new device into the ChaChaPoly
+        /// key the add request and the hand-over of the household's keys are sealed under (salt: the run's
+        /// random number). Only the device whose keys the first code carried can open them, so a photo of
+        /// a screen gives nothing.
+        public static let householdDeviceCodeSealV1 = CryptographicPurpose("fernlet.household.device-code-seal.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -721,5 +736,11 @@ public nonisolated enum FernletCryptoPurpose {
         /// digest of the ids of every `added` that has ended, which a certificate carries so that a key
         /// stops sealing new rows once anyone else goes.
         public static let householdKeyCommitmentV1 = CryptographicPurpose("fernlet.household.key-commitment.hash.v1")
+        /// **Registered 2026-12-04 (household step 2c, plan section 18).** Under inner tag `0x01`, a device's
+        /// account as the codes carry it: SHA-256 over this label, the run's random number and the record id
+        /// Apple made for the person in this app, so two devices learn they are on one Apple Account without
+        /// either code carrying the id. Under inner tag `0x02`, the digest of a whole code that its numbered
+        /// pieces carry, so a moving code is put back together only from pieces of one code.
+        public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.hash.v1")
     }
 }

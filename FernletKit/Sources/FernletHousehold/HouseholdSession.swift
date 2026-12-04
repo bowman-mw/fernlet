@@ -61,7 +61,7 @@ public actor HouseholdSession {
     private static let maxKeyRounds = 4
 
     /// The replica.
-    public private(set) var replica: HouseholdReplica
+    public internal(set) var replica: HouseholdReplica
     private let identity: any HouseholdDeviceIdentity
     private let transport: any HouseholdTransporting
     private let store: (any HouseholdStoring)?
@@ -403,6 +403,19 @@ public actor HouseholdSession {
     public func announceLink(access: Data, now: Date) async throws {
         guard mayRun() else { throw HouseholdEditError.notIn }
         try replica.commit(try await identity.sign(try replica.draftLink(access: access, now: now)))
+        persist()
+    }
+
+    // MARK: - For the code steps (`HouseholdDeviceCodeHost.swift`)
+
+    /// Whether the session may run now.
+    var mayRunNow: Bool { mayRun() }
+
+    /// This device's identity.
+    var codeIdentity: any HouseholdDeviceIdentity { identity }
+
+    /// Writes down what changed.
+    func keepWhatChanged() {
         persist()
     }
 

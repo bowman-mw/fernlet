@@ -103,10 +103,17 @@ On 2026-12-03 the household core (step 2a, the `FernletHousehold` module) regist
 three signatures, two key derivations, one HMAC label, three AEAD labels and five hashes, all spelled
 `fernlet.household.*`. Step 2b registered four more the same day, for what a person owns in their own
 iCloud: one HMAC label that names their zones, and the drawer's key derivation, record-name label and
-AEAD label. Each has a row in the tables below. With the eighteen the registry holds **120** entries,
-which is what `CryptographicDomainSeparationTests.allDomains` lists (102 before them); the counts in
-the paragraph above are older and were not brought forward. None of the eighteen is a twin:
-ProximityKit's namespace carries no household label.
+AEAD label. Each has a row in the tables below. With the eighteen the registry held **120** entries
+(102 before them); the counts in the paragraph above are older and were not brought forward. None of
+the eighteen is a twin: ProximityKit's namespace carries no household label.
+
+On 2026-12-04 step 2c registered three more, for adding one's own device by code (plan section 18):
+the codes' signature, the key derivation that seals the add request and the hand-over of the keys to
+the new device, and the hash of a device's account (inner tag `0x01`) and of a whole code that a moving
+code's pieces carry (inner tag `0x02`). With them the registry holds **123** entries, which is what
+`CryptographicDomainSeparationTests.allDomains` lists. The code signature is signed through
+`HouseholdDeviceIdentity`, so the identity adapter over ProximityKit needs a fourth signature twin
+(`fernlet.household.device-code.v1`, `.lengthPrefixed`) beside the core's three.
 
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
 disk and requires its own pinned list to match, so a purpose added without a test line fails loudly.
@@ -140,6 +147,7 @@ on the reasoning.
 | `householdRowV1` | `fernlet.household.row.v1` | `.lengthPrefixed` | `HouseholdRowLayout` (FernletHousehold: the transcript an authored row is signed over, built by `HouseholdAuthoredDraft` and checked when `HouseholdLastingRow` decodes; household step 2a, 2026-12-03) |
 | `householdRosterV1` | `fernlet.household.roster.v1` | `.lengthPrefixed` | `HouseholdAddRequest` (FernletHousehold: a newcomer's consent inside an `added` roster statement, over the household, the host, the member id, the phone's keys, the way to its shelf, the stamp and the statements the host relied on; checked when `HouseholdStatement` decodes) |
 | `householdKeyCertificateV1` | `fernlet.household.key-certificate.v1` | `.lengthPrefixed` | `HouseholdKeyDraft`, `HouseholdKeyCertificate` (FernletHousehold: the key maker's signature over a household key's certificate: number, id, household, maker, stamp, a commitment to the secret and the digest of who had gone) |
+| `householdDeviceCodeV1` | `fernlet.household.device-code.v1` | `.lengthPrefixed` | `HouseholdDeviceCode`, `HouseholdNewDeviceRun`, `HouseholdDeviceOffer`, `HouseholdSession.ownDeviceCode2/4/Again` (FernletHousehold, step 2c, 2026-12-04: the signature over each code two devices of one person show each other to add one of them, over the code's step, the run's random number and its fields; the sealed ones also over the recipient's signing key) |
 
 #### KeyDerivation
 
@@ -166,6 +174,7 @@ on the reasoning.
 | `householdRowKeyV1` | `fernlet.household.row-key.v1` | `HouseholdSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by the key's id, that turns one key of the ring into the ChaChaPoly key rows and photos are sealed under (salt: the household id; household step 2a, 2026-12-03) |
 | `householdKeyWrapV1` | `fernlet.household.key-wrap.v1` | `HouseholdKeyWrap` (FernletHousehold): the HKDF-SHA256 `info` that turns the X25519 secret between a fresh ephemeral key and one phone's agreement key into the key a household key is sealed to that phone under |
 | `householdDrawerKeyV1` | `fernlet.household.drawer-key.v1` | `HouseholdDrawerSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by one byte naming the zone and the member id, that turns the household's name key into the ChaChaPoly key one person's drawer, or their list of who is blocked, is sealed under (salt: the household id; household step 2b, 2026-12-03) |
+| `householdDeviceCodeSealV1` | `fernlet.household.device-code-seal.v1` | `HouseholdDeviceCode` (FernletHousehold, step 2c, 2026-12-04): the HKDF-SHA256 `info`, followed by the code's step, the ephemeral public key and the new device's agreement key, that turns the X25519 secret between a fresh ephemeral key and the new device into the ChaChaPoly key the add request (code 2) and the hand-over of the household's keys (code 4, and the `again` code) are sealed under (salt: the run's random number; authenticated data: the code's head and the recipient's signing key) |
 
 #### HMAC
 
@@ -228,6 +237,7 @@ on the reasoning.
 | `householdRowDigestV1` | `fernlet.household.row-digest.hash.v1` | `HouseholdLastingRow`, `HouseholdSealer`, `HouseholdReplica` (FernletHousehold): the digest of a row as held, the digest of a photo (inner tag `0x01`) and the item id of a departed member's removal row (inner tag `0x02`) |
 | `householdKeeperV1` | `fernlet.household.keeper.hash.v1` | `HouseholdReplica` (FernletHousehold): which member keeps a row whose shelf is gone, the lowest digest of the record's name with the id of each member who is in and whose own shelf is not gone |
 | `householdKeyCommitmentV1` | `fernlet.household.key-commitment.hash.v1` | `HouseholdKey`, `HouseholdKeyWrap`, `HouseholdRosterView` (FernletHousehold): the commitment to a key's secret its certificate carries (inner tag `0x01`), the item id of a wrap row (inner tag `0x02`), and the digest of the ids of every `added` that has ended, which a certificate carries so that a key stops sealing new rows once anyone else goes (inner tag `0x03`) |
+| `householdDeviceCodeV1` | `fernlet.household.device-code.hash.v1` | `HouseholdDeviceCode`, `HouseholdDeviceCodePieces` (FernletHousehold, step 2c, 2026-12-04): the digest of a device's account for one run, over the run's random number and the record id Apple made for the person in this app, so two devices learn they share an account without a code carrying the id (inner tag `0x01`); and 16 bytes of the digest of a whole code that each piece of a moving code carries (inner tag `0x02`) |
 
 ### A drift note, 2026-09-03 (P5 item 3)
 

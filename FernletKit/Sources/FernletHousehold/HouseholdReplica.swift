@@ -155,6 +155,9 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// of this device's clock, by shelf then record name. Worked out afresh at every reading, like the
     /// records themselves; not written down. What a screen reads is ``heldAhead``.
     var heldForTime: [HouseholdMemberID: Set<String>] = [:]
+    /// What each device this one added by code said it was (code 1), by its signing key: the list says
+    /// "iPad, Not opened yet" before the device has written its own row. Written down; this device only.
+    var addedDeviceKinds: [Data: HouseholdDeviceKind] = [:]
     /// When the person chose to leave, while the statement is still to be written to their shelf.
     var leavingSince: Date?
     /// The key this phone made because the person's own edits were waiting for one. Its wraps go up

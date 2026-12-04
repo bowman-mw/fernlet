@@ -267,6 +267,21 @@ import Testing
         #expect(HouseholdKnownKind.device.part == nil)
     }
 
+    /// The codes that add one's own device (step 2c): their head, steps, life and the account digest. A
+    /// code is shown by one build and read by another (an iPad a release behind), so these are on the wire.
+    @Test func theDeviceCodesHeadStepsLifeAndAccountDigest() {
+        #expect(HouseholdDeviceCode.version == 1)
+        #expect([HouseholdDeviceCode.Step.offer, .request, .consent, .keys, .again].map(\.rawValue) == [1, 2, 3, 4, 5])
+        #expect(HouseholdDeviceCode.lifeSeconds == 300)
+        #expect(HouseholdDeviceCode.numberByteCount == 16)
+        #expect(HouseholdDeviceCodePieces.version == 1)
+        #expect(HouseholdDeviceCodePieces.pieceBytes == 700)
+        #expect(HouseholdDeviceCodePieces.headerBytes == 37)
+        let digest = HouseholdDeviceCode.accountDigest(number: Data(repeating: 0x22, count: 16), account: "_acc-sam")
+        #expect(hex(digest) == "2841bd1d12a0654af3057287dfb6c985b81d9f09c5b72b326012a45f7af070b4")
+        #expect(HouseholdDeviceCode.head(.keys, number: Data(repeating: 0x22, count: 16)) == Data([1, 4]) + Data(repeating: 0x22, count: 16))
+    }
+
     @Test func theHouseholdIdOfAFixedFoundingStatement() throws {
         let founder = try Fixed.signingKey().publicKey.rawRepresentation
         let agreement = try Fixed.agreementKey().publicKey.rawRepresentation

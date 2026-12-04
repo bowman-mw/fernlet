@@ -49,7 +49,7 @@ A ``HouseholdKeyRing`` holds numbered 32-byte keys (``HouseholdKey``), kept so o
 
 A key reaches a phone as a ``HouseholdKeyWrap``: the secret sealed to that phone's agreement key with a fresh ephemeral key, written as an authored `key-wrap` row. Any phone holding a key in use wraps it for any current phone that has no copy on a readable shelf. A phone opens only wraps written by a phone that is or was a member's, for a key made by one. Where either phone is out now, the key is taken only if some shelf holds a record sealed under it that this phone has not opened: that is how a recipe shared under a new key just before its author was taken out is still read, and someone who has gone cannot fill the key ring. Such a record waits for its key for 14 days after the phone learned its author had gone. A key made by a phone that is out never seals anything new.
 
-A row leaves the phone padded to one of nine sizes (1, 2, 4 … 256 KB), sealed with ChaChaPoly under a key derived from the ring key, with the household, the shelf it is written to, the record's name and the key's id as authenticated data. The record's name comes from ``HouseholdRecordNamer``: an HMAC of (kind, author, item) under a name key made once with the household. Whoever stores a record learns its size step and which key sealed it, and cannot move it to another shelf or name. Eighteen `fernlet.household.*` purposes in `FernletCryptoPurpose` (four of them step 2b's) separate the signatures, digests, names and seals (`Docs/Crypto-Domain-Separation.md` §3).
+A row leaves the phone padded to one of nine sizes (1, 2, 4 … 256 KB), sealed with ChaChaPoly under a key derived from the ring key, with the household, the shelf it is written to, the record's name and the key's id as authenticated data. The record's name comes from ``HouseholdRecordNamer``: an HMAC of (kind, author, item) under a name key made once with the household. Whoever stores a record learns its size step and which key sealed it, and cannot move it to another shelf or name. Twenty-one `fernlet.household.*` purposes in `FernletCryptoPurpose` (four of them step 2b's, three step 2c's) separate the signatures, digests, names and seals (`Docs/Crypto-Domain-Separation.md` §3).
 
 The phone's own keys never enter this module. Its identity (the Ed25519 and X25519 keys every phone already has for friends, device-only, never synced) comes in behind ``HouseholdDeviceIdentity``: two public keys, a signature under a purpose, and a key agreement. The adapter over the real identity belongs to the step that adds joining.
 
@@ -92,6 +92,7 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 - **The date-and-time line.** `heldAhead` (and the refresh report's `heldAhead`) answers with a ``HouseholdHeldAhead``: how many rows wait for being dated more than a day ahead of this device's clock, and from how many shelves. One person's wrong clock dates only their own shelf ahead; the line shows while rows wait from two or more (`showsDateLine`). Worked out afresh at every reading and not written down; rows handed over in person come from no shelf and are not counted.
 - **Leaving while the household is stopped.** ``HouseholdRunGate`` remembers why it was closed (`close(because:)`, which ``HouseholdRefresher``'s `stop(_:)` uses; a wipe stays a wipe), and a session made over the gate asks it. `leave(now:)` (also `HouseholdRefresher.leave()`) works while paused by age, and under another Apple Account when no other device of the person is in (with one in it would end that one too: refused). The leaving is signed and written down on this device and reaches no shelf: the first refresh once the household may run again under the person's own account writes it, and until then it can pass in person. Offline is no stop: the leaving waits for the network like any edit. In a decoy, during a wipe, or before the household was ever let run, nothing is signed; a decoy or wipe that begins while the phone signs keeps nothing.
 - **One account, one person's devices.** A further device of a person goes in only with the way to their shelf they have now: `makeAddRequest` fills it in when none is given and refuses another (plan section 18, J3). Every device then has it on record, so a lost phone leaves nobody looking at a dead shelf (K2), and a device later signed in to another Apple Account points nobody anywhere: the carrier reads, writes and announces nothing under an account the roster's way in does not name (step 2b).
+- **Adding one's own device by code.** Four codes the two devices of one person show each other in turn (``HouseholdDeviceCode``). The new device begins a run (``HouseholdNewDeviceRun``: code 1, its keys, a random number, the time, a digest of the number and its account, what it is; refused while it is in a household). The device that is in reads it (``HouseholdDeviceOffer``, refused for another account or a stale code) and, once it has read its shelf whole with its roster statements up there (`isReadyToAddOwnDevice`), makes code 2: the add request and its own account's digest, signed and sealed to the new device (`HouseholdSession.ownDeviceCode2`, a ``HouseholdOwnDeviceHostRun``). The new device checks the run, the account and the signature and asks its person (``HouseholdDeviceCodeAsk``), then shows code 3, its consent with the number. The device that is in signs the `added` and shows code 4 (`ownDeviceCode4`): sealed to the new device, the household id, the name key, the whole key ring and that statement, which make the new device's replica; the roster, wraps and rows come from the person's own shelf. A fourth device is refused. The `again` code (`ownDeviceCodeAgain`) hands the same, with the person's own `added` statements and no new one, to a device of theirs that is in and has no keys (Fernlet deleted and put back, or code 4 never scanned). A code lives five minutes; codes 2 and 4 open only on the device whose keys code 1 carried. Code 4 is shown as a moving code: ``HouseholdDeviceCodePieces`` splits a code into numbered pieces of about 700 bytes with a digest of the whole, and ``HouseholdDeviceCodeAssembler`` puts them back in any order, with repeats and gaps, from one code of one run. Refusals are ``HouseholdDeviceCodeError``. Signatures go through ``HouseholdDeviceIdentity`` under `Signature.householdDeviceCodeV1`, so the identity adapter needs its twin.
 
 ### Its place on the walls
 
@@ -146,6 +147,17 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdDeviceEntry``
 - ``HouseholdDeviceStanding``
 - ``HouseholdDeviceEnding``
+
+### Adding one's own device by code
+
+- ``HouseholdDeviceCode``
+- ``HouseholdDeviceCodeError``
+- ``HouseholdNewDeviceRun``
+- ``HouseholdDeviceCodeAsk``
+- ``HouseholdDeviceOffer``
+- ``HouseholdOwnDeviceHostRun``
+- ``HouseholdDeviceCodePieces``
+- ``HouseholdDeviceCodeAssembler``
 
 ### The roster
 

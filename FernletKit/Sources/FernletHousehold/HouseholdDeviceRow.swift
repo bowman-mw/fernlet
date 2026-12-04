@@ -46,7 +46,8 @@ public nonisolated struct HouseholdDeviceEntry: Equatable, Sendable {
     public let isThisDevice: Bool
     /// Whether it has opened the shelf: the person's shelf holds its own row.
     public let hasOpened: Bool
-    /// What it is, from its own row once it has opened the shelf; ``HouseholdDeviceKind/unknown`` before.
+    /// What it is: from its own row once it has opened the shelf, before that from what its first code
+    /// said if this device added it, otherwise ``HouseholdDeviceKind/unknown``.
     public let kind: HouseholdDeviceKind
 }
 
@@ -123,7 +124,7 @@ extension HouseholdReplica {
         return open.map { membership in
             let signing = membership.keys.signing
             let opened = hasOpened(device: signing, of: member)
-            var kind = HouseholdDeviceKind.unknown
+            var kind = addedDeviceKinds[signing] ?? .unknown
             if opened, case .authored(let row) = rows[deviceRowName(member: member, device: signing)] {
                 kind = HouseholdDeviceRow.kind(of: row.body)
             }

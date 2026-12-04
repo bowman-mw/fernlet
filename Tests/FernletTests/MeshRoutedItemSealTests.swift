@@ -591,7 +591,10 @@ struct MeshRoutedItemSealGoldenTests {
         // 2026-12-03 household step 2b: 116 → 120. The person's own zones registered four more
         // (`KeyDerivation.householdDrawerKeyV1`, `HMAC.household{ZoneName,DrawerRecordName}V1` and
         // `AEAD.householdDrawerRowV1`), none of which an item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 120)
+        // 2026-12-04 household step 2c: 120 → 123. Adding one's own device by code registered three
+        // (`Signature.householdDeviceCodeV1`, `KeyDerivation.householdDeviceCodeSealV1` and
+        // `Hash.householdDeviceCodeV1`), none of which an item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 123)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }
