@@ -356,6 +356,21 @@ public nonisolated final class HouseholdLocalStore: HouseholdStoring, Sendable {
         }
     }
 
+    /// The household's secrets alone, whether or not the rest of the store is there: after Fernlet was
+    /// deleted and put back the keychain may still hold them while the store is gone, and the device
+    /// begins again from its person's shelf (``HouseholdReplica/init(beginningAgainFrom:device:now:)``).
+    /// `nil` when there are none, or they were written before step 2c. Throws
+    /// ``HouseholdLocalStoreError/secretsUnavailable`` when the keychain cannot be read just now.
+    public func keptSecrets() throws -> HouseholdKeptSecrets? {
+        try context.performAndWait { () throws -> HouseholdKeptSecrets? in
+            switch secrets.read() {
+            case .found(let data): return HouseholdKeptSecrets(data)
+            case .absent: return nil
+            case .unreadable: throw HouseholdLocalStoreError.secretsUnavailable
+            }
+        }
+    }
+
     private func storedMeta() throws -> NSManagedObject? {
         let request = NSFetchRequest<NSManagedObject>(entityName: HouseholdStoreModel.metaEntity)
         request.fetchLimit = 1

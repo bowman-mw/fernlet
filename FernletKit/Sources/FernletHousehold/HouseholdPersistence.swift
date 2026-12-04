@@ -102,6 +102,12 @@ extension HouseholdReplica {
                                                agreement: try reader.readFixed(HouseholdDeviceKeys.keyByteCount)) else {
             throw .malformed
         }
+        // Secrets written since step 2c say whose they are: they must be this replica's.
+        if secrets.remaining > 0 {
+            guard try secrets.readFixed(HouseholdID.byteCount) == household.bytes,
+                  try secrets.readFixed(HouseholdMemberID.byteCount) == me.bytes else { throw .malformed }
+            try secrets.finish()
+        }
         self.init(household: household, me: me, device: device, namer: namer)
         ring = try HouseholdKeyRing(decoding: ringBytes)
         try readMeta(&reader)
@@ -135,6 +141,11 @@ extension HouseholdReplica {
         var writer = HouseholdByteWriter()
         writer.appendFixed(namer.nameKey)
         writer.appendData(ring.encoded())
+        // Step 2c, appended: whose they are, so that a device whose store is gone while the keychain
+        // kept these (Fernlet deleted and put back) can begin again from its person's shelf
+        // (`HouseholdKeptSecrets`). Reading a whole replica back ignores them.
+        writer.appendFixed(household.bytes)
+        writer.appendFixed(me.bytes)
         return writer.bytes
     }
 
