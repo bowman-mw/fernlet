@@ -195,7 +195,9 @@ nonisolated enum RecipeTwoAmounts {
     /// A weight, as a pattern. FROZEN.
     static let weight = #"(?:about\s+|approx\.?\s+|~\s*)?\d+(?:[.,]\d+)?\s?(?:g|gr|grs|grams?|gramos?|kg|kilos?|oz|ounces?|lbs?|pounds?)\b\.?"#
     /// How what is done with a food opens, behind its weight ("450g diced fine", "200g, cut in coins"). FROZEN.
-    static let doneOpeners: Set<String> = ["cut", "in", "into", "broken", "torn", "each", "total", "left", "kept", "en", "picado", "picada", "pelado", "pelada"]
+    static let doneOpeners: Set<String> = ["cut", "in", "into", "broken", "torn", "each", "apiece", "per", "a", "cada", "total", "left", "kept", "en", "picado", "picada", "pelado", "pelada"]
+    /// What says a weight is of one ("150g each", "200 g apiece", "a piece"). FROZEN.
+    static let eachOne = #"^(?:each(?:\s+one)?|apiece|per\s+(?:piece|item|one)|a\s+piece|cada\s+un[oa])\b"#
     /// Words beside those that say only how. FROZEN.
     static let doneWords: Set<String> = ["fine", "thick", "thin", "small", "large", "and", "or", "skin", "on", "off", "white", "part", "parts", "only"]
 
@@ -221,6 +223,11 @@ nonisolated enum RecipeTwoAmounts {
         let tail = rest.trimmingCharacters(in: .whitespaces)
         // With no comma before the weight, one behind it.
         guard endsWeight(tail), mark.contains(",") || tail.hasPrefix(","), !tail.isEmpty, RecipeLineText.has(#"\p{L}{3}"#, in: food) else { return nil }
+        // "4 chicken breasts, 150g each": the weight of one.
+        if let each = RecipeLineText.range(of: eachOne, in: tail) {
+            let after = tail[each.upperBound...].trimmingCharacters(in: .whitespaces)
+            return food.trimmingCharacters(in: .whitespaces) + " (" + weight + " each)" + (after.isEmpty || after.hasPrefix(",") ? after : ", " + after)
+        }
         return food.trimmingCharacters(in: .whitespaces) + " (" + weight + ")" + (tail.hasPrefix(",") ? tail : ", " + tail)
     }
 

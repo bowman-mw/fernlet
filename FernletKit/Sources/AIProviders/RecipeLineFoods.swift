@@ -17,7 +17,10 @@ import FernletDomainModel
 /// Reads a food's name out of a recipe line. See the file header.
 nonisolated enum RecipeLineFoods {
     /// How a food is cut, cleaned or kept, at either end of its name. Never what it is.
+    /// How fine a food is cut, behind the word that cuts it ("chopped fine"). FROZEN.
+    static let howFine: Set<String> = ["fine", "finely", "thin", "thinly", "thick", "small", "coarse", "coarsely", "roughly", "fine-ish"]
     static let preparation: Set<String> = [
+        "slit",
         "chopped", "minced", "diced", "sliced", "grated", "shredded", "crushed", "cracked", "peeled", "deveined", "rinsed", "drained", "halved", "quartered",
         "divided", "beaten", "melted", "softened", "cubed", "packed", "boneless", "skinless", "trimmed", "washed", "cleaned", "torn", "crumbled", "julienned", "shaved",
         "sifted", "chilled", "strained", "stemmed", "hulled", "cored", "thawed", "defrosted", "pitted", "seeded", "deseeded", "toasted", "warmed", "heated", "juiced", "zested",
@@ -146,9 +149,12 @@ nonisolated enum RecipeLineFoods {
         return RecipeLineText.replacing(#"\s+\d[\d.,]*\s*(?:kcal|cals?|calories)\b.*$"#, in: name, with: "")
     }
 
+    /// What a name is trimmed of, made once.
+    static let trimmedMarks = CharacterSet(charactersIn: " \t-–—|*•·.,;:/+&=~>\"“”!¡").union(.whitespacesAndNewlines)
+
     /// `name` without the marks and spaces at its ends.
     static func trimmed(_ name: String) -> String {
-        name.trimmingCharacters(in: CharacterSet(charactersIn: " \t-–—|*•·.,;:/+&=~>\"“”").union(.whitespacesAndNewlines))
+        name.trimmingCharacters(in: trimmedMarks)
     }
 
     private static func withoutOpeners(_ name: String, languages: InputLanguages) -> String {
@@ -193,6 +199,8 @@ nonisolated enum RecipeLineFoods {
         for _ in 0..<maxDrops {
             guard words.count > 1, let last = words.last.map(bare) else { break }
             if phrases.contains(where: { ends(words, with: $0) }), words.count > 2 { words.removeLast(2); continue }
+            // "onion chopped fine": how it is chopped.
+            if words.count > 2, howFine.contains(last), preparation.contains(bare(words[words.count - 2])) { words.removeLast(2); continue }
             guard preparation.contains(last) || joins.contains(last) || last == "optional" || last == "each" || last == "total" || last.isEmpty,
                   keepsAFood(Array(words.dropLast())), !(last == "minced" && meats.contains(bare(words[words.count - 2]))) else { break }
             words.removeLast()
@@ -230,33 +238,53 @@ nonisolated enum RecipeLineFoods {
 
     // MARK: - Choices, brands and slips
 
-    /// Head nouns the two sides of an "or" share ("fontina or Swiss cheese"). FROZEN.
-    static let sharedHeads: Set<String> = [
-        "cheese", "oil", "stock", "broth", "vinegar", "wine", "milk", "sugar", "flour", "beans", "bean", "lettuce", "onion", "onions", "pepper", "peppers", "rice", "salt", "mustard",
-        "potatoes", "potato", "pasta", "noodles", "bread", "mince", "meat", "seeds", "nuts", "paprika", "tomatoes", "sausage", "sausages", "yogurt", "yoghurt", "chips", "powder", "sauce", "paste", "thighs",
-        "breasts", "steak", "steaks", "chocolate", "cabbage", "apples", "apple", "syrup", "butter", "flakes", "tortillas"
+    /// Words that only say which of a food is meant, so the two sides of an "or" share what follows them ("red or green
+    /// grapes", "soft or medium tofu"). Any other first choice is a food whole ("blueberries or chocolate chips" is
+    /// blueberries). FROZEN.
+    static let choiceAdjectives: Set<String> = [
+        "red", "green", "white", "black", "yellow", "brown", "golden", "purple", "orange", "pink", "dark", "light", "soft", "medium", "firm", "extra-firm", "silken",
+        "hard", "smooth", "crunchy", "chunky", "creamy", "sweet", "dry", "mild", "hot", "sharp", "aged", "fresh", "dried", "frozen", "canned", "smoked", "salted",
+        "unsalted", "plain", "greek", "regular", "large", "small", "baby", "wild", "raw", "roasted", "toasted", "whole", "skim", "skimmed", "semi-skimmed", "low-fat",
+        "full-fat", "reduced-fat", "nonfat", "fat-free", "semisweet", "semi-sweet", "bittersweet", "unsweetened", "sweetened", "heavy", "double", "single", "whipping",
+        "long-grain", "short-grain", "whole-wheat", "wholemeal", "wholewheat", "all-purpose", "self-raising", "self-rising", "strong", "flat-leaf", "curly", "ground",
+        "minced", "boneless", "skinless", "bone-in", "skin-on"
     ]
-    /// Words that are a food alone, so nothing is shared with the other side ("butter or olive oil"). FROZEN.
-    static let wholeFoods: Set<String> = [
-        "butter", "milk", "cream", "ghee", "water", "shallot", "shallots", "margarine", "lard", "mayo", "mayonnaise", "yogurt", "yoghurt", "honey", "salt", "sugar", "ketchup", "parsley",
-        "cilantro", "basil", "oil", "spray", "tallow", "shortening", "bacon", "ham", "chicken", "turkey", "beef", "pork", "shrimp", "prawns", "tofu", "feta", "spinach", "kale", "thyme", "rosemary", "oregano", "leek", "leeks",
-        "lemon", "lime", "stock", "broth", "tamari", "dashi", "rice", "pasta", "spaghetti", "penne", "linguine", "macaroni", "cornstarch", "cornflour", "vinegar", "wine", "beer", "legs", "breasts", "thighs", "onion", "onions", "garlic"
+    /// Foods that name which of another is meant before it ("olive or vegetable oil", "chicken or veg stock", "fontina or
+    /// Swiss cheese", "flank or skirt steak"). FROZEN.
+    static let choiceNouns: Set<String> = [
+        "olive", "sesame", "coconut", "peanut", "almond", "cashew", "walnut", "hazelnut", "macadamia", "pecan", "pistachio", "soy", "fish", "oyster", "sunflower",
+        "pumpkin", "chia", "flax", "chicken", "beef", "turkey", "pork", "lamb", "veal", "duck", "vegetable", "veggie", "veg", "corn", "rice", "apple", "cider", "wine",
+        "balsamic", "sherry", "maple", "agave", "chili", "chile", "chilli", "curry", "garlic", "onion", "kidney", "pinto", "navy", "cannellini", "jasmine", "basmati",
+        "arborio", "cream", "cottage", "goat", "sheep", "oat", "milk", "sour", "tomato", "potato", "cherry", "grape", "plum", "roma", "russet", "yukon", "cremini",
+        "button", "shiitake", "portobello", "lemon", "lime", "chocolate", "bread", "cake", "fontina", "swiss", "cheddar", "gruyere", "gouda", "provolone", "mozzarella",
+        "parmesan", "pecorino", "romano", "asiago", "monterey", "jack", "colby", "ricotta", "flank", "skirt", "sirloin", "ribeye", "rib-eye", "strip", "hanger", "chuck",
+        "tri-tip", "italian"
     ]
 
-    /// The first of "X or Y" and "X/Y", with the head noun the two share.
+    /// Whether a word only says which of a food is meant: one of those, or a share of fat ("2%").
+    private static func isChoiceKind(_ word: String) -> Bool {
+        let plain = bare(word)
+        return choiceAdjectives.contains(plain) || choiceNouns.contains(plain) || RecipeLineText.has(#"^\d+(?:\.\d+)?%$"#, in: plain)
+    }
+
+    /// The first of "X or Y" and "X/Y": the first whole, or with what the second names behind the words that only say which
+    /// ("red or green grapes" is red grapes, "milk or dark chocolate chips" milk chocolate chips, "light or dark brown
+    /// sugar" light sugar).
     static func firstChoice(_ name: String) -> String {
         let pattern = #"^(.*?\p{L}[\p{L}'’.%-]*)\s*(?:\s+(?:and/or|or)\s+|/)\s*(\p{L}.*)$"#
         // Longer than any line no choice is looked for: the pattern tries every letter as the last before one.
         guard !RecipeLineText.isProse(name), let found = RecipeLineText.groups(pattern, in: name), let first = found[1], let second = found[2] else { return name }
-        let own = first.split(separator: " ").map(String.init)
+        // "red, yellow or orange bell pepper": the first of the list.
+        let own = (first.split(separator: ",").first.map(String.init) ?? first).split(separator: " ").map(String.init)
         let other = second.split(separator: " ").map(String.init)
-        guard let lastOwn = own.last.map(bare), let head = other.last.map(bare) else { return name }
+        guard let lastOwn = own.last.map(bare) else { return name }
         // "1/2 and 1/2" and "half/half" are no choice.
         guard lastOwn != "half", lastOwn.count > 1 else { return name }
-        let shares = other.count >= 2 && sharedHeads.contains(head) && lastOwn != head
-        let complete = wholeFoods.contains(lastOwn) && !((head == "stock" || head == "broth" || head == "mince" || head == "thighs" || head == "breasts") && meatsAndFowl.contains(lastOwn))
-        guard shares, !complete, let noun = other.last else { return trimmed(first) }
-        return trimmed(first + " " + noun)
+        let kinds = other.prefix { isChoiceKind($0) }.count
+        guard own.allSatisfy(isChoiceKind), own.count <= kinds, kinds < other.count else { return trimmed(first) }
+        // What the second says of its colour or texture is its own ("dark brown sugar").
+        let shared = other.dropFirst(own.count).drop { choiceAdjectives.contains(bare($0)) && kinds < other.count }
+        return trimmed(own.joined(separator: " ") + " " + (shared.isEmpty ? [other[other.count - 1]] : Array(shared)).joined(separator: " "))
     }
 
     /// "chops — loin, leg or shoulder" is the first of the kinds behind the dash: "loin chop".
@@ -267,9 +295,6 @@ nonisolated enum RecipeLineFoods {
               let food = found[1], let first = found[2] else { return name }
         return first + " " + food
     }
-
-    /// Animals whose stock or mince an "or" may share. FROZEN.
-    static let meatsAndFowl: Set<String> = ["chicken", "beef", "turkey", "pork", "lamb", "veal", "vegetable", "fish"]
 
     /// Possessives that are the food's own word, not a brand ("baker's chocolate", "goat's cheese"). FROZEN.
     static let ownPossessives: Set<String> = [

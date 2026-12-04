@@ -327,7 +327,8 @@ struct RecipeImportReadingTests {
         #expect(blocks.compactMap(\.heading) == ["Crepe", "Filling", "Mint Sauce"])
         #expect(blocks[1].lines == ["90 g Chickpea Flour", "180 ml Oat Milk", "2 tsp Curry Powder", "a pinch of Pepper", "3/4 tsp Rapeseed Oil (for frying)"], "\(blocks[1].lines)")
         #expect(RecipeBlockOutline(block: blocks[0], languages: Self.english).title == "Chickpea Flour Crepe", "a hook is not the dish's name")
-        #expect(blocks.last?.lines.contains { $0.contains("kcal") || $0.contains("@") } == false)
+        // The macros and the credit are notes (round 8: they were dropped), never foods.
+        #expect(blocks.last?.lines.filter { $0.contains("kcal") || $0.contains("@") }.allSatisfy(RecipeLineText.isNote) == true, "\(blocks.last?.lines ?? [])")
     }
 
     @Test func aListWithNoMarksIsCutBetweenItsFoods() {
@@ -453,7 +454,8 @@ struct RecipeImportReadingTests {
     @Test func notesAndTipsAreNotStepsAndNutritionIsNothing() throws {
         let draft = try Self.draft("Banana bread\nIngredients -\n3 ripe bananas\n1 cup flour\nMethod -\nMash the bananas.\nBake for 50 mins in a tin.\nTips:\nFreezes well for a month\nEquipment:\nA loaf tin\nNutrition\nCalories: 420\nProtein\n11g")
         #expect(draft.steps == ["Mash the bananas.", "Bake for 50 mins in a tin."], "\(draft.steps)")
-        #expect(draft.notes == "Freezes well for a month\nA loaf tin" && draft.name == "Banana bread", "what a page says of its tins is kept as a note")
+        // Round 8 (2026-12-04): the nutrition the page states is a note too, for nothing a person wrote is lost; it was dropped.
+        #expect(draft.notes == "Freezes well for a month\nA loaf tin\nNutrition\nCalories: 420\nProtein\n11g" && draft.name == "Banana bread", "\(draft.notes)")
         let kept = try Self.draft("Soup\nIngredients:\n2 leeks\nMethod:\nSimmer the leeks.\nServes 6! Freezes great up to 3 months!")
         #expect(kept.steps == ["Simmer the leeks."] && kept.servings == 6 && kept.notes.contains("Freezes great"), "\(kept)")
     }

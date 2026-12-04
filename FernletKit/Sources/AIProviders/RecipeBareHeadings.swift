@@ -119,12 +119,12 @@ nonisolated enum RecipeBareHeadings {
     /// paragraphs opened so confirm each other; one with a blank line on both sides stands out alone. Never in
     /// a text whose every line is a paragraph.
     static func paragraphOpeners(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Set<Int> {
-        let isAmount = { (index: Int) -> Bool in lines.indices.contains(index) && !lines[index].isBlank && (kinds[index] == .amount || RecipeLineText.has(countedSize, in: lines[index].text)) }
+        let isAmount = { (index: Int) -> Bool in lines.indices.contains(index) && !lines[index].isBlank && (kinds[index] == .amount || RecipeLineText.has(countedSize, in: lines[index].text) || isHedged(lines[index].text)) }
         guard lines.indices.contains(where: { isAmount($0) && isAmount($0 + 1) }), let title = lines.firstIndex(where: { !$0.isBlank }) else { return [] }
         let start = lines.indices.first { kinds[$0] == .ingredientsHeading || isAmount($0) } ?? lines.count
         var open: [Int] = []
         var alone: Set<Int> = []
-        for index in lines.indices where index > title && lines[index].section != .steps && isCandidate(lines[index], kind: kinds[index]) {
+        for index in lines.indices where index > title && lines[index].section != .steps && isCandidate(lines[index], kind: kinds[index]) && !isAmount(index) {
             guard lines[index - 1].isBlank, let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }) else { continue }
             let isIsolated = next > index + 1
             let standsOut = !lines[index].isBulleted && lines[next].isBulleted && lines[next].section != .steps
@@ -135,6 +135,12 @@ nonisolated enum RecipeBareHeadings {
         let recipes = wholeRecipes(lines, kinds: kinds)
         if !recipes.isEmpty { return Set(open).subtracting(recipes).filter { alone.contains($0) } }
         return open.count >= 2 ? Set(open) : alone.filter { isAmount($0 + 2) || isAmount($0 + 1) }
+    }
+
+    /// Whether a line opens with a hedged amount ("about 24 savoiardi biscuits").
+    private static func isHedged(_ text: String) -> Bool {
+        let bare = RecipeLineAmounts.withoutHedge(text)
+        return bare != text && RecipeWebImporter.startsWithAmount(bare) && PastedRecipeReader.numberedStep(bare) == nil
     }
 
     /// A count in words before a size ("one 4 lb chicken"). FROZEN.

@@ -21,6 +21,8 @@ nonisolated enum RecipeLineText {
     static let emojiTrimmings: Set<UInt32> = [0xFE0E, 0xFE0F, 0x200D, 0x20E3]
     /// Most marks taken off the front of one line (R2).
     static let maxMarks = 12
+    /// Units a keycap number may count ("2️⃣ cups rice"), so it is no list number. FROZEN.
+    static let keycapUnit = #"^(?:cups?|c\.|tbsps?|tsps?|tablespoons?|teaspoons?|g|grams?|kg|ml|l|litres?|liters?|oz|lbs?|cloves?|cans?|tins?|pinch(?:es)?|handfuls?|slices?|sprigs?)\b"#
 
     /// Whether a control character is a space or a line's end.
     private static func isSpace(_ scalar: Unicode.Scalar) -> Bool { (0x09...0x0D).contains(scalar.value) || scalar.value == 0x85 }
@@ -107,6 +109,36 @@ nonisolated enum RecipeLineText {
             || (0x2B00...0x2BFF).contains(first.value) || (0x1F000...0x1FBFF).contains(first.value)
     }
 
+    /// The first of each run of circled numbers ("①", "❶", "➀", "➊", "⓵") and how many it has. FROZEN.
+    static let circledRuns: [(first: UInt32, count: UInt32)] = [(0x2460, 20), (0x2776, 10), (0x2780, 10), (0x278A, 10), (0x24F5, 10)]
+
+    /// The number a circled digit is, or nil.
+    static func circledNumber(_ character: Character) -> UInt32? {
+        guard character.unicodeScalars.count == 1, let value = character.unicodeScalars.first?.value else { return nil }
+        return circledRuns.first { value >= $0.first && value < $0.first + $0.count }.map { value - $0.first + 1 }
+    }
+
+    /// The figure a run of keycap digits writes, and what follows it; nil for a line that opens with none.
+    static func keycapFigure(_ text: Substring) -> (String, String)? {
+        var figure = ""
+        var rest = text
+        // R2: a figure of a few digits at most.
+        for _ in 0..<maxMarks {
+            guard let first = rest.first else { break }
+            if first == "🔟" {
+                figure += "10"
+            } else if isKeycap(first), let digit = first.unicodeScalars.first, digit.value >= 0x30, digit.value <= 0x39 {
+                figure.append(Character(digit))
+            } else if first == ".", !figure.isEmpty, rest.dropFirst().first.map(isKeycap) == true {
+                figure += "."
+            } else {
+                break
+            }
+            rest = rest.dropFirst()
+        }
+        return figure.isEmpty ? nil : (figure, rest.trimmingCharacters(in: .whitespaces))
+    }
+
     /// Whether `character` is a digit drawn as a keycap ("1️⃣").
     static func isKeycap(_ character: Character) -> Bool {
         character.unicodeScalars.contains { $0.value == 0x20E3 }
@@ -120,10 +152,18 @@ nonisolated enum RecipeLineText {
         // R2: a line opens with a few marks at most.
         for _ in 0..<maxMarks {
             guard let first = rest.first else { break }
+            // "1️⃣2️⃣ mussels", "0️⃣.5️⃣ cup peas", "🔟 prawns": a number of keycaps is an amount.
+            if let (figure, after) = keycapFigure(rest), figure.count >= 2 || first == "🔟" { return figure + " " + after }
             if isKeycap(first), let digit = first.unicodeScalars.first, digit.value >= 0x30, digit.value <= 0x39 {
                 let text = rest.dropFirst().drop { $0 == " " || $0 == "." || $0 == ")" }
-                return String(digit) + ". " + text
+                // "2️⃣ cups rice", "2️⃣ eggs": the number of a unit, or of a food in lower case, is its amount; "1️⃣ Fry" and
+                // "1️⃣ mix the flour" number steps.
+                let word = LanguagePack.folded(String(text.prefix { $0.isLetter }))
+                let counts = has(keycapUnit, in: String(text)) || (text.first?.isLowercase == true && !RecipeLineKind.opensStep(word))
+                return String(digit) + (counts ? " " : ". ") + text
             }
+            // "① Beat the eggs": a circled number is a list number.
+            if let number = circledNumber(first) { return String(number) + ". " + rest.dropFirst().drop { $0 == " " } }
             guard bulletMarks.contains(first) || isPictograph(first) || isTrimming(first) else { break }
             rest = rest.dropFirst().drop { $0.isWhitespace }
         }

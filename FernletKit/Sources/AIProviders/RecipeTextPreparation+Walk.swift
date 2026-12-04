@@ -101,7 +101,7 @@ nonisolated extension RecipeTextPreparation {
         if let count = RecipeCardLines.originalYield(line.text) { return walk.kept.append(Line(text: "Serves \(count)", section: walk.section)) }
         if RecipeCardLines.isFurniture(line.text) { return }
         // Two columns of a label: "0.9g Salt", "5 WW Points".
-        if walk.block == .nutrition, RecipeLineText.has(nutritionFigure, in: line.text) { return }
+        if walk.block == .nutrition, RecipeLineText.has(nutritionFigure, in: line.text) { return walk.note(line.text) }
         if RecipeCardLines.isFact(line.text) {
             if let count = RecipeCardLines.statedServings(line.text) { walk.kept.append(Line(text: "Serves \(count)", section: walk.section)) }
             return walk.note(line.text)
@@ -111,7 +111,7 @@ nonisolated extension RecipeTextPreparation {
         }
         if walk.block != .none, ends(line, languages: languages, walk: walk) { open(after: line, walk: &walk) }
         if !isMeasuredFood(line, next: next, previous: previous, walk: walk), takesNutrition(line, next: next, walk: &walk) { return }
-        guard !asks(line.text) || RecipeLineKind(line.text, languages: languages) == .amount else { return }
+        if asks(line.text), RecipeLineKind(line.text, languages: languages) != .amount { return RecipeLineNoise.isCredit(line.text) ? walk.note(line.text) : () }
         if walk.block != .none { return walk.note(line.text) }
         returnToList(line, next: next, languages: languages, walk: &walk)
         beginPartsMethod(line, next: next, walk: &walk)
@@ -306,11 +306,16 @@ nonisolated extension RecipeTextPreparation {
             }
             if let servings = servingsBeside(text) { walk.kept.append(Line(text: servings, section: walk.section)) }
             if isHeading && !isMacros || isLabel { walk.block = .nutrition }
+            // Nothing a person wrote is lost: the macros are a note.
+            walk.note(text)
             return true
         }
         guard walk.block == .nutrition else { return false }
         // Nothing else is nutrition: a short label without a figure is, a sentence goes on as what it is.
-        if RecipeLineText.has(nutritionRow, in: text) { return true }
+        if RecipeLineText.has(nutritionRow, in: text) {
+            walk.note(text)
+            return true
+        }
         walk.block = walk.sawSteps && !RecipeLineKind.isInstruction(text) ? .notes : .none
         return false
     }

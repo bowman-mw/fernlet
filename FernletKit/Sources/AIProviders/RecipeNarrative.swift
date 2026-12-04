@@ -25,7 +25,7 @@ nonisolated enum RecipeNarrative {
     ]
     /// Words that end a food inside a sentence.
     static let stopWords: Set<String> = [
-        "and", "then", "to", "into", "in", "on", "onto", "at", "for", "until", "over", "with", "from", "while", "when", "before", "after", "as", "so", "is", "it", "cut", "along", "plus", "or", "if", "per", "let", "give", "which", "that", "by", "through",
+        "and", "then", "to", "into", "in", "on", "onto", "at", "for", "until", "till", "til", "over", "with", "from", "while", "when", "before", "after", "as", "so", "is", "it", "cut", "along", "plus", "or", "if", "per", "let", "give", "which", "that", "by", "through",
         "back", "again", "together", "mixed", "stirring", "well", "but", "now", "once", "followed", "under", "around", "off", "out", "up"
     ]
     /// Fewest instructions that hold an amount for a text to be told in sentences.

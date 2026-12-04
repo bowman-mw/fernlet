@@ -381,7 +381,17 @@ nonisolated struct RunOnCaption {
         if !hasSteps, isTold(line) { return RecipePostCaption.sentences(line).flatMap { verbsApart($0) }.map { withListCommas($0) } }
         if place == .opening, !holdsList(line) { return openingLines(line) }
         let spoken = place == .ingredients && (RecipePostCaption.opensWithNumber(line) || SubjectiveMeasure.reading(of: line) != nil) ? RecipeLineText.replacing(Self.writersWords, in: line, with: "\n", caseless: false) : line
-        return spoken.split(whereSeparator: \.isNewline).flatMap { amountItems(String($0), place: place) }.flatMap { tailApart($0) }.flatMap { unmeasuredApart($0) }
+        let items = spoken.split(whereSeparator: \.isNewline).flatMap { amountItems(String($0), place: place) }
+        // "Party Sangria (fills a big jug) 1 bottle …": what stands before a line's first amount in the opening is its title, whole.
+        let isTitled = place == .opening && items.first.map { !RecipePostCaption.opensWithNumber($0) && isBareTitle($0) } ?? false
+        return items.enumerated().flatMap { isTitled && $0.offset == 0 ? [$0.element] : tailApart($0.element) }.flatMap { unmeasuredApart($0) }
+    }
+
+    /// Whether a piece is a title and nothing else: no sentence's end or dash in it, and no word a step opens with
+    /// ("Party Sangria (fills a big jug)", never "Tortilla española — Peel and slice").
+    private func isBareTitle(_ piece: String) -> Bool {
+        !piece.contains { ".!?:;—–".contains($0) } && !piece.contains(" - ")
+            && !tokens(of: piece).dropFirst().contains { RecipeLineKind.opensStep(RecipePostCaption.bare($0)) && $0.first?.isUppercase == true }
     }
 
     /// A method run on behind a list as its sentences, a step each; nil for any other line.
