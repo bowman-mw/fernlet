@@ -33,7 +33,7 @@ struct RecipeImportSixthRoundTests {
     }
 
     private static func estimate(_ line: String, in catalog: FoodCatalog) -> Macros? {
-        RecipeWebImporter.parseIngredientLine(line).flatMap { RecipeWebImporter.lineEstimate(for: $0, original: line, catalog: catalog)?.macros }
+        RecipeWebImporter.parseIngredientLine(line).flatMap { RecipeWebImporter.lineEstimate(for: $0, written: line, catalog: catalog)?.macros }
     }
 
     private static func weighs(_ bound: Bound, _ grams: Double) -> Bool {

@@ -254,7 +254,7 @@ struct SettingsSheet: View {
     /// silent instead of announcing "0 settings" at a user who just cancelled a search.
     private var searchResultCount: Int? {
         guard isSearching else { return nil }
-        return SettingsSearchIndex.results(for: settingsSearch).count
+        return SettingsSearchIndex.results(for: settingsSearch, met: store.settingsSearchRequirementsMet).count
     }
 
     /// The plural-correct "6 settings" sentence.
@@ -319,7 +319,7 @@ struct SettingsSheet: View {
         // rules, like the page they replace (`b2-settings-root`).
         Form {
             Section {
-                let results = SettingsSearchIndex.results(for: settingsSearch)
+                let results = SettingsSearchIndex.results(for: settingsSearch, met: store.settingsSearchRequirementsMet)
                 if results.isEmpty {
                     HStack(spacing: 12) {
                         if framedLook != nil { WorldSpriteView(sprite: WorldSprites.search, scale: 2) }

@@ -248,12 +248,28 @@ nonisolated enum RecipeFoodWording {
         return rest.count >= FoodItemSearch.minimumQueryLength ? rest : nil
     }
 
-    /// The words to search for a variety USDA has no row of its own for, or nil.
+    /// The words to search for a variety USDA has no row of its own for, or a cheese named with the slices
+    /// it is counted in ("swiss slices" is swiss, 2026-12-03: it bound a cake), or nil.
     static func plainQuery(for name: String) -> String? {
+        if let cheese = withoutSliceWord(name) { return varietyQuery(for: cheese) ?? cheese }
         if let query = varietyQuery(for: name) { return query }
         // A line in the app's language is read by the catalog's words for it ("pimentón ahumado").
         let english = FoodQueryTranslation.english(for: name)
         return english == name ? nil : varietyQuery(for: english)
+    }
+
+    /// `name` without the slice word it ends on, when what is left is a cheese: a recipe default ("swiss",
+    /// "american cheese") or words that say cheese. Nil otherwise: "apple slices" stays as it is.
+    private static func withoutSliceWord(_ name: String) -> String? {
+        var words = name.split(separator: " ").map(String.init)
+        guard words.count >= 2, let last = words.last,
+              RecipeAssumedAmount.countedSliceWords.contains(LanguagePack.folded(last)) else { return nil }
+        words.removeLast()
+        let rest = words.joined(separator: " ")
+        let tokens = FoodItemSearch.searchTokens(in: rest)
+        guard FoodPlainness.recipeDefaultID(for: tokens) != nil || tokens.contains("cheese") || tokens.contains("queso")
+        else { return nil }
+        return rest
     }
 
     /// ``plainQuery(for:)`` for words as they stand.

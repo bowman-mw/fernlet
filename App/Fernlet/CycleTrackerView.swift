@@ -746,6 +746,8 @@ struct CycleTrackerView: View {
     /// month turned to in this visit. Day keys never repeat across months, so one map serves the page
     /// left, the page reached and the day detail. Empty once the state is scrubbed.
     private var intimacyEventsByDay: [String: Int] {
+        // The draw-time back-stop the period half has too: the scrub runs on the change, after this body.
+        guard store.isIntimacyTrackingVisible else { return [:] }
         var counts = Dictionary(grouping: intimacyLogs, by: \.dayKey).mapValues(\.count)
         for monthCounts in healthIntimacyByMonth.values {
             counts.merge(monthCounts) { max($0, $1) }

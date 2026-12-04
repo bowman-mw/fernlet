@@ -65,7 +65,7 @@ protocol PriorPrivateEntryStore: AnyObject {
     /// The derived period-tracking visibility. A hidden kind is never NAMED on the card: its rows are
     /// counted into the neutral "other private entries" line (review C-U2-R5).
     func isPeriodTrackingVisible() -> Bool
-    /// The derived intimacy-tracking visibility (18+ gate included), with the same effect.
+    /// The derived intimacy-tracking visibility (16+ gate included), with the same effect.
     func isIntimacyTrackingVisible() -> Bool
 }
 
@@ -249,7 +249,7 @@ final class PrivateHubOpenCoordinator: FernletPrivateHubOpening {
     }
 
     /// The cycle and intimacy counts as the card may show them: a visible kind by name, a hidden kind
-    /// (period hidden by the user or by the sex-derived default, intimacy hidden or under the 18+
+    /// (period hidden by the user or by the sex-derived default, intimacy hidden or under the 16+
     /// gate) only inside the neutral "other private entries" count — the card is shown to whoever
     /// holds the phone, and a hidden sensitive feature is never named (review C-U2-R5).
     ///

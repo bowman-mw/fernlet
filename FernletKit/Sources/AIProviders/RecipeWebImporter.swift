@@ -147,7 +147,8 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// states none. No `RecipeUnit` is tried: a bottle is not one.
         case bottle
         /// A measure by eye ("2 pinches of salt"; owner, 2026-12-02): the review estimates it and shows
-        /// the estimate (``PastedRecipeReader``); the web estimate leaves the line out, and says so.
+        /// the estimate (``PastedRecipeReader/byEyeRow(_:count:match:unbound:)``); the web estimate
+        /// counts that same amount as an estimate (owner, 2026-12-03).
         case byEye(SubjectiveMeasure)
         /// Things counted by what they come in or are cut as ("1 head garlic", "2 stalks celery", "3
         /// sprigs thyme", "1 can coconut milk"; 2026-12-02): weighed by the portion of that name the
@@ -1184,7 +1185,7 @@ public enum RecipeWebImporter {
     /// typical size is counted by that size (F4b) and COUNTED AS ESTIMATED
     /// (``IngredientMacroEstimate/estimatedLines``), which the recipe shows beside the estimate too (F4b
     /// fix round 1, finding s2-L-F4b-DT-3) — so an estimate built partly on typical sizes never reads
-    /// as one built on the rows' own data.
+    /// as one built on the rows' own data. A measure by eye ("a drizzle of oil") counts the same way.
     ///
     /// Returns nil only when no line counted at all.
     ///
@@ -1203,110 +1204,29 @@ public enum RecipeWebImporter {
         var uncounted = 0
         var estimated = 0
         for text in ingredients {
-            guard let line = parseIngredientLine(text) else {
+            guard let line = estimateLine(text) else {
                 if startsWithAmount(text) { uncounted += 1 }
                 continue
             }
-            guard let (macros, byTypicalSize) = lineEstimate(for: line, original: text, catalog: catalog) else {
-                uncounted += 1
-                continue
-            }
-            counted += 1
-            if byTypicalSize { estimated += 1 }
-            totalProtein += Double(macros.protein)
-            totalCarbs += Double(macros.carbs)
-            totalFat += Double(macros.fat)
-            totalAlcohol += Double(macros.alcohol) * cookedShare(forLineNamed: line.name, alcohol: macros.alcohol, steps: steps)
-        }
-        guard counted > 0 else { return nil }
-        let d = max(Double(servings), 1.0)
-        return IngredientMacroEstimate(
-            protein: Macros.clampedInt(totalProtein / d),
-            carbs: Macros.clampedInt(totalCarbs / d),
-            fat: Macros.clampedInt(totalFat / d),
-            alcohol: Macros.clampedInt(totalAlcohol / d),
-            uncountedLines: uncounted,
-            estimatedLines: estimated
-        )
+            guard let (macros, isEstimated) = lineEstimate(for: line, written: text, catalog: catalog) else {
+                // A herb, a spice, salt or pepper is never missed (owner, 2026-12-02).
+                if !RecipeSeasonings.isSeasoning(named: line.name) { uncounted += 1 }
+    /// A page's line as the estimate reads it: an amount in digits, else a measure by eye with none ("a
+    /// drizzle of olive oil"), as the reviewed imports read it. Nil for a line that states neither.
+    nonisolated static func estimateLine(_ text: String) -> ParsedIngredientLine? {
+        parseIngredientLine(text) ?? SubjectiveMeasure.reading(of: text).flatMap { byEyeLine($0, languages: .current) }
     }
 
-    /// The share of a line's alcohol its recipe's `steps` leave (``CookedAlcohol``): 1 for a line with
-    /// none, or when no step names the drink the line's words say it is.
-    nonisolated static func cookedShare(forLineNamed name: String, alcohol: Int, steps: [RecipeStep]) -> Double {
-        guard alcohol > 0, !steps.isEmpty else { return 1 }
-        return max(CookedAlcohol.share(forWords: CookedAlcohol.stepWords(forFoodNamed: name), steps: steps),
-                   CookedAlcohol.floor)
-    }
-
-    /// Kilocalories of slack the page's calories always leave for alcohol: the floor under the
-    /// tenth of the stated figure, about the widest gap label rounding alone explains on an ordinary
-    /// serving (`NutritionPlausibility.declarationRoundingSlackKcal`, 13.5 kcal).
-    nonisolated static let statedCalorieSlackFloorKcal = 13.0
-
-    /// The calories a page's own nutrition states for a serving (schema.org `calories`: "270
-    /// calories", "270 kcal", a bare number), or nil when it states none this code can use as
-    /// kilocalories: the field is absent or unreadable, or its text names kilojoules ("1130 kJ"),
-    /// which is another unit and is not converted.
-    nonisolated static func statedCalories(from dictionary: [String: Any]) -> Double? {
-        guard let nutrition = nutritionDictionary(from: dictionary["nutrition"]) else { return nil }
-        let raw = nutrition["calories"]
-        if let text = stringValue(raw), text.range(of: "kj", options: .caseInsensitive) != nil
-            || text.range(of: "kilojoule", options: .caseInsensitive) != nil {
-            return nil
-        }
-        return nutritionDoubleValue(raw)
-    }
-
-    /// The per-serving alcohol to add beside a page's own protein, carbohydrate and fat: the
-    /// ingredient lines' `estimate`, held under what the page's stated calories can hold.
-    ///
-    /// A page that states its nutrition states three grams and no alcohol, so a braise made with a
-    /// bottle of wine read as its meat and vegetables alone. The lines say how much alcohol went in,
-    /// but a line is bound by a search, and a line bound to the wrong row (a vinegar or a stock
-    /// landing on a wine) must not add more calories than the page itself counts. So the page's own figure is the
-    /// ceiling: with stated calories `C` and stated grams P, Cb and F, alcohol may fill the calories
-    /// the three grams leave unexplained, `max(0, C − (4P + 4Cb + 9F))`, plus the label check's
-    /// tolerance, `max(0.10 × C, 13)` (`NutritionPlausibility.energyToleranceFraction` and
-    /// ``statedCalorieSlackFloorKcal``), at `Macros.kcalPerGramAlcohol` a gram, rounded down. A page
-    /// that states no calories (``statedCalories(from:)``) has no ceiling to give, and the estimate
-    /// is used as it is.
-    ///
-    /// - Returns: `estimate`, or the ceiling when that is lower; never negative.
-    nonisolated static func alcoholWithinStatedCalories(
-        estimate: Int, statedCalories: Double?, protein: Int, carbs: Int, fat: Int
-    ) -> Int {
-        let estimate = max(estimate, 0)
-        guard let stated = statedCalories, stated.isFinite, stated >= 0 else { return estimate }
-        // R5: the grams are page-controlled whole numbers of any size, so the sum is taken in Double.
-        let fromGrams = 4 * Double(protein) + 4 * Double(carbs) + 9 * Double(fat)
-        let allowedKcal = max(0, stated - fromGrams)
-            + max(NutritionPlausibility.energyToleranceFraction * stated, statedCalorieSlackFloorKcal)
-        let ceiling = (allowedKcal / Double(Macros.kcalPerGramAlcohol)).rounded(.down)
-        // Converted only when it is under `estimate`, so no page figure can trap the conversion.
-        guard ceiling < Double(estimate) else { return estimate }
-        return Int(ceiling)
-    }
-
-    /// One parsed line's macros on the row its name binds, or nil when the line is not counted: no row
-    /// is the food its words name, or its amount does not weigh on that row: by the row's own data, else
-    /// as a recipe means it (`RecipeAssumedAmount`), else by the USDA typical size of the ingredient the
-    /// row IS (ingredient-search round F4b, `TypicalPortionTable`: "3 cloves garlic" on a row with no
-    /// clove is 3 × 3 g, "2 cups all-purpose flour" on a row with no cup 2 × 125 g).
-    nonisolated static func estimatedMacros(for line: ParsedIngredientLine, catalog: FoodCatalog) -> Macros? {
-        lineEstimate(for: line, catalog: catalog)?.macros
-    }
-
-    /// ``estimatedMacros(for:catalog:)``, and whether a typical size weighed the line
-    /// (``IngredientMacroEstimate/estimatedLines``).
+    /// ``estimatedMacros(for:catalog:)``, and whether an assumed amount, a typical size or a measure by eye
+    /// weighed the line (``IngredientMacroEstimate/estimatedLines``). `written` is the line as the page has it.
     ///
     /// The same matcher as the reviewed imports (``RecipeFoodMatcher``), but nobody reviews this total: a
     /// packaged product is taken only when the line's words name it as they stand, and a wording that was
     /// respelled or shortened not at all.
     nonisolated static func lineEstimate(
-        for line: ParsedIngredientLine, original: String? = nil, catalog: FoodCatalog
-    ) -> (macros: Macros, byTypicalSize: Bool)? {
-        if case .byEye = line.unitReading { return nil }
-        let text = original ?? line.name
+        for line: ParsedIngredientLine, written: String, catalog: FoodCatalog
+    ) -> (macros: Macros, isEstimated: Bool)? {
+        let text = written
         let plain = RecipeLineRereading.reread((RecipeFoodWording.openChoice(line.name).map { line.naming([$0]) } ?? line).withoutItsSeasoning, line: text)
         let seasoning = RecipeFoodWording.seasoning(named: line.name, in: text)
         // A seasoning blend or a sweetener counts nothing: the line is counted, at zero; not one that names a food beside it.
@@ -1329,6 +1249,10 @@ public enum RecipeWebImporter {
             (found, named) = (dry.match, dry.parsed)
         }
         guard !found.isAdjusted else { return nil }
+        // A measure by eye counts the amount the review's own row holds, as an estimate (owner, 2026-12-03).
+        if case .byEye(let measure) = line.unitReading {
+            return byEyeMacros(measure, count: line.quantity, match: found.item).map { ($0, true) }
+        }
         let counted = named.counting(found.shape)
         let amount = PastedRecipeReader.weighedAmount(counted, line: text, on: found.item, catalog: catalog)
         let held = amount.portion.flatMap(\.gramsPerOne).map { (quantity: $0 * amount.quantity, unit: RecipeUnit.gram.rawValue) }
@@ -1349,6 +1273,19 @@ public enum RecipeWebImporter {
         let weighs = request.weighs
         request.weighs = { food, shape in weighs(food, shape) == .typical ? .stated : weighs(food, shape) }
         return RecipeFoodMatcher.match(request, catalog: catalog).map { ($0, false) }
+    }
+
+    /// The macros of a measure by eye: the amount the review's own row for it holds
+    /// (``PastedRecipeReader/byEyeRow(_:count:match:unbound:)``), so a page and a paste count alike. Nil
+    /// when no amount was agreed for this food, or the food cannot weigh it.
+    nonisolated static func byEyeMacros(_ measure: SubjectiveMeasure, count: Double, match: FoodItem) -> Macros? {
+        let none = PastedIngredientRow(input: ManualRecipeIngredientInput(name: match.name), match: .noMatch, original: match.name)
+        let input = PastedRecipeReader.byEyeRow(measure, count: count, match: match, unbound: none).input
+        guard input.selectedFoodItemId != nil else { return nil }
+        let ingredient = input.portion?.gramsPerOne.map {
+            RecipeIngredient(foodItemId: match.id, quantity: $0 * input.quantity, unit: RecipeUnit.gram.rawValue)
+        } ?? RecipeIngredient(foodItemId: match.id, quantity: input.quantity, unit: input.unit)
+        return ingredient.servingConversion(using: match)?.scaledMacros(for: match)
     }
 
     /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when

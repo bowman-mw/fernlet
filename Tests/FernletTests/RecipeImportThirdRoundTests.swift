@@ -256,10 +256,10 @@ struct RecipeImportThirdRoundTests {
         for line in ["1 (15 oz) can black beans, drained and rinsed", "2 cans (400 g each) chickpeas, drained"] {
             let reviewed = Self.bound(line, in: catalog)
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line))
-            let estimate = try #require(RecipeWebImporter.lineEstimate(for: parsed, original: line, catalog: catalog))
+            let estimate = try #require(RecipeWebImporter.lineEstimate(for: parsed, written: line, catalog: catalog))
             let food = try #require(reviewed.food)
             let conversion = try #require(reviewed.row.input.recipeLine(for: food).servingConversion(using: food))
-            #expect(abs(estimate.macros.carbs - conversion.scaledMacros(for: food).carbs) <= 1 && estimate.byTypicalSize, "\(line)")
+            #expect(abs(estimate.macros.carbs - conversion.scaledMacros(for: food).carbs) <= 1 && estimate.isEstimated, "\(line)")
         }
     }
 
@@ -301,7 +301,7 @@ struct RecipeImportThirdRoundTests {
             #expect(bare.contains(line) ? isBare && !isPick : isPick || isBare, "\(line) is sure of \(food.name)")
         }
         #expect(Self.bound("1 lb king salmon", in: catalog).food?.name.contains("Indigenous") == false, "a row of the base answers first")
-        let estimate = RecipeWebImporter.parseIngredientLine("1 ham hock").flatMap { RecipeWebImporter.lineEstimate(for: $0, catalog: catalog) }
+        let estimate = RecipeWebImporter.parseIngredientLine("1 ham hock").flatMap { RecipeWebImporter.lineEstimate(for: $0, written: "1 ham hock", catalog: catalog) }
         #expect(estimate == nil, "nobody checks the web estimate")
     }
 
@@ -321,7 +321,7 @@ struct RecipeImportThirdRoundTests {
             #expect(Self.bound(line, in: catalog).food.map(RecipeDryPulses.isDry) != true, "\(line)")
         }
         let parsed = try #require(RecipeWebImporter.parseIngredientLine("1 lb black beans"))
-        let estimate = try #require(RecipeWebImporter.lineEstimate(for: parsed, original: "1 lb black beans", catalog: catalog))
+        let estimate = try #require(RecipeWebImporter.lineEstimate(for: parsed, written: "1 lb black beans", catalog: catalog))
         #expect(estimate.macros.carbs > 250, "the web estimate weighs them as the reviewed import does")
     }
 }

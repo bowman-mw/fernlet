@@ -13,14 +13,14 @@ import FernletUI
 /// macros card is hidden (fix round 1, u3-C-U3-1). Renders nothing for a label-sourced import, a
 /// complete estimate, or a recipe imported before the count existed.
 ///
-/// It also says how many lines the estimate weighed by a USDA typical size (ingredient-search round
-/// F4b, fix round 1, finding s2-L-F4b-DT-3: `RecipeWebImport.estimatedIngredientLines`) — lines that
-/// used to be left out and noted, and are now counted by a curated size rather than by the food's own
-/// data, so the estimate says it leans on them.
+/// It also says how many lines the estimate counted by an amount the page or the food's own data does
+/// not state (`RecipeWebImport.estimatedIngredientLines`): a USDA typical size (ingredient-search round
+/// F4b, fix round 1, finding s2-L-F4b-DT-3), a cup of cheese read as shredded, or a measure by eye ("a
+/// drizzle of oil"; owner, 2026-12-03). They used to be left out and noted.
 struct WebImportEstimateNote: View {
     /// Lines the estimate left out; nil or 0 shows nothing.
     var uncountedLines: Int?
-    /// Lines the estimate weighed by a USDA typical size; nil or 0 shows nothing.
+    /// Lines the estimate counted by an assumed amount; nil or 0 shows nothing.
     var estimatedLines: Int?
     /// A recipe's own lines saved with no nutrition (`RecipeNutritionGaps`, owner decision
     /// 2026-11-15: a pasted line nothing matched); nil or 0 shows nothing.
@@ -35,7 +35,7 @@ struct WebImportEstimateNote: View {
                 .accessibilityIdentifier("recipe.webImport.uncountedIngredients")
         }
         if let estimatedLines, estimatedLines > 0 {
-            Text("^[\(estimatedLines) ingredient](inflect: true) weighed by a USDA typical size (estimate)")
+            Text("^[\(estimatedLines) ingredient](inflect: true) counted by an estimated amount")
                 .font(.fernlet(.bodySmall))
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()

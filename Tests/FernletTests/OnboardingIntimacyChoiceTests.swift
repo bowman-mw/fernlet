@@ -40,6 +40,18 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
     case thirteenToSixteen
     /// A 16+ bracket the system returned WITHOUT provenance — deliberately not enough to open a gate.
     case sixteenPlusWithoutProvenance
+    /// Placed under the line, then a re-check that shared nothing: still under it.
+    case belowThenDeclined
+    /// Placed under the line, then a "sharing" answer with no age in it: still under it.
+    case belowThenEmptyAnswer
+
+    /// Whether Apple placed the person under 16, as opposed to never having ruled.
+    var isBelow: Bool {
+        switch self {
+        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer: true
+        case .neverAsked, .declined, .sixteenPlusWithoutProvenance: false
+        }
+    }
 
     /// Puts `ageAssurance` into this state.
     @MainActor
@@ -50,11 +62,17 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
         case .declined:
             ageAssurance.applyUndetermined()
         case .underThirteen:
-            ageAssurance.applyDetermination(lowerBound: nil, upperBound: 13, provenance: .guardianDeclared)
+            ageAssurance.applyDetermination(lowerBound: nil, upperBound: 12, provenance: .guardianDeclared)
         case .thirteenToSixteen:
-            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 16, provenance: .guardianDeclared)
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .guardianDeclared)
         case .sixteenPlusWithoutProvenance:
             ageAssurance.applyDetermination(lowerBound: 16, upperBound: nil, provenance: nil)
+        case .belowThenDeclined:
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+            ageAssurance.applyUndetermined()
+        case .belowThenEmptyAnswer:
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+            ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil)
         }
     }
 }
@@ -192,6 +210,90 @@ struct OnboardingIntimacyChoiceTests {
         model.complete()
         #expect(store.settings.intimacyTrackingVisible, "\(gate.rawValue): the setting was written")
         #expect(!store.isIntimacyTrackingVisible, "\(gate.rawValue): the age gate stopped hiding intimacy")
+    }
+
+    /// Apple's four answers to gates 13/16/18, with the bounds it really returns (inclusive upper edges:
+    /// "12 or younger", "13 to 15", "16 to 17", "18 or older"), under every provenance. Only the last
+    /// two may reach the page.
+    @Test(arguments: [
+        (lower: nil, upper: 12, offered: false), (lower: 13, upper: 15, offered: false),
+        (lower: 16, upper: 17, offered: true), (lower: 18, upper: nil, offered: true),
+    ] as [(lower: Int?, upper: Int?, offered: Bool)],
+    [AgeAssuranceProvenance.selfDeclared, .guardianDeclared, .confirmed])
+    func theChoiceFollowsApplesFourBrackets(
+        answer: (lower: Int?, upper: Int?, offered: Bool), provenance: AgeAssuranceProvenance
+    ) {
+        let store = makeTestStore()
+        let model = modelAtPersonalDetails(store)
+        store.ageAssurance.applyDetermination(lowerBound: answer.lower, upperBound: answer.upper, provenance: provenance)
+        model.ageCheckFinished()
+        #expect(model.isShowingIntimacyChoice == answer.offered)
+        #expect(model.step == (answer.offered ? .personalDetails : .dietaryPattern))
+    }
+
+    /// The page follows THIS run's answer from Apple. A confirmation left on the device by whoever set
+    /// it up before says nothing about the person onboarding now: if they share nothing, they are not
+    /// asked.
+    @Test func aStandingManualConfirmationNeverRaisesTheChoice() {
+        let store = makeTestStore()
+        store.ageAssurance.selfAttest(.intimacy)
+        #expect(store.isIntimateLoggingAllowed, "the fixture must start with the gate opened by hand")
+        let model = modelAtPersonalDetails(store)
+
+        store.ageAssurance.applyUndetermined()
+        model.ageCheckFinished()
+
+        #expect(!model.isShowingIntimacyChoice, "asked on somebody else's word")
+        #expect(model.step == .dietaryPattern)
+    }
+
+    /// Apple's answer is asynchronous: it can land after Back has left the step. It moves nothing then,
+    /// and the step asks again when it is reached again.
+    @Test func anAnswerLandingAfterBackMovesNothing() {
+        let store = makeTestStore()
+        let model = modelAtPersonalDetails(store)
+        model.back()
+        #expect(model.step == .goal)
+
+        seedSixteenPlus(store)
+        model.ageCheckFinished()
+
+        #expect(model.step == .goal, "a late answer moved the flow")
+        #expect(!model.isShowingIntimacyChoice, "a late answer raised the page over another step")
+    }
+
+    /// The page is never a latch: if the verdict moves below the line while it is up, it is gone, and
+    /// what was picked on it is never written.
+    @Test func thePageLeavesWhenTheVerdictCloses() {
+        let store = makeTestStore()
+        seedSixteenPlus(store)
+        let model = modelAtPersonalDetails(store)
+        model.ageCheckFinished()
+        #expect(model.isShowingIntimacyChoice)
+
+        ClosedIntimacyGate.thirteenToSixteen.apply(to: store.ageAssurance)
+
+        #expect(!model.isShowingIntimacyChoice, "the page outlived the verdict that allowed it")
+        model.confirmIntimacyTrackingChoice(keep: false)
+        #expect(model.intimacyTrackingDraft == nil, "an answer was taken past a closed gate")
+    }
+
+    /// Quitting in the middle of onboarding keeps Apple's answer (it is written at once, unlike the
+    /// rest of the draft), so the next run starts closed and a decline there reopens nothing.
+    @Test func aBelowAnswerSurvivesARelaunchInTheMiddleOfOnboarding() {
+        let sidecar = uniqueSensitiveVisibilityDefaults()
+        let first = makeTestStore(sensitiveVisibilityDefaults: sidecar)
+        first.ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+
+        let relaunched = makeTestStore(sensitiveVisibilityDefaults: sidecar)
+        let model = modelAtPersonalDetails(relaunched)
+        #expect(!model.offersIntimacyTrackingChoice)
+        relaunched.ageAssurance.applyUndetermined()
+        model.ageCheckFinished()
+
+        #expect(!model.isShowingIntimacyChoice)
+        #expect(!relaunched.ageAssurance.mayOfferSelfAttestation(for: .intimacy),
+                "declining on the second run put the manual confirmation back")
     }
 
     /// An answer given while the gate was open does not outlive the gate: go back, re-run the check to
