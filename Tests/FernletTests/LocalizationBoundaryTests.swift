@@ -4293,6 +4293,12 @@ struct LocalizationBoundaryTests {
         // same word at one and at many; Spanish agrees the participle with the count.
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "%lld stamped",
                      source: "the Log panel's Care tile, HomeView.careState"),
+        // Household step 2c (2026-12-04): the household page's offline notice and the one-person-left button,
+        // which would read "1 changes are waiting" and "Copy 1 recipes to my book".
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "household.page.notice.waiting.title",
+                     source: "Household page notice while offline ('1 change is waiting')"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "household.page.notice.alone.copy",
+                     source: "Household page, one person left: the copy button ('Copy 1 recipe to my book')"),
     ]
 
     /// Every count-bearing key carries real plural variations.
