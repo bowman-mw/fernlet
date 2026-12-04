@@ -25,7 +25,7 @@ nonisolated extension RecipePostCaption {
     /// The result is for the recipe readers, not for display: bullets are dropped and a heading with no
     /// colon gains one.
     public static func lines(fromRunOn caption: String, languages: InputLanguages = .current) -> String {
-        let text = withoutTrailingTags(RecipeLineText.withoutLongGaps(RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars)))))
+        let text = withoutTrailingTags(RecipeLineForms.read(text: RecipeLineText.withoutLongGaps(RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars))))))
         let isOneLine = !text.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         guard isOneLine || isRunOn(text) else { return linedCaption(text, languages: languages) }
         return RunOnCaption(text, languages: languages).lines().joined(separator: "\n")
@@ -38,6 +38,8 @@ nonisolated extension RecipePostCaption {
     private static func linedCaption(_ text: String, languages: InputLanguages) -> String {
         var lines: [String] = []
         let raws = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(maxLines).map(String.init)
+        // Where a list may be: "Sauce: 3 tbsp mayo" is one there, and what a step or a note says anywhere else.
+        var isList = true
         for raw in RecipeBareHeadings.paragraphsMarked(raws, languages: languages) {
             let line = RecipeLineText.line(raw)
             // A blank line says what stands apart, here as in pasted text.
@@ -47,12 +49,13 @@ nonisolated extension RecipePostCaption {
             }
             // Over the list's or the method's own heading it says nothing the heading does not.
             if lines.last?.isEmpty ?? false, line.count <= maxHeadingLine, let heading = RecipeSectionHeadings.reading(of: line), heading.kind == .ingredients || heading.kind == .steps { lines.removeLast() }
+            if let heading = RecipeSectionHeadings.reading(of: line) { isList = heading.kind == .ingredients } else if PastedRecipeReader.numberedStep(line) != nil { isList = false }
             var broken = line
             // R2: a fixed list of rules.
-            if !RecipeCardLines.isFactsLine(line) { for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) } }
+            if !RecipeCardLines.isFactsLine(line), !RecipeLineText.has(RecipeCardLines.methodTag, in: line) { for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) } }
             for part in broken.split(whereSeparator: \.isNewline).map(String.init) {
                 let piece = part.trimmingCharacters(in: .whitespaces)
-                lines.append(contentsOf: (RecipeLineSeveral.labelApart(piece, languages: languages) ?? [piece]).flatMap { listedApart($0) })
+                lines.append(contentsOf: (isList && !RecipeCardLines.isServingsLine(piece) ? RecipeLineSeveral.labelApart(piece, languages: languages) ?? [piece] : [piece]).flatMap { listedApart($0) })
             }
         }
         while lines.last?.isEmpty ?? false { lines.removeLast() }
@@ -151,7 +154,7 @@ nonisolated extension RecipePostCaption {
             let next = tokens.indices.contains(index + 1) ? bare(tokens[index + 1]) : ""
             // "20 minutes", "180C", "350°F", "2hrs": a time or a heat, glued on or as the next word.
             let glued = bare(String(token.drop(while: { isNumberCharacter($0) })))
-            let opens = depth == 0 && opensWithNumber(token) && !token.contains("°") && !token.contains("%") && !isLeanRatio(token)
+            let opens = depth == 0 && opensWithNumber(token) && !token.contains(where: { degreeMarks.contains($0) }) && !token.contains("%") && !isLeanRatio(token)
                 && !isNotAmount(next, after: token) && !(notAmountFollowers.contains(glued) && !["c", "x"].contains(glued)) && !isHeat(token, glued: glued) && !isStepNumber(token)
             if opens && !continuesAmount { starts.insert(index) }
             depth = max(0, depth + token.reduce(0) { $0 + ($1 == "(" ? 1 : ($1 == ")" ? -1 : 0)) })
@@ -160,6 +163,9 @@ nonisolated extension RecipePostCaption {
         }
         return starts
     }
+
+    /// What a heat's figure carries, the ordinal and the ring typed for it too ("185º F").
+    static let degreeMarks = "°º˚"
 
     /// Of those, the ones that join only straight behind a number or a unit. FROZEN matching inputs.
     static let joinsAmounts: Set<String> = ["and", "&", "+", "plus", "y", "-", "–", "about", "approx", "approximately", "~", "=", "≈", "|", "aka", "equals"]

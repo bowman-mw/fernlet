@@ -156,8 +156,12 @@ nonisolated enum RecipePostName {
         var caption: String
     }
 
-    /// The name, or nil when no candidate is one.
+    /// The name, or nil when no candidate is one, or only a greeting is ("Hey! Here's").
     static func settled(_ candidates: Candidates) -> String? {
+        chosen(candidates).flatMap { RecipeNameLine.isGreeting($0) ? nil : $0 }
+    }
+
+    private static func chosen(_ candidates: Candidates) -> String? {
         let opening = RecipeLineText.plain(SpokenStepText.openingLine(of: candidates.caption))
         let title = RecipeNameLine.dishTitle(candidates.read, saidIn: candidates.body) ?? RecipeNameLine.dishTitle(opening, saidIn: candidates.body)
         let found = candidates.found.map { undoubled(withoutClause($0)) }.flatMap { isDishsName($0, candidates) ? $0 : nil }
@@ -175,7 +179,7 @@ nonisolated enum RecipePostName {
             if let found, isName, letters.contains(SpokenStepText.squashed(found)), letters != SpokenStepText.squashed(found) { return front }
             // "Overnight oats that taste like carot cake": a name and a clause about it, misspelt or not.
             let isCut = letters != SpokenStepText.squashed(withoutTails(opening)) && PastedRecipeReader.wordCount(front) >= fewestWords
-            return found ?? hooked ?? (isName && isCut && SpokenStepText.isDish(SpokenStepText.nameWords(front)) ? front : nil) ?? shortName(candidates)
+            return found ?? hooked ?? (isName && isCut && SpokenStepText.isDish(SpokenStepText.nameWords(front)) ? front : nil) ?? shortName(candidates) ?? taggedDish(candidates.caption)
         }
         guard let found, SpokenStepText.squashed(found) != SpokenStepText.squashed(title) else {
             guard let found else { return title }
@@ -186,6 +190,22 @@ nonisolated enum RecipePostName {
         // The caption opens with the name: the owner's order stands, unless the title is more of the dish.
         let holds = SpokenStepText.squashed(title).contains(SpokenStepText.squashed(found))
         return holds || said(title, in: candidates.body) > said(found, in: candidates.body) ? title : found
+    }
+
+    /// Dishes a tag names by itself, as tags write them. FROZEN.
+    static let dishTags: Set<String> = [
+        "brownies", "brownie", "blondies", "cookies", "cookie", "cake", "cupcakes", "cheesecake", "muffins", "pancakes", "waffles", "crepes", "scones", "biscuits", "donuts", "doughnuts", "cinnamonrolls", "pie", "tart", "galette", "cobbler", "crumble", "tiramisu", "flan",
+        "bread", "sourdough", "focaccia", "bagels", "naan", "pizza", "calzone", "lasagna", "lasagne", "pasta", "gnocchi", "carbonara", "risotto", "paella", "ramen", "pho", "noodles", "dumplings", "gyoza", "sushi", "curry", "dal", "soup", "stew", "chili", "chilli", "chowder",
+        "tacos", "burritos", "enchiladas", "quesadillas", "nachos", "fajitas", "birria", "chilaquiles", "salad", "sandwich", "burger", "burgers", "meatballs", "meatloaf", "stirfry", "friedrice", "shakshuka", "omelette", "frittata", "quiche", "hummus", "guacamole", "salsa", "granola",
+        "smoothie", "lemonade", "margarita", "icecream", "sorbet", "fudge", "macarons", "churros", "empanadas", "croquetas", "tortilla", "gazpacho", "galletas", "bizcocho", "tarta", "pastel", "sopa", "ensalada"
+    ]
+
+    /// The one dish the caption's tags name, when nothing else of it does ("#baking #brownies #dessert"); nil for none or for
+    /// two.
+    private static func taggedDish(_ caption: String) -> String? {
+        let named = SpokenStepText.tags(in: RecipeLineText.plain(String(caption.prefix(SpokenStepText.maxCaptionCharacters)))).intersection(dishTags)
+        guard named.count == 1, let only = named.first else { return nil }
+        return SpokenStepText.titled([only])
     }
 
     /// Whether a candidate is only the post's hook: a sentence, of which the recipe says no word.

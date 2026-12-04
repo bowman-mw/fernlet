@@ -162,7 +162,7 @@ nonisolated enum RecipeLineNoise {
     /// A pan's size alone on its line ("9x13", "8x8 pan"). FROZEN.
     static let panSize = #"^\W*\d{1,2}\s?[x×]\s?\d{1,2}(?:\s*(?:inch(?:es)?|in|cm|"|”))?(?:\s+(?:baking\s+)?(?:pan|dish|tin))?\W*$"#
     /// "425 for 15 min, then 350 for 40-50 min.", "350 1 hr": an oven's heat and its time, with no unit. FROZEN.
-    static let ovenLine = #"^\W*[2-5]\d{2}\s*(?:\*|°|º|degrees?|deg)?\s*(?:f|c)?\s*,?\s*(?:for\s+)?\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*(?:mins?|minutes?|hrs?|hours?|h)\b"#
+    static let ovenLine = #"^\W*[2-5]\d{2}\s*(?:\*|°|º|degrees?|deg)?\s*(?:f|c)?\s*,?\s*(?:for\s+)?\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*(?:mins?|minutes?|hrs?|hours?|h)\b|^\W*[1-5]\d{2}\s*(?:°|º|degrees?|deg\.?)\s*[fc]?\s+(?:til|till|until|to|for|abt|about|\d{1,3})\b"#
     static let heatPattern = #"^\W*(?:oven\s+|bake\s+(?:at\s+)?|air\s?fry(?:er)?\s+(?:at\s+)?)?(?:\d{2,3}\s*(?:°\s*[cf]?|degrees|º\s*[cf]?)|[1-9]\d{2}\s*[cf])(?![\p{L}\d])|^\W*+(?:oven|bake|preheat|air\s?fry(?:er)?|roast)\s+(?:to\s+|at\s+)?\d{2,3}\s*[cf](?![\p{L}\d])"#
     /// Most words in a time that stands alone.
     static let maxTimeWords = 7
@@ -226,8 +226,13 @@ nonisolated enum RecipeLineNoise {
         guard let opener = requestOpeners.first(where: { folded.hasPrefix($0.trimmingCharacters(in: .whitespaces)) && boundary(folded, after: $0) })
         else { return false }
         if opener == "comment " { return RecipeLineText.has(commentWord, in: text) }
+        // "Save this liquid, you need it later.": a step.
+        if opener == "save this" { return RecipeLineText.has(saveThis, in: folded) }
         return true
     }
+
+    /// "Save this" of a post and of no food. FROZEN.
+    static let saveThis = #"^save\s+this(?:\s+(?:one|post|recipe|reel|video|for|so|now|if|and|to|before|immediately|asap)\b|\W*$)"#
 
     /// Whether the opener `opener` ends at a word's end in `folded`.
     private static func boundary(_ folded: String, after opener: String) -> Bool {
@@ -255,16 +260,22 @@ nonisolated enum RecipeLineNoise {
 
     /// Where a request starts inside a line of steps or a name ("… and serve. Save this for later"): a
     /// FROZEN matching input, at a sentence's start.
-    static let trailingRequest = #"(?<=[.!?)\p{Extended_Pictographic}\x{FE0F}])\s+(?=(?:save this|save for later|follow (?:me|for|@|along|us)|comment ["“A-Z]{4,}|link in (?:my )?bio|tag (?:a friend|someone)|share this|dm me|let me know|(?:which|what|who|would|have|are|did|do)\b[^.!?]*\b(?:you|your|you're)\b[^.!?]*\?|full recipe (?:is )?(?:on|in|at)|would you (?:try|eat)|don['’]?t forget to (?:save|follow|check|like)|thanks for watching)\b).*$"#
+    static let trailingRequest = #"(?<=[.!?)\p{Extended_Pictographic}\x{FE0F}])\s+(?=(?:save this(?=\s+(?:one|post|recipe|reel|video|for|so|now|if|and|to|before|immediately|asap)\b|\W*$|\s*[.!])|save for later|follow (?:me|for|@|along|us)|comment ["“A-Z]{4,}|link in (?:my )?bio|tag (?:a friend|someone)|share this|dm me|let me know|(?:which|what|who|would|have|are|did|do)\b[^.!?]*\b(?:you|your|you're)\b[^.!?]*\?|full recipe (?:is )?(?:on|in|at)|would you (?:try|eat)|don['’]?t forget to (?:save|follow|check|like)|thanks for watching)\b).*$"#
 
     /// `line` without the request it runs on into, and without the tags and handles it ends with.
     static func withoutTrailingRequest(_ line: String) -> String {
         var text = line
-        if let range = RecipeLineText.range(of: trailingRequest, in: text, caseless: true) {
+        // Only what the text ends on: a request with a step behind it is cut out of nothing.
+        if let range = RecipeLineText.range(of: trailingRequest, in: text, caseless: true), endsOnRequest(String(text[range.lowerBound...])) {
             text = String(text[text.startIndex..<range.lowerBound])
         }
         text = RecipeLineText.replacing(#"(?:\s+#[\p{L}\p{N}_]+|(?<=[.!?])\s+@[\p{L}\p{N}_.]+)+\s*$"#, in: text, with: "")
         return text.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Whether a text that opens on a request says nothing else: no sentence of it is an instruction.
+    private static func endsOnRequest(_ tail: String) -> Bool {
+        !RecipeMethodSteps.sentences(tail).dropFirst().contains { RecipeLineKind.isInstruction($0) || PastedRecipeReader.readsAsMethod($0) || $0.contains(where: \.isNumber) }
     }
 
     // MARK: - Talk

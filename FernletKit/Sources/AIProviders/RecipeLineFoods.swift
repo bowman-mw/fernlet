@@ -47,6 +47,7 @@ nonisolated enum RecipeLineFoods {
     ]
     /// Words after a food's name that end it: a note, a purpose, what it is cut into.
     static let tails: [String] = [
+        #"\s+plus\s+[\d½¼¾⅓⅔⅛][\d\s./½¼¾⅓⅔⅛]*\s*(?:tsps?|tbsps?|teaspoons?|tablespoons?|cups?|g|ml|oz|cdas?|cditas?)\.?$"#,
         #"\s+(?:plus|\+|and|&)\s+(?:a\s+(?:little|bit|few|touch)\s+)?(?:more|extra|additional)\b.*$"#,
         #"\s+(?:or|and)\s+(?:as\s+needed|to\s+taste|more(?:\s+to\s+taste)?|less|similar|equivalent|any\s+.*)$"#,
         #"\s+(?:as|if)\s+(?:needed|desired|required|necessary|preferred|you\s+like)\b.*$"#,
@@ -245,7 +246,8 @@ nonisolated enum RecipeLineFoods {
     /// The first of "X or Y" and "X/Y", with the head noun the two share.
     static func firstChoice(_ name: String) -> String {
         let pattern = #"^(.*?\p{L}[\p{L}'’.%-]*)\s*(?:\s+(?:and/or|or)\s+|/)\s*(\p{L}.*)$"#
-        guard let found = RecipeLineText.groups(pattern, in: name), let first = found[1], let second = found[2] else { return name }
+        // Longer than any line no choice is looked for: the pattern tries every letter as the last before one.
+        guard !RecipeLineText.isProse(name), let found = RecipeLineText.groups(pattern, in: name), let first = found[1], let second = found[2] else { return name }
         let own = first.split(separator: " ").map(String.init)
         let other = second.split(separator: " ").map(String.init)
         guard let lastOwn = own.last.map(bare), let head = other.last.map(bare) else { return name }

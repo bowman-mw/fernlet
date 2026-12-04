@@ -31,11 +31,13 @@ nonisolated enum RecipeBareHeadings {
     static let hardlyFoods: Set<String> = ["sauce", "glaze", "batter", "dough", "drizzle", "base", "sides", "side", "garnish"]
     /// The last words of a longer part name ("Walnut Sauce", "Carrot Pickles").
     static let sectionHeads: Set<String> = [
-        "sauce", "marinade", "dressing", "gravy", "glaze", "slaw", "filling", "dough", "crust", "topping", "toppings", "salad", "pickles", "batter", "frosting", "vinaigrette", "salsa", "mash", "rub", "crumb", "cream", "syrup", "broth", "pesto", "puree",
+        "layer", "sauce", "marinade", "dressing", "gravy", "glaze", "slaw", "filling", "dough", "crust", "topping", "toppings", "salad", "pickles", "batter", "frosting", "vinaigrette", "salsa", "mash", "rub", "crumb", "cream", "syrup", "broth", "pesto", "puree",
         "meatballs", "patties", "croutons"
     ]
     /// Of those, the ones no food is bought by.
-    static let plainHeads: Set<String> = ["topping", "toppings", "marinade"]
+    static let plainHeads: Set<String> = ["topping", "toppings", "marinade", "layer"]
+    /// The one of those that is never part of a food's name ("Curd layer").
+    static let layer = "layer"
     /// The share of amount lines with a bullet for a line without one to stand out.
     static let bulletedShare = 0.6
 
@@ -90,8 +92,15 @@ nonisolated enum RecipeBareHeadings {
         guard heads.count < fewestParts else { return marked }
         return marked.indices.map { index in
             let isNamed = marked[index].text != lines[index].text
-            return isNamed && mayBeFood(lines[index].text, signs: signs) ? lines[index] : marked[index]
+            return isNamed && mayBeFood(lines[index].text, signs: signs) && !headsSecondList(index, in: lines, signs: signs) ? lines[index] : marked[index]
         }
+    }
+
+    /// Whether a name heads the second list of a text whose first has none: behind a blank line or in capitals, a word parts are
+    /// named by.
+    private static func headsSecondList(_ index: Int, in lines: [RecipeTextPreparation.Line], signs: Signs) -> Bool {
+        guard isPartName(lines[index].text), !lines[index].isBulleted, signs.reachedIngredients(at: index) else { return false }
+        return lines[..<index].last?.isBlank ?? false || (isCapitals(lines[index].text) && !signs.areCapitals)
     }
 
     /// Whether a name may be a food of the list, and no part: not "For the …" or "The sauce", not a name the steps repeat, not a
@@ -219,7 +228,7 @@ nonisolated enum RecipeBareHeadings {
         if sectionWords.contains(folded) { return blank || !alsoFoods.contains(folded) || signs.isFirst(line.text) || (signs.hasPlainHeading && hardlyFoods.contains(folded)) }
         guard let head = folded.split(separator: " ").last.map(String.init) else { return false }
         // Beside a plain heading in a list that lost its blank lines: only a word no food is bought by.
-        return blank ? sectionHeads.contains(head) : signs.hasPlainHeading && plainHeads.contains(head)
+        return blank ? sectionHeads.contains(head) : (signs.hasPlainHeading && plainHeads.contains(head)) || head == Self.layer
     }
 
     /// Whether `text` is written in capitals.

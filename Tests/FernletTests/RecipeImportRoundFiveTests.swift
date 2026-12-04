@@ -123,7 +123,7 @@ struct RecipeImportRoundFiveTests {
             let cake = try Self.draft("Carrot cake\n\n2 c flour\n4 eggs\n\nMix all.\nBake 350 for 35 min.\nCool.\n\n\(heading)\n\n8 oz cream cheese\n1 stick butter\n1 lb powdered sugar\n\nBeat and spread.")
             let foods = Self.originals(cake)
             #expect(["2 c flour", "4 eggs", "8 oz cream cheese", "1 stick butter", "1 lb powdered sugar"].allSatisfy { foods.contains($0) }, "\(heading): \(foods)")
-            #expect(cake.steps.contains("Mix all.") && cake.steps.contains("Beat and spread.") && !cake.steps.contains { $0.contains("cream cheese") }, "\(heading): \(cake.steps)")
+            #expect(cake.steps.contains("Mix all.") && cake.steps.contains { $0.hasSuffix("Beat and spread.") } && !cake.steps.contains { $0.contains("cream cheese") }, "\(heading): \(cake.steps)")
         }
     }
 
@@ -259,7 +259,7 @@ struct RecipeImportRoundFiveTests {
         let reading = try #require(Self.reading(text))
         #expect(reading.parts.map(\.title) == ["Dough", "Sauce"])
         #expect(reading.parts.last?.steps == ["Crush the tomatoes."], "\(reading.parts.map(\.steps))")
-        #expect(reading.dishSteps.suffix(2) == ["Heat the oven.", "Stretch the dough, top it and bake."], "\(reading.dishSteps)")
+        #expect(reading.dishSteps.suffix(2) == ["To finish: Heat the oven.", "Stretch the dough, top it and bake."], "\(reading.dishSteps)")
     }
 
     @Test func writtenAmountsBesideOnesByEyeAreKept() throws {

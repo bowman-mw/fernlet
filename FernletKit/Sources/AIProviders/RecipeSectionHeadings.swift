@@ -57,8 +57,10 @@ nonisolated enum RecipeSectionHeadings {
     /// Headings of notes.
     static let notePhrases: Set<String> = [
         "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
-        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "opiniones", "comentarios"
+        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "topping ideas", "flavor ideas", "flavour ideas", "flavor variations", "flavour variations", "variation", "serving suggestion", "substitution", "options", "ratings", "recipe ratings", "user ratings", "your rating", "good to know", "do ahead", "my private notes", "private notes", "leave a private comment", "video", "opiniones", "comentarios"
     ]
+    /// Notes and tips by whose or of what they are ("Baker's notes", "Expert tips"). FROZEN.
+    static let notesNamed = #"^(?:baker['’]?s|cook['’]?s|chef['’]?s|author['’]?s|my|our|expert|helpful|extra|quick|recipe|serving|storage|cooking|baking|important|additional|final)\s(?:recipe\s)?(?:notes?|tips?)$|^(?:tips?|tricks?|secrets?)\s(?:for|to)\s[\p{L} ]{2,40}$|^why\syou[\x27’]?ll\slove\s(?:it|this|these)(?:\s[\p{L} ]{2,30})?$"#
     /// Of those, the ones that only say that a note follows.
     static let plainNotes: Set<String> = ["note", "notes", "tip", "tips", "pro tip", "pro tips", "top tip", "top tips", "nota", "notas", "consejo", "consejos", "trucos", "chef's tip", "chef tip", "cook's tip"]
     /// Headings of what is left out.
@@ -67,6 +69,15 @@ nonisolated enum RecipeSectionHeadings {
     static let spelledHeadings: [(word: String, kind: Kind)] = [
         ("ingredients", .ingredients), ("instructions", .steps), ("directions", .steps), ("preparation", .steps)
     ]
+    /// What a stretch of the method is called over it ("Prep Work:", "The night before:"): kept, in front of its first
+    /// step. FROZEN.
+    static let stepGroup = #"^\W*(?:prep\s+work|mise\s+en\s+place|before\s+you\s+(?:start|begin)|(?:the\s+)?(?:night|day)\s+before|in\s+the\s+morning|the\s+next\s+(?:day|morning)|preparacion\s+previa|la\s+noche\s+anterior)\s*:\W*$"#
+
+    /// Whether `line` names a stretch of the method.
+    static func isStepGroup(_ line: String) -> Bool {
+        line.count <= maxServingsCharacters && RecipeLineText.has(stepGroup, in: LanguagePack.folded(line))
+    }
+
     /// Most words in a heading with its tail.
     static let maxHeadingWords = 12
 
@@ -79,6 +90,10 @@ nonisolated enum RecipeSectionHeadings {
         return opening(text)
     }
 
+    /// The headings of notes of two words or more, each with its length, and the longest of them.
+    private static let longNotes: [(phrase: String, count: Int)] = notePhrases.filter { $0.contains(" ") && $0.count >= 8 }.map { ($0, $0.count) }
+    private static let longestNote = longNotes.map(\.count).max() ?? 0
+
     /// A heading alone on its line.
     private static func wholeLine(_ text: String) -> Reading? {
         guard PastedRecipeReader.wordCount(text) <= maxHeadingWords else { return nil }
@@ -87,10 +102,11 @@ nonisolated enum RecipeSectionHeadings {
         let halves = folded.split { "/|".contains($0) }.map { $0.trimmingCharacters(in: .whitespaces) }
         if halves.count == 2, let one = kind(ofPhrase: halves[0]), one == kind(ofPhrase: halves[1]) { return Reading(kind: one) }
         // A picture's words arrive a letter out ("Chef Lips").
-        if folded.count >= 8, notePhrases.contains(where: { $0.contains(" ") && $0.count >= 8 && RecipeLineText.distance(folded, $0, limit: 1) != nil }) {
+        let length = folded.count
+        if length >= 8, length <= longestNote + 1, longNotes.contains(where: { abs($0.count - length) <= 1 && RecipeLineText.distance(folded, $0.phrase, limit: 1) != nil }) {
             return Reading(kind: .notes)
         }
-        if !folded.contains(" "), folded.count >= 8, let near = spelledHeadings.first(where: {
+        if !folded.contains(" "), length >= 8, let near = spelledHeadings.first(where: {
             RecipeLineText.distance(folded, $0.word, limit: 2) != nil
         }) { return Reading(kind: near.kind) }
         return nil
@@ -100,7 +116,7 @@ nonisolated enum RecipeSectionHeadings {
     static func kind(ofPhrase folded: String) -> Kind? {
         if PastedRecipeReader.ingredientHeadings.contains(folded) || ingredientPhrases.contains(folded) { return .ingredients }
         if PastedRecipeReader.stepHeadings.contains(folded) || stepPhrases.contains(folded) { return .steps }
-        if notePhrases.contains(folded) { return .notes }
+        if notePhrases.contains(folded) || RecipeLineText.has(notesNamed, in: folded) { return .notes }
         if leftOutPhrases.contains(folded) { return .leftOut }
         return nil
     }
@@ -110,8 +126,7 @@ nonisolated enum RecipeSectionHeadings {
     private static func opening(_ text: String) -> Reading? {
         let simple = apostrophes(text)
         let folded = simple.lowercased()
-        let phrases = allPhrases
-        guard let phrase = phrases.first(where: { folded.hasPrefix($0) && endsAWord(folded, after: $0) }),
+        guard let opener = folded.first, let phrase = phrasesByFirst[opener]?.first(where: { folded.hasPrefix($0) && endsAWord(folded, after: $0) }),
               let kind = kind(ofPhrase: LanguagePack.folded(phrase)) else { return nil }
         let tail = String(simple.dropFirst(phrase.count))
         guard let next = tail.first(where: { !$0.isWhitespace }) else { return Reading(kind: kind) }
@@ -134,6 +149,9 @@ nonisolated enum RecipeSectionHeadings {
             .union(notePhrases).union(leftOutPhrases).union(["preparación", "elaboración", "modo de preparación"])
         return all.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
     }()
+
+    /// Them by the letter they open on, longest first still.
+    private static let phrasesByFirst: [Character: [String]] = Dictionary(grouping: allPhrases) { $0.first ?? " " }
 
     /// "Ingredients: Serves 3:", "Method: sauté the onion …", "Ingredients for the broth:".
     private static func behindColon(_ kind: Kind, tail: String) -> Reading {

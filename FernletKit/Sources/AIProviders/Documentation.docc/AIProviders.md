@@ -240,11 +240,24 @@ a food before the steps, or a blank line with an instruction behind it. A line t
 open a list again. A reading that finds no ingredient is tried again as told sentences and as a run-on text before nothing
 is said.
 
+A rule that cannot tell leaves a line as it stands (2026-12-03). A label and its amounts are a part only in a list, never
+behind the method, under notes or on a servings line; a card's "Method: Oven" is a note; a bracket behind a count is the
+weight of the lot unless it says each, is a container's label or a hyphened size; a food whose first word is a verb too
+("Cream, to serve") stays in its list; and only the end of a text can be a sign-off. How a line is typed is put right
+before anything reads it (`RecipeLineForms`): a food written as a tag, a copied link, dots before an amount, a mark no list
+uses, an emoji that is the food.
+
 A method written as one paragraph of three sentences or more is one step per sentence, in the writer's words
 (`RecipeMethodSteps`, owner 2026-12-03): remarks and one- or two-word sentences stay with the step before them, and a method
 already in steps stays as it is. Two amounts of one food on a line ("1 cup / 240 ml", "2 sticks (226 g) butter", "225 g, 8 oz
 flour") are one amount and its alternate, and a smaller unit of the same system behind the first is added to it
-(`RecipeTwoAmounts`).
+(`RecipeTwoAmounts`). In a text that lost its line breaks a sentence also ends where the next one clearly begins
+(`RecipeMethodSteps.unmarked(_:)`). What a stretch of the method is called ("Prep Work:") stays in front of its first step,
+and a block of credits or sources is notes, never a name.
+
+An ingredient the recipe itself says how to make out of one food ("80 g amber flakes", "For the amber flakes, crumble a
+milk chocolate bar") is weighed as that food when it has no sure match of its own (`RecipeMadeFoods`, owner 2026-12-03):
+always one to check, the line and the steps as written, never of two foods, never across recipes.
 
 Every line is plain before a pattern sees it (one space between words,
 `RecipeLineText.line(_:)`), one of more than 400 characters is prose, and a match takes a bounded number of
@@ -350,7 +363,9 @@ owns Vision, the parts screen and saving.
    full stop also takes one. A title never joins an ingredient, and two list items never merge.
 2. ``RecipePartsReader`` reads ``RecipeTextBlock``s (one per picture, or one per headed group from
    ``RecipePartsReader/blocks(fromText:languages:)``, which returns nil unless a text has two headed
-   parts that each hold an ingredient line) into a ``RecipePartsReading``. Each block with ingredients
+   parts that each hold an ingredient line, or one behind the dish's own list) into a ``RecipePartsReading``. A method
+   keeps its written order (`RecipeMethodGroups`, 2026-12-03): its steps go to the parts only when every name over them is
+   a part's, in the parts' order, with nothing before the first; else they are the dish's, each name in front of its step. Each block with ingredients
    goes through ``PastedRecipeReader`` on its own (the model when AI is on, else line by line; the
    4,000-character cut is per block). A part's title is its heading, else its first short line with
    no amount; "Makes about 1 litre" is read as the part's Makes and never as servings; a block with

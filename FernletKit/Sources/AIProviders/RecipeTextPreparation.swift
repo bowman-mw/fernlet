@@ -56,22 +56,25 @@ nonisolated enum RecipeTextPreparation {
 
     /// ``lines(of:languages:)`` for lines already cut.
     static func lines(of raw: [String], languages: InputLanguages) -> [String] {
-        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).map { RecipeCardLines.saidOnce(RecipeLineText.line($0)) })
-        let raws = RecipeTimesCard.joined(plain).flatMap { headingApart($0) }
+        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
+        let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
         // A text's first line is its title, though it opens as a heading does ("How to make the perfect omelette").
         var lines = titleUndressed(siteApart(raws).enumerated().flatMap { index, raw in
             index == first && isHowToTitle(raw) ? [Line(text: raw)] : exploded(raw)
         }, languages: languages)
         lines = listBehindTitle(numbersOffNames(labelsJoined(oneLanguage(lines))), languages: languages)
-        lines = withoutListNumbers(lines).flatMap { labelled($0, languages: languages) }.flatMap { listApart($0, languages: languages) }
-        lines = withoutNoise(lines, languages: languages)
+        lines = withoutListNumbers(lines)
+        let isList = listZones(lines, languages: languages)
+        lines = zip(lines, isList).flatMap { line, isList in isList ? labelled(line, languages: languages) : [line] }.flatMap { listApart($0, languages: languages) }
+        lines = withoutNoise(RecipeMethodGroups.opened(lines, languages: languages), languages: languages)
         // Notes keep their place; nothing below looks at one.
         lines = apartFromNotes(lines) { rest in
-            var lines = rest.flatMap { itemsApart($0, languages: languages) }
-            lines = wrapsJoined(lines, languages: languages)
-            lines = amountsJoined(lines, languages: languages)
-            lines = amountsFirst(lines, languages: languages)
+            let lines = wrapsJoined(rest.flatMap { itemsApart($0, languages: languages) }, languages: languages)
+            return amountsJoined(lines, languages: languages)
+        }
+        lines = apartFromNotes(lines) { rest in
+            var lines = amountsFirst(rest, languages: languages)
             lines = stepTitlesJoined(lines)
             return RecipeBareHeadings.marked(lines, languages: languages)
         }
@@ -254,6 +257,24 @@ nonisolated enum RecipeTextPreparation {
         return unmarked
     }
 
+    /// Whether each of `lines` stands where a list may be: before the method, and under no heading of notes.
+    private static func listZones(_ lines: [Line], languages: InputLanguages) -> [Bool] {
+        var isList = true
+        var sawAmount = false
+        return lines.map { line in
+            if let heading = RecipeSectionHeadings.reading(of: line.text), !line.isNote {
+                // "Tip: …" is that line only; "Assembly: 8 tortillas, 1 avocado" lists.
+                if heading.kind == .notes || heading.kind == .leftOut, !heading.rest.isEmpty { return false }
+                if heading.kind == .steps, RecipeWebImporter.startsWithAmount(heading.rest) { return isList }
+                isList = heading.kind == .ingredients
+            } else if isList, sawAmount, PastedRecipeReader.numberedStep(line.text) != nil || (RecipeLineKind.isInstruction(line.text) && RecipeLineSeveral.labelApart(line.text, languages: languages) == nil) {
+                isList = false
+            }
+            sawAmount = sawAmount || RecipeWebImporter.startsWithAmount(line.text)
+            return isList && !line.isNote && !RecipeCardLines.isServingsLine(line.text)
+        }
+    }
+
     /// A line that opens on a part's name ("Sauce: 3 tbsp mayo"), as two lines.
     private static func labelled(_ line: Line, languages: InputLanguages) -> [Line] {
         guard !line.isNote, let apart = RecipeLineSeveral.labelApart(line.text, languages: languages) else { return [line] }
@@ -335,12 +356,17 @@ nonisolated enum RecipeTextPreparation {
         return Array(kept[..<marker].prefix { RecipeSectionHeadings.reading(of: $0.text) == nil }) + Array(kept[(marker + 1)...])
     }
 
+    /// Units spelled in no language but English. FROZEN.
+    static let englishSpoons: Set<String> = ["cup", "cups", "tsp", "tsps", "tbsp", "tbsps", "teaspoon", "teaspoons", "tablespoon", "tablespoons", "pinch", "lb", "lbs", "oz", "slice", "slices", "clove", "cloves"]
+
     /// The first half of "2 cups rice / 2 tazas de arroz": both halves open with the same number and go on
     /// in different words. A second amount ("1 cup / 235 ml milk") has another number or no food before it.
     private static func firstHalf(_ text: String) -> String? {
         guard let found = RecipeLineText.groups(#"^(.+?\S)\s+/\s+(\S.+)$"#, in: text), let first = found[1], let second = found[2],
               let a = number(first), let b = number(second), a == b else { return nil }
         let own = first.split { !$0.isLetter }, other = second.split { !$0.isLetter }
+        // "1 tsp salt / 1 tsp pepper": the same language, and two foods.
+        if let unit = own.first?.lowercased(), unit == other.first?.lowercased(), englishSpoons.contains(unit) { return nil }
         guard own.count >= 2 || (own.count == 1 && first.contains(" ")), other.count >= 1, own.map({ $0.lowercased() }) != other.map({ $0.lowercased() }) else { return nil }
         return first
     }
@@ -455,15 +481,22 @@ nonisolated enum RecipeTextPreparation {
         return joined
     }
 
+    /// A count alone on its line, beside amounts with units. FROZEN.
+    static let countAlone = #"^[x×]?\s*(?:\d{1,2}(?:\s+\d/\d)?|\d/\d|[½¼¾⅓⅔⅛])\s*$"#
+
     /// `lines` with an amount alone on its line joined to its food: the next line, or the one before it in
     /// a list written food first.
     static func amountsJoined(_ lines: [Line], languages: InputLanguages) -> [Line] {
-        let alone = lines.indices.filter { !lines[$0].isBlank && lines[$0].section != .steps && isAmountAlone(lines[$0].text, languages: languages) }
-        guard let firstAlone = alone.first else { return lines }
+        let measured = lines.indices.filter { !lines[$0].isBlank && lines[$0].section != .steps && isAmountAlone(lines[$0].text, languages: languages) }
+        guard let firstMeasured = measured.first else { return lines }
+        // Beside two of them a bare count between foods is an amount too ("Eggs" over "3").
+        let counts = measured.count < 2 ? [] : lines.indices.filter { lines[$0].section != .steps && RecipeLineText.has(countAlone, in: lines[$0].text) }
+        let alone = (measured + counts).sorted()
+        let firstAlone = alone.first ?? firstMeasured
         let before = lines[..<firstAlone].last { !$0.isBlank }
         let after = lines[(firstAlone + 1)...].first { !$0.isBlank }
         let foodFirst = alone.count >= 2 && (before.map { isFoodAlone($0, languages: languages) } ?? false)
-            && (after.map { !isFoodAlone($0, languages: languages) } ?? true || isLastAlone(alone, lines))
+            && (after.map { !isFoodAlone($0, languages: languages) } ?? true || isLastAlone(alone, lines, languages: languages) || opensUnderHeading(lines, at: firstAlone))
         var joined: [Line] = []
         var skip: Set<Int> = []
         for index in lines.indices where !skip.contains(index) {
@@ -473,16 +506,24 @@ nonisolated enum RecipeTextPreparation {
             } else if let next = lines.indices.first(where: { $0 > index && !lines[$0].isBlank }), isFoodAlone(lines[next], languages: languages) {
                 joined.append(Line(text: lines[index].text + " " + lines[next].text, isBulleted: lines[index].isBulleted, section: lines[index].section))
                 skip.insert(next)
+            } else {
+                // An amount with no food either side is not an ingredient: a note.
+                joined.append(Line(text: lines[index].text, isNote: true, section: lines[index].section))
             }
-            // An amount with no food either side is not an ingredient: it is left out.
         }
         return joined
     }
 
-    /// Whether the list ends on an amount: one written food first.
-    private static func isLastAlone(_ alone: [Int], _ lines: [Line]) -> Bool {
+    /// Whether the line before the first amount is the first of the list, straight under its heading: a food, and no title.
+    private static func opensUnderHeading(_ lines: [Line], at index: Int) -> Bool {
+        let before = lines[..<index].filter { !$0.isBlank }.suffix(2)
+        return before.count == 2 && before.first.map { RecipeSectionHeadings.reading(of: $0.text)?.kind == .ingredients } ?? false
+    }
+
+    /// Whether the list ends on an amount, with no food behind it: one written food first.
+    private static func isLastAlone(_ alone: [Int], _ lines: [Line], languages: InputLanguages) -> Bool {
         guard let last = alone.last else { return false }
-        return !lines.indices.contains { $0 > last && lines[$0].section == .ingredients && !lines[$0].isBlank }
+        return !lines.indices.contains { $0 > last && lines[$0].section == .ingredients && isFoodAlone(lines[$0], languages: languages) && !RecipeLineKind.isInstruction(lines[$0].text) }
     }
 
     /// Whether a line names a food and no amount: short, no heading, no sentence.

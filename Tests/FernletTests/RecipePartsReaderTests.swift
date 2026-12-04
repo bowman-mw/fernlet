@@ -605,7 +605,7 @@ struct RecipePartsReaderTests {
         #expect(reading.parts.map(\.steps) == [
             ["Simmer the soy and mirin for a minute."], ["Cook the noodles, then season with the tare."]
         ])
-        #expect(reading.dishSteps == ["Top with sliced spring onion."])
+        #expect(reading.dishSteps == ["To serve: Top with sliced spring onion."])
         #expect(reading.links.map(\.partID) == [0] && reading.links[0].isSure)
 
         let plan = reading.plan()
@@ -614,7 +614,7 @@ struct RecipePartsReaderTests {
         #expect(tare.makes == RecipeYield(quantity: 75, unit: "ml"), "60 ml and a tablespoon, in its own unit, to a whole millilitre")
         #expect(plan.dish?.uses.first?.amount == RecipeYield(quantity: 30, unit: "ml"))
         #expect(plan.dish?.draft.name == "Weeknight ramen")
-        #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "Top with sliced spring onion."])
+        #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "To serve: Top with sliced spring onion."])
     }
 
     @Test func eachPartsOwnMethodStaysWithItAndTheLastIsTheDishs() async throws {

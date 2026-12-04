@@ -93,13 +93,24 @@ nonisolated enum RecipeTimesCard {
         return facts.contains(folded[..<colon].trimmingCharacters(in: .whitespaces)) && PastedRecipeReader.wordCount(String(folded[colon...])) <= maxFactWords
     }
 
+    /// What a recipe makes, under the label that says so: about a count, or a measure ("About 8 cups", "2 1/2 cups"). FROZEN.
+    static let madeValue = #"^(?:(?:about|approx\.?|approximately|around|roughly|unos|unas|~)\s*(?:\d|[½¼¾⅓⅔⅛])[\d\s./½¼¾⅓⅔⅛–-]*(?:\s?\p{L}+){0,2}|(?:\d|[½¼¾⅓⅔⅛])[\d\s./½¼¾⅓⅔⅛–-]*\s?(?:cups?|quarts?|pints?|oz|ounces?|lbs?|pounds?|g|kg|ml|l|lit(?:er|re)s?|dozen|doz|tazas?))\W*$"#
+
+    /// A count on its own, or of something ("6", "12 cookies"). FROZEN.
+    static let servingsCount = #"^\d{1,2}(?:\s?[-–]\s?\d{1,2})?(?:\s\p{L}+)?$"#
+
+    /// Whether a label says what a recipe makes, which may be a measure, and not how many it serves.
+    private static func isMade(_ label: String) -> Bool { ["yield", "makes"].contains(RecipeLineNoise.bare(label)) }
+
     /// `raw` with a label and its value on the next line as one line ("Prep" over "15 mins", "Servings" over "6").
     static func joined(_ raw: [String]) -> [String] {
         var lines: [String] = []
         for (index, line) in raw.enumerated() {
             if let last = lines.last, index > 0, isLabel(last), isTimeAlone(line) {
                 lines[lines.count - 1] = last.trimmingCharacters(in: CharacterSet(charactersIn: ": ")) + ": " + line
-            } else if let last = lines.last, isServingsLabel(last), RecipeLineText.has(#"^\d{1,2}(?:\s?[-–]\s?\d{1,2})?(?:\s\p{L}+)?$"#, in: line) {
+            } else if let last = lines.last, isServingsLabel(last), RecipeLineText.has(madeValue, in: line), isMade(last) || !RecipeLineText.has(servingsCount, in: line) {
+                lines[lines.count - 1] = last.trimmingCharacters(in: CharacterSet(charactersIn: ": ")) + ": " + line
+            } else if let last = lines.last, isServingsLabel(last), RecipeLineText.has(servingsCount, in: line) {
                 lines[lines.count - 1] = "Serves " + line
             } else {
                 lines.append(line)

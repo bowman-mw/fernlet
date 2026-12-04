@@ -132,13 +132,45 @@ nonisolated enum RecipeLineSeveral {
             guard range.lowerBound > start, !isInBrackets(line, at: range.lowerBound) else { continue }
             let left = String(line[start..<range.lowerBound])
             let nextCut = marks.dropFirst(index + 1).first?.lowerBound ?? line.endIndex
-            guard holdsFood(left, languages: languages), holdsFood(String(line[range.upperBound..<nextCut]), languages: languages) else { continue }
+            // "plus 1/3 cup for rolling", "2 eggs / 2 huevos" aside: what is behind the mark must be a food of its own.
+            let right = String(line[range.upperBound..<nextCut])
+            guard !isForPurpose(String(line[range.lowerBound...].prefix(mostPurposeCharacters))), !isTheSame(left, right, mark: line[range]), !RecipeLineText.has(#"\b(?:minus|less|menos|de|di|da)\W*$"#, in: left), holdsFood(left, languages: languages), holdsFood(right, languages: languages) else { continue }
             pieces.append(sharingHead(left, with: String(line[range.upperBound..<nextCut]), languages: languages))
             start = range.upperBound
         }
         let last = String(line[start...])
         pieces.append(namingEgg(last, after: pieces.last))
         return pieces.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",;|/+& ").union(.whitespaces)) }.filter { !$0.isEmpty }
+    }
+
+    /// Words before the purpose of an amount, and the ones that open it ("plus 1 tbsp more for brushing", "+ a pinch to
+    /// finish"). FROZEN.
+    static let purposeLeads: Set<String> = ["and", "plus", "y", "mas", "more", "extra", "additional", "another", "a", "an", "about", "un", "una"]
+    static let purposeWords: Set<String> = ["for", "to", "para"]
+    /// Most characters of a line looked at for one.
+    private static let mostPurposeCharacters = 80
+
+    /// Whether an amount in a line is more of the food before it, named after what it is for: an amount and no food before
+    /// "for" or "to".
+    static func isForPurpose(_ behind: String) -> Bool {
+        var sawAmount = false
+        // R2: a few words at most.
+        for token in behind.prefix(mostPurposeCharacters).split(whereSeparator: \.isWhitespace).prefix(8) {
+            let word = LanguagePack.folded(String(token)).trimmingCharacters(in: .punctuationCharacters.union(.symbols))
+            if word.isEmpty || purposeLeads.contains(word) { continue }
+            if word.first?.isNumber ?? false { sawAmount = true; continue }
+            if purposeWords.contains(word) { return sawAmount }
+            guard RecipeUnit.englishSpellings[word] != nil || SubjectiveMeasure.words[word] != nil || RecipeLineAmounts.spellings[word] != nil else { return false }
+            sawAmount = true
+        }
+        return false
+    }
+
+    /// Whether two amounts with a stroke between them are of one food, by its own words ("500 g flour / 4 cups flour").
+    private static func isTheSame(_ left: String, _ right: String, mark: Substring) -> Bool {
+        guard mark.contains("/") else { return false }
+        let words = [left, right].map { RecipePartLinker.contentWords($0).filter { !$0.contains(where: \.isNumber) && RecipeUnit.englishSpellings[$0] == nil } }
+        return !words[0].isEmpty && words[0].last == words[1].last
     }
 
     /// Whether `piece` states an amount and then a food that is more than a note.

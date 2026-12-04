@@ -27,11 +27,33 @@ nonisolated enum RecipeTrailingAmount {
     /// Most of a thing counted with no unit: "Circa 2012" counts nothing.
     static let maxBareCount = 60.0
 
+    /// A time, or a range of it, inside a line ("Look in every 5-10min"): no amount of a food. FROZEN.
+    static let timed = #"\d\s*(?:(?:-|–|to)\s*\d{1,3}\s*)?(?:mins?|minutes?|minutos?|hours?|hrs?|horas?|seconds?|secs?|segundos?|days?|dias?)\b|\d\s*[°º˚]\s*[cf]?(?![\p{L}\d])"#
+
     /// `line` with its amount first, or nil when it states none after its food.
     static func first(_ line: String, languages: InputLanguages) -> String? {
         let text = RecipeWebImporter.foldingVulgarFractions(line).trimmingCharacters(in: .whitespaces)
         guard mayBeFood(text), !RecipeLineNoise.isMacros(text), !RecipeLineNoise.isTime(text) else { return nil }
+        if let held = behindNumber(text, languages: languages) { return held }
+        guard !RecipeLineText.has(timed, in: text) else { return nil }
         return measured(text, languages: languages) ?? byEye(text, languages: languages)
+    }
+
+    /// A figure that is part of a food: how warm or how fat it is, its type, its count, a bracket ("Water (30°C)", "T55
+    /// flour", "Chocolate 70%", "Prawns 16/20", "Tipo 00 flour"). FROZEN.
+    static let heldNumber = #"\([^()]*\)|\d+(?:[.,]\d+)?\s?%|\d+\s?°\s?[CF]?|\b\p{L}{1,2}\d{2,3}\b|(?<![\d/])\b0{1,3}\b(?![\d/.,])|\b\d{2,3}/\d{1,3}\b"#
+    /// A food that holds such a figure, and the measured amount that ends its line. FROZEN.
+    static let behindHeld = #"^([@\p{L}].{1,60}?)(?:\s*[-–—:=,]\s*|\s+)((?:\d+\s+\d+/\d+|\d{1,2}/\d{1,2}|\d+(?:[.,]\d+)?))\s*(\p{L}{1,12})\.?$"#
+
+    /// "Water (30°C) 350 g": a measured amount behind a food with a figure of its own.
+    private static func behindNumber(_ text: String, languages: InputLanguages) -> String? {
+        guard let found = RecipeLineText.groups(behindHeld, in: text), let food = found[1], let amount = found[2], let unit = found[3] else { return nil }
+        let bare = RecipeLineText.replacing(heldNumber, in: food, with: " ")
+        guard food.contains(where: \.isNumber), !bare.contains(where: \.isNumber), bare.contains(where: \.isLetter), PastedRecipeReader.wordCount(bare) <= PastedRecipeReader.maxFoodWords,
+              RecipeLineAmounts.isUnit(unit, languages: languages), RecipeUnit.normalized(unit) != nil, !RecipeLineText.has(timed, in: amount + " " + unit) else { return nil }
+        let reordered = amount + " " + unit + " " + food
+        guard let parsed = RecipeWebImporter.parseIngredientLine(reordered, languages: languages), parsed.name.contains(where: \.isLetter) else { return nil }
+        return reordered
     }
 
     /// Whether a line opens on a word that may be a food: no servings, no step's verb, no card's label.

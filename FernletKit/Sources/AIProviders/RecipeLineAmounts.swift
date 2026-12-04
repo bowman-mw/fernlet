@@ -23,7 +23,9 @@ nonisolated enum RecipeLineAmounts {
     /// `line` (fractions folded, trimmed) with its leading amount in plain form; unchanged when it opens
     /// with none.
     static func normalized(_ line: String, languages: InputLanguages) -> String {
-        var text = withoutLead(RecipeCardLines.withoutPrice(line))
+        // "1,500 ml", "1.000 g": a figure of thousands, for nobody weighs a thousandth of a gram.
+        let whole = RecipeLineText.replacing(thousands, in: RecipeCardLines.withoutPrice(line), with: "$1$2 ")
+        var text = withoutLead(spoonsSpelled(whole, languages: languages))
         text = wordsAsDigits(withoutHedge(text), languages: languages)
         text = withoutHedge(text)
         guard text.first?.isNumber == true else { return text }
@@ -37,6 +39,20 @@ nonisolated enum RecipeLineAmounts {
         text = RecipeLineText.replacing(imperialPint, in: text, with: "$1")
         text = sameUnitRange(text, languages: languages)
         return summed(text, languages: languages)
+    }
+
+    /// A figure with its thousands apart, before grams or millilitres. FROZEN.
+    static let thousands = #"^([1-9]\d{0,2})[.,](\d{3})\s?(?=(?:g|gr|grs|grams?|gramos?|ml|millilit(?:er|re)s?|mililitros?)\b)"#
+
+    /// "1 cs de harina", "1 c/c sal": a Spanish spoon by its letters, which are no cup: said before "de", or in a Spanish text. FROZEN.
+    static let spoonLetters = #"^((?:\d+\s+)?\d+/\d+|\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛])\s*c(?:[./]\s?|)([sc])\.?\s+(de\s+)?(?=\p{L})"#
+
+    /// `line` with a Spanish spoon written out. See ``spoonLetters``.
+    private static func spoonsSpelled(_ line: String, languages: InputLanguages) -> String {
+        guard line.first.map({ $0.isNumber }) ?? false, let found = RecipeLineText.groups(spoonLetters, in: line), let whole = found[0], let amount = found[1], let letter = found[2]?.lowercased() else { return line }
+        // "5 cc vanilla" in English is millilitres, as a syringe has them.
+        guard found[3] != nil || languages.languages.contains(.spanish) else { return letter == "c" ? amount + " ml " + line.dropFirst(whole.count) : line }
+        return amount + (letter == "s" ? " tbsp " : " tsp ") + line.dropFirst(whole.count)
     }
 
     /// "2 gloves garlic": the slip a spelling check cannot see, right only beside garlic. FROZEN.
@@ -219,9 +235,9 @@ nonisolated enum RecipeLineAmounts {
         "tbs": ("tbsp", 1), "tbl": ("tbsp", 1), "tbls": ("tbsp", 1), "tblsp": ("tbsp", 1), "tblsps": ("tbsp", 1), "tb": ("tbsp", 1), "tbspn": ("tbsp", 1),
         "tbsb": ("tbsp", 1), "tbps": ("tbsp", 1), "tbp": ("tbsp", 1), "tpsb": ("tbsp", 1), "tbslp": ("tbsp", 1), "thsp": ("tbsp", 1), "tosp": ("tbsp", 1),
         "tspn": ("tsp", 1), "tps": ("tsp", 1), "tspoon": ("tsp", 1), "tsb": ("tsp", 1), "tbspoon": ("tbsp", 1), "tbspoons": ("tbsp", 1),
-        "c": ("cup", 1), "cs": ("cup", 1), "cpus": ("cup", 1), "cus": ("cup", 1), "cupss": ("cup", 1), "cps": ("cup", 1), "coups": ("cup", 1),
+        "c": ("cup", 1), "cpus": ("cup", 1), "cus": ("cup", 1), "cupss": ("cup", 1), "cps": ("cup", 1), "coups": ("cup", 1),
         "gr": ("g", 1), "grs": ("g", 1), "grm": ("g", 1), "grms": ("g", 1), "gm": ("g", 1), "gms": ("g", 1), "gramme": ("g", 1), "grammes": ("g", 1),
-        "garms": ("g", 1), "kilo": ("kg", 1), "kilos": ("kg", 1), "kgs": ("kg", 1), "mls": ("ml", 1), "cc": ("ml", 1), "ltr": ("l", 1), "ltrs": ("l", 1),
+        "garms": ("g", 1), "kilo": ("kg", 1), "kilos": ("kg", 1), "kgs": ("kg", 1), "mls": ("ml", 1), "ltr": ("l", 1), "ltrs": ("l", 1),
         "ozs": ("oz", 1), "ouce": ("oz", 1), "ouces": ("oz", 1), "ounes": ("oz", 1), "onces": ("oz", 1), "fl.oz": ("fl oz", 1), "#": ("lb", 1), "#s": ("lb", 1),
         "puond": ("lb", 1), "puonds": ("lb", 1), "poud": ("lb", 1), "pouds": ("lb", 1), "lbd": ("lb", 1),
         "pt": ("cup", 2), "pts": ("cup", 2), "pint": ("cup", 2), "pints": ("cup", 2), "qt": ("cup", 4), "qts": ("cup", 4), "quart": ("cup", 4), "quarts": ("cup", 4),
@@ -258,7 +274,8 @@ nonisolated enum RecipeLineAmounts {
         let folded = LanguagePack.folded(word)
         let respelled: (unit: String, factor: Double)? = caseSpellings[word].map { ($0, 1) } ?? spellings[folded] ?? misspelled(folded).map { ($0, 1) }
         guard let respelled, RecipeUnit.spellings(languages: languages)[folded] == nil, let count = value(amount) else { return text }
-        guard rest.contains(where: \.isLetter), !(folded == "c" && rest.hasPrefix("/")) else { return text }
+        // "1 C de harina": a spoon or a cup, and no telling which.
+        guard rest.contains(where: \.isLetter), !(folded == "c" && rest.hasPrefix("/")), !(["c", "t"].contains(folded) && rest.hasPrefix(" de ")) else { return text }
         if rest.first?.isLetter == true || rest.first?.isNumber == true { rest = " " + rest }
         let scaled = respelled.factor == 1 ? amount : self.text(of: count * respelled.factor)
         return scaled + " " + respelled.unit + rest
@@ -289,14 +306,31 @@ nonisolated enum RecipeLineAmounts {
         // "¾ cup olive oil + 2 tablespoons": the second amount stands behind the food.
         let behind = "^(" + number + #"\s*"# + units + #"\.?)\s+(\p{L}[^\d+]*?)\s*(?:\+|\bplus)\s*("# + number + #"\s*"# + units + #")\.?$"#
         let line = RecipeLineText.replacing(behind, in: line, with: "$1 + $3 $2")
-        let pattern = "^(" + number + #")\s*("# + units + #")\.?\s*(?:\+|plus|and|&)?\s*("# + number + #")\s*("# + units + #")\.?(?=[\s,])"#
+        if let left = lessened(line, units: units, languages: languages) { return left }
+        let pattern = "^(" + number + #")\s*("# + units + #")\.?\s*(\+|plus|and|&)?\s*("# + number + #")\s*("# + units + #")\.?(?=[\s,])"#
         guard let found = RecipeLineText.groups(pattern, in: line), let whole = found[0],
-              let first = found[1].flatMap(value), let second = found[3].flatMap(value),
+              let first = found[1].flatMap(value), let second = found[4].flatMap(value),
               let one = found[2].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
-              let other = found[4].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
+              let other = found[5].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
               let total = total(first, one, second, other) else { return line }
+        // "8 cups 2 l stock", with nothing between: the same amount in the other system, or said twice.
+        if found[3] == nil, isMetric(one) != isMetric(other) || (total - first) * 1.5 > first {
+            return text(of: first) + " " + one.rawValue + " (" + text(of: second) + " " + other.rawValue + ")" + line.dropFirst(whole.count)
+        }
         return text(of: total) + " " + one.rawValue + line.dropFirst(whole.count)
     }
+
+    /// "1 cup minus 2 tbsp flour", "1/2 cup, less 1 tbsp, sugar": what is left of the first amount; nil for any other.
+    private static func lessened(_ line: String, units: String, languages: InputLanguages) -> String? {
+        let pattern = "^(" + number + #")\s*("# + units + #")\.?\s*,?\s*\(?(?:minus|less|menos)\s+("# + number + #")\s*("# + units + #")\.?\s*\)?\s*,?(?=\s)"#
+        guard let found = RecipeLineText.groups(pattern, in: line), let whole = found[0], let first = found[1].flatMap(value), let second = found[3].flatMap(value),
+              let one = found[2].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }), let other = found[4].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
+              let total = total(first, one, second, other), 2 * first - total > 0 else { return nil }
+        return text(of: 2 * first - total) + " " + one.rawValue + line.dropFirst(whole.count)
+    }
+
+    /// Whether a unit is of the metric system.
+    private static func isMetric(_ unit: RecipeUnit) -> Bool { [RecipeUnit.gram, .kilogram, .milligram, .milliliter, .liter].contains(unit) }
 
     /// Two amounts of one kind in the first one's unit; nil when they are not both volumes or both masses.
     private static func total(_ first: Double, _ one: RecipeUnit, _ second: Double, _ other: RecipeUnit) -> Double? {
