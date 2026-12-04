@@ -237,7 +237,8 @@ struct RecipeLogMenu: View {
 
 /// One ingredient as a compact row (`.ingr`, `b2-recipe-detail` draft 3: "a recipe with 30 items is a
 /// list you scroll"): a 30-pt framed pixel icon, the name, the amount, and an optional trailing control
-/// (the swap). A dotted rule sits above every row but the first.
+/// (the swap). A dotted rule sits above every row but the first. Where a word of the name or amount would
+/// break between the icon and the control (large text), they take a line of their own under the two.
 struct RecipeIngredientRow<Trailing: View>: View {
     let name: String
     let amount: String
@@ -252,21 +253,21 @@ struct RecipeIngredientRow<Trailing: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsRule { FernletDottedRule() }
-            HStack(alignment: .center, spacing: 10) {
+            WholeWordsLayout(spacing: 10, stackSpacing: 4) {
                 RecipeSpriteTile(sprite: RecipeIngredientArt.sprite(forIngredientNamed: artName ?? name), size: 30)
                 lines
+                    .keepsWholeWords([(name, RecipeType.ingredientName), (amount, RecipeType.ingredientAmount)])
                 trailing()
             }
             .padding(.vertical, 5)
         }
     }
 
-    /// The name and amount side by side, stacked at accessibility sizes so neither breaks mid-word.
-    @ViewBuilder private var lines: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        layout {
+    /// The name and amount side by side, stacked at accessibility sizes, and above the default size wherever a
+    /// word of the name would break beside the amount ("2 tablespoon (28 g)" on a 375-pt phone).
+    private var lines: some View {
+        WholeWordsStack(alignment: .firstTextBaseline, spacing: 8, stackSpacing: 2,
+                        stacks: dynamicTypeSize.isAccessibilitySize) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: name)
                     .font(RecipeType.ingredientName)
@@ -275,10 +276,13 @@ struct RecipeIngredientRow<Trailing: View>: View {
                 if let note { note }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .keepsWholeWords(dynamicTypeSize > .large ? name : "", font: RecipeType.ingredientName)
             Text(verbatim: amount)
                 .font(RecipeType.ingredientAmount)
                 .foregroundStyle(look?.dim ?? Color.slate)
-                .fixedSize(horizontal: !stacked, vertical: true)
+                .fixedSize(horizontal: false, vertical: true)
+                // On one line while it is beside the name; under the name it may wrap.
+                .layoutPriority(1)
         }
         .accessibilityElement(children: .combine)
     }

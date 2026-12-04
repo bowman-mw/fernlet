@@ -123,13 +123,14 @@ struct RecipeServingCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel("Each serving gives")
                 // Not lazy: every tile is built at every text size, and keeps its identity when the
-                // columns change (``EqualColumnGrid``), so the audit's text-size pass can follow it.
+                // columns change (``EqualColumnGrid``), so the audit's text-size pass can follow it. Above the
+                // default size it takes fewer columns where a name would break ("Carbohidratos" at xxxL).
                 EqualColumnGrid(columns: columns, horizontalSpacing: 8, verticalSpacing: 8) {
-                    tile(WorldSprites.drumstick, value: Text("+\(perServing.protein)g"), name: Text("Protein"))
-                    tile(WorldSprites.wheat, value: Text("+\(perServing.carbs)g"), name: Text("Carbs"))
-                    tile(WorldSprites.fatDrop, value: Text("+\(perServing.fat)g"), name: Text("Fat"))
+                    tile(WorldSprites.drumstick, value: Text("+\(perServing.protein)g"), name: String(localized: "Protein"))
+                    tile(WorldSprites.wheat, value: Text("+\(perServing.carbs)g"), name: String(localized: "Carbs"))
+                    tile(WorldSprites.fatDrop, value: Text("+\(perServing.fat)g"), name: String(localized: "Fat"))
                     if showsCalories {
-                        tile(WorldSprites.stampMed, value: Text("\(perServing.calories)"), name: Text("Calories"))
+                        tile(WorldSprites.stampMed, value: Text("\(perServing.calories)"), name: String(localized: "Calories"))
                     }
                 }
                 totalsLine
@@ -142,23 +143,27 @@ struct RecipeServingCard: View {
         }
     }
 
-    private func tile(_ sprite: WorldSprite, value: Text, name: Text) -> some View {
+    /// A tile's margin beside its words.
+    private static let tileMargin: CGFloat = 4
+
+    private func tile(_ sprite: WorldSprite, value: Text, name: String) -> some View {
         VStack(spacing: 2) {
             WorldSpriteView(sprite: sprite, scale: 3)
             value
                 .font(FernletFramedFont.button)
                 .foregroundStyle(look?.text ?? Color.bark)
-            name
+            Text(verbatim: name)
                 .font(FernletFramedFont.rowDetail)
                 .foregroundStyle(look?.dim ?? Color.slate)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 7)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, Self.tileMargin)
         // The frame rule (`ref-frames-recipe`): inside the card the tile keeps its tint, not a frame.
         .fernletFrameRulePiece(.tile, fill: look?.raised ?? Color.cream, cornerRadius: 8)
         .accessibilityElement(children: .combine)
+        .keepsWholeWords(dynamicTypeSize > .large ? name : "", font: FernletFramedFont.rowDetail, beside: 2 * Self.tileMargin)
     }
 }
 

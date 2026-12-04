@@ -2,7 +2,7 @@
 //  WholeWordsLayout.swift
 //  FernletUI
 //
-//  Words and their controls in one row until a word would break, then on lines of their own.
+//  Words and what goes with them in one row until a word would break, then on lines of their own.
 //
 
 import CoreText
@@ -19,7 +19,8 @@ import SwiftUI
 /// The words are the child that says how narrow it may get (``SwiftUICore/View/keepsWholeWords(_:font:beside:)``), or the
 /// first child. Every other child keeps its ideal width. Stacked, the words' line comes first when the words
 /// are the first child and last when they are not, and the controls share the other line: the first at the
-/// leading edge and the rest at the trailing edge, or a lone control at the trailing edge.
+/// leading edge and the rest at the trailing edge. A lone control keeps its side of the words: at the leading
+/// edge if it came before them (an icon), else at the trailing edge.
 ///
 /// It is one set of children either way, so the accessibility audit's text-size pass can follow them
 /// (`FittingLayouts.swift`).
@@ -113,7 +114,7 @@ public struct WholeWordsLayout: Layout {
         let midY = (words == 0 ? bounds.minY + wordsHeight + stackSpacing : bounds.minY) + controlsHeight / 2
         var x = bounds.maxX
         for index in controls.reversed() {
-            let leads = index == controls.first && controls.count > 1
+            let leads = index == controls.first && (controls.count > 1 || index < words)
             subviews[index].place(at: CGPoint(x: leads ? bounds.minX : x, y: midY), anchor: leads ? .leading : .trailing,
                                   proposal: ProposedViewSize(ideals[index]))
             x -= ideals[index].width + spacing
@@ -121,34 +122,105 @@ public struct WholeWordsLayout: Layout {
     }
 }
 
+/// Words and a value that goes with them (an ingredient's name and its amount) side by side, exactly as an
+/// `HStack` draws them, until a word of the words would have to break beside the values' ideal widths; then one
+/// under another, exactly as a leading `VStack` draws them.
+///
+/// The words are the child that says how narrow it may get (``SwiftUICore/View/keepsWholeWords(_:font:beside:)``), or the
+/// first child. Give a value that must not wrap in the row a higher `layoutPriority(_:)` rather than a fixed
+/// size, so it may still wrap under the words. It is one set of children either way, so the accessibility
+/// audit's text-size pass can follow them (`FittingLayouts.swift`).
+public struct WholeWordsStack: Layout {
+    /// The gap between the words and a value, side by side.
+    var spacing: CGFloat
+    /// How the row lines its children up.
+    var alignment: VerticalAlignment
+    /// The vertical gap between two lines, stacked.
+    var stackSpacing: CGFloat
+    /// Whether to stack even where the words fit beside the values.
+    var stacks: Bool
+
+    /// - Parameter alignment: How the row lines its children up.
+    /// - Parameter spacing: The gap between the words and a value, side by side.
+    /// - Parameter stackSpacing: The vertical gap between two lines, stacked.
+    /// - Parameter stacks: Whether to stack even where the words fit beside the values.
+    public init(alignment: VerticalAlignment = .center, spacing: CGFloat = 8, stackSpacing: CGFloat = 8, stacks: Bool = false) {
+        self.alignment = alignment
+        self.spacing = spacing
+        self.stackSpacing = stackSpacing
+        self.stacks = stacks
+    }
+
+    private var row: AnyLayout { AnyLayout(HStackLayout(alignment: alignment, spacing: spacing)) }
+    private var column: AnyLayout { AnyLayout(VStackLayout(alignment: .leading, spacing: stackSpacing)) }
+
+    /// Whether every word fits whole beside the values in `width` (nil or infinite: always, in the row).
+    private func keepsRow(in width: CGFloat?, subviews: Subviews) -> Bool {
+        guard !stacks else { return false }
+        guard let width, width.isFinite else { return true }
+        let words = subviews.firstIndex { $0[NarrowestWordsKey.self] != nil } ?? 0
+        guard subviews.indices.contains(words) else { return true }
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        let values = subviews.indices.filter { $0 != words }.reduce(gaps) { $0 + subviews[$1].sizeThatFits(.unspecified).width }
+        return width - values >= (subviews[words][NarrowestWordsKey.self] ?? 0)
+    }
+
+    /// The row's size at the proposed width, or the stack's when a word would break in the row.
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        if keepsRow(in: proposal.width, subviews: subviews) {
+            var rowCache = row.makeCache(subviews: subviews)
+            return row.sizeThatFits(proposal: proposal, subviews: subviews, cache: &rowCache)
+        }
+        var columnCache = column.makeCache(subviews: subviews)
+        return column.sizeThatFits(proposal: proposal, subviews: subviews, cache: &columnCache)
+    }
+
+    /// Places the row or the stack.
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        if keepsRow(in: bounds.width, subviews: subviews) {
+            var rowCache = row.makeCache(subviews: subviews)
+            row.placeSubviews(in: bounds, proposal: proposal, subviews: subviews, cache: &rowCache)
+        } else {
+            var columnCache = column.makeCache(subviews: subviews)
+            column.placeSubviews(in: bounds, proposal: proposal, subviews: subviews, cache: &columnCache)
+        }
+    }
+}
+
 public extension View {
-    /// Marks this view as the words of a ``WholeWordsLayout`` and tells it how narrow they may get: the widest
-    /// piece of `words` that text can't break, drawn in `font`.
+    /// Marks this view as the words of a ``WholeWordsLayout``, ``WholeWordsStack`` or ``EqualColumnGrid`` and
+    /// tells it how narrow they may get: the widest piece of `words` that text can't break, drawn in `font`.
     ///
     /// Apply it where the view's own text size applies (inside a `dynamicTypeSize(_:)` cap, if it has one).
     /// - Parameter words: The text the view draws.
     /// - Parameter font: The font it draws it in.
     /// - Parameter extra: What the view takes beside the text (an icon and its gap).
     func keepsWholeWords(_ words: String, font: Font, beside extra: CGFloat = 0) -> some View {
-        modifier(WholeWordsModifier(words: words, font: font, extra: extra))
+        keepsWholeWords([(words: words, font: font)], beside: extra)
+    }
+
+    /// ``keepsWholeWords(_:font:beside:)`` for a view that draws more than one text (a name over its amount).
+    /// - Parameter texts: The texts the view draws, one under another, each with the font it is drawn in.
+    /// - Parameter extra: What the view takes beside the texts (an icon and its gap, or its own margins).
+    func keepsWholeWords(_ texts: [(words: String, font: Font)], beside extra: CGFloat = 0) -> some View {
+        modifier(WholeWordsModifier(texts: texts, extra: extra))
     }
 }
 
-/// How narrow a ``WholeWordsLayout``'s words may get before one breaks; nil on a child that is not its words.
-nonisolated private struct NarrowestWordsKey: LayoutValueKey {
+/// How narrow a child may get before one of its words breaks; nil on a child that has not said.
+nonisolated struct NarrowestWordsKey: LayoutValueKey {
     static let defaultValue: CGFloat? = nil
 }
 
 /// Implements ``SwiftUICore/View/keepsWholeWords(_:font:beside:)``.
 private struct WholeWordsModifier: ViewModifier {
-    let words: String
-    let font: Font
+    let texts: [(words: String, font: Font)]
     let extra: CGFloat
     @Environment(\.fontResolutionContext) private var fontContext
 
     func body(content: Content) -> some View {
-        content.layoutValue(key: NarrowestWordsKey.self,
-                            value: WholeWords.narrowestWidth(of: words, in: font.resolve(in: fontContext).ctFont) + extra)
+        let widest = texts.map { WholeWords.narrowestWidth(of: $0.words, in: $0.font.resolve(in: fontContext).ctFont) }.max()
+        content.layoutValue(key: NarrowestWordsKey.self, value: (widest ?? 0) + extra)
     }
 }
 
