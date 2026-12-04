@@ -147,7 +147,8 @@ nonisolated struct ParsedIngredientLine: Equatable {
         /// states none. No `RecipeUnit` is tried: a bottle is not one.
         case bottle
         /// A measure by eye ("2 pinches of salt"; owner, 2026-12-02): the review estimates it and shows
-        /// the estimate (``PastedRecipeReader``); the web estimate leaves the line out, and says so.
+        /// the estimate (``PastedRecipeReader/byEyeRow(_:count:match:unbound:)``); the web estimate
+        /// counts that same amount as an estimate (owner, 2026-12-03).
         case byEye(SubjectiveMeasure)
     }
 
@@ -1175,7 +1176,7 @@ public enum RecipeWebImporter {
     /// typical size is counted by that size (F4b) and COUNTED AS ESTIMATED
     /// (``IngredientMacroEstimate/estimatedLines``), which the recipe shows beside the estimate too (F4b
     /// fix round 1, finding s2-L-F4b-DT-3) — so an estimate built partly on typical sizes never reads
-    /// as one built on the rows' own data.
+    /// as one built on the rows' own data. A measure by eye ("a drizzle of oil") counts the same way.
     ///
     /// Returns nil only when no line counted at all.
     ///
@@ -1194,16 +1195,17 @@ public enum RecipeWebImporter {
         var uncounted = 0
         var estimated = 0
         for text in ingredients {
-            guard let line = parseIngredientLine(text) else {
+            guard let line = estimateLine(text) else {
                 if startsWithAmount(text) { uncounted += 1 }
                 continue
             }
-            guard let (macros, byTypicalSize) = lineEstimate(for: line, catalog: catalog) else {
-                uncounted += 1
+            guard let (macros, isEstimated) = lineEstimate(for: line, written: text, catalog: catalog) else {
+                // A herb, a spice, salt or pepper is never missed (owner, 2026-12-02).
+                if !RecipeSeasonings.isSeasoning(named: line.name) { uncounted += 1 }
                 continue
             }
             counted += 1
-            if byTypicalSize { estimated += 1 }
+            if isEstimated { estimated += 1 }
             totalProtein += Double(macros.protein)
             totalCarbs += Double(macros.carbs)
             totalFat += Double(macros.fat)
@@ -1285,19 +1287,34 @@ public enum RecipeWebImporter {
     /// "3 cloves garlic" on a row with no clove is 3 × 3 g, "2 cups all-purpose flour" on a row with no
     /// cup 2 × 125 g). Machine-generated context — cold, unaliased, one row.
     nonisolated static func estimatedMacros(for line: ParsedIngredientLine, catalog: FoodCatalog) -> Macros? {
-        lineEstimate(for: line, catalog: catalog)?.macros
+        lineEstimate(for: line, written: line.name, catalog: catalog)?.macros
     }
 
-    /// ``estimatedMacros(for:catalog:)``, and whether a typical size weighed the line
-    /// (``IngredientMacroEstimate/estimatedLines``).
+    /// A page's line as the estimate reads it: an amount in digits, else a measure by eye with none ("a
+    /// drizzle of olive oil"), as the reviewed imports read it. Nil for a line that states neither.
+    nonisolated static func estimateLine(_ text: String) -> ParsedIngredientLine? {
+        parseIngredientLine(text) ?? SubjectiveMeasure.reading(of: text).flatMap { byEyeLine($0, languages: .current) }
+    }
+
+    /// ``estimatedMacros(for:catalog:)``, and whether an assumed amount or a typical size weighed the
+    /// line (``IngredientMacroEstimate/estimatedLines``). `written` is the line as the page has it, whose
+    /// words say which cup of a cheese it means.
+    ///
+    /// The food reads the reviewed imports' wordings ("your pasta of choice" is pasta, "smoked paprika"
+    /// paprika), and a line that is exactly one of the owner's recipe defaults binds that row, as the
+    /// reviewed imports do (`FoodPlainness.recipeDefaults`; owner, 2026-12-03: a bare "pasta" or "american
+    /// cheese"). Any other line keeps the search's own first row.
     nonisolated static func lineEstimate(
-        for line: ParsedIngredientLine, catalog: FoodCatalog
-    ) -> (macros: Macros, byTypicalSize: Bool)? {
-        // The same wordings the reviewed imports read: "your pasta of choice" is pasta, "smoked paprika"
-        // paprika, "mild-medium cheddar" cheddar.
+        for line: ParsedIngredientLine, written: String, catalog: FoodCatalog
+    ) -> (macros: Macros, isEstimated: Bool)? {
         let named = RecipeFoodWording.openChoice(line.name) ?? line.name
         let query = RecipeFoodWording.plainQuery(for: named) ?? named
-        guard let match = catalog.results(for: query, limit: 1, context: .machineGenerated).first else { return nil }
+        let preset = FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: query))
+            .flatMap { catalog.items(ids: [$0]).first }
+        guard let match = preset ?? catalog.results(for: query, limit: 1, context: .machineGenerated).first else { return nil }
+        if case .byEye(let measure) = line.unitReading {
+            return byEyeMacros(measure, count: line.quantity, match: match).map { ($0, true) }
+        }
         if line.unitReading == .bottle {
             // The row's own bottle, in grams; a row that states none leaves the line out.
             guard let grams = bottleGrams(of: line, on: match),
@@ -1305,7 +1322,7 @@ public enum RecipeWebImporter {
                     .servingConversion(using: match) else { return nil }
             return (conversion.scaledMacros(for: match), false)
         }
-        let units = line.candidateUnits(on: match)
+        let units = PastedRecipeReader.triedUnits(for: line, on: match, original: written)
         for unit in units {
             let ingredient = RecipeIngredient(foodItemId: match.id, quantity: line.quantity, unit: unit)
             if let conversion = ingredient.servingConversion(using: match) {
@@ -1317,7 +1334,7 @@ public enum RecipeWebImporter {
         for unit in units {
             guard let recipeUnit = RecipeUnit.normalized(unit),
                   let grams = RecipeAssumedAmount.reading(
-                    quantity: line.quantity, unit: recipeUnit, line: line.name, food: match)?.grams(on: match),
+                    quantity: line.quantity, unit: recipeUnit, line: written, food: match)?.grams(on: match),
                   let conversion = RecipeIngredient(foodItemId: match.id, quantity: grams, unit: RecipeUnit.gram.rawValue)
                     .servingConversion(using: match) else { continue }
             return (conversion.scaledMacros(for: match), true)
@@ -1330,6 +1347,19 @@ public enum RecipeWebImporter {
             return (conversion.scaledMacros(for: match), true)
         }
         return nil
+    }
+
+    /// The macros of a measure by eye: the amount the review's own row for it holds
+    /// (``PastedRecipeReader/byEyeRow(_:count:match:unbound:)``), so a page and a paste count alike. Nil
+    /// when no amount was agreed for this food, or the food cannot weigh it.
+    nonisolated static func byEyeMacros(_ measure: SubjectiveMeasure, count: Double, match: FoodItem) -> Macros? {
+        let none = PastedIngredientRow(input: ManualRecipeIngredientInput(name: match.name), match: .noMatch, original: match.name)
+        let input = PastedRecipeReader.byEyeRow(measure, count: count, match: match, unbound: none).input
+        guard input.selectedFoodItemId != nil else { return nil }
+        let ingredient = input.portion?.gramsPerOne.map {
+            RecipeIngredient(foodItemId: match.id, quantity: $0 * input.quantity, unit: RecipeUnit.gram.rawValue)
+        } ?? RecipeIngredient(foodItemId: match.id, quantity: input.quantity, unit: input.unit)
+        return ingredient.servingConversion(using: match)?.scaledMacros(for: match)
     }
 
     /// The grams a bottle line weighs on `row`: its count of the bottle the row states, or nil when
