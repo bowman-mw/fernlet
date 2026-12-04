@@ -39,7 +39,10 @@ extension HouseholdReplica {
                                        photo: Data? = nil, state: HouseholdRowState = .live,
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard mayEdit else { throw .notIn }
-        guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, state != .cleared else { throw .notAllowed }
+        // A device's own row has a door of its own (`draftDeviceRow`): its item is its signer's.
+        guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, kind != .device, state != .cleared else {
+            throw .notAllowed
+        }
         // Removing one's own item is always allowed; changing a row a newer Fernlet wrote is not.
         let held = rows[namer.name(kind: HouseholdRowKind(kind), author: me, item: item)]
         if state != .removed, let held, HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
@@ -253,7 +256,9 @@ extension HouseholdReplica {
         try checkMaySign()
         let open = roster.openMemberships(of: me)
         guard let own = open.first(where: { $0.keys.signing == device.signing }) else { throw .notIn }
-        guard open.count > 1 else { throw .notAllowed }
+        // And only once another device of theirs has opened the shelf (its own row is there): one that
+        // was added and never opened it has no keys, and would be the only one left (plan section 18).
+        guard open.count > 1, anotherDeviceHasOpened else { throw .notAllowed }
         return try endingDraft(own, takenOut: false, alsoHonoring: [], now: now)
     }
 
@@ -343,8 +348,10 @@ extension HouseholdReplica {
         let mine = holdings[me] ?? [:]
         var drafts: [HouseholdAuthoredDraft] = []
         for name in mine.keys.sorted() {
+            // A device's own row is that device's alone: never signed again by another.
             guard drafts.count < HouseholdReplica.resignBatch, let row = rows[name], case .authored(let authored) = row,
                   authored.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
+                  row.header.kind.known != .device,
                   row.header.isReadable, !HouseholdReplica.isFromANewerFernlet(row),
                   isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
             let header = HouseholdRowHeader(household: household, kind: row.header.kind, item: row.header.item,

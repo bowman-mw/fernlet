@@ -29,6 +29,11 @@ actor SimHouse {
     private(set) var now = Date(timeIntervalSince1970: 1_800_000_000)
     /// How far each phone's own clock is from the house's, in seconds.
     private var clockOffsets: [String: TimeInterval] = [:]
+    /// What each device says it is in its own row, for those set before the device is made.
+    private var deviceKinds: [String: HouseholdDeviceKind] = [:]
+
+    /// Sets what a device will say it is (an iPhone, an iPad), before it founds or joins.
+    func setKind(_ label: String, _ kind: HouseholdDeviceKind) { deviceKinds[label] = kind }
 
     func advance(_ seconds: TimeInterval) { now += seconds }
     func advance(days: Double) { now += days * 86_400 }
@@ -89,10 +94,12 @@ actor SimHouse {
         return register(label, member: member, identity: identity, replica: replica)
     }
 
-    private func register(_ label: String, member: HouseholdMemberID, identity: TestHouseholdIdentity,
-                          replica: HouseholdReplica) -> SimPhone {
+    /// Puts a device to work over the fake cloud: its session, under its label.
+    func register(_ label: String, member: HouseholdMemberID, identity: TestHouseholdIdentity,
+                  replica: HouseholdReplica) -> SimPhone {
         let transport = HouseholdFakeTransport(cloud: cloud, member: member.bytes, client: label)
-        let session = HouseholdSession(replica: replica, identity: identity, transport: transport)
+        let session = HouseholdSession(replica: replica, identity: identity, transport: transport,
+                                       deviceKind: deviceKinds[label] ?? .unknown)
         let phone = SimPhone(label: label, member: member, identity: identity, session: session)
         phones[label] = phone
         return phone
@@ -125,7 +132,7 @@ actor SimHouse {
         let replica = await phone(label).session.replica
         let counting = replica.roster.view.validStatements
         var out: [String: Data] = [:]
-        for kind in HouseholdKnownKind.allCases where kind != .keyWrap {
+        for kind in HouseholdKnownKind.allCases where kind != .keyWrap && kind != .device {
             for visible in replica.visibleRows(of: kind) {
                 if kind == .roster, !counting.contains(visible.row.header.item) { continue }
                 out[visible.name] = visible.row.bytes

@@ -369,6 +369,16 @@ extension HouseholdReplica {
                 // its turn already, unless the person's own edits needed it.
                 let isOfOwnKey = (try? HouseholdKeyWrap.decode(row.body))?.certificate.maker == device.signing
                 wanted.rows[name] = (row, isOfOwnKey ? .edit : .once)
+            case .device:
+                // Only this device puts its own row up. Another device's own row on the shelf is left as it
+                // is: put back by anyone else after the shelf was made again, it would say a wiped device
+                // had opened it.
+                guard status != .leaving, case .authored(let authored) = row, authored.author == me else { continue }
+                if authored.device == device.signing, !isByAPhoneThatIsOut(row) {
+                    wanted.rows[name] = (row, .edit)
+                } else if holdings[me]?[name] != nil {
+                    wanted.leftAlone.insert(name)
+                }
             default:
                 guard status != .leaving else { continue }
                 if row.author == me {

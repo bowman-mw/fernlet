@@ -253,6 +253,20 @@ import Testing
         #expect(hex(Data(SHA256.hash(data: message).prefix(16))) == Frozen.firstPhoneMemberID)
     }
 
+    /// A device's own row (step 2c): its item is a digest of the device's signing key, inner tag 03 under
+    /// the household id label, and its body is one byte saying what the device is.
+    @Test func theItemAndBodyOfADevicesOwnRow() {
+        let key = Data(repeating: 0x11, count: 32)
+        #expect(HouseholdDeviceRow.item(for: key).hex == "4e641e073b25d5f3cdc43ec620ee95e1")
+        var message = Data([0, 0, 0, 0, 0, 0, 0, 28]) + Data("fernlet.household.id.hash.v1".utf8)
+        message += Data([0, 0, 0, 1, 0x03]) + Data([0, 0, 0, 32]) + key
+        #expect(hex(Data(SHA256.hash(data: message).prefix(16))) == "4e641e073b25d5f3cdc43ec620ee95e1")
+        #expect(HouseholdDeviceKind.allCases.map(\.rawValue) == [0, 1, 2])
+        #expect(HouseholdDeviceRow.body(.iPad) == Data([2]))
+        #expect(HouseholdDeviceRow.kind(of: Data([9])) == .unknown)
+        #expect(HouseholdKnownKind.device.part == nil)
+    }
+
     @Test func theHouseholdIdOfAFixedFoundingStatement() throws {
         let founder = try Fixed.signingKey().publicKey.rawRepresentation
         let agreement = try Fixed.agreementKey().publicKey.rawRepresentation
@@ -525,7 +539,7 @@ import Testing
     @Test func theKnownKindTokensAreFrozen() {
         #expect(HouseholdKnownKind.allCases.map(\.rawValue) == [
             "roster", "key-wrap", "member", "recipe", "product", "food", "household-name", "sharing-setting",
-            "grocery", "basic", "gym-item", "house-item", "plant", "plant-drink", "pet", "walk-line", "departed-removal",
+            "grocery", "basic", "gym-item", "house-item", "plant", "plant-drink", "pet", "walk-line", "departed-removal", "device",
         ])
         #expect(HouseholdKnownKind.allCases.allSatisfy { HouseholdRowKind(token: $0.rawValue)?.known == $0 })
     }
@@ -535,7 +549,7 @@ import Testing
     }
 
     @Test func theClassOfEveryKnownKindIsFrozen() {
-        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food"]
+        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food", "device"]
         for kind in HouseholdKnownKind.allCases {
             #expect((kind.rowClass == .authored) == authored.contains(kind.rawValue), "\(kind.rawValue)")
         }

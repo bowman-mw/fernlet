@@ -63,16 +63,22 @@ public actor HouseholdSession {
     private let transport: any HouseholdTransporting
     private let store: (any HouseholdStoring)?
     private let mayRun: @Sendable () -> Bool
+    /// What this device is, for the row it writes about itself.
+    private let deviceKind: HouseholdDeviceKind
     private var photoCache: [Data: Data] = [:]
 
-    /// Makes a session. `mayRun` is asked before every refresh and every write.
+    /// Makes a session. `mayRun` is asked before every refresh and every write. `deviceKind` is what
+    /// this device says it is in its own row (an iPhone, an iPad), which it writes once, at its first
+    /// whole reading of its person's shelf.
     public init(replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
                 transport: any HouseholdTransporting, store: (any HouseholdStoring)? = nil,
+                deviceKind: HouseholdDeviceKind = .unknown,
                 mayRun: @escaping @Sendable () -> Bool = { true }) {
         self.replica = replica
         self.identity = identity
         self.transport = transport
         self.store = store
+        self.deviceKind = deviceKind
         self.mayRun = mayRun
     }
 
@@ -115,6 +121,7 @@ public actor HouseholdSession {
                 replica.readersAreOwed = false
             }
         }
+        if mayRun(), fetched.own.state == .readable, !fetched.own.moreComing { await writeOwnDeviceRow(now: now) }
         let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending
         replica.noteEchoes(now: now)
         if mayRun() { await write(now: now, sending: sending, report: &report) }
@@ -221,6 +228,16 @@ public actor HouseholdSession {
     /// repeats it on their own shelf.
     private func announceNewAccess(now: Date) async {
         guard let access = replica.accessToAnnounce, let draft = try? replica.draftLink(access: access, now: now),
+              let row = try? await identity.sign(draft) else { return }
+        do { try replica.commit(row) } catch { return }
+    }
+
+    /// Writes this device's own row (what it is) at its first whole reading of its person's shelf. It is
+    /// the sign that the device has opened the shelf, so only the device itself writes it, and once: a
+    /// device that holds its row puts the same one back after Share again (the outbox), never a new one.
+    private func writeOwnDeviceRow(now: Date) async {
+        guard !replica.ownShelfIsStale, !replica.hasOwnDeviceRow,
+              let draft = try? replica.draftDeviceRow(kind: deviceKind, now: now),
               let row = try? await identity.sign(draft) else { return }
         do { try replica.commit(row) } catch { return }
     }

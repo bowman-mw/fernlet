@@ -700,7 +700,9 @@ public nonisolated enum FernletCryptoPurpose {
         /// founder's signing key and member id, and the founding statement's stamp and whole body (which
         /// carries a random nonce), of which 16 bytes are kept. A household has exactly one founding
         /// statement, and anyone can check who founded it from its id alone. Under an inner tag, also a
-        /// person's member id: 16 bytes of the digest of the signing key of the first phone they joined with.
+        /// person's member id: 16 bytes of the digest of the signing key of the first phone they joined with
+        /// (tag `0x02`); and (tag `0x03`, step 2c) the item id of a device's own row, 16 bytes of the digest
+        /// of that device's signing key, which only that device can write under.
         public static let householdIDV1 = CryptographicPurpose("fernlet.household.id.hash.v1")
         /// **Registered 2026-12-03 (household step 2a).** A roster statement's id: SHA-256 over this label,
         /// the signer's key and the statement, of which 16 bytes are kept. An id is therefore one statement

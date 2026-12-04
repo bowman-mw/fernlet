@@ -298,7 +298,7 @@ actor CloudHouse {
         let replica = await phone(label).session.replica
         let counting = replica.roster.view.validStatements
         var out: [String: Data] = [:]
-        for kind in HouseholdKnownKind.allCases where kind != .keyWrap {
+        for kind in HouseholdKnownKind.allCases where kind != .keyWrap && kind != .device {
             for visible in replica.visibleRows(of: kind) {
                 if kind == .roster, !counting.contains(visible.row.header.item) { continue }
                 out[visible.name] = visible.row.bytes

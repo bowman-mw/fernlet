@@ -294,6 +294,8 @@ extension HouseholdReplica {
         // A part switched off: the row was opened far enough to see its kind, and is dropped. This is
         // never a removal: the shelf still holds it, and switching the part on reads it again.
         guard isOn(header.kind) else { return }
+        // Somebody else's devices are nothing to this phone: only its own person's are taken.
+        if header.kind.known == .device, item.row.author != me { return }
         if header.kind.known?.mergeRule == .dayFlag {
             guard header.stamp.isDayFlag, header.stamp.date.timeIntervalSince(now) <= HouseholdBounds.stampHoldSeconds else {
                 report.recordsRefused += 1

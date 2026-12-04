@@ -1,6 +1,6 @@
 # ``FernletHousehold``
 
-The household core: the sealed rows people who live together share, who is in, the keys the rows are sealed under, how copies merge, and one phone's state machine over all of it. **Household steps 2a and 2b. Nothing in the app makes a household yet.**
+The household core: the sealed rows people who live together share, who is in, the keys the rows are sealed under, how copies merge, and one phone's state machine over all of it. **Household steps 2a, 2b and the core part of 2c. Nothing in the app makes a household yet.**
 
 ## Overview
 
@@ -19,7 +19,7 @@ Every lasting row is a ``HouseholdLastingRow``, one of two Swift types in one fr
 - A ``HouseholdAuthoredRow`` is one person's: a recipe, a product, their own name and look, a roster statement, a key wrap. Their phone signs it (Ed25519, under `FernletCryptoPurpose.Signature.householdRowV1`), it is identified by (author, item), and only its author may change it. A row is kept byte for byte, so a phone that keeps someone else's row passes on the author's signed bytes and never signs again. It is drafted as a ``HouseholdAuthoredDraft`` and becomes a row once the phone's identity has signed it, so the replica never touches a private key.
 - A ``HouseholdJointRow`` is everybody's: a grocery line, the household's name, a plant. It has no author, no device and no signature. Holding the household key is proof enough, and it is identified by its item alone.
 
-A row's ``HouseholdRowHeader`` carries its kind, item, stamp, state and, when it has a photo, the photo's digest. The kind is a ``HouseholdRowKind``: a frozen ASCII token that may be one this build does not know. ``HouseholdKnownKind`` lists the seventeen it does know, each with its ``HouseholdRowClass``, the ``HouseholdPart`` a person can switch off for one phone, and its ``HouseholdMergeRule``. **Tokens never localize and never change**: a kind's token is inside signed rows and inside the HMAC that names a record (`LocalizationBoundaryTests.frozenHouseholdRowKindAndPartTokens` pins both lists). A row of an unknown kind, or one whose `minReader` is above ``HouseholdFormat``'s reader version, is kept, merged and passed on, and its body is not shown.
+A row's ``HouseholdRowHeader`` carries its kind, item, stamp, state and, when it has a photo, the photo's digest. The kind is a ``HouseholdRowKind``: a frozen ASCII token that may be one this build does not know. ``HouseholdKnownKind`` lists the eighteen it does know, each with its ``HouseholdRowClass``, the ``HouseholdPart`` a person can switch off for one phone, and its ``HouseholdMergeRule``. **Tokens never localize and never change**: a kind's token is inside signed rows and inside the HMAC that names a record (`LocalizationBoundaryTests.frozenHouseholdRowKindAndPartTokens` pins both lists). A row of an unknown kind, or one whose `minReader` is above ``HouseholdFormat``'s reader version, is kept, merged and passed on, and its body is not shown.
 
 Rows that pass only in person (dishes on the table, tubs, walks; step 3) are not lasting rows. They will be a third type that no function here takes.
 
@@ -85,6 +85,10 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 - **When anything runs.** ``HouseholdRefresher`` decides when a session reads and sends, and only while Fernlet is in front. A push, coming to the front, a household screen, the network coming back and pulling down each lead to one refresh; one runs at a time and what arrives during it is answered by exactly one more; there is no polling timer. Edits go up 3 seconds after the last one, or 15 after the first of a steady run, and never before a refresh has finished since Fernlet came to the front. ``HouseholdRunGate`` is the one switch: whatever stops the household (``HouseholdStopReason``: a decoy session, an age pause, another Apple Account, a wipe) closes it first and cancels second, and a cancelled task finds it closed. What is done for the whole account follows the person, never one device.
 - **The drawer.** Private household things that follow a person between their own devices and never go through the household: Just you groceries, Mine tubs, answers; and, in a zone of its own, who they have blocked. A ``HouseholdDrawerRow`` is neither a lasting row nor a today row, and nothing that fills a shelf, a hand-over or a catch-up takes one (`HouseholdDrawerWallTests`). ``HouseholdDrawerSealer`` names and seals it under a key derived from the name key, the person and the zone, with labels of its own, so a drawer row put on a shelf opens as nothing and the other way round. ``HouseholdDrawer`` merges as a shelf does (newest stamp, removal a value, a stamp a day ahead waits, the 60-day absence rule) with a clock of its own, and never writes to a drawer that was there and is gone until the person says so (the blocks' zone is made again by itself while the shelf is there). ``HouseholdDrawerSession`` drives it: the drawer follows the person's iCloud sync switch, the blocks do not.
 
+### What step 2c adds here
+
+- **What a device is.** Each device writes one row of its own (kind `device`, ``HouseholdDeviceRow``) at its first whole reading of its person's shelf, saying only what it is (``HouseholdDeviceKind``: an iPhone, an iPad, or unknown), never a name. It is the sign that the device has opened the shelf. Its item is a digest of the device's signing key, and a `device` row whose item is not its own signer's does not decode, so no other device of the person and nobody else can write or replace it. A device puts only its own back after Share again and leaves another device's alone; a phone takes only its own person's `device` rows. `devices(of:)` answers with a ``HouseholdDeviceEntry`` for each device of a person that is in: whether it has opened the shelf (asked of what the shelf holds, not of what the phone holds) and what it is. A device may take only itself out once another device of its person has opened the shelf (`anotherDeviceHasOpened`).
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -130,6 +134,12 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 
 - ``HouseholdStamp``
 - ``HouseholdClock``
+
+### Devices
+
+- ``HouseholdDeviceRow``
+- ``HouseholdDeviceKind``
+- ``HouseholdDeviceEntry``
 
 ### The roster
 

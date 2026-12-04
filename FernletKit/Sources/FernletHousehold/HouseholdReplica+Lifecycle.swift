@@ -103,6 +103,8 @@ extension HouseholdReplica {
     /// at somebody's last reading; a row signed by a phone that is out never replaces a held row.
     mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
         if row.header.kind.known == .roster { return store(row, name: name) }
+        // Somebody else's devices are nothing to this phone.
+        if row.header.kind.known == .device, row.author != me { return false }
         // This person's own row, in somebody else's copy: never over the copy this phone holds.
         if row.author == me, row.header.kind.known != .keyWrap {
             return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)
