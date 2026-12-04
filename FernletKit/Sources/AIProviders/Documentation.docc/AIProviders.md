@@ -264,7 +264,11 @@ before an amount (`RunOnFoodFirst`): that it ends on a figure proves nothing. A 
 label in lower case or with a dash heads its list, what stands around a title ("Vegan · 1 pot · 50 minutes", a rating, a byline)
 is no food, and a second amount is added only where it adds. Labels head parts when three lines of one food each are
 written so and none is a food with its amount alone ("Chicken: 2 lbs, sliced thin" is chicken), and a line that holds two
-measured foods is never a request, whatever it opens on. How a line is typed is put right
+measured foods is never a request, whatever it opens on. A weight behind a count that says each is of one
+("4 chicken breasts, 150g each"); of "X or Y" the first is taken whole unless its words only say which of the second's food
+is meant ("red or green grapes" is red grapes, "blueberries or chocolate chips" blueberries); a score ("7/10"), a ratio ("per
+1/4 cup"), a cut size ("1\" dice") and a plan of meals ("5 dinners for the week") are no amounts, and macros and credits are
+kept as notes (2026-12-04). How a line is typed is put right
 before anything reads it (`RecipeLineForms`): a food written as a tag, a copied link, dots before an amount, a mark no list
 uses, an emoji that is the food.
 
