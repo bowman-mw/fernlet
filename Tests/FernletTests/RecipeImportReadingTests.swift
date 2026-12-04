@@ -634,7 +634,7 @@ struct RecipeImportReadingTests {
             ("Let's make dan dan noodles at home 🍜\n200g noodles", ["200g noodles"], "Dan Dan Noodles"),
             ("Who wants a big bowl of Irish beef stew?\n1 lb beef", ["1 lb beef"], "Irish Beef Stew"),
             ("Who wants dinner in bed tomorrow?\n1 lb beef", ["1 lb beef"], nil),
-            ("The creamiest ramen you will ever make, recipe in the comments! #ramen #easydinner\n200 g ramen", ["200 g ramen"], nil),
+            ("The creamiest ramen you will ever make, recipe in the comments! #ramen #easydinner\n200 g ramen", ["200 g ramen"], "Ramen"),
             ("DUK GALBO / spicy stir fry\n1 lb chicken", ["1 lb chicken"], "Duk Galbo"),
             ("Overnite oats that taste like a cake\n1/2 cup rolled oatss", ["1/2 cup rolled oatss"], "Overnite oats"),
             ("I tried making you the fluffiest crumpets ever 🥞 You'll need: 2 cups flour Makes 9 crumpets", ["2 cups flour"], "Crumpets"),

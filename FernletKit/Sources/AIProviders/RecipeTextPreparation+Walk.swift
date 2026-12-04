@@ -97,7 +97,7 @@ nonisolated extension RecipeTextPreparation {
         walk.look()
         guard !line.isBlank else { return walk.kept.append(Line(text: "", section: walk.section)) }
         if line.isNote { return walk.note(line.text) }
-        if takesHeading(line, walk: &walk) { return }
+        if takesHeading(line, walk: &walk) || takesLead(line, next: next, languages: languages, walk: &walk) { return }
         if let count = RecipeCardLines.originalYield(line.text) { return walk.kept.append(Line(text: "Serves \(count)", section: walk.section)) }
         if RecipeCardLines.isFurniture(line.text) { return }
         // Two columns of a label: "0.9g Salt", "5 WW Points".
@@ -134,14 +134,14 @@ nonisolated extension RecipeTextPreparation {
 
     /// A line of the list that heads what the dish is served with ("To serve" over "Steamed rice") as the heading it is.
     private static func headed(_ line: Line, next: Line?, walk: Walk) -> Line {
-        guard walk.section == .ingredients, let next, RecipeLineText.has(servingHeading, in: LanguagePack.folded(line.text)), !RecipeLineKind.isInstruction(next.text) else { return line }
+        guard walk.section == .ingredients, !line.isBulleted, let next, RecipeLineText.has(servingHeading, in: LanguagePack.folded(line.text)), !RecipeLineKind.isInstruction(next.text) else { return line }
         var heading = line
         heading.text = line.text + ":"
         return heading
     }
 
     /// How a heading over what a dish is served with is worded. FROZEN.
-    static let servingHeading = #"^(?:to\s+(?:serve|garnish|finish|decorate|top)|for\s+(?:serving|garnish|the\s+topping)|para\s+(?:servir|decorar|acompanar))(?:\s+\(?(?:optional|opcional)\)?)?$"#
+    static let servingHeading = #"^(?:to\s+(?:serve|garnish|finish|decorate|top)|for\s+(?:serving|garnish|the\s+topping)|garnish(?:es)?|(?:optional\s+)?toppings|guarnicion|para\s+(?:servir|decorar|acompanar))(?:\s+\(?(?:optional|opcional)\)?)?$"#
 
     /// Goes back to the list where one begins behind the method ("Frosting" over "8 oz cream cheese"): a measured food with
     /// another behind it. The name over it is the list's too.
@@ -206,6 +206,35 @@ nonisolated extension RecipeTextPreparation {
         }
         return true
     }
+
+    /// A line that ends in a colon and heads no part of the recipe, kept as a note: what heads credits and sources, whose block
+    /// it opens, and in the opening one over talk ("Why I love it:"). "Recipe:" behind the list is the method's heading.
+    private static func takesLead(_ line: Line, next: Line?, languages: InputLanguages, walk: inout Walk) -> Bool {
+        guard line.text.hasSuffix(":"), !RecipeWebImporter.startsWithAmount(line.text) else { return false }
+        let folded = LanguagePack.folded(line.text)
+        if walk.section != .opening, RecipeLineText.has(recipeHeading, in: folded) {
+            (walk.block, walk.section, walk.sawSteps) = (.none, .steps, true)
+            walk.kept.append(Line(text: RecipePartsReader.stepsHeadingLine, section: .steps))
+            return true
+        }
+        let isLong = PastedRecipeReader.wordCount(line.text) > RecipePartsReader.maxTitleWords
+        if RecipeLineText.has(credits, in: folded) || (isLong && RecipeLineText.has(creditWords, in: folded)) {
+            walk.block = .notes
+            walk.note(line.text)
+            return true
+        }
+        guard walk.section == .opening, walk.hasOpened, walk.block == .none, let next, RecipeLineKind(next.text, languages: languages) != .amount,
+              isLong || PastedRecipeReader.wordCount(next.text) > RecipePartsReader.maxTitleWords, RecipeSectionHeadings.reading(of: next.text) == nil, !RecipeLineKind.isInstruction(next.text) else { return false }
+        walk.note(line.text)
+        return true
+    }
+
+    /// "Recipe:" over a method. FROZEN.
+    static let recipeHeading = #"^\W*(?:the\s+|la\s+)?(?:recipe|receta)\s*:\W*$"#
+    /// What heads credits, sources and links. FROZEN.
+    static let credits = #"^\W*(?:my\s+)?(?:(?:resources?|credits?|sources?|references?|inspirations?|shout\s?-?outs?|links?|further\s+reading|products?)(?:\s+(?:i\s+)?used)?(?:\s+(?:&|and)\s+\p{L}+)?|(?:recipe\s+)?(?:inspired\s+by|adapted\s+from|based\s+on)|(?:huge\s+|big\s+|special\s+)?thanks\s+to|fuentes|creditos|recursos|inspirad[oa]\s+en|gracias\s+a)\s*:\W*$"#
+    /// Words of a sentence that heads them. FROZEN.
+    static let creditWords = #"\b(?:creators?|professionals?|accounts?|channels?|blogs?|bloggers?|cookbooks?|videos?|content|articles?|sources?|resources?|inspired|inspiration|creadores|cuentas|canales)\b"#
 
     /// Whether a block ends at a line: a numbered one, a food before the steps with no list still to come ("1 baking tray"
     /// over the ingredients is equipment), a part's heading, an instruction behind a blank line.

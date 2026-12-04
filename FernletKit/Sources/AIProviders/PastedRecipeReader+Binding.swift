@@ -14,7 +14,10 @@ extension PastedRecipeReader {
     /// Binds every line in `draft` to an editor row. R2: at most `RecipeWebImporter.maxImportedIngredients` lines, each
     /// at most `RecipeFoodMatcher.maximumAttempts` rankings a wording.
     nonisolated public static func rows(for draft: PastedRecipeDraft, catalog: FoodCatalog) -> [PastedIngredientRow] {
-        draft.ingredients.prefix(RecipeWebImporter.maxImportedIngredients).map { quotingWritten($0, bind($0, catalog: catalog)) }
+        let makings = RecipeMadeFoods.makings(in: draft.steps)
+        return draft.ingredients.prefix(RecipeWebImporter.maxImportedIngredients).map {
+            RecipeMadeFoods.row(quotingWritten($0, bind($0, catalog: catalog)), of: $0, makings: makings, catalog: catalog)
+        }
     }
 
     /// `row` quoting the line as written when it was translated first, and one to check when the

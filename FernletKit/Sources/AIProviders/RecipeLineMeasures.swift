@@ -74,13 +74,29 @@ nonisolated enum RecipeLineMeasures {
                   food.contains(where: \.isLetter) else { continue }
             let count = shape.count.flatMap { found[$0] }.flatMap(RecipeLineAmounts.value) ?? 1
             let container = shape.container.flatMap { found[$0] }.flatMap { RecipeCountNoun.word(LanguagePack.folded($0)) }
-            // "2 scoops (62g) protein powder" is 62 g in all; "(30g each)" is of one.
-            let isOfAll = container == .scoop && shape.isBracketed && !RecipeLineText.has(#"\beach\b|\bper\b"#, in: line)
+            let isOfAll = count > 1 && isOfAll(line, shape: index, container: container, food: food)
             let total = isOfAll ? size : count * size
             guard total.isFinite, total > 0 else { continue }
             return Package(quantity: total, unit: unit, food: food, container: container)
         }
         return nil
+    }
+
+    /// Pieces a food is sold by, whose own weight a bracket states ("4 (6 oz) salmon fillets"). FROZEN.
+    static let pieceNouns = #"\b(?:fill?ets?|steaks?|breasts?|chops?|cutlets?|patt(?:y|ies)|portions?|escalopes?|medallions?|loins?|burgers?|filetes?|pechugas?)\b"#
+    /// What says that a weight is of all of them, and what that it is of each. FROZEN.
+    static let ofAll = #"\b(?:total|in\s+all|altogether|combined|in\s+total|en\s+total)\b"#
+    static let ofEach = #"\b(?:each|per|apiece|cada\s+un[oa])\b"#
+
+    /// Whether a size beside a count is the weight of all of it ("12 (about 500 g) new potatoes", "3 bags (600 g total)
+    /// spinach"): it says so, or counts a food and no container whose label it is, no piece, and no size in a hyphen.
+    private static func isOfAll(_ line: String, shape: Int, container: RecipeCountNoun?, food: String) -> Bool {
+        if RecipeLineText.has(ofEach, in: line) { return false }
+        if RecipeLineText.has(ofAll, in: line) { return true }
+        // "2 scoops (62g) protein powder" is 62 g in all.
+        if container == .scoop { return shapes[shape].isBracketed }
+        guard shape == 0, container == nil, !RecipeLineText.has(#"\(\s*(?:about\s+)?[\d.]+\s*-\s*\p{L}"#, in: line) else { return false }
+        return RecipeLineText.has(#"\(\s*(?:about|approx|~|around|roughly)"#, in: line) || !RecipeLineText.has(pieceNouns, in: food)
     }
 
     /// The unit a package's size word names.

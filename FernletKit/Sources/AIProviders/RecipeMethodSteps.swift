@@ -33,10 +33,10 @@ nonisolated enum RecipeMethodSteps {
     /// Words a full stop shortens, and does not end a sentence behind.
     static let abbreviations: Set<String> = [
         "approx", "aprox", "ca", "e.g", "eg", "i.e", "ie", "etc", "vs", "st", "dr", "mr", "mrs", "no", "nr", "incl", "opt", "temp", "deg", "min", "mins", "hr", "hrs", "sec", "secs", "h",
-        "tbsp", "tbsps", "tbs", "tsp", "tsps", "oz", "ozs", "lb", "lbs", "fl", "pkg", "pkt", "pt", "qt", "gal", "in", "gr", "g", "kg", "ml", "l", "c", "f", "cda", "cdas", "cdta", "cdtas", "cdita", "cditas", "aprox", "ud", "uds"
+        "tbsp", "tbsps", "tbs", "tsp", "tsps", "oz", "ozs", "lb", "lbs", "fl", "pkg", "pkt", "pt", "qt", "med", "lg", "sm", "t", "tb", "gal", "in", "gr", "g", "kg", "ml", "l", "c", "f", "cda", "cdas", "cdta", "cdtas", "cdita", "cditas", "aprox", "ud", "uds"
     ]
     /// How a sentence that is no instruction of its own opens, as a pattern.
-    static let remark = #"^(?:(?:but|and|so|just|also|again|please)[,\s]+)?(?:be\s+(?:careful|sure|gentle|patient)|careful|carefully\s+not|make\s+sure|don['’]?t|do\s+not|never|avoid|try\s+not|no\s+need|remember|note\s+that|trust\s+me|keep\s+in\s+mind|(?:it|they)(?:['’](?:s|ll|re|d)|\s+(?:should|will|may|might|can|could|must|is|are|won['’]?t|shouldn['’]?t|does|do|looks?|needs?|gets?|tastes?|helps?|makes?|turns?|takes?)\b)|(?:this|that|these|those)(?:['’](?:s|ll)|\s+(?:should|will|may|might|can|is|are|was|helps?|makes?|gives?|keeps?|allows?|prevents?|ensures?|takes?|step|way|part|adds?|brings?)\b)|(?:you|we)(?:['’](?:ll|re|d|ve)|\s+(?:want|should|will|may|might|can|could|don['’]?t|need|know|just)\b)|there\s+(?:should|will|may|might)|the\s+[\p{L}-]+(?:\s+[\p{L}-]+)?\s+(?:should|will|may|might|won['’]?t|shouldn['’]?t)\b|i\s|i['’]|my\s|no\s+[\p{L}]+\s+(?:needed|required)|cuidado|ten\s+cuidado|aseg[uú]rate|no\s+(?:lo|la|los|las|te|se)\b|debe(?:n|r[ií]an?)?\b|quedar[aá]n?\b|recuerda\b|procura\b|as[ií]\s+)"#
+    static let remark = #"^(?:(?:but|and|so|just|also|again|please)[,\s]+)?(?:be\s+(?:careful|sure|gentle|patient)|careful|carefully\s+not|make\s+sure|don['’]?t|do\s+not|never|avoid|try\s+not|no\s+need|remember|note\s+that|trust\s+me|keep\s+in\s+mind|(?:it|they)(?:['’](?:s|ll|re|d)|\s+(?:should|will|may|might|can|could|must|is|are|won['’]?t|shouldn['’]?t|does|do|looks?|needs?|gets?|tastes?|helps?|makes?|turns?|takes?)\b)|(?:this|that|these|those)(?:['’](?:s|ll)|\s+(?:should|will|may|might|can|is|are|was|helps?|makes?|gives?|keeps?|allows?|prevents?|ensures?|takes?|step|way|part|adds?|brings?)\b)|(?:you|we)(?:['’](?:ll|re|d|ve)|\s+(?:want|should|will|may|might|can|could|don['’]?t|need|know|just)\b)|there\s+(?:should|will|may|might)|when\s+(?:making\s+(?:mine|this|these|it)|i)\b|the\s+[\p{L}-]+(?:\s+[\p{L}-]+)?\s+(?:should|will|may|might|won['’]?t|shouldn['’]?t)\b|i\s|i['’]|my\s|no\s+[\p{L}]+\s+(?:needed|required)|cuidado|ten\s+cuidado|aseg[uú]rate|no\s+(?:lo|la|los|las|te|se)\b|debe(?:n|r[ií]an?)?\b|quedar[aá]n?\b|recuerda\b|procura\b|as[ií]\s+)"#
 
     /// `steps` of one dish or part, those at `numbered` as the writer numbered them, with its paragraphs cut.
     static func split(_ steps: [String], numbered: Set<Int> = []) -> [String] {
@@ -58,8 +58,10 @@ nonisolated enum RecipeMethodSteps {
     }
 
     /// `text` as its instructions when it has `fewest` sentences or more, else as it is.
-    static func paragraph(_ text: String, fewest: Int = fewestAlone) -> [String] {
-        let said = sentences(text)
+    ///
+    /// - `isRunOn` says the text lost its line breaks, so a sentence may have lost its mark too (``unmarked(_:)``).
+    static func paragraph(_ text: String, fewest: Int = fewestAlone, isRunOn: Bool = false) -> [String] {
+        let said = isRunOn ? sentences(text).flatMap { unmarked($0) } : sentences(text)
         guard said.count >= fewest else { return [text] }
         var steps: [String] = []
         var lead = ""
@@ -81,6 +83,47 @@ nonisolated enum RecipeMethodSteps {
     static func isRemark(_ sentence: String) -> Bool {
         let bare = RecipeLineText.withoutBullet(sentence)
         return PastedRecipeReader.wordCount(bare) <= mostJoinedWords || RecipeLineText.has(remark, in: bare)
+    }
+
+    // MARK: - Lost marks
+
+    /// How a sentence that opens with no verb leads to one ("At this point …", "Into the warm honey, …"). FROZEN.
+    static let clause = #"^(?:at\s+this\s+(?:stage|point)\b|optionally\b|meanwhile\b|afterwards?\b|finally\b,?|once\s+(?:the|it|they|all|your)\b|when\s+(?:the|it|they|your)\b|(?:into|in|on|over|to)\s+(?:the|a|an|your|another)\s[^,.;:]{2,40},\s)"#
+    /// Words no sentence ends on. FROZEN.
+    static let unfinished: Set<String> = [
+        "the", "a", "an", "and", "or", "to", "with", "in", "into", "of", "your", "then", "for", "on", "onto", "from", "by", "at", "as", "until", "but", "plus", "is", "are", "be", "will", "should", "it", "i", "you", "el", "la", "los", "las", "y", "con", "de", "en", "para", "un", "una"
+    ]
+    /// Fewest words before and from a word for a sentence to begin there.
+    static let fewestUnmarked = 3
+
+    /// A sentence cut where the next one begins with no mark between them ("… in a wide pan Into the warm honey,
+    /// stir …", "… and salt Transfer the dough"): at a capital behind a word in lower case, where an instruction clearly
+    /// opens. Never inside a phrase or a bracket.
+    static func unmarked(_ sentence: String) -> [String] {
+        let tokens = sentence.split(separator: " ").prefix(RecipePostCaption.maxTokens).map(String.init)
+        guard tokens.count >= fewestUnmarked * 2, tokens.count < RecipePostCaption.maxTokens else { return [sentence] }
+        var pieces: [[String]] = [[]]
+        var depth = 0
+        for (index, token) in tokens.enumerated() {
+            if depth == 0, pieces[pieces.count - 1].count >= fewestUnmarked, tokens.count - index >= fewestUnmarked, beginsUnmarked(tokens, at: index) { pieces.append([]) }
+            pieces[pieces.count - 1].append(token)
+            depth = max(0, depth + token.reduce(0) { $0 + ("([".contains($1) ? 1 : (")]".contains($1) ? -1 : 0)) })
+        }
+        return pieces.map { $0.joined(separator: " ") }
+    }
+
+    /// Whether a sentence clearly begins at `index`.
+    private static func beginsUnmarked(_ tokens: [String], at index: Int) -> Bool {
+        let token = tokens[index], before = tokens[index - 1]
+        guard token.first?.isUppercase ?? false, token.dropFirst().contains(where: \.isLowercase), let last = before.last, last.isLetter || last.isNumber || last == ")",
+              !(before.first?.isUppercase ?? false), !unfinished.contains(LanguagePack.folded(before).trimmingCharacters(in: .punctuationCharacters)),
+              tokens.indices.contains(index + 1), let next = tokens[index + 1].first, next.isLowercase || next.isNumber else { return false }
+        let rest = LanguagePack.folded(tokens[index...].prefix(10).joined(separator: " "))
+        if RecipeLineText.has(clause, in: rest) { return true }
+        let word = LanguagePack.folded(token).trimmingCharacters(in: .punctuationCharacters)
+        guard RecipeLineKind.opensStep(word) || RecipeLineKind.instructionVerbs.contains(word) else { return false }
+        let follower = LanguagePack.folded(tokens[index + 1]).trimmingCharacters(in: .punctuationCharacters)
+        return RecipeLineKind.instructionFollowers.contains(follower) || (RecipeLineKind.plainVerbs.contains(word) && !RecipeLineKind.eitherVerbs.contains(word))
     }
 
     // MARK: - Lists
@@ -151,7 +194,9 @@ nonisolated enum RecipeMethodSteps {
 
     /// Whether the word a full stop stands behind is a figure or an abbreviation.
     private static func isHeld(_ before: ArraySlice<Character>) -> Bool {
-        let word = LanguagePack.folded(String(before.reversed().prefix { !$0.isWhitespace && !"([{/".contains($0) }.reversed()))
+        let whole = LanguagePack.folded(String(before.reversed().prefix { !$0.isWhitespace && !"([{/".contains($0) }.reversed()))
+        // "an 8x8-in. pan", "a 2-qt. dish": the unit behind a size.
+        let word = whole.first?.isNumber ?? false ? whole.split(separator: "-").last.map(String.init) ?? whole : whole
         return abbreviations.contains(word) || word.last?.isNumber ?? false || word.hasSuffix("°") || RecipeLineText.has(#"^\d[\d.,/]*\s?°?\s?[cf]$"#, in: word)
     }
 }

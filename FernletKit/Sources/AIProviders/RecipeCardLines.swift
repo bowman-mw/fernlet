@@ -19,10 +19,11 @@ nonisolated enum RecipeCardLines {
         #"^\W*(?:(?:rating|rated|valoracion|puntuacion)\s*:?\s*)?\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:from|de|by|based\s+on)?\W*\d[\d.,]*\s*(?:votes?|reviews?|ratings?|votos?|resenas?|opiniones|valoraciones)\b\W*$"#,
         #"^\W*(?:rating|rated|valoracion|puntuacion)\s*:?\s*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:\(\s*\d[\d.,]*\s*\))?\W*$"#,
         #"^\W*\d[.,]\d\s*\(\s*\d[\d.,]*\s*\)\W*$"#,
-        #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:reviews?|ratings?|votes?|comments?)\W*$"#,
+        #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:(?:user|global|customer|community|reader|total)\s+)?(?:reviews?|ratings?|votes?|comments?|saves)\W*$"#,
+        #"^\W*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5)(?:\s+(?:stars?|estrellas?))?\W*$"#, #"^\W*\d[\d.,]*\s+(?:cooks?|people|users|readers)\s+(?:have\s+)?(?:made|saved|rated|liked|cooked)\b.{0,30}$"#,
         #"^\W*(?:notes\s+)?(?:rate|write|leave|read)\s+(?:this\s+recipe|a\s+(?:review|comment)|(?:all\s+)?(?:reviews|comments)|community\s+notes)\b.{0,30}$"#,
         // "SCALE 1x 2x 3x", "1/2x", "0/10 Ingredients".
-        #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#, #"^\W*scale\W*$"#, #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#, #"^\W*adjust\s+servings?\b.{0,20}$"#, #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
+        #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#, #"^\W*scale\W*$"#, #"^\W*(?:de)?select\s+all\W*$"#, #"^\W*units?\s*:\s*us\s*/\s*m(?:etric)?\b(?:\W*scale\s*:.{0,20})?\W*$"#, #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#, #"^\W*adjust\s+servings?\b.{0,20}$"#, #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
         #"^\W*(?:print|pin|save|share|email|rate|jump\s+to|go\s+to|skip\s+to|view|copy|download)\s*(?:the\s+|this\s+)?(?:recipe|it|to\s+recipe|recipe\s+card|video|content|main\s+content|primary\s+(?:navigation|sidebar)|footer|ingredients|page)\b.{0,24}$"#,
         #"^\W*(?:print|advertisement|cook\s+mode\b.{0,60}|prevent\s+your\s+screen\b.{0,40}|continue\s+reading|read\s+more|share\s+this.{0,20}|get\s+(?:the\s+)?ingredients|shop\s+(?:the\s+)?ingredients|add\s+to\s+(?:your\s+)?(?:cart|favou?rites|collection|(?:shopping|grocery)\s+list))\W*$"#,
         #"^\W*(?:filed\s+under|tagged(?:\s+(?:with|in|as))?|categorie?s?|posted\s+in|archivado\s+en)\s*:.{0,120}$"#, #"^\W*(?:home|inicio)\s*(?:»|>|›|/).{0,120}$"#, #"^\W*(?:did\s+you\s+make\s+this(?:\s+recipe)?|tag\s+(?:us|me|@\S+)\b|mention\s+@).{0,120}$"#
@@ -58,8 +59,42 @@ nonisolated enum RecipeCardLines {
     /// servings 1x").
     static func saidOnce(_ line: String) -> String {
         guard line.count <= maxCharacters, RecipeLineText.has(#"\b(?:serves|servings?|yields?|makes)\b"#, in: line) else { return line }
-        let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: line, with: "")
+        // "Servings6 servings": a label and its value with nothing between.
+        let apart = RecipeLineText.replacing(#"^(servings?|serves|yields?)(?=\d)"#, in: line, with: "$1: ")
+        let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: apart, with: "")
         return RecipeLineText.replacing(#"(?<=servings|portions|people)\s+(?:1x|x1)(?=\s|$)"#, in: once, with: "")
+    }
+
+    /// How a card says a dish is made, in a word or two ("Method: Oven"), which is no method. FROZEN.
+    static let methodTag = #"^\W*(?:(?:cooking|cook)\s+)?method\s*:\s*(?:the\s+)?(?:oven|stove[\s-]?top|stove|hob|slow[\s-]?cook(?:er|ed|ing)?|crock[\s-]?pot|pressure[\s-]?cook(?:er|ing)|instant[\s-]?pot|air[\s-]?fry(?:er|ing)?|microwave|skillet|one[\s-]?p(?:ot|an)|sheet[\s-]?pan|no[\s-]?(?:bake|cook)|raw|bak(?:ed?|ing)|roast(?:ed|ing)?|grill(?:ed|ing)?|bbq|barbecue|smok(?:ed?|er|ing)|pan[\s-]?fr(?:y|ied|ying)|deep[\s-]?fr(?:y|ied|ying)|stir[\s-]?fr(?:y|ied|ying)|shallow[\s-]?fr(?:y|ied|ying)|fr(?:y|ied|ying)|saut[eé](?:ed|ing)?|boil(?:ed|ing)?|simmer(?:ed|ing)?|steam(?:ed|ing)?|brais(?:ed?|ing)|poach(?:ed|ing)?|blend(?:ed|er|ing)?|mix(?:ed|ing)?|chill(?:ed|ing)?|fridge|freez(?:er|ing))\W*$"#
+    /// What a recipe makes, by the cup or the glass, and the dishes that are served in them. FROZEN.
+    static let vessels = #"^\W*(?:makes|yields?|rinde)\s*:?\s*(?:about\s+|unos\s+)?(\d{1,2})(?:\s*(?:-|–|to|a)\s*\d{1,2})?\s+(cups?|glass(?:es)?|vasos?|copas?)\W*$"#
+    static let vesselDishes = #"\b(?:cups|pots|jars|glasses|parfaits|shots|vasos|vasitos|copas)\b"#
+
+    /// `raws` with what a dish served in cups or glasses makes as its servings, the line itself a note ("Makes 6 cups" under
+    /// "Strawberry Shortcake Cups"). A cup is a measure under any other title.
+    static func vesselsCounted(_ raws: [String]) -> [String] {
+        guard let title = raws.first(where: { !$0.isEmpty }), raws.contains(where: { $0.count <= maxCharacters && RecipeLineText.has(vessels, in: $0) }) else { return raws }
+        let isServedSo = RecipeLineText.has(vesselDishes, in: LanguagePack.folded(String(title.prefix(maxCharacters))))
+        return raws.flatMap { raw -> [String] in
+            guard raw.count <= maxCharacters, !RecipeLineText.isNote(raw), let found = RecipeLineText.groups(vessels, in: raw), let count = found[1], let vessel = found[2],
+                  isServedSo || !vessel.lowercased().hasPrefix("cup") else { return [raw] }
+            return ["Serves " + count, String(RecipeLineText.noteMark) + raw]
+        }
+    }
+
+    /// How many lines of a card are looked at either side of one.
+    private static let cardReach = 2
+
+    /// `raws` with a card's "Method: Oven" as the note it is: above any amount, or beside another of a card's facts.
+    static func methodTagsNoted(_ raws: [String]) -> [String] {
+        guard raws.contains(where: { $0.count <= maxCharacters && RecipeLineText.has(methodTag, in: $0) }) else { return raws }
+        let firstAmount = raws.firstIndex { RecipeWebImporter.startsWithAmount(RecipeLineText.withoutBullet($0)) } ?? raws.count
+        return raws.indices.map { index in
+            guard raws[index].count <= maxCharacters, RecipeLineText.has(methodTag, in: raws[index]) else { return raws[index] }
+            let beside = raws[max(0, index - cardReach)..<min(raws.count, index + cardReach + 1)]
+            return index < firstAmount || beside.contains { $0 != raws[index] && isFact($0) } ? String(RecipeLineText.noteMark) + raws[index] : raws[index]
+        }
     }
 
     /// The servings a line of facts states, or nil.

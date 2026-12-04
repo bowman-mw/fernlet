@@ -81,9 +81,10 @@ extension PastedRecipeReader {
     nonisolated private static let fewestMeasured = 2
 
     nonisolated private static func readLines(_ lines: ArraySlice<String>, languages: InputLanguages) -> PastedRecipeDraft? {
+        let methodHeading = lines.lastIndex { stepHeadings.contains(LanguagePack.folded($0).trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }
         var reading = RecipeLineReading(isNarrative: RecipeNarrative.isNarrative(Array(lines), languages: languages), languages: languages)
         for (index, line) in lines.enumerated() {
-            reading.take(line, next: index + 1 < lines.count ? lines[index + 1] : nil)
+            reading.take(line, next: index + 1 < lines.count ? lines[index + 1] : nil, isMethodAhead: index < (methodHeading ?? 0))
         }
         return reading.draft()
     }
@@ -134,7 +135,7 @@ extension PastedRecipeReader {
     /// oil" are foods.
     nonisolated static func readsAsMethod(_ line: String) -> Bool {
         let words = LanguagePack.folded(RecipeLineText.withoutEmoji(line)).split { !$0.isLetter && $0 != "'" }.map(String.init)
-        guard words.count >= 2, let first = words.first, words[1] != RecipeLineKind.measureJoiner else { return false }
+        guard words.count >= 2, let first = words.first, words[1] != RecipeLineKind.measureJoiner, !RecipeLineKind.isServed(line, first: first) else { return false }
         if RecipeLineKind.plainVerbs.contains(first) { return true }
         guard words.count >= 3, RecipeLineKind.opensStep(first) else { return false }
         return words.dropFirst().contains { methodWords.contains($0) }
@@ -226,12 +227,12 @@ extension PastedRecipeReader {
     }
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
-    nonisolated static let servingsAlone = #"^\W*\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
+    nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
 
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").
     nonisolated static func numberedStep(_ line: String) -> String? {
-        guard let range = RecipeLineText.range(of: #"^(?:\d{1,3}[.)]\s+|(?i:step|paso)\s*\d{1,2}\s*(?:[:.)–-]\s*|\s+))"#, in: line, caseless: false) else { return nil }
+        guard let range = RecipeLineText.range(of: #"^(?:\d{1,3}[.)](?:\s+|(?=\p{Lu}\p{L})|(?=\p{Ll}{3})(?!(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|lbs?|grams?|lit(?:er|re)s?|taza|tazas|cdas?|cditas?)\b))|(?i:step|paso)\s*\d{1,2}\s*(?:[:.)–-]\s*|\s+))"#, in: line, caseless: false) else { return nil }
         let text = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
         let isWorded = line.first?.isLetter == true
         guard !text.isEmpty, isWorded || !RecipeWebImporter.startsWithAmount(text) else { return nil }

@@ -85,10 +85,12 @@ nonisolated extension RecipeTextPreparation {
     /// `lines` with the first of them that holds a title, or sentences, and the whole list apart; only where no line of the
     /// text opens the list before it.
     static func listBehindTitle(_ lines: [Line], languages: InputLanguages) -> [Line] {
-        for (start, line) in lines.enumerated() where !line.isBlank && !line.isNote {
+        for (start, line) in lines.enumerated() where !line.isBlank && !line.isNote && !RecipeCardLines.isServingsLine(line.text) {
             let heading = RecipeSectionHeadings.reading(of: line.text)
             // The list has its own line.
             if heading?.kind == .ingredients || RecipeWebImporter.startsWithAmount(line.text) { return lines }
+            // Notes and a method hold no list.
+            if heading?.kind == .steps || heading?.kind == .notes || heading?.kind == .leftOut { return lines }
             guard heading == nil, !line.isDecorated, let apart = titleApart(line.text, languages: languages) else { continue }
             return lines[..<start] + apart.map { Line(text: $0, isBulleted: false, section: line.section) } + lines[(start + 1)...]
         }
