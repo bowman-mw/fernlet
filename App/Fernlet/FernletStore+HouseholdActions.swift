@@ -9,7 +9,8 @@
 // while paused (age, another Apple Account with no other device of the person's in): the core keeps it on
 // this device until the household runs again. In a decoy every action does nothing.
 //
-// The device codes are `FernletStore+HouseholdCodes.swift`'s.
+// The device codes are `FernletStore+HouseholdCodes.swift`'s; blocking and reporting are
+// `FernletStore+HouseholdSafety.swift`'s.
 
 import CloudKitSync
 import FernletDomainModel
@@ -31,6 +32,7 @@ extension FernletStore {
         wireHouseholdPageActions(&actions)
         wireHouseholdStandingActions(&actions)
         wireHouseholdCodeActions(&actions)
+        wireHouseholdSafetyActions(&actions)
         return actions
     }
 

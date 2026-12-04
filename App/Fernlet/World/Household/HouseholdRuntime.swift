@@ -140,6 +140,13 @@ final class HouseholdRuntime {
     let carrier: HouseholdCarrierHandle
     /// Sends what may still go when Fernlet leaves the front (a refresher wait: its handle is kept).
     private var leaveTask: Task<Void, Never>?
+    /// Who this person blocked, kept by person in their own `hb-` zone (`HouseholdBlocks`); `nil` without a
+    /// store or a carrier for it (tests).
+    let blocks: HouseholdDrawerSession?
+    /// The blocks zone's reading after a refresh (its handle is kept: the end of the household cancels it).
+    private var blocksTask: Task<Void, Never>?
+    /// Whether another reading of the blocks zone was asked for while one ran.
+    private var blocksWanted = false
 
     /// Puts the parts together. The gate stays closed until ``refresher`` is resumed.
     ///
@@ -165,10 +172,59 @@ final class HouseholdRuntime {
                                        deviceKind: deviceKind.rowKind, gate: gate)
         self.session = session
         refresher = HouseholdRefresher(session: session, gate: gate, account: account)
+        blocks = HouseholdRuntime.blocksSession(replica: replica, session: session, carrier: carrier, store: store, gate: gate)
     }
 
     isolated deinit {
         leaveTask?.cancel()
+        blocksTask?.cancel()
+    }
+
+    /// The session over this person's blocks zone: made again whenever it is gone while their shelf exists
+    /// (a block belongs to the household), asked the same gate.
+    private static func blocksSession(replica: HouseholdReplica, session: HouseholdSession, carrier: HouseholdCarrierHandle,
+                                      store: HouseholdLocalStore?, gate: HouseholdRunGate) -> HouseholdDrawerSession? {
+        guard let drawerCarrier = carrier.drawer, let store else { return nil }
+        let sealer = HouseholdDrawerSealer(namer: replica.namer, household: replica.household, member: replica.me, zone: .blocks)
+        guard let drawer = try? HouseholdDrawer.stored(in: store, sealer: sealer, isOn: true) else { return nil }
+        return HouseholdDrawerSession(drawer: drawer, carrier: drawerCarrier, store: store, parts: {
+            let replica = await session.replica
+            return HouseholdDrawerParts(ownZones: replica.ownZoneNames, ownAccess: replica.roster.view.access(for: replica.me),
+                                        makesGoneZoneAgain: replica.shelves[replica.me] == .readable)
+        }, mayRun: { gate.mayRun })
+    }
+
+    /// Reads and writes the blocks zone (after a household refresh), then hands `reconcile` whom its live rows
+    /// name and whether it was read to the end. Asked while a reading is under way, one more follows it.
+    func refreshBlocks(_ reconcile: @escaping @MainActor (Set<HouseholdMemberID>, Bool) async -> Void) {
+        guard let blocks else { return }
+        guard blocksTask == nil else {
+            blocksWanted = true
+            return
+        }
+        blocksTask = Task { [weak self] in
+            // R2: bounded at two readings: the one asked for, and one asked for while it ran.
+            for _ in 0 ..< 2 {
+                self?.blocksWanted = false
+                let report = await blocks.refresh(now: Date())
+                guard !Task.isCancelled else { return }
+                if report.ran { await reconcile(HouseholdBlocks.members(in: await blocks.visible(.block)), report.hasRead) }
+                guard self?.blocksWanted == true else { break }
+            }
+            self?.blocksTask = nil
+        }
+    }
+
+    /// Writes down in the blocks zone that this person blocked `member`, or no longer does, and sends it.
+    func keepBlock(_ member: HouseholdMemberID, isBlocked: Bool) async throws {
+        guard let blocks else { return }
+        let item = HouseholdBlocks.item(member)
+        if isBlocked {
+            try await blocks.put(.block, item: item, body: Data(), now: Date())
+        } else {
+            try await blocks.remove(.block, item: item, now: Date())
+        }
+        _ = await blocks.send(now: Date())
     }
 
     /// Opens the household store in its ordinary place, for this device's identity, with the CloudKit carrier
@@ -242,7 +298,8 @@ final class HouseholdRuntime {
             storeIsEmpty = false
         }
         let carrierForgot = await carrier.wipe()
-        let marksGone = place?.removeMarks() ?? true
+        blocksTask?.cancel()
+        let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

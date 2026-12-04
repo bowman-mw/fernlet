@@ -107,7 +107,10 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
-        runtime.refresher.onRefreshed = { [weak self] _ in self?.refreshHouseholdSnapshot() }
+        runtime.refresher.onRefreshed = { [weak self] _ in
+            self?.refreshHouseholdSnapshot()
+            self?.refreshHouseholdBlocks()
+        }
         applyHouseholdGate(force: true)
     }
 

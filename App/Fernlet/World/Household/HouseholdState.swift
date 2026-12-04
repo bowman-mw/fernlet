@@ -38,6 +38,9 @@ final class HouseholdState {
     @ObservationIgnored private var marksPlace: HouseholdPlace?
     /// Whether ``marks`` were read from ``marksPlace``.
     @ObservationIgnored private var marksAreRead = false
+    /// Whether this device reported the household's name (`rp2`): it shows as "Household" here from now on.
+    /// Read with the marks, from the household's folder.
+    @ObservationIgnored private(set) var nameIsReported = false
     /// The rebuild under way (its handle is kept: a newer rebuild or a decoy cancels it).
     @ObservationIgnored private var buildTask: Task<Void, Never>?
     /// Whether the keychain was asked, in this launch, if it holds the household's item with no store folder.
@@ -73,6 +76,8 @@ final class HouseholdState {
         guard !isStaged else { return }
         readMarks(at: runtime.place)
         buildTask?.cancel()
+        var local = local
+        local.nameIsReported = local.nameIsReported || nameIsReported
         let marks = marks
         let previousNames = shownNames
         buildTask = Task { [weak self] in
@@ -152,12 +157,21 @@ final class HouseholdState {
         model.lines.removeAll { ids.contains($0.id) }
     }
 
-    /// Reads the marks of the household at `place` once.
+    /// Reads the marks of the household at `place` once, and whether its name was reported here.
     private func readMarks(at place: HouseholdPlace?) {
         guard !marksAreRead || marksPlace?.folder != place?.folder else { return }
         marksPlace = place
         marks = place?.loadMarks() ?? HouseholdLineMarks()
+        nameIsReported = place?.nameIsReported ?? false
         marksAreRead = true
+    }
+
+    /// This device reported the household's name: "Household" here from now on, written down where the
+    /// household lives. Nothing is sent.
+    func reportName() {
+        nameIsReported = true
+        marksPlace?.noteNameReported()
+        model.title = .household
     }
 
     /// Writes the marks down where the household lives.
@@ -225,6 +239,7 @@ final class HouseholdState {
         marks = HouseholdLineMarks()
         marksPlace = nil
         marksAreRead = false
+        nameIsReported = false
         deviceOwners = [:]
         incomingAsk = nil
         askRound = nil

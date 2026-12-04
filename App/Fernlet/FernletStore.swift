@@ -2876,6 +2876,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // Someone you live with is blocked in the household too, on all of their devices (step 2c).
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
@@ -2883,6 +2885,8 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        // The household follows: unblocked there once none of their devices is blocked here.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func isTrustedProximityPeer(signingPublicKey: Data) -> Bool {
@@ -2900,6 +2904,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // A report blocks: in the household too ("Reporting Sam blocks them, in Maple Street too").
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
@@ -2907,6 +2913,8 @@ final class FernletStore {
     func withdrawProximityPeerReport(signingPublicKey: Data) {
         proximityTrustVault.withdrawReport(signingPublicKey: signingPublicKey)
         snapshotSaveCoordinator.schedule()
+        // The block stays, so the household's does too; asked all the same, so the two never drift apart.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// True when this device has locally reported this artwork — the shop hides it from the grid + buy path.

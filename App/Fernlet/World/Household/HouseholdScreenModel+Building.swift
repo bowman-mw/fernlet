@@ -25,7 +25,7 @@ nonisolated struct HouseholdLocalFacts: Equatable, Sendable {
     var agePause: HouseholdAgePause?
     /// Whether the app's own iCloud sync is on.
     var iCloudSyncIsOn = true
-    /// Whether this device reported the household's name (stub: never yet).
+    /// Whether this device reported the household's name (`HouseholdState.nameIsReported`).
     var nameIsReported = false
     /// When this device last met each person in person (stub: never yet).
     var lastCaughtUp: [HouseholdMemberID: Date] = [:]
