@@ -370,32 +370,47 @@ public actor HouseholdSession {
     /// person's own account, writes it to their shelf, and until then it can pass in person. In a
     /// decoy, during a wipe, and before the household was ever let run, it is refused and nothing is
     /// signed.
-    public func leave(now: Date) async throws {
-        _ = try leavingIsStopped()
+    ///
+    /// The gate may not know of another account: the carrier is what finds one. So the caller says
+    /// what the carrier last said (`carrierSaysAnotherAccount`: the app passes whether its health is
+    /// waiting for another account), and while it says so a person with another device in is refused
+    /// here too, whether or not the gate is open.
+    public func leave(now: Date, carrierSaysAnotherAccount: Bool = false) async throws {
+        _ = try leavingIsStopped(carrierSaysAnotherAccount: carrierSaysAnotherAccount)
         var signed: [HouseholdAuthoredRow] = []
         for draft in try replica.draftLeave(now: now) {
             signed.append(try await identity.sign(draft))
         }
         // Asked again: a decoy or a wipe may have begun while the phone signed, and then nothing is kept.
-        let whileStopped = try leavingIsStopped()
+        let whileStopped = try leavingIsStopped(carrierSaysAnotherAccount: carrierSaysAnotherAccount)
         try replica.commitLeave(signed, now: now)
         persist(evenWhileStopped: whileStopped)
     }
 
     /// Whether a leaving goes through the door for a stopped household: `false` while the household
     /// runs, `true` while it is stopped for an age pause or another Apple Account (with no other device
-    /// of the person in). Throws for every other stop.
-    private func leavingIsStopped() throws(HouseholdEditError) -> Bool {
-        if mayRun() { return false }
+    /// of the person in). Throws for every other stop, and, under another account by the gate or by
+    /// the carrier, while another device of the person is in.
+    private func leavingIsStopped(carrierSaysAnotherAccount: Bool = false) throws(HouseholdEditError) -> Bool {
+        if mayRun() {
+            if carrierSaysAnotherAccount { try refuseLeavingAnotherDevice() }
+            return false
+        }
         switch stopReason() {
         case .agePause:
             return true
         case .anotherAccount:
-            guard replica.roster.openMemberships(of: replica.me).count <= 1 else { throw .notAllowed }
+            try refuseLeavingAnotherDevice()
             return true
         case .decoy, .wipe, nil:
             throw .notIn
         }
+    }
+
+    /// Under another account, leaving would end the person's other device too, which stays in under
+    /// their own: refused while one is in.
+    private func refuseLeavingAnotherDevice() throws(HouseholdEditError) {
+        guard replica.roster.openMemberships(of: replica.me).count <= 1 else { throw .notAllowed }
     }
 
     /// Takes only this device out; the person stays in on their other device.

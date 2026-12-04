@@ -281,13 +281,19 @@ public final class HouseholdRefresher {
         if isInFront { begin() }
     }
 
-    /// The person leaves (``HouseholdSession/leave(now:)``). While the household runs, the leaving goes
-    /// up at once. While it is stopped for an age pause, or another Apple Account is signed in and no other
-    /// device of the person is in, it is signed and written down on this device and goes up at the first
-    /// refresh after ``resume()``. In a decoy and after a wipe it is refused, and nothing is signed.
-    public func leave() async throws {
+    /// The person leaves (``HouseholdSession/leave(now:carrierSaysAnotherAccount:)``). While the household
+    /// runs, the leaving goes up at once. While it is stopped for an age pause, or another Apple Account is
+    /// signed in and no other device of the person is in, it is signed and written down on this device and
+    /// goes up at the first refresh after ``resume()``. In a decoy and after a wipe it is refused, and
+    /// nothing is signed.
+    ///
+    /// `carrierSaysAnotherAccount` is whether the carrier's health is waiting for another account now (the
+    /// app: `health.waiting == .anotherAccount`, asked just before). The gate does not know of accounts,
+    /// so with it this refuses, as ``HouseholdEditError/notAllowed``, a leaving under another account
+    /// while another device of the person is in, which would take that device out too.
+    public func leave(carrierSaysAnotherAccount: Bool) async throws {
         guard let session else { throw HouseholdEditError.notIn }
-        try await session.leave(now: now())
+        try await session.leave(now: now(), carrierSaysAnotherAccount: carrierSaysAnotherAccount)
         request()
     }
 
