@@ -43,6 +43,7 @@ extension HouseholdReplica {
         noteOwnShelfUse(result.own, now: now)
         guard status.isIn || status == .leaving || isReadingOn(now: now) else { return report }
         wasShutBeforeThisReading = lastReadAt.map { now.timeIntervalSince($0) >= HouseholdBounds.allGoneSeconds } ?? false
+        wasStaleBeforeThisReading = ownShelfIsStale
         noteOwnShelfFreshness(result.own)
         skipped = []
         if isBackFromAbsence(now: now) { needsEverything = true }
@@ -270,17 +271,22 @@ extension HouseholdReplica {
     }
 
     /// Notes, on this phone's own clock, when it learned that each person had gone. Someone who
-    /// went may read every shelf for a day more, counted from then. One exception: a device that
-    /// had not read for a day or longer, of a person who has another device in, gives nobody that
-    /// day. The other device, which shares this shelf, was there to give it, and this one would
-    /// only put back, weeks later, someone the other took off long ago.
+    /// went may read every shelf for a day more, counted from then. Two exceptions give nobody that
+    /// day. A device that had not read for a day or longer, of a person who has another device in:
+    /// the other device, which shares this shelf, was there to give it, and this one would only put
+    /// back, weeks later, someone the other took off long ago. And a device that has never read its
+    /// person's shelf whole (added by code or in a hangout, or begun again from its kept secrets):
+    /// everyone who ever went is new to it, and it cannot tell who went a moment ago from who went
+    /// long ago, so it would put everyone who ever left back among the readers for a day.
     private mutating func noteWhoHasGone(now: Date) {
         let view = roster.view
         let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
         // Asked of the whole refresh, not of this moment: a going sealed under a key this device got
         // a moment ago opens after the reading has already been noted.
         let wasShut = wasShutBeforeThisReading
-        let learned = hasAnotherDevice && wasShut ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
+        let isFirstReading = wasStaleBeforeThisReading
+        let givesNoDay = (hasAnotherDevice && wasShut) || isFirstReading
+        let learned = givesNoDay ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
         for member in view.everMembers {
             if view.isCurrent(member) {
                 learnedGone[member] = nil
