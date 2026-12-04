@@ -71,6 +71,10 @@ public actor HouseholdSession {
     /// What this device is, for the row it writes about itself.
     private let deviceKind: HouseholdDeviceKind
     private var photoCache: [Data: Data] = [:]
+    /// The numbers of the code runs this device has answered with a code 2, newest last.
+    private var answeredRuns: [Data] = []
+    /// The most run numbers remembered.
+    static let maxAnsweredRuns = 64
 
     /// Makes a session. `mayRun` is asked before every refresh and every write. `stopReason` says why
     /// the household is stopped while `mayRun` says no, for the one thing a person may do then: leave
@@ -417,6 +421,16 @@ public actor HouseholdSession {
     /// Writes down what changed.
     func keepWhatChanged() {
         persist()
+    }
+
+    /// Notes that this device answers the run with `number` (code 2). Returns `false` when it has
+    /// answered that run already: each run is answered once. Kept in memory, newest last, at most
+    /// ``maxAnsweredRuns``; a run lives five minutes.
+    func noteAnsweredRun(_ number: Data) -> Bool {
+        guard !answeredRuns.contains(number) else { return false }
+        answeredRuns.append(number)
+        if answeredRuns.count > Self.maxAnsweredRuns { answeredRuns.removeFirst() }
+        return true
     }
 
     // MARK: - Photos and the store

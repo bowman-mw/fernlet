@@ -6,9 +6,11 @@
 // devices show each other in turn, with no radio and nobody else present:
 //
 //   1  the new device: its two public keys, a random number (the run's), the time, a digest of (the
-//      number, its account's record id), what it is (iPhone or iPad); signed by it.
-//   2  the device that is in: the core's add request and the same digest of ITS account, signed,
-//      sealed to the new device's agreement key. Both now know they are on one Apple Account.
+//      number, its account's record id, its two keys), what it is (iPhone or iPad); signed by it.
+//   2  the device that is in: the core's add request and a digest of (the number, ITS OWN account's
+//      record id, the new device's signing key) under another tag, signed, sealed to the new device's
+//      agreement key. Both now know they are on one Apple Account: each worked its digest out from its
+//      own account, and neither digest can be made from the other.
 //   3  the new device, after its yes: its consent to exactly that request, with the number; signed.
 //   4  the device that is in, after Face ID: sealed to the new device, the household id, the name key,
 //      the WHOLE key ring and the signed `added` statement; signed. A moving code of numbered pieces.
@@ -34,7 +36,8 @@ public nonisolated enum HouseholdDeviceCodeError: Error, Equatable, Sendable {
     case malformed
     /// A code of another step than the one waited for.
     case notThisStep
-    /// A code of another run, or with another number: "That isn't the code we're waiting for".
+    /// A code of another run, or with another number: "That isn't the code we're waiting for". Also a
+    /// code 1 whose run the device that is in has answered already: each run is answered once.
     case anotherRun
     /// The two devices are on different Apple Accounts (their digests differ).
     case anotherAccount
@@ -76,11 +79,22 @@ public nonisolated enum HouseholdDeviceCode {
         case again = 5
     }
 
-    /// The digest of a device's account for one run: the run's number and the record id Apple made for
-    /// the person in this app. Two devices on one account give the same digest; a code carries this,
-    /// never the id.
-    static func accountDigest(number: Data, account: String) -> Data {
-        HouseholdDigest.full(FernletCryptoPurpose.Hash.householdDeviceCodeV1, [Data([0x01]), number, Data(account.utf8)])
+    /// The account digest code 1 carries (inner tag 01): the run's number, the record id Apple made for
+    /// the person in this app, and the new device's two public keys. A code carries this, never the id.
+    /// It is bound to the keys, so a photo of code 1 lets no other device past the account check: a
+    /// device that shows the photographed number and digest around keys of its own is on no account.
+    static func offerDigest(number: Data, account: String, keys: HouseholdDeviceKeys) -> Data {
+        HouseholdDigest.full(FernletCryptoPurpose.Hash.householdDeviceCodeV1,
+                             [Data([0x01]), number, Data(account.utf8), keys.signing, keys.agreement])
+    }
+
+    /// The account digest code 2 carries (inner tag 03): the run's number, the record id of the account
+    /// the device that is in is signed in to, and the new device's signing key. The device that is in
+    /// works it out from its own account, so copying code 1's digest back proves nothing: it differs from
+    /// it by its tag, and the new device works out the same from its own account to compare.
+    static func requestDigest(number: Data, account: String, newDevice signingKey: Data) -> Data {
+        HouseholdDigest.full(FernletCryptoPurpose.Hash.householdDeviceCodeV1,
+                             [Data([0x03]), number, Data(account.utf8), signingKey])
     }
 
     /// Whether `date` is within a code's life of `now`, either side (the two clocks are the person's own).

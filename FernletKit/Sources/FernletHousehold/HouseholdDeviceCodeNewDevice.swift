@@ -6,7 +6,8 @@
 // person that is already in and lost its keys (Fernlet deleted and put back, or code 4 never scanned)
 // reads the `again` code instead, which carries no new statement.
 //
-// Code 1: head ‖ 32 signing ‖ 32 agreement ‖ u64 time ‖ 32 account digest ‖ u8 kind ‖ u16+n signature.
+// Code 1: head ‖ 32 signing ‖ 32 agreement ‖ u64 time ‖ 32 account digest (`HouseholdDeviceCode.offerDigest`,
+//         bound to the two keys) ‖ u8 kind ‖ u16+n signature.
 // Code 3: head ‖ u16+n consent ‖ u64 time ‖ u16+n signature.
 
 import CryptoKit
@@ -52,7 +53,7 @@ public nonisolated struct HouseholdNewDeviceRun: Sendable {
         fields.appendFixed(run.keys.signing)
         fields.appendFixed(run.keys.agreement)
         fields.appendUInt64(HouseholdDeviceCode.milliseconds(now))
-        fields.appendFixed(HouseholdDeviceCode.accountDigest(number: number, account: account))
+        fields.appendFixed(HouseholdDeviceCode.offerDigest(number: number, account: account, keys: run.keys))
         fields.appendByte(kind.rawValue)
         let head = HouseholdDeviceCode.head(.offer, number: number)
         let signature = try await sign(HouseholdDeviceCode.transcript(head, fields.bytes), identity: identity)
@@ -79,8 +80,9 @@ public nonisolated struct HouseholdNewDeviceRun: Sendable {
 
     /// Reads code 2: the add request the device that is in made for this device, sealed to it. Checks
     /// that it is this run's, that both devices are on one account (`account` is this device's own, asked
-    /// again now), that it is for this device's keys, and that its signature is the requesting device's.
-    /// Returns what to ask the person.
+    /// again now: code 2 carries the other device's digest of its own account, which this one works out
+    /// again from `account`), that it is for this device's keys, and that its signature is the requesting
+    /// device's. Returns what to ask the person.
     public mutating func read(code2 code: Data, identity: any HouseholdDeviceIdentity, account: String,
                               now: Date) async throws(HouseholdDeviceCodeError) -> HouseholdDeviceCodeAsk {
         guard !hasExpired(now: now) else { throw .expired }
@@ -100,7 +102,9 @@ public nonisolated struct HouseholdNewDeviceRun: Sendable {
         let head = HouseholdDeviceCode.head(.request, number: number)
         guard HouseholdDeviceCode.verifies(signature, head: head, fields: fields, signer: request.host) else { throw .notGenuine }
         guard request.keys == keys else { throw .notGenuine }
-        guard digest == HouseholdDeviceCode.accountDigest(number: number, account: account) else { throw .anotherAccount }
+        guard digest == HouseholdDeviceCode.requestDigest(number: number, account: account, newDevice: keys.signing) else {
+            throw .anotherAccount
+        }
         guard HouseholdDeviceCode.isFresh(madeAt, now: now) else { throw .expired }
         let ask = HouseholdDeviceCodeAsk(household: request.household, member: request.member, display: display)
         self.request = request

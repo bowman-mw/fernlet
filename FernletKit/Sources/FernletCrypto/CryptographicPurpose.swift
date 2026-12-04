@@ -740,10 +740,13 @@ public nonisolated enum FernletCryptoPurpose {
         /// digest of the ids of every `added` that has ended, which a certificate carries so that a key
         /// stops sealing new rows once anyone else goes.
         public static let householdKeyCommitmentV1 = CryptographicPurpose("fernlet.household.key-commitment.hash.v1")
-        /// **Registered 2026-12-04 (household step 2c, plan section 18).** Under inner tag `0x01`, a device's
-        /// account as the codes carry it: SHA-256 over this label, the run's random number and the record id
-        /// Apple made for the person in this app, so two devices learn they are on one Apple Account without
-        /// either code carrying the id. Under inner tag `0x02`, the digest of a whole code that its numbered
+        /// **Registered 2026-12-04 (household step 2c, plan section 18).** Under inner tag `0x01`, the new
+        /// device's account as code 1 carries it: SHA-256 over this label, the run's random number, the record
+        /// id Apple made for the person in this app and the new device's two public keys, so two devices learn
+        /// they are on one Apple Account without either code carrying the id, and a photo of code 1 lets no
+        /// other keys pass. Under inner tag `0x03`, the account of the device that is in as code 2 carries it:
+        /// the number, that device's own record id and the new device's signing key, so code 1's digest
+        /// handed back proves nothing. Under inner tag `0x02`, the digest of a whole code that its numbered
         /// pieces carry, so a moving code is put back together only from pieces of one code.
         public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.hash.v1")
     }

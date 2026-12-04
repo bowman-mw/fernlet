@@ -269,7 +269,7 @@ import Testing
 
     /// The codes that add one's own device (step 2c): their head, steps, life and the account digest. A
     /// code is shown by one build and read by another (an iPad a release behind), so these are on the wire.
-    @Test func theDeviceCodesHeadStepsLifeAndAccountDigest() {
+    @Test func theDeviceCodesHeadStepsLifeAndAccountDigest() throws {
         #expect(HouseholdDeviceCode.version == 1)
         #expect([HouseholdDeviceCode.Step.offer, .request, .consent, .keys, .again].map(\.rawValue) == [1, 2, 3, 4, 5])
         #expect(HouseholdDeviceCode.lifeSeconds == 300)
@@ -277,8 +277,12 @@ import Testing
         #expect(HouseholdDeviceCodePieces.version == 1)
         #expect(HouseholdDeviceCodePieces.pieceBytes == 700)
         #expect(HouseholdDeviceCodePieces.headerBytes == 37)
-        let digest = HouseholdDeviceCode.accountDigest(number: Data(repeating: 0x22, count: 16), account: "_acc-sam")
-        #expect(hex(digest) == "2841bd1d12a0654af3057287dfb6c985b81d9f09c5b72b326012a45f7af070b4")
+        let number = Data(repeating: 0x22, count: 16)
+        let keys = try #require(HouseholdDeviceKeys(signing: Data(repeating: 0x33, count: 32), agreement: Data(repeating: 0x44, count: 32)))
+        let offer = HouseholdDeviceCode.offerDigest(number: number, account: "_acc-sam", keys: keys)
+        #expect(hex(offer) == "b148612020cd51562621bb2eaae8c85f83c06e6dcb62608533c4444eae90b37d")
+        let request = HouseholdDeviceCode.requestDigest(number: number, account: "_acc-sam", newDevice: keys.signing)
+        #expect(hex(request) == "2ba526d4abada3ea2347a13c0cc80012ef32cf4bb0877da2cf1179ddfb51061a")
         #expect(HouseholdDeviceCode.head(.keys, number: Data(repeating: 0x22, count: 16)) == Data([1, 4]) + Data(repeating: 0x22, count: 16))
     }
 
