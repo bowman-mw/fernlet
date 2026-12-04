@@ -35,6 +35,8 @@ final class HouseholdState {
     @ObservationIgnored private var marksAreRead = false
     /// The rebuild under way (its handle is kept: a newer rebuild or a decoy cancels it).
     @ObservationIgnored private var buildTask: Task<Void, Never>?
+    /// Whether the keychain was asked, in this launch, if it holds the household's item with no store folder.
+    @ObservationIgnored private var hasProbedKeychain = false
 
     isolated deinit {
         buildTask?.cancel()
@@ -55,10 +57,8 @@ final class HouseholdState {
         buildTask = Task { [weak self] in
             let replica = await runtime.session.replica
             let health = await runtime.health()
-            let inputs = HouseholdSnapshotInputs(
-                replica: replica, health: health, local: local, marks: marks, previousNames: previousNames,
-                heldRows: HouseholdCoreStubs.heldRows(in: replica), deviceRows: HouseholdCoreStubs.deviceRows(in: replica),
-                now: Date())
+            let inputs = HouseholdSnapshotInputs(replica: replica, health: health, local: local, marks: marks,
+                                                 previousNames: previousNames, now: Date())
             let built = await HouseholdScreenModel.building(inputs)
             guard !Task.isCancelled, let self else { return }
             self.carrierSaysAnotherAccount = health.waiting == .anotherAccount
@@ -78,6 +78,24 @@ final class HouseholdState {
         guard !isStaged else { return }
         buildTask?.cancel()
         model = .notInOne(device: device, canMeetPeople: canMeetPeople)
+    }
+
+    /// Still in, without keys this device can use (`o_keys`). Nothing real replaces it until a household
+    /// opens here, or it is forgotten.
+    func showNeedsKeys(device: HouseholdDeviceKind, canMeetPeople: Bool) {
+        guard !isStaged else { return }
+        buildTask?.cancel()
+        var model = HouseholdScreenModel.notInOne(device: device, canMeetPeople: canMeetPeople)
+        model.standing = .needsKeys
+        self.model = model
+    }
+
+    /// Whether the keychain may hold the household's item where no store folder is: asked once a launch,
+    /// and only when `probe` (households switched on). Fernlet deleted and put back keeps it.
+    func keychainMayHoldKeys(probe: Bool) -> Bool {
+        guard probe, !hasProbedKeychain else { return false }
+        hasProbedKeychain = true
+        return HouseholdKeptKeys.holdsAnItem()
     }
 
     /// The names the model shows now, for lines first seen in the next one.

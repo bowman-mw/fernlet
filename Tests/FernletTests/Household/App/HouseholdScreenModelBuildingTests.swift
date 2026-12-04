@@ -75,8 +75,9 @@ import Testing
     @Test func aNewDeviceForSomeoneIsALineAndTheirFirstPhoneIsNot() async throws {
         let house = try await mapleStreet()
         let sam = await house.phone("sam").member
+        await house.setKind("sam-ipad", .iPad)
         try await house.join("sam-ipad", host: "sam", as: sam)
-        await house.refreshAll(rounds: 3)
+        await house.refresh(["mike", "rae", "sam"], rounds: 3)
         let page = await model(house, "mike")
         #expect(page.lines.count == 1, "only Sam's second device makes a line: \(page.lines)")
         guard case .newDevice(let id, let adder, let owner)? = page.lines.first else { return }
@@ -84,16 +85,21 @@ import Testing
         #expect(HouseholdScreenModel.newDeviceLineIDs(in: await house.phone("rae").replica) == [id],
                 "what a newcomer marks seen: every new-device line the hand-over brought")
         #expect(await model(house, "sam-ipad").lines.isEmpty, "on the device it put in, the line counts as seen")
-        // Sam's own page lists both devices, this one first; the other has not said what it is yet.
+        // Sam's own page lists both devices, this one first; the iPad has not opened the shelf yet, and its
+        // own row has not said what it is.
         let samsPage = await model(house, "sam")
         #expect(samsPage.lines.isEmpty, "on the device that signed it, the line counts as seen")
         #expect(samsPage.myDevices.count == 2 && samsPage.myDevices.first?.isThisDevice == true)
-        #expect(samsPage.myDevices.last?.kind == .unknown && samsPage.myDevices.last?.hasOpened == nil)
-        #expect(!samsPage.mayRemoveThisDevice, "whether the iPad opened is not known yet")
-        let opened = await model(house, "sam") { inputs in
-            inputs.deviceRows = [samsPage.myDevices[1].signingKey: HouseholdDeviceRowFacts(kind: .iPad, hasOpened: true)]
-        }
+        #expect(samsPage.myDevices.last?.kind == .unknown && samsPage.myDevices.last?.hasOpened == false)
+        #expect(!samsPage.mayRemoveThisDevice, "the iPad has not opened the household")
+        // The iPad reads its person's shelf whole and writes its own row: it has opened, and is an iPad.
+        await house.refreshAll(rounds: 3)
+        let opened = await model(house, "sam")
         #expect(opened.mayRemoveThisDevice && opened.myDevices.last?.kind == .iPad)
+        #expect(opened.myDevices.last?.hasOpened == true)
+        let ipadsPage = await model(house, "sam-ipad") { $0.local.deviceKind = .iPad }
+        #expect(ipadsPage.myDevices.first?.isThisDevice == true && ipadsPage.myDevices.first?.kind == .iPad)
+        #expect(ipadsPage.mayRemoveThisDevice, "the phone opened the household long ago")
     }
 
     @Test func aLineKeepsTheNamesItWasFirstShownWith() async throws {
@@ -140,10 +146,21 @@ import Testing
             return
         }
         #expect(count >= 1 && waiting.counts.changesWaiting == count)
-        let dated = await model(house, "rae") { $0.heldRows = HouseholdHeldRows(rows: 3, shelves: 2) }
-        #expect(dated.showsDateLine)
-        let oneShelf = await model(house, "rae") { $0.heldRows = HouseholdHeldRows(rows: 3, shelves: 1) }
+        #expect(!waiting.showsDateLine, "nothing is dated ahead")
+    }
+
+    @Test func theDateLineShowsWhileThingsDatedAheadComeFromTwoShelves() async throws {
+        let house = try await mapleStreet()
+        await house.setClockOffset("mike", seconds: 3 * 86_400)
+        try await house.put("mike", .recipe, .random(), "Banana bread")
+        await house.refresh(["mike", "rae"], rounds: 2)
+        let oneShelf = await model(house, "rae")
+        #expect(await house.phone("rae").replica.heldAhead.shelves == 1, "precondition: Mike's row waits")
         #expect(!oneShelf.showsDateLine, "only while things dated ahead come from more than one shelf")
+        await house.setClockOffset("sam", seconds: 3 * 86_400)
+        try await house.put("sam", .recipe, .random(), "Pesto pasta")
+        await house.refresh(["sam", "rae"], rounds: 2)
+        #expect(await model(house, "rae").showsDateLine)
     }
 
     @Test func aDeviceThatHasNotReadItsShelfIsGettingReady() async throws {

@@ -30,12 +30,16 @@ nonisolated enum HouseholdStanding: Equatable, Sendable {
     /// This device is out, and how that happened (`o_out`, `o_left`, `o_dev`; nothing to say for the two
     /// that were done here).
     case out(HouseholdEnding)
+    /// Fernlet was deleted and put back, and the household's keys this device kept cannot be used (`o_keys`):
+    /// still in, with nothing to read until another device of the person's shows the code, or someone who
+    /// lives there is met. The name is not known here.
+    case needsKeys
 
     /// Whether this device still takes part: everything but ``noHousehold`` and ``out(_:)``.
     var isIn: Bool {
         switch self {
         case .noHousehold, .out: false
-        case .active, .pausedByAge, .anotherAccount, .ownThingsGone, .nobodyFound: true
+        case .active, .pausedByAge, .anotherAccount, .ownThingsGone, .nobodyFound, .needsKeys: true
         }
     }
 }
@@ -109,7 +113,8 @@ nonisolated struct HouseholdDevice: Equatable, Identifiable, Sendable {
     let kind: HouseholdDeviceKind
     /// Whether it is this device ("This iPhone").
     let isThisDevice: Bool
-    /// Whether it has opened the household ("Not opened yet" when `false`); `nil` while that is not known.
+    /// Whether it has opened the household ("Not opened yet" when `false`): its own row is on its person's
+    /// shelf. Always known from the core's device rows; `nil` is kept for fixtures that leave it open.
     let hasOpened: Bool?
     /// When it was put in ("iPhone added 4 November").
     let addedAt: Date
