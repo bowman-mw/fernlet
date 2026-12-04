@@ -425,7 +425,11 @@ extension HouseholdReplica {
             if case .takenOut = status, !ring.keys.isEmpty { status = .active }
             return
         }
-        guard status.isIn, wasIn else { return }
+        // Out by its own roster: it was in before, or the roster holds an ended membership of this
+        // very device (it was taken out before its first reading, and would otherwise go on
+        // believing it is still joining, with the key ring in hand).
+        let wasEnded = roster.view.memberships.contains { $0.keys.signing == device.signing && $0.member == me && $0.endedAt != nil }
+        guard status.isIn, wasIn || wasEnded else { return }
         status = .takenOut(at: now)
     }
 
@@ -494,6 +498,7 @@ extension HouseholdReplica {
         let view = roster.view
         let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
         if wasShutBeforeThisReading, hasAnotherDevice { ownShelfIsStale = true }
+        // Set at joining too (`init(joining:)`), for every device, until its first whole reading.
         if ownShelfIsStale, own.state == .readable, own.isComplete, !own.moreComing { ownShelfIsStale = false }
     }
 

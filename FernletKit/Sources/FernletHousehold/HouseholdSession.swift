@@ -93,9 +93,12 @@ public actor HouseholdSession {
         // Who may read this person's shelf is arranged after the reading, from the roster as it is
         // now, never from the one this phone held before it read: a phone that was shut for weeks
         // would take off people who joined since and put back people who went.
-        // And only when this reading reached the person's own shelf: a reading that brought nothing
-        // leaves the roster as old as it was.
-        if mayRun(), fetched.own.state == .readable, replica.arrangesReaders {
+        // And only when this reading reached the person's own shelf and no shelf has more to come:
+        // a reading that brought nothing leaves the roster as old as it was, and
+        // a reading that came in parts may lack the very statement that put someone in.
+        let readToTheEnd = fetched.own.state == .readable && !fetched.own.moreComing
+            && fetched.others.allSatisfy { !$0.moreComing }
+        if mayRun(), readToTheEnd, replica.arrangesReaders {
             await transport.arrange(replica.transportPlan(now: now))
         }
         let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending

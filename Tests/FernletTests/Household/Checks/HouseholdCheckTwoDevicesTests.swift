@@ -455,4 +455,46 @@ import Testing
         #expect(!(await tablet.replica.personIsOut))
         #expect(await house.cloud.shelfExists(person.bytes))
     }
+
+    // MARK: - Seen by the plan session in scratch tests (2026-12-03)
+
+    @Test func readersAreNotArrangedAfterAReadingThatHasMoreToCome() async throws {
+        // d joins. The tablet's next reading comes in parts and lacks the statement that put d in.
+        // Arranging from that would take d off the person's shelf until the reading after.
+        let (house, person) = try await house()
+        let d = try await house.join("d", host: "a")
+        await house.refresh(["a", "p", "d", "c"], rounds: 3)
+        #expect(await house.cloud.readers(of: person.bytes).contains(d.member.bytes), "the phone listed d")
+        let a = await house.phone("a")
+        let namer = await a.replica.namer
+        let addedD = await a.replica.roster.statements.values.filter { $0.addition?.member == d.member }
+        await house.cloud.setDelayed(Set(addedD.map { namer.name(for: .authored($0.row)) }))
+        await house.cloud.setStaleOwnReads("t", true)       // nor has its own shelf shown it yet
+        let before = await house.cloud.arrangements["t"]?.count ?? 0
+        await house.refresh(["t"])
+        await house.cloud.setStaleOwnReads("t", false)
+        #expect(!(await house.phone("t").replica.roster.view.isCurrent(d.member)), "the tablet has not read that d is in")
+        #expect(await house.cloud.arrangements["t"]?.count ?? 0 == before, "so it arranges nothing")
+        #expect(await house.cloud.readers(of: person.bytes).contains(d.member.bytes), "and d stays on the shelf")
+        await house.cloud.setDelayed([])
+        await house.refresh(["t"], rounds: 2)
+        #expect(await house.cloud.arrangements["t"]?.last?.contains(d.member.bytes) == true, "with all of it read, it does")
+    }
+
+    @Test func aDeviceTakenOutBeforeItsFirstReadingLearnsThatItIsOut() async throws {
+        // A new device that has never seen itself in (it was handed the keys, and its `added` reached
+        // the shelves by another way) is taken out before it reads once. It must not go on
+        // believing it is still joining, with the key ring in hand.
+        let (house, person) = try await house()
+        let fresh = try await house.join("t2", host: "p", as: person)
+        try await fresh.session.edit { $0.wasIn = false }
+        await house.refresh(["p", "a", "c"], rounds: 2)
+        try await house.phone("a").session.takeOut(phone: fresh.identity.keys.signing, now: await house.now)
+        await house.refresh(["a", "p", "c"], rounds: 3)
+        await house.refresh(["t2"], rounds: 2)
+        #expect(await fresh.replica.status.isTakenOut)
+        await house.advance(days: 2)
+        await house.refresh(["t2"])
+        #expect(await fresh.replica.ring.keys.isEmpty, "a day on it has forgotten the keys")
+    }
 }

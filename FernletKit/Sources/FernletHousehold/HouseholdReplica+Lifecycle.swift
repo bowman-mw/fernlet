@@ -90,6 +90,9 @@ extension HouseholdReplica {
         ring = try HouseholdKeyRing(decoding: handover.ring)
         guard ring.keys.values.allSatisfy({ $0.certificate.household == household }) else { throw .malformed }
         lastReadAt = now
+        // A device that has never read its person's shelf arranges no readers until it has read it
+        // whole: what it was handed is the host's picture, not the shelf's.
+        ownShelfIsStale = true
         take(handedOver: handover.rows, now: now)
     }
 
