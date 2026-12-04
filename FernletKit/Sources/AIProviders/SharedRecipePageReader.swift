@@ -307,6 +307,7 @@ public enum SharedRecipePageReader {
         promptLanguage: AIPromptLanguage = .english, translation: RecipeTextTranslation? = nil
     ) async -> SharedPageRecipe? {
         let scripts = await Task.detached(priority: .userInitiated) { JSONLDScraper.scriptContents(from: html) }.value
+        if Task.isCancelled { return nil }
         let text = await Task.detached(priority: .userInitiated) {
             HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, characterLimit: 60_000)
         }.value ?? ""

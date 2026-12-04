@@ -19,7 +19,15 @@
 // - what stopping a recipe partway means ("Keep what's saved" after some of its own recipes were
 //   saved): its row says "Partly saved" and is locked, so it is never checked a second time, which
 //   would save those recipes again; it no longer counts among the ticked recipes;
-// - when "These are parts of one dish" is still offered: until anything is saved.
+// - when "These are parts of one dish" is still offered: until anything is saved;
+// - what a review opened again starts from (owner pick 2026-12-03): a share whose review was stopped
+//   partway is kept, and the recipes its note says were saved before
+//   (`AppServices/SharedRecipeReviewNote`) are marked saved or partly saved from the start, exactly
+//   as if saved in this review: their rows are locked, Continue passes them over, the opening
+//   question is skipped and "These are parts of one dish" is no longer offered. A noted recipe marks
+//   the recipe at the same place with the same name (trimmed, case ignored), else the one recipe of
+//   the list with that name; anything else marks nothing, so a different reading of the share never
+//   locks the wrong row. A list whose every row is locked still shows, and Cancel ends it.
 //
 // What is saved stays saved (owner pick 2): nothing here removes a recipe, and a saved recipe's tick
 // is locked. The screens are in `RecipeDishesReviewScreen.swift`. Nothing here saves a recipe: the
@@ -27,6 +35,7 @@
 
 import Foundation
 import AIProviders
+import AppServices
 
 /// One opening of a recipe's own check from the list of recipes: which recipe, what its check opens
 /// with, and where it stands among the ticked recipes. Built once per opening.
@@ -148,17 +157,57 @@ struct RecipeDishesReviewModel {
     /// The recipes whose check was stopped partway with some of their own recipes kept. Never holds
     /// a saved recipe, and never checked again.
     private(set) var partlySaved: Set<SharedRecipeDish.ID> = []
+    /// Whether an interrupted review of the same share already saved something from its list: a
+    /// recipe, whether or not it marks a row of this reading, or some of a recipe's own recipes.
+    let wasSavedBefore: Bool
 
     /// Opens on the list when the pictures themselves say the recipes are separate, and on the one
     /// question when they do not (owner pick 4).
-    init(seed: SharedRecipeDishesSeed) {
-        dishes = Array(seed.dishes.prefix(RecipeDishSplitter.maxDishes))
+    ///
+    /// - Parameter note: What an interrupted review of the same share noted as saved; the default is
+    ///   nothing, as for every review opened the first time and for text pasted inside the app. The
+    ///   recipes it names are marked saved or partly saved from the start
+    ///   (``marks(for:among:)``), and with anything of the list noted the review opens on the list,
+    ///   never on the question: "One dish" would read as one dish what is partly saved as several.
+    init(seed: SharedRecipeDishesSeed, savedBefore note: SharedRecipeReviewNote = SharedRecipeReviewNote()) {
+        let listed = Array(seed.dishes.prefix(RecipeDishSplitter.maxDishes))
+        let marks = Self.marks(for: note.savedDishes, among: listed)
+        let before = !note.savedDishes.isEmpty || note.savedParts.contains { $0.dish != nil }
+        dishes = listed
         pictures = seed.pictures
         source = seed.source
         leftOutCount = max(seed.leftOutCount, 0)
         isFromText = seed.isFromText
         isFromPage = seed.isFromPage
-        stage = seed.isSure ? .list : .asking
+        wasSavedBefore = before
+        stage = (seed.isSure || before) ? .list : .asking
+        saved = marks.saved
+        partlySaved = marks.partlySaved
+    }
+
+    /// The recipes of `dishes` that `noted` says were saved before, wholly or partly.
+    ///
+    /// A noted recipe marks the recipe at the same place whose name is the same (trimmed, case
+    /// ignored; two recipes with no name at the same place are the same). When that place holds
+    /// another name, or is not in the list, it marks the ONE recipe of the list with its name; a name
+    /// that two recipes share, or no name at all, marks nothing. A recipe noted both ways is saved.
+    static func marks(
+        for noted: [SharedRecipeReviewNote.SavedDish], among dishes: [SharedRecipeDish]
+    ) -> (saved: Set<SharedRecipeDish.ID>, partlySaved: Set<SharedRecipeDish.ID>) {
+        var saved: Set<SharedRecipeDish.ID> = []
+        var partlySaved: Set<SharedRecipeDish.ID> = []
+        for entry in noted.prefix(SharedRecipeInbox.maxNotedRecipes) {
+            let name = SharedRecipeResume.nameKey(entry.name)
+            let named = dishes.filter { SharedRecipeResume.nameKey($0.name) == name }
+            let onlyOneNamed = !name.isEmpty && named.count == 1 ? named.first : nil
+            guard let dish = named.first(where: { $0.id == entry.id }) ?? onlyOneNamed else { continue }
+            if entry.isPartly {
+                partlySaved.insert(dish.id)
+            } else {
+                saved.insert(dish.id)
+            }
+        }
+        return (saved, partlySaved.subtracting(saved))
     }
 
     // MARK: - What the list shows
@@ -195,8 +244,17 @@ struct RecipeDishesReviewModel {
     /// How many recipes are saved so far, not counting any stopped partway.
     var savedCount: Int { saved.count }
 
-    /// Whether anything of the share is saved: a recipe, or some of a recipe's own recipes.
-    var isAnythingSaved: Bool { !saved.isEmpty || !partlySaved.isEmpty }
+    /// Whether anything of the share is saved: a recipe, or some of a recipe's own recipes, in this
+    /// review or in one that was interrupted (``wasSavedBefore``).
+    var isAnythingSaved: Bool { !saved.isEmpty || !partlySaved.isEmpty || wasSavedBefore }
+
+    /// What the share's note says of the recipe `id` once it is saved, wholly or partly: its place,
+    /// its name as read, and whether only some of its own recipes are saved. Nil while it is neither.
+    func savedNote(for id: SharedRecipeDish.ID) -> SharedRecipeReviewNote.SavedDish? {
+        guard let dish = dishes.first(where: { $0.id == id }),
+              saved.contains(id) || partlySaved.contains(id) else { return nil }
+        return SharedRecipeReviewNote.SavedDish(id: id, name: dish.name, isPartly: !saved.contains(id))
+    }
 
     /// Whether "These are parts of one dish" (and the question's "One dish") is offered: on the
     /// question or the list, until anything is saved, a recipe stopped partway included. Reading the

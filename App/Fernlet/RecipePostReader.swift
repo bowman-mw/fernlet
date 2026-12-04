@@ -30,6 +30,13 @@
 // Pacing (``RecipePostTally``): at most 40 posts a day per site, and after a refusal the site is left
 // alone for an hour. Nothing is retried and no block is worked round. The requests themselves are
 // `RecipePostClient.swift`'s.
+//
+// Cancelling (2026-12-03): the reading stops when its task is cancelled (the person left the review).
+// It looks before each request, between tiers and between pictures, so nothing more is asked of
+// either site, and what it returns is to be dropped (``SharedRecipeReader``). A request that ended
+// because the reading was cancelled is never the site refusing: no hour of rest starts in a cancelled
+// reading (``startRest(for:)``). A post whose page was already asked for stays counted in the day's
+// tally, because the request was sent; a reading cancelled before that counts nothing.
 
 import Foundation
 import AIProviders
@@ -60,6 +67,7 @@ struct RecipePostReader {
         let site = link.site
         // A profile, a sound or any other page that is not a post is never asked for.
         guard link.isPostAddress else { return .gap(.pageUnreadable, source) }
+        if Task.isCancelled { return .cancelled(source) }
         switch RecipePostTally.standing(for: site, in: defaults, now: now()) {
         case .resting: return .gap(.postResting(site), source)
         case .spent: return .gap(.postLimit(site), source)
@@ -72,6 +80,7 @@ struct RecipePostReader {
         } catch {
             return gap(for: error, site: site, source: source)
         }
+        if Task.isCancelled { return .cancelled(source) }
         let post = RecipePostLink(page.finalURL) ?? link
         var kept = source
         kept.url = post.url
@@ -102,11 +111,15 @@ struct RecipePostReader {
             let spoken = await addingSpokenSteps(to: reading, from: content.spokenWordsURL, reader: reader)
             return spoken.reading.namedAsDish(caption: Self.caption(of: reading, or: content.caption), spokenWords: spoken.words)
         }
+        if Task.isCancelled { return .cancelled(source) }
         if let reading = await creatorSiteReading(content.caption, source: source, reader: reader) { return reading }
+        if Task.isCancelled { return .cancelled(source) }
         if let reading = await picturesReading(post: post, content: content, source: source, reader: reader, progress: progress) {
             return reading
         }
+        if Task.isCancelled { return .cancelled(source) }
         if let reading = await spokenWordsReading(content, source: source, reader: reader) { return reading }
+        if Task.isCancelled { return .cancelled(source) }
         var kept = source
         // A caption that lists ingredients nothing here could read or translate is asked for translated.
         let listed = ForeignRecipeText.lines(of: content.caption, words: nil).filter(\.isIngredient).count
@@ -116,15 +129,29 @@ struct RecipePostReader {
         return .gap(.postNoRecipe(post.site), kept)
     }
 
-    /// The review's gap for a failed request. A refusal starts the site's hour of rest.
+    /// The review's gap for a failed request. A refusal starts the site's hour of rest, unless the
+    /// reading was cancelled (``startRest(for:)``): then this is the reading to drop.
     private func gap(for failure: RecipePostFailure, site: RecipePostSite, source: SharedRecipeSource) -> SharedRecipeReading {
         switch failure {
         case .refused:
-            RecipePostTally.recordRefusal(for: site, in: defaults, now: now())
+            guard startRest(for: site) else { return .cancelled(source) }
             return .gap(.postRefused(site), source)
         case .unreachable:
             return .gap(.pageUnreadable, source)
         }
+    }
+
+    /// Starts `site`'s hour of rest after a refusal, and says whether it did.
+    ///
+    /// Never in a cancelled reading: a request that was cut short when the person left the review can
+    /// come back as anything (no answer, half a page with no post data in it), and none of that is the
+    /// site refusing. The cost: a real refusal that lands in the same instant as Cancel is not
+    /// remembered, and the next post asked of the site meets it again.
+    @discardableResult
+    private func startRest(for site: RecipePostSite) -> Bool {
+        guard !Task.isCancelled else { return false }
+        RecipePostTally.recordRefusal(for: site, in: defaults, now: now())
+        return true
     }
 
     /// Whether `reading` holds a recipe worth opening: parts, or one recipe with enough ingredient lines.
@@ -184,6 +211,7 @@ struct RecipePostReader {
             if post.isInstagramPicturePost { addresses = try await instagramSlides(of: post) }
             // R2: at most `maxPictures`, in order, never in parallel.
             for address in addresses.prefix(RecipePostPage.maxPictures) {
+                if Task.isCancelled { return nil }
                 pictures.append(try await RecipePostClient.picture(address, transport: transport))
             }
         } catch {
@@ -222,6 +250,7 @@ struct RecipePostReader {
             return error == .refused ? gap(for: .refused, site: .tiktok, source: source) : nil
         }
         guard !words.isEmpty else { return nil }
+        if Task.isCancelled { return nil }
         var spoken = source
         spoken.isSpokenWords = true
         let heard = await Self.heard(words, by: reader)
@@ -297,13 +326,15 @@ struct RecipePostReader {
         to reading: SharedRecipeReading, from address: URL?, reader: SharedRecipeReader
     ) async -> (reading: SharedRecipeReading, words: String) {
         guard let address, reading.leavesStepsToTheVideo else { return (reading, "") }
+        if Task.isCancelled { return (reading, "") }
         let words: String
         do {
             words = try await spokenWords(at: address)
         } catch {
-            if error == .refused { RecipePostTally.recordRefusal(for: .tiktok, in: defaults, now: now()) }
+            if error == .refused { startRest(for: .tiktok) }
             return (reading, "")
         }
+        if Task.isCancelled { return (reading, "") }
         let heard = await Self.heard(words, by: reader)
         switch heard.speech {
         case .unavailable:

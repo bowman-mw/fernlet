@@ -305,9 +305,10 @@ struct CookingFoodStateGapsTests {
 
     @Test func aShareWaitsForAFullScreenViewThenOpens() {
         func decide(launched: Bool = true, rootSheet: Bool = false, showing: Bool = false,
-                    decoy: Bool = false, cover: Bool = false) -> SharedRecipeReviewGate.Decision {
+                    decoy: Bool = false, cover: Bool = false, background: Bool = false) -> SharedRecipeReviewGate.Decision {
             SharedRecipeReviewGate.decide(launcherDone: launched, rootSheetUp: rootSheet,
-                                          reviewShowing: showing, decoySession: decoy, coverUp: cover)
+                                          reviewShowing: showing, decoySession: decoy, coverUp: cover,
+                                          inBackground: background)
         }
         #expect(decide() == .present)
         #expect(decide(cover: true) == .waitForCover)   // cooking mode, a workout, the camera
@@ -315,6 +316,9 @@ struct CookingFoodStateGapsTests {
         #expect(decide(rootSheet: true, cover: true) == .hold)
         #expect(decide(showing: true) == .hold)
         #expect(decide(decoy: true, cover: true) == .hold)
+        // Nothing opens in the background, with or without a full-screen view (owner pick 2026-12-03).
+        #expect(decide(background: true) == .hold)
+        #expect(decide(cover: true, background: true) == .hold)
         #expect(SharedRecipeReviewGate.coverRecheckLimit > 0)
     }
 }

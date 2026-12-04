@@ -8316,6 +8316,82 @@
         }
       }
     },
+    "%lld shared recipes waiting" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shared recipe waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shared recipes waiting"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld shots left" : {
       "localizations" : {
         "en" : {
@@ -39904,6 +39980,28 @@
         }
       }
     },
+    "I tried to read this twice and couldn't finish, so I've stopped trying. Paste the recipe's text here, or pick a screenshot of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "He intentado leer esto dos veces y no he podido terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intenté leer esto dos veces y no pude terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intenté leer esto dos veces y no pude terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        }
+      }
+    },
     "I understand — continue" : {
       "localizations" : {
         "es" : {
@@ -43662,6 +43760,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si lo dejas vacío, Fernlet la calcula a partir de tu edad con 208 − 0,7 × edad (Tanaka): unos %lld lpm en tu caso. Si conoces la tuya, por una prueba de laboratorio o un esfuerzo intenso que mediste, escríbela y tus zonas la usarán."
+          }
+        }
+      }
+    },
+    "Left open earlier" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
           }
         }
       }
@@ -62883,6 +63003,82 @@
         }
       }
     },
+    "Remove %lld shared recipes?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld shared recipe?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld shared recipes?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Remove a bottle" : {
       "localizations" : {
         "es" : {
@@ -63440,6 +63636,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar temporizador"
+          }
+        }
+      }
+    },
+    "Remove waiting shared recipes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
           }
         }
       }
@@ -65539,6 +65757,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Devolver la clave?"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
           }
         }
       }
@@ -78628,6 +78868,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estas palabras no coincidieron con ningún alimento, así que no se cuentan abajo. Revisa los alimentos identificados o ajusta los números antes de registrar."
+          }
+        }
+      }
+    },
+    "They leave Fernlet without being saved. Recipes you already saved stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya has guardado se quedan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya guardaste se quedan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya guardaste se quedan."
           }
         }
       }
