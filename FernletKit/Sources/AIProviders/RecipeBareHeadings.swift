@@ -87,7 +87,7 @@ nonisolated enum RecipeBareHeadings {
         let heads = marked.indices.filter { index in
             guard marked[index].section != .steps, marked[index].text.hasSuffix(":") || marked[index].isDecorated, RecipeSectionHeadings.reading(of: marked[index].text) == nil,
                   let next = marked.indices.first(where: { $0 > index && !marked[$0].isBlank }) else { return false }
-            return RecipeLineKind(marked[next].text, languages: languages) == .amount
+            return RecipeLineKind(marked[next].text, languages: languages) == .amount || RecipeLineText.has(countedSize, in: marked[next].text)
         }
         guard heads.count < fewestParts else { return marked }
         return marked.indices.map { index in
@@ -119,7 +119,7 @@ nonisolated enum RecipeBareHeadings {
     /// paragraphs opened so confirm each other; one with a blank line on both sides stands out alone. Never in
     /// a text whose every line is a paragraph.
     static func paragraphOpeners(_ lines: [RecipeTextPreparation.Line], kinds: [RecipeLineKind]) -> Set<Int> {
-        let isAmount = { (index: Int) -> Bool in lines.indices.contains(index) && !lines[index].isBlank && kinds[index] == .amount }
+        let isAmount = { (index: Int) -> Bool in lines.indices.contains(index) && !lines[index].isBlank && (kinds[index] == .amount || RecipeLineText.has(countedSize, in: lines[index].text)) }
         guard lines.indices.contains(where: { isAmount($0) && isAmount($0 + 1) }), let title = lines.firstIndex(where: { !$0.isBlank }) else { return [] }
         let start = lines.indices.first { kinds[$0] == .ingredientsHeading || isAmount($0) } ?? lines.count
         var open: [Int] = []
@@ -136,6 +136,9 @@ nonisolated enum RecipeBareHeadings {
         if !recipes.isEmpty { return Set(open).subtracting(recipes).filter { alone.contains($0) } }
         return open.count >= 2 ? Set(open) : alone.filter { isAmount($0 + 2) || isAmount($0 + 1) }
     }
+
+    /// A count in words before a size ("one 4 lb chicken"). FROZEN.
+    static let countedSize = #"^\W*(?i:one|two|three|four|six)\s+\d[\d./ ]*(?:(?:-|–|to)\s*\d[\d./ ]*)?-?\s*(?i:lbs?|pounds?|oz|ounces?|kg|g|inch|cm)\b"#
 
     /// The names of a text's separate recipes ("BUFFALO DIP", its list and its method, then "SPINACH DIP", its
     /// list and its method): two names or more, each over ingredients and then steps of its own, and no word
@@ -159,7 +162,7 @@ nonisolated enum RecipeBareHeadings {
     }
 
     /// Whether a name is a word parts are named by ("Sauce", "For the dough", "Quick pickles").
-    private static func isPartName(_ text: String) -> Bool {
+    static func isPartName(_ text: String) -> Bool {
         let folded = key(text)
         return isOpener(text) || sectionWords.contains(folded) || folded.split(separator: " ").last.map { sectionHeads.contains(String($0)) } ?? false
     }
@@ -188,7 +191,8 @@ nonisolated enum RecipeBareHeadings {
         }
         let kinds = lines.map { $0.isBlank ? RecipeLineKind.phrase : RecipeLineKind($0.text, languages: languages) }
         let openers = paragraphOpeners(lines, kinds: kinds)
-        return raw.enumerated().map { openers.contains($0.offset) ? $0.element.trimmingCharacters(in: .whitespaces) + ":" : $0.element }
+        // "For the curd —": its dash goes, as it does where nothing is marked.
+        return raw.enumerated().map { openers.contains($0.offset) ? RecipeLineText.replacing(#"\s+[-–—]\s*$"#, in: $0.element.trimmingCharacters(in: .whitespaces), with: "") + ":" : $0.element }
     }
 
     /// Whether a part's name stands over the first list of a text with no ingredients heading ("MARINADE"
@@ -202,9 +206,14 @@ nonisolated enum RecipeBareHeadings {
     /// Whether a line could be a part's name: a short phrase with letters only.
     private static func isCandidate(_ line: RecipeTextPreparation.Line, kind: RecipeLineKind) -> Bool {
         guard !line.isBlank, !line.isDecorated, kind == .phrase || kind == .step, let last = line.text.last, !".!?:,;".contains(last),
-              !line.text.contains(where: { $0.isNumber || ",/&+".contains($0) }) || isOpener(line.text) else { return false }
+              !line.text.contains(where: { $0.isNumber || ",/&+".contains($0) }) || isOpener(line.text) || isJoined(line.text) else { return false }
         return PastedRecipeReader.wordCount(line.text) <= (isOpener(line.text) ? RecipePartsReader.maxTitleWords : maxWords)
             && RecipeLineText.withoutEmoji(line.text).contains(where: \.isLetter)
+    }
+
+    /// Whether a name in capitals joins two ("BEANS & MEAT", "NOODLES + TOPPINGS").
+    private static func isJoined(_ text: String) -> Bool {
+        isCapitals(text) && !text.contains(where: { $0.isNumber || ",/".contains($0) }) && text.contains(where: { "&+".contains($0) }) && PastedRecipeReader.wordCount(text) >= 2
     }
 
     /// "For the Filling" over a first food with no amount ("For the salad" / "Mixed leaves").
@@ -222,6 +231,8 @@ nonisolated enum RecipeBareHeadings {
         let folded = key(line.text)
         if isOpener(line.text) || signs.isRepeated(line.text) { return true }
         guard nextIsAmount else { return false }
+        // "SALT & PEPPER" among a list is two foods.
+        if isJoined(line.text) { return blank && !signs.areCapitals }
         if isCapitals(line.text), !signs.areCapitals { return true }
         if !line.isBulleted, signs.areBulleted { return true }
         if RecipeLineNoise.bare(line.text).hasPrefix("the "), sectionWords.contains(folded) || sectionWords.contains("the " + folded) { return true }

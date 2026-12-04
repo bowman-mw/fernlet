@@ -22,7 +22,7 @@ nonisolated extension RecipeTextPreparation {
 
     /// `text` as the steps or items marked along it; itself when none are.
     static func inlineApart(_ text: String) -> [String] {
-        guard PastedRecipeReader.wordCount(text) >= 3, !RecipeLineText.isNote(text), !RecipeLineNoise.isMacros(text) else { return [text] }
+        guard PastedRecipeReader.wordCount(text) >= 3, !RecipeLineText.isNote(text), !RecipeLineNoise.isMacros(text), !RecipeCardLines.isTagline(text), !RecipeCardLines.isFurniture(text) else { return [text] }
         return numbersApart(text) ?? bulletsApart(text) ?? dashesApart(text) ?? barsApart(text) ?? [text]
     }
 
@@ -100,7 +100,7 @@ nonisolated extension RecipeTextPreparation {
     /// A line's title, its list and what is said behind that, each a line; nil when it holds no list of two measured foods
     /// or more.
     private static func titleApart(_ text: String, languages: InputLanguages) -> [String]? {
-        guard !RecipeLineKind.isInstruction(text), !RecipeLineNoise.isMacros(text), RecipeTimesCard.pieces(of: text) == nil, PastedRecipeReader.numberedStep(text) == nil else { return nil }
+        guard !RecipeLineKind.isInstruction(text), !RecipeLineNoise.isMacros(text), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isTagline(text), RecipeTimesCard.pieces(of: text) == nil, PastedRecipeReader.numberedStep(text) == nil else { return nil }
         let sentences = RecipeMethodSteps.sentences(text)
         if sentences.count >= 2, let list = sentences.firstIndex(where: { RecipeWebImporter.startsWithAmount($0) && foods($0, languages: languages) >= minParagraphAmounts }) {
             return cleaned([sentences[..<list].joined(separator: " "), sentences[list], sentences[(list + 1)...].joined(separator: " ")])
@@ -154,14 +154,20 @@ nonisolated extension RecipeTextPreparation {
             }
             changed.append(kept)
         }
-        let pattern = #"^(\d{1,2})\s+(?=\p{Lu})"#
+        // "1 Put", "1/ Heat", "1- Fry", "1.- Corta", "1: Mix".
+        let pattern = #"^(\d{1,2})(?:\s*[/:]\s*|\s*\.?\s*[-–]\s*|\s+)(?=\p{Lu}\p{L})"#
         let bare = changed.indices.filter { index in
             guard !changed[index].isNote, let found = RecipeLineText.groups(pattern, in: changed[index].text, caseless: false), let whole = found[0] else { return false }
             return RecipeLineKind.isInstruction(String(changed[index].text.dropFirst(whole.count)))
         }
         let numbers = bare.compactMap { RecipeLineText.groups(pattern, in: changed[$0].text, caseless: false)?[1].flatMap(Int.init) }
         guard numbers.count >= fewestInline, zip(numbers, numbers.dropFirst()).allSatisfy({ $0 < $1 }) else { return changed }
-        for index in bare { changed[index].text = RecipeLineText.replacing(pattern, in: changed[index].text, with: "$1. ", caseless: false) }
+        // Among them one whose verb is not known is one too.
+        let others = changed.indices.filter { index in
+            guard index > bare[0], index < bare[bare.count - 1], !bare.contains(index), !changed[index].isNote, let number = RecipeLineText.groups(pattern, in: changed[index].text, caseless: false)?[1].flatMap(Int.init) else { return false }
+            return !numbers.contains(number) && number > numbers[0] && number < numbers[numbers.count - 1] && changed[index].text.hasSuffix(".")
+        }
+        for index in bare + others { changed[index].text = RecipeLineText.replacing(pattern, in: changed[index].text, with: "$1. ", caseless: false) }
         return changed
     }
 

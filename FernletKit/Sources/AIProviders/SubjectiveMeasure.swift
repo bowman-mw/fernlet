@@ -53,6 +53,7 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
         "knob": .knob, "knobs": .knob,
         "dollop": .dollop, "dollops": .dollop,
         "handful": .handful, "handfuls": .handful, "punado": .handful, "punados": .handful,
+        "fistful": .handful, "fistfuls": .handful,
         "pat": .pat, "pats": .pat,
         "bunch": .bunch, "bunches": .bunch, "manojo": .bunch, "manojos": .bunch,
         "sprig": .sprig, "sprigs": .sprig, "ramita": .sprig, "ramitas": .sprig

@@ -49,7 +49,7 @@ nonisolated enum RecipeSectionHeadings {
     static let stepPhrases: [String] = [
         "here's how to make it", "heres how to make it", "here's how i make it", "here's how you make it", "here's how to", "here's how", "heres how",
         "how to make it", "how to make this", "how to make", "how to cook it", "how to cook", "how to prepare it", "how to prepare", "how to prep",
-        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "to make it", "to make", "let's cook", "lets cook", "let's make it",
+        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "do this", "to make it", "to make", "let's cook", "lets cook", "let's make it",
         "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
         "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
         "process", "procedure", "prep", "cooking", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
@@ -57,10 +57,10 @@ nonisolated enum RecipeSectionHeadings {
     /// Headings of notes.
     static let notePhrases: Set<String> = [
         "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
-        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "topping ideas", "flavor ideas", "flavour ideas", "flavor variations", "flavour variations", "variation", "serving suggestion", "substitution", "options", "ratings", "recipe ratings", "user ratings", "your rating", "good to know", "do ahead", "my private notes", "private notes", "leave a private comment", "video", "opiniones", "comentarios"
+        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "topping ideas", "flavor ideas", "flavour ideas", "flavor variations", "flavour variations", "variation", "serving suggestion", "substitution", "options", "ratings", "recipe ratings", "user ratings", "your rating", "good to know", "do ahead", "my private notes", "private notes", "leave a private comment", "video", "will it keep", "keeps", "troubleshooting", "shopping tip", "faq", "faqs", "frequently asked questions", "make it ahead", "leftovers", "opiniones", "comentarios"
     ]
     /// Notes and tips by whose or of what they are ("Baker's notes", "Expert tips"). FROZEN.
-    static let notesNamed = #"^(?:baker['’]?s|cook['’]?s|chef['’]?s|author['’]?s|my|our|expert|helpful|extra|quick|recipe|serving|storage|cooking|baking|important|additional|final)\s(?:recipe\s)?(?:notes?|tips?)$|^(?:tips?|tricks?|secrets?)\s(?:for|to)\s[\p{L} ]{2,40}$|^why\syou[\x27’]?ll\slove\s(?:it|this|these)(?:\s[\p{L} ]{2,30})?$"#
+    static let notesNamed = #"^(?:baker['’]?s|cook['’]?s|chef['’]?s|author['’]?s|my|our|expert|helpful|extra|quick|recipe|serving|storage|cooking|baking|important|additional|final)\s(?:recipe\s)?(?:notes?|tips?)$|^(?:tips?|tricks?|secrets?)\s(?:for|to)\s[\p{L} ]{2,40}$|^a\snote\s(?:on|about)\s[\p{L} ]{2,40}$|^how\s(?:to|do\si)\s(?:store|keep|freeze|reheat)\b(?:\s\p{L}+){0,4}$|^why\syou[\x27’]?ll\slove\s(?:it|this|these)(?:\s[\p{L} ]{2,30})?$"#
     /// Of those, the ones that only say that a note follows.
     static let plainNotes: Set<String> = ["note", "notes", "tip", "tips", "pro tip", "pro tips", "top tip", "top tips", "nota", "notas", "consejo", "consejos", "trucos", "chef's tip", "chef tip", "cook's tip"]
     /// Headings of what is left out.
@@ -213,7 +213,7 @@ nonisolated enum RecipeSectionHeadings {
     static let servingPatterns: [String] = [
         #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(?:serves\s+)?(\d{1,2}|"# + numberWord + #")\b"#,
         #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
-        #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|serves|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\b"#,
+        #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|serves|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\b"#,
         #"\bper\s+serv(?:e|ing)\s*[-–—:]\s*(\d{1,2})\s+total\b"#,
         #"[(,|🍽]\s*(?:serves|feeds|makes|yields|servings?:?)\s+(\d{1,2})\b"#,
         #"\(\s*(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people)\s*\)"#,
@@ -259,7 +259,7 @@ nonisolated enum RecipeSectionHeadings {
 
     /// The count a servings line gives in words, in dozens or in the pieces behind its one loaf; nil for a plain figure.
     static func countOf(_ rest: String) -> Int? {
-        if let dozens = RecipeLineText.groups(#"^\W*(\d{1,2})\s*(?:dozens?|doz)\b"#, in: rest)?[1].flatMap(Int.init) { return min(dozens * 12, RecipeWebImporter.maxImportedServings) }
+        if let dozens = RecipeLineText.groups(#"^\W*(?:(?:about|around|approx(?:imately|\.)?|roughly|some|unas?|unos|~)\s*)?(\d{1,2})\s*(?:dozens?|doz)\b"#, in: rest)?[1].flatMap(Int.init) { return min(dozens * 12, RecipeWebImporter.maxImportedServings) }
         if let pieces = RecipeLineText.groups(#"^\W*(?:1|one)\s+\p{L}+\W*\(\s*(\d{1,2})\s+(?:slices|servings|pieces|portions|bars|squares)"#, in: rest)?[1].flatMap(Int.init) { return min(pieces, RecipeWebImporter.maxImportedServings) }
         guard let word = RecipeLineText.groups("^\\W*(" + numberWord + #")\b"#, in: rest)?[1], let count = RecipeLineAmounts.numberWords[word] else { return nil }
         return count

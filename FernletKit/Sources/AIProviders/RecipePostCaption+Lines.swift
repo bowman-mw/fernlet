@@ -25,7 +25,7 @@ nonisolated extension RecipePostCaption {
     /// The result is for the recipe readers, not for display: bullets are dropped and a heading with no
     /// colon gains one.
     public static func lines(fromRunOn caption: String, languages: InputLanguages = .current) -> String {
-        let text = withoutTrailingTags(RecipeLineForms.read(text: RecipeLineText.withoutLongGaps(RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars))))))
+        let text = withoutTrailingTags(RecipeLineForms.read(text: RecipeLineText.withoutLongGaps(RecipeLineForms.fields(text: RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars)))))))
         let isOneLine = !text.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         guard isOneLine || isRunOn(text) else { return linedCaption(text, languages: languages) }
         return RunOnCaption(text, languages: languages).lines().joined(separator: "\n")
@@ -40,6 +40,8 @@ nonisolated extension RecipePostCaption {
         let raws = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(maxLines).map(String.init)
         // Where a list may be: "Sauce: 3 tbsp mayo" is one there, and what a step or a note says anywhere else.
         var isList = true
+        var sawAmount = false
+        let isStyle = RecipeLineSeveral.labelsAreStyle(raws.map { RecipeLineText.line($0) }, languages: languages)
         for raw in RecipeBareHeadings.paragraphsMarked(raws, languages: languages) {
             let line = RecipeLineText.line(raw)
             // A blank line says what stands apart, here as in pasted text.
@@ -49,13 +51,14 @@ nonisolated extension RecipePostCaption {
             }
             // Over the list's or the method's own heading it says nothing the heading does not.
             if lines.last?.isEmpty ?? false, line.count <= maxHeadingLine, let heading = RecipeSectionHeadings.reading(of: line), heading.kind == .ingredients || heading.kind == .steps { lines.removeLast() }
-            if let heading = RecipeSectionHeadings.reading(of: line) { isList = heading.kind == .ingredients } else if PastedRecipeReader.numberedStep(line) != nil { isList = false }
+            if let heading = RecipeSectionHeadings.reading(of: line) { isList = heading.kind == .ingredients } else if PastedRecipeReader.numberedStep(line) != nil || (sawAmount && RecipeLineKind.isInstruction(line) && RecipeLineSeveral.labelApart(line, languages: languages, isStyle: isStyle) == nil) { isList = false }
+            sawAmount = sawAmount || RecipeWebImporter.startsWithAmount(RecipeLineText.withoutBullet(line))
             var broken = line
             // R2: a fixed list of rules.
             if !RecipeCardLines.isFactsLine(line), !RecipeLineText.has(RecipeCardLines.methodTag, in: line) { for rule in linedRules { broken = RecipeLineText.replacing(rule.pattern, in: broken, with: rule.template, caseless: false) } }
             for part in broken.split(whereSeparator: \.isNewline).map(String.init) {
                 let piece = part.trimmingCharacters(in: .whitespaces)
-                lines.append(contentsOf: (isList && !RecipeCardLines.isServingsLine(piece) ? RecipeLineSeveral.labelApart(piece, languages: languages) ?? [piece] : [piece]).flatMap { listedApart($0) })
+                lines.append(contentsOf: (isList && !RecipeCardLines.isServingsLine(piece) ? RecipeLineSeveral.labelApart(RecipeLineText.withoutBullet(piece), languages: languages, isStyle: isStyle) ?? [piece] : [piece]).flatMap { listedApart($0) })
             }
         }
         while lines.last?.isEmpty ?? false { lines.removeLast() }
@@ -85,6 +88,7 @@ nonisolated extension RecipePostCaption {
 
     /// One line that lists several ingredients between marks, each on its own; any other line as it is.
     static func listedApart(_ line: String) -> [String] {
+        if RecipeCardLines.isTagline(line) { return [line] }
         for mark in listMarks {
             let pieces = line.components(separatedBy: mark).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             let amounts = pieces.filter { RecipeWebImporter.startsWithAmount($0) }

@@ -20,6 +20,26 @@ nonisolated enum RecipeLineForms {
         return text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { read(String($0)) }.joined(separator: "\n")
     }
 
+    /// A wide gap between two fields of a card ("Blueberry Buckle          From the kitchen of: Jo", "Serves: 9       Oven: 375").
+    static let wideGap = #"(?<=\S)(?:[ \x{00A0}]{5,}|\t+)(?=\S)"#
+    /// A field with its label.
+    static let field = #"^[\p{L}][\p{L} ]{1,24}:\s*\S|^(?:from|by)\s"#
+
+    /// `text` with each line's fields on lines of their own.
+    static func fields(text: String) -> String {
+        guard text.contains("     ") || text.contains("\t") else { return text }
+        return text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).flatMap { fields(String($0)) }.joined(separator: "\n")
+    }
+
+    /// `raw` as the fields a card sets side by side: a name or a label, a wide gap and another label. Any other line as it is,
+    /// two columns of a list among them.
+    static func fields(_ raw: String) -> [String] {
+        guard raw.contains("     ") || raw.contains("\t"), raw.count <= RecipeCardLines.maxCharacters, !RecipeLineText.isNote(raw) else { return [raw] }
+        let parts = RecipeLineText.replacing(wideGap, in: raw, with: "\u{1E}").split(separator: "\u{1E}").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count >= 2, parts.allSatisfy({ !RecipeWebImporter.startsWithAmount($0) && $0.contains(where: \.isLetter) }), parts.dropFirst().allSatisfy({ RecipeLineText.has(field, in: $0) }) else { return [raw] }
+        return parts
+    }
+
     /// `line` put so.
     static func read(_ line: String) -> String {
         guard !RecipeLineText.isNote(line) else { return line }

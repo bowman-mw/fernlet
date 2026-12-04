@@ -227,7 +227,7 @@ extension PastedRecipeReader {
     }
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
-    nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
+    nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
 
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").

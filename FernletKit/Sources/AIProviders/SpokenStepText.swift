@@ -411,10 +411,17 @@ public nonisolated enum SpokenStepText {
         return !letters.isEmpty && squashed(String(caption.prefix(maxCaptionCharacters))).hasPrefix(letters)
     }
 
-    /// Whether `name` is as long as a title and ends like one.
+    /// Whether `name` is a title by its length and its end, or a longer one that is no question, no sentence and no hook
+    /// ("Crispy chicken thighs with lemon orzo and whipped feta on top").
     public static func isTitleLong(_ name: String) -> Bool {
-        RecipeNameLine.isTitle(name)
+        if RecipeNameLine.isTitle(name) { return true }
+        let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(name)).trimmingCharacters(in: .whitespaces)
+        guard let last = text.last, !".?!,;:…".contains(last), !name.contains("?"), !RecipeLineText.has(#"[.!?]\s"#, in: text) else { return false }
+        return PastedRecipeReader.wordCount(text) <= mostLongTitleWords && !RecipeNameLine.isSentence(text) && !RecipeNameLine.isAsked(text) && !RecipeNameLine.isGreeting(text) && !RecipeLineText.has(RecipePostName.hookOpening, in: text)
     }
+
+    /// Most words in a long title.
+    private static let mostLongTitleWords = 16
 
     /// How many letters of a name are compared with a caption's front.
     static let openingLetters = 24

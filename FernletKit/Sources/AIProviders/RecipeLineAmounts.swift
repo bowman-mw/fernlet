@@ -41,6 +41,12 @@ nonisolated enum RecipeLineAmounts {
         return summed(text, languages: languages)
     }
 
+    /// `line` with a figure's lost nought (",5 l milk" is half a litre), and "3 cl garlic" as the cloves it means.
+    static func withLostFigures(_ line: String) -> String {
+        let pointed = RecipeLineText.replacing(#"^\s*,(?=\d)"#, in: line, with: "0,")
+        return RecipeLineText.replacing(#"^(\d{1,2})\s*cl\.?\s+(?=(?:of\s+)?(?:fresh\s+|minced\s+|chopped\s+)?garl)"#, in: pointed, with: "$1 cloves ")
+    }
+
     /// A figure with its thousands apart, before grams or millilitres. FROZEN.
     static let thousands = #"^([1-9]\d{0,2})[.,](\d{3})\s?(?=(?:g|gr|grs|grams?|gramos?|ml|millilit(?:er|re)s?|mililitros?)\b)"#
 
@@ -305,19 +311,27 @@ nonisolated enum RecipeLineAmounts {
         let units = unitPattern(languages: languages)
         // "¾ cup olive oil + 2 tablespoons": the second amount stands behind the food.
         let behind = "^(" + number + #"\s*"# + units + #"\.?)\s+(\p{L}[^\d+]*?)\s*(?:\+|\bplus)\s*("# + number + #"\s*"# + units + #")\.?$"#
-        let line = RecipeLineText.replacing(behind, in: line, with: "$1 + $3 $2")
-        if let left = lessened(line, units: units, languages: languages) { return left }
+        let moved = RecipeLineText.replacing(behind, in: line, with: "$1 + $3 $2")
+        // Only amounts that add: "75 g sugar, plus 2 tbsp" stays as it is.
+        if moved != line, let sum = sum(moved, units: units, languages: languages) { return sum }
+        return lessened(line, units: units, languages: languages) ?? sum(line, units: units, languages: languages) ?? line
+    }
+
+    /// `line`, which opens on two amounts, with them as one; nil when they do not add.
+    private static func sum(_ line: String, units: String, languages: InputLanguages) -> String? {
         let pattern = "^(" + number + #")\s*("# + units + #")\.?\s*(\+|plus|and|&)?\s*("# + number + #")\s*("# + units + #")\.?(?=[\s,])"#
         guard let found = RecipeLineText.groups(pattern, in: line), let whole = found[0],
               let first = found[1].flatMap(value), let second = found[4].flatMap(value),
               let one = found[2].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
               let other = found[5].flatMap({ RecipeUnit.normalized($0.lowercased(), languages: languages) }),
-              let total = total(first, one, second, other) else { return line }
+              let total = total(first, one, second, other) else { return nil }
+        let rest = String(line.dropFirst(whole.count))
         // "8 cups 2 l stock", with nothing between: the same amount in the other system, or said twice.
-        if found[3] == nil, isMetric(one) != isMetric(other) || (total - first) * 1.5 > first {
-            return text(of: first) + " " + one.rawValue + " (" + text(of: second) + " " + other.rawValue + ")" + line.dropFirst(whole.count)
+        let isSameAgain = isMetric(one) != isMetric(other) || (total - first) * 1.5 > first
+        if found[3] == nil, isSameAgain {
+            return "\(text(of: first)) \(one.rawValue) (\(text(of: second)) \(other.rawValue))" + rest
         }
-        return text(of: total) + " " + one.rawValue + line.dropFirst(whole.count)
+        return "\(text(of: total)) \(one.rawValue)" + rest
     }
 
     /// "1 cup minus 2 tbsp flour", "1/2 cup, less 1 tbsp, sugar": what is left of the first amount; nil for any other.

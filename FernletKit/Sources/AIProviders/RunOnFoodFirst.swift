@@ -5,7 +5,9 @@
 // "ripe bananas - 3 melted butter - 1/3 cup sugar - 3/4 cup". Cut before its amounts, as any other run-on
 // list is, every amount goes to the next food, and nothing on the page shows it. So which way a stretch is
 // written is settled over the whole of it, before it is cut: it opens on a food, every amount but the last
-// has a food behind it, and what stands behind the last one is no food (the method, or the end).
+// has a food behind it, and what stands behind the last one is no food (the method, or the end). That the last amount has
+// none is no proof by itself (a caption may end on a heat, a year or a macro, or be cut off): the marks must say so too,
+// between foods and their amounts or behind the amounts, and none before an amount. Anything else is read amount first.
 //
 // Every word is a FROZEN matching input, compared folded, never display copy:
 // `LocalizationBoundaryTests.frozenRecipeCaptionBreaks` pins them.
@@ -53,7 +55,7 @@ nonisolated struct RunOnFoodFirst {
     /// nil when it is not written food first. `isHeaded` says an ingredients heading stands over it.
     func lines(isHeaded: Bool) -> [String]? {
         let items = items(isHeaded: isHeaded)
-        guard let first = items.first, let last = items.last, items.count >= Self.fewestAmounts else { return nil }
+        guard let first = items.first, let last = items.last, items.count >= Self.fewestAmounts, isWrittenSo(items, isHeaded: isHeaded) else { return nil }
         let read = items.map { amountFirst($0) }
         guard !read.contains(nil) else { return nil }
         var lines: [String] = []
@@ -84,6 +86,37 @@ nonisolated struct RunOnFoodFirst {
         return []
     }
 
+    /// Whether the marks of a stretch say that its foods stand before their amounts.
+    private func isWrittenSo(_ items: [Item], isHeaded: Bool) -> Bool {
+        let later = items.dropFirst()
+        // "200 g feta, 400 g tomatoes", "1 cup rice and 2 tbsp butter": the mark before an amount closes the food before it.
+        let closedBefore = later.filter { item in
+            let before = tokens[item.amount.lowerBound - 1]
+            return ",;".contains(before.last ?? " ") || Self.joiners.contains(before.lowercased())
+        }.count
+        guard closedBefore == 0 else { return false }
+        // "Lemon dressing: 3 tbsp oil": the first mark is a title's unless the others have one too.
+        let marked = later.filter { item in
+            let before = tokens[item.amount.lowerBound - 1]
+            return Self.separators.contains(before) || ":=".contains(before.last ?? " ") || ["x", "×"].contains(String(tokens[item.amount.lowerBound].prefix(1)).lowercased())
+        }.count
+        if marked * 2 >= later.count { return true }
+        guard !tokens[items[0].amount.lowerBound - 1].hasSuffix(":") else { return false }
+        let closedAfter = items.dropLast().filter { ",;".contains(tokens[$0.amount.upperBound - 1].last ?? " ") }.count
+        if closedAfter * 2 >= items.count - 1, closedAfter > 0 { return true }
+        let capitals = later.filter { tokens[$0.food.lowerBound].first?.isUppercase ?? false }.count
+        // Under a heading the list opens on a food, and no title stands there.
+        return isHeaded || (capitals == later.count && items.allSatisfy { isMeasured($0) })
+    }
+
+    /// Whether an item's amount has a unit of its own.
+    private func isMeasured(_ item: Item) -> Bool { RecipePostCaption.isMeasured(tokens, at: item.amount.lowerBound, units: units) }
+
+    /// Words that join an amount to what stands before it.
+    static let joiners: Set<String> = ["and", "&", "+", "y", "with", "plus", "con", "or", "o"]
+    /// Words before a number that make it none of a food: a heat, a time, a year, what is made.
+    static let notAmountOpeners: Set<String> = ["at", "in", "for", "since", "rated", "makes", "serves", "feeds", "yields", "to", "until", "by", "protein", "carbs", "fat", "calories", "kcal", "cal", "cals"]
+
     /// Where the amounts begin: a number that is no time, heat or count of something else, "x2", and a measure
     /// by eye behind a mark ("salt - pinch").
     private func starts() -> [Int] {
@@ -94,7 +127,7 @@ nonisolated struct RunOnFoodFirst {
             if tokens[index].lowercased() == "x" || RecipeLineText.has(#"^[x×]\d+$"#, in: tokens[index]) {
                 return index > 0 && (tokens[index].count > 1 || RecipePostCaption.opensWithNumber(next))
             }
-            if Self.counters.contains(RecipePostCaption.bare(before)) || !next.contains(where: { $0.isLetter || $0.isNumber || "-–—:/(".contains($0) }) { return false }
+            if Self.notAmountOpeners.contains(RecipePostCaption.bare(before)) || Self.counters.contains(RecipePostCaption.bare(before)) || !next.contains(where: { $0.isLetter || $0.isNumber || "-–—:/(".contains($0) }) { return false }
             if numbers.contains(index) { return true }
             return SubjectiveMeasure.words[RecipePostCaption.bare(tokens[index])] != nil && (Self.separators.contains(before) || before.hasSuffix(":"))
         }

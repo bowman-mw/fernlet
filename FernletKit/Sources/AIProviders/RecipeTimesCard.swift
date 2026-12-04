@@ -15,7 +15,7 @@ import FernletDomainModel
 nonisolated enum RecipeTimesCard {
     /// What a time is called.
     static let labels: [String] = [
-        "prep", "preparation", "cook", "cooking", "total", "rest", "resting", "chill", "chilling", "active", "inactive", "hands-on", "hands on", "ready in", "ready", "bake", "baking", "additional", "marinating", "marinate",
+        "prep", "preparation", "cook", "cooking", "oven", "total", "rest", "resting", "chill", "chilling", "active", "inactive", "hands-on", "hands on", "ready in", "ready", "bake", "baking", "additional", "marinating", "marinate",
         "rise", "rising", "proofing", "soak", "soaking", "freeze", "freezing", "cooling", "time", "duration", "takes", "preparacion", "coccion", "elaboracion", "tiempo", "reposo", "horneado", "listo en"
     ]
     /// How hard a recipe is, and for whom it is.
@@ -51,7 +51,7 @@ nonisolated enum RecipeTimesCard {
         let saysMore = pieces.count > 1 && pieces.contains { isTimeAlone($0) || isFact($0) || isLabelledTime($0, isAlone: true) }
         let isTime = { (piece: String) -> Bool in isLabelledTime(piece, isAlone: !saysMore) }
         guard pieces.count <= maxPieces, !line.hasSuffix(".") || pieces.count > 1, pieces.contains(where: isTime),
-              pieces.allSatisfy({ isTime($0) || isFact($0) || isTimeAlone($0) }) else { return nil }
+              pieces.allSatisfy({ isTime($0) || isFact($0) || isTimeAlone($0) || (pieces.count > 1 && isBareTime($0)) }) else { return nil }
         return pieces
     }
 
@@ -83,6 +83,13 @@ nonisolated enum RecipeTimesCard {
         guard !isAlone || !(RecipeLineKind.opensStep(label) || RecipeLineKind.instructionVerbs.contains(label)) || RecipeLineText.has(#"^\s?(?:time\b|[:=])"#, in: String(folded.dropFirst(label.count))) else { return false }
         let rest = RecipeLineText.replacing(#"^\s?(?:time|de\s\p{L}+)?\s?[:=–—-]?\s?"#, in: String(folded.dropFirst(label.count)), with: "")
         return isTimeAlone(rest) || ["overnight", "none", "0"].contains(rest)
+    }
+
+    /// Whether a piece is a time's label and its figure, its unit left out ("Prep 20" beside "Cook 1hr").
+    private static func isBareTime(_ piece: String) -> Bool {
+        let folded = LanguagePack.folded(piece)
+        guard let label = labels.first(where: { folded.hasPrefix($0) && folded.dropFirst($0.count).first?.isLetter != true }) else { return false }
+        return RecipeLineText.has(#"^\s?(?:time)?\s?[:=]?\s?\d{1,3}$"#, in: String(folded.dropFirst(label.count)))
     }
 
     /// Whether a piece states servings, how hard it is, or another of a card's facts.

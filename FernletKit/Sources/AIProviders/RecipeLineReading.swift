@@ -72,7 +72,7 @@ nonisolated struct RecipeLineReading {
             // "My pesto:" over the list: the recipe's name when nothing else is.
             if section == .opening, opening.isEmpty { opening.append(text.trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }
             partName = section == .ingredients ? RecipePartsReader.partTitle(text) : nil
-            if section == .ingredients { openGroup(text) }
+            if section == .ingredients || (section == .opening && ingredients.isEmpty && !opening.isEmpty && RecipeBareHeadings.isPartName(text.trimmingCharacters(in: CharacterSet(charactersIn: ": ")))) { openGroup(text) }
             if section == .steps || (section == .ingredients && RecipeSectionHeadings.isStepGroup(text)) { (groupName, partName) = (RecipeLineText.withoutEmoji(text).trimmingCharacters(in: CharacterSet(charactersIn: ": ")), nil) }
             if section == .steps, opensFoods(text, next: next) { section = .ingredients }
             return
@@ -94,6 +94,7 @@ nonisolated struct RecipeLineReading {
         let inList = section == .ingredients
         if inList, let next, RecipeLineText.has(Self.timeHeading, in: LanguagePack.folded(text)), RecipeLineKind.isInstruction(next) { return addInstruction(text, next: next) }
         if inList, isListedFood(text), let line = PastedRecipeReader.unparsedIngredient(text) { return ingredients.append(line) }
+        if inList, !lastWasStep, RecipeLineKind.isTopping(text), let line = toppingFood(text) { return ingredients.append(line) }
         if RecipeLineKind.isInstruction(text) { return inList ? addInstruction(text, next: next) : openOrNote(text) }
         if inList, ordersListed(text) { return addInstruction(text, next: next) }
         let shares = inList || opensList(text)
@@ -138,6 +139,14 @@ nonisolated struct RecipeLineReading {
         return RecipeLineKind.opensStep(first) && (RecipeLineKind.eitherVerbs.contains(first) || !RecipeLineKind.plainVerbs.contains(first))
     }
 
+    /// The food of "Top with soda", on the line as it is written.
+    private func toppingFood(_ text: String) -> PastedIngredientLine? {
+        let food = RecipeLineText.replacing(RecipeLineKind.topping, in: text, with: "")
+        guard var line = PastedRecipeReader.ingredientLine(food, inList: true, languages: languages) else { return nil }
+        line.original = text
+        return line
+    }
+
     /// Whether a sentence of plain foods only puts those of the list in order ("Bread, butter, ham, cheese, bread.").
     private func ordersListed(_ text: String) -> Bool {
         guard text.hasSuffix("."), text.contains(","), !text.contains(where: \.isNumber), ingredients.count >= 2 else { return false }
@@ -163,6 +172,8 @@ nonisolated struct RecipeLineReading {
         guard RecipeWebImporter.startsWithAmount(text) else {
             // "A cup of flour", "Dash of cayenne" with no heading over them.
             guard ingredients.isEmpty == false || opening.isEmpty == false else { return false }
+            // "Zest of 2 lemons" under the title.
+            if text.contains(where: \.isNumber), RecipeLineMeasures.citrusPart(text, languages: languages) != nil || RecipeLineSeveral.juiceAndZest(text) != nil { return true }
             return RecipeLineKind(text, languages: languages) == .amount
         }
         return !RecipeLineKind.isNumberedTitle(text) && !RecipeLineNoise.isTime(text)
@@ -198,7 +209,8 @@ nonisolated struct RecipeLineReading {
         // Between a list's heading and the method's the list goes on.
         guard section != .steps, !(isHeaded && isMethodAhead) else { return }
         let nextOpens = next.map { RecipeWebImporter.startsWithAmount($0) || PastedRecipeReader.ingredientHeadings.contains(RecipeLineNoise.bare($0)) } ?? false
-        let nextIsShort = next.map { !isInstruction($0) && PastedRecipeReader.looksLikeIngredient($0) } ?? false
+        // "Note to self: 12 limes = 8 oz" behind a step is said of the dish.
+        let nextIsShort = next.map { !isInstruction($0) && PastedRecipeReader.looksLikeIngredient($0) && !RecipeLineText.has(#"^\p{L}[^:]*:\s+\S"#, in: $0) } ?? false
         // Two instructions in a row: the method has begun.
         let followsStep = lastWasStep
         lastWasStep = true
@@ -246,7 +258,7 @@ nonisolated struct RecipeLineReading {
 
     /// Remembers a name over the foods that come next, behind the first of the list.
     private mutating func openGroup(_ text: String) {
-        guard !ingredients.isEmpty, !RecipeSectionHeadings.isStepGroup(text), let name = RecipePartsReader.partTitle(text) else { return }
+        guard !RecipeSectionHeadings.isStepGroup(text), let name = RecipePartsReader.partTitle(text) else { return }
         groups.append((name, ingredients.count))
     }
 
@@ -257,8 +269,17 @@ nonisolated struct RecipeLineReading {
             let (name, first) = groups[index]
             let end = index + 1 < groups.count ? groups[index + 1].first : ingredients.count
             let foods = ingredients.indices.filter { $0 >= first && $0 < end }.map { ingredients[$0].original }
+            // Over the whole list it says no more than its name.
+            if foods.count == ingredients.count { return isSaid(name) ? nil : name }
             return foods.isEmpty || steps.contains { $0.hasPrefix(name + ": ") } ? nil : name + ": " + foods.joined(separator: ", ")
         }
+    }
+
+    /// Whether the opening says a name already.
+    private func isSaid(_ name: String) -> Bool {
+        let said = RecipePartLinker.forms(opening.flatMap { RecipePartLinker.contentWords($0) })
+        let words = RecipePartLinker.contentWords(name)
+        return words.isEmpty || words.allSatisfy { RecipePartLinker.says(said, $0) }
     }
 
     /// Files a step, under its part's name when it is the first below that part's list.
@@ -366,7 +387,7 @@ nonisolated enum RecipeNameLine {
 
     /// Whether a first line is only a post's hook, however short: a question, a shout, a sentence, a word in lower case, or
     /// the foods of a list.
-    private static func isHook(_ line: String) -> Bool {
+    static func isHook(_ line: String) -> Bool {
         // Longer than any name.
         guard line.count <= maxWholeCharacters else { return true }
         let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(line))
