@@ -65,7 +65,15 @@ extension HouseholdReplica {
         for key in dirtyHoldings {
             changes.holdings[key] = .some(holdings[key.shelf]?[key.name])
         }
-        if isDirty || !dirtyRows.isEmpty || !dirtyHoldings.isEmpty {
+        // Rows handed over ahead of their time: written down under a marked name, so a restart
+        // does not lose what no shelf may carry.
+        let ahead = Set(handedAhead.keys.map { HouseholdReplica.aheadPrefix + $0 })
+        for name in ahead.union(aheadSaved) where ahead.contains(name) != aheadSaved.contains(name) {
+            let row = handedAhead[String(name.dropFirst(HouseholdReplica.aheadPrefix.count))]
+            changes.rows[name] = .some(row?.bytes)
+        }
+        aheadSaved = ahead
+        if isDirty || !changes.rows.isEmpty || !dirtyHoldings.isEmpty {
             changes.meta = encodedMeta()
             let secrets = encodedSecrets()
             if secrets != savedSecrets {
@@ -109,6 +117,11 @@ extension HouseholdReplica {
         var statements: [HouseholdStatement] = []
         for (name, bytes) in stored {
             let row = try HouseholdLastingRow.decode(bytes, verifying: false)
+            if name.hasPrefix(HouseholdReplica.aheadPrefix) {
+                handedAhead[String(name.dropFirst(HouseholdReplica.aheadPrefix.count))] = row
+                aheadSaved.insert(name)
+                continue
+            }
             rows[name] = row
             if case .authored(let authored) = row, authored.header.kind.known == .roster,
                let statement = HouseholdStatement(row: authored) {
@@ -138,6 +151,13 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(status, to: &writer)
         writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0) | (wasIn ? 8 : 0))
         HouseholdMetaCoding.write(lastReadAt ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(leavingSince ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(learnedGone.keys.sorted().map(\.bytes), to: &writer)
+        for member in learnedGone.keys.sorted() {
+            HouseholdMetaCoding.write(learnedGone[member] ?? Date(timeIntervalSince1970: 0), to: &writer)
+        }
+        HouseholdMetaCoding.write(provisional.sorted().map { Data($0.utf8) }, to: &writer)
+        HouseholdMetaCoding.write(blocked.sorted().map(\.bytes), to: &writer)
         writer.appendUInt32(UInt32(truncatingIfNeeded: shelves.count))
         for member in shelves.keys.sorted() {
             writer.appendFixed(member.bytes)
@@ -148,13 +168,21 @@ extension HouseholdReplica {
         HouseholdMetaCoding.write(disabledParts.map(\.rawValue).sorted().map { Data($0.utf8) }, to: &writer)
         HouseholdMetaCoding.write(pendingOwn.sorted().map { Data($0.utf8) }, to: &writer)
         HouseholdMetaCoding.write(droppedNames.sorted().map { Data($0.utf8) }, to: &writer)
+        HouseholdMetaCoding.write(staleShelves.sorted().map(\.bytes), to: &writer)
+        HouseholdMetaCoding.write(heldBackOwn.sorted().map { Data($0.utf8) }, to: &writer)
+        HouseholdMetaCoding.write(settledFormerPhones.sorted { $0.lexicographicallyPrecedes($1) }, to: &writer)
+        let noticed = formerPhonesNoticed.keys.sorted { $0.lexicographicallyPrecedes($1) }
+        HouseholdMetaCoding.write(noticed, to: &writer)
+        for device in noticed {
+            HouseholdMetaCoding.write(formerPhonesNoticed[device] ?? Date(timeIntervalSince1970: 0), to: &writer)
+        }
         return writer.bytes
     }
 
     /// Records that are waiting are not written down; a restart asks every shelf
     /// for everything once instead.
     private var hasWaitingRecords: Bool {
-        needsEverything || unopened.values.contains { !$0.isEmpty }
+        needsEverything || turnedAwayWaiting || unopened.values.contains { !$0.isEmpty }
     }
 
     private mutating func readMeta(_ reader: inout HouseholdByteReader) throws(HouseholdDecodingError) {
@@ -167,6 +195,14 @@ extension HouseholdReplica {
         wasIn = flags & 8 != 0
         let read = try HouseholdMetaCoding.readDate(&reader)
         lastReadAt = read.timeIntervalSince1970 > 0 ? read : nil
+        let leaving = try HouseholdMetaCoding.readDate(&reader)
+        leavingSince = leaving.timeIntervalSince1970 > 0 ? leaving : nil
+        for bytes in try HouseholdMetaCoding.readList(&reader) {
+            let learned = try HouseholdMetaCoding.readDate(&reader)
+            if let member = HouseholdMemberID(bytes) { learnedGone[member] = learned }
+        }
+        provisional = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
+        blocked = Set(try HouseholdMetaCoding.readList(&reader).compactMap { HouseholdMemberID($0) })
         let shelfCount = Int(try reader.readUInt32())
         guard shelfCount <= HouseholdBounds.maxRosterStatements else { throw .overLimit }
         for _ in 0 ..< shelfCount {
@@ -179,8 +215,19 @@ extension HouseholdReplica {
         disabledParts = Set(parts.compactMap { HouseholdPart(rawValue: $0) })
         pendingOwn = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
         droppedNames = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
+        staleShelves = Set(try HouseholdMetaCoding.readList(&reader).compactMap { HouseholdMemberID($0) })
+        heldBackOwn = Set(try HouseholdMetaCoding.readList(&reader).map { String(decoding: $0, as: UTF8.self) })
+        settledFormerPhones = Set(try HouseholdMetaCoding.readList(&reader))
+        for device in try HouseholdMetaCoding.readList(&reader) {
+            formerPhonesNoticed[device] = try HouseholdMetaCoding.readDate(&reader)
+        }
         try reader.finish()
     }
+}
+
+extension HouseholdReplica {
+    /// Marks, in the store, a row handed over ahead of its time. Not a record name: those are hex.
+    static let aheadPrefix = "ahead."
 }
 
 /// The byte forms of the small state's pieces.

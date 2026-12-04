@@ -33,6 +33,10 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var rowsTaken = 0
     /// Records written to this person's shelf.
     public var recordsSaved = 0
+    /// Rows handed back as stamped more than a day ahead, waiting for their time.
+    public var rowsHeld = 0
+    /// Records waiting for a key, for the roster to know their author, or for their time.
+    public var recordsWaiting = 0
     /// Why the last save stopped early, if it did.
     public var saveFailure: HouseholdSaveFailure?
     /// Where the phone stands afterwards.
@@ -77,6 +81,7 @@ public actor HouseholdSession {
         let fetched = await transport.fetch(replica.transportPlan(now: now))
         var ingest = replica.ingest(fetched, now: now)
         report.rowsTaken += ingest.rowsTaken
+        report.rowsHeld = ingest.rowsHeld
         keep(ingest.photos)
         // R2: bounded by maxKeyRounds.
         for _ in 0 ..< Self.maxKeyRounds {
@@ -87,6 +92,21 @@ public actor HouseholdSession {
         }
         if mayRun() { await write(now: now, sending: sending, report: &report) }
         persist()
+        report.recordsWaiting = replica.waitingCount
+        report.status = replica.status
+        return report
+    }
+
+    /// Writes this person's shelf without reading first: what a driver uses to send edits a few
+    /// seconds after the last one, or when Fernlet leaves the front. It writes only what the last
+    /// reading left it able to write.
+    public func send(now: Date, sending: HouseholdSending = .editsOnly) async -> HouseholdRefreshReport {
+        var report = HouseholdRefreshReport()
+        guard mayRun() else { return report }
+        report.ran = true
+        await write(now: now, sending: sending, report: &report)
+        persist()
+        report.recordsWaiting = replica.waitingCount
         report.status = replica.status
         return report
     }
@@ -109,10 +129,11 @@ public actor HouseholdSession {
             // Never held back with the echoes: the sooner a going is countersigned, the shorter the
             // time in which the phone that went can still answer it.
             await countersign(now: now)
-            if sending == .everything || replica.outbox(now: now, sending: .editsOnly).needsKey {
-                await makeKeyIfNeeded(now: now)
-            }
-            if sending == .everything { await writeMissingWraps(now: now) }
+            await signAgainWhatAFormerPhoneSigned(now: now)
+            let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
+            if sending == .everything || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
+            // A key made for waiting edits is wrapped at once: its wraps go up with the edits.
+            if sending == .everything || editsNeedKey { await writeMissingWraps(now: now) }
         }
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
@@ -156,15 +177,25 @@ public actor HouseholdSession {
         }
     }
 
+    /// Signs again, with this phone, the person's own rows that a former phone of theirs signed and
+    /// their own shelf holds. They go up as the person's edits.
+    private func signAgainWhatAFormerPhoneSigned(now: Date) async {
+        for draft in replica.draftResigns(now: now) {
+            guard let row = try? await identity.sign(draft) else { continue }
+            do { try replica.commit(row) } catch { continue }
+        }
+    }
+
     /// Makes a key when no held key may seal new rows (plan section 4: "makes one itself if none has
     /// reached it").
-    private func makeKeyIfNeeded(now: Date) async {
+    private func makeKeyIfNeeded(now: Date, forEdits: Bool) async {
         guard replica.writeKey == nil, replica.roster.view.isCurrent(device: identity.keys.signing, of: replica.me) else { return }
         let draft = replica.draftKey(now: now)
         let purpose = FernletCryptoPurpose.Signature.householdKeyCertificateV1
         guard let signature = try? await identity.sign(draft.transcript, purpose: purpose),
               let key = try? draft.signed(with: signature) else { return }
         replica.accept(key)
+        if forEdits { replica.noteKeyMadeForEdits(key.certificate.id) }
     }
 
     private func writeMissingWraps(now: Date) async {

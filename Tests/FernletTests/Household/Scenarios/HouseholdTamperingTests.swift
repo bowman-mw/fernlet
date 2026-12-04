@@ -207,7 +207,12 @@ import Testing
 
     // MARK: - Someone who has left
 
-    @Test func aJointRowByALeaverStampedAfterTheyLeftIsNotTaken() async throws {
+    // What someone who has gone writes to their own shelf afterwards changes nothing the household
+    // holds: at the shelf's last reading a phone takes nothing under a name it already holds,
+    // whatever stamp the row carries (a stamp is the writer's claim). Something under a new name is
+    // taken and kept like any row: a leaver's last line, read together with the leaving, is not lost,
+    // and an old key can add but never change.
+    @Test func whatALeaverWritesAfterwardsChangesNoLineAnyoneHolds() async throws {
         let scene = try await scene()
         let house = scene.house
         let others = eightPhones.filter { $0 != "c" }
@@ -234,9 +239,9 @@ import Testing
             shown[label] = await house.texts(label, .grocery)
             #expect(shown[label]?.contains("the leaver's leeks") == false, "\(label) took a leaver's later edit of a line it held")
         }
-        do {
-            #expect(shown.values.allSatisfy { $0 == ["leeks"] }, "\(shown)")
-        }
+        #expect(shown.values.allSatisfy { $0.sorted() == ["a line from after leaving", "leeks"] }, "\(shown)")
+        let freshName = await house.name(.grocery, fresh, asSeenBy: "a")
+        #expect(await house.cloud.shelvesHolding(freshName).contains(scene.c.member.bytes))
         // Later still, the same again: the shelf is not read any more.
         let muchLater = handStamp(await house.now, plus: 60)
         let header = HouseholdRowHeader(household: scene.household, kind: HouseholdRowKind(.grocery), item: scene.leeks,
@@ -252,7 +257,7 @@ import Testing
         }
     }
 
-    @Test func anAuthoredRowByALeaverStampedAfterTheyLeftIsNotTaken() async throws {
+    @Test func whatALeaverSignsAfterwardsChangesNoRecipeAnyoneHolds() async throws {
         let scene = try await scene()
         let house = scene.house
         let others = eightPhones.filter { $0 != "c" }
@@ -278,9 +283,49 @@ import Testing
             shown[label] = await house.texts(label, .recipe)
             #expect(shown[label]?.contains("c's curry") == true, "\(label) let a leaver change a recipe after leaving")
         }
-        do {
-            #expect(shown.values.allSatisfy { $0 == ["b's bread", "b's buns", "c's curry"] }, "\(shown)")
+        #expect(shown.values.allSatisfy { $0.sorted() == ["a recipe from after leaving", "b's bread", "b's buns", "c's curry"] }, "\(shown)")
+        // The new recipe is kept like any row of someone who has gone, after the longer wait of a
+        // copy nobody held before the leaving (28 days on no shelf): a keeper carries it.
+        await house.advance(days: 30)
+        await house.refresh(others, rounds: 3)
+        #expect(await house.cloud.shelvesHolding(namer.name(for: .authored(added))).count >= 2)
+        await expectSame(house, others)
+    }
+
+    @Test func aPersonsPresentPhoneBeatsTheirFormerPhoneWhateverTheStamps() async throws {
+        // b's first phone is taken out and b comes back on another. A row the old phone signs,
+        // dated later, loses to the present phone's row under the same name, in either order.
+        let house = SimHouse()
+        try await house.foundHousehold(["a", "b", "c"])
+        let b = await house.phone("b")
+        try await house.phone("a").session.takeOut(b.member, now: await house.now)
+        await house.refresh(["a", "c"], rounds: 3)
+        await house.advance(days: 1)
+        try await house.join("b2", host: "a", as: b.member)
+        await house.refresh(["a", "c", "b2"], rounds: 3)
+        let b2 = await house.phone("b2")
+        let replica = await house.phone("c").replica
+        let item = HouseholdItemID.random()
+        func row(_ phone: SimPhone, _ text: String, plus seconds: TimeInterval) async throws -> HouseholdLastingRow {
+            let header = HouseholdRowHeader(household: replica.household, kind: HouseholdRowKind(.recipe), item: item,
+                                            stamp: handStamp(await house.now, plus: seconds))
+            return .authored(try await phone.identity.sign(HouseholdAuthoredDraft(
+                header: header, author: b.member, device: phone.identity.keys.signing, body: Data(text.utf8))))
         }
+        let forged = try await row(b, "not bread", plus: -60)
+        let real = try await row(b2, "bread", plus: -3_600)
+        let name = replica.namer.name(for: real)
+        #expect(replica.namer.name(for: forged) == name)
+
+        var forgedFirst = replica
+        #expect(forgedFirst.take(handedOver: [forged.bytes], now: await house.now) == 1)
+        #expect(forgedFirst.take(handedOver: [real.bytes], now: await house.now) == 1)
+        #expect(forgedFirst.rows[name] == real)
+
+        var realFirst = replica
+        #expect(realFirst.take(handedOver: [real.bytes], now: await house.now) == 1)
+        #expect(realFirst.take(handedOver: [forged.bytes], now: await house.now) == 0)
+        #expect(realFirst.rows[name] == real)
     }
 
     @Test func aLeaverCannotRewriteTheirOwnRowAtTheLastReading() async throws {

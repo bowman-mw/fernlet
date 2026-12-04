@@ -9,6 +9,12 @@
 //  3. Home's "Haven't had these in a while" guessed a meal's numbers from its name. The owner's pick:
 //     "Recipe first, else last time".
 //  4. A remembered web product logged one label serving whatever count was typed.
+//
+// And the leftovers of that round (2026-12-03, the owner's "Yes, fix them"), each reproduced on 9eefafea:
+//  5. A weight or volume typed for a remembered product ("200 g trail mix from costco") logged one serving.
+//  6. A product's first import dropped the typed amount: its name alone went into Log meal's field.
+//  7. "Log & save" inside an import of several recipes raised its toast behind the next editor
+//     (`MealLogToastRoutingTests` holds the held logs' own tests).
 
 import Foundation
 import Testing
@@ -204,12 +210,16 @@ import FernletScoring
                             macros: macros, micronutrients: Micronutrients(fiber: 7), lookupQuery: query)
     }
 
+    /// A saved web product with the label serving `label`.
+    private func labelled(_ name: String, _ label: String?) -> FoodItem {
+        FoodItem(name: name, brandSource: nil, servingSize: 1, servingUnit: RecipeUnit.serving.rawValue,
+                 macros: Macros(protein: 1, carbs: 1, fat: 1), micronutrients: Micronutrients(),
+                 category: "web product", source: .aiResolved, servingDescription: label, tags: [])
+    }
+
     /// The servings the typed text asks for, or nil for one.
     private func servings(_ text: String, of name: String = "Dark Chocolate Nuts", label: String?) -> Double? {
-        let food = FoodItem(name: name, brandSource: nil, servingSize: 1, servingUnit: RecipeUnit.serving.rawValue,
-                            macros: Macros(protein: 1, carbs: 1, fat: 1), micronutrients: Micronutrients(),
-                            category: "web product", source: .aiResolved, servingDescription: label, tags: [])
-        return WebProductServings.typed(in: text, of: food)?.servings
+        WebProductServings.typed(in: text, of: labelled(name, label))?.servings
     }
 
     /// The path is reachable: a brand text whose remembered product shares fewer than two words with it
@@ -265,18 +275,60 @@ import FernletScoring
         #expect(servings(text, label: label) == expected, "\(text) / \(label)")
     }
 
-    /// Nothing typed, a measured amount, a number in a name, and a label that counts something else are
-    /// one serving, as before.
+    /// Nothing typed, an amount the label does not measure, a number in a name, and a label that counts
+    /// something else are one serving, as before.
     @Test(arguments: [
         ("kind bars from costco", "1 bar (40 g)"), ("a kind bar from costco", "1 bar (40 g)"), ("1 kind bar from costco", "1 bar"),
-        ("200 g trail mix from costco", "30 g"), ("200g trail mix from costco", "30 g"), ("2 cups granola from costco", "2/3 cup"),
+        ("200 g trail mix from costco", "1 bag"), ("2 cups granola from costco", "40 g"), ("200 g", "30 g"),
         ("12 fl oz latte from starbucks", "12 fl oz"), ("7 layer dip from costco", "2 tbsp (30 g)"),
+        ("2 cups coffee from starbucks", "16 fl oz (473 ml)"), ("2 glasses wine from costco", "5 fl oz (147 ml)"),
+        ("20g protein bar from costco", "1 bar (60 g)"), ("200 mg caffeine drink from target", "1 can (8 g)"),
+        ("10 calorie jello from target", "1 cup (98 g)"), ("2 lb bag of trail mix from costco", "30 g"),
         ("2 cookies from target", "2 cookies (30 g)"), ("6 nuggets from aldi", "4 strips (85 g)"),
         ("2 slices of pizza from costco", "1/4 pizza (120 g)"), ("2 bars from costco", "28 GRM"),
         ("400 kind bars from costco", "1 bar"), ("", "1 bar"), ("2", "1 bar")
     ])
     func anythingElseIsOneServing(text: String, label: String) {
         #expect(servings(text, label: label) == nil, "\(text) / \(label)")
+    }
+
+    /// A weight is kept in grams when the label says what a serving weighs.
+    @Test(arguments: [
+        ("200 g trail mix from costco", "30 g", 200.0), ("200g trail mix from costco", "1/4 cup (30 g)", 200),
+        ("200 grams of trail mix from costco", "30g", 200), ("0.2 kg trail mix from costco", "30 g", 200),
+        ("7 oz trail mix from costco", "1 oz (28 g)", 198), ("half a pound of turkey from costco", "2 oz (56 g)", 227),
+        ("30 g trail mix from costco", "30 g", 30), ("15 g trail mix from costco", "30 g", 15)
+    ])
+    func aWeightIsKeptInGrams(text: String, label: String, grams: Double) throws {
+        let food = labelled("Dark Chocolate Nuts", label)
+        let amount = try #require(WebProductServings.typed(in: text, of: food), "\(text) / \(label)")
+        #expect(amount.choice == ChosenAmount(quantity: grams, unit: .measure(.gram)), "\(text) / \(label)")
+        let perServing = try #require(food.servingMeasure?.perServing)
+        #expect(abs(amount.servings - grams / perServing) < 0.0001)
+    }
+
+    /// A volume is the label's own volume divided out, its fractions read whole.
+    @Test(arguments: [
+        ("2 cups granola from costco", "2/3 cup (60 g)", 3.0), ("1 cup granola from costco", "1/3 cup (30 g)", 3),
+        ("1/3 cup granola from costco", "2/3 cup", 0.5), ("2 cups granola from costco", "\u{2154} cup (60 g)", 3),
+        ("3 cups soup from aldi", "1 1/2 cups (360 g)", 2), ("24 fl oz latte from starbucks", "12 fl oz (355 ml)", 2),
+        ("1 liter cola from target", "1 bottle (500 ml)", 2), ("6 tbsp hummus from aldi", "2 tbsp (28g)", 3)
+    ])
+    func aVolumeIsReadAsLabelServings(text: String, label: String, expected: Double) {
+        #expect(servings(text, label: label) == expected, "\(text) / \(label)")
+    }
+
+    /// The whole path: 200 g of a product whose serving is 40 g logs five of it, and the meal says 200 g.
+    @Test func aRememberedProductLogsTheTypedWeight() throws {
+        let store = makeTestStore(date: now)
+        let typed = "200 g kind clusters from costco"
+        _ = store.saveWebImportedFoodProduct(product("Dark Chocolate Nuts", label: "1 pouch (40 g)", query: typed,
+                                                     macros: Macros(protein: 6, carbs: 16, fat: 15, alcohol: 1)))
+        #expect(FoodProductWebSearch.shouldSearch(for: typed, foodItems: store.foodItems))
+        let cached = try #require(store.cachedWebImportedFoodProduct(for: typed))
+        let logged = store.logWebImportedFoodProduct(cached, mealType: .snack, amount: WebProductServings.typed(in: typed, of: cached))
+        #expect(logged.macros == Macros(protein: 30, carbs: 80, fat: 75, alcohol: 5))
+        #expect(logged.loggedAmount?.quantity == 200 && logged.loggedAmount?.unit == RecipeUnit.gram.rawValue)
     }
 
     @Test func aNumberInTheProductsOwnNameIsNotACount() {
@@ -292,5 +344,41 @@ import FernletScoring
         let save = try region("App/Fernlet/FoodView.swift", from: "private func saveTapped() {", to: "\n    }\n")
         #expect(save.contains("WebProductServings.typed(in: mealDescription, of: cachedProduct)"))
         #expect(save.contains("date: dateKey, amount: amount)"))
+    }
+
+    // MARK: 6. A product's first import
+
+    /// Both ways back from the Import screen pick the saved product in the amount typed for it, so Save logs
+    /// that product and that amount; the name alone used to go into the field, to be resolved again.
+    @Test func theFirstImportKeepsTheTypedAmount() throws {
+        let flow = try region("App/Fernlet/FoodView.swift", from: "@ViewBuilder private func flowDestination(", to: "@ViewBuilder private func captureDestination(")
+        #expect(flow.contains("pickSavedProduct(product, typed: lookup)"), "Import")
+        #expect(flow.contains("pickSavedProduct(product, typed: query)"), "a typed product's own search")
+        #expect(!flow.contains("description = product.name"))
+        #expect(flow.contains("selectCatalogFood(product, amount: WebProductServings.typed(in: typed, of: product)?.choice ?? .oneServing)"))
+        let pick = try region("App/Fernlet/FoodView.swift", from: "private func selectCatalogFood(", to: "\n    }\n")
+        #expect(pick.contains("pickChoice = amount"))
+        let page = try region("App/Fernlet/FoodView.swift", from: "private struct FoodProductPageImportView: View {", to: "\n}\n")
+        #expect(page.contains("onSaved(cachedProduct, lookupText)"), "a product already saved comes back as its own food")
+        #expect(page.contains("onSaved(store.saveWebImportedFoodProduct(product), "))
+    }
+
+    /// What Save then logs: the picked product in that amount, whether its serving is counted or weighed.
+    @Test(arguments: [("2 kind bars from costco", 2.0), ("100 g kind bars from costco", 2.5), ("kind bars from costco", 1)])
+    func theFirstImportsPickLogsTheAmount(typed: String, servings: Double) throws {
+        let store = makeTestStore(date: now)
+        let saved = store.saveWebImportedFoodProduct(product("KIND Dark Chocolate Nuts & Sea Salt", label: "1 bar (40 g)", query: typed,
+                                                             macros: Macros(protein: 6, carbs: 16, fat: 14, alcohol: 2)))
+        let choice = WebProductServings.typed(in: typed, of: saved)?.choice ?? .oneServing
+        let logged = store.logCatalogFoodItem(saved, mealType: .snack, amount: LoggedAmount(choice, of: saved.amountSubject))
+        #expect(logged.macros == saved.scaledMacros(by: servings))
+        #expect(logged.macros.alcohol == Int((2 * servings).rounded()))
+        #expect(logged.loggedAmount?.servings == servings)
+        #expect(logged.componentSnapshots.map(\.foodItemId) == [saved.id], "the product itself, not its name read again")
+    }
+
+    /// Log meal's recipe editor destination was never pushed, and had no toast route.
+    @Test func logMealHasNoUnreachableRecipeEditor() throws {
+        #expect(!(try RepoRoot.source("App/Fernlet/FoodView.swift")).contains("case recipeSearch"))
     }
 }

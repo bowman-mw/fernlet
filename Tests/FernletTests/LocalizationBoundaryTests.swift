@@ -1493,6 +1493,15 @@ struct LocalizationBoundaryTests {
         ], "a measured unit (cup, g) is never here: a recipe is logged by the serving")
     }
 
+    /// The English words `WebProductServings` reads after a typed number: what a food holds, not how much of
+    /// it was eaten ("20 g protein bar", "10 calorie jello"). Typed words, never displayed.
+    @Test func frozenWebProductWords() {
+        #expect(WebProductServings.nutrientWords == [
+            "protein", "fiber", "fibre", "carb", "carbs", "net", "sugar", "sugars", "fat", "collagen", "caffeine"
+        ])
+        #expect(WebProductServings.calorieWords == ["calorie", "calories", "cal", "cals", "kcal"])
+    }
+
     /// The one spelling pair food search bridges (food search review 2026-11-29, F9): a typed "yoghurt"
     /// searches the catalog's "yogurt", and "yogurt" still reaches the few labels that say "Yoghurt".
     @Test func frozenFoodSpellings() {

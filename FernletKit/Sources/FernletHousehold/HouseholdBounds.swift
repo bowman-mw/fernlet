@@ -10,7 +10,8 @@ import Foundation
 /// The household core's named limits.
 ///
 /// A phone that meets more than a limit allows keeps what it already holds and refuses the rest; it
-/// never traps and never drops something it already accepted to make room.
+/// never traps. Two things make room for what counts: a full roster drops statements that do not
+/// count, and a full key ring drops the oldest key that seals nothing on any shelf.
 public nonisolated enum HouseholdBounds {
     /// People in one household.
     public static let maxMembers = 8
@@ -38,7 +39,7 @@ public nonisolated enum HouseholdBounds {
     public static let maxKindBytes = 40
     /// The longest access token a roster statement may carry, in bytes.
     public static let maxAccessBytes = 1024
-    /// Rows waiting for their time to come (stamped more than a day ahead).
+    /// Rows handed over in person that wait for their time to come (stamped more than a day ahead).
     public static let maxHeldRows = 512
     /// Sealed records waiting for a key this phone does not hold yet.
     public static let maxUnopenedRecords = 2_048
@@ -48,7 +49,8 @@ public nonisolated enum HouseholdBounds {
     public static let removalKeepSeconds: TimeInterval = 60 * 24 * 60 * 60
     /// How long a row may be on no shelf before any phone holding it keeps it.
     public static let orphanKeepSeconds: TimeInterval = 14 * 24 * 60 * 60
-    /// How long every shelf must stay gone before a phone treats itself as taken out.
+    /// One day: how long every other shelf must stay gone before a phone asks its person; how long
+    /// someone who has gone may still read; how long a phone that was taken out goes on reading.
     public static let allGoneSeconds: TimeInterval = 24 * 60 * 60
     /// How long a leaver's own shelf stays before their phone deletes it.
     public static let leaverShelfSeconds: TimeInterval = 30 * 24 * 60 * 60

@@ -217,8 +217,7 @@ enum FoodProductWebSearch {
 /// The unit of exchange across the web-import flow: built by ``FoodProductWebImporter``, reviewed in
 /// `FoodProductReviewSheet`, and persisted as an `aiResolved` catalog `FoodItem` via
 /// `FernletStore.saveWebImportedFoodProduct` only after the user confirms. `lookupQuery` carries the
-/// text the user originally typed so repeat lookups hit the cache. The second initializer rebuilds
-/// one from an already-saved `FoodItem` for the cached-product fast path.
+/// text the user originally typed so repeat lookups hit the cache.
 struct ImportedFoodProduct: Equatable {
     var sourceURL: URL
     var name: String
@@ -246,17 +245,6 @@ struct ImportedFoodProduct: Equatable {
         self.calories = calories
         self.macros = macros
         self.micronutrients = micronutrients
-        self.lookupQuery = lookupQuery
-    }
-
-    init(foodItem: FoodItem, lookupQuery: String) {
-        self.sourceURL = foodItem.sourceURL ?? URL(fileURLWithPath: "/")
-        self.name = foodItem.name
-        self.brand = foodItem.brandSource
-        self.servingSize = foodItem.servingDescription ?? "1 serving"
-        self.calories = foodItem.calories
-        self.macros = foodItem.macros
-        self.micronutrients = foodItem.micronutrients
         self.lookupQuery = lookupQuery
     }
 }
