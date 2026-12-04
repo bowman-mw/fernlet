@@ -11,6 +11,7 @@
 import CryptoKit
 import FernletCrypto
 import FernletDomainModel
+import FernletFoundation
 import Foundation
 
 /// Where a session writes its replica and photos down.
@@ -51,6 +52,9 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var personIsOut = false
     /// Where the phone stands afterwards.
     public var status: HouseholdStatus = .active
+    /// Whether this person's own way in names the iCloud account of someone else who is in: this device then
+    /// stopped writing and sharing (``HouseholdSession/sharesAnotherMembersAccount``).
+    public var sharesAnotherMembersAccount = false
 }
 
 /// One phone's household at work.
@@ -78,6 +82,12 @@ public actor HouseholdSession {
     /// Whether two ways in name one iCloud account, when the owner can tell (the app:
     /// `HouseholdCloudWayIn.isSameAccount`). The core reads no way in itself.
     private let accountsMatch: (@Sendable (_ lhs: Data?, _ rhs: Data?) -> Bool)?
+    /// Whether, at the last reading, this person's own way in named the iCloud account of someone else who
+    /// is in. Two people who joined with no iCloud and later signed in to one account can each announce
+    /// a way in before the other's reaches them; once either reading shows both, the device that sees it
+    /// writes nothing more, shares its person's shelf with nobody new and announces nothing, until a
+    /// reading shows the two apart again. Asked again at every reading; `false` without `accountsMatch`.
+    public private(set) var sharesAnotherMembersAccount = false
 
     /// Makes a session. `mayRun` is asked before every refresh and every write. `stopReason` says why
     /// the household is stopped while `mayRun` says no, for the one thing a person may do then: leave
@@ -143,24 +153,43 @@ public actor HouseholdSession {
         // And only when this reading reached the person's own shelf and no shelf has more to come:
         // a reading that brought nothing leaves the roster as old as it was, and
         // a reading that came in parts may lack the very statement that put someone in.
+        noteSharedAccount(reading: fetched)
+        report.sharesAnotherMembersAccount = sharesAnotherMembersAccount
         let readToTheEnd = fetched.own.state == .readable && !fetched.own.moreComing
             && fetched.others.allSatisfy { !$0.moreComing }
-        if mayRun(), readToTheEnd, replica.arrangesReaders {
-            let plan = replica.transportPlan(now: now)
-            if await transport.arrange(plan), Set(plan.barred.map(\.member)) == Set(replica.blocked.map(\.bytes)) {
-                replica.readersAreOwed = false
-            }
-        }
+        if readToTheEnd { await arrangeReaders(now: now) }
         if mayRun(), fetched.own.state == .readable, !fetched.own.moreComing { await writeOwnDeviceRow(now: now) }
         let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending
         replica.noteEchoes(now: now)
-        if mayRun() { await write(now: now, sending: sending, report: &report) }
+        if mayRun(), !sharesAnotherMembersAccount { await write(now: now, sending: sending, report: &report) }
         // Again: what went up is no longer waited for, and the next time is the next one's.
         replica.noteEchoes(now: now)
         // The carrier's reading positions move only once what was read is written down here, photos too.
         if persist(), keptEveryPhoto, mayRun() { await transport.settle() }
         finish(&report, now: now)
         return report
+    }
+
+    /// Arranges who may read this person's shelf, after a reading that reached the end, from the roster as it
+    /// is now. Not while this person's way in names another member's account.
+    private func arrangeReaders(now: Date) async {
+        guard mayRun(), replica.arrangesReaders, !sharesAnotherMembersAccount else { return }
+        let plan = replica.transportPlan(now: now)
+        if await transport.arrange(plan), Set(plan.barred.map(\.member)) == Set(replica.blocked.map(\.bytes)) {
+            replica.readersAreOwed = false
+        }
+    }
+
+    /// Compares this person's way in, as this reading's carrier gives it or else as the roster says it, with
+    /// the ways in of everyone else who is in, the ones this reading brought among them (second 2c review,
+    /// finding 3).
+    private func noteSharedAccount(reading fetched: HouseholdFetchResult) {
+        let own = fetched.ownAccess ?? replica.roster.view.access(for: replica.me)
+        let shares = own.map(namesAnotherMembersAccount) ?? false
+        if shares != sharesAnotherMembersAccount {
+            FernletAuditLog.log("household.account.sharedWithAnotherMember", context: ["shares": shares ? "true" : "false"])
+        }
+        sharesAnotherMembersAccount = shares
     }
 
     /// The end of every report.
@@ -177,7 +206,7 @@ public actor HouseholdSession {
     /// reading left it able to write.
     public func send(now: Date, sending: HouseholdSending = .editsOnly) async -> HouseholdRefreshReport {
         var report = HouseholdRefreshReport()
-        guard mayRun() else { return report }
+        guard mayRun(), !sharesAnotherMembersAccount else { return report }
         report.ran = true
         await write(now: now, sending: sending, report: &report)
         persist()

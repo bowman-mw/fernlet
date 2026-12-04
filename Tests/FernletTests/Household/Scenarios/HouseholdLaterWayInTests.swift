@@ -66,6 +66,35 @@ import Testing
         #expect(await session.replica.roster.view.access(for: replica.me) == Data("kim-own".utf8))
     }
 
+    /// Kim and Rae both sign in to one account, and each announces a way in on it before the other's reaches them
+    /// (second 2c review, finding 3). At Kim's next reading Rae's way in names her own account: her device stops
+    /// writing and sharing, and says so in its report; an edit of hers waits on the device.
+    @Test func twoMembersOnOneAccountStopOnceAReadingShowsBoth() async throws {
+        let (house, kim, replica) = try await kimWithNoICloud()
+        let shared = Data("one-account".utf8)
+        let onShared = WayInTransport(inner: HouseholdFakeTransport(cloud: house.cloud, member: replica.me.bytes, client: "kim"),
+                                      ownAccess: shared)
+        let session = HouseholdSession(replica: replica, identity: kim, transport: onShared, accountsMatch: Self.matches)
+        _ = await session.refresh(now: await house.now)
+        #expect(await session.replica.roster.view.access(for: replica.me) == shared, "nobody else is on it yet")
+        let sharesFirst = await session.sharesAnotherMembersAccount
+        #expect(!sharesFirst)
+
+        let rae = await house.phone("rae")
+        try await rae.session.announceLink(access: shared, now: await house.now)
+        await house.refresh(["sam", "rae"], rounds: 2)
+        let report = await session.refresh(now: await house.now)
+        #expect(await session.replica.roster.view.access(for: rae.member) == shared, "Rae's way in reached Kim")
+        let stopped = await session.sharesAnotherMembersAccount
+        #expect(report.sharesAnotherMembersAccount && stopped, "Kim's device stops")
+
+        try await session.put(.member, item: .random(), body: Data("Kim".utf8), now: await house.now)
+        _ = await session.refresh(now: await house.now)
+        _ = await session.send(now: await house.now)
+        var held = await session.replica
+        #expect(!held.outbox(now: await house.now, sending: .editsOnly).isEmpty, "nothing of Kim's goes up")
+    }
+
     /// The same device with nothing to compare by (no closure) announces what the carrier reports, as before:
     /// the comparison above is what keeps it from doing so.
     @Test func withNothingToCompareByTheWayInIsAnnounced() async throws {
