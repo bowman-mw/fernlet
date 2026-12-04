@@ -151,7 +151,9 @@ import Testing
         await house.advance(days: 29)
         await house.refresh(["p", "t"])
         #expect(await house.cloud.shelfExists(person.bytes), "not before 30 days")
-        await house.advance(days: 2)
+        await house.advance(days: 3)
+        await house.refresh(["p"])
+        #expect(await house.cloud.shelfExists(person.bytes), "the first opening after 30 days only looks")
         await house.refresh(["p"])
         #expect(!(await house.cloud.shelfExists(person.bytes)), "then it goes, as after leaving")
     }
@@ -193,10 +195,15 @@ import Testing
         await house.refresh(["a", "p", "d"], rounds: 3)
         let wanted: Set<Data> = [await house.phone("a").member.bytes, d.member.bytes]
         #expect(await house.cloud.readers(of: person.bytes) == wanted)
-        // The tablet opens with the roster of 20 days ago. It reads first, then arranges.
+        // The tablet opens with the roster of 20 days ago. It arranges nothing until it has read its
+        // person's shelf whole, which it asks for at its next reading; then it arranges from that.
+        let before = await house.cloud.arrangements["t"]?.count ?? 0
         await house.refresh(["t"])
-        #expect(await house.cloud.arrangements["t"]?.last == wanted, "arranged from what it just read")
+        #expect(await house.cloud.arrangements["t"]?.count ?? 0 == before, "not from what it knew before")
         #expect(await house.cloud.readers(of: person.bytes) == wanted, "nobody taken off, nobody put back")
+        await house.refresh(["t"])
+        #expect(await house.cloud.arrangements["t"]?.last == wanted, "arranged from what it has now read")
+        #expect(await house.cloud.readers(of: person.bytes) == wanted)
     }
 
     @Test func aDeviceThatIsNotInByItsOwnRosterArrangesNoReaders() async throws {
@@ -208,5 +215,244 @@ import Testing
         empty.roster = HouseholdRoster(household: empty.household)
         #expect(empty.transportPlan(now: await house.now).readers.isEmpty, "its list would take everyone off")
         #expect(!empty.arrangesReaders, "so it arranges nothing")
+    }
+
+    // MARK: - An older Fernlet on the person's other device
+
+    @Test func aRowANewerFernletWroteIsNotWrittenOverByAnOlderOne() async throws {
+        // The phone runs a newer Fernlet than the tablet. What the phone wrote in a newer form, the
+        // tablet keeps and passes on, and may not change: its older form would drop what was added.
+        let (house, person) = try await house()
+        let phone = await house.phone("p"), tablet = await house.phone("t")
+        let household = await phone.replica.household
+        let needsNewer = HouseholdItemID.random(), onlyNewerBody = HouseholdItemID.random()
+        for (item, minReader) in [(needsNewer, HouseholdFormat.reader + 1), (onlyNewerBody, HouseholdFormat.reader)] {
+            let at = await house.now
+            let stamp = try await phone.session.edit { $0.clock.tick(now: at) }
+            let header = HouseholdRowHeader(format: HouseholdFormat.body + 1, minReader: minReader, household: household,
+                                            kind: HouseholdRowKind(.recipe), item: item, stamp: stamp)
+            let row = try await phone.identity.sign(HouseholdAuthoredDraft(
+                header: header, author: person, device: phone.identity.keys.signing, body: Data("from next year".utf8)))
+            try await phone.session.edit { try $0.commit(row) }
+        }
+        let milk = HouseholdItemID.random()
+        let at = await house.now
+        let jointHeader = HouseholdRowHeader(format: HouseholdFormat.body + 1, household: household,
+                                             kind: HouseholdRowKind(.grocery), item: milk,
+                                             stamp: try await phone.session.edit { $0.clock.tick(now: at) })
+        let joint = try HouseholdJointRow(header: jointHeader, body: Data("milk, in next year's form".utf8))
+        // The newer phone wrote it: it holds it and it is waiting to go up.
+        try await phone.session.edit { replica in
+            _ = replica.take(handedOver: [joint.bytes], now: at)
+            replica.pendingOwn.insert(replica.namer.name(for: .joint(joint)))
+        }
+        await house.refresh(["p", "t", "a", "c"], rounds: 3)
+        await house.advance(60)
+
+        for item in [needsNewer, onlyNewerBody] {
+            await #expect(throws: HouseholdEditError.newerFormat) { try await house.put("t", .recipe, item, "older form") }
+        }
+        let jointName = await tablet.replica.namer.name(for: .joint(joint))
+        for label in ["t", "a"] {
+            await #expect(throws: HouseholdEditError.newerFormat) { try await house.putJoint(label, .grocery, milk, "milk") }
+            #expect(!(await house.phone(label).replica.mayChange(rowNamed: jointName)))
+        }
+        await house.refresh(["p", "t", "a", "c"], rounds: 3)
+        #expect(await house.phone("a").replica.rows[jointName]?.bytes == joint.bytes, "kept exactly, on everyone")
+        // A joint row is not signed, so anyone could write one that claims a newer form. It can
+        // always be removed or cleared, and then written afresh: nobody can fix a line in place.
+        try await house.removeJoint("a", .grocery, milk)
+        try await house.putJoint("a", .grocery, milk, "milk")
+        await house.refresh(["a", "p", "t", "c"], rounds: 3)
+        #expect(await house.texts("c", .grocery) == ["milk"])
+        // Removing one's own item is allowed, from the older device too.
+        try await house.remove("t", .recipe, needsNewer)
+        await house.refresh(["t", "p", "a", "c"], rounds: 3)
+        #expect(await house.text("a", .recipe, needsNewer, by: person) == nil)
+        #expect(await house.text("a", .recipe, onlyNewerBody, by: person) == "from next year")
+    }
+
+    // MARK: - Remove this device only
+
+    @Test func removingOnlyThisDeviceLeavesThePersonInOnTheOther() async throws {
+        let (house, person) = try await house()
+        let tablet = await house.phone("t"), phone = await house.phone("p")
+        let item = HouseholdItemID.random()
+        try await house.put("p", .recipe, item, "bread")
+        await house.refresh(["p", "t", "a", "c"], rounds: 2)
+
+        try await tablet.session.removeThisDevice(now: await house.now)
+        await house.refresh(["t", "p", "a", "c"], rounds: 3)
+        let view = await house.phone("a").replica.roster.view
+        #expect(view.isCurrent(person), "the person is still in")
+        #expect(!view.isCurrent(device: tablet.identity.keys.signing, of: person), "the tablet is not")
+        #expect(view.isCurrent(device: phone.identity.keys.signing, of: person))
+        #expect(await phone.replica.status == .active)
+        #expect(await tablet.replica.status.isTakenOut, "out, and reading on for a day like any device that was taken out")
+        #expect(!(await tablet.replica.personIsOut), "one device out is not the person out")
+        #expect(!(await tablet.replica.arrangesReaders))
+
+        // The tablet holds no key for what is written from now on, and never touches the shelf.
+        try await house.put("p", .recipe, .random(), "soup")
+        await house.refresh(["p", "a", "c"], rounds: 3)
+        #expect(await house.texts("a", .recipe).sorted() == ["bread", "soup"])
+        for _ in 0 ..< 3 {
+            await house.advance(days: 31)
+            await house.refresh(["t", "p", "a", "c"])
+            #expect(!(await tablet.replica.transportPlan(now: await house.now).deleteOwnShelf))
+            #expect(await house.cloud.shelfExists(person.bytes))
+        }
+        let onTheTablet = await house.texts("t", .recipe)
+        #expect(!onTheTablet.contains("soup"), "the tablet reads nothing written since")
+        // The phone, now the person's only device, cannot be removed this way: that is leaving.
+        await #expect(throws: HouseholdEditError.notAllowed) { try await phone.session.removeThisDevice(now: await house.now) }
+    }
+
+    // MARK: - Delete Everything on the other device
+
+    /// The person's other device deleted everything: the account's shelf is gone and the account
+    /// left every other member's share.
+    private func otherDeviceDeletesEverything(_ house: SimHouse, _ person: HouseholdMemberID, zoneFirst: Bool) async {
+        let others = [await house.phone("a").member, await house.phone("c").member]
+        if zoneFirst {
+            await house.cloud.deleteShelf(person.bytes)
+            await house.refresh(["p"])
+        }
+        for other in others {
+            await house.cloud.revoke(person.bytes, from: other.bytes)
+        }
+        if !zoneFirst {
+            await house.refresh(["p"])
+            await house.cloud.deleteShelf(person.bytes)
+        }
+        await house.refresh(["p"])
+    }
+
+    @Test(arguments: [true, false])
+    func shareAgainAfterTheOtherDeviceDeletedEverythingIsOfferedAndSendsEverything(zoneFirst: Bool) async throws {
+        let (house, person) = try await house()
+        let phone = await house.phone("p")
+        let item = HouseholdItemID.random()
+        try await house.put("p", .recipe, item, "bread")
+        await house.refresh(["p", "t", "a", "c"], rounds: 2)
+        let name = await house.name(.recipe, item, by: person, asSeenBy: "p")
+
+        await otherDeviceDeletesEverything(house, person, zoneFirst: zoneFirst)
+        #expect(await phone.replica.status == .ownShelfGone, "the question is offered: share again, or leave")
+
+        try await phone.session.edit { $0.shareAgain() }
+        await house.refresh(["p"], rounds: 2)
+        #expect(await phone.replica.status == .active, "not waiting: the person has just chosen")
+        #expect(await house.cloud.shelfExists(person.bytes))
+        #expect(await house.cloud.recordNames(on: person.bytes).contains(name), "what is theirs went up")
+
+        // If the others stay gone, the waiting and then the question come a day later, as always.
+        await house.advance(days: 1.1)
+        await house.refresh(["p"])
+        #expect(await phone.replica.status.isSuspended)
+        await house.advance(days: 1.1)
+        await house.refresh(["p"])
+        #expect(await phone.replica.status.isAskingToLeave)
+    }
+
+    // MARK: - What an independent review broke on the first try (2026-12-03), kept as tests
+
+    @Test func signingAgainNeverRewritesARowInANewerForm() async throws {
+        // The phone, on a newer Fernlet, wrote a recipe in a newer form and is then lost. The tablet
+        // signs again what the lost phone signed, but not this: its own older form would drop
+        // what the newer one added.
+        let (house, person) = try await house()
+        let phone = await house.phone("p")
+        let item = HouseholdItemID.random()
+        let at = await house.now
+        let header = HouseholdRowHeader(format: HouseholdFormat.body + 1, household: await phone.replica.household,
+                                        kind: HouseholdRowKind(.recipe), item: item,
+                                        stamp: try await phone.session.edit { $0.clock.tick(now: at) })
+        let row = try await phone.identity.sign(HouseholdAuthoredDraft(
+            header: header, author: person, device: phone.identity.keys.signing, body: Data("from next year".utf8)))
+        try await phone.session.edit { try $0.commit(row) }
+        await house.refresh(["p", "t", "a", "c"], rounds: 3)
+        try await house.phone("a").session.takeOut(phone: phone.identity.keys.signing, now: await house.now)
+        await house.refresh(["a", "t", "c"], rounds: 4)
+        let name = await house.name(.recipe, item, by: person, asSeenBy: "a")
+        for label in ["a", "c", "t"] {
+            #expect(await house.phone(label).replica.rows[name]?.bytes == row.bytes, "\(label) keeps the newer form exactly")
+        }
+    }
+
+    @Test func aDeviceThatStayedOutNeverDeletesOrRearrangesTheShelfOfAPersonWhoCameBack() async throws {
+        // The whole person is taken out, tablet included. Two days later they are added again on a
+        // new phone, on the same shelf. The old tablet, opened months later, knows none of that.
+        let (house, person) = try await house()
+        try await house.phone("a").session.takeOut(person, now: await house.now)
+        await house.refresh(["a", "c", "p", "t"], rounds: 3)
+        await house.advance(days: 2)
+        await house.refresh(["t"])
+        let arrangedBefore = await house.cloud.arrangements["t"]?.count ?? 0
+        try await house.join("p2", host: "a", as: person)
+        await house.refresh(["a", "c", "p2"], rounds: 3)
+        try await house.put("p2", .recipe, .random(), "bread")
+        await house.refresh(["p2", "a", "c"], rounds: 2)
+        let readers = await house.cloud.readers(of: person.bytes)
+        for _ in 0 ..< 4 {
+            await house.advance(days: 20)
+            await house.refresh(["t"])
+            #expect(!(await house.phone("t").replica.transportPlan(now: await house.now).deleteOwnShelf))
+            #expect(await house.cloud.shelfExists(person.bytes))
+        }
+        #expect(await house.phone("t").replica.ownShelfUsedByAnother, "it saw that another device writes the shelf")
+        #expect(await house.cloud.arrangements["t"]?.count ?? 0 == arrangedBefore, "and it arranged nothing")
+        #expect(await house.cloud.readers(of: person.bytes) == readers)
+        #expect(await house.texts("a", .recipe) == ["bread"])
+    }
+
+    @Test func whenBothDevicesRemoveThemselvesAtOnceEachLearnsThatThePersonIsOut() async throws {
+        let (house, person) = try await house()
+        let phone = await house.phone("p"), tablet = await house.phone("t")
+        let now = await house.now
+        try await phone.session.removeThisDevice(now: now)
+        try await tablet.session.removeThisDevice(now: now)
+        await house.refresh(["p", "t", "a", "c", "p", "t"], rounds: 2)
+        #expect(!(await house.phone("a").replica.roster.view.isCurrent(person)), "the others have the person out")
+        // Each went on reading for its day, so each knows: nothing is left believing the other is in.
+        #expect(await phone.replica.personIsOut)
+        #expect(await tablet.replica.personIsOut)
+        // And 30 days on, after one look, the shelf goes.
+        await house.advance(days: 32)
+        await house.refresh(["p", "t"])
+        #expect(await house.cloud.shelfExists(person.bytes))
+        await house.refresh(["p", "t"])
+        #expect(!(await house.cloud.shelfExists(person.bytes)))
+    }
+
+    @Test func removingThisDeviceIsRefusedWhileThePersonsShelfIsGone() async throws {
+        // There would be nowhere to say it, and nobody would learn that the device went.
+        let (house, person) = try await house()
+        let tablet = await house.phone("t")
+        await house.cloud.deleteShelf(person.bytes)
+        await house.refresh(["t"])
+        #expect(await tablet.replica.status == .ownShelfGone)
+        await #expect(throws: HouseholdEditError.notIn) { try await tablet.session.removeThisDevice(now: await house.now) }
+    }
+
+    @Test func aDeviceThatIsOutTakesNothingHandedToIt() async throws {
+        // One unpublished `takenOut` of the phone, handed to a tablet that removed itself, must not
+        // make the tablet believe its person went.
+        let (house, person) = try await house()
+        let tablet = await house.phone("t"), phone = await house.phone("p")
+        try await tablet.session.removeThisDevice(now: await house.now)
+        await house.refresh(["t", "p", "a", "c"], rounds: 3)
+        await house.advance(days: 3)
+        await house.refresh(["t"])
+        var forger = await house.phone("a").replica
+        let drafts = try forger.draftTakeOut(phone: phone.identity.keys.signing, now: await house.now)
+        var rows: [Data] = []
+        for draft in drafts { rows.append(try await house.phone("a").identity.sign(draft).bytes) }
+        let now = await house.now
+        let handed = rows
+        let taken = try await tablet.session.edit { $0.take(handedOver: handed, now: now) }
+        #expect(taken == 0)
+        #expect(!(await tablet.replica.personIsOut))
+        #expect(await house.cloud.shelfExists(person.bytes))
     }
 }

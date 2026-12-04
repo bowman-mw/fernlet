@@ -149,7 +149,7 @@ actor HouseholdFakeCloud {
                                         others: plan.shelves.map { HouseholdShelfChanges(member: $0.member, state: .unreachable) })
         }
         makeOrDeleteOwnShelf(plan)
-        let own = read(shelf: me, by: me, client: client, everything: plan.needsEverything)
+        let own = read(shelf: me, by: me, client: client, everything: plan.needsEverything || plan.needsOwnShelfWhole)
         let cannotReach = blocked[client] ?? []
         let others = plan.shelves.map { peer in
             cannotReach.contains(peer.member)

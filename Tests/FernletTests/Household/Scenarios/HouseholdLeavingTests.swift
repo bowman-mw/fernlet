@@ -129,7 +129,10 @@ import Testing
         // The shelf stays 30 days from the leaving, then the leaver's own phone may delete it.
         await house.advance(days: 25)
         #expect(await c.replica.ownShelfDeletionIsDue(now: await house.now) == false)
-        await house.advance(days: 3)
+        await house.advance(days: 6)
+        // The first opening after the 30 days only looks at the shelf; nothing on it changed.
+        #expect(await c.replica.ownShelfDeletionIsDue(now: await house.now) == false)
+        await house.refresh(["c"])
         #expect(await c.replica.ownShelfDeletionIsDue(now: await house.now) == true)
     }
 

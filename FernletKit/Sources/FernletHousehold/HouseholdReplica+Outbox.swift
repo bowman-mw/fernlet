@@ -96,20 +96,22 @@ extension HouseholdReplica {
         let shelves = (otherMembers + departed).map { HouseholdShelfPeer(member: $0.bytes, access: view.access(for: $0)) }
         return HouseholdTransportPlan(ownMember: me.bytes, readers: readers, shelves: shelves,
                                       recreateOwnShelf: recreateOwnShelf,
-                                      needsEverything: needsEverything || isBackFromAbsence(now: now))
+                                      needsEverything: needsEverything || isBackFromAbsence(now: now),
+                                      needsOwnShelfWhole: ownShelfIsStale)
     }
 
-    /// Whether this device may tell the carrier who reads its person's shelf. Only a device that is
-    /// in by its own roster may, or one whose roster shows its person was in and is now out on
-    /// every device (their shelf is then read once more by the others, and by nobody new). A device
-    /// that is still joining, or holds a roster it can read nothing in, would take everyone off; a
-    /// device that is out while its person is still in would go on setting the readers of a live
-    /// shelf from a roster that no longer moves.
+    /// Whether this device may tell the carrier who reads its person's shelf: only while it is in
+    /// by its own roster. A device that is still joining, or holds a roster it can read nothing in,
+    /// would take everyone off. A device that is out stops reading, so its roster no longer moves:
+    /// it would go on setting the readers of a shelf its person may still be using, or be using
+    /// again. When a person goes, the readers stay as their device last arranged them, which is
+    /// what the others need for their one more reading.
+    ///
+    /// And not while what it knows of its person's own shelf is a day or more old and another
+    /// device of theirs is in: that device may have arranged the readers since, from a newer
+    /// roster. It first reads the own shelf whole (`ownShelfIsStale`).
     public var arrangesReaders: Bool {
-        let view = roster.view
-        if view.isCurrent(device: device.signing, of: me) { return true }
-        let wentForGood = view.memberships.contains { $0.member == me && $0.endedAt != nil } && !view.isCurrent(me)
-        return wasIn && wentForGood
+        roster.view.isCurrent(device: device.signing, of: me) && !ownShelfIsStale
     }
 
     /// What to write to and take off this person's shelf now. Also the moment old removals are
@@ -179,8 +181,7 @@ extension HouseholdReplica {
             ownShelfWentAway()
             if status == .leaving {
                 // Nowhere to write the `left`: the person has left all the same.
-                status = .left(at: now)
-                ring.forgetAll()
+                finishAsOut(now: now)
             }
         }
         if !outcome.conflicts.isEmpty { mergeOwnConflicts(outcome.conflicts, now: now) }
@@ -197,24 +198,58 @@ extension HouseholdReplica {
                 && roster.view.validStatements.contains(row.header.item) && !skipped.contains(name)
         }
         guard !unsent else { return }
-        status = .left(at: now)
-        ring.forgetAll()
+        finishAsOut(now: now)
     }
 
-    /// When this person's shelf may be deleted by their own phone: 30 days after they left or were
-    /// taken out, which has the same effect as leaving. The shelf is the person's, not the
-    /// device's: it is never due while this device's roster shows the person in on any device (an
-    /// iPad taken out while its owner stays in on their phone must not delete the shelf the phone
-    /// writes). A device that is out stops reading, so its roster can be old; the carrier therefore
-    /// also has to drop the deletion when anything was written to the shelf after this device
-    /// stopped (`HouseholdTransportPlan.deleteOwnShelf`).
+    /// When this person's shelf may be deleted by their own device: 30 days after the person left or
+    /// was taken out, which has the same effect as leaving.
+    ///
+    /// The shelf is the person's, not the device's, and a device that is out stops reading, so what
+    /// it knows is old. So all of this has to hold: its roster shows the person out on every device;
+    /// 30 days have passed since it went and since it learned the person had; nothing has been
+    /// written to the shelf by another device since this one stopped (`ownShelfUsedByAnother`: the
+    /// person stayed in, or came back, on it); and one reading of the shelf, made after those 30
+    /// days, showed that. So the first opening after 30 days only looks, and a later one deletes.
+    /// With several devices, the last to stop is the one that deletes.
     public func ownShelfDeletionIsDue(now: Date) -> Bool {
-        guard !roster.view.isCurrent(me) else { return false }
+        guard personIsOut, !ownShelfUsedByAnother else { return false }
         switch status {
         case .left(let at), .takenOut(let at):
-            return now.timeIntervalSince(at) >= HouseholdBounds.leaverShelfSeconds
+            let since = max(at, learnedGone[me] ?? at)
+            let due = since.addingTimeInterval(HouseholdBounds.leaverShelfSeconds)
+            guard now >= due, let checked = ownShelfCheckedAt else { return false }
+            return checked >= due
         case .active, .ownShelfGone, .suspended, .askingToLeave, .leaving:
             return false
+        }
+    }
+
+    /// Notes what a device that is out can still tell about its person's shelf without any key:
+    /// whether a record on it changed that this device did not write. Then another device of the
+    /// person is using the shelf, and this one never asks for it to be deleted.
+    mutating func noteOwnShelfUse(_ own: HouseholdShelfChanges, now: Date) {
+        guard own.state == .readable, !status.isIn, status != .leaving, !isReadingOn(now: now) else { return }
+        let mine = holdings[me] ?? [:]
+        let changedByAnother = own.changed.contains { mine[$0.name]?.changeTag != $0.changeTag }
+        let removedByAnother = own.removedNames.contains { mine[$0] != nil }
+        if changedByAnother || removedByAnother {
+            ownShelfUsedByAnother = true
+        } else if !own.moreComing {
+            ownShelfCheckedAt = now
+        }
+        isDirty = true
+    }
+
+    /// The end of a leaving. If this device's roster still shows its person in (only this device was
+    /// removed), it goes on reading for a day like a device that was taken out, so that it learns
+    /// if the person ended up out after all (their other device removed itself at the same moment),
+    /// and then forgets its keys. Otherwise the person has left, and the keys are forgotten now.
+    mutating func finishAsOut(now: Date) {
+        if roster.view.isCurrent(me) {
+            status = .takenOut(at: now)
+        } else {
+            status = .left(at: now)
+            ring.forgetAll()
         }
     }
 
@@ -224,8 +259,7 @@ extension HouseholdReplica {
     private mutating func finishLeavingIfNowhereToWrite(now: Date) {
         guard status == .leaving, shelves[me] != .readable, let leavingSince,
               now.timeIntervalSince(leavingSince) >= HouseholdBounds.allGoneSeconds else { return }
-        status = .left(at: now)
-        ring.forgetAll()
+        finishAsOut(now: now)
         isDirty = true
     }
 

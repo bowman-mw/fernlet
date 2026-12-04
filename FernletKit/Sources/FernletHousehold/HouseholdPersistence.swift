@@ -149,7 +149,8 @@ extension HouseholdReplica {
         writer.appendFixed(device.agreement)
         clock.latest.write(to: &writer)
         HouseholdMetaCoding.write(status, to: &writer)
-        writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0) | (wasIn ? 8 : 0))
+        writer.appendByte((recreateOwnShelf ? 1 : 0) | (storageIsFull ? 2 : 0) | (hasWaitingRecords ? 4 : 0) | (wasIn ? 8 : 0)
+            | (ownShelfUsedByAnother ? 16 : 0) | (ownShelfIsStale ? 32 : 0))
         HouseholdMetaCoding.write(lastReadAt ?? Date(timeIntervalSince1970: 0), to: &writer)
         HouseholdMetaCoding.write(leavingSince ?? Date(timeIntervalSince1970: 0), to: &writer)
         HouseholdMetaCoding.write(learnedGone.keys.sorted().map(\.bytes), to: &writer)
@@ -176,6 +177,7 @@ extension HouseholdReplica {
         for device in noticed {
             HouseholdMetaCoding.write(formerPhonesNoticed[device] ?? Date(timeIntervalSince1970: 0), to: &writer)
         }
+        HouseholdMetaCoding.write(ownShelfCheckedAt ?? Date(timeIntervalSince1970: 0), to: &writer)
         return writer.bytes
     }
 
@@ -193,6 +195,8 @@ extension HouseholdReplica {
         storageIsFull = flags & 2 != 0
         needsEverything = flags & 4 != 0
         wasIn = flags & 8 != 0
+        ownShelfUsedByAnother = flags & 16 != 0
+        ownShelfIsStale = flags & 32 != 0
         let read = try HouseholdMetaCoding.readDate(&reader)
         lastReadAt = read.timeIntervalSince1970 > 0 ? read : nil
         let leaving = try HouseholdMetaCoding.readDate(&reader)
@@ -221,6 +225,8 @@ extension HouseholdReplica {
         for device in try HouseholdMetaCoding.readList(&reader) {
             formerPhonesNoticed[device] = try HouseholdMetaCoding.readDate(&reader)
         }
+        let checked = try HouseholdMetaCoding.readDate(&reader)
+        ownShelfCheckedAt = checked.timeIntervalSince1970 > 0 ? checked : nil
         try reader.finish()
     }
 }

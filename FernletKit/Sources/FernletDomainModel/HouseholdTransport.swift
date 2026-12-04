@@ -115,6 +115,9 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
     /// `true` when the core lost track of records that were waiting (a restart) and wants every
     /// shelf reported whole, not only what is new.
     public var needsEverything: Bool
+    /// `true` when this device wants its person's own shelf reported whole, not only what is new:
+    /// it was shut for a day or more and another device of the person may have written meanwhile.
+    public var needsOwnShelfWhole: Bool
     /// `true` once this person's own shelf is due to be deleted: 30 days after they left or were
     /// taken out. The carrier deletes it and keeps trying until it is gone, unless anything was
     /// written to the shelf after this device last wrote to it: then another device of the person
@@ -123,13 +126,15 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
 
     /// Makes a plan.
     public init(ownMember: Data, readers: [HouseholdShelfPeer], shelves: [HouseholdShelfPeer],
-                recreateOwnShelf: Bool = false, needsEverything: Bool = false, deleteOwnShelf: Bool = false) {
+                recreateOwnShelf: Bool = false, needsEverything: Bool = false, deleteOwnShelf: Bool = false,
+                needsOwnShelfWhole: Bool = false) {
         self.ownMember = ownMember
         self.readers = readers
         self.shelves = shelves
         self.recreateOwnShelf = recreateOwnShelf
         self.needsEverything = needsEverything
         self.deleteOwnShelf = deleteOwnShelf
+        self.needsOwnShelfWhole = needsOwnShelfWhole
     }
 }
 

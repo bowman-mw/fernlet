@@ -93,7 +93,12 @@ public actor HouseholdSession {
         // Who may read this person's shelf is arranged after the reading, from the roster as it is
         // now, never from the one this phone held before it read: a phone that was shut for weeks
         // would take off people who joined since and put back people who went.
-        if mayRun(), replica.arrangesReaders { await transport.arrange(replica.transportPlan(now: now)) }
+        // And only when this reading reached the person's own shelf: a reading that brought nothing
+        // leaves the roster as old as it was.
+        if mayRun(), fetched.own.state == .readable, replica.arrangesReaders {
+            await transport.arrange(replica.transportPlan(now: now))
+        }
+        let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending
         if mayRun() { await write(now: now, sending: sending, report: &report) }
         persist()
         report.recordsWaiting = replica.waitingCount
@@ -274,6 +279,14 @@ public actor HouseholdSession {
             signed.append(try await identity.sign(draft))
         }
         try replica.commitLeave(signed, now: now)
+        persist()
+    }
+
+    /// Takes only this device out; the person stays in on their other device.
+    public func removeThisDevice(now: Date) async throws {
+        guard mayRun() else { throw HouseholdEditError.notIn }
+        let signed = try await identity.sign(try replica.draftRemoveThisDevice(now: now))
+        try replica.commitLeave([signed], now: now)
         persist()
     }
 
