@@ -145,7 +145,10 @@ extension FernletStore {
             return household.model.standing == .needsKeys ? await forgetHouseholdHere() : false
         }
         do {
-            try await runtime.refresher.leave()
+            // Under another Apple Account the core refuses a leaving that would end the person's other device too
+            // (review fix 6); the carrier is what knows of the account, so it is asked now.
+            let anotherAccount = await runtime.health().waiting == .anotherAccount
+            try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             refreshHouseholdSnapshot()
             FernletAuditLog.log("household.left")
             return true

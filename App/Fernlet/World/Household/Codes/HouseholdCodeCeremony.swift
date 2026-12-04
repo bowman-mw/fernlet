@@ -531,7 +531,8 @@ final class HouseholdCodeCeremony {
         }
     }
 
-    /// After the person's yes: code 2. A device already added that never opened the household gets its keys again.
+    /// After the person's yes: code 2, with this device's own digest of the account it is signed in to, asked again
+    /// now. A device already added that never opened the household gets its keys again.
     private func request(_ needs: HouseholdCodeHostNeeds) async {
         guard let offer, let session = needs.session() else { return fail(.notReady) }
         let epoch = self.epoch
@@ -541,8 +542,12 @@ final class HouseholdCodeCeremony {
             keysHandedTo = offer.keys.signing
             return await handOverAgain(needs, epoch: epoch)
         }
+        let account = await shared.account()
+        guard isCurrent(epoch) else { return }
+        guard let account else { return fail(.noICloud) }
         do {
-            let (made, code) = try await session.ownDeviceCode2(for: offer, display: needs.display().encoded, now: shared.now())
+            let (made, code) = try await session.ownDeviceCode2(for: offer, display: needs.display().encoded, account: account,
+                                                               now: shared.now())
             guard isCurrent(epoch) else { return }
             hostRun = made
             show(code, on: .showsRequest)

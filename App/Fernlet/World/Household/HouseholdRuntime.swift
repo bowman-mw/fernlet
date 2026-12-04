@@ -168,8 +168,11 @@ final class HouseholdRuntime {
         self.store = store
         self.place = place
         self.carrier = carrier
+        // A later way in is never announced on the account of someone else who is in (review fix 7: every
+        // session the app makes compares accounts, the one over a joined replica included: it is made here too).
         let session = HouseholdSession(replica: replica, identity: identity, transport: transport, store: store,
-                                       deviceKind: deviceKind.rowKind, gate: gate)
+                                       deviceKind: deviceKind.rowKind,
+                                       accountsMatch: { HouseholdCloudWayIn.isSameAccount($0, $1) }, gate: gate)
         self.session = session
         refresher = HouseholdRefresher(session: session, gate: gate, account: account)
         blocks = HouseholdRuntime.blocksSession(replica: replica, session: session, carrier: carrier, store: store, gate: gate)

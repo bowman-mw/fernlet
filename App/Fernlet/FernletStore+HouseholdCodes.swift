@@ -61,7 +61,7 @@ extension FernletStore {
         let display = householdCodeDisplay()
         do throws(HouseholdDeviceCodeError) {
             let offer = try HouseholdDeviceOffer.read(code1: code, account: account, now: Date())
-            let made = try await runtime.session.ownDeviceCode2(for: offer, display: display, now: Date())
+            let made = try await runtime.session.ownDeviceCode2(for: offer, display: display, account: account, now: Date())
             household.flows.hostRun = made.run
             return .success(HouseholdDeviceCodePieces.split(made.code))
         } catch {
