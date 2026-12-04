@@ -1,5 +1,6 @@
 import CloudKitSync
 import FernletDomainModel
+import FernletLock
 import Foundation
 import Testing
 @testable import Fernlet
@@ -31,15 +32,18 @@ struct HouseholdActionsTests {
         return (house, app, runtime)
     }
 
-    /// The whole code a screen would put together from `shown`'s pieces.
-    private func whole(_ shown: HouseholdCodeShown) throws -> Data {
-        var assembler = HouseholdDeviceCodeAssembler()
-        var code: Data?
-        // R2: bounded by the pieces one code splits into.
-        for piece in try shown.get() {
-            code = try assembler.add(piece) ?? code
+    /// The run of the codes `store` makes for `run`, with a camera that reads and an owner check that passes.
+    private func codes(_ store: FernletStore, _ run: HouseholdCodeRun) -> HouseholdCodeCeremony? {
+        store.householdCodeCeremony(run, camera: { .ready }, verifyOwner: { .verified })
+    }
+
+    /// The camera of `reader` sees every piece `shower` shows, twice round, as a moving code is read.
+    private func show(_ shower: HouseholdCodeCeremony, to reader: HouseholdCodeCeremony) async {
+        let payloads = shower.shown?.payloads ?? []
+        // R2: bounded by the pieces one code splits into, twice.
+        for payload in payloads + payloads {
+            await reader.scanned(payload)
         }
-        return try #require(code)
     }
 
     @Test func theStoreHandsTheScreensItsActions() async {
@@ -103,24 +107,36 @@ struct HouseholdActionsTests {
         let rae = await house.phone("rae").member
         let ipad = TestHouseholdIdentity()
         let tablet = HouseholdAppRig.store(identity: ipad, cloud: house.cloud, client: "rae-ipad-app", member: rae)
-        #expect(await app.household.actions.hostBegin(), "read whole, roster up there, a shelf: ready")
-        let code1 = try whole(await tablet.household.actions.newDeviceBegin())
-        let code2 = try whole(await app.household.actions.hostReadCode1(code1))
-        let question = try await tablet.household.actions.newDeviceReadCode2(code2).get()
-        #expect(question == HouseholdOwnDeviceQuestion(householdName: "Maple Street", personName: "Rae"))
-        let code3 = try whole(await tablet.household.actions.newDeviceConsent())
-        let code4 = try whole(await app.household.actions.hostShowCode4(code3))
-        try await tablet.household.actions.newDeviceReadCode4(code4).get()
+        let phone = try #require(codes(app, .addAnotherDevice))
+        let pad = try #require(codes(tablet, .addThisDevice))
+        await pad.start()
+        await phone.start()
+        #expect(phone.screen == .readsOffer, "read whole, roster up there, a shelf: ready")
+        await show(pad, to: phone)
+        #expect(phone.screen == .asksAdd)
+        await phone.answer(true)
+        await show(phone, to: pad)
+        #expect(pad.question == HouseholdCodeQuestion(household: "Maple Street", person: "Rae"))
+        await pad.answer(true)
+        await show(pad, to: phone)
+        #expect(phone.screen == .showsKeys)
+        await show(phone, to: pad)
+        #expect(pad.screen == .joined)
         let opened = try #require(tablet.householdRuntime)
         let replica = await opened.session.replica
         #expect(replica.me == rae && replica.device == ipad.keys)
         #expect(await runtime.session.replica.roster.openMemberships(of: rae).count == 2)
-        #expect(app.household.flows.hostRun == nil && tablet.household.flows.newDeviceRun == nil)
-        // A code read twice, or out of its step, is refused with a reason.
-        if case .failure(let error) = await app.household.actions.hostShowCode4(code3) {
-            #expect(error == .notThisStep)
-        } else {
-            Issue.record("code 3 was taken twice")
-        }
+        #expect(app.household.flows.codes === phone && tablet.household.flows.codes === pad)
+    }
+
+    @Test func codesRunOneAtATimeAndNeverInADecoy() async throws {
+        let (_, app, _) = try await raesPhone()
+        let first = try #require(codes(app, .addAnotherDevice))
+        let second = try #require(codes(app, .addAnotherDevice))
+        #expect(first.screen == .closed, "a new run ends the one before")
+        app.duressSessionActive = true
+        #expect(app.householdCodeCeremony(.addThisDevice) == nil)
+        second.tick()
+        #expect(second.screen == .closed, "a decoy ends the run under way")
     }
 }

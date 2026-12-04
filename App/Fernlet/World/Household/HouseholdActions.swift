@@ -6,24 +6,24 @@
 // names the store, the session or the carrier. Every closure is safe to call at any moment: in a decoy, while
 // paused, with no household or with the wrong one open, it does nothing and answers no.
 //
-// Codes are handed out as the numbered pieces of a moving code (`HouseholdDeviceCodePieces`), and read back
-// whole: the scanner puts the pieces together with `HouseholdDeviceCodeAssembler`.
+// The four device codes run in a `HouseholdCodeCeremony` the store makes (``HouseholdActions/codes``): the
+// ceremony drives the core's code types, and the code sheet draws it.
 
 import FernletDomainModel
 import FernletHousehold
 import Foundation
 
-/// What the new device asks its person after reading code 2 (`c2b`): "Join Maple Street on this iPad? You'll
-/// be here as Mike".
-nonisolated struct HouseholdOwnDeviceQuestion: Codable, Equatable, Sendable {
-    /// The household's name, as the device that is in shows it.
-    let householdName: String
-    /// The person's name there.
-    let personName: String
+/// Which run of the four device codes a screen asks for (`c1a` … `c5`, `devices`, `o_keys`).
+nonisolated enum HouseholdCodeRun: Equatable, Sendable {
+    /// This device is the new one, from code 1: "I'm in one on another device", "Add this device to it" (`e_has`).
+    case addThisDevice
+    /// This device is in and adds the person's other one, from code 1: "Add another device", "Add my own device".
+    case addAnotherDevice
+    /// "Show the code" on Your devices: the same keys again to a device of the person's that is in and has none.
+    case showAgain(signingKey: Data, kind: HouseholdDeviceKind)
+    /// "Scan the code" (`o_keys`): this device is in and lost its keys; it reads them shown again.
+    case scanAgain
 }
-
-/// A moving code to show, as its numbered pieces, or why there is none.
-typealias HouseholdCodeShown = Result<[Data], HouseholdDeviceCodeError>
 
 /// Everything the household screens can do. Made by the store; ``inert`` does nothing (previews, tests).
 struct HouseholdActions {
@@ -86,6 +86,9 @@ struct HouseholdActions {
     var leave: @MainActor () async -> Bool
     /// Remove this device only (`rmdev`), once another device of the person's has opened the household.
     var removeThisDevice: @MainActor () async -> Bool
+    /// Remove another of this person's devices that has not opened the household (`devices`), by its signing key:
+    /// the person stays in on their others.
+    var removeDevice: @MainActor (Data) async -> Bool
     /// Share again after one's own things went from iCloud (`gone`).
     var shareAgain: @MainActor () async -> Bool
     /// Keep waiting while nobody's things can be found (`every`).
@@ -95,50 +98,24 @@ struct HouseholdActions {
     /// Forget the household on this device (`acct2`): nothing is signed or sent.
     var forgetHere: @MainActor () async -> Bool
 
-    // MARK: One's own device by code: the device that is in
+    // MARK: One's own device by code
 
-    /// Begin (`c1a`): reads every shelf for everything first. Whether this device can add one now.
-    var hostBegin: @MainActor () async -> Bool
-    /// Read the new device's code 1; shows code 2.
-    var hostReadCode1: @MainActor (Data) async -> HouseholdCodeShown
-    /// Read code 3 after Face ID or the passcode; shows code 4 (the household's keys).
-    var hostShowCode4: @MainActor (_ code3: Data) async -> HouseholdCodeShown
-    /// The `again` code for a device of the person's that is in and lost its keys (`devices`).
-    var hostShowAgainCode: @MainActor (_ device: Data) async -> HouseholdCodeShown
-    /// The run on this side ended.
-    var hostCancel: @MainActor () -> Void
-
-    // MARK: One's own device by code: the new device
-
-    /// Begin (`c1b`): code 1.
-    var newDeviceBegin: @MainActor () async -> HouseholdCodeShown
-    /// Read code 2: what to ask the person.
-    var newDeviceReadCode2: @MainActor (Data) async -> Result<HouseholdOwnDeviceQuestion, HouseholdDeviceCodeError>
-    /// The person said yes: code 3.
-    var newDeviceConsent: @MainActor () async -> HouseholdCodeShown
-    /// Read code 4: the household opens on this device.
-    var newDeviceReadCode4: @MainActor (Data) async -> Result<Void, HouseholdDeviceCodeError>
-    /// Read the `again` code (`o_keys`, Scan the code): the household opens again here.
-    var readAgainCode: @MainActor (Data) async -> Result<Void, HouseholdDeviceCodeError>
-    /// The run on this side ended.
-    var newDeviceCancel: @MainActor () -> Void
+    /// The run of the codes a screen asks for, or `nil` while codes may not run here. One at a time: a new run
+    /// ends the one before.
+    var codes: @MainActor (HouseholdCodeRun) -> HouseholdCodeCeremony?
 }
 
 extension HouseholdActions {
     /// Actions that do nothing and answer no.
     static var inert: HouseholdActions {
-        let refused: HouseholdCodeShown = .failure(.refused(.notIn))
-        return HouseholdActions(
+        HouseholdActions(
             peopleHereNow: { [] }, start: { _, _, _, _ in .notNow }, askMore: { _ in .notNow },
             addNewDevice: { _, _ in .notNow }, stopAsking: {}, answerAsk: { _, _ in .notSent }, dismissRefusal: {},
             dismissJoined: {}, setName: { _ in false }, setSharing: { _ in false }, setPart: { _, _ in false },
             closeLine: { _ in }, markLinesSeen: { _ in }, reportName: { _ in }, copyRecipes: {}, pullToRefresh: {},
             screenOpened: {}, screenClosed: {}, takeOut: { _ in false }, block: { _ in false },
-            report: { _, _ in false }, leave: { false }, removeThisDevice: { false }, shareAgain: { false },
-            keepWaiting: { false }, carryOnAlone: { false }, forgetHere: { false }, hostBegin: { false },
-            hostReadCode1: { _ in refused }, hostShowCode4: { _ in refused }, hostShowAgainCode: { _ in refused },
-            hostCancel: {}, newDeviceBegin: { refused }, newDeviceReadCode2: { _ in .failure(.refused(.notIn)) },
-            newDeviceConsent: { refused }, newDeviceReadCode4: { _ in .failure(.refused(.notIn)) },
-            readAgainCode: { _ in .failure(.refused(.notIn)) }, newDeviceCancel: {})
+            report: { _, _ in false }, leave: { false }, removeThisDevice: { false }, removeDevice: { _ in false },
+            shareAgain: { false }, keepWaiting: { false }, carryOnAlone: { false }, forgetHere: { false },
+            codes: { _ in nil })
     }
 }

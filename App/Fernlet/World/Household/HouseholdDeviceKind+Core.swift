@@ -2,8 +2,8 @@
 // Fernlet
 //
 // The screens' device kind (`HouseholdDeviceKind`, `HouseholdScreenModel.swift`) beside the core's
-// (`FernletHousehold.HouseholdDeviceKind`, the byte code 1 carries): the same three cases, one bridge each way, for
-// the codes (household step 2c).
+// (`FernletHousehold.HouseholdDeviceKind`, the byte code 1 carries and each device's own row says): the same three
+// cases, one bridge each way, for the codes, the session's own row and Your devices (household step 2c).
 
 import FernletHousehold
 

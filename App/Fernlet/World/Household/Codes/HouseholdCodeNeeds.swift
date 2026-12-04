@@ -225,8 +225,8 @@ struct HouseholdCodeShared {
 struct HouseholdCodeNewDeviceNeeds {
     /// This device's identity: its keys, its signing and its key agreement.
     var identity: @MainActor () -> (any HouseholdDeviceIdentity)?
-    /// What this device holds of a household, if anything.
-    var current: @MainActor () -> HouseholdReplica?
+    /// What this device holds of a household, if anything (read from its session, so asked with `await`).
+    var current: @MainActor () async -> HouseholdReplica?
     /// The name of the household this device is in, for `f_other`.
     var currentName: @MainActor () -> String?
     /// Keeps the replica code 4 made (opens it as this device's household). Returns whether it is kept.
@@ -241,6 +241,9 @@ struct HouseholdCodeNewDeviceNeeds {
 struct HouseholdCodeHostNeeds {
     /// The household's session on this device, or `nil` when none is open.
     var session: @MainActor () -> HouseholdSession?
+    /// Reads every shelf for everything before a code that adds or hands over (the core adds only once this device
+    /// has read the household whole: `isReadyToAddOwnDevice`). Nothing by default.
+    var readWhole: @MainActor () async -> Void = {}
     /// What code 2 carries for the new device's question.
     var display: @MainActor () -> HouseholdCodeDisplay
     /// The person's devices in, as the words list them ("iPhone", "iPad", "iPhone added 4 November"), for `f_three`.

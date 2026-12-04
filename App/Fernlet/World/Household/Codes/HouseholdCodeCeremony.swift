@@ -415,9 +415,11 @@ final class HouseholdCodeCeremony {
         let account = await shared.account()
         guard isCurrent(epoch) else { return }
         guard let account else { return fail(.noICloud) }
+        let current = await needs.current()
+        guard isCurrent(epoch) else { return }
         do {
             let (begun, code) = try await HouseholdNewDeviceRun.begin(identity: identity, kind: thisKind.coreKind, account: account,
-                                                                      current: needs.current(), now: shared.now())
+                                                                      current: current, now: shared.now())
             guard isCurrent(epoch) else { return }
             run = begun
             show(code, on: .showsOffer)
@@ -504,6 +506,8 @@ final class HouseholdCodeCeremony {
     /// read the household whole (`f_wait`).
     private func beginHost(_ needs: HouseholdCodeHostNeeds, epoch: Int) async {
         guard let session = needs.session() else { return fail(.notReady) }
+        await needs.readWhole()
+        guard isCurrent(epoch) else { return }
         let account = await shared.account()
         guard isCurrent(epoch) else { return }
         guard account != nil else { return fail(.noICloud) }
@@ -578,6 +582,8 @@ final class HouseholdCodeCeremony {
     private func handOverAgain(_ needs: HouseholdCodeHostNeeds, epoch: Int) async {
         guard let signing = keysHandedTo, let session = needs.session() else { return fail(.notReady) }
         screen = .checksOwner
+        await needs.readWhole()
+        guard isCurrent(epoch) else { return }
         guard await ownerAgrees(needs, epoch: epoch) else { return }
         do {
             let code = try await session.ownDeviceCodeAgain(for: signing, now: shared.now())

@@ -3,7 +3,7 @@
 //
 // What the store holds while a household is being begun on this device or added to (household step 2c):
 // the household to found at the first yes, the founding under way (two yeses at once get the same household),
-// the name this phone answered an ask with, the carrier a newcomer's shelf was made with, and the runs of the
+// the name this phone answered an ask with, the carrier a newcomer's shelf was made with, and the run of the
 // four device codes on either side. Memory only, like the rest of `HouseholdState`: a decoy and every wipe
 // drop it (``forget()``), and nothing of it is written down.
 
@@ -47,10 +47,8 @@ final class HouseholdFlows {
     var joinCarrier: HouseholdJoinCarrier?
     /// The carrier the account was asked through before a Join (`e_has`), kept for the shelf.
     var answerCarrier: HouseholdFreshCarrier?
-    /// The device that is in, between code 2 and code 4.
-    var hostRun: HouseholdOwnDeviceHostRun?
-    /// The new device, from code 1 to code 4.
-    var newDeviceRun: HouseholdNewDeviceRun?
+    /// The run of the four device codes on this device, on either side, while one is up.
+    var codes: HouseholdCodeCeremony?
 
     isolated deinit {
         founding?.cancel()
@@ -77,8 +75,8 @@ final class HouseholdFlows {
         answers = [:]
         joinCarrier = nil
         answerCarrier = nil
-        hostRun = nil
-        newDeviceRun = nil
+        codes?.close()
+        codes = nil
     }
 }
 
