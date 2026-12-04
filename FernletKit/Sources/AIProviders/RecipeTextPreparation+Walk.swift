@@ -134,14 +134,16 @@ nonisolated extension RecipeTextPreparation {
 
     /// A line of the list that heads what the dish is served with ("To serve" over "Steamed rice") as the heading it is.
     private static func headed(_ line: Line, next: Line?, walk: Walk) -> Line {
-        guard walk.section == .ingredients, !line.isBulleted, let next, RecipeLineText.has(servingHeading, in: LanguagePack.folded(line.text)), !RecipeLineKind.isInstruction(next.text) else { return line }
+        guard walk.section == .ingredients, !line.isBulleted, let next, RecipeLineText.has(servingHeading, in: LanguagePack.folded(line.text)), !RecipeLineKind.isInstruction(next.text),
+              // "Top with" over "1 cup marinara" is a step that says its food on the next line.
+              !RecipeLineText.has(#"\bwith\b"#, in: line.text) || !RecipeWebImporter.startsWithAmount(next.text) else { return line }
         var heading = line
         heading.text = line.text + ":"
         return heading
     }
 
     /// How a heading over what a dish is served with is worded. FROZEN.
-    static let servingHeading = #"^(?:to\s+(?:serve|garnish|finish|decorate|top)|for\s+(?:serving|garnish|the\s+topping)|garnish(?:es)?|(?:optional\s+)?toppings|guarnicion|para\s+(?:servir|decorar|acompanar))(?:\s+\(?(?:optional|opcional)\)?)?$"#
+    static let servingHeading = #"^(?:to\s+(?:serve|garnish|finish|decorate|top)|(?:serve|top|topped|served)\s+(?:it\s+)?with|for\s+(?:serving|garnish|the\s+topping)|garnish(?:es)?|(?:optional\s+)?toppings|guarnicion|para\s+(?:servir|decorar|acompanar))(?:\s+\(?(?:optional|opcional)\)?)?$"#
 
     /// Goes back to the list where one begins behind the method ("Frosting" over "8 oz cream cheese"): a measured food with
     /// another behind it. The name over it is the list's too.
@@ -273,6 +275,8 @@ nonisolated extension RecipeTextPreparation {
             return RecipeLineNoise.isMacros(text) || RecipeLineNoise.isNutritionHeading(text) || RecipeLineNoise.isMacroLabel(text) || RecipeLineNoise.isNutritionScope(text)
         }
         guard !states(next), !states(previous) else { return false }
+        // "100 ml milk" / "Protein 25g": a list that states its amounts first names no food so.
+        if line.text.lowercased().hasPrefix("protein"), let previous, RecipeWebImporter.startsWithAmount(previous.text) { return false }
         if walk.section == .ingredients { return true }
         // Before any other: only an amount first, straight over the next amount.
         return RecipeWebImporter.startsWithAmount(line.text) && (next.map { RecipeWebImporter.startsWithAmount($0.text) } ?? false) && walk.hasOpened

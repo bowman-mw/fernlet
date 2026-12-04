@@ -135,7 +135,7 @@ nonisolated enum RecipeMethodSteps {
     static let hanging = #"^\p{L}+(?:\s\p{L}+){0,3}\s(?:with|in|into|using|con)$|^(?:add|with|frost\s+with|top\s+with|anadir)$"#
 
     /// How a step ends that leads to the foods under it ("Meanwhile mix:", "Toss in:"), and is no heading. FROZEN.
-    static let leading = #"(?:^|\s)(?:add|mix|combine|stir\s+in|toss\s+in|fold\s+in|beat\s+in|whisk\s+in|top\s+with|toss\s+with|mix\s+in|frost\s+with|layer\s+with|blend|whisk|together)\s*:$"#
+    static let leading = #"(?:^|\s)(?:add|combine|stir\s+in|toss\s+in|fold\s+in|beat\s+in|whisk\s+in|top\s+with|toss\s+with|mix\s+in|frost\s+with|layer\s+with|(?<!blend\s)(?<!mix\s)together)\s*:$|(?:^|[.!,]\s+|\b(?:meanwhile|then|next|now|and|also|finally|to)\s+)(?<=\S\s)(?:mix|blend|whisk)\s*:$"#
 
     /// Whether a line is a measured food of a list, and no sentence of a method.
     static func isListLine(_ line: String, languages: InputLanguages) -> Bool {

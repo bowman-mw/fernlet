@@ -71,7 +71,7 @@ nonisolated enum RecipeTwoAmounts {
                 return isPackage || (run.isBracketed && !isShape) ? line : composed(run.amounts, food: food)
             }
         }
-        return behindFood(line, languages: languages) ?? line
+        return weighed(line) ?? behindFood(line, languages: languages) ?? line
     }
 
     /// A line that names its food first and then states its amount twice ("flour: 250 g or 2 cups", "butter 113g / 1/2
@@ -190,6 +190,38 @@ nonisolated enum RecipeTwoAmounts {
         }
         let other = (first.unit?.dimension == .volume ? others.first(where: isMetricWeight) : nil) ?? others.first { $0.unit != nil } ?? others.first
         return first.text + (other.map { " " + bracket($0) } ?? "") + " " + food
+    }
+
+    /// A weight, as a pattern. FROZEN.
+    static let weight = #"(?:about\s+|approx\.?\s+|~\s*)?\d+(?:[.,]\d+)?\s?(?:g|gr|grs|grams?|gramos?|kg|kilos?|oz|ounces?|lbs?|pounds?)\b\.?"#
+    /// How what is done with a food opens, behind its weight ("450g diced fine", "200g, cut in coins"). FROZEN.
+    static let doneOpeners: Set<String> = ["cut", "in", "into", "broken", "torn", "each", "total", "left", "kept", "en", "picado", "picada", "pelado", "pelada"]
+    /// Words beside those that say only how. FROZEN.
+    static let doneWords: Set<String> = ["fine", "thick", "thin", "small", "large", "and", "or", "skin", "on", "off", "white", "part", "parts", "only"]
+
+    /// Whether what stands behind a comma is only the weight of the food before it ("3 onions, 450g, diced fine").
+    static func isWeightBehind(_ right: String, mark: Substring) -> Bool {
+        guard mark.contains(","), let found = RecipeLineText.groups("^\\s*(?:" + weight + ")(.*)$", in: right), let rest = found[1] else { return false }
+        return endsWeight(rest)
+    }
+
+    /// Whether what stands behind a weight is no food: nothing, a comma, or what is done with it.
+    private static func endsWeight(_ rest: String) -> Bool {
+        let text = rest.trimmingCharacters(in: .whitespaces)
+        guard let first = text.first, first != ",", first != ";" else { return true }
+        let words = LanguagePack.folded(String(text.prefix { $0 != "," && $0 != "(" })).split { !$0.isLetter && $0 != "-" }.map(String.init)
+        guard let word = words.first else { return true }
+        // "450g diced fine", never "1 lb shredded mozzarella".
+        return doneOpeners.contains(word) || words.allSatisfy { RecipeLineFoods.preparation.contains($0) || RecipeLineFoods.adverbs.contains($0) || doneWords.contains($0) }
+    }
+
+    /// "3 onions, 450g, diced fine", "2 large eggs 100 g, beaten": a count of a food and its weight, which goes in a bracket.
+    private static func weighed(_ line: String) -> String? {
+        guard !RecipeLineText.isProse(line), let found = RecipeLineText.groups("^(\\d[\\d\\s./]*\\s\\p{L}[^,()\\[\\]\\d]{1,40}?)(,\\s*|\\s+)(" + weight + ")(.*)$", in: line), let food = found[1], let mark = found[2], let weight = found[3], let rest = found[4] else { return nil }
+        let tail = rest.trimmingCharacters(in: .whitespaces)
+        // With no comma before the weight, one behind it.
+        guard endsWeight(tail), mark.contains(",") || tail.hasPrefix(","), !tail.isEmpty, RecipeLineText.has(#"\p{L}{3}"#, in: food) else { return nil }
+        return food.trimmingCharacters(in: .whitespaces) + " (" + weight + ")" + (tail.hasPrefix(",") ? tail : ", " + tail)
     }
 
     /// "3 bananas / 350 g", "1 cup flour = 125 g", "2 eggs 100g": the second amount behind the food, put in a bracket;

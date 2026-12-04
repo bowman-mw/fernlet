@@ -22,6 +22,12 @@ nonisolated enum RecipeCardLines {
         #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:(?:user|global|customer|community|reader|total)\s+)?(?:reviews?|ratings?|votes?|comments?|saves)\W*$"#,
         #"^\W*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5)(?:\s+(?:stars?|estrellas?))?\W*$"#, #"^\W*\d[\d.,]*\s+(?:cooks?|people|users|readers)\s+(?:have\s+)?(?:made|saved|rated|liked|cooked)\b.{0,30}$"#,
         #"^\W*(?:notes\s+)?(?:rate|write|leave|read)\s+(?:this\s+recipe|a\s+(?:review|comment)|(?:all\s+)?(?:reviews|comments)|community\s+notes)\b.{0,30}$"#,
+        // "Rated 4.6 out of 5 stars | 88 ratings", "4.9 (1.2k)", "3 reviews | Write a review".
+        #"^\W*(?:rated|rating)\W*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5)?(?:\s*stars?)?(?:\W+(?:from|by|based\s+on)?\W*\d[\d.,]*k?\s*(?:ratings?|reviews?|votes?|readers?|users?|people)?)?\W*$"#,
+        #"^\W*\d[.,]\d\W*\(\s*\d[\d.,]*k?\s*\)\W*$"#, #"^\W*\d[\d.,]*\s+(?:reviews?|ratings?|comments?)\W+(?:write|leave|add|read|see|rate)\b.{0,30}$"#,
+        // "* Print * Rate * Save", "Save to My Recipes", "Units: US  M".
+        #"^\W*(?:(?:print|rate|save|share|pin|email|copy|comments?|reviews?|favou?rite|bookmark|like|jump\s+to\s+recipe)\b\W+){1,7}(?:print|rate|save|share|pin|email|copy|comments?|reviews?|favou?rite|bookmark|like|jump\s+to\s+recipe)\W*$"#,
+        #"^\W*(?:save|add)\s+(?:this\s+)?(?:recipe\s+)?to\s+(?:my|your)\s+(?:recipes?|recipe\s+box|favou?rites|collections?)\W*$"#, #"^\W*units?\s*:?\s*(?:us|metric)\s*/?\s*(?:m|metric|us)\W*$"#, #"^\W*recipe\s+(?:details|card|info|information|facts)\W*$"#,
         // "SCALE 1x 2x 3x", "1/2x", "0/10 Ingredients".
         #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#, #"^\W*scale\W*$"#, #"^\W*(?:de)?select\s+all\W*$"#, #"^\W*units?\s*:\s*us\s*/\s*m(?:etric)?\b(?:\W*scale\s*:.{0,20})?\W*$"#, #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#, #"^\W*adjust\s+servings?\b.{0,20}$"#, #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
         #"^\W*(?:print|pin|save|share|email|rate|jump\s+to|go\s+to|skip\s+to|view|copy|download)\s*(?:the\s+|this\s+)?(?:recipe|it|to\s+recipe|recipe\s+card|video|content|main\s+content|primary\s+(?:navigation|sidebar)|footer|ingredients|page)\b.{0,24}$"#,
@@ -38,9 +44,11 @@ nonisolated enum RecipeCardLines {
     private static let anyFurniture = furniture.map { "(?:" + $0 + ")" }.joined(separator: "|")
     private static let anyFact = facts.map { "(?:" + $0 + ")" }.joined(separator: "|")
     /// A card's facts with no colon, capitals telling them from words ("Course Main Course", "By Anika Rao").
-    static let capitalFacts = #"^(?:Course|Cuisine|Author|Keywords?|Diet)\s+\p{Lu}[\p{L} ,&-]{2,50}$|^(?:Recipe\s+)?By\s+\p{Lu}[\p{L}.'’-]+(?:\s+\p{Lu}[\p{L}.'’-]+){0,2}$"#
+    static let capitalFacts = #"^(?:Course|Cuisine|Author|Keywords?|Diet)\s+\p{Lu}[\p{L} ,&-]{2,50}$|^(?:Recipe\s+)?(?:By|BY)\s+\p{Lu}[\p{L}.'’-]+(?:\s+\p{Lu}[\p{L}.'’-]+){0,2}$|^From\s+the\s+kitchen\s+of\W.{1,40}$"#
     /// How many ingredients a recipe has, said on a line of its own ("_2 ingredient_", "Only 5 ingredients!"). FROZEN.
     static let ingredientCount = #"^[\W_]*(?:only\s+|just\s+|solo\s+)?\d{1,2}[\s-](?:ingredients?|ingredientes?)(?:\s+only)?[\W_]*$"#
+    /// A vessel and its count, alone on a line ("1 pot"), which is never a food. FROZEN.
+    static let vesselAlone = #"^\W*(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheet[\s-]pans?|trays?|skillets?|saucepans?|woks?)\W*$"#
     /// The servings of a page's own scale ("Original recipe (1X) yields 4 servings").
     static func originalYield(_ line: String) -> Int? {
         RecipeLineText.groups(#"^\W*original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#, in: line)?[1].flatMap(Int.init)
@@ -63,6 +71,21 @@ nonisolated enum RecipeCardLines {
         let apart = RecipeLineText.replacing(#"^(servings?|serves|yields?)(?=\d)"#, in: line, with: "$1: ")
         let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: apart, with: "")
         return RecipeLineText.replacing(#"(?<=servings|portions|people)\s+(?:1x|x1)(?=\s|$)"#, in: once, with: "")
+    }
+
+    /// What a title's tagline counts, and never a food ("1 pot", "8 ingredients", "4.6 out of 5 stars", "88 ratings"). FROZEN.
+    static let taglineCount = #"^\W*(?:(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheets?(?:[\s-]pans?)?|trays?|skillets?|saucepans?|woks?|dish(?:es)?|ingredients?|steps?)|\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|stars?)(?:\s+stars?)?|\d[\d.,]*k?\s+(?:ratings?|reviews?|votes?|comments?)|(?:serves|servings?|makes|feeds)\s*:?\s*\d{1,2}(?:\s?[-–]\s?\d{1,2})?|\d{1,2}\s+(?:servings?|people|portions?))\W*$"#
+    /// Marks between the pieces of a tagline.
+    private static let taglineMarks = CharacterSet(charactersIn: "|·•*")
+
+    /// Whether a line is a title's tagline: pieces between marks, each figure in them a time, servings, a vessel, a count of
+    /// ingredients or of votes ("Vegan · 1 pot · 50 minutes").
+    static func isTagline(_ line: String) -> Bool {
+        guard line.count <= maxCharacters, line.unicodeScalars.contains(where: { taglineMarks.contains($0) }) else { return false }
+        let pieces = line.components(separatedBy: taglineMarks).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let figured = pieces.filter { $0.contains(where: \.isNumber) }
+        guard pieces.count >= 2, !figured.isEmpty else { return false }
+        return figured.allSatisfy { RecipeTimesCard.isTimeAlone($0) || RecipeLineText.has(taglineCount, in: LanguagePack.folded($0)) || RecipeTimesCard.pieces(of: $0) != nil }
     }
 
     /// How a card says a dish is made, in a word or two ("Method: Oven"), which is no method. FROZEN.
@@ -124,13 +147,13 @@ nonisolated enum RecipeCardLines {
     static func isFact(_ line: String) -> Bool {
         guard line.count <= maxCharacters else { return false }
         let folded = LanguagePack.folded(RecipeLineText.plain(line))
-        if RecipeLineText.has(ingredientCount, in: folded) { return true }
+        if RecipeLineText.has(ingredientCount, in: folded) || RecipeLineText.has(vesselAlone, in: folded) || isTagline(line) { return true }
         guard !RecipeWebImporter.startsWithAmount(line) else { return false }
         return isFactsLine(line) && !folded.contains("ingredient") || RecipeLineText.has(anyFact, in: folded) || RecipeLineText.has(capitalFacts, in: RecipeLineText.plain(line), caseless: false)
     }
 
     /// Whether a line states servings and opens by saying so, or is a count of them ("Servings: 10 biscuits", "4 servings").
     static func isServingsLine(_ line: String) -> Bool {
-        RecipeLineText.has(#"^\W*(?:serves|servings?|yields?|makes|feeds|raciones|porciones|comensales|rinde|para\s+\d+\s+personas|\d{1,2}\s+(?:servings|portions|people|personas|raciones|porciones))\b"#, in: LanguagePack.folded(line))
+        RecipeLineText.has(#"^\W*(?:serves|servings?|yields?|makes|feeds|raciones|porciones|comensales|rinde|para\s+\d+\s+personas|\d{1,2}\s+(?:servings|portions|people|ppl|pax|personas|raciones|porciones))\b"#, in: LanguagePack.folded(line))
     }
 }

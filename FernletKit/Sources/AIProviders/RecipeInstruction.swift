@@ -19,7 +19,7 @@ nonisolated extension RecipeLineKind {
     static let instructionVerbs: Set<String> = [
         "reserve", "soak", "rise", "proof", "prove", "temper", "steep", "stretch", "punch", "score", "sift", "pulse", "process", "shake", "mark", "hull", "core", "crumble", "stack", "skewer", "dredge", "baste", "unmold", "invert", "drop", "push", "tip", "crimp",
         "prick", "dock", "smear", "smooth", "tuck", "seal", "thread", "wait", "boil", "grill", "fry", "blend", "bake", "rub", "stuff", "turn", "lower", "raise", "uncover", "cook", "rehydrate", "butterfly", "spatchcock", "tenderize", "caramelize", "reheat",
-        "refrigerate", "take", "adjust", "position", "check", "watch", "monitor", "ensure", "split", "halve", "quarter", "flatten", "pound", "twist", "tie", "truss", "fluff", "ice", "frost", "glaze", "decorate", "sprinkle", "mezcla", "anade", "agrega", "corta", "hornea", "cocina", "bate", "sofrie", "frie", "hierve", "sirve", "vierte", "calienta", "incorpora", "pica", "pela", "deja", "licua", "tritura", "cubre", "retira", "coloca", "pon", "precalienta", "amasa", "reserva", "escurre", "remueve"
+        "refrigerate", "take", "submerge", "adjust", "position", "check", "watch", "monitor", "ensure", "split", "halve", "quarter", "flatten", "pound", "twist", "tie", "truss", "fluff", "ice", "frost", "glaze", "decorate", "sprinkle", "mezcla", "anade", "agrega", "corta", "hornea", "cocina", "bate", "sofrie", "frie", "hierve", "sirve", "vierte", "calienta", "incorpora", "pica", "pela", "deja", "licua", "tritura", "cubre", "retira", "coloca", "pon", "precalienta", "amasa", "reserva", "escurre", "remueve"
     ]
     /// Verbs that are also things or looks of food: an instruction only with a word of one behind them.
     static let eitherVerbs: Set<String> = foodVerbs.union([
@@ -38,7 +38,7 @@ nonisolated extension RecipeLineKind {
     static let saltingVerbs: Set<String> = ["salt", "butter", "oil", "flour", "pepper"]
     static let saltingFollowers: Set<String> = ["the", "your", "each", "both", "all", "generously", "lightly", "well", "it", "them"]
     /// How a food of a list says what it is for ("Cream, to serve", "Toast to taste", "Roll (to serve)"). FROZEN.
-    static let served = #"^\p{L}+(?:\s\p{L}+)?\s*(?:,[\p{L}\s,]{0,24}\s*|\(\s*)?(?:to\s+(?:serve|taste|garnish|finish|top|decorate|drizzle|dust|sprinkle|grease|fry|spread)|for\s+(?:the\s+)?(?:top|topping|serving|garnish|dusting|greasing|frying|tin|pan|drizzling|sprinkling|rolling|table|plate)|al\s+gusto|para\s+(?:servir|decorar|acompanar)|optional|opcional)\b[^.]{0,20}$"#
+    static let served = #"^\p{L}+(?:\s(?:and|&|\+|y)\s\p{L}+(?:\s\p{L}+){0,2}|\s\p{L}+)?\s*(?:,[\p{L}\s,]{0,24}\s*|\(\s*)?(?:to\s+(?:serve|taste|garnish|finish|top|decorate|drizzle|dust|sprinkle|grease|fry|spread)|for\s+(?:the\s+)?(?:top|topping|serving|garnish|dusting|greasing|frying|tin|pan|drizzling|sprinkling|rolling|table|plate)|al\s+gusto|para\s+(?:servir|decorar|acompanar)|optional|opcional)\b[^.]{0,20}$"#
 
     /// Whether a line that opens with a verb's word is a food of a list: it only says what it is for, and the word names a
     /// food too.
@@ -47,6 +47,17 @@ nonisolated extension RecipeLineKind {
     }
     /// Verbs of those that are never a food. FROZEN.
     static let neverFoods: Set<String> = ["chill", "freeze", "rest", "set", "cool", "start", "bake", "cook", "boil", "cover", "combine", "warm", "keep", "make", "finish", "fill", "wrap", "turn", "lower", "raise", "taste", "eat"]
+
+    /// Most words of two foods with "and" between them.
+    private static let mostPairWords = 5
+    /// How the last food of a drink's list is said ("Top with soda", "Top up with ginger beer"). FROZEN.
+    static let topping = #"^(?:top(?:\s+(?:it\s+)?(?:up|off))?|finish|float)\s+with\s+(?=\S)"#
+
+    /// Whether a short line with no end only says what goes on top of the rest: among a list, a food of it.
+    static func isTopping(_ line: String) -> Bool {
+        guard line.last.map({ !".!?:,;".contains($0) }) ?? false, PastedRecipeReader.wordCount(line) <= RecipePartsReader.maxTitleWords else { return false }
+        return RecipeLineText.has(topping, in: line) && !RecipeLineText.has(#"\b(?:and|then|until|bake|serve|the)\b"#, in: line)
+    }
 
     /// Fewest words of a sentence that is an instruction though an amount stands straight behind its verb.
     private static let fewestAmountWords = 6
@@ -71,6 +82,8 @@ nonisolated extension RecipeLineKind {
         let counts = words.dropFirst().contains { $0.first?.isNumber ?? false }
         if words[1].first?.isNumber ?? false, words.dropFirst(2).contains(where: { ["min", "mins", "minutes", "minute", "hr", "hrs", "hour", "hours", "h"].contains($0) }) || words[1].hasSuffix("h") || words[1].hasSuffix("min") { return true }
         if counts, ["make", "form", "shape", "cut", "roll", "divide", "slice", "fill"].contains(first), words[1].first?.isNumber ?? false || words.contains("in") || words.contains("into") { return ends || words.contains("into") || words.contains("in") }
+        // "Ice and lemon slices", "Toast and salted butter": two foods, unless it ends as a sentence or goes on as one.
+        if words[1] == "and", !ends, words.count <= mostPairWords, !words.dropFirst(2).contains(where: { instructionFollowers.contains($0) || opensStep($0) }) { return false }
         if instructionFollowers.contains(words[1]) { return !(words[1] == "and" && words.count == 3) }
         if words.dropFirst().prefix(8).contains(where: { ["into", "until", "till", "with", "then", "over", "onto", "minutes", "min", "mins", "hour", "hours", "hrs", "hr", "overnight"].contains($0) }) { return ends || words.count >= 4 }
         // "Brown 2 lbs of pork ribs in 1/4 cup olive oil.", never "Cream 1 cup".

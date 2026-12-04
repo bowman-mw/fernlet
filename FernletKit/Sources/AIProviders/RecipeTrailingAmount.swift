@@ -19,6 +19,8 @@ nonisolated enum RecipeTrailingAmount {
         "step", "steps", "part", "day", "days", "week", "weeks", "vol", "volume", "episode", "ep", "oven", "temp", "temperature", "prep", "total", "time", "phase", "level", "no", "number", "chapter", "version",
         "recipe", "page", "bake", "cook", "cooking", "ready", "preheat", "air", "until", "for", "in", "at", "about", "only", "just", "under", "top", "makes", "teil", "parte", "optional", "opcional"
     ]
+    /// Words no food ends on before a bare count: what follows is a time or a heat.
+    static let notLast: Set<String> = ["last", "final", "more", "another", "rest", "about", "around", "extra", "on", "off", "at", "for", "gas", "mark", "oven", "max", "until", "till", "til", "low", "high"]
     /// What may stand between a food and its amount.
     static let separator = #"(\s*[-–—:=,]\s*|\s+[x×]\s*|\s+)"#
     /// Most words in a food with a bare count and nothing between them ("Eggs 3").
@@ -60,7 +62,7 @@ nonisolated enum RecipeTrailingAmount {
     static func mayBeFood(_ text: String) -> Bool {
         guard let opener = LanguagePack.folded(text).split(whereSeparator: { !$0.isLetter }).first.map(String.init) else { return false }
         return !PastedRecipeReader.servingWords.contains(opener) && !PastedRecipeReader.nutritionWords.contains(opener)
-            && (!RecipeLineKind.opensStep(opener) || RecipeLineKind.foodVerbs.contains(opener)) && !notFoods.contains(opener)
+            && (!RecipeLineKind.opensStep(opener) || RecipeLineKind.foodVerbs.contains(opener)) && !notFoods.contains(opener) && !RecipeLineKind.neverFoods.contains(opener)
     }
 
     /// "Flour - 2 cups", "Eggs x2", "Onion – 1 medium, chopped".
@@ -69,6 +71,8 @@ nonisolated enum RecipeTrailingAmount {
         guard let found = RecipeLineText.groups(pattern, in: text), let food = found[1]?.trimmingCharacters(in: .whitespaces),
               let between = found[2], let amount = found[3] else { return nil }
         let unit = found[4] ?? "", tail = found[5] ?? ""
+        // "Third of the nuts, 3 sheets, third of the nuts, 3 sheets": one amount among several is no food's.
+        guard !tail.hasPrefix(",") || !RecipeLineText.replacing(#"\([^()]*\)"#, in: tail, with: "").contains(where: \.isNumber) else { return nil }
         // "ball x2, fridge 24h": what is done with it.
         guard !RecipeLineText.has(#",.*\b(?:fridge|freezer|overnight|\d+\s?(?:h|hrs?|hours?|mins?|minutes?))\b"#, in: tail) else { return nil }
         let words = PastedRecipeReader.wordCount(food)
@@ -76,7 +80,8 @@ nonisolated enum RecipeTrailingAmount {
         guard words >= 1, words <= PastedRecipeReader.maxFoodWords, !food.hasSuffix("."),
               !RecipeLineText.has(#"^0\d"#, in: amount) else { return nil }
         if unit.isEmpty {
-            // A bare count needs a mark between, or a short name: "Eggs 3", never "We met in 2019".
+            // A bare count needs a mark between, or a short name: "Eggs 3", never "We met in 2019" or "olives last 10".
+            guard !food.contains("+"), !notLast.contains(LanguagePack.folded(food).split(separator: " ").last.map(String.init) ?? "") else { return nil }
             let isMarked = between.contains { "-–—:=x×X".contains($0) }
             guard isMarked || words <= maxBareWords, !between.contains(",") || words <= maxBareWords,
                   (RecipeLineAmounts.value(amount) ?? 0) <= maxBareCount else { return nil }

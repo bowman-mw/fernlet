@@ -76,6 +76,8 @@ nonisolated struct RunOnCaption {
         (#"\s+(?=(?i:step|paso)\s+\d{1,2}\b)"#, "\n"),
         // "… together. Serves 2." / "Makes enough for 5 4 chicken legs": the servings on a line of their
         // own, cut from the amount that follows them.
+        // "… 1 tsp salt, makes 12" at the end.
+        (#",?\s+(?=(?:makes|yields)\s+(?:about\s+|around\s+)?\d{1,2}(?:\s+\p{Ll}{3,})?\s*(?:[.!]|$|\n|#))"#, "\n"),
         (#"(?<!dish)(?<!recipe)(?<!batch)\s+(?=(?i:serves|feeds|servings?\s*:)\s*:?\s*(?:about\s+|around\s+)?\d|(?:Makes|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d)"#, "\n"),
         (#"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#, "$1\n"),
         // "…(or whatever you have).Protein: …": a sentence end with no space before the next label.
@@ -461,7 +463,7 @@ nonisolated struct RunOnCaption {
     /// `line` broken before each new amount, or after each one in a list written food first.
     private func amountItems(_ line: String, place: Place) -> [String] {
         let tokens = tokens(of: line)
-        let numbers = RecipePostCaption.amountStarts(tokens).subtracting(heldStarts(tokens))
+        let numbers = withOwnFoods(RecipePostCaption.amountStarts(tokens).subtracting(heldStarts(tokens)), tokens)
         let starts = numbers.union(wordStarts(tokens))
         guard !starts.isEmpty else { return [line] }
         // One amount, at the end of the line: it belongs to the food before it.
@@ -479,6 +481,29 @@ nonisolated struct RunOnCaption {
         if !current.isEmpty { lines.append(current.joined(separator: " ")) }
         return lines
     }
+
+    /// `numbers` with an amount that closes its food moved to that food ("…, 100 g feta, salt 1 tsp."): behind a comma, a food
+    /// in a few words and its measured amount, and nothing more.
+    private func withOwnFoods(_ numbers: Set<Int>, _ tokens: [String]) -> Set<Int> {
+        var moved = numbers
+        for start in numbers where start >= 2 {
+            guard RecipePostCaption.isMeasured(tokens, at: start, units: units) else { continue }
+            let isGlued = tokens[start].contains(where: \.isLetter)
+            let end = isGlued ? start : start + 1
+            guard end == tokens.count - 1 || (tokens.indices.contains(end) && ",.;".contains(tokens[end].last ?? " ")),
+                  let comma = tokens[..<start].lastIndex(where: { ",;".contains($0.last ?? " ") }) else { continue }
+            let words = tokens[(comma + 1)..<start]
+            let bare = words.map { RecipePostCaption.bare($0) }
+            guard !words.isEmpty, words.count <= Self.mostOwnWords, !words.contains(where: { $0.contains(where: \.isNumber) }), !bare.allSatisfy({ RecipeLineFoods.preparation.contains($0) || RunOnFoodFirst.joiners.contains($0) }),
+                  !RecipeLineNoise.macroWords.contains(bare[0]), !RecipeLineKind.opensStep(bare[0]), !RunOnFoodFirst.joiners.contains(bare[bare.count - 1]) else { continue }
+            moved.remove(start)
+            moved.insert(comma + 1)
+        }
+        return moved
+    }
+
+    /// Most words of a food before the amount that closes it.
+    private static let mostOwnWords = 3
 
     /// Whether the amount at `index` is another of the food still to come: the words so far are an amount alone, and
     /// one of the two is measured ("1 lb" before "450g mince", "1 stick /" before "113 g butter").
@@ -510,9 +535,17 @@ nonisolated struct RunOnCaption {
             let before = RecipePostCaption.bare(tokens[index - 1])
             // "1 cup minus 2 tbsp", "2 latas de 400 g", "plus 1/3 cup for rolling".
             let isPart = Self.partWords.contains(before) || RecipeLineSeveral.isForPurpose(tokens[index...].prefix(Self.mostPurposeWords).joined(separator: " "))
-            if before == "-" || before == "each" || isPart || isSaid(tokens, at: index, behind: ended) { held.insert(index) }
+            // "enough for 2", "bake 30 min at 200": what a caption ends on is no amount of a food.
+            let isEnd = RecipePostCaption.isBareNumber(tokens[index]) && RunOnFoodFirst.notAmountOpeners.contains(before) && !tokens[(index + 1)...].contains { !$0.hasPrefix("#") && $0.contains(where: { $0.isLetter || $0.isNumber }) }
+            if isEnd || isMacro(tokens, at: index, behind: before) || before == "-" || before == "each" || isPart || isSaid(tokens, at: index, behind: ended) { held.insert(index) }
         }
         return held
+    }
+
+    /// Whether a figure is a macro's ("protein 25g", "calories: 310").
+    private func isMacro(_ tokens: [String], at index: Int, behind word: String) -> Bool {
+        guard RecipeLineNoise.macroWords.contains(word), tokens[index - 1].last.map({ $0.isLetter || $0 == ":" }) ?? false else { return false }
+        return ["kcal", "calories", "cal", "cals"].contains(word) || RecipeLineText.has(#"^\d[\d.,]*\s?(?:g|mg)\W*$"#, in: tokens[index]) || (tokens.indices.contains(index + 1) && ["g", "mg"].contains(RecipePostCaption.bare(tokens[index + 1])))
     }
 
     /// Words that hold the amount behind them to the food of the one before. FROZEN.

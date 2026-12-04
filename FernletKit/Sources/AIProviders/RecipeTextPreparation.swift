@@ -56,17 +56,19 @@ nonisolated enum RecipeTextPreparation {
 
     /// ``lines(of:languages:)`` for lines already cut.
     static func lines(of raw: [String], languages: InputLanguages) -> [String] {
-        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
+        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
         // A text's first line is its title, though it opens as a heading does ("How to make the perfect omelette").
         var lines = titleUndressed(siteApart(raws).enumerated().flatMap { index, raw in
             index == first && isHowToTitle(raw) ? [Line(text: raw)] : exploded(raw)
         }, languages: languages)
-        lines = listBehindTitle(numbersOffNames(labelsJoined(oneLanguage(lines))), languages: languages)
+        let isStyle = RecipeLineSeveral.labelsAreStyle(lines.map { $0.isNote ? "" : $0.text }, languages: languages)
+        lines = numbersOffNames(labelsJoined(oneLanguage(lines)))
+        if !isStyle { lines = listBehindTitle(lines, languages: languages) }
         lines = withoutListNumbers(lines)
-        let isList = listZones(lines, languages: languages)
-        lines = zip(lines, isList).flatMap { line, isList in isList ? labelled(line, languages: languages) : [line] }.flatMap { listApart($0, languages: languages) }
+        let isList = listZones(lines, languages: languages, isStyle: isStyle)
+        lines = zip(lines, isList).flatMap { line, isList in isList ? labelled(line, languages: languages, isStyle: isStyle) : [line] }.flatMap { listApart($0, languages: languages) }
         lines = withoutNoise(RecipeMethodGroups.opened(lines, languages: languages), languages: languages)
         // Notes keep their place; nothing below looks at one.
         lines = apartFromNotes(lines) { rest in
@@ -258,7 +260,7 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// Whether each of `lines` stands where a list may be: before the method, and under no heading of notes.
-    private static func listZones(_ lines: [Line], languages: InputLanguages) -> [Bool] {
+    private static func listZones(_ lines: [Line], languages: InputLanguages, isStyle: Bool) -> [Bool] {
         var isList = true
         var sawAmount = false
         return lines.map { line in
@@ -267,7 +269,7 @@ nonisolated enum RecipeTextPreparation {
                 if heading.kind == .notes || heading.kind == .leftOut, !heading.rest.isEmpty { return false }
                 if heading.kind == .steps, RecipeWebImporter.startsWithAmount(heading.rest) { return isList }
                 isList = heading.kind == .ingredients
-            } else if isList, sawAmount, PastedRecipeReader.numberedStep(line.text) != nil || (RecipeLineKind.isInstruction(line.text) && RecipeLineSeveral.labelApart(line.text, languages: languages) == nil) {
+            } else if isList, sawAmount, PastedRecipeReader.numberedStep(line.text) != nil || (RecipeLineKind.isInstruction(line.text) && RecipeLineSeveral.labelApart(line.text, languages: languages, isStyle: isStyle) == nil) {
                 isList = false
             }
             sawAmount = sawAmount || RecipeWebImporter.startsWithAmount(line.text)
@@ -276,8 +278,8 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// A line that opens on a part's name ("Sauce: 3 tbsp mayo"), as two lines.
-    private static func labelled(_ line: Line, languages: InputLanguages) -> [Line] {
-        guard !line.isNote, let apart = RecipeLineSeveral.labelApart(line.text, languages: languages) else { return [line] }
+    private static func labelled(_ line: Line, languages: InputLanguages, isStyle: Bool) -> [Line] {
+        guard !line.isNote, let apart = RecipeLineSeveral.labelApart(line.text, languages: languages, isStyle: isStyle) else { return [line] }
         return apart.map { Line(text: $0, isBulleted: line.isBulleted) }
     }
 
@@ -302,7 +304,9 @@ nonisolated enum RecipeTextPreparation {
     private static func saidBehindServings(_ line: Line) -> [Line] {
         guard let found = RecipeLineText.groups(servingsThenTalk, in: line.text), let servings = found[1], let rest = found[2],
               PastedRecipeReader.servingsCount(in: LanguagePack.folded(servings)) != nil else { return [line] }
-        return [Line(text: servings), Line(text: rest)]
+        // What is no instruction and no request is said of the dish.
+        let isStep = RecipeLineKind.isInstruction(rest) || PastedRecipeReader.readsAsMethod(rest) || RecipeLineNoise.isRequest(rest)
+        return [Line(text: servings), Line(text: rest, isNote: !isStep)]
     }
 
     /// A servings line, its emoji, and more. FROZEN.
@@ -534,20 +538,33 @@ nonisolated enum RecipeTextPreparation {
 
     /// Fewest lines that state their amount last for a list with no heading to be one.
     static let minAmountsLast = 3
+    /// Fewest of them before any list.
+    static let fewestInOpening = 2
+
+    /// Most words of a line that ends as a sentence and may still be a food and its amount ("Salt 5 g.").
+    private static let mostEndedWords = 4
 
     /// `lines` with an amount written after its food put first, under an ingredients heading or in a list
     /// that does it throughout.
     static func amountsFirst(_ lines: [Line], languages: InputLanguages) -> [Line] {
+        // Behind an instruction of a text with no headings a line is as likely one more: only a measured food is turned.
+        var isHeaded = false
+        var sawStep = false
         let rewritten = lines.map { line -> String? in
+            if let heading = RecipeSectionHeadings.reading(of: line.text) { (isHeaded, sawStep) = (heading.kind == .ingredients, false) }
             guard !line.isBlank, !line.isDecorated, line.section != .steps else { return nil }
+            if !isHeaded, line.section == .ingredients, RecipeLineKind.isInstruction(line.text) { sawStep = true }
+            guard !line.text.hasSuffix(".") || PastedRecipeReader.wordCount(line.text) <= mostEndedWords else { return nil }
             let text = PastedRecipeReader.amountFirst(line.text, languages: languages, isIngredient: true)
-            return text == line.text ? nil : text
+            guard text != line.text else { return nil }
+            return !sawStep || RecipeWebImporter.parseIngredientLine(text, languages: languages)?.unitReading.isMeasured ?? false ? text : nil
         }
-        let openingCount = zip(lines, rewritten).filter { $0.section == .opening && $1 != nil }.count
+        // A label's own list between them ends the opening ("Chicken - 2 lbs", "Peppers - 3", "Marinade:", …, "Tortillas - 8").
+        let isThroughout = zip(lines, rewritten).filter { $0.section == .opening && $1 != nil }.count >= fewestInOpening && rewritten.compactMap(\.self).count >= minAmountsLast
         var changed = lines
         for index in lines.indices {
             guard let text = rewritten[index] else { continue }
-            guard lines[index].section == .ingredients || openingCount >= minAmountsLast else { continue }
+            guard lines[index].section == .ingredients || isThroughout else { continue }
             changed[index].text = text
             changed[index].section = .ingredients
         }

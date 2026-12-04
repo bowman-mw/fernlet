@@ -88,6 +88,10 @@ nonisolated enum RecipeLineMeasures {
     static let ofAll = #"\b(?:total|in\s+all|altogether|combined|in\s+total|en\s+total)\b"#
     static let ofEach = #"\b(?:each|per|apiece|cada\s+un[oa])\b"#
 
+    /// Shapes a food is counted by that carry no label, and the foods whose blocks do. FROZEN.
+    static let piecesWithNoLabel: Set<RecipeCountNoun> = [.sheet, .cube, .bar, .log, .ball, .loaf]
+    static let labelledBlocks = #"\b(?:tofu|tempeh|cheese|cheddar|feta|halloumi|paneer|mozzarella|butter|seitan|queso|mantequilla)\b"#
+
     /// Whether a size beside a count is the weight of all of it ("12 (about 500 g) new potatoes", "3 bags (600 g total)
     /// spinach"): it says so, or counts a food and no container whose label it is, no piece, and no size in a hyphen.
     private static func isOfAll(_ line: String, shape: Int, container: RecipeCountNoun?, food: String) -> Bool {
@@ -95,6 +99,8 @@ nonisolated enum RecipeLineMeasures {
         if RecipeLineText.has(ofAll, in: line) { return true }
         // "2 scoops (62g) protein powder" is 62 g in all.
         if container == .scoop { return shapes[shape].isBracketed }
+        // So are "10 sheets (270 g) filo" and "2 blocks (45 g) curry roux": shapes that carry no label. A block of tofu does.
+        if let container, piecesWithNoLabel.contains(container) || (container == .block && !RecipeLineText.has(labelledBlocks, in: food)) || (container == .packet && RecipeLineText.has(#"\b(?:yeast|gelatine?|levadura|gelatina)\b"#, in: food)) { return shapes[shape].isBracketed }
         guard shape == 0, container == nil, !RecipeLineText.has(#"\(\s*(?:about\s+)?[\d.]+\s*-\s*\p{L}"#, in: line) else { return false }
         return RecipeLineText.has(#"\(\s*(?:about|approx|~|around|roughly)"#, in: line) || !RecipeLineText.has(pieceNouns, in: food)
     }
@@ -177,7 +183,7 @@ nonisolated enum RecipeLineMeasures {
         let folded = RecipeLineText.replacing(#"^(?:the\s+|fresh\s+|freshly\s+squeezed\s+)+"#, in: line, with: "")
         if let found = RecipeLineText.groups(#"^(juice|zest|jest|grated zest|finely grated zest)\s+(?:(?:of|from)\s+|(?=\d))(.+)$"#, in: folded), let part = found[1], let rest = found[2] {
             let counted = RecipeLineAmounts.normalized(RecipeWebImporter.foldingVulgarFractions(rest), languages: languages)
-            let pattern = "^(" + RecipeLineAmounts.number + #")?\s*(?:(?:large|small|medium|fresh|whole|ripe|juicy)\s+)*"# + citrus + #"\b\W*(.*)$"#
+            let pattern = "^(" + RecipeLineAmounts.number + #")?\s*(?:(?:large|small|medium|fresh|whole|ripe|juicy|unwaxed|organic|meyer|blood|navel|key)\s+)*"# + citrus + #"\b\W*(.*)$"#
             guard let fruit = RecipeLineText.groups(pattern, in: counted), let name = fruit[2],
                   (fruit[3] ?? "").split(separator: " ").count <= 4 else { return nil }
             return Citrus(quantity: fruit[1].flatMap(RecipeLineAmounts.value) ?? 1, name: juice(name, part: part))
@@ -186,7 +192,7 @@ nonisolated enum RecipeLineMeasures {
            let name = found[1], let part = found[2], let quantity = found[3].flatMap(RecipeLineAmounts.value) {
             return Citrus(quantity: quantity, name: juice(name, part: part))
         }
-        let after = "^(" + RecipeLineAmounts.number + #")\s+(?:(?:large|small|medium|fresh|whole|ripe|juicy)\s+)*"# + citrus + #"\s*(?:[,(]\s*)?(?:freshly\s+|finely\s+)?(juiced|juice only|juice|squeezed|zested|zest only|zest)\W*$"#
+        let after = "^(" + RecipeLineAmounts.number + #")\s+(?:(?:large|small|medium|fresh|whole|ripe|juicy|unwaxed|organic|meyer|blood|navel|key)\s+)*"# + citrus + #"\s*(?:[,(]\s*)?(?:freshly\s+|finely\s+)?(juiced|juice only|juice|squeezed|zested|zest only|zest)\W*$"#
         guard let found = RecipeLineText.groups(after, in: folded), let quantity = found[1].flatMap(RecipeLineAmounts.value),
               let name = found[2], let part = found[3] else { return nil }
         return Citrus(quantity: quantity, name: juice(name, part: part))

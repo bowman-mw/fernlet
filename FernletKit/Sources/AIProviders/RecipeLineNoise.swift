@@ -77,7 +77,7 @@ nonisolated enum RecipeLineNoise {
     static let foodOfMacros: Set<String> = ["powder", "scoop", "scoops", "shake", "isolate"]
 
     /// A figure of a macro or an energy ("26g protein", "12g net carbs", "120 kcal", "P: 26g"). FROZEN.
-    static let macroFigure = #"(?:\d[\d.,]*\s*(?:g|mg)?\s*(?:of\s+)?(?:net\s+)?(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|sugars?|k?cals?|calories?|kj|p|c|f)\b|\b(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|k?cals?|calories?|p|c|f)\s*[:=–-]?\s*\d[\d.,]*\s*(?:g|mg)?\b)"#
+    static let macroFigure = #"(?:(?<!\d)\d[\d.,]*+\s*(?:g|mg)?\s*(?:of\s+)?(?:net\s+)?(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|sugars?|k?cals?|calories?|kj|p|c|f)\b|\b(?:prot(?:ei|ie)n|carb(?:ohydrate)?s?|fats?|fib(?:er|re)|k?cals?|calories?|p|c|f)\s*[:=–-]?\s*\d[\d.,]*\s*(?:g|mg)?\b)"#
     /// Most pieces in a bracket that states macros (R2).
     static let maxNotePieces = 8
 
@@ -187,7 +187,7 @@ nonisolated enum RecipeLineNoise {
         "save this", "save for later", "save it for later", "save and share", "save & share", "save the recipe", "save the post", "don't forget to save",
         "dont forget to save", "follow for", "follow me", "follow @", "follow along", "follow us", "follow my", "comment ", "link in bio", "link in my bio",
         "recipe link in", "full recipe is", "full recipe on", "full recipe in", "full recipe at", "full written recipe", "recipe on my",
-        "recipe is on", "recipe in my", "recipe at ", "printable recipe", "tag a friend", "tag someone", "tag your", "tag me", "send this", "send to a", "share this", "share with",
+        "recipe is on", "recipe in my", "recipe at ", "printable recipe", "tag a friend", "tag a ", "tag an ", "calling all", "tag someone", "tag your", "tag me", "send this", "send to a", "share this", "share with",
         "share it with", "like and", "like & ", "like, ", "dm me", "dm for", "subscribe", "turn on notifications", "turn on post", "check out my", "don't forget to", "dont forget to",
         "use code", "use my code", "ad ", "#ad", "anzeige", "recipe credit", "credit:", "credits:", "credit to", "inspired by", "recipe inspired by",
         "recipe by", "recipe from @", "recipe adapted from", "let me know", "which recipe", "which one would", "would you try", "would you eat",
@@ -219,7 +219,7 @@ nonisolated enum RecipeLineNoise {
         guard folded.contains(where: \.isLetter) || folded.contains(where: \.isNumber) else { return true }
         guard !isOnlyTags(text), !isSearchPhrases(text) else { return true }
         guard !signOffs.contains(folded.replacingOccurrences(of: "!", with: "")) else { return true }
-        guard PastedRecipeReader.wordCount(folded) <= maxRequestWords else { return false }
+        guard PastedRecipeReader.wordCount(folded) <= maxRequestWords, RecipeLineText.ranges(of: measured, in: folded, limit: 2).count < 2 else { return false }
         if isSignOff(text) || RecipeLineText.has(recipeTalk, in: folded) { return true }
         if folded.hasSuffix("?"), RecipeLineText.has(askedOfReaders, in: folded) { return true }
         if RecipeLineText.has(shopTalk, in: folded), !namesCooking(RecipeLineText.replacing(shopTalk, in: folded, with: "")) { return true }
@@ -230,6 +230,9 @@ nonisolated enum RecipeLineNoise {
         if opener == "save this" { return RecipeLineText.has(saveThis, in: folded) }
         return true
     }
+
+    /// An amount of a food: a line that holds two is a list, whatever it opens on ("Save this one! Dip: 1 cup yogurt, 2 tbsp dill"). FROZEN.
+    static let measured = #"\d\s?(?:cups?|tbsps?|tsps?|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|ml|tazas?|cucharad(?:it)?as?|g(?=\s+(?!protein|carb|fat|fib|net|of|sugar)\p{L}))\b"#
 
     /// "Save this" of a post and of no food. FROZEN.
     static let saveThis = #"^save\s+this(?:\s+(?:one|post|recipe|reel|video|for|so|now|if|and|to|before|immediately|asap)\b|\W*$)"#
