@@ -281,6 +281,9 @@ struct SessionMenuCard: View {
     let onClose: () -> Void
     /// Start a road trip (World-RoadTrip-Spec PR 2); nil hides the row.
     var onRoadTrip: (() -> Void)?
+    /// Start a household, or Add to Maple Street (household spec section 15, `menu1`), under Start a road trip; nil
+    /// hides the row, as it is until step 2e switches households on (never in a decoy or while paused by age).
+    var household: HouseholdMenuRow? = nil
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -330,6 +333,11 @@ struct SessionMenuCard: View {
                 menuRow(sprite: WorldSprites.rideCar, title: Text(RoadTripCopy.startRow), detail: nil,
                         highlighted: false, action: onRoadTrip)
                     .accessibilityIdentifier("world.session.roadTrip")
+            }
+            if let household {
+                menuRow(sprite: YourSpacesSprites.house, title: household.kind.title, detail: household.kind.detail,
+                        highlighted: false, action: household.action)
+                    .accessibilityIdentifier("world.session.household")
             }
             menuRow(sprite: FriendsSprites.prints, title: Text("Leave hangout"),
                     detail: Text("Asks first; your photos develop as they would"), highlighted: false, action: onLeave)
