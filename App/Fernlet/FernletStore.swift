@@ -13,6 +13,7 @@ import HealthKit
 import Observation
 import SwiftUI
 import FernletDomainModel
+import FernletHousehold
 import PrivateMemoryStore
 import FernletScoring
 import FernletPersistence
@@ -297,6 +298,8 @@ final class FernletStore {
             worldFog.setDecoy(duressSessionActive)
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
             roadTripMesh.forget()
+            // The household stops (its gate closes first) and its screens forget, and goes on when the decoy ends.
+            applyHouseholdGate()
             // "Where you've been" captures nothing in a decoy (and Private's Places page shows nothing).
             worldPlaces.setDecoy(duressSessionActive)
             // The solo camera's decoy keeps its shots in memory and drops them when the decoy ends.
@@ -448,6 +451,18 @@ final class FernletStore {
     /// answer, who the catch-up note asks about, the last catch-up's note and a one-tap catch-up's short hangout.
     /// Memory only; a decoy and every wipe drop it.
     @ObservationIgnored let roadTripMesh = RoadTripMeshState()
+    /// The household as its screens read it (household step 2c): the screen model and the line marks behind
+    /// it. Memory only; a decoy and every wipe drop it (`FernletStore+Household.swift`).
+    @ObservationIgnored let household = HouseholdState()
+    /// The household at work on this device (gate, session, refresher), while a household store is open
+    /// here; `nil` otherwise. Only `FernletStore+Household.swift` sets it.
+    @ObservationIgnored var householdRuntime: HouseholdRuntime?
+    /// Makes this device's identity for the household (the ProximityKit adapter). Nothing opens a household
+    /// while it is `nil`, which it is until the adapter is wired.
+    @ObservationIgnored var householdIdentityFactory: (@MainActor () -> (any HouseholdDeviceIdentity)?)?
+    /// The switch that stops what the household asks iCloud for the account: the process's one,
+    /// `HouseholdCloud.accountSwitch`. A test hands its own.
+    @ObservationIgnored var householdAccountSwitch: HouseholdCloudSwitch = HouseholdCloud.accountSwitch
     /// Device-local hearts state (received hearts + per-friend-per-day rate limit). Deliberately
     /// outside the snapshot: heart activity never enters any synced store.
     ///
@@ -2404,8 +2419,11 @@ final class FernletStore {
     private(set) var proximityRunVerdict: ProximityRunPolicy.Verdict?
 
     /// Whether `deleteAllData` is between its wipe brackets right now — the run policy's
-    /// `deleteAllInProgress` fact (P7 item 2). Memory-only.
-    private(set) var deleteAllInProgress = false
+    /// `deleteAllInProgress` fact (P7 item 2). Memory-only. Also the household's: its gate closes for good
+    /// on the rising edge (`applyHouseholdGate()`).
+    private(set) var deleteAllInProgress = false {
+        didSet { applyHouseholdGate() }
+    }
 
     /// The fresh search's five-minute "found nobody" timeout — the tab's half of door 3 — armed and
     /// cancelled by the seams (`ProximityRunSeams.swift`); `ContentView.discoveryTimeoutTask` until
@@ -2538,6 +2556,8 @@ final class FernletStore {
             duressSessionActive: duressSessionActive
         )
         proximityEdgeFacts = facts
+        // The age record moving reaches the household's gate on this same edge.
+        applyHouseholdGate()
         return runProximityPolicy(facts, now: now)
     }
 
@@ -7649,8 +7669,10 @@ final class FernletStore {
         // 1b. The household, before anything that waits on the network: what the iCloud account still
         // owes is written down first and outlives the wipe (it is carried out by itself, not waited for
         // here), and the phone's part goes. Nothing of it runs meanwhile: nothing in the app makes a
-        // household before step 2e, and the proximity bracket is up.
-        if await householdWipeHook?() == false {
+        // household before step 2e, and the proximity bracket is up. A household open here stops first and
+        // its open store is emptied (step 2c), so nothing of it writes behind `HouseholdWipe.run`.
+        let householdClosed = await closeHouseholdForWipe()
+        if await householdWipeHook?() == false || !householdClosed {
             outcome.incompleteStores.append("leftover traces in your local records")
         }
         await sealedBackupCoordinator.engine.quiesceForWipe()

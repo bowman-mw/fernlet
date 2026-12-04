@@ -106,6 +106,9 @@ struct PrivacyWipeCoverageTests {
         // and the record of what the iCloud account still owes. The second token pins the wiring.
         "householdWipeHook",
         "HouseholdWipe.run",
+        // A household OPEN on this phone (step 2c, 2026-12-04): its refresher stops for good, the account's
+        // switch goes off and its open store is emptied BEFORE `HouseholdWipe.run` removes the folder.
+        "closeHouseholdForWipe",
         // The opt-in HealthKit leg. The token is the HOOK's spelling, not the
         // `includingHealthKitSamples` parameter name — the parameter appears on the funnel's own
         // signature line (which the bounded scan includes by construction), so a parameter-named
