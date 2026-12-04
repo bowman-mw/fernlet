@@ -134,9 +134,12 @@ struct PeriodSensitiveSettingsView: View {
 
     // MARK: - Intimacy
 
+    /// The intimacy switch, or the age notice in its place. Someone Apple placed under 16 gets neither
+    /// the label nor a sentence (`mayNameIntimacyTracking`): only the notice's "Check my age with Apple",
+    /// which names nothing and is how a birthday, or a check for another feature, is picked up.
     private var intimacyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("Intimacy")
+            if store.mayNameIntimacyTracking { SectionLabel("Intimacy") }
             VStack(alignment: .leading, spacing: 14) {
                 if store.isIntimateLoggingAllowed {
                     hubToggle("Intimacy tracking", sprite: WorldSprites.heartSm, isOn: intimacyTrackingVisibleBinding)
@@ -182,10 +185,12 @@ struct PeriodSensitiveSettingsView: View {
                     FernletIcon(.chevron, scale: 2)
                         .accessibilityHidden(true)
                 }
-                Text("Private journal, cycle and intimacy notes can sit behind Fernlet's own passcode.")
-                    .font(FernletFramedFont.rowDetail)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
+                if store.mayNameIntimacyTracking {
+                    Text("Private journal, cycle and intimacy notes can sit behind Fernlet's own passcode.")
+                        .font(FernletFramedFont.rowDetail)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(PeriodSettingsCardFrame())

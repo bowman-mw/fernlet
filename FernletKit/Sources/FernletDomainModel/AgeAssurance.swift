@@ -66,9 +66,10 @@ public nonisolated enum AgeGate: Int, Codable, Sendable, CaseIterable {
 /// lead to different behavior. The first is final and unappealable; the second is the only one the
 /// manual confirmation may speak to.
 public nonisolated enum AgeGateVerdict: String, Codable, Sendable {
-    /// Never asked, declined, or the system had nothing to share. No claim either way.
+    /// Never asked, or every answer so far was declined or empty. No claim either way.
     case undetermined
-    /// The system placed the user below this gate. Final — see `allows(_:)`.
+    /// The system placed the user below this gate. Final — see `allows(_:)` — until the system itself
+    /// answers again with an age: a later decline, error or empty answer does not undo it.
     case below
     /// The system placed the user at or above this gate, with usable provenance.
     case meets
@@ -83,7 +84,8 @@ public nonisolated enum AgeGateVerdict: String, Codable, Sendable {
 public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
     /// The inclusive lower edge of the bracket the system returned, when it gave one.
     public var lowerBound: Int?
-    /// The exclusive upper edge of the bracket the system returned, when it gave one.
+    /// The inclusive upper edge of the bracket the system returned, when it gave one: Apple answers
+    /// gates 13/16/18 with "12 or younger", 13–15, 16–17 or 18 and older. No gate reads it.
     public var upperBound: Int?
     public var provenance: AgeAssuranceProvenance?
     /// Whether a guardian has restricted who this account may communicate with, reported by the system
@@ -97,6 +99,12 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
     ///
     /// One number rather than a set, because the gates are ordered: confirming 16 necessarily confirms 13.
     public var selfAttestedMinimumAge: Int?
+    /// The lowest gate the system has placed this user below, kept while it has no newer age to give:
+    /// the closing half of the last bracket, which outlives a decline (spec §5.2, "a below-gate verdict
+    /// is final"). Only ever closes gates, and only the system's next answer with an age replaces it.
+    /// Without it a re-check answered "Don't Share" read as "never ruled on", and the manual
+    /// confirmation came back for someone the system had just placed under the line.
+    public var placedBelowAge: Int?
 
     public init(
         lowerBound: Int? = nil,
@@ -104,7 +112,8 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
         provenance: AgeAssuranceProvenance? = nil,
         hasCommunicationLimits: Bool = false,
         determinedAt: Date? = nil,
-        selfAttestedMinimumAge: Int? = nil
+        selfAttestedMinimumAge: Int? = nil,
+        placedBelowAge: Int? = nil
     ) {
         self.lowerBound = lowerBound
         self.upperBound = upperBound
@@ -112,11 +121,14 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
         self.hasCommunicationLimits = hasCommunicationLimits
         self.determinedAt = determinedAt
         self.selfAttestedMinimumAge = selfAttestedMinimumAge
+        self.placedBelowAge = placedBelowAge
     }
 
     /// Absent key ⇒ `false`, so a record written before parental controls were read decodes as
     /// unrestricted rather than failing. That is the correct direction here: the flag only ever CLOSES
     /// a gate, and inventing a restriction nobody reported would lock a user out over a schema change.
+    /// `placedBelowAge` absent ⇒ `nil` for the same reason; a record still holding its bracket needs no
+    /// help, since the bracket itself says below.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         lowerBound = try container.decodeIfPresent(Int.self, forKey: .lowerBound)
@@ -125,6 +137,7 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
         hasCommunicationLimits = try container.decodeIfPresent(Bool.self, forKey: .hasCommunicationLimits) ?? false
         determinedAt = try container.decodeIfPresent(Date.self, forKey: .determinedAt)
         selfAttestedMinimumAge = try container.decodeIfPresent(Int.self, forKey: .selfAttestedMinimumAge)
+        placedBelowAge = try container.decodeIfPresent(Int.self, forKey: .placedBelowAge)
     }
 
     /// A device that has never asked. The fail-closed starting point.
@@ -144,11 +157,14 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
     ///   attached stays `.undetermined` rather than opening. The user can still get through via the
     ///   manual confirmation, so this costs them a tap, not access.
     /// - **Toward falling below it**, weak evidence *is* enough: any bracket placing the user under the
-    ///   line locks, provenance or not. There is no tap that undoes it.
+    ///   line locks, provenance or not. There is no tap that undoes it, and neither does an answer that
+    ///   says nothing (``placedBelowAge``).
     public func verdict(for gate: AgeGate) -> AgeGateVerdict {
-        // A "sharing" response carrying no bracket at all tells us nothing. Treat it as if we never
-        // asked rather than as evidence of being underage.
-        guard isDetermined else { return .undetermined }
+        // A "sharing" response carrying no bracket at all tells us nothing new. It is not evidence of
+        // being underage, and it is not evidence against what the system said before either.
+        guard isDetermined else {
+            return gate.minimumAge >= (placedBelowAge ?? .max) ? .below : .undetermined
+        }
         if let lowerBound, lowerBound >= gate.minimumAge {
             return provenance == nil ? .undetermined : .meets
         }
@@ -179,12 +195,19 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
         return verdict(for: gate) == .undetermined
     }
 
+    /// The lowest gate this record says the user is below, whether from its bracket or from the one
+    /// before it. What an answer with no age carries forward.
+    private var lowestClosedAge: Int? {
+        AgeGate.allCases.filter { verdict(for: $0) == .below }.map(\.minimumAge).min()
+    }
+
     /// Folds a fresh system determination into this record.
     ///
     /// A determined bracket DROPS any standing manual confirmation. The system just supplied real
     /// information, so the user's own claim is superseded — and dropping it outright avoids having to
     /// reason about a stale claim resurfacing if a later re-check comes back empty. A user whose
-    /// re-check genuinely returns nothing simply confirms again.
+    /// re-check genuinely returns nothing simply confirms again. It also replaces ``placedBelowAge``:
+    /// the new bracket is what the system now says. An empty one keeps it.
     public func determining(
         lowerBound: Int?,
         upperBound: Int?,
@@ -199,18 +222,22 @@ public nonisolated struct AgeAssuranceRecord: Codable, Sendable, Equatable {
             provenance: provenance,
             hasCommunicationLimits: hasCommunicationLimits,
             determinedAt: now,
-            selfAttestedMinimumAge: determined ? nil : selfAttestedMinimumAge
+            selfAttestedMinimumAge: determined ? nil : selfAttestedMinimumAge,
+            placedBelowAge: determined ? nil : lowestClosedAge
         )
     }
 
     /// Records that the system gave us nothing usable — the user declined to share, or the account has
-    /// no age information. Clears any earlier bracket rather than leaving a stale one standing (the
-    /// parental-controls flag goes with it: it came from the response we no longer have), and preserves
-    /// the manual confirmation, which re-asking and learning nothing does not revoke.
+    /// no age information. Clears any earlier bracket rather than leaving a stale one holding a gate
+    /// open (the parental-controls flag goes with it: it came from the response we no longer have), but
+    /// keeps its closing half (``placedBelowAge``), because learning nothing is no reason to think
+    /// someone got older. Preserves the manual confirmation, which re-asking and learning nothing does
+    /// not revoke; there is none to preserve for a gate the system had closed.
     public func undetermined(now: Date) -> AgeAssuranceRecord {
         AgeAssuranceRecord(
             determinedAt: now,
-            selfAttestedMinimumAge: selfAttestedMinimumAge
+            selfAttestedMinimumAge: selfAttestedMinimumAge,
+            placedBelowAge: lowestClosedAge
         )
     }
 

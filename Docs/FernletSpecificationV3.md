@@ -275,9 +275,17 @@ Intimate tracking is built as an optional, sealed log. *(Updated 2026-11-12; thi
 
 - **Storage:** each entry is an `IntimacyLog` in `PrivateHealthStore` (`IntimacyLogRepository`), in the sealed, never-synced private store: an id, a day key, the event date and timestamps in the clear for querying, and a free-text **note that exists only as ciphertext**. The clinical fact of the activity lives in HealthKit as a sexual-activity sample, linked by `healthKitExternalUUID`; the log carries only Fernlet's note about it.
 - **One funnel:** every write goes through the app's one intimacy funnel, which marks the encrypted backup upload owed (Section 19). Its opt-in sealed-backup payload (`intimacyLogs`) is off by default.
-- Hidden by default and not requested during onboarding.
+- On by default for a person the gate admits, who is asked once in onboarding, right after Apple's age
+  answer, whether to keep it or turn it off. *(Owner, 2026-11-13; was "hidden by default and not
+  requested during onboarding".)* The page follows Apple's own answer in that run: an age under 16, no
+  answer, a failed request or a confirmation made by hand earlier never shows it.
 - Available only at **16 or older**, established by the system age check in Section 5.2 — not by the
   manual body profile age, which feeds nutrition targets and gates nothing.
+- Below the line nothing lists, draws, asks about or names it: no onboarding page, Settings card or
+  sentence, search row, quick-log tile (in Log or in its editor), Health row, Health read, request or
+  change observer, backup switch, note or found-backup line. Settings keeps only the "Check my age with
+  Apple" button, which names no feature. A person Apple never ruled on keeps the Settings notice and the
+  search row that leads to it.
 - HealthKit sexual activity access is requested only after the age gate passes and the user explicitly enables the feature.
 - Hidden, under-16 and duress sessions open, decrypt, restore and write nothing (the gate is at the decrypt seam, Section 5.2).
 - Revocation happens through iOS Health permissions; Fernlet guides the user to Settings rather than implying in-app revocation is possible.
@@ -299,7 +307,10 @@ Rules, in order of precedence:
    `activeParentalControls.communicationLimits`, every interpersonal-communication gate closes whatever
    the age says. Checked before the age verdict so no bracket can get past it.
 2. **Fail closed.** A device that has never asked allows nothing.
-3. **A below-gate verdict is final** and cannot be overridden in-app.
+3. **A below-gate verdict is final** and cannot be overridden in-app. Only a later answer that carries an
+   age replaces it: a decline, an error or a "sharing" answer with no bounds leaves it standing
+   (`AgeAssuranceRecord.placedBelowAge`), so it can never bring the manual confirmation back. The open
+   half of a bracket is not kept that way: what it had opened closes with it.
 4. **Provenance is asymmetric.** A bracket with no provenance (`selfDeclared`, `guardianDeclared`, or
    `confirmed`) can *close* a gate but never *open* one — weak evidence of being old enough is not
    enough, while weak evidence of being underage is.
@@ -916,9 +927,9 @@ Onboarding: 8 steps (`OnboardingCoordinatorModel.Step`; "3 of 8" caption). *(Was
 Going Back to the lock step after a passcode is set shows a "Passcode set" card with a check ("Your passcode is ready. You can change it any time in Settings.") and moves on; it never asks for a second passcode (2026-11-30, owner's pick).
 
 The age-range request is the one place Fernlet prompts unasked. It runs on Continue from the personal-
-details screen, after on-screen copy explaining that the answer only unlocks messaging friends nearby
-(13+) and intimate tracking (16+), that no birthday is shared, and that it stays on the device. Declining
-is recorded as undetermined and never blocks onboarding.
+details screen; the system sheet explains itself (the paragraph that announced it was removed on the
+owner's word, 2026-12-02). Declining is recorded as undetermined and never blocks onboarding. An answer
+that arrives after Back has left the step is recorded and moves nothing.
 
 Tier 1 onboarding data:
 - Goal required.

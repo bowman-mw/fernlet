@@ -49,13 +49,11 @@ struct QuickLogShortcutsEditor: View {
     /// The layout being edited: the STORED array, deliberately NOT visibility-filtered (see the
     /// type doc — filtering the saved array destroys the hidden user's layout irreversibly).
     ///
-    /// The one exception is the Bodybuilding goal's Bathroom tile: while another goal is chosen it
-    /// reads as Care, exactly as Log draws it, so the editor never offers a tile Log does not show.
-    /// Only an edit made here writes that back; switching goals alone changes nothing stored.
-    private var items: [FernletShortcut] {
-        let stored = store.settings.quickLogItems
-        return FernletShortcut.normalizedQuickLog(store.isBathroomTileAvailable ? stored : FernletShortcut.hidingBathroom(stored))
-    }
+    /// Two exceptions (`FernletStore.editableQuickLogItems`). The Bodybuilding goal's Bathroom tile
+    /// reads as Care while another goal is chosen, exactly as Log draws it, so the editor never offers
+    /// a tile Log does not show. And while the 16+ age gate is shut, a stored Intimacy tile is not
+    /// drawn at all. Only an edit made here writes either back; nothing stored changes by itself.
+    private var items: [FernletShortcut] { store.editableQuickLogItems }
 
     /// The World's framed look: the six slots are one framed card of rows (`b2-settings-quicklog`).
     @Environment(\.fernletFramedLook) private var look

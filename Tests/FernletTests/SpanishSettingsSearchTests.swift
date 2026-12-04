@@ -33,7 +33,8 @@ struct SpanishSettingsSearchTests {
         // The test build is DEBUG, so the debug-only routes are searchable here too.
         for entry in SettingsSearchIndex.entries {
             let first = try #require(SettingsSearchSynonyms.table(for: .spanish)[entry.title]?.first)
-            #expect(SettingsSearchIndex.results(for: first, languages: Self.spanish).contains { $0.id == entry.id },
+            #expect(SettingsSearchIndex.results(for: first, languages: Self.spanish, met: Set(SettingsSearchRequirement.allCases))
+                        .contains { $0.id == entry.id },
                     "\"\(first)\" does not find \(entry.title)")
         }
     }
