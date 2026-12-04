@@ -7248,7 +7248,7 @@ struct RecipeDetailView: View {
             artName: item?.name,
             // A household amount read from the curated typical-size table stays marked as an
             // estimate after the editor closes (F4b fix round 1, finding s2-L-F4b-DT-2).
-            note: isTypicalSizeEstimate(ingredient) ? AnyView(RecipeTypicalSizeEstimateNote()) : nil
+            note: RecipeSizeEstimate.note(for: ingredient, of: item)
         ) {
             // Swap targets the STORED base ingredient (matched by id), not the scaled display copy — a
             // fork is built from saved quantities. Structured recipes only.
@@ -7308,11 +7308,6 @@ struct RecipeDetailView: View {
         String(localized: "recipeDetail.photo.notSaved",
                defaultValue: "Couldn't save this photo to your private store. Please try again.",
                comment: "Recipe page: the photo the person took or picked could not be saved on the device")
-    }
-
-    /// Whether the line's household amount is a USDA typical size rather than the food's own portion.
-    private func isTypicalSizeEstimate(_ ingredient: RecipeIngredient) -> Bool {
-        resolvedItems[ingredient.foodItemId].map(ingredient.isTypicalSizeEstimate(using:)) ?? false
     }
 
     private func save(_ image: UIImage) {

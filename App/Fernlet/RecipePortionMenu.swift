@@ -76,6 +76,7 @@ struct RecipePortionMenu: View {
     private func header(for source: RecipePortionOption.Source) -> Text? {
         switch source {
         case .typicalSize: return Text("USDA typical size, estimate")
+        case .agreedSize: return Text("Rough estimate")
         case .personal: return Text("Your size")
         case .unit, .usdaPortion: return nil
         }
@@ -95,7 +96,7 @@ struct RecipePortionMenu: View {
 
     /// The options grouped by where their weight comes from, in menu order.
     private var sections: [RecipePortionMenuSection] {
-        let order: [RecipePortionOption.Source] = [.usdaPortion, .personal, .typicalSize, .unit]
+        let order: [RecipePortionOption.Source] = [.usdaPortion, .personal, .typicalSize, .agreedSize, .unit]
         return order.compactMap { source in
             let matching = options.filter { $0.source == source }
             return matching.isEmpty ? nil : RecipePortionMenuSection(source: source, options: matching)
@@ -167,8 +168,8 @@ struct RecipePortionMenuItem: View {
     }
 
     /// What VoiceOver reads as the closed menu's value (fix round 1, findings s2-C-F4B-C5 and
-    /// s2-L-F4b-DT-4): the unit's name, or one of the portion with its grams — and, for a typical size
-    /// or the person's own, which it is, since the badge beneath is a separate element. A unit the menu
+    /// s2-L-F4b-DT-4): the unit's name, or one of the portion with its grams — and, for a typical size,
+    /// an agreed size or the person's own, which it is, since the badge beneath is a separate element. A unit the menu
     /// does not know (a legacy line's own word) is read as saved.
     static func spokenValue(for option: RecipePortionOption?, heldUnit: String) -> Text {
         guard let option else { return Text(verbatim: heldUnit) }
@@ -178,6 +179,9 @@ struct RecipePortionMenuItem: View {
         switch option.source {
         case .typicalSize: return Text("1 \(option.label) (\(rounded) g), USDA typical size, estimate")
         case .personal: return Text("1 \(option.label) (\(rounded) g), your size")
+        case .agreedSize:
+            return Text("1 \(option.label) (\(rounded) g), rough estimate",
+                        comment: "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams")
         case .unit, .usdaPortion: return Text("1 \(option.label) (\(rounded) g)")
         }
     }
@@ -198,9 +202,9 @@ struct RecipePortionMenuLabel: View {
     }
 }
 
-/// Beneath the menu when the row is counted in a USDA typical size or the person's own size: the badge
-/// that says which, and the grams one weighs, which the person may correct. A corrected typical size
-/// becomes the person's own size for that food, remembered when the recipe is saved
+/// Beneath the menu when the row is counted in a USDA typical size, an agreed size or the person's own size: the
+/// badge that says which, and the grams one weighs, which the person may correct. A corrected typical or agreed
+/// size becomes the person's own size for that food, remembered when the recipe is saved
 /// (``RecipePortionGramsMemory``).
 struct RecipePortionGramsRow: View {
     @Binding var ingredient: ManualRecipeIngredientInput
@@ -208,7 +212,7 @@ struct RecipePortionGramsRow: View {
     var body: some View {
         if let portion = ingredient.portion, portion.hasEditableGrams {
             VStack(alignment: .leading, spacing: 6) {
-                Text(portion.isEstimate ? "USDA typical size, estimate" : "Your size")
+                Text(badge(of: portion.source))
                     .font(.fernlet(.labelSmall))
                     .foregroundStyle(Color.slate)
                     .padding(.horizontal, 8)
@@ -230,6 +234,15 @@ struct RecipePortionGramsRow: View {
                         .foregroundStyle(Color.slate)
                 }
             }
+        }
+    }
+
+    /// The badge of a size: whose it is, or that it is an estimate.
+    private func badge(of source: RecipePortionOption.Source) -> LocalizedStringKey {
+        switch source {
+        case .agreedSize: "Rough estimate"
+        case .personal: "Your size"
+        case .typicalSize, .unit, .usdaPortion: "USDA typical size, estimate"
         }
     }
 
@@ -261,6 +274,28 @@ struct RecipeTypicalSizeEstimateNote: View {
             .foregroundStyle(Color.slate)
             .fernletWrappingText()
             .accessibilityIdentifier("recipe.ingredient.typicalSizeEstimate")
+    }
+}
+
+/// The note beneath a SAVED recipe line counted by an agreed weight (a head of garlic, a can of beans, 2026-12-03),
+/// worked out when the line is shown (`RecipeIngredient/isAgreedSizeEstimate(using:)`).
+struct RecipeAgreedSizeEstimateNote: View {
+    var body: some View {
+        Text("Rough estimate")
+            .font(.fernlet(.labelSmall))
+            .foregroundStyle(Color.slate)
+            .fernletWrappingText()
+            .accessibilityIdentifier("recipe.ingredient.agreedSizeEstimate")
+    }
+}
+
+/// Which estimate note a saved recipe line shows, on the recipe page and in cooking mode.
+enum RecipeSizeEstimate {
+    /// The note on a line whose household amount is a USDA typical size or an agreed weight; nil on the food's own portion.
+    @MainActor static func note(for ingredient: RecipeIngredient, of item: FoodItem?) -> AnyView? {
+        guard let item else { return nil }
+        if ingredient.isTypicalSizeEstimate(using: item) { return AnyView(RecipeTypicalSizeEstimateNote()) }
+        return ingredient.isAgreedSizeEstimate(using: item) ? AnyView(RecipeAgreedSizeEstimateNote()) : nil
     }
 }
 

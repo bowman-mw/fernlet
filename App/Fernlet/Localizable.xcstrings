@@ -9316,6 +9316,35 @@
         }
       }
     },
+    "1 %@ (%@ g), rough estimate" : {
+      "comment" : "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ (%2$@ g), rough estimate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        }
+      }
+    },
     "1 %@ (%@ g), USDA typical size, estimate" : {
       "localizations" : {
         "en" : {

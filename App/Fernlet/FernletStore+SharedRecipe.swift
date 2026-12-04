@@ -13,7 +13,8 @@
 // tiers by ``RecipePostReader`` (owner picks 2026-11-30: caption, then the creator's own website,
 // then the post's pictures, then TikTok's spoken words); any other link is one page fetch. A post
 // shared from Safari is read by ``RecipePostReader`` too (owner pick 2026-12-02): the page Safari
-// loaded is a post's page, whose text is buttons and counts around a caption on one line.
+// loaded is a post's page, whose text holds the caption on one line among buttons and counts, without
+// the post's pictures or spoken words. That text is the fallback.
 //
 // A recipe in several pictures (owner picks 2026-11-30, build spec lane 3a): a share's pictures are
 // each read into positioned lines (``SharedRecipeTextRecognizer``), cleaned and joined by
@@ -302,14 +303,22 @@ enum SharedRecipeReading {
     /// title the caption opens with and after the creator's tag). When it finds none, a line-by-line
     /// reading keeps its name only when that is at most six words (a caption's first line is
     /// otherwise a sentence about the dish); any other name is emptied, and the review asks for one.
-    /// Parts keep their title unless a name is found.
+    /// Parts keep their title unless a name is found, or it is a hook: then the dish is named after its
+    /// first part.
+    ///
+    /// A title the reader took from a line under the caption's first words comes before all of it
+    /// (2026-12-03): a post often opens on a hook, with the dish's name on a line of its own below.
     func namedAsDish(caption: String, spokenWords: String) -> SharedRecipeReading {
-        let found = SpokenStepText.dishName(caption: caption, spokenWords: spokenWords)
+        /// The reader's own name against what the caption's front gives. The helper's is one of the candidates
+        /// when the helper read the caption.
+        func settled(_ name: String, isHelper: Bool = false, lines: [String], steps: [String]) -> String? {
+            SpokenStepText.postName(
+                read: name, isHelper: isHelper, lines: lines, steps: steps, caption: caption, spokenWords: spokenWords)
+        }
         switch self {
         case .recipe(var seed):
-            // The helper's own name is one of the candidates when the helper read the caption.
-            let named = seed.readLineByLine ? found
-                : SpokenStepText.dishName(caption: caption, spokenWords: spokenWords, helperName: seed.name)
+            let lines = seed.ingredients.map(\.name)
+            let named = settled(seed.name, isHelper: !seed.readLineByLine, lines: lines, steps: seed.steps.map(\.text))
             if let named {
                 seed.name = named
             } else if !seed.readLineByLine || seed.name.split(whereSeparator: \.isWhitespace).count > Self.mostWordsInAName {
@@ -317,9 +326,15 @@ enum SharedRecipeReading {
             }
             return .recipe(seed)
         case .parts(let seed):
-            guard let found else { return self }
             var reading = seed.reading
-            reading.dishTitle = found
+            let lines = reading.parts.flatMap(\.lines).map(\.line.original)
+            let steps = reading.dishSteps + reading.parts.flatMap(\.steps)
+            if let named = settled(reading.dishTitle ?? "", lines: lines, steps: steps) {
+                reading.dishTitle = named
+            } else if let kept = reading.dishTitle, !SpokenStepText.isTitleLong(kept) {
+                // A question or a sentence about the dish: the dish is named after its first part.
+                reading.dishTitle = nil
+            }
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: seed.pictures, source: seed.source))
         case .dishes, .gap:
             return self
@@ -456,7 +471,8 @@ struct SharedRecipeReader {
     /// exactly as a link-only share of the same post is (one request to the site, under its pacing).
     ///
     /// Safari hands over the text of the page it loaded, but a post's page is the site's own buttons
-    /// and counts around a caption on one line, which the page reader finds no ingredient list in.
+    /// and counts around a caption on one line: without the caption's line breaks, and without the
+    /// post's pictures or spoken words.
     /// When the post reader ends in a gap (the site refused or is resting, the day's limit, no recipe
     /// in the post), the page Safari loaded is still read, as it was before, with no request. When
     /// that holds no recipe either, the post reader's gap is the one shown: it says why.
@@ -597,8 +613,10 @@ struct SharedRecipeReader {
     func partsReading(inText text: String, note: RecipeTranslationNote? = nil) async -> RecipePartsReading? {
         if Task.isCancelled { return nil }
         guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
+        // A line that names a food of its own is not another part (2026-12-03).
         let reading = await RecipePartsReader.read(
-            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note))
+            blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note)
+        ).droppingHelperLinks(onFoodsOf: catalog)
         return reading.parts.count >= 2 ? Self.noting(note, on: reading) : nil
     }
 
@@ -666,7 +684,7 @@ struct SharedRecipeReader {
                 blocks: group.blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
                 progress: { _, _ in
                     progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: slide, count: pictures.count))
-                })
+                }).droppingHelperLinks(onFoodsOf: catalog)
             guard reading.parts.contains(where: { !$0.lines.isEmpty }) else { continue }
             if reading.dishTitle == nil, reading.dishName == nil, !group.title.isEmpty { reading.dishTitle = group.title }
             reading = Self.noting(note, on: reading)
@@ -706,7 +724,7 @@ struct SharedRecipeReader {
             blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
             progress: { block, count in
                 progress?(SharedRecipeReadProgress(stage: .readingRecipe, picture: block, count: count))
-            }))
+            }).droppingHelperLinks(onFoodsOf: catalog))
         var kept = source
         let allText = lines.map(\.text).joined(separator: "\n")
         kept.label = SharedRecipePageReader.statedLabel(in: allText) ?? source.label

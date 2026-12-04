@@ -273,6 +273,18 @@ struct SpokenStepTextTests {
                 "one made-up step sends the steps back to the line-by-line reader's")
     }
 
+    /// The model changes a figure's marks and leaves a step or a note out; the text's own come back (2026-12-03).
+    @Test func stepsTheModelReadKeepTheTextsOwnWords() {
+        let text = Self.ingredientsOnly + "\nMethod:\n1. Melt the butter, then whisk in the flour.\n2. Pour in the milk and simmer for 20-25 minutes.\n3. Serve hot."
+        let model = ["Melt the butter, then whisk in the flour.", "Pour in the milk and simmer for 20--25 minutes."]
+        let draft = PastedRecipeDraft(name: "Tomato Soup", servings: 1, ingredients: [], steps: model, reader: .model)
+        let kept = PastedRecipeReader.keepingReadSteps(draft, from: text, languages: .current)
+        #expect(kept.steps == ["Melt the butter, then whisk in the flour.", "Pour in the milk and simmer for 20-25 minutes.", "Serve hot."])
+        var noted = draft
+        noted.notes = "Freezes well."
+        #expect(PastedRecipeReader.keepingReadSteps(noted, from: text, languages: .current).notes == "Freezes well.")
+    }
+
     // MARK: - Why the helper did not read, and the review's sentences
 
     @Test func theGatesReasonBecomesTheReadersReason() {
@@ -341,5 +353,30 @@ struct SpokenStepTextTests {
                 "a sentence about the dish is not its name: the review asks for one")
         #expect(named("bean dip", reader: .model, caption: untitled + " for the bean dip") == "bean dip", "the model's name, every word in the caption")
         #expect(named("Classic Bean Dip", reader: .model, caption: untitled) == "", "the model's name with a word nobody wrote")
+    }
+
+    /// A title on a line under the caption's first words is the dish's name, not the hook it opens on
+    /// (2026-12-03); what the caption opens with still goes through the order the owner picked.
+    @Test func aTitleUnderAHookIsTheDishsName() {
+        let lines = ["1 cup cooked rice", "2 eggs", "1 tbsp soy sauce"]
+        #expect(RecipeNameLine.dishTitle("Ten Minute Egg Fried Rice 🍳", saidIn: lines) == "Ten Minute Egg Fried Rice")
+        #expect(RecipeNameLine.dishTitle("EGG FRIED RICE", saidIn: lines) == "Egg Fried Rice")
+        #expect(RecipeNameLine.dishTitle("Late night snacks, part 3. Egg Fried Rice for Two.", saidIn: lines) == "Egg Fried Rice for Two")
+        #expect(RecipeNameLine.dishTitle("Who else is hungry at midnight?", saidIn: lines) == nil, "a question")
+        #expect(RecipeNameLine.dishTitle("Stop scrolling", saidIn: lines) == nil, "no word of the recipe")
+        let caption = "STOP or SCROLL\nTen Minute Egg Fried Rice\nIngredients:\n1 cup cooked rice\n2 eggs"
+        #expect(SpokenStepText.opens(caption, with: "STOP or SCROLL") && !SpokenStepText.opens(caption, with: "Ten Minute Egg Fried Rice"))
+        var seed = PastedRecipeSeed(
+            draft: PastedRecipeDraft(
+                name: "Ten Minute Egg Fried Rice", servings: 1,
+                ingredients: [PastedIngredientLine(original: "2 eggs", quantity: 2, unit: "serving", food: "eggs")],
+                steps: ["Fry the rice."], reader: .lineByLine), rows: [])
+        seed.ingredients = [ManualRecipeIngredientInput(name: "Eggs")]
+        #expect(SpokenStepText.postName(read: "Ten Minute Egg Fried Rice", isHelper: false, lines: lines, steps: [], caption: caption, spokenWords: "") == "Ten Minute Egg Fried Rice")
+        guard case .recipe(let result) = SharedRecipeReading.recipe(seed).namedAsDish(caption: caption, spokenWords: "") else {
+            Issue.record("a recipe's reading stays one")
+            return
+        }
+        #expect(result.name == "Ten Minute Egg Fried Rice")
     }
 }

@@ -49,8 +49,9 @@ struct RecipeImportWeighingTests {
             let (row, food) = try Self.bound(expected.line, catalog)
             #expect(food?.name == expected.name, "\(expected.line) binds \(food?.name ?? "nothing")")
             // American cheese and pasta are the plain food for exactly their word; a range, a choice and a
-            // variety are rows to check.
-            #expect(row.match == .check || expected.name == "Cheese, American", "\(expected.line) is a row to check")
+            // variety are rows to check. Smoked paprika is a kind the owner has since matched with no check.
+            let isSure = expected.name == "Cheese, American" || expected.name == "Spices, paprika"
+            #expect(row.match == .check || isSure, "\(expected.line) is a row to check")
             let grams = Self.grams(row, food)
             #expect(grams.map { abs($0 - expected.grams) <= expected.grams * 0.03 } == true,
                     "\(expected.line) weighs about \(expected.grams) g, not \(grams ?? -1)")
@@ -191,12 +192,14 @@ struct RecipeImportWeighingTests {
 
     @Test func anAmountlessLineKeepsNoAmountAndAnInstructionIsAStep() throws {
         let catalog = try Self.catalog()
-        for (line, name) in [("some olive oil", "olive oil"), ("chives to garnish", "chives"), ("un poco de mantequilla", "mantequilla"),
+        for (line, name) in [("some olive oil", "olive oil"), ("un poco de mantequilla", "mantequilla"),
                              ("a handful of walnuts", "walnuts"), ("oil for frying", "oil"), ("sherry vinegar, to taste", "sherry vinegar")] {
             let (row, food) = try Self.bound(line, catalog)
             #expect(food == nil && row.match == .noMatch && row.input.name == name, "\(line): \(row.input.name)")
             #expect(row.input.quantity == 1 && row.input.unit == "serving" && !row.isEstimatedAmount)
         }
+        let (chives, none) = try Self.bound("chives to garnish", catalog)
+        #expect(none == nil && chives.match == .confident && chives.input.name == "chives", "a herb with no amount counts nothing and needs no look")
         let draft = try #require(PastedRecipeReader.readLineByLine(
             "Bowl\nIngredients:\n1 cup rice\n~\nDrizzle the oil over the rice\ndrizzle of sesame oil\nroast beef"))
         #expect(draft.steps == ["Drizzle the oil over the rice"])

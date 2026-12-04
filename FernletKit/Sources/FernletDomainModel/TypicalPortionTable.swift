@@ -605,7 +605,8 @@ public nonisolated enum TypicalPortionTable {
 
     /// Baking chips.
     static let chipCategories: Set<String> = [
-        "Baking Additives & Extracts", "Baking Decorations & Dessert Toppings", "Chocolate", "Sweets"
+        "Baking Additives & Extracts", "Baking Decorations & Dessert Toppings", "Chocolate", "Survey (FNDDS) - Candy containing chocolate",
+        "Sweets"
     ]
 
     /// Oats, which USDA's branded aisle files as cereal.

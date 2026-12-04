@@ -137,8 +137,9 @@ public nonisolated enum RecipeDishSplitter {
         }
         let photos = asPictures ? facts.indices.filter { !facts[$0].hasRecipeText } : []
         let named = proposePhotos(for: &dishes, photos: photos, pictures: bounded)
+        // A dish of a text is certain only under a name a person wrote as one.
         let isSure = whole.prefix(maxDishes).enumerated().allSatisfy { position, index in
-            named.contains(position) || facts[index].servings != nil
+            named.contains(position) || (facts[index].servings != nil && (asPictures || RecipeNameLine.isTitle(facts[index].title ?? "")))
         }
         return RecipeDishSplit(
             dishes: dishes, isSure: isSure, photoPictures: photos, leftOutCount: max(whole.count - maxDishes, 0))
@@ -220,8 +221,7 @@ public nonisolated enum RecipeDishSplitter {
     static func lines(ofText text: String, languages: InputLanguages) -> [TextLine] {
         var lines: [TextLine] = []
         var afterBlank = true
-        for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(PastedRecipeReader.maxLinesRead) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+        for line in RecipeTextPreparation.lines(of: text, languages: languages).prefix(PastedRecipeReader.maxLinesRead) {
             guard !line.isEmpty else {
                 afterBlank = true
                 continue
@@ -255,7 +255,7 @@ public nonisolated enum RecipeDishSplitter {
     /// Whether a short phrase can be a recipe's name: at most a title's words, and not a clause left
     /// hanging on a comma.
     static func isName(_ text: String) -> Bool {
-        guard let last = text.last, !",;:".contains(last) else { return false }
+        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text), !text.contains(":"), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isFact(text) else { return false }
         return PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords
     }
 
@@ -316,13 +316,15 @@ public nonisolated enum RecipeDishSplitter {
             case .phrase:
                 if isName(lines[above].text) { phrases.append(above) }
                 continue
-            case .servings, .makes:
+            case .servings, .makes, .note:
                 continue
             case .amount, .step, .heading, .ingredientsHeading, .stepsHeading:
                 break
             }
             break
         }
+        // A name written as one straight above the list, under a hook that is not ("Dinner + dessert under $15").
+        if lowest == 0, let near = phrases.first, let far = phrases.last, near != far, RecipeNameLine.isCapitalised(lines[near].text) || RecipeBareHeadings.isCapitals(lines[near].text), !RecipeNameLine.isCapitalised(lines[far].text) || RecipeLineText.has(RecipePostName.menu, in: lines[far].text) { return near }
         // `phrases` runs upward from the ingredients: its first is the nearest.
         return phrases.first { lines[$0].opensParagraph && $0 > 0 } ?? (lowest == 0 ? phrases.last : phrases.first)
     }

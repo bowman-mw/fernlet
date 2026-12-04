@@ -224,6 +224,41 @@ public nonisolated enum FoodPortionReader {
         return single(bottles.filter(statesOneDrinkContainer)).map { $0.gramWeight / $0.amount }
     }
 
+    /// One of something a recipe counts the food by ("stalk", "head", "can", "sprig"), from the food's own
+    /// portions: the portion whose measure says one of `words`, at its weight per one ("10 sprigs" of 10 g
+    /// is 1 g a sprig). `size` is the size the recipe says; without one the medium portion answers, else
+    /// the only one, else the middle one by weight, which is not certain. Nil when no portion names it, or
+    /// only a yield does. `leading` takes only a portion that opens with the word ("slice (12 oz package)" is no
+    /// package).
+    /// R2: bounded by ``maxPortionsRead``.
+    public static func one(
+        of words: Set<String>, size: String?, in portions: [FoodPortion], leading: Bool = false
+    ) -> (option: RecipePortionOption, isCertain: Bool)? {
+        let named = portions.prefix(maxPortionsRead).filter { portion in
+            // A half fillet of USDA's is half of a whole side, not half of what a recipe calls a fillet.
+            guard portion.hasValidGramMeasure, portion.amount >= 1, !statesYield(portion) else { return false }
+            let head = measureWords(portion).head
+            // "cup whole" is a cup, not one whole.
+            guard let first = head.first, RecipeUnit.normalized(first).map(\.isCount) ?? true else { return false }
+            return leading ? head.first { !sizeWords.contains($0) }.map(words.contains) == true : head.contains(where: words.contains)
+        }
+        guard !named.isEmpty else { return nil }
+        let sizedAs = { (wanted: String) in
+            named.filter { portion in
+                let words = measureWords(portion)
+                return (" " + (words.head + words.tail).joined(separator: " ") + " ").contains(" " + wanted + " ")
+            }
+        }
+        let ordered = named.sorted { $0.gramWeight / $0.amount < $1.gramWeight / $1.amount }
+        let sure = size.flatMap { sizedAs($0).first } ?? sizedAs(defaultSize).first
+        let chosen = sure ?? ordered[(ordered.count - 1) / 2]
+        let grams = chosen.gramWeight / chosen.amount
+        guard grams.isFinite, grams > 0, grams <= RecipeConversionLimits.maxGrams else { return nil }
+        let label = householdLabel(of: chosen) ?? words.min() ?? ""
+        let option = RecipePortionOption(source: .usdaPortion, label: label, gramsPerOne: grams, dimension: .count)
+        return (option, sure != nil || ordered.count == 1)
+    }
+
     /// `word` as a count noun (singular), reading a regular "-s" / "-es" plural, or nil.
     public static func countNoun(_ word: String) -> String? {
         if countNouns.contains(word) { return word }
@@ -249,8 +284,11 @@ public nonisolated enum FoodPortionReader {
         return (words(parts.first), words(parts.count > 1 ? parts[1] : nil))
     }
 
+    /// The words of a portion's measure, qualifiers and parentheticals left out.
+    public static func measureText(of portion: FoodPortion) -> String { measureWords(portion).head.joined(separator: " ") }
+
     /// Whether `portion`'s text — unit and description, parentheticals included — names a yield.
-    static func statesYield(_ portion: FoodPortion) -> Bool {
+    public static func statesYield(_ portion: FoodPortion) -> Bool {
         let text = "\(portion.unit.prefix(maxMeasureCharacters)) \((portion.description ?? "").prefix(maxMeasureCharacters))"
         return FoodItemSearch.normalized(text).split(separator: " ").contains { yieldWords.contains(String($0)) }
     }

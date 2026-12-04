@@ -34,7 +34,13 @@ nonisolated enum RecipeAmountRange {
 
     /// `line` with a leading range cut to its low amount ("3-4 cups milk" is "3 cups milk"), or nil when
     /// it opens with none. The second amount must be the larger and have words after it.
-    static func lowEnd(of line: String) -> String? {
+    static func lowEnd(of line: String) -> String? { read(line)?.low }
+
+    /// The two amounts of a range that opens `line`, or nil.
+    static func ends(of line: String) -> (low: Double, high: Double)? { read(line)?.ends }
+
+    /// A leading range: the line cut to its low amount, and its two amounts.
+    private static func read(_ line: String) -> (low: String, ends: (low: Double, high: Double))? {
         let text = droppingApproximateMark(line)
         guard let range = text.range(of: "^" + number + joiner + number, options: [.regularExpression, .caseInsensitive]),
               let low = text.range(of: "^" + number, options: .regularExpression),
@@ -44,7 +50,7 @@ nonisolated enum RecipeAmountRange {
         guard let next = rest.first, !next.isNumber, !"/.,-–—".contains(next), rest.contains(where: \.isLetter),
               rest.range(of: containerPattern, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
         let separator = next.isWhitespace ? "" : " "
-        return String(text[low]) + separator + String(rest)
+        return (String(text[low]) + separator + String(rest), (lowAmount, highAmount))
     }
 
     /// An amount's value: whole, fraction or both.
@@ -105,6 +111,129 @@ nonisolated enum RecipeFoodWording {
     static let cheddarWords: Set<String> = [
         "mild", "medium", "sharp", "extra", "mature", "aged", "white", "yellow", "orange", "cheese", "and", "or"
     ]
+
+    /// When a wording's words mean its row.
+    enum Use: Sendable, Equatable {
+        /// Whatever the line says.
+        case always
+        /// Only by the spoon or the pinch: a counted "pepper" is the vegetable.
+        case spoonOnly
+        /// Not by the spoon: a spoon of "red pepper" is the spice.
+        case notBySpoon
+        /// Not by the teaspoon or the pinch: a teaspoon of "coriander" is the ground seed.
+        case notByTeaspoon
+        /// By the spoon or the tube: a spoon of British "tomato puree" is the paste.
+        case spoonOrTube
+        /// Not by weight or in a can, jar or other pack: a cup of "diced tomatoes" is fresh.
+        case loose
+        /// By the spoon or the pinch and not chopped: a spoon of "thyme" is the dried herb, a sprig or a cup the fresh one.
+        case drySpoon
+        /// By the spoon, the pinch or the weight: a counted "pimenton" is the vegetable.
+        case spoonOrWeight
+        /// By the teaspoon it may be another form ("dill" may be dried): one to check.
+        case checkByTeaspoon
+    }
+
+    /// One line of the wording table: words a recipe names a food by, and the food they mean.
+    struct Entry: Sendable, Equatable {
+        /// What the words mean.
+        enum Target: Sendable, Equatable {
+            /// One catalog row.
+            case row(UUID)
+            /// A seasoning or sweetener that counts nothing.
+            case nothing
+        }
+        /// The words, in either number ("spring onion" answers "spring onions").
+        let words: String
+        /// What they mean.
+        let target: Target
+        /// When they mean it.
+        var use = Use.always
+        /// The food is close, not the same (cream cheese for "philadelphia"): the row is one to check.
+        var isToCheck = false
+    }
+
+    /// Words that mean one row, looked up before anything is searched (``entry(for:)``): the owner's picks
+    /// (`RecipeApprovedFoods`). To add one, add its words to a line there, or a line with the row's FDC number;
+    /// each is the owner's call. An entry answers a food that is exactly its words in their order ("chocolate
+    /// milk" is no milk chocolate), plural-aware; a line that says more ("baby courgette") is searched as it stands and reaches the entry
+    /// again once the extra word is left out. The words are FROZEN ENGLISH MATCHING INPUTS.
+    static let entries: [Entry] = RecipeApprovedFoods.all.flatMap { pick in
+        pick.words.components(separatedBy: ", ").map { words in
+            Entry(words: words, target: pick.rowID.map(Entry.Target.row) ?? .nothing, use: pick.use, isToCheck: pick.isStandIn)
+        }
+    }
+
+    /// The entry whose words are exactly `name`'s, or nil; the one that is always meant when several are.
+    static func entry(for name: String) -> Entry? {
+        let entries = entries(for: name)
+        return entries.first { $0.use == .always } ?? entries.first
+    }
+
+    /// Every entry whose words are exactly `name`'s: one food by the spoon and another by the can.
+    static func entries(for name: String) -> [Entry] { entriesByKey[key(of: name)] ?? [] }
+
+    /// Whether `name` is only seasoning blends or sweeteners without calories, which count nothing (the owner's
+    /// pick 11, 2026-12-03): such a line binds no food, and is not one nothing matched. The rule is
+    /// `RecipeCountsNothing`'s, which a saved recipe reads too.
+    static func countsNothing(_ name: String, amount: RecipeCountsNothing.Amount = .unstated) -> Bool {
+        RecipeCountsNothing.isNothing(named: name, amount: amount)
+    }
+
+    /// Most words beside a food's name, on either side, that are read with it.
+    static let maximumBeside = 3
+
+    /// What of a line counts nothing in little: the food's name, or the third list's exact words around it, which the reader
+    /// keeps apart ("dried celery leaf", "oregano sprig"), the longest first; never across a sign ("2 corn, husks removed" is
+    /// no corn husk). Nil when it is a food that counts.
+    static func seasoning(named name: String, in line: String) -> String? {
+        let named = RecipeLinePieces.words(of: name)
+        let piece = RecipeLinePieces.pieces(of: line).lazy.compactMap { words -> (words: [String], start: Int)? in
+            RecipeLinePieces.position(of: named, in: words).map { (words, $0) }
+        }.first
+        guard let piece else { return countsNothing(name) ? name : nil }
+        let start = piece.start, end = piece.start + named.count
+        for before in (0...min(start, maximumBeside)).reversed() {
+            for after in (0...min(piece.words.count - end, maximumBeside)).reversed() where before + after > 0 {
+                let wording = piece.words[(start - before)..<(end + after)].joined(separator: " ")
+                // "Dried sage leaf" is the owner's row, "sage leaf" in it no other spice.
+                if entries(for: wording).contains(where: { $0.target != .nothing }) { return nil }
+                if RecipeCountsNothing.isListedSpice(wording) { return wording }
+            }
+        }
+        return countsNothing(name) ? name : nil
+    }
+
+    /// The largest number that may open a blend's name ("13 spice").
+    static let maximumNumber = 14.0
+
+    /// How much of its food a line says, as far as counting nothing goes: the top of a range ("2-3 tbsp"). A line with no
+    /// amount says none.
+    static func amount(of parsed: ParsedIngredientLine?, line: String) -> RecipeCountsNothing.Amount {
+        guard let parsed else { return .unstated }
+        if parsed.unitReading == .bottle { return .packed }
+        // "7 spice" is the blend's name, and no seven of it.
+        if RecipeUnit.normalized(parsed.unit) == .serving, parsed.quantity == parsed.quantity.rounded(), parsed.quantity < maximumNumber,
+           countsNothing("\(Int(parsed.quantity)) " + parsed.name) { return .unstated }
+        let low = parsed.quantity, high = RecipeAmountRange.ends(of: RecipeWebImporter.foldingVulgarFractions(line))
+        // The unit's own amount may be another than the line's ("2-3 T" of 15 ml), so the top is read as a share of the low end.
+        let top = high.flatMap { $0.low > 0 ? low * $0.high / $0.low : nil } ?? low
+        return RecipeCountsNothing.amount(top, unit: parsed.unit, of: parsed.name)
+    }
+
+    /// Plurals that are only ever a unit: "grams flour" is no gram flour, "pounds cake" no pound cake.
+    static let unitPlurals: Set<String> = ["grams", "pounds", "ounces"]
+
+    /// What two wordings of one food share: their words' stems in order, joiners left out.
+    private static func key(of name: String) -> String {
+        let folded = LanguagePack.folded(name)
+        let joined = folded.contains { $0 == "'" || $0 == "’" } ? folded.replacingOccurrences(of: "['’]s\\b", with: "s", options: .regularExpression) : folded
+        return joined.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            .filter { !RecipeFoodWords.joiners.contains($0) }.map { unitPlurals.contains($0) ? $0 : FoodWordStem.of($0) }.joined(separator: " ")
+    }
+
+    /// ``entries`` by their words, in the table's order.
+    private static let entriesByKey: [String: [Entry]] = Dictionary(grouping: entries) { key(of: $0.words) }
 
     /// `name` without the words that leave the food to the cook ("your pasta of choice" is "pasta"), or
     /// nil when it carries none or nothing else is left.

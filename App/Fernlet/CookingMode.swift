@@ -622,13 +622,8 @@ struct CookingModeView: View {
         return RecipeIngredientRow(
             name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
             amount: ingredient.amountText, artName: item?.name,
-            note: isTypicalSizeEstimate(ingredient) ? AnyView(RecipeTypicalSizeEstimateNote()) : nil
+            note: RecipeSizeEstimate.note(for: ingredient, of: item)
         ) { EmptyView() }
-    }
-
-    /// Whether the line's household amount is a USDA typical size rather than the food's own portion.
-    private func isTypicalSizeEstimate(_ ingredient: RecipeIngredient) -> Bool {
-        resolvedItems[ingredient.foodItemId].map(ingredient.isTypicalSizeEstimate(using:)) ?? false
     }
 
     // MARK: Cooking walker

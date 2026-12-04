@@ -74,9 +74,10 @@ struct RecipePostReader {
         case .open: break
         }
         RecipePostTally.recordPost(for: site, in: defaults, now: now())
+        let name = RecipePostClient.name(for: link)
         let page: RecipePostPageAnswer
         do {
-            page = try await RecipePostClient.page(link.url, on: site, transport: transport)
+            page = try await RecipePostClient.page(link.url, on: site, as: name, transport: transport)
         } catch {
             return gap(for: error, site: site, source: source)
         }

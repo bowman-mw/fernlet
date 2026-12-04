@@ -70,7 +70,8 @@ struct SharedRecipeTranslationTests {
         #expect(seed.ingredients.map(\.quantity).prefix(2) == [400, 30])
         #expect(seed.steps.map(\.text) == ["Cook the pasta for 5 minutes in salted water."])
         let quoted = seed.ingredients.compactMap { seed.rowNotes[$0.id]?.original }
-        #expect(quoted == ["400 g tagliatelle fresche", "30 g parmigiano grattugiato", "sale e pepe qb"])
+        // Salt and pepper are two ingredients (2026-12-03), each quoting the line that names them both.
+        #expect(quoted == ["400 g tagliatelle fresche", "30 g parmigiano grattugiato", "sale e pepe qb", "sale e pepe qb"])
         let note = try #require(PastedReadNote(seed: seed))
         #expect(note.originalWords.first == "Pasta con le noci" && note.originalWords.count == 7)
         #expect(note.sentences.contains { $0.contains(RecipeLanguageName.name(of: "it")) })

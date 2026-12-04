@@ -2,7 +2,7 @@
 // FernletTests
 //
 // Instagram / TikTok post reading (owner picks 2026-11-30): what a request to either site carries
-// (the cleaned address, the iPhone Safari name, `Accept-Language: en`, nothing else), what counts as
+// (the cleaned address, the Safari name its page is asked under, `Accept-Language: en`, nothing else), what counts as
 // a refusal, the pacing (40 posts a day per site, an hour's rest after a refusal, never a retry), how
 // the two sites' pages are read, how a run-on caption gets its lines back, and the tiers in order:
 // caption, the creator's own website, the post's pictures, TikTok's spoken words. Also (owner picks
@@ -103,6 +103,10 @@ struct RecipePostFetchTests {
     /// What Safari hands over for a post's page: the site's buttons and counts around the caption on one line.
     static let safariPageText = "Log in\nFor You\nExplore\nmade.up.cook\nFollow\n12.4K\n318\n"
         + "Garlic Ramen  Ingredients: 200 g ramen 2 cloves garlic 1 tbsp soy sauce  #ramen #dinner\n"
+        + "original sound - made.up.cook\nYou may like\nLog in to comment"
+    /// The same page around a caption with no recipe in it.
+    static let safariChatterText = "Log in\nFor You\nExplore\nmade.up.cook\nFollow\n12.4K\n318\n"
+        + "Rainy night noodles, you have to come over for these  #ramen #dinner\n"
         + "original sound - made.up.cook\nYou may like\nLog in to comment"
     static let recipeJSONLD = """
     {"@type":"Recipe","name":"Garlic Ramen","recipeYield":"2",
@@ -224,8 +228,9 @@ struct RecipePostFetchTests {
     }
 
     /// A share from Safari: the address and what Safari read from the page it had loaded.
-    private static func safariRecord(_ link: String, jsonLD: [String]? = nil) -> SharedRecipeInboxRecord {
-        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD, pageText: safariPageText)
+    private static func safariRecord(_ link: String, jsonLD: [String]? = nil, pageText: String? = nil) -> SharedRecipeInboxRecord {
+        SharedRecipeInboxRecord(urlString: link, title: "TikTok - Make Your Day", jsonLD: jsonLD,
+                                pageText: pageText ?? safariPageText)
     }
 
     /// A transport that answers the made-up TikTok video with `caption` and its spoken-words file with `spoken`.
@@ -294,6 +299,50 @@ struct RecipePostFetchTests {
         #expect(request.httpBody == nil)
         #expect(RecipePostClient.request(for: try Self.url("http://www.tiktok.com/@a/video/1"), accept: "text/html") == nil)
         #expect(RecipePostClient.request(for: try Self.url("https://127.0.0.1/x"), accept: "text/html") == nil)
+    }
+
+    /// A TikTok video's page is asked for as desktop Safari, which keeps the caption's lines (the
+    /// owner's pick, 2026-12-02); a photo post, Instagram, pictures and the spoken words stay the phone's.
+    @Test func aTikTokVideosPageIsAskedForAsDesktopSafariAndNothingElseIs() async throws {
+        func name(_ text: String) throws -> RecipePostClientName {
+            RecipePostClient.name(for: try #require(RecipePostLink(try Self.url(text))))
+        }
+        #expect(try name(Self.tiktokVideo) == .desktop)
+        #expect(try name("https://vm.tiktok.com/ZMadeUp1/") == .desktop)
+        #expect(try name("https://www.tiktok.com/@made.up.cook/photo/7700000000000000002") == .phone)
+        #expect(try name(Self.instagramPost) == .phone && name(Self.instagramReel) == .phone)
+        let desktop = FoodProductWebImporter.desktopSafariUserAgent
+        #expect(desktop.contains("Macintosh") && desktop.contains("Safari") && !desktop.contains("iPhone"))
+
+        let transport = try Self.tiktokTransport(caption: "Made-up toast Ingredients: 2 slices bread 1 tbsp butter", spoken: nil)
+        _ = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])
+        let agents = transport.requests.map { $0.value(forHTTPHeaderField: "User-Agent") }
+        #expect(agents.first == desktop)
+        #expect(agents.dropFirst().allSatisfy { $0 == FoodProductWebImporter.safariUserAgent })
+    }
+
+    /// The desktop page carries no photo post, so a short link that leads to one is followed as the phone:
+    /// the hop's name changes and the post is still asked for once.
+    @Test func aShortLinkToAPhotoPostIsFollowedAsThePhone() async throws {
+        let short = "https://vm.tiktok.com/ZMadeUp2/"
+        let photo = "https://www.tiktok.com/@made.up.cook/photo/7700000000000000002"
+        let asked = try #require(RecipePostClient.request(for: try Self.url(short), accept: "text/html", as: .desktop))
+        func agent(hoppingTo address: String) throws -> String? {
+            var hop = asked
+            hop.url = try Self.url(address)
+            let next = RecipePostRedirectGuard.next(after: hop, stayingOn: .tiktok, hop: 1)
+            return try #require(next).value(forHTTPHeaderField: "User-Agent")
+        }
+        #expect(try agent(hoppingTo: photo + "?_r=1&_t=ZT-made-up") == FoodProductWebImporter.safariUserAgent)
+        #expect(try agent(hoppingTo: Self.tiktokVideo + "?_r=1") == FoodProductWebImporter.desktopSafariUserAgent)
+        #expect(try agent(hoppingTo: "https://www.tiktok.com/t/ZTmadeUp2/") == FoodProductWebImporter.desktopSafariUserAgent)
+
+        let caption = "Made-up toast\nIngredients:\n2 slices bread\n1 tbsp butter"
+        let page = try Self.tiktokPage(item: ["desc": caption, "imagePost": [:] as [String: Any]])
+        let transport = CannedRecipePostTransport([short: CannedRecipePostTransport.page(page, at: short, final: photo)])
+        let reading = await Self.reader(transport, defaults: try Self.scratchDefaults()).read(Self.record(short), photos: [])
+        #expect(transport.addresses == [short])
+        #expect(Self.seed(reading)?.ingredients.count == 2)
     }
 
     @Test func theEmbedAddressIsBuiltOnlyFromARealPostCode() {
@@ -732,8 +781,8 @@ struct RecipePostFetchTests {
         let everyRowIsFlagged = seed.rowNotes.values.allSatisfy { $0.match != .confident }
         #expect(everyRowIsFlagged)
         #expect(seed.rowNotes.values.contains { $0.match == .check }, "a bound row reads Check, not confident")
-        #expect(seed.name.isEmpty, "a sentence of speech is not a name: the review asks for one")
-        #expect(SharedRecipeReviewSheet.needsName(seed))
+        #expect(seed.name == "Ramen", "the dish the post's tag names: a sentence of speech is never a name")
+        #expect(!SharedRecipeReviewSheet.needsName(seed))
         #expect(PastedReadNote(seed: seed)?.isSpokenWords == true)
     }
 
@@ -805,8 +854,9 @@ struct RecipePostFetchTests {
             "fry the onion in some oil until soft (about 5 mins)", "add the beans and a splash of water",
             "cover and simmer for 15 - 20 mins, stirring now and then", "season to taste"
         ], "four steps, and the dash of a range stays in its step")
-        #expect(draft.ingredients.map(\.original).contains("Salt & Pepper"), "the last ingredient is not glued to the heading")
-        #expect(draft.ingredients.count == 3)
+        // "Salt & Pepper" is two ingredients (2026-12-03).
+        #expect(draft.ingredients.map(\.original) == ["2 cans beans", "1 onion (chopped)", "Salt", "Pepper"],
+                "the last ingredient is not glued to the heading")
     }
 
     @Test func aStepsHeadingFollowedByAnEmojiIsAHeading() throws {
@@ -846,7 +896,11 @@ struct RecipePostFetchTests {
         let named = try #require(Self.seed(await Self.reader(spoken, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
         #expect(named.name == "Garlic Ramen", "the tag #garlicramen, found as words in what is said first")
         let silent = try Self.tiktokTransport(caption: caption, spoken: nil)
-        let unnamed = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        let tagged = try #require(Self.seed(await Self.reader(silent, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
+        #expect(tagged.name == "Ramen", "without the speech, the one tag that is a dish by itself")
+        let untagged = caption.replacingOccurrences(of: "#ramen #garlicramen #dinner", with: "#dinner #easymeals")
+        let nameless = try Self.tiktokTransport(caption: untagged, spoken: nil)
+        let unnamed = try #require(Self.seed(await Self.reader(nameless, defaults: try Self.scratchDefaults()).read(Self.record(Self.tiktokVideo), photos: [])))
         #expect(unnamed.name.isEmpty, "a sentence about the dish is not its name")
         #expect(SharedRecipeReviewSheet.needsName(unnamed), "so the review asks for one")
     }
@@ -957,7 +1011,7 @@ struct RecipePostFetchTests {
         let defaults = try Self.scratchDefaults()
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let reader = Self.reader(refusing, defaults: defaults, now: now)
-        #expect(Self.gap(await reader.read(Self.safariRecord(Self.tiktokVideo), photos: [])) == .postRefused(.tiktok),
+        #expect(Self.gap(await reader.read(Self.safariRecord(Self.tiktokVideo, pageText: Self.safariChatterText), photos: [])) == .postRefused(.tiktok),
                 "nothing in the page either: the gap says the site refused, not that the page held no recipe")
         #expect(RecipePostTally.standing(for: .tiktok, in: defaults, now: now) == .resting)
         // During the rest nothing is asked, and a page that does hold a recipe is still read.
@@ -972,11 +1026,25 @@ struct RecipePostFetchTests {
         let reader = Self.reader(transport, defaults: try Self.scratchDefaults())
         // R2: three addresses.
         for address in ["https://www.tiktok.com/@made.up.cook", "https://www.instagram.com/a.made.up.cook/", "https://noodles.example.com/garlic-ramen"] {
-            #expect(Self.gap(await reader.read(Self.safariRecord(address), photos: [])) == .noRecipeOnPage, "\(address)")
+            #expect(Self.gap(await reader.read(Self.safariRecord(address, pageText: Self.safariChatterText), photos: [])) == .noRecipeOnPage, "\(address)")
         }
         #expect(transport.requests.isEmpty)
         let page = Self.safariRecord("https://noodles.example.com/garlic-ramen", jsonLD: [Self.recipeJSONLD])
         #expect(Self.seed(await reader.read(page, photos: []))?.name == "Garlic Ramen", "any other page Safari loaded is read as before")
+    }
+
+    /// The caption Safari had loaded holds the whole recipe, so it is read from there (2026-12-03): the site's
+    /// own lines around it are none of it, and the site is asked for nothing.
+    @Test func aPageSafariLoadedIsReadForTheRecipeInItsCaption() async throws {
+        let transport = CannedRecipePostTransport()
+        let reader = Self.reader(transport, defaults: try Self.scratchDefaults())
+        let seed = try #require(Self.seed(await reader.read(Self.safariRecord("https://www.tiktok.com/@made.up.cook"), photos: [])))
+        #expect(seed.name == "Garlic Ramen")
+        #expect(seed.ingredients.map(\.quantity) == [200, 2, 1], "the caption's three lines and nothing of the site's")
+        #expect(seed.steps.isEmpty)
+        let quoted = Set(seed.rowNotes.values.map(\.original))
+        #expect(quoted.isSubset(of: ["200 g ramen", "2 cloves garlic", "1 tbsp soy sauce"]), "\(quoted)")
+        #expect(transport.requests.isEmpty)
     }
 
     // MARK: - Refusals and limits
