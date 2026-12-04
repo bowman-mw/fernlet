@@ -1300,6 +1300,8 @@ final class FernletStore {
         // The household signs with the mesh's own live identity, through the adapter; it is asked only when a
         // household store exists here or one begins.
         householdIdentityFactory = { [weak self] in self?.meshFeatures.household.deviceIdentity() }
+        // The household screens' actions, made once (`FernletStore+HouseholdActions.swift`).
+        wireHouseholdActions()
         // Fix 1.10: hand the catalog this device's remembered corrections. Cheap (one small defaults
         // read) and done here rather than lazily, so the first typeahead keystroke of the session
         // already answers with the user's own choices.

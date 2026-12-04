@@ -10,7 +10,8 @@
 // its own and swaps the finished model in at once.
 //
 // The hangout's moments live here too: the ask this phone was sent, the round it sent and who joined, the
-// host's refusal prompt and "You're in Maple Street". So do the flows in progress (``flows``).
+// host's refusal prompt and "You're in Maple Street". So do the screens' actions (``actions``, made by the
+// store) and the flows in progress (``flows``).
 
 import CloudKitSync
 import FernletHousehold
@@ -44,6 +45,8 @@ final class HouseholdState {
     /// Whose each device is, by signing key, every device that was ever in, as the last rebuild read the
     /// roster: who "Lives here" in the hangout's lists.
     @ObservationIgnored private(set) var deviceOwners: [Data: HouseholdMemberID] = [:]
+    /// What the screens can do. The store sets it once (`FernletStore+HouseholdActions.swift`).
+    @ObservationIgnored var actions = HouseholdActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 
