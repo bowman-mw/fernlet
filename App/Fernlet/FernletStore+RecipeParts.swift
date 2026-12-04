@@ -18,12 +18,16 @@
 //   or whose sub-recipe was not saved, leaves its row an ordinary unmatched line ("Pick a food for
 //   …", with "Make a recipe for it").
 // - ``FernletStore/removeRecipes(savedIn:)`` takes back what was saved, for "Cancel, remove them".
+// - ``LinkedRecipeSave/recordSavedBefore(_:nameAsRead:recipeBook:)`` starts a plan from what an
+//   interrupted review of the same share already saved (owner pick 2026-12-03): those recipes are
+//   held as saved from the start, so no editor opens on them and later rows are bound to them.
 //
 // Nothing here saves a recipe: the editor does, on the person's tap, and the flow records the result
 // with ``LinkedRecipeSave/recordSaved(_:for:)``.
 
 import Foundation
 import AIProviders
+import AppServices
 import FernletDomainModel
 
 /// One plan of linked recipes being saved, one editor at a time: the plan, where the share came from,
@@ -67,6 +71,38 @@ struct LinkedRecipeSave {
     mutating func recordSaved(_ recipe: RecipeDefinition, for id: PlannedRecipe.ID) {
         guard plan.recipe(id) != nil else { return }
         saved[id] = recipe
+    }
+
+    /// Holds as saved every planned recipe that an interrupted review of the same share saved before
+    /// (owner pick 2026-12-03), so its editor is passed over and the rows that use it are bound to
+    /// it exactly as to a recipe saved a moment ago.
+    ///
+    /// A planned recipe counts when an entry of `noted` has its id (`PlannedRecipe.id`) AND its name
+    /// as read (trimmed, case ignored) AND names a recipe that is still in `recipeBook`. The newest
+    /// such entry wins. An entry for a recipe deleted since, for another name, or for a planned
+    /// recipe the plan no longer makes (the parts were arranged differently) marks nothing: that
+    /// recipe is offered as usual.
+    ///
+    /// - Parameter noted: The share's noted recipes for this dish (``SharedRecipeResume/savedParts``).
+    /// - Parameter nameAsRead: Each planned recipe's name as the share was read
+    ///   (``RecipePartsReviewModel/nameAsRead(_:)``).
+    /// - Parameter recipeBook: The recipes saved now.
+    mutating func recordSavedBefore(
+        _ noted: [SharedRecipeReviewNote.SavedPart], nameAsRead: (PlannedRecipe.ID) -> String,
+        recipeBook: [RecipeDefinition]
+    ) {
+        guard !noted.isEmpty, !recipeBook.isEmpty else { return }
+        let entries = noted.prefix(SharedRecipeInbox.maxNotedRecipes)
+        let inBook = Set(recipeBook.map(\.id))
+        for planned in plan.recipes.prefix(RecipePartsReader.maxBlocks + 1) where saved[planned.id] == nil {
+            let name = SharedRecipeResume.nameKey(nameAsRead(planned.id))
+            let entry = entries.last { candidate in
+                candidate.plannedID == planned.id && inBook.contains(candidate.recipeID)
+                    && SharedRecipeResume.nameKey(candidate.name) == name
+            }
+            guard let entry, let recipe = recipeBook.first(where: { $0.id == entry.recipeID }) else { continue }
+            saved[planned.id] = recipe
+        }
     }
 }
 

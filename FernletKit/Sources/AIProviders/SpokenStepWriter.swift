@@ -52,6 +52,7 @@ public enum SpokenStepWriter {
     /// the kept sentences trimmed. Never more steps than sentences, and never in another order.
     public static func steps(from sentences: [String], aiEnabled: Bool, gate: FernletAIGate) async -> SpokenSteps {
         let kept = SpokenStepText.kept(in: sentences)
+        if Task.isCancelled { return SpokenSteps(steps: [], writtenByHelper: 0) }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *), aiEnabled, !kept.isEmpty,
            let destination = gate.dispatch(tier: .standard, userInvoked: true) {
@@ -81,6 +82,7 @@ public enum SpokenStepWriter {
         var writtenByHelper = 0
         // R2: `kept` is capped by `SpokenStepText.kept(in:)`.
         for sentence in kept {
+            if Task.isCancelled { break }
             if let rewrite, let written = await rewrite(sentence),
                SpokenStepText.refusal(of: written, for: sentence.sentence, context: sentence.context) == nil {
                 steps.append(String(SpokenStepText.written(written).prefix(maxStepCharacters)))

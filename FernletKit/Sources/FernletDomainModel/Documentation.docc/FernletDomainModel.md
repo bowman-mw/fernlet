@@ -1342,8 +1342,10 @@ this module and neither may see the other: `FernletHousehold` must never import 
 `CloudKitSync` must never import `FernletHousehold` (`S3BoundaryTests` holds both), the same shape as
 the heart dead-drop's ``HeartDropTransporting``. Everything on the seam is opaque: a record's name is
 an HMAC, its payload is padded and sealed before it gets here, and a member is 16 bytes, so no row,
-key, kind or name crosses it in the clear. ``HouseholdTransporting`` has two calls, a fetch and a
-save. A fetch takes a ``HouseholdTransportPlan`` (who may read this person's shelf, as
+key, kind or name crosses it in the clear. ``HouseholdTransporting`` has three calls: a fetch, an
+arrange and a save. A fetch reads and never changes who may read; arrange, which the core calls after
+a reading and only from a device that may, sets the readers of this person's shelf to exactly the
+plan's list. A fetch takes a ``HouseholdTransportPlan`` (who may read this person's shelf, as
 ``HouseholdShelfPeer`` values, and whose shelves to read) and answers with a ``HouseholdFetchResult``:
 one ``HouseholdShelfChanges`` per shelf, each with a ``HouseholdShelfState`` (readable, unreachable,
 or gone) and its ``HouseholdSealedRecord`` values. A save writes records to the person's own shelf

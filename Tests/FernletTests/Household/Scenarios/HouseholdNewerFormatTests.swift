@@ -63,14 +63,19 @@ import Testing
             #expect(await house.phone(label).replica.rows[namer.name(for: .authored(replaced))]?.bytes == replaced.bytes, "\(label)")
         }
 
-        // When the same build writes it readable again, later, it shows again.
+        // This build may not write its own older form over it, not even its author's phone: that
+        // would drop whatever the newer Fernlet added. Removing one's own item is still allowed.
         await house.advance(60)
-        try await house.put("b", .recipe, old, "readable again")
+        await #expect(throws: HouseholdEditError.newerFormat) {
+            try await house.put("b", .recipe, old, "written over by an older build")
+        }
+        #expect(!(await b.replica.mayChange(rowNamed: namer.name(for: .authored(replaced)))))
+        try await house.remove("b", .recipe, old)
         await house.refresh(eightPhones, rounds: 3)
         for label in eightPhones {
             let replica = await house.phone(label).replica
             #expect(replica.unreadableRowCount == 1)
-            #expect(await house.text(label, .recipe, old, by: b.member) == "readable again")
+            #expect(await house.text(label, .recipe, old, by: b.member) == nil)
         }
     }
 

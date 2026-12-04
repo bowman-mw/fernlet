@@ -120,6 +120,9 @@ enum SharedRecipeGap: Equatable {
     case noTextInPhoto
     /// Text was read (shared, pasted or from a photo) but held no ingredient line.
     case noIngredients
+    /// The share's reading was started twice and never came back (the app crashed, hung or was closed
+    /// each time), so it is not read again (`AppServices/SharedRecipeReviewNote/readingGaveOut`).
+    case readingStopped
 }
 
 /// A recipe read as two or more parts (several pictures, or text with part headings), or as one part
@@ -206,6 +209,10 @@ struct SharedRecipeReadProgress: Equatable {
 }
 
 /// What reading a share came to.
+///
+/// A reading whose task was cancelled part-way is not a result: it is ``cancelled(_:)`` or whatever
+/// the reader had in hand when it stopped. Whoever asked for it checks `Task.isCancelled` when the
+/// reading comes back and, when it is set, shows nothing of it (see ``SharedRecipeReader``).
 enum SharedRecipeReading {
     /// The editor's seed.
     case recipe(PastedRecipeSeed)
@@ -215,6 +222,11 @@ enum SharedRecipeReading {
     case dishes(SharedRecipeDishesSeed)
     /// Nothing to open the editor with; the source is kept so a pasted caption still carries the link.
     case gap(SharedRecipeGap, SharedRecipeSource)
+
+    /// What a reader returns the moment it finds its task cancelled: the cheapest reading there is, a
+    /// gap around the source it was given. It says nothing about the share (which may well hold a
+    /// recipe) and is never to be shown: the caller drops the reading of a cancelled task.
+    static func cancelled(_ source: SharedRecipeSource) -> SharedRecipeReading { .gap(.noIngredients, source) }
 
     /// Whether this is a recipe (or parts) with ingredients and not one step: a caption that leaves
     /// the method to the video. Never true of a gap.
@@ -337,6 +349,13 @@ enum SharedRecipeReading {
 ///
 /// A value built per review from the store's catalog, AI setting and gate; the page fetch and the
 /// photo reading are injected so tests run without a network or Vision.
+///
+/// Cancelling (2026-12-03): a reading stops when its task is cancelled. It looks between pictures,
+/// between dishes, between a post's tiers and after each wait, so a cancelled reading asks for no
+/// further page, reads no further picture, makes no further model call and matches no further food.
+/// What it then returns (``SharedRecipeReading/cancelled(_:)``, or a reading with rows missing) is
+/// not the share's reading. The caller's part: after every `await` of a reading, check
+/// `Task.isCancelled` and drop the reading when it is set; never show its gap or open its recipe.
 @MainActor
 struct SharedRecipeReader {
     let catalog: FoodCatalog
@@ -383,6 +402,7 @@ struct SharedRecipeReader {
             guard url != nil, Self.isGap(reading) || isThin else { return reading }
             if !Self.isGap(reading) { thinText = reading }
         }
+        if Task.isCancelled { return .cancelled(source) }
         if !photos.isEmpty { return await read(photos: photos, source: source, progress: progress) }
         guard let url else { return .gap(.noIngredients, source) }
         guard let post else { return await readFetchedPage(url, source: source) }
@@ -400,10 +420,13 @@ struct SharedRecipeReader {
     /// A bare link Fernlet fetches itself: the page's recipe data, else its text. Also how a link in a
     /// post's caption to the creator's own website is read (``RecipePostReader``).
     func readFetchedPage(_ url: URL, source: SharedRecipeSource) async -> SharedRecipeReading {
+        if Task.isCancelled { return .cancelled(source) }
         do {
             let html = try await fetchPage(url)
+            if Task.isCancelled { return .cancelled(source) }
             let recipes = await SharedRecipePageReader.structuredRecipes(fetchedHTML: html, sourceURL: url)
             if let dishes = Self.pageDishes(await translated(recipes), source: source) { return .dishes(dishes) }
+            if Task.isCancelled { return .cancelled(source) }
             guard let page = await SharedRecipePageReader.read(
                 fetchedHTML: html, sourceURL: url, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage,
                 translation: translation)
@@ -411,7 +434,7 @@ struct SharedRecipeReader {
             var kept = source
             kept.label = page.label
             kept.imageURL = page.imageURL ?? source.imageURL
-            return .recipe(seed(page.draft, source: kept))
+            return .recipe(await seed(page.draft, source: kept))
         } catch {
             return .gap(.pageUnreadable, source)
         }
@@ -423,6 +446,7 @@ struct SharedRecipeReader {
         var read: [SharedPageRecipe] = []
         // R2: only as many as the list shows.
         for recipe in recipes.prefix(RecipeDishSplitter.maxDishes) {
+            if Task.isCancelled { return recipes }
             read.append(await SharedRecipePageReader.translated(recipe, by: translation))
         }
         return read + recipes.dropFirst(RecipeDishSplitter.maxDishes)
@@ -432,6 +456,7 @@ struct SharedRecipeReader {
     private func readSafariPage(_ record: SharedRecipeInboxRecord, source: SharedRecipeSource) async -> SharedRecipeReading {
         let recipes = SharedRecipePageReader.structuredRecipes(fromJSONLD: record.jsonLD ?? [], sourceURL: source.url)
         if let dishes = Self.pageDishes(await translated(recipes), source: source) { return .dishes(dishes) }
+        if Task.isCancelled { return .cancelled(source) }
         guard let page = await SharedRecipePageReader.read(
             jsonLD: record.jsonLD ?? [], pageText: record.pageText ?? "", sourceURL: source.url,
             aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage, translation: translation)
@@ -439,7 +464,7 @@ struct SharedRecipeReader {
         var kept = source
         kept.label = page.label
         kept.imageURL = page.imageURL ?? source.imageURL
-        return .recipe(seed(page.draft, source: kept))
+        return .recipe(await seed(page.draft, source: kept))
     }
 
     /// An Instagram or TikTok post shared from Safari (owner pick 2026-12-02): read by the post reader,
@@ -456,6 +481,7 @@ struct SharedRecipeReader {
     ) async -> SharedRecipeReading {
         let reading = await postReader.read(post, source: source, with: self, progress: progress)
         guard Self.isGap(reading) else { return reading }
+        if Task.isCancelled { return .cancelled(source) }
         let page = await readSafariPage(record, source: source)
         return Self.isGap(page) ? reading : page
     }
@@ -466,7 +492,8 @@ struct SharedRecipeReader {
     /// passes the check against its sentence (`AIProviders/SpokenStepWriter`). One charge against the
     /// day's helper budget for the whole reading.
     func spokenSteps(from sentences: [String]) async -> SpokenSteps {
-        await SpokenStepWriter.steps(from: sentences, aiEnabled: aiEnabled, gate: gate)
+        if Task.isCancelled { return SpokenSteps(steps: [], writtenByHelper: 0) }
+        return await SpokenStepWriter.steps(from: sentences, aiEnabled: aiEnabled, gate: gate)
     }
 
     /// Reads shared or pasted text (a caption): the pasted-recipe reader, plus the text's own stated
@@ -503,6 +530,7 @@ struct SharedRecipeReader {
         _ text: String, source: SharedRecipeSource, allowsParts: Bool = true, allowsDishes: Bool = true,
         note: RecipeTranslationNote? = nil
     ) async -> SharedRecipeReading {
+        if Task.isCancelled { return .cancelled(source) }
         var kept = source
         kept.label = SharedRecipePageReader.statedLabel(in: text) ?? source.label
         if allowsParts, allowsDishes, let dishes = await textDishes(in: text, source: source, note: note) {
@@ -511,6 +539,7 @@ struct SharedRecipeReader {
         if allowsParts, let reading = await partsReading(inText: text, note: note) {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: [], source: kept))
         }
+        if Task.isCancelled { return .cancelled(source) }
         guard let draft = await PastedRecipeReader.read(
             text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note))
         else {
@@ -518,7 +547,7 @@ struct SharedRecipeReader {
             if case .unavailable = note { kept.untranslated = note }
             return .gap(.noIngredients, kept)
         }
-        return .recipe(seed(Self.noting(note, on: draft), source: kept))
+        return .recipe(await seed(Self.noting(note, on: draft), source: kept))
     }
 
     /// The language the on-device model is told to write in: a translated text is English throughout,
@@ -582,6 +611,7 @@ struct SharedRecipeReader {
     /// other text, which is one recipe. Shared with the in-app paste path
     /// (``FernletStore/pastedRecipeReading(from:)``).
     func partsReading(inText text: String, note: RecipeTranslationNote? = nil) async -> RecipePartsReading? {
+        if Task.isCancelled { return nil }
         guard let blocks = RecipePartsReader.blocks(fromText: text) else { return nil }
         // A line that names a food of its own is not another part (2026-12-03).
         let reading = await RecipePartsReader.read(
@@ -610,9 +640,11 @@ struct SharedRecipeReader {
         let pictures = Array(photos.prefix(Self.maxPictures))
         var lines: [PictureRecipeLines] = []
         for (index, picture) in pictures.enumerated() {
+            if Task.isCancelled { return .cancelled(source) }
             progress?(SharedRecipeReadProgress(stage: .recognizingText, picture: index + 1, count: pictures.count))
             lines.append(PictureRecipeText.read(await recognizeLines(picture)))
         }
+        if Task.isCancelled { return .cancelled(source) }
         guard lines.contains(where: { !$0.isEmpty }) else { return .gap(.noTextInPhoto, source) }
         if lines.count == 1, let only = lines.first {
             return await read(text: only.text, source: source)
@@ -625,6 +657,7 @@ struct SharedRecipeReader {
             note = .translated(translated.text)
             lines = translated.pictures
         }
+        if Task.isCancelled { return .cancelled(source) }
         if let split = RecipeDishSplitter.split(lines),
            let dishes = await readDishes(
             split, lines: lines, pictures: pictures, source: source, text: nil, note: note, progress: progress) {
@@ -645,6 +678,7 @@ struct SharedRecipeReader {
         var dishes: [SharedRecipeDish] = []
         // R2: at most `RecipeDishSplitter.maxDishes` dishes.
         for group in split.dishes.prefix(RecipeDishSplitter.maxDishes) {
+            if Task.isCancelled { return nil }
             let slide = (group.pictureIndexes.first ?? 0) + 1
             var reading = await RecipePartsReader.read(
                 blocks: group.blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
@@ -684,6 +718,7 @@ struct SharedRecipeReader {
         lines: [PictureRecipeLines], pictures: [Data], source: SharedRecipeSource,
         note: RecipeTranslationNote? = nil, progress: Progress? = nil
     ) async -> SharedRecipeReading {
+        if Task.isCancelled { return .cancelled(source) }
         let blocks = lines.enumerated().map { RecipeTextBlock(picture: $0.element, pictureIndex: $0.offset) }
         let reading = Self.noting(note, on: await RecipePartsReader.read(
             blocks: blocks, aiEnabled: aiEnabled, gate: gate, promptLanguage: language(for: note),
@@ -705,13 +740,31 @@ struct SharedRecipeReader {
         guard reading.textlessPictures.isEmpty else {
             return .parts(SharedRecipePartsSeed(reading: reading, pictures: pictures, source: kept))
         }
-        return .recipe(seed(dish.draft, source: kept))
+        return .recipe(await seed(dish.draft, source: kept))
     }
 
-    private func seed(_ draft: PastedRecipeDraft, source: SharedRecipeSource) -> PastedRecipeSeed {
-        PastedRecipeSeed(
-            draft: draft, rows: PastedRecipeReader.rows(for: draft, catalog: catalog), shared: source,
-            checkEveryRow: source.isSpokenWords)
+    /// The editor's seed for `draft`, each ingredient line matched to a Fernlet food.
+    ///
+    /// The matching (one catalog search a line, ``matchedRows(for:catalog:)``) runs off the main
+    /// actor, so the review keeps drawing and Cancel keeps answering while a long list is looked up.
+    /// A cancelled reading matches nothing: its seed has no rows, and the caller drops it.
+    private func seed(_ draft: PastedRecipeDraft, source: SharedRecipeSource) async -> PastedRecipeSeed {
+        var rows: [PastedIngredientRow] = []
+        if !Task.isCancelled { rows = await Self.matchedRows(for: draft, catalog: catalog) }
+        if Task.isCancelled { rows = [] }
+        return PastedRecipeSeed(draft: draft, rows: rows, shared: source, checkEveryRow: source.isSpokenWords)
+    }
+
+    /// `draft`'s ingredient lines bound to editor rows (`AIProviders/PastedRecipeReader/rows(for:catalog:)`),
+    /// off the main actor. ``FoodCatalog`` is made to be searched from any thread: its SQLite sources
+    /// keep their own serial queue and its snapshots sit behind one lock, and the food typeahead and
+    /// the meal resolver already search it this way. The call stays in the reading's own task, so a
+    /// test's language override still applies; a matching already running when the task is cancelled
+    /// runs to its end (R2: at most `RecipeWebImporter.maxImportedIngredients` lines) and is dropped.
+    @concurrent nonisolated private static func matchedRows(
+        for draft: PastedRecipeDraft, catalog: FoodCatalog
+    ) async -> [PastedIngredientRow] {
+        PastedRecipeReader.rows(for: draft, catalog: catalog)
     }
 }
 

@@ -16,11 +16,22 @@
 // the post's comments, the same two ways on are offered. A recipe read without a name is asked for
 // one before the editor opens (owner pick 10).
 //
-// Closing the sheet ends the review: the root removes the share and its pictures from the inbox
-// whether the recipe was saved or the editor was cancelled, so a share is never asked about twice.
-// The parts flow closes this sheet only when it is over (the dish saved, or stopped by the person),
-// and cannot be swiped away, so the share stays in the inbox until its last editor is done. The list
-// of recipes does the same: it closes this sheet after its last ticked recipe is saved, or on Cancel.
+// The person's decision ends the review (2026-12-03): Cancel on any page, the editor's Save, Cancel or
+// Discard, a swipe, or a flow's end. At that moment, before the sheet's closing animation, the root
+// writes what was saved to disk and removes the share and its pictures from the inbox (`onEnded`), so
+// a share that was decided never comes back, even when Fernlet is closed a moment later. The parts
+// flow ends the review only when it is over (the dish saved, or stopped by the person), and cannot be
+// swiped away, so the share stays in the inbox until its last editor is done. The list of recipes
+// does the same: it ends the review after its last ticked recipe is saved, or on Cancel.
+//
+// A review that was never decided (Fernlet was closed with it open) keeps its share. It does not open
+// by itself again: it waits behind the Food page's "shared recipes waiting" row. Opened from there, a
+// share of several recipes does not offer the ones already saved (``SharedRecipeResume``).
+//
+// The reading stops when the review ends: its tasks are cancelled, the readers check for that between
+// pictures and after each wait, and a reading that comes back cancelled is dropped. A share whose
+// reading was started twice and never came back (the app crashed, hung or was closed each time) is
+// not read a third time: its review opens on the page that asks for the recipe's text or a screenshot.
 
 import AIProviders
 import AppServices
@@ -28,6 +39,28 @@ import FernletDomainModel
 import FernletUI
 import PhotosUI
 import SwiftUI
+
+/// The readings one review has under way. Kept in the sheet's state, so it lives exactly as long as
+/// the sheet: ending the review stops them (``cancelAll()``), and so does the sheet going away some
+/// other way than a decision (a swipe, which the root hears through its item), when this is released.
+@MainActor
+final class SharedRecipeReadingTasks {
+    /// The share's first reading.
+    var first: Task<Void, Never>?
+    /// A reading started from a page of the review; a newer one takes an older one's place.
+    var again: Task<Void, Never>?
+
+    /// Stops both readings. Their results are dropped by the review.
+    func cancelAll() {
+        first?.cancel()
+        again?.cancel()
+    }
+
+    deinit {
+        first?.cancel()
+        again?.cancel()
+    }
+}
 
 /// Tells the root that a share is waiting. Posted when the share extension's link opens the app; the
 /// root also looks in the inbox itself on launch and each time the app comes to the front, so a share
@@ -49,15 +82,19 @@ nonisolated enum SharedRecipeReviewRequest {
 extension View {
     /// The root's share review: opens ``SharedRecipeReviewSheet`` for `item`, and asks the root to look
     /// in the inbox (`onRequest`) when the share extension's link arrives.
+    ///
+    /// - Parameter onEnded: The review of the share with this id ended at the person's decision; the
+    ///   root removes the share now. May be told more than once for one share.
+    /// - Parameter onDismiss: The sheet has closed (after its animation).
     func sharedRecipeReview(
         _ item: Binding<SharedRecipeInboxRecord?>, store: FernletStore, onMealsLogged: MealLogReporter,
-        onRequest: @escaping () -> Void, onDismiss: @escaping () -> Void
+        onRequest: @escaping () -> Void, onEnded: @escaping (UUID) -> Void, onDismiss: @escaping () -> Void
     ) -> some View {
         onReceive(NotificationCenter.default.publisher(for: SharedRecipeReviewRequest.requestNotification)) { _ in
             onRequest()
         }
         .modifier(SharedRecipeReviewPresenter(
-            item: item, store: store, onMealsLogged: onMealsLogged, onDismiss: onDismiss))
+            item: item, store: store, onMealsLogged: onMealsLogged, onEnded: onEnded, onDismiss: onDismiss))
     }
 }
 
@@ -67,6 +104,7 @@ private struct SharedRecipeReviewPresenter: ViewModifier {
     @Binding var item: SharedRecipeInboxRecord?
     let store: FernletStore
     let onMealsLogged: MealLogReporter
+    let onEnded: (UUID) -> Void
     let onDismiss: () -> Void
     @State private var heldLogs = HeldMealLogs()
 
@@ -74,7 +112,7 @@ private struct SharedRecipeReviewPresenter: ViewModifier {
         content.sheet(item: $item, onDismiss: closed) { record in
             SharedRecipeReviewSheet(
                 store: store, record: record, inbox: store.sharedRecipeInbox,
-                onMealsLogged: .holding(in: $heldLogs, store: store))
+                onMealsLogged: .holding(in: $heldLogs, store: store), onEnded: { onEnded(record.id) })
                 .fernletSheetChrome(anchor: "sheet.sharedRecipeReview", detents: [.large])
         }
     }
@@ -93,6 +131,9 @@ struct SharedRecipeReviewSheet: View {
     let record: SharedRecipeInboxRecord
     let inbox: SharedRecipeInbox
     let onMealsLogged: MealLogReporter
+    /// The review ended at the person's decision: the root removes the share now, before the sheet has
+    /// finished closing. Told once per decision; telling it again changes nothing.
+    let onEnded: () -> Void
 
     /// Where the review is.
     private enum Phase {
@@ -123,6 +164,12 @@ struct SharedRecipeReviewSheet: View {
     @State private var typedName = ""
     /// How far a reading of several pictures has got; nil for every other reading.
     @State private var progress: SharedRecipeReadProgress?
+    /// The readings under way, kept so the end of the review can stop them: the first one, and one
+    /// started from a page of the review (pasted text, picked screenshots, "one dish"). The holder
+    /// also stops them when the sheet itself goes away.
+    @State private var readings = SharedRecipeReadingTasks()
+    /// Whether the review has ended: nothing read after that is shown.
+    @State private var hasEnded = false
 
     var body: some View {
         Group {
@@ -132,27 +179,55 @@ struct SharedRecipeReviewSheet: View {
             case .naming(let seed):
                 namePage(seed)
             case .editor(let seed):
+                // The editor's Save ends the review here, with the recipe written to disk first. Its
+                // Cancel, Discard and swipe close the sheet themselves, which clears the root's item:
+                // the root ends the review at that write (`ContentView.sharedRecipeReviewBinding`).
                 RecipeSheet(
                     store: store, pasted: seed,
-                    onCreated: { recipe in keepPicture(of: recipe, from: seed.shared) },
+                    onCreated: { recipe in
+                        keepPicture(of: recipe, from: seed.shared)
+                        reviewEnded()
+                    },
                     onMealsLogged: onMealsLogged)
             case .parts(let parts):
-                RecipePartsReviewFlow(store: store, parts: parts, onMealsLogged: onMealsLogged) { _ in dismiss() }
+                RecipePartsReviewFlow(
+                    store: store, parts: parts, nothingSavedYet: !resume.note().isAnythingSaved, resume: resume,
+                    onMealsLogged: onMealsLogged
+                ) { _ in end() }
             case .dishes(let dishes):
                 RecipeDishesReviewFlow(
-                    store: store, seed: dishes, onMealsLogged: onMealsLogged,
-                    onReadAsOneDish: { readAsOneDish(dishes) }, onFinished: { _ in dismiss() })
+                    store: store, seed: dishes, resume: resume, onMealsLogged: onMealsLogged,
+                    onReadAsOneDish: { readAsOneDish(dishes) }, onFinished: { _ in end() })
             case .gap(let gap, let source):
                 gapPage(gap, source: source)
             case .untranslated(let reading):
                 untranslatedPage(reading)
             }
         }
-        .task { await readShare() }
+        .task { await firstReading() }
         .onChange(of: pickedPhotos) { _, items in
             guard !items.isEmpty else { return }
             readPicked(items)
         }
+    }
+
+    // MARK: - The end of the review
+
+    /// What an earlier, interrupted review of this share already saved, and where each new save is noted.
+    private var resume: SharedRecipeResume { .inbox(inbox, id: record.id, store: store) }
+
+    /// The person decided (Cancel on a page, or a flow's end): the review ends now and the sheet closes.
+    private func end() {
+        reviewEnded()
+        dismiss()
+    }
+
+    /// The review ended: any reading stops, and the root removes the share at once (`onEnded`), not
+    /// when the sheet has finished closing.
+    private func reviewEnded() {
+        hasEnded = true
+        readings.cancelAll()
+        onEnded()
     }
 
     // MARK: - Reading
@@ -171,16 +246,53 @@ struct SharedRecipeReviewSheet: View {
             .background(WorldPalette.paper)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("sharedRecipe.reading")
-            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { end() })
         }
     }
 
+    /// Starts the share's first reading, once, in a task the end of the review can stop at the
+    /// person's tap. These modifiers sit on each page of the review, so this is asked again every
+    /// time a page appears; only the first ask reads.
+    private func firstReading() async {
+        guard readings.first == nil else { return }
+        let reading = Task { await readShare() }
+        readings.first = reading
+        await withTaskCancellationHandler { await reading.value } onCancel: { reading.cancel() }
+    }
+
     /// Reads the share once and moves to the editor or the gap page.
+    ///
+    /// The share's note counts each reading that starts and is set back when one comes back. A share
+    /// whose reading never came back twice (``SharedRecipeReviewNote/readingGaveOut``) is not read
+    /// again: the review opens on the page that asks for its text or a screenshot. A reading that
+    /// comes back after the review ended, or cancelled, is dropped.
     private func readShare() async {
         guard !didStartReading else { return }
         didStartReading = true
+        guard !inbox.reviewNote(for: record.id).readingGaveOut else {
+            phase = .gap(.readingStopped, Self.source(of: record))
+            return
+        }
+        inbox.updateReviewNote(for: record.id) { $0.unfinishedReadings += 1 }
         let photos = inbox.photos(for: record)
-        show(await store.sharedRecipeReader().read(record, photos: photos, progress: { progress = $0 }))
+        let reading = await store.sharedRecipeReader().read(record, photos: photos, progress: { progress = $0 })
+        guard !Task.isCancelled, !hasEnded else {
+            // Stopped, not lost: it does not count against the share (nothing is written once the
+            // share has left the inbox).
+            inbox.updateReviewNote(for: record.id) { $0.unfinishedReadings = max($0.unfinishedReadings - 1, 0) }
+            return
+        }
+        inbox.updateReviewNote(for: record.id) { $0.unfinishedReadings = 0 }
+        show(reading)
+    }
+
+    /// The share's own source, for a review that opens without reading it: its link without tracking
+    /// parameters, and its page's picture address.
+    @MainActor static func source(of record: SharedRecipeInboxRecord) -> SharedRecipeSource {
+        var link: URL?
+        if let shared = record.url { link = SharedRecipeSource.cleaned(shared) }
+        return SharedRecipeSource(
+            url: link, label: nil, imageURL: record.pageImageURLString.flatMap { URL(string: $0) })
     }
 
     /// What the reading page says: which picture is being read when there are several.
@@ -207,7 +319,15 @@ struct SharedRecipeReviewSheet: View {
         switch reading {
         case .recipe(let seed): open(seed)
         case .parts(let parts): phase = .parts(parts)
-        case .dishes(let dishes): phase = .dishes(dishes)
+        case .dishes(let dishes):
+            // An earlier, interrupted review of this share was told "one dish" and saved part of it:
+            // the list would offer those recipes again, so the share is read as one dish again.
+            // (From inside a reading: the one that brought these recipes is over.)
+            if resume.note().savedParts.contains(where: { $0.dish == nil }) {
+                readAsOneDish(dishes, fromAReading: true)
+            } else {
+                phase = .dishes(dishes)
+            }
         case .gap(let gap, let source): phase = .gap(gap, source)
         }
     }
@@ -215,14 +335,20 @@ struct SharedRecipeReviewSheet: View {
     /// "These are parts of one dish" (or the question's "One dish"): reads the same pictures again
     /// as ONE dish, on the reading page so its progress shows, and shows what that comes to (parts,
     /// one recipe, or the page that says why nothing was read). Nothing was saved before this.
-    private func readAsOneDish(_ dishes: SharedRecipeDishesSeed) {
-        guard !isReadingAgain else { return }
+    ///
+    /// - Parameter fromAReading: Whether a reading that has just come back asks for this (a share
+    ///   told "one dish" in an earlier review); that reading still counts as under way, and must not
+    ///   turn this one away.
+    private func readAsOneDish(_ dishes: SharedRecipeDishesSeed, fromAReading: Bool = false) {
+        guard fromAReading || !isReadingAgain else { return }
         isReadingAgain = true
         progress = nil
         phase = .reading
-        Task {
+        readings.again = Task {
             defer { isReadingAgain = false }
-            show(await store.sharedRecipeReader().readAsOneDish(dishes, progress: { progress = $0 }))
+            let reading = await store.sharedRecipeReader().readAsOneDish(dishes, progress: { progress = $0 })
+            guard !Task.isCancelled, !hasEnded else { return }
+            show(reading)
         }
     }
 
@@ -284,7 +410,7 @@ struct SharedRecipeReviewSheet: View {
             }
             .background(WorldPalette.paper)
             .keyboardDoneToolbar()
-            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { end() })
         }
     }
 
@@ -319,7 +445,7 @@ struct SharedRecipeReviewSheet: View {
             }
             .background(WorldPalette.paper)
             .keyboardDoneToolbar()
-            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { end() })
         }
     }
 
@@ -393,7 +519,7 @@ struct SharedRecipeReviewSheet: View {
             }
             .background(WorldPalette.paper)
             .keyboardDoneToolbar()
-            .fernletSheetToolbar(title: "Shared recipe", onCancel: { dismiss() })
+            .fernletSheetToolbar(title: "Shared recipe", onCancel: { end() })
         }
     }
 
@@ -419,9 +545,11 @@ struct SharedRecipeReviewSheet: View {
         guard !isReadingAgain else { return }
         isReadingAgain = true
         let text = pastedText
-        Task {
-            show(await store.sharedRecipeReader().read(text: text, source: source))
-            isReadingAgain = false
+        readings.again = Task {
+            defer { isReadingAgain = false }
+            let reading = await store.sharedRecipeReader().read(text: text, source: source)
+            guard !Task.isCancelled, !hasEnded else { return }
+            show(reading)
         }
     }
 
@@ -433,23 +561,27 @@ struct SharedRecipeReviewSheet: View {
         let source = gapSource
         progress = nil
         phase = .reading
-        Task {
+        readings.again = Task {
             defer {
                 isReadingAgain = false
                 pickedPhotos = []
             }
             var pictures: [Data] = []
             for item in items.prefix(SharedRecipeReader.maxPictures) {
+                guard !Task.isCancelled else { return }
                 guard let data = try? await item.loadTransferable(type: Data.self),
                       let reduced = await SharedRecipePickedPicture.reduced(data) else { continue }
                 pictures.append(reduced)
             }
+            guard !Task.isCancelled, !hasEnded else { return }
             guard !pictures.isEmpty else {
                 phase = .gap(.noTextInPhoto, source)
                 return
             }
-            show(await store.sharedRecipeReader().read(
-                photos: pictures, source: source, progress: { progress = $0 }))
+            let reading = await store.sharedRecipeReader().read(
+                photos: pictures, source: source, progress: { progress = $0 })
+            guard !Task.isCancelled, !hasEnded else { return }
+            show(reading)
         }
     }
 
@@ -472,6 +604,8 @@ struct SharedRecipeReviewSheet: View {
             Text("I couldn't read any text in that photo. Try a sharper one, or paste the recipe's text here.")
         case .noIngredients:
             Text("I couldn't find any ingredients in that. Put each ingredient on its own line, starting with its amount, like “2 cups flour”.")
+        case .readingStopped:
+            Text("I tried to read this twice and couldn't finish, so I've stopped trying. Paste the recipe's text here, or pick a screenshot of it.")
         }
     }
 }

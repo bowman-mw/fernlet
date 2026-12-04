@@ -154,6 +154,7 @@ public enum PastedRecipeReader {
     ) async -> PastedRecipeDraft? {
         let (bounded, wasShortened) = boundedText(text)
         guard !bounded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        if Task.isCancelled { return nil }
         var miss = PastedRecipeDraft.HelperMiss.off
         if aiEnabled {
             switch await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages) {

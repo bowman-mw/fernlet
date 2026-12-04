@@ -15,7 +15,16 @@
 //   remove it, or go back to the recipe. That question is asked over the editor, which stays open
 //   with what was typed in it, so "Back to the recipe" loses nothing;
 // - which picture, if any, becomes the dish's photo (owner pick 6A): the one the person picked from
-//   the pictures with no recipe text, else a shared page's own picture, which never replaces a pick.
+//   the pictures with no recipe text, else a shared page's own picture, which never replaces a pick;
+// - what a review opened again passes over (owner pick 2026-12-03): a share whose review was stopped
+//   partway is kept, and its note (`AppServices/SharedRecipeReviewNote`) lists the recipes saved from
+//   this dish by then. On Continue each planned recipe that such an entry names, by the plan's id AND
+//   by its name as the share was read (trimmed, case ignored), and whose saved recipe is still in the
+//   recipe book, counts as saved already: no editor opens on it, the rows that use it are bound to it
+//   as to a recipe saved a moment ago, and "Stop here?" counts it. The parts screen's edits change the
+//   plan; whatever no entry names is offered as usual. With every planned recipe saved before, the
+//   flow ends as saved without opening an editor. "Remove what's saved" takes those recipes out of
+//   the book and out of the note.
 //
 // The screens are in `RecipePartsReviewScreen.swift`; the seeds under the editors and the removal of
 // saved recipes are in `FernletStore+RecipeParts.swift`. Nothing here saves a recipe: the editor does,
@@ -23,6 +32,7 @@
 
 import Foundation
 import AIProviders
+import AppServices
 import FernletDomainModel
 import FernletFoundation
 
@@ -151,6 +161,9 @@ struct RecipePartsReviewModel {
     private(set) var stage = Stage.parts
     /// The plan being saved, from Continue until the flow ends or returns to the parts screen.
     private(set) var save: LinkedRecipeSave?
+    /// The reading as the share was read, before any edit on the parts screen: where a planned
+    /// recipe's name for the share's note comes from (``nameAsRead(_:)``).
+    private let readingAsRead: RecipePartsReading
 
     /// - Parameter initialPhoto: The picture the parts screen opens with already chosen as the dish's
     ///   photo (one recipe of a share that holds several comes with a proposal, owner pick
@@ -158,6 +171,7 @@ struct RecipePartsReviewModel {
     ///   choice and can clear it; nil, the default, opens with none chosen.
     init(parts: SharedRecipePartsSeed, initialPhoto: Int? = nil) {
         reading = parts.reading
+        readingAsRead = parts.reading
         pictures = parts.pictures
         source = parts.source
         if let initialPhoto, photoCandidates.contains(initialPhoto) { photoIndex = initialPhoto }
@@ -265,15 +279,63 @@ struct RecipePartsReviewModel {
     // MARK: - The editor sequence
 
     /// Continue: plans the recipes and moves to the first editor. False when there is nothing to open.
+    ///
+    /// - Parameter noted: The recipes an interrupted review of the same share saved from this dish
+    ///   (``SharedRecipeResume/savedParts``); none by default. A planned recipe one of them names, by
+    ///   the plan's id and by its name as read, counts as saved already when its saved recipe is in
+    ///   `recipeBook` (``LinkedRecipeSave/recordSavedBefore(_:nameAsRead:recipeBook:)``): the first
+    ///   editor is the first recipe not saved before. When every planned recipe was saved before, no
+    ///   editor opens and the flow is finished as saved, which is true too.
+    /// - Parameter recipeBook: The recipes saved now; a noted recipe that is not among them was
+    ///   deleted since, and is offered again.
     @discardableResult
-    mutating func continueToEditors() -> Bool {
+    mutating func continueToEditors(
+        savedBefore noted: [SharedRecipeReviewNote.SavedPart] = [], recipeBook: [RecipeDefinition] = []
+    ) -> Bool {
         guard canContinue else { return false }
-        let planned = LinkedRecipeSave(
+        var planned = LinkedRecipeSave(
             parts: SharedRecipePartsSeed(reading: reading, pictures: pictures, source: source))
-        guard let first = planned.next else { return false }
+        let asRead = readingAsRead
+        planned.recordSavedBefore(
+            noted, nameAsRead: { Self.name(of: $0, asReadIn: asRead) }, recipeBook: recipeBook)
+        guard let first = planned.next else {
+            // An empty plan has nothing to open. Otherwise every planned recipe was saved before the
+            // review was interrupted: nothing is left to check.
+            guard !planned.plan.recipes.isEmpty else { return false }
+            let dishName = planned.plan.dish.flatMap { planned.saved[$0.id] }?.name ?? ""
+            save = planned
+            stage = .finished(.saved(dishName: dishName))
+            return true
+        }
         save = planned
         stage = .editing(first.id)
         return true
+    }
+
+    /// The planned recipe `id`'s name as the share was read, before any edit on the parts screen: a
+    /// part's own title, or the dish's name; empty when it has none. This, never the name typed on
+    /// the parts screen or in the editor, is what the share's note keeps and what a review opened
+    /// again compares, so a recipe renamed before it was saved is still known when the share is read
+    /// afresh.
+    func nameAsRead(_ id: PlannedRecipe.ID) -> String {
+        Self.name(of: id, asReadIn: readingAsRead)
+    }
+
+    /// The planned recipe `id`'s name in `reading`: the title of the part with that id, or the name
+    /// of the dish the reading plans; empty when it has none.
+    private static func name(of id: PlannedRecipe.ID, asReadIn reading: RecipePartsReading) -> String {
+        if id == RecipeLinkPlan.dishID { return reading.plan().dish?.draft.name ?? "" }
+        return reading.part(id)?.title ?? ""
+    }
+
+    /// What the share's note says of `recipe`, which an editor of the plan being saved has just
+    /// saved: the planned recipe's id, the saved recipe's id, and the planned recipe's name as read.
+    /// Nil when the plan holds no such saved recipe.
+    func notedPart(for recipe: RecipeDefinition) -> SharedRecipeReviewNote.SavedPart? {
+        guard let save,
+              let planned = save.plan.recipes.first(where: { save.saved[$0.id]?.id == recipe.id }) else { return nil }
+        return SharedRecipeReviewNote.SavedPart(
+            plannedID: planned.id, recipeID: recipe.id, name: nameAsRead(planned.id))
     }
 
     /// The editor to present now, with its seed built against what is saved so far; nil unless an
@@ -339,10 +401,16 @@ struct RecipePartsReviewModel {
     }
 
     /// "Remove what's saved": the recipes saved so far leave the book, and the parts screen is back
-    /// as it was before Continue.
-    mutating func removeSaved(from store: FernletStore) {
+    /// as it was before Continue. The recipes saved before an interruption are among them, since the
+    /// plan holds them as saved.
+    ///
+    /// - Parameter resume: The share's resume, whose note forgets every recipe the plan held as
+    ///   saved, once the removal is on disk (``SharedRecipeResume/forgetParts(savedAs:)``); nil, the
+    ///   default, when there is no share to note anything for.
+    mutating func removeSaved(from store: FernletStore, resume: SharedRecipeResume? = nil) {
         guard stage == .askingAboutSaved, let save else { return }
         store.removeRecipes(savedIn: save)
+        resume?.forgetParts(savedAs: save.saved.values.map(\.id))
         self.save = nil
         stage = .parts
     }

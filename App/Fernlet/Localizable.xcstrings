@@ -7355,13 +7355,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en estas imágenes"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en estas imágenes"
                 }
               }
@@ -7373,13 +7373,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en estas imágenes"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en estas imágenes"
                 }
               }
@@ -7391,13 +7391,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en estas imágenes"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en estas imágenes"
                 }
               }
@@ -7431,13 +7431,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta publicación"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta publicación"
                 }
               }
@@ -7449,13 +7449,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta publicación"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta publicación"
                 }
               }
@@ -7467,13 +7467,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta publicación"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta publicación"
                 }
               }
@@ -7507,13 +7507,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en este texto"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en este texto"
                 }
               }
@@ -7525,13 +7525,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en este texto"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en este texto"
                 }
               }
@@ -7543,13 +7543,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en este texto"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en este texto"
                 }
               }
@@ -7583,13 +7583,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta página"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta página"
                 }
               }
@@ -7601,13 +7601,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta página"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta página"
                 }
               }
@@ -7619,13 +7619,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta en esta página"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas en esta página"
                 }
               }
@@ -8100,13 +8100,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta distinta"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas distintas"
                 }
               }
@@ -8118,13 +8118,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta distinta"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas distintas"
                 }
               }
@@ -8136,13 +8136,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld receta distinta"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "%lld recetas distintas"
                 }
               }
@@ -8312,6 +8312,82 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Porciones: %1$lld · Ingredientes: %2$lld"
+          }
+        }
+      }
+    },
+    "%lld shared recipes waiting" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shared recipe waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld shared recipes waiting"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta compartida en espera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas compartidas en espera"
+                }
+              }
+            }
           }
         }
       }
@@ -19402,19 +19478,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa el nombre de la receta y elige su foto si quieres."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa el nombre de la receta y elige su foto si quieres."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa el nombre de la receta y elige su foto si quieres."
           }
         }
@@ -20171,19 +20247,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar."
           }
         }
@@ -20193,19 +20269,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar. Todavía no se ha guardado nada."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar. Todavía no se ha guardado nada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige cuáles conservar. Todavía no se ha guardado nada."
           }
         }
@@ -39675,19 +39751,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No he podido separar los pasos de lo que se dice en el vídeo, así que no he creado ninguno. En “Lo que se dijo” están las palabras."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No pude separar los pasos de lo que se dice en el video, así que no creé ninguno. En “Lo que se dijo” están las palabras."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No pude separar los pasos de lo que se dice en el video, así que no creé ninguno. En “Lo que se dijo” están las palabras."
           }
         }
@@ -39718,13 +39794,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "He encontrado %1$lld receta con nombre en estas imágenes: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "He encontrado %1$lld recetas con nombre en estas imágenes: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39736,13 +39812,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld receta con nombre en estas imágenes: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld recetas con nombre en estas imágenes: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39754,13 +39830,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld receta con nombre en estas imágenes: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld recetas con nombre en estas imágenes: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39794,13 +39870,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "He encontrado %1$lld receta con nombre en este texto: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "He encontrado %1$lld recetas con nombre en este texto: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39812,13 +39888,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld receta con nombre en este texto: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld recetas con nombre en este texto: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39830,13 +39906,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld receta con nombre en este texto: %2$@. ¿Es un solo plato o una receta distinta?"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Encontré %1$lld recetas con nombre en este texto: %2$@. ¿Son un solo plato o recetas distintas?"
                 }
               }
@@ -39929,6 +40005,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo leí de lo que se dice en el video, así que revisa cada ingrediente y cada cantidad."
+          }
+        }
+      }
+    },
+    "I tried to read this twice and couldn't finish, so I've stopped trying. Paste the recipe's text here, or pick a screenshot of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "He intentado leer esto dos veces y no he podido terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intenté leer esto dos veces y no pude terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intenté leer esto dos veces y no pude terminar, así que ya no lo intento. Pega aquí el texto de la receta o elige una captura de pantalla."
           }
         }
       }
@@ -42835,19 +42933,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Dejar el original"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Dejar el original"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Dejar el original"
           }
         }
@@ -43691,6 +43789,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si lo dejas vacío, Fernlet la calcula a partir de tu edad con 208 − 0,7 × edad (Tanaka): unos %lld lpm en tu caso. Si conoces la tuya, por una prueba de laboratorio o un esfuerzo intenso que mediste, escríbela y tus zonas la usarán."
+          }
+        }
+      }
+    },
+    "Left open earlier" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisión sin terminar"
           }
         }
       }
@@ -54230,19 +54350,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un solo plato"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un solo plato"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un solo plato"
           }
         }
@@ -54340,19 +54460,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Una sola receta"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Una sola receta"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Una sola receta"
           }
         }
@@ -55792,19 +55912,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Texto original"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Texto original"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Texto original"
           }
         }
@@ -57074,19 +57194,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pega aquí el texto traducido"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pega aquí el texto traducido"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pega aquí el texto traducido"
           }
         }
@@ -60851,19 +60971,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leerla como está"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leerla como está"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leerla como está"
           }
         }
@@ -61439,19 +61559,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Receta %lld"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Receta %lld"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Receta %lld"
           }
         }
@@ -62912,6 +63032,82 @@
         }
       }
     },
+    "Remove %lld shared recipes?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld shared recipe?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld shared recipes?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld receta compartida?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "¿Quitar %lld recetas compartidas?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Remove a bottle" : {
       "localizations" : {
         "es" : {
@@ -63469,6 +63665,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar temporizador"
+          }
+        }
+      }
+    },
+    "Remove waiting shared recipes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar las recetas compartidas en espera"
           }
         }
       }
@@ -65568,6 +65786,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Devolver la clave?"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar"
           }
         }
       }
@@ -68374,19 +68614,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld ración](inflect: true) · ^[%2$lld ingrediente](inflect: true)"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld porción](inflect: true) · ^[%2$lld ingrediente](inflect: true)"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld porción](inflect: true) · ^[%2$lld ingrediente](inflect: true)"
           }
         }
@@ -68402,19 +68642,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld ración](inflect: true) · ^[%2$lld ingrediente](inflect: true) · ^[%3$lld paso](inflect: true)"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld porción](inflect: true) · ^[%2$lld ingrediente](inflect: true) · ^[%3$lld paso](inflect: true)"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "^[%1$lld porción](inflect: true) · ^[%2$lld ingrediente](inflect: true) · ^[%3$lld paso](inflect: true)"
           }
         }
@@ -77716,19 +77956,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La receta dice “%@”."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La receta dice “%@”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La receta dice “%@”."
           }
         }
@@ -78324,19 +78564,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Son partes de un solo plato"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Son partes de un solo plato"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Son partes de un solo plato"
           }
         }
@@ -78588,13 +78828,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para añadirla, comparte sus imágenes por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para añadir las demás, comparte sus imágenes por separado."
                 }
               }
@@ -78606,13 +78846,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, comparte sus imágenes por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, comparte sus imágenes por separado."
                 }
               }
@@ -78624,13 +78864,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, comparte sus imágenes por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En estas imágenes hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, comparte sus imágenes por separado."
                 }
               }
@@ -78657,6 +78897,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estas palabras no coincidieron con ningún alimento, así que no se cuentan abajo. Revisa los alimentos identificados o ajusta los números antes de registrar."
+          }
+        }
+      }
+    },
+    "They leave Fernlet without being saved. Recipes you already saved stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya has guardado se quedan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya guardaste se quedan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salen de Fernlet sin guardarse. Las recetas que ya guardaste se quedan."
           }
         }
       }
@@ -79439,19 +79701,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es una sola receta"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es una sola receta"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es una sola receta"
           }
         }
@@ -79680,13 +79942,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para añadirla, cópiala y pégala en Importar receta."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para añadir las demás, copia cada una y pégala en Importar receta."
                 }
               }
@@ -79698,13 +79960,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, cópiala y pégala en Importar receta."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, copia cada una y pégala en Importar receta."
                 }
               }
@@ -79716,13 +79978,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, cópiala y pégala en Importar receta."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En esta página hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, copia cada una y pégala en Importar receta."
                 }
               }
@@ -79939,19 +80201,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta ha llegado en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta llegó en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta llegó en partes. Revisa el nombre de cada parte, qué partes son recetas propias y qué usa qué."
           }
         }
@@ -80027,19 +80289,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no he podido traducirla, así que la he leído como está. Pega una copia traducida para que coincidan mejor los alimentos."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no pude traducirla, así que la leí como está. Pega una copia traducida para que coincidan mejor los alimentos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no pude traducirla, así que la leí como está. Pega una copia traducida para que coincidan mejor los alimentos."
           }
         }
@@ -80049,19 +80311,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. Copia una versión traducida y pégala aquí."
           }
         }
@@ -80071,19 +80333,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no puedo traducirla en este iPhone. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         }
@@ -80093,19 +80355,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. Copia una versión traducida y pégala aquí."
           }
         }
@@ -80115,19 +80377,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esta receta está en %@ y no traduzco mientras el ayudante silencioso está apagado. En la publicación, toca Ver traducción, copia el texto traducido y pégalo aquí."
           }
         }
@@ -80386,13 +80648,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para añadirla, pégala por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para añadir las demás, pégalas por separado."
                 }
               }
@@ -80404,13 +80666,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, pégala por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, pégalas por separado."
                 }
               }
@@ -80422,13 +80684,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld receta más. Fernlet muestra %2$@ a la vez. Para agregarla, pégala por separado."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "En este texto hay %1$lld recetas más. Fernlet muestra %2$@ a la vez. Para agregar las demás, pégalas por separado."
                 }
               }
@@ -81990,19 +82252,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducida del %@ en tu iPhone. Compara los alimentos, las cantidades y los pasos con el texto original."
           }
         }
@@ -82012,19 +82274,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducción de una receta"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducción de una receta"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducción de una receta"
           }
         }
@@ -84046,19 +84308,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Usar la traducción"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Usar la traducción"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Usar la traducción"
           }
         }
@@ -128554,19 +128816,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Conservar %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Conservar %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Conservar %@"
           }
         }
@@ -128584,19 +128846,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada en parte"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada en parte"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada en parte"
           }
         }
@@ -128614,19 +128876,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Guardada"
           }
         }

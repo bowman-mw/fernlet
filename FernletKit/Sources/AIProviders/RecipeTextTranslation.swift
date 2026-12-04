@@ -296,6 +296,7 @@ public struct RecipeTextTranslation {
     public func forReading(_ english: [String]) async -> [String] {
         let display = localizations.first ?? "en"
         let plan = RecipeTranslationPlan(source: "en", display: display)
+        if Task.isCancelled { return english }
         guard plan.readsInAnotherLanguage, aiEnabled, !english.isEmpty,
               case .ready = await translator.standing(from: "en", to: plan.displayForTranslator),
               let answer = try? await AIModelDeadline.run(AIModelDeadline.quickAnswer, {
@@ -318,6 +319,7 @@ public struct RecipeTextTranslation {
             plan.translatesForMatching ? .unavailable(plan, reason) : .notNeeded
         }
         guard aiEnabled else { return missing(.off) }
+        if Task.isCancelled { return .notNeeded }
         if let reason = await firstGap(plan) { return missing(reason) }
         let lines = makeLines(plan)
         guard !lines.isEmpty else { return .notNeeded }
@@ -364,9 +366,11 @@ public struct RecipeTextTranslation {
         var english = originals, back = originals
         if plan.translatesForMatching {
             english = try await one(for: originals, translator.translate(originals, from: plan.source, to: "en"))
+            try Task.checkCancellation()
             back = try await one(for: originals, translator.translate(english, from: "en", to: plan.source))
         }
         var display = english
+        try Task.checkCancellation()
         if plan.readsInAnotherLanguage {
             display = try await one(for: originals, translator.translate(originals, from: plan.source, to: plan.displayForTranslator))
         }

@@ -111,6 +111,7 @@ public enum RecipePartsReader {
         let bounded = Array(blocks.prefix(maxBlocks))
         var builder = RecipePartsBuilder()
         for (index, block) in bounded.enumerated() {
+            if Task.isCancelled { break }
             progress?(index + 1, bounded.count)
             let outline = RecipeBlockOutline(block: block, languages: languages)
             var draft: PastedRecipeDraft?
@@ -122,6 +123,7 @@ public enum RecipePartsReader {
             builder.add(block, outline: outline, draft: draft)
         }
         var reading = builder.reading()
+        if Task.isCancelled { return reading }
         reading.links += await RecipePartHelperLinks.links(
             for: reading, aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage, ask: helper)
         return reading

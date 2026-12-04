@@ -133,11 +133,15 @@ struct ContentView: View {
     /// (``ExchangeFileOpenRequest``): its record is in memory, not in the App Group inbox.
     @State private var messagesImportIsOpenedFile = false
     /// Something shared to Fernlet from the share sheet, open in its recipe review (owner picks
-    /// 2026-11-30). The review ends when the sheet closes, saved or not.
+    /// 2026-11-30). The review ends at the person's decision (``endSharedRecipeReview(_:)``), and no
+    /// other root sheet takes its place while it is open.
     @State private var sharedRecipeReview: SharedRecipeInboxRecord?
     /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
-    /// dismiss handler knows which share to remove from the inbox.
+    /// close can still end a review nothing else ended.
     @State private var reviewedSharedRecipeID: UUID?
+    /// How many shares wait behind the Food page's "shared recipes waiting" row: reviews that were left
+    /// open when Fernlet was closed (owner pick 2026-12-03). Counted each time the root looks in the inbox.
+    @State private var setAsideSharedRecipeCount = 0
     /// True while a share waits for a tab's full-screen view to close (`SharedRecipeReviewGate`); its
     /// `.task(id:)` re-checks until the view is gone, then opens the review.
     @State private var shareWaitsForCover = false
@@ -214,9 +218,7 @@ struct ContentView: View {
             // value it already holds and `.onChange(of: lockService.state)` never runs. Watching the
             // flag directly covers every way it can flip, including the real-passcode unlock that
             // clears it.
-            .onChange(of: lockService.isDuressSessionActive) { _, active in
-                store.duressSessionActive = active
-            }
+            .onChange(of: lockService.isDuressSessionActive) { _, active in handleDuressSessionChange(active) }
             .task { await performLaunchWiring() }
             .onChange(of: selectedTab) { oldTab, newTab in
                 handleTabChange(from: oldTab, to: newTab)
@@ -320,14 +322,14 @@ struct ContentView: View {
             .sheet(item: $activeSheet, onDismiss: handleActiveSheetDismiss) { sheet in
                 sheetContent(for: sheet)
             }
-            .sheet(isPresented: $store.showConnectionInspector) {
+            .sheet(isPresented: connectionInspectorBinding, onDismiss: presentWaitingSharedRecipe) {
                 // The inspector carries its own sheet frame (`fernletSheet()`, Done top right); a detent or
                 // grabber line here would win over it.
                 ConnectionInspectorView(inspector: store.connectionInspector)
                     .presentationBackgroundInteraction(.enabled)
                     .worldDesignLanguage()
             }
-            .sheet(item: pendingRecipeShareBinding) { share in
+            .sheet(item: pendingRecipeShareBinding, onDismiss: presentWaitingSharedRecipe) { share in
                 ProximityRecipeShareReviewSheet(
                     share: share,
                     store: store,
@@ -338,7 +340,7 @@ struct ContentView: View {
             }
             // FLOW-15: the toast's "Adjust" action — the same correction sheet the meal row's
             // Adjust opens, presented from the root because the toast outlives the logging sheet.
-            .sheet(item: $adjustingLoggedMeal) { meal in
+            .sheet(item: $adjustingLoggedMeal, onDismiss: presentWaitingSharedRecipe) { meal in
                 MealCorrectionSheet(store: store, meal: meal)
                     .fernletSheetChrome(anchor: "sheet.mealCorrection", detents: [.large])
             }
@@ -349,8 +351,9 @@ struct ContentView: View {
                 .fernletSheetChrome(anchor: "sheet.messagesRecipeImport", detents: [.medium, .large])
             }
             .sharedRecipeReview(
-                $sharedRecipeReview, store: store, onMealsLogged: mealLogReporter,
-                onRequest: presentWaitingSharedRecipe, onDismiss: handleSharedRecipeReviewDismiss)
+                sharedRecipeReviewBinding, store: store, onMealsLogged: mealLogReporter,
+                onRequest: presentWaitingSharedRecipe, onEnded: endSharedRecipeReview,
+                onDismiss: handleSharedRecipeReviewDismiss)
             .task(id: shareWaitsForCover) { await recheckSharedRecipeWhileCovered() }
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
                 MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesImportGateway) {
@@ -830,8 +833,12 @@ struct ContentView: View {
     private func consumePendingNotificationSheet() {
         guard launcher.isDone else { return }
         // A sheet is already open — leave the request PENDING (don't clear it) so it isn't silently
-        // dropped; `handleActiveSheetDismiss` re-consumes it once the covering sheet closes.
-        guard activeSheet == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil else { return }
+        // dropped; `handleActiveSheetDismiss` re-consumes it once the covering sheet closes. An open
+        // shared-recipe review counts (2026-12-03): a widget link, a notification tap or Siri used to
+        // put its sheet in the review's place, and the draft went without a question. Its own close
+        // re-consumes the request (`handleSharedRecipeReviewDismiss`).
+        guard activeSheet == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil,
+              sharedRecipeReview == nil else { return }
         // A foreground App Intent (#6, e.g. "Log a meal in Fernlet") records which sheet it wants; honor
         // it before the notification path so a Siri/Shortcuts open lands on the right screen.
         if let target = PendingIntentSheet.consume() {
@@ -925,7 +932,11 @@ struct ContentView: View {
 
     private var pendingRecipeShareBinding: Binding<PendingProximityRecipeShare?> {
         Binding(
-            get: { activeSheet == nil ? store.recipeShareManager.pendingRecipeShares.first : nil },
+            // Held back while a shared-recipe review is open too (2026-12-03): a nearby share arriving
+            // then took the review's place, and its draft went without a question.
+            get: {
+                activeSheet == nil && sharedRecipeReview == nil ? store.recipeShareManager.pendingRecipeShares.first : nil
+            },
             set: { newValue in
                 // Only a genuine user dismissal discards the incoming share. SwiftUI ALSO writes nil
                 // here when the getter goes nil because another sheet opened (`activeSheet != nil`) —
@@ -934,9 +945,32 @@ struct ContentView: View {
                 // any other sheet happened to open; the share sheet then re-opened to nothing. Gating
                 // on `activeSheet == nil` keeps the share queued through the suppression and lets it
                 // re-present once the other sheet closes.
-                guard newValue == nil, activeSheet == nil,
+                guard newValue == nil, activeSheet == nil, sharedRecipeReview == nil,
                       let first = store.recipeShareManager.pendingRecipeShares.first else { return }
                 store.recipeShareManager.dismissRecipeShare(first)
+            }
+        )
+    }
+
+    /// The connection inspector's sheet, held back while a shared-recipe review is open (2026-12-03):
+    /// presented then, it took the review's place and the draft went without a question. The request
+    /// stays set, so the inspector opens once the review has closed.
+    private var connectionInspectorBinding: Binding<Bool> {
+        Binding(
+            get: { store.showConnectionInspector && sharedRecipeReview == nil },
+            set: { store.showConnectionInspector = $0 }
+        )
+    }
+
+    /// The shared-recipe review's item. SwiftUI clears it at the person's own closing of the sheet
+    /// (Cancel, Discard, Save, a swipe), before the closing animation: the review ends there, so its
+    /// share is gone even when Fernlet is closed a moment later (2026-12-03).
+    private var sharedRecipeReviewBinding: Binding<SharedRecipeInboxRecord?> {
+        Binding(
+            get: { sharedRecipeReview },
+            set: { newValue in
+                if newValue == nil, let ending = sharedRecipeReview { endSharedRecipeReview(ending.id) }
+                sharedRecipeReview = newValue
             }
         )
     }
@@ -1094,7 +1128,7 @@ struct ContentView: View {
                          onMealsLogged: mealLogReporter)
                 .tabPage(.home)
             WorldPanelFrame(panel: .food, onClose: closeWorldPanelByHand) {
-                FoodView(store: store, onMealsLogged: mealLogReporter, activeSheet: $activeSheet, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .food))
+                FoodView(store: store, onMealsLogged: mealLogReporter, activeSheet: $activeSheet, isTabBarCompact: $isHomeTabBarCompact, tabResetToken: resetTokenBinding(for: .food), waitingShares: sharedRecipesWaiting)
             }
             .tabPage(.food)
             WorldPanelFrame(panel: .move, onClose: closeWorldPanelByHand) {
@@ -2299,6 +2333,8 @@ struct ContentView: View {
             // that the sheet has closed, honor it (no-op if there was nothing pending).
             consumePendingNotificationSheet()
             consumePendingMessagesRecipeImport()
+            // A share held behind this sheet opens now, not at the next foreground (2026-12-03).
+            presentWaitingSharedRecipe()
         }
     }
 
@@ -2310,28 +2346,89 @@ struct ContentView: View {
         presentWaitingSharedRecipe()
     }
 
-    /// Opens the review for the newest thing shared to Fernlet, if one is waiting and nothing else is
-    /// in front. Never in a decoy session, which must show and change nothing of the real one's.
+    /// Opens the review for the newest thing shared to Fernlet that has not been shown yet, if one is
+    /// waiting and nothing else is in front. Never in a decoy session, which must show and change
+    /// nothing of the real one's, and never in the background.
     ///
     /// While a tab's full-screen view (cooking mode, a workout, the camera) is up the share waits for it
     /// to close (state-map `shared-recipe-review#0`): presenting over it failed and left the review stuck.
+    ///
+    /// A share whose review was shown before and never decided does not open here (owner pick
+    /// 2026-12-03): it is counted for the Food page's row (``setAsideSharedRecipeCount``).
     private func presentWaitingSharedRecipe() {
         let decision = SharedRecipeReviewGate.decide(
             launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
             reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
-            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs)
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, inBackground: SharedRecipeReviewGate.appIsInBackground)
         // Only a share waiting on a full-screen view is re-checked; a hold has its own next ask.
         guard decision != .hold else {
             shareWaitsForCover = false
+            // A decoy session shows nothing of the real one's, the row included.
+            if store.duressSessionActive { setAsideSharedRecipeCount = 0 }
             return
         }
         let inbox = store.sharedRecipeInbox
         inbox.purgeExpired()
-        let waiting = inbox.records().last
+        let records = inbox.records()
+        let notes = inbox.reviewNotes(for: records)
+        setAsideSharedRecipeCount = SharedRecipeReviewQueue.setAside(in: records, notes: notes, showing: nil).count
+        let waiting = SharedRecipeReviewQueue.next(in: records, notes: notes)
         shareWaitsForCover = waiting != nil && decision == .waitForCover
         guard let waiting, decision == .present else { return }
-        reviewedSharedRecipeID = waiting.id
-        sharedRecipeReview = waiting
+        openSharedRecipeReview(of: waiting)
+    }
+
+    /// Shows `record`'s review and notes that it was shown, so it never opens by itself again.
+    private func openSharedRecipeReview(of record: SharedRecipeInboxRecord) {
+        SharedRecipeReviewQueue.markOpened(record.id, in: store.sharedRecipeInbox)
+        reviewedSharedRecipeID = record.id
+        sharedRecipeReview = record
+    }
+
+    /// A decoy session began or ended: the store learns it, and the Food page's "shared recipes
+    /// waiting" row goes the moment one starts and is counted again when it ends (2026-12-03).
+    private func handleDuressSessionChange(_ active: Bool) {
+        store.duressSessionActive = active
+        presentWaitingSharedRecipe()
+    }
+
+    /// The Food page's row, "Review": opens the newest share that waits behind it. Nothing happens
+    /// when the review may not open now (the same rules as a fresh share).
+    private func reviewSetAsideSharedRecipe() {
+        let decision = SharedRecipeReviewGate.decide(
+            launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
+            reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, inBackground: SharedRecipeReviewGate.appIsInBackground)
+        guard decision == .present else { return }
+        let inbox = store.sharedRecipeInbox
+        let records = inbox.records()
+        let waiting = SharedRecipeReviewQueue.setAside(in: records, notes: inbox.reviewNotes(for: records), showing: nil)
+        setAsideSharedRecipeCount = max(waiting.count - 1, 0)
+        guard let newest = waiting.first else { return }
+        openSharedRecipeReview(of: newest)
+    }
+
+    /// The Food page's row, "Remove" confirmed: every share that waits behind it leaves the inbox.
+    /// Recipes already saved from them stay.
+    private func removeSetAsideSharedRecipes() {
+        guard !store.duressSessionActive else { return }
+        let inbox = store.sharedRecipeInbox
+        let records = inbox.records()
+        let waiting = SharedRecipeReviewQueue.setAside(
+            in: records, notes: inbox.reviewNotes(for: records), showing: sharedRecipeReview?.id)
+        // R2: at most `SharedRecipeInbox.maxRecords` records are listed.
+        for record in waiting.prefix(SharedRecipeInbox.maxRecords) {
+            endSharedRecipeReview(record.id)
+        }
+        setAsideSharedRecipeCount = 0
+    }
+
+    /// What the Food page's "shared recipes waiting" row shows and does. Nothing in a decoy session,
+    /// whatever was counted before it began.
+    private var sharedRecipesWaiting: SharedRecipesWaiting {
+        SharedRecipesWaiting(
+            count: store.duressSessionActive ? 0 : setAsideSharedRecipeCount,
+            onReview: reviewSetAsideSharedRecipe, onRemove: removeSetAsideSharedRecipes)
     }
 
     /// While a share waits on a full-screen view, checks every couple of seconds (bounded) whether it
@@ -2351,13 +2448,33 @@ struct ContentView: View {
         shareWaitsForCover = false
     }
 
-    /// The review closed, saved or cancelled: its share leaves the inbox, and the next one opens.
+    /// The review of share `id` ended, at the person's decision: what was saved is written to disk,
+    /// then the share leaves the inbox (``SharedRecipeReviewQueue/end(_:in:flush:)``). Called at the
+    /// decision by the review itself, by the sheet's binding and, last, by the sheet's close; each
+    /// call after the first changes nothing.
+    private func endSharedRecipeReview(_ id: UUID) {
+        let removed = SharedRecipeReviewQueue.end(id, in: store.sharedRecipeInbox) {
+            store.flushPendingSnapshotSave()
+        }
+        if !removed {
+            FernletAuditLog.log("recipe.sharedReview.notCleared", context: [:])
+        }
+        if reviewedSharedRecipeID == id { reviewedSharedRecipeID = nil }
+    }
+
+    /// The review's sheet has closed. A review nothing ended yet ends here; then whatever waited
+    /// behind it is asked for, and the next share opens.
+    ///
+    /// One case leaves the share: the sheet went away while its item is still set, so nobody decided
+    /// anything (something was presented in the root's place). The share and its pictures stay, and
+    /// the item still set brings the review back.
     private func handleSharedRecipeReviewDismiss() {
         if let finished = reviewedSharedRecipeID {
-            if !store.sharedRecipeInbox.remove(finished) {
-                FernletAuditLog.log("recipe.sharedReview.notCleared", context: [:])
+            if SharedRecipeReviewQueue.closeLeavesShare(reviewed: finished, stillShowing: sharedRecipeReview?.id) {
+                FernletAuditLog.log("recipe.sharedReview.interrupted", context: [:])
+            } else {
+                endSharedRecipeReview(finished)
             }
-            reviewedSharedRecipeID = nil
         }
         consumePendingNotificationSheet()
         consumePendingMessagesRecipeImport()
