@@ -96,6 +96,13 @@ struct RecipeImportWeighingTests {
         #expect(Self.grams(eggs, egg).map { $0 < 130 } == true, "2 eggs weigh \(Self.grams(eggs, egg) ?? -1) g")
         let (swiss, swissFood) = try Self.bound("2 slices swiss cheese", catalog)
         #expect(Self.grams(swiss, swissFood) == 56)
+        // A cheese named with its slices is that cheese ("3 swiss slices" bound a cake, 2026-12-03); other
+        // foods keep their words.
+        for line in ["3 swiss slices", "2 cheddar cheese slices"] {
+            let (_, food) = try Self.bound(line, catalog)
+            #expect(food?.name.hasPrefix("Cheese") == true, "\(line) binds \(food?.name ?? "nothing")")
+        }
+        #expect(RecipeFoodWording.plainQuery(for: "apple slices") == nil)
         // A packaged single weighs what its label serves.
         let single = FoodItem(
             name: "American Cheese Singles", servingSize: 19, servingUnit: "g",
@@ -196,7 +203,7 @@ struct RecipeImportWeighingTests {
         #expect(draft.ingredients.map(\.original) == ["1 cup rice", "drizzle of sesame oil", "roast beef"])
     }
 
-    /// The web estimate leaves a measure by eye out and counts it, rather than binding "2 pinches of
+    /// The line parser keeps a measure by eye apart from a unit, rather than binding "2 pinches of
     /// salt" to a cookie (1,012 kcal on 2026-12-02).
     @Test func theLineParserReadsAMeasureByEyeAsNoUnit() throws {
         let line = try #require(RecipeWebImporter.parseIngredientLine("2 pinches of salt"))
@@ -278,12 +285,39 @@ struct RecipeImportWeighingTests {
         Self.expectAllBound(part.lines.map(\.line), from: "parts", try Self.catalog())
     }
 
-    /// The plain web-link import only estimates totals; it reads ranges, cheese cups and the wordings.
-    @Test func theWebLinkEstimateReadsTheWordingsToo() throws {
+    /// The plain web-link import only estimates totals; it reads what the reviewed paths read and counts
+    /// the same food and grams for the owner's matches (owner, 2026-12-03).
+    @Test func theWebLinkEstimateCountsWhatTheReviewWould() throws {
         let catalog = try Self.catalog()
-        for line in ["2 tbsp smoked paprika", "1 cup gruyere", "1 cup gouda", "2 cups mild-medium cheddar", "3-4 cups whole milk"] {
-            let estimate = RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog)
-            #expect(estimate?.uncountedLines == 0, "\(line) is counted")
+        let more = ["1 cup gouda", "2 cups mild-medium cheddar", "2 american cheese slices", "1 cup diced swiss", "3 swiss slices",
+                    "12 oz pasta", "2 pinches of sugar", "a handful of spinach"]
+        for line in Self.pathLines.map(\.line) + more {
+            let estimate = try #require(RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog), "\(line) is counted")
+            let (row, food) = try Self.bound(line, catalog)
+            let bound = try #require(food, "\(line) binds")
+            let grams = try #require(Self.grams(row, bound), "\(line) weighs")
+            let macros = try #require(RecipeIngredient(foodItemId: bound.id, quantity: grams, unit: "g")
+                .servingConversion(using: bound)?.scaledMacros(for: bound))
+            #expect(estimate.uncountedLines == 0, "\(line)")
+            #expect(abs(estimate.protein - macros.protein) <= 1 && abs(estimate.carbs - macros.carbs) <= 1
+                    && abs(estimate.fat - macros.fat) <= 1, "\(line): \(estimate), the review \(macros)")
         }
+        for line in ["a glug of olive oil", "a knob of butter", "a pat of butter", "un chorrito de aceite de oliva", "squeeze of lime"] {
+            let estimate = RecipeWebImporter.ingredientEstimate([line], servings: 1, catalog: catalog)
+            #expect(estimate?.uncountedLines == 0 && estimate?.estimatedLines == 1, "\(line) is counted as an estimate")
+        }
+    }
+
+    /// A measure by eye with no agreed amount is left out and says so; a seasoning never does, and a line
+    /// with no amount joins neither side.
+    @Test func theWebLinkEstimateLeavesOutOnlyWhatMatters() throws {
+        let catalog = try Self.catalog()
+        func uncounted(_ line: String) -> Int? {
+            RecipeWebImporter.ingredientEstimate([line, "100 g butter"], servings: 1, catalog: catalog)?.uncountedLines
+        }
+        #expect(uncounted("a handful of walnuts") == 1)
+        #expect(uncounted("3 bay leaves") == 0)
+        #expect(uncounted("salt to taste") == 0)
+        #expect(uncounted("Drizzle the oil over the rice") == 0, "a step")
     }
 }

@@ -12017,19 +12017,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Añade un nombre para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un nombre para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un nombre para guardar."
           }
         }
@@ -12263,19 +12263,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Añade un ingrediente para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un ingrediente para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un ingrediente para guardar."
           }
         }
@@ -19639,19 +19639,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         }
@@ -19683,19 +19683,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Has pegado “%@”, así que la cantidad es una estimación."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
           }
         }
@@ -19749,19 +19749,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         }
@@ -36342,19 +36342,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         }
@@ -93955,24 +93955,24 @@
         }
       }
     },
-    "^[%lld ingredient](inflect: true) weighed by a USDA typical size (estimate)" : {
+    "^[%lld ingredient](inflect: true) counted by an estimated amount" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         }
       }
@@ -107106,19 +107106,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         }
