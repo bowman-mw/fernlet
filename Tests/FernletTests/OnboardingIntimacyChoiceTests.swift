@@ -231,6 +231,25 @@ struct OnboardingIntimacyChoiceTests {
         #expect(model.step == (answer.offered ? .personalDetails : .dietaryPattern))
     }
 
+    /// Apple answers from the Apple Account's birth date, and the account on the phone may not be the
+    /// person's own (or may carry an older birth date). The age typed on the same screen is the one
+    /// thing Fernlet hears from the person, so an age under 16 there keeps the page away whatever Apple
+    /// says. It only ever closes: 16 and over typed changes nothing.
+    @Test(arguments: [13, 14, 15, 16, 30], [(lower: 16, upper: 17), (lower: 18, upper: nil)] as [(lower: Int, upper: Int?)])
+    func anAgeTypedUnderSixteenKeepsThePageAwayWhateverAppleSays(typed: Int, apple: (lower: Int, upper: Int?)) {
+        let store = makeTestStore()
+        let model = modelAtPersonalDetails(store)
+        model.profile.age = typed
+        store.ageAssurance.applyDetermination(lowerBound: apple.lower, upperBound: apple.upper, provenance: .selfDeclared)
+
+        model.ageCheckFinished()
+
+        #expect(model.isShowingIntimacyChoice == (typed >= 16), "typed \(typed)")
+        model.complete()
+        #expect(store.isIntimateLoggingAllowed == (typed >= 16), "typed \(typed): the gate after onboarding")
+        #expect(store.isIntimacyTrackingVisible == (typed >= 16), "typed \(typed): intimacy after onboarding")
+    }
+
     /// The page follows THIS run's answer from Apple. A confirmation left on the device by whoever set
     /// it up before says nothing about the person onboarding now: if they share nothing, they are not
     /// asked.

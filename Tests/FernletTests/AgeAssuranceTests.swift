@@ -18,6 +18,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import HealthKitGateway
 import LocalPersistence
 @testable import FernletSocial
 @testable import ProximityKit
@@ -355,6 +356,45 @@ struct AgeAssuranceStoreTests {
         }
         // And the clear reaches the sidecar, not just the in-memory copy.
         #expect(AgeAssuranceStore(defaults: defaults).record == .unknown)
+    }
+}
+
+// MARK: - The age the person gave Fernlet
+
+/// The body-profile age (typed in onboarding or Settings, or read from Apple Health) closes the 16+
+/// intimacy gate when it is under 16, whatever Apple answered for the Apple Account. It never opens it.
+@MainActor
+struct TypedAgeIntimacyGateTests {
+
+    @Test(arguments: [13, 15])
+    func aTypedAgeUnderSixteenClosesTheGateApplesAdultAnswerOpened(age: Int) {
+        let store = makeTestStore()
+        store.ageAssurance.applyDetermination(lowerBound: 18, upperBound: nil, provenance: .confirmed)
+        #expect(store.isIntimateLoggingAllowed)
+
+        store.settings.userProfile.age = age
+
+        #expect(!store.isIntimateLoggingAllowed)
+        #expect(!store.isIntimacyTrackingVisible)
+        #expect(!store.sensitiveSurfaceVisibility.intimacy)
+        #expect(!store.visibleHealthCapabilities.contains(.intimateLogging))
+    }
+
+    @Test func aTypedAgeOfSixteenOrMoreOpensNothingByItself() {
+        let store = makeTestStore()
+        store.settings.userProfile.age = 40
+        #expect(!store.isIntimateLoggingAllowed, "a typed age opened the gate Apple never ruled on")
+        store.ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+        #expect(!store.isIntimateLoggingAllowed, "a typed age outranked Apple's below-16 answer")
+    }
+
+    /// A hand confirmation does not get round it either.
+    @Test func aTypedAgeUnderSixteenOutranksTheManualConfirmation() {
+        let store = makeTestStore()
+        store.ageAssurance.selfAttest(.intimacy)
+        #expect(store.isIntimateLoggingAllowed)
+        store.settings.userProfile.age = 14
+        #expect(!store.isIntimateLoggingAllowed)
     }
 }
 
