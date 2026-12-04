@@ -241,6 +241,39 @@
         }
       }
     },
+    "CD_BookItemRecord": {
+      "source": "mirror",
+      "entity": "BookItemRecord",
+      "database": "private",
+      "recordNameQueryable": true,
+      "added": "two devices step 2, 2026-12-04 (not yet deployed)",
+      "fields": {
+        "CD_entityName": {
+          "type": "STRING"
+        },
+        "CD_idString": {
+          "type": "STRING"
+        },
+        "CD_idString_ckAsset": {
+          "type": "ASSET"
+        },
+        "CD_deviceKey": {
+          "type": "STRING"
+        },
+        "CD_deviceKey_ckAsset": {
+          "type": "ASSET"
+        },
+        "CD_payloadData": {
+          "type": "BYTES"
+        },
+        "CD_payloadData_ckAsset": {
+          "type": "ASSET"
+        },
+        "CD_updatedAt": {
+          "type": "TIMESTAMP"
+        }
+      }
+    },
     "SealedBackupRecord": {
       "source": "handBuilt",
       "database": "private",

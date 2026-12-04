@@ -94,7 +94,13 @@ tables are no longer kept in it, and the records of two first launches are joine
 `primary-joined`). What came from outside is told from this app's own saves by persistent history
 (`PersistenceController.appTransactionAuthor`), so a day row or a saved recipe that arrives without the
 record is noticed too; the same look is taken before every save and when the app comes to the front.
-Two writes made before either device synced are still last-writer-wins on this record.
+Two writes made before either device synced are still last-writer-wins on this record, so the
+person's recipes, foods, goals, friends and settings left it for rows of their own:
+`BookItemRepository` keeps one `BookItemRecord` row per item and per device (newest row wins, a
+recipe, food or goal deletion is a permanent tombstone row), `BookItemCodec` turns the five slices
+into items and back, and the record keeps only a copy of them for a device on an older build (owner
+picks 2026-12-03). The entity needs the owner's CloudKit production schema deploy before a shipping
+build syncs it.
 
 Beside the day store sit the sibling per-row repositories — ``CoinLedgerRepository``,
 ``MilestoneLedgerRepository``, ``CustomItemRepository``, and ``SavedRecipeRepository`` — all

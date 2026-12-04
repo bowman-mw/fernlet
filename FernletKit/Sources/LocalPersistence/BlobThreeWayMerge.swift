@@ -21,6 +21,18 @@
 import Foundation
 import FernletFoundation
 
+extension LocalFernletDatabase {
+    /// Takes the five book slices (recipes, foods, goals, friends, settings) from `other`. When they have
+    /// rows of their own, the record's copy of them is only for older builds, and is the app's.
+    public mutating func copyBookSlices(from other: LocalFernletDatabase) {
+        recipes = other.recipes
+        foodItems = other.foodItems
+        goals = other.goals
+        trustedProximityPeers = other.trustedProximityPeers
+        settings = other.settings
+    }
+}
+
 /// The three-way merge of the aggregate record's slices (see the file comment for the rules).
 ///
 /// Pure value arithmetic over the JSON the record is stored as. `nonisolated`; the caller decides when
@@ -86,6 +98,8 @@ public nonisolated enum BlobThreeWayMerge {
         joined.daysMigratedToRows = newer.daysMigratedToRows && older.daysMigratedToRows
         joined.dayContentSummary = newer.dayContentSummary
         joined.updatedAt = newer.updatedAt
+        // Rows are the truth only when both records said so: an older build's record still has items to adopt.
+        joined.bookItemsInRows = min(newer.bookItemsInRows, older.bookItemsInRows)
         let known = Set(newer.memories.map(\.id))
         joined.memories = newer.memories + older.memories.filter { !known.contains($0.id) }
         joined.clearDerivedTables()

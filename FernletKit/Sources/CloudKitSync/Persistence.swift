@@ -1171,9 +1171,36 @@ nonisolated public final class PersistenceController {
             makeCoinLedgerRecordEntity(),
             makeMilestoneLedgerRecordEntity(),
             makeDayRecordEntity(),
-            makeMemoryRecordEntity()
+            makeMemoryRecordEntity(),
+            makeBookItemRecordEntity()
         ]
         return model
+    }
+
+    /// Two devices, Step 2 (owner 2026-12-03): the person's recipes, foods, goals, friends and settings,
+    /// one row per item PER DEVICE (`BookItemRepository`), beside a tombstone row per deleted recipe,
+    /// food or goal, so a save on one device no longer replaces what the other changed. Additive: a new
+    /// entity is a lightweight inferred migration, and it must go through the CloudKit production schema
+    /// deploy (Docs/CloudKit-Schema-Deploy.md) before a shipping build syncs it. Name and attributes are
+    /// the CloudKit record type and fields (`CD_BookItemRecord`), so they are frozen.
+    private static func makeBookItemRecordEntity() -> NSEntityDescription {
+        let entity = NSEntityDescription()
+        entity.name = "BookItemRecord"
+        entity.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+        entity.properties = [
+            // The item key (`recipe:<uuid>`, `setting:<name>` …), or `"tombstone:" + key` for a deleted one.
+            CoreDataModelBuilding.makeAttribute("idString", type: .stringAttributeType),
+            // The writing install's random device key (`SyncDeviceKey`, the day rows' key): each device
+            // writes only its own row per item, so two devices never write the same CloudKit record.
+            CoreDataModelBuilding.makeAttribute("deviceKey", type: .stringAttributeType),
+            // The item's bytes (`BookItemCodec`; a tombstone: only when and the format). Plain binary, not
+            // external storage (CloudKit rejects external storage at store load); one item is far under
+            // CloudKit's per-field budget.
+            CoreDataModelBuilding.makeAttribute("payloadData", type: .binaryDataAttributeType),
+            // When this device wrote the row; the newest row of an item is the one a read serves.
+            CoreDataModelBuilding.makeAttribute("updatedAt", type: .dateAttributeType)
+        ]
+        return entity
     }
 
     /// G9-3 (owner call M1 = A): one Core memory per row, keyed by its UUID, beside a tombstone row per

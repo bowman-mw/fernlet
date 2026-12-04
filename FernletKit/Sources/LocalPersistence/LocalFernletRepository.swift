@@ -89,6 +89,12 @@ public struct LocalFernletDatabase: Codable, @unchecked Sendable {
     public var trustedProximityPeers: [ProximityTrustedPeerRecord] = []
     /// Trainer-export audit trail events.
     public var trainerAuditEvents: [TrainerAuditEvent] = []
+    /// 1 once a build that keeps recipes, foods, goals, friends and settings in rows of their own
+    /// (`BookItemRecord`, two-device build design D) has saved this record: its copy of those five slices
+    /// is then only for older builds, and for their order. 0 in a record an older build wrote, or one
+    /// written before the update, whose copy is then adopted into rows. The key "bookItemsInRows" is
+    /// FROZEN; an older build's encoder drops it, which is how its writes are recognized.
+    public var bookItemsInRows = 0
 
     public init() {}
 
@@ -120,6 +126,7 @@ public struct LocalFernletDatabase: Codable, @unchecked Sendable {
         connectionSessionLogs = try container.decodeIfPresent([ConnectionSessionLog].self, forKey: .connectionSessionLogs) ?? []
         trustedProximityPeers = try container.decodeIfPresent([ProximityTrustedPeerRecord].self, forKey: .trustedProximityPeers) ?? []
         trainerAuditEvents = try container.decodeIfPresent([TrainerAuditEvent].self, forKey: .trainerAuditEvents) ?? []
+        bookItemsInRows = try container.decodeIfPresent(Int.self, forKey: .bookItemsInRows) ?? 0
     }
 }
 
@@ -676,7 +683,7 @@ extension LocalFernletDatabase {
     /// false and the record is written, as before.
     public func hasSameContent(as other: LocalFernletDatabase) -> Bool {
         guard days.isEmpty, other.days.isEmpty, schemaVersion == other.schemaVersion,
-              daysMigratedToRows == other.daysMigratedToRows,
+              daysMigratedToRows == other.daysMigratedToRows, bookItemsInRows == other.bookItemsInRows,
               dayContentSummary == other.dayContentSummary else { return false }
         guard recentMeals == other.recentMeals, previousJournals == other.previousJournals,
               memories == other.memories, goals == other.goals, workshop == other.workshop,

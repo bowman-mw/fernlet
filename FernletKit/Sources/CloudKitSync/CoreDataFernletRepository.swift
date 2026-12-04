@@ -64,8 +64,13 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     private let dayRecordRepository: any DayRecordRepositoring
     /// G9-3: Core memories' own per-row store. The blob's `memories` is written empty.
     private let memoryRepository: any MemoryRepositoring
-    /// The bytes of every memory this repository has served (on a load) or written (on a save) in this
-    /// process, by id. Its keys are the memories it KNOWS: a save soft-deletes only known ids the
+    /// The bytes of the memories the last load served, by id: they join ``memoryRowBytes`` when the app
+    /// takes that snapshot (``adoptServedSnapshot()``).
+    private var servedMemoryBytes: [UUID: Data] = [:]
+    /// Whether the last load could not read the memory rows; becomes ``memoryRowsUnreadable`` with it.
+    private var servedMemoryRowsUnreadable = false
+    /// The bytes of every memory this repository has served (on a load the app took) or written (on a
+    /// save) in this process, by id. Its keys are the memories it KNOWS: a save soft-deletes only known ids the
     /// snapshot no longer holds, so a row another phone added after the last load is never deleted.
     /// Its values let a save skip memories whose bytes did not change.
     private var memoryRowBytes: [UUID: Data] = [:]
@@ -116,6 +121,35 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     private var servedCopy: HandedOutCopy?
     /// Where this repository has read the store's history to; nil until the first look.
     private var historyToken: NSPersistentHistoryToken?
+
+    /// The person's recipes, foods, goals, friends and settings as rows of their own, one per item and per
+    /// device (Steps 2 and 3, owner picks 2026-12-03): the truth for those five slices. The record keeps a
+    /// copy of them only for a device still on an older build.
+    private let bookItems: BookItemRepository
+    /// Every item this process served or wrote, as ``BookItemCodec/items(of:)`` encodes it, with its row's
+    /// date. A save writes the items whose bytes moved, and removes only items it KNOWS: never one another
+    /// device added after the last load.
+    private var knownBookItems: [String: (data: Data, at: Date)] = [:]
+    /// The book slices as ``knownBookItems`` encodes them, so a save encodes only the recipes and foods that
+    /// differ (a large book is thousands of items, and a save happens at every log).
+    private var knownBookSlices: LocalFernletDatabase?
+    /// Whether the last read of the rows worked. While it did not, the app was served the record's copy,
+    /// and no item is written or removed (its absence would read as "deleted").
+    private var bookItemsReadable = false
+    /// Keys whose rows would not decode on the last read (a newer build's, or corruption): never removed.
+    private var unreadableBookItems: Set<String> = []
+    /// What the last load served of the book items: it becomes the known state when the app takes that
+    /// snapshot (``adoptServedSnapshot()``). Until then a save is measured against what the app held
+    /// before, so an item that just arrived is never taken for one the app removed.
+    private struct ServedBook {
+        var items: [String: (data: Data, at: Date)]
+        var slices: LocalFernletDatabase?
+        var unreadable: Set<String>
+        var readable: Bool
+    }
+    private var servedBook = ServedBook(items: [:], slices: nil, unreadable: [], readable: false)
+    /// The stamp of the last record whose items were adopted, so one record is adopted once.
+    private var adoptedRecordStamp: Date?
     /// Decoded day-row history, memoized so the two full-history reads on every launch/foreground/remote
     /// change (`rebuildDerivedSignals` + `reconcileCoinLedger`) — and the month/day views that read past days
     /// — share ONE decode instead of re-scanning the whole (now uncapped) `DayRecord` table each call.
@@ -184,6 +218,7 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         self.tierTwoMemoryStore = resolvedLegacy.tierTwoMemoryStore
         self.dayRecordRepository = dayRecordRepository ?? DayRecordRepository(controller: resolvedController)
         self.memoryRepository = memoryRepository ?? MemoryRecordRepository(controller: resolvedController)
+        self.bookItems = BookItemRepository(controller: resolvedController)
         self.encoder = RowPayloadCoders.makeEncoder()
         self.decoder = RowPayloadCoders.makeDecoder()
         self.historyToken = self.controller.container.persistentStoreCoordinator
@@ -196,13 +231,17 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     }
 
     /// Synchronously loads the full snapshot for `todayKey`, decoding (and lazily migrating)
-    /// the aggregate blob when the cache is cold and sourcing today's day from its row.
+    /// the aggregate blob when the cache is cold and sourcing today's day from its row. Nothing can happen
+    /// between this load and its caller's use of it, so the snapshot counts as the app's at once
+    /// (``adoptServedSnapshot()``); the async load waits for its caller to say so.
     public func loadSnapshot(todayKey: String) -> FernletSnapshot {
         StartupTiming.timed("CoreDataFernletRepository.loadSnapshot") {
             assert(!todayKey.isEmpty, "today key required")
-            let database = loadDatabase(todayKey: todayKey)
+            let database = withBookItems(loadDatabase(todayKey: todayKey))
+            let served = snapshot(from: database, todayKey: todayKey)
             noteServed(database)
-            return snapshot(from: database, todayKey: todayKey)
+            adoptServedSnapshot()
+            return served
         }
     }
 
@@ -213,13 +252,128 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     public func adoptServedSnapshot() {
         guard let servedCopy else { return }
         appCopy = servedCopy
+        knownBookItems = servedBook.items
+        knownBookSlices = servedBook.slices
+        unreadableBookItems = servedBook.unreadable
+        bookItemsReadable = servedBook.readable
+        memoryRowBytes.merge(servedMemoryBytes) { _, served in served }
+        memoryRowsUnreadable = servedMemoryRowsUnreadable
+    }
+
+    /// `database` with its five book slices taken from their rows (``BookItemCodec/applying(_:to:)``), after
+    /// adopting what a record written without rows brings. The record's own copy is served instead, and
+    /// nothing will be written or removed, while the rows cannot be read or the record is the read-only
+    /// fallback.
+    private func withBookItems(_ database: LocalFernletDatabase) -> LocalFernletDatabase {
+        servedBook = ServedBook(items: [:], slices: nil, unreadable: [], readable: false)
+        guard !isPersistenceBlocked, adoptRecordItemsIfNeeded(database), let read = bookItems.loadIfReadable() else {
+            return database
+        }
+        let applied = BookItemCodec.applying(read.rows.mapValues(\.payload), to: database)
+        if !applied.unreadable.isEmpty {
+            FernletAuditLog.log("bookItems.unreadable", context: ["count": "\(applied.unreadable.count)"])
+        }
+        do {
+            let items = try BookItemCodec.items(of: applied.database)
+            let known = items.reduce(into: [String: (data: Data, at: Date)]()) { known, item in
+                known[item.key] = (item.value, read.rows[item.key]?.updatedAt ?? .distantPast)
+            }
+            servedBook = ServedBook(items: known, slices: applied.database, unreadable: applied.unreadable, readable: true)
+        } catch {
+            PersistenceFailureAudit.record("bookItems.encode.failed", error: error)
+            return database
+        }
+        return applied.database
+    }
+
+    /// Copies into rows what a record written without them holds (an older build's, or this one's before the
+    /// update): only an item with no row and no deletion, or a dated one newer than its rows
+    /// (``BookItemCodec/adoptionCandidates(from:recordStamp:)``). Once per record. Returns false when the
+    /// copy could not be written; the record's own copy is served then, and it is tried again.
+    private func adoptRecordItemsIfNeeded(_ database: LocalFernletDatabase) -> Bool {
+        let stamp = cachedRecordUpdatedAt ?? database.updatedAt
+        guard database.bookItemsInRows == 0, adoptedRecordStamp != stamp else { return true }
+        do {
+            let candidates = try BookItemCodec.adoptionCandidates(from: database, recordStamp: stamp)
+            guard bookItems.adopt(candidates) else { return false }
+        } catch {
+            PersistenceFailureAudit.record("bookItems.adopt.failed", error: error)
+            return false
+        }
+        adoptedRecordStamp = stamp
+        return true
+    }
+
+    /// Writes the book items whose bytes moved since this process served or wrote them, and removes the
+    /// known ones the app no longer holds: a deletion mark for a recipe, food or goal, a `null` row for a
+    /// friend or a setting. Nothing while the last read did not work.
+    ///
+    /// - Returns: `false` when a row write failed (the save is retried); `true` when there was nothing to do.
+    private func writeBookItems(_ held: LocalFernletDatabase) -> Bool {
+        guard bookItemsReadable else { return true }
+        let items: [String: Data]
+        do {
+            items = try BookItemCodec.items(of: Self.withOnlyChangedRecipesAndFoods(held, known: knownBookSlices))
+        } catch {
+            // Audited, not retried: an item that will not encode would fail every save the same way.
+            PersistenceFailureAudit.record("bookItems.encode.failed", error: error)
+            return true
+        }
+        let now = Date()
+        var writes: [String: (payload: Data, at: Date)] = [:]
+        var deletions = Set<String>()
+        // R2: bounded by the items held and known.
+        for (key, data) in items where knownBookItems[key]?.data != data {
+            writes[key] = (data, bookItemDate(key, old: knownBookItems[key], new: data, now: now))
+        }
+        let heldIDs = Set(held.recipes.map { BookItemCodec.key(.recipe, $0.id.uuidString) })
+            .union(held.foodItems.map { BookItemCodec.key(.food, $0.id.uuidString) })
+        for (key, known) in knownBookItems where items[key] == nil && !heldIDs.contains(key)
+            && !unreadableBookItems.contains(key) {
+            guard let kind = BookItemCodec.kind(of: key) else { continue }
+            // A recipe food comes back whenever a recipe uses that recipe again: never a permanent mark.
+            let recipeFood = BookItemCodec.isBackgroundChange(key: key, old: known.data, new: BookItemCodec.removedValue)
+            if BookItemCodec.hasPermanentTombstone(kind), !recipeFood {
+                deletions.insert(key)
+            } else if known.data != BookItemCodec.removedValue {
+                writes[key] = (BookItemCodec.removedValue, bookItemDate(key, old: known, new: BookItemCodec.removedValue, now: now))
+            }
+        }
+        guard bookItems.write(writes), bookItems.tombstone(deletions, at: now) else { return false }
+        for (key, write) in writes { knownBookItems[key] = (write.payload, write.at) }
+        for key in deletions { knownBookItems[key] = nil }
+        knownBookSlices = held
+        return true
+    }
+
+    /// `held` with only the recipes and foods that differ from `known`'s: the others' items are the ones
+    /// already known, so they need no encoding. Everything when nothing is known yet.
+    private static func withOnlyChangedRecipesAndFoods(
+        _ held: LocalFernletDatabase, known: LocalFernletDatabase?
+    ) -> LocalFernletDatabase {
+        guard let known else { return held }
+        let knownRecipes = Dictionary(known.recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let knownFoods = Dictionary(known.foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var changed = held
+        changed.recipes = held.recipes.filter { knownRecipes[$0.id] != $0 }
+        changed.foodItems = held.foodItems.filter { knownFoods[$0.id] != $0 }
+        return changed
+    }
+
+    /// A row's date: now for a person's change; just after the known row's for a change no person made (a
+    /// recipe whose own date did not move, a recipe food), so background rewriting never beats an edit made
+    /// on the other device. Always later than this device's own last row for the key.
+    private func bookItemDate(_ key: String, old: (data: Data, at: Date)?, new: Data, now: Date) -> Date {
+        let after = (old?.at ?? .distantPast).addingTimeInterval(0.001)
+        if let old, BookItemCodec.isBackgroundChange(key: key, old: old.data, new: new) { return after }
+        return max(now, after)
     }
 
     /// Remembers `database` as the copy just served. Read-only recovery's empty fallback is remembered
     /// with no stamp, so a save made from it lays only its own changes over the real record.
     private func noteServed(_ database: LocalFernletDatabase) {
         servedCopy = HandedOutCopy(database: database, stamp: isPersistenceBlocked ? nil : cachedRecordUpdatedAt)
-        if appCopy == nil { appCopy = servedCopy }
+        if appCopy == nil { adoptServedSnapshot() }
     }
 
     /// Async variant of `loadSnapshot(todayKey:)`: the cold-cache blob decode runs off the main
@@ -236,9 +390,11 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         defer { StartupTiming.end("CoreDataFernletRepository.loadSnapshotAsync", signpostID: signpostID) }
 
         switch beginStagedBlobLoad(todayKey: todayKey) {
-        case .resolved(let database):
+        case .resolved(let resolved):
+            let database = withBookItems(resolved)
+            let served = snapshot(from: database, todayKey: todayKey)
             noteServed(database)
-            return snapshot(from: database, todayKey: todayKey)
+            return served
         case .needsDecode(let payload, let recordUpdatedAt):
             do {
                 let decoded = try await Self.decodeDatabaseAsync(from: payload)
@@ -249,17 +405,21 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
                 // state that save left; re-running the backfill on it here would fan out (and re-save)
                 // a database this call never owned. A still-pending backfill is retried on the very
                 // next load, which is the permanent-lazy-backfill contract.
-                if let fresh = cachedDatabase {
+                if let cached = cachedDatabase {
+                    let fresh = withBookItems(cached)
+                    let served = snapshot(from: fresh, todayKey: todayKey)
                     noteServed(fresh)
-                    return snapshot(from: fresh, todayKey: todayKey)
+                    return served
                 }
-                let database = finishStagedBlobLoad(decoded: decoded, recordUpdatedAt: recordUpdatedAt)
+                let database = withBookItems(finishStagedBlobLoad(decoded: decoded, recordUpdatedAt: recordUpdatedAt))
+                let served = snapshot(from: database, todayKey: todayKey)
                 noteServed(database)
-                return snapshot(from: database, todayKey: todayKey)
+                return served
             } catch {
                 let fallback = stagedBlobDecodeFailed(error)
+                let served = snapshot(from: fallback, todayKey: todayKey)
                 noteServed(fallback)
-                return snapshot(from: fallback, todayKey: todayKey)
+                return served
             }
         }
     }
@@ -323,6 +483,9 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         if !isPersistenceBlocked {
             guard writeMemoryRows(snapshot.memories) else { return false }
             database.memories = []
+            // Steps 2 and 3: the five book slices persist as rows BEFORE the record's copy of them.
+            guard writeBookItems(held) else { return false }
+            if bookItemsReadable { database.bookItemsInRows = 1 }
         }
         let recent = refreshRowDerivedState(&database, todayKey: snapshot.todayKey, justWrote: storedDay(snapshot.day))
         guard saveDatabase(database, invalidatesDayCache: false) else { return false }
@@ -352,6 +515,11 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         if let appCopy, appCopy.stamp != cachedRecordUpdatedAt {
             do {
                 result = try BlobThreeWayMerge.merged(base: appCopy.database, mine: held, theirs: database)
+                if bookItemsReadable {
+                    // Their rows are the truth for the five book slices; the record's copy (for older
+                    // builds) is what this app holds.
+                    result.copyBookSlices(from: held)
+                }
                 FernletAuditLog.log("coredata.saveSnapshot.merged")
                 result.memories = snapshot.memories
                 result.applyDay(snapshot, maxStoredDays: maxStoredDays)
@@ -426,15 +594,18 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     /// save writes it.
     private func servedMemories(from database: LocalFernletDatabase) -> [MemoryNote] {
         let readable = memoryRepository.loadIfReadable()
-        memoryRowsUnreadable = readable == nil
+        servedMemoryRowsUnreadable = readable == nil
         if readable == nil { FernletAuditLog.log("memory.rows.unreadable") }
         let rows = readable ?? []
         let rowIDs = Set(rows.map(\.id))
         let pending = database.memories.filter { !rowIDs.contains($0.id) && pendingBlobMemoryIDs.contains($0.id) }
         // Only the rows join the known set: a pending blob memory has no row yet, so the next save must
         // see it as changed and write it (marking it known here would let that save empty the blob over it).
+        // They join it when the app takes this snapshot (``adoptServedSnapshot()``): until then a save is
+        // made from what the app held before, and a memory that just arrived is not one it dropped.
+        servedMemoryBytes = [:]
         for memory in rows {
-            if let data = encodedMemory(memory) { memoryRowBytes[memory.id] = data }
+            if let data = encodedMemory(memory) { servedMemoryBytes[memory.id] = data }
         }
         return (rows + pending).sorted { $0.sourceDate < $1.sourceDate }
     }
@@ -640,7 +811,7 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
 
     private static let syncedEntityNames: Set<String> = [
         "FernletDatabaseRecord", "SavedRecipeRecord", "CustomItemRecord", "CoinLedgerRecord",
-        "MilestoneLedgerRecord", "DayRecord", "MemoryRecord"
+        "MilestoneLedgerRecord", "DayRecord", "MemoryRecord", "BookItemRecord"
     ]
 
     /// Joins the records two first launches left (each device made one before the other's arrived)
@@ -1067,6 +1238,12 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         if !tierTwoMemoryStore.purge() { succeeded = false }
         // G9-3: memory rows and their tombstones go too (a wipe is not a forget: nothing to keep out).
         if !memoryRepository.deleteAll() { succeeded = false }
+        // Steps 2 and 3: every book item row and deletion mark go too.
+        if !bookItems.deleteAll() { succeeded = false }
+        knownBookItems = [:]
+        knownBookSlices = nil
+        bookItemsReadable = false
+        adoptedRecordStamp = nil
         memoryRowBytes = [:]
         pendingBlobMemoryIDs = []
 

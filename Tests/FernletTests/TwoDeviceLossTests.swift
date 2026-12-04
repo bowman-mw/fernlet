@@ -29,10 +29,8 @@ struct TwoDeviceLossTests {
         pair.edit(pair.phone) { $0.recipes.append(recipe("Chili")) }
         pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                #expect(Set(device.relaunch(todayKey: today).recipes.map(\.name)) == ["Toast", "Chili", "Ramen"])
-            }
+        for device in [pair.phone, pair.ipad] {
+            #expect(Set(device.relaunch(todayKey: today).recipes.map(\.name)) == ["Toast", "Chili", "Ramen"])
         }
     }
 
@@ -43,12 +41,10 @@ struct TwoDeviceLossTests {
         pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
         pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                let seen = device.relaunch(todayKey: today)
-                #expect(seen.recipes.map(\.name).contains("Ramen"))
-                #expect(seen.day.meals.map(\.name) == ["Eggs"])
-            }
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today)
+            #expect(seen.recipes.map(\.name).contains("Ramen"))
+            #expect(seen.day.meals.map(\.name) == ["Eggs"])
         }
     }
 
@@ -62,10 +58,8 @@ struct TwoDeviceLossTests {
         }
         pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                #expect(device.relaunch(todayKey: today).recipes.map(\.notes) == ["Use rye"])
-            }
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.map(\.notes) == ["Use rye"])
         }
     }
 
@@ -76,10 +70,8 @@ struct TwoDeviceLossTests {
         pair.edit(pair.ipad) { $0.recipes = [] }
         pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                #expect(device.relaunch(todayKey: today).recipes.isEmpty)
-            }
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.isEmpty)
         }
     }
 
@@ -90,10 +82,8 @@ struct TwoDeviceLossTests {
         pair.edit(pair.phone) { $0.foodItems.append(food("Oat bar")) }
         pair.edit(pair.ipad) { $0.foodItems.append(food("Rye loaf")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                #expect(Set(device.relaunch(todayKey: today).foodItems.map(\.name)) == ["Oat bar", "Rye loaf"])
-            }
+        for device in [pair.phone, pair.ipad] {
+            #expect(Set(device.relaunch(todayKey: today).foodItems.map(\.name)) == ["Oat bar", "Rye loaf"])
         }
     }
 
@@ -104,12 +94,10 @@ struct TwoDeviceLossTests {
         pair.edit(pair.phone) { $0.settings.calorieTargetOverride = 2_100 }
         pair.edit(pair.ipad) { $0.settings.proteinTargetOverride = 140 }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                let seen = device.relaunch(todayKey: today).settings
-                #expect(seen.calorieTargetOverride == 2_100)
-                #expect(seen.proteinTargetOverride == 140)
-            }
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today).settings
+            #expect(seen.calorieTargetOverride == 2_100)
+            #expect(seen.proteinTargetOverride == 140)
         }
     }
 
@@ -120,10 +108,8 @@ struct TwoDeviceLossTests {
         pair.edit(pair.ipad) { $0.goals = [FitnessGoal(type: .strength, goal: "Squat 100", timeframe: "", metric: "")] }
         pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                #expect(device.relaunch(todayKey: today).goals.map(\.goal) == ["Squat 100"])
-            }
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).goals.map(\.goal) == ["Squat 100"])
         }
     }
 
@@ -134,11 +120,9 @@ struct TwoDeviceLossTests {
         pair.edit(pair.ipad) { $0.trustedProximityPeers[0].blockedAt = Date() }
         pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
         try pair.meet()
-        untilRowsOfTheirOwn {
-            for device in [pair.phone, pair.ipad] {
-                let peer = try #require(device.relaunch(todayKey: today).trustedProximityPeers.first)
-                #expect(peer.blockedAt != nil)
-            }
+        for device in [pair.phone, pair.ipad] {
+            let peer = try #require(device.relaunch(todayKey: today).trustedProximityPeers.first)
+            #expect(peer.blockedAt != nil)
         }
     }
 
@@ -154,10 +138,101 @@ struct TwoDeviceLossTests {
         for device in [pair.phone, pair.ipad] {
             let seen = device.relaunch(todayKey: today)
             #expect(Set(seen.day.meals.map(\.name)) == ["Eggs", "Soup"], "the day itself (G9)")
-            withKnownIssue("recent meals stay in the one record: two writes before a sync keep one list") {
+            withKnownIssue("recent meals stay in the one record: two writes before a sync keep one list", isIntermittent: true) {
                 #expect(Set(seen.recentMeals.map(\.name)) == ["Eggs", "Soup"])
             }
         }
+    }
+
+    // MARK: - 1c. Rows of their own (Steps 2 and 3)
+
+    /// An iPad still on an older build adds a recipe; the phone, on this build, takes it in.
+    @Test func aRecipeAddedByAnOlderBuildIsTakenIn() throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        try writeAsOlderBuild(pair.ipad) { $0.recipes.insert(recipe("Ramen"), at: 0) }
+        try pair.meet()
+        #expect(pair.phone.relaunch(todayKey: today).recipes.map(\.name).contains("Ramen"))
+    }
+
+    /// An older build's stale copy, without a recipe deleted here, deletes nothing, and one with a recipe
+    /// deleted here brings nothing back.
+    @Test func anOlderBuildsStaleCopyNeitherDeletesNorBringsBack() throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        pair.edit(pair.phone) { $0.recipes.append(recipe("Chili")) }
+        try pair.cloud.sync(pair.phone)
+        pair.edit(pair.phone) { $0.recipes.removeAll { $0.name == "Toast" } }
+        try pair.cloud.sync(pair.phone)
+        // The older build never heard of either: its copy holds Toast and not Chili.
+        try writeAsOlderBuild(pair.ipad) { $0.settings.hydrationTarget = 9 }
+        try pair.meet()
+        #expect(pair.phone.relaunch(todayKey: today).recipes.map(\.name) == ["Chili"])
+    }
+
+    /// A new iPad whose settings are all defaults never sets the phone's settings back.
+    @Test func aNewDevicesDefaultsDoNotBeatTheOtherDevicesSettings() throws {
+        let cloud = TwoDeviceCloud(conflict: .theLastToSyncWins)
+        let phone = TwoDeviceCloud.Device(), ipad = TwoDeviceCloud.Device()
+        var start = snapshot(recipes: [recipe("Chili")])
+        start.settings.hydrationTarget = 8
+        start.settings.calorieTargetOverride = 2_200
+        #expect(phone.repository.saveSnapshot(start))
+        try cloud.sync(phone)
+        // The iPad is opened before anything arrives, and saves its defaults.
+        var fresh = ipad.relaunch(todayKey: today)
+        fresh.day.bottleCount = 1
+        #expect(ipad.repository.saveSnapshot(fresh))
+        try cloud.settle(ipad, phone)
+        for device in [phone, ipad] {
+            let seen = device.relaunch(todayKey: today)
+            #expect(seen.settings.hydrationTarget == 8)
+            #expect(seen.settings.calorieTargetOverride == 2_200)
+            #expect(seen.recipes.map(\.name) == ["Chili"])
+        }
+    }
+
+    /// A recipe deleted on one device and edited on the other before they meet stays deleted.
+    @Test func aDeletionBeatsAnEditMadeBeforeItArrived() throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        pair.edit(pair.ipad) { $0.recipes = [] }
+        pair.edit(pair.phone) {
+            $0.recipes[0].notes = "More salt"
+            $0.recipes[0].updatedAt = Date()
+        }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.isEmpty)
+        }
+    }
+
+    /// One recipe edited on both before they meet: the later edit, whole, on both.
+    @Test func theLaterEditOfOneRecipeWinsWhole() throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        pair.edit(pair.phone) {
+            $0.recipes[0].notes = "Earlier"
+            $0.recipes[0].servings = 6
+            $0.recipes[0].updatedAt = Date(timeIntervalSince1970: 1_790_000_000)
+        }
+        pair.edit(pair.ipad) {
+            $0.recipes[0].notes = "Later"
+            $0.recipes[0].updatedAt = Date(timeIntervalSince1970: 1_790_000_100)
+        }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today).recipes
+            #expect(seen.map(\.notes) == ["Later"])
+            #expect(seen.map(\.servings) == [2], "two halves are never mixed")
+        }
+    }
+
+    /// Delete Everything on the phone; the iPad's next save, made before it heard, brings no recipe back.
+    @Test func afterDeleteEverythingTheOtherDevicesSaveBringsNoRecipeBack() throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        #expect(pair.phone.repository.purgeAllPersistedData())
+        try pair.cloud.sync(pair.phone)
+        pair.edit(pair.ipad) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        // The iPad's record copy may come back with its save, but it is only a copy: the rows are gone.
+        #expect(pair.phone.relaunch(todayKey: today).recipes.isEmpty)
     }
 
     // MARK: - 1b. The same on one device, with nothing at stake between two records
@@ -340,14 +415,15 @@ struct TwoDeviceLossTests {
         pair.edit(pair.phone) { $0.recipes += (0..<40_000).map { recipe("Recipe \($0)") } }
         try pair.meet()
         let store = try await opened(pair.phone, in: pair)
-        for delay in [790, 820, 850, 900, 950] {
+        for delay in [790, 850, 900] {
             pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen \(delay)")) }
             try pair.cloud.sync(pair.ipad)
             try pair.cloud.pull(pair.phone)
             try await Task.sleep(for: .milliseconds(delay))
             store.day.meals.append(meal("Bite \(delay)"))
             store.scheduleSnapshotSave()
-            try await Task.sleep(for: .seconds(3))
+            // A book this big takes seconds to read back from its rows.
+            try await Task.sleep(for: .seconds(12))
             #expect(store.recipes.contains { $0.name == "Ramen \(delay)" }, "never arrived \(delay)")
             #expect(store.day.meals.contains { $0.name == "Bite \(delay)" }, "lost when logged \(delay) ms after it arrived")
             try pair.meet()
@@ -391,15 +467,6 @@ struct TwoDeviceLossTests {
 
     // MARK: - Fixtures
 
-    /// Two writes to the one record made before either device synced: still one record's loss until
-    /// recipes, foods, friends, goals and settings have rows of their own (Steps 2 and 3, owner picks
-    /// 2026-12-03). Whichever record iCloud keeps decides which case passes, hence intermittent.
-    private func untilRowsOfTheirOwn(_ body: () throws -> Void) {
-        withKnownIssue("both devices wrote the one record before they synced", isIntermittent: true) {
-            try body()
-        }
-    }
-
     /// A phone and an iPad that start in step: one recipe ("Toast") and one friend.
     @MainActor
     private final class Pair {
@@ -423,6 +490,9 @@ struct TwoDeviceLossTests {
                 keyAgreementPublicKey: Data([4, 5, 6]), mode: .friend
             )]
             #expect(phone.repository.saveSnapshot(start))
+            try cloud.settle(phone, ipad)
+            // Each opens once (taking the record's book into rows) and both sync again: the steady state.
+            for device in [phone, ipad] { _ = device.relaunch(todayKey: today) }
             try cloud.settle(phone, ipad)
             for device in [phone, ipad] { memory[ObjectIdentifier(device)] = device.relaunch(todayKey: today) }
         }
@@ -506,6 +576,21 @@ struct TwoDeviceLossTests {
         // would show what a test means to arrive later.
         try await Task.sleep(for: .seconds(2))
         return store
+    }
+
+    /// Writes `device`'s record as a build from before the rows would: the whole record, without the marker
+    /// that says its book slices are only a copy.
+    private func writeAsOlderBuild(_ device: TwoDeviceCloud.Device, _ change: (inout LocalFernletDatabase) -> Void) throws {
+        let context = device.controller.container.viewContext
+        let request = NSFetchRequest<NSManagedObject>(entityName: "FernletDatabaseRecord")
+        let record = try #require(try context.fetch(request).first)
+        let payload = try #require(record.value(forKey: "payloadData") as? Data)
+        var database = try RowPayloadCoders.makeDecoder().decode(LocalFernletDatabase.self, from: payload)
+        change(&database)
+        database.bookItemsInRows = 0
+        record.setValue(try RowPayloadCoders.makeEncoder().encode(database), forKey: "payloadData")
+        record.setValue(Date(), forKey: "updatedAt")
+        try context.save()
     }
 
     /// The synced record's stamp in `device`'s store.

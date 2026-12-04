@@ -210,8 +210,9 @@ public struct DayRecordRepository: DayRecordRepositoring {
             if context.hasChanges {
                 try context.save()
             }
-            // The wipe forgets this install's device key too; the next write mints a fresh one.
-            controller.localDefaults.removeObject(forKey: "fernlet.sync.dayRowDeviceKey")
+            // The wipe forgets this install's device key too (the book item rows share it); the next
+            // write mints a fresh one.
+            SyncDeviceKey.forget(in: controller.localDefaults)
             return true
         } catch {
             PersistenceFailureAudit.record("dayRecord.deleteAll.failed", error: error)
@@ -304,18 +305,13 @@ public struct DayRecordRepository: DayRecordRepositoring {
         return DayHistoryRead(days: result, unreadableDayKeys: unreadableKeys, accountsForEveryRow: undated == 0)
     }
 
-    /// This install's device key: a random id minted on first use and kept in the store's
-    /// device-local defaults, never synced, never the proximity identity or a hardware id. Every
-    /// row this device writes carries it; Delete Everything (``deleteAll()``) forgets it.
+    /// This install's device key (``SyncDeviceKey``, shared with the book item rows): a random id
+    /// minted on first use and kept in the store's device-local defaults, never synced, never the
+    /// proximity identity or a hardware id. Every row this device writes carries it; Delete Everything
+    /// (``deleteAll()``) forgets it.
     private func deviceKey() -> String {
         if let fixed = fixedDeviceKey { return fixed }
-        if let data = controller.localDefaults.data(forKey: "fernlet.sync.dayRowDeviceKey"),
-           let stored = String(data: data, encoding: .utf8), !stored.isEmpty {
-            return stored
-        }
-        let minted = UUID().uuidString
-        controller.localDefaults.set(Data(minted.utf8), forKey: "fernlet.sync.dayRowDeviceKey")
-        return minted
+        return SyncDeviceKey.forWriting(in: controller.localDefaults)
     }
 
     /// Reports once per fetch the rows a read skipped — counts only, never a date key (a day key is
