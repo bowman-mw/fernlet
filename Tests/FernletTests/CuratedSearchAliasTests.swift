@@ -22,6 +22,7 @@ struct CuratedSearchAliasTests {
         CuratedSearchAlias.rawGarlicID: "Garlic, raw",
         CuratedSearchAlias.redPepperID: "Spices, pepper, red or cayenne",
         CuratedSearchAlias.soybeanOilID: "Oil, soybean, salad or cooking",
+        CuratedSearchAlias.chocolateHazelnutSpreadID: "Chocolate hazelnut spread",
     ]
 
     /// A throwaway food carrying a chosen id.
@@ -42,14 +43,15 @@ struct CuratedSearchAliasTests {
             let id = try #require(UUID(uuidString: targetID), "\(targetID) is not a UUID")
             let row = try #require(catalog.item(id: id), "\(name) is missing from the shipped catalog")
             #expect(row.name == name)
-            #expect(row.dataType == .srLegacy, "\(name) must be the USDA generic row")
+            #expect([.srLegacy, .supplementalReference].contains(row.dataType), "\(name) must be a generic row, never a product's")
         }
     }
 
     @Test func phrasesAreNormalizedAndWithinTheWordLimit() {
         for entry in CuratedSearchAlias.entries {
             #expect(FoodItemSearch.normalized(entry.phrase) == entry.phrase, "\(entry.phrase) is not in normalized form")
-            #expect((2...CuratedSearchAlias.maxPhraseWords).contains(entry.words.count), "\(entry.phrase): word count")
+            #expect((1...CuratedSearchAlias.maxPhraseWords).contains(entry.words.count), "\(entry.phrase): word count")
+            #expect(entry.words.count > 1 || entry.phrase.count >= CuratedSearchAlias.oneWordLetters, "\(entry.phrase): too short for one word")
         }
         #expect(Set(CuratedSearchAlias.entries.map(\.phrase)).count == CuratedSearchAlias.entries.count, "a phrase is listed twice")
     }
@@ -80,6 +82,18 @@ struct CuratedSearchAliasTests {
         }
     }
 
+    /// A brand that IS the food names it by itself (owner, 2026-12-03); other foods of the brand, and the
+    /// first letters of the word, do not.
+    @Test func aBrandThatIsTheFoodNamesItInOneWord() {
+        let spread = UUID(uuidString: CuratedSearchAlias.chocolateHazelnutSpreadID)
+        for typed in ["nutella", "Nutella", "NUTELLA ", "nutel", "nutell", "nutella spread", "nutella sp"] {
+            #expect(CuratedSearchAlias.targetID(forTyped: typed) == spread, "\(typed) should name the spread")
+        }
+        for typed in ["nut", "nute", "nutmeg", "nutellas", "nutella cookies", "nutella sandwich", "nutella swirl cookies", "peanut"] {
+            #expect(CuratedSearchAlias.targetID(forTyped: typed) == nil, "\(typed) should name no alias")
+        }
+    }
+
     @Test func theSpellingFoldJoinsOnlyTheListedPair() {
         #expect(CuratedSearchAlias.folded(["semi", "sweet", "chocolate"]) == ["semisweet", "chocolate"])
         #expect(CuratedSearchAlias.folded(["semi", "dry", "sweet"]) == ["semi", "dry", "sweet"])
@@ -95,6 +109,19 @@ struct CuratedSearchAliasTests {
             let rows = catalog.results(for: typed, context: .userTyped)
             #expect(rows.first?.name == "Candies, semisweet chocolate", "\(typed) leads with \(rows.first?.name ?? "nothing")")
             #expect(rows.count == 6, "\(typed): the alias grows no list past its limit")
+        }
+    }
+
+    /// "Nutella" used to lead with breadsticks, cookies and a brownie, the spread nowhere in the list.
+    /// It can be weighed by the spoon, in both places a person types.
+    @Test func typedNutellaLeadsWithTheSpread() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        for ranking in [FoodSearchRanking.standard, .ingredientIdentity] {
+            let rows = catalog.results(for: "nutella", context: .userTyped, ranking: ranking)
+            #expect(rows.first?.name == "Chocolate hazelnut spread", "leads with \(rows.first?.name ?? "nothing")")
+            #expect(rows.first?.portions.contains { $0.gramWeight == 20 } == true, "a spoon of it has a weight")
+            #expect(rows.count > 1, "the other foods with the word stay in the list")
         }
     }
 

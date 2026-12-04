@@ -160,8 +160,10 @@ food's catalog NAME does not say them (the internal `CuratedSearchAlias`, ingred
 "chocolate chip(s)", "choc chips" and "semi sweet chocolate chips" name USDA's "Candies, semisweet
 chocolate" (its "chips" live only in portion text, which neither FTS nor the name floor reads), "garlic
 clove(s)" names the SR "Garlic, raw" that carries a clove, "red pepper flakes" names "Spices, pepper, red
-or cayenne", and "vegetable oil" names the soybean salad or cooking oil. A phrase matches while its last
-word is still being typed ("chocolate chi"), never on one word, and "semi sweet" folds to "semisweet".
+or cayenne", "vegetable oil" names the soybean salad or cooking oil, and "nutella" (owner, 2026-12-03)
+names the survey layer's "Chocolate hazelnut spread", which no row's name says. A phrase matches while its
+last word is still being typed ("chocolate chi"); one word is a phrase only when it is a brand that is the
+food, and then matches from its fifth letter. "semi sweet" folds to "semisweet".
 The row is inserted, never substituted: it sits beneath this person's own and logged rows and beneath a
 correction, above the cold list, and the list keeps its limit. It is typed-only by construction —
 ``FoodCatalog/candidates(for:limit:ranking:)``, the importer's bind and
