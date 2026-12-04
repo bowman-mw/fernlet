@@ -107,7 +107,7 @@ extension PastedRecipeReader {
         amount = RecipeBorrowedWeight.asServed(amount, on: found.match.item)
         // A container read off the food's name ("ring of chorizo") may be another kind of it.
         let isSure = found.match.isSure && !found.isToCheck && !isRange && (amount.isStated || isSpoonOfASpice(amount, unit: counted.unit, of: found.match)) && isWhole
-            && !RecipeLineDoubts.isDoubted(parsed, line: line.original, food: found.match.item)
+            && !RecipeLineDoubts.isDoubted(parsed, line: line.original, food: found.match.item, index: catalog.referenceIndex())
         return boundRow(found.match.item, amount: amount, match: isSure ? .confident : .check, original: line.original)
     }
 
@@ -192,11 +192,12 @@ extension PastedRecipeReader {
             let weighed = weighedAmount(named, line: line.original, on: other.item, catalog: catalog)
             if RecipeLineWeight.grams(weighed, on: other.item) != nil { return (other, weighed) }
         }
-        // "6 hoagie rolls" are the survey's, where only a product of that name leads.
+        // "6 hoagie rolls" are the survey's, where only a product of that name leads; "4 brioche buns" their label's bun.
+        let bread = RecipeLineWeight.breads(parsed, on: match.item).map { (match, $0) }
         guard match.kind == .packaged, let layered = layeredMatch(for: parsed, line: line.original, catalog: catalog)?.match,
-              RecipeReferenceRanking.isAlikeInEnergy(layered.item, match.item) else { return nil }
+              RecipeReferenceRanking.isAlikeInEnergy(layered.item, match.item) else { return bread }
         let weighed = weighedAmount(parsed, line: line.original, on: layered.item, catalog: catalog)
-        return RecipeLineWeight.grams(weighed, on: layered.item) == nil ? nil : (layered, weighed)
+        return RecipeLineWeight.grams(weighed, on: layered.item) == nil ? bread : (layered, weighed)
     }
 
     /// Whether a row's name says every word of `name`.
@@ -229,6 +230,8 @@ extension PastedRecipeReader {
         let stems = FoodWordStem.stems(in: row.name)
         let says = RecipeFoodMatcher.contentWords(parsed.name).allSatisfy { stems.contains(FoodWordStem.of($0)) }
         let states = [row, match.item].map { RecipeRowState(name: $0.name, category: $0.category) }
+        // "Cooked whole wheat pasta" stays the cooked whole-wheat row its words name, weighed as the owner's cooked pasta.
+        if !says, states[0].isCooked, states[1].isCooked, isNamed(parsed.name, by: match.item) { return nil }
         return (agreed.isExact || says) && states[0].isCooked == states[1].isCooked ? row : nil
     }
 
@@ -408,7 +411,9 @@ extension PastedRecipeReader {
             isSkinless: !lineWords.isDisjoint(with: RecipeFoodWords.skinlessWords),
             weighs: { food, shape in RecipeLineWeight.weighing(of: parsed.counting(shape), line: line, on: food) },
             countedGrams: parsed.unitReading == .bareCount || parsed.unitReading == .countWord
-                ? { food in RecipeLineWeight.amount(parsed, line: line, on: food).flatMap { RecipeLineWeight.grams($0, on: food) } } : nil)
+                ? { food in RecipeLineWeight.amount(parsed, line: line, on: food).flatMap { RecipeLineWeight.grams($0, on: food) } } : nil,
+            // Prunes and raisins are dried fruit by their name.
+            isDriedByName: RecipeFoodMatcher.contentWords(name).last.map { RecipeRowRefusals.driedByName.contains(FoodWordStem.of($0)) } ?? false)
     }
 
     /// Whether a line weighs its food or counts it by what it is sold in.

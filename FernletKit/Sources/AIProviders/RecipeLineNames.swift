@@ -45,8 +45,33 @@ nonisolated enum RecipeLineNames {
         if countsCloves(line), RecipeApprovedFoods.onlyRow(of: parsed.name) != nil { return parsed.naming(["garlic"]) }
         if wholeKinds.contains(first), zip(said, said.dropFirst()).contains(where: { $0 == "whole" && $1 == first }) { words.insert("whole", at: 0) }
         if first == "cake", said.contains("pound"), words.count == 1, parsed.quantity == 1 { words.insert("pound", at: 0) }
-        words = sliced(plainTortilla(withoutAdverbs(words)), said: said)
+        words = sliced(plainTortilla(withoutAdverbs(withoutGrades(words))), said: said)
         return words.joined(separator: " ") == parsed.name ? parsed : parsed.naming(words)
+    }
+
+    /// Words that say how good or how made a food is, and the word they follow ("sushi-grade", "Dutch-process", "day-old"),
+    /// left out of its name. FROZEN ENGLISH MATCHING INPUTS.
+    static let grades: [(first: String, second: String)] = [
+        ("sushi", "grade"), ("sashimi", "grade"), ("restaurant", "grade"), ("dutch", "process"), ("dutch", "processed"), ("day", "old")
+    ]
+    /// Dishes a cut of meat is sold for, which name no other meat ("beef stroganoff strips"). FROZEN ENGLISH MATCHING INPUTS.
+    static let dishCuts: Set<String> = ["stroganoff", "fajita", "kebab", "kabob", "bulgogi", "shawarma", "gyro"]
+    /// Cuts a line may name a cutlet by. FROZEN ENGLISH MATCHING INPUTS.
+    static let cutletWords: [String: String] = ["schnitzel": "cutlet", "schnitzels": "cutlets"]
+
+    /// A name without its grade written as one word ("sushi-grade"), the dish a cut is for, and with a schnitzel read as the cutlet
+    /// it is. A grade written apart ("sushi grade tuna") is read as it was.
+    private static func withoutGrades(_ words: [String]) -> [String] {
+        // "Day-old rice" is the leftover cooked rice the reread reads it as.
+        let isGrain = words.last.map { RecipeLineRereading.grains.contains(FoodWordStem.of(LanguagePack.folded($0))) } ?? false
+        var parts = words.filter { word in
+            let halves = LanguagePack.folded(word).split(separator: "-").map(String.init)
+            return isGrain || !(halves.count == 2 && grades.contains { $0.first == halves[0] && $0.second == halves[1] })
+        }
+        let all = words
+        let isMeat = parts.contains { RecipeFoodWords.animals.contains(LanguagePack.folded($0)) }
+        parts = parts.filter { !(isMeat && dishCuts.contains(LanguagePack.folded($0))) }.map { cutletWords[LanguagePack.folded($0)] ?? $0 }
+        return parts.isEmpty || parts == all ? words : parts
     }
 
     /// A name without words like "very", and the look or size they stand before ("very ripe large bananas").

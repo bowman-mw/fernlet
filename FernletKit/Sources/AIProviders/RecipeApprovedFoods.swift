@@ -200,7 +200,7 @@ nonisolated enum RecipeApprovedFoods {
         .init(172802, "wonton wrapper, dumpling wrapper, gyoza wrapper"),
         .init(2707598, "bread, white bread, sandwich bread, toast bread"),
         .init(2707682, "brioche, brioche bread"),
-        .init(2707657, "burger bun, hamburger bun, bun, brioche bun, burger roll"),
+        .init(2707657, "burger bun, hamburger bun, bun, burger roll"),
         .init(174915, "pita, pita bread, pitta, pitta bread, flatbread"),
         .init(171845, "naan, naan bread, garlic naan"),
         .init(167535, "tortilla, flour tortilla, tortilla wrap, wrap, soft taco shell, flour wrap"),

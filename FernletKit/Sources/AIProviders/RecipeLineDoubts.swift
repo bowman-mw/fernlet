@@ -6,16 +6,36 @@
 
 import Foundation
 import FernletDomainModel
+import FoodCatalog
 
 /// The doubts a line raises.
 nonisolated enum RecipeLineDoubts {
     /// Whether the row of `food` for `line` is one to check.
-    static func isDoubted(_ parsed: ParsedIngredientLine, line: String, food: FoodItem) -> Bool {
+    static func isDoubted(_ parsed: ParsedIngredientLine, line: String, food: FoodItem, index: FoodReferenceIndex) -> Bool {
         offersAChoice(line) || !isSaid(parsed.name, in: line) || weighsItsLiquid(line, food: food)
-            || (parsed.unitReading != .stated && countsAnotherSize(line, food: food)) || weighsItsWaste(parsed, line: line)
+            || (parsed.unitReading != .stated && (countsAnotherSize(line, food: food) || (parsed.alternate == nil && saysAnUnstatedSize(line, food: food)))) || weighsItsWaste(parsed, line: line)
             || isHeaped(parsed, line: line) || isACubeSteak(parsed, line: line)
             || !RecipeFoodWords.curedShapes.isDisjoint(with: words(of: line)) || isInACarton(parsed, line: line, food: food)
-            || RecipeLineInches.isOpen(parsed, line: line, on: food) || RecipeFractionPack.isDoubted(parsed, line: line, on: food) || RecipeDryPulses.isACan(parsed, line: line, on: food)
+            || RecipeLineInches.isOpen(parsed, line: line, on: food) || namesInBrackets(parsed, line: line, food: food, index: index) || RecipeFractionPack.isDoubted(parsed, line: line, on: food) || RecipeDryPulses.isACan(parsed, line: line, on: food)
+    }
+
+    /// Whether a line counts a small one where the row neither is nor states one ("1 small eggplant" on USDA's one of 1-1/4 lb).
+    private static func saysAnUnstatedSize(_ line: String, food: FoodItem) -> Bool {
+        guard let size = RecipeLineWeight.size(in: line), size.hasSuffix("small"), !FoodItemSearch.normalized(food.name).contains(size) else { return false }
+        return !food.portions.prefix(FoodPortionReader.maxPortionsRead).contains { FoodItemSearch.normalized($0.unit + " " + ($0.description ?? "")).contains(size) }
+    }
+
+    /// Most words a bracket that names a kind has ("(sivri)", "(lap cheong)").
+    static let maximumBracketName = 2
+
+    /// Whether a bracket behind the name names the food by a word no reference row says ("green peppers (sivri)", "rice cakes
+    /// (tteok)"): a kind of it the catalog has not, to check. "Pasta (penne)" is a shape the rows know.
+    private static func namesInBrackets(_ parsed: ParsedIngredientLine, line: String, food: FoodItem, index: FoodReferenceIndex) -> Bool {
+        // A longer bracket is a note ("(instead of mayo)").
+        guard let words = RecipeLineNames.inBrackets(parsed, line: line), words.count <= maximumBracketName else { return false }
+        let said = FoodWordStem.stems(in: food.name)
+        // "Mayonnaise (Duke's)": a maker's name is no kind.
+        return words.contains { !index.knows($0) && !said.contains(FoodWordStem.of($0)) && !RecipeFoodWords.descriptors.contains($0) && !$0.hasSuffix("'s") }
     }
 
     /// Words that say a food is sold in a carton. FROZEN ENGLISH MATCHING INPUTS.

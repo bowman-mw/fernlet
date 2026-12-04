@@ -34,6 +34,45 @@ nonisolated extension RecipeFoodAttempt {
         return found
     }
 
+    /// The product of a name no row says, written with its class behind it, when nothing else names it ("egusi seeds" is milled
+    /// egusi). Never a shape or a describing word ("sheet cake").
+    private func productBesideItsClass(_ words: [String]) -> RecipeFoodMatch? {
+        guard words.count > 1, let last = words.last.map(FoodWordStem.of), RecipeFoodWords.classWords.contains(last) else { return nil }
+        let kept = Array(words.dropLast())
+        guard kept.allSatisfy({ !index.knows($0) && !RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) && !RecipeFoodWords.descriptors.contains($0) }),
+              var found = packaged(kept, inAnyAisle: true) else { return nil }
+        found.words = kept
+        return found
+    }
+
+    /// How a food is kept, which a product's name leaves out. FROZEN ENGLISH MATCHING INPUTS.
+    static let keptWords: Set<String> = ["refrigerated", "frozen", "chilled"]
+
+    /// The product of a name a word of which no row says, without how it is kept: "refrigerated crescent rolls" are the
+    /// crescent rolls, never refrigerated rolls of another kind.
+    func productOfItsName(_ words: [String]) -> RecipeFoodMatch? {
+        let unknown = words.filter { !index.knows($0) && !RecipeFoodSpelling.ownWords.contains($0) }
+        let plain = words.filter { !RecipeFoodWords.descriptors.contains($0) && !Self.keptWords.contains($0) }
+        guard !unknown.isEmpty, plain.count < words.count, plain.count > unknown.count, unknown.allSatisfy(plain.contains),
+              var found = packaged(plain, inAnyAisle: true) else { return nil }
+        found.words = plain
+        return found
+    }
+
+    /// A cut of meat no row names, as the meat ("veal cutlets"), never its ground meat.
+    func cutOfItsAnimal(_ words: [String]) -> RecipeFoodMatch? {
+        guard words.count == 2, let last = words.last.map(FoodWordStem.of), Self.namelessCuts.contains(last), RecipeFoodWords.animals.contains(words[0]),
+              var found = asWritten([words[0]]), !FoodWordStem.stems(in: found.item.name).contains("ground") else { return nil }
+        found.words = [words[0]]
+        return found
+    }
+
+    /// Cuts a line counts a meat's or fish's product by. FROZEN ENGLISH MATCHING INPUTS.
+    static let countedCuts: Set<String> = ["fillet", "filet"]
+
+    /// Cuts no row names by themselves. FROZEN ENGLISH MATCHING INPUTS.
+    static let namelessCuts: Set<String> = ["cutlet", "escalope", "scallopini", "scaloppine"]
+
     /// A protein powder without its flavour, which no row says with the rest.
     func flavourless(_ words: [String]) -> RecipeFoodMatch? {
         guard words.count > 2, words.suffix(2) == ["protein", "powder"] else { return nil }
@@ -121,24 +160,38 @@ nonisolated extension RecipeFoodAttempt {
     /// The chocolate of its colour for what it is sold as: "white chocolate chips", "dark chocolate baking bar". A bar or a chunk of
     /// no colour is any chocolate, to check.
     func chocolate(_ words: [String]) -> RecipeFoodMatch? {
-        guard let at = words.lastIndex(of: "chocolate"), at + 1 < words.count else { return nil }
-        let forms = words[(at + 1)...].map(FoodWordStem.of), joined = words[..<at].joined(separator: " ").replacingOccurrences(of: "semi sweet", with: "semisweet")
-        let before = joined.split(separator: " ").map(String.init), kinds = RecipeFoodWords.chocolateColours.union(RecipeFoodWords.chocolateKinds)
+        guard let at = words.lastIndex(of: "chocolate") else { return nil }
+        let joined = words[..<at].joined(separator: " ").replacingOccurrences(of: "semi sweet", with: "semisweet")
+        let said = joined.split(separator: " ").map(String.init), kinds = RecipeFoodWords.chocolateColours.union(RecipeFoodWords.chocolateKinds)
+        // "Semisweet baking chocolate", "German sweet chocolate": the form and the origin stand before it too.
+        let before = said.filter { !Self.isChocolateOrigin($0) && !RecipeFoodWords.chocolateForms.contains($0) }
+        let forms = (words[(at + 1)...].map { $0 } + said.filter(RecipeFoodWords.chocolateForms.contains)).map(FoodWordStem.of)
         let isColoured = before.contains(where: kinds.contains)
+        guard !forms.isEmpty || (isColoured && before.count < said.count) else { return nil }
         guard forms.allSatisfy((isColoured ? RecipeFoodWords.chocolateForms : RecipeFoodWords.chocolatePieces).contains),
-              forms.contains(where: { $0 != "baking" && $0 != "melting" }), !forms.contains("wafer") || forms.contains("baking") || forms.contains("melting"),
+              forms.isEmpty || forms.contains(where: { $0 != "baking" && $0 != "melting" }) || at + 1 == words.count, !forms.contains("wafer") || forms.contains("baking") || forms.contains("melting"),
               before.allSatisfy({ kinds.contains($0) || RecipeFoodWords.descriptors.contains($0) || Double($0) != nil }),
-              var found = asWritten(before + ["chocolate"]) ?? (isColoured ? packaged(before + ["chocolate"], inAnyAisle: true) : nil) else { return nil }
+              // A form said only before it is the reference row's or nothing ("bittersweet baking chocolate").
+              var found = asWritten(before + ["chocolate"]) ?? (isColoured && at + 1 < words.count ? packaged(before + ["chocolate"], inAnyAisle: true) : nil) else { return nil }
         found.words = before + ["chocolate"]
-        return isColoured ? found : marked(found)
+        return isColoured && !said.contains(where: Self.isChocolateOrigin) ? found : marked(found)
     }
+
+    /// Names a chocolate is sold by that are no kind of it: German's sweet chocolate is its maker's. FROZEN ENGLISH MATCHING INPUTS.
+    static let chocolateNames: Set<String> = ["german", "germans"]
+
+    /// Whether a word before chocolate says where it or its maker is from, and nothing of the chocolate.
+    private static func isChocolateOrigin(_ word: String) -> Bool { RecipeFoodWords.origins.contains(word) || chocolateNames.contains(word) }
+
+    /// Foods a powder is the dried kind of: never a grain ("rice powder" is no dry rice). FROZEN ENGLISH MATCHING INPUTS.
+    static let powders: Set<String> = ["milk", "buttermilk", "egg", "white", "yolk", "cream", "whey", "coconut", "goat"]
 
     /// The dried food a powder is: "nonfat milk powder" is dry nonfat milk, by the owner's dry milk where its name says the
     /// other words. Never a whole class of foods ("cheese powder").
     func powdered(_ words: [String]) -> RecipeFoodMatch? {
         guard words.contains("powder"), words.count > 1 else { return nil }
         let named = words.filter { $0 != "powder" && $0 != "dry" && $0 != "dried" }.map { RecipeFoodWords.leanMilk.contains($0) ? "nonfat" : $0 }
-        guard let head = named.last, !RecipeFoodWords.classWords.contains(FoodWordStem.of(head)) else { return nil }
+        guard let head = named.last, Self.powders.contains(FoodWordStem.of(head)) else { return nil }
         for base in [named] + Self.wholeMilkWords(named).suffix(1) {
             for said in ["dry", "dried"] {
                 guard var found = worded(said + " " + head).flatMap({ Self.says(base, $0.item) ? $0 : nil }) ?? asWritten([said] + base),
@@ -251,7 +304,7 @@ nonisolated extension RecipeFoodAttempt {
 
     /// `words` with what is left when nothing else names a food.
     func relaxed(_ words: [String]) -> RecipeFoodMatch? {
-        if let found = withoutTail(words) ?? byBrand(words) ?? meat(words) { return marked(found) }
+        if let found = withoutTail(words) ?? byBrand(words) ?? meat(words) ?? cutOfItsAnimal(words) { return marked(found) }
         let plain = words.filter { !RecipeFoodWords.descriptors.contains($0) }
         if !plain.isEmpty, plain.count < words.count, let found = packaged(plain, inAnyAisle: plain.count > 1) { return marked(found) }
         if let found = flavourless(words) { return marked(found) }
@@ -271,7 +324,7 @@ nonisolated extension RecipeFoodAttempt {
             return marked(found)
         }
         let rare = RecipeFoodSpelling.corrections(of: words, in: index, catalog: catalog, includingKnown: true)
-        return firstMatch(of: rare) { asWritten($0) ?? withoutShape($0) }.map(marked)
+        return (firstMatch(of: rare) { asWritten($0) ?? withoutShape($0) } ?? productBesideItsClass(words)).map(marked)
     }
 
     /// The food without what it is kept in or comes with: "chipotle peppers in adobo", "kidney beans in chilli sauce".
@@ -286,8 +339,11 @@ nonisolated extension RecipeFoodAttempt {
     /// A meat or fish sold by weight whose product also says its part or how it is kept ("Turkey Breast Cutlets", "King Crab
     /// Legs").
     private func meat(_ words: [String]) -> RecipeFoodMatch? {
-        guard request.isWeighed else { return nil }
-        return RecipePackagedRanking(words: words, request: request, catalog: catalog, index: index, asMeat: true).best(inAnyAisle: false)
+        // "1 smoked mackerel fillet" counts the product's own fillets, by the cut's name.
+        let cut = request.lineWords.map(FoodWordStem.of).first(where: Self.countedCuts.contains)
+        guard request.isWeighed || cut != nil else { return nil }
+        let named = request.isWeighed ? words : words + [cut].compactMap { $0 }.filter { !words.map(FoodWordStem.of).contains($0) }
+        return RecipePackagedRanking(words: named, request: request, catalog: catalog, index: index, asMeat: true).best(inAnyAisle: false)
     }
 
     /// A packaged product named by the words that are food, whose maker's field says the others ("Rao's marinara").

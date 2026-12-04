@@ -178,13 +178,34 @@ nonisolated enum RecipeLineWeight {
     static let oneServing: Set<String> = ["burger", "patty"]
     /// What one patty weighs, in grams.
     static let pattyGrams: ClosedRange<Double> = 50...230
+    /// Breads whose label's serving is one of them, and what one weighs: a bun, a roll, a bagel. FROZEN ENGLISH MATCHING INPUTS.
+    static let oneBread: Set<String> = ["bun", "roll", "bagel"]
+    static let breadGrams: ClosedRange<Double> = 20...160
 
-    /// So many burgers or patties, when the product is sold as them: its label's serving is one.
+    /// So many burgers or patties, when the product is sold as them: its label's serving is one (never the 100 g a row is put on).
     private static func patty(_ parsed: ParsedIngredientLine, on food: FoodItem) -> RecipeWeighedAmount? {
         guard parsed.unitReading == .bareCount || parsed.unitReading == .countWord, isPackaged(food), parsed.quantity <= RecipeConversionLimits.maxCount,
-              RecipeUnit.normalized(food.servingUnit) == .gram, pattyGrams.contains(food.servingSize),
+              RecipeUnit.normalized(food.servingUnit) == .gram, pattyGrams.contains(labelGrams(of: food)),
               FoodWordStem.words(in: food.name).map(FoodWordStem.of).contains(where: oneServing.contains) else { return nil }
-        return RecipeWeighedAmount(quantity: parsed.quantity * food.servingSize, unit: RecipeUnit.gram.rawValue, isStated: false)
+        return RecipeWeighedAmount(quantity: parsed.quantity * labelGrams(of: food), unit: RecipeUnit.gram.rawValue, isStated: false)
+    }
+
+    /// So many buns, rolls or bagels of a product sold as them, its label's serving being one ("4 brioche buns"): where no
+    /// reference row weighs the line.
+    static func breads(_ parsed: ParsedIngredientLine, on food: FoodItem) -> RecipeWeighedAmount? {
+        guard parsed.unitReading == .bareCount || parsed.unitReading == .countWord, isPackaged(food), parsed.quantity <= RecipeConversionLimits.maxCount,
+              RecipeUnit.normalized(food.servingUnit) == .gram, breadGrams.contains(labelGrams(of: food)),
+              FoodWordStem.words(in: String(food.name.prefix { $0 != "," })).last.map(FoodWordStem.of).map(oneBread.contains) == true,
+              RecipeFoodMatcher.contentWords(parsed.name).last.map(FoodWordStem.of).map(oneBread.contains) == true else { return nil }
+        return RecipeWeighedAmount(quantity: parsed.quantity * labelGrams(of: food), unit: RecipeUnit.gram.rawValue, isStated: false)
+    }
+
+    /// What one of a gram label's servings weighs: the serving a row put on 100 g keeps as a count, else its serving.
+    static func labelGrams(of food: FoodItem) -> Double {
+        let kept = food.portions.prefix(FoodPortionReader.maxPortionsRead).first {
+            $0.amount == 1 && $0.unit == RecipeUnit.each.rawValue && $0.gramWeight > 0 && ($0.description ?? "").hasPrefix("1 serving (")
+        }
+        return kept?.gramWeight ?? food.servingSize
     }
 
     /// So many slices, of the size the line says, when the row states several.
@@ -405,8 +426,19 @@ nonisolated enum RecipeLineWeight {
     ) -> RecipeWeighedAmount? {
         guard quantity <= RecipeConversionLimits.maxCount,
               let one = FoodPortionReader.one(of: noun == .container ? [word, word + "s"] : noun.portionWords, size: size(in: line), in: food.portions, leading: noun.isContainer)
-        else { return nil }
+        else { return link(quantity, noun: noun, on: food) }
         return RecipeWeighedAmount(quantity: quantity, unit: RecipeUnit.each.rawValue, portion: one.option, isStated: one.isCertain && !noun.isContainer)
+    }
+
+    /// What one link of a sausage or one fillet of a fish weighs on a label of them.
+    static let linkGrams: ClosedRange<Double> = 20...120
+
+    /// So many links of a packaged sausage, or fillets of a product named a fillet, whose label's serving is one.
+    private static func link(_ quantity: Double, noun: RecipeCountNoun, on food: FoodItem) -> RecipeWeighedAmount? {
+        let label = labelGrams(of: food), said = FoodWordStem.stems(in: food.name + " " + food.category)
+        guard (noun == .link && said.contains("sausage")) || (noun == .fillet && FoodWordStem.stems(in: food.name).contains("fillet")),
+              isPackaged(food), RecipeUnit.normalized(food.servingUnit) == .gram, linkGrams.contains(label), quantity <= RecipeConversionLimits.maxCount else { return nil }
+        return RecipeWeighedAmount(quantity: quantity * label, unit: RecipeUnit.gram.rawValue, isStated: false)
     }
 
     // MARK: - Assumptions and typical sizes

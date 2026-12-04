@@ -34,6 +34,8 @@ nonisolated enum RecipeRowRefusals {
     static let dairy: Set<String> = ["milk", "yogurt", "yoghurt", "cheese", "cream", "creamer", "kefir"]
     /// What a line says of fruit that is not dried.
     static let freshSigns: Set<String> = ["pitted", "fresh", "frozen", "thawed", "peeled", "stemmed", "hulled"]
+    /// Fruit only ever eaten dried, by the last word of its name.
+    static let driedByName: Set<String> = ["prune", "raisin", "sultana"]
     /// Fruit whose name is of the dried one.
     static let driedFruit: Set<String> = ["prune", "raisin", "sultana", "currant", "date", "fig"]
     /// Plants of the sea, which are sold dried and filed raw.
@@ -69,15 +71,16 @@ nonisolated enum RecipeRowRefusals {
 
     /// A can's or a fresh food's row for a line that says it is dried.
     private static func isWetForDried(_ item: FoodItem, state: RecipeRowState, request: RecipeFoodRequest) -> Bool {
-        guard request.states.contains(.dried) || (request.states.contains(.dry) && state.family == .legume), !state.isDried, !request.isBySpoon,
+        let saysDried = request.states.contains(.dried) || request.isDriedByName
+        guard saysDried || (request.states.contains(.dry) && state.family == .legume), !state.isDried, !request.isBySpoon,
               let energy = energy(of: item) else { return false }
         let category = FoodItemSearch.normalized(item.category)
-        if request.states.contains(.dried), cannedAisles.contains(category) { return true }
+        if saysDried, cannedAisles.contains(category) { return true }
         if state.family == .legume || category.contains("beans") { return energy < wetPulseEnergy && !FoodWordStem.stems(in: item.name).contains("green") }
         // Dried fish is no fresh, canned or fried one.
         if state.family == .meat { return request.states.contains(.dried) }
         if category.contains("fish") || category.contains("seafood") { return request.states.contains(.dried) && energy < wetEnergy }
-        guard request.states.contains(.dried), energy < wetEnergy || state.isCooked, seaweeds.isDisjoint(with: FoodWordStem.stems(in: item.name + " " + request.name)) else { return false }
+        guard saysDried, energy < wetEnergy || state.isCooked, seaweeds.isDisjoint(with: FoodWordStem.stems(in: item.name + " " + request.name)) else { return false }
         return state.family == .produce
     }
 

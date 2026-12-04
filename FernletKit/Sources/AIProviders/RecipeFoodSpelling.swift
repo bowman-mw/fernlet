@@ -52,8 +52,9 @@ nonisolated enum RecipeFoodSpelling {
         var wordings: [[String]] = [[]]
         var isCorrected = false
         for word in words.prefix(RecipeFoodMatcher.maximumWords) {
-            // A short word alone is a name of its own; beside a food's word it may be a slip ("soy sause").
-            let isBeside = words.contains { $0 != word && $0.count >= minimumLetters && index.knows($0) }
+            // A short word alone is a name of its own; beside a food's word it may be a slip ("soy sause"). A shape is no food's
+            // word ("heath bits" is no heat).
+            let isBeside = words.contains { $0 != word && $0.count >= minimumLetters && index.knows($0) && !RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) }
             let nearest = includingKnown ? commoner(than: word, in: index, catalog: catalog, isBeside: isBeside) : corrections(of: word, in: index, catalog: catalog, isBeside: isBeside)
             if !nearest.isEmpty { isCorrected = true }
             // A word the rows do say may stay as it is beside a corrected one ("sour creme").

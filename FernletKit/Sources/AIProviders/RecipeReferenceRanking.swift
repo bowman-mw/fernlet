@@ -76,10 +76,12 @@ nonisolated struct RecipeReferenceRanking {
         guard let first = rows.first else { return nil }
         let leader = withoutAddedFat(first, among: rows)
         let twin = weighingTwin(of: leader, among: rows)
-        if let usual = usuallySized(twin?.fetched ?? leader, among: rows) {
+        if let found = usuallySized(twin?.fetched ?? leader, among: rows) {
+            let usual = regularTwin(of: found, among: rows) ?? found
             return RecipeFoodMatch(item: usual.item, kind: .reference, isPlain: false, shape: shape, statePenalty: penalty(of: usual.ranked.state))
         }
-        let chosen = twin?.fetched ?? weighingBase(of: leader, among: rows) ?? leader
+        let picked = twin?.fetched ?? weighingBase(of: leader, among: rows) ?? leader
+        let chosen = regularTwin(of: picked, among: rows) ?? picked
         // A twin is the same food as the leader, so it is as plain as the leader's name is.
         let judged = twin?.isSameFood == true ? leader : chosen
         return RecipeFoodMatch(
@@ -435,6 +437,41 @@ nonisolated struct RecipeReferenceRanking {
 
     private func unusualKind(_ row: FoodReferenceRow, stems: Set<String>) -> Int {
         Self.unusualKinds.filter { stems.contains($0.key) }.contains { !row.stems.intersection($0.value).isSubset(of: stems) } ? 1 : 0
+    }
+
+    /// How a name says a food has less fat or fewer calories than the regular one. FROZEN ENGLISH MATCHING INPUTS.
+    static let leanerKinds: [[String]] = [
+        ["fat", "free"], ["nonfat"], ["non", "fat"], ["reduced", "fat"], ["low", "fat"], ["lowfat"], ["reduced", "calorie"], ["low", "calorie"]
+    ]
+    /// What a line says of a food's fat or calories, beside ``RecipeFoodWords/fatWords``. FROZEN ENGLISH MATCHING INPUTS.
+    static let leanSayings: Set<String> = ["nonfat", "lowfat", "calorie", "lean", "diet", "non", "skim", "skimmed"]
+
+    /// Whether a name says a food has less fat or fewer calories than its regular kind, for a line that says nothing of either.
+    private func isLeaner(_ name: [String]) -> Bool {
+        let said = Set(RecipeFoodWords.fatWords.union(Self.leanSayings).map(FoodWordStem.of))
+        guard (words + Array(request.lineWords)).allSatisfy({ !said.contains(FoodWordStem.of($0)) }) else { return false }
+        let stems = name.map(FoodWordStem.of)
+        return Self.leanerKinds.map { $0.map(FoodWordStem.of) }.contains { kind in stems.indices.contains { Array(stems[$0..<min($0 + kind.count, stems.count)]) == kind } }
+    }
+
+    /// A name's comma parts, each as its stems without a bracket's note.
+    private static func parts(of name: String) -> [Set<String>] {
+        name.split(separator: ",").map { FoodWordStem.stems(in: String($0.prefix { $0 != "(" })) }.filter { !$0.isEmpty }
+    }
+
+    /// The regular row of a food whose leaner kind was chosen, for a line that says nothing of fat or calories: "Salad dressing,
+    /// italian dressing, commercial, regular" before its fat-free row, "Refried beans, canned, traditional style". It says every
+    /// part the leaner one does but its leanness, and adds no more than plain words.
+    private func regularTwin(of chosen: Fetched, among rows: [Fetched]) -> Fetched? {
+        guard isLeaner(chosen.ranked.row.words) else { return nil }
+        let plain = RecipeFoodWords.plainWords.union(RecipePackagedRanking.variantWords).union(["commercially", "prepared", "nf"])
+        let lean = Self.leanerKinds.map { Set($0.map(FoodWordStem.of)) }
+        let kept = Self.parts(of: chosen.item.name).filter { part in !lean.contains { $0.isSubset(of: part) } && !part.isSubset(of: plain) }
+        return rows.first { other in
+            guard other.item.id != chosen.item.id, other.ranked.state == chosen.ranked.state, !isLeaner(other.ranked.row.words) else { return false }
+            let parts = Self.parts(of: other.item.name)
+            return kept.allSatisfy(parts.contains) && parts.filter { !kept.contains($0) }.allSatisfy { $0.isSubset(of: plain) }
+        }
     }
 
     /// The parts of a plant the rows of one word name, when they name several ("Amaranth leaves", "Amaranth grain").

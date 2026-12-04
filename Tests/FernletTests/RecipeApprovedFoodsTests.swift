@@ -43,7 +43,8 @@ struct RecipeApprovedFoodsTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2844)
+        // 2,843 since 2026-12-04: "brioche bun" left the hamburger bun's words, a brioche being a dough of its own.
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2843)
         for pick in RecipeApprovedFoods.all {
             // The crispy garlic is the on-demand file's.
             guard let id = pick.rowID, RecipeApprovedFoods.onlyRow(of: String(pick.words.prefix { $0 != "," })) == nil else { continue }

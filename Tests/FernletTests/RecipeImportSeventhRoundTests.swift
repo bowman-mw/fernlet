@@ -151,7 +151,8 @@ struct RecipeImportSeventhRoundTests {
 
     @Test func aRowThatCannotWeighGivesWay() throws {
         let catalog = try Self.catalog()
-        for (line, grams) in [("10 soft taco size flour tortillas", 490.0), ("4 burrito-size flour tortillas", 288), ("12 hard taco shells", 159.6), ("4 brioche hamburger buns", 208),
+        // Brioche buns weigh their own label's bun since 2026-12-04 (85 g), no longer the hamburger bun's 52 g.
+        for (line, grams) in [("10 soft taco size flour tortillas", 490.0), ("4 burrito-size flour tortillas", 288), ("12 hard taco shells", 159.6), ("4 brioche hamburger buns", 340),
                               ("1 cup frozen peas and carrots", 140), ("2 tbsp ghee", 28.4), ("2 cups baby carrots", 244), ("1 cup Medjool dates, pitted", 160), ("1 jumbo egg", 63),
                               ("3 very ripe large bananas", 408), ("1 celeriac, about 600 g, peeled", 600), ("1 cabbage, about 500 g, shredded", 500)] {
             let bound = Self.bound(line, in: catalog)

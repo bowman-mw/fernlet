@@ -39,7 +39,7 @@ nonisolated enum RecipeFoodWords {
     ]
     /// Words for a size, a look or a style that a food's row may leave unsaid where one that says them weighs nothing. FROZEN
     /// ENGLISH MATCHING INPUTS.
-    static let givesWay: Set<String> = descriptors.union(["hard", "brioche", "crunchy", "sticky"]).subtracting(["cooked", "uncooked", "raw", "homemade", "virgin"])
+    static let givesWay: Set<String> = descriptors.union(["hard", "crunchy", "sticky"]).subtracting(["cooked", "uncooked", "raw", "homemade", "virgin"])
     /// How a shell or crust is said to be crisp or soft, which no row says. FROZEN ENGLISH MATCHING INPUTS.
     static let shellWords: Set<String> = ["hard", "crunchy", "crispy"]
     /// Kinds of a counted food that are of another size than its row's, by the food. FROZEN ENGLISH MATCHING INPUTS.
@@ -113,14 +113,14 @@ nonisolated enum RecipeFoodWords {
     /// after a packaged product of exactly these words was looked for.
     static let changingDescriptors: Set<String> = [
         "full", "fat", "unsweetened", "unsalted", "salted", "sodium", "low", "reduced", "pink", "free",
-        "frozen", "dry", "dried", "canned", "jarred", "boiling", "instant", "quick", "neutral", "light", "lite", "dark", "yellow", "brown"
+        "frozen", "dry", "dried", "canned", "jarred", "boiling", "instant", "quick", "neutral", "light", "lite", "dark", "yellow", "brown", "high"
     ]
 
     /// Words for the shape or part a food is cut as: "salmon fillets" is salmon, "broccoli florets"
     /// broccoli. Dropped like a ``descriptors`` word, and the word before one is the food.
     static let shapes: Set<String> = [
         "fillet", "filet", "floret", "clove", "leaf", "sprig", "stalk", "spear", "piece", "chunk", "strip", "cube", "slice", "tail", "cob", "ear",
-        "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round", "stick", "pouch", "punnet", "nest", "ring", "bunch", "rack", "wrapper", "sheet", "tray", "wheel", "shot"
+        "kernel", "head", "bulb", "pod", "thread", "wedge", "link", "ball", "block", "crumble", "shred", "round", "stick", "pouch", "punnet", "nest", "ring", "bunch", "rack", "wrapper", "sheet", "tray", "wheel", "shot", "bit"
     ]
 
     /// Colours of chocolate, each a food of its own, never left out (the owner, 2026-12-03). FROZEN ENGLISH MATCHING INPUTS.
@@ -365,7 +365,7 @@ nonisolated enum RecipeFoodWords {
     /// Shapes a bare count counts though they come before the food ("4 leaves of lettuce").
     static let countedShapes: Set<String> = ["leaf", "stalk", "spear", "floret", "wedge", "sprig"]
     /// Shapes that may be another food ("fish balls", "mustard leaves", "onion rings").
-    static let doubtfulShapes: Set<String> = ["leaf", "ball", "pod", "stick", "head", "ring", "sheet", "wrapper", "steak"]
+    static let doubtfulShapes: Set<String> = ["leaf", "ball", "pod", "stick", "head", "ring", "sheet", "wrapper", "steak", "bit"]
     /// Parts of an animal that are not its meat.
     static let animalParts: Set<String> = [
         "liver", "kidney", "heart", "tongue", "brain", "gizzard", "giblet", "tripe", "foot", "feet", "neck", "roe", "head", "tail", "lung", "spleen",
