@@ -88,6 +88,7 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 ### What step 2c adds here
 
 - **What a device is.** Each device writes one row of its own (kind `device`, ``HouseholdDeviceRow``) at its first whole reading of its person's shelf, saying only what it is (``HouseholdDeviceKind``: an iPhone, an iPad, or unknown), never a name. It is the sign that the device has opened the shelf. Its item is a digest of the device's signing key, and a `device` row whose item is not its own signer's does not decode, so no other device of the person and nobody else can write or replace it. A device puts only its own back after Share again and leaves another device's alone; a phone takes only its own person's `device` rows. `devices(of:)` answers with a ``HouseholdDeviceEntry`` for each device of a person that is in: whether it has opened the shelf (asked of what the shelf holds, not of what the phone holds) and what it is. A device may take only itself out once another device of its person has opened the shelf (`anotherDeviceHasOpened`).
+- **How this device ended.** `deviceStanding` answers with a ``HouseholdDeviceStanding``: still joining, in, or out with a ``HouseholdDeviceEnding``. Read from the roster alone, never from a stamp: who signed the endings of this device's `added` (the person's own word first, since everyone else countersigns), and whether the person is still in on another device. It tells "you left here" and "you left on your other device" from "you were taken out", and "this device was removed" (here, on another device of theirs, or by somebody else) from either; it never says who.
 
 ### Its place on the walls
 
@@ -140,6 +141,8 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdDeviceRow``
 - ``HouseholdDeviceKind``
 - ``HouseholdDeviceEntry``
+- ``HouseholdDeviceStanding``
+- ``HouseholdDeviceEnding``
 
 ### The roster
 
