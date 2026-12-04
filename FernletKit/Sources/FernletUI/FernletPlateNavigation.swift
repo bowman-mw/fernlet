@@ -209,9 +209,10 @@ struct FernletPushedPageModifier: ViewModifier {
 /// The plate's Back (`.pt .bk`, World Review Batch 2's spacing fix): the back arrow and the name of the
 /// page it returns to, 7 pt apart, on raised paper in a 3-pt ink frame with 13 pt after the word.
 ///
-/// The word gives way to the arrow alone when the page's own title is long (``isCompact(title:)``) and
-/// at accessibility text sizes; VoiceOver always hears "Back to Settings", and Voice Control answers to
-/// "Back" or the page's name.
+/// The word gives way to the arrow alone where the two don't fit beside the page's own title (the plate measures
+/// with ``width(verbatim:compact:in:)``; a plate with no Sprout counts letters, ``isCompact(title:)``) and at
+/// accessibility text sizes; VoiceOver always hears "Back to Settings", and Voice Control answers to "Back" or
+/// the page's name.
 public struct FernletBackButton: View {
     let destination: String
     var compact: Bool
@@ -234,10 +235,26 @@ public struct FernletBackButton: View {
         title.count > 13
     }
 
+    /// The arrow (4 sprite pixels at scale 3), the gap after it, and the margins around both.
+    private static let arrowWidth: CGFloat = 12
+    private static let wordGap: CGFloat = 7
+    private static let wordMargins: (leading: CGFloat, trailing: CGFloat) = (10, 13)
+    private static let arrowMargin: CGFloat = 9
+
+    /// How wide the button draws below the accessibility text sizes: with its word, or the arrow alone.
+    /// - Parameter destination: The page Back returns to.
+    /// - Parameter compact: The arrow alone.
+    /// - Parameter context: The text size it will be drawn at (`fontResolutionContext`).
+    public static func width(verbatim destination: String, compact: Bool, in context: Font.Context) -> CGFloat {
+        guard !compact else { return arrowMargin + arrowWidth + arrowMargin }
+        let word = FernletFramedFont.back.lineWidth(of: destination, in: context)
+        return wordMargins.leading + arrowWidth + wordGap + word + wordMargins.trailing
+    }
+
     public var body: some View {
         let showsWord = !compact && !dynamicTypeSize.isAccessibilitySize
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: Self.wordGap) {
                 FernletIcon(.back, scale: 3)
                 if showsWord {
                     Text(verbatim: destination).lineLimit(1)
@@ -245,8 +262,8 @@ public struct FernletBackButton: View {
             }
             .font(FernletFramedFont.back)
             .foregroundStyle(look?.text ?? Color.bark)
-            .padding(.leading, showsWord ? 10 : 9)
-            .padding(.trailing, showsWord ? 13 : 9)
+            .padding(.leading, showsWord ? Self.wordMargins.leading : Self.arrowMargin)
+            .padding(.trailing, showsWord ? Self.wordMargins.trailing : Self.arrowMargin)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
             .background { plate }

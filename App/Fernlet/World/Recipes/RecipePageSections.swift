@@ -123,8 +123,8 @@ struct RecipeServingCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel("Each serving gives")
                 // Not lazy: every tile is built at every text size, and keeps its identity when the
-                // columns change (``EqualColumnGrid``), so the audit's text-size pass can follow it. Above the
-                // default size it takes fewer columns where a name would break ("Carbohidratos" at xxxL).
+                // columns change (``EqualColumnGrid``), so the audit's text-size pass can follow it. It takes
+                // fewer columns where a name would break ("Carbohidratos" at xxxL, or with calories shown).
                 EqualColumnGrid(columns: columns, horizontalSpacing: 8, verticalSpacing: 8) {
                     tile(WorldSprites.drumstick, value: Text("+\(perServing.protein)g"), name: String(localized: "Protein"))
                     tile(WorldSprites.wheat, value: Text("+\(perServing.carbs)g"), name: String(localized: "Carbs"))
@@ -163,7 +163,7 @@ struct RecipeServingCard: View {
         // The frame rule (`ref-frames-recipe`): inside the card the tile keeps its tint, not a frame.
         .fernletFrameRulePiece(.tile, fill: look?.raised ?? Color.cream, cornerRadius: 8)
         .accessibilityElement(children: .combine)
-        .keepsWholeWords(dynamicTypeSize > .large ? name : "", font: FernletFramedFont.rowDetail, beside: 2 * Self.tileMargin)
+        .keepsWholeWords(name, font: FernletFramedFont.rowDetail, beside: 2 * Self.tileMargin)
     }
 }
 

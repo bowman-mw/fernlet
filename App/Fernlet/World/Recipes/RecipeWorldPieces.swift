@@ -263,8 +263,8 @@ struct RecipeIngredientRow<Trailing: View>: View {
         }
     }
 
-    /// The name and amount side by side, stacked at accessibility sizes, and above the default size wherever a
-    /// word of the name would break beside the amount ("2 tablespoon (28 g)" on a 375-pt phone).
+    /// The name and amount side by side, stacked at accessibility sizes and wherever a word of the name would
+    /// break beside the amount ("2 tablespoon (28 g)" on a 375-pt phone).
     private var lines: some View {
         WholeWordsStack(alignment: .firstTextBaseline, spacing: 8, stackSpacing: 2,
                         stacks: dynamicTypeSize.isAccessibilitySize) {
@@ -276,7 +276,7 @@ struct RecipeIngredientRow<Trailing: View>: View {
                 if let note { note }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .keepsWholeWords(dynamicTypeSize > .large ? name : "", font: RecipeType.ingredientName)
+            .keepsWholeWords(name, font: RecipeType.ingredientName)
             Text(verbatim: amount)
                 .font(RecipeType.ingredientAmount)
                 .foregroundStyle(look?.dim ?? Color.slate)

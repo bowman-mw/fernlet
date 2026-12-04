@@ -207,6 +207,23 @@ public extension View {
     }
 }
 
+public extension Font {
+    /// How wide `text` draws on one line in this font, rounded up to a whole point: for a view that chooses what
+    /// to draw by the room it has, before it draws it.
+    /// - Parameter text: The text, as it will be drawn.
+    /// - Parameter context: The text size it will be drawn at (`fontResolutionContext`).
+    nonisolated func lineWidth(of text: String, in context: Font.Context) -> CGFloat {
+        WholeWords.width(of: text, in: resolve(in: context).ctFont).rounded(.up)
+    }
+
+    /// How narrow `text` may get in this font before one of its words has to break.
+    /// - Parameter text: The text, as it will be drawn.
+    /// - Parameter context: The text size it will be drawn at (`fontResolutionContext`).
+    nonisolated func narrowestWidth(of text: String, in context: Font.Context) -> CGFloat {
+        WholeWords.narrowestWidth(of: text, in: resolve(in: context).ctFont)
+    }
+}
+
 /// How narrow a child may get before one of its words breaks; nil on a child that has not said.
 nonisolated struct NarrowestWordsKey: LayoutValueKey {
     static let defaultValue: CGFloat? = nil
@@ -246,7 +263,7 @@ nonisolated enum WholeWords {
     }
 
     /// The width of `piece` on one line.
-    private static func width(of piece: String, in font: CTFont) -> CGFloat {
+    static func width(of piece: String, in font: CTFont) -> CGFloat {
         let key = NSAttributedString.Key(kCTFontAttributeName as String)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: piece, attributes: [key: font]))
         return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))

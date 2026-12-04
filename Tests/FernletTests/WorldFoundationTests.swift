@@ -193,6 +193,46 @@ struct WorldFoundationTests {
         #expect(FernletBackButton.isCompact(title: "App colors and backgrounds"), "the kit's 13-letter rule")
     }
 
+    /// Back keeps its word while the word and the title fit, the title at 70 % or more; else the arrow alone.
+    @Test func backKeepsItsWordWhileBothFit() {
+        func fit(_ room: CGFloat, title: CGFloat, word: WorldPlateFit.BackWord = .whereItFits) -> WorldPlateFit {
+            WorldPlateFit(room: room, back: 100, arrow: 30, title: title, titleWord: title, backWord: word)
+        }
+        #expect(fit(200, title: 100).showsBackWord)
+        #expect(fit(170, title: 100).showsBackWord, "the title shrinks to 70 % first")
+        #expect(!fit(169, title: 100).showsBackWord)
+        #expect(!fit(200, title: 100, word: .never).showsBackWord)
+        #expect(fit(120, title: 100, word: .always).showsBackWord)
+        #expect(!fit(-180, title: 100).showsBackWord, "before the plate is measured")
+    }
+
+    /// A title too long for one line at 70 % takes two, unless one of its words would break.
+    @Test func aTitleTooLongForOneLineTakesTwo() {
+        func lines(_ room: CGFloat, title: CGFloat, word: CGFloat, back: WorldPlateFit.BackWord = .whereItFits) -> Int {
+            WorldPlateFit(room: room, back: 100, arrow: 30, title: title, titleWord: word, backWord: back).titleLines
+        }
+        #expect(lines(200, title: 200, word: 120) == 1, "beside the arrow, 140 of 170 pt")
+        #expect(lines(200, title: 270, word: 150) == 2)
+        #expect(lines(200, title: 270, word: 270) == 1, "one word")
+        #expect(lines(100, title: 270, word: 150) == 1, "a word that would break at 70 %")
+        #expect(lines(200, title: 160, word: 100, back: .always) == 2, "beside Back's word, 112 of 100 pt")
+        #expect(lines(-180, title: 270, word: 150) == 1, "before the plate is measured")
+    }
+
+    /// The width the plate reckons with is the width Back draws at.
+    @Test func backDrawsAsWideAsThePlateReckons() {
+        let context = EnvironmentValues().fontResolutionContext
+        for (destination, compact) in [("Recipe book", false), ("Ajustes", false), ("Recipe book", true)] {
+            // With the app's pixel arrow: without a renderer the icon falls back to a wider system symbol.
+            let button = FernletBackButton(verbatim: destination, compact: compact) {}
+                .environment(\.fernletIconRenderer, WorldTheme.iconRenderer)
+            let drawn = UIHostingController(rootView: button)
+                .sizeThatFits(in: CGSize(width: 1000, height: 1000)).width
+            let reckoned = FernletBackButton.width(verbatim: destination, compact: compact, in: context)
+            #expect(abs(drawn - reckoned) <= 1, "\(destination): drawn \(drawn), reckoned \(reckoned)")
+        }
+    }
+
     @Test func theStepperStaysInsideItsRange() {
         #expect(FernletStepperMath.stepped(3, by: 1, in: 1...5) == 4)
         #expect(FernletStepperMath.stepped(5, by: 1, in: 1...5) == 5)
