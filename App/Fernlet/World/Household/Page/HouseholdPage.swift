@@ -49,6 +49,17 @@ nonisolated enum HouseholdPageOpening: Equatable {
     case cantAdd
 }
 
+/// One household page test scene (DEBUG's `HouseholdPageTestScenes`): the model drawn, what opens with the page,
+/// and whether the keys are missing.
+nonisolated struct HouseholdPageScene: Equatable {
+    /// The model the page draws.
+    var model: HouseholdScreenModel
+    /// What opens with it.
+    var opening = HouseholdPageOpening.page
+    /// Whether this device needs the household's keys (`o_keys`).
+    var needsKeys = false
+}
+
 /// Settings › Household.
 struct HouseholdPage: View, Equatable {
     /// The household as the screens read it.

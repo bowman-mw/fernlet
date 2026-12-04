@@ -7,8 +7,8 @@ import Testing
 @testable import FernletHousehold
 
 /// What connecting step 2c adds on the store: the review fixes' app half (every session compares accounts,
-/// leaving asks the carrier about the account), the readers held until the blocks zone is read, and "Last caught up"
-/// from this device's own hangout links.
+/// leaving asks the carrier about the account), the readers held until the blocks zone is read, "Last caught up"
+/// from this device's own hangout links, and the small values the hosts hand the screens.
 @MainActor
 @Suite(.serialized)
 struct HouseholdConnectTests {
@@ -166,5 +166,37 @@ struct HouseholdConnectTests {
         #expect(place.loadCaughtUp().byMember == [rae: when])
         #expect(place.removeCaughtUp())
         #expect(place.loadCaughtUp().byMember.isEmpty)
+    }
+
+    // MARK: - Test scenes
+
+    /// `FERNLET_UI_TEST_HOUSEHOLD` names a page fixture, `join`, or a code screen: the three never share a name, so
+    /// the app knows which one is asked for.
+    @Test func theHouseholdScenesShareOneLaunchKeyWithoutClashing() {
+        let fixtures = Set(HouseholdTestScenes.names), codes = Set(HouseholdCodeTestScenes.names)
+        #expect(fixtures.isDisjoint(with: codes))
+        #expect(!fixtures.contains(HouseholdTestScenes.joiningScene) && !codes.contains(HouseholdTestScenes.joiningScene))
+        #expect(HouseholdJoinTestScenes.names.allSatisfy { HouseholdJoinTestScenes.presentation(of: $0) != nil })
+        #expect(HouseholdPageTestScenes.names.allSatisfy { HouseholdPageTestScenes.scene(named: $0) != nil })
+    }
+
+    // MARK: - What the hosts hand the screens
+
+    @Test func nothingIsOfferedBeforeHouseholdsAreSwitchedOnOrInADecoy() async throws {
+        let app = makeTestStore()
+        app.householdAccountSwitch = HouseholdCloudSwitch()
+        #expect(app.householdMenuRowKind == nil, "no way in before step 2e")
+        #expect(app.householdCodeCeremony(.addThisDevice) == nil)
+        #expect(app.householdSafetyContext == nil && app.householdDeleteStays == nil, "no household here")
+        let house = SimHouse()
+        try await house.foundHousehold(["mike", "rae"])
+        let mike = await house.phone("mike")
+        let open = HouseholdAppRig.store(identity: mike.identity, cloud: house.cloud, client: "mike-app", member: mike.member)
+        _ = try await HouseholdAppRig.open("mike", of: house, in: open)
+        await HouseholdAppRig.wait { open.household.model.standing == .active }
+        #expect(open.householdDeleteStays != nil && open.householdSafetyContext != nil)
+        open.duressSessionActive = true
+        open.applyHouseholdGate()
+        #expect(open.householdMenuRowKind == nil && open.householdSafetyContext == nil && open.householdDeleteStays == nil)
     }
 }

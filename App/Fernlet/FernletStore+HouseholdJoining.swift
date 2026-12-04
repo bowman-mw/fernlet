@@ -94,7 +94,8 @@ extension FernletStore {
             return HouseholdPersonHere(
                 fingerprint: fingerprint,
                 name: PeerNameDisplay.firstName(shown ?? "", fingerprint: fingerprint, placeholder: .met, in: .fernlet),
-                isFriend: peer.map { $0.revokedAt == nil && $0.blockedAt == nil } ?? false, member: member)
+                isFriend: peer.map { $0.revokedAt == nil && $0.blockedAt == nil } ?? false, hasMetBefore: peer != nil,
+                member: member)
         }
     }
 

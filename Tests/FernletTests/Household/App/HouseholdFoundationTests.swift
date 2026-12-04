@@ -69,7 +69,10 @@ import Testing
                 depth -= 1
                 debugOpen = false
             }
-            let names = trimmed.contains(".household") || trimmed.contains("householdTile") || trimmed.contains("HouseholdPlaceholderPage")
+            // The route is `.household` as a whole word: `store.householdDeleteStays` (Delete everything's card, nil
+            // with no household) and `\.householdSafety` (Friends & Blocks' words) are not the route or the tile.
+            let route = trimmed.range(of: #"\.household(?![A-Za-z0-9_])"#, options: .regularExpression) != nil
+            let names = route || trimmed.contains("householdTile") || trimmed.contains("HouseholdPlaceholderPage")
             if names, !trimmed.hasPrefix("case .household:"), !trimmed.hasPrefix("//") {
                 #expect(debugOpen && depth > 0, "outside a DEBUG region: \(trimmed)")
             }

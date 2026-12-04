@@ -19,16 +19,6 @@
 import FernletHousehold
 import Foundation
 
-/// One household page test scene: the model drawn, what opens with the page, and whether the keys are missing.
-nonisolated struct HouseholdPageScene: Equatable {
-    /// The model the page draws.
-    var model: HouseholdScreenModel
-    /// What opens with it.
-    var opening = HouseholdPageOpening.page
-    /// Whether this device needs the household's keys (`o_keys`).
-    var needsKeys = false
-}
-
 /// The household page's DEBUG test scenes.
 nonisolated enum HouseholdPageTestScenes {
     /// The scene asked for at launch, if any.

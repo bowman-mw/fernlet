@@ -69,6 +69,8 @@ struct SettingsSheet: View {
     /// World build: set when Settings shows in a World panel, which closes through its own ✕, so the
     /// sheet's Done button steps aside and a finished delete closes the panel; nil in a sheet.
     var onClose: (() -> Void)? = nil
+    /// A page to push as Settings opens (the household's, after "Open Maple Street"); taken once.
+    var requestedRoute: Binding<SettingsRoute?> = .constant(nil)
     @Environment(FernletLockService.self) private var lockService
     @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
     /// System / Light / Dark. The app root reads the same key and hands ``FernletAppearanceMode``'s
@@ -147,11 +149,19 @@ struct SettingsSheet: View {
     /// Type-erased, so a page that pushes its own value type keeps working inside the stack.
     @State private var settingsPath = NavigationPath(Self.initialRoutes)
 
+    /// Pushes the page asked for as Settings opens (``requestedRoute``), once.
+    private func takeRequestedRoute(_ route: SettingsRoute?) {
+        guard let route else { return }
+        requestedRoute.wrappedValue = nil
+        settingsPath.append(route)
+    }
+
     /// The pages a DEBUG screenshot run opens Settings on.
     private static var initialRoutes: [SettingsRoute] {
         if UITestSupport.bodybuildingScenario == "goal" { return [.goalNutrition] }
         #if DEBUG
         if HouseholdPageTestScenes.requested != nil { return [.household] }
+        if let scene = HouseholdTestScenes.requested, HouseholdTestScenes.names.contains(scene) { return [.household] }
         #endif
         return []
     }
@@ -174,6 +184,7 @@ struct SettingsSheet: View {
                     announceSearchResultCount(count)
                 }
         }
+        .onChange(of: requestedRoute.wrappedValue, initial: true) { _, route in takeRequestedRoute(route) }
         // The Settings sheet is a separate presentation from the tab content, so ContentView's
         // `.tint(Color.moss)` never reached it — every hub Toggle rendered the system green.
         .tint(Color.moss)
@@ -201,7 +212,8 @@ struct SettingsSheet: View {
                     everRequestedWritableCapability: nil
                 ),
                 hasICloudDayCopy: storagePreferencesStore.preferences.hasICloudDayCopy,
-                hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup
+                hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup,
+                household: store.householdDeleteStays
             ) { includeHealth in
                 deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth)
             }
@@ -414,6 +426,8 @@ struct SettingsSheet: View {
             // The page the Friends tab's header used to push (b2-friend-list), with Back to Settings.
             FriendListView(store: store, isTabBarCompact: .constant(false), tabResetToken: .constant(0))
                 .fernletPushedPage("Friends & Blocks")
+                // Someone you live with gets the household's Block and Report words (step 2c).
+                .environment(\.householdSafety, store.householdSafetyContext)
         case .household:
             // DEBUG only until step 2e switches households on.
             #if DEBUG
@@ -590,21 +604,11 @@ struct SettingsSheet: View {
         store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
     }
 
-    /// Settings › Household (household step 2c): the page, from the household's screen model and closures, never
-    /// the store itself. The 2c session connects the rest of its closures to `HouseholdActions`; until then they
-    /// do nothing. A page test scene (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`) draws its fixture in place of the model.
+    /// Settings › Household (household step 2c): the page, its handlers and the sheets it opens
+    /// (`HouseholdPageHost`), from the household's screen model and actions, never the store's session. A page test
+    /// scene (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`) draws its fixture in place of the model.
     private var householdPage: some View {
-        let scene = HouseholdPageTestScenes.requestedScene()
-        let household = store.household
-        return HouseholdPage(
-            model: scene?.model ?? household.model,
-            companion: store.settings.companionAppearance,
-            needsKeys: scene?.needsKeys ?? false,
-            handlers: HouseholdPageHandlers(opened: { [store] in store.householdScreenOpened() },
-                                            closed: { [store] in store.householdScreenClosed() },
-                                            closeLine: { [household] in household.closeLine($0) }),
-            opening: scene?.opening ?? .page)
-        .equatable()
+        HouseholdPageHost(store: store)
     }
 
     /// The debug-only Advanced group as slim rows (development pages; no tiles).

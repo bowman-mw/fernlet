@@ -541,6 +541,7 @@ struct FriendsView: View {
                 .fernletPushedPage("Activities")
         case .friendList:
             FriendListView(store: store, isTabBarCompact: $isTabBarCompact, tabResetToken: $scrollToTopToken)
+                .environment(\.householdSafety, store.householdSafetyContext)
                 .fernletPushedPage("Friends & Blocks")
         case .friendShop:
             FriendShopView(store: store, shop: features.clothingShop)
