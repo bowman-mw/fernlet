@@ -428,7 +428,7 @@ public actor HouseholdSession {
         persist()
     }
 
-    // MARK: - For the code steps (`HouseholdDeviceCodeHost.swift`)
+    // MARK: - For the code steps and a replacing add (`HouseholdDeviceCodeHost.swift`, `HouseholdReplacingAdd.swift`)
 
     /// Whether the session may run now.
     var mayRunNow: Bool { mayRun() }

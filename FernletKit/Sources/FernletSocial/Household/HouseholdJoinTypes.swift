@@ -106,8 +106,9 @@ enum HouseholdJoinHostStep {
     case busy
     /// Handed over, as this member; waiting for their way in.
     case handedOver(HouseholdMemberID)
-    /// Asked to consent to this request; waiting for their consent.
-    case requested(HouseholdAddRequest)
+    /// Asked to consent to this request; waiting for their consent. For a new device of someone who lives
+    /// there, the take-outs of their devices that are in, signed and held, kept only with the consent.
+    case requested(HouseholdAddRequest, replacing: HouseholdReplacingAdd?)
     /// In.
     case joined
     /// Not now, refused, or stopped.

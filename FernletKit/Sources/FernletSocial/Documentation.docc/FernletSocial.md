@@ -152,8 +152,9 @@ engine through its public seams.
   so a replayed or out-of-step message is dropped; an ask ends when the hangout ends, the asker stops, or after
   five minutes; a hand-over carries the key ring and every roster statement always, then member, name and
   sharing rows and the newest text rows up to 4 MB, never photos or key wraps, in a body under 6 MiB; eight
-  people and three devices a person are checked on the host; a person's new device joins as them after their
-  old devices are taken out (``HouseholdJoinAsk/asMember``). The newcomer signs through
+  people and three devices a person are checked on the host, and again when the consent comes; a person's new
+  device joins as them in place of their old devices (``HouseholdJoinAsk/asMember``), whose take-outs are signed
+  and held and kept only with the new device's consent, so nobody is taken out by an ask. The newcomer signs through
   ``HouseholdProximityIdentity``, the host through its household session.
 - ``HouseholdProximityIdentity`` (`Household/HouseholdProximityIdentity.swift`, household step 2c): the household
   core's `HouseholdDeviceIdentity` over the live `IdentityService` (it builds none), signing the household's three

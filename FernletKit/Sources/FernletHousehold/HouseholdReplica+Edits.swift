@@ -231,8 +231,15 @@ extension HouseholdReplica {
     /// yeses in a hangout) each passed ``makeAddRequest(member:keys:access:now:)``, and only the first
     /// to finish may take the last of eight seats or a person's third device.
     public func draftAdd(_ request: HouseholdAddRequest, consent: Data) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+        try draftAdd(request, consent: consent, ending: [])
+    }
+
+    /// The same, counting none of the person's phones whose `added` is in `ending` (held take-outs that
+    /// are kept together with this statement: ``HouseholdReplacingAdd``).
+    func draftAdd(_ request: HouseholdAddRequest, consent: Data,
+                  ending: Set<HouseholdItemID>) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard request.household == household, request.host == device.signing else { throw .invalid }
-        try checkSeats(member: request.member, keys: request.keys, in: roster.view)
+        try checkSeats(member: request.member, keys: request.keys, in: roster.view, ending: ending)
         return try statementDraft(HouseholdStatementBody.added(request, consent: consent), stamp: request.stamp)
     }
 
@@ -415,7 +422,7 @@ extension HouseholdReplica {
     /// A phone may sign roster statements while it is in and has room left for its own leaving. A
     /// phone that is waiting because every share is gone may still sign: taking the vanished people
     /// out is how one person carries a household on.
-    private func checkMaySign(allowingGoneShelf: Bool = false) throws(HouseholdEditError) {
+    func checkMaySign(allowingGoneShelf: Bool = false) throws(HouseholdEditError) {
         switch status {
         case .active, .suspended, .askingToLeave: break
         case .ownShelfGone:

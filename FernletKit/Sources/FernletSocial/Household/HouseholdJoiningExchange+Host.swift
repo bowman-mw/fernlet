@@ -3,7 +3,8 @@
 //
 // Household step 2c, part 2: the host's side of joining. The host asks; a yes gets the household (made at the
 // first yes) and the bounded hand-over; the newcomer's way in gets the request (for a new device of someone who
-// lives there, after their old devices are taken out); their consent gets the signed `added` statement. Eight
+// lives there, with the take-outs of their old devices signed and held: nobody is taken out before the new
+// device consents); their consent gets the signed `added` statement, kept with any take-outs. Eight
 // people and three devices a person are checked here, by the core's own `makeAddRequest`, and the seats before
 // anything is handed over, and again by the core when the consent comes (two yeses at once may not both take the
 // last seat); one iCloud account is never let in twice.
@@ -83,9 +84,9 @@ extension HouseholdJoiningExchange {
             guard let ready = payload.ready else { return }
             setStep(.busy, round: payload.askID, key: link.key)
             run { [weak self] in await self?.request(round: payload.askID, key: link.key, member: member, access: ready.access) }
-        case (.consent, .requested(let request)):
+        case (.consent, .requested(let request, let replacing)):
             guard let consent = payload.consent else { return }
-            receiveConsent(consent, to: request, round: payload.askID, from: link)
+            receiveConsent(consent, to: request, replacing: replacing, round: payload.askID, from: link)
         default:
             FernletAuditLog.log("mesh.household.droppedOutOfStep", context: ["kind": payload.kind.rawValue])
         }
@@ -101,9 +102,10 @@ extension HouseholdJoiningExchange {
         run { [weak self] in await self?.handOver(round: round, key: link.key, person: person, account: answer.account) }
     }
 
-    /// A consent that verifies against the request gets the statement; one that does not ends the person's ask.
-    private func receiveConsent(_ consent: HouseholdJoinConsent, to request: HouseholdAddRequest, round: UUID,
-                                from link: HouseholdJoinLink) {
+    /// A consent that verifies against the request gets the statement; one that does not ends the person's ask
+    /// (and the held take-outs of a new device's person are dropped unkept).
+    private func receiveConsent(_ consent: HouseholdJoinConsent, to request: HouseholdAddRequest,
+                                replacing: HouseholdReplacingAdd?, round: UUID, from link: HouseholdJoinLink) {
         guard IdentityService.verify(consent.signature, of: request.consentTranscript, by: link.signingKey,
                                      purpose: HouseholdSignatureLabels.householdRosterV1) else {
             FernletAuditLog.log("mesh.household.consentRefused")
@@ -112,7 +114,8 @@ extension HouseholdJoiningExchange {
         }
         setStep(.busy, round: round, key: link.key)
         run { [weak self] in
-            await self?.complete(round: round, key: link.key, request: request, consent: consent.signature)
+            await self?.complete(round: round, key: link.key, request: request, replacing: replacing,
+                                 consent: consent.signature)
         }
     }
 
@@ -144,8 +147,9 @@ extension HouseholdJoiningExchange {
         send(.handover(handover, id: id), to: seat.link)
     }
 
-    /// After the way in: the account checked again, a new device's person taken out of their old devices, and
-    /// the request made and sent.
+    /// After the way in: the account checked again, and the request made and sent. For a new device of someone
+    /// who lives there and has devices in, the take-outs of those are signed and held, not kept: the request
+    /// names them, and they are kept only with the new device's consent (`HouseholdReplacingAdd`).
     private func request(round id: UUID, key: String, member: HouseholdMemberID, access: Data?) async {
         guard let round = rounds[id], let seat = round.seats[key], let session = seat.session,
               let keys = seat.link.keys else {
@@ -158,26 +162,37 @@ extension HouseholdJoiningExchange {
             return
         }
         do {
-            if round.ask.asMember != nil, !view.currentDevices(of: member).isEmpty {
-                try await session.takeOut(member, now: now())
-            }
             let instant = now()
-            let request = try await session.edit { replica in
-                try replica.makeAddRequest(member: member, keys: keys, access: access, now: instant)
+            var replacing: HouseholdReplacingAdd?
+            let request: HouseholdAddRequest
+            if round.ask.asMember != nil, !view.currentDevices(of: member).isEmpty {
+                let pending = try await session.prepareReplacingAdd(member: member, keys: keys, access: access, now: instant)
+                replacing = pending
+                request = pending.request
+            } else {
+                request = try await session.edit { replica in
+                    try replica.makeAddRequest(member: member, keys: keys, access: access, now: instant)
+                }
             }
             guard isBusy(round: id, key: key) else { return }
-            setStep(.requested(request), round: id, key: key)
+            setStep(.requested(request, replacing: replacing), round: id, key: key)
             send(.request(HouseholdJoinRequest(stamp: request.stamp, after: request.after), id: id), to: seat.link)
         } catch {
             refuse(Self.refusal(for: error), round: id, key: key)
         }
     }
 
-    /// After the consent: the statement signed and kept, then handed over with every roster statement.
-    private func complete(round id: UUID, key: String, request: HouseholdAddRequest, consent: Data) async {
+    /// After the consent: the statement signed and kept (with the held take-outs, for a new device of someone
+    /// who lives there), then handed over with every roster statement.
+    private func complete(round id: UUID, key: String, request: HouseholdAddRequest, replacing: HouseholdReplacingAdd?,
+                          consent: Data) async {
         guard let seat = rounds[id]?.seats[key], let session = seat.session else { return }
         do {
-            _ = try await session.completeAdd(request, consent: consent)
+            if let replacing {
+                _ = try await session.completeReplacingAdd(replacing, consent: consent)
+            } else {
+                _ = try await session.completeAdd(request, consent: consent)
+            }
         } catch {
             refuse(Self.refusal(for: error), round: id, key: key)
             return

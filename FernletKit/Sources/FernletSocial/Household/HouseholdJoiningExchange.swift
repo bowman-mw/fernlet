@@ -11,10 +11,10 @@
 //   sessionForYes (founds at the first yes)
 //   ───────────────── handover ────────────▶ replica made, the host checked in it, prepareShelf
 //                       ◀──── ready ───────── the way in to the new shelf
-//   (a new device: the person's old devices taken out) makeAddRequest
+//   makeAddRequest (a new device: prepareReplacingAdd, the old devices' take-outs signed and held, not kept)
 //   ───────────────── request ─────────────▶ the consent written here and signed
 //                       ◀──── consent ───────
-//   completeAdd, onStatus(.joined)
+//   completeAdd (or completeReplacingAdd: the take-outs kept with it), onStatus(.joined)
 //   ───────────────── added ───────────────▶ take, onJoined
 //
 // Who: only someone this phone is linked to directly, committed and verified, not blocked, who advertises the
