@@ -9,7 +9,7 @@
 //
 // Scenes, by the drawings' ids: `nohh`, `nouwb`, `page`, `news`, `noic`, the `notes` board one at a time
 // (`full`, `noroom`, `ready`, `waiting`, `syncoff`, `basics`, `update`), `acct`, `acct2`, `gone`, `every`,
-// `age1`, `age2`, `alone`, `bl2`, `rp2`, `devices`, `ipad`, `o_out`, `o_left`, `o_dev`.
+// `age1`, `age2`, `alone`, `bl2`, `rp2`, `devices`, `ipad`, `o_out`, `o_left`, `o_dev`, `o_keys`.
 //
 // The whole file is DEBUG only: none of it is in a shipping build.
 
@@ -22,10 +22,17 @@ nonisolated enum HouseholdTestScenes {
     /// The scene asked for at launch, if any.
     static var requested: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_HOUSEHOLD"] }
 
+    /// The scene that stages nothing and turns joining on (`FERNLET_UI_TEST_HOUSEHOLD=join`), so two simulators
+    /// or phones can found, join and add by code before step 2e. A real household is made in it.
+    static let joiningScene = "join"
+
+    /// Whether this launch turns joining on.
+    static var joiningIsOn: Bool { requested == joiningScene }
+
     /// Every scene's name.
     static let names = ["nohh", "nouwb", "page", "news", "noic", "full", "noroom", "ready", "waiting", "syncoff",
                         "basics", "update", "acct", "acct2", "gone", "every", "age1", "age2", "alone", "bl2", "rp2",
-                        "devices", "ipad", "o_out", "o_left", "o_dev"]
+                        "devices", "ipad", "o_out", "o_left", "o_dev", "o_keys"]
 
     /// The fixtures' people.
     static let mike = member(1), rae = member(2), sam = member(3)
@@ -86,6 +93,9 @@ nonisolated enum HouseholdTestScenes {
         case "o_out": model.standing = .out(.takenOut)
         case "o_left": model.standing = .out(.leftOnAnotherDevice)
         case "o_dev": model.standing = .out(.removedElsewhere)
+        case "o_keys":
+            model = HouseholdScreenModel.notInOne(device: .iPhone, canMeetPeople: true)
+            model.standing = .needsKeys
         default: return nil
         }
         return model

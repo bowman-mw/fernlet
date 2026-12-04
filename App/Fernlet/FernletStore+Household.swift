@@ -62,7 +62,9 @@ extension FernletStore {
         applyHouseholdGate()
         guard let runtime = householdRuntime else {
             let kind = HouseholdDeviceKind.current
-            household.showNone(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+            if household.model.standing != .needsKeys {
+                household.showNone(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+            }
             return
         }
         runtime.refresher.cameToFront()
@@ -73,17 +75,28 @@ extension FernletStore {
         householdRuntime?.leftFront()
     }
 
-    /// Opens the household store in its ordinary place, if one exists and this device's identity can be made.
-    /// Returns whether a household is open now.
+    /// Opens the household store in its ordinary place, if one exists (or, once households are switched on,
+    /// the keychain still holds the household's item: Fernlet deleted and put back) and this device's identity
+    /// can be made. A store that holds nothing begins again from the kept secrets; with none it can use, the
+    /// screens show "This device needs the household's keys" (`o_keys`). Returns whether a household is open now.
     @discardableResult
     func openHouseholdIfPresent() -> Bool {
         guard householdRuntime == nil else { return true }
-        guard !duressSessionActive, !deleteAllInProgress, let place = HouseholdPlace.standard, place.storeExists,
+        guard !duressSessionActive, !deleteAllInProgress, let place = HouseholdPlace.standard,
+              place.storeExists || household.keychainMayHoldKeys(probe: HouseholdBuild.isSwitchedOn),
               let identity = householdIdentityFactory?() else { return false }
         do {
-            guard let runtime = try HouseholdRuntime.opening(identity: identity, place: place) else { return false }
-            installHouseholdRuntime(runtime)
-            return true
+            switch try HouseholdRuntime.opening(identity: identity, place: place) {
+            case .opened(let runtime):
+                installHouseholdRuntime(runtime)
+                return true
+            case .needsKeys:
+                let kind = HouseholdDeviceKind.current
+                household.showNeedsKeys(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+                return false
+            case .nothing:
+                return false
+            }
         } catch {
             FernletAuditLog.log("household.open.failed", context: ["errorType": "\(type(of: error))"])
             return false
@@ -94,7 +107,10 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
-        runtime.refresher.onRefreshed = { [weak self] _ in self?.refreshHouseholdSnapshot() }
+        runtime.refresher.onRefreshed = { [weak self] _ in
+            self?.refreshHouseholdSnapshot()
+            self?.refreshHouseholdBlocks()
+        }
         applyHouseholdGate(force: true)
     }
 

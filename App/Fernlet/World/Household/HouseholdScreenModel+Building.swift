@@ -6,7 +6,9 @@
 // for itself (its kind, the age pause, the sync switch, the line marks). Same inputs, same model; nothing
 // here reads a clock, a file or the network.
 //
-// What the core does not offer yet comes in through `HouseholdCoreStubs` (listed there).
+// The core answers how this device stands (`deviceStanding`), what each of the person's devices is and
+// whether it opened the shelf (`devices(of:)`), and the date line (`heldAhead`). What nothing offers yet
+// comes in through `HouseholdCoreStubs` (listed there).
 
 import CloudKitSync
 import FernletDomainModel
@@ -23,7 +25,7 @@ nonisolated struct HouseholdLocalFacts: Equatable, Sendable {
     var agePause: HouseholdAgePause?
     /// Whether the app's own iCloud sync is on.
     var iCloudSyncIsOn = true
-    /// Whether this device reported the household's name (stub: never yet).
+    /// Whether this device reported the household's name (`HouseholdState.nameIsReported`).
     var nameIsReported = false
     /// When this device last met each person in person (stub: never yet).
     var lastCaughtUp: [HouseholdMemberID: Date] = [:]
@@ -43,10 +45,6 @@ nonisolated struct HouseholdSnapshotInputs: Sendable {
     var marks = HouseholdLineMarks()
     /// The names the last model showed, for lines seen for the first time now.
     var previousNames: [HouseholdMemberID: String] = [:]
-    /// Held rows and their shelves (stub: `nil`).
-    var heldRows: HouseholdHeldRows?
-    /// What each device's own row says, by signing key (stub: none).
-    var deviceRows: [Data: HouseholdDeviceRowFacts] = [:]
     /// The time of the model.
     var now: Date
 }
@@ -64,13 +62,12 @@ nonisolated extension HouseholdScreenModel {
         model.sharing = HouseholdRowReading.sharing(in: replica)?.setting ?? .mostMeals
         model.people = people(inputs, names: names)
         model.myDevices = devices(inputs)
-        model.mayRemoveThisDevice = model.myDevices.contains { !$0.isThisDevice && $0.hasOpened == true }
-            && model.myDevices.contains(where: \.isThisDevice)
+        model.mayRemoveThisDevice = replica.anotherDeviceHasOpened && model.myDevices.contains(where: \.isThisDevice)
         model.parts = HouseholdPart.allCases.map { HouseholdPartSwitch(part: $0, isOn: !replica.disabledParts.contains($0)) }
         model.counts = counts(replica, now: inputs.now)
         guard model.standing.isIn else { return model }
         model.lines = lines(inputs, names: names)
-        model.showsDateLine = (inputs.heldRows?.shelves ?? 0) >= 2
+        model.showsDateLine = replica.heldAhead.showsDateLine
         model.notices = notices(inputs, changesWaiting: model.counts.changesWaiting)
         return model
     }
@@ -83,10 +80,13 @@ nonisolated extension HouseholdScreenModel {
 
     // MARK: - Standing
 
-    /// Where this device stands: out first, then the age pause, another account, and the core's own standings.
+    /// Where this device stands: out first (the roster says how, `deviceStanding`), then the age pause, another
+    /// account, and the core's own standings.
     static func standing(_ inputs: HouseholdSnapshotInputs) -> HouseholdStanding {
         let replica = inputs.replica
-        guard replica.status.isIn else { return .out(ending(of: replica)) }
+        if case .out(let ending) = replica.deviceStanding { return .out(HouseholdEnding(ending)) }
+        // Leaving that is still to be written, or a device whose ending has not arrived: done here.
+        guard replica.status.isIn else { return .out(replica.personIsOut ? .leftHere : .removedHere) }
         if let pause = inputs.local.agePause { return .pausedByAge(pause) }
         if inputs.health.waiting == .anotherAccount {
             return .anotherAccount(hasAnotherOwnDevice: replica.roster.openMemberships(of: replica.me).count > 1)
@@ -97,22 +97,6 @@ nonisolated extension HouseholdScreenModel {
         case .askingToLeave: return .nobodyFound(askingToLeave: true)
         case .active, .leaving, .left, .takenOut: return .active
         }
-    }
-
-    /// How this device came to be out, read from the statement that ended its own membership: signed here,
-    /// by another device of this person's, or by someone else; and whether the person is out on every device.
-    static func ending(of replica: HouseholdReplica) -> HouseholdEnding {
-        let personIsOut = replica.personIsOut
-        let mine = replica.roster.view.memberships
-            .filter { $0.keys.signing == replica.device.signing && $0.member == replica.me }
-            .max { $0.addedAt < $1.addedAt }
-        let endedBy = mine?.endings.compactMap { replica.roster.statements[$0] }.min { $0.stamp < $1.stamp }
-        // Leaving that is still to be written, or a device whose ending has not arrived: done here.
-        guard let endedBy, endedBy.signer != replica.device.signing else {
-            return personIsOut ? .leftHere : .removedHere
-        }
-        if endedBy.signerMember == replica.me { return personIsOut ? .leftOnAnotherDevice : .removedElsewhere }
-        return personIsOut ? .takenOut : .removedElsewhere
     }
 
     // MARK: - People and devices
@@ -138,16 +122,15 @@ nonisolated extension HouseholdScreenModel {
         return everyone.filter(\.isMe) + others
     }
 
-    /// This person's devices that are in: this one first, then by when each was added.
+    /// This person's devices that are in, from the core's device rows: this one first, then by when each was
+    /// added. This device's kind is its own hardware's, which its row says too once it has opened the shelf.
     static func devices(_ inputs: HouseholdSnapshotInputs) -> [HouseholdDevice] {
         let replica = inputs.replica
-        let devices = replica.roster.openMemberships(of: replica.me).map { membership in
-            let key = membership.keys.signing
-            let isThis = key == replica.device.signing
-            let facts = inputs.deviceRows[key]
-            return HouseholdDevice(signingKey: key, kind: isThis ? inputs.local.deviceKind : facts?.kind ?? .unknown,
-                                   isThisDevice: isThis, hasOpened: isThis ? true : facts?.hasOpened,
-                                   addedAt: membership.addedAt.date)
+        let devices = replica.devices(of: replica.me).map { entry in
+            HouseholdDevice(signingKey: entry.keys.signing,
+                            kind: entry.isThisDevice ? inputs.local.deviceKind : HouseholdDeviceKind(entry.kind),
+                            isThisDevice: entry.isThisDevice, hasOpened: entry.isThisDevice || entry.hasOpened,
+                            addedAt: entry.addedAt.date)
         }
         return devices.sorted { lhs, rhs in
             lhs.isThisDevice != rhs.isThisDevice ? lhs.isThisDevice : lhs.addedAt < rhs.addedAt
@@ -248,5 +231,39 @@ nonisolated extension HouseholdScreenModel {
         var copy = replica
         counts.changesWaiting = copy.outbox(now: now, sending: .editsOnly).items.count
         return counts
+    }
+}
+
+nonisolated extension HouseholdEnding {
+    /// How the screens tell the core's ending. Who removed this device elsewhere is never said: by another
+    /// device of the person's or by somebody else, it is "removed elsewhere" (`o_dev`).
+    init(_ ending: HouseholdDeviceEnding) {
+        switch ending {
+        case .leftHere: self = .leftHere
+        case .leftOnAnotherDevice: self = .leftOnAnotherDevice
+        case .takenOut: self = .takenOut
+        case .removedHere: self = .removedHere
+        case .removedOnAnotherDevice, .removedBySomeoneElse: self = .removedElsewhere
+        }
+    }
+}
+
+nonisolated extension HouseholdDeviceKind {
+    /// The screens' kind for what a device's own row says it is.
+    init(_ kind: FernletHousehold.HouseholdDeviceKind) {
+        switch kind {
+        case .iPhone: self = .iPhone
+        case .iPad: self = .iPad
+        case .unknown: self = .unknown
+        }
+    }
+
+    /// What this device writes in its own row.
+    var rowKind: FernletHousehold.HouseholdDeviceKind {
+        switch self {
+        case .iPhone: .iPhone
+        case .iPad: .iPad
+        case .unknown: .unknown
+        }
     }
 }

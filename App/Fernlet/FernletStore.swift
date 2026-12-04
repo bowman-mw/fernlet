@@ -416,6 +416,8 @@ final class FernletStore {
         features.capabilities.heartsAwayEnabledProvider = { [weak self] in self?.settings.heartsAwayDelivery ?? false }
         // Road trips (World-RoadTrip-Spec PR 2): the invite, the answers and the catch-up swap, never in a decoy.
         wireRoadTripExchange(features.roadTrip)
+        // Households (step 2c): joining in person; off until households are switched on (2e), never in a decoy.
+        wireHouseholdExchange(features.household)
         return features
     }()
     /// The mesh engine, which ``meshFeatures`` built and owns; reading it builds the features first.
@@ -457,9 +459,18 @@ final class FernletStore {
     /// The household at work on this device (gate, session, refresher), while a household store is open
     /// here; `nil` otherwise. Only `FernletStore+Household.swift` sets it.
     @ObservationIgnored var householdRuntime: HouseholdRuntime?
-    /// Makes this device's identity for the household (the ProximityKit adapter). Nothing opens a household
-    /// while it is `nil`, which it is until the adapter is wired.
+    /// Makes this device's identity for the household: `HouseholdProximityIdentity` over the mesh's live
+    /// identity (`meshFeatures.household.deviceIdentity()`), never a new `IdentityService`. Set at wiring; a
+    /// test hands its own. Nothing opens a household while it is `nil`.
     @ObservationIgnored var householdIdentityFactory: (@MainActor () -> (any HouseholdDeviceIdentity)?)?
+    /// How a household that begins on this device gets its carrier and store: CloudKit and the ordinary place.
+    /// A test hands its own, in memory.
+    @ObservationIgnored var householdRuntimeMaker = HouseholdRuntimeMaker.cloud
+    #if DEBUG
+    /// Test hook: turns household joining on for a unit test, as the DEBUG `join` scene does for a launch.
+    /// Read only inside `#if DEBUG` (`householdJoiningIsOn`).
+    @ObservationIgnored var householdJoiningForTesting = false
+    #endif
     /// The switch that stops what the household asks iCloud for the account: the process's one,
     /// `HouseholdCloud.accountSwitch`. A test hands its own.
     @ObservationIgnored var householdAccountSwitch: HouseholdCloudSwitch = HouseholdCloud.accountSwitch
@@ -1286,6 +1297,11 @@ final class FernletStore {
             await self?.reloadFromRepository()
         }
         configureAIAuditLog()
+        // The household signs with the mesh's own live identity, through the adapter; it is asked only when a
+        // household store exists here or one begins.
+        householdIdentityFactory = { [weak self] in self?.meshFeatures.household.deviceIdentity() }
+        // The household screens' actions, made once (`FernletStore+HouseholdActions.swift`).
+        wireHouseholdActions()
         // Fix 1.10: hand the catalog this device's remembered corrections. Cheap (one small defaults
         // read) and done here rather than lazily, so the first typeahead keystroke of the session
         // already answers with the user's own choices.
@@ -2860,6 +2876,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // Someone you live with is blocked in the household too, on all of their devices (step 2c).
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
@@ -2867,6 +2885,8 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        // The household follows: unblocked there once none of their devices is blocked here.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func isTrustedProximityPeer(signingPublicKey: Data) -> Bool {
@@ -2884,6 +2904,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // A report blocks: in the household too ("Reporting Sam blocks them, in Maple Street too").
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
@@ -2891,6 +2913,8 @@ final class FernletStore {
     func withdrawProximityPeerReport(signingPublicKey: Data) {
         proximityTrustVault.withdrawReport(signingPublicKey: signingPublicKey)
         snapshotSaveCoordinator.schedule()
+        // The block stays, so the household's does too; asked all the same, so the two never drift apart.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// True when this device has locally reported this artwork — the shop hides it from the grid + buy path.

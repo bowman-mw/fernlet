@@ -330,6 +330,8 @@ struct BackgroundRefreshBoundaryTests {
     ///   internal scene/view edges, its internal store edge, and the view's private helper.
     /// - `HouseholdCloud` inside `HouseholdCloudTransport` and `HouseholdCloudAccountKeeper`, both
     ///   needles: the factory and the two things it makes.
+    /// - `householdRuntime` inside `householdRuntimeMaker`, and `HouseholdRuntime` inside
+    ///   `HouseholdRuntimeMaker`, all four needles: the household open here and what makes one that begins.
     /// - `removeWorkout` inside `removeWorkoutByHealthKitUUID` (a needle) and inside
     ///   `removeWorkoutFromHealth` (a `HealthSyncCoordinator` method, reached only by naming that
     ///   type, which is its own needle).
@@ -436,6 +438,12 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "HouseholdCloud", why: "the factory that makes the carrier and the keeper"),
         Spelling(token: "HouseholdWipe", why: "Delete Everything's household leg: it asks iCloud, and `retryIfPending()` needs no import", isAppDeclaration: true),
         Spelling(token: "householdWipeHook", why: "that leg, as the store hands it out", isAppDeclaration: true),
+        // The household open on this device (step 2c): the store's door to it, the type it is, and the maker
+        // of what a household that begins here needs (a CloudKit carrier and a store), with its type.
+        Spelling(token: "householdRuntime", why: "the household open on this device: its session, refresher and carrier", isAppDeclaration: true),
+        Spelling(token: "HouseholdRuntime", why: "the household at work, its session and the CloudKit carrier it reads and sends through", isAppDeclaration: true),
+        Spelling(token: "householdRuntimeMaker", why: "makes a CloudKit carrier and a household store for one that begins here", isAppDeclaration: true),
+        Spelling(token: "HouseholdRuntimeMaker", why: "the type of that maker, whose `cloud` makes the carrier", isAppDeclaration: true),
         // Foundation Models (§17.2: never Foundation Models).
         Spelling(token: "LanguageModelSession", why: "an on-device model session"),
         Spelling(token: "SystemLanguageModel", why: "the on-device model"),
@@ -524,13 +532,18 @@ struct BackgroundRefreshBoundaryTests {
     /// account keeper and their factory (package types, belt behind the import wall), and the app's own
     /// two doors to the keeper, `HouseholdWipe` and `householdWipeHook`, which no import wall sees.
     ///
+    /// **96 at household step 2c** (2026-12-04), which added four app declarations: the store's door to the
+    /// household open on this device (`householdRuntime`), its type (`HouseholdRuntime`), and the maker of
+    /// what one that begins here needs (`householdRuntimeMaker`, `HouseholdRuntimeMaker`), each of which
+    /// reaches the CloudKit carrier without naming a package type the import wall sees.
+    ///
     /// **Owed at household step 2e, and not a test yet:** the app delegate's remote-notification method.
     /// It will not be in this directory, so this wall would not see it; it needs a wall of its own that
     /// reads the handler's file and holds that "no data" is answered before any store, key, CloudKit or
     /// radio spelling unless the app is in front (household plan, section 11, "Background wall").
     /// Until then `NoTrackingBoundaryTests.noOtherWayToShareIdentifyOrBeNotifiedExists` holds that no
     /// such method exists.
-    static let measuredSpellingCount = 92
+    static let measuredSpellingCount = 96
 
     /// MEASURED count of the ``forbiddenSpellings`` rows that name a declaration under
     /// `App/Fernlet/`, pinned for the same reason the verb count is: the drift cell derives its set
@@ -538,8 +551,9 @@ struct BackgroundRefreshBoundaryTests {
     ///
     /// 38 at item 4; 37 at its verify fixes, which retired `attachedHealthKitService` along with
     /// the declaration itself — see ``measuredSpellingCount``; 38 again at ProximityKit plan step
-    /// A0.5.5, with `meshFeatures`; 40 at household step 2b, with the wipe's two doors.
-    static let measuredAppDeclarationCount = 40
+    /// A0.5.5, with `meshFeatures`; 40 at household step 2b, with the wipe's two doors; 44 at household step
+    /// 2c, with the household open here and its maker (door and type each).
+    static let measuredAppDeclarationCount = 44
 
     /// The app-target root the declaration-drift cell walks.
     static let appTargetRoot = "App/Fernlet"
@@ -921,6 +935,20 @@ struct BackgroundRefreshBoundaryTests {
         let factory = Self.violations(in: "let k = HouseholdCloud.keeper(mayContinue: { true })\n", path: "P.swift")
         #expect(factory.count == 1, "expected one report, got: \(factory)")
         #expect(factory.first?.contains(": HouseholdCloud ") == true)
+
+        // The household open here (step 2c): each door reports itself and not the shorter one inside it.
+        let maker = Self.violations(in: "let m = store.householdRuntimeMaker.carrier()\n", path: "P.swift")
+        #expect(maker.count == 1, "expected one report, got: \(maker)")
+        #expect(maker.first?.contains(": householdRuntimeMaker ") == true)
+        let open = Self.violations(in: "await store.householdRuntime?.refresher.pulledDown()\n", path: "P.swift")
+        #expect(open.count == 1, "expected one report, got: \(open)")
+        #expect(open.first?.contains(": householdRuntime ") == true)
+        let makerType = Self.violations(in: "let m = HouseholdRuntimeMaker.cloud\n", path: "P.swift")
+        #expect(makerType.count == 1, "expected one report, got: \(makerType)")
+        #expect(makerType.first?.contains(": HouseholdRuntimeMaker ") == true)
+        let runtimeType = Self.violations(in: "let r: HouseholdRuntime? = nil\n", path: "P.swift")
+        #expect(runtimeType.count == 1, "expected one report, got: \(runtimeType)")
+        #expect(runtimeType.first?.contains(": HouseholdRuntime ") == true)
 
         // The clock family's own containment: `DispatchSource` inside `DispatchSourceTimer`, with
         // `Timer` inside it too and refused on its left flank. One line, one report, the longest.

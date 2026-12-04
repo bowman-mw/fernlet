@@ -69,4 +69,25 @@ nonisolated enum HouseholdRowReading {
     static func body(for sharing: HouseholdSharing) -> Data {
         Data((sharing == .basics ? basicsWord : mostMealsWord).utf8)
     }
+
+    // MARK: - Writing (household step 2c: the first step that writes these rows)
+
+    /// The one item the household's name is written under: a joint row anyone may write, so everyone writes
+    /// the same item and the newest stamp wins.
+    static let householdNameItem = HouseholdItemID(unchecked: Data(count: 16))
+    /// The one item the sharing setting is written under (another kind, so the same bytes do not clash).
+    static let sharingItem = HouseholdItemID(unchecked: Data(count: 16))
+
+    /// The item a person's own name row is written under: their member id.
+    static func memberItem(_ member: HouseholdMemberID) -> HouseholdItemID {
+        HouseholdItemID(unchecked: member.bytes)
+    }
+
+    /// STUB format: the body a name (a person's or the household's) is written with, as ``name(from:)``
+    /// reads it back; `nil` for a name that is empty once trimmed.
+    static func body(name: String) -> Data? {
+        let text = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return Data(String(text.prefix(maxNameCharacters)).utf8)
+    }
 }
