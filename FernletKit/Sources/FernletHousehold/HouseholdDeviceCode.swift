@@ -143,6 +143,7 @@ public nonisolated enum HouseholdDeviceCode {
         do {
             let peer = try Curve25519.KeyAgreement.PublicKey(rawRepresentation: recipient.agreement)
             let secret = try ephemeral.sharedSecretFromKeyAgreement(with: peer)
+            // purpose: FernletCryptoPurpose.KeyDerivation.householdDeviceCodeSealV1 derives the key (`sealingKey`).
             let key = sealingKey(secret, step: step, number: number, ephemeral: ephemeralPublic, recipient: recipient)
             let box = try ChaChaPoly.seal(plain, using: key, authenticating: head(step, number: number) + recipient.signing)
             return (ephemeralPublic, box.combined)
@@ -156,6 +157,7 @@ public nonisolated enum HouseholdDeviceCode {
                      recipient: HouseholdDeviceKeys) throws(HouseholdDeviceCodeError) -> Data {
         let key = sealingKey(secret, step: step, number: number, ephemeral: ephemeral, recipient: recipient)
         do {
+            // purpose: FernletCryptoPurpose.KeyDerivation.householdDeviceCodeSealV1 derives the key (`sealingKey`).
             let sealed = try ChaChaPoly.SealedBox(combined: box)
             return try ChaChaPoly.open(sealed, using: key, authenticating: head(step, number: number) + recipient.signing)
         } catch {
