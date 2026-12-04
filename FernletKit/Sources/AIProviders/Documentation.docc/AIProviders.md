@@ -252,7 +252,12 @@ is said.
 A rule that cannot tell leaves a line as it stands (2026-12-03). A label and its amounts are a part only in a list, never
 behind the method, under notes or on a servings line; a card's "Method: Oven" is a note; a bracket behind a count is the
 weight of the lot unless it says each, is a container's label or a hyphened size; a food whose first word is a verb too
-("Cream, to serve") stays in its list; and only the end of a text can be a sign-off. How a line is typed is put right
+("Cream, to serve") stays in its list; and only the end of a text can be a sign-off. A run-on list is read food first only when its marks say so and none stands
+before an amount (`RunOnFoodFirst`): that it ends on a figure proves nothing. A weight behind a count is the food's own, a
+label in lower case or with a dash heads its list, what stands around a title ("Vegan · 1 pot · 50 minutes", a rating, a byline)
+is no food, and a second amount is added only where it adds. Labels head parts when three lines of one food each are
+written so and none is a food with its amount alone ("Chicken: 2 lbs, sliced thin" is chicken), and a line that holds two
+measured foods is never a request, whatever it opens on. How a line is typed is put right
 before anything reads it (`RecipeLineForms`): a food written as a tag, a copied link, dots before an amount, a mark no list
 uses, an emoji that is the food.
 
