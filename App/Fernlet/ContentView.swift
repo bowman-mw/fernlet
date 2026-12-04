@@ -529,6 +529,9 @@ struct ContentView: View {
         // `refreshStateFromKeychain()` on activation), and the seams act on the verdict. Only the
         // away-hearts sync still rides this view's scene edge.
         syncAwayHeartsIfActive()
+        // The household (step 2c): leaving the front sends what may still go, then it stops. Coming back
+        // rides `syncAwayHeartsIfActive()`, which the launch wiring reaches too.
+        if phase == .background { store.householdLeftFront() }
     }
 
     // MARK: - Launch wiring
@@ -2535,6 +2538,8 @@ struct ContentView: View {
         store.retryHeartsAwayPurgeIfNeeded()
         // A Delete Everything that still has to reach the account's household. Asks nothing otherwise.
         HouseholdWipe.retryIfPending()
+        // The household open on this device, if one is (step 2c): back in front, it refreshes.
+        store.householdCameToFront()
     }
 
     // P7 item 3: `startFriendsDiscovery()`, `armDiscoveryTimeout()` and `stopFriendsDiscovery()` —
