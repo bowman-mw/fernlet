@@ -8,9 +8,13 @@
 //
 // No view ever waits on the household's session: a rebuild reads the session and the carrier in a task of
 // its own and swaps the finished model in at once.
+//
+// The hangout's moments live here too: the ask this phone was sent, the round it sent and who joined, the
+// host's refusal prompt and "You're in Maple Street". So do the flows in progress (``flows``).
 
 import CloudKitSync
 import FernletHousehold
+import FernletSocial
 import Foundation
 import Observation
 
@@ -37,6 +41,20 @@ final class HouseholdState {
     @ObservationIgnored private var buildTask: Task<Void, Never>?
     /// Whether the keychain was asked, in this launch, if it holds the household's item with no store folder.
     @ObservationIgnored private var hasProbedKeychain = false
+    /// Whose each device is, by signing key, every device that was ever in, as the last rebuild read the
+    /// roster: who "Lives here" in the hangout's lists.
+    @ObservationIgnored private(set) var deviceOwners: [Data: HouseholdMemberID] = [:]
+    /// The flows in progress: founding, joining and the device codes.
+    @ObservationIgnored let flows = HouseholdFlows()
+
+    /// The ask this phone was sent and shows now (`ask`, `new3`; `e_in` when it is in another household).
+    private(set) var incomingAsk: HouseholdJoinIncomingAsk?
+    /// The round this phone asked and who joined (`asked`).
+    private(set) var askRound: HouseholdAskRound?
+    /// Why this phone could not add someone who said yes (`e_full`, `e_acct`, `f_many`), until read.
+    private(set) var refusal: HouseholdJoinRefusal?
+    /// The household this phone just joined, by name, for "You're in Maple Street" (`joined`), until read.
+    private(set) var justJoined: String?
 
     isolated deinit {
         buildTask?.cancel()
@@ -56,15 +74,22 @@ final class HouseholdState {
         let previousNames = shownNames
         buildTask = Task { [weak self] in
             let replica = await runtime.session.replica
+            let owners = Self.owners(in: replica)
             let health = await runtime.health()
             let inputs = HouseholdSnapshotInputs(replica: replica, health: health, local: local, marks: marks,
                                                  previousNames: previousNames, now: Date())
             let built = await HouseholdScreenModel.building(inputs)
             guard !Task.isCancelled, let self else { return }
             self.carrierSaysAnotherAccount = health.waiting == .anotherAccount
+            self.deviceOwners = owners
             self.show(built, now: inputs.now)
             onBuilt(health)
         }
+    }
+
+    /// Whose each device is, by signing key, for every device the roster ever put in.
+    nonisolated static func owners(in replica: HouseholdReplica) -> [Data: HouseholdMemberID] {
+        Dictionary(replica.roster.view.memberships.map { ($0.keys.signing, $0.member) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Puts `built` on the screens and notes the lines seen for the first time.
@@ -115,8 +140,10 @@ final class HouseholdState {
     }
 
     /// Marks lines seen before they ever show: those already in the hand-over when this device joins, and
-    /// the "added a new device" line on the two devices that did the adding.
-    func markLinesSeen(_ ids: [String]) {
+    /// the "added a new device" line on the two devices that did the adding. `place` is where the household
+    /// just opened here lives, when its marks have not been read yet.
+    func markLinesSeen(_ ids: [String], at place: HouseholdPlace? = nil) {
+        if let place { readMarks(at: place) }
         marks.close(ids, now: Date())
         writeMarks()
         model.lines.removeAll { ids.contains($0.id) }
@@ -133,6 +160,46 @@ final class HouseholdState {
     /// Writes the marks down where the household lives.
     private func writeMarks() {
         marksPlace?.saveMarks(marks)
+    }
+
+    // MARK: - The hangout
+
+    /// An ask came (or, on a phone in another household, was answered by itself and is shown as `e_in`).
+    func offer(_ ask: HouseholdJoinIncomingAsk) {
+        incomingAsk = ask
+    }
+
+    /// The ask with `id` is gone here: answered, ended, withdrawn or run out.
+    func endAsk(_ id: UUID) {
+        if incomingAsk?.id == id { incomingAsk = nil }
+    }
+
+    /// This phone asked `people` in round `id`; everyone starts at Not yet.
+    func startRound(_ id: UUID, people: [HouseholdAskedPerson]) {
+        askRound = HouseholdAskRound(id: id, people: people)
+    }
+
+    /// The round ended here (stopped, or the hangout went).
+    func endRound() {
+        askRound = nil
+    }
+
+    /// Someone asked in round `id` joined.
+    func noteJoined(_ fingerprint: String, in id: UUID) {
+        guard askRound?.id == id, let index = askRound?.people.firstIndex(where: {
+            $0.fingerprint.lowercased() == fingerprint.lowercased()
+        }) else { return }
+        askRound?.people[index].hasJoined = true
+    }
+
+    /// This phone could not add someone who said yes.
+    func noteRefusal(_ refusal: HouseholdJoinRefusal?) {
+        self.refusal = refusal
+    }
+
+    /// This phone is in the household named `name` (`joined`), or the dialog was read (`nil`).
+    func noteJustJoined(_ name: String?) {
+        justJoined = name
     }
 
     // MARK: - Test scenes and forgetting
@@ -155,6 +222,12 @@ final class HouseholdState {
         marks = HouseholdLineMarks()
         marksPlace = nil
         marksAreRead = false
+        deviceOwners = [:]
+        incomingAsk = nil
+        askRound = nil
+        refusal = nil
+        justJoined = nil
+        flows.forget()
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)
     }
 }

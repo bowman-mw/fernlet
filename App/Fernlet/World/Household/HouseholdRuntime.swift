@@ -21,20 +21,86 @@ import FernletFoundation
 import FernletHousehold
 import Foundation
 
-/// What the screens and Delete Everything need of the carrier, without naming CloudKit: its health, and
-/// forgetting what it remembers on this device.
+/// What the screens, joining and Delete Everything need of the carrier, without naming CloudKit: its health,
+/// forgetting what it remembers on this device, the shelf a newcomer makes, whether the account holds one
+/// already, and the carrier of the person's own private zones (who they blocked).
 nonisolated struct HouseholdCarrierHandle: Sendable {
     /// How the carrier is doing now.
     var health: @Sendable () async -> HouseholdCloudHealth
     /// Forgets what the carrier remembers on this device. Returns whether it is gone.
     var wipe: @Sendable () async -> Bool
+    /// Makes this person's empty shelf and returns its way in (joining); `nil` with no iCloud or network.
+    var prepareShelf: @Sendable (HouseholdOwnZoneNames) async -> Data? = { _ in nil }
+    /// Whether the account holds a household's shelf already (plan 18, U1 and U3); `nil` when not known.
+    var accountHoldsAShelf: @Sendable () async -> Bool? = { nil }
+    /// The carrier of the person's own private zones, or `nil` (tests): the blocks live in one.
+    var drawer: (any HouseholdDrawerCarrying)?
 
     /// A carrier with nothing to say and nothing to forget (tests).
     static let quiet = HouseholdCarrierHandle(health: { HouseholdCloudHealth() }, wipe: { true })
 
     /// The CloudKit carrier.
     static func cloud(_ transport: HouseholdCloudTransport) -> HouseholdCarrierHandle {
-        HouseholdCarrierHandle(health: { await transport.health }, wipe: { await transport.wipe() })
+        HouseholdCarrierHandle(health: { await transport.health }, wipe: { await transport.wipe() },
+                               prepareShelf: { await transport.prepareShelf($0) },
+                               accountHoldsAShelf: { await transport.accountHoldsAShelf() }, drawer: transport)
+    }
+}
+
+/// A carrier for a household that is not open here yet (founding, joining, adding one's own device), with the
+/// gate it asks. The gate is opened only while it is used before the household opens; the runtime made over
+/// it opens it for good (`refresher.resume()`).
+struct HouseholdFreshCarrier {
+    /// The gate the carrier asks before every request.
+    let gate: HouseholdRunGate
+    /// The carrier, for the session.
+    let transport: any HouseholdTransporting
+    /// The same carrier's other doors.
+    let handle: HouseholdCarrierHandle
+
+    /// The CloudKit carrier over a new gate, or `nil` when the phone has no place for its files.
+    static func cloud() -> HouseholdFreshCarrier? {
+        let gate = HouseholdRunGate()
+        guard let transport = HouseholdCloud.transport(mayContinue: { gate.mayRun }) else { return nil }
+        return HouseholdFreshCarrier(gate: gate, transport: transport, handle: .cloud(transport))
+    }
+
+    /// Runs `work` with the gate open, and shuts it again.
+    func whileOpen<T>(_ work: () async -> T) async -> T {
+        gate.open()
+        let result = await work()
+        gate.close()
+        return result
+    }
+}
+
+/// How the store makes what a household that begins on this device needs: a carrier, a store and its place,
+/// the account's keeper, and the record id of the account (for the device codes). The app's is ``cloud``; a
+/// test hands its own in memory.
+struct HouseholdRuntimeMaker {
+    /// A carrier over a gate of its own.
+    var carrier: () -> HouseholdFreshCarrier?
+    /// The store a new household is written to, in its ordinary place.
+    var store: () throws -> HouseholdLocalStore?
+    /// Where that store's folder is, for the line marks.
+    var place: () -> HouseholdPlace?
+    /// The account's keeper, asked for only when a household begins (it is made on first use).
+    var account: () -> (any HouseholdAccountKeeping)?
+    /// The record id Apple made for the person in this app, as the codes compare accounts; `nil` with no
+    /// iCloud.
+    var accountRecord: @Sendable () async -> String?
+    /// Removes what a household left in its ordinary places (the folder and the keychain item), with no store
+    /// open: Forget here. Returns whether it is all gone.
+    var wipePlaces: () -> Bool = { HouseholdLocalStore.wipeOrdinaryPlaces() }
+
+    /// The app's: CloudKit, the ordinary place and the process's keeper.
+    static var cloud: HouseholdRuntimeMaker {
+        HouseholdRuntimeMaker(carrier: { HouseholdFreshCarrier.cloud() }, store: { try HouseholdLocalStore() },
+                              place: { HouseholdPlace.standard }, account: { HouseholdCloud.accountKeeper },
+                              accountRecord: {
+                                  guard case .available(let name) = await HouseholdCloudKitDatabase().account() else { return nil }
+                                  return name
+                              })
     }
 }
 
@@ -70,8 +136,8 @@ final class HouseholdRuntime {
     let place: HouseholdPlace?
     /// The open store, emptied by Delete Everything before the folder goes.
     private let store: HouseholdLocalStore?
-    /// The carrier's health and wipe.
-    private let carrier: HouseholdCarrierHandle
+    /// The carrier's health, wipe and joining doors.
+    let carrier: HouseholdCarrierHandle
     /// Sends what may still go when Fernlet leaves the front (a refresher wait: its handle is kept).
     private var leaveTask: Task<Void, Never>?
 
@@ -124,6 +190,18 @@ final class HouseholdRuntime {
         return .opened(HouseholdRuntime(replica: replica, identity: identity, transport: transport,
                                         carrier: .cloud(transport), store: store, place: place,
                                         account: HouseholdCloud.accountKeeper, gate: gate, deviceKind: deviceKind))
+    }
+
+    /// A household that begins on this device (founded here, joined in person, or handed over by code): its
+    /// replica is written to a new store at once, and the parts are put together over `carrier`.
+    static func starting(_ replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
+                         carrier: HouseholdFreshCarrier, maker: HouseholdRuntimeMaker) throws -> HouseholdRuntime {
+        var replica = replica
+        let store = try maker.store()
+        try store?.apply(replica.drainChanges())
+        return HouseholdRuntime(replica: replica, identity: identity, transport: carrier.transport,
+                                carrier: carrier.handle, store: store, place: maker.place(), account: maker.account(),
+                                gate: carrier.gate)
     }
 
     /// The replica `store` holds, or, with none, the one begun again from the secrets the keychain kept
