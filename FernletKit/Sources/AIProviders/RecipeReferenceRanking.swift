@@ -72,7 +72,9 @@ nonisolated struct RecipeReferenceRanking {
         let fetched = Dictionary(
             catalog.items(ids: shortlist.map(\.row.reference.id)).map { ($0.id, $0) }, uniquingKeysWith: { kept, _ in kept })
         let rows = shortlist.compactMap { ranked in fetched[ranked.row.reference.id].map { (ranked: ranked, item: $0) } }
-        guard let leader = rows.first else { return nil }
+            .filter { !RecipeRowRefusals.refuses($0.item, request: request) }
+        guard let first = rows.first else { return nil }
+        let leader = withoutAddedFat(first, among: rows)
         let twin = weighingTwin(of: leader, among: rows)
         if let usual = usuallySized(twin?.fetched ?? leader, among: rows) {
             return RecipeFoodMatch(item: usual.item, kind: .reference, isPlain: false, shape: shape, statePenalty: penalty(of: usual.ranked.state))
@@ -281,6 +283,8 @@ nonisolated struct RecipeReferenceRanking {
             return true
         }
         if isNamedInBrackets(name) { return true }
+        // "Peas and carrots, frozen" is peas and carrots.
+        if words.count > 1, FoodWordStem.words(in: String(name.prefix { $0 != "," })).filter({ !RecipeFoodWords.joiners.contains($0) }).map(FoodWordStem.of) == words.map(FoodWordStem.of) { return true }
         if !wanted.isDisjoint(with: RecipeFoodWords.broths), segments.first == ["soup"], let second = segments.dropFirst().first {
             return second.contains { wanted.contains($0) }
         }
@@ -401,7 +405,8 @@ nonisolated struct RecipeReferenceRanking {
                 + (request.isSpoonful && !saysFresh && state.family == .spice && state.isFresh ? 1 : 0),
             // "Atlantic and Pacific" is no narrower than "Greenland".
             context.isByPlainness ? extras - row.stems.intersection(RecipeFoodWords.oceans).subtracting(context.stems).count
-                + trimPenalty(row, stems: context.stems) + plantPartPenalty(row, in: context) + otherFoodPenalty(row, in: context) : 0,
+                + unusualKind(row, stems: context.stems) + trimPenalty(row, stems: context.stems) + plantPartPenalty(row, in: context) + otherFoodPenalty(row, in: context)
+                : unusualKind(row, stems: context.stems),
             context.order[row.reference.id] ?? RecipeFoodMatcher.maximumRanked
         ]
         return Ranked(row: row, state: state, extras: extras, keys: keys, isByPlainness: context.isByPlainness)
@@ -411,7 +416,7 @@ nonisolated struct RecipeReferenceRanking {
     /// fruit the fruit.
     private func trimPenalty(_ row: FoodReferenceRow, stems: Set<String>) -> Int {
         let name = row.words.joined(separator: " ")
-        if row.words.first == "chicken" || row.words.first == "turkey", stems.isDisjoint(with: ["skin", "skinless"]) {
+        if let bird = row.words.first, RecipeFoodWords.birds.contains(bird), stems.isDisjoint(with: ["skin", "skinless"]) {
             if request.saysSkin, name.contains("skinless") { return 3 }
             let isSkinOn = request.isWholeBird || request.saysSkin || !stems.isDisjoint(with: RecipeFoodWords.skinOnCuts)
             if name.contains(isSkinOn ? "meat only" : "meat and skin") { return 1 }
@@ -423,6 +428,13 @@ nonisolated struct RecipeReferenceRanking {
         if row.stems.contains("skin"), !stems.contains("skin"), !RecipeFoodWords.skinPhrases.contains(where: name.contains) { return 3 }
         guard name.contains("lean only") || (name.contains("separable fat") && !row.stems.contains("lean")) else { return 0 }
         return stems.contains("lean") || stems.contains("fat") ? 0 : 2
+    }
+
+    /// Kinds a food's rows name that a line does not mean unless it says them, by the food: rice is white.
+    static let unusualKinds: [String: Set<String>] = ["rice": ["brown", "black", "red"], "chocolate": ["liquid"], "frosting": ["mix"]]
+
+    private func unusualKind(_ row: FoodReferenceRow, stems: Set<String>) -> Int {
+        Self.unusualKinds.filter { stems.contains($0.key) }.contains { !row.stems.intersection($0.value).isSubset(of: stems) } ? 1 : 0
     }
 
     /// The parts of a plant the rows of one word name, when they name several ("Amaranth leaves", "Amaranth grain").
@@ -495,6 +507,24 @@ nonisolated struct RecipeReferenceRanking {
     // MARK: - The same food twice
 
     private typealias Fetched = (ranked: Ranked, item: FoodItem)
+
+    /// Grams of fat in 100 g from which a survey's cooked vegetable has been cooked in some.
+    static let addedFat = 1.5
+
+    /// Words of vegetables that are made with milk or fat.
+    static let madeWithFat: Set<String> = ["mashed", "scalloped", "gratin", "creamed", "candied", "fried"]
+
+    /// The plain cooked vegetable where the survey's, cooked in fat as it is eaten, leads: USDA's "Squash, winter, spaghetti,
+    /// cooked" for "Spaghetti squash, cooked".
+    private func withoutAddedFat(_ leader: Fetched, among rows: [Fetched]) -> Fetched {
+        guard leader.ranked.state.isCooked, leader.ranked.state.family == .produce, Self.madeWithFat.isDisjoint(with: leader.ranked.row.stems), FoodItemSearch.normalized(leader.item.category).hasPrefix("survey"),
+              let fat = Self.macros(per100: leader.item)?.fat else { return leader }
+        return rows.first {
+            $0.ranked.state.isCooked && !$0.ranked.state.isUncooked && $0.ranked.state.family == .produce && $0.ranked.keys.prefix(2) == leader.ranked.keys.prefix(2)
+                && penalty(of: $0.ranked.state) <= penalty(of: leader.ranked.state) && (Self.macros(per100: $0.item).map { fat - $0.fat >= Self.addedFat } ?? false)
+                && extraWords(of: $0.ranked.row).isDisjoint(with: RecipeFoodWords.richlyCooked)
+        } ?? leader
+    }
 
     /// Another row that weighs the line's amount when `leader` cannot: a row that is the same food (the
     /// same name or the same nutrition, and no other variety), else, among equally plain vegetables,
@@ -614,9 +644,21 @@ nonisolated struct RecipeReferenceRanking {
             && abs(a.carbs - b.carbs) <= gramTolerance * 1.5
     }
 
+    /// Whether two foods' energy is about the same.
+    static func isAlikeInEnergy(_ first: FoodItem, _ second: FoodItem) -> Bool {
+        guard let one = kilocalories(per100: first), let other = kilocalories(per100: second) else { return false }
+        return abs(one - other) <= max(RecipeFoodAttempt.alikeEnergy * max(one, other), RecipeFoodAttempt.leastEnergy)
+    }
+
     /// A row's kilocalories per 100 g, when it is served by weight.
     static func kilocalories(per100 item: FoodItem) -> Double? {
         per100Grams(item).map { $0.protein * 4 + $0.carbs * 4 + $0.fat * 9 + $0.alcohol * 7 }
+    }
+
+    /// A row's macros in 100 g, also of one served by the cup.
+    static func macros(per100 item: FoodItem) -> PreciseMacros? {
+        let hundred = RecipeIngredient(foodItemId: item.id, quantity: 100, unit: RecipeUnit.gram.rawValue)
+        return hundred.servingConversion(using: item).map { item.scaledPreciseMacros(by: $0.servingScale) }
     }
 
     /// A row's grams per 100 g, when it is served by weight.

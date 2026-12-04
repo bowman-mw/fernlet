@@ -27,7 +27,7 @@ nonisolated struct RecipePackagedRanking {
     /// Words a product's name may add and still be the plain product. FROZEN ENGLISH MATCHING INPUTS.
     static let variantWords: Set<String> = [
         "plain", "original", "classic", "regular", "natural", "organic", "raw", "fresh", "premium", "pure", "all", "traditional",
-        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of", "in", "with", "de", "plant", "based", "patty", "grass", "fed", "cut", "style"
+        "whole", "sliced", "chopped", "diced", "shredded", "grated", "crumbled", "ground", "the", "and", "of", "in", "with", "de", "plant", "based", "patty", "grass", "fed", "cut", "style", "everyday"
     ]
     /// Aisles whose products are named by their flavour, normalized. FROZEN, compared exactly.
     static let flavourAisles: Set<String> = [
@@ -43,7 +43,7 @@ nonisolated struct RecipePackagedRanking {
     /// Words an aisle's products add to a food's name without naming another: a "Gouda Cheese" is gouda.
     /// FROZEN, the aisle compared exactly.
     static let aisleWords: [String: Set<String>] = [
-        "Cheese": ["cheese"], "Pasta by Shape & Type": ["pasta"], "Herbs & Spices": ["spice", "seasoning"], "Rice": ["rice"],
+        "Cheese": ["cheese"], "Pasta by Shape & Type": ["pasta"], "All Noodles": ["noodle"], "Herbs & Spices": ["spice", "seasoning"], "Rice": ["rice"],
         "Oriental, Mexican & Ethnic Sauces": ["sauce", "paste"], "Other Cooking Sauces": ["sauce", "paste"],
         "Ketchup, Mustard, BBQ & Cheese Sauce": ["sauce"], "Seasoning Mixes, Salts, Marinades & Tenderizers": ["seasoning"]
     ]
@@ -80,7 +80,7 @@ nonisolated struct RecipePackagedRanking {
         let stems = Set(words.map(FoodWordStem.of))
         let found = catalog.packagedFoods(
             for: query, maxNameCharacters: query.count * 2 + 24, limit: RecipeFoodMatcher.maximumPackaged)
-            .filter { isPlainProduct($0, stems: stems, withMakerWords: inAnyAisle) && Self.isSound($0) }
+            .filter { isPlainProduct($0, stems: stems, withMakerWords: inAnyAisle) && Self.isSound($0) && !RecipeRowRefusals.refuses($0, request: request) }
             .filter { !Self.flavourAisles.contains(FoodItemSearch.normalized($0.category)) || (inAnyAisle && isNamedByItsAisle($0)) }
         guard let item = mostOrdinary(of: found) else { return nil }
         return RecipeFoodMatch(item: item, kind: .packaged, isPlain: false)
@@ -108,12 +108,13 @@ nonisolated struct RecipePackagedRanking {
         let brand = FoodWordStem.stems(in: item.brandSource ?? "")
         guard self.brand.isSubset(of: brand.union(name)) else { return false }
         // "Burrata Cheese" is burrata; "Pistachio Cheese" is no pistachio, a word the reference rows know.
-        let aisle = index.knows(head) ? [] : Self.aisleWords[item.category] ?? []
+        let aisle = index.knows(head) ? (item.category == "Cheese" && isACheese(head) ? Self.cheeseForms : []) : Self.aisleWords[item.category] ?? []
         let extra = name.indices.filter {
             let word = name[$0]
             return !stems.contains(word) && !self.brand.contains(word) && !Self.variantWords.contains(word) && !RecipeFoodWords.origins.contains(word)
                 && !(brand.contains(word) && index.documentCount(of: word) < Self.foodWordCount) && !aisle.contains(word)
                 && !(request.saysTail && word == "sauce") && word.count > 1 && !isOfTheAnimal(word)
+                && !(word == "frozen" && Self.frozenAisles.contains(item.category))
         }
         // "Spanish Style Rice" is no plain rice; "Spanish Style Chorizo" is Spanish chorizo.
         if name.contains("style"), name.contains(where: { RecipeFoodWords.origins.contains($0) && !stems.contains($0) }) { return false }
@@ -127,16 +128,35 @@ nonisolated struct RecipePackagedRanking {
             && !Self.flavourAisles.contains(FoodItemSearch.normalized(item.category))
     }
 
+    /// What a cheese's product adds to its name. FROZEN ENGLISH MATCHING INPUTS.
+    static let cheeseForms: Set<String> = ["cheese", "crumble", "crumbled", "shredded", "block", "chunk"]
+    /// Aisles of plain food sold frozen. FROZEN, compared exactly.
+    static let frozenAisles: Set<String> = ["Frozen Vegetables", "Frozen Fruit & Fruit Juice Concentrates", "Frozen Fish & Seafood"]
+    /// Words that are a cheese and another food.
+    static let otherThanCheese: Set<String> = ["cream", "goat", "blue", "cottage", "american", "swiss"]
+
+    /// Whether a word names a cheese: USDA files one by it.
+    private func isACheese(_ head: String) -> Bool {
+        !Self.otherThanCheese.contains(head) && index.rows(sayingAll: ["cheese", head]).contains { $0.words.first == "cheese" && $0.words.dropFirst().first.map(FoodWordStem.of) == head }
+    }
+
     /// Whether a word only says the animal the line means ("Angus Beef London Broil"), or "100%".
     private func isOfTheAnimal(_ word: String) -> Bool {
         if word.allSatisfy(\.isNumber) { return request.animal != nil }
         return request.animal == word || (request.animal == "beef" && word == "angus")
     }
 
-    /// Whether a label's numbers are possible: no more grams of nutrients than the serving weighs, and a
-    /// serving stated in a unit the converter reads.
+    /// Aisles of food made of flour, grain or sugar. FROZEN, the catalog's own words, compared exactly.
+    static let starchAisles: Set<String> = [
+        "Cookies & Biscuits", "Biscuits/Cookies", "Breads & Buns", "Cereal", "Crackers & Biscotti", "Pasta by Shape & Type", "All Noodles", "Rice", "Flours & Corn Meal", "Other Grains & Seeds",
+        "Cakes, Cupcakes, Snack Cakes", "Cake, Cookie & Cupcake Mixes", "Crusts & Dough", "Processed Cereal Products", "Dough Based Products / Meals", "Frozen Bread & Dough"
+    ]
+
+    /// Whether a label's numbers are possible: no more grams of nutrients than the serving weighs, a serving stated in a unit
+    /// the converter reads, and carbohydrate in what is made of flour ("Ritz Crackers Original" states none).
     static func isSound(_ item: FoodItem) -> Bool {
         guard let unit = RecipeUnit.normalized(item.servingUnit) else { return false }
+        if starchAisles.contains(item.category), item.exactMacros.carbs == 0, item.exactMacros.protein + item.exactMacros.fat > 0 { return false }
         guard let grams = unit.baseAmount(for: item.servingSize), unit.dimension == .mass || unit.dimension == .volume else { return true }
         let macros = item.exactMacros
         return macros.protein + macros.carbs + macros.fat <= grams * maximumMacroShare + 1

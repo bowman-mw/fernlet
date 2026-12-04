@@ -221,12 +221,15 @@ nonisolated enum RecipeFoodWording {
         return RecipeCountsNothing.amount(top, unit: parsed.unit, of: parsed.name)
     }
 
+    /// Plurals that are only ever a unit: "grams flour" is no gram flour, "pounds cake" no pound cake.
+    static let unitPlurals: Set<String> = ["grams", "pounds", "ounces"]
+
     /// What two wordings of one food share: their words' stems in order, joiners left out.
     private static func key(of name: String) -> String {
         let folded = LanguagePack.folded(name)
         let joined = folded.contains { $0 == "'" || $0 == "’" } ? folded.replacingOccurrences(of: "['’]s\\b", with: "s", options: .regularExpression) : folded
         return joined.split { !$0.isLetter && !$0.isNumber }.map(String.init)
-            .filter { !RecipeFoodWords.joiners.contains($0) }.map(FoodWordStem.of).joined(separator: " ")
+            .filter { !RecipeFoodWords.joiners.contains($0) }.map { unitPlurals.contains($0) ? $0 : FoodWordStem.of($0) }.joined(separator: " ")
     }
 
     /// ``entries`` by their words, in the table's order.

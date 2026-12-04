@@ -37,6 +37,17 @@ nonisolated enum RecipeFoodWords {
         "artisan", "artisanal", "rustic", "gourmet", "country", "farmhouse", "homestyle", "deluxe", "fancy", "heirloom", "local", "seasonal", "hearty", "silky", "creamy", "smooth", "crunchy",
         "chunky", "crisp", "tender", "juicy", "sticky", "pale", "orange", "purple", "pink", "blue", "long", "short", "soft", "firm"
     ]
+    /// Words for a size, a look or a style that a food's row may leave unsaid where one that says them weighs nothing. FROZEN
+    /// ENGLISH MATCHING INPUTS.
+    static let givesWay: Set<String> = descriptors.union(["hard", "brioche", "crunchy", "sticky"]).subtracting(["cooked", "uncooked", "raw", "homemade", "virgin"])
+    /// How a shell or crust is said to be crisp or soft, which no row says. FROZEN ENGLISH MATCHING INPUTS.
+    static let shellWords: Set<String> = ["hard", "crunchy", "crispy"]
+    /// Kinds of a counted food that are of another size than its row's, by the food. FROZEN ENGLISH MATCHING INPUTS.
+    static let otherSized: [String: Set<String>] = [
+        "eggplant": ["thai", "indian", "chinese", "japanese", "fairy", "graffiti"], "aubergine": ["thai", "indian", "chinese", "japanese", "fairy", "graffiti"], "garlic": ["elephant"]
+    ]
+    /// Flavours of a powder that is the same food without them. FROZEN ENGLISH MATCHING INPUTS.
+    static let powderFlavours: Set<String> = ["vanilla", "chocolate", "strawberry", "banana", "unflavored", "unflavoured", "unsweetened"]
     /// How a line heaps its spoon, which no portion states.
     static let heapedWords: Set<String> = ["heaped", "heaping", "rounded", "generous", "overflowing", "scant"]
     /// Containers a weight may be written beside, left out of the food's name ("5.3 oz cup greek yogurt").
@@ -313,7 +324,7 @@ nonisolated enum RecipeFoodWords {
     static let plainWords: Set<String> = [
         "raw", "fresh", "uncooked", "unprepared", "unheated", "dry", "ripe", "mature", "seed", "year", "average", "include",
         "food", "for", "usda", "distribution", "program", "all", "commercial", "variety", "common", "type", "grade", "with", "without",
-        "skin", "peel", "salt", "added", "no", "not", "and", "or", "of", "flesh", "regular", "whole", "from", "portion", "bulb",
+        "domesticated", "skin", "peel", "salt", "added", "no", "not", "and", "or", "of", "flesh", "regular", "whole", "from", "portion", "bulb",
         "top", "peeled", "domestic", "imported", "nfs", "ns", "to", "as", "in", "the", "a", "only", "meat", "separable", "lean", "fat",
         "trimmed", "choice", "select", "retail", "part", "cut", "boneless", "skinless", "bone", "out", "us", "broiler", "fryer", "fl",
         "mixed", "species", "composite", "plain", "original", "natural", "salted", "unsalted", "enriched", "unenriched", "bleached",

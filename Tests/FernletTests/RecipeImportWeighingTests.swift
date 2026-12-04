@@ -185,12 +185,14 @@ struct RecipeImportWeighingTests {
 
     @Test func anAmountlessLineKeepsNoAmountAndAnInstructionIsAStep() throws {
         let catalog = try Self.catalog()
-        for (line, name) in [("some olive oil", "olive oil"), ("chives to garnish", "chives"), ("un poco de mantequilla", "mantequilla"),
+        for (line, name) in [("some olive oil", "olive oil"), ("un poco de mantequilla", "mantequilla"),
                              ("a handful of walnuts", "walnuts"), ("oil for frying", "oil"), ("sherry vinegar, to taste", "sherry vinegar")] {
             let (row, food) = try Self.bound(line, catalog)
             #expect(food == nil && row.match == .noMatch && row.input.name == name, "\(line): \(row.input.name)")
             #expect(row.input.quantity == 1 && row.input.unit == "serving" && !row.isEstimatedAmount)
         }
+        let (chives, none) = try Self.bound("chives to garnish", catalog)
+        #expect(none == nil && chives.match == .confident && chives.input.name == "chives", "a herb with no amount counts nothing and needs no look")
         let draft = try #require(PastedRecipeReader.readLineByLine(
             "Bowl\nIngredients:\n1 cup rice\n~\nDrizzle the oil over the rice\ndrizzle of sesame oil\nroast beef"))
         #expect(draft.steps == ["Drizzle the oil over the rice"])

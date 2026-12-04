@@ -103,7 +103,9 @@ nonisolated enum RecipeLineRereading {
     /// `parsed` with what its line says of its food beside its name.
     static func reread(_ parsed: ParsedIngredientLine, line: String) -> ParsedIngredientLine {
         var read = kernels(sister(of: parsed.name).map { parsed.naming([$0]) } ?? parsed, line: line)
+        read = RecipeLineNames.renamed(read, line: line)
         if isLeftover(read, line: line) { read.states.insert(.cooked) }
+        if read.alternate == nil, let about = RecipeLineNames.about(line), read.unitReading != .stated { read.alternate = about }
         return withoutSoaking(read)
     }
 

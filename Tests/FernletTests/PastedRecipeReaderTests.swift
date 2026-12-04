@@ -119,12 +119,12 @@ struct PastedRecipeReaderTests {
             PastedIngredientLine(original: "salt to taste", quantity: nil, unit: nil, food: "salt")
         ], steps: [], reader: .model)
         let rows = PastedRecipeReader.rows(for: draft, catalog: catalog)
-        #expect(rows.map(\.match) == [.confident, .check, .noMatch, .noMatch])
+        #expect(rows.map(\.match) == [.confident, .check, .noMatch, .confident])
         #expect(rows[0].input.selectedFoodItemId == ramen.id && rows[0].input.quantity == 200 && rows[0].input.unit == "g")
         #expect(rows[1].input.selectedFoodItemId == ramen.id, "a count the row cannot weigh stays bound, to check")
         #expect(rows[2].input.selectedFoodItemId == nil && rows[2].input.name == "dragonfruit sauce")
         #expect(rows[3].input.selectedFoodItemId == nil && rows[3].input.name == "salt",
-                "a line with no amount is never guessed: it waits for a food and an amount")
+                "a seasoning with no amount counts nothing and needs no look; it is never guessed")
         #expect(rows[3].original == "salt to taste")
     }
 
@@ -139,7 +139,7 @@ struct PastedRecipeReaderTests {
             PastedIngredientLine(original: "salt to taste", quantity: nil, unit: nil, food: "salt")
         ], steps: [], reader: .lineByLine)
         let rows = PastedRecipeReader.rows(for: draft, catalog: catalog)
-        #expect(rows.map(\.match) == [.noMatch, .noMatch, .noMatch, .noMatch])
+        #expect(rows.map(\.match) == [.noMatch, .noMatch, .noMatch, .confident], "salt with no amount is a seasoning that counts nothing")
         #expect(rows[0].input.quantity == 1 && rows[0].input.unit == "cup" && rows[0].input.name == "dragonfruit sauce")
         #expect(rows[1].input.quantity == 450 && rows[1].input.unit == "ml")
         #expect(rows[2].input.quantity == 2 && rows[2].input.unit == "serving", "a bare count stays a count")

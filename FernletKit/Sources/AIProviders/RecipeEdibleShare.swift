@@ -50,12 +50,24 @@ nonisolated enum RecipeEdibleShare {
         return preparedAisles.contains { aisle.contains($0) }
     }
 
+    /// What a row says a pound of the whole bird yields, as a share of it, or nil.
+    private static func yield(of food: FoodItem) -> Double? {
+        let portion = food.portions.prefix(FoodPortionReader.maxPortionsRead).first { ($0.unit + " " + ($0.description ?? "")).localizedCaseInsensitiveContains("yield from 1 lb ready-to-cook") }
+        guard let portion, portion.amount > 0, portion.gramWeight > 0 else { return nil }
+        let share = portion.gramWeight / portion.amount / gramsInAPound
+        return share < 1 ? share : nil
+    }
+
+    private static let gramsInAPound = 453.592
+
     /// The share of the line's food that is eaten, or nil when it is bought as it is eaten.
     private static func share(of parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> Double? {
         let words = Set(FoodWordStem.letters(of: line))
         guard words.isDisjoint(with: RecipeFoodWords.wasteGone), words.isDisjoint(with: offTheBone),
               let head = RecipeFoodMatcher.contentWords(parsed.name).last.map(FoodWordStem.of) else { return nil }
         let state = RecipeRowState(name: food.name, category: food.category)
+        // A whole duck's is USDA's own: what a pound of one yields.
+        if words.contains("whole"), let bird = RecipeFoodWords.birds.first(where: { $0 == head }), let yielded = yield(of: food), bird != "chicken" { return yielded }
         guard state.family == .meat || (RecipeLineWeight.isPackaged(food) && !isPrepared(food)), !state.isCanned, !state.isCoated, !state.isCooked || state.isUncooked else { return nil }
         let found = shares.first { $0.food == head && ($0.saying.isEmpty || !$0.saying.isDisjoint(with: words)) }
         // Short ribs are sold off the bone as often as on it.

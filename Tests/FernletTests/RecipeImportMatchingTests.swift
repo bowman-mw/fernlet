@@ -94,7 +94,7 @@ struct RecipeImportMatchingTests {
         let catalog = try Self.catalog()
         let foods: [(food: String, name: String)] = [
             ("toasted walnuts", "Nuts, walnuts, english"), ("toasted pecans", "Nuts, pecans"),
-            ("finely chopped onion", "Onions, raw"), ("portobello mushroom", "Mushrooms, white, raw"),
+            ("finely chopped onion", "Onions, raw"), ("portobello mushroom", "Mushrooms, portabella, raw"),
             ("full fat unsweetened coconut milk", "Nuts, coconut milk")
         ]
         for expected in foods {
