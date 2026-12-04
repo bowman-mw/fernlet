@@ -9251,19 +9251,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "1 %1$@ (%2$@ g), estimación aproximada"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "1 %1$@ (%2$@ g), estimación aproximada"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "1 %1$@ (%2$@ g), estimación aproximada"
           }
         }

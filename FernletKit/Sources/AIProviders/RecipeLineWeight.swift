@@ -221,8 +221,23 @@ nonisolated enum RecipeLineWeight {
     /// what it counts): "12 wonton wrappers" counted twelve servings of several wrappers each.
     static func units(of parsed: ParsedIngredientLine, line: String, on food: FoodItem) -> [String] {
         let slices = parsed.unitReading == .bareCount && RecipeAssumedAmount.countsSlices(line)
-        let own = isPackaged(food) && parsed.unitReading != .stated ? [] : parsed.candidateUnits(on: food)
+        let own = isPackaged(food) && parsed.unitReading != .stated ? [] : parsed.candidateUnits(on: food).filter {
+            $0 != RecipeUnit.serving.rawValue || parsed.unitReading == .stated || !servesAnother(food, line: line)
+        }
         return (slices ? [RecipeUnit.slice.rawValue] : []) + own
+    }
+
+    /// Words of a survey row's serving that make it no plain one of the food: "1 extra large pancake", "1 large single
+    /// serving bag". FROZEN ENGLISH MATCHING INPUTS.
+    static let otherServings: Set<String> = ["extra", "large", "jumbo", "giant", "thick", "bag", "tray", "container", "order"]
+    /// Words that make a serving any one of them. FROZEN ENGLISH MATCHING INPUTS.
+    static let anyServing: Set<String> = ["regular", "any"]
+
+    /// Whether a survey row's one serving is a size or a pack of the food that the line does not say.
+    private static func servesAnother(_ food: FoodItem, line: String) -> Bool {
+        guard food.dataType == .survey, let serving = food.portions.first(where: { $0.unit == food.servingUnit }) else { return false }
+        let said = Set(FoodWordStem.words(in: serving.description ?? serving.unit))
+        return anyServing.isDisjoint(with: said) && !otherServings.intersection(said).subtracting(FoodWordStem.words(in: line)).isEmpty
     }
 
     /// Whether `food` is a bundled packaged product, whose one portion is its label's serving.

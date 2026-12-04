@@ -43,7 +43,7 @@ struct RecipeApprovedFoodsTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2720)
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 2843)
         for pick in RecipeApprovedFoods.all {
             guard let id = pick.rowID else { continue }
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(pick.fdc ?? 0)")

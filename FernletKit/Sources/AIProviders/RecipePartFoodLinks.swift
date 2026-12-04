@@ -27,7 +27,8 @@ extension RecipePartsReading {
 
     /// Whether a line's own words, as written, are a catalog food: the owner's pick, their own food, or a reference
     /// row; never one found by leaving words out, nor a whole class of foods ("sauce"), nor a sauce or dough whose
-    /// row says more than the line ("green sauce" on an enchilada sauce).
+    /// row says more than the line ("green sauce" on an enchilada sauce), nor one the owner's row only stands in for, which
+    /// a part may make ("brown butter").
     private nonisolated static func namesAFood(_ line: PastedIngredientLine, catalog: FoodCatalog) -> Bool {
         let parsed = PastedRecipeReader.parsedLine(line)
             ?? ParsedIngredientLine(quantity: 1, unit: RecipeUnit.each.rawValue, name: line.food, unitReading: .bareCount)
@@ -37,6 +38,7 @@ extension RecipePartsReading {
               let found = RecipeFoodMatcher.match(
                 PastedRecipeReader.foodRequest(for: parsed, name: parsed.name, line: line.original), catalog: catalog)
         else { return false }
+        if RecipeFoodWording.entry(for: parsed.name)?.isToCheck == true { return false }
         if !found.isPlain, RecipeFoodWords.madeParts.contains(FoodWordStem.of(last)) { return false }
         return found.kind != .packaged && !found.isAdjusted
     }

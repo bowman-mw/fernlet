@@ -34,7 +34,13 @@ nonisolated enum RecipeAmountRange {
 
     /// `line` with a leading range cut to its low amount ("3-4 cups milk" is "3 cups milk"), or nil when
     /// it opens with none. The second amount must be the larger and have words after it.
-    static func lowEnd(of line: String) -> String? {
+    static func lowEnd(of line: String) -> String? { read(line)?.low }
+
+    /// The two amounts of a range that opens `line`, or nil.
+    static func ends(of line: String) -> (low: Double, high: Double)? { read(line)?.ends }
+
+    /// A leading range: the line cut to its low amount, and its two amounts.
+    private static func read(_ line: String) -> (low: String, ends: (low: Double, high: Double))? {
         let text = droppingApproximateMark(line)
         guard let range = text.range(of: "^" + number + joiner + number, options: [.regularExpression, .caseInsensitive]),
               let low = text.range(of: "^" + number, options: .regularExpression),
@@ -44,7 +50,7 @@ nonisolated enum RecipeAmountRange {
         guard let next = rest.first, !next.isNumber, !"/.,-–—".contains(next), rest.contains(where: \.isLetter),
               rest.range(of: containerPattern, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
         let separator = next.isWhitespace ? "" : " "
-        return String(text[low]) + separator + String(rest)
+        return (String(text[low]) + separator + String(rest), (lowAmount, highAmount))
     }
 
     /// An amount's value: whole, fraction or both.
@@ -178,30 +184,41 @@ nonisolated enum RecipeFoodWording {
     static let maximumBeside = 3
 
     /// What of a line counts nothing in little: the food's name, or the third list's exact words around it, which the reader
-    /// keeps apart ("dried celery leaf", "oregano sprig"), the longest first. Nil when it is a food that counts.
+    /// keeps apart ("dried celery leaf", "oregano sprig"), the longest first; never across a sign ("2 corn, husks removed" is
+    /// no corn husk). Nil when it is a food that counts.
     static func seasoning(named name: String, in line: String) -> String? {
-        let split = { (text: String) in LanguagePack.folded(text).split { !$0.isLetter && !$0.isNumber }.map(String.init) }
-        let words = split(line), named = split(name)
-        if !named.isEmpty, named.count <= words.count,
-           let start = (0...(words.count - named.count)).first(where: { Array(words[$0..<($0 + named.count)]) == named }) {
-            let end = start + named.count
-            for before in (0...min(start, maximumBeside)).reversed() {
-                for after in (0...min(words.count - end, maximumBeside)).reversed() where before + after > 0 {
-                    let wording = words[(start - before)..<(end + after)].joined(separator: " ")
-                    // "Dried sage leaf" is the owner's row, "sage leaf" in it no other spice.
-                    if entries(for: wording).contains(where: { $0.target != .nothing }) { return nil }
-                    if RecipeCountsNothing.isListedSpice(wording) { return wording }
-                }
+        let named = RecipeLinePieces.words(of: name)
+        let piece = RecipeLinePieces.pieces(of: line).lazy.compactMap { words -> (words: [String], start: Int)? in
+            RecipeLinePieces.position(of: named, in: words).map { (words, $0) }
+        }.first
+        guard let piece else { return countsNothing(name) ? name : nil }
+        let start = piece.start, end = piece.start + named.count
+        for before in (0...min(start, maximumBeside)).reversed() {
+            for after in (0...min(piece.words.count - end, maximumBeside)).reversed() where before + after > 0 {
+                let wording = piece.words[(start - before)..<(end + after)].joined(separator: " ")
+                // "Dried sage leaf" is the owner's row, "sage leaf" in it no other spice.
+                if entries(for: wording).contains(where: { $0.target != .nothing }) { return nil }
+                if RecipeCountsNothing.isListedSpice(wording) { return wording }
             }
         }
         return countsNothing(name) ? name : nil
     }
 
-    /// How much of its food a line says, as far as counting nothing goes; a line with no amount says none.
-    static func amount(of line: ParsedIngredientLine?) -> RecipeCountsNothing.Amount {
-        guard let line else { return .unstated }
-        if line.unitReading == .bottle { return .packed }
-        return RecipeCountsNothing.amount(line.quantity, unit: line.unit, of: line.name)
+    /// The largest number that may open a blend's name ("13 spice").
+    static let maximumNumber = 14.0
+
+    /// How much of its food a line says, as far as counting nothing goes: the top of a range ("2-3 tbsp"). A line with no
+    /// amount says none.
+    static func amount(of parsed: ParsedIngredientLine?, line: String) -> RecipeCountsNothing.Amount {
+        guard let parsed else { return .unstated }
+        if parsed.unitReading == .bottle { return .packed }
+        // "7 spice" is the blend's name, and no seven of it.
+        if RecipeUnit.normalized(parsed.unit) == .serving, parsed.quantity == parsed.quantity.rounded(), parsed.quantity < maximumNumber,
+           countsNothing("\(Int(parsed.quantity)) " + parsed.name) { return .unstated }
+        let low = parsed.quantity, high = RecipeAmountRange.ends(of: RecipeWebImporter.foldingVulgarFractions(line))
+        // The unit's own amount may be another than the line's ("2-3 T" of 15 ml), so the top is read as a share of the low end.
+        let top = high.flatMap { $0.low > 0 ? low * $0.high / $0.low : nil } ?? low
+        return RecipeCountsNothing.amount(top, unit: parsed.unit, of: parsed.name)
     }
 
     /// What two wordings of one food share: their words' stems in order, joiners left out.

@@ -65,10 +65,11 @@ public nonisolated enum RecipeSeasonings {
     static let maxNameWords = 12
 
     /// Whether `foodItem` is an herb, a spice, salt or pepper: filed in the catalog's herb and spice
-    /// aisles, or named as nothing else (``isSeasoning(named:)``).
-    /// What counts nothing only in little (`RecipeCountsNothing.Amount`) is one in so much of it.
+    /// aisles, or named as nothing else (``isSeasoning(named:amount:)``).
+    /// What counts nothing only in little (`RecipeCountsNothing.Amount`) is one in so much of it, whatever aisle it is filed in.
     public static func isSeasoning(_ foodItem: FoodItem, amount: RecipeCountsNothing.Amount = .unstated) -> Bool {
-        categories.contains(foodItem.category) || isSeasoning(named: foodItem.name, amount: amount)
+        if categories.contains(foodItem.category), amount.isLittle || !RecipeCountsNothing.kinds(named: foodItem.name).contains(.seasoning) { return true }
+        return isSeasoning(named: foodItem.name, amount: amount)
     }
 
     /// Whether `name` is only seasonings and the words they come with: "Salt and pepper", "Chives to

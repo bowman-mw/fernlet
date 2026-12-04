@@ -53,6 +53,14 @@ public nonisolated extension RecipeCountsNothing {
     ]
     /// What a line counts roots and sheets by.
     static let sheetUnits: Set<String> = ["root", "sheet", "strip", "slice", "knob", "inch"]
+    /// Names that end in a piece by another word, counted as pieces: the star of "star anise", a thread of saffron.
+    static let pieceNames: Set<String> = ["anise", "thread", "peppercorn", "clove", "juniper", "husk"]
+    /// Pieces a Spanish name opens with ("hojas de maiz").
+    static let spanishPieces: Set<String> = ["hoja", "hojas", "ramita", "ramitas", "hebra", "hebras", "flor", "flores"]
+    /// What a seasoning is sold in, at the end of a counted name ("3 spice packets").
+    static let packNames: Set<String> = [
+        "packet", "pack", "package", "sachet", "envelope", "bag", "jar", "box", "bottle", "tin", "can", "tub", "bundle", "bunch", "cube", "container", "carton"
+    ]
     /// Measures by eye, each a teaspoon.
     static let spoonUnits: Set<String> = ["drizzle", "splash", "squeeze", "sprinkle"]
     /// What one measure by eye is, in millilitres.
@@ -76,9 +84,13 @@ public nonisolated extension RecipeCountsNothing {
         return measure.isVolume ? .volume(base) : .mass(base)
     }
 
-    /// A bare count of `name`: roots, strips and sheets by its last word, else leaf-like things.
+    /// A bare count of `name`, by its last word: leaf-like things, what it is sold in, else roots, strips, sheets and whole
+    /// fruits ("12 galangal" are no dozen leaves).
     private static func counted(_ quantity: Double, of name: String) -> Amount {
-        let last = LanguagePack.folded(name).split { !$0.isLetter }.last.map { FoodWordStem.of(String($0)) } ?? ""
-        return sheetUnits.contains(last) ? .sheets(quantity) : .pieces(quantity)
+        let words = LanguagePack.folded(name).split { !$0.isLetter }.map(String.init)
+        let last = words.last.map(FoodWordStem.of) ?? ""
+        if packNames.contains(last) { return .packed }
+        let isPieces = pieceUnits.contains(last) || pieceNames.contains(last) || words.first.map(spanishPieces.contains) == true
+        return isPieces ? .pieces(quantity) : .sheets(quantity)
     }
 }

@@ -190,22 +190,29 @@ line stays unbound. The amount is weighed by `RecipeLineWeight` on the food's ow
 other USDA row); a count nothing weighs stays a count of "each" and is never servings of 100 g. The
 typed search and the editor's typeahead read none of this.
 
-The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` names one row for each word of three
-approved lists, 2,720 recipe words ("courgette", "chickpeas", "rice"), which a state the line says still overrides, and
+The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` holds the words of three approved lists
+and the owner's own few, 2,843 of them, 2,753 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
+still overrides, and
 `RecipeAgreedSize` (FernletDomainModel) what one of a thing weighs that the row states no weight for ("1 head
 garlic"), always a row to check. Mussels, clams, wings, ribs, oxtail and a whole chicken bought by weight count the
 owner's share of it that is eaten (`RecipeEdibleShare`), an estimate. Half a pound or more of beans or peas with no word of a can, or of being cooked or
-dried, is the dry row, to check (`RecipeDryPulses`). A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
+dried, is the dry row, to check, as soaked ones are at any amount; a can's own size with no can said is the drained can
+(`RecipeDryPulses`). A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
 is not one nothing matched (`RecipeCountsNothing` in FernletDomainModel, the one rule the totals' warning
-reads too). So does a spice no row is of, the third list's 1,475 words, and for every list only in little of it
+reads too). So does a spice no row is of, the third list's 1,463 words, and for every list only in little of it
 (`RecipeCountsNothing.Amount`: two tablespoons, 15 g, a few pieces): more of one, or a packet, is searched like any
-other line, to check. Sweeteners count nothing at any amount. The person's own answer and their own food of the same name come before the picks; an answer whose
+other line, to check; the top of a range decides. Sweeteners count nothing at any amount. Only the food's own words are read,
+never across a sign (`RecipeLinePieces`), and a real food named beside one ("stevia or honey") is never lost
+(`RecipeLineBeside`). The person's own answer and their own food of the same name come before the picks; an answer whose
 row says another state, lean or animal than the line is one to check.
 
 A row of the generic layers binds like any other when it is BARE for the words (`FoodPlainness.bareFloor`), a
 regional food named whole, or one of the owner's picks; the layers' other rows only when nothing else names the
-food, each one to check: `RecipeLayerRule`, one gate with one switch, the owner's decision of 2026-12-03. A kind written behind a comma or in brackets ("cheese, cottage", "yogurt (Greek)")
-is put in front and read again (`RecipeLineKinds`, a closed list; a preparation never triggers it).
+food, each one to check: `RecipeLayerRule`, one gate with one switch, the owner's decision of 2026-12-03. A kind written behind a comma or in brackets ("milk (2%)", "yogurt (Greek)")
+is put in front and read again (`RecipeLineKinds`, a closed list; a preparation never triggers it); so is any other tail that
+may name a food ("cheese, cottage", `RecipeLineTails`), and when no row says it the plain one is to check. What a line says
+of its food that the name leaves out is read before the match (`RecipeLineRereading`): leftover or cold rice is cooked,
+popcorn kernels are unpopped, "red or green grapes" are grapes, and the bracket of half a pack says how much it is.
 
 What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
 a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual
@@ -214,7 +221,9 @@ weighs far from USDA's own, a heaped spoon, a shell or bone weighed as meat, a f
 as another are doubts (`RecipeLineDoubts`). A spoon or cup the row cannot weigh takes the measure of the plain food of
 its kind, or for a thin liquid its volume as water (`RecipeBorrowedWeight`): an estimate, which the row says. When
 nothing names the food, its colour, its origin, its brand or what it is kept in is left out (`RecipeFoodAttempt`'s
-`relaxed`), always one to check.
+`relaxed`), always one to check. Words for its taste, age, texture or make are left out however many stand together ("sweet
+brown miso paste", `undescribed`), never when a row, the owner's words or a product of other nutrition says they make another
+food.
 
 With AI on, the model decides which lines are ingredients, the name and the steps; amounts, units and
 foods are read in code from the lines it quotes, its own food is only a second wording, and its servings

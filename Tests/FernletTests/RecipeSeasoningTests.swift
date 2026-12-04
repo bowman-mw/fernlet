@@ -100,17 +100,17 @@ struct RecipeSeasoningTests {
             "blend", "powder", "seasoning"
         ])
         #expect(RecipeCountsNothing.sweetenerForms.sorted() == [
-            "brown", "confectioner", "drop", "golden", "granulated", "icing", "lakanto", "liquid", "packet", "powder", "powdered", "pure"
+            "confectioner", "drop", "golden", "granulated", "icing", "lakanto", "liquid", "packet", "powder", "powdered", "pure"
         ])
-        #expect(RecipeCountsNothing.sugarWords.sorted() == [
-            "sugar", "sweetener"
-        ])
+        #expect(RecipeCountsNothing.sweetenerWords.sorted() == ["sweetener"])
+        #expect(RecipeCountsNothing.seasoningJoints == #"\s+(?:with|and|plus)\s+|\s*[&+]\s*"#)
         #expect(RecipeCountsNothing.signs == "&+/,;()")
         #expect(RecipeCountsNothing.joints.sorted() == [
             "and", "con", "in", "o", "or", "plus", "with", "y"
         ])
         #expect(RecipeCountsNothing.fillers.sorted() == [
-            "a", "an", "extra", "favorite", "favourite", "more", "of", "optional", "some", "taste", "the", "to", "your"
+            "a", "adornar", "al", "an", "as", "decorar", "extra", "favorite", "favourite", "for", "garnish", "gusto", "more", "needed", "of", "optional", "para", "serve",
+            "serving", "servir", "some", "taste", "the", "to", "topping", "your"
         ])
         #expect(RecipeSeasonings.seasoningPhrases.map { $0.sorted().joined(separator: " ") } == [
             "flakes pepper red", "chili flakes", "chile flakes", "chilli flakes", "garlic powder", "onion powder", "chili powder",

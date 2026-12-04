@@ -21,6 +21,8 @@ nonisolated struct RecipePackagedRanking {
     let index: FoodReferenceIndex
     /// Words its maker's field or its name must say besides.
     var brand: Set<String> = []
+    /// A meat's or fish's product may add ``meatWords``.
+    var asMeat = false
 
     /// Words a product's name may add and still be the plain product. FROZEN ENGLISH MATCHING INPUTS.
     static let variantWords: Set<String> = [
@@ -45,6 +47,22 @@ nonisolated struct RecipePackagedRanking {
         "Oriental, Mexican & Ethnic Sauces": ["sauce", "paste"], "Other Cooking Sauces": ["sauce", "paste"],
         "Ketchup, Mustard, BBQ & Cheese Sauce": ["sauce"], "Seasoning Mixes, Salts, Marinades & Tenderizers": ["seasoning"]
     ]
+    /// Aisles of meat and fish. FROZEN, compared exactly.
+    static let meatAisles: Set<String> = [
+        "Frozen Fish & Seafood", "Fish & Seafood", "Frozen Poultry, Chicken & Turkey", "Poultry, Chicken & Turkey", "Sausages, Hotdogs & Brats", "Pepperoni, Salami & Cold Cuts",
+        "Meat/Poultry/Other Animals  Unprepared/Unprocessed", "Meat/Poultry/Other Animals  Prepared/Processed", "Other Meats", "Bacon, Sausages & Ribs", "Canned Seafood", "Fish  Unprepared/Unprocessed", "Shellfish Unprepared/Unprocessed", "Meat/Poultry/Other Animals - Prepared/Processed",
+        "Frozen Bacon, Sausages & Ribs", "Canned Meat"
+    ]
+    /// Words a product of those aisles adds to the meat or fish it is. FROZEN ENGLISH MATCHING INPUTS.
+    static let meatWords: Set<String> = [
+        "breast", "king", "snow", "cooked", "salt", "added", "boneless", "skinless", "brand", "portuguese", "fillet", "filet", "uncured", "smoked", "hot", "sweet", "mild", "frozen",
+        "wild", "caught", "dry", "cured", "cluster", "tender", "young"
+    ]
+    /// Words that say what a sausage or cold cut is, beside its own name only ("Linguica Sausage", no "Smoked Pork Sausage" for
+    /// smoked pork). FROZEN ENGLISH MATCHING INPUTS.
+    static let sausageWords: Set<String> = ["sausage", "salami", "ham", "pork"]
+    /// Most of them.
+    static let maximumMeatWords = 3
     /// Most words of a name no reference row knows (a maker's, a line's) it may add.
     static let maximumUnknownWords = 2
     /// From how many reference names on, a maker's word is a food's ("Honey" of "Honey, Chipotle Pepper").
@@ -100,6 +118,10 @@ nonisolated struct RecipePackagedRanking {
         // "Spanish Style Rice" is no plain rice; "Spanish Style Chorizo" is Spanish chorizo.
         if name.contains("style"), name.contains(where: { RecipeFoodWords.origins.contains($0) && !stems.contains($0) }) { return false }
         if extra.isEmpty { return true }
+        if asMeat {
+            let allowed = stems.isDisjoint(with: RecipeFoodWords.animals) ? Self.meatWords.union(Self.sausageWords) : Self.meatWords
+            return Self.meatAisles.contains(item.category) && extra.count <= Self.maximumMeatWords && extra.allSatisfy { allowed.contains(name[$0]) }
+        }
         return withMakerWords && Set(extra.map { name[$0] }).count <= Self.maximumUnknownWords && !words.allSatisfy(index.knows)
             && extra.allSatisfy { $0 < food && !index.knows(name[$0]) }
             && !Self.flavourAisles.contains(FoodItemSearch.normalized(item.category))
