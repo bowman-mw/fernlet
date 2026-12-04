@@ -151,6 +151,10 @@ public nonisolated struct HouseholdReplica: Sendable {
     public internal(set) var readersAreOwed = false
     /// Rows handed over in person that are stamped more than a day ahead, waiting for their time.
     var handedAhead: [String: HouseholdLastingRow] = [:]
+    /// The records read from each shelf that wait because their rows are stamped more than a day ahead
+    /// of this device's clock, by shelf then record name. Worked out afresh at every reading, like the
+    /// records themselves; not written down. What a screen reads is ``heldAhead``.
+    var heldForTime: [HouseholdMemberID: Set<String>] = [:]
     /// When the person chose to leave, while the statement is still to be written to their shelf.
     var leavingSince: Date?
     /// The key this phone made because the person's own edits were waiting for one. Its wraps go up

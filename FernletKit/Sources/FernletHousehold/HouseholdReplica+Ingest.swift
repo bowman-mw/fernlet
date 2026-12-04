@@ -127,6 +127,8 @@ extension HouseholdReplica {
         var opened: [Opened] = []
         let waiting = unopened
         unopened = [:]
+        // Every waiting record is looked at again now, so what is held for its time is told afresh.
+        heldForTime = [:]
         for (shelf, records) in waiting {
             for record in records.values {
                 open(record, shelf: shelf, into: &opened, report: &report)
@@ -194,6 +196,7 @@ extension HouseholdReplica {
             return
         }
         var holding = HouseholdHolding(digest: nil, stamp: nil, keyID: keyID, changeTag: record.changeTag)
+        heldForTime[shelf]?.remove(record.name)
         guard let key = ring.keys[keyID] else {
             if remember(holding, name: record.name, shelf: shelf), wait(record, shelf: shelf) {
                 report.recordsWaiting += 1
@@ -304,7 +307,10 @@ extension HouseholdReplica {
         } else if header.stamp.isHeld(at: now), header.kind.known != .roster, header.kind.known != .keyWrap {
             // Held: its stamp would win a merge it has not earned yet. Roster statements and key
             // wraps are not merged by stamp, and a slow clock must not keep them from this phone.
-            if wait(item.record, shelf: item.shelf) { report.rowsHeld += 1 }
+            if wait(item.record, shelf: item.shelf) {
+                report.rowsHeld += 1
+                heldForTime[item.shelf, default: []].insert(item.record.name)
+            }
             return
         }
         if header.kind.known == .roster {

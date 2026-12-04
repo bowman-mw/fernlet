@@ -35,6 +35,9 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var recordsSaved = 0
     /// Rows handed back as stamped more than a day ahead, waiting for their time.
     public var rowsHeld = 0
+    /// Every row that waits for being dated more than a day ahead after this refresh, and from how many
+    /// shelves: the household page's date-and-time line shows while they come from two or more.
+    public var heldAhead = HouseholdHeldAhead()
     /// Records waiting for a key, for the roster to know their author, or for their time.
     public var recordsWaiting = 0
     /// Why the last save stopped early, if it did.
@@ -136,6 +139,7 @@ public actor HouseholdSession {
     /// The end of every report.
     private func finish(_ report: inout HouseholdRefreshReport, now: Date) {
         report.recordsWaiting = replica.waitingCount
+        report.heldAhead = replica.heldAhead
         report.status = replica.status
         report.personIsOut = replica.personIsOut
         report.nextEchoDue = replica.nextEchoDue
