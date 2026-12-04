@@ -66,6 +66,38 @@ import Testing
         #expect(await house.cloud.readers(of: leo.member.bytes).count == 3, "the others who are in read Leo's shelf")
     }
 
+    /// Rae left an hour before Sam's iPad came in (second 2c review, finding 2). The iPad's first whole reading
+    /// gives her what is left of her day, as Sam's phone does, so the two devices that share Sam's shelf agree on
+    /// its readers instead of putting Rae on and off it at alternate refreshes for the rest of the day.
+    @Test func aDeviceAddedSoonAfterAGoingAgreesWithItsPersonsOtherDevice() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(Self.people)
+        await house.refresh(Self.people, rounds: 2)
+        let rae = await house.phone("rae")
+        try await house.leave("rae")
+        #expect(await house.settle(["sam", "kim", "mia"], limit: 10) != nil)
+        await house.advance(60 * 60)
+        _ = try await house.addByCodes("ipad", host: "sam")
+        await house.refresh(["ipad"], rounds: 3)
+        let now = await house.now
+        let onIPad = await house.phone("ipad").replica.transportPlan(now: now).readers.map(\.member)
+        let onPhone = await house.phone("sam").replica.transportPlan(now: now).readers.map(\.member)
+        #expect(onPhone.contains(rae.member.bytes), "an hour after she went, Rae still has most of her day")
+        #expect(onIPad.contains(rae.member.bytes) == onPhone.contains(rae.member.bytes), "Sam's two devices agree")
+        await house.advance(HouseholdBounds.allGoneSeconds)
+        let later = await house.now
+        #expect(!(await house.phone("ipad").replica.transportPlan(now: later).readers.map(\.member)).contains(rae.member.bytes),
+                "her day ends on the iPad when it ends on the phone")
+    }
+
+    /// The going's date is the last ending of the person's devices, held between a day ago and now.
+    @Test func aGoingIsDatedByItsEndingHeldToTheLastDay() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let dayAgo = now.addingTimeInterval(-HouseholdBounds.allGoneSeconds)
+        #expect(HouseholdReplica.wentAt(HouseholdMemberID(unchecked: Data(repeating: 9, count: 16)),
+                                        in: .empty, now: now) == dayAgo, "no ending: a day ago")
+    }
+
     /// A going this device learns of after its first whole reading still gives that person their day.
     @Test func aGoingLearnedLaterStillGivesItsDay() async throws {
         let house = SimHouse()

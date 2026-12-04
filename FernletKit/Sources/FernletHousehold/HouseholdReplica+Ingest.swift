@@ -271,13 +271,15 @@ extension HouseholdReplica {
     }
 
     /// Notes, on this phone's own clock, when it learned that each person had gone. Someone who
-    /// went may read every shelf for a day more, counted from then. Two exceptions give nobody that
-    /// day. A device that had not read for a day or longer, of a person who has another device in:
-    /// the other device, which shares this shelf, was there to give it, and this one would only put
-    /// back, weeks later, someone the other took off long ago. And a device that has never read its
-    /// person's shelf whole (added by code or in a hangout, or begun again from its kept secrets):
-    /// everyone who ever went is new to it, and it cannot tell who went a moment ago from who went
-    /// long ago, so it would put everyone who ever left back among the readers for a day.
+    /// went may read every shelf for a day more, counted from then. A device that had not read for a
+    /// day or longer, of a person who has another device in, gives nobody that day: the other device,
+    /// which shares this shelf, was there to give it, and this one would only put back, weeks later,
+    /// someone the other took off long ago. A device that has never read its person's shelf whole
+    /// (added by code or in a hangout, or begun again from its kept secrets) dates each going by the
+    /// statements that ended the person, held to the last day: everyone who ever went is new to it,
+    /// so the day it learned proves nothing, but a going an hour old keeps what is left of its day,
+    /// as the person's other device gives it, and one from long ago gets none. Otherwise the two
+    /// devices of one person would put the same person on and off their shared shelf in turn.
     private mutating func noteWhoHasGone(now: Date) {
         let view = roster.view
         let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
@@ -285,15 +287,24 @@ extension HouseholdReplica {
         // a moment ago opens after the reading has already been noted.
         let wasShut = wasShutBeforeThisReading
         let isFirstReading = wasStaleBeforeThisReading
-        let givesNoDay = (hasAnotherDevice && wasShut) || isFirstReading
-        let learned = givesNoDay ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
+        let learned = hasAnotherDevice && wasShut ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
+        // R2: bounded by everyone the roster ever put in (HouseholdBounds.maxRosterStatements).
         for member in view.everMembers {
             if view.isCurrent(member) {
                 learnedGone[member] = nil
             } else if learnedGone[member] == nil {
-                learnedGone[member] = learned
+                learnedGone[member] = isFirstReading ? Self.wentAt(member, in: view, now: now) : learned
             }
         }
+    }
+
+    /// When `member`, who is out, went, by the statements that ended them: the last of their devices'
+    /// endings, held between a day ago and now (a stamp is the signer's clock). A day ago when no
+    /// ending is dated.
+    static func wentAt(_ member: HouseholdMemberID, in view: HouseholdRosterView, now: Date) -> Date {
+        let dayAgo = now.addingTimeInterval(-HouseholdBounds.allGoneSeconds)
+        let ended = view.memberships.filter { $0.member == member }.compactMap { $0.endedAt?.date }.max() ?? dayAgo
+        return min(now, max(dayAgo, ended))
     }
 
     /// Takes one opened row if it may be taken and beats what is held; lets it wait if its time or
