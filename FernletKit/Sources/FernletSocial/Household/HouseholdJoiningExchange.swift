@@ -63,7 +63,9 @@ public final class HouseholdJoiningExchange {
     public var sessionForYes: (@MainActor (_ askID: UUID, _ fingerprint: String,
                                            _ person: HouseholdJoinPerson) async -> HouseholdSession?)?
     /// Whether two ways in name one iCloud account (the app: `HouseholdCloudWayIn.isSameAccount`). Nil refuses
-    /// every join: an account that cannot be compared is never let in.
+    /// every join: an account that cannot be compared is never let in. A person with neither an account mark nor
+    /// a way in has no iCloud and is let in (owner's answer 5); the app gives the same closure to the session it
+    /// makes over the joined replica, which compares the way in that person announces later.
     public var accountsMatch: ((_ lhs: Data?, _ rhs: Data?) -> Bool)?
     /// A person asked moved to Joined (the host's "Asked Rae and Sam" screen); everyone else is Not yet.
     public var onStatus: ((_ askID: UUID, _ fingerprint: String, _ status: HouseholdJoinStatus) -> Void)?

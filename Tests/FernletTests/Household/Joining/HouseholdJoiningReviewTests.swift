@@ -9,10 +9,29 @@ import Testing
 @testable import FernletSocial
 @testable import ProximityKit
 
-/// Joining in a hangout against the 2c review's findings: two yeses for the last seat at once, and a new device of
-/// someone who lives there that never consents.
+/// Joining in a hangout against the 2c review's findings: two yeses for the last seat at once, a new device of
+/// someone who lives there that never consents, and a person with no iCloud.
 @Suite(.serialized) @MainActor
 struct HouseholdJoiningReviewTests {
+
+    /// Rae has no iCloud: she answers with no account mark and her phone makes no shelf. She is let in as a person
+    /// with no iCloud (owner's answer 5), with no way in on record; the way in she announces later is compared by
+    /// her own session (`HouseholdLaterWayInTests`), and a mark or a way in she does give is compared here (finding 7).
+    @Test func aGuestWithNoICloudJoinsWithNothingToCompareYet() async throws {
+        let rig = JoinRig()
+        defer { rig.forget() }
+        let mike = try rig.phone("mike"), rae = try rig.phone("rae")
+        rig.link("mike", "rae")
+        _ = try await rig.found("mike", account: "acct-mike")
+        rae.wayIn = nil
+        let id = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { !rae.asked.isEmpty })
+        _ = rae.exchange.answer(id, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil)
+        #expect(await rig.settle { rae.joined != nil })
+        let joined = try #require(rae.joined)
+        #expect(joined.roster.view.access(for: rae.member) == nil, "no way in on record until she has one")
+        #expect(mike.refusals.isEmpty)
+    }
 
     /// Mike's household with Sam in on his old phone, and Sam's new phone linked to Mike.
     private func samsNewPhone() async throws -> (JoinRig, HouseholdSession, TestHouseholdIdentity, HouseholdMemberID) {

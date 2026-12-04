@@ -232,6 +232,10 @@ extension HouseholdJoiningExchange {
         }
         // An account that cannot be compared is never let in: nothing is handed over without the check.
         guard accountsMatch != nil else { return .failure(.unavailable) }
+        // A guest with no account mark is compared again at its way in (`request`). One with neither has no
+        // iCloud now (owner's answer 5: they can join, and the rest waits) and is let in with nothing to compare:
+        // its own session compares the way in it announces once it has one (`HouseholdSession`'s
+        // `accountsMatch`), and never points anyone at another member's account.
         guard account == nil || !accountIsTaken(account, in: view, besides: member) else {
             return .failure(.sameAccount)
         }
