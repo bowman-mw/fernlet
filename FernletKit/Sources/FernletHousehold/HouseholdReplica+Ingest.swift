@@ -40,7 +40,10 @@ extension HouseholdReplica {
     public mutating func ingest(_ result: HouseholdFetchResult, now: Date) -> HouseholdIngestReport {
         var report = HouseholdIngestReport()
         settleTakenOut(now: now)
+        noteOwnShelfUse(result.own, now: now)
         guard status.isIn || status == .leaving || isReadingOn(now: now) else { return report }
+        wasShutBeforeThisReading = lastReadAt.map { now.timeIntervalSince($0) >= HouseholdBounds.allGoneSeconds } ?? false
+        noteOwnShelfFreshness(result.own)
         skipped = []
         if isBackFromAbsence(now: now) { needsEverything = true }
         let turnedAwayBefore = turnedAwayWaiting
@@ -143,6 +146,7 @@ extension HouseholdReplica {
             shelves[shelf] = .readable
             if shelf == me, status == .ownShelfGone {
                 status = .active
+                if recreateOwnShelf { sharedAgainAt = now }
                 recreateOwnShelf = false
             }
         }
@@ -167,7 +171,13 @@ extension HouseholdReplica {
             setHolding(nil, name: name, shelf: me)
         }
         recreateOwnShelf = false
-        if status == .active { status = .ownShelfGone }
+        // Also when the phone was already waiting because every other shelf was gone (the person's
+        // other device used Delete Everything: the shares went first, then the shelf). Its own shelf
+        // being gone is the thing the person can do something about, so that is what it says.
+        switch status {
+        case .active, .suspended, .askingToLeave: status = .ownShelfGone
+        case .ownShelfGone, .leaving, .left, .takenOut: break
+        }
     }
 
     /// Opens one sealed record, or sets it aside for a key this phone does not hold yet.
@@ -250,14 +260,23 @@ extension HouseholdReplica {
         noteOwnStanding(now: now)
     }
 
-    /// Notes, on this phone's own clock, when it learned that each person had gone.
+    /// Notes, on this phone's own clock, when it learned that each person had gone. Someone who
+    /// went may read every shelf for a day more, counted from then. One exception: a device that
+    /// had not read for a day or longer, of a person who has another device in, gives nobody that
+    /// day. The other device, which shares this shelf, was there to give it, and this one would
+    /// only put back, weeks later, someone the other took off long ago.
     private mutating func noteWhoHasGone(now: Date) {
         let view = roster.view
+        let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
+        // Asked of the whole refresh, not of this moment: a going sealed under a key this device got
+        // a moment ago opens after the reading has already been noted.
+        let wasShut = wasShutBeforeThisReading
+        let learned = hasAnotherDevice && wasShut ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
         for member in view.everMembers {
             if view.isCurrent(member) {
                 learnedGone[member] = nil
             } else if learnedGone[member] == nil {
-                learnedGone[member] = now
+                learnedGone[member] = learned
             }
         }
     }
@@ -406,7 +425,11 @@ extension HouseholdReplica {
             if case .takenOut = status, !ring.keys.isEmpty { status = .active }
             return
         }
-        guard status.isIn, wasIn else { return }
+        // Out by its own roster: it was in before, or the roster holds an ended membership of this
+        // very device (it was taken out before its first reading, and would otherwise go on
+        // believing it is still joining, with the key ring in hand).
+        let wasEnded = roster.view.memberships.contains { $0.keys.signing == device.signing && $0.member == me && $0.endedAt != nil }
+        guard status.isIn, wasIn || wasEnded else { return }
         status = .takenOut(at: now)
     }
 
@@ -448,13 +471,13 @@ extension HouseholdReplica {
         // A shelf that never existed (a member with no iCloud) is neither read nor gone, and is
         // not asked about. In a household where only one other shelf has ever been read, that one
         // going means only that; nothing is asked and the household goes on.
-        let known = otherMembers.filter { shelves[$0] != nil }
-        let allGone = known.count >= 2 && known.allSatisfy { member in
-            if case .gone = shelves[member] { return true }
-            return false
-        }
+        let allGone = everyOtherShelfIsGone
+        // The person has just chosen to share again: for a day what is theirs goes up to the new
+        // shelf even if every other shelf is gone (their other device left those shares when it
+        // deleted everything). Only then does the waiting start.
+        let justSharedAgain = sharedAgainAt.map { now.timeIntervalSince($0) < HouseholdBounds.allGoneSeconds } ?? false
         switch status {
-        case .active where allGone:
+        case .active where allGone && !justSharedAgain:
             status = .suspended(since: now)
         case .suspended(let since):
             if !allGone {
@@ -467,6 +490,33 @@ extension HouseholdReplica {
         default:
             break
         }
+    }
+
+    /// A device that was shut for a day or more, of a person with another device in, holds an old
+    /// picture of their shelf until it has read it whole.
+    private mutating func noteOwnShelfFreshness(_ own: HouseholdShelfChanges) {
+        let view = roster.view
+        let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
+        if wasShutBeforeThisReading, hasAnotherDevice { ownShelfIsStale = true }
+        // Set at joining too (`init(joining:)`), for every device, until its first whole reading.
+        if ownShelfIsStale, own.state == .readable, own.isComplete, !own.moreComing { ownShelfIsStale = false }
+    }
+
+    /// Whether every other shelf this phone has ever read is gone, and there are at least two.
+    var everyOtherShelfIsGone: Bool {
+        let known = otherMembers.filter { shelves[$0] != nil }
+        return known.count >= 2 && known.allSatisfy { member in
+            if case .gone = shelves[member] { return true }
+            return false
+        }
+    }
+
+    /// Whether the person has just shared again while every other shelf is gone. For that day only
+    /// what they wrote themself goes up: this phone cannot read anyone, so it cannot know whether
+    /// it is still in, and answers nothing it read before.
+    public func sendsOnlyOwnEdits(now: Date) -> Bool {
+        guard let sharedAgainAt, now.timeIntervalSince(sharedAgainAt) < HouseholdBounds.allGoneSeconds else { return false }
+        return everyOtherShelfIsGone
     }
 
     /// Notes a reading that reached this person's own shelf: this phone was awake and could read.

@@ -16,8 +16,16 @@
 //
 // ``RecipeDishesReviewModel`` holds every decision; this file only draws and presents. The flow
 // cannot be swiped away: Cancel is the way out, and every recipe saved by then stays saved.
+//
+// A share's review may be stopped partway and opened again (owner pick 2026-12-03). The share review
+// hands the flow a ``SharedRecipeResume``: the list opens with the recipes saved before already
+// marked, each recipe is written into the share's note the moment it is recorded saved or partly
+// saved (after the recipe itself is on disk), and each recipe's parts flow gets the resume scoped to
+// that recipe, so its own recipes are noted and passed over the same way. Text pasted inside the app
+// has no share: its flow takes no resume and notes nothing.
 
 import AIProviders
+import AppServices
 import FernletDomainModel
 import FernletUI
 import SwiftUI
@@ -131,6 +139,9 @@ struct RecipeDishesReviewFlow: View {
     let onRecipeSaved: (String) -> Void
     /// Told how the review of the recipes ended; the host closes it.
     let onFinished: (RecipeDishesReviewModel.Finish) -> Void
+    /// What an interrupted review of the same share already saved, and where each save is noted; nil
+    /// for text pasted inside the app, which has no share to open again.
+    let resume: SharedRecipeResume?
     /// The flow's decisions.
     @State private var model: RecipeDishesReviewModel
     /// The recipe whose parts flow stands in place of the list; nil while the list shows.
@@ -138,9 +149,13 @@ struct RecipeDishesReviewFlow: View {
     /// The recipe whose editor is open in its own sheet over the list; nil when none is.
     @State private var editor: RecipeDishEditorItem?
 
-    /// - Parameter seed: The recipes read from the share, before anything is saved.
+    /// - Parameter seed: The recipes read from the share, before anything is saved in this review.
+    /// - Parameter resume: What an interrupted review of the same share already saved, and where each
+    ///   save of this one is noted. The list opens with those recipes marked saved. Nil, the default,
+    ///   notes nothing and opens with nothing saved.
     init(
-        store: FernletStore, seed: SharedRecipeDishesSeed, onMealsLogged: MealLogReporter,
+        store: FernletStore, seed: SharedRecipeDishesSeed, resume: SharedRecipeResume? = nil,
+        onMealsLogged: MealLogReporter,
         onReadAsOneDish: @escaping () -> Void, onRecipeSaved: @escaping (String) -> Void = { _ in },
         onFinished: @escaping (RecipeDishesReviewModel.Finish) -> Void
     ) {
@@ -149,7 +164,9 @@ struct RecipeDishesReviewFlow: View {
         self.onReadAsOneDish = onReadAsOneDish
         self.onRecipeSaved = onRecipeSaved
         self.onFinished = onFinished
-        _model = State(initialValue: RecipeDishesReviewModel(seed: seed))
+        self.resume = resume
+        _model = State(initialValue: RecipeDishesReviewModel(
+            seed: seed, savedBefore: resume?.note() ?? SharedRecipeReviewNote()))
     }
 
     var body: some View {
@@ -158,8 +175,8 @@ struct RecipeDishesReviewFlow: View {
                 RecipePartsReviewFlow(
                     store: store, parts: check.parts, initialPhoto: check.initialPhoto,
                     note: Self.positionNote(check), nothingSavedYet: check.nothingSavedYet,
-                    onMealsLogged: onMealsLogged
-                ) { finish in partsFlowFinished(finish) }
+                    resume: resume?.scoped(toDish: check.dishID), onMealsLogged: onMealsLogged
+                ) { finish in partsFlowFinished(finish, of: check.dishID) }
                 // One flow per opening: the next recipe starts with its own parts and photo.
                 .id(check.id)
             } else {
@@ -215,9 +232,11 @@ struct RecipeDishesReviewFlow: View {
             .recipeSheetFrame(anchor: "sheet.recipeDishEditor")
     }
 
-    /// The editor alone saved its recipe: recorded, and a page's recipe keeps its own picture.
+    /// The editor alone saved its recipe: recorded, noted for a review opened again, and a page's
+    /// recipe keeps its own picture.
     private func editorSaved(_ recipe: RecipeDefinition, check: RecipeDishCheck) {
         model.recordSaved()
+        noteSaved(check.dishID)
         onRecipeSaved(recipe.name)
         let picture = check.parts.source?.imageURL
         Task { await store.keepSharedRecipePicture(from: picture, for: recipe.id) }
@@ -241,11 +260,22 @@ struct RecipeDishesReviewFlow: View {
         stageChanged()
     }
 
-    /// A recipe's parts flow ended.
-    private func partsFlowFinished(_ finish: RecipePartsReviewModel.Finish) {
+    /// The parts flow of the recipe `dishID` ended. Saved, or stopped partway with some of its own
+    /// recipes kept, the recipe is noted for a review opened again before the flow moves on.
+    private func partsFlowFinished(_ finish: RecipePartsReviewModel.Finish, of dishID: SharedRecipeDish.ID) {
         if case .saved(let name) = finish { onRecipeSaved(name) }
         model.checkFinished(finish)
+        noteSaved(dishID)
         stageChanged()
+    }
+
+    /// Writes the recipe `dishID` into the share's note once the model holds it as saved, wholly or
+    /// partly: the recipe is written to disk first, then the note says so
+    /// (``SharedRecipeResume/noteSavedDish(_:)``). Nothing happens with no share to note it for, or
+    /// for a recipe that is not saved (its check was cancelled).
+    private func noteSaved(_ dishID: SharedRecipeDish.ID) {
+        guard let resume, let saved = model.savedNote(for: dishID) else { return }
+        resume.noteSavedDish(saved)
     }
 
     /// A recipe's own editor sheet closed, saved or not.

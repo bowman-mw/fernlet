@@ -26,6 +26,9 @@ public nonisolated enum HouseholdEditError: Error, Equatable, Sendable {
     case notFound
     /// A signed row was not what was drafted, or a signature did not verify.
     case invalid
+    /// A newer Fernlet wrote the row that is held, and this one may not change it: writing its own
+    /// older form over it would drop what the newer one added. Removing one's own item is allowed.
+    case newerFormat
 }
 
 extension HouseholdReplica {
@@ -37,6 +40,9 @@ extension HouseholdReplica {
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard mayEdit else { throw .notIn }
         guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, state != .cleared else { throw .notAllowed }
+        // Removing one's own item is always allowed; changing a row a newer Fernlet wrote is not.
+        let held = rows[namer.name(kind: HouseholdRowKind(kind), author: me, item: item)]
+        if state != .removed, let held, HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
         guard body.count <= HouseholdBounds.maxBodyBytes, (photo?.count ?? 0) <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
                                         stamp: clock.tick(now: now), state: state,
@@ -145,9 +151,34 @@ extension HouseholdReplica {
                                         stamp: stamp, state: state)
         guard let row = try? HouseholdJointRow(header: header, body: body) else { throw .tooLarge }
         let name = namer.name(for: .joint(row))
+        // Only an edit of an ordinary joint row is refused over a newer Fernlet's row. A joint row
+        // is not signed, so anyone in the household can write one that claims any form: if that
+        // also stopped it being removed or cleared, one member (or someone on their way out) could
+        // fix a line in place for good. A removal carries nothing a newer form could lose.
+        let isAnEdit = state == .live && kind.mergeRule == .newestStamp && kind != .departedRemoval
+        if isAnEdit, let held = rows[name], HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
         pendingOwn.insert(name)
         store(.joint(row), name: name)
         isDirty = true
+    }
+
+    /// Whether a held row is live and was written by a Fernlet newer than this one: it needs a newer
+    /// reader than this build is, or its body is in a newer form than this build writes. Such a row
+    /// is kept and passed on exactly as it is, and is never written over from here: an older build
+    /// on a person's other device (or, for a joint row, on anyone's) would otherwise replace it
+    /// with its own older form under a newer stamp, and everyone would lose what was added. A
+    /// build that has shipped cannot be taught this later, so the first one refuses.
+    static func isFromANewerFernlet(_ row: HouseholdLastingRow) -> Bool {
+        row.header.state == .live
+            && (row.header.minReader > HouseholdFormat.reader || row.header.format > HouseholdFormat.body)
+    }
+
+    /// Whether this build may edit the row held under a name. A screen says "Update Fernlet to
+    /// change this" where it may not. Removing it is always possible: one's own item, and any joint
+    /// row (removed, it can be written afresh in this build's form).
+    public func mayChange(rowNamed name: String) -> Bool {
+        guard let row = rows[name] else { return true }
+        return !HouseholdReplica.isFromANewerFernlet(row)
     }
 
     // MARK: - The roster
@@ -203,6 +234,33 @@ extension HouseholdReplica {
         }
         drafts.append(try endingDraft(own, takenOut: false, alsoHonoring: drafts.map(\.header.item), now: now))
         return drafts
+    }
+
+    /// Drafts taking only this device out, while the person stays in on another device of theirs:
+    /// one `left` for this device's own `added` and nothing else. Offered only when another device
+    /// of the person is in; with none, it would be leaving, which is `draftLeave`.
+    ///
+    /// ONE DEVICE OUT IS NOT THE PERSON OUT. After this the device forgets its keys and writes
+    /// nothing. It leaves the person's shelf, its readers and its deletion alone
+    /// (`ownShelfDeletionIsDue`, `arrangesReaders`). Whatever a carrier or a screen does for someone
+    /// who has gone (leaving the others' shares, removing the account's subscription, copying
+    /// the household's recipes into the person's own book, words that say "you left") belongs to a
+    /// person who is out on every device (`personIsOut`), never to this.
+    public mutating func draftRemoveThisDevice(now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+        // Not while the person's shelf is gone: there would be nowhere to say it, and nobody would
+        // learn that this device went.
+        try checkMaySign()
+        let open = roster.openMemberships(of: me)
+        guard let own = open.first(where: { $0.keys.signing == device.signing }) else { throw .notIn }
+        guard open.count > 1 else { throw .notAllowed }
+        return try endingDraft(own, takenOut: false, alsoHonoring: [], now: now)
+    }
+
+    /// Whether this device's roster shows its person was in and is now out on every device. Only
+    /// then is anything done that concerns the person and their account rather than this device.
+    public var personIsOut: Bool {
+        let view = roster.view
+        return view.memberships.contains { $0.member == me && $0.endedAt != nil } && !view.isCurrent(me)
     }
 
     /// Takes in the signed `left` statements. They are still to be written to the shelf; when this
@@ -286,7 +344,8 @@ extension HouseholdReplica {
         for name in mine.keys.sorted() {
             guard drafts.count < HouseholdReplica.resignBatch, let row = rows[name], case .authored(let authored) = row,
                   authored.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
-                  row.header.isReadable, isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
+                  row.header.isReadable, !HouseholdReplica.isFromANewerFernlet(row),
+                  isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
             let header = HouseholdRowHeader(household: household, kind: row.header.kind, item: row.header.item,
                                             stamp: row.header.stamp, state: row.header.state,
                                             photoDigest: row.header.photoDigest)

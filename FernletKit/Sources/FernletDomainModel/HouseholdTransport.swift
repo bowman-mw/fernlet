@@ -104,7 +104,8 @@ public nonisolated struct HouseholdShelfChanges: Equatable, Sendable {
 public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
     /// This person's own member id, 16 bytes.
     public var ownMember: Data
-    /// The people who may read this person's shelf. Anyone not listed is to be taken off it.
+    /// The people who may read this person's shelf. Anyone not listed is to be taken off it. Acted
+    /// on by ``HouseholdTransporting/arrange(_:)`` only: a reading never changes who may read.
     public var readers: [HouseholdShelfPeer]
     /// The other shelves to read.
     public var shelves: [HouseholdShelfPeer]
@@ -114,19 +115,26 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
     /// `true` when the core lost track of records that were waiting (a restart) and wants every
     /// shelf reported whole, not only what is new.
     public var needsEverything: Bool
+    /// `true` when this device wants its person's own shelf reported whole, not only what is new:
+    /// it was shut for a day or more and another device of the person may have written meanwhile.
+    public var needsOwnShelfWhole: Bool
     /// `true` once this person's own shelf is due to be deleted: 30 days after they left or were
-    /// taken out. The carrier deletes it and keeps trying until it is gone.
+    /// taken out. The carrier deletes it and keeps trying until it is gone, unless anything was
+    /// written to the shelf after this device last wrote to it: then another device of the person
+    /// is using it (they came back, or stayed in on it), and the carrier drops the deletion.
     public var deleteOwnShelf: Bool
 
     /// Makes a plan.
     public init(ownMember: Data, readers: [HouseholdShelfPeer], shelves: [HouseholdShelfPeer],
-                recreateOwnShelf: Bool = false, needsEverything: Bool = false, deleteOwnShelf: Bool = false) {
+                recreateOwnShelf: Bool = false, needsEverything: Bool = false, deleteOwnShelf: Bool = false,
+                needsOwnShelfWhole: Bool = false) {
         self.ownMember = ownMember
         self.readers = readers
         self.shelves = shelves
         self.recreateOwnShelf = recreateOwnShelf
         self.needsEverything = needsEverything
         self.deleteOwnShelf = deleteOwnShelf
+        self.needsOwnShelfWhole = needsOwnShelfWhole
     }
 }
 
@@ -190,8 +198,13 @@ public nonisolated struct HouseholdSaveOutcome: Equatable, Sendable {
 /// is complete, ordered, single or prompt, and it never reads an absence as a removal, so a carrier
 /// is free to be late, to repeat itself and to lose a shelf.
 public protocol HouseholdTransporting: Sendable {
-    /// Arranges who may read this person's shelf, then reads it and the shelves asked for.
+    /// Reads this person's shelf and the shelves asked for, after making or deleting the person's
+    /// own shelf when the plan says so. It does not change who may read the shelf.
     func fetch(_ plan: HouseholdTransportPlan) async -> HouseholdFetchResult
+    /// Arranges who may read this person's shelf: exactly ``HouseholdTransportPlan/readers``. The
+    /// core calls it after a reading, with the roster as that reading left it, and only from a
+    /// device that may (one that is in, or whose person is out on every device).
+    func arrange(_ plan: HouseholdTransportPlan) async
     /// Writes records to this person's own shelf, each only if the shelf's copy is the one its
     /// ``HouseholdSealedRecord/changeTag`` names, and takes the named records off it.
     func save(_ records: [HouseholdSealedRecord], removing names: [String]) async -> HouseholdSaveOutcome

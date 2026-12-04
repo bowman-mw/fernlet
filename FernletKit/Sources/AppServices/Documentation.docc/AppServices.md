@@ -63,8 +63,23 @@ which the app's parts screen confirms before one recipe editor per recipe saves 
 (the app page's "A recipe can also arrive from outside"). The record and every picture of it are
 removed when that review ends, however it ends.
 
+Since 2026-12-03 the app keeps a small note beside each record about its review
+(``SharedRecipeReviewNote``, `<id>.review`, written only by the app): when the review was first shown,
+how many readings of the share were started and never came back, and which of its recipes are already
+saved. Three rules read it. A share whose review was shown once never opens by itself again: left open
+when the app was closed, it waits behind the Food page's one "shared recipes waiting" row. A share
+whose reading never came back twice (``SharedRecipeInbox/maxUnfinishedReadings``: the app crashed, hung
+or was closed each time) is not read a third time; its review opens on the page that asks for the
+recipe's text or a screenshot. And a share of several recipes stopped partway does not offer the
+saved ones again. The note is deleted with its record by ``SharedRecipeInbox/remove(_:)``, treated as
+the record's own file by ``SharedRecipeInbox/purgeExpired(now:)`` (so a note the extension leaves
+behind when it evicts a record goes at the next purge), and gone with the directory on "delete
+everything". It is never written for a share that has left the inbox, and removing a share twice is
+no failure: the end of a review can be reported more than once.
+
 - ``SharedRecipeInbox``
 - ``SharedRecipeInboxRecord``
+- ``SharedRecipeReviewNote``
 - ``SharedRecipeLink``
 
 ## Localization

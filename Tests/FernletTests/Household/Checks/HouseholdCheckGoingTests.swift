@@ -283,7 +283,11 @@ import Testing
         await house.advance(days: 29)
         #expect(!(await b.replica.ownShelfDeletionIsDue(now: await house.now)))
         #expect(!(await HouseholdCheckKit.plan("b", in: house).deleteOwnShelf))
-        await house.advance(days: 1)
+        await house.advance(days: 2)
+        // The first opening after the 30 days only looks at the shelf.
+        #expect(!(await b.replica.ownShelfDeletionIsDue(now: await house.now)))
+        await house.refresh(["b"])
+        #expect(await house.cloud.shelfExists(b.member.bytes))
         #expect(await b.replica.ownShelfDeletionIsDue(now: await house.now))
         let plan = await HouseholdCheckKit.plan("b", in: house)
         #expect(plan.deleteOwnShelf)
@@ -298,7 +302,8 @@ import Testing
         #expect(await c.replica.status.isLeft)
         await house.advance(days: 29)
         #expect(!(await HouseholdCheckKit.plan("c", in: house).deleteOwnShelf))
-        await house.advance(days: 1)
+        await house.advance(days: 2)
+        await house.refresh(["c"])                                   // looks first
         #expect(await c.replica.ownShelfDeletionIsDue(now: await house.now))
         #expect(await HouseholdCheckKit.plan("c", in: house).deleteOwnShelf)
         // Someone who is in never has it due.
