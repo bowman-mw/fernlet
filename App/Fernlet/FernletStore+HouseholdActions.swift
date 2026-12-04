@@ -80,6 +80,7 @@ extension FernletStore {
             guard let self, self.household.model.mayRemoveThisDevice else { return false }
             return await self.editHousehold("removeThisDevice") { session in try await session.removeThisDevice(now: Date()) }
         }
+        actions.removeDevice = { [weak self] signingKey in await self?.removeOwnHouseholdDevice(signingKey) ?? false }
         actions.shareAgain = { [weak self] in
             guard let self, self.household.model.standing == .ownThingsGone else { return false }
             let shared = await self.editHousehold("shareAgain") { session in try await session.edit { $0.shareAgain() } }
@@ -158,6 +159,14 @@ extension FernletStore {
         }
     }
 
+    /// Removes another of this person's devices from Your devices (`devices`: one that has not opened the
+    /// household); the person stays in on their others. Never this device, which has its own door.
+    func removeOwnHouseholdDevice(_ signingKey: Data) async -> Bool {
+        let model = household.model
+        guard model.myDevices.contains(where: { $0.signingKey == signingKey && !$0.isThisDevice }) else { return false }
+        return await editHousehold("removeDevice") { session in try await session.takeOut(phone: signingKey, now: Date()) }
+    }
+
     /// Carry on here on my own (`every`): everyone whose things can no longer be found is taken out, and the
     /// household goes on with this person.
     func carryOnInHouseholdAlone() async -> Bool {
@@ -179,7 +188,7 @@ extension FernletStore {
         let placesGone = householdRuntimeMaker.wipePlaces()
         applyHouseholdGate(force: true)
         let kind = HouseholdDeviceKind.current
-        household.showNone(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+        household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
         FernletAuditLog.log("household.forgotHere", context: ["emptied": emptied && placesGone ? "true" : "false"])
         return emptied && placesGone
     }

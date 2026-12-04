@@ -41,6 +41,9 @@ final class HouseholdState {
     /// Whether this device reported the household's name (`rp2`): it shows as "Household" here from now on.
     /// Read with the marks, from the household's folder.
     @ObservationIgnored private(set) var nameIsReported = false
+    /// When this device last met each person in person ("Last caught up"). Read with the marks, from the
+    /// household's folder.
+    @ObservationIgnored private(set) var caughtUp = HouseholdCaughtUp()
     /// The rebuild under way (its handle is kept: a newer rebuild or a decoy cancels it).
     @ObservationIgnored private var buildTask: Task<Void, Never>?
     /// Whether the keychain was asked, in this launch, if it holds the household's item with no store folder.
@@ -78,6 +81,7 @@ final class HouseholdState {
         buildTask?.cancel()
         var local = local
         local.nameIsReported = local.nameIsReported || nameIsReported
+        local.lastCaughtUp = local.lastCaughtUp.merging(caughtUp.byMember) { first, second in max(first, second) }
         let marks = marks
         let previousNames = shownNames
         buildTask = Task { [weak self] in
@@ -163,7 +167,17 @@ final class HouseholdState {
         marksPlace = place
         marks = place?.loadMarks() ?? HouseholdLineMarks()
         nameIsReported = place?.nameIsReported ?? false
+        caughtUp = place?.loadCaughtUp() ?? HouseholdCaughtUp()
         marksAreRead = true
+    }
+
+    /// This device met `member` in person at `date` (a verified link with one of their devices): written down where
+    /// the household lives. Returns whether the date moved on.
+    @discardableResult
+    func noteCaughtUp(_ member: HouseholdMemberID, at date: Date) -> Bool {
+        guard !isStaged, marksAreRead, caughtUp.note(member, at: date) else { return false }
+        marksPlace?.saveCaughtUp(caughtUp)
+        return true
     }
 
     /// This device reported the household's name: "Household" here from now on, written down where the
@@ -240,6 +254,7 @@ final class HouseholdState {
         marksPlace = nil
         marksAreRead = false
         nameIsReported = false
+        caughtUp = HouseholdCaughtUp()
         deviceOwners = [:]
         incomingAsk = nil
         askRound = nil

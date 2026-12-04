@@ -147,6 +147,9 @@ final class HouseholdRuntime {
     private var blocksTask: Task<Void, Never>?
     /// Whether another reading of the blocks zone was asked for while one ran.
     private var blocksWanted = false
+    /// Whether the blocks zone has been read to the end since the household opened here: the first time it is,
+    /// one more refresh arranges the shelf's readers that waited for it (`HouseholdReadersHold`).
+    private var blocksHaveBeenRead = false
 
     /// Puts the parts together. The gate stays closed until ``refresher`` is resumed.
     ///
@@ -168,14 +171,16 @@ final class HouseholdRuntime {
         self.store = store
         self.place = place
         self.carrier = carrier
-        // A later way in is never announced on the account of someone else who is in (review fix 7: every
-        // session the app makes compares accounts, the one over a joined replica included: it is made here too).
-        let session = HouseholdSession(replica: replica, identity: identity, transport: transport, store: store,
-                                       deviceKind: deviceKind.rowKind,
+        // Readers wait for the blocks zone (`HouseholdReadersHold`), and a later way in is never announced on the
+        // account of someone else who is in (review fix 7: every session the app makes compares accounts).
+        let held = HouseholdReadersHold(transport)
+        let session = HouseholdSession(replica: replica, identity: identity, transport: held, store: store,
+                                       deviceKind: deviceKind.coreKind,
                                        accountsMatch: { HouseholdCloudWayIn.isSameAccount($0, $1) }, gate: gate)
         self.session = session
         refresher = HouseholdRefresher(session: session, gate: gate, account: account)
         blocks = HouseholdRuntime.blocksSession(replica: replica, session: session, carrier: carrier, store: store, gate: gate)
+        held.holdUntilRead(blocks)
     }
 
     isolated deinit {
@@ -212,10 +217,18 @@ final class HouseholdRuntime {
                 let report = await blocks.refresh(now: Date())
                 guard !Task.isCancelled else { return }
                 if report.ran { await reconcile(HouseholdBlocks.members(in: await blocks.visible(.block)), report.hasRead) }
+                if report.hasRead { self?.blocksWereRead() }
                 guard self?.blocksWanted == true else { break }
             }
             self?.blocksTask = nil
         }
+    }
+
+    /// The blocks zone was read to the end: the first time, one refresh, so readers held for it are arranged now.
+    private func blocksWereRead() {
+        guard !blocksHaveBeenRead else { return }
+        blocksHaveBeenRead = true
+        refresher.screenOpened()
     }
 
     /// Writes down in the blocks zone that this person blocked `member`, or no longer does, and sends it.
@@ -288,8 +301,8 @@ final class HouseholdRuntime {
 
     /// Delete Everything's first household step, before `HouseholdWipe.run`: the refresher stops for good (the
     /// gate closes first, then every task is cancelled), the account's switch goes off, and the open store,
-    /// the carrier's memory and the line marks are emptied, so nothing of this household can write behind
-    /// the wipe. Returns whether all of it is gone.
+    /// the carrier's memory, the line marks, the name's report and the caught-up dates are emptied, so nothing of
+    /// this household can write behind the wipe. Returns whether all of it is gone.
     func stopForWipe(accountSwitch: HouseholdCloudSwitch) async -> Bool {
         leaveTask?.cancel()
         refresher.stop(.wipe)
@@ -303,6 +316,7 @@ final class HouseholdRuntime {
         let carrierForgot = await carrier.wipe()
         blocksTask?.cancel()
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
+            && (place?.removeCaughtUp() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

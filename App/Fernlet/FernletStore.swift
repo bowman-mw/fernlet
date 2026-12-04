@@ -388,9 +388,11 @@ final class FernletStore {
         features.friendState.onFriendStateReceived = { [weak self] fingerprint, payload in
             self?.receiveFriendState(fingerprint: fingerprint, payload: payload)
         }
-        // Phase 5: an in-person friend session feeds the closeness signal.
+        // Phase 5: an in-person friend session feeds the closeness signal; a link with a device of someone who lives
+        // here is the household's "Last caught up" (step 2c).
         features.onFriendSessionCommitted = { [weak self] fingerprint in
             self?.closenessLedger.recordSession(fingerprint: fingerprint)
+            self?.noteHouseholdMeeting(fingerprint: fingerprint)
         }
         // A photo exchanged with a friend this session feeds the closeness photo signal.
         features.photos.onFriendPhotoSession = { [weak self] fingerprint in

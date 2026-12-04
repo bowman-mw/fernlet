@@ -7,7 +7,8 @@ import Testing
 @testable import FernletHousehold
 
 /// What connecting step 2c adds on the store: the review fixes' app half (every session compares accounts,
-/// leaving asks the carrier about the account).
+/// leaving asks the carrier about the account), the readers held until the blocks zone is read, and "Last caught up"
+/// from this device's own hangout links.
 @MainActor
 @Suite(.serialized)
 struct HouseholdConnectTests {
@@ -26,6 +27,24 @@ struct HouseholdConnectTests {
 
         func save(_ records: [HouseholdSealedRecord], removing names: [String]) async -> HouseholdSaveOutcome {
             await inner.save(records, removing: names)
+        }
+    }
+
+    /// A carrier that counts how often it is asked to arrange the readers, and reaches nothing else.
+    actor ArrangeCounter: HouseholdTransporting {
+        private(set) var arranged = 0
+
+        func fetch(_ plan: HouseholdTransportPlan) async -> HouseholdFetchResult {
+            HouseholdFetchResult(own: HouseholdShelfChanges(member: plan.ownMember, state: .unreachable), others: [])
+        }
+
+        func arrange(_ plan: HouseholdTransportPlan) async -> Bool {
+            arranged += 1
+            return true
+        }
+
+        func save(_ records: [HouseholdSealedRecord], removing names: [String]) async -> HouseholdSaveOutcome {
+            HouseholdSaveOutcome()
         }
     }
 
@@ -86,5 +105,66 @@ struct HouseholdConnectTests {
         let runtime = try await app.beginHouseholdHere(await rae.replica, identity: rae.identity, carrier: carrier)
         #expect(await app.household.actions.leave() == false, "the carrier says another account, and the iPad is in")
         #expect(await !runtime.session.replica.personIsOut)
+    }
+
+    // MARK: - Readers wait for the blocks zone
+
+    @Test func readersWaitUntilTheBlocksZoneIsRead() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["mike", "rae"])
+        let plan = await house.phone("mike").replica.transportPlan(now: await house.now)
+        let counter = ArrangeCounter()
+        let hold = HouseholdReadersHold(counter)
+        #expect(await hold.arrange(plan), "no blocks zone: nothing to wait for")
+        let blocks = try HouseholdDrawerDevice(HouseholdDrawerFakeCloud(), zone: .blocks)
+        hold.holdUntilRead(blocks.session)
+        #expect(await !hold.arrange(plan), "not read yet: held, and the carrier is not asked")
+        #expect(await counter.arranged == 1)
+        _ = await blocks.session.refresh(now: Date())
+        #expect(await blocks.session.hasRead)
+        #expect(await hold.arrange(plan))
+        #expect(await counter.arranged == 2)
+    }
+
+    // MARK: - Last caught up
+
+    @Test func aHangoutLinkWithSomeoneWhoLivesHereIsTheirLastCaughtUp() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["mike", "rae"])
+        await house.refresh(["mike", "rae"], rounds: 2)
+        let mike = await house.phone("mike"), rae = await house.phone("rae")
+        let app = HouseholdAppRig.store(identity: mike.identity, cloud: house.cloud, client: "mike-app", member: mike.member)
+        let runtime = try await HouseholdAppRig.open("mike", of: house, in: app)
+        await runtime.refresher.pulledDown()
+        await HouseholdAppRig.wait { app.household.model.people.count == 2 && !app.household.deviceOwners.isEmpty }
+        let when = Date(timeIntervalSince1970: 1_900_000_000)
+        app.noteHouseholdMeeting(fingerprint: IdentityService.fingerprint(of: mike.identity.keys.signing), at: when)
+        #expect(app.household.caughtUp.byMember.isEmpty, "meeting oneself is nothing")
+        app.noteHouseholdMeeting(fingerprint: IdentityService.fingerprint(of: rae.identity.keys.signing), at: when)
+        await HouseholdAppRig.wait { app.household.model.people.first { $0.member == rae.member }?.lastCaughtUp == when }
+        #expect(app.household.model.people.first { $0.member == rae.member }?.lastCaughtUp == when)
+        app.household.forget()
+        #expect(app.household.caughtUp.byMember.isEmpty, "gone from memory with the household's screens")
+        app.duressSessionActive = true
+        app.noteHouseholdMeeting(fingerprint: IdentityService.fingerprint(of: rae.identity.keys.signing), at: when + 60)
+        #expect(app.household.caughtUp.byMember.isEmpty, "nothing is noted in a decoy")
+    }
+
+    @Test func theDatesAreKeptInTheHouseholdsFolderAndGoWithIt() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("hh-caught-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let place = HouseholdPlace(folder: folder)
+        var caughtUp = HouseholdCaughtUp()
+        let rae = HouseholdMemberID(unchecked: Data(repeating: 2, count: HouseholdMemberID.byteCount))
+        let when = Date(timeIntervalSince1970: 1_900_000_000)
+        let noted = caughtUp.note(rae, at: when)
+        let notedEarlier = caughtUp.note(rae, at: when - 60)
+        #expect(noted)
+        #expect(!notedEarlier, "an earlier meeting changes nothing")
+        #expect(place.saveCaughtUp(caughtUp))
+        #expect(place.loadCaughtUp().byMember == [rae: when])
+        #expect(place.removeCaughtUp())
+        #expect(place.loadCaughtUp().byMember.isEmpty)
     }
 }

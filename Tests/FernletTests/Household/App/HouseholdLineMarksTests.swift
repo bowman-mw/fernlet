@@ -64,6 +64,5 @@ import Testing
         #expect(HouseholdDeviceKind.kind(ofModel: "iPad16,3") == .iPad)
         #expect(HouseholdDeviceKind.kind(ofModel: "arm64") == .unknown)
         #expect(HouseholdDeviceKind.current != .unknown, "the simulator names its model")
-        #expect(!HouseholdCoreStubs.canMeetPeople(.iPad))
     }
 }

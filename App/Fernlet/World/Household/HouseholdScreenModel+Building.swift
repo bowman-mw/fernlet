@@ -7,8 +7,8 @@
 // here reads a clock, a file or the network.
 //
 // The core answers how this device stands (`deviceStanding`), what each of the person's devices is and
-// whether it opened the shelf (`devices(of:)`), and the date line (`heldAhead`). What nothing offers yet
-// comes in through `HouseholdCoreStubs` (listed there).
+// whether it opened the shelf (`devices(of:)`), and the date line (`heldAhead`). This device answers the rest
+// (`HouseholdLocalFacts`): what it is, whether it can meet people, and when it last met each person.
 
 import CloudKitSync
 import FernletDomainModel
@@ -27,7 +27,7 @@ nonisolated struct HouseholdLocalFacts: Equatable, Sendable {
     var iCloudSyncIsOn = true
     /// Whether this device reported the household's name (`HouseholdState.nameIsReported`).
     var nameIsReported = false
-    /// When this device last met each person in person (stub: never yet).
+    /// When this device last met each person in person (`HouseholdCaughtUp`); nobody yet when it never has.
     var lastCaughtUp: [HouseholdMemberID: Date] = [:]
     /// The companion looks this device knows, by person.
     var looks: [HouseholdMemberID: CompanionAppearance] = [:]
@@ -128,7 +128,7 @@ nonisolated extension HouseholdScreenModel {
         let replica = inputs.replica
         let devices = replica.devices(of: replica.me).map { entry in
             HouseholdDevice(signingKey: entry.keys.signing,
-                            kind: entry.isThisDevice ? inputs.local.deviceKind : HouseholdDeviceKind(entry.kind),
+                            kind: entry.isThisDevice ? inputs.local.deviceKind : HouseholdDeviceKind(coreKind: entry.kind),
                             isThisDevice: entry.isThisDevice, hasOpened: entry.isThisDevice || entry.hasOpened,
                             addedAt: entry.addedAt.date)
         }
@@ -244,26 +244,6 @@ nonisolated extension HouseholdEnding {
         case .takenOut: self = .takenOut
         case .removedHere: self = .removedHere
         case .removedOnAnotherDevice, .removedBySomeoneElse: self = .removedElsewhere
-        }
-    }
-}
-
-nonisolated extension HouseholdDeviceKind {
-    /// The screens' kind for what a device's own row says it is.
-    init(_ kind: FernletHousehold.HouseholdDeviceKind) {
-        switch kind {
-        case .iPhone: self = .iPhone
-        case .iPad: self = .iPad
-        case .unknown: self = .unknown
-        }
-    }
-
-    /// What this device writes in its own row.
-    var rowKind: FernletHousehold.HouseholdDeviceKind {
-        switch self {
-        case .iPhone: .iPhone
-        case .iPad: .iPad
-        case .unknown: .unknown
         }
     }
 }

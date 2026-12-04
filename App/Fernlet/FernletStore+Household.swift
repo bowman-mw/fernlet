@@ -63,7 +63,7 @@ extension FernletStore {
         guard let runtime = householdRuntime else {
             let kind = HouseholdDeviceKind.current
             if household.model.standing != .needsKeys {
-                household.showNone(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+                household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
             }
             return
         }
@@ -92,7 +92,7 @@ extension FernletStore {
                 return true
             case .needsKeys:
                 let kind = HouseholdDeviceKind.current
-                household.showNeedsKeys(device: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind))
+                household.showNeedsKeys(device: kind, canMeetPeople: householdCanMeetPeople)
                 return false
             case .nothing:
                 return false
@@ -155,7 +155,7 @@ extension FernletStore {
     /// What this device knows that the replica does not, read now.
     func householdLocalFacts() -> HouseholdLocalFacts {
         let kind = HouseholdDeviceKind.current
-        return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: HouseholdCoreStubs.canMeetPeople(kind),
+        return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: householdCanMeetPeople,
                                    agePause: householdGateInputs.agePause,
                                    iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
     }
