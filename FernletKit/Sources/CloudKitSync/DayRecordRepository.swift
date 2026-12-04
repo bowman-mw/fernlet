@@ -7,9 +7,10 @@
 //
 // Since G9-1 (Docs/G9-Data-Integrity-Recovery-Plan-2026-11-15.md, Part 1) each DEVICE writes its own row
 // per day (the `deviceKey` attribute), with a stamp per element and a tombstone per removed element, and a
-// read merges every device's row for the day element by element (`DayRowMerge`). Two devices therefore
-// never write the same CloudKit record, so CloudKit's whole-record last-writer-wins cannot drop what the
-// other device logged, and a deletion on one device is not undone by the other. Pre-G9 rows (no device
+// read merges every device's row for the day element by element (`DayRowMerge`), and adds up every device's
+// water. Two devices therefore never write the same CloudKit record, so CloudKit's whole-record
+// last-writer-wins cannot drop what the other device logged, and a deletion on one device is not undone by
+// the other, nor by a copy the other has held in memory since before it. Pre-G9 rows (no device
 // key) and rows in a newer row format are read as legacy rows and never rewritten or deleted.
 
 import Foundation
@@ -26,8 +27,11 @@ import FernletPersistence
 /// never another device's row and never a day it wasn't handed — and an emptied day keeps a row of
 /// tombstones instead of being deleted. Every read returns the element-by-element merge of a day's rows
 /// (`DayRowMerge`): the newest stamp wins per element, so a later deletion beats an earlier entry and
-/// a later edit beats an earlier value, the same on every device. A day whose elements were all removed
-/// reads absent. Reads never write. Pre-G9 rows and newer-format rows are merged as legacy rows (every
+/// a later edit beats an earlier value, the same on every device; water is every device's bottles added
+/// up (`DayWater`). What a read hands out it remembers on the day itself (`FernletDay.loadedSync`), so
+/// the next write of that copy changes only what the person changed. A day whose elements were all
+/// removed reads absent from the history (and empty from ``load(dateKeys:)``). Reads never write, and
+/// never mint a device key. Pre-G9 rows and newer-format rows are merged as legacy rows (every
 /// element live at the row's `updatedAt`) and never rewritten. MainActor-isolated by the module default,
 /// working on ``PersistenceController``'s view context.
 public struct DayRecordRepository: DayRecordRepositoring {
@@ -68,11 +72,15 @@ public struct DayRecordRepository: DayRecordRepositoring {
     }
 
     /// Loads only the listed days (duplicate-collapsed); keys with no row are simply absent.
+    ///
+    /// A day that has rows but nothing left on it comes back as an EMPTY day rather than absent: the copy
+    /// the caller goes on to edit must know what it was handed (its water started from zero bottles that
+    /// other devices had counted up and down, not from nothing).
     public func load(dateKeys: [String]) -> [String: FernletDay] {
         guard !dateKeys.isEmpty else { return [:] }
         let request = NSFetchRequest<NSManagedObject>(entityName: "DayRecord")
         request.predicate = NSPredicate(format: "dateKey IN %@", dateKeys)
-        return dedupedDays(fetching: request)
+        return dedupedRead(fetching: request, keepingEmptied: true).days
     }
 
     /// Loads the newest `limit` distinct days for the derived-table window, over-fetching a small
@@ -91,9 +99,11 @@ public struct DayRecordRepository: DayRecordRepositoring {
     /// Writes this device's own row for each given sanitized day (G9-1), never touching another
     /// device's row or a day it wasn't handed.
     ///
-    /// The row holds the day as this device's copy now has it, with a stamp per element and a
-    /// tombstone per element the person removed (`DayRowMerge/ownRow(incoming:own:merged:deviceKey:now:)`),
-    /// so an emptied day keeps a row of tombstones instead of being deleted. A day with nothing to
+    /// The row holds the day as this device's copy now has it, with a stamp per element, a tombstone per
+    /// element the person removed and this device's own bottles
+    /// (`DayRowMerge/ownRow(incoming:own:merged:deviceKey:now:)`): an element the person did not touch on
+    /// this copy is taken as it now is in the merge, not as the copy remembers it. An emptied day keeps a
+    /// row of tombstones instead of being deleted. A day with nothing to
     /// record (no elements, no tombstones, no earlier row) writes nothing, and a row whose bytes would
     /// not change is not rewritten. A day whose payload will not encode is SKIPPED and audited, and the
     /// batch still reports `true` (a `false` would retry the same value forever). This device's own row
@@ -138,7 +148,9 @@ public struct DayRecordRepository: DayRecordRepositoring {
         let merged = DayRowMerge.merge(date: entry.dateKey, rows: existing.compactMap(\.view))
         let payload: Data
         do {
-            let row = try DayRowMerge.ownRow(incoming: entry.day, own: own.first?.view, merged: merged,
+            // The newest of this device's rows (there is one, barring a duplicate).
+            let mine = own.compactMap(\.view).max { ($0.updatedAt, $0.tiebreak) < ($1.updatedAt, $1.tiebreak) }
+            let row = try DayRowMerge.ownRow(incoming: entry.day, own: mine, merged: merged,
                                              deviceKey: me, now: entry.updatedAt.timeIntervalSince1970)
             guard !row.stamps.isEmpty || !own.isEmpty else { return }
             payload = try RowPayloadCoders.makeEncoder().encode(row)
@@ -251,9 +263,10 @@ public struct DayRecordRepository: DayRecordRepositoring {
     /// The merged day per date key (``DayRowMerge/merge(date:rows:)``) over every row the request
     /// fetches, naming what it could not read: the date key of every row whose payload would not
     /// decode, and — not accounted for — a failed fetch (empty days) or a row with no date key. A day
-    /// whose every element was removed reads absent. Nothing is written or deleted: each device's row
-    /// is its own, and the merge is the same on every device.
-    private func dedupedRead(fetching request: NSFetchRequest<NSManagedObject>) -> DayHistoryRead {
+    /// whose every element was removed reads absent, or as an empty day when `keepingEmptied`. Nothing is
+    /// written or deleted: each device's row is its own, and the merge is the same on every device.
+    private func dedupedRead(fetching request: NSFetchRequest<NSManagedObject>,
+                             keepingEmptied: Bool = false) -> DayHistoryRead {
         let context = controller.container.viewContext
         let records: [NSManagedObject]
         do {
@@ -284,7 +297,7 @@ public struct DayRecordRepository: DayRecordRepositoring {
         }
         var result: [String: FernletDay] = [:]
         for (key, views) in viewsByKey {
-            guard let merge = DayRowMerge.merge(date: key, rows: views), !merge.isEmpty else { continue }
+            guard let merge = DayRowMerge.merge(date: key, rows: views), keepingEmptied || !merge.isEmpty else { continue }
             result[key] = merge.day
         }
         auditSkippedRows(unreadable + undated, undated: undated, fetched: records.count)

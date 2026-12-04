@@ -46,7 +46,10 @@ final class TwoDeviceCloud {
     @MainActor
     final class Device {
         let controller = PersistenceController(inMemory: true)
-        let repository: CoreDataFernletRepository
+        /// The repository of this device's running app; every launch makes a new one.
+        private(set) var repository: CoreDataFernletRepository
+        /// Whether a store (``makeStore()``) is running over ``repository``.
+        private var hasStore = false
         // This device's own files and defaults, the same at every launch of its app.
         private let legacyRecipesURL = Device.scratchURL()
         private let visibilityDefaults = uniqueSensitiveVisibilityDefaults()
@@ -62,7 +65,11 @@ final class TwoDeviceCloud {
         fileprivate var agreed: [String: Row] = [:]
 
         init() {
-            repository = CoreDataFernletRepository(
+            repository = Self.freshRepository(controller)
+        }
+
+        private static func freshRepository(_ controller: PersistenceController) -> CoreDataFernletRepository {
+            CoreDataFernletRepository(
                 controller: controller, legacyRepository: LocalFernletRepository(fileURL: Self.scratchURL())
             )
         }
@@ -71,15 +78,19 @@ final class TwoDeviceCloud {
             FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
         }
 
-        /// What this device's app reads after a launch.
+        /// What this device's app reads after a launch. With no store running this IS the launch; with
+        /// one running it only looks at what is stored.
         func relaunch(todayKey: String) -> FernletSnapshot {
-            repository.invalidateCache()
-            return repository.loadSnapshot(todayKey: todayKey)
+            let fresh = Self.freshRepository(controller)
+            if !hasStore { repository = fresh }
+            return fresh.loadSnapshot(todayKey: todayKey)
         }
 
         /// This device's app, as a launch builds it: a store over its repository and its per-row stores.
         func makeStore() -> FernletStore {
-            FernletStore(
+            hasStore = true
+            repository = Self.freshRepository(controller)
+            return FernletStore(
                 repository: repository,
                 savedRecipeRepository: SavedRecipeRepository(
                     controller: controller, legacyRepository: LegacySavedRecipeJSONRepository(fileURL: legacyRecipesURL)

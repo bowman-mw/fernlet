@@ -1068,7 +1068,13 @@ nonisolated public final class PersistenceController {
         )
     }
 
+    /// The author of every transaction the app itself makes on the synced store, in persistent history.
+    /// Whatever another author wrote (the mirror's imports) came from outside, and is what
+    /// ``CoreDataFernletRepository`` looks for when the store says it changed.
+    static let appTransactionAuthor = "fernlet.app"
+
     private func configureViewContext(for container: NSPersistentContainer) {
+        container.viewContext.transactionAuthor = Self.appTransactionAuthor
         container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
         container.viewContext.automaticallyMergesChangesFromParent = true
     }

@@ -140,14 +140,19 @@ struct DayRowMergeTests {
     }
 
     @Test func theRowPayloadStillDecodesAsAPlainDay() throws {
-        // An un-updated build decodes the row as a bare `FernletDay` and ignores the two sync keys.
+        // An un-updated build decodes the row as a bare `FernletDay` and ignores the sync keys.
         var day = FernletDay(date: key, bottleCount: 2)
-        day.loadedSyncKeys = ["water"]
+        day.loadedSync = LoadedDaySync(
+            day: day, elements: ["water": LoadedSyncElement(at: 1, by: "A")],
+            water: LoadedWaterTotal(total: 2, newest: LoadedSyncElement(at: 1, by: "A"))
+        )
+        #expect(day.loadedSyncKeys == ["water"])
         let payload = DayRowPayload(day: day, stamps: ["water": DayElementStamp(at: 1, by: "A")])
         let data = try RowPayloadCoders.makeEncoder().encode(payload)
         let json = try #require(String(data: data, encoding: .utf8))
         #expect(json.contains("syncFormat") && json.contains("syncStamps"))
-        #expect(!json.contains("loadedSyncKeys"), "in-memory bookkeeping reached a synced row")
+        #expect(!json.contains("loadedSync") && !json.contains("isDecodedCopy"),
+                "in-memory bookkeeping reached a synced row")
         let plain = try RowPayloadCoders.makeDecoder().decode(FernletDay.self, from: data)
         #expect(plain.bottleCount == 2)
         let round = try RowPayloadCoders.makeDecoder().decode(DayRowPayload.self, from: data)
@@ -168,7 +173,236 @@ struct DayRowMergeTests {
         #expect(second != nil && second != first, "the wipe kept the old device key")
     }
 
+    // MARK: - A copy held in memory while the other device changed the day (2026-12-03)
+
+    /// B holds a copy of the day while A changes each kind of entry, and then B logs something else:
+    /// what A did stands, and B's own row holds A's version, never the stale one.
+    @Test func whatTheOtherDeviceChangedStandsForEveryKindOfEntry() throws {
+        let (a, b, context) = devices()
+        let start = everyKind()
+        #expect(a.upsert([write(start, at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        var onA = try #require(a.load(dateKeys: [key])[key])
+        onA.meals[0].name = "Toast with jam"
+        onA.workouts[0].notes = "Easy"
+        onA.plannedWorkouts[0].notes = "Moved"
+        onA.journals[0].tag = .tired
+        onA.plannedMeals = [PlannedMealEntry(recipeID: start.plannedRecipeIDs[0], mealType: .dinner)]
+        onA.sleep?.note = "Woke early"
+        #expect(a.upsert([write(onA, at: 10)]))
+        onB.hygiene.insert(.shower)
+        #expect(b.upsert([write(onB, at: 20)]))
+
+        let rows = try rawRecords(context).filter { $0.value(forKey: "deviceKey") as? String == "B" }.map { try payload(of: $0) }
+        let merged = try #require(a.loadAll()[key])
+        for day in [merged, try #require(rows.first).day] {
+            #expect(day.meals.map(\.name) == ["Toast with jam"])
+            #expect(day.workouts.map(\.notes) == ["Easy"])
+            #expect(day.plannedWorkouts.map(\.notes) == ["Moved"])
+            #expect(day.journals.map(\.tag) == [.tired])
+            #expect(day.plannedMeals?.map(\.mealType) == [.dinner])
+            #expect(day.sleep?.note == "Woke early")
+            #expect(day.hygiene.contains(.shower))
+        }
+    }
+
+    /// The same, A removing each kind of entry.
+    @Test func whatTheOtherDeviceRemovedStaysRemovedForEveryKindOfEntry() throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(everyKind(), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        var onA = try #require(a.load(dateKeys: [key])[key])
+        onA = emptied(onA)
+        #expect(a.upsert([write(onA, at: 10)]))
+        onB.meals.append(makeMeal("Soup"))
+        #expect(b.upsert([write(onB, at: 20)]))
+        #expect(b.upsert([write(onB, at: 30)]), "and at every later save")
+
+        let day = try #require(a.loadAll()[key])
+        #expect(day.meals.map(\.name) == ["Soup"])
+        #expect(day.workouts.isEmpty && day.plannedWorkouts.isEmpty && day.journals.isEmpty)
+        #expect(day.plannedRecipeIDs.isEmpty && (day.plannedMeals ?? []).isEmpty)
+        #expect(day.hygiene.isEmpty && day.unknownHygieneTokens.isEmpty && day.completedPersonalCareTaskIDs.isEmpty)
+        #expect(day.sleep == nil)
+    }
+
+    /// A meal logged a moment ago has a finer date in memory than in its row: it must not look changed.
+    @Test func aMealLoggedHereIsNotBroughtBackByThisDevicesNextSave() throws {
+        let (a, b, _) = devices()
+        var toast = makeMeal("Toast")
+        toast.loggedAt = t0.addingTimeInterval(0.43)
+        var onA = FernletDay(date: key, meals: [toast])
+        #expect(a.upsert([write(onA, at: 1)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        onB.meals = []
+        #expect(b.upsert([write(onB, at: 10)]))
+        onA.meals.append(makeMeal("Soup"))
+        #expect(a.upsert([write(onA, at: 20)]))
+        #expect(try #require(a.loadAll()[key]).meals.map(\.name) == ["Soup"])
+    }
+
+    /// An edit and then the edit undone, each saved: the undo is the person's too, though it is back to
+    /// what this copy was handed.
+    @Test func anEditPutBackIsALaterEdit() throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, meals: [makeMeal("Toast")]), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        onB.meals[0].name = "Toast with jam"
+        #expect(b.upsert([write(onB, at: 10)]))
+        onB.meals[0].name = "Toast"
+        #expect(b.upsert([write(onB, at: 20)]))
+        #expect(try #require(a.loadAll()[key]).meals.map(\.name) == ["Toast"])
+    }
+
+    /// A tick taken off and put back, each saved, though the other device had taken it off as well.
+    @Test(arguments: [false, true]) func aTickPutBackStays(_ theOtherDeviceTookItOffToo: Bool) throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, hygiene: [.floss]), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        if theOtherDeviceTookItOffToo {
+            var onA = try #require(a.load(dateKeys: [key])[key])
+            onA.hygiene = []
+            #expect(a.upsert([write(onA, at: 5)]))
+        }
+        onB.hygiene = []
+        #expect(b.upsert([write(onB, at: 10)]))
+        onB.hygiene = [.floss]
+        #expect(b.upsert([write(onB, at: 20)]))
+        #expect(try #require(a.loadAll()[key]).hygiene == [.floss])
+    }
+
+    /// B took a tick off; A put it back later; B's next save of the same copy is not a second removal.
+    @Test func aRemovalIsRecordedOnce() throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, hygiene: [.floss]), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        onB.hygiene = []
+        #expect(b.upsert([write(onB, at: 10)]))
+        var onA = try #require(a.load(dateKeys: [key])[key])
+        onA.hygiene = [.floss]
+        #expect(a.upsert([write(onA, at: 20)]))
+        onB.meals.append(makeMeal("Soup"))
+        #expect(b.upsert([write(onB, at: 30)]))
+        #expect(try #require(a.loadAll()[key]).hygiene == [.floss])
+    }
+
+    /// The same the other way round: the phone puts back what it logged first, after hearing that the
+    /// iPad took it off and before saving anything else, so its own row still holds the first tick.
+    @Test func aTickPutBackAfterTheOtherDeviceTookItOffStays() throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, hygiene: [.floss]), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        onB.hygiene = []
+        #expect(b.upsert([write(onB, at: 10)]))
+        var onA = try #require(a.load(dateKeys: [key])[key])
+        #expect(onA.hygiene.isEmpty)
+        onA.hygiene = [.floss]
+        #expect(a.upsert([write(onA, at: 20)]))
+        #expect(try #require(b.loadAll()[key]).hygiene == [.floss])
+        // B takes it off again; A's next save of the same copy does not put it back once more.
+        var again = try #require(b.load(dateKeys: [key])[key])
+        again.hygiene = []
+        #expect(b.upsert([write(again, at: 30)]))
+        onA.meals.append(makeMeal("Soup"))
+        #expect(a.upsert([write(onA, at: 40)]))
+        #expect(try #require(b.loadAll()[key]).hygiene.isEmpty)
+    }
+
+    /// The phone's row still lists a tick the iPad took off; the phone's copy was read after that, so it
+    /// does not hold it. The iPad puts it back, and the phone's next save is not a removal of it.
+    @Test func aCopyReadAfterARemovalDoesNotRemoveWhatCameBack() throws {
+        let (a, b, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, hygiene: [.floss]), at: 0)]))
+        var onB = try #require(b.load(dateKeys: [key])[key])
+        onB.hygiene = []
+        #expect(b.upsert([write(onB, at: 10)]))
+        var onA = try #require(a.load(dateKeys: [key])[key])
+        onB.hygiene = [.floss]
+        #expect(b.upsert([write(onB, at: 20)]))
+        onA.meals.append(makeMeal("Soup"))
+        #expect(a.upsert([write(onA, at: 30)]))
+        #expect(try #require(b.loadAll()[key]).hygiene == [.floss])
+    }
+
+    /// Every row is gone (a store that lost them): the copy in memory is the last one, so it is kept,
+    /// and with the stamp it had, so it does not outrank a removal that turns up again.
+    @Test func theLastCopyLeftIsKeptWithItsOwnStamp() throws {
+        let (a, b, context) = devices()
+        let toast = makeMeal("Toast")
+        #expect(a.upsert([write(FernletDay(date: key, meals: [toast]), at: 0)]))
+        let onB = try #require(b.load(dateKeys: [key])[key])
+        #expect(a.delete(dateKeys: [key]))
+        #expect(b.upsert([write(onB, at: 20)]))
+        #expect(try #require(b.loadAll()[key]).meals.map(\.id) == [toast.id])
+        let row = try payload(of: try #require(rawRecords(context).first))
+        #expect(row.stamps["meal:\(toast.id)"] == DayElementStamp(at: t0.timeIntervalSince1970, by: "A"))
+    }
+
+    /// An emptied day is absent from the history, and a read of that one day hands out an empty copy
+    /// that knows what it was handed.
+    @Test func anEmptiedDayReadAloneIsAnEmptyCopy() throws {
+        let (a, _, _) = devices()
+        #expect(a.upsert([write(FernletDay(date: key, bottleCount: 2), at: 0)]))
+        var day = try #require(a.load(dateKeys: [key])[key])
+        day.bottleCount = 0
+        #expect(a.upsert([write(day, at: 10)]))
+        #expect(a.loadAll()[key] == nil)
+        let emptied = try #require(a.load(dateKeys: [key])[key])
+        #expect(!emptied.hasLoggedContent)
+        #expect(emptied.loadedSync?.water.total == 0)
+        #expect(a.load(dateKeys: ["2026-11-16"])["2026-11-16"] == nil, "a day with no row is absent")
+    }
+
+    @Test func anEntryIsReplacedInItsPlace() {
+        var day = FernletDay(date: key, meals: [makeMeal("One"), makeMeal("Two"), makeMeal("Three")])
+        var changed = day
+        changed.meals[1].name = "Two again"
+        DayRowMerge.replaceElement("meal:\(day.meals[1].id)", in: &day, from: changed)
+        #expect(day.meals.map(\.name) == ["One", "Two again", "Three"])
+        DayRowMerge.replaceElement("meal:\(day.meals[0].id)", in: &day, from: nil)
+        #expect(day.meals.map(\.name) == ["Two again", "Three"])
+        DayRowMerge.replaceElement("meal:\(UUID())", in: &day, from: changed)
+        #expect(day.meals.map(\.name) == ["Two again", "Three"])
+    }
+
     // MARK: - Helpers
+
+    /// A day with one entry of every kind the merge knows but water.
+    private func everyKind() -> FernletDay {
+        let recipe = UUID()
+        var day = FernletDay(
+            date: key, meals: [makeMeal("Toast")],
+            workouts: [Workout(name: "Run", type: .cardio, exercises: "", rpe: nil, notes: "", duration: 20, intensity: .moderate)],
+            plannedWorkouts: [PlannedWorkout(name: "Legs", split: .legs, source: .user, notes: "", duration: 30)],
+            journals: [JournalEntry(text: "", tag: .good)],
+            sleep: SleepLog(hours: 7, quality: .good, note: ""), hygiene: [.floss],
+            completedPersonalCareTaskIDs: ["stretch"], plannedRecipeIDs: [recipe],
+            plannedMeals: [PlannedMealEntry(recipeID: recipe, mealType: .lunch)]
+        )
+        day.unknownHygieneTokens = ["newer-item"]
+        return day
+    }
+
+    /// `day` with every entry taken out, as a person taking out each one would leave it.
+    private func emptied(_ day: FernletDay) -> FernletDay {
+        var day = day
+        day.meals = []
+        day.workouts = []
+        day.plannedWorkouts = []
+        day.journals = []
+        day.sleep = nil
+        day.hygiene = []
+        day.unknownHygieneTokens = []
+        day.completedPersonalCareTaskIDs = []
+        day.plannedRecipeIDs = []
+        day.plannedMeals = []
+        return day
+    }
+
+    private func payload(of record: NSManagedObject) throws -> DayRowPayload {
+        let data = try #require(record.value(forKey: "payloadData") as? Data)
+        return try RowPayloadCoders.makeDecoder().decode(DayRowPayload.self, from: data)
+    }
 
     private func devices() -> (DayRecordRepository, DayRecordRepository, NSManagedObjectContext) {
         let controller = PersistenceController(inMemory: true)
