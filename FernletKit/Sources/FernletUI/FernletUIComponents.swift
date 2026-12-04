@@ -1108,6 +1108,9 @@ public struct FlowLayout: Layout {
 /// the accessibility audit, which re-measures each text at the other sizes, finds them gone and
 /// reports their fonts as not tracking Dynamic Type. Cells are centred in their column and row, as
 /// a flexible `GridItem` centres them, and keep their identity when `columns` changes.
+///
+/// Cells that say how narrow they may get (``SwiftUICore/View/keepsWholeWords(_:font:beside:)``) get fewer columns where
+/// one of their words would break: the most that leave no row short, down to one.
 public struct EqualColumnGrid: Layout {
     var columns: Int
     var horizontalSpacing: CGFloat
@@ -1119,22 +1122,32 @@ public struct EqualColumnGrid: Layout {
         self.verticalSpacing = verticalSpacing
     }
 
+    /// ``columns``, or fewer where a cell's word would break in that many (`width` across).
+    private func fittingColumns(in width: CGFloat, subviews: Subviews) -> Int {
+        let narrowest = subviews.compactMap { $0[NarrowestWordsKey.self] }.max() ?? 0
+        guard narrowest > columnWidth(in: width, columns: columns) else { return columns }
+        let fewer = (1..<columns).last { subviews.count.isMultiple(of: $0) && narrowest <= columnWidth(in: width, columns: $0) }
+        return fewer ?? 1
+    }
+
     /// The proposed width (or the widest cell's ideal width per column) by the summed row heights.
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? idealWidth(of: subviews)
-        let heights = rowHeights(of: subviews, columnWidth: columnWidth(in: width))
+        let fitting = fittingColumns(in: width, subviews: subviews)
+        let heights = rowHeights(of: subviews, columns: fitting, columnWidth: columnWidth(in: width, columns: fitting))
         let gaps = verticalSpacing * CGFloat(max(heights.count - 1, 0))
         return CGSize(width: width, height: heights.reduce(0, +) + gaps)
     }
 
     /// Places each cell centred in its column and row.
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let cellWidth = columnWidth(in: bounds.width)
+        let fitting = fittingColumns(in: bounds.width, subviews: subviews)
+        let cellWidth = columnWidth(in: bounds.width, columns: fitting)
         var y = bounds.minY
-        for (row, height) in rowHeights(of: subviews, columnWidth: cellWidth).enumerated() {
-            for column in 0..<columns where row * columns + column < subviews.count {
+        for (row, height) in rowHeights(of: subviews, columns: fitting, columnWidth: cellWidth).enumerated() {
+            for column in 0..<fitting where row * fitting + column < subviews.count {
                 let x = bounds.minX + CGFloat(column) * (cellWidth + horizontalSpacing)
-                subviews[row * columns + column].place(
+                subviews[row * fitting + column].place(
                     at: CGPoint(x: x + cellWidth / 2, y: y + height / 2),
                     anchor: .center,
                     proposal: ProposedViewSize(width: cellWidth, height: height)
@@ -1144,7 +1157,7 @@ public struct EqualColumnGrid: Layout {
         }
     }
 
-    private func columnWidth(in width: CGFloat) -> CGFloat {
+    private func columnWidth(in width: CGFloat, columns: Int) -> CGFloat {
         max((width - horizontalSpacing * CGFloat(columns - 1)) / CGFloat(columns), 0)
     }
 
@@ -1154,7 +1167,7 @@ public struct EqualColumnGrid: Layout {
     }
 
     /// Each row's height: its tallest cell at the column width.
-    private func rowHeights(of subviews: Subviews, columnWidth: CGFloat) -> [CGFloat] {
+    private func rowHeights(of subviews: Subviews, columns: Int, columnWidth: CGFloat) -> [CGFloat] {
         stride(from: 0, to: subviews.count, by: columns).map { start in
             subviews[start..<min(start + columns, subviews.count)]
                 .map { $0.sizeThatFits(ProposedViewSize(width: columnWidth, height: nil)).height }
