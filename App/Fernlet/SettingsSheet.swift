@@ -142,9 +142,19 @@ struct SettingsSheet: View {
     @State private var searchAnnouncementTask: Task<Void, Never>?
 
     /// The pushed pages. Empty on open, except a DEBUG screenshot run's `FERNLET_UI_TEST_BB_SCENARIO=goal`,
-    /// which opens on Goal & nutrition (`bb-goal`).
+    /// which opens on Goal & nutrition (`bb-goal`), and a household page test scene's
+    /// (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`), which opens on Household.
     /// Type-erased, so a page that pushes its own value type keeps working inside the stack.
-    @State private var settingsPath = NavigationPath(UITestSupport.bodybuildingScenario == "goal" ? [SettingsRoute.goalNutrition] : [])
+    @State private var settingsPath = NavigationPath(Self.initialRoutes)
+
+    /// The pages a DEBUG screenshot run opens Settings on.
+    private static var initialRoutes: [SettingsRoute] {
+        if UITestSupport.bodybuildingScenario == "goal" { return [.goalNutrition] }
+        #if DEBUG
+        if HouseholdPageTestScenes.requested != nil { return [.household] }
+        #endif
+        return []
+    }
 
     var body: some View {
         NavigationStack(path: $settingsPath) {
@@ -405,10 +415,9 @@ struct SettingsSheet: View {
             FriendListView(store: store, isTabBarCompact: .constant(false), tabResetToken: .constant(0))
                 .fernletPushedPage("Friends & Blocks")
         case .household:
-            // DEBUG only until step 2e: a readout of the household's screen model; the approved pages replace it.
+            // DEBUG only until step 2e switches households on.
             #if DEBUG
-            HouseholdPlaceholderPage(household: store.household, opened: { store.householdScreenOpened() },
-                                     closed: { store.householdScreenClosed() })
+            householdPage
             #else
             EmptyView()
             #endif
@@ -579,6 +588,23 @@ struct SettingsSheet: View {
     /// The Household tile's value: the household's name, or "Not in one".
     private var householdTileValue: Text {
         store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
+    }
+
+    /// Settings › Household (household step 2c): the page, from the household's screen model and closures, never
+    /// the store itself. The 2c session connects the rest of its closures to `HouseholdActions`; until then they
+    /// do nothing. A page test scene (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`) draws its fixture in place of the model.
+    private var householdPage: some View {
+        let scene = HouseholdPageTestScenes.requestedScene()
+        let household = store.household
+        return HouseholdPage(
+            model: scene?.model ?? household.model,
+            companion: store.settings.companionAppearance,
+            needsKeys: scene?.needsKeys ?? false,
+            handlers: HouseholdPageHandlers(opened: { [store] in store.householdScreenOpened() },
+                                            closed: { [store] in store.householdScreenClosed() },
+                                            closeLine: { [household] in household.closeLine($0) }),
+            opening: scene?.opening ?? .page)
+        .equatable()
     }
 
     /// The debug-only Advanced group as slim rows (development pages; no tiles).
