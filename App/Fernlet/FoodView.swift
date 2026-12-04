@@ -35,6 +35,10 @@ struct FoodView: View {
     @Binding var activeSheet: FernletSheet?
     @Binding var isTabBarCompact: Bool
     @Binding var tabResetToken: Int
+    /// Shared recipes whose review was left open: their count and what the row's two buttons do. The
+    /// host (ContentView) counts them, opens the newest and removes them. Defaults to nothing waiting so
+    /// construction sites compile before wiring.
+    var waitingShares: SharedRecipesWaiting = .none
     @State private var editingRecipe: RecipeDefinition?
     @State private var editingSavedRecipe: RecipeDefinition?
     /// The empty tray slot tapped: Log a meal opens with this type chosen.
@@ -80,6 +84,7 @@ struct FoodView: View {
                     // primary, then today's tray above the day's macros (game-feel item 6, Q8).
                     headerRow
                     cookingResumeSection
+                    sharedRecipesWaitingSection
                     FoodLogMealButton { activeSheet = .meal }
                     todayMealsSection
 
@@ -291,6 +296,32 @@ struct FoodView: View {
             auditEvent: "cooking.run.discardConfirmed",
             tone: .ask,
             perform: { store.endCookingRun() }
+        )
+    }
+
+    /// Shared recipes whose review was left open when the app was closed (owner's pick "A: compact
+    /// row", 2026-12-03): one quiet row for all of them, directly under a cook under way. Review is the
+    /// host's; the ✕ asks first. Not shown when nothing waits.
+    @ViewBuilder private var sharedRecipesWaitingSection: some View {
+        if waitingShares.count > 0 {
+            SharedRecipesWaitingRow(
+                count: waitingShares.count,
+                onReview: waitingShares.onReview,
+                onAskToRemove: { confirmRemoveWaitingShares() }
+            )
+        }
+    }
+
+    /// The waiting row's ✕ asks one question before the shares go; only its "Remove" calls the host's
+    /// removal, and Cancel leaves every waiting share where it is.
+    private func confirmRemoveWaitingShares() {
+        guard waitingShares.count > 0 else { return }
+        pendingDestructiveAction = DestructiveConfirmation(
+            title: "Remove \(waitingShares.count) shared recipes?",
+            message: "They leave Fernlet without being saved. Recipes you already saved stay.",
+            confirmLabel: "Remove",
+            auditEvent: "food.sharedWaiting.removeConfirmed",
+            perform: { waitingShares.onRemove() }
         )
     }
 

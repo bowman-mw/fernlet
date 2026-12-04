@@ -16,7 +16,16 @@
 // The flow cannot be swiped away: Cancel is the way out of the parts screen. An editor's Cancel asks
 // one question: its own "Discard your changes?" while nothing is saved, and the flow's "Stop here?"
 // (``RecipePartsStopHereAlert``) once a recipe is, drawn over the editor, which stays open under it.
+//
+// A share's review may be stopped partway and opened again (owner pick 2026-12-03). The share review,
+// and the list of recipes for each of its recipes, hand the flow a ``SharedRecipeResume``: each recipe
+// an editor saves is written into the share's note at once (after the recipe itself is on disk);
+// Continue passes over the recipes the note says were saved before, so their editors never open again
+// and the flow ends as saved when none is left; the opening notice does not say "Nothing is saved
+// yet." while such a recipe is in the recipe book; and "Remove what's saved" takes them out of the
+// note too. Text pasted inside the app has no share: its flow takes no resume and notes nothing.
 
+import AppServices
 import FernletDomainModel
 import FernletUI
 import ImageIO
@@ -85,6 +94,12 @@ struct RecipePartsReviewFlow: View {
     /// Whether the parts screen may say "Nothing is saved yet."; false when an earlier recipe of the
     /// same share is already saved.
     private let nothingSavedYet: Bool
+    /// What an interrupted review of the same share already saved from this dish, and where each
+    /// save is noted; nil for text pasted inside the app, which has no share to open again.
+    private let resume: SharedRecipeResume?
+    /// Whether a recipe an interrupted review saved from this dish is still in the recipe book: the
+    /// parts screen then does not say "Nothing is saved yet." either.
+    @State private var isSavedBefore: Bool
     @State private var model: RecipePartsReviewModel
     @State private var editor: RecipePartsEditorStep?
 
@@ -95,9 +110,13 @@ struct RecipePartsReviewFlow: View {
     ///   is so for every share that is one dish (the default). The list of recipes passes false once
     ///   an earlier recipe of the share is saved, and the parts screen's opening notice then leaves
     ///   out "Nothing is saved yet."
+    /// - Parameter resume: What an interrupted review of the same share already saved from this dish,
+    ///   and where each save of this one is noted: the share's own resume for a share that is one
+    ///   dish, or one scoped to a recipe of its list (``SharedRecipeResume/scoped(toDish:)``). Nil,
+    ///   the default, notes nothing and passes over nothing.
     init(
         store: FernletStore, parts: SharedRecipePartsSeed, initialPhoto: Int? = nil, note: Text? = nil,
-        nothingSavedYet: Bool = true, onMealsLogged: MealLogReporter,
+        nothingSavedYet: Bool = true, resume: SharedRecipeResume? = nil, onMealsLogged: MealLogReporter,
         onFinished: @escaping (RecipePartsReviewModel.Finish) -> Void
     ) {
         self.store = store
@@ -105,6 +124,8 @@ struct RecipePartsReviewFlow: View {
         self.onFinished = onFinished
         self.note = note
         self.nothingSavedYet = nothingSavedYet
+        self.resume = resume
+        _isSavedBefore = State(initialValue: Self.holdsSavedBefore(resume, in: store))
         _model = State(initialValue: RecipePartsReviewModel(parts: parts, initialPhoto: initialPhoto))
     }
 
@@ -143,7 +164,8 @@ struct RecipePartsReviewFlow: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("recipeParts.saving")
         } else {
-            RecipePartsScreen(model: $model, nothingSavedYet: nothingSavedYet, onContinue: continueTapped)
+            RecipePartsScreen(
+                model: $model, nothingSavedYet: nothingSavedYet && !isSavedBefore, onContinue: continueTapped)
         }
     }
 
@@ -158,7 +180,7 @@ struct RecipePartsReviewFlow: View {
             sequenceNote: step.showsPosition ? Text("Recipe \(step.position) of \(step.count)") : nil,
             // Once a recipe is saved, Cancel asks the flow's one question, not the editor's too.
             onCancelRequested: step.asksBeforeStopping ? { model.editorCancelRequested() } : nil,
-            onCreated: { recipe in store.keepDishPhoto(model.recordSaved(recipe), for: recipe.id) },
+            onCreated: { recipe in editorSaved(recipe) },
             onMealsLogged: onMealsLogged)
             .onAppear { store.prepareLinkedRecipeFoods(for: step.seed) }
             .onChange(of: store.isMissingLinkedRecipeFoods(for: step.seed)) { _, isMissing in
@@ -179,7 +201,7 @@ struct RecipePartsReviewFlow: View {
             isPresented: model.stage == .askingAboutSaved && (editor != nil) == overEditor,
             savedCount: model.savedCount, plannedCount: model.savingCount,
             onKeep: { model.keepSaved(); moveOn() },
-            onRemove: { model.removeSaved(from: store); moveOn() },
+            onRemove: { removeSaved(); moveOn() },
             onBack: { model.returnToEditor(); if !overEditor { stageChanged() } })
     }
 
@@ -188,9 +210,34 @@ struct RecipePartsReviewFlow: View {
         stageChanged()
     }
 
+    /// Continue on the parts screen. The recipes an interrupted review of the same share saved from
+    /// this dish are passed over; with every planned recipe among them, the flow ends here as saved.
     private func continueTapped() {
-        model.continueToEditors()
+        model.continueToEditors(savedBefore: resume?.savedParts ?? [], recipeBook: store.recipes)
         stageChanged()
+    }
+
+    /// The open editor saved its recipe: recorded, the dish keeps its photo, and the share's note
+    /// says the recipe is saved, once the recipe itself is on disk
+    /// (``SharedRecipeResume/noteSavedPart(_:)``).
+    private func editorSaved(_ recipe: RecipeDefinition) {
+        store.keepDishPhoto(model.recordSaved(recipe), for: recipe.id)
+        guard let resume, let saved = model.notedPart(for: recipe) else { return }
+        resume.noteSavedPart(saved)
+    }
+
+    /// "Remove what's saved": the recipes leave the book and the share's note, and the parts screen
+    /// says again whether anything is saved.
+    private func removeSaved() {
+        model.removeSaved(from: store, resume: resume)
+        isSavedBefore = Self.holdsSavedBefore(resume, in: store)
+    }
+
+    /// Whether the share's note names a recipe of this dish that is still in the recipe book.
+    private static func holdsSavedBefore(_ resume: SharedRecipeResume?, in store: FernletStore) -> Bool {
+        guard let noted = resume?.savedParts, !noted.isEmpty else { return false }
+        let inBook = Set(store.recipes.map(\.id))
+        return noted.contains { inBook.contains($0.recipeID) }
     }
 
     private func editorClosed() {

@@ -78,7 +78,10 @@ public struct SharedRecipeInboxRecord: Codable, Identifiable, Equatable, Sendabl
 /// A picture is opened only under a name this type would generate for the record's id at that place
 /// in the list (``photos(for:)``): a name in the JSON is compared, never used as a path. Everything
 /// that deletes a record (``remove(_:)``, ``purgeExpired(now:)``, ``clear()`` and the eviction in
-/// ``save(_:photos:)``) deletes every picture file the record could own.
+/// ``save(_:photos:)``) deletes every picture file the record could own, and with it the note the
+/// app keeps beside the record about its review (`<id>.review`, ``SharedRecipeReviewNote``). The
+/// extension knows nothing of that note: one it leaves behind when it evicts a record is no live
+/// record's file, so the next ``purgeExpired(now:)`` removes it.
 ///
 /// **DELIBERATE TWIN — keep in sync with `SharedRecipeInboxWriter` in
 /// `App/FernletShareExtension/SharedRecipeInboxWriter.swift`**: the directory, the fallback chain,
@@ -117,8 +120,10 @@ public struct SharedRecipeInbox {
 
     private static let logger = Logger(subsystem: "com.fernlet", category: "sharedRecipeInbox")
 
-    private let fileManager: FileManager
-    private let directory: URL
+    /// Internal, not private: the review notes kept beside the records live in their own file
+    /// (`SharedRecipeReviewNote.swift`).
+    let fileManager: FileManager
+    let directory: URL
 
     public init(fileManager: FileManager = .default, directory: URL? = nil) {
         self.fileManager = fileManager
@@ -192,10 +197,12 @@ public struct SharedRecipeInbox {
         return try? Data(contentsOf: url)
     }
 
-    /// Removes one record and every picture of it. True when no file of it remains.
+    /// Removes one record, every picture of it and the app's review note of it
+    /// (``SharedRecipeReviewNote``). True when no file of it remains. Removing a record that is
+    /// already gone changes nothing and is true: the end of a review may be reported more than once.
     @discardableResult public func remove(_ id: UUID) -> Bool {
         var removedAll = true
-        for name in [Self.recordFileName(id)] + Self.allPhotoFileNames(id) {
+        for name in [Self.recordFileName(id), Self.noteFileName(id)] + Self.allPhotoFileNames(id) {
             let url = directory.appendingPathComponent(name)
             guard fileManager.fileExists(atPath: url.path) else { continue }
             do { try fileManager.removeItem(at: url) } catch { removedAll = false }
