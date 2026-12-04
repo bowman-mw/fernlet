@@ -163,6 +163,20 @@ public nonisolated struct HouseholdReplica: Sendable {
     var formerPhonesNoticed: [Data: Date] = [:]
     /// Former phones for which this run of Fernlet has had a whole reading of the own shelf.
     var formerPhonesReadWhole: Set<Data> = []
+    /// Set once a device that is out sees that something on its person's shelf changed which it
+    /// did not write: another device of the person is using the shelf. It then never asks for the
+    /// shelf to be deleted.
+    var ownShelfUsedByAnother = false
+    /// When a device that is out last read its person's shelf to the end and found nothing changed
+    /// by another device.
+    var ownShelfCheckedAt: Date?
+    /// Set when this device opens after a day or more with another device of its person in, until
+    /// it has read the person's own shelf whole. Until then it does not arrange readers.
+    var ownShelfIsStale = false
+    /// Whether this device had not read for a day or more before the reading in hand. Not written down.
+    var wasShutBeforeThisReading = false
+    /// When the person's shelf was made again after they chose to share again. Not written down.
+    var sharedAgainAt: Date?
     /// Former phones of this person whose rows on the person's own shelf this phone has read to the
     /// end at least once since it learned they were out. What such a phone signed up to then is
     /// the person's own (a lost phone's last edits); what appears on the shelf from it afterwards

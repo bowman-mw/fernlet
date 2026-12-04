@@ -90,6 +90,9 @@ extension HouseholdReplica {
         ring = try HouseholdKeyRing(decoding: handover.ring)
         guard ring.keys.values.allSatisfy({ $0.certificate.household == household }) else { throw .malformed }
         lastReadAt = now
+        // A device that has never read its person's shelf arranges no readers until it has read it
+        // whole: what it was handed is the host's picture, not the shelf's.
+        ownShelfIsStale = true
         take(handedOver: handover.rows, now: now)
     }
 
@@ -116,6 +119,9 @@ extension HouseholdReplica {
     /// this phone took at somebody's last reading.
     @discardableResult
     public mutating func take(handedOver bytes: [Data], now: Date) -> Int {
+        // A device that is out takes nothing more: what it knows is old, and one statement handed
+        // to it could make it believe its person went.
+        guard status.isIn || status == .leaving || isReadingOn(now: now) else { return 0 }
         var decoded: [HouseholdLastingRow] = []
         for rowBytes in bytes.prefix(HouseholdBounds.maxRowsPerPhone) {
             guard let row = try? HouseholdLastingRow.decode(rowBytes), row.header.household == household else { continue }
