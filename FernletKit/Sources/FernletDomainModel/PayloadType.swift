@@ -327,6 +327,17 @@ public nonisolated enum PayloadType: String, Codable, CaseIterable, Sendable {
     /// row. Appended last, after the diagnostic echo: a new case never reorders the frozen ones.
     /// Additive-safe (older clients park it).
     case roadTrip              = "fernlet.road-trip.v1"
+    // Households (household step 2c, joining in a hangout; Docs/Handoff/Household-Spec-2026-12-03.md section 15)
+    /// A household's joining message, phone to phone in a hangout (`HouseholdJoinPayload` in FernletSocial):
+    /// the ask (the household's name, who lives there and how it shares food, never a key, a row or a link), the
+    /// yes or not yet, the hand-over (the household's keys, its roster and its newest text rows, bounded), the
+    /// newcomer's way in to their shelf, the request it consents to, the consent, the signed `added` statement,
+    /// and the asker stopping. One token for the eight kinds, told apart by the payload's own `kind`, as the road
+    /// trip's. Always sealed (the hand-over carries the household's keys); sent only over a committed, verified,
+    /// direct link to a person this phone has not blocked who advertises the `household` capability, over the
+    /// captured-slot feature send, never as a routed row. Appended last, after the road trip's: a new case never
+    /// reorders the frozen ones. Additive-safe (older clients park it).
+    case householdJoin         = "fernlet.household.join.v1"
 }
 
 /// Feature capabilities a device advertises in the identity handshake (Proximity Mesh Redesign
@@ -364,4 +375,9 @@ public nonisolated enum ProximityCapability: String, Codable, CaseIterable, Send
     /// opt-in — advertised unconditionally, last in the signed array (after `hearts`), so no existing
     /// token moves. Declared last for the same reason: `.fernlet`'s known list is this enum's order.
     case roadTrip
+    /// Households (household step 2c): this build understands the `householdJoin` payload (the ask, the answer,
+    /// the hand-over and the steps that add a phone in person). A capability of the build, not a user opt-in —
+    /// advertised unconditionally, last in the signed array (after `roadTrip`), so no existing token moves; the
+    /// exchange's own gate decides whether anything is sent or taken. Declared last for the same reason.
+    case household
 }
