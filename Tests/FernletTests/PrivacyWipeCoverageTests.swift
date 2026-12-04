@@ -102,6 +102,10 @@ struct PrivacyWipeCoverageTests {
         // destroyed. The second token pins the wiring through the ContentView half of the scan.
         "mainStoreRebuildHook",
         "compactStoreAfterWipe",
+        // The household (step 2b, 2026-12-03): its store, photos, keys and carrier files on this phone,
+        // and the record of what the iCloud account still owes. The second token pins the wiring.
+        "householdWipeHook",
+        "HouseholdWipe.run",
         // The opt-in HealthKit leg. The token is the HOOK's spelling, not the
         // `includingHealthKitSamples` parameter name — the parameter appears on the funnel's own
         // signature line (which the bounded scan includes by construction), so a parameter-named

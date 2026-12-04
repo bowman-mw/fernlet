@@ -101,9 +101,11 @@ and presence pair secrets derive under the declared twins.
 
 On 2026-12-03 the household core (step 2a, the `FernletHousehold` module) registered fourteen more:
 three signatures, two key derivations, one HMAC label, three AEAD labels and five hashes, all spelled
-`fernlet.household.*`. Each has a row in the tables below. With them the registry holds **116**
-entries, which is what `CryptographicDomainSeparationTests.allDomains` lists (102 before them); the
-counts in the paragraph above are older and were not brought forward. None of the fourteen is a twin:
+`fernlet.household.*`. Step 2b registered four more the same day, for what a person owns in their own
+iCloud: one HMAC label that names their zones, and the drawer's key derivation, record-name label and
+AEAD label. Each has a row in the tables below. With the eighteen the registry holds **120** entries,
+which is what `CryptographicDomainSeparationTests.allDomains` lists (102 before them); the counts in
+the paragraph above are older and were not brought forward. None of the eighteen is a twin:
 ProximityKit's namespace carries no household label.
 
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
@@ -163,6 +165,7 @@ on the reasoning.
 | `cycleRecordV1` | `fernlet.cycle-record.v1` | `ColumnCrypto`, `CycleRecordRepository` (the sealed cycle record's one blob column — period-data design 2026-09-30, §5.2) |
 | `householdRowKeyV1` | `fernlet.household.row-key.v1` | `HouseholdSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by the key's id, that turns one key of the ring into the ChaChaPoly key rows and photos are sealed under (salt: the household id; household step 2a, 2026-12-03) |
 | `householdKeyWrapV1` | `fernlet.household.key-wrap.v1` | `HouseholdKeyWrap` (FernletHousehold): the HKDF-SHA256 `info` that turns the X25519 secret between a fresh ephemeral key and one phone's agreement key into the key a household key is sealed to that phone under |
+| `householdDrawerKeyV1` | `fernlet.household.drawer-key.v1` | `HouseholdDrawerSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by one byte naming the zone and the member id, that turns the household's name key into the ChaChaPoly key one person's drawer, or their list of who is blocked, is sealed under (salt: the household id; household step 2b, 2026-12-03) |
 
 #### HMAC
 
@@ -172,6 +175,8 @@ on the reasoning.
 | `presenceEpochTagV1` | `fernlet.presence.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial) |
 | `recipeFriendEpochTagV1` | `fernlet.recipe.friend.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial): the recipe radio's friend tag (SEC-L29), never the presence tag |
 | `householdRecordNameV1` | `fernlet.household.record-name.v1` | `HouseholdRecordNamer` (FernletHousehold): the label that leads the HMAC-SHA256 message a record's name is, over a row's class, kind, author and item under the household's name key (household step 2a, 2026-12-03) |
+| `householdZoneNameV1` | `fernlet.household.zone-name.v1` | `HouseholdRecordNamer.zoneName` (FernletHousehold): the label that leads the HMAC-SHA256 message a person's own zone is named by, over one byte naming the zone (shelf, drawer, blocks), the member id and a generation number, under the household's name key; 16 bytes are kept (household step 2b, 2026-12-03) |
+| `householdDrawerRecordNameV1` | `fernlet.household.drawer-record-name.v1` | `HouseholdDrawerSealer` (FernletHousehold): the label that leads the HMAC-SHA256 message a drawer record's name is, over one byte naming the zone, the member id, the kind's token and the item, under the household's name key, so no drawer record is ever named like a shelf's |
 
 #### AEAD
 
@@ -202,6 +207,7 @@ on the reasoning.
 | `householdRowV1` | `fernlet.household.row.aead.v1` | `HouseholdSealer` (FernletHousehold): leads a sealed row's authenticated data, before the household, the shelf it is written to (its owner's member id), the record's name and the key's id, so a sealed record cannot be moved to another shelf, name, household or key (household step 2a, 2026-12-03) |
 | `householdPhotoV1` | `fernlet.household.photo.aead.v1` | `HouseholdSealer` (FernletHousehold): the same for a row's sealed photo, so a photo never opens as a row or the reverse |
 | `householdKeyWrapV1` | `fernlet.household.key-wrap.aead.v1` | `HouseholdKeyWrap` (FernletHousehold): leads a key wrap's authenticated data, before the key's certificate and the receiving phone |
+| `householdDrawerRowV1` | `fernlet.household.drawer-row.aead.v1` | `HouseholdDrawerSealer` (FernletHousehold): leads a sealed drawer row's authenticated data, before the household, the member, one byte naming the zone and the record's name, so a drawer row put on a shelf opens as nothing, and the other way round (household step 2b, 2026-12-03) |
 
 #### Hash
 

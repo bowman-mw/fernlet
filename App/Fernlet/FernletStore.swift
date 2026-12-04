@@ -7487,6 +7487,10 @@ final class FernletStore {
     /// and the rows are already gone — this is the residue layer on top. Honest limits are the sealed
     /// hook's: logical residue only, never a claim about physical flash blocks.
     @ObservationIgnored var mainStoreRebuildHook: (() async -> Bool)?
+    /// Deletes the household from this phone and writes down what the iCloud account still owes
+    /// (``HouseholdWipe``). Returns whether everything on this phone is gone. A hook so that a test's
+    /// wipe never reaches the simulator's real store or keychain.
+    @ObservationIgnored var householdWipeHook: (() async -> Bool)?
     /// Returns storage preferences to first-launch defaults. A hook because the preferences store is
     /// app-scoped, not owned by `FernletStore`.
     ///
@@ -7642,6 +7646,13 @@ final class FernletStore {
         // row, chunk, head or bookkeeping — and nothing it started can race the cloud deletes below
         // (design 2026-09-30, §4.7, R1-BR-1).
         stopWritersForWipe()
+        // 1b. The household, before anything that waits on the network: what the iCloud account still
+        // owes is written down first and outlives the wipe (it is carried out by itself, not waited for
+        // here), and the phone's part goes. Nothing of it runs meanwhile: nothing in the app makes a
+        // household before step 2e, and the proximity bracket is up.
+        if await householdWipeHook?() == false {
+            outcome.incompleteStores.append("leftover traces in your local records")
+        }
         await sealedBackupCoordinator.engine.quiesceForWipe()
         // The own-photo route's passes stop the same way (state-map gap `own-photo-backup#0`): a
         // pass mid-commit would otherwise land its manifest after leg 2's delete, and a restore

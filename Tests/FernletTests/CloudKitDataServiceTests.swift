@@ -218,6 +218,23 @@ struct CloudKitDataServiceTests {
         #expect(audit.contains("cloudkit.delete.completed"))
     }
 
+    /// "Delete iCloud data" takes a household's drawer, which follows the person's sync, and leaves the
+    /// shelf and who is blocked, which are the household's (household step 2b).
+    @Test func deletionTakesTheHouseholdsDrawerAndLeavesTheShelfAndTheBlocks() async throws {
+        let database = MockCloudKitRecordDatabase()
+        let zoneID = CKRecordZone.ID(zoneName: "test-zone", ownerName: CKCurrentUserDefaultName)
+        database.recordsByType["SleepRecord"] = [record(type: "SleepRecord", name: "sleep-1", zoneID: zoneID)]
+        let digits = String(repeating: "a", count: 32)
+        let zones = ["hh-", "ho-", "hb-"].map { CKRecordZone.ID(zoneName: $0 + digits, ownerName: CKCurrentUserDefaultName) }
+        database.emptyZones = zones + [CKRecordZone.ID(zoneName: "ho-notahousehold", ownerName: CKCurrentUserDefaultName)]
+        let service = makeService(database: database, zoneID: zoneID, syncEnabled: true)
+
+        let result = try await service.deleteAllCloudKitData(confirmation: DeletionConfirmation(userTypedConfirmation: "DELETE"))
+
+        #expect(result.deletedRecordCount == 1)
+        #expect(database.deletedZones == [zones[1]])
+    }
+
     @Test func deletionAllowsRecentBiometricConfirmation() async throws {
         let database = MockCloudKitRecordDatabase()
         let zoneID = CKRecordZone.ID(zoneName: "test-zone", ownerName: CKCurrentUserDefaultName)
@@ -803,8 +820,7 @@ private final class MockCloudKitRecordDatabase: CloudKitRecordDatabase {
 
     func recordZoneIDs() async throws -> [CKRecordZone.ID] {
         var seen = Set<String>()
-        return allRecords.compactMap { record in
-            let zoneID = record.recordID.zoneID
+        return (allRecords.map(\.recordID.zoneID) + emptyZones).compactMap { zoneID in
             let key = "\(zoneID.ownerName):\(zoneID.zoneName)"
             return seen.insert(key).inserted ? zoneID : nil
         }
@@ -842,6 +858,15 @@ private final class MockCloudKitRecordDatabase: CloudKitRecordDatabase {
             existing.append(record)
             recordsByType[record.recordType] = existing
         }
+    }
+
+    /// Zones deleted whole, and zones that exist with nothing of these types in them (a household's).
+    var deletedZones: [CKRecordZone.ID] = []
+    var emptyZones: [CKRecordZone.ID] = []
+
+    func deleteRecordZones(_ zoneIDs: [CKRecordZone.ID]) async throws {
+        deletedZones += zoneIDs
+        emptyZones.removeAll { zoneIDs.contains($0) }
     }
 
     func deleteRecords(with recordIDs: [CKRecord.ID]) async throws {

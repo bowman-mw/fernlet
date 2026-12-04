@@ -229,9 +229,14 @@ public protocol CloudKitRecordDatabase {
     /// The IDs among `recordIDs` that exist — an existence check that downloads no field or asset —
     /// silently omitting those that do not. The default reads the records whole.
     func existingRecordIDs(_ recordIDs: [CKRecord.ID]) async throws -> [CKRecord.ID]
+    /// Deletes whole record zones. The default does nothing (a test double's that has none).
+    func deleteRecordZones(_ zoneIDs: [CKRecordZone.ID]) async throws
 }
 
 extension CloudKitRecordDatabase {
+    /// The default for a database with no zones to delete.
+    public func deleteRecordZones(_ zoneIDs: [CKRecordZone.ID]) async throws {}
+
     /// The default existence check: the records fetched whole (a test double's). The production
     /// conformer fetches no keys at all.
     public func existingRecordIDs(_ recordIDs: [CKRecord.ID]) async throws -> [CKRecord.ID] {
@@ -536,6 +541,13 @@ public final class CloudKitDataService {
 
             if !uniqueRecordIDs.isEmpty {
                 try await database.deleteRecords(with: uniqueRecordIDs)
+            }
+            // A household's drawer is private to the person and follows their sync, so it goes with
+            // their iCloud data. The shelf and who is blocked do not: they are the household's, which
+            // this must not end by the way (household plan, sections 11 and 18).
+            let drawers = try await drawerZoneIDs()
+            if !drawers.isEmpty {
+                try await database.deleteRecordZones(drawers)
             }
 
             let result = DeletionResult(
@@ -1326,7 +1338,14 @@ public final class CloudKitDataService {
 
     private func appZoneIDs() async throws -> [CKRecordZone.ID] {
         if let zoneIDOverride { return [zoneIDOverride] }
-        return uniqueZoneIDs([Self.appZoneID] + (try await database.recordZoneIDs()))
+        // A household's zones hold none of these types, and one may be deleted in the middle of a sweep.
+        let zones = try await database.recordZoneIDs().filter { !HouseholdCloudLimits.isHouseholdZone($0.zoneName) }
+        return uniqueZoneIDs([Self.appZoneID] + zones)
+    }
+
+    /// The household's drawers in this account: private to the person, so they go with their iCloud data.
+    private func drawerZoneIDs() async throws -> [CKRecordZone.ID] {
+        try await database.recordZoneIDs().filter { HouseholdCloudLimits.isZoneName($0.zoneName, prefix: HouseholdCloudLimits.drawerPrefix) }
     }
 
     private func uniqueZoneIDs(_ zoneIDs: [CKRecordZone.ID]) -> [CKRecordZone.ID] {
@@ -1541,6 +1560,19 @@ private final class SystemCloudKitRecordDatabase: CloudKitRecordDatabase {
     func existingRecordIDs(_ recordIDs: [CKRecord.ID]) async throws -> [CKRecord.ID] {
         // No keys: CloudKit answers each record's metadata only — no field, no asset download.
         try await fetchRecords(recordIDs, desiredKeys: []).map(\.recordID)
+    }
+
+    func deleteRecordZones(_ zoneIDs: [CKRecordZone.ID]) async throws {
+        guard !zoneIDs.isEmpty else { return }
+        let (_, results) = try await database.modifyRecordZones(saving: [], deleting: zoneIDs)
+        for result in results.values {
+            do {
+                try result.get()
+            } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
+                // Gone already counts as gone.
+                continue
+            }
+        }
     }
 
     /// One fetch-records operation; `desiredKeys` nil fetches every field.

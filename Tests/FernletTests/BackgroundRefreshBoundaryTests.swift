@@ -265,7 +265,7 @@ struct BackgroundRefreshBoundaryTests {
         "FernletConnections": "Fernlet's connection rules over the mesh, starting with its wire identity — a refresh that names them is one step from a radio, §17.2's first prohibition.",
         "FernletSocial": "Fernlet's social features over the proximity stack (the mesh composition that owns the mesh engine, with the session's photos, chat and hearts, the clothing shop, activities and the moderation and friend-state exchanges; moderation's ban store and ledger, closeness, friend state, the heart dead-drop, whose sync reaches CloudKit, and presence's radio manager) — the refresh handler reads none of them, and a refresh that names the module is one step from the radios they ride, §17.2's first prohibition.",
         "FernletCrypto": "the sealing primitives; the handler seals nothing — the widget snapshot is the benign mirror by design.",
-        "FernletHousehold": "the household core (its local store, key ring and sealed rows); the refresh handler reads none of it, and nothing in a household runs in the background in the first version.",
+        "FernletHousehold": "the household core (its local store, key ring, sealed rows and, since step 2b, the refresher that drives them); the refresh handler reads none of it, and nothing in a household runs in the background in the first version. A household's push is a hint to an app in front, never a background pull.",
         "CryptoSwift": "FernletLock's Scrypt KDF, a dependency from outside this repository; nothing here derives a key."
     ]
 
@@ -328,6 +328,8 @@ struct BackgroundRefreshBoundaryTests {
     /// - `applyProximityRunPolicy` inside BOTH `reapplyProximityRunPolicy` and
     ///   `applyProximityRunPolicyFromView` — a triple, and all three are needles: the funnel's
     ///   internal scene/view edges, its internal store edge, and the view's private helper.
+    /// - `HouseholdCloud` inside `HouseholdCloudTransport` and `HouseholdCloudAccountKeeper`, both
+    ///   needles: the factory and the two things it makes.
     /// - `removeWorkout` inside `removeWorkoutByHealthKitUUID` (a needle) and inside
     ///   `removeWorkoutFromHealth` (a `HealthSyncCoordinator` method, reached only by naming that
     ///   type, which is its own needle).
@@ -426,6 +428,14 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "PrivatePersistenceController", why: "the sealed Core Data stack"),
         Spelling(token: "CoreDataFernletRepository", why: "the synced repository"),
         Spelling(token: "cloudCopyDeleteHook", why: "the hook that deletes the day-blob copy in the user's private CloudKit zone without a live session", isAppDeclaration: true),
+        // The household (step 2b). Package types first: the refresher, the carrier, the account's keeper,
+        // and the factory that makes the last two. Then the app's own two doors to them, which need no import.
+        Spelling(token: "HouseholdRefresher", why: "drives a household's reading and sending; nothing in a household runs in the background"),
+        Spelling(token: "HouseholdCloudTransport", why: "the household's carrier: CloudKit, and other people's shelves"),
+        Spelling(token: "HouseholdCloudAccountKeeper", why: "what is done once for a whole iCloud account: subscriptions, leaving, deleting"),
+        Spelling(token: "HouseholdCloud", why: "the factory that makes the carrier and the keeper"),
+        Spelling(token: "HouseholdWipe", why: "Delete Everything's household leg: it asks iCloud, and `retryIfPending()` needs no import", isAppDeclaration: true),
+        Spelling(token: "householdWipeHook", why: "that leg, as the store hands it out", isAppDeclaration: true),
         // Foundation Models (§17.2: never Foundation Models).
         Spelling(token: "LanguageModelSession", why: "an on-device model session"),
         Spelling(token: "SystemLanguageModel", why: "the on-device model"),
@@ -509,7 +519,18 @@ struct BackgroundRefreshBoundaryTests {
     /// one-to-one pair session, which owns the recipe-share listener's radio, identity and pairings
     /// beneath FernletSocial's recipe-share manager, so a refresh file that named it would reach the
     /// listener without naming the manager.
-    static let measuredSpellingCount = 86
+    ///
+    /// **92 at household step 2b** (2026-12-03), which added six: the household's refresher, carrier,
+    /// account keeper and their factory (package types, belt behind the import wall), and the app's own
+    /// two doors to the keeper, `HouseholdWipe` and `householdWipeHook`, which no import wall sees.
+    ///
+    /// **Owed at household step 2e, and not a test yet:** the app delegate's remote-notification method.
+    /// It will not be in this directory, so this wall would not see it; it needs a wall of its own that
+    /// reads the handler's file and holds that "no data" is answered before any store, key, CloudKit or
+    /// radio spelling unless the app is in front (household plan, section 11, "Background wall").
+    /// Until then `NoTrackingBoundaryTests.noOtherWayToShareIdentifyOrBeNotifiedExists` holds that no
+    /// such method exists.
+    static let measuredSpellingCount = 92
 
     /// MEASURED count of the ``forbiddenSpellings`` rows that name a declaration under
     /// `App/Fernlet/`, pinned for the same reason the verb count is: the drift cell derives its set
@@ -517,8 +538,8 @@ struct BackgroundRefreshBoundaryTests {
     ///
     /// 38 at item 4; 37 at its verify fixes, which retired `attachedHealthKitService` along with
     /// the declaration itself — see ``measuredSpellingCount``; 38 again at ProximityKit plan step
-    /// A0.5.5, with `meshFeatures`.
-    static let measuredAppDeclarationCount = 38
+    /// A0.5.5, with `meshFeatures`; 40 at household step 2b, with the wipe's two doors.
+    static let measuredAppDeclarationCount = 40
 
     /// The app-target root the declaration-drift cell walks.
     static let appTargetRoot = "App/Fernlet"
@@ -768,7 +789,7 @@ struct BackgroundRefreshBoundaryTests {
     /// ``theRadioVerbNeedlesAreStillSpokenByTheSeamsWall()`` generalised: the ten verbs are not the
     /// only rows copied out of the app, and a `FernletStore` member renamed in a sweep leaves this
     /// wall holding a spelling nothing can contain — a cell that can never fail, green forever. The
-    /// 38 rows flagged ``Spelling/isAppDeclaration`` are checked against the declarations
+    /// 40 rows flagged ``Spelling/isAppDeclaration`` are checked against the declarations
     /// `App/Fernlet/` actually makes, as CODE, so a stale mention in a doc comment does not satisfy
     /// it. Package and Apple types are deliberately out of scope: this suite does not walk their
     /// sources, and the import wall is their gate.
@@ -892,6 +913,14 @@ struct BackgroundRefreshBoundaryTests {
         let byUUID = Self.violations(in: "store.removeWorkoutByHealthKitUUID(uuid)\n", path: "P.swift")
         #expect(byUUID.count == 1, "expected one report, got: \(byUUID)")
         #expect(byUUID.first?.contains(": removeWorkoutByHealthKitUUID ") == true)
+
+        // The household's factory, whose name begins two other needles' names.
+        let carrier = Self.violations(in: "let c: HouseholdCloudTransport? = nil\n", path: "P.swift")
+        #expect(carrier.count == 1, "expected one report, got: \(carrier)")
+        #expect(carrier.first?.contains(": HouseholdCloudTransport ") == true)
+        let factory = Self.violations(in: "let k = HouseholdCloud.keeper(mayContinue: { true })\n", path: "P.swift")
+        #expect(factory.count == 1, "expected one report, got: \(factory)")
+        #expect(factory.first?.contains(": HouseholdCloud ") == true)
 
         // The clock family's own containment: `DispatchSource` inside `DispatchSourceTimer`, with
         // `Timer` inside it too and refused on its left flank. One line, one report, the longest.

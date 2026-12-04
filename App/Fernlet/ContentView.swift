@@ -1982,6 +1982,8 @@ struct ContentView: View {
         // The sealed backups iCloud holds, found by existence: a new iPhone's backup switches start
         // off, so they alone never named the old phone's backups (bug confirmation 2026-10-15 §2).
         store.sealedBackupPresenceHook = { try await CloudKitDataService().sealedBackupPresence() }
+        // The household, on this phone and in the account. A silent wipe runs inside the decoy it opens.
+        store.householdWipeHook = { [weak store] in await HouseholdWipe.run(silently: store?.duressSessionActive ?? true) }
     }
 
     /// Persists the per-payload re-upload deferral so the obligation survives relaunch. Routed through
@@ -2531,6 +2533,8 @@ struct ContentView: View {
         // state change that never runs this device's setter. The launch wiring reaches this same
         // call, which is what makes the relaunch case fire without waiting for a scene transition.
         store.retryHeartsAwayPurgeIfNeeded()
+        // A Delete Everything that still has to reach the account's household. Asks nothing otherwise.
+        HouseholdWipe.retryIfPending()
     }
 
     // P7 item 3: `startFriendsDiscovery()`, `armDiscoveryTimeout()` and `stopFriendsDiscovery()` —
