@@ -6,15 +6,15 @@
 // people it picks and adds whoever says yes; an asked phone shows the ask, answers, and joins.
 //
 //   host                                     asked
-//   ask(…) ───────────── ask ──────────────▶ onAsked            (already in one: Not yet by itself)
+//   ask(…) ───────────── ask ──────────────▶ onAsked            (already in one: told here only, no answer)
 //                       ◀──── answer ──────── answer(…)          (yes: name, look, account mark)
 //   sessionForYes (founds at the first yes)
 //   ───────────────── handover ────────────▶ replica made, the host checked in it, prepareShelf
 //                       ◀──── ready ───────── the way in to the new shelf
-//   (a new device: the person's old devices taken out) makeAddRequest
+//   makeAddRequest (a new device: prepareReplacingAdd, the old devices' take-outs signed and held, not kept)
 //   ───────────────── request ─────────────▶ the consent written here and signed
 //                       ◀──── consent ───────
-//   completeAdd, onStatus(.joined)
+//   completeAdd (or completeReplacingAdd: the take-outs kept with it), onStatus(.joined)
 //   ───────────────── added ───────────────▶ take, onJoined
 //
 // Who: only someone this phone is linked to directly, committed and verified, not blocked, who advertises the
@@ -63,7 +63,9 @@ public final class HouseholdJoiningExchange {
     public var sessionForYes: (@MainActor (_ askID: UUID, _ fingerprint: String,
                                            _ person: HouseholdJoinPerson) async -> HouseholdSession?)?
     /// Whether two ways in name one iCloud account (the app: `HouseholdCloudWayIn.isSameAccount`). Nil refuses
-    /// every join: an account that cannot be compared is never let in.
+    /// every join: an account that cannot be compared is never let in. A person with neither an account mark nor
+    /// a way in has no iCloud and is let in (owner's answer 5); the app gives the same closure to the session it
+    /// makes over the joined replica, which compares the way in that person announces later.
     public var accountsMatch: ((_ lhs: Data?, _ rhs: Data?) -> Bool)?
     /// A person asked moved to Joined (the host's "Asked Rae and Sam" screen); everyone else is Not yet.
     public var onStatus: ((_ askID: UUID, _ fingerprint: String, _ status: HouseholdJoinStatus) -> Void)?

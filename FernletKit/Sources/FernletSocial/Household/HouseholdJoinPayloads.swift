@@ -121,8 +121,8 @@ public nonisolated struct HouseholdJoinAsk: Codable, Equatable, Sendable {
 }
 
 /// The answer (`answer`): yes, with the name and look the person joins with and a mark of their iCloud account, or
-/// not yet. "Not now" and "already in a household" send the same bytes. Frozen: `joins`, `person` and `account` are
-/// field names.
+/// not yet. A phone already in a household sends no answer at all, so the asker cannot tell it from one that did not
+/// answer. Frozen: `joins`, `person` and `account` are field names.
 public nonisolated struct HouseholdJoinAnswer: Codable, Equatable, Sendable {
     /// Yes (true) or not yet (false).
     public let joins: Bool

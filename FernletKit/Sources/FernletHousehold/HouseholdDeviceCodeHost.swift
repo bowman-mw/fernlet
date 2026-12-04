@@ -7,7 +7,8 @@
 // device list it can also show the `again` code to a device of the person that is in and lost its keys.
 //
 // Code 2: head ‖ 32 ephemeral ‖ u32+n sealed (the add request ‖ 32 account digest ‖ u32+n display ‖
-//         u64 time ‖ u16+n signature).
+//         u64 time ‖ u16+n signature). The digest is this device's own (`HouseholdDeviceCode.requestDigest`),
+//         never code 1's handed back.
 // Code 4 and `again`: head ‖ 32 ephemeral ‖ u32+n sealed (16 household ‖ 32 name key ‖ u32+n ring ‖
 //         u16 count ‖ count × u32+n roster rows ‖ u64 time ‖ 32 signing key of the device that is in ‖
 //         u16+n signature over those fields and the recipient's signing key).
@@ -28,11 +29,10 @@ public nonisolated struct HouseholdDeviceOffer: Equatable, Sendable {
     public let madeAt: Date
     /// When this device read it, on its own clock: the run ends five minutes later here.
     public let readAt: Date
-    /// The digest of the account both devices are on.
-    let accountDigest: Data
 
     /// Reads code 1. Checks its signature, that it is fresh, and that the new device is on this device's
-    /// Apple Account (`account`: the record id Apple made for the person in this app).
+    /// Apple Account (`account`: the record id Apple made for the person in this app). The digest is
+    /// bound to the keys code 1 carries, so a photo of one gives no other keys a way past this check.
     public static func read(code1 code: Data, account: String, now: Date) throws(HouseholdDeviceCodeError) -> HouseholdDeviceOffer {
         var reader = HouseholdByteReader(code)
         let number = try HouseholdDeviceCode.readHead(code, expecting: .offer, into: &reader)
@@ -52,8 +52,8 @@ public nonisolated struct HouseholdDeviceOffer: Equatable, Sendable {
         let (keys, madeAt, digest, kind, fields, signature) = parsed
         guard HouseholdDeviceCode.verifies(signature, head: head, fields: fields, signer: keys.signing) else { throw .notGenuine }
         guard HouseholdDeviceCode.isFresh(madeAt, now: now) else { throw .expired }
-        guard digest == HouseholdDeviceCode.accountDigest(number: number, account: account) else { throw .anotherAccount }
-        return HouseholdDeviceOffer(keys: keys, kind: kind, number: number, madeAt: madeAt, readAt: now, accountDigest: digest)
+        guard digest == HouseholdDeviceCode.offerDigest(number: number, account: account, keys: keys) else { throw .anotherAccount }
+        return HouseholdDeviceOffer(keys: keys, kind: kind, number: number, madeAt: madeAt, readAt: now)
     }
 
     /// Whether the run is over on this device: five minutes after it read code 1.
@@ -74,13 +74,17 @@ extension HouseholdSession {
     /// Code 2: the add request for the device code 1 offered, signed and sealed to it. Only while this
     /// device is in, has read its person's shelf whole and has its roster statements up there, and the
     /// person has a shelf (`HouseholdReplica.isReadyToAddOwnDevice`). `display` is what the new device's
-    /// question shows (the household's and the person's names, as the app writes them).
-    public func ownDeviceCode2(for offer: HouseholdDeviceOffer, display: Data,
+    /// question shows (the household's and the person's names, as the app writes them). `account` is the
+    /// record id of the account this device is signed in to, asked again now: code 2 carries this
+    /// device's own digest of it. Each run is answered once: a code 1 of a run this device has answered
+    /// is refused as ``HouseholdDeviceCodeError/anotherRun``.
+    public func ownDeviceCode2(for offer: HouseholdDeviceOffer, display: Data, account: String,
                                now: Date) async throws(HouseholdDeviceCodeError) -> (run: HouseholdOwnDeviceHostRun, code: Data) {
         guard mayRunNow else { throw .refused(.notIn) }
         guard !offer.hasExpired(now: now) else { throw .expired }
         guard replica.isReadyToAddOwnDevice else { throw .notReady }
         guard display.count <= HouseholdDeviceCode.maxDisplayBytes else { throw .refused(.tooLarge) }
+        guard noteAnsweredRun(offer.number) else { throw .anotherRun }
         let request: HouseholdAddRequest
         do {
             request = try replica.makeAddRequest(member: replica.me, keys: offer.keys, access: nil, now: now)
@@ -89,7 +93,7 @@ extension HouseholdSession {
         }
         var fields = HouseholdByteWriter()
         HouseholdDeviceCodeRequest.write(request, to: &fields)
-        fields.appendFixed(offer.accountDigest)
+        fields.appendFixed(HouseholdDeviceCode.requestDigest(number: offer.number, account: account, newDevice: offer.keys.signing))
         fields.appendData(display)
         fields.appendUInt64(HouseholdDeviceCode.milliseconds(now))
         let head = HouseholdDeviceCode.head(.request, number: offer.number)

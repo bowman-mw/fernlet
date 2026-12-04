@@ -8,7 +8,8 @@
 // begins again as a newcomer does, from the person's own shelf, read whole before anything is arranged,
 // and the roster there says it is in. Without them, the device that is in shows it the `again` code.
 //
-// The keychain item holds the name key, the key ring and (from step 2c) the household and the person.
+// The keychain item holds the name key, the key ring and (from step 2c) the household, the person and
+// the signing key of the device it belongs to: secrets are only ever begun again from on that device.
 
 import Foundation
 
@@ -18,6 +19,8 @@ public nonisolated struct HouseholdKeptSecrets: Equatable, Sendable {
     public let household: HouseholdID
     /// The person this device is.
     public let member: HouseholdMemberID
+    /// The signing key of the device whose secrets they are.
+    public let device: Data
     /// The key that names records.
     let nameKey: Data
     /// The key ring, as ``HouseholdKeyRing/encoded()`` writes it.
@@ -31,9 +34,11 @@ public nonisolated struct HouseholdKeptSecrets: Equatable, Sendable {
               let ring = try? reader.readData(limit: HouseholdBounds.maxPayloadBytes),
               let household = (try? reader.readFixed(HouseholdID.byteCount)).flatMap(HouseholdID.init),
               let member = (try? reader.readFixed(HouseholdMemberID.byteCount)).flatMap(HouseholdMemberID.init),
+              let device = try? reader.readFixed(HouseholdDeviceKeys.keyByteCount),
               (try? reader.finish()) != nil else { return nil }
         self.household = household
         self.member = member
+        self.device = device
         self.nameKey = nameKey
         self.ring = ring
     }
@@ -42,9 +47,12 @@ public nonisolated struct HouseholdKeptSecrets: Equatable, Sendable {
 extension HouseholdReplica {
     /// A device's replica made again from the secrets its keychain kept: the ring and the name key and
     /// nothing else. Like a newcomer's, it reads its person's shelf whole before it arranges anything,
-    /// and asks every shelf for everything; the roster on the shelf says it is in.
+    /// and asks every shelf for everything; the roster on the shelf says it is in. Only on the device
+    /// they belong to: secrets kept for another signing key (another identity in the keychain) are
+    /// refused as ``HouseholdDecodingError/malformed``.
     public init(beginningAgainFrom kept: HouseholdKeptSecrets, device: HouseholdDeviceKeys,
                 now: Date) throws(HouseholdDecodingError) {
+        guard kept.device == device.signing else { throw .malformed }
         let handover = HouseholdHandover(household: kept.household, nameKey: kept.nameKey, ring: kept.ring, rows: [])
         try self.init(joining: handover, me: kept.member, device: device, now: now)
         guard !ring.keys.isEmpty else { throw .malformed }

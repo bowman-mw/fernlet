@@ -185,6 +185,9 @@ public nonisolated struct HouseholdReplica: Sendable {
     var ownShelfIsStale = false
     /// Whether this device had not read for a day or more before the reading in hand. Not written down.
     var wasShutBeforeThisReading = false
+    /// Whether this device had not yet read its person's own shelf whole when the reading in hand began:
+    /// a device just added by code or in a hangout, or begun again from its kept secrets. Not written down.
+    var wasStaleBeforeThisReading = false
     /// When the person's shelf was made again after they chose to share again. Not written down.
     var sharedAgainAt: Date?
     /// Former phones of this person whose rows on the person's own shelf this phone has read to the

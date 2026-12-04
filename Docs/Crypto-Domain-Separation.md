@@ -110,7 +110,8 @@ the eighteen is a twin: ProximityKit's namespace carries no household label.
 
 On 2026-12-04 step 2c registered three more, for adding one's own device by code (plan section 18):
 the codes' signature, the key derivation that seals the add request and the hand-over of the keys to
-the new device, and the hash of a device's account (inner tag `0x01`) and of a whole code that a moving
+the new device, and the hash of a device's account (inner tag `0x01` for the new device's, bound to its
+keys; `0x03` for the other device's own, made from its own account) and of a whole code that a moving
 code's pieces carry (inner tag `0x02`). With them the registry holds **123** entries, which is what
 `CryptographicDomainSeparationTests.allDomains` lists. The code signature is signed through
 `HouseholdDeviceIdentity`, so the identity adapter over ProximityKit needs a fourth signature twin
@@ -238,7 +239,7 @@ on the reasoning.
 | `householdRowDigestV1` | `fernlet.household.row-digest.hash.v1` | `HouseholdLastingRow`, `HouseholdSealer`, `HouseholdReplica` (FernletHousehold): the digest of a row as held, the digest of a photo (inner tag `0x01`) and the item id of a departed member's removal row (inner tag `0x02`) |
 | `householdKeeperV1` | `fernlet.household.keeper.hash.v1` | `HouseholdReplica` (FernletHousehold): which member keeps a row whose shelf is gone, the lowest digest of the record's name with the id of each member who is in and whose own shelf is not gone |
 | `householdKeyCommitmentV1` | `fernlet.household.key-commitment.hash.v1` | `HouseholdKey`, `HouseholdKeyWrap`, `HouseholdRosterView` (FernletHousehold): the commitment to a key's secret its certificate carries (inner tag `0x01`), the item id of a wrap row (inner tag `0x02`), and the digest of the ids of every `added` that has ended, which a certificate carries so that a key stops sealing new rows once anyone else goes (inner tag `0x03`) |
-| `householdDeviceCodeV1` | `fernlet.household.device-code.hash.v1` | `HouseholdDeviceCode`, `HouseholdDeviceCodePieces` (FernletHousehold, step 2c, 2026-12-04): the digest of a device's account for one run, over the run's random number and the record id Apple made for the person in this app, so two devices learn they share an account without a code carrying the id (inner tag `0x01`); and 16 bytes of the digest of a whole code that each piece of a moving code carries (inner tag `0x02`) |
+| `householdDeviceCodeV1` | `fernlet.household.device-code.hash.v1` | `HouseholdDeviceCode`, `HouseholdDeviceCodePieces` (FernletHousehold, step 2c, 2026-12-04): the digest of a device's account for one run, so two devices learn they share an account without a code carrying the id: code 1's over the run's random number, the record id Apple made for the person in this app and the new device's two public keys (inner tag `0x01`), and code 2's over the number, the record id the device that is in is signed in to and the new device's signing key (inner tag `0x03`), so neither can be made from the other; and 16 bytes of the digest of a whole code that each piece of a moving code carries (inner tag `0x02`) |
 
 ### A drift note, 2026-09-03 (P5 item 3)
 

@@ -119,19 +119,26 @@ struct HouseholdJoiningTests {
                 "a closed ask takes no second answer")
     }
 
-    /// A phone already in a household answers Not yet by itself with the same bytes as Not now; only its own
-    /// person is told ("You're in Cedar House"), and the asker sees Not yet.
-    @Test func aPhoneInAnotherHouseholdAnswersNotYetSilently() async throws {
+    /// A phone already in a household sends nothing back (2c review, finding 5): an answer at once would tell the
+    /// asker, by its timing, that it is in another household. Only its own person is told ("You're in Cedar
+    /// House"); the asker sees Not yet, as for anyone who has not answered, until the ask runs out.
+    @Test func aPhoneInAnotherHouseholdSendsNothingBack() async throws {
         let (rig, _) = try await mikeAndRae()
         defer { rig.forget() }
         let mike = rig.the("mike"), rae = rig.the("rae")
         rae.saysInAHousehold = true
         let id = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
-        #expect(await rig.settle { rig.lastDelivered(.answer, from: "rae") != nil })
+        #expect(await rig.settle { !rae.asked.isEmpty })
         #expect(rae.asked.first?.isInAnotherHousehold == true)
-        #expect(rig.lastDelivered(.answer, from: "rae") == .answer(.notYet, id: id), "the same bytes as Not now")
         await rig.quiesce()
+        #expect(rae.sent.isEmpty && rig.lastDelivered(.answer, from: "rae") == nil, "no answer at all")
         #expect(mike.sentCount(.handover) == 0 && mike.refusals.isEmpty)
+        #expect(mike.exchange.status(of: rae.fingerprint, in: id) == .notYet)
+        // The same ask again is dropped as one already seen, and still nothing goes back.
+        let ask = try #require(rig.lastDelivered(.ask, from: "mike"))
+        rig.replay(ask, from: "mike", to: "rae")
+        await rig.quiesce()
+        #expect(rae.sent.isEmpty && rae.asked.count == 1)
         #expect(mike.exchange.status(of: rae.fingerprint, in: id) == .notYet)
     }
 

@@ -19,7 +19,7 @@ extension SimHouse {
                                                                 current: nil, now: now(for: label))
         let offer = try HouseholdDeviceOffer.read(code1: try relay(code1), account: account, now: now(for: hostLabel))
         let (hostRun, code2) = try await host.session.ownDeviceCode2(for: offer, display: Data("Maple Street, Sam".utf8),
-                                                                     now: now(for: hostLabel))
+                                                                     account: account, now: now(for: hostLabel))
         _ = try await run.read(code2: try relay(code2, run: run.number), identity: identity, account: account, now: now(for: label))
         let code3 = try await run.consent(identity: identity, now: now(for: label))
         let code4 = try await host.session.ownDeviceCode4(hostRun, code3: try relay(code3), now: now(for: hostLabel))

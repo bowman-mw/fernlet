@@ -79,7 +79,7 @@ import Testing
         let ipad = TestHouseholdIdentity()
         var (run, code1) = try await HouseholdNewDeviceRun.begin(identity: ipad, kind: .iPad, account: account, current: nil, now: await house.now)
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
-        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), now: await house.now)
+        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
         _ = try await run.read(code2: code2, identity: ipad, account: account, now: await house.now)
         let code4 = try await sam.session.ownDeviceCode4(hostRun, code3: try await run.consent(identity: ipad, now: await house.now),
                                                          now: await house.now)
@@ -120,7 +120,7 @@ import Testing
         // The same account at code 1, another by the time code 2 is read on the new device.
         (run, code1) = try await HouseholdNewDeviceRun.begin(identity: ipad, kind: .iPad, account: account, current: nil, now: await house.now)
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
-        let (_, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), now: await house.now)
+        let (_, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
         await #expect(throws: HouseholdDeviceCodeError.anotherAccount) {
             _ = try await run.read(code2: code2, identity: ipad, account: "_acc-somebody-else", now: await house.now)
         }
@@ -138,7 +138,7 @@ import Testing
             _ = try HouseholdDeviceOffer.read(code1: code1, account: account, now: start + 301)
         }
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: start + 60)
-        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), now: start + 60)
+        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: start + 60)
         await #expect(throws: HouseholdDeviceCodeError.expired) {
             var late = run
             _ = try await late.read(code2: code2, identity: ipad, account: account, now: start + 301)
@@ -162,8 +162,8 @@ import Testing
         var (second, secondCode1) = try await HouseholdNewDeviceRun.begin(identity: ipad, kind: .iPad, account: account, current: nil, now: at)
         let firstOffer = try HouseholdDeviceOffer.read(code1: firstCode1, account: account, now: at)
         let secondOffer = try HouseholdDeviceOffer.read(code1: secondCode1, account: account, now: at)
-        let (firstHostRun, firstCode2) = try await sam.session.ownDeviceCode2(for: firstOffer, display: Data(), now: at)
-        let (secondHostRun, secondCode2) = try await sam.session.ownDeviceCode2(for: secondOffer, display: Data(), now: at)
+        let (firstHostRun, firstCode2) = try await sam.session.ownDeviceCode2(for: firstOffer, display: Data(), account: account, now: at)
+        let (secondHostRun, secondCode2) = try await sam.session.ownDeviceCode2(for: secondOffer, display: Data(), account: account, now: at)
         // The new device's second run is shown the first run's code 2.
         await #expect(throws: HouseholdDeviceCodeError.anotherRun) {
             _ = try await second.read(code2: firstCode2, identity: ipad, account: account, now: at)
@@ -219,7 +219,7 @@ import Testing
         let (_, code1) = try await HouseholdNewDeviceRun.begin(identity: fourth, kind: .iPad, account: account, current: nil, now: await house.now)
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
         await #expect(throws: HouseholdDeviceCodeError.refused(.tooManyDevices)) {
-            _ = try await sam.session.ownDeviceCode2(for: offer, display: Data(), now: await house.now)
+            _ = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
         }
         #expect(await sam.replica.roster.view.currentDevices(of: sam.member).count == 3)
     }
@@ -244,7 +244,7 @@ import Testing
                                                               current: nil, now: await house.now)
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
         await #expect(throws: HouseholdDeviceCodeError.notReady) {
-            _ = try await fresh.session.ownDeviceCode2(for: offer, display: Data(), now: await house.now)
+            _ = try await fresh.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
         }
     }
 
@@ -289,7 +289,7 @@ import Testing
         let ipad = TestHouseholdIdentity()
         var (run, code1) = try await HouseholdNewDeviceRun.begin(identity: ipad, kind: .iPad, account: account, current: nil, now: await house.now)
         let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
-        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), now: await house.now)
+        let (hostRun, code2) = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
         _ = try await run.read(code2: code2, identity: ipad, account: account, now: await house.now)
         _ = try await sam.session.ownDeviceCode4(hostRun, code3: try await run.consent(identity: ipad, now: await house.now),
                                                  now: await house.now)

@@ -71,14 +71,26 @@ public actor HouseholdSession {
     /// What this device is, for the row it writes about itself.
     private let deviceKind: HouseholdDeviceKind
     private var photoCache: [Data: Data] = [:]
+    /// The numbers of the code runs this device has answered with a code 2, newest last.
+    private var answeredRuns: [Data] = []
+    /// The most run numbers remembered.
+    static let maxAnsweredRuns = 64
+    /// Whether two ways in name one iCloud account, when the owner can tell (the app:
+    /// `HouseholdCloudWayIn.isSameAccount`). The core reads no way in itself.
+    private let accountsMatch: (@Sendable (_ lhs: Data?, _ rhs: Data?) -> Bool)?
 
     /// Makes a session. `mayRun` is asked before every refresh and every write. `stopReason` says why
     /// the household is stopped while `mayRun` says no, for the one thing a person may do then: leave
     /// (an age pause, another Apple Account). `deviceKind` is what this device says it is in its own row
     /// (an iPhone, an iPad), which it writes once, at its first whole reading of its person's shelf.
+    /// `accountsMatch` says whether two ways in name one iCloud account: with it, this device never
+    /// announces a way in to its person's shelf on the account of someone else who is in (a person who
+    /// joined with no iCloud and later signed in to another member's account). Without it, nothing is
+    /// compared.
     public init(replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
                 transport: any HouseholdTransporting, store: (any HouseholdStoring)? = nil,
                 deviceKind: HouseholdDeviceKind = .unknown,
+                accountsMatch: (@Sendable (_ lhs: Data?, _ rhs: Data?) -> Bool)? = nil,
                 mayRun: @escaping @Sendable () -> Bool = { true },
                 stopReason: @escaping @Sendable () -> HouseholdStopReason? = { nil }) {
         self.replica = replica
@@ -86,6 +98,7 @@ public actor HouseholdSession {
         self.transport = transport
         self.store = store
         self.deviceKind = deviceKind
+        self.accountsMatch = accountsMatch
         self.mayRun = mayRun
         self.stopReason = stopReason
     }
@@ -93,9 +106,10 @@ public actor HouseholdSession {
     /// Makes a session that asks `gate` whether it may run, and why not.
     public init(replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
                 transport: any HouseholdTransporting, store: (any HouseholdStoring)? = nil,
-                deviceKind: HouseholdDeviceKind = .unknown, gate: HouseholdRunGate) {
+                deviceKind: HouseholdDeviceKind = .unknown,
+                accountsMatch: (@Sendable (_ lhs: Data?, _ rhs: Data?) -> Bool)? = nil, gate: HouseholdRunGate) {
         self.init(replica: replica, identity: identity, transport: transport, store: store, deviceKind: deviceKind,
-                  mayRun: { gate.mayRun }, stopReason: { gate.stopReason })
+                  accountsMatch: accountsMatch, mayRun: { gate.mayRun }, stopReason: { gate.stopReason })
     }
 
     // MARK: - Refresh
@@ -244,9 +258,23 @@ public actor HouseholdSession {
     /// shelf, where nobody can read it yet: it reaches the others in person, and each who has it
     /// repeats it on their own shelf.
     private func announceNewAccess(now: Date) async {
-        guard let access = replica.accessToAnnounce, let draft = try? replica.draftLink(access: access, now: now),
+        guard let access = replica.accessToAnnounce, !namesAnotherMembersAccount(access),
+              let draft = try? replica.draftLink(access: access, now: now),
               let row = try? await identity.sign(draft) else { return }
         do { try replica.commit(row) } catch { return }
+    }
+
+    /// Whether `access` names the iCloud account of someone else who is in: one account let in twice. A
+    /// person who joined with no account mark and no way in (no iCloud then) was compared with nobody, so
+    /// the way in this device would announce later is compared here, before anyone is pointed at it.
+    private func namesAnotherMembersAccount(_ access: Data) -> Bool {
+        guard let accountsMatch else { return false }
+        let view = replica.roster.view
+        // R2: bounded by the members in (eight).
+        for other in view.currentMembers.prefix(HouseholdBounds.maxMembers) where other != replica.me {
+            if accountsMatch(view.access(for: other), access) { return true }
+        }
+        return false
     }
 
     /// Writes this device's own row (what it is) at its first whole reading of its person's shelf. It is
@@ -330,6 +358,9 @@ public actor HouseholdSession {
     public func completeAdd(_ request: HouseholdAddRequest, consent: Data) async throws -> HouseholdAuthoredRow {
         guard mayRun() else { throw HouseholdEditError.notIn }
         let row = try await identity.sign(try replica.draftAdd(request, consent: consent))
+        // Asked again after signing, with nothing awaited before the statement is kept: another add may have
+        // been kept while this phone signed (two consents at once), and only one may take the last seat.
+        try replica.checkSeats(member: request.member, keys: request.keys, in: replica.roster.view)
         try replica.commit(row)
         persist()
         return row
@@ -363,32 +394,47 @@ public actor HouseholdSession {
     /// person's own account, writes it to their shelf, and until then it can pass in person. In a
     /// decoy, during a wipe, and before the household was ever let run, it is refused and nothing is
     /// signed.
-    public func leave(now: Date) async throws {
-        _ = try leavingIsStopped()
+    ///
+    /// The gate may not know of another account: the carrier is what finds one. So the caller says
+    /// what the carrier last said (`carrierSaysAnotherAccount`: the app passes whether its health is
+    /// waiting for another account), and while it says so a person with another device in is refused
+    /// here too, whether or not the gate is open.
+    public func leave(now: Date, carrierSaysAnotherAccount: Bool = false) async throws {
+        _ = try leavingIsStopped(carrierSaysAnotherAccount: carrierSaysAnotherAccount)
         var signed: [HouseholdAuthoredRow] = []
         for draft in try replica.draftLeave(now: now) {
             signed.append(try await identity.sign(draft))
         }
         // Asked again: a decoy or a wipe may have begun while the phone signed, and then nothing is kept.
-        let whileStopped = try leavingIsStopped()
+        let whileStopped = try leavingIsStopped(carrierSaysAnotherAccount: carrierSaysAnotherAccount)
         try replica.commitLeave(signed, now: now)
         persist(evenWhileStopped: whileStopped)
     }
 
     /// Whether a leaving goes through the door for a stopped household: `false` while the household
     /// runs, `true` while it is stopped for an age pause or another Apple Account (with no other device
-    /// of the person in). Throws for every other stop.
-    private func leavingIsStopped() throws(HouseholdEditError) -> Bool {
-        if mayRun() { return false }
+    /// of the person in). Throws for every other stop, and, under another account by the gate or by
+    /// the carrier, while another device of the person is in.
+    private func leavingIsStopped(carrierSaysAnotherAccount: Bool = false) throws(HouseholdEditError) -> Bool {
+        if mayRun() {
+            if carrierSaysAnotherAccount { try refuseLeavingAnotherDevice() }
+            return false
+        }
         switch stopReason() {
         case .agePause:
             return true
         case .anotherAccount:
-            guard replica.roster.openMemberships(of: replica.me).count <= 1 else { throw .notAllowed }
+            try refuseLeavingAnotherDevice()
             return true
         case .decoy, .wipe, nil:
             throw .notIn
         }
+    }
+
+    /// Under another account, leaving would end the person's other device too, which stays in under
+    /// their own: refused while one is in.
+    private func refuseLeavingAnotherDevice() throws(HouseholdEditError) {
+        guard replica.roster.openMemberships(of: replica.me).count <= 1 else { throw .notAllowed }
     }
 
     /// Takes only this device out; the person stays in on their other device.
@@ -399,14 +445,16 @@ public actor HouseholdSession {
         persist()
     }
 
-    /// Says this person's shelf is now reached another way.
+    /// Says this person's shelf is now reached another way. Refused as ``HouseholdEditError/notAllowed``
+    /// when the way in names the iCloud account of someone else who is in (with `accountsMatch`).
     public func announceLink(access: Data, now: Date) async throws {
         guard mayRun() else { throw HouseholdEditError.notIn }
+        guard !namesAnotherMembersAccount(access) else { throw HouseholdEditError.notAllowed }
         try replica.commit(try await identity.sign(try replica.draftLink(access: access, now: now)))
         persist()
     }
 
-    // MARK: - For the code steps (`HouseholdDeviceCodeHost.swift`)
+    // MARK: - For the code steps and a replacing add (`HouseholdDeviceCodeHost.swift`, `HouseholdReplacingAdd.swift`)
 
     /// Whether the session may run now.
     var mayRunNow: Bool { mayRun() }
@@ -417,6 +465,16 @@ public actor HouseholdSession {
     /// Writes down what changed.
     func keepWhatChanged() {
         persist()
+    }
+
+    /// Notes that this device answers the run with `number` (code 2). Returns `false` when it has
+    /// answered that run already: each run is answered once. Kept in memory, newest last, at most
+    /// ``maxAnsweredRuns``; a run lives five minutes.
+    func noteAnsweredRun(_ number: Data) -> Bool {
+        guard !answeredRuns.contains(number) else { return false }
+        answeredRuns.append(number)
+        if answeredRuns.count > Self.maxAnsweredRuns { answeredRuns.removeFirst() }
+        return true
     }
 
     // MARK: - Photos and the store

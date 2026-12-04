@@ -2,7 +2,7 @@
 // FernletSocial/Household
 //
 // Household step 2c, part 2: the asked phone's side of joining. An ask is shown (or, on a phone already in a
-// household, answered Not yet by itself); the person's yes is sent; the hand-over becomes a replica, checked to
+// household, shown to its person only and never answered); the person's yes is sent; the hand-over becomes a replica, checked to
 // hold the host and to name the member the ask said, and the person's empty shelf is made before anything is
 // consented to; the consent is written here, from what this phone knows and was handed, and signed; the signed
 // statement puts this phone in.
@@ -18,8 +18,8 @@ extension HouseholdJoiningExchange {
     // MARK: - The person's answer (the app's)
 
     /// The person's answer to ask `id`: Join (with the name and look they join with and, when the app has one, a
-    /// mark of their iCloud account) or Not now. Not now sends the same bytes as being in another household.
-    /// Whether it was sent.
+    /// mark of their iCloud account) or Not now. A phone in another household sends nothing at all, so a Not now
+    /// (a person's, after a while) and no answer leave the asker seeing the same: Not yet. Whether it was sent.
     ///
     /// - Parameters:
     ///   - id: The ask.
@@ -77,8 +77,10 @@ extension HouseholdJoiningExchange {
         }
     }
 
-    /// An ask: dropped when replayed or a second one from the same host within the interval; otherwise shown, or
-    /// answered Not yet by itself on a phone already in a household (only this person is told).
+    /// An ask: dropped when replayed or a second one from the same host within the interval; otherwise shown. On a
+    /// phone already in a household only this person is told, and nothing is sent back: an answer at once would
+    /// tell the asker, by its timing, that this phone is in another household. The ask runs out on the asker's
+    /// phone as one nobody answered does, and the asker sees Not yet.
     private func receiveAsk(_ ask: HouseholdJoinAsk, id: UUID, from link: HouseholdJoinLink) {
         guard guests[id] == nil, !hasEnded(id), takeAskClock(from: link) else {
             FernletAuditLog.log("mesh.household.askDropped")
@@ -93,7 +95,6 @@ extension HouseholdJoiningExchange {
         let incoming = HouseholdJoinIncomingAsk(id: id, fingerprint: link.fingerprint, ask: ask,
                                                 isInAnotherHousehold: isInAnother)
         guard !isInAnother else {
-            send(.answer(.notYet, id: id), to: link)
             remember(id)
             onAsked?(incoming)
             return

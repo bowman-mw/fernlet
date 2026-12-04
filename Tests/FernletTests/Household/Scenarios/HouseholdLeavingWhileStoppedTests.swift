@@ -81,6 +81,37 @@ import Testing
         #expect(await setup.session.replica.status == .leaving)
     }
 
+    /// The gate may not know of another account; the carrier does (2c review, finding 6). With the gate open
+    /// and the carrier waiting for another account, a person with another device in is refused just the same,
+    /// and nothing is signed; with no other device in, the leaving is signed and waits.
+    @Test func underAnotherAccountTheCarrierFoundLeavingIsRefusedWithTheGateOpen() async throws {
+        let setup = try await gated(withIPad: true)
+        let statements = await setup.session.replica.roster.statements.count
+        #expect(setup.gate.isOpen)
+        await #expect(throws: HouseholdEditError.notAllowed) {
+            try await setup.session.leave(now: await setup.house.now, carrierSaysAnotherAccount: true)
+        }
+        #expect(await setup.session.replica.roster.statements.count == statements, "nothing was signed")
+        #expect(await setup.session.replica.status == .active)
+        #expect(await setup.session.replica.roster.openMemberships(of: setup.sam.member).count == 2, "the iPad is still in")
+
+        let alone = try await gated()
+        try await alone.session.leave(now: await alone.house.now, carrierSaysAnotherAccount: true)
+        #expect(await alone.session.replica.status == .leaving)
+    }
+
+    /// Through the refresher, the app's door: the carrier's word is asked for at every leaving.
+    @MainActor
+    @Test func theRefresherPassesTheCarriersWordOn() async throws {
+        let stage = try await HouseholdRefresherStage(["a", "b", "c"])
+        let a = await stage.device("a")
+        a.refresher.cameToFront()
+        await stage.settle()
+        try await a.refresher.leave(carrierSaysAnotherAccount: true)
+        await stage.settle()
+        #expect(await a.replica.status != .active, "no other device of a's: the leaving goes on")
+    }
+
     @Test(arguments: [HouseholdStopReason.decoy, .wipe])
     func inADecoyOrDuringAWipeNothingIsSigned(reason: HouseholdStopReason) async throws {
         let setup = try await gated()
@@ -147,7 +178,7 @@ import Testing
         await stage.settle()
         let saves = a.carrier.saveCount
         a.refresher.stop(.agePause)
-        try await a.refresher.leave()
+        try await a.refresher.leave(carrierSaysAnotherAccount: false)
         await stage.settle()
         #expect(await a.replica.status == .leaving)
         #expect(a.carrier.saveCount == saves, "nothing went up while paused")
@@ -159,7 +190,7 @@ import Testing
         b.refresher.cameToFront()
         await stage.settle()
         b.refresher.stop(.decoy)
-        await #expect(throws: HouseholdEditError.notIn) { try await b.refresher.leave() }
+        await #expect(throws: HouseholdEditError.notIn) { try await b.refresher.leave(carrierSaysAnotherAccount: false) }
         #expect(await b.replica.status == .active)
     }
 }
