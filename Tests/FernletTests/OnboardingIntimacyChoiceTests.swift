@@ -40,6 +40,18 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
     case thirteenToSixteen
     /// A 16+ bracket the system returned WITHOUT provenance — deliberately not enough to open a gate.
     case sixteenPlusWithoutProvenance
+    /// Placed under the line, then a re-check that shared nothing: still under it.
+    case belowThenDeclined
+    /// Placed under the line, then a "sharing" answer with no age in it: still under it.
+    case belowThenEmptyAnswer
+
+    /// Whether Apple placed the person under 16, as opposed to never having ruled.
+    var isBelow: Bool {
+        switch self {
+        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer: true
+        case .neverAsked, .declined, .sixteenPlusWithoutProvenance: false
+        }
+    }
 
     /// Puts `ageAssurance` into this state.
     @MainActor
@@ -50,11 +62,17 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
         case .declined:
             ageAssurance.applyUndetermined()
         case .underThirteen:
-            ageAssurance.applyDetermination(lowerBound: nil, upperBound: 13, provenance: .guardianDeclared)
+            ageAssurance.applyDetermination(lowerBound: nil, upperBound: 12, provenance: .guardianDeclared)
         case .thirteenToSixteen:
-            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 16, provenance: .guardianDeclared)
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .guardianDeclared)
         case .sixteenPlusWithoutProvenance:
             ageAssurance.applyDetermination(lowerBound: 16, upperBound: nil, provenance: nil)
+        case .belowThenDeclined:
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+            ageAssurance.applyUndetermined()
+        case .belowThenEmptyAnswer:
+            ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
+            ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil)
         }
     }
 }

@@ -198,7 +198,7 @@ struct ContentView: View {
             }
             .animation(.easeOut(duration: 0.45), value: launcher.isDone)
             // Scrub on the gate VALUE, not on the toggle that usually changes it. Visibility is derived
-            // (`periodTrackingVisible ?? sex == .female`, and intimacy ANDs the 18+ age check), so the
+            // (`periodTrackingVisible ?? sex == .female`, and intimacy ANDs the 16+ age check), so the
             // Settings toggle is only ONE of its inputs — editing Gender or Age in the profile editor, or
             // a HealthKit body-profile auto-import, flips the gate just as surely and never goes near
             // `setPeriodTrackingVisible`. Keying the scrub to the setter left those paths hiding the UI
@@ -249,9 +249,7 @@ struct ContentView: View {
             }
             // The age ruling is a run-policy input (P7 item 3): a final below-the-line verdict, or
             // a guardian's communication limits, stops every radio — and clears the same way.
-            .onChange(of: store.ageAssurance.record) { _, _ in
-                applyProximityRunPolicyFromView()
-            }
+            .onChange(of: store.ageAssurance.record) { _, _ in handleAgeRecordChange() }
             // Session liveness is the poller's predicate (P7 item 4): a session founded or ended
             // between the scene's and this view's edges must start or stop the one timer too, and
             // the policy's session presence moves with it.
@@ -1502,15 +1500,21 @@ struct ContentView: View {
         }
     }
 
+    /// The age record moved: the radios' run policy re-runs on the ruling, and the Health change
+    /// observers are registered again, with or without sexual activity.
+    private func handleAgeRecordChange() {
+        applyProximityRunPolicyFromView()
+        configureHealthChangeObservation()
+    }
+
     /// Launch performs the initial Health reads. After that, payload-free HealthKit observers are
     /// the only daily-context trigger; tab selection and ordinary view lifecycle never query Health.
+    ///
+    /// Sexual activity is in the set only while the 16+ age gate is open
+    /// (`FernletStore.observableHealthCapabilities`); a verdict that moves registers the set again.
     private func configureHealthChangeObservation() {
-        let capabilities: Set<HealthCapability> = [
-            .bodyProfile, .cycleTracking, .bodyContext, .activityContext,
-            .mindfulness, .intimateLogging
-        ]
         do {
-            try healthKitService.startObservingChanges(for: capabilities) { type in
+            try healthKitService.startObservingChanges(for: store.observableHealthCapabilities) { type in
                 scheduleHealthRefreshAfterObservedChange(typeIdentifier: type.identifier)
             }
         } catch {
