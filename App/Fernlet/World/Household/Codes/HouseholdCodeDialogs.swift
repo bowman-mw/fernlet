@@ -254,7 +254,7 @@ struct HouseholdCodeFaultPrompt: ViewModifier {
                 ceremony.close()
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }, close]
-        case .ranOut:
+        case .ranOut, .alreadyAnswered:
             return [restart(HouseholdCodeCopy.showNewCode), close]
         case .wrongCode:
             return [restart(HouseholdCodeCopy.startAgain), close]
@@ -287,7 +287,7 @@ extension HouseholdCodeFault {
         case .noPasscode: HouseholdCodeCopy.noPasscodeTitle
         case .noCamera: HouseholdCodeCopy.noCameraTitle
         case .cannotScan: HouseholdCodeCopy.cannotScanTitle
-        case .ranOut: HouseholdCodeCopy.ranOutTitle
+        case .ranOut, .alreadyAnswered: HouseholdCodeCopy.ranOutTitle
         case .wrongCode: HouseholdCodeCopy.wrongCodeTitle
         case .threeDevices: HouseholdCodeCopy.threeDevicesTitle
         case .notReady: HouseholdCodeCopy.notReadyTitle
@@ -304,7 +304,7 @@ extension HouseholdCodeFault {
         case .noPasscode: HouseholdCodeCopy.noPasscodeLine(this)
         case .noCamera: HouseholdCodeCopy.noCameraLine
         case .cannotScan: HouseholdCodeCopy.cannotScanLine
-        case .ranOut: HouseholdCodeCopy.ranOutLine
+        case .ranOut, .alreadyAnswered: HouseholdCodeCopy.ranOutLine
         case .wrongCode: HouseholdCodeCopy.wrongCodeLine
         case .threeDevices(let names): HouseholdCodeCopy.threeDevicesLine(names.formatted(.list(type: .or)))
         case .notReady: HouseholdCodeCopy.notReadyLine(this)

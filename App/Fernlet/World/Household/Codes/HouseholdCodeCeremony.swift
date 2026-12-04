@@ -605,8 +605,10 @@ final class HouseholdCodeCeremony {
         return false
     }
 
-    /// A refusal on the device that is in, with its devices named when there are three.
+    /// A refusal on the device that is in, with its devices named when there are three. A code 1 this device has
+    /// answered already says it ran out (`f_old`'s words): the new device shows a new one.
     private func hostFault(_ error: any Error, _ needs: HouseholdCodeHostNeeds) -> HouseholdCodeFault {
+        if (error as? HouseholdDeviceCodeError) == .anotherRun { return .alreadyAnswered }
         let fault = HouseholdCodeFault(error)
         guard case .threeDevices = fault else { return fault }
         return .threeDevices(needs.deviceNames())

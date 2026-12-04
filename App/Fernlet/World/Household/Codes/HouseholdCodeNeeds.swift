@@ -78,6 +78,9 @@ nonisolated enum HouseholdCodeFault: Equatable, Sendable {
     case cannotScan
     /// `f_old`: the code, or its run, is more than five minutes old.
     case ranOut
+    /// `f_old`'s words, on the device that is in: a code 1 it has answered already (its code 2 was missed, and the
+    /// same code 1 read again). The new device shows a new code; each run is answered once.
+    case alreadyAnswered
     /// `f_mix`: a code of another run, or one that doesn't open here.
     case wrongCode
     /// `f_three`: the person has three devices in; the words list them.

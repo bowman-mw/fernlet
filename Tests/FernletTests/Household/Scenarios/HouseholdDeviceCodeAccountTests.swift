@@ -76,6 +76,30 @@ import Testing
         }
     }
 
+    /// A code 2 that is refused answers nothing (second 2c review, finding 4): Sam has three devices in, so his
+    /// phone refuses the fourth's code 1; once he takes one out, the same code 1 read again gets its code 2.
+    @Test func aRefusedCode2LeavesTheRunUnanswered() async throws {
+        let (house, sam) = try await household()
+        _ = try await house.addByCodes("ipad", host: "sam")
+        await house.refresh(["sam"])
+        _ = try await house.addByCodes("ipad2", host: "sam")
+        #expect(await house.settle(["sam", "rae", "kim", "ipad", "ipad2"], limit: 12) != nil)
+        let account = SimHouse.account(of: sam.member)
+        let fourth = TestHouseholdIdentity()
+        let (_, code1) = try await HouseholdNewDeviceRun.begin(identity: fourth, kind: .iPad, account: account,
+                                                              current: nil, now: await house.now)
+        let offer = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
+        await #expect(throws: HouseholdDeviceCodeError.refused(.tooManyDevices)) {
+            _ = try await sam.session.ownDeviceCode2(for: offer, display: Data(), account: account, now: await house.now)
+        }
+        let ipad2 = await house.phone("ipad2")
+        try await sam.session.takeOut(phone: ipad2.identity.keys.signing, now: await house.now)
+        await house.refresh(["sam"], rounds: 2)
+        let again = try HouseholdDeviceOffer.read(code1: code1, account: account, now: await house.now)
+        let made = try await sam.session.ownDeviceCode2(for: again, display: Data(), account: account, now: await house.now)
+        #expect(made.run.offer.keys == fourth.keys, "the same run, answered now")
+    }
+
     /// Sam's new iPad shows code 1 on Sam's account. Rae's modified phone scans it, skips its own check, and
     /// answers on her account: the iPad finds code 2 on another account and asks nothing.
     @Test func aHostOnAnotherAccountCannotPassTheNewDevicesCheck() async throws {

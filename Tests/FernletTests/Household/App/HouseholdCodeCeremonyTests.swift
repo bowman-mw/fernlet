@@ -276,6 +276,25 @@ final class HouseholdCodeRig {
         #expect(ipad.fault == nil && ipad.screen == .showsOffer)
     }
 
+    /// The phone's code 2 was missed and the sheet opened again over the same code 1 (second 2c review, finding 4):
+    /// the run was answered once, so the phone says the code ran out, and the iPad shows a new one.
+    @Test func aCode1AnsweredAlreadySaysItRanOut() async throws {
+        let rig = try await HouseholdCodeRig.make()
+        let ipad = rig.newDevice(TestHouseholdIdentity())
+        let phone = rig.phone()
+        await ipad.start()
+        await phone.start()
+        await rig.show(ipad, to: phone)
+        await phone.answer(true)
+        #expect(phone.screen == .showsRequest)
+        let again = rig.phone()
+        await again.start()
+        await rig.show(ipad, to: again)
+        await again.answer(true)
+        #expect(again.fault == .alreadyAnswered)
+        #expect(again.fault?.title(this: "iPhone").key == HouseholdCodeCopy.ranOutTitle.key, "in f_old's words")
+    }
+
     @Test func threeDevicesInAreListed() async throws {
         let rig = try await HouseholdCodeRig.make()
         try await rig.house.addByCodes("ipad", host: "sam")

@@ -77,7 +77,10 @@ extension HouseholdSession {
     /// question shows (the household's and the person's names, as the app writes them). `account` is the
     /// record id of the account this device is signed in to, asked again now: code 2 carries this
     /// device's own digest of it. Each run is answered once: a code 1 of a run this device has answered
-    /// is refused as ``HouseholdDeviceCodeError/anotherRun``.
+    /// is refused as ``HouseholdDeviceCodeError/anotherRun``. Only an answer counts: a code 2 refused
+    /// (three devices in, say) leaves the run unanswered, so the same code 1 read again is asked again
+    /// (second 2c review, finding 4). The run is held while code 2 is made, so two readings of one
+    /// code 1 at once still make one code 2.
     public func ownDeviceCode2(for offer: HouseholdDeviceOffer, display: Data, account: String,
                                now: Date) async throws(HouseholdDeviceCodeError) -> (run: HouseholdOwnDeviceHostRun, code: Data) {
         guard mayRunNow else { throw .refused(.notIn) }
@@ -85,6 +88,18 @@ extension HouseholdSession {
         guard replica.isReadyToAddOwnDevice else { throw .notReady }
         guard display.count <= HouseholdDeviceCode.maxDisplayBytes else { throw .refused(.tooLarge) }
         guard noteAnsweredRun(offer.number) else { throw .anotherRun }
+        do throws(HouseholdDeviceCodeError) {
+            return try await answer(offer, display: display, account: account, now: now)
+        } catch {
+            forgetAnsweredRun(offer.number)
+            throw error
+        }
+    }
+
+    /// Code 2 itself: the add request for `offer`, its digest, `display` and the time, signed and sealed to the
+    /// new device.
+    private func answer(_ offer: HouseholdDeviceOffer, display: Data, account: String,
+                        now: Date) async throws(HouseholdDeviceCodeError) -> (run: HouseholdOwnDeviceHostRun, code: Data) {
         let request: HouseholdAddRequest
         do {
             request = try replica.makeAddRequest(member: replica.me, keys: offer.keys, access: nil, now: now)

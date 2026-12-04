@@ -506,6 +506,11 @@ public actor HouseholdSession {
         return true
     }
 
+    /// Takes back the note of the run with `number`: no code 2 was made for it after all.
+    func forgetAnsweredRun(_ number: Data) {
+        answeredRuns.removeAll { $0 == number }
+    }
+
     // MARK: - Photos and the store
 
     /// Keeps photos that came with rows. Returns whether each is written down: one that is only held in
