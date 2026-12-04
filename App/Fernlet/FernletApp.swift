@@ -523,6 +523,8 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
+        } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
+            householdSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
             privacyDataTestContent
         } else {
@@ -582,6 +584,28 @@ struct FernletApp: App {
     private func worldFoundationGalleryContent(scene: String) -> some View {
         #if DEBUG
         WorldFoundationGallery(scene: scene)
+        #endif
+    }
+
+    /// DEBUG-only: whether a household test scene is drawn on its own, with no store load: a joining screen
+    /// (`FERNLET_UI_TEST_HOUSEHOLD_JOIN`) or a code screen (`FERNLET_UI_TEST_HOUSEHOLD=c1a` …). Always false in Release.
+    private func householdSceneStandsAlone(_ scene: String) -> Bool {
+        #if DEBUG
+        HouseholdJoinTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
+        #else
+        false
+        #endif
+    }
+
+    /// DEBUG-only: the household test scene `householdSceneStandsAlone(_:)` said is drawn on its own.
+    @ViewBuilder
+    private func householdSceneContent(scene: String) -> some View {
+        #if DEBUG
+        if HouseholdJoinTestScenes.requested == scene {
+            HouseholdJoinTestSceneHost(name: scene).worldDesignLanguage()
+        } else {
+            HouseholdCodeTestSceneHost(name: scene).worldDesignLanguage()
+        }
         #endif
     }
 

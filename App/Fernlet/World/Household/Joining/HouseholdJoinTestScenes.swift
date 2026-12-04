@@ -23,8 +23,8 @@ import SwiftUI
 
 /// The joining screens' DEBUG test scenes.
 nonisolated enum HouseholdJoinTestScenes {
-    /// The scene asked for at launch, if any.
-    static var requested: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_HOUSEHOLD_JOIN"] }
+    /// The scene asked for at launch, if any (`UITestSupport.householdJoinScene`).
+    @MainActor static var requested: String? { UITestSupport.householdJoinScene.flatMap { names.contains($0) ? $0 : nil } }
 
     /// Every scene's name.
     static let names = ["menu1", "menu1_add", "start", "share", "share_basics", "asked", "asked_add", "ask", "ask_one",

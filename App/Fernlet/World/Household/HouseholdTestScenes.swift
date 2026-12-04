@@ -19,15 +19,15 @@ import Foundation
 
 /// The household's DEBUG test scenes.
 nonisolated enum HouseholdTestScenes {
-    /// The scene asked for at launch, if any.
-    static var requested: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_HOUSEHOLD"] }
+    /// The scene asked for at launch, if any (`UITestSupport.householdScene`).
+    @MainActor static var requested: String? { UITestSupport.householdScene }
 
     /// The scene that stages nothing and turns joining on (`FERNLET_UI_TEST_HOUSEHOLD=join`), so two simulators
     /// or phones can found, join and add by code before step 2e. A real household is made in it.
     static let joiningScene = "join"
 
     /// Whether this launch turns joining on.
-    static var joiningIsOn: Bool { requested == joiningScene }
+    @MainActor static var joiningIsOn: Bool { requested == joiningScene }
 
     /// Every scene's name.
     static let names = ["nohh", "nouwb", "page", "news", "noic", "full", "noroom", "ready", "waiting", "syncoff",

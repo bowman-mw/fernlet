@@ -20,9 +20,9 @@ import Foundation
 
 /// The code screens' DEBUG test scenes.
 nonisolated enum HouseholdCodeTestScenes {
-    /// The scene asked for at launch, if it is one of these.
-    static var requested: String? {
-        guard let name = ProcessInfo.processInfo.environment["FERNLET_UI_TEST_HOUSEHOLD"], names.contains(name) else { return nil }
+    /// The scene asked for at launch, if it is one of these (`UITestSupport.householdScene`).
+    @MainActor static var requested: String? {
+        guard let name = UITestSupport.householdScene, names.contains(name) else { return nil }
         return name
     }
 

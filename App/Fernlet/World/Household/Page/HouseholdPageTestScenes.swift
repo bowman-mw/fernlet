@@ -21,8 +21,8 @@ import Foundation
 
 /// The household page's DEBUG test scenes.
 nonisolated enum HouseholdPageTestScenes {
-    /// The scene asked for at launch, if any.
-    static var requested: String? { ProcessInfo.processInfo.environment["FERNLET_UI_TEST_HOUSEHOLD_PAGE"] }
+    /// The scene asked for at launch, if any (`UITestSupport.householdPageScene`).
+    @MainActor static var requested: String? { UITestSupport.householdPageScene }
 
     /// Every scene's name.
     static let names = ["nohh", "nouwb", "page", "news", "person", "name", "devices", "rmdev", "leave", "takeout", "takeout2",
@@ -36,7 +36,7 @@ nonisolated enum HouseholdPageTestScenes {
                                 "notes-update": "update"]
 
     /// The scene asked for at launch, built now.
-    static func requestedScene() -> HouseholdPageScene? {
+    @MainActor static func requestedScene() -> HouseholdPageScene? {
         requested.flatMap { scene(named: $0) }
     }
 
