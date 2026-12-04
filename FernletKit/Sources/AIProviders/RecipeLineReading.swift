@@ -57,7 +57,11 @@ nonisolated struct RecipeLineReading {
         let folded = LanguagePack.folded(text.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if PastedRecipeReader.ingredientHeadings.contains(folded) { (section, isHeaded) = (.ingredients, true); return }
         if PastedRecipeReader.stepHeadings.contains(folded) { return beginMethod() }
-        if RecipeLineKind.statedMakes(folded, languages: languages) != nil { return notes.append(text) }
+        if RecipeLineKind.statedMakes(folded, languages: languages) != nil {
+            // "Yield: about 2 ½ quarts (10 servings)": the servings it states too.
+            if let count = RecipeSectionHeadings.servings(in: RecipeLineText.groups(#"\(([^()]*)\)"#, in: folded)?[1] ?? "") { servings = servings ?? count }
+            return notes.append(text)
+        }
         if let count = PastedRecipeReader.servingsCount(in: folded) { servings = servings ?? count; return }
         if decorated != nil {
             // "~caramelized onions~": the recipe's name when it comes first, else a part's name.
@@ -173,7 +177,7 @@ nonisolated struct RecipeLineReading {
             // "A cup of flour", "Dash of cayenne" with no heading over them.
             guard ingredients.isEmpty == false || opening.isEmpty == false else { return false }
             // "Zest of 2 lemons" under the title.
-            if text.contains(where: \.isNumber), RecipeLineMeasures.citrusPart(text, languages: languages) != nil || RecipeLineSeveral.juiceAndZest(text) != nil { return true }
+            if text.contains(where: \.isNumber) || RecipeLineText.has(#"\b(?:half|quarter|one|two|three|four)\b"#, in: text), RecipeLineMeasures.citrusPart(text, languages: languages) != nil || RecipeLineSeveral.juiceAndZest(text) != nil { return true }
             return RecipeLineKind(text, languages: languages) == .amount
         }
         return !RecipeLineKind.isNumberedTitle(text) && !RecipeLineNoise.isTime(text)
@@ -248,7 +252,7 @@ nonisolated struct RecipeLineReading {
     }
 
     /// What foods with no amount are listed under behind the method. FROZEN.
-    static let foodHeadings = #"^\W*(?:(?:optional\s+)?toppings?(?:\s+ideas)?|topping\s+options|garnish(?:es)?|serve\s+(?:it\s+)?with|to\s+serve|for\s+serving|guarnicion|acompanamiento)\W*$"#
+    static let foodHeadings = #"^\W*(?:(?:optional\s+)?toppings?(?:\s+ideas)?|topping\s+options|garnish(?:es)?|serve\s+(?:it\s+)?with|to\s+serve|to\s+finish|for\s+serving|guarnicion|acompanamiento)\W*$"#
 
     /// Whether a heading among the steps heads foods: one of those, over a short line that is no instruction.
     private func opensFoods(_ heading: String, next: String?) -> Bool {

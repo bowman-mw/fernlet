@@ -401,7 +401,17 @@ nonisolated enum RecipeLineKind: Equatable {
         if RecipeLineText.has(zestOrJuice, in: text), text.last.map({ !".!?".contains($0) }) ?? false { return false }
         // A long list of seasonings is no sentence.
         if text.contains(","), RecipeLineSeveral.plainShares(RecipeLineSeveral.withoutLabel(text)) != nil { return false }
-        return !PastedRecipeReader.looksLikeIngredient(text) || text.hasSuffix("!") || text.hasSuffix("?")
+        return !PastedRecipeReader.looksLikeIngredient(text) || (text.hasSuffix("!") && !isExclaimedFood(text)) || text.hasSuffix("?")
+    }
+
+    /// Most words of a food said with an exclamation ("salt!", "parmesan, loads!").
+    static let mostExclaimedWords = 3
+
+    /// Whether a line is a food said with an exclamation, and no sentence: a few words a food may be, no request or sign-off.
+    private static func isExclaimedFood(_ text: String) -> Bool {
+        let bare = text.trimmingCharacters(in: CharacterSet(charactersIn: "!¡ "))
+        return PastedRecipeReader.wordCount(bare) <= mostExclaimedWords && PastedRecipeReader.looksLikeIngredient(bare) && !RecipeLineNoise.isRequest(text)
+            && !RecipeLineKind.opensStep(LanguagePack.folded(String(bare.prefix { $0.isLetter })))
     }
 
     /// A count of things that say their size. A FROZEN matching input.
@@ -497,7 +507,10 @@ nonisolated struct RecipeBlockOutline: Equatable {
         notes = RecipeTextPreparation.notes(of: block.lines)
         if let title { body.append(title) }
         if let longName, let title, let rest = RecipeNameLine.rest(of: PastedRecipeReader.strippedBullet(lines[longName]), name: title) { asides.append(rest) }
-        fill(lines, kinds: kinds, titleIndex: titleIndex, isList: isList, isHeaded: isHeadedText && hasIngredients, languages: languages)
+        // Under "Garnish" or "To serve" a food is often several words ("Fresh coriander leaves").
+        let named = block.heading ?? titleIndex.map { lines[$0] } ?? ""
+        let isServing = RecipeLineText.has(RecipeLineReading.foodHeadings, in: LanguagePack.folded(named))
+        fill(lines, kinds: kinds, titleIndex: titleIndex, isList: isList, isHeaded: isHeadedText && hasIngredients, isServing: isServing, languages: languages)
         // What the whole dish makes has no other place.
         if block.isDishText { asides += zip(lines, kinds).filter { if case .makes = $0.1 { true } else { false } }.map(\.0) }
     }
@@ -585,13 +598,14 @@ nonisolated struct RecipeBlockOutline: Equatable {
     static let maxOpeningFoodWords = 2
 
     /// Sorts every line after the title into ``body`` and ``steps``.
-    private mutating func fill(_ lines: [String], kinds: [RecipeLineKind], titleIndex: Int?, isList: Bool, isHeaded: Bool, languages: InputLanguages) {
+    private mutating func fill(_ lines: [String], kinds: [RecipeLineKind], titleIndex: Int?, isList: Bool, isHeaded: Bool, isServing: Bool, languages: InputLanguages) {
         /// Where the walk is in the block.
         enum Section { case opening, ingredients, steps }
         var section = Section.opening
         var sawStepsHeading = false
         // The stretch of the method whose first step comes next.
         var group: String?
+        let openingWords = isServing ? PastedRecipeReader.maxFoodWords : Self.maxOpeningFoodWords
         for (index, line) in lines.enumerated() where index != titleIndex {
             switch kinds[index] {
             case .makes(let stated):
@@ -618,7 +632,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
                 }
             case .amount, .phrase:
                 // "Salt and pepper" straight under a part's name opens its list.
-                let opensHeaded = isHeaded && kinds[index] == .phrase && (RecipeLineSeveral.plainShares(line) != nil || (RecipeLineSeveral.isListed(line) && PastedRecipeReader.wordCount(line) <= Self.maxOpeningFoodWords) || (line.contains(where: \.isNumber) && PastedRecipeReader.ingredientLine(line, inList: true, languages: languages)?.quantity != nil))
+                let opensHeaded = isHeaded && kinds[index] == .phrase && (RecipeLineSeveral.plainShares(line) != nil || (RecipeLineSeveral.isListed(line) && PastedRecipeReader.wordCount(line) <= openingWords) || RecipeLineText.has(RecipeLineKind.zestOrJuice, in: LanguagePack.folded(line)) || (line.contains(where: \.isNumber) && PastedRecipeReader.ingredientLine(line, inList: true, languages: languages)?.quantity != nil))
                 if section == .opening, kinds[index] == .amount || isList || opensHeaded {
                     if isList || opensHeaded { body.append(RecipePartsReader.ingredientsHeadingLine) }
                     section = .ingredients

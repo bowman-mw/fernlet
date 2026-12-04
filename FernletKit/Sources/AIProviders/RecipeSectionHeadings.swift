@@ -43,13 +43,13 @@ nonisolated enum RecipeSectionHeadings {
         "here's what you'll need", "heres what youll need", "here's what you need", "heres what you need", "here is what you need",
         "what you'll need", "what youll need", "what you will need", "what you need", "everything you need", "all you need is", "all you need",
         "you will need", "you'll need", "youll need", "you need", "shopping list", "grocery list", "ingredients list", "ingredient list",
-        "the ingredients", "recipe ingredients", "ingredients needed", "ingredients below", "ingredient", "lista de ingredientes", "necesitas", "lo que necesitas"
+        "the ingredients", "what goes in", "what u need", "what you will need", "recipe ingredients", "ingredients needed", "ingredients below", "ingredient", "lista de ingredientes", "necesitas", "lo que necesitas"
     ]
     /// Words for the steps beside `PastedRecipeReader.stepHeadings`.
     static let stepPhrases: [String] = [
         "here's how to make it", "heres how to make it", "here's how i make it", "here's how you make it", "here's how to", "here's how", "heres how",
         "how to make it", "how to make this", "how to make", "how to cook it", "how to cook", "how to prepare it", "how to prepare", "how to prep",
-        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "do this", "to make it", "to make", "let's cook", "lets cook", "let's make it",
+        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "do this", "here's what to do", "heres what to do", "the how", "how", "get cooking", "how it comes together", "steps roughly", "order of play", "game plan", "the game plan", "prep order", "cook order", "cooking order", "the plan", "plan of attack", "the order", "to make it", "to make", "let's cook", "lets cook", "let's make it",
         "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
         "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
         "process", "procedure", "prep", "cooking", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
@@ -57,7 +57,7 @@ nonisolated enum RecipeSectionHeadings {
     /// Headings of notes.
     static let notePhrases: Set<String> = [
         "notes", "note", "recipe notes", "tips", "tip", "pro tip", "pro tips", "top tip", "top tips", "tips & tricks", "tips and tricks", "storage", "to store",
-        "make ahead", "substitutions", "variations", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "topping ideas", "flavor ideas", "flavour ideas", "flavor variations", "flavour variations", "variation", "serving suggestion", "substitution", "options", "ratings", "recipe ratings", "user ratings", "your rating", "good to know", "do ahead", "my private notes", "private notes", "leave a private comment", "video", "will it keep", "keeps", "troubleshooting", "shopping tip", "faq", "faqs", "frequently asked questions", "make it ahead", "leftovers", "opiniones", "comentarios"
+        "make ahead", "substitutions", "variations", "swap", "swap it", "dunk with", "cook's notes", "chef's notes", "chef's tip", "chef's tips", "chef tips", "chef tip", "cook's tips", "chef notes", "notas", "nota", "consejos", "consejo", "truco", "trucos", "serving suggestions", "sugerencias", "sugerencia", "conservacion", "swaps", "footnotes", "reviews", "user reviews", "comments", "ratings & reviews", "ratings and reviews", "related recipes", "more recipes", "you might also like", "you may also like", "how-to videos", "topping ideas", "flavor ideas", "flavour ideas", "flavor variations", "flavour variations", "variation", "serving suggestion", "substitution", "options", "ratings", "recipe ratings", "user ratings", "your rating", "good to know", "do ahead", "my private notes", "private notes", "leave a private comment", "video", "will it keep", "keeps", "troubleshooting", "shopping tip", "faq", "faqs", "frequently asked questions", "make it ahead", "leftovers", "opiniones", "comentarios"
     ]
     /// Notes and tips by whose or of what they are ("Baker's notes", "Expert tips"). FROZEN.
     static let notesNamed = #"^(?:baker['’]?s|cook['’]?s|chef['’]?s|author['’]?s|my|our|expert|helpful|extra|quick|recipe|serving|storage|cooking|baking|important|additional|final)\s(?:recipe\s)?(?:notes?|tips?)$|^(?:tips?|tricks?|secrets?)\s(?:for|to)\s[\p{L} ]{2,40}$|^a\snote\s(?:on|about)\s[\p{L} ]{2,40}$|^how\s(?:to|do\si)\s(?:store|keep|freeze|reheat)\b(?:\s\p{L}+){0,4}$|^why\syou[\x27’]?ll\slove\s(?:it|this|these)(?:\s[\p{L} ]{2,30})?$"#
@@ -87,8 +87,17 @@ nonisolated enum RecipeSectionHeadings {
         let text = RecipeLineText.withoutTrailingMarks(plain).trimmingCharacters(in: .whitespaces)
         guard let first = text.first, first.isLetter, !RecipeLineText.isProse(text) || text.contains(":"), RecipeTimesCard.pieces(of: text) == nil else { return nil }
         if let exact = wholeLine(text) { return exact }
+        // "做法 Method": a heading beside its own word in another script.
+        let latin = text.split(separator: " ").filter { $0.contains { $0.isASCII && $0.isLetter } }.joined(separator: " ")
+        if latin != text, !latin.isEmpty, text.contains(where: { $0.isLetter && ($0.unicodeScalars.first?.value ?? 0) > lastLatin }), let exact = wholeLine(latin) { return exact }
+        // "Ingrédients (the English way)": a heading with an aside behind it.
+        if let aside = RecipeLineText.groups(#"^([\p{L} '’&]{3,30}?)\s*\(([^()]{1,40})\)$"#, in: text), let words = aside[1], let said = aside[2],
+           let exact = wholeLine(words), servingsLine(said) == nil, exact.kind != .notes { return exact }
         return opening(text)
     }
+
+    /// The last letter of the Latin alphabets (Latin Extended-B); a letter beyond is another script's.
+    static let lastLatin: UInt32 = 0x24F
 
     /// The headings of notes of two words or more, each with its length, and the longest of them.
     private static let longNotes: [(phrase: String, count: Int)] = notePhrases.filter { $0.contains(" ") && $0.count >= 8 }.map { ($0, $0.count) }
@@ -221,6 +230,8 @@ nonisolated enum RecipeSectionHeadings {
         #"^original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#,
         #"^comensales\s*:?\s*(\d{1,2})\b"#
     ]
+    /// Servings in a bracket at the end of a title ("Pho (big pot, 8 servings)", "Oyakodon (2 bowls)"). FROZEN.
+    static let titleBracketServings = #"\S\s*\((?:[^()]*,\s*)?(\d{1,2})\s+(?:servings?|portions?|people|bowls|plates)\s*\)$"#
     /// Servings at the end of a title ("Sausage traybake serves 4").
     static let titleServings = #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#
 
@@ -237,7 +248,7 @@ nonisolated enum RecipeSectionHeadings {
     /// How many a title says it is for in a bracket ("Pizza dough (2 pies)" says none; "(for 2)", "(makes 4)", "(4 portions)").
     static func bracketCount(_ line: String) -> Int? {
         guard let inside = RecipeLineText.groups(#"\(([^()]{3,24})\)\W*$"#, in: line)?[1] else { return nil }
-        return RecipeLineText.groups(#"^\s*(?:for|makes|serves|feeds|yields|para)\s+(\d{1,2})\b|^\s*(\d{1,2})\s+(?:servings|portions|people)\b"#, in: inside).flatMap { $0[1] ?? $0[2] }.flatMap(Int.init)
+        return RecipeLineText.groups(#"^\s*(?:for|makes|serves|feeds|yields|para)\s+(\d{1,2})\b|^\s*(\d{1,2})\s+(?:servings|portions|people)\b(?!\s+(?:each|apiece|per)\b)"#, in: inside).flatMap { $0[1] ?? $0[2] }.flatMap(Int.init)
     }
 
     /// How many servings a short piece of text states, or nil.

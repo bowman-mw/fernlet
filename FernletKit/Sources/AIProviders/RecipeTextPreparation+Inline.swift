@@ -174,6 +174,19 @@ nonisolated extension RecipeTextPreparation {
     /// What a dish of several is labelled before its name ("Recipe 2: Protein Balls", "Monday: Sheet Pan Sausage"). FROZEN.
     static let dishLabel = #"^(?:(?:recipe|meal|dish|dinner|lunch|breakfast|snack|receta)\s*\d{0,2}|day\s*\d{1,2}|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s*[:.–-]\s*(?=\p{Lu})"#
 
+    /// `lines` with a heading that numbers what it heads ("Layer 2 – Fruit & jelly") marked as one over its list.
+    static func numberedHeadings(_ lines: [Line]) -> [Line] {
+        var changed = lines
+        for index in lines.indices where !lines[index].isNote && !lines[index].text.hasSuffix(":") && RecipeLineText.has(PastedRecipeReader.numberedHeading, in: lines[index].text) {
+            guard lines.indices.contains(index + 1), RecipeWebImporter.startsWithAmount(lines[index + 1].text) else { continue }
+            changed[index].text += ":"
+        }
+        return changed
+    }
+
+    /// The days a week's plan is labelled by. FROZEN.
+    static let weekday = #"^\W*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b"#
+
     /// Most words in a dish's name or a food that is numbered.
     static let mostNumberedWords = 6
 
@@ -200,7 +213,14 @@ nonisolated extension RecipeTextPreparation {
             }
             if RecipeLineText.has(dishLabel, in: LanguagePack.folded(lines[index].text).count == lines[index].text.count ? lines[index].text : "") {
                 let name = RecipeLineText.replacing(dishLabel, in: lines[index].text, with: "")
-                if PastedRecipeReader.wordCount(name) <= RecipePartsReader.maxTitleWords, !RecipeWebImporter.startsWithAmount(name) { changed[index].text = name }
+                guard PastedRecipeReader.wordCount(name) <= RecipePartsReader.maxTitleWords, !RecipeWebImporter.startsWithAmount(name) else { continue }
+                // "MONDAY – Lemon herb chicken & rice" over its list: the day's dish heads its part.
+                let next = lines[(index + 1)...].first { !$0.isBlank && !$0.isNote }
+                let isDay = RecipeLineText.has(weekday, in: LanguagePack.folded(lines[index].text))
+                // A day with a method of its own is a dish of its own, which the dishes' reader finds.
+                let block = lines[(index + 1)...].prefix { !$0.isBlank }
+                let cooks = block.contains { RecipeLineKind.isInstruction($0.text) && !RecipeWebImporter.startsWithAmount($0.text) }
+                changed[index].text = isDay && !cooks && next.map { RecipeWebImporter.startsWithAmount($0.text) } == true && !name.hasSuffix(":") ? name + ":" : name
                 continue
             }
             guard let step = PastedRecipeReader.numberedStep(lines[index].text), RecipeLineText.has(pattern, in: lines[index].text), PastedRecipeReader.wordCount(step) <= mostNumberedWords, !RecipeLineKind.isInstruction(step), !step.hasSuffix(".") else {

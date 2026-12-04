@@ -64,7 +64,7 @@ nonisolated enum RecipeTextPreparation {
             index == first && isHowToTitle(raw) ? [Line(text: raw)] : exploded(raw)
         }, languages: languages)
         let isStyle = RecipeLineSeveral.labelsAreStyle(lines.map { $0.isNote ? "" : $0.text }, languages: languages)
-        lines = numbersOffNames(labelsJoined(oneLanguage(lines)))
+        lines = numberedHeadings(numbersOffNames(labelsJoined(oneLanguage(lines))))
         if !isStyle { lines = listBehindTitle(lines, languages: languages) }
         lines = withoutListNumbers(lines)
         let isList = listZones(lines, languages: languages, isStyle: isStyle)
@@ -89,7 +89,11 @@ nonisolated enum RecipeTextPreparation {
         let pieces = raws[first].components(separatedBy: " | ")
         guard pieces.count >= 2, let title = pieces.first, PastedRecipeReader.wordCount(title) >= 2, RecipeNameLine.isTitle(title), !RecipeWebImporter.startsWithAmount(title),
               RecipeSectionHeadings.reading(of: title) == nil, !RecipeLineKind.isInstruction(title), PastedRecipeReader.servingsCount(in: LanguagePack.folded(title)) == nil else { return raws }
-        return raws[..<first] + [title, String(RecipeLineText.noteMark) + pieces.dropFirst().joined(separator: " | ")] + raws[(first + 1)...]
+        // "Mango Sticky Rice | Serves 4": the servings stay what they are.
+        let behind = Array(pieces.dropFirst())
+        let servings = behind.filter { RecipeCardLines.isServingsLine($0) }
+        let rest = behind.filter { !RecipeCardLines.isServingsLine($0) }
+        return raws[..<first] + [title] + servings + (rest.isEmpty ? [] : [String(RecipeLineText.noteMark) + rest.joined(separator: " | ")]) + raws[(first + 1)...]
     }
 
     /// Whether a text's first line is a title worded as a method's heading.
@@ -162,7 +166,7 @@ nonisolated enum RecipeTextPreparation {
         guard items.count >= 2 else { return [line] }
         let foods = items.map { RecipeLineSeveral.holdsFood($0, languages: languages) }
         guard foods.filter({ $0 }).count >= 2, zip(items, foods).allSatisfy({ !RecipeWebImporter.startsWithAmount($0) || $1 }),
-              !items.dropLast().contains(where: { RecipeLineText.has(#"(?:[,;/+&]|\b(?:and|plus|or|y|with|in|into|of|from|at|to|for|by|about|approx|than))\s*$"#, in: $0) }) else { return [line] }
+              !items.dropLast().contains(where: { RecipeLineText.has(#"(?:[,;/+&]|\b(?:and|plus|or|y|with|in|into|of|from|at|to|for|by|about|approx|than|per|every|each))\s*$"#, in: $0) }) else { return [line] }
         return items.map { Line(text: $0, isBulleted: line.isBulleted, section: line.section) }
     }
 
@@ -324,6 +328,10 @@ nonisolated enum RecipeTextPreparation {
     private static func servingsApart(_ line: Line) -> [Line] {
         // Without the emoji it ends with, whose variation mark no pattern's end passes over.
         let text = RecipeLineText.withoutTrailingMarks(line.text)
+        // "Pho (big pot, 8 servings)", "Oyakodon (2 bowls)": the title stays whole, its servings beside it.
+        if let first = text.first, first.isLetter, let count = RecipeLineText.groups(RecipeSectionHeadings.titleBracketServings, in: text, caseless: true)?[1] {
+            return [line, Line(text: "Serves " + count)]
+        }
         guard let first = text.first, first.isLetter, !RecipeLineNoise.isNutritionHeading(text), let range = RecipeLineText.range(of: RecipeSectionHeadings.titleServings, in: text, caseless: true),
               let found = RecipeLineText.groups(RecipeSectionHeadings.titleServings, in: text), let count = found[1] else { return [line] }
         var title = line
@@ -550,7 +558,11 @@ nonisolated enum RecipeTextPreparation {
         // Behind an instruction of a text with no headings a line is as likely one more: only a measured food is turned.
         var isHeaded = false
         var sawStep = false
-        let rewritten = lines.map { line -> String? in
+        // "Country loaf — 2 loaves" over a blank line is the title.
+        let title = lines.firstIndex { !$0.isBlank }.flatMap { lines.indices.contains($0 + 1) && lines[$0 + 1].isBlank ? $0 : nil }
+        let rewritten = lines.indices.map { index -> String? in
+            let line = lines[index]
+            guard index != title else { return nil }
             if let heading = RecipeSectionHeadings.reading(of: line.text) { (isHeaded, sawStep) = (heading.kind == .ingredients, false) }
             guard !line.isBlank, !line.isDecorated, line.section != .steps else { return nil }
             if !isHeaded, line.section == .ingredients, RecipeLineKind.isInstruction(line.text) { sawStep = true }

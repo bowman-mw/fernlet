@@ -152,11 +152,28 @@ nonisolated enum RecipeLineAmounts {
         let words = line.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
         guard words.count >= 2 else { return line }
         let next = LanguagePack.folded(String(words[1])).trimmingCharacters(in: .punctuationCharacters)
+        if let compound = hundreds(line) { return compound }
         if let count = numberWords[words[0].lowercased()], !notCounted.contains(next) {
             return spokenRange(String(count) + line.dropFirst(words[0].count))
         }
         guard words[0].lowercased() == "a" || words[0].lowercased() == "an", countsOne(line, next: next, languages: languages) else { return line }
         return "1" + line.dropFirst(words[0].count)
+    }
+
+    /// Tens behind a number of hundreds in words. FROZEN.
+    static let tens: [String: Int] = ["twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90]
+
+    /// "three hundred ml water", "two hundred and fifty grams": a number of hundreds or thousands in words.
+    private static func hundreds(_ line: String) -> String? {
+        guard let found = RecipeLineText.groups(#"^(\p{L}+)\s+(hundred|thousand)\b"#, in: line), let first = found[1], let scale = found[2], let whole = found[0],
+              let count = numberWords[first.lowercased()] else { return nil }
+        let value = count * (scale.lowercased() == "hundred" ? 100 : 1000)
+        let rest = line.dropFirst(whole.count)
+        // "… and fifty", "… fifty": the tens behind.
+        if let behind = RecipeLineText.groups(#"^\s+(?:and\s+)?(\p{L}+)\b"#, in: String(rest)), let word = behind[1], let more = numberWords[word.lowercased()] ?? tens[word.lowercased()], more < 100, let said = behind[0] {
+            return String(value + more) + rest.dropFirst(said.count)
+        }
+        return String(value) + rest
     }
 
     /// Whether an article is an amount: a unit, a size or a count noun follows, or the line is a short one

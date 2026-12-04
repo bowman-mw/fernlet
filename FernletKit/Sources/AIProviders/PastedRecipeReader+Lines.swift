@@ -20,7 +20,7 @@ extension PastedRecipeReader {
     ]
     /// Words a servings line opens with ("Serves 4", "Makes 12", "Raciones: 4"). FROZEN matching inputs.
     nonisolated static let servingWords: [String] = [
-        "serves", "servings", "serving", "makes", "feeds", "yield", "yields",
+        "serves", "servings", "serving", "portions", "makes", "feeds", "yield", "yields",
         "raciones", "porciones", "comensales", "rinde", "para"
     ]
 
@@ -136,10 +136,15 @@ extension PastedRecipeReader {
     nonisolated static func readsAsMethod(_ line: String) -> Bool {
         let words = LanguagePack.folded(RecipeLineText.withoutEmoji(line)).split { !$0.isLetter && $0 != "'" }.map(String.init)
         guard words.count >= 2, let first = words.first, words[1] != RecipeLineKind.measureJoiner, !RecipeLineKind.isServed(line, first: first) else { return false }
+        // "Layer 2 – Fruit & jelly": a numbered heading.
+        guard !RecipeLineText.has(numberedHeading, in: line) else { return false }
         if RecipeLineKind.plainVerbs.contains(first) { return true }
         guard words.count >= 3, RecipeLineKind.opensStep(first) else { return false }
         return words.dropFirst().contains { methodWords.contains($0) }
     }
+
+    /// A heading that numbers what it heads ("Layer 2 – Fruit & jelly", "Part 1: the dough"). FROZEN.
+    nonisolated static let numberedHeading = #"^\W*(?!(?i:step|paso|day)\b)\p{L}{3,}\s+\d{1,2}(?:\s*[-–—]\s+|\s*:\s*)\p{L}[^.!?]*$"#
 
     /// A line under an ingredients heading that the ingredient parser did not read, as a line to pick a
     /// food for, or nil when it is not an ingredient (a heading, a sentence, a step).
@@ -227,7 +232,7 @@ extension PastedRecipeReader {
     }
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
-    nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\W*$"#
+    nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)(?:\s+(?:with|con)\s+\p{L}+)?\W*$"#
 
     /// A numbered step's text ("1. Heat the oven", "2) Stir", "Step 3: Bake") or nil. A number then a period or a
     /// parenthesis then a space marks a step, never an amount ("1 cup").

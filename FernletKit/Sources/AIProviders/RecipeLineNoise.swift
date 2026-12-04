@@ -234,6 +234,12 @@ nonisolated enum RecipeLineNoise {
     /// An amount of a food: a line that holds two is a list, whatever it opens on ("Save this one! Dip: 1 cup yogurt, 2 tbsp dill"). FROZEN.
     static let measured = #"\d\s?(?:cups?|tbsps?|tsps?|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|ml|tazas?|cucharad(?:it)?as?|g(?=\s+(?!protein|carb|fat|fib|net|of|sugar)\p{L}))\b"#
 
+    /// How a credit opens: whose recipe it is or what inspired it, which a person keeps. FROZEN.
+    static let creditOpeners = #"^\W*(?:recipe\s+)?(?:credits?\s*(?:to\b|:)|inspired\s+by|adapted\s+from|recipe\s+(?:by|from))"#
+
+    /// Whether a line credits whose recipe it is ("recipe inspired by @maria", "Adapted from Nonna's book").
+    static func isCredit(_ line: String) -> Bool { RecipeLineText.has(creditOpeners, in: RecipeLineText.withoutBullet(line)) }
+
     /// "Save this" of a post and of no food. FROZEN.
     static let saveThis = #"^save\s+this(?:\s+(?:one|post|recipe|reel|video|for|so|now|if|and|to|before|immediately|asap)\b|\W*$)"#
 

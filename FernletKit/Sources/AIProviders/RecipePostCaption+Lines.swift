@@ -215,8 +215,11 @@ nonisolated extension RecipePostCaption {
 
     /// `token` lowercased, without the punctuation around it.
     static func bare(_ token: String) -> String {
-        token.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.symbols))
+        token.lowercased().trimmingCharacters(in: marks)
     }
+
+    /// Punctuation and symbols, made once: a token's marks are trimmed for every number of a caption.
+    static let marks = CharacterSet.punctuationCharacters.union(.symbols)
 
     static func isNumberCharacter(_ character: Character) -> Bool {
         character.isNumber || "/.,-–".contains(character) || RecipeWebImporter.vulgarFractions[character] != nil

@@ -75,8 +75,14 @@ extension TranslatedRecipeText {
     }
 
     nonisolated private func shownSteps(_ steps: [String]) -> [String] {
-        guard plan.readsInAnotherLanguage, steps.contains(where: { line(readAs: $0) == nil }) else { return steps.map(shown) }
-        return (PastedRecipeReader.readLineByLine(english, languages: .englishOnly)?.steps ?? steps).map(shown)
+        guard plan.readsInAnotherLanguage, steps.contains(where: { line(readAs: $0) == nil }) else { return Self.once(steps.map(shown)) }
+        return Self.once((PastedRecipeReader.readLineByLine(english, languages: .englishOnly)?.steps ?? steps).map(shown))
+    }
+
+    /// `steps` without one shown again straight behind itself: two English steps cut where the writer's sentence was
+    /// not ("10 min. Licuar …") both show the whole of it, which is written once.
+    nonisolated static func once(_ steps: [String]) -> [String] {
+        steps.enumerated().filter { $0.offset == 0 || $0.element != steps[$0.offset - 1] }.map(\.element)
     }
 
     /// The name in the app's language. One the model worded itself stands in an English app; in another
