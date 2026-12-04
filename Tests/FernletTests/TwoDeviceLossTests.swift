@@ -1,0 +1,495 @@
+// TwoDeviceLossTests.swift
+// FernletTests
+//
+// What one person loses by using a phone and an iPad on one Apple Account with iCloud sync on
+// (2026-12-03). Every test says what SHOULD be true; the ones that do not hold yet name the loss.
+
+import CoreData
+import Foundation
+import Testing
+import CloudKitSync
+import DiaryStore
+import FernletDomainModel
+import FernletFoundation
+import FernletPersistence
+import LocalPersistence
+@testable import Fernlet
+
+@MainActor
+@Suite(.serialized)
+struct TwoDeviceLossTests {
+    private let today = FernletDate.dayKey(for: .now)
+
+    // MARK: - 1. The recipe book, foods, goals, settings and friends travel as one record
+
+    /// A recipe is added on each device before either has the other's.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aRecipeAddedOnEachDeviceStaysOnBoth(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.phone) { $0.recipes.append(recipe("Chili")) }
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(Set(device.relaunch(todayKey: today).recipes.map(\.name)) == ["Toast", "Chili", "Ramen"])
+        }
+    }
+
+    /// The iPad adds a recipe; the phone, which has not heard, only logs a meal.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aRecipeSurvivesTheOtherDeviceLoggingAMeal(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today)
+            #expect(seen.recipes.map(\.name).contains("Ramen"))
+            #expect(seen.day.meals.map(\.name) == ["Eggs"])
+        }
+    }
+
+    /// The iPad corrects a recipe; the phone, which has not heard, only logs a meal.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aRecipeEditSurvivesTheOtherDeviceLoggingAMeal(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.ipad) {
+            $0.recipes[0].notes = "Use rye"
+            $0.recipes[0].updatedAt = Date()
+        }
+        pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.map(\.notes) == ["Use rye"])
+        }
+    }
+
+    /// The iPad deletes a recipe; the phone, which has not heard, only logs a meal.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aDeletedRecipeStaysDeleted(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.ipad) { $0.recipes = [] }
+        pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.isEmpty)
+        }
+    }
+
+    /// A food is made on each device (a scanned product, a typed food) before either has the other's.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aFoodMadeOnEachDeviceStaysOnBoth(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.phone) { $0.foodItems.append(food("Oat bar")) }
+        pair.edit(pair.ipad) { $0.foodItems.append(food("Rye loaf")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(Set(device.relaunch(todayKey: today).foodItems.map(\.name)) == ["Oat bar", "Rye loaf"])
+        }
+    }
+
+    /// Two different settings are changed, one on each device.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aSettingChangedOnEachDeviceKeepsBoth(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.phone) { $0.settings.calorieTargetOverride = 2_100 }
+        pair.edit(pair.ipad) { $0.settings.proteinTargetOverride = 140 }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today).settings
+            #expect(seen.calorieTargetOverride == 2_100)
+            #expect(seen.proteinTargetOverride == 140)
+        }
+    }
+
+    /// A goal is set on the iPad; the phone, which has not heard, only logs a meal.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aGoalSurvivesTheOtherDeviceLoggingAMeal(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.ipad) { $0.goals = [FitnessGoal(type: .strength, goal: "Squat 100", timeframe: "", metric: "")] }
+        pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).goals.map(\.goal) == ["Squat 100"])
+        }
+    }
+
+    /// A person is blocked on the iPad; the phone, which has not heard, only logs a meal.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aBlockSurvivesTheOtherDeviceLoggingAMeal(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        pair.edit(pair.ipad) { $0.trustedProximityPeers[0].blockedAt = Date() }
+        pair.edit(pair.phone) { $0.day.meals.append(meal("Eggs")) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let peer = try #require(device.relaunch(todayKey: today).trustedProximityPeers.first)
+            #expect(peer.blockedAt != nil)
+        }
+    }
+
+    /// A meal logged on each device: both stay in the day, and both are offered as recent meals.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func recentMealsOfBothDevicesStay(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        let eggs = meal("Eggs"), soup = meal("Soup")
+        pair.edit(pair.phone) { $0.day.meals.append(eggs); $0.recentMeals.insert(eggs, at: 0) }
+        pair.edit(pair.ipad) { $0.day.meals.append(soup); $0.recentMeals.insert(soup, at: 0) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today)
+            #expect(Set(seen.day.meals.map(\.name)) == ["Eggs", "Soup"], "the day itself (G9)")
+            #expect(Set(seen.recentMeals.map(\.name)) == ["Eggs", "Soup"])
+        }
+    }
+
+    // MARK: - 1b. The same on one device, with nothing at stake between two records
+
+    /// The iPad's recipe has ARRIVED on the phone; a save already waiting on the phone must not write
+    /// over it. Nothing conflicts here: the phone's own reload saves first.
+    @Test func aChangeThatArrivedSurvivesASaveThatWasWaiting() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        try pair.cloud.sync(pair.ipad)
+        store.addMeal(from: "two eggs", type: .breakfast)
+        try pair.cloud.pull(pair.phone)
+        await settle { store.recipes.contains { $0.name == "Ramen" } }
+        #expect(store.recipes.map(\.name).contains("Ramen"))
+        #expect(!store.day.meals.isEmpty)
+        #expect(pair.phone.relaunch(todayKey: today).recipes.map(\.name).contains("Ramen"))
+    }
+
+    /// The control: with nothing waiting on the phone, the iPad's recipe arrives and shows.
+    @Test func aChangeThatArrivesWithNothingWaitingShows() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        try pair.cloud.sync(pair.ipad)
+        try pair.cloud.pull(pair.phone)
+        await settle { store.recipes.contains { $0.name == "Ramen" } }
+        #expect(store.recipes.map(\.name).contains("Ramen"))
+    }
+
+    /// The same, the meal logged just AFTER the recipe arrived and before the phone has reloaded.
+    @Test func aChangeThatArrivedSurvivesALogBeforeTheReload() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        try pair.cloud.sync(pair.ipad)
+        try pair.cloud.pull(pair.phone)
+        store.addMeal(from: "two eggs", type: .breakfast)
+        await settle { store.recipes.contains { $0.name == "Ramen" } }
+        #expect(store.recipes.map(\.name).contains("Ramen"))
+        #expect(pair.phone.relaunch(todayKey: today).recipes.map(\.name).contains("Ramen"))
+    }
+
+    /// Opening the phone, where only Apple Health's steps moved (they are never stored in the synced
+    /// record), must not write the synced record at all.
+    @Test func aHealthReadingDoesNotRewriteTheSyncedRecord() async throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        let before = try #require(blobStamp(pair.phone))
+        store.updateHealthContext(HealthDailyContext(activity: HealthActivitySummary(steps: 4_200)))
+        store.flushPendingSnapshotSave()
+        #expect(try #require(blobStamp(pair.phone)) == before)
+    }
+
+    /// Opening the app a second time, with nothing new at all, must not write the synced record.
+    @Test func openingTheAppAgainDoesNotRewriteTheSyncedRecord() async throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        _ = try await opened(pair.phone, in: pair)
+        let before = try #require(blobStamp(pair.phone))
+        let again = pair.phone.makeStore()
+        try await Task.sleep(for: .seconds(2))
+        again.flushPendingSnapshotSave()
+        #expect(try #require(blobStamp(pair.phone)) == before)
+    }
+
+    /// The loss that follows: the iPad's recipe is in iCloud, and the phone is only opened.
+    @Test func openingThePhoneDoesNotDropTheIPadsRecipe() async throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        _ = try await opened(pair.phone, in: pair)
+        pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen")) }
+        try pair.cloud.sync(pair.ipad)
+        let store = pair.phone.makeStore()
+        store.updateHealthContext(HealthDailyContext(activity: HealthActivitySummary(steps: 4_200)))
+        store.flushPendingSnapshotSave()
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).recipes.map(\.name).contains("Ramen"))
+        }
+    }
+
+    // MARK: - 2. Two first launches
+
+    /// Both devices were used before sync was turned on, so each has a record of its own.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func twoFirstLaunchesKeepBothBooks(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let cloud = TwoDeviceCloud(conflict: conflict)
+        let phone = TwoDeviceCloud.Device(), ipad = TwoDeviceCloud.Device()
+        #expect(phone.repository.saveSnapshot(snapshot(recipes: [recipe("Chili")])))
+        #expect(ipad.repository.saveSnapshot(snapshot(recipes: [recipe("Ramen")])))
+        try cloud.settle(phone, ipad)
+        // Each opens, which is when the second record is found.
+        for device in [phone, ipad] {
+            var snapshot = device.relaunch(todayKey: today)
+            snapshot.day.bottleCount += 1
+            #expect(device.repository.saveSnapshot(snapshot))
+        }
+        try cloud.settle(phone, ipad)
+        for device in [phone, ipad] {
+            #expect(Set(device.relaunch(todayKey: today).recipes.map(\.name)) == ["Chili", "Ramen"])
+        }
+    }
+
+    // MARK: - 3. An Undo or Adjust undone by an unrelated log
+
+    /// The phone undoes a meal the iPad has loaded but not saved over; the iPad then logs something else.
+    @Test func anUndoIsNotUndoneByAnUnrelatedLog() throws {
+        let days = sharedDays()
+        let toast = meal("Toast"), soup = meal("Soup")
+        #expect(days.phone.upsert([write(FernletDay(date: today, meals: [toast]), at: 0)]))
+        var onIPad = try #require(days.ipad.loadAll()[today])
+        var onPhone = try #require(days.phone.loadAll()[today])
+        onPhone.meals = []
+        #expect(days.phone.upsert([write(onPhone, at: 10)]))
+        onIPad.meals.append(soup)
+        #expect(days.ipad.upsert([write(onIPad, at: 20)]))
+        #expect(days.phone.loadAll()[today]?.meals.map(\.name) == ["Soup"])
+    }
+
+    /// The phone adjusts a meal the iPad has loaded but not saved over; the iPad then logs something else.
+    @Test func anAdjustIsNotRevertedByAnUnrelatedLog() throws {
+        let days = sharedDays()
+        let toast = meal("Toast"), soup = meal("Soup")
+        #expect(days.phone.upsert([write(FernletDay(date: today, meals: [toast]), at: 0)]))
+        var onIPad = try #require(days.ipad.loadAll()[today])
+        var onPhone = try #require(days.phone.loadAll()[today])
+        onPhone.meals[0].name = "Toast with jam"
+        #expect(days.phone.upsert([write(onPhone, at: 10)]))
+        onIPad.meals.append(soup)
+        #expect(days.ipad.upsert([write(onIPad, at: 20)]))
+        #expect(Set(days.phone.loadAll()[today]?.meals.map(\.name) ?? []) == ["Toast with jam", "Soup"])
+    }
+
+    // MARK: - 4. What arrived is not shown
+
+    /// Both devices log at once, so the phone's record wins and only the iPad's day row arrives.
+    @Test func aMealThatArrivesWithoutTheRecordShows() async throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        store.addMeal(from: "two eggs", type: .breakfast)
+        store.flushPendingSnapshotSave()
+        pair.edit(pair.ipad) { $0.day.meals.append(meal("Soup")) }
+        try pair.cloud.sync(pair.ipad)
+        try pair.cloud.sync(pair.phone)
+        await settle { store.day.meals.contains { $0.name == "Soup" } }
+        #expect(store.day.meals.contains { $0.name == "Soup" })
+    }
+
+    /// The control: an iPad meal arriving with the record does show.
+    @Test func aMealThatArrivesWithTheRecordShows() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        pair.edit(pair.ipad) { $0.day.meals.append(meal("Soup")) }
+        try pair.cloud.sync(pair.ipad)
+        try pair.cloud.pull(pair.phone)
+        await settle { store.day.meals.contains { $0.name == "Soup" } }
+        #expect(store.day.meals.contains { $0.name == "Soup" })
+    }
+
+    /// A web recipe saved on the iPad is a row of its own and can arrive alone.
+    @Test func aSavedRecipeThatArrivesAloneShows() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = try await opened(pair.phone, in: pair)
+        let saved = SavedRecipeRepository(
+            controller: pair.ipad.controller, legacyRepository: LegacySavedRecipeJSONRepository(fileURL: Self.scratchURL())
+        )
+        #expect(saved.upsert([webRecipe("Dumplings")]))
+        try pair.cloud.sync(pair.ipad)
+        try pair.cloud.pull(pair.phone)
+        await settle { store.savedRecipes.contains { $0.name == "Dumplings" } }
+        #expect(store.savedRecipes.contains { $0.name == "Dumplings" })
+    }
+
+    // MARK: - 5. A meal logged while a change is being loaded
+
+    /// The iPad's change arrives and is being loaded (nothing is waiting to be saved on the phone); a
+    /// meal is logged in that moment. Each round logs a little later into the load.
+    @Test func noMealIsLostWhileAChangeIsBeingLoaded() async throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        // A book big enough that loading it takes a moment.
+        pair.edit(pair.phone) { $0.recipes += (0..<40_000).map { recipe("Recipe \($0)") } }
+        try pair.meet()
+        let store = try await opened(pair.phone, in: pair)
+        for delay in [790, 820, 850, 900, 950] {
+            pair.edit(pair.ipad) { $0.recipes.append(recipe("Ramen \(delay)")) }
+            try pair.cloud.sync(pair.ipad)
+            try pair.cloud.pull(pair.phone)
+            try await Task.sleep(for: .milliseconds(delay))
+            store.day.meals.append(meal("Bite \(delay)"))
+            store.scheduleSnapshotSave()
+            try await Task.sleep(for: .seconds(3))
+            #expect(store.recipes.contains { $0.name == "Ramen \(delay)" }, "never arrived \(delay)")
+            #expect(store.day.meals.contains { $0.name == "Bite \(delay)" }, "lost when logged \(delay) ms after it arrived")
+            try pair.meet()
+            try await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    // MARK: - 6. Cooking and water
+
+    /// Cooked on the iPad, logged on the phone: the iPad's "Log this meal" should know.
+    @Test func aFinishedCookAlreadyLoggedOnTheOtherDeviceIsNotOfferedAgain() throws {
+        let pair = try Pair(.theFirstToSyncWins, today: today)
+        let store = pair.ipad.makeStore()
+        let chili = store.addRecipe(
+            name: "Chili", servings: 2,
+            ingredients: [ManualRecipeIngredientInput(name: "Onion", quantity: 1, unit: "each", protein: 1, carbs: 9, fat: 0)],
+            steps: [RecipeStep(text: "Simmer")]
+        )
+        #expect(store.startCookingRun(chili, startDayKey: today) != nil)
+        store.cookingAdvanceStep()
+        #expect(store.finishedCookingRunAwaitingLog != nil)
+        // The phone's meal, as the day's merge brings it in.
+        store.day.meals.append(meal("Chili"))
+        #expect(store.finishedCookingRunAwaitingLog == nil)
+    }
+
+    /// Water tapped on both devices adds up.
+    @Test func waterTappedOnBothDevicesAddsUp() throws {
+        let days = sharedDays()
+        #expect(days.phone.upsert([write(FernletDay(date: today, bottleCount: 2), at: 0)]))
+        var onPhone = try #require(days.phone.loadAll()[today])
+        var onIPad = try #require(days.ipad.loadAll()[today])
+        onPhone.bottleCount += 3
+        onIPad.bottleCount += 1
+        #expect(days.phone.upsert([write(onPhone, at: 10)]))
+        #expect(days.ipad.upsert([write(onIPad, at: 20)]))
+        #expect(days.phone.loadAll()[today]?.bottleCount == 6)
+    }
+
+    // MARK: - Fixtures
+
+    /// A phone and an iPad that start in step: one recipe ("Toast") and one friend.
+    @MainActor
+    private final class Pair {
+        let cloud: TwoDeviceCloud
+        let phone = TwoDeviceCloud.Device()
+        let ipad = TwoDeviceCloud.Device()
+        private let today: String
+        /// What each device's app holds in memory.
+        private var memory: [ObjectIdentifier: FernletSnapshot] = [:]
+
+        init(_ conflict: TwoDeviceCloud.Conflict, today: String) throws {
+            cloud = TwoDeviceCloud(conflict: conflict)
+            self.today = today
+            var start = FernletSnapshot(
+                todayKey: today, day: FernletDay(date: today), settings: FernletSettings(), recentMeals: [],
+                previousJournals: [], memories: [], goals: [], workshop: WorkshopData()
+            )
+            start.recipes = [Self.recipe("Toast")]
+            start.trustedProximityPeers = [ProximityTrustedPeerRecord(
+                displayName: "Rae", fingerprint: "0A1B2C3D", signingPublicKey: Data([1, 2, 3]),
+                keyAgreementPublicKey: Data([4, 5, 6]), mode: .friend
+            )]
+            #expect(phone.repository.saveSnapshot(start))
+            try cloud.settle(phone, ipad)
+            for device in [phone, ipad] { memory[ObjectIdentifier(device)] = device.relaunch(todayKey: today) }
+        }
+
+        /// The person's change on `device`, over what its app holds, saved as the app saves it.
+        func edit(_ device: TwoDeviceCloud.Device, _ change: (inout FernletSnapshot) -> Void) {
+            guard var snapshot = memory[ObjectIdentifier(device)] else { return }
+            change(&snapshot)
+            #expect(device.repository.saveSnapshot(snapshot))
+            memory[ObjectIdentifier(device)] = snapshot
+        }
+
+        /// The iPad syncs first, then the phone, then both again.
+        func meet() throws {
+            try cloud.settle(ipad, phone)
+            for device in [phone, ipad] { memory[ObjectIdentifier(device)] = device.relaunch(todayKey: today) }
+        }
+
+        static func recipe(_ name: String) -> RecipeDefinition {
+            RecipeDefinition(name: name, servings: 2, ingredients: [], source: MealLogSource.manual,
+                             createdAt: Date(timeIntervalSince1970: 1_780_000_000),
+                             updatedAt: Date(timeIntervalSince1970: 1_780_000_000))
+        }
+    }
+
+    private func sharedDays() -> (phone: DayRecordRepository, ipad: DayRecordRepository) {
+        let controller = PersistenceController(inMemory: true)
+        return (DayRecordRepository(controller: controller, deviceKey: "phone"),
+                DayRecordRepository(controller: controller, deviceKey: "ipad"))
+    }
+
+    private func write(_ day: FernletDay, at seconds: TimeInterval) -> DayRecordUpsert {
+        DayRecordUpsert(day: day, updatedAt: Date(timeIntervalSince1970: 1_800_000_000 + seconds))
+    }
+
+    private func recipe(_ name: String) -> RecipeDefinition { Pair.recipe(name) }
+
+    private func webRecipe(_ name: String) -> RecipeDefinition {
+        var recipe = Pair.recipe(name)
+        recipe.webImport = RecipeWebImport(
+            sourceURLString: "https://example.com/dumplings", ingredientLines: ["flour"],
+            macros: Macros(protein: 5, carbs: 30, fat: 4), micronutrients: Micronutrients()
+        )
+        return recipe
+    }
+
+    private func meal(_ name: String) -> Meal {
+        Meal(name: name, mealType: .lunch, macros: Macros(protein: 10, carbs: 20, fat: 5), quality: .good,
+             confidence: "high", note: "", source: "manual")
+    }
+
+    private func food(_ name: String) -> FoodItem {
+        FoodItem(name: name, servingSize: 1, servingUnit: "each", macros: Macros(protein: 3, carbs: 20, fat: 4),
+                 micronutrients: Micronutrients(), category: "Custom", source: .manual, tags: [])
+    }
+
+    private func snapshot(recipes: [RecipeDefinition]) -> FernletSnapshot {
+        var snapshot = FernletSnapshot(
+            todayKey: today, day: FernletDay(date: today), settings: FernletSettings(), recentMeals: [],
+            previousJournals: [], memories: [], goals: [], workshop: WorkshopData()
+        )
+        snapshot.recipes = recipes
+        return snapshot
+    }
+
+    private static func scratchURL() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
+    }
+
+    /// `device`'s app, opened and left until its own first save is done and both devices are in step.
+    private func opened(_ device: TwoDeviceCloud.Device, in pair: Pair) async throws -> FernletStore {
+        let store = device.makeStore()
+        try await Task.sleep(for: .milliseconds(1_500))
+        store.flushPendingSnapshotSave()
+        try pair.meet()
+        // The reload that meeting may have started: 750 ms and the load.
+        try await Task.sleep(for: .seconds(2))
+        store.flushPendingSnapshotSave()
+        try pair.meet()
+        // `meet` relaunches each repository, which starts one more reload here: let it finish, or it
+        // would show what a test means to arrive later.
+        try await Task.sleep(for: .seconds(2))
+        return store
+    }
+
+    /// The synced record's stamp in `device`'s store.
+    private func blobStamp(_ device: TwoDeviceCloud.Device) -> Date? {
+        let request = NSFetchRequest<NSManagedObject>(entityName: "FernletDatabaseRecord")
+        let records = try? device.controller.container.viewContext.fetch(request)
+        return records?.first?.value(forKey: "updatedAt") as? Date
+    }
+
+    /// Waits until `done`, at most five seconds: the reload waits 750 ms and the save a second.
+    private func settle(_ done: () -> Bool) async {
+        // R2: 50 tries, 100 ms apart.
+        for _ in 0..<50 where !done() { try? await Task.sleep(for: .milliseconds(100)) }
+        // One more save and reload round, so a late write that undoes it is seen too.
+        try? await Task.sleep(for: .seconds(2))
+    }
+}
