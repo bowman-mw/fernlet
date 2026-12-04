@@ -1881,14 +1881,14 @@ public final class DiaryStore {
     /// recipe in the book that uses it gets its steps, and those of the recipes it used, copied in front
     /// of its own (`RecipeFoodSync.parent(_:afterDeleting:allRecipes:maxSteps:)`). Its recipe food is
     /// frozen into a fixed food by the next ``syncRecipeFoods(alsoConsidering:)``, which the app runs
-    /// right after, so those recipes keep its last numbers.
+    /// right after, so those recipes keep its last numbers. Their own `updatedAt` stays: the person did not
+    /// edit them, and a later date would put this device's copy over an edit made on another one.
     public func deleteRecipe(_ recipe: RecipeDefinition) {
         batchSnapshotPersistence {
             let all = recipes
             for index in recipes.indices where recipes[index].ingredients.contains(where: { $0.foodItemId == recipe.id }) {
                 recipes[index] = RecipeFoodSync.parent(recipes[index], afterDeleting: recipe, allRecipes: all,
                                                        maxSteps: SharedRecipeLimits.maxSteps)
-                recipes[index].updatedAt = Date()
             }
             recipes.removeAll { $0.id == recipe.id }
         }

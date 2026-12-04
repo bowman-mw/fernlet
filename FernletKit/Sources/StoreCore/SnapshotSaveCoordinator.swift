@@ -83,6 +83,9 @@ public final class SnapshotSaveCoordinator {
         }
     }
 
+    /// Whether a debounced save is waiting: something changed that has not been written yet.
+    public var hasPendingSave: Bool { snapshotSaveTask != nil }
+
     /// Fires the pending save immediately, if one is scheduled; a no-op otherwise (unlike the
     /// per-row services there is no failed-write queue here — no scheduled task means nothing to
     /// write). Called when the app is about to lose its chance to save (backgrounding, teardown).

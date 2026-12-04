@@ -280,6 +280,7 @@ struct FoodView: View {
             CookingResumeCard(
                 recipeName: finished.recipeName,
                 progress: .finished,
+                alreadyLoggedAt: store.mealAlreadyLogged(sinceCooking: finished)?.loggedAt,
                 onResume: { resumeCookingRun() },
                 onDiscard: { store.endCookingRun() }
             )
@@ -653,6 +654,9 @@ private struct CookingResumeCard: View {
 
     let recipeName: String
     let progress: Progress
+    /// When a finished cook's dish was already logged (``FernletStore/mealAlreadyLogged(sinceCooking:)``),
+    /// for the line above its buttons; nil draws no line.
+    var alreadyLoggedAt: Date?
     var onResume: () -> Void
     var onDiscard: () -> Void
 
@@ -698,6 +702,13 @@ private struct CookingResumeCard: View {
                         .fernletWrappingText()
                 }
                 Spacer(minLength: 0)
+            }
+            // The card's full width, not the column beside the pan: whole words at the largest text.
+            if let alreadyLoggedAt {
+                CookLoggedLine.text(recipeName: recipeName, loggedAt: alreadyLoggedAt)
+                    .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
+                    .foregroundStyle(look?.dim ?? Color.slate)
+                    .fernletWrappingText()
             }
             buttons
         }

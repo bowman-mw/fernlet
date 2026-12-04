@@ -180,16 +180,18 @@ struct CoreDataHealthKitCacheCleaner: HealthKitCacheClearing {
         return changed
     }
 
-    /// Rebuilds the blob's derived tables and content summary from the (stripped) rows on a migrated
-    /// store, or from its own (stripped) `days` map on an un-migrated one.
+    /// Clears the blob's derived tables and rebuilds its content summary from the (stripped) rows on a
+    /// migrated store, where nothing reads the tables (2026-12-03); rebuilds both from its own (stripped)
+    /// `days` map on an un-migrated one. A record already joined into the primary one keeps its empty
+    /// summary: counted again it would say this account holds twice the data.
     private func rebuildRowDerivedState(_ database: inout LocalFernletDatabase) {
         if database.daysMigratedToRows {
             let recentDays = DayRecordRepository(controller: controller)
                 .loadRecent(limit: FernletLimits.derivedLogWindowDays)
                 .map { ($0.date, $0) }
                 .sorted { $0.0 < $1.0 }   // oldest-first, as rebuildDerivedTables(recentDays:) expects
-            let todayKey = recentDays.last?.0 ?? FernletDate.dayKey(for: .now)
-            database.rebuildDerivedTables(todayKey: todayKey, recentDays: recentDays)
+            database.clearDerivedTables()
+            guard database.dayContentSummary != DayContentSummary() else { return }
             database.dayContentSummary = DayContentSummary(days: recentDays.map(\.1))
         } else {
             let todayKey = database.days.keys.sorted().last ?? FernletDate.dayKey(for: .now)

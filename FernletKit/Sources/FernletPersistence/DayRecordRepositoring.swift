@@ -67,7 +67,9 @@ public protocol DayRecordRepositoring {
     /// whether every row was accounted for — false when the fetch failed or a row has no date key (see
     /// ``DayHistoryRead``). ``loadAll()`` answers each of those as absent days. One fetch.
     func loadAllWithUnreadable() -> DayHistoryRead
-    /// Only the requested days (one-or-few-row predicate fetch), collapsed like `loadAll`.
+    /// Only the requested days (one-or-few-row predicate fetch), collapsed like `loadAll`. A day whose
+    /// every entry was removed comes back empty, so a copy of it still knows what was removed; a day with
+    /// no row is absent.
     func load(dateKeys: [String]) -> [String: FernletDay]
     /// The most recent `limit` days, newest-first — for bounded derived-table rebuilds that must not load
     /// the whole history.

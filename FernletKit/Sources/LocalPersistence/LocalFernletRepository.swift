@@ -89,6 +89,12 @@ public struct LocalFernletDatabase: Codable, @unchecked Sendable {
     public var trustedProximityPeers: [ProximityTrustedPeerRecord] = []
     /// Trainer-export audit trail events.
     public var trainerAuditEvents: [TrainerAuditEvent] = []
+    /// 1 once a build that keeps recipes, foods, goals, friends and settings in rows of their own
+    /// (`BookItemRecord`, two-device build design D) has saved this record: its copy of those five slices
+    /// is then only for older builds, and for their order. 0 in a record an older build wrote, or one
+    /// written before the update, whose copy is then adopted into rows. The key "bookItemsInRows" is
+    /// FROZEN; an older build's encoder drops it, which is how its writes are recognized.
+    public var bookItemsInRows = 0
 
     public init() {}
 
@@ -120,6 +126,7 @@ public struct LocalFernletDatabase: Codable, @unchecked Sendable {
         connectionSessionLogs = try container.decodeIfPresent([ConnectionSessionLog].self, forKey: .connectionSessionLogs) ?? []
         trustedProximityPeers = try container.decodeIfPresent([ProximityTrustedPeerRecord].self, forKey: .trustedProximityPeers) ?? []
         trainerAuditEvents = try container.decodeIfPresent([TrainerAuditEvent].self, forKey: .trainerAuditEvents) ?? []
+        bookItemsInRows = try container.decodeIfPresent(Int.self, forKey: .bookItemsInRows) ?? 0
     }
 }
 
@@ -622,6 +629,14 @@ extension LocalFernletDatabase {
     /// path passes nil so its single file holds the full, now-uncapped history. When trimming, the
     /// lexicographically oldest date keys are dropped first.
     public mutating func apply(_ snapshot: FernletSnapshot, maxStoredDays: Int? = nil) {
+        applyDay(snapshot, maxStoredDays: maxStoredDays)
+        applySlices(snapshot)
+        updatedAt = Date()
+    }
+
+    /// The day half of ``apply(_:maxStoredDays:)``: today's day into the blob's own window, and the
+    /// window's bound.
+    public mutating func applyDay(_ snapshot: FernletSnapshot, maxStoredDays: Int? = nil) {
         assert(!snapshot.todayKey.isEmpty, "snapshot key required")
         assert(snapshot.day.date == snapshot.todayKey, "snapshot day mismatch")
         days[snapshot.todayKey] = snapshot.day
@@ -629,6 +644,11 @@ extension LocalFernletDatabase {
             let oldest = days.keys.sorted().prefix(days.count - maxStoredDays)
             oldest.forEach { days.removeValue(forKey: $0) }
         }
+    }
+
+    /// The slice half of ``apply(_:maxStoredDays:)``: every aggregate slice the app holds, replaced by
+    /// what it holds now. ``BlobThreeWayMerge`` lays the same slices over a record that has moved since.
+    public mutating func applySlices(_ snapshot: FernletSnapshot) {
         settings = snapshot.settings
         recentMeals = snapshot.recentMeals
         previousJournals = snapshot.previousJournals
@@ -642,7 +662,42 @@ extension LocalFernletDatabase {
         connectionSessionLogs = snapshot.connectionSessionLogs
         trustedProximityPeers = snapshot.trustedProximityPeers
         trainerAuditEvents = snapshot.trainerAuditEvents
-        updatedAt = Date()
+    }
+
+    /// Empties the four derived log tables. The Core Data path no longer writes them into the synced
+    /// record (2026-12-03): nothing reads them there once days live in their own rows, and a second
+    /// copy of the log made every glass of water rewrite the whole record.
+    public mutating func clearDerivedTables() {
+        dailyLogs = []
+        mealLogs = []
+        workoutLogs = []
+        journalLogs = []
+    }
+
+    /// Whether `other` holds the same content: everything but ``updatedAt``, which is refreshed by
+    /// every save and says nothing about what changed. A record whose content is the same is not
+    /// written again, so opening the app, or a Health reading that is never stored in the record, does
+    /// not make a new version of it over another device's (owner pick 2026-12-03).
+    ///
+    /// The blob's own ``days`` must be empty on both sides (a migrated record); otherwise it answers
+    /// false and the record is written, as before.
+    public func hasSameContent(as other: LocalFernletDatabase) -> Bool {
+        guard days.isEmpty, other.days.isEmpty, schemaVersion == other.schemaVersion,
+              daysMigratedToRows == other.daysMigratedToRows, bookItemsInRows == other.bookItemsInRows,
+              dayContentSummary == other.dayContentSummary else { return false }
+        guard recentMeals == other.recentMeals, previousJournals == other.previousJournals,
+              memories == other.memories, goals == other.goals, workshop == other.workshop,
+              foodItems == other.foodItems, recipes == other.recipes, dailyScores == other.dailyScores,
+              retryQueue == other.retryQueue, connectionSessionLogs == other.connectionSessionLogs,
+              trustedProximityPeers == other.trustedProximityPeers,
+              trainerAuditEvents == other.trainerAuditEvents else { return false }
+        guard dailyLogs.count + mealLogs.count + workoutLogs.count + journalLogs.count == 0,
+              other.dailyLogs.count + other.mealLogs.count + other.workoutLogs.count + other.journalLogs.count == 0
+        else { return false }
+        // `FernletSettings` is not Equatable; its JSON is small.
+        let encoder = RowPayloadCoders.makeEncoder()
+        guard let mine = try? encoder.encode(settings), let theirs = try? encoder.encode(other.settings) else { return false }
+        return mine == theirs
     }
 
     /// Rebuilds the derived log tables. `recentDays` (oldest-first) lets a per-row store inject a

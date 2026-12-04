@@ -40,6 +40,64 @@ public nonisolated struct PlannedMealEntry: Codable, Hashable, Identifiable, Sen
     }
 }
 
+/// When, and by which device, one element of a day was last written, as the per-row day store knew it
+/// when it handed the day out. Part of ``LoadedDaySync``; in memory only.
+public nonisolated struct LoadedSyncElement: Equatable, Sendable {
+    /// Seconds since 1970, full precision.
+    public var at: Double
+    /// The writing device's day-row key; `""` for a row from before devices had one.
+    public var by: String
+
+    public init(at: Double, by: String) {
+        self.at = at
+        self.by = by
+    }
+}
+
+/// The water total the per-row day store handed out with a day, and the newest water write it knew of
+/// then. Part of ``LoadedDaySync``; in memory only.
+public nonisolated struct LoadedWaterTotal: Equatable, Sendable {
+    /// The day's total, every device's bottles together.
+    public var total: Int
+    /// The newest water write any device had made, or zero and `""` when none had.
+    public var newest: LoadedSyncElement
+
+    public init(total: Int, newest: LoadedSyncElement) {
+        self.total = total
+        self.newest = newest
+    }
+}
+
+/// What the per-row day store remembers about one copy of a day it handed out (G9-1), so that the next
+/// write of that copy can tell what the person changed on this device from what was already so.
+///
+/// An element that still has the value it was handed out with was not touched here: when another device
+/// has removed or changed it since, that stands, however late this copy is saved (two-device losses,
+/// 2026-12-03). A key that was handed out and is gone is a deletion. Water moves by the difference from
+/// the total that was handed out. It travels inside ``FernletDay/loadedSync``, in memory only, and never
+/// changes. The kept day costs little: it shares every unchanged list with the copy it came with.
+public nonisolated final class LoadedDaySync {
+    /// The last write of every element the day held, keyed by its sync element key.
+    public let elements: [String: LoadedSyncElement]
+    /// The removal of every element known to have been taken out of the day by then, keyed the same way:
+    /// one that is on the copy when it is saved was put back on it.
+    public let removed: [String: LoadedSyncElement]
+    /// The day's water as handed out.
+    public let water: LoadedWaterTotal
+    /// The day exactly as it was handed out (its own ``FernletDay/loadedSync`` is nil).
+    public let day: FernletDay
+
+    public init(day: FernletDay, elements: [String: LoadedSyncElement], removed: [String: LoadedSyncElement] = [:],
+                water: LoadedWaterTotal) {
+        var plain = day
+        plain.loadedSync = nil
+        self.day = plain
+        self.elements = elements
+        self.removed = removed
+        self.water = water
+    }
+}
+
 /// One calendar day's diary: meals, workouts, plans, journals, sleep, water, care, and HealthKit
 /// context.
 ///
@@ -89,19 +147,30 @@ public nonisolated struct FernletDay: Codable {
     /// the legacy list. The same per-day strip-on-write landmine documented on `plannedRecipeIDs`
     /// applies here, with the same bounded acceptance.
     public var plannedMeals: [PlannedMealEntry]?
-    /// The sync element keys this day held when the per-row day store handed it out (G9-1), or nil
-    /// for a day the store did not hand out (a fresh day, a blob day, a test fixture).
+    /// What the per-row day store handed out when it gave out this copy (G9-1), or nil for a copy the
+    /// store did not hand out (a fresh day, a blob day, a test fixture).
     ///
-    /// In memory only — never encoded (it is left out of `CodingKeys`), never synced, never shown.
-    /// The store reads it back on the next write of this day: a key it handed out that the written
-    /// day no longer holds is a deletion the person made, so the store records a tombstone for it. A
-    /// key the day never held (an entry another device added after this copy was read) is not, so a
-    /// stale copy can never delete what it never saw. Value copies carry it through every mutation
-    /// and through the storage strip unchanged.
-    public var loadedSyncKeys: Set<String>?
+    /// In memory only — never encoded (it is left out of `CodingKeys`), never synced, never shown. The
+    /// store reads it back on the next write of this day, to tell what the person changed on this copy
+    /// from what was already so when they got it (``LoadedDaySync``). Value copies carry it through
+    /// every mutation and through the storage strip unchanged.
+    public var loadedSync: LoadedDaySync?
+    /// True for a copy that came out of stored JSON (a blob day) and was not handed out by the per-row
+    /// day store: its water is a whole day's total, not taps counted up from nothing, so two devices
+    /// that write the same stored day must not add it up. In memory only, like ``loadedSync``.
+    public private(set) var isDecodedCopy = false
 
-    /// The persisted keys: every stored property except ``loadedSyncKeys``, which is in-memory
-    /// bookkeeping. Explicit so the synthesized `encode(to:)` leaves that property out.
+    /// The sync element keys this day held when the per-row day store handed it out, or nil for a day
+    /// the store did not hand out. A key it handed out that the written day no longer holds is a
+    /// deletion the person made, so the store records a tombstone for it. A key the day never held (an
+    /// entry another device added after this copy was read) is not, so a stale copy can never delete
+    /// what it never saw.
+    public var loadedSyncKeys: Set<String>? {
+        loadedSync.map { Set($0.elements.keys) }
+    }
+
+    /// The persisted keys: every stored property except ``loadedSync`` and ``isDecodedCopy``, which are
+    /// in-memory bookkeeping. Explicit so the synthesized `encode(to:)` leaves them out.
     enum CodingKeys: String, CodingKey {
         case date, meals, workouts, plannedWorkouts, journals, sleep, bottleCount, hygiene
         case unknownHygieneTokens, completedPersonalCareTaskIDs, healthContext, plannedRecipeIDs
@@ -171,6 +240,7 @@ public nonisolated struct FernletDay: Codable {
         // and on rows an un-updated peer re-encoded. Written in parallel with `plannedRecipeIDs`;
         // read new-first through `plannedMealEntries`.
         plannedMeals = try container.decodeIfPresent([PlannedMealEntry].self, forKey: .plannedMeals)
+        isDecodedCopy = true
     }
 
     /// The day's meal plan, read new-first: every typed ``plannedMeals`` entry, then a slotless

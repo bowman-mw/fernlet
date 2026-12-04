@@ -88851,6 +88851,34 @@
         }
       }
     },
+    "You logged %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You logged %1$@ at %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        }
+      }
+    },
     "You marked yourself unwell — this can wait for another day. Rest counts too." : {
       "localizations" : {
         "es" : {
