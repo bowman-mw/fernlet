@@ -1737,6 +1737,12 @@ struct LocalizationBoundaryTests {
         #expect(RecipeFoodWords.chocolateKinds.sorted() == ["bittersweet", "roasted", "sweet", "toasted", "unsweetened"])
         #expect(RecipeFoodWords.chocolatePieces.sorted() == ["bar", "block", "chunk", "piece", "square"])
         #expect(RecipeFoodWords.leanMilk.sorted() == ["skim", "skimmed"])
+        #expect(RecipeFoodWords.styleWords.sorted() == [
+            "aged", "artisan", "artisanal", "blue", "bold", "chunky", "country", "creamy", "crisp", "crunchy", "delicate", "deluxe", "fancy",
+            "farmhouse", "firm", "gourmet", "hearty", "heirloom", "homestyle", "juicy", "local", "long", "mature", "mellow", "mild",
+            "orange", "pale", "pink", "purple", "rich", "robust", "rustic", "savory", "savoury", "seasonal", "short", "silky", "smoky",
+            "smooth", "soft", "spicy", "sticky", "strong", "sweet", "tangy", "tart", "tender", "vintage", "young", "zesty"
+        ])
         #expect(RecipeFoodWords.fixedNames == [["half", "and", "half"]])
         #expect(RecipeFoodWords.plantPairs.map { $0.sorted().joined(separator: " ") } == ["based plant", "free meat", "chick n"])
         #expect(RecipeFoodWords.porkCuts.map { $0.sorted().joined(separator: " ") } == ["baby back ribs", "baby back rib"])
@@ -2024,6 +2030,9 @@ struct LocalizationBoundaryTests {
             "xanthan gum: xantham gum, goma xantana",
             "vanilla bean: vanilla pod, whole vanilla bean, vanilla stick, vaina de vainilla, rama de vainilla"
         ])
+        #expect(RecipeLineRereading.standIns.map { "\($0.food): \($0.words)" } == [
+            "crispy fried onions: crispy shallot, fried shallot, crispy fried shallot, fried crispy shallot, crisp fried shallot, crispy fried shallot slice, shallot crisp, crispy shallot piece"
+        ])
         #expect(RecipeFractionPack.fraction == #"^(?:(half)\b(?:\s+an?\b|\s+of\s+an?\b)?|(\d+)/(\d+)|(0?\.\d+))\s*(?![\s(\d])"#)
         #expect(RecipeFractionPack.bracket == #"\(\s*(?:about|approx\.?|approximately|~|ca\.?)?\s*(\d+(?:\.\d+)?)\s*-?\s*([a-z]+)\.?[^()]{0,12}\)"#)
         #expect(RecipeAssumedAmount.cheeseCups.map { "\($0.word) \($0.portion)" } == ["diced diced", "cubed diced", "cubes diced", "melted melted"])
@@ -2094,7 +2103,7 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 490 && digest(foods) == 4929918128113767464)
+        #expect(foods.count == 493 && digest(foods) == 5740122747448238492)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
         #expect(weights.count == 438 && digest(weights) == 18175682824432043181)
         let rows = RecipeAgreedSizeRows.lines.split(separator: "\n").map(String.init)

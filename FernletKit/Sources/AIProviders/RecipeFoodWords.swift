@@ -30,6 +30,13 @@ nonisolated enum RecipeFoodWords {
     static let besideTheFood = descriptors.union(changingDescriptors).union(colours).union(origins)
     /// The same beside the owner's own words, whose fat and sugar stay.
     static let besideAPick = descriptors.union(colours)
+    /// How a food tastes, feels, is aged or is made: left out, however many stand together, only before a food that is surely
+    /// in the catalog and no other food with them ("sweet brown miso", never "sweet potato"). FROZEN ENGLISH MATCHING INPUTS.
+    static let styleWords: Set<String> = [
+        "sweet", "mild", "mellow", "spicy", "smoky", "tangy", "tart", "zesty", "savory", "savoury", "rich", "bold", "robust", "strong", "delicate", "aged", "young", "mature", "vintage",
+        "artisan", "artisanal", "rustic", "gourmet", "country", "farmhouse", "homestyle", "deluxe", "fancy", "heirloom", "local", "seasonal", "hearty", "silky", "creamy", "smooth", "crunchy",
+        "chunky", "crisp", "tender", "juicy", "sticky", "pale", "orange", "purple", "pink", "blue", "long", "short", "soft", "firm"
+    ]
     /// How a line heaps its spoon, which no portion states.
     static let heapedWords: Set<String> = ["heaped", "heaping", "rounded", "generous", "overflowing", "scant"]
     /// Containers a weight may be written beside, left out of the food's name ("5.3 oz cup greek yogurt").

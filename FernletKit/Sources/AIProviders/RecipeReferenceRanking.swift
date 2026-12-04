@@ -614,6 +614,11 @@ nonisolated struct RecipeReferenceRanking {
             && abs(a.carbs - b.carbs) <= gramTolerance * 1.5
     }
 
+    /// A row's kilocalories per 100 g, when it is served by weight.
+    static func kilocalories(per100 item: FoodItem) -> Double? {
+        per100Grams(item).map { $0.protein * 4 + $0.carbs * 4 + $0.fat * 9 + $0.alcohol * 7 }
+    }
+
     /// A row's grams per 100 g, when it is served by weight.
     static func per100Grams(_ item: FoodItem) -> PreciseMacros? {
         guard RecipeUnit.normalized(item.servingUnit) == .gram, item.servingSize > 0 else { return nil }

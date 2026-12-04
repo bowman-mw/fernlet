@@ -22,6 +22,72 @@ nonisolated extension RecipeFoodAttempt {
         return pastaByItsShape(words)
     }
 
+    /// A food that is surely in the catalog without the words for its colour, taste, age or make that stand before it, however
+    /// many: "sweet brown miso paste" is miso. Never when a row or a product says they make another food ("sweet cream").
+    func undescribed(_ words: [String]) -> RecipeFoodMatch? {
+        let known = RecipeFoodWords.styleWords.union(RecipeFoodWords.besideTheFood)
+        guard words.contains(where: RecipeFoodWords.styleWords.contains) else { return nil }
+        let droppable = known.union(words.filter { !index.knows($0) })
+        for kept in Self.shortenings(of: words, dropping: droppable, knows: index.knows) {
+            // "Fanta orange" is no orange: the food is none of the describing words.
+            guard let head = kept.last, !known.contains(head) else { continue }
+            let dropped = words.filter { !kept.contains($0) }, isCut = kept.contains { RecipeFoodWords.shapes.contains(FoodWordStem.of($0)) }
+            guard var found = worded(kept.joined(separator: " ")) ?? plainPick(kept) ?? (isCut ? withoutShape(kept) : reference(kept, byMaker: false)),
+                  !found.isAdjusted, found.statePenalty == 0, found.isSure || kept.allSatisfy({ !known.contains($0) }) || Self.isPlainly(head, of: found.item, words: kept),
+                  !contradicts(found.item, dropped: dropped), !makeAnotherFood(dropped, of: kept, than: found.item) else { continue }
+            found.words = kept
+            return found
+        }
+        return nil
+    }
+
+    /// `found`, or the plain food where it is another that only ends in the line's word, and the words beside that one say how it
+    /// tastes or feels: "smooth butter" is no peanut butter.
+    func plainer(_ found: RecipeFoodMatch, _ words: [String]) -> RecipeFoodMatch {
+        guard found.kind == .reference, words.contains(where: RecipeFoodWords.styleWords.contains),
+              Self.isOfAnotherFood(found.item.name, than: words), let other = undescribed(words) else { return found }
+        return marked(other)
+    }
+
+    /// Whether a row is a food of two words, the last of which is the line's and the first of which the line does not say:
+    /// "Peanut butter, smooth" for butter.
+    private static func isOfAnotherFood(_ name: String, than words: [String]) -> Bool {
+        let opening = FoodWordStem.words(in: name.split(separator: ",").first.map(String.init) ?? "").map(FoodWordStem.of)
+        let said = words.map(FoodWordStem.of)
+        guard opening.count > 1, let first = opening.first, let last = opening.last, last == said.last else { return false }
+        return !RecipeFoodWords.descriptors.contains(first) && !said.contains(first)
+    }
+
+    /// Whether a row opens with the food's own word and says little more than the line does: "Lentils, pink or red, raw" for red
+    /// lentils, never "Almond butter, creamy" for creamy butter.
+    private static func isPlainly(_ head: String, of item: FoodItem, words: [String]) -> Bool {
+        let name = FoodWordStem.words(in: item.name.split(separator: "(").first.map(String.init) ?? "")
+        return name.first.map(FoodWordStem.of) == FoodWordStem.of(head) && name.count <= words.count + mostBeside
+    }
+
+    /// Most words a row's name may say beside the line's.
+    static let mostBeside = 3
+
+    /// Whether words left out make another food of one: a reference row or the owner's words say one with it, or a product of
+    /// the whole words is nothing like it in nutrition ("sweet tea") or cannot be held against it.
+    private func makeAnotherFood(_ dropped: [String], of kept: [String], than item: FoodItem) -> Bool {
+        let food = kept.filter { !RecipeFoodWords.descriptors.contains($0) }.map(FoodWordStem.of)
+        let isNamed = dropped.contains { word in
+            if RecipeFoodWording.entry(for: ([word] + kept).joined(separator: " ")) != nil { return true }
+            return !RecipeFoodWords.descriptors.contains(word) && index.rows(sayingAll: [FoodWordStem.of(word)] + food).contains { $0.reference.id != item.id && !Self.isOfAnotherFood($0.reference.name, than: kept) }
+        }
+        if isNamed { return true }
+        guard let product = packaged(dropped.filter { !RecipeFoodWords.descriptors.contains($0) } + kept, inAnyAisle: true)?.item else { return false }
+        // One that cannot be held against the food is a food of its own ("sweet chili sauce").
+        guard let one = RecipeReferenceRanking.kilocalories(per100: product), let other = RecipeReferenceRanking.kilocalories(per100: item) else { return true }
+        return abs(one - other) > max(Self.alikeEnergy * max(one, other), Self.leastEnergy)
+    }
+
+    /// How far a product's energy may be from a food's and be of the same food, as a share of the larger and in kilocalories
+    /// per 100 g.
+    static let alikeEnergy = 0.35
+    static let leastEnergy = 25.0
+
     /// The chocolate of its colour for what it is sold as: "white chocolate chips", "dark chocolate baking bar". A bar or a chunk of
     /// no colour is any chocolate, to check.
     func chocolate(_ words: [String]) -> RecipeFoodMatch? {

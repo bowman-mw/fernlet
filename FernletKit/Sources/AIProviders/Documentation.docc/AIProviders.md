@@ -191,7 +191,7 @@ other USDA row); a count nothing weighs stays a count of "each" and is never ser
 typed search and the editor's typeahead read none of this.
 
 The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` holds the words of three approved lists
-and the owner's own few, 2,729 of them, 2,639 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
+and the owner's own few, 2,843 of them, 2,753 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
 still overrides, and
 `RecipeAgreedSize` (FernletDomainModel) what one of a thing weighs that the row states no weight for ("1 head
 garlic"), always a row to check. Mussels, clams, wings, ribs, oxtail and a whole chicken bought by weight count the
@@ -221,7 +221,9 @@ weighs far from USDA's own, a heaped spoon, a shell or bone weighed as meat, a f
 as another are doubts (`RecipeLineDoubts`). A spoon or cup the row cannot weigh takes the measure of the plain food of
 its kind, or for a thin liquid its volume as water (`RecipeBorrowedWeight`): an estimate, which the row says. When
 nothing names the food, its colour, its origin, its brand or what it is kept in is left out (`RecipeFoodAttempt`'s
-`relaxed`), always one to check.
+`relaxed`), always one to check. Words for its taste, age, texture or make are left out however many stand together ("sweet
+brown miso paste", `undescribed`), never when a row, the owner's words or a product of other nutrition says they make another
+food.
 
 With AI on, the model decides which lines are ingredients, the name and the steps; amounts, units and
 foods are read in code from the lines it quotes, its own food is only a second wording, and its servings

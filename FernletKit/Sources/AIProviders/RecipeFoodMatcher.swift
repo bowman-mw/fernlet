@@ -209,7 +209,7 @@ nonisolated enum RecipeFoodMatcher {
         guard !words.allSatisfy(RecipeFoodWords.nameless.contains) else { return nil }
         if let found = attempt.groundCut(words) ?? attempt.countedShape(words) ?? attempt.cutByItsShape(words) { return found }
         if words.contains(where: { attempt.index.documentCount(of: $0) == 1 }), let found = attempt.respelledMatch(words) { return found }
-        return attempt.asWritten(words).map { attempt.weighed($0, words) } ?? attempt.adjusted(words)
+        return attempt.asWritten(words).map { attempt.plainer(attempt.weighed($0, words), words) } ?? attempt.adjusted(words)
     }
 
     /// The words of `text` that name something: normalized, without joiners, a lone digit kept only
@@ -378,7 +378,7 @@ nonisolated struct RecipeFoodAttempt {
         for whole in Self.wholeMilkWords(words) {
             if let found = asWritten(whole) { return marked(found) }
         }
-        if let found = pickedByFewerWords(words) ?? asPrepared(words) { return marked(found) }
+        if let found = pickedByFewerWords(words) ?? asPrepared(words) ?? undescribed(words) { return marked(found) }
         if respelled.isEmpty, let found = packaged(words, inAnyAisle: false) { return found }
         if let found = firstMatch(of: respelled + [words], { shortened($0, dropping: nil) }) { return marked(found) }
         let spaced = RecipeFoodSpelling.splits(of: words, in: index)

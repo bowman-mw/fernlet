@@ -355,6 +355,76 @@ struct RecipeImportSixthRoundTests {
         ], in: catalog)
     }
 
+    /// The owner, 2026-12-03: every dried shape is the dry pasta rigatoni and penne are, cooked the cooked row.
+    @Test func everyShapeOfPastaIsPasta() throws {
+        let catalog = try Self.catalog()
+        let dry = try #require(Self.bound("8 oz rigatoni", in: catalog).food)
+        let shapes = try #require(RecipeApprovedFoods.ownWords.first { $0.words.hasPrefix("radiatori") }).words.components(separatedBy: ", ")
+        #expect(shapes.count == 110)
+        for shape in shapes {
+            let bound = Self.bound("8 oz \(shape)", in: catalog)
+            #expect(bound.food?.id == dry.id && bound.row.match == .confident, "\(shape) binds \(bound.food?.name ?? "nothing")")
+        }
+        for shape in ["radiatori", "orecchiette", "lumache", "fregola", "casarecce"] {
+            #expect(Self.bound("8 oz \(shape) pasta", in: catalog).food?.id == dry.id, "\(shape) pasta")
+            #expect(Self.bound("2 cups cooked \(shape)", in: catalog).food?.name.contains("cooked") == true, "cooked \(shape)")
+        }
+        #expect(Self.bound("9 oz fresh pappardelle", in: catalog).food?.name.contains("fresh") == true, "fresh pasta stays what it is")
+    }
+
+    /// The owner, 2026-12-03: however many words for its colour, taste, age or make stand before a food that is surely in the
+    /// catalog, it is the food, to check.
+    @Test func stackedDescribingWordsLeaveTheFood() throws {
+        let catalog = try Self.catalog()
+        let words = ["sweet", "mild", "mellow", "white", "red", "brown", "yellow", "aged", "young", "smooth", "rich", "organic"]
+        for food in ["miso", "miso paste"] {
+            let plain = try #require(Self.bound("2 tbsp \(food)", in: catalog).food)
+            for first in words {
+                for second in words where second != first {
+                    let bound = Self.bound("2 tbsp \(first) \(second) \(food)", in: catalog)
+                    #expect(bound.food?.id == plain.id || bound.food?.name.localizedCaseInsensitiveContains("miso") == true, "\(first) \(second) \(food) binds \(bound.food?.name ?? "nothing")")
+                }
+            }
+        }
+        let barley = Self.bound("2 tbsp barley miso", in: catalog)
+        #expect(barley.food?.name == "Miso" && barley.row.match == .check && barley.grams != nil)
+        Self.expect([
+            ("2 tbsp sweet brown miso paste", "Miso"), ("2 tbsp smooth mellow tahini", "tahini"), ("8 oz young mild feta", "feta"), ("1 cup rich creamy coconut milk", "coconut milk"),
+            ("2 organic sweet potatoes", "Sweet potato"), ("1 cup mild red lentils", "Lentils, pink or red"), ("1 cup hearty brown rice", "Rice, brown"), ("1 cup rich sour cream", "sour"), ("1/2 cup soft brown sugar", "Sugars, brown"),
+            ("1 cup creamy black beans", "black"), ("1 cup soft white chocolate chips", "white chocolate")
+        ], in: catalog)
+        Self.expectDoubt(["2 tbsp sweet brown miso paste", "8 oz young mild feta", "1 cup rich creamy coconut milk"], in: catalog)
+        let leaves = Self.bound("4 crisp leaves of lettuce", in: catalog)
+        #expect(leaves.grams.map { $0 < 100 } ?? true, "four leaves weigh \(leaves.grams ?? 0) g of \(leaves.food?.name ?? "nothing")")
+        for line in ["1 tbsp smooth butter", "1 tbsp rustic butter", "1 tbsp creamy salted butter"] {
+            #expect(Self.bound(line, in: catalog).food?.name.hasPrefix("Butter") == true, "\(line) binds \(Self.bound(line, in: catalog).food?.name ?? "nothing")")
+        }
+        #expect(Self.bound("1 tbsp smooth peanut butter", in: catalog).food?.name.contains("eanut butter") == true)
+        for line in ["1 cup smooth orange", "1 cup sweet tea", "2 tbsp sweet chili sauce"] {
+            let name = Self.bound(line, in: catalog).food?.name ?? ""
+            #expect(!name.hasPrefix("Oranges") && !name.hasPrefix("Beverages, tea, black") && !name.contains("tomato chili"), "\(line) binds \(name)")
+        }
+    }
+
+    /// The owner, 2026-12-03: crispy or fried shallots are the same food as crispy fried onions, to check; shallots a line
+    /// only goes on to fry are raw.
+    @Test func crispyShallotsAreCrispyOnions() throws {
+        let catalog = try Self.catalog()
+        let onions = Self.bound("1/4 cup crispy fried onions", in: catalog)
+        for line in ["1/4 cup crispy shallots", "1/4 cup fried shallots", "1/4 cup crispy fried shallots", "1/4 cup shallot crisps"] {
+            let bound = Self.bound(line, in: catalog)
+            #expect(bound.food?.id == onions.food?.id && bound.grams == onions.grams && bound.row.match != .confident, "\(line) binds \(bound.food?.name ?? "nothing")")
+            #expect(bound.row.isEstimatedAmount == onions.row.isEstimatedAmount && bound.row.original == line)
+        }
+        for line in ["2 shallots, sliced and fried", "2 shallots, fried until crisp", "1/4 cup sliced shallots"] {
+            #expect(Self.bound(line, in: catalog).food?.name.hasPrefix("Shallots") == true, "\(line) binds \(Self.bound(line, in: catalog).food?.name ?? "nothing")")
+        }
+        let raw = FoodItem(name: "Shallots, raw", servingSize: 100, servingUnit: "g", macros: Macros(protein: 3, carbs: 17, fat: 0), micronutrients: Micronutrients(),
+                           category: "Vegetables and Vegetable Products", source: .usda, dataType: .srLegacy, tags: [])
+        let bare = FoodCatalog(source: InMemoryBundledFoodSource([raw]))
+        #expect(Self.bound("2 tbsp fried shallots", in: bare).food == nil && Self.bound("2 tbsp shallots", in: bare).food?.id == raw.id, "never raw shallots, where the onions are missing")
+    }
+
     // MARK: - Saved recipes
 
     /// A saved line keeps its row, a label and the grams of one: those three and nothing looser say it is an agreed weight.

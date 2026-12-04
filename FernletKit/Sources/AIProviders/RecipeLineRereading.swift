@@ -38,11 +38,18 @@ nonisolated enum RecipeLineRereading {
         ("vanilla pod, whole vanilla bean, vanilla stick, vaina de vainilla, rama de vainilla", "vanilla bean")
     ]
 
-    /// The food ``sisters`` names by `name`, or nil.
+    /// Foods with no row of their own that the owner reads as another (2026-12-03): crispy shallots are the crispy onions of a
+    /// tin, to check; raw shallots a line only goes on to fry ("2 shallots, sliced and fried") are no such words. FROZEN
+    /// ENGLISH MATCHING INPUTS.
+    static let standIns: [(words: String, food: String)] = [
+        ("crispy shallot, fried shallot, crispy fried shallot, fried crispy shallot, crisp fried shallot, crispy fried shallot slice, shallot crisp, crispy shallot piece", "crispy fried onions")
+    ]
+
+    /// The food ``sisters`` or ``standIns`` name by `name`, in English or in the app's language, or nil.
     static func sister(of name: String) -> String? {
         let key = { (text: String) in RecipeLinePieces.words(of: text).map(FoodWordStem.of).joined(separator: " ") }
-        let named = key(name)
-        return sisters.first { $0.words.components(separatedBy: ", ").contains { key($0) == named } }?.food
+        let english = FoodQueryTranslation.english(for: name), named = english == name ? [key(name)] : [key(name), key(english)]
+        return (sisters + standIns).first { $0.words.components(separatedBy: ", ").contains { named.contains(key($0)) } }?.food
     }
 
     /// Words that only say what a food looks like or which kind it is, beside ``RecipeFoodWords/descriptors``: they name none.
