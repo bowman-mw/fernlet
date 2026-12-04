@@ -66,23 +66,36 @@ public actor HouseholdSession {
     private let transport: any HouseholdTransporting
     private let store: (any HouseholdStoring)?
     private let mayRun: @Sendable () -> Bool
+    /// Why the household is stopped, when `mayRun` says no: asked only by leaving.
+    private let stopReason: @Sendable () -> HouseholdStopReason?
     /// What this device is, for the row it writes about itself.
     private let deviceKind: HouseholdDeviceKind
     private var photoCache: [Data: Data] = [:]
 
-    /// Makes a session. `mayRun` is asked before every refresh and every write. `deviceKind` is what
-    /// this device says it is in its own row (an iPhone, an iPad), which it writes once, at its first
-    /// whole reading of its person's shelf.
+    /// Makes a session. `mayRun` is asked before every refresh and every write. `stopReason` says why
+    /// the household is stopped while `mayRun` says no, for the one thing a person may do then: leave
+    /// (an age pause, another Apple Account). `deviceKind` is what this device says it is in its own row
+    /// (an iPhone, an iPad), which it writes once, at its first whole reading of its person's shelf.
     public init(replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
                 transport: any HouseholdTransporting, store: (any HouseholdStoring)? = nil,
                 deviceKind: HouseholdDeviceKind = .unknown,
-                mayRun: @escaping @Sendable () -> Bool = { true }) {
+                mayRun: @escaping @Sendable () -> Bool = { true },
+                stopReason: @escaping @Sendable () -> HouseholdStopReason? = { nil }) {
         self.replica = replica
         self.identity = identity
         self.transport = transport
         self.store = store
         self.deviceKind = deviceKind
         self.mayRun = mayRun
+        self.stopReason = stopReason
+    }
+
+    /// Makes a session that asks `gate` whether it may run, and why not.
+    public init(replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
+                transport: any HouseholdTransporting, store: (any HouseholdStoring)? = nil,
+                deviceKind: HouseholdDeviceKind = .unknown, gate: HouseholdRunGate) {
+        self.init(replica: replica, identity: identity, transport: transport, store: store, deviceKind: deviceKind,
+                  mayRun: { gate.mayRun }, stopReason: { gate.stopReason })
     }
 
     // MARK: - Refresh
@@ -341,14 +354,41 @@ public actor HouseholdSession {
     }
 
     /// Leaves. The statement is written to this person's shelf by the next refresh; nobody is told.
+    ///
+    /// Also while the household is stopped, for two reasons only (plan section 18; spec section 15):
+    /// an age pause ("Leave stays available"), and another Apple Account signed in while no other
+    /// device of the person is in (with one in, leaving would end that one too, so it is refused with
+    /// ``HouseholdEditError/notAllowed``). The leaving is then signed and written down on this device,
+    /// and nothing goes anywhere: the next refresh, once the household may run again under the
+    /// person's own account, writes it to their shelf, and until then it can pass in person. In a
+    /// decoy, during a wipe, and before the household was ever let run, it is refused and nothing is
+    /// signed.
     public func leave(now: Date) async throws {
-        guard mayRun() else { throw HouseholdEditError.notIn }
+        _ = try leavingIsStopped()
         var signed: [HouseholdAuthoredRow] = []
         for draft in try replica.draftLeave(now: now) {
             signed.append(try await identity.sign(draft))
         }
+        // Asked again: a decoy or a wipe may have begun while the phone signed, and then nothing is kept.
+        let whileStopped = try leavingIsStopped()
         try replica.commitLeave(signed, now: now)
-        persist()
+        persist(evenWhileStopped: whileStopped)
+    }
+
+    /// Whether a leaving goes through the door for a stopped household: `false` while the household
+    /// runs, `true` while it is stopped for an age pause or another Apple Account (with no other device
+    /// of the person in). Throws for every other stop.
+    private func leavingIsStopped() throws(HouseholdEditError) -> Bool {
+        if mayRun() { return false }
+        switch stopReason() {
+        case .agePause:
+            return true
+        case .anotherAccount:
+            guard replica.roster.openMemberships(of: replica.me).count <= 1 else { throw .notAllowed }
+            return true
+        case .decoy, .wipe, nil:
+            throw .notIn
+        }
     }
 
     /// Takes only this device out; the person stays in on their other device.
@@ -396,10 +436,13 @@ public actor HouseholdSession {
 
     /// Writes down what changed. Returns whether nothing is left unwritten.
     @discardableResult
-    private func persist() -> Bool {
+    private func persist(evenWhileStopped: Bool = false) -> Bool {
         // A household that was stopped meanwhile (a decoy, a wipe) writes nothing down: after a wipe it
         // would make the store again. What changed stays marked and goes with the next one that may.
-        guard mayRun() else { return false }
+        // A leaving signed while the household is paused by age or under another account is the one
+        // thing written down while stopped, and only while it is still stopped for that.
+        let mayKeep = evenWhileStopped && ((try? leavingIsStopped()) ?? false)
+        guard mayRun() || mayKeep else { return false }
         guard let store else { return true }
         let changes = replica.drainChanges()
         guard !changes.isEmpty else { return true }

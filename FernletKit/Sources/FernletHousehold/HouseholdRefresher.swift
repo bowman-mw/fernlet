@@ -265,7 +265,8 @@ public final class HouseholdRefresher {
 
     /// Stops the household: the gate is closed first, then everything is cancelled. Nothing is sent.
     public func stop(_ reason: HouseholdStopReason) {
-        gate.close()
+        // The gate keeps the reason too: the session asks it whether the person may still leave.
+        gate.close(because: reason)
         if stopReason != .wipe { stopReason = reason }
         if stopReason == .wipe { householdIsHere.close() }
         cancelEverything()
@@ -278,6 +279,16 @@ public final class HouseholdRefresher {
         stopReason = nil
         gate.open()
         if isInFront { begin() }
+    }
+
+    /// The person leaves (``HouseholdSession/leave(now:)``). While the household runs, the leaving goes
+    /// up at once. While it is stopped for an age pause, or another Apple Account is signed in and no other
+    /// device of the person is in, it is signed and written down on this device and goes up at the first
+    /// refresh after ``resume()``. In a decoy and after a wipe it is refused, and nothing is signed.
+    public func leave() async throws {
+        guard let session else { throw HouseholdEditError.notIn }
+        try await session.leave(now: now())
+        request()
     }
 
     // MARK: - One thing at a time

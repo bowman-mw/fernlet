@@ -318,8 +318,7 @@ final class HouseholdRefresherDevice {
         identity = phone.identity
         self.clock = clock
         carrier = HouseholdRefresherCarrier(cloud: cloud, member: phone.member.bytes, client: phone.label + ".driven")
-        session = HouseholdSession(replica: replica, identity: phone.identity, transport: carrier, store: store,
-                                   mayRun: { [gate] in gate.mayRun })
+        session = HouseholdSession(replica: replica, identity: phone.identity, transport: carrier, store: store, gate: gate)
         refresher = HouseholdRefresher(session: session, gate: gate, account: account, now: { clock.now },
                                        sleep: { try await clock.sleep($0) })
         refresher.onRefreshed = { [weak self] in self?.reports.append($0) }
