@@ -13,6 +13,7 @@ import SwiftUI
 import ProximityKit
 import FernletConnections
 import FernletDomainModel
+import FernletHousehold
 import FernletSocial
 import FernletUI
 
@@ -45,10 +46,28 @@ struct PeerReportSubject: Identifiable, Equatable {
     let displayName: String
     /// What prompted the report.
     let content: Content
+    /// The household's name as this device shows it, when the person reported lives with you (household
+    /// spec section 15, `rp1`, `rp3`): the sheet and the note then take the household's words, and the note
+    /// offers Leave. Nil everywhere else, so every other report reads as it always has.
+    private(set) var household: String?
 
     /// The most characters of a reported message the sheet quotes: enough to say WHICH message, and
     /// no more of what may be objectionable text than that.
     static let excerptCharacters = 32
+
+    /// This subject, reporting a person who lives with you in `household` (nil: nobody does).
+    func livingWith(_ household: String?) -> PeerReportSubject {
+        var subject = self
+        subject.household = content == .person ? household : nil
+        return subject
+    }
+
+    /// Someone who lives with you, reported from their page in the household (`rp1`). Its key is the
+    /// person's household id: that page files the report by person through its own closure, never through
+    /// `FernletStore.reportProximityPeer`.
+    static func housemate(_ member: HouseholdMemberID, displayName: String, household: String) -> PeerReportSubject {
+        PeerReportSubject(signingPublicKey: member.bytes, displayName: displayName, content: .person, household: household)
+    }
 
     /// A person from the trust vault (Friends & Blocks), or nil when the record carries no key.
     ///
@@ -144,6 +163,19 @@ struct PeerReportSubject: Identifiable, Equatable {
             return "Reporting \(displayName) for this photo blocks them and deletes the photo from this phone."
         }
     }
+
+    /// The sheet's title as drawn: "Report Sam?" for someone you live with (`rp1`), ``title`` otherwise.
+    var titleText: Text {
+        guard household != nil else { return Text(title) }
+        return Text(HouseholdPageCopy.reportTitle(displayName))
+    }
+
+    /// The sheet's explanation as drawn: the household's words for someone you live with (`rp1`),
+    /// ``explanation`` otherwise.
+    var explanationText: Text {
+        guard let household else { return Text(explanation) }
+        return Text(HouseholdPageCopy.reportLine(displayName, household: household))
+    }
 }
 
 extension View {
@@ -157,12 +189,15 @@ extension View {
     ///     button.
     ///   - onReport: Files the report — the host calls `FernletStore`'s report funnel and removes
     ///     whatever prompted it.
+    ///   - onLeaveHousehold: Leave on the note after reporting someone you live with (`rp3`); nil
+    ///     offers no Leave.
     /// - Returns: The view, with the flow's two alerts attached.
     func peerReportFlow(
         _ subject: Binding<PeerReportSubject?>,
-        onReport: @escaping (PeerReportSubject, ReportReason) -> Void
+        onReport: @escaping (PeerReportSubject, ReportReason) -> Void,
+        onLeaveHousehold: (() -> Void)? = nil
     ) -> some View {
-        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport))
+        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport, onLeaveHousehold: onLeaveHousehold))
     }
 }
 
@@ -176,6 +211,8 @@ extension View {
 private struct PeerReportFlowModifier: ViewModifier {
     @Binding var subject: PeerReportSubject?
     let onReport: (PeerReportSubject, ReportReason) -> Void
+    /// Leave on the note after reporting someone you live with; nil offers none.
+    let onLeaveHousehold: (() -> Void)?
     /// The subject whose report just landed, while the "Reported" note is up.
     @State private var reported: PeerReportSubject?
     @Environment(\.openURL) private var openURL
@@ -183,7 +220,7 @@ private struct PeerReportFlowModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fernletPrompt(
-                subject?.title ?? "Report this person?",
+                subject?.titleText ?? Text("Report this person?"),
                 isPresented: $subject.isPresent(),
                 presenting: subject, tone: .serious
             ) { shown in
@@ -192,25 +229,40 @@ private struct PeerReportFlowModifier: ViewModifier {
                 }
                 FernletPromptButton("Cancel", role: .cancel) { subject = nil }
             } message: { shown in
-                Text(shown.explanation)
+                shown.explanationText
             }
             .background { reportedNote }
     }
 
-    /// The "Reported" note: who is now blocked, and the developer contact route.
+    /// The "Reported" note: who is now blocked, the developer contact route, and, after reporting someone
+    /// you live with, Leave the household (`rp3`).
     private var reportedNote: some View {
         Color.clear
-            .fernletPrompt("Reported", isPresented: $reported.isPresent(), presenting: reported, tone: .serious) { _ in
+            .fernletPrompt("Reported", isPresented: $reported.isPresent(), presenting: reported, tone: .serious) { shown in
                 if let contact = SafetyReportingView.contactURL {
-                    FernletPromptButton("Email the developer") {
+                    FernletPromptButton("Email the developer", role: shown.household == nil ? .plain : .main) {
                         reported = nil
                         openURL(contact)
                     }
                 }
+                if let household = shown.household, let onLeaveHousehold {
+                    FernletPromptButton(Text(HouseholdPageCopy.leaveNamed(household)), role: .destructive) {
+                        reported = nil
+                        onLeaveHousehold()
+                    }
+                }
                 FernletPromptButton("Done", role: .cancel) { reported = nil }
             } message: { shown in
-                Text("\(shown.displayName) is blocked on this phone. If something needs more than a report, you can email the developer.")
+                reportedMessage(shown)
             }
+    }
+
+    /// The note's line: "… is blocked on your devices." for someone you live with, today's line otherwise.
+    private func reportedMessage(_ shown: PeerReportSubject) -> Text {
+        guard shown.household != nil else {
+            return Text("\(shown.displayName) is blocked on this phone. If something needs more than a report, you can email the developer.")
+        }
+        return Text(HouseholdPageCopy.reportedLine(shown.displayName))
     }
 
     /// Files the report, closes the sheet, and raises the note.
