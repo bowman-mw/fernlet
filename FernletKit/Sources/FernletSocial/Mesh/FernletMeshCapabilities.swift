@@ -6,8 +6,9 @@
 // the mesh engine through its capability-list provider, which advertises the list verbatim.
 //
 // The ORDER is a signed wire byte: the coordinator carries the array verbatim into the introduction and
-// its acknowledgement, so the composer below appends its ten tokens in one fixed order, the order
-// every device in the field already signs — `roadTrip` (2026-11-10) appended last, so no earlier token moved. The switches it reads are read where
+// its acknowledgement, so the composer below appends its eleven tokens in one fixed order, the order
+// every device in the field already signs — `roadTrip` (2026-11-10) appended last, so no earlier token moved,
+// then `household` (household step 2c, 2026-12-04) after it, for the same reason. The switches it reads are read where
 // they live: the clothing shop's sharing gate on the composition's shop, the chat age gate on the
 // composition's chat (since plan step A0.5.9), the friend-state opt-in on the composition's
 // friend-state exchange, the in-person hearts opt-in on the host, the away-hearts consent on this
@@ -76,7 +77,7 @@ public final class FernletMeshCapabilities {
 
     /// The capability tokens advertised in this device's identity introduction, in their frozen order:
     /// photos, the host's wire2 token, then each switched token in place around moderation and
-    /// activities, then hearts, and road trips last.
+    /// activities, then hearts, road trips, and households last.
     ///
     /// The mesh it reads is the one that calls this through its provider, so it is always alive when
     /// asked; were it gone, the list would be the engine's own, the wire2 token alone.
@@ -136,6 +137,10 @@ public final class FernletMeshCapabilities {
         // advertised unconditionally, like moderation and activities. APPENDED LAST, after hearts: the array
         // is signed, and every token before it keeps its place in every state.
         capabilities.append(ProximityCapability.roadTrip.rawValue)
+        // Households (household step 2c, 2026-12-04): a capability of the build, like road trips — the ask asks
+        // each person and the joining exchange's own gate decides whether anything is sent or taken — so it is
+        // advertised unconditionally. APPENDED LAST, after `roadTrip`: every token before it keeps its place.
+        capabilities.append(ProximityCapability.household.rawValue)
         return capabilities
     }
 }

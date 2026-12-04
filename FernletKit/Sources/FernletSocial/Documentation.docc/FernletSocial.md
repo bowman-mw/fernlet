@@ -139,10 +139,32 @@ engine through its public seams.
   **A leave (PR 4):** ``RoadTripJoinPayload/left`` turns a Not this time into "I was on this trip and left it",
   so the app can end a trip once every other member has; one optional flag on the existing kind, version 1
   kept, and an answer without it reads as before.
+- ``HouseholdJoiningExchange`` (`Household/`, household step 2c; plan section 4, "Joining, in a hangout"):
+  joining a household in person, both sides of it, under the one `.householdJoin` token, sealed, over the
+  captured-slot feature send, never a routed row. Eight kinds in ``HouseholdJoinPayload``: the ask (the
+  household's name, who lives there and how it shares food — ``HouseholdJoinAsk``, never a key, a row or a link),
+  the answer (yes or not yet — "Not now" and "already in a household" are the same bytes), the bounded
+  hand-over, the newcomer's way in to their new shelf (made after the hand-over, before any consent), the request,
+  the consent (written on the newcomer's phone from what it was handed, never taken from the host), the signed
+  `added` statement, and a withdrawal. Its invariants: only a committed, verified, direct link to a person not
+  blocked who advertises `household` is sent to or heard from (anyone in the hangout whose phone is linked, not
+  only kept friends); the asker learns only Joined or Not yet (``HouseholdJoinStatus``); each step is taken once,
+  so a replayed or out-of-step message is dropped; an ask ends when the hangout ends, the asker stops, or after
+  five minutes; a hand-over carries the key ring and every roster statement always, then member, name and
+  sharing rows and the newest text rows up to 4 MB, never photos or key wraps, in a body under 6 MiB; eight
+  people and three devices a person are checked on the host; a person's new device joins as them after their
+  old devices are taken out (``HouseholdJoinAsk/asMember``). The newcomer signs through
+  ``HouseholdProximityIdentity``, the host through its household session.
+- ``HouseholdProximityIdentity`` (`Household/HouseholdProximityIdentity.swift`, household step 2c): the household
+  core's `HouseholdDeviceIdentity` over the live `IdentityService` (it builds none), signing the household's three
+  purposes through their ProximityKit twins (``HouseholdSignatureLabels``, one line of its twin table a purpose) and
+  opening a key wrap sealed to this phone through the identity's static key agreement. It refuses a purpose with
+  no twin, a transcript that does not begin with its purpose, and an identity whose key changed since it was made.
 - ``FernletMeshCapabilities`` and ``FernletVouchList`` (`Mesh/`): the capability tokens the mesh
   advertises, composed from the features' switches in their signed order (photos, the namespace's wire2
   token, then away hearts, the shop, messages, moderation, friend state, activities and hearts, each
-  switched one in its place, and road trips last, unconditionally, since 2026-11-10), and the friend vouch list's content — the lists committed peers sent,
+  switched one in its place, then road trips, unconditionally, since 2026-11-10, and households last, unconditionally,
+  since household step 2c), and the friend vouch list's content — the lists committed peers sent,
   the list this device would send, the receive hygiene and the "Friend of" label the app reads
   (``FernletVouchList/vouchLabel(for:)``).
 - The content layer (`Mesh/MeshContentLedger.swift`, `Mesh/MeshContentIngest.swift`): Fernlet's three
@@ -647,3 +669,25 @@ decode or a derivation never hops an actor.
 - ``RoadTripPhotoChunker``
 - ``RoadTripReceivedPhoto``
 - ``RoadTripOutgoingPhoto``
+
+### Households
+
+- ``HouseholdJoiningExchange``
+- ``HouseholdJoinPayload``
+- ``HouseholdJoinAsk``
+- ``HouseholdJoinAnswer``
+- ``HouseholdJoinHandover``
+- ``HouseholdJoinReady``
+- ``HouseholdJoinRequest``
+- ``HouseholdJoinConsent``
+- ``HouseholdJoinAdded``
+- ``HouseholdJoinPerson``
+- ``HouseholdJoinMember``
+- ``HouseholdJoinSharing``
+- ``HouseholdJoinStamp``
+- ``HouseholdJoinLink``
+- ``HouseholdJoinStatus``
+- ``HouseholdJoinRefusal``
+- ``HouseholdJoinIncomingAsk``
+- ``HouseholdProximityIdentity``
+- ``HouseholdSignatureLabels``

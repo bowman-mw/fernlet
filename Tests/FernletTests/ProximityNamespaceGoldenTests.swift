@@ -38,8 +38,8 @@
 //    signature twins accept the same transcripts, no label of the registry's 83 and its 41 together
 //    is a byte prefix of another (CDST's sealed-backup pair aside), and reflection finds no label
 //    field `labelRows` leaves out, the feature group's declared salts listed after the fixed ones.
-//    And the six signature labels Fernlet mints outside its namespace with ProximityKit's
-//    `featureSignature(_:framing:)` (FernletSocial's activity and moderation labels, the app's duress
+//    And the nine signature labels Fernlet mints outside its namespace with ProximityKit's
+//    `featureSignature(_:framing:)` (FernletSocial's activity, moderation and household labels, the app's duress
 //    and probe labels) are each their frozen spelling and framing and their registry twin's, handing
 //    the signing boundary the same bytes for every fixed transcript.
 // 6. **Every hash and transcript consumer against its field's role.** The bytes each production
@@ -1269,11 +1269,12 @@ struct ProximityNamespaceGoldenTests {
     typealias HostSignatureTwin = (spelling: String, framing: ProximityCryptographicPurpose.Framing,
                                    label: ProximityCryptographicPurpose, twin: CryptographicPurpose)
 
-    /// The six signature labels Fernlet mints outside its namespace with ProximityKit's
+    /// The nine signature labels Fernlet mints outside its namespace with ProximityKit's
     /// `featureSignature(_:framing:)`, each beside its frozen spelling, the framing its transcripts are
     /// written in and the FernletCrypto registry entry it twins: FernletSocial's activity join token,
-    /// roster snapshot and moderation report labels, the app's duress recovery request and reply
-    /// labels and its DEBUG mesh probe's introduction label.
+    /// roster snapshot and moderation report labels, the household core's row, roster statement and key
+    /// certificate labels (household step 2c, `HouseholdSignatureLabels`), the app's duress recovery
+    /// request and reply labels and its DEBUG mesh probe's introduction label.
     ///
     /// The spellings and framings are written by hand, from the registry as it stood when the labels
     /// were minted; the `label` column is the constant production signs and verifies under.
@@ -1286,6 +1287,12 @@ struct ProximityNamespaceGoldenTests {
              FernletFeatureSignatures.activityRosterSnapshotV2, Signature.activityRosterSnapshotV2),
             ("fernlet.canonical.moderation-report.v2", .lengthPrefixed,
              FernletFeatureSignatures.moderationReportV2, Signature.moderationReportV2),
+            ("fernlet.household.row.v1", .lengthPrefixed,
+             HouseholdSignatureLabels.householdRowV1, Signature.householdRowV1),
+            ("fernlet.household.roster.v1", .lengthPrefixed,
+             HouseholdSignatureLabels.householdRosterV1, Signature.householdRosterV1),
+            ("fernlet.household.key-certificate.v1", .lengthPrefixed,
+             HouseholdSignatureLabels.householdKeyCertificateV1, Signature.householdKeyCertificateV1),
             ("fernlet.duress.recovery.request.v1", .rawPrefix,
              DuressRecoveryTranscript.requestPurpose, Signature.duressRecoveryRequestV1),
             ("fernlet.duress.recovery.reply.v1", .rawPrefix,
@@ -1302,9 +1309,9 @@ struct ProximityNamespaceGoldenTests {
     /// refused. The twins retire at plan step C1; until then a drift in either side is red here.
     @Test func everyHostSignatureLabelHandsTheBoundaryWhatItsFernletCryptoTwinHands() {
         let twins = Self.hostSignatureTwins
-        #expect(twins.count == 6 && Set(twins.map(\.spelling)).count == 6, "\(twins.count) host labels listed")
+        #expect(twins.count == 9 && Set(twins.map(\.spelling)).count == 9, "\(twins.count) host labels listed")
         let body = Data("golden transcript body".utf8)
-        // R2: bounded by the six host labels.
+        // R2: bounded by the nine host labels.
         for entry in twins {
             let label = entry.label
             #expect(label.rawValue == entry.spelling && label.data == Data(entry.spelling.utf8),

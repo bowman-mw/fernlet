@@ -210,7 +210,9 @@ struct SealedPayloadFramingTests {
             ("verifyChallenge", VerifyChallengePayload(qrNonce: Data([1]), challengeNonce: Data([2]))),
             ("verifyResponse", VerifyResponsePayload(challengeNonce: Data([2]), signature: Data([3]))),
             // Road trips (World-RoadTrip-Spec PR 2, 2026-11-10): the one body every kind rides in.
-            ("roadTrip", RoadTripPayload.join(RoadTripJoinPayload(tripID: UUID(), joins: true)))
+            ("roadTrip", RoadTripPayload.join(RoadTripJoinPayload(tripID: UUID(), joins: true))),
+            // Households (household step 2c): the one body every joining kind rides in.
+            ("householdJoin", HouseholdJoinPayload.answer(.notYet, id: UUID()))
         ]
     }
 
