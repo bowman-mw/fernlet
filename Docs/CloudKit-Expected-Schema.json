@@ -246,7 +246,7 @@
       "entity": "BookItemRecord",
       "database": "private",
       "recordNameQueryable": true,
-      "added": "two devices step 2, 2026-12-04 (not yet deployed)",
+      "added": "PR #320 (two devices step 2, 2026-12-04), promoted to Production 2026-12-11",
       "fields": {
         "CD_entityName": {
           "type": "STRING"
