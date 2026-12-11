@@ -8835,6 +8835,7 @@ struct LocalizationBoundaryTests {
         "%lld photos": "SoloAlbumViews says \"1 photo\" itself",
         "%lld photos from today appear tonight, after %@ goes to sleep.": "SoloAlbumViews has its own one-photo line",
         "Just you, %lld photos from today. They appear tonight.": "SoloAlbumViews has its own one-photo line",
+        "%lld pieces · %lld m · %@ rowing · %@ /500 m average": "RowingWords.summary says it only for intervals (two or more pieces)",
         "%lld spaces saved.": "WorkoutLocationSetupView forks one space", "Logged %lld times · first on %@": "one says \"Logged once\"",
         "This deletes the location and the %lld pieces of equipment you picked for it. Your logged workouts are not affected.":
             "WorkoutLocationSetupView has its own 0 and 1 lines",

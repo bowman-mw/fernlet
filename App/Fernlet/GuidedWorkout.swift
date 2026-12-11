@@ -716,6 +716,10 @@ struct GuidedWorkoutSheet: View {
                 .foregroundStyle(look?.dim ?? Color.slate)
                 .multilineTextAlignment(.center)
                 .fernletWrappingText()
+            if let run {
+                // A session on the rowing machine: the monitor's meters and split, onto the logged row.
+                GuidedRowingButton(run: run, store: store)
+            }
             if look == nil {
                 primaryButton("Done", identifier: "workout.guided.close", action: finishDone)
                     .padding(.top, 8)

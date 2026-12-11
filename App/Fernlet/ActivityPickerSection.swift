@@ -46,6 +46,11 @@ struct ActivityPickerSection: View {
     /// user who turned calories off shouldn't be asked for kcal on every activity log. Energy that
     /// arrives from Health is still stored — it just isn't asked for here.
     var showsEnergyField: Bool = false
+    /// The rowing fields, for a sheet that logs a row the way the monitor shows it (the Log sheet;
+    /// owner's picks 2026-12-11). With it, Rowing asks for time to the tenth and meters — one piece
+    /// or intervals — in place of Duration and Distance; without it (the Plan sheet) Rowing keeps
+    /// the plain fields.
+    var rowing: Binding<RowingLogDraft>? = nil
     @AppStorage(RecentActivityTypeMemory.defaultsKey) private var recentActivityTypeRawValues = ""
     @State private var query = ""
     // 1g·AX3: numeric fields take a full row each at accessibility sizes — two side-by-side
@@ -246,26 +251,14 @@ struct ActivityPickerSection: View {
 
     /// Duration, distance, then effort — the first fields under the chosen type (MOVE-10) — with
     /// energy last, only behind the calories opt-in. The duration/distance pair unstacks to full
-    /// rows at accessibility sizes (1g·AX3).
+    /// rows at accessibility sizes (1g·AX3). A row on the Log sheet asks for the monitor's numbers
+    /// instead (``RowingLogEditor``).
     private func activityDetailFields(for type: WorkoutActivityType) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            AdaptiveStack(spacing: 12, horizontalAlignment: .leading, verticalAlignment: .top) {
-                SheetField("Duration (min)", namesControl: true) {
-                    TextField("\(type.defaultDurationMinutes)", text: $duration,
-                              prompt: .fieldPrompt("\(type.defaultDurationMinutes)"))
-                        .keyboardType(.numberPad)
-                        .sheetTextInput(font: .fernlet(.label))
-                        .accessibilityIdentifier("activity.duration")
-                }
-                if type.expectsDistance {
-                    // Typed in the device's units; the sheet stores miles (`WorkoutMeasurementEntry`).
-                    SheetField(WorkoutMeasurementEntry.usesImperial ? "Distance (mi)" : "Distance (km)", namesControl: true) {
-                        TextField("3.0", text: $distance, prompt: .fieldPrompt("3.0"))
-                            .keyboardType(.decimalPad)
-                            .sheetTextInput(font: .fernlet(.label))
-                            .accessibilityIdentifier("activity.distance")
-                    }
-                }
+            if type == .rowing, let rowing {
+                RowingLogEditor(draft: rowing, identifier: "activity.rowing")
+            } else {
+                durationAndDistance(for: type)
             }
 
             effortField
@@ -276,6 +269,29 @@ struct ActivityPickerSection: View {
                         .keyboardType(.numberPad)
                         .sheetTextInput(font: .fernlet(.label))
                         .accessibilityIdentifier("activity.energy")
+                }
+            }
+        }
+    }
+
+    /// Duration and, for a distance sport, distance in the device's units — side by side, stacked at
+    /// accessibility sizes.
+    private func durationAndDistance(for type: WorkoutActivityType) -> some View {
+        AdaptiveStack(spacing: 12, horizontalAlignment: .leading, verticalAlignment: .top) {
+            SheetField("Duration (min)", namesControl: true) {
+                TextField("\(type.defaultDurationMinutes)", text: $duration,
+                          prompt: .fieldPrompt("\(type.defaultDurationMinutes)"))
+                    .keyboardType(.numberPad)
+                    .sheetTextInput(font: .fernlet(.label))
+                    .accessibilityIdentifier("activity.duration")
+            }
+            if type.expectsDistance {
+                // Typed in the device's units; the sheet stores miles (`WorkoutMeasurementEntry`).
+                SheetField(WorkoutMeasurementEntry.usesImperial ? "Distance (mi)" : "Distance (km)", namesControl: true) {
+                    TextField("3.0", text: $distance, prompt: .fieldPrompt("3.0"))
+                        .keyboardType(.decimalPad)
+                        .sheetTextInput(font: .fernlet(.label))
+                        .accessibilityIdentifier("activity.distance")
                 }
             }
         }

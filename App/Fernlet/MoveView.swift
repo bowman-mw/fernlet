@@ -1140,6 +1140,8 @@ struct WorkoutSheet: View {
     @State private var notes = ""
     @State private var selectedActivityType: WorkoutActivityType?
     @State private var logMode: WorkoutMode = .strengthTraining
+    /// A Rowing activity's monitor numbers (``RowingLogEditor``), in place of Duration and Distance.
+    @State private var rowingDraft = RowingLogDraft()
     /// The last five distinct exercises with their last sets×reps×weight, behind the Recent chips
     /// (MOVE-08). Fetched ONCE per presentation via `exerciseHistoryEntries()` — each per-name
     /// lookup would re-roll the whole history.
@@ -1371,6 +1373,8 @@ struct WorkoutSheet: View {
         } else {
             selectedActivityType = workout.activityType
             if let effortValue = workout.effort { effort = String(effortValue) }
+            // A row repeats its setup (one piece or 4 × 1000 m with 2:00 rest), never its times.
+            rowingDraft = RowingLogDraft(repeating: workout.rowingLog)
         }
         if let minutes = workout.duration { duration = String(minutes) }
     }
@@ -1689,7 +1693,8 @@ struct WorkoutSheet: View {
                             distance: $distance,
                             energyKcal: $energyKcal,
                             effort: $effort,
-                            showsEnergyField: store.settings.showCalories
+                            showsEnergyField: store.settings.showCalories,
+                            rowing: $rowingDraft
                         )
                         workoutNameField
                     }
@@ -1754,6 +1759,13 @@ struct WorkoutSheet: View {
             intensity: intensity,
             exerciseResults: structured.isEmpty ? nil : Array(structured.prefix(Workout.maxExerciseResults))
         )
+        if logsRow {
+            // The monitor's numbers fill the minutes and distance; a time typed without meters still
+            // keeps its minutes.
+            workout.duration = rowingDraft.minutesWithoutMeters ?? workout.duration
+            workout.distanceMiles = nil
+            workout.applyRowingLog(rowingDraft.log)
+        }
         workout.completedAt = completedAtDate
         workout.loggedAt = completedAtDate
         store.addWorkout(workout, date: targetDateKey)
@@ -1772,7 +1784,11 @@ struct WorkoutSheet: View {
             || !rpe.isEmpty || !duration.isEmpty || !distance.isEmpty
             || !energyKcal.isEmpty || !effort.isEmpty || !notes.isEmpty
             || selectedActivityType != nil
+            || rowingDraft.hasInput
     }
+
+    /// Whether this log is a row entered the way the monitor shows it (``RowingLogEditor``).
+    private var logsRow: Bool { logMode == .activity && selectedActivityType == .rowing }
 
     private var workoutName: String {
         if !typedName.isEmpty { return typedName }
@@ -1793,8 +1809,9 @@ struct WorkoutSheet: View {
             workoutName: workoutName,
             exerciseRows: exerciseRows,
             selectedActivityType: selectedActivityType,
-            duration: duration,
-            distance: distance,
+            // A row's minutes come from its pieces, and its Distance field is not shown.
+            duration: logsRow ? (rowingDraft.log?.durationMinutes ?? rowingDraft.minutesWithoutMeters).map(String.init) ?? duration : duration,
+            distance: logsRow ? "" : distance,
             // A strength draft is "valid" exactly when an exercise is chosen — the same guard
             // `addDraftExercise` (the Save-closure auto-commit) enforces. Only strength mode auto-commits.
             hasPendingValidDraft: logMode == .strengthTraining && draft.hasExercise
@@ -3471,7 +3488,11 @@ struct WorkoutRow: View {
         HStack(spacing: look == nil ? 12 : 6) {
             Text(verbatim: category.displayName)
             if let duration = workout.duration { metaDot; Text("\(duration) min") }
-            if let miles = workout.distanceMiles, miles > 0 {
+            if workout.isWholeRow, let row = workout.rowingLog {
+                // A row reads in meters, as the monitor showed it, whatever the mi/km setting.
+                metaDot
+                RowingWords.meters(row.totalMeters)
+            } else if let miles = workout.distanceMiles, miles > 0 {
                 metaDot
                 Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles))
             }
@@ -3490,8 +3511,11 @@ struct WorkoutRow: View {
         if look != nil { Text(verbatim: "·").accessibilityHidden(true) }
     }
 
-    /// The logged exercise lines, the target summary, and any note.
+    /// The logged exercise lines, the row's monitor numbers, the target summary, and any note.
     @ViewBuilder private var detailLines: some View {
+        if let row = workout.rowingLog {
+            RowingLogSummary(log: row)
+        }
         if !workout.displayedExerciseLines.isEmpty {
             VStack(spacing: 8) {
                 ForEach(Array(workout.displayedExerciseLines.enumerated()), id: \.offset) { _, exercise in
@@ -3628,6 +3652,10 @@ struct EditWorkoutSheet: View {
     /// Exercises added on this visit that carry no sets (a treadmill walk, a timed row): their
     /// readable lines, appended to the log on save. Added lifts join ``setDrafts`` instead.
     @State private var addedLines: [String] = []
+    /// The row's monitor numbers (``RowingLogEditor``) on a workout that has a row
+    /// (``Workout/offersRowingLog``), and what they were when the sheet opened.
+    @State private var rowingDraft: RowingLogDraft
+    private let originalRowingDraft: RowingLogDraft
     @Environment(\.fernletFramedLook) private var look
 
     init(store: FernletStore, workout: Workout, date: String, onSaved: @escaping () -> Void = {}) {
@@ -3647,6 +3675,9 @@ struct EditWorkoutSheet: View {
             for: workout, defaultUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current))
         _setDrafts = State(initialValue: drafts)
         originalSetDrafts = drafts
+        let rowing = RowingLogDraft(log: workout.rowingLog)
+        _rowingDraft = State(initialValue: rowing)
+        originalRowingDraft = rowing
     }
 
     /// The RPE as the field shows it — "7", not "7.0" — and empty when the row carries none.
@@ -3669,6 +3700,20 @@ struct EditWorkoutSheet: View {
             || rpe != Self.rpeText(workout.rpe)
             || notes != workout.notes
             || activity != workout.activityType
+            || rowingDraft != originalRowingDraft
+    }
+
+    /// The row's monitor numbers, under their own heading: one piece or intervals, the split worked out.
+    private var rowingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel("Rowing machine").padding(.horizontal, 4)
+            Text("Time and meters as the monitor shows them. The split works itself out.")
+                .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fernletWrappingText()
+                .padding(.horizontal, 4)
+            RowingLogEditor(draft: $rowingDraft, identifier: "workout.edit.rowing")
+        }
     }
 
     /// The activities a walk-or-run row can be switched between.
@@ -3863,6 +3908,8 @@ struct EditWorkoutSheet: View {
         // Blank clears the RPE rather than pinning the old one — the field is how you correct it.
         updated.rpe = LocaleTolerantNumber.double(from: rpe)
         updated.notes = notes
+        // Only a changed row is written back, so its numbers never override a Duration typed here alone.
+        if rowingDraft != originalRowingDraft { updated.applyRowingLog(rowingDraft.log) }
         guard store.updateWorkout(updated, date: date) else {
             showHealthRefusalAlert = true
             return
@@ -3918,6 +3965,10 @@ struct EditWorkoutSheet: View {
 
                     if !setDrafts.isEmpty || canAddExercises {
                         setsSection
+                    }
+
+                    if workout.offersRowingLog {
+                        rowingSection
                     }
 
                     SheetField("Workout notes") {
