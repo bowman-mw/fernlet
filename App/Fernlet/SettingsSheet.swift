@@ -433,15 +433,20 @@ struct SettingsSheet: View {
                 // Someone you live with gets the household's Block and Report words (step 2c).
                 .environment(\.householdSafety, store.householdSafetyContext)
         case .household:
-            // DEBUG only until step 2e switches households on.
-            #if DEBUG
-            householdPage
-            #else
-            EmptyView()
-            #endif
+            householdDestination
         case .periodSensitive:
             PeriodSensitiveSettingsView(store: store)
         }
+    }
+
+    /// The household page, DEBUG only until step 2e switches households on.
+    @ViewBuilder
+    private var householdDestination: some View {
+        #if DEBUG
+        householdPage
+        #else
+        EmptyView()
+        #endif
     }
 
     private var settingsForm: some View {
