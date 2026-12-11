@@ -1480,7 +1480,8 @@ struct SettingsSheet: View {
 
     private func scheduleDailyCheckIn(at time: Date) async {
         let components = Calendar.current.dateComponents([.hour, .minute], from: time)
-        await NotificationService.scheduleDailyCheckIn(hour: components.hour ?? 19, minute: components.minute ?? 0)
+        // Planned from what has been logged: a different line each day, none twice inside two weeks.
+        await store.planDailyCheckIns(hour: components.hour ?? 19, minute: components.minute ?? 0)
     }
 
     /// The UI half of the personal-care caps. Both numbers now live on the domain type

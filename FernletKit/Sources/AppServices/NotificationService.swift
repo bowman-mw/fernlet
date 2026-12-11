@@ -103,6 +103,56 @@ public enum NotificationService {
         }
     }
 
+    /// One planned check-in: the day and time it arrives, and what it says. The app picks the words from what
+    /// has been logged (`DailyCheckInPlanner`), since a local notification's text is fixed when it is filed.
+    public struct DailyCheckInNote: Equatable, Sendable {
+        /// The `yyyy-MM-dd` day it is for; part of its request identifier.
+        public let dayKey: String
+        /// Year, month, day, hour and minute it arrives.
+        public let fireDate: DateComponents
+        public let title: String
+        public let body: String
+
+        public init(dayKey: String, fireDate: DateComponents, title: String, body: String) {
+            self.dayKey = dayKey
+            self.fireDate = fireDate
+            self.title = title
+            self.body = body
+        }
+    }
+
+    /// The identifier of a planned check-in for one day.
+    public static func dailyCheckInID(dayKey: String) -> String { "\(dailyCheckInID).day.\(dayKey)" }
+
+    /// Replaces every pending check-in with `notes`: one quiet, one-off request per day. The app re-plans
+    /// whenever it goes to the background, so the coming days' words follow what was logged most recently.
+    /// An empty `notes` turns the check-in off.
+    public static func scheduleDailyCheckIns(_ notes: [DailyCheckInNote]) async {
+        let center = UNUserNotificationCenter.current()
+        await removeAllDailyCheckIns()
+        for note in notes {
+            let content = UNMutableNotificationContent()
+            content.title = note.title
+            content.body = note.body
+            content.sound = nil
+            let trigger = UNCalendarNotificationTrigger(dateMatching: note.fireDate, repeats: false)
+            do {
+                try await center.add(UNNotificationRequest(identifier: dailyCheckInID(dayKey: note.dayKey),
+                                                           content: content, trigger: trigger))
+            } catch {
+                logger.error("notifications.dailyCheckIn.planFailed: day=\(note.dayKey, privacy: .public) \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    /// Removes every pending check-in, whichever way it was filed (one repeating request, the weekday set,
+    /// or planned days).
+    static func removeAllDailyCheckIns() async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter(isDailyCheckIn)
+        center.removePendingNotificationRequests(withIdentifiers: Array(Set(pending + allDailyCheckInIDs)))
+    }
+
     /// How many different check-in messages there are: one for each day of the week.
     public static let dailyCheckInVariantCount = 7
 
@@ -201,6 +251,7 @@ public enum NotificationService {
     /// (previously internal with zero callers — onboarding could only ever turn it on).
     public static func cancelDailyCheckIn() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: allDailyCheckInIDs)
+        Task { await removeAllDailyCheckIns() }  // the planned days, whose identifiers carry their dates
     }
 
     /// Identifier for the best-effort "new session message" local notification (TF b19 item 6).

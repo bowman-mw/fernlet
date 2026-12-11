@@ -372,6 +372,8 @@ struct FernletApp: App {
                 // ciphertext; plaintext stops here. Since P7 item 2 the edge hands the raw phase
                 // to the run-policy funnel, which decides the gate.
                 pushProximityRunPolicy(store, phase: newPhase, protectedData: protectedDataAvailableNow)
+                // The coming check-ins follow what was just logged (a no-op when the check-in is off).
+                Task { await store.replanDailyCheckInsIfOn() }
             }
             lockService.lock(reason: .background)
             // P10 item 3: submission trigger (b). Outside the `case .ready` guard on purpose — the
@@ -561,6 +563,8 @@ struct FernletApp: App {
                         store.setOnboardingInProgress(true)
                         pushProximityRunPolicy(store, phase: scenePhase, protectedData: protectedDataAvailableNow)
                         restoreMeshSessionContextIfNeeded(store)
+                        // A check-in filed by an older build (or by onboarding) becomes planned days.
+                        Task { await store.replanDailyCheckInsIfOn() }
                     }
             case .failed(let error):
                 LaunchFailureView(error: error) {
