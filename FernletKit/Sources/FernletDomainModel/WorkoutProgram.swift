@@ -1878,8 +1878,9 @@ public nonisolated enum WorkoutProgram {
         switch session.kind {
         case .cardio, .mobility:
             // The descriptor IS the session, so a time budget caps the minutes it names.
-            let capped = WorkoutSessionBudget.capped(session.conditioning ?? inputs.style.conditioningLabel,
-                                                     length: inputs.options.length)
+            // A pool swim's line is sized to the session length first (PoolSwimPlanner).
+            let line = PoolSwimPlanner.sized(session.conditioning ?? inputs.style.conditioningLabel, length: inputs.options.length)
+            let capped = WorkoutSessionBudget.capped(line, length: inputs.options.length)
             // The machine the location has, named after the cap so the cap never drops "easy".
             let machine = WorkoutCardioMachines.named(capped.text, feasible: inputs.feasible, seed: inputs.cardioSeed)
             // No machine the person may use, and a walk ruled out: seated mobility, said plainly.

@@ -97,7 +97,8 @@ public nonisolated enum WorkoutTimedSessions {
     public static let stretchLeadInSeconds = 5
 
     /// Words in a label that mark a line the runner should not time (drills, circuits, a mixed session).
-    static let untimedWords = ["drill", "circuit", "mobility", "stretch", "yoga", "+", "/", "&"]
+    /// "pool" keeps a pool swim ("Pool swim - 30 min") a card to read, never a countdown run.
+    static let untimedWords = ["drill", "circuit", "mobility", "stretch", "yoga", "pool", "+", "/", "&"]
     /// Words that name cardio in a line's label — every cardio line the planner writes carries one
     /// ("Easy cardio", "Easy walk", "Conditioning intervals"); a line without one is not timed as cardio.
     static let cardioWords = [
@@ -428,6 +429,7 @@ public nonisolated enum WorkoutTimedSessions {
     /// interval cardio as HIIT, a steady walk as walking, other steady cardio as mixed cardio, a
     /// stretch session as flexibility. Nil for a line the runner does not time.
     public static func activityType(forDescriptor descriptor: String) -> WorkoutActivityType? {
+        if PoolSwimPlanner.isPoolSwimLine(descriptor) { return .swimmingPool }
         if classify(descriptor) != nil, let machine = WorkoutCardioMachines.machine(in: descriptor),
            let type = WorkoutCardioMachines.activityType(forMachine: machine) {
             return type

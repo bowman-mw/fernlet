@@ -7,7 +7,7 @@
 //
 // The owner's four rules, each kept here or in `WorkoutProgram.dayPlan`:
 // - "Everything": Next in my plan (the default), then Full body, Upper, Lower, Push, Pull, Legs, Cardio,
-//   Mobility, Chest, Back, Shoulders, Arms.
+//   Mobility, Chest, Back, Shoulders, Arms — and, since 2026-12-11, Pool swim at the end.
 // - "Rotation waits": an off-plan pick is a one-off. Its sessions are marked off-plan, its logged row
 //   carries ``Workout/offPlan``, and the rotation leaves that row out (``WorkoutProgram/rotationNames(of:)``),
 //   so tomorrow still offers today's planned day.
@@ -36,6 +36,9 @@ public nonisolated enum WorkoutKindChoice: String, CaseIterable, Identifiable, S
     case back
     case shoulders
     case arms
+    /// A pool swim (``PoolSwimPlanner``, owner's picks 2026-12-11), read as a card at the pool. Added
+    /// after the owner's list of 2026-12-02, so the menu keeps that order.
+    case poolSwim
 
     public var id: String { rawValue }
 
@@ -73,6 +76,8 @@ public nonisolated enum WorkoutKindChoice: String, CaseIterable, Identifiable, S
                            comment: "What kind of workout to suggest: a back session")
         case .shoulders: String(localized: "workoutKind.shoulders", defaultValue: "Shoulders", bundle: .module,
                                 comment: "What kind of workout to suggest: a shoulders session")
+        case .poolSwim: String(localized: "workoutKind.poolSwim", defaultValue: "Pool swim", bundle: .module,
+                               comment: "What kind of workout to suggest: a swim in a pool (warm-up, drills, main set, cool-down)")
         default: String(localized: "workoutKind.arms", defaultValue: "Arms", bundle: .module,
                         comment: "What kind of workout to suggest: an arms session")
         }
@@ -97,6 +102,7 @@ public nonisolated enum WorkoutKindChoice: String, CaseIterable, Identifiable, S
         case .back: return WorkoutSessions.back
         case .shoulders: return WorkoutSessions.shoulders
         case .arms: return WorkoutSessions.arms
+        case .poolSwim: return WorkoutSessions.poolSwim
         }
     }
 
