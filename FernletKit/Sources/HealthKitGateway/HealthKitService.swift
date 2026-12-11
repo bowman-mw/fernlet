@@ -1638,21 +1638,20 @@ public final class HealthKitService: HealthKitServicing {
               profile.weightPounds.isFinite, profile.weightPounds > 0 else {
             throw HealthKitServiceError.invalidMeasurement
         }
+        // A height or weight the person never gave is only the target math's stand-in: never written.
         let now = Date()
-        let samples = try [
-            HKQuantitySample(
-                type: Self.quantityType(.height),
-                quantity: HKQuantity(unit: .inch(), doubleValue: profile.heightInches),
-                start: now,
-                end: now
-            ),
-            HKQuantitySample(
-                type: Self.quantityType(.bodyMass),
-                quantity: HKQuantity(unit: .pound(), doubleValue: profile.weightPounds),
-                start: now,
-                end: now
-            )
-        ]
+        var samples: [HKQuantitySample] = []
+        if let inches = profile.givenHeightInches {
+            samples.append(HKQuantitySample(type: try Self.quantityType(.height),
+                                            quantity: HKQuantity(unit: .inch(), doubleValue: inches),
+                                            start: now, end: now))
+        }
+        if let pounds = profile.givenWeightPounds {
+            samples.append(HKQuantitySample(type: try Self.quantityType(.bodyMass),
+                                            quantity: HKQuantity(unit: .pound(), doubleValue: pounds),
+                                            start: now, end: now))
+        }
+        guard !samples.isEmpty else { return }
         try await save(samples)
     }
 

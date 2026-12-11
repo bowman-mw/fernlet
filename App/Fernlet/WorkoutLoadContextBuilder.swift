@@ -69,7 +69,7 @@ enum WorkoutLoadContextBuilder {
         let sessions = exposures(window, nights: sleepByDay(merged), travelDays: travelDays)
         return WorkoutLoadContext(
             exposures: sessions.byLift, today: todayDate, defaultUnit: unit,
-            recovery: recovery(window, todayDate: todayDate, bodyKilograms: profile.weightKilograms),
+            recovery: recovery(window, todayDate: todayDate, bodyKilograms: profile.isWeightGiven ? profile.weightKilograms : 0),
             calibration: CalibrationSettings(
                 hasCoach: settings.coachExchangeEnabled, lastCalibration: sessions.lastCalibration,
                 askAgainFrom: strengthCheckAskAgainFrom.map { Calendar.current.startOfDay(for: $0) }
@@ -129,7 +129,7 @@ enum WorkoutLoadContextBuilder {
 
     /// The person's traits for the expected curve, read on this device only: age, sex and body weight.
     static func traits(_ body: UserNutritionProfile) -> LifterTraits {
-        LifterTraits(sex: body.sex, ageYears: body.age, bodyWeightKg: body.weightKilograms)
+        LifterTraits(sex: body.givenSex, ageYears: body.age, bodyWeightKg: body.isWeightGiven ? body.weightKilograms : nil)
     }
 
     /// Pounds where the locale measures in US customary units, kilograms elsewhere.

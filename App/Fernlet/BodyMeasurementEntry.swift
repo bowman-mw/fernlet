@@ -85,6 +85,33 @@ enum BodyMeasurementEntry {
         return "Height: \(total / 12) ft \(total % 12) in"
     }
 
+    // MARK: - Not given
+
+    /// The words for a weight or height the person has not given (TestFlight review, 2026-12: the
+    /// step said "optional" while showing 170 lb, 5 ft 8 in and Male as if they were answers).
+    static var notSet: String {
+        String(localized: "bodyProfile.notSet", defaultValue: "Not set",
+               comment: "Body profile: a weight, height or sex the person has not entered")
+    }
+
+    /// The stepper's label for `profile`'s weight, or "Weight: Not set".
+    static func weightLabel(_ profile: UserNutritionProfile, imperial: Bool = usesImperial) -> String {
+        profile.isWeightGiven ? weightLabel(pounds: profile.weightPounds, imperial: imperial) : "Weight: \(notSet)"
+    }
+
+    /// The stepper's label for `profile`'s height, or "Height: Not set".
+    static func heightLabel(_ profile: UserNutritionProfile, imperial: Bool = usesImperial) -> String {
+        profile.isHeightGiven ? heightLabel(inches: profile.heightInches, imperial: imperial) : "Height: \(notSet)"
+    }
+
+    /// The sex choices with "Not set" first, for the editors' Sex dropdown and picker.
+    static let sexOptions: [BiologicalSex?] = [nil] + BiologicalSex.allCases.map(Optional.some)
+
+    /// A sex choice's words.
+    static func sexTitle(_ sex: BiologicalSex?) -> String {
+        sex?.label ?? notSet
+    }
+
     /// A whole-number binding in display units over the stored inches. Rounds on `get` for the
     /// same reason `weightBinding(_:)` does.
     static func heightBinding(

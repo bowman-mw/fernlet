@@ -365,7 +365,7 @@ public nonisolated struct FernletSettings: Codable {
     /// Whether ``userProfile`` holds what the person entered and not the made-up defaults: saved
     /// once from the editor (``bodyProfileSaved``), or simply different from the defaults.
     public var bodyProfileWasEntered: Bool {
-        bodyProfileSaved == true || userProfile != UserNutritionProfile()
+        bodyProfileSaved == true || !userProfile.holdsTheDefaultValues
     }
 
     /// The Bodybuilding goal's day calendar: its signals, the view it opens on, the deload weeks and the
