@@ -384,25 +384,20 @@ public final class DiaryStore {
     public func isPersonalCareTaskCompleted(_ task: PersonalCareTask, in targetDay: FernletDay? = nil) -> Bool {
         let activeDay = targetDay ?? day
         if activeDay.completedPersonalCareTaskIDs.contains(task.id) { return true }
+        // Two devices' taps can reach the target together before either has written the plain id.
+        if task.isCounter, activeDay.careTapCount(of: task) >= task.targetCount { return true }
         if let item = task.defaultHygieneItem {
             return activeDay.hygiene.contains(item)
         }
         return false
     }
 
-    /// The id a counter's n-th tap of the day is kept under in the day's completed set: `"<task id>#<n>"`.
-    /// Counts ride the same set the toggles do, so day sync and the journal editor need nothing new; a
-    /// counter's plain id joins the set once it reaches its target, so every reader of "done" still works.
-    static func personalCareMarkPrefix(_ task: PersonalCareTask) -> String { task.id + "#" }
-
-    /// How many times `task` was done in `targetDay` (today when nil): the counter's taps, or 0 / 1 for a toggle.
+    /// How many times `task` was done in `targetDay` (today when nil): the counter's taps
+    /// (``FernletDay/careTapCount(of:)``, one one-of-a-kind mark per tap), or 0 / 1 for a toggle.
     public func personalCareCount(_ task: PersonalCareTask, in targetDay: FernletDay? = nil) -> Int {
         let activeDay = targetDay ?? day
-        let isDone = isPersonalCareTaskCompleted(task, in: activeDay)
-        guard task.isCounter else { return isDone ? 1 : 0 }
-        let prefix = Self.personalCareMarkPrefix(task)
-        let marks = activeDay.completedPersonalCareTaskIDs.filter { $0.hasPrefix(prefix) }.count
-        return min(isDone ? max(marks, task.targetCount) : marks, task.targetCount)
+        guard task.isCounter else { return isPersonalCareTaskCompleted(task, in: activeDay) ? 1 : 0 }
+        return activeDay.careTapCount(of: task)
     }
 
     // MARK: - Day summary / companion thought
@@ -1485,8 +1480,12 @@ public final class DiaryStore {
             setPersonalCareTask(task, completed: !isPersonalCareTaskCompleted(task))
             return
         }
-        let count = personalCareCount(task)
-        setPersonalCareCount(task, count: count >= task.targetCount ? 0 : count + 1)
+        guard personalCareCount(task) < task.targetCount else {
+            setPersonalCareCount(task, count: 0)
+            return
+        }
+        // One new mark of its own, so a tap on another device of the same day adds up with it (2026-12-11).
+        batchSnapshotPersistence { day.addCareTap(task) }
     }
 
     /// Sets how many times a counter was done today, clamped to 0…its target; reaching the target marks the
@@ -1496,17 +1495,7 @@ public final class DiaryStore {
             setPersonalCareTask(task, completed: count > 0)
             return
         }
-        let clamped = min(max(count, 0), task.targetCount)
-        let prefix = Self.personalCareMarkPrefix(task)
-        batchSnapshotPersistence {
-            day.completedPersonalCareTaskIDs = day.completedPersonalCareTaskIDs.filter { !$0.hasPrefix(prefix) }
-            for tap in 0..<clamped { day.completedPersonalCareTaskIDs.insert("\(prefix)\(tap + 1)") }
-            if clamped >= task.targetCount {
-                day.completedPersonalCareTaskIDs.insert(task.id)
-            } else {
-                day.completedPersonalCareTaskIDs.remove(task.id)
-            }
-        }
+        batchSnapshotPersistence { day.setCareTapCount(task, to: count) }
     }
 
     /// Sets a task's completion for today, mirroring default tasks into the legacy `hygiene`
@@ -1553,7 +1542,7 @@ public final class DiaryStore {
         batchSnapshotPersistence {
             settings.personalCareTasks = PersonalCareTask.normalized(personalCareTasks.filter { $0.id != task.id })
             day.completedPersonalCareTaskIDs.remove(task.id)
-            let prefix = Self.personalCareMarkPrefix(task)
+            let prefix = FernletDay.careTapPrefix(task)
             day.completedPersonalCareTaskIDs = day.completedPersonalCareTaskIDs.filter { !$0.hasPrefix(prefix) }
             if let item = task.defaultHygieneItem { day.hygiene.remove(item) }
         }
