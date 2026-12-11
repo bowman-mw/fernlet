@@ -10,9 +10,9 @@ import WorldMapStore
 /// leaving fence, a significant change or a Focus filter, no store was built, and background mapping did nothing
 /// until the person unlocked and opened the app. This starts just the map's location, at launch, before the store:
 ///
-/// - **Only when** the phone is locked at launch and background mapping's marker is there
-///   (`WorldMapPreferences.backgroundMappingMarked()`, a file readable whatever the lock); the source answers "is
-///   background mapping on?" from the marker too.
+/// - **When** the app launches with background mapping's marker present
+///   (`WorldMapPreferences.backgroundMappingMarked()`). The location delegate can receive a pending wake
+///   while the store loads, even when the phone is unlocked. The source uses the marker to check whether mapping is on.
 /// - **What runs:** a ``WorldLocationSource`` with its flight gate and car and bike detection, and a ``WorldFogKeeper``
 ///   that is never loaded, so every lift goes into the locked-phone buffer, written under the buffer key the phone
 ///   allows after its first unlock, and merges at the store's next load. Motion is read when allowed. The car book
@@ -43,15 +43,8 @@ final class WorldLockedMappingHolder {
         self.vault = vault ?? { WorldMapVault.production() }
     }
 
-    /// Starts the map's location before the store when the phone is locked at launch (`protectedData` false); a
-    /// no-op otherwise.
-    func startIfLocked(protectedData: Bool) {
-        guard !protectedData else { return }
-        start()
-    }
-
-    /// Starts it whatever the lock (a drive hint that found no store), and returns it; nil without background
-    /// mapping's marker. A no-op returning the running one when it has already started.
+    /// Starts the source before the store, at launch or on a drive hint. Returns nil without the background
+    /// mapping marker, or the existing source when it has already started.
     @discardableResult
     func start() -> WorldLocationSource? {
         if let source { return source }

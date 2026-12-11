@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import Testing
 import WorldMapStore
@@ -34,22 +35,30 @@ struct WorldLockedLaunchTests {
         #expect(WorldMapPreferences.backgroundMarkerName == "WorldMapBackground.on")
     }
 
-    /// Nothing starts without the marker or with the phone unlocked; with both, one source starts once, its car book
-    /// learns nothing, and the hand-over gives it up exactly once.
+    /// With the marker, the source starts once, its car book learns nothing, and the store takes it over once.
     @Test func theHolderStartsOnceAndHandsOverOnce() {
         let marker = MarkerFlag()
         let vault = WorldMapVault.ephemeral()
         let holder = WorldLockedMappingHolder(isMarked: { marker.isOn }, vault: { vault })
-        holder.startIfLocked(protectedData: false)
-        #expect(holder.source == nil, "no marker")
+        #expect(holder.start() == nil, "no marker")
         marker.isOn = true
-        holder.startIfLocked(protectedData: true)
-        #expect(holder.source == nil, "the phone allowed the store")
-        holder.startIfLocked(protectedData: false)
-        let started = holder.source
+        let started = holder.start()
         #expect(started != nil && holder.start() === started)
         #expect(started?.cars.isDecoy == true, "the car book learns nothing before the store")
         #expect(holder.handOver() === started && holder.source == nil && holder.handOver() == nil)
+    }
+
+    @Test func anEarlyLocationUpdateStartsListeningBeforeTheStoreLoads() throws {
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let holder = WorldLockedMappingHolder(isMarked: { true }, vault: { vault })
+        let source = try #require(holder.start())
+        source.answer(status: .authorizedAlways, accuracy: .fullAccuracy)
+        #expect(!source.isListening)
+        source.deliver(WorldFix(point: Self.here, accuracy: 8, at: Date(), isPrecise: true, speed: 15))
+        #expect(source.isListening == WorldLocationSource.declaresBackgroundLocation)
+        #expect(holder.handOver() === source)
+        source.answer(status: .denied, accuracy: .reducedAccuracy)
     }
 
     /// A reading the early source hears goes into the locked-phone buffer, and the store's fog keeper finds it at its
