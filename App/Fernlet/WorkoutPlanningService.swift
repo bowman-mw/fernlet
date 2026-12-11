@@ -118,17 +118,17 @@ final class WorkoutPlanningService {
         )
     }
 
-    /// The user's chosen split, or the top recommendation when on auto.
+    /// The user's chosen split, or the top recommendation when on auto — with one pool swim day a
+    /// round when swimming is their sport (`PoolSwimPlanner.plannedSplit`).
     func activeWorkoutSplit() -> TrainingSplit {
         activeWorkoutSplit(history: host.loadDays())
     }
 
     private func activeWorkoutSplit(history: [String: FernletDay]) -> TrainingSplit {
-        if let id = host.settings.workoutProfile.selectedSplitID,
-           let chosen = WorkoutSplitCatalog.all.first(where: { $0.id == id }) {
-            return chosen
-        }
-        return recommendedSplits(history: history).first ?? WorkoutSplitCatalog.fallback
+        let settings = host.settings
+        let split = settings.workoutProfile.selectedSplitID.flatMap { id in WorkoutSplitCatalog.all.first { $0.id == id } }
+            ?? recommendedSplits(history: history).first ?? WorkoutSplitCatalog.fallback
+        return PoolSwimPlanner.plannedSplit(split, profile: settings.workoutProfile, goal: settings.selectedGoal)
     }
 
     /// Builds today's session(s) from the active split: the day after the last split day the user
