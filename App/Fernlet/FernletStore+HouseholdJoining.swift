@@ -127,7 +127,7 @@ extension FernletStore {
         let named: String
         switch model.title {
         case .named(let name): named = name
-        case .household: named = String(localized: HouseholdCopy.title)
+        case .household: named = HouseholdJoinCopy.plain(HouseholdCopy.title)
         }
         let residents = model.people.compactMap { person in
             person.isMe ? householdMyself : person.name.map { HouseholdJoinPerson(name: $0, look: nil) }
