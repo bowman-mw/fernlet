@@ -256,7 +256,7 @@ struct ActivityPickerSection: View {
     private func activityDetailFields(for type: WorkoutActivityType) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             if type == .rowing, let rowing {
-                RowingLogEditor(draft: rowing, identifier: "activity.rowing")
+                RowingLogEditor(draft: rowing, identifier: "activity.rowing", allowsTimeOnly: true)
             } else {
                 durationAndDistance(for: type)
             }

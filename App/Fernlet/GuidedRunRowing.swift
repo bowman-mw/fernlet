@@ -103,7 +103,7 @@ struct RowingLogSheet: View {
                 }
                 .padding(20)
             }
-            SheetSaveBar(disabled: draft.log == nil) { save() }
+            SheetSaveBar(disabled: draft.log == nil || draft.isIncomplete(allowingTimeOnly: false)) { save() }
         }
         .background((look?.paper ?? Color.parchment).ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -118,7 +118,7 @@ struct RowingLogSheet: View {
     }
 
     private func save() {
-        guard let log = draft.log else { return }
+        guard let log = draft.log, !draft.isIncomplete(allowingTimeOnly: false) else { return }
         guard store.saveRowingLog(log, forGuidedRun: run) else {
             showsSaveFailed = true
             return

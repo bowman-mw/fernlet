@@ -260,25 +260,25 @@
         }
       }
     },
-    "%@ /500 m" : {
-      "comment" : "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /500 m).",
+    "%@ /⁠500 m" : {
+      "comment" : "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /⁠500 m).",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ /500 m"
+            "value" : "%@ /⁠500 m"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ /500 m"
+            "value" : "%@ /⁠500 m"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ /500 m"
+            "value" : "%@ /⁠500 m"
           }
         }
       }
@@ -5853,31 +5853,31 @@
         }
       }
     },
-    "%lld m · %@ · %@ /500 m" : {
+    "%lld m · %@ · %@ /⁠500 m" : {
       "comment" : "Summary of a single rowing piece: meters, time, split per 500 m.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld m · %2$@ · %3$@ /500 m"
+            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld m · %@ · %@ /500 m"
+            "value" : "%lld m · %@ · %@ /⁠500 m"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld m · %@ · %@ /500 m"
+            "value" : "%lld m · %@ · %@ /⁠500 m"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld m · %@ · %@ /500 m"
+            "value" : "%lld m · %@ · %@ /⁠500 m"
           }
         }
       }
@@ -7383,31 +7383,31 @@
         }
       }
     },
-    "%lld pieces · %lld m · %@ rowing · %@ /500 m average" : {
+    "%lld pieces · %lld m · %@ rowing · %@ /⁠500 m average" : {
       "comment" : "Summary of an interval row: number of pieces, total meters, time spent rowing (rests left out), average split per 500 m.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld pieces · %2$lld m · %3$@ rowing · %4$@ /500 m average"
+            "value" : "%1$lld pieces · %2$lld m · %3$@ rowing · %4$@ /⁠500 m average"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld tramos · %lld m · %@ remando · %@ /500 m de media"
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m de media"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld tramos · %lld m · %@ remando · %@ /500 m en promedio"
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld tramos · %lld m · %@ remando · %@ /500 m en promedio"
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
           }
         }
       }
@@ -9044,31 +9044,31 @@
         }
       }
     },
-    "%lld · %lld m · %@ · %@ /500 m" : {
+    "%lld · %lld m · %@ · %@ /⁠500 m" : {
       "comment" : "One rowing interval piece: its number, meters, time, split per 500 m.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /500 m"
+            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld · %lld m · %@ · %@ /500 m"
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld · %lld m · %@ · %@ /500 m"
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld · %lld m · %@ · %@ /500 m"
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
           }
         }
       }
@@ -12692,6 +12692,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega los macros de este alimento personalizado."
+          }
+        }
+      }
+    },
+    "Add both a time and meters to each piece to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pon un tiempo y unos metros en cada tramo para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
           }
         }
       }

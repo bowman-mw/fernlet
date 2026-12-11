@@ -1760,9 +1760,10 @@ struct WorkoutSheet: View {
             exerciseResults: structured.isEmpty ? nil : Array(structured.prefix(Workout.maxExerciseResults))
         )
         if logsRow {
-            // The monitor's numbers fill the minutes and distance; a time typed without meters still
-            // keeps its minutes.
-            workout.duration = rowingDraft.minutesWithoutMeters ?? workout.duration
+            // The row's own time alone gives the minutes: the Duration field is hidden for a row, so
+            // what it still holds (a "Log it again" prefill, minutes typed for another activity)
+            // never reaches the log. A time typed without meters still keeps its minutes.
+            workout.duration = rowingDraft.loggedMinutes
             workout.distanceMiles = nil
             workout.applyRowingLog(rowingDraft.log)
         }
@@ -1804,14 +1805,15 @@ struct WorkoutSheet: View {
     }
 
     private var saveDisabled: Bool {
-        WorkoutSheetRules.saveDisabled(
+        // A row saves on its own readable time, with nothing half-filled (``RowingLogDraft/isReadyToLog``).
+        if logsRow { return !rowingDraft.isReadyToLog }
+        return WorkoutSheetRules.saveDisabled(
             mode: logMode,
             workoutName: workoutName,
             exerciseRows: exerciseRows,
             selectedActivityType: selectedActivityType,
-            // A row's minutes come from its pieces, and its Distance field is not shown.
-            duration: logsRow ? (rowingDraft.log?.durationMinutes ?? rowingDraft.minutesWithoutMeters).map(String.init) ?? duration : duration,
-            distance: logsRow ? "" : distance,
+            duration: duration,
+            distance: distance,
             // A strength draft is "valid" exactly when an exercise is chosen — the same guard
             // `addDraftExercise` (the Save-closure auto-commit) enforces. Only strength mode auto-commits.
             hasPendingValidDraft: logMode == .strengthTraining && draft.hasExercise
@@ -3700,8 +3702,15 @@ struct EditWorkoutSheet: View {
             || rpe != Self.rpeText(workout.rpe)
             || notes != workout.notes
             || activity != workout.activityType
-            || rowingDraft != originalRowingDraft
+            || rowingChanged || (rowingDraft.hasInput && rowingDraft.isIncomplete(allowingTimeOnly: false))
     }
+
+    /// Whether the row's numbers differ from what was saved: the logs compared, not the typed
+    /// fields, so switching One piece / Intervals and back is no change.
+    private var rowingChanged: Bool { rowingDraft.log != originalRowingDraft.log }
+
+    /// A half-filled piece holds Save, so nothing typed is quietly left out.
+    private var rowingIncomplete: Bool { workout.offersRowingLog && rowingDraft.isIncomplete(allowingTimeOnly: false) }
 
     /// The row's monitor numbers, under their own heading: one piece or intervals, the split worked out.
     private var rowingSection: some View {
@@ -3894,7 +3903,7 @@ struct EditWorkoutSheet: View {
     /// Consumes the store's refusal Bool: on a refusal (a genuine Health import) keep the sheet open
     /// and explain, rather than dismissing as if the edit saved.
     private func saveEdits() {
-        guard !trimmedName.isEmpty else { return }
+        guard !trimmedName.isEmpty, !rowingIncomplete else { return }
         // Corrected sets first: each changed lift's record and its line, rewritten together.
         var updated = WorkoutSetEditing.applying(setDrafts, original: originalSetDrafts, to: workout)
         // Then exercises added without sets, after every lift, in the order they were added.
@@ -3909,7 +3918,7 @@ struct EditWorkoutSheet: View {
         updated.rpe = LocaleTolerantNumber.double(from: rpe)
         updated.notes = notes
         // Only a changed row is written back, so its numbers never override a Duration typed here alone.
-        if rowingDraft != originalRowingDraft { updated.applyRowingLog(rowingDraft.log) }
+        if rowingChanged { updated.applyRowingLog(rowingDraft.log) }
         guard store.updateWorkout(updated, date: date) else {
             showHealthRefusalAlert = true
             return
@@ -3983,7 +3992,7 @@ struct EditWorkoutSheet: View {
                 .padding(.bottom, 10)
             }
 
-            SheetSaveBar(disabled: trimmedName.isEmpty) { saveTapped() }
+            SheetSaveBar(disabled: trimmedName.isEmpty || rowingIncomplete) { saveTapped() }
         }
         .background((look?.paper ?? Color.parchment).ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {

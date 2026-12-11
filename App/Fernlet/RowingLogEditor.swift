@@ -27,6 +27,11 @@ struct RowingPieceDraft: Identifiable, Equatable {
         self.meters = meters
     }
 
+    /// Whether either field has anything typed in it.
+    var hasInput: Bool {
+        !RowingLogDraft.isBlank(time) || !RowingLogDraft.isBlank(meters)
+    }
+
     /// The piece these fields describe, or nil until both read as a valid time and distance.
     var piece: RowingPiece? {
         guard let seconds = RowingClock.seconds(from: time), let meters = RowingLogDraft.meters(from: meters) else {
@@ -124,6 +129,35 @@ struct RowingLogDraft: Equatable {
         return max(1, Int((seconds / 60).rounded()))
     }
 
+    /// The minutes a row logged on the Log sheet keeps: the pieces' session when they read, else
+    /// a lone piece's time typed without its meters. Nil while there is no readable time — the
+    /// sheet's hidden Duration field never stands in for it.
+    var loggedMinutes: Int? {
+        log?.durationMinutes ?? minutesWithoutMeters
+    }
+
+    /// Whether something typed would be left out of the save: an interval piece with only one of
+    /// its two fields (or one that does not read), a rest that does not read as a time, or a lone
+    /// piece missing a field — except, with `allowingTimeOnly`, a lone piece's time on its own.
+    func isIncomplete(allowingTimeOnly: Bool) -> Bool {
+        if isIntervals {
+            let halfPiece = pieces.prefix(RowingLog.maxPieces).contains { $0.hasInput && $0.piece == nil }
+            return halfPiece || (!Self.isBlank(rest) && RowingClock.seconds(from: rest) == nil)
+        }
+        guard single.hasInput, single.piece == nil else { return false }
+        return !(allowingTimeOnly && Self.isBlank(single.meters) && RowingClock.seconds(from: single.time) != nil)
+    }
+
+    /// Whether the Log sheet can save this row: nothing half-filled, and a readable time.
+    var isReadyToLog: Bool {
+        !isIncomplete(allowingTimeOnly: true) && loggedMinutes != nil
+    }
+
+    /// Whether `text` is empty once trimmed.
+    static func isBlank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     /// Whether anything has been typed.
     var hasInput: Bool {
         let typed = [single.time, single.meters, rest] + pieces.flatMap { [$0.time, $0.meters] }
@@ -167,8 +201,8 @@ struct RowingLogDraft: Equatable {
 enum RowingWords {
     /// "1:53.1 /500 m" — a split as the monitor writes it, with its unit.
     static func split(_ seconds: Double) -> Text {
-        Text("\(RowingClock.text(seconds: seconds)) /500 m",
-             comment: "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /500 m).")
+        Text("\(RowingClock.text(seconds: seconds)) /\u{2060}500\u{00A0}m",
+             comment: "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /\u{2060}500\u{00A0}m).")
     }
 
     /// "2,000 m" — meters in the device's own number format.
@@ -182,17 +216,17 @@ enum RowingWords {
         let time = RowingClock.text(seconds: log.workSeconds)
         let split = log.averageSplitSeconds.map { RowingClock.text(seconds: $0) } ?? ""
         if log.isIntervals {
-            return Text("\(log.pieces.count) pieces · \(log.totalMeters) m · \(time) rowing · \(split) /500 m average",
+            return Text("\(log.pieces.count) pieces · \(log.totalMeters) m · \(time) rowing · \(split) /\u{2060}500\u{00A0}m average",
                         comment: "Summary of an interval row: number of pieces, total meters, time spent rowing (rests left out), average split per 500 m.")
         }
-        return Text("\(log.totalMeters) m · \(time) · \(split) /500 m",
+        return Text("\(log.totalMeters) m · \(time) · \(split) /\u{2060}500\u{00A0}m",
                     comment: "Summary of a single rowing piece: meters, time, split per 500 m.")
     }
 
     /// One interval piece's line: "1 · 1,000 m · 3:45.0 · 1:52.5 /500 m".
     static func pieceLine(_ piece: RowingPiece, number: Int) -> Text {
         let split = piece.splitSeconds.map { RowingClock.text(seconds: $0) } ?? ""
-        return Text("\(number) · \(piece.meters) m · \(RowingClock.text(seconds: piece.seconds)) · \(split) /500 m",
+        return Text("\(number) · \(piece.meters) m · \(RowingClock.text(seconds: piece.seconds)) · \(split) /\u{2060}500\u{00A0}m",
                     comment: "One rowing interval piece: its number, meters, time, split per 500 m.")
     }
 
@@ -214,23 +248,38 @@ struct RowingLogEditor: View {
     @Binding var draft: RowingLogDraft
     /// Prefix for the fields' accessibility identifiers ("activity.rowing", "workout.edit.rowing").
     var identifier: String = "rowing"
+    /// Whether a lone piece's time may be saved without its meters (the Log sheet keeps its minutes).
+    var allowsTimeOnly = false
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetField("Row") {
-                FernletSegmentedPicker("Row", selection: Binding(get: { draft.isIntervals }, set: { draft.setIntervals($0) }),
-                                       options: [false, true]) { intervals in
-                    intervals ? Text("Intervals") : Text("One piece")
-                }
-                .accessibilityIdentifier("\(identifier).kind")
+            fields
+            if draft.isIncomplete(allowingTimeOnly: allowsTimeOnly) {
+                // Save waits while a piece is half-filled, so nothing typed is quietly left out.
+                Text("Add both a time and meters to each piece to save.")
+                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.rowDetail)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+                    .accessibilityIdentifier("\(identifier).incomplete")
             }
-            if draft.isIntervals {
-                RowingIntervalFields(draft: $draft, identifier: identifier)
-            } else {
-                RowingPieceFields(piece: $draft.single, identifier: "\(identifier).single")
-                RowingSplitLine(piece: draft.single.piece)
+        }
+    }
+
+    /// One piece or Intervals, then the matching fields.
+    @ViewBuilder private var fields: some View {
+        SheetField("Row") {
+            FernletSegmentedPicker("Row", selection: Binding(get: { draft.isIntervals }, set: { draft.setIntervals($0) }),
+                                   options: [false, true]) { intervals in
+                intervals ? Text("Intervals") : Text("One piece")
             }
+            .accessibilityIdentifier("\(identifier).kind")
+        }
+        if draft.isIntervals {
+            RowingIntervalFields(draft: $draft, identifier: identifier)
+        } else {
+            RowingPieceFields(piece: $draft.single, identifier: "\(identifier).single")
+            RowingSplitLine(piece: draft.single.piece)
         }
     }
 }

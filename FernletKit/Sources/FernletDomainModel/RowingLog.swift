@@ -94,8 +94,16 @@ public nonisolated struct RowingLog: Codable, Equatable, Sendable {
     /// ``RowingPieceKind`` as its frozen token; nil for a single piece. A token a newer build wrote
     /// reads as nil through ``pieceKind`` and is kept as written.
     public var pieceKindToken: String?
+    /// On a guided session's row: the minutes the run itself held before the row's numbers were
+    /// added (``Workout/applyRowingLog(_:)`` keeps it from the first entry on). The workout keeps the
+    /// longer of these and the row's own, so a warm-up still counts and a corrected row still
+    /// shortens a mistyped one. Nil on every row logged by hand.
+    public var heldMinutes: Int?
     /// Keys a newer build wrote that this one does not know, kept verbatim and re-emitted on encode.
     public var parkedUnknownKeys: [String: JSONValue] = [:]
+
+    /// The most minutes ``heldMinutes`` may carry (a day).
+    public static let maxHeldMinutes = 1_440
 
     /// Creates a log from its pieces, keeping only valid ones (at most ``maxPieces``), and a rest
     /// within ``maxRestSeconds`` (nil for a single piece).
@@ -155,6 +163,12 @@ public nonisolated struct RowingLog: Codable, Equatable, Sendable {
         Array(pieces.prefix(maxPieces * 2).filter(\.isValid).prefix(maxPieces))
     }
 
+    /// Held minutes within bounds, or nil for none or a value past ``maxHeldMinutes``.
+    static func validHeld(_ minutes: Int?) -> Int? {
+        guard let minutes, minutes > 0, minutes <= maxHeldMinutes else { return nil }
+        return minutes
+    }
+
     /// A rest within bounds, or nil for none, a negative one, or one past ``maxRestSeconds``.
     static func validRest(_ seconds: Int?) -> Int? {
         guard let seconds, seconds > 0, seconds <= maxRestSeconds else { return nil }
@@ -167,6 +181,7 @@ public nonisolated struct RowingLog: Codable, Equatable, Sendable {
         pieces = Self.validPieces(stored)
         restSeconds = Self.validRest(try c.decodeIfPresent(Int.self, forKey: .restSeconds))
         pieceKindToken = try c.decodeIfPresent(String.self, forKey: .pieceKindToken)
+        heldMinutes = Self.validHeld(try c.decodeIfPresent(Int.self, forKey: .heldMinutes))
         parkedUnknownKeys = try Self.parkedKeys(from: decoder)
     }
 
@@ -176,6 +191,7 @@ public nonisolated struct RowingLog: Codable, Equatable, Sendable {
         try c.encode(pieces, forKey: .pieces)
         try c.encodeIfPresent(restSeconds, forKey: .restSeconds)
         try c.encodeIfPresent(pieceKindToken, forKey: .pieceKindToken)
+        try c.encodeIfPresent(heldMinutes, forKey: .heldMinutes)
         guard !parkedUnknownKeys.isEmpty else { return }
         let known = Set(CodingKeys.allCases.map(\.stringValue))
         var parked = encoder.container(keyedBy: RowingParkedKey.self)
@@ -186,7 +202,7 @@ public nonisolated struct RowingLog: Codable, Equatable, Sendable {
 
     /// The persisted keys. Renaming a case is a data-format break.
     private enum CodingKeys: String, CodingKey, CaseIterable {
-        case pieces, restSeconds, pieceKindToken
+        case pieces, restSeconds, pieceKindToken, heldMinutes
     }
 
     /// Every top-level key this build does not know, with its raw value — at most ``maxParkedKeys``,
@@ -317,19 +333,33 @@ extension Workout {
     ///
     /// When the whole workout is the row (``isWholeRow``) its ``duration`` and ``distanceMiles`` are
     /// filled from the totals, so scoring, weekly totals and Apple Health read the monitor's numbers.
-    /// A guided session keeps the longer of its own minutes and the row's, since its minutes also
-    /// count any warm-up it held. On a gym session the row is one line of several: the session's own
-    /// minutes and distance are left as they are. Clearing the log leaves both as they stand.
+    /// A guided session keeps the longer of the minutes its run held and the row's, since the run's
+    /// minutes also count any warm-up: the run's own minutes are kept on the log
+    /// (``RowingLog/heldMinutes``) from the first entry, so a corrected row is measured against them,
+    /// never against an earlier entry's. On a gym session the row is one line of several: the
+    /// session's own minutes and distance are left as they are. Clearing a guided row's log puts
+    /// its run's minutes back; any other row's are left as they stand.
     public mutating func applyRowingLog(_ log: RowingLog?) {
-        guard let log, !log.isEmpty else {
+        let held = guidedHeldMinutes
+        guard var log, !log.isEmpty else {
+            if isWholeRow, rowingLog != nil, let held { duration = held }
             rowingLog = nil
             return
         }
+        log.heldMinutes = held
         rowingLog = log
         guard isWholeRow else { return }
         if let minutes = log.durationMinutes {
-            duration = loggedFromGuidedSession == true ? max(duration ?? 0, minutes) : minutes
+            duration = max(held ?? 0, minutes)
         }
         distanceMiles = log.distanceMiles
+    }
+
+    /// The minutes a guided session's run held before any row was entered: kept on the row's log
+    /// once there is one, else the row's minutes as they stand. Nil on a row logged by hand.
+    private var guidedHeldMinutes: Int? {
+        guard loggedFromGuidedSession == true else { return nil }
+        if let rowingLog { return rowingLog.heldMinutes }
+        return RowingLog.validHeld(duration)
     }
 }

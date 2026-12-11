@@ -150,6 +150,34 @@ struct RowingLogTests {
         #expect(row.duration == 30, "the run held 30 minutes, warm-up included")
     }
 
+    static func row(minutes: Double) -> RowingLog {
+        RowingLog(pieces: [RowingPiece(seconds: minutes * 60, meters: 2_000)])
+    }
+
+    @Test func aCorrectedGuidedRowIsMeasuredAgainstTheRunsOwnMinutes() throws {
+        var row = workout(activity: .rowing, guided: true)
+        row.applyRowingLog(Self.row(minutes: 45))
+        #expect(row.duration == 45 && row.rowingLog?.heldMinutes == 30)
+        row.applyRowingLog(Self.row(minutes: 7.5))
+        #expect(row.duration == 30, "the mistyped 45 is gone; the run's own 30 minutes stay")
+        let reread = try JSONDecoder().decode(Workout.self, from: JSONEncoder().encode(row))
+        #expect(reread.rowingLog?.heldMinutes == 30, "the run's minutes survive a relaunch")
+        row.applyRowingLog(nil)
+        #expect(row.duration == 30 && row.rowingLog == nil, "clearing puts the run's minutes back")
+    }
+
+    @Test func aHandLoggedRowFollowsItsOwnCorrections() {
+        var row = workout(activity: .rowing)
+        row.applyRowingLog(Self.row(minutes: 45))
+        row.applyRowingLog(Self.row(minutes: 7.5))
+        #expect(row.duration == 8 && row.rowingLog?.heldMinutes == nil)
+    }
+
+    @Test func heldMinutesDecodeWithinBounds() throws {
+        let json = #"{"pieces":[{"seconds":225,"meters":1000}],"heldMinutes":99999}"#
+        #expect(try JSONDecoder().decode(RowingLog.self, from: Data(json.utf8)).heldMinutes == nil)
+    }
+
     @Test func aGymSessionsRowLeavesTheSessionsOwnNumbers() {
         var session = workout(activity: nil, exercises: "Back squat - 3 x 5\nRowing machine - 10 min")
         #expect(session.offersRowingLog)
@@ -220,6 +248,43 @@ struct RowingLogTests {
         let again = RowingLogDraft(repeating: log)
         #expect(again.isIntervals && again.rest == "2:00" && again.pieces.map(\.meters) == ["1000", "1000"])
         #expect(again.pieces.allSatisfy { $0.time.isEmpty }, "Log it again repeats the setup, never the times")
+    }
+
+    @Test func aHalfFilledPieceHoldsSave() {
+        var draft = RowingLogDraft()
+        draft.isIntervals = true
+        draft.pieces = (0..<4).map { _ in RowingPieceDraft(time: "3:45", meters: "1000") }
+        #expect(draft.isReadyToLog)
+        draft.pieces[2].time = ""
+        #expect(draft.isIncomplete(allowingTimeOnly: true) && !draft.isReadyToLog,
+                "a piece with only its meters is never quietly dropped")
+        draft.pieces[2].meters = ""
+        #expect(draft.isReadyToLog, "an empty piece is simply not rowed")
+        draft.rest = "two minutes"
+        #expect(!draft.isReadyToLog, "a rest that does not read holds Save too")
+    }
+
+    @Test func aLoneTimeIsEnoughOnTheLogSheetOnly() {
+        var draft = RowingLogDraft()
+        draft.single.time = "20"
+        #expect(draft.isReadyToLog && draft.loggedMinutes == 20)
+        #expect(draft.isIncomplete(allowingTimeOnly: false), "the Edit and guided sheets need the meters too")
+        draft.single = RowingPieceDraft(meters: "2000")
+        #expect(!draft.isReadyToLog && draft.loggedMinutes == nil, "meters alone have no minutes")
+    }
+
+    @Test func logItAgainNeverSavesLastTimesMinutes() {
+        let again = RowingLogDraft(repeating: Self.twoK)
+        #expect(again.loggedMinutes == nil && !again.isReadyToLog,
+                "the hidden Duration field never stands in for the row's own time")
+    }
+
+    @Test func switchingPieceKindsAndBackIsNoChange() {
+        let original = RowingLogDraft(log: Self.twoK)
+        var draft = original
+        draft.setIntervals(true)
+        draft.setIntervals(false)
+        #expect(draft.log == original.log)
     }
 
     // MARK: - Export
