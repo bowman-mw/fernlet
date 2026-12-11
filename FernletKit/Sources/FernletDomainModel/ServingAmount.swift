@@ -292,6 +292,14 @@ public nonisolated extension FoodItem {
 
     /// This product as a thing whose amount can be chosen: servings, and grams where they are known.
     var amountSubject: AmountSubject { AmountSubject(dishServings: nil, measure: servingMeasure) }
+
+    /// The amount a pick of this food from search starts on: one whole item in grams for a generic
+    /// row on its 100 g basis that states one (``oneItemGrams``: a burrito's 220 g), else one serving.
+    var pickedAmount: ChosenAmount {
+        guard let grams = oneItemGrams, servingMeasure?.unit == .gram else { return .oneServing }
+        let one = ChosenAmount(quantity: RecipeUnit.gram.tidyAmount(grams), unit: .measure(.gram))
+        return one.isLoggable(for: amountSubject) ? one : .oneServing
+    }
 }
 
 // MARK: - Writing and reading an amount's number

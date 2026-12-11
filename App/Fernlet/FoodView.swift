@@ -4072,13 +4072,14 @@ struct MealSheet: View {
         catalogResults.clear()
     }
 
-    /// Picks a catalog row, its amount starting at `amount`.
-    private func selectCatalogFood(_ foodItem: FoodItem, amount: ChosenAmount = .oneServing) {
+    /// Picks a catalog row, its amount starting at `amount`: by default one whole item of a generic dish
+    /// stored per 100 g (a burrito's 220 g, ``FoodItem/pickedAmount``), else one serving.
+    private func selectCatalogFood(_ foodItem: FoodItem, amount: ChosenAmount? = nil) {
         let drawn = FoodNames.shown(foodItem)
         recipePick = nil
         showPickedAmount()
         pickQuestion = store.howMuchQuestion(for: foodItem)
-        pickChoice = amount
+        pickChoice = amount ?? foodItem.pickedAmount
         description = drawn
         drawnPick = MealFieldPick(text: drawn, value: foodItem.name)
         catalogPick = MealFieldPick(text: drawn, value: foodItem)

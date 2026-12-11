@@ -3996,6 +3996,50 @@ extension FoodItem {
             ?? (readingADrink ? oneDrinkPortion : nil)
     }
 
+    /// The grams ONE whole item of this food weighs, for a generic row stored on its 100 g basis, or nil
+    /// (TestFlight review, 2026-12: a picked burrito logged "1 serving", which was 100 g of it). Read from
+    /// what its source states, in order:
+    /// 1. the portion "each" means (``countPortion(for:readingADrink:)``: a banana's medium, an "item");
+    /// 2. FNDDS's "small/regular" size beside its "large", the size it calls regular (a burrito's 220 g);
+    /// 3. the one portion led by a word of the food's own name ("burrito", "burrito cooked").
+    /// Nil for any other serving (a label's own serving already is one), for a drink (its one-drink
+    /// portion answers), for an energy-dense food (butter's "stick" is 113 g, nobody's default), and for
+    /// a portion outside ``oneItemGramsRange``.
+    public var oneItemGrams: Double? {
+        guard macros.alcohol == 0, RecipeUnit.normalized(servingUnit) == .gram, servingSize == 100,
+              Double(macros.calories) < Self.denseCaloriesPer100Grams else { return nil }
+        let candidate = countPortion(for: .each, readingADrink: false)
+            ?? Self.single(portions.prefix(FoodPortionReader.maxPortionsRead).filter {
+                $0.hasValidGramMeasure && FoodPortionReader.measureWords($0).head.contains(Self.regularSizeWord)
+            })
+            ?? namedItemPortion
+        guard let portion = candidate, portion.amount > 0 else { return nil }
+        let grams = portion.gramWeight / portion.amount
+        return Self.oneItemGramsRange.contains(grams) ? grams : nil
+    }
+
+    /// FNDDS's word for its everyday size ("small/regular"). A frozen matching token.
+    static let regularSizeWord = "regular"
+
+    /// What one whole item may weigh and still be read as one: a cookie to a large burrito or a plated
+    /// dish. A portion outside it is a pack, a pan or a crumb.
+    public static let oneItemGramsRange: ClosedRange<Double> = 10...700
+
+    /// The one portion whose measure leads with a word of the food's name ("burrito" for "Burrito,
+    /// beef and bean, frozen"), or nil when none or several do.
+    private var namedItemPortion: FoodPortion? {
+        let nameWords = Set(FoodItemSearch.normalized(name).split(separator: " ").map(String.init))
+        return Self.single(portions.prefix(FoodPortionReader.maxPortionsRead).filter { portion in
+            guard portion.hasValidGramMeasure, let first = FoodPortionReader.measureWords(portion).head.first else { return false }
+            return nameWords.contains(first) || nameWords.contains(first + "s")
+        })
+    }
+
+    /// The one element of `values`, or nil when there are none or several.
+    private static func single<T>(_ values: [T]) -> T? {
+        values.count == 1 ? values.first : nil
+    }
+
     /// One drink of this food, as "1 each" of it: the 12 fl oz can a beer states, a spirit's 1.5 fl oz
     /// shot, a wine's glass, a mixed drink's "drink" (``FoodPortionReader/oneDrinkPortion(in:)``), for
     /// a food that carries alcohol. Nil for every other food, and for a drink whose source states no
