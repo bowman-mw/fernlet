@@ -140,6 +140,11 @@ final class FernletStore {
     func refreshAIDeviceAvailability() {
         let current = aiCapabilityProvider.onDeviceAvailability
         guard observedAIDeviceAvailability != current else { return }
+        // What iOS answered, each time it changes: the trail that tells a long download from a model iOS
+        // never makes ready (a TestFlight report of "Getting ready" that never moved on, 2026-12).
+        FernletAuditLog.log("ai.deviceAvailability.changed",
+                            context: ["from": observedAIDeviceAvailability.map { String(describing: $0) } ?? "unknown",
+                                      "to": String(describing: current)])
         observedAIDeviceAvailability = current
     }
 

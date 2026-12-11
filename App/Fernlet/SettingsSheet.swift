@@ -1268,6 +1268,15 @@ struct SettingsSheet: View {
             // card reads the normal way round.
             hubToggle("On-device AI helper", isOn: aiEnabledBinding)
             FernletRowLabel("Today", value: Text(store.aiStatusPresentation.label))
+            if store.aiStatusPresentation == .gettingReady {
+                // iOS answers "model not ready" until the Apple Intelligence model has downloaded; the row
+                // alone gave no hint what to wait for or check (TestFlight report, 2026-12).
+                Text("iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself.")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(framedLook?.dim ?? Color.slate)
+                    .fernletWrappingText()
+                    .accessibilityIdentifier("settings.ai.gettingReadyNote")
+            }
             hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, you can also tap to look up an unknown scanned barcode on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
                 .disabled(store.settings.aiStatus == .off)
             hubToggle("Weather-aware recovery prompts", detail: Text("On heavy, gloomy days Fernlet can offer a gentle recovery nudge. Uses your approximate location for weather only, never stored or shared."), isOn: weatherPromptsBinding)
