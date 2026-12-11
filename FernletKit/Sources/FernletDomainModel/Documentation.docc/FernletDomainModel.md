@@ -636,6 +636,13 @@ no step names counts in full, and a drink logged on its own is never cooked.
 
 ### Workout logging
 
+A row on a rowing machine is logged the way the monitor shows it: ``RowingLog`` holds one piece or a
+set of pieces (at most 30) with the rest between them, each a time to the tenth of a second and
+meters; the /500 m split is always worked out from the two (``RowingClock``), never stored or typed.
+It rides on ``Workout/rowingLog`` as an additive optional, and ``Workout/applyRowingLog(_:)`` fills a
+whole row's minutes and miles from its totals, so scoring, weekly totals and Apple Health read what
+they always read.
+
 - ``Workout``
 - ``PlannedWorkout``
 - ``WorkoutType``
@@ -648,6 +655,10 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``HealthWorkoutLevelSource``
 - ``MeasuredHealthWorkoutLevel``
 - ``WorkoutActivityType``
+- ``RowingLog``
+- ``RowingPiece``
+- ``RowingPieceKind``
+- ``RowingClock``
 - ``MuscleGroup``
 - ``BodyRegion``
 - ``MovementPattern``
