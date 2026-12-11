@@ -511,6 +511,8 @@ nonisolated struct WorldCompanionLook: Equatable, Sendable {
     var pattern: WorldCompanionPattern = .plain
     /// What is worn on the face, apart from the topper on the head.
     var faceWear: WorldCompanionFaceWear = .none
+    /// The face piece's colour; nil when its slot is left on Fern (the glasses' ink).
+    var faceColor: UInt32?
 
     /// The design's leaf and the app's fern, which the sprout keeps when its slot is left on Fern.
     static let leaf: UInt32 = 0x72A364
@@ -702,7 +704,8 @@ nonisolated enum WorldCompanionPainter {
         }
         paintFace(&grid, body: body, layout: layout, state: state, pose: pose, eyes: look.eyes, eyeColor: look.eyeColor)
         if (look.topper == .glasses || look.faceWear == .glasses) && !closesEyes(state: state, pose: pose) {
-            paintGlasses(&grid, eyeRow: layout.eye, color: glassesColor(look.topperColor), eyes: look.eyes)
+            paintGlasses(&grid, eyeRow: layout.eye,
+                         color: glassesColor(look.faceWear == .glasses ? look.faceColor : look.topperColor), eyes: look.eyes)
         }
         if let scarf = look.scarf { paintScarf(&grid, body: body, color: scarf) }
         if let cap = look.cap { paintCap(&grid, body: body, color: cap) }

@@ -505,6 +505,8 @@ struct WidgetPixelLook: Equatable, Sendable {
     var pattern: WidgetCompanionPattern = .plain
     /// What is worn on the face, apart from the topper on the head.
     var faceWear: WidgetCompanionFaceWear = .none
+    /// The face piece's colour; nil when its slot is left on Fern (the glasses' ink).
+    var faceColor: UInt32?
 
     /// The design's leaf and the app's fern, which the sprout keeps when its slot is left on Fern.
     static let leaf: UInt32 = 0x72A364
@@ -696,7 +698,8 @@ enum WidgetCompanionPainter {
         }
         paintFace(&grid, body: body, layout: layout, state: state, pose: pose, eyes: look.eyes, eyeColor: look.eyeColor)
         if (look.topper == .glasses || look.faceWear == .glasses) && !closesEyes(state: state, pose: pose) {
-            paintGlasses(&grid, eyeRow: layout.eye, color: glassesColor(look.topperColor), eyes: look.eyes)
+            paintGlasses(&grid, eyeRow: layout.eye,
+                         color: glassesColor(look.faceWear == .glasses ? look.faceColor : look.topperColor), eyes: look.eyes)
         }
         if let scarf = look.scarf { paintScarf(&grid, body: body, color: scarf) }
         if let cap = look.cap { paintCap(&grid, body: body, color: cap) }
@@ -1300,6 +1303,8 @@ extension WidgetPixelLook {
         eyeColor = Self.value(look.eyeColorHex) ?? WidgetCompanionPainter.ink
         pattern = Self.token(look.patternRaw, in: WidgetCompanionPattern.allCases) ?? .plain
         faceWear = Self.token(look.faceRaw, in: WidgetCompanionFaceWear.allCases) ?? .none
+        let face = Self.value(look.faceColorHex)
+        faceColor = face == Self.leaf ? nil : face
     }
 
     /// The case named by an app token (the painter's cases carry the app's raw values as their names);

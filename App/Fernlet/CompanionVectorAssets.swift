@@ -267,7 +267,7 @@ private struct CompanionBaseLayers: View {
             case .glasses:
                 CompanionAccessoryView(
                     accessory: .glasses,
-                    color: appearance.resolvedAccessoryColor(for: colorState),
+                    color: appearance.resolvedFaceAccessoryColor(for: colorState),
                     size: size
                 )
                 .offset(y: petBounce)
@@ -989,6 +989,10 @@ private extension CompanionAppearance {
 
     func resolvedAccessoryColor(for state: CompanionState?) -> Color {
         color(hex: accessoryCustomColorHex, fallback: accessoryColor, state: state)
+    }
+
+    func resolvedFaceAccessoryColor(for state: CompanionState?) -> Color {
+        color(hex: faceAccessoryCustomColorHex, fallback: faceAccessoryColor, state: state)
     }
 
     func resolvedClothingColor(for state: CompanionState?) -> Color {

@@ -233,13 +233,16 @@ struct CustomizeSlotPage: View {
                                        selection: bindings.value(\.accessory),
                                        colorTitle: "Accessory color", color: bindings.color(\.accessoryColor, customHex: \.accessoryCustomColorHex),
                                        state: store.liveCompanionState,
-                                       showsColor: appearance.accessory != .none || appearance.faceAccessory != .none) { accessory in
+                                       showsColor: appearance.accessory != .none) { accessory in
                 CustomizePieceLabel(name: accessory.label, sprite: CustomizeSlotArt.sprite(for: accessory),
                                     systemImage: CustomizeSlot.accessoryIcon(accessory))
             }
             CompanionCustomizationCard(title: CustomizeSlotTitle.face, items: CompanionFaceAccessory.allCases,
-                                       selection: bindings.value(\.faceAccessory), state: store.liveCompanionState,
-                                       showsColor: false) { face in
+                                       selection: bindings.value(\.faceAccessory),
+                                       colorTitle: "Face accessory color",
+                                       color: bindings.color(\.faceAccessoryColor, customHex: \.faceAccessoryCustomColorHex),
+                                       state: store.liveCompanionState,
+                                       showsColor: appearance.faceAccessory != .none) { face in
                 CustomizePieceLabel(name: face.label, sprite: CustomizeSlotArt.sprite(for: face),
                                     systemImage: CustomizeSlot.faceAccessoryIcon(face))
             }

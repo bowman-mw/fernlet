@@ -33,6 +33,7 @@ extension WorldCompanionLook {
         eyeColor = Self.value(appearance.eyeColorHex) ?? WorldCompanionPainter.ink
         pattern = WorldCompanionPattern(appearance.pattern)
         faceWear = WorldCompanionFaceWear(appearance.faceAccessory)
+        faceColor = Self.topperColor(named(appearance.faceAccessoryCustomColorHex, appearance.faceAccessoryColor))
     }
 
     /// The topper's colour for a resolved accessory colour: nil when it is the fern every slot starts

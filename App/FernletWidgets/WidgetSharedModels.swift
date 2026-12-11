@@ -211,6 +211,8 @@ struct WidgetCompanionLook: Codable, Equatable {
     /// The FROZEN `CompanionFaceAccessory` token worn on the face beside the topper, ADDITIVE and
     /// optional; nil is none.
     var faceRaw: String? = nil
+    /// The face piece's resolved `#RRGGBB`, or nil for the design's ink; ADDITIVE and optional.
+    var faceColorHex: String? = nil
 
     /// One worn piece: its top-left cell in the companion's body coordinates, its size, its palette
     /// (`#RRGGBB`) and its row-major palette indices (−1 clear). Byte-identical twin of the app's

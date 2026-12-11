@@ -19,6 +19,8 @@ struct SnapshotModelsDecodeCompatTests {
     @Test func legacyGlassesAccessoryBecomesAFaceAccessory() throws {
         let legacy = try decode(CompanionAppearance.self, #"{"accessory": "glasses"}"#)
         #expect(legacy.accessory == .none && legacy.faceAccessory == .glasses)
+        let tinted = try decode(CompanionAppearance.self, #"{"accessory": "glasses", "accessoryColor": "sun"}"#)
+        #expect(tinted.faceAccessoryColor == .sun, "the glasses keep the colour they were worn in")
         let both = try decode(CompanionAppearance.self, #"{"accessory": "flower", "faceAccessory": "glasses"}"#)
         #expect(both.accessory == .flower && both.faceAccessory == .glasses)
         let resaved = try decode(CompanionAppearance.self, String(decoding: JSONEncoder().encode(both), as: UTF8.self))

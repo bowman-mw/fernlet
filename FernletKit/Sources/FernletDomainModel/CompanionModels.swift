@@ -121,12 +121,18 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
     public var unknownAccessoryColorToken: String? = nil
     public var accessoryCustomColorHex: String?
     /// What the companion wears on its face, apart from the head piece: the sprout leaf or flower
-    /// (``accessory``) no longer replaces glasses. Shares the accessory's colour. A blob written before it,
-    /// with `accessory` on glasses, decodes as glasses on the face and no head piece.
+    /// (``accessory``) no longer replaces glasses. It has its own colour (``faceAccessoryColor``). A blob
+    /// written before it, with `accessory` on glasses, decodes as glasses on the face, no head piece, and
+    /// the accessory's colour carried over.
     public var faceAccessory: CompanionFaceAccessory = .none {
         didSet { unknownFaceAccessoryToken = nil }
     }
     public var unknownFaceAccessoryToken: String? = nil
+    public var faceAccessoryColor: CompanionAssetColor = .fern {
+        didSet { unknownFaceAccessoryColorToken = nil }
+    }
+    public var unknownFaceAccessoryColorToken: String? = nil
+    public var faceAccessoryCustomColorHex: String?
     public var clothing: CompanionClothing = .none {
         didSet { unknownClothingToken = nil }
     }
@@ -183,6 +189,8 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
         accessoryColor: CompanionAssetColor = .fern,
         accessoryCustomColorHex: String? = nil,
         faceAccessory: CompanionFaceAccessory = .none,
+        faceAccessoryColor: CompanionAssetColor = .fern,
+        faceAccessoryCustomColorHex: String? = nil,
         clothing: CompanionClothing = .none,
         clothingColor: CompanionAssetColor = .terracotta,
         clothingCustomColorHex: String? = nil,
@@ -204,6 +212,8 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
         self.accessoryColor = accessoryColor
         self.accessoryCustomColorHex = accessoryCustomColorHex
         self.faceAccessory = faceAccessory
+        self.faceAccessoryColor = faceAccessoryColor
+        self.faceAccessoryCustomColorHex = faceAccessoryCustomColorHex
         self.clothing = clothing
         self.clothingColor = clothingColor
         self.clothingCustomColorHex = clothingCustomColorHex
@@ -248,9 +258,17 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
             CompanionFaceAccessory.self, forKey: .faceAccessory, parkedTokenKey: .unknownFaceAccessoryToken, default: .none)
         faceAccessory = faceSplit.value
         unknownFaceAccessoryToken = faceSplit.parkedToken
+        let faceColorSplit = try container.decodeTolerantEnum(
+            CompanionAssetColor.self, forKey: .faceAccessoryColor, parkedTokenKey: .unknownFaceAccessoryColorToken, default: .fern)
+        faceAccessoryColor = faceColorSplit.value
+        unknownFaceAccessoryColorToken = faceColorSplit.parkedToken
+        faceAccessoryCustomColorHex = try container.decodeIfPresent(String.self, forKey: .faceAccessoryCustomColorHex)
         if accessory == .glasses {
+            // The old glasses were coloured by the accessory slot: carry that colour to the face slot.
             accessory = .none
-            if faceAccessory == .none { faceAccessory = .glasses }
+            faceAccessory = .glasses
+            faceAccessoryColor = accessoryColor
+            faceAccessoryCustomColorHex = accessoryCustomColorHex
         }
         let clothingSplit = try container.decodeTolerantEnum(
             CompanionClothing.self, forKey: .clothing, parkedTokenKey: .unknownClothingToken, default: .none)
