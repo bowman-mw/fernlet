@@ -128,6 +128,22 @@ public nonisolated final class SupplementedBundledFoodSource: BundledFoodSource,
         primary.searchVocabulary(limit: limit)
     }
 
+    /// The file's reference rows, then the supplement's.
+    public func referenceNames(limit: Int) -> [FoodReferenceName] {
+        let own = InMemoryBundledFoodSource(supplement.map(\.item)).referenceNames(limit: limit)
+        return Array((primary.referenceNames(limit: max(limit - own.count, 0)) + own).prefix(max(limit, 0)))
+    }
+
+    /// The file's products: the supplement holds none.
+    public func packagedCandidates(forQuery query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem] {
+        primary.packagedCandidates(forQuery: query, maxNameCharacters: maxNameCharacters, limit: limit)
+    }
+
+    /// The file's index: the few supplement staples are in no index of their own.
+    public func documentCount(of word: String) -> Int {
+        primary.documentCount(of: word)
+    }
+
     /// The file's single-letter-brand route only: supplement rows are unbranded staples.
     public func initialismCandidates(letters: [String], productQuery: String, limit: Int) -> [FoodItem] {
         primary.initialismCandidates(letters: letters, productQuery: productQuery, limit: limit)

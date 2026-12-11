@@ -197,12 +197,17 @@ nonisolated enum BundledRowCorrection {
     /// group, or when it is one of the ``brandedFDCIDsInSRFoodGroups``. Every other row is returned
     /// unchanged.
     static func retypingMisfiledBrandedProducts(_ item: FoodItem) -> FoodItem {
-        guard item.dataType == .srLegacy, let fdcID = compactSourceFDCID(item.id),
-              !srLegacyFoodGroups.contains(item.category) || brandedFDCIDsInSRFoodGroups.contains(fdcID)
-        else { return item }
+        guard isMisfiledBrandedProduct(id: item.id, category: item.category, dataType: item.dataType) else { return item }
         var retyped = item
         retyped.dataType = .branded
         return retyped
+    }
+
+    /// Whether a compact-source row is a packaged product the source filed as SR Legacy. Also asked of a
+    /// row's name alone (``SQLiteBundledFoodSource/referenceNames(limit:)``).
+    static func isMisfiledBrandedProduct(id: UUID, category: String, dataType: FoodDataType) -> Bool {
+        guard dataType == .srLegacy, let fdcID = compactSourceFDCID(id) else { return false }
+        return !srLegacyFoodGroups.contains(category) || brandedFDCIDsInSRFoodGroups.contains(fdcID)
     }
 
     /// The FDC id a compact-source stable id carries (`00000000-0000-5000-8000-<12-digit fdcId>`), or

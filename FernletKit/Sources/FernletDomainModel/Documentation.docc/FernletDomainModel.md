@@ -439,6 +439,9 @@ spelling suggestion ("chobanni" → "chobani", "chickfila" → "chick fil a"), n
 - ``RecipeNutritionGaps``
 - ``RecipeSaveBlock``
 - ``RecipeSeasonings``
+- ``RecipeCountsNothing``
+- ``RecipeCountsNothing/Amount``
+- ``RecipeAgreedSize``
 
 ### Food plausibility and completeness
 
@@ -528,6 +531,11 @@ one?" (report §6.3 Rung E, ``RecipePortionPicker/Choices/asksGramsForOne``), sa
 person's own size under the frozen label ``RecipePortionPicker/gramsForOneLabel``. A saved line's
 estimate status is worked out again where it is shown (``RecipeIngredient/isTypicalSizeEstimate(using:)``),
 so the recipe page and cooking mode keep the editor's "USDA typical size, estimate" with no wire change.
+The same is worked out for an imported line whose weight of one is an agreed size
+(``RecipeIngredient/isAgreedSizeEstimate(using:)``, ``RecipeAgreedSize``, 2026-12-03): the editor and the recipe page
+call it an estimate, and it re-opens as itself. It is known again by exactly the row, label and grams it was saved with
+(``RecipeAgreedSizeRows``), so the food's own portions and the person's sizes are never called one; the import holds an agreed
+weight that is not listed there as plain grams, so one saved by its label is never remembered as the person's own size.
 
 A recipe pick teaches search (2026-09-30, F9b, the owner's call): when a person types an ingredient
 out and chooses a food from below the top of the editor's list, the row carries the normalized words

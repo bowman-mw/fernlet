@@ -114,6 +114,10 @@ public nonisolated struct RecipePostLink: Equatable, Sendable {
     /// for any other Instagram address.
     public var instagramCode: String? { instagramCodeAndKind?.code }
 
+    /// Whether this is a TikTok photo post's address (`/@name/photo/<id>`), which TikTok's desktop page
+    /// does not carry.
+    public var isTikTokPhotoPost: Bool { site == .tiktok && pathParts.contains { $0.lowercased() == "photo" } }
+
     /// Whether this is an Instagram post that can hold pictures to read: a `/p/<code>/` address (a
     /// photo or a carousel). A Reel (`/reel/`, `/reels/`, `/tv/`) is a video and has none.
     public var isInstagramPicturePost: Bool { instagramCodeAndKind?.kind == "p" }

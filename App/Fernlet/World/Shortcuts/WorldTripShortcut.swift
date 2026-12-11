@@ -70,12 +70,12 @@ final class WorldTripShortcutInbox {
 }
 
 /// The app delegate, for the quick action: a cold launch's shortcut item, and the scene delegate that hears a running
-/// app's. Also the launch's first moment (owner 2026-11-09): with the phone locked, the map's location starts before
-/// the store, which can't load until it unlocks (`WorldLockedMapping`).
+/// app's. At launch the map's opted-in location source starts before the store so its delegate can receive
+/// location events (`WorldLockedMapping`).
 final class FernletShortcutAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        WorldLockedMapping.shared.startIfLocked(protectedData: application.isProtectedDataAvailable)
+        WorldLockedMapping.shared.start()
         return true
     }
 

@@ -27,8 +27,12 @@ import FernletDomainModel
 ///   two are about this person.
 /// - **Prefix-aware once the first word is complete**: a query of the phrase's word count whose
 ///   earlier words are the phrase's and whose last word begins the phrase's last word matches, so
-///   "chocolate chi" finds the row while it is being typed. One word never matches (it is still being
-///   typed), and a shorter query never matches a longer phrase ("red pepper" is not "red pepper flakes").
+///   "chocolate chi" finds the row while it is being typed. A shorter query never matches a longer
+///   phrase ("red pepper" is not "red pepper flakes").
+/// - **One word names a food only when it is a brand that IS the food** (owner, 2026-12-03: "Nutella"
+///   gave breadsticks, cookies and a brownie, for no row is named by the brand alone). An ordinary
+///   single word is still being typed and is never a phrase here; a brand's word matches once
+///   ``oneWordLetters`` of its letters are typed.
 /// - **One spelling fold**: "semi sweet" reads as "semisweet" (``spellingFolds``), so "semi sweet
 ///   chocolate chips" and "semi-sweet chocolate chips" reach the same row.
 ///
@@ -63,6 +67,10 @@ nonisolated enum CuratedSearchAlias {
     /// the US (not the partially hydrogenated twin, FDC 171012).
     static let soybeanOilID = "00000000-0000-5000-8000-000000171411"
 
+    /// "Chocolate hazelnut spread" — FNDDS survey layer, FDC 2710289: the food the import binds for
+    /// "Nutella" too. It states its tablespoon (20 g).
+    static let chocolateHazelnutSpreadID = "00000000-0000-5000-8000-000002710289"
+
     /// The table. Order decides only between phrases that both match a partial last word, and every
     /// such pair names one row.
     static let entries: [Entry] = [
@@ -79,12 +87,17 @@ nonisolated enum CuratedSearchAlias {
         Entry(phrase: "red pepper flake", targetID: redPepperID),
         Entry(phrase: "crushed red pepper", targetID: redPepperID),
         Entry(phrase: "vegetable oil", targetID: soybeanOilID),
+        Entry(phrase: "nutella", targetID: chocolateHazelnutSpreadID),
+        Entry(phrase: "nutella spread", targetID: chocolateHazelnutSpreadID),
     ]
 
     /// Word pairs read as one word before matching. Frozen matching inputs.
     static let spellingFolds: [(first: String, second: String, folded: String)] = [
         (first: "semi", second: "sweet", folded: "semisweet")
     ]
+
+    /// How many letters of a one-word brand must be typed before it names its food.
+    static let oneWordLetters = 5
 
     /// The longest phrase, in words; a longer query is not an alias query.
     static let maxPhraseWords = 3
@@ -93,17 +106,18 @@ nonisolated enum CuratedSearchAlias {
     static func targetID(forTyped query: String) -> UUID? {
         let raw = FoodItemSearch.normalized(query).split(separator: " ").map(String.init)
         // A fold can only shorten the query, so twice the phrase limit is the most worth reading.
-        guard raw.count >= 2, raw.count <= maxPhraseWords * 2 else { return nil }
+        guard !raw.isEmpty, raw.count <= maxPhraseWords * 2 else { return nil }
         let typed = folded(raw)
-        guard typed.count >= 2, typed.count <= maxPhraseWords,
+        guard !typed.isEmpty, typed.count <= maxPhraseWords,
               let entry = entries.first(where: { matches(typed, $0.words) }) else { return nil }
         return UUID(uuidString: entry.targetID)
     }
 
-    /// Whether `typed` is `phrase` with its last word possibly still being typed.
+    /// Whether `typed` is `phrase` with its last word possibly still being typed; a one-word phrase
+    /// needs ``oneWordLetters`` of it.
     static func matches(_ typed: [String], _ phrase: [String]) -> Bool {
         guard typed.count == phrase.count, let last = typed.last, let phraseLast = phrase.last,
-              !last.isEmpty else { return false }
+              last.count >= (typed.count == 1 ? oneWordLetters : 1) else { return false }
         return typed.dropLast().elementsEqual(phrase.dropLast()) && phraseLast.hasPrefix(last)
     }
 

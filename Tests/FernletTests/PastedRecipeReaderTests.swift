@@ -119,12 +119,12 @@ struct PastedRecipeReaderTests {
             PastedIngredientLine(original: "salt to taste", quantity: nil, unit: nil, food: "salt")
         ], steps: [], reader: .model)
         let rows = PastedRecipeReader.rows(for: draft, catalog: catalog)
-        #expect(rows.map(\.match) == [.confident, .check, .noMatch, .noMatch])
+        #expect(rows.map(\.match) == [.confident, .check, .noMatch, .confident])
         #expect(rows[0].input.selectedFoodItemId == ramen.id && rows[0].input.quantity == 200 && rows[0].input.unit == "g")
         #expect(rows[1].input.selectedFoodItemId == ramen.id, "a count the row cannot weigh stays bound, to check")
         #expect(rows[2].input.selectedFoodItemId == nil && rows[2].input.name == "dragonfruit sauce")
         #expect(rows[3].input.selectedFoodItemId == nil && rows[3].input.name == "salt",
-                "a line with no amount is never guessed: it waits for a food and an amount")
+                "a seasoning with no amount counts nothing and needs no look; it is never guessed")
         #expect(rows[3].original == "salt to taste")
     }
 
@@ -139,7 +139,7 @@ struct PastedRecipeReaderTests {
             PastedIngredientLine(original: "salt to taste", quantity: nil, unit: nil, food: "salt")
         ], steps: [], reader: .lineByLine)
         let rows = PastedRecipeReader.rows(for: draft, catalog: catalog)
-        #expect(rows.map(\.match) == [.noMatch, .noMatch, .noMatch, .noMatch])
+        #expect(rows.map(\.match) == [.noMatch, .noMatch, .noMatch, .confident], "salt with no amount is a seasoning that counts nothing")
         #expect(rows[0].input.quantity == 1 && rows[0].input.unit == "cup" && rows[0].input.name == "dragonfruit sauce")
         #expect(rows[1].input.quantity == 450 && rows[1].input.unit == "ml")
         #expect(rows[2].input.quantity == 2 && rows[2].input.unit == "serving", "a bare count stays a count")
@@ -155,18 +155,21 @@ struct PastedRecipeReaderTests {
         #expect(hugeRow.input.quantity == 1 && hugeRow.input.unit == "serving")
     }
 
+    /// Until 2026-12-02 garlic by the clove bound the thin "Garlic, raw" row, weighed it by the typical
+    /// clove and was one to check; USDA's other row of raw garlic states the clove itself.
     @Test func aTypicalSizeBindIsBoundToThatSizeAndMarkedToCheck() throws {
-        let catalog = FoodCatalog.bundled()
-        try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
         let line = PastedIngredientLine(original: "3 cloves garlic, minced", quantity: 3, unit: "each", food: "garlic")
-        let row = PastedRecipeReader.bind(line, catalog: catalog)
-        #expect(row.match == .check)
-        #expect(row.input.selectedFoodItemId != nil)
-        if let portion = row.input.portion {
-            #expect(portion.source == .typicalSize && row.input.quantity == 3)
-        } else {
-            #expect(row.input.unit == "g", "without a matching menu size the line keeps its typical grams")
-        }
+        let shipped = FoodCatalog.bundled()
+        try #require(shipped.bundledCount > 100_000, "the shipped catalog must be loaded")
+        let own = PastedRecipeReader.bind(line, catalog: shipped)
+        #expect(own.match == .confident && own.input.quantity == 3 && own.input.unit == "each" && own.input.portion == nil)
+        // A row that states no clove is still weighed by the typical one, and is one to check.
+        let thin = FoodItem(name: "Garlic, raw", servingSize: 100, servingUnit: "g",
+                            macros: Macros(protein: 6, carbs: 33, fat: 1), micronutrients: Micronutrients(),
+                            category: "Vegetables and Vegetable Products", source: .usda, dataType: .srLegacy, tags: [])
+        let row = PastedRecipeReader.bind(line, catalog: FoodCatalog(source: InMemoryBundledFoodSource([thin])))
+        #expect(row.match == .check && row.input.selectedFoodItemId == thin.id && row.input.quantity == 3)
+        #expect(row.input.portion?.source == .typicalSize)
     }
 
     @Test func aMatchThatAddsAVarietyIsToCheckButPreparationWordsAreNot() {
@@ -180,15 +183,13 @@ struct PastedRecipeReaderTests {
         #expect(PastedRecipeReader.nameAddsOnlyPreparation("Butter, salted", query: "butter"))
     }
 
-    @Test func spinachSpaghettiOnTheShippedCatalogIsAMatchToCheck() throws {
+    /// Bound to spinach spaghetti and marked to check until the owner picked the dry pasta (2026-12-03).
+    @Test func spaghettiOnTheShippedCatalogIsTheDryPasta() throws {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
         let line = PastedIngredientLine(original: "300 g spaghetti", quantity: 300, unit: "g", food: "spaghetti")
         let row = PastedRecipeReader.bind(line, catalog: catalog)
-        let name = try #require(row.input.selectedFoodItemId.flatMap { catalog.items(ids: [$0]).first?.name })
-        if !PastedRecipeReader.nameAddsOnlyPreparation(name, query: "spaghetti") {
-            #expect(row.match == .check, "bound to \(name)")
-        }
+        #expect(row.input.name == "Pasta, dry, enriched" && row.match == .confident, "bound to \(row.input.name)")
     }
 
     /// The owner's import of 2026-12-01: "2 tbsp flour" bound "Flour, 00", a row with no cup or spoon,

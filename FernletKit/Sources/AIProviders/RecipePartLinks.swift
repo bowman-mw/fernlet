@@ -22,7 +22,8 @@
 //
 // Without such a cue a generic noun alone ("oil", "sauce", "dough") is never enough, and a line that is simply one of the
 // part's own ingredients ("2 tbsp olive oil", when the herb oil is made with olive oil) is that raw
-// food, not the part. Every link carries whether it is sure; an unsure one is still proposed, for the
+// food, not the part. Water and liquid are what a dish was cooked in ("pasta water", "reserved liquid") and link
+// only to a part the line itself names ("poaching liquid", 2026-12-03). Every link carries whether it is sure; an unsure one is still proposed, for the
 // person to confirm on the parts screen.
 //
 // These rules compare words, so the same thing under another NAME ("3 tbsp green sauce" and a part
@@ -80,6 +81,9 @@ nonisolated enum RecipePartLinker {
         "liquid", "cream", "butter", "jam", "pickle", "relish", "compote", "curd", "salsa",
         "mezcla", "masa", "aceite", "aderezo", "crema", "caldo", "relleno"
     ]
+    /// What a dish is cooked in as often as it is made: the pot's own ("pasta water", "reserved liquid") is no part.
+    /// Pinned by `LocalizationBoundaryTests.frozenRecipePartWater`.
+    static let wateryWords: Set<String> = ["water", "liquid"]
     /// Words that word a line's amount as a whole made thing: "1 batch pizza dough", "1 quantity
     /// shortcrust pastry", "1 portion of the dough", "1 recipe pie crust". Opening the food phrase,
     /// one is a cue that the line uses something made earlier, and never part of the food's name.
@@ -103,7 +107,7 @@ nonisolated enum RecipePartLinker {
     static func tokens(_ text: String, keepingNotes: Bool = false) -> [String] {
         let plain = keepingNotes
             ? text
-            : text.replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: .regularExpression)
+            : RecipeLineText.replacing(#"\([^)]*\)"#, in: text, with: " ", caseless: false)
         return LanguagePack.folded(plain)
             .split { !$0.isLetter }
             .prefix(maxWords * 2)
@@ -248,11 +252,21 @@ nonisolated enum RecipePartLinker {
         for (index, part) in bounded.enumerated() where index > 0 {
             let earlier = Array(words[..<index])
             for line in part.lines.prefix(RecipeWebImporter.maxImportedIngredients) {
-                guard let match = bestMatch(LineWords(line: line.line), among: earlier) else { continue }
+                let said = LineWords(line: line.line)
+                // Water something was cooked in is water, not the dish it cooked; a liquid that is itself a part is it.
+                let isWatery = said.head.map { says(wateryWords, $0) } ?? false
+                guard let match = bestMatch(said, among: isWatery ? earlier.filter { names($0, said) } : earlier) else { continue }
                 links.append(RecipePartLink(lineID: line.id, partID: match.partID, isSure: match.isSure))
             }
         }
         return links
+    }
+
+    /// Whether `line` says `part`'s own name: its head noun and a telling word of it with it ("poaching liquid", "tomato
+    /// water"), or that noun alone pointed back at ("the liquid").
+    static func names(_ part: PartWords, _ line: LineWords) -> Bool {
+        guard let head = line.head, says(part.headForms, head), line.words.allSatisfy({ says(part.titleForms, $0) }) else { return false }
+        return line.words.count > 1 || line.hasStrongCue || line.hasWeakCue || line.hasBatchCue
     }
 
     /// The best match for `line` among `parts`, the nearest part winning a tie.

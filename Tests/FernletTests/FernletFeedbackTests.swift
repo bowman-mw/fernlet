@@ -211,6 +211,20 @@ private final class PlayedLog {
         #expect(GuidedRunCuePlan.notificationSound(for: fewer) == GuidedRunCuePlan.silentNotificationSound)
     }
 
+    /// The daily check-in says something different each weekday: seven distinct, quiet messages, each
+    /// filed under a weekday id the delegate still recognises as the check-in.
+    @Test func dailyCheckInVariesByWeekday() {
+        let messages = (0..<NotificationService.dailyCheckInVariantCount).map { NotificationService.dailyCheckInContent(variant: $0) }
+        #expect(Set(messages.map(\.title)).count == 7 && Set(messages.map(\.body)).count == 7)
+        #expect(messages.allSatisfy { $0.sound == nil })
+        for weekday in 1...7 {
+            let id = NotificationService.dailyCheckInID(weekday: weekday)
+            #expect(NotificationService.isDailyCheckIn(id))
+            #expect(FernletNotificationDelegate.foregroundPresentation(for: id) == [.banner, .list])
+        }
+        #expect(!NotificationService.isDailyCheckIn(NotificationService.sessionMessageID))
+    }
+
     /// Owner's decision 6: the daily check-in arrives without sound, in the background and the
     /// foreground; the workout cue stays hidden in the foreground as before.
     @Test func dailyCheckInArrivesWithoutSound() {

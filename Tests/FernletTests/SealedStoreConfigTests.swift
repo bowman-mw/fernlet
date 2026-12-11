@@ -17,7 +17,9 @@ struct SealedStoreConfigTests {
     /// and free-meal tags, sealed, never in CloudKit, and `PrivateMemory` since G9-3: the Core memories a
     /// person kept private.
     private let sealedEntityNames = ["MenstrualNarrative", "JournalNarrative", "IntimacyLog", "WorryNarrative", "CycleRecord", "BodyTally", "PrivateMemory"]
-    private let cloudEntityNames = ["FernletDatabaseRecord", "SavedRecipeRecord"]
+    /// A sample of the mirrored entities; `BookItemRecord` (two devices, Step 2) holds recipes, foods,
+    /// goals, friends and settings, none of them sealed data.
+    private let cloudEntityNames = ["FernletDatabaseRecord", "SavedRecipeRecord", "BookItemRecord"]
 
     // MARK: - Cloud model exclusion
 

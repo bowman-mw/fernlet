@@ -249,9 +249,13 @@ final class OnboardingCoordinatorModel {
     /// who never saw the page (under 16, undetermined) or never answered it leaves the setting
     /// exactly as it stands. Draft like everything else here: only ``complete()`` commits it.
     private(set) var intimacyTrackingDraft: Bool?
-    /// Whether the personal-details step is showing its second page, the intimacy choice. Raised
-    /// only by ``ageCheckFinished()`` for a user the 16+ gate admits.
-    private(set) var isShowingIntimacyChoice = false
+    /// Raised by ``ageCheckFinished()``, lowered by the page's two ways out. Never read on its own:
+    /// see ``isShowingIntimacyChoice``.
+    private var isIntimacyChoiceRaised = false
+    /// Whether the personal-details step is showing its second page, the intimacy choice. Raised only
+    /// by ``ageCheckFinished()``, and shown only while ``offersIntimacyTrackingChoice`` still holds, so
+    /// the page can never outlive the answer that allowed it.
+    var isShowingIntimacyChoice: Bool { isIntimacyChoiceRaised && offersIntimacyTrackingChoice }
     /// Whether the goal step is showing its second page: level, interests and constraints. Raised only
     /// by ``goalChosen()``.
     private(set) var isShowingGoalDetails = false
@@ -444,11 +448,11 @@ final class OnboardingCoordinatorModel {
 
     // MARK: - Intimacy tracking choice (right after the age gate)
 
-    /// Whether the intimacy choice applies to this user: only while the age gate is OPEN for
-    /// intimacy. Reads the one derived gate every intimacy surface reads —
-    /// `FernletStore.isIntimateLoggingAllowed`, i.e. `AgeAssuranceStore.allows(.intimacy)` — so a
-    /// user the system placed under 16, or never ruled on, can never be offered it.
-    var offersIntimacyTrackingChoice: Bool { store.isIntimateLoggingAllowed }
+    /// Whether the intimacy choice applies to this user: only while the age gate is OPEN for intimacy
+    /// and it is Apple's own answer that opened it (`FernletStore.appleAnswerMeetsIntimacyAge`). A user
+    /// the system placed under 16, or never ruled on, can never be offered it, and neither can someone
+    /// who shares nothing on a phone where a confirmation was made by hand before.
+    var offersIntimacyTrackingChoice: Bool { store.appleAnswerMeetsIntimacyAge }
 
     /// What the choice page shows selected: the user's answer once given, else the setting as it
     /// stands — `true` ("keep") on every fresh install, because `intimacyTrackingVisible` defaults on.
@@ -461,24 +465,30 @@ final class OnboardingCoordinatorModel {
     /// A page swap inside the step rather than a presented sheet, deliberately: this runs the moment
     /// the SYSTEM age-range sheet returns, and a presentation started while that one is still
     /// animating away can fail silently on device — leaving a flag raised over nothing on screen.
+    ///
+    /// Apple's answer is asynchronous, so it can land after Back has left the step: then it moves
+    /// nothing (the answer itself is recorded), and the step asks again when it is reached again.
     func ageCheckFinished() {
+        guard step == .personalDetails else { return }
         guard offersIntimacyTrackingChoice else {
             advance()
             return
         }
-        isShowingIntimacyChoice = true
+        isIntimacyChoiceRaised = true
     }
 
-    /// The choice page's Continue: records the answer as draft and moves the flow on.
+    /// The choice page's Continue: records the answer as draft and moves the flow on. Does nothing once
+    /// the page may no longer be shown.
     func confirmIntimacyTrackingChoice(keep: Bool) {
+        guard isShowingIntimacyChoice else { return }
         intimacyTrackingDraft = keep
-        isShowingIntimacyChoice = false
+        isIntimacyChoiceRaised = false
         advance()
     }
 
     /// The choice page's Back: returns to the personal-details form with nothing recorded.
     func leaveIntimacyChoice() {
-        isShowingIntimacyChoice = false
+        isIntimacyChoiceRaised = false
     }
 
     /// Commits the intimacy answer through `FernletStore.setIntimacyTrackingVisible(_:)` — the SAME
@@ -1120,13 +1130,18 @@ private struct OnboardingPersonalDetailsScreen: View {
         FernletFramedSection {
             nameRow
             ageRow
+            // Weight, height and sex start "Not set" (TestFlight review, 2026-12): the first −/+ tap
+            // starts from the stand-in, and only then is the value the person's.
             measureRow("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
-                       range: BodyMeasurementEntry.weightRange(), text: { OnboardingMeasureText.weight($0, imperial: $1) })
+                       range: BodyMeasurementEntry.weightRange(), isGiven: profile.isWeightGiven,
+                       text: { OnboardingMeasureText.weight($0, imperial: $1) })
             measureRow("Height", value: BodyMeasurementEntry.heightBinding($profile.heightInches),
-                       range: BodyMeasurementEntry.heightRange(), text: { OnboardingMeasureText.height($0, imperial: $1) })
+                       range: BodyMeasurementEntry.heightRange(), isGiven: profile.isHeightGiven,
+                       text: { OnboardingMeasureText.height($0, imperial: $1) })
             // The same words Settings uses for these two fields (``BodyProfileFieldLabel``).
-            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.sex, options: BiologicalSex.allCases) { sex in
-                Text(sex.label)
+            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.givenSex,
+                            options: BodyMeasurementEntry.sexOptions) { sex in
+                Text(verbatim: BodyMeasurementEntry.sexTitle(sex))
             }
             FernletDropdown(BodyProfileFieldLabel.activity, selection: $profile.activityLevel, options: ActivityLevel.allCases) { level in
                 Text(level.label)
@@ -1134,11 +1149,11 @@ private struct OnboardingPersonalDetailsScreen: View {
         }
     }
 
-    /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**", then the framed −/+ at the end.
+    /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**" (or "**Not set**"), then the framed −/+ at the end.
     /// Voice Control answers to the field's word ("Weight"), not its value.
     private func measureRow(_ label: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>,
-                            text: @escaping (Double, Bool) -> String) -> some View {
-        let shown = text(value.wrappedValue, BodyMeasurementEntry.usesImperial)
+                            isGiven: Bool, text: @escaping (Double, Bool) -> String) -> some View {
+        let shown = isGiven ? text(value.wrappedValue, BodyMeasurementEntry.usesImperial) : BodyMeasurementEntry.notSet
         return HStack(spacing: 12) {
             HStack(spacing: 0) {
                 Text(label)

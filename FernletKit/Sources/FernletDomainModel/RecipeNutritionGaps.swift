@@ -47,7 +47,7 @@ public nonisolated enum RecipeNutritionGaps {
         let byID = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return recipe.ingredients.filter { line in
             guard let food = byID[line.foodItemId] else { return true }
-            return leavesTotalsLow(food, isWeighed: line.isWeighed(by: food))
+            return leavesTotalsLow(food, isWeighed: line.isWeighed(by: food), quantity: line.quantity, unit: line.unit)
         }
     }
 
@@ -69,16 +69,18 @@ public nonisolated enum RecipeNutritionGaps {
         guard !row.trimmedName.isEmpty else { return false }
         if row.selectedFoodItemId != nil {
             guard let food = row.selectedFoodItem(in: foodItems) else { return false }
-            return leavesTotalsLow(food, isWeighed: row.recipeLine(for: food).isWeighed(by: food))
+            let line = row.recipeLine(for: food)
+            return leavesTotalsLow(food, isWeighed: line.isWeighed(by: food), quantity: line.quantity, unit: line.unit)
         }
         let grams = row.preciseMacros
         return grams.protein <= 0 && grams.carbs <= 0 && grams.fat <= 0 && grams.alcohol <= 0
-            && !RecipeSeasonings.isSeasoning(named: row.trimmedName)
+            && !RecipeSeasonings.isSeasoning(named: row.trimmedName, amount: RecipeCountsNothing.amount(row.quantity, unit: row.unit, of: row.trimmedName))
     }
 
     /// Whether a line of `food` leaves the totals low: it is not weighed, or its food has no nutrition
-    /// to add, and it is not a seasoning.
-    private static func leavesTotalsLow(_ food: FoodItem, isWeighed: Bool) -> Bool {
-        (!isWeighed || food.isCustomIngredientWithoutNutrition) && !RecipeSeasonings.isSeasoning(food)
+    /// to add, and it is not a seasoning in so much of it.
+    private static func leavesTotalsLow(_ food: FoodItem, isWeighed: Bool, quantity: Double, unit: String) -> Bool {
+        guard !isWeighed || food.isCustomIngredientWithoutNutrition else { return false }
+        return !RecipeSeasonings.isSeasoning(food, amount: RecipeCountsNothing.amount(quantity, unit: unit, of: food.name))
     }
 }

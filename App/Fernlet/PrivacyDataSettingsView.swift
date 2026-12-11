@@ -913,9 +913,11 @@ struct PrivacyDataSettingsView: View {
             // the reconcile honors the hard visibility gate by SKIPPING (disabling the pref would delete
             // the iCloud backup, making "hide" destructive), and that skip is silent — so a live toggle
             // here would promise an upload that never happens.
-            if store?.isIntimacyTrackingVisible ?? true {
+            // With the 16+ age gate shut there is neither toggle nor note: the note says the feature is
+            // "turned off", which is not why, and would name it to someone it is not for.
+            if store?.isIntimacyTrackingVisible ?? false {
                 PrivacyIconToggle("Sealed backup for intimate logs", sprite: WorldSprites.heartSm, isOn: sealedIntimacyBinding)
-            } else {
+            } else if store?.isIntimateLoggingAllowed ?? false {
                 backupNote(Text("Sealed backup for intimate logs is unavailable while intimacy tracking is turned off. Your existing backup is kept."))
             }
 
@@ -958,6 +960,20 @@ struct PrivacyDataSettingsView: View {
             .padding(.vertical, look == nil || !padded ? 0 : 8)
     }
 
+    /// Which found backups get a line: one whose switch here is off, never in a decoy, and the
+    /// intimate-log one only while the 16+ age gate is open (its switch is not drawn otherwise, so the
+    /// line would name the feature and point at nothing).
+    static func foundPayloadsToName(
+        _ found: SealedBackupPresence, preferences: StoragePreferences, isDecoy: Bool, intimacyAgeOpen: Bool
+    ) -> [SealedBackupPayloadType] {
+        guard !isDecoy else { return [] }
+        return SealedBackupBookkeeping.v2Payloads.filter { payload in
+            found.restorablePayloads.contains(payload)
+                && !preferences.isSealedBackupEnabled(for: payload)
+                && (payload != .intimacyLogs || intimacyAgeOpen)
+        }
+    }
+
     /// The sealed backups iCloud was found to hold (`ExistingDataSummary.sealedBackups`) whose switch on
     /// this iPhone is off — one line each, saying how to restore it (bug confirmation 2026-10-15 §2).
     /// Every switch is a device-only preference, so on a new iPhone they all start off and nothing else
@@ -966,9 +982,10 @@ struct PrivacyDataSettingsView: View {
     private var foundBackupLines: some View {
         let found = existingDataSummary?.sealedBackups ?? SealedBackupPresence()
         let preferences = storagePreferencesStore.preferences
-        ForEach(SealedBackupBookkeeping.v2Payloads.filter {
-            !isDecoy && found.restorablePayloads.contains($0) && !preferences.isSealedBackupEnabled(for: $0)
-        }, id: \.self) { payload in
+        ForEach(Self.foundPayloadsToName(
+            found, preferences: preferences, isDecoy: isDecoy,
+            intimacyAgeOpen: store?.isIntimateLoggingAllowed ?? false
+        ), id: \.self) { payload in
             Text("Found an encrypted \(payload.displayNoun) backup in iCloud. To restore it to this iPhone, turn on its switch above with Sync to iCloud on.")
                 .font(.fernlet(.bodySmall))
                 .foregroundStyle(Color.bark)

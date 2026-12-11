@@ -18,8 +18,8 @@ final class SettingsAppearanceUITests: XCTestCase {
     ///
     /// The 2026-08-21 hub restructure (artboard 5a): four groups, every row addressed by its
     /// `settings.row.*` identifier because rows now carry sub-label breadcrumbs (a combined
-    /// accessibility label no longer equals the row name). The Reminders row deliberately lands on
-    /// the Goal & nutrition page (its card lives there); Sleep and Move are deleted (SETT-26);
+    /// accessibility label no longer equals the row name). The Reminders row opens its own page
+    /// (it used to land on Goal & nutrition); Sleep and Move are deleted (SETT-26);
     /// Core memory / Signals moved inside AI & data sources (walked below); Debug + Connection
     /// Inspector folded into the DEBUG-only Connection log row (SETT-28 — this suite runs Debug,
     /// so the row is present).
@@ -33,7 +33,7 @@ final class SettingsAppearanceUITests: XCTestCase {
     private let subscreens: [(tap: String, title: String, probe: String)] = [
         (tap: "settings.row.appearance", title: "Appearance", probe: "Settings · Appearance"),
         (tap: "settings.row.goalNutrition", title: "Goal & nutrition", probe: "Settings · Goal & nutrition"),
-        (tap: "settings.row.reminders", title: "Goal & nutrition", probe: "Settings · Goal & nutrition"),
+        (tap: "settings.row.reminders", title: "Reminders", probe: "Settings · Reminders"),
         (tap: "settings.row.personalCare", title: "Personal care tasks", probe: "Settings · Personal care tasks"),
         (tap: "settings.row.quickLog", title: "Quick-log shortcuts", probe: "Settings · Quick-log shortcuts"),
         (tap: "settings.row.aiDataSources", title: "AI & data sources", probe: "Settings · AI & data sources"),

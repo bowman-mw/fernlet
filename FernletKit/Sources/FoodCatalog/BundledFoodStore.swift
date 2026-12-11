@@ -154,6 +154,14 @@ public nonisolated protocol BundledFoodSource: Sendable {
     /// (`FoodBrandInitialism`; "m&m's" is stored as the words "m m s"). A candidate pool: ``FoodCatalog``
     /// checks that the NAME states the letters. Bounded by `limit`.
     func initialismCandidates(letters: [String], productQuery: String, limit: Int) -> [FoodItem]
+    /// The names of this source's reference rows (``FoodReferenceName``, never a branded or restaurant
+    /// product), at most `limit`: what ``FoodReferenceIndex`` is built from (2026-12-02).
+    func referenceNames(limit: Int) -> [FoodReferenceName]
+    /// How many of this source's foods the index says carry `word` whole; 0 when it cannot say.
+    func documentCount(of word: String) -> Int
+    /// The packaged products that pass the search gate for `query` and whose names are at most
+    /// `maxNameCharacters` long (a name that says little more than the query), at most `limit`.
+    func packagedCandidates(forQuery query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem]
     var count: Int { get }
 }
 
@@ -181,6 +189,20 @@ public extension BundledFoodSource {
 
     /// No index to read: no vocabulary, so no suggestion.
     func searchVocabulary(limit: Int) -> [FoodSearchTerm] { [] }
+
+    /// A source with no reference rows of its own.
+    func referenceNames(limit: Int) -> [FoodReferenceName] { [] }
+
+    /// No index to read.
+    func documentCount(of word: String) -> Int { 0 }
+
+    /// The array-backed form: the search candidates that are short-named products.
+    func packagedCandidates(forQuery query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem] {
+        guard limit > 0 else { return [] }
+        return Array(candidates(forQuery: query, stripsStopwords: false).filter {
+            ($0.dataType == .branded || $0.dataType == .restaurant) && $0.name.count <= maxNameCharacters
+        }.prefix(limit))
+    }
 
     /// The array-backed form: the product candidates whose names state the letters as whole words.
     func initialismCandidates(letters: [String], productQuery: String, limit: Int) -> [FoodItem] {
@@ -415,12 +437,71 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         }
     }
 
+    /// The reference rows' names without their nutrition, so an index of all of them is cheap to build.
+    public func referenceNames(limit: Int) -> [FoodReferenceName] {
+        guard limit > 0 else { return [] }
+        return queue.sync {
+            guard let db else { return [] }
+            var stmt: OpaquePointer?
+            let sql = """
+            SELECT id, name, category, source, data_type FROM food \
+            WHERE data_type NOT IN ('branded', 'restaurant') ORDER BY food_id LIMIT \(limit);
+            """
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(stmt) }
+            var names: [FoodReferenceName] = []
+            while names.count < limit, sqlite3_step(stmt) == SQLITE_ROW {
+                guard let id = sqliteColumnText(stmt, 0).flatMap(UUID.init(uuidString:)), let name = sqliteColumnText(stmt, 1) else { continue }
+                let category = sqliteColumnText(stmt, 2) ?? ""
+                let dataType = sqliteColumnText(stmt, 4).flatMap(FoodDataType.init(rawValue:)) ?? .srLegacy
+                guard !BundledRowCorrection.isMisfiledBrandedProduct(id: id, category: category, dataType: dataType) else { continue }
+                names.append(FoodReferenceName(
+                    id: id, name: name, category: category,
+                    source: sqliteColumnText(stmt, 3).flatMap(FoodItemSource.init(rawValue:)) ?? .usda, dataType: dataType))
+            }
+            return names
+        }
+    }
+
+    /// The gate's rows narrowed to short-named products before they are hydrated, so a common word costs
+    /// the few rows that could be the plain product and not the whole match set.
+    public func packagedCandidates(forQuery query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem] {
+        guard limit > 0, let match = Self.matchExpression(for: query, stripsStopwords: false) else { return [] }
+        let sql = """
+        SELECT \(selectColumns) FROM food \
+        WHERE food_id IN (SELECT rowid FROM food_fts WHERE food_fts MATCH ?) \
+        AND data_type IN ('branded', 'restaurant') AND length(name) <= \(maxNameCharacters) LIMIT \(limit);
+        """
+        return fetchRows(sql) { stmt in sqliteBindText(stmt, 1, match) }
+    }
+
+    /// One word's row of the index vocabulary (an indexed lookup, not a scan).
+    public func documentCount(of word: String) -> Int {
+        queue.sync {
+            guard let db, !word.isEmpty, sqlite3_exec(db, Self.vocabularyTableSQL, nil, nil, nil) == SQLITE_OK else { return 0 }
+            var stmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "SELECT doc FROM temp.food_vocab WHERE term = ?;", -1, &stmt, nil) == SQLITE_OK else { return 0 }
+            defer { sqlite3_finalize(stmt) }
+            sqliteBindText(stmt, 1, word)
+            return sqlite3_step(stmt) == SQLITE_ROW ? Int(sqlite3_column_int64(stmt, 0)) : 0
+        }
+    }
+
     private static let vocabularyTableSQL =
         "CREATE VIRTUAL TABLE IF NOT EXISTS temp.food_vocab USING fts5vocab(main, 'food_fts', 'row');"
 
     public func item(id: UUID) -> FoodItem? {
-        let sql = "SELECT \(selectColumns) FROM food WHERE id = ? LIMIT 1;"
-        return fetchRows(sql) { stmt in sqliteBindText(stmt, 1, id.uuidString) }.first
+        items(ids: [id]).first
+    }
+
+    /// The spellings `id` may be stored under. The bundled files store upper case, as `UUID.uuidString`
+    /// writes it; the branded file (built by a Python script) stores lower case, and SQLite compares text
+    /// exactly, so a lookup by the upper-case spelling alone found none of its 364,457 rows: a recipe row
+    /// bound to one lost its food the moment it was read back (found 2026-12-02).
+    static func storedSpellings(of id: UUID) -> [String] {
+        let upper = id.uuidString
+        let lower = upper.lowercased()
+        return lower == upper ? [upper] : [upper, lower]
     }
 
     /// The largest number of ids one `IN (...)` query may carry.
@@ -435,15 +516,15 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     public func items(ids: [UUID]) -> [FoodItem] {
         guard !ids.isEmpty else { return [] }
         var results: [FoodItem] = []
-        var remaining = ids[...]
+        var remaining = ids.flatMap(Self.storedSpellings(of:))[...]
         while !remaining.isEmpty {
             let chunk = Array(remaining.prefix(Self.maxIDsPerQuery))
             remaining = remaining.dropFirst(chunk.count)
             let placeholders = Array(repeating: "?", count: chunk.count).joined(separator: ", ")
             let sql = "SELECT \(selectColumns) FROM food WHERE id IN (\(placeholders));"
             results += fetchRows(sql) { stmt in
-                for (offset, id) in chunk.enumerated() {
-                    sqliteBindText(stmt, Int32(offset + 1), id.uuidString)
+                for (offset, spelling) in chunk.enumerated() {
+                    sqliteBindText(stmt, Int32(offset + 1), spelling)
                 }
             }
         }
@@ -595,6 +676,16 @@ public nonisolated struct InMemoryBundledFoodSource: BundledFoodSource, @uncheck
 
     public func item(barcode: String) -> FoodItem? {
         items.first { FoodBarcode.normalized($0.barcode) == barcode }
+    }
+
+    public func referenceNames(limit: Int) -> [FoodReferenceName] {
+        items.filter { $0.dataType != .branded && $0.dataType != .restaurant }.prefix(max(limit, 0)).map {
+            FoodReferenceName(id: $0.id, name: $0.name, category: $0.category, source: $0.source, dataType: $0.dataType)
+        }
+    }
+
+    public func documentCount(of word: String) -> Int {
+        items.filter { FoodItemSearch.normalized($0.name).split(separator: " ").contains(Substring(word)) }.count
     }
 
     public var count: Int { items.count }

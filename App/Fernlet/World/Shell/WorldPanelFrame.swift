@@ -47,6 +47,9 @@ struct WorldPanelFrame<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.worldTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.fontResolutionContext) private var fontContext
+    /// The plate's width, measured: what Back's word and the title share (``WorldPlateFit``).
+    @State private var plateWidth: CGFloat = 0
     /// The wood App colors chose: the plate stays on screen while App colors is open, so it reads the
     /// choice from the environment to be redrawn by a pick.
     @Environment(\.worldAppColors) private var appColors
@@ -88,20 +91,48 @@ struct WorldPanelFrame<Content: View>: View {
     /// Sprout on the plate: 60 pt wide in the 44-pt row, its shadow on the plate's dark edge 6 pt under the row.
     @ViewBuilder
     private var sprout: some View {
-        if let plateStore, icon == nil {
+        if let plateStore, showsSprout {
             WorldPlateSprout(store: plateStore, panel: panel, isRootPage: isPanelRoot, saying: $sproutLine)
                 .offset(y: Self.sproutDrop)
                 .frame(height: 44, alignment: .bottom)
         }
     }
 
-    /// Whether a pushed page's Back gives up its word for Sprout. With Sprout on the plate the row (Back's word,
-    /// the title, Sprout, the ✕) has about 2 pt to spare at the standard text size, measured on Food › Recipe
-    /// book › Recipe on an iPhone 17; one text size up, something was cut. So above the standard size the Back
-    /// keeps its arrow alone, as it already does for a long title, and still speaks its destination.
+    /// Whether a pushed page's Back gives up its word for Sprout: above the standard text size it keeps its arrow
+    /// alone, and still speaks its destination. At the standard size and below it keeps its word while the word
+    /// and the title fit (``WorldPlateFit``).
     private var backYieldsToSprout: Bool {
-        plateStore != nil && icon == nil && dynamicTypeSize > .large
+        showsSprout && dynamicTypeSize > .large
     }
+
+    /// Whether Sprout stands on this plate.
+    private var showsSprout: Bool { plateStore != nil && icon == nil }
+
+    /// What Back and the title have between them: the plate's width less its margins, the gaps, Sprout and the ✕.
+    private var plateRoom: CGFloat {
+        let sproutWidth = showsSprout ? WorldPlateSprite.size().width + Self.rowSpacing : 0
+        let margins = Self.plateMargins.leading + Self.plateMargins.trailing
+        return plateWidth - margins - sproutWidth - 44 - 3 * Self.rowSpacing - Self.minimumGap - Self.backGap
+    }
+
+    /// What a page's plate has room for, below the accessibility text sizes.
+    private func plateFit(back: String, title: String, keepsBackWord: Bool = false) -> WorldPlateFit {
+        WorldPlateFit(
+            room: plateRoom,
+            back: FernletBackButton.width(verbatim: back, compact: false, in: fontContext),
+            arrow: FernletBackButton.width(verbatim: back, compact: true, in: fontContext),
+            title: WorldType.plateTitle.lineWidth(of: title, in: fontContext),
+            titleWord: WorldType.plateTitle.narrowestWidth(of: title, in: fontContext),
+            backWord: keepsBackWord ? .always : (backYieldsToSprout ? .never : .whereItFits)
+        )
+    }
+
+    /// The gap between two things on the plate, the gap more after Back, the least gap before Sprout, and the
+    /// plate's margins.
+    private static var rowSpacing: CGFloat { 10 }
+    private static var backGap: CGFloat { 6 }
+    private static var minimumGap: CGFloat { 8 }
+    private static var plateMargins: EdgeInsets { EdgeInsets(top: 4, leading: 16, bottom: 13, trailing: 12) }
 
     /// How far Sprout's layout drops below the plate's row, so its shadow rests on the dark edge.
     private static var sproutDrop: CGFloat { 6 + WorldPlateSprite.scale }
@@ -132,27 +163,10 @@ struct WorldPanelFrame<Content: View>: View {
     /// width on a line of its own under it, the same views either way.
     private var plate: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(WholeWordsLayout(spacing: 10, stackSpacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            ? AnyLayout(WholeWordsLayout(spacing: Self.rowSpacing, stackSpacing: 10)) : AnyLayout(HStackLayout(spacing: Self.rowSpacing))
         return layout {
-            if let page = navigation.top {
-                FernletBackButton(verbatim: navigation.topBackTitle,
-                                  compact: FernletBackButton.isCompact(title: page.title) || backYieldsToSprout) {
-                    navigation.popTop()
-                }
-                    .disabled(navigation.isHeld)
-                    .padding(.trailing, 6)
-                plateText(page.title)
-            } else if let backTitle, let onBack {
-                // Always the word: the approved "‹ Album" (`ref-wall-photo`, `b4-mem-solo-open`) names the panel
-                // itself, a short word, and a long title (a hangout or a phone's name) shrinks instead.
-                FernletBackButton(verbatim: backTitle, action: onBack)
-                    .padding(.trailing, 6)
-                plateText(plateTitle)
-            } else {
-                WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
-                plateText(plateTitle)
-            }
-            Spacer(minLength: 8)
+            plateLeading
+            Spacer(minLength: Self.minimumGap)
             sprout
             if closesWithDone {
                 WorldDoneButton(action: onClose)
@@ -163,7 +177,8 @@ struct WorldPanelFrame<Content: View>: View {
                     .disabled(navigation.isHeld)
             }
         }
-        .padding(EdgeInsets(top: 4, leading: 16, bottom: 13, trailing: 12))
+        .padding(Self.plateMargins)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plateWidth = $0 }
         .background {
             appColors.wood.tones.wood
                 .overlay(alignment: .bottom) { appColors.wood.tones.low.frame(height: 4).padding(.bottom, 3) }
@@ -176,14 +191,43 @@ struct WorldPanelFrame<Content: View>: View {
         .zIndex(1)
     }
 
-    /// The plate's title (Fraunces 25): one line, or up to three at accessibility sizes, where it wraps rather
-    /// than shrinks (`b1-frame-push`'s accessibility note).
-    private func plateText(_ text: String) -> some View {
-        Text(verbatim: text)
+    /// What the plate starts with: Back and the page's title, or the panel's icon and title. Back comes first when
+    /// the row is shared out, so its word is never cut: it is drawn whole, or not at all.
+    @ViewBuilder
+    private var plateLeading: some View {
+        if let page = navigation.top {
+            let fit = plateFit(back: navigation.topBackTitle, title: page.title)
+            FernletBackButton(verbatim: navigation.topBackTitle, compact: !fit.showsBackWord) {
+                navigation.popTop()
+            }
+                .disabled(navigation.isHeld)
+                .padding(.trailing, Self.backGap)
+                .layoutPriority(1)
+            plateText(page.title, lines: fit.titleLines)
+        } else if let backTitle, let onBack {
+            // Always the word: the approved "‹ Album" (`ref-wall-photo`, `b4-mem-solo-open`) names the panel
+            // itself, a short word, and a long title (a hangout or a phone's name) gives way instead.
+            FernletBackButton(verbatim: backTitle, action: onBack)
+                .padding(.trailing, Self.backGap)
+                .layoutPriority(1)
+            plateText(plateTitle, lines: plateFit(back: backTitle, title: plateTitle, keepsBackWord: true).titleLines)
+        } else {
+            WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
+            plateText(plateTitle)
+        }
+    }
+
+    /// The plate's title (Fraunces 25): one line; two in the row's same 44 pt where one is too long for it
+    /// (``WorldPlateFit``); or up to three at accessibility sizes, where it wraps rather than shrinks
+    /// (`b1-frame-push`'s accessibility note).
+    private func plateText(_ text: String, lines: Int = 1) -> some View {
+        let wraps = dynamicTypeSize.isAccessibilitySize
+        return Text(verbatim: text)
             .font(WorldType.plateTitle)
             .foregroundStyle(appColors.wood.tones.label)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
+            .lineLimit(wraps ? 3 : lines)
+            .minimumScaleFactor(wraps ? 1 : (lines == 1 ? WorldPlateFit.smallestScale : WorldPlateFit.smallestTwoLineScale))
+            .frame(maxHeight: wraps || lines == 1 ? nil : 44)
             .keepsWholeWords(text, font: WorldType.plateTitle)
             // The approved largest-text plate draws its title at 31 pt, not the full accessibility size,
             // and a word too long even for that moves under the row (`plate`), never broken.
@@ -194,6 +238,39 @@ struct WorldPanelFrame<Content: View>: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier(WorldPlateTitle.identifier)
             .accessibilityFocused($isTitleFocused)
+    }
+}
+
+/// What a page's plate has room for beside Sprout and the ✕ (owner's picks, 2026-12-03): Back keeps its word while
+/// the word and the title fit, the title at 70 % or more; else Back is its arrow alone. A title too long for one
+/// line even then takes two in the same row, unless one of its words would break. Nothing is cut off.
+nonisolated struct WorldPlateFit: Equatable {
+    /// When Back shows its word.
+    enum BackWord { case always, whereItFits, never }
+
+    /// The smallest a one-line title is drawn, and a title on two lines (at the largest text size that has
+    /// two lines, where the row's height is the limit).
+    static let smallestScale: CGFloat = 0.7
+    static let smallestTwoLineScale: CGFloat = 0.5
+
+    /// Whether Back shows the name of the page it returns to.
+    let showsBackWord: Bool
+    /// How many lines the title takes.
+    let titleLines: Int
+
+    /// - Parameters:
+    ///   - room: What Back and the title have between them.
+    ///   - back: Back's width with its word.
+    ///   - arrow: Back's width as its arrow alone.
+    ///   - title: The title's width on one line, at full size.
+    ///   - titleWord: The title's widest word, at full size.
+    ///   - backWord: When Back shows its word.
+    init(room: CGFloat, back: CGFloat, arrow: CGFloat, title: CGFloat, titleWord: CGFloat, backWord: BackWord) {
+        let smallest = title * Self.smallestScale
+        showsBackWord = backWord == .always || (backWord == .whereItFits && back + smallest <= room)
+        let left = room - (showsBackWord ? back : arrow)
+        let staysOnOneLine = smallest <= left || titleWord == title || titleWord * Self.smallestScale > left
+        titleLines = staysOnOneLine ? 1 : 2
     }
 }
 

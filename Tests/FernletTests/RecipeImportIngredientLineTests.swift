@@ -45,7 +45,9 @@ struct RecipeImportIngredientLineTests {
         let name: String
         /// How the parser read the unit.
         let reading: ParsedIngredientLine.UnitReading
-        /// The catalog row the importer binds (`results(for:limit: 1, context: .machineGenerated)`).
+        /// The catalog row the importer binds: the owner's recipe default for a line that is exactly its
+        /// word (`FoodPlainness.recipeDefaults`, since 2026-12-03), else `results(for:limit: 1, context:
+        /// .machineGenerated)`.
         let boundName: String?
         /// The unit token the line was counted in on that row; nil when it was left out.
         let countedUnit: String?
@@ -58,14 +60,18 @@ struct RecipeImportIngredientLineTests {
         LinePin(line: "2 large eggs", quantity: 2, unit: "each", name: "eggs", reading: .countWord,
                 boundName: "Eggs, Grade A, Large, egg whole", countedUnit: "each"),
         LinePin(line: "100 grams flour", quantity: 100, unit: "g", name: "flour", reading: .stated,
-                boundName: "Flour, 00", countedUnit: "g"),
+                // The owner's recipe default for a bare "flour" (2026-12-01; the web estimate reads it since
+                // 2026-12-03): all-purpose wheat flour, SR Legacy FDC 168894.
+                boundName: "Wheat flour, white, all-purpose, enriched, bleached", countedUnit: "g"),
         // The machine bind was lemongrass (report F5) and the line was left out. F1 (food search
         // review 2026-11-29): the bind is FNDDS's bare "Lemon, raw", which states one lemon, so the
         // line counts.
         LinePin(line: "1 lemon", quantity: 1, unit: "serving", name: "lemon", reading: .bareCount,
                 boundName: "Lemon, raw", countedUnit: "each"),
-        LinePin(line: "2 garlic cloves", quantity: 2, unit: "serving", name: "garlic cloves", reading: .bareCount,
-                boundName: "Garlic Cloves With Fine Herbs", countedUnit: "each"),
+        // Counted as "2 cloves garlic" is (2026-12-03): the count word is written after its food. It was two
+        // label servings of a garlic dip.
+        LinePin(line: "2 garlic cloves", quantity: 2, unit: "each", name: "garlic", reading: .countWord,
+                boundName: "Garlic, raw", countedUnit: "each", byTypicalSize: true),
         // F1 (2026-11-29): FNDDS's bare "Chocolate chips", which states a cup. The bind was a
         // marshmallow cookie that only says the words, and the line was left out.
         LinePin(line: "1 cup chocolate chips", quantity: 1, unit: "cup", name: "chocolate chips", reading: .stated,
@@ -97,7 +103,8 @@ struct RecipeImportIngredientLineTests {
         // The machine bind for "milk" was a cereal bar (its identity is "bar", not milk) and the line
         // was left out. F1 (2026-11-29): the bind is FNDDS's bare "Milk, NFS", which states a cup.
         LinePin(line: "1 cup milk", quantity: 1, unit: "cup", name: "milk", reading: .stated,
-                boundName: "Milk, NFS", countedUnit: "cup"),
+                // Since 2026-12-03 the owner's recipe default for a bare "milk": whole cow's milk (FDC 171265).
+                boundName: "Milk, whole, 3.25% milkfat, with added vitamin D", countedUnit: "cup"),
         LinePin(line: "1 medium onion, diced", quantity: 1, unit: "each", name: "onion", reading: .countWord,
                 boundName: "Onions, raw", countedUnit: "each"),
         // F1 (2026-11-29): butter, not an omelet made with it — FNDDS's bare "Butter, NFS".
@@ -126,7 +133,9 @@ struct RecipeImportIngredientLineTests {
         try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
         for pin in Self.pins {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(pin.line))
-            let bound = catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first
+            let preset = FoodPlainness.recipeDefaultID(for: FoodItemSearch.searchTokens(in: parsed.name))
+                .flatMap { catalog.items(ids: [$0]).first }
+            let bound = preset ?? catalog.results(for: parsed.name, limit: 1, context: .machineGenerated).first
             #expect(bound?.name == pin.boundName, "\(pin.line) now binds \(bound?.name ?? "nothing")")
             let own = bound.flatMap { row in
                 parsed.candidateUnits(on: row).first {
@@ -149,7 +158,13 @@ struct RecipeImportIngredientLineTests {
         #expect(estimate.uncountedLines == Self.pins.filter { $0.countedUnit == nil }.count)
         // …and how many it weighed by a USDA typical size, which the recipe now says too (F4b fix round
         // 1, finding s2-L-F4b-DT-3): those lines used to be left out and noted.
-        #expect(estimate.estimatedLines == Self.pins.filter(\.byTypicalSize).count)
+        // The garlic and the flour weigh on the rows the owner picked for them (2026-12-03), which state the
+        // clove and the cup; the chips are still weighed by a typical size. So is the cup of FNDDS's chips
+        // (2026-12-03): its own cup was 225 g, where USDA's chips are 168 g. An avocado is the owner's 136 g, an estimate.
+        let estimated = Set(Self.pins.filter(\.byTypicalSize).map(\.line))
+            .subtracting(["2 garlic cloves", "3 cloves garlic, minced", "2 cups all-purpose flour"])
+            .union(["1 cup chocolate chips", "1 avocado"])
+        #expect(estimate.estimatedLines == estimated.count)
         #expect(estimate.estimatedLines > 0, "the pins include typical-size lines")
     }
 
@@ -159,8 +174,8 @@ struct RecipeImportIngredientLineTests {
         let catalog = FoodCatalog.bundled()
         try #require(catalog.bundledCount > 100_000, "the shipped catalog must be loaded")
         let estimate = try #require(RecipeWebImporter.ingredientEstimate(
-            ["3 cloves garlic, minced", "2 cups all-purpose flour", "2 large eggs"], servings: 1, catalog: catalog))
-        #expect(estimate.uncountedLines == 0 && estimate.estimatedLines == 2, "\(estimate)")
+            ["1 cup semisweet chocolate chips", "2 shallots", "2 large eggs"], servings: 1, catalog: catalog))
+        #expect(estimate.uncountedLines == 0 && estimate.estimatedLines == 2, "a typical size and an agreed weight: \(estimate)")
         let imported = ImportedRecipe(sourceURL: try #require(URL(string: "https://example.com/r")), name: "Bread",
                                       ingredients: ["3 cloves garlic"], summary: "", servings: 1, protein: 1, carbs: 1, fat: 1,
                                       estimatedIngredientCount: estimate.estimatedLines)
@@ -178,8 +193,8 @@ struct RecipeImportIngredientLineTests {
         let cases: [(line: String, unit: String, name: String)] = [
             ("1 lime", "serving", "lime"), ("1 leek", "serving", "leek"), ("1 glass milk", "glass", "milk"),
             ("2 liters water", "l", "water"), ("1 l milk", "l", "milk"), ("250g sugar", "g", "sugar"),
-            ("2 lbs chicken", "lb", "chicken"), ("1 gallon milk", "serving", "gallon milk"),
-            ("2 cups, sifted flour", "cup", "sifted flour"), ("4 oz. cheddar", "oz", "cheddar"),
+            ("2 lbs chicken", "lb", "chicken"), ("1 gallon milk", "cup", "milk"),
+            ("2 cups, sifted flour", "cup", "flour"), ("4 oz. cheddar", "oz", "cheddar"),
         ]
         for (line, unit, name) in cases {
             let parsed = try #require(RecipeWebImporter.parseIngredientLine(line), "\(line) no longer parses")
@@ -259,9 +274,9 @@ struct RecipeImportIngredientLineTests {
             ("2 (12 oz) bottles of lager beer", 24, "fl oz", "lager beer", .stated),
             ("1 bottle (375 ml) dessert wine", 375, "ml", "dessert wine", .stated),
             ("1 (1 liter) bottle sparkling wine", 1, "l", "sparkling wine", .stated),
-            // A food named "bottle …" is that food, and a can is still not read.
+            // A food named "bottle …" is that food, and a can that states its size is that much (2026-12-03).
             ("1 bottle gourd", 1, "serving", "bottle gourd", .bareCount),
-            ("1 (14 oz) can tomatoes", 1, "serving", "can tomatoes", .bareCount),
+            ("1 (14 oz) can tomatoes", 14, "oz", "tomatoes", .stated),
             ("3 bottlebrush flowers", 3, "serving", "bottlebrush flowers", .bareCount),
         ]
         for (line, quantity, unit, name, reading) in cases {
@@ -371,8 +386,9 @@ struct RecipeImportIngredientLineTests {
         #expect(line?.candidateUnits(on: reference) == ["each"])
         #expect(line?.candidateUnits(on: label) == ["each", "serving"])
         let catalog = FoodCatalog(source: InMemoryBundledFoodSource([reference]))
-        #expect(RecipeWebImporter.ingredientEstimate(["1 bay leaf"], servings: 1, catalog: catalog) == nil,
-                "no line counted — the estimate is nil, not 100 g of bay leaf")
+        #expect(RecipeWebImporter.ingredientEstimate(["1 bay leaf"], servings: 1, catalog: catalog)
+                == IngredientMacroEstimate(protein: 0, carbs: 0, fat: 0, uncountedLines: 0, estimatedLines: 1),
+                "a leaf is the owner's 0.2 g (2026-12-03), never 100 g of bay leaf; left out before")
     }
 
     /// A Unicode fraction is an amount (fix round 1, u3-L-U3-2): ICU's `\d` never matched "½", so

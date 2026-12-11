@@ -76,7 +76,7 @@ final class FernletNotificationDelegate: NSObject, UNUserNotificationCenterDeleg
         // The cooking screen plays the timer's end itself (haptic, chime, VoiceOver line); elsewhere
         // in Fernlet nothing does, so the cue shows there (state-map `cooking-run#2`).
         if NotificationService.isCookingTimerCue(identifier) { return cookingScreenOpen ? [] : [.banner, .sound, .list] }
-        if identifier == NotificationService.dailyCheckInID { return [.banner, .list] }
+        if NotificationService.isDailyCheckIn(identifier) { return [.banner, .list] }
         return [.banner, .sound]
     }
 
@@ -94,7 +94,7 @@ final class FernletNotificationDelegate: NSObject, UNUserNotificationCenterDeleg
     ) {
         let identifier = response.notification.request.identifier
         Task { @MainActor in
-            if identifier == NotificationService.dailyCheckInID {
+            if NotificationService.isDailyCheckIn(identifier) {
                 // The check-in invites a small note of care → deep-link to the journal sheet.
                 FernletNotificationDelegate.shared.pendingSheetID = "journal"
                 NotificationCenter.default.post(name: Self.pendingSheetRequestNotification, object: nil)

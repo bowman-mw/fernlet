@@ -286,6 +286,25 @@ struct StepTimerControl: View {
     }
 }
 
+// MARK: - Already logged
+
+/// "You logged Chili at 6:40 PM.": the line near "Log this meal", on the "All done." screen and on Food's
+/// finished-cook card, when the dish is already in the day's food (owner, 2026-12-03;
+/// ``FernletStore/mealAlreadyLogged(sinceCooking:)``).
+enum CookLoggedLine {
+    /// The line itself, the one place its words are.
+    static func text(recipeName: String, loggedAt: Date) -> Text {
+        Text("You logged \(recipeName) at \(time(of: loggedAt)).")
+    }
+
+    /// The time as the person's region writes it, less a final period: Mexico writes "6:40 p.m.", and the
+    /// sentence's own period follows.
+    static func time(of date: Date, locale: Locale = .current) -> String {
+        let written = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+        return written.hasSuffix(".") ? String(written.dropLast()) : written
+    }
+}
+
 // MARK: - Cooking mode
 
 /// The F5 full-screen cooking flow: mise en place (with F4 "cook for N" scaling) → a one-step-per-
@@ -622,13 +641,8 @@ struct CookingModeView: View {
         return RecipeIngredientRow(
             name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
             amount: ingredient.amountText, artName: item?.name,
-            note: isTypicalSizeEstimate(ingredient) ? AnyView(RecipeTypicalSizeEstimateNote()) : nil
+            note: RecipeSizeEstimate.note(for: ingredient, of: item)
         ) { EmptyView() }
-    }
-
-    /// Whether the line's household amount is a USDA typical size rather than the food's own portion.
-    private func isTypicalSizeEstimate(_ ingredient: RecipeIngredient) -> Bool {
-        resolvedItems[ingredient.foodItemId].map(ingredient.isTypicalSizeEstimate(using:)) ?? false
     }
 
     // MARK: Cooking walker
@@ -832,7 +846,8 @@ struct CookingModeView: View {
 
     // MARK: Finish
 
-    /// "All done." under a gold medal (`b3-cook-finish`), centred in the flow.
+    /// "All done." under a gold medal (`b3-cook-finish`), centred in the flow, and when the cooked dish is
+    /// already in the day's food, when it was logged (``CookLoggedLine``).
     private var finishScreen: some View {
         ScrollView {
             VStack(spacing: 14) {
@@ -853,6 +868,13 @@ struct CookingModeView: View {
                     .foregroundStyle(WorldPalette.dim)
                     .multilineTextAlignment(.center)
                     .fernletWrappingText()
+                if let run, let logged = store.mealAlreadyLogged(sinceCooking: run) {
+                    CookLoggedLine.text(recipeName: run.recipeName, loggedAt: logged.loggedAt)
+                        .font(FernletFramedFont.body)
+                        .foregroundStyle(WorldPalette.dim)
+                        .multilineTextAlignment(.center)
+                        .fernletWrappingText()
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : 96)

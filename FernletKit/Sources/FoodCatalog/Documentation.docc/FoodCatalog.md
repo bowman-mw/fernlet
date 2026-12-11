@@ -149,19 +149,25 @@ its plain foods in long form ("Milk, whole, 3.25% milkfat, with added vitamin D"
 leads with "Milk, NFS", and the layers' other rows still sit beneath every base row. The layers stay
 typed-only (the owner's 2026-11-13 decision: with whole layers in the machine pools "cup of coffee"
 bound to a coffee creamer) with one exception, the owner's call of 2026-11-29: a machine-generated
-candidate fetch — quick-log, the resolver's pool, the importer's bind — also reads each layer's BARE
+candidate fetch — quick-log, the resolver's pool — also reads each layer's BARE
 rows for its query (`FoodPlainness.bareFloor`, hand-picked defaults included), filtered in
 ``LayeredBundledFoodSource``. Without them an automatic bind for "1 cup of milk" chose among sheep,
 buffalo and dry milk by name length; with them it binds "Milk, NFS", the row the typed list shows first.
 A bare row is the typed food and nothing else, so it cannot be the look-alike the 11-13 measurement found.
+The recipe importer goes one step further (the owner's decision of 2026-12-03): the layers' other rows may
+answer an imported line, but only when nothing else names its food, and always as a row to check. That rule is
+`RecipeLayerRule` in AIProviders, one gate with one switch; the typed search and every other automatic search
+stay as they were.
 
 **Curated aliases.** A typed search also answers a short, frozen-English table of phrases whose
 food's catalog NAME does not say them (the internal `CuratedSearchAlias`, ingredient-search round F7):
 "chocolate chip(s)", "choc chips" and "semi sweet chocolate chips" name USDA's "Candies, semisweet
 chocolate" (its "chips" live only in portion text, which neither FTS nor the name floor reads), "garlic
 clove(s)" names the SR "Garlic, raw" that carries a clove, "red pepper flakes" names "Spices, pepper, red
-or cayenne", and "vegetable oil" names the soybean salad or cooking oil. A phrase matches while its last
-word is still being typed ("chocolate chi"), never on one word, and "semi sweet" folds to "semisweet".
+or cayenne", "vegetable oil" names the soybean salad or cooking oil, and "nutella" (owner, 2026-12-03)
+names the survey layer's "Chocolate hazelnut spread", which no row's name says. A phrase matches while its
+last word is still being typed ("chocolate chi"); one word is a phrase only when it is a brand that is the
+food, and then matches from its fifth letter. "semi sweet" folds to "semisweet".
 The row is inserted, never substituted: it sits beneath this person's own and logged rows and beneath a
 correction, above the cold list, and the list keeps its limit. It is typed-only by construction —
 ``FoodCatalog/candidates(for:limit:ranking:)``, the importer's bind and
@@ -310,6 +316,16 @@ and a glass of any other drink is still 12 fl oz.
 - ``LayeredBundledFoodSource``
 - ``BundledFoodLayers``
 - ``FoodCatalogSchema``
+
+### Reference names
+
+The generic rows' names by whole word, the base's and every layer's, built once for the recipe importer's
+matcher (2026-12-02), which decides by `RecipeLayerRule` which of the layers' may answer. No typed search reads
+it.
+
+- ``FoodReferenceIndex``
+- ``FoodReferenceRow``
+- ``FoodReferenceName``
 
 ### SQLite interop helpers
 

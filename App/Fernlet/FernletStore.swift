@@ -141,6 +141,11 @@ final class FernletStore {
     func refreshAIDeviceAvailability() {
         let current = aiCapabilityProvider.onDeviceAvailability
         guard observedAIDeviceAvailability != current else { return }
+        // What iOS answered, each time it changes: the trail that tells a long download from a model iOS
+        // never makes ready (a TestFlight report of "Getting ready" that never moved on, 2026-12).
+        FernletAuditLog.log("ai.deviceAvailability.changed",
+                            context: ["from": observedAIDeviceAvailability.map { String(describing: $0) } ?? "unknown",
+                                      "to": String(describing: current)])
         observedAIDeviceAvailability = current
     }
 
@@ -449,6 +454,12 @@ final class FernletStore {
     /// Whether Home (the map, or the location-off Home) is the front page; Home reports it
     /// (``setHomeFrontmost(_:)``) and the tap rendezvous listens only while it is true.
     @ObservationIgnored var homeIsFrontmost = false
+    /// Whether first-run setup is on screen. The store loads before onboarding, and the opt-out radios
+    /// (recipe shares, tap to connect) default on, so without this the run policy started them behind
+    /// the welcome and iOS asked for local network access before setup began. Setup's last page says
+    /// permissions are asked at first use; this keeps them quiet until it finishes
+    /// (``setOnboardingInProgress(_:)``). The app sets it as soon as the store is ready and clears it once the app shows; it is false by default so a store built without the app (tests) behaves as before.
+    @ObservationIgnored private(set) var onboardingInProgress = false
     /// The tap hand-off's check loop (``runTapHandOff()``), cancelled when a new one starts.
     @ObservationIgnored var tapHandOffTask: Task<Void, Never>?
     /// A road trip's mesh moments on Home and in the hangout (World-RoadTrip-Spec PR 2): the invite waiting for an
@@ -650,6 +661,8 @@ final class FernletStore {
     /// held so its ODR access isn't reclaimed for the app session. See BrandedCatalogResourceLoader.
     @ObservationIgnored private let brandedCatalogLoader = BrandedCatalogResourceLoader()
     @ObservationIgnored private var isReloadingFromRepository = false
+    /// A change came in while a reload was running: that reload takes another round.
+    @ObservationIgnored private var reloadAskedForAgain = false
     /// The app container's Documents directory — the production root of every own-photo corpus below
     /// and the input to the own-photo key migration. Falls back to the temporary directory only if the
     /// container is unreachable (the historical behavior of each store's inline expression).
@@ -1492,8 +1505,8 @@ final class FernletStore {
     }
 
     /// Whether intimate-activity surfaces are visible. Age is a separate, non-overridable floor —
-    /// an adult who hides the feature and an under-18 user are both invisible, but for different
-    /// reasons, and the UI must say the right one (see `intimacyHiddenReason`).
+    /// someone 16 or older who hides the feature and an under-16 user are both invisible, but for different
+    /// reasons, and the UI must say the right one (see `AgeGateNotice`).
     ///
     /// A duress session forces it shut too, on the same terms as `isPeriodTrackingVisible`.
     var isIntimacyTrackingVisible: Bool {
@@ -2587,6 +2600,14 @@ final class FernletStore {
         reapplyProximityRunPolicy()
     }
 
+    /// Tells the run policy whether first-run setup (or the wait for it to be decided) is up; false
+    /// only once the app itself shows. Re-runs the policy on a change.
+    func setOnboardingInProgress(_ inProgress: Bool) {
+        guard inProgress != onboardingInProgress else { return }
+        onboardingInProgress = inProgress
+        _ = reapplyProximityRunPolicy()
+    }
+
     /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
     /// retained is reused; the store's own facts are read live inside the core.
     ///
@@ -2641,9 +2662,9 @@ final class FernletStore {
                     hasCommittedPeer: meshNetworkManager.hasCommittedPeer
                 ),
                 allowNearbyPresence: settings.allowNearbyPresence,
-                allowNearbyRecipeShares: settings.allowNearbyRecipeShares,
+                allowNearbyRecipeShares: settings.allowNearbyRecipeShares && !onboardingInProgress,
                 sessionPhotoReviewBlocksDiscovery: sessionPhotoReviewCoordinator.blocksDiscovery,
-                allowConnectByTapping: settings.allowConnectByTapping,
+                allowConnectByTapping: settings.allowConnectByTapping && !onboardingInProgress,
                 lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
                 homeIsFrontmost: homeIsFrontmost,
                 tapHangoutPending: tapToConnect.isHangoutPending,
@@ -4195,12 +4216,21 @@ final class FernletStore {
         diary.togglePersonalCareTask(task)
     }
 
+    /// How many times `task` was done today: a counter's taps, else 0 or 1.
+    func personalCareCount(_ task: PersonalCareTask) -> Int {
+        diary.personalCareCount(task)
+    }
+
+    func setPersonalCareCount(_ task: PersonalCareTask, count: Int) {
+        diary.setPersonalCareCount(task, count: count)
+    }
+
     func setPersonalCareTask(_ task: PersonalCareTask, completed: Bool) {
         diary.setPersonalCareTask(task, completed: completed)
     }
 
-    func addPersonalCareTask(label: String, group: String) {
-        diary.addPersonalCareTask(label: label, group: group)
+    func addPersonalCareTask(label: String, group: String, dailyTarget: Int? = nil) {
+        diary.addPersonalCareTask(label: label, group: group, dailyTarget: dailyTarget)
     }
 
     func removePersonalCareTask(_ task: PersonalCareTask) {
@@ -9136,16 +9166,35 @@ final class FernletStore {
         return snapshotSaved
     }
 
+    /// Most loads one reload makes (R2): a change that arrives while one is running is loaded too, and
+    /// a burst that outlasts this many is picked up by the next notification.
+    private static let maxReloadRounds = 3
+
+    /// Loads what the repository now holds and applies it: a change came from outside.
+    ///
+    /// Nothing the person does meanwhile is lost. A waiting save is made first (the repository lays it
+    /// over what arrived, ``CoreDataFernletRepository/adoptServedSnapshot()``), and if something is
+    /// logged while the load runs, that is saved too and the load taken again before anything is
+    /// replaced. A change that arrives during a reload is loaded by it, not dropped.
     private func reloadFromRepository() async {
-        guard !isReloadingFromRepository else { return }
+        guard !isReloadingFromRepository else {
+            reloadAskedForAgain = true
+            return
+        }
         isReloadingFromRepository = true
         defer { isReloadingFromRepository = false }
+        for _ in 0..<Self.maxReloadRounds {
+            reloadAskedForAgain = false
+            await reloadOnce()
+            guard reloadAskedForAgain else { return }
+        }
+    }
 
-        snapshotSaveCoordinator.flushPending()
-
+    private func reloadOnce() async {
+        savePendingBeforeReload()
         let snapshot: FernletSnapshot
         if let coreDataRepository = repository as? CoreDataFernletRepository {
-            snapshot = await coreDataRepository.loadSnapshotAsync(todayKey: todayKey)
+            let loaded = await coreDataRepository.loadSnapshotAsync(todayKey: todayKey)
             // A transient Core Data / CloudKit fetch failure — or a nil/undecodable payload — makes
             // loadSnapshotAsync return the EMPTY read-only-recovery fallback. Applying that here would
             // overwrite the live in-memory diary with nothing: every tab would repaint bare parchment
@@ -9154,10 +9203,36 @@ final class FernletStore {
             // repository stays read-only (writes are skipped) until it recovers, and the next
             // successful reload applies real data. `isReloadingFromRepository` is reset by the defer.
             if coreDataRepository.isInReadOnlyRecovery { return }
+            // Something was logged while that loaded: it is only in memory, and applying what was
+            // loaded before it would drop it. Save it, and load again without giving way.
+            if snapshotSaveCoordinator.hasPendingSave {
+                guard savePendingBeforeReload() else { return }
+                snapshot = coreDataRepository.loadSnapshot(todayKey: todayKey)
+                if coreDataRepository.isInReadOnlyRecovery { return }
+            } else {
+                snapshot = loaded
+            }
+            coreDataRepository.adoptServedSnapshot()
         } else {
             snapshot = repository.loadSnapshot(todayKey: todayKey)
         }
         apply(snapshot)
+    }
+
+    /// Makes the waiting save, if there is one. A save that fails stays owed: it is scheduled again, and
+    /// the caller must not replace what it would have written.
+    @discardableResult private func savePendingBeforeReload() -> Bool {
+        guard snapshotSaveCoordinator.flushPending() else {
+            snapshotSaveCoordinator.schedule()
+            return false
+        }
+        return true
+    }
+
+    /// Looks for a change from outside now (the app came to the front): a day, a recipe or a setting the
+    /// other device sent while this one was away is loaded without waiting for its notification.
+    func reloadIfStoreChangedOutside() {
+        (repository as? CoreDataFernletRepository)?.checkForOutsideChange()
     }
 
     private func apply(_ snapshot: FernletSnapshot) {

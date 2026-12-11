@@ -85,6 +85,9 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// The most index words read per source for the spelling suggestion.
     private static let vocabularyLimit = 250_000
     private var _searchVocabulary: FoodSearchVocabulary?
+    /// The reference rows' names, built on first use (``referenceIndex()``). Guarded by the SAME `lock`;
+    /// the base and its layers never change, so it is never rebuilt.
+    private var _referenceIndex: FoodReferenceIndex?
 
     /// The region whose foods lead a typed search, when Fernlet has any for it ("ES"); nil elsewhere, so
     /// nothing changes there.
@@ -638,6 +641,46 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let built = FoodSearchVocabulary(terms: terms)
         lock.lock(); _searchVocabulary = built; lock.unlock()
         return built
+    }
+
+    // MARK: - The recipe importer's matcher
+
+    /// The names of the bundled reference rows, whole word by whole word (``FoodReferenceIndex``). Built
+    /// once, on first use, on the calling thread; safe to ask from any.
+    public func referenceIndex() -> FoodReferenceIndex {
+        lock.lock()
+        let cached = _referenceIndex
+        lock.unlock()
+        if let cached { return cached }
+        let built = FoodReferenceIndex(source.referenceNames(limit: FoodReferenceIndex.maximumRows))
+        lock.lock(); defer { lock.unlock() }
+        if let other = _referenceIndex { return other }
+        _referenceIndex = built
+        return built
+    }
+
+    /// How many packaged and reference foods the search indexes say carry `word` whole: a word many
+    /// products are named by ("gochujang") is a word, not a misspelling.
+    public func documentCount(of word: String) -> Int {
+        let branded = brandedSource
+        return source.documentCount(of: word) + (branded?.documentCount(of: word) ?? 0)
+    }
+
+    /// The person's own answer for exactly these words on a recipe surface (a correction, else a recipe
+    /// pick), or nil. What a recipe search promotes to its first row.
+    public func rememberedRecipeFood(for query: String) -> FoodItem? {
+        rememberedAnswer(for: query, ranking: .ingredientIdentity)
+    }
+
+    /// The person's own searchable foods (recipe foods are not offered).
+    public func ownFoods() -> [FoodItem] { userItems }
+
+    /// The packaged products whose names pass the search gate for `query` and say little more, the
+    /// base's and the branded file's, at most `limit` from each.
+    public func packagedFoods(for query: String, maxNameCharacters: Int, limit: Int) -> [FoodItem] {
+        let branded = brandedSource
+        return source.packagedCandidates(forQuery: query, maxNameCharacters: maxNameCharacters, limit: limit)
+            + (branded?.packagedCandidates(forQuery: query, maxNameCharacters: maxNameCharacters, limit: limit) ?? [])
     }
 
     /// Whether a TYPED search has been superseded: the task running it was cancelled because a newer

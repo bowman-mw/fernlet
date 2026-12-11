@@ -142,8 +142,9 @@ listed below.
   that asks Instagram or TikTok for anything. See [No-Tracking-Wall.md](No-Tracking-Wall.md) §3 and §4b.
 - *What the site sees.* Your internet address and which public post was asked for, as it would if you
   opened the link in a browser. No cookies, no login, no referrer, nothing that identifies you, and
-  nothing in the background. The requests carry an iPhone Safari client name, so they do not say they
-  come from Fernlet.
+  nothing in the background. The requests carry a Safari client name (the iPhone's; the Mac's for a
+  TikTok video's page, which is the one that keeps the caption's lines), so they do not say they come
+  from Fernlet.
 - *Limits.* At most 40 posts a day from each site. If a site refuses a request, Fernlet shows "paste the
   caption or pick a screenshot", does not try again, and asks that site for nothing for an hour.
   Comments are never read and the video is never fetched.

@@ -41,6 +41,48 @@ struct WorldDriveTraceTests {
         #expect(!WorldLocationSource.tracesDrive(permission: .always, backgroundMapping: true, declaresBackground: true, walking: true))
     }
 
+    @Test func aForegroundDriveKeepsItsBackgroundRequestWhenTheAppCloses() {
+        guard WorldLocationSource.declaresBackgroundLocation else { return }
+        let manager = CLLocationManager()
+        let source = WorldLocationSource(manager: manager, backgroundMapping: { true })
+        source.answer(status: .authorizedAlways, accuracy: .fullAccuracy)
+        #expect(!manager.allowsBackgroundLocationUpdates)
+        source.startForeground()
+        #expect(manager.allowsBackgroundLocationUpdates, "the foreground request starts ready for the handoff")
+        #expect(!manager.showsBackgroundLocationIndicator)
+
+        let now = Date()
+        for step in 0...4 {
+            source.deliver(WorldFix(point: Self.here.offset(east: Double(step) * 150, north: 0), accuracy: 8,
+                                    at: now.addingTimeInterval(Double(step) * 10 - 40), isPrecise: true, speed: 15))
+        }
+        source.stopForeground()
+        #expect(source.isTracingDrive)
+        #expect(manager.allowsBackgroundLocationUpdates && manager.showsBackgroundLocationIndicator)
+        #expect(!manager.pausesLocationUpdatesAutomatically)
+        #expect(manager.distanceFilter == kCLDistanceFilterNone)
+
+        source.setLowPowerAlways(false)
+        #expect(!source.isTracingDrive)
+        #expect(!manager.allowsBackgroundLocationUpdates && !manager.showsBackgroundLocationIndicator)
+    }
+
+    @Test func aQuietDepartureStopsBackgroundDeliveryUntilTheNextWake() {
+        guard WorldLocationSource.declaresBackgroundLocation else { return }
+        let manager = CLLocationManager()
+        let source = WorldLocationSource(manager: manager, backgroundMapping: { true })
+        source.answer(status: .authorizedAlways, accuracy: .fullAccuracy)
+        source.startForeground()
+        source.stopForeground()
+        #expect(!source.isListening && !manager.allowsBackgroundLocationUpdates)
+
+        source.deliver(WorldFix(point: Self.here, accuracy: 8, at: Date(), isPrecise: true, speed: 15))
+        #expect(source.isListening && manager.allowsBackgroundLocationUpdates)
+        #expect(manager.showsBackgroundLocationIndicator && !manager.pausesLocationUpdatesAutomatically)
+        source.answer(status: .authorizedWhenInUse, accuracy: .fullAccuracy)
+        #expect(!source.isListening && !manager.allowsBackgroundLocationUpdates)
+    }
+
     // MARK: When a bike ride is followed (Refinements group 19, ref-ride-line)
 
     /// A bike ride is followed closely under exactly the drive trace's conditions (Always, background mapping

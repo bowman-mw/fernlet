@@ -104,8 +104,11 @@ struct PastedRecipeSeed {
         ingredients = rows.map(\.input)
         var notesByRow: [UUID: RowNote] = [:]
         for row in rows where row.match != .confident || checkEveryRow || row.isTranslated {
+            // A seasoning that counts nothing binds no food, so there is no match to check.
+            let isBound = row.input.selectedFoodItemId != nil
+            guard row.match != .confident || isBound || row.isTranslated else { continue }
             notesByRow[row.input.id] = RowNote(
-                match: row.match == .confident && checkEveryRow ? .check : row.match, original: row.original,
+                match: row.match == .confident && checkEveryRow && isBound ? .check : row.match, original: row.original,
                 seededFoodItemId: row.input.selectedFoodItemId, isShared: shared != nil,
                 isEstimatedAmount: row.isEstimatedAmount, isTranslated: row.isTranslated)
         }

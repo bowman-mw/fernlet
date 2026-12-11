@@ -156,18 +156,19 @@ struct RecipeCaptionPartNamesTests {
         #expect(reading.dishName == "Buttered Leek/ Smoky Leek Soup Mac ‘n Cheese 🎄❄️🧸❤️")
         let leeks = reading.parts[0].lines.map(\.line)
         let mac = reading.parts[1].lines.map(\.line)
+        // A line that names several seasonings is each of them (2026-12-03).
         #expect(leeks.map(\.original) == [
-            "4 large leeks, thinly sliced", "2 tbsp butter", "glug of olive oil", "salt, pepper, dried thyme",
+            "4 large leeks, thinly sliced", "2 tbsp butter", "glug of olive oil", "salt", "pepper", "dried thyme",
             "splash of veg stock to loosen the pan"
         ])
-        #expect(mac.count == 9, "read \(mac.map(\.original))")
+        #expect(mac.count == 10, "read \(mac.map(\.original))")
         let everyLine = (leeks + mac).map { $0.original.lowercased() }
         #expect(!everyLine.contains { $0.contains("~") || $0 == "mac ‘n cheese" || $0 == "buttered leeks" },
                 "a part's name is never an ingredient")
         let milk = try #require(mac.first { $0.original == "1 and 1/2 cup milk" })
         #expect(milk.quantity == 1.5 && milk.unit == RecipeUnit.cup.rawValue && milk.food == "milk")
         let seasoning = try #require(mac.last)
-        #expect(seasoning.original.hasPrefix("salt, pepper (I never measure these") && seasoning.food == "salt",
+        #expect(seasoning.original.hasPrefix("pepper (I never measure these") && seasoning.food == "pepper" && mac[8].food == "salt",
                 "an ingredient with an aside in brackets is an ingredient, not a step")
         #expect(reading.links.isEmpty, "a shop cheese named after the leeks does not use the leeks part")
     }
@@ -181,7 +182,7 @@ struct RecipeCaptionPartNamesTests {
         #expect(reading.dishSteps.last?.hasSuffix("(about 5 minutes , watch it closely)") == true)
         let plan = reading.plan()
         #expect(plan.recipes.count == 1 && plan.subRecipes.isEmpty, "both parts are the dish")
-        #expect(plan.dish?.draft.ingredients.count == 14 && plan.dish?.draft.steps.count == 5)
+        #expect(plan.dish?.draft.ingredients.count == 17 && plan.dish?.draft.steps.count == 5)
     }
 
     // MARK: - One recipe, read line by line
@@ -194,7 +195,7 @@ struct RecipeCaptionPartNamesTests {
         #expect(RecipePartsReader.blocks(fromText: text, languages: Self.english) == nil)
         let draft = try #require(PastedRecipeReader.readLineByLine(text, languages: Self.english))
         #expect(draft.name == "Leek gratin")
-        #expect(draft.ingredients.map(\.food) == ["leeks", "butter", "salt"], "read \(draft.ingredients.map(\.original))")
+        #expect(draft.ingredients.map(\.food) == ["leeks", "butter", "salt", "pepper"], "read \(draft.ingredients.map(\.original))")
         #expect(draft.steps == ["Soften the leeks.", "Bake until golden."])
         let named = try #require(PastedRecipeReader.readLineByLine("~ Leek gratin ~\n4 leeks\nBake.", languages: Self.english))
         #expect(named.name == "Leek gratin", "a decorated first line is still the recipe's name")
@@ -237,7 +238,7 @@ struct RecipeCaptionPartNamesTests {
         }
         #expect(transport.addresses == [Self.tiktokVideo])
         #expect(seed.reading.parts.map(\.title) == ["Buttered leeks", "Mac ‘n Cheese"])
-        #expect(seed.reading.parts.map(\.lines.count) == [5, 9] && seed.reading.dishSteps.count == 5)
+        #expect(seed.reading.parts.map(\.lines.count) == [7, 10] && seed.reading.dishSteps.count == 5)
         #expect(seed.source?.url?.absoluteString == Self.tiktokVideo)
     }
 }

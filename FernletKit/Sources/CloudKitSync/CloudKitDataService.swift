@@ -308,6 +308,9 @@ public final class CloudKitDataService {
         "DayRecord",
         // G9-3: Core memories' own rows (mirror-only; no build ever wrote a bare `MemoryRecord`).
         "CD_MemoryRecord",
+        // Two devices, Step 2: recipes, foods, goals, friends and settings, one row per item per device,
+        // and their tombstones (mirror-only; no build ever wrote a bare `BookItemRecord`).
+        "CD_BookItemRecord",
         "CD_MenstrualNarrative",
         "MenstrualNarrative"
     ]

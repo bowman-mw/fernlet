@@ -20,7 +20,9 @@ struct RecipeSeasoningTests {
             "Salt and pepper", "salt and pepper to taste", "Chives to garnish", "fresh parsley", "Smoked Paprika",
             "Spices, oregano, dried", "Spices, garlic powder", "red pepper flakes", "a pinch of salt", "Parsley, fresh",
             "Coriander (cilantro) leaves, raw", "Chives, freeze-dried", "bay leaves", "Salt, table",
-            "sal y pimienta al gusto", "perejil picado", "cilantro fresco", "pimentón dulce", "ajo en polvo", "nuez moscada"
+            "sal y pimienta al gusto", "perejil picado", "cilantro fresco", "pimentón dulce", "ajo en polvo", "nuez moscada",
+            "Old Bay seasoning", "cajun seasoning", "five spice powder", "tajin", "monk fruit sweetener", "stevia", "sugar substitute",
+            "Swerve brown sugar", "Lakanto monkfruit sweetener", "Tony Chachere's"
         ] {
             #expect(RecipeSeasonings.isSeasoning(named: name), "\(name) is a seasoning")
         }
@@ -30,7 +32,7 @@ struct RecipeSeasoningTests {
         for name in [
             "bell pepper", "red pepper", "sweet pepper", "garlic", "Cheese, gouda", "dill pickles", "mint ice cream",
             "herb butter", "your pasta of choice", "celery", "fennel", "Mystery spice", "to taste", "fresh", "",
-            "curry", "salted butter", "pimiento", "ajo", "onion"
+            "curry", "salted butter", "pimiento", "ajo", "onion", "protein powder", "baking powder", "sugar", "fruit", "lemon", "cinnamon sugar", "salt and sugar", "brown sugar"
         ] {
             #expect(!RecipeSeasonings.isSeasoning(named: name), "\(name) is not a seasoning")
         }
@@ -51,6 +53,74 @@ struct RecipeSeasoningTests {
             .union(RecipeSeasonings.seasoningPhrases.flatMap { $0 })
         #expect(words.allSatisfy { $0 == LanguagePack.folded($0) && $0.allSatisfy(\.isLetter) })
         #expect(RecipeSeasonings.seasoningWords.isDisjoint(with: RecipeSeasonings.companionWords))
+    }
+
+    /// Every list, whole: a word added or left out changes which lines count nothing, and is a reading decision.
+    @Test func theListsArePinned() {
+        #expect(RecipeSeasonings.seasoningWords.sorted() == [
+            "achiote", "albahaca", "allspice", "anise", "asafoetida", "azafran", "basil", "canela", "caraway", "cardamom", "cardamomo",
+            "cayenne", "cebollin", "cebollino", "chervil", "chive", "chives", "cilantro", "cinnamon", "comino", "coriander", "cumin",
+            "curcuma", "dill", "eneldo", "epazote", "especias", "estragon", "fenugreek", "herbs", "hierbabuena", "hierbas", "laurel",
+            "marjoram", "mejorana", "menta", "mint", "msg", "nutmeg", "oregano", "paprika", "parsley", "pepper", "peppercorn", "peppercorns",
+            "peppermint", "perejil", "pimenton", "pimienta", "romero", "rosemary", "saffron", "sage", "sal", "salt", "salvia", "sazon",
+            "spearmint", "spices", "sumac", "tajin", "tarragon", "thyme", "tomillo", "turmeric", "zaatar"
+        ])
+        #expect(RecipeSeasonings.companionWords.sorted() == [
+            "a", "adornar", "al", "an", "and", "as", "black", "blanca", "blend", "bunch", "chopped", "coarse", "cracked", "crushed", "dash",
+            "de", "decorar", "del", "dried", "dry", "el", "en", "extra", "favorite", "favourite", "few", "fina", "fine", "finely", "flaky",
+            "for", "freeze", "fresca", "frescas", "fresco", "frescos", "fresh", "freshly", "garnish", "ground", "gruesa", "gusto", "handful",
+            "hoja", "hojas", "in", "iodized", "kosher", "la", "leaf", "leaves", "marina", "minced", "molida", "molido", "more", "needed",
+            "negra", "o", "of", "optional", "or", "para", "picada", "picado", "pinch", "pizca", "pizcas", "poco", "polvo", "powder",
+            "punado", "ramita", "ramitas", "raw", "sea", "seasoning", "seca", "seco", "seed", "seeds", "serve", "serving", "servir", "some",
+            "spice", "sprig", "sprigs", "sprinkle", "table", "taste", "the", "to", "topping", "un", "una", "unas", "unos", "weed", "white",
+            "with", "y", "your"
+        ])
+        #expect(RecipeCountsNothing.blends == [
+            "cajun seasoning", "creole seasoning", "old bay", "tony chachere", "lemon pepper", "steak seasoning", "jerk seasoning",
+            "blackening seasoning", "adobo seasoning", "sazon", "tajin", "zaatar", "sumac", "msg", "five spice", "star anise", "asafoetida",
+            "curry leaf",
+            "italian seasoning", "mixed herb", "dried mixed herb", "italian herb", "herbes de provence", "herb de provence",
+            "garam masala", "chaat masala", "tandoori masala", "curry masala", "all purpose seasoning", "mixed spice",
+            "herb and garlic seasoning", "garlic and herb seasoning", "greek seasoning", "bbq seasoning", "bbq rub", "dry rub",
+            "burger seasoning", "montreal steak seasoning", "fajita spice", "taco spice", "jerk spice", "cajun", "cajun spice",
+            "shawarma spice", "shawarma seasoning", "piri piri seasoning", "peri peri seasoning", "ras el hanout", "baharat",
+            "togarashi", "shichimi togarashi", "adobo", "mrs dash", "chinese 5 spice", "chinese five spice", "5 spice",
+            "za'atar"
+        ])
+        #expect(RecipeCountsNothing.sweeteners == [
+            "erythritol", "monk fruit", "monk fruit sweetener", "swerve", "allulose", "stevia", "truvia", "zero calorie sweetener",
+            "sugar substitute", "splenda",
+            "monkfruit", "monkfruit sweetener", "monk fruit sweetener with erythritol", "lakanto",
+            "lakanto monkfruit sweetener", "brown sugar swerve", "swerve brown sugar", "brown swerve", "brown sugar substitute",
+            "brown sugar erythritol", "powdered erythritol", "powdered swerve", "powdered sweetener", "confectioners swerve",
+            "sweetener", "granulated sweetener", "sweetener of choice", "stevia drop", "liquid stevia",
+            "zero calorie brown sugar", "sugar free sweetener", "golden monk fruit sweetener", "brown monk fruit sweetener"
+        ])
+        #expect(RecipeCountsNothing.blendEndings.sorted() == [
+            "blend", "powder", "seasoning"
+        ])
+        #expect(RecipeCountsNothing.sweetenerForms.sorted() == [
+            "confectioner", "drop", "golden", "granulated", "icing", "lakanto", "liquid", "packet", "powder", "powdered", "pure"
+        ])
+        #expect(RecipeCountsNothing.sweetenerWords.sorted() == ["sweetener"])
+        #expect(RecipeCountsNothing.seasoningJoints == #"\s+(?:with|and|plus)\s+|\s*[&+]\s*"#)
+        #expect(RecipeCountsNothing.signs == "&+/,;()")
+        #expect(RecipeCountsNothing.joints.sorted() == [
+            "and", "con", "in", "o", "or", "plus", "with", "y"
+        ])
+        #expect(RecipeCountsNothing.fillers.sorted() == [
+            "a", "adornar", "al", "an", "as", "decorar", "extra", "favorite", "favourite", "for", "garnish", "gusto", "more", "needed", "of", "optional", "para", "serve",
+            "serving", "servir", "some", "taste", "the", "to", "topping", "your"
+        ])
+        #expect(RecipeSeasonings.seasoningPhrases.map { $0.sorted().joined(separator: " ") } == [
+            "flakes pepper red", "chili flakes", "chile flakes", "chilli flakes", "garlic powder", "onion powder", "chili powder",
+            "chile powder", "chilli powder", "curry powder", "garlic salt", "onion salt", "celery salt", "celery seed", "mustard seed",
+            "mustard seeds", "fennel seed", "fennel seeds", "bay leaf", "bay leaves", "paprika smoked", "paprika sweet", "hot paprika",
+            "garam masala", "italian seasoning", "poultry seasoning", "cajun seasoning", "cloves ground", "bay old", "five spice",
+            "anise star", "curry leaf", "curry leaves", "ajo polvo", "cebolla polvo", "chile polvo", "moscada nuez", "clavo olor",
+            "dulce pimenton", "ahumado pimenton", "picante pimenton", "hojas laurel"
+        ])
+        #expect(RecipeCountsNothing.blendWord == "blend")
     }
 
     @Test func aSeasoningIsNeverALineWithoutNutritionAndStillCountsWhenItWeighs() {

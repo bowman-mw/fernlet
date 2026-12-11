@@ -417,6 +417,32 @@ struct RecipePartsReaderTests {
         ])])
     ]
 
+    /// A liquid that is a part of its own, named by the line's own words.
+    private static let liquidsThatAreParts: [LookAlike] = [
+        LookAlike("600 ml poaching liquid", after: [("Poaching liquid", ["1 l water", "1 star anise", "2 bay leaves"])], uses: "Poaching liquid"),
+        LookAlike("100 ml pickling liquid", after: [("For the pickling liquid", ["200 ml vinegar", "200 ml water", "50 g sugar"])], uses: "For the pickling liquid"),
+        LookAlike("all of the tomato water", after: [("Tomato water", ["1 kg tomatoes", "1 tsp salt"])], uses: "Tomato water"),
+        LookAlike("250 ml of the reserved liquid", after: [("Braising liquid", ["1 l stock", "100 ml soy sauce"])], uses: "Braising liquid")
+    ]
+    /// What a dish was cooked in: water and liquid of the pot, whatever was in it.
+    private static let liquidsOfThePot: [LookAlike] = [
+        LookAlike("1 cup pasta water", after: [("Pasta", ["400 g spaghetti", "2 l water", "1 tbsp salt"])]),
+        LookAlike("200 ml of the cooking water", after: [("Chickpeas", ["200 g chickpeas", "1 l water"])]),
+        LookAlike("the reserved poaching liquid", after: [("Poached chicken", ["1 chicken", "2 litres water"])]),
+        LookAlike("100 ml water", after: [("Tomato water", ["1 kg tomatoes", "1 tsp salt"])]),
+        LookAlike("1/2 cup reserved bean liquid", after: [("Beans", ["2 cans beans", "1 cup water"])])
+    ]
+
+    @Test func aLiquidLinksOnlyToThePartItsOwnWordsName() {
+        for probe in Self.liquidsThatAreParts {
+            let found = Self.proposed(probe)
+            #expect(found.title == probe.uses, "\(probe.line) links to \(found.title ?? "nothing")")
+        }
+        for probe in Self.liquidsOfThePot {
+            #expect(Self.proposed(probe).link == nil, "\(probe.line) is the pot's")
+        }
+    }
+
     @Test func lookAlikeLinesThatUseAnEarlierPartLinkToIt() {
         #expect(Self.linesThatUseAPart.count == 14)
         for probe in Self.linesThatUseAPart {
@@ -579,7 +605,7 @@ struct RecipePartsReaderTests {
         #expect(reading.parts.map(\.steps) == [
             ["Simmer the soy and mirin for a minute."], ["Cook the noodles, then season with the tare."]
         ])
-        #expect(reading.dishSteps == ["Top with sliced spring onion."])
+        #expect(reading.dishSteps == ["To serve: Top with sliced spring onion."])
         #expect(reading.links.map(\.partID) == [0] && reading.links[0].isSure)
 
         let plan = reading.plan()
@@ -588,7 +614,7 @@ struct RecipePartsReaderTests {
         #expect(tare.makes == RecipeYield(quantity: 75, unit: "ml"), "60 ml and a tablespoon, in its own unit, to a whole millilitre")
         #expect(plan.dish?.uses.first?.amount == RecipeYield(quantity: 30, unit: "ml"))
         #expect(plan.dish?.draft.name == "Weeknight ramen")
-        #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "Top with sliced spring onion."])
+        #expect(plan.dish?.draft.steps == ["Cook the noodles, then season with the tare.", "To serve: Top with sliced spring onion."])
     }
 
     @Test func eachPartsOwnMethodStaysWithItAndTheLastIsTheDishs() async throws {

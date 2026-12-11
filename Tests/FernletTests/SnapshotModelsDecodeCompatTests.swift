@@ -13,6 +13,24 @@ import FernletDomainModel
 struct SnapshotModelsDecodeCompatTests {
     // MARK: - CompanionAppearance (the closet enums — settings, last-writer-wins synced)
 
+    /// Glasses used to be one of the head accessory's choices, so a hat and glasses were exclusive. A blob
+    /// written then decodes with glasses on the face and no hat; a new one keeps a hat and a face piece
+    /// together, and a face piece only a newer build knows parks and survives a re-save.
+    @Test func legacyGlassesAccessoryBecomesAFaceAccessory() throws {
+        let legacy = try decode(CompanionAppearance.self, #"{"accessory": "glasses"}"#)
+        #expect(legacy.accessory == .none && legacy.faceAccessory == .glasses)
+        let tinted = try decode(CompanionAppearance.self, #"{"accessory": "glasses", "accessoryColor": "sun"}"#)
+        #expect(tinted.faceAccessoryColor == .sun, "the glasses keep the colour they were worn in")
+        let both = try decode(CompanionAppearance.self, #"{"accessory": "flower", "faceAccessory": "glasses"}"#)
+        #expect(both.accessory == .flower && both.faceAccessory == .glasses)
+        let resaved = try decode(CompanionAppearance.self, String(decoding: JSONEncoder().encode(both), as: UTF8.self))
+        #expect(resaved.accessory == .flower && resaved.faceAccessory == .glasses)
+        let newer = try decode(CompanionAppearance.self, #"{"accessory": "sprout", "faceAccessory": "monocle"}"#)
+        #expect(newer.faceAccessory == .none && newer.unknownFaceAccessoryToken == "monocle")
+        let kept = try encodeToObject(newer)
+        #expect(kept["faceAccessory"] as? String == "none" && kept["unknownFaceAccessoryToken"] as? String == "monocle")
+    }
+
     @Test func unknownAppearanceTokensFreezeAndParkPerField() throws {
         let appearance = try decode(CompanionAppearance.self, """
         {
@@ -107,6 +125,38 @@ struct SnapshotModelsDecodeCompatTests {
         edited.activityLevel = .active
         #expect(edited.unknownActivityLevelToken == nil)
         #expect(edited.unknownSexToken == "intersex")  // other field's park untouched
+    }
+
+    /// A fresh profile has no weight, height or sex until the person gives them (TestFlight review,
+    /// 2026-12); a profile saved before the flags existed keeps its values as given.
+    @Test func weightHeightAndSexStartNotGiven() throws {
+        var fresh = UserNutritionProfile()
+        #expect(fresh.givenWeightPounds == nil && fresh.givenHeightInches == nil && fresh.givenSex == nil)
+        let round = try decode(UserNutritionProfile.self, JSONEncoder().encode(fresh))
+        #expect(round.givenWeightPounds == nil && round.givenHeightInches == nil && round.givenSex == nil)
+
+        fresh.weightPounds = 150
+        fresh.sex = .female
+        #expect(fresh.givenWeightPounds == 150 && fresh.givenSex == .female && fresh.givenHeightInches == nil)
+        fresh.givenSex = nil
+        #expect(fresh.givenSex == nil)
+
+        let legacy = try decode(UserNutritionProfile.self, """
+        {"age": 41, "weightPounds": 180, "heightInches": 70, "sex": "female", "activityLevel": "light"}
+        """)
+        #expect(legacy.givenWeightPounds == 180 && legacy.givenHeightInches == 70 && legacy.givenSex == .female)
+    }
+
+    /// With sex not given the targets sit between the two: neither the male nor the female numbers.
+    @Test func anUnsetSexTakesTheMidpointOfTheTargets() {
+        func targets(_ sex: BiologicalSex?) -> NutritionTargets {
+            var settings = FernletSettings()
+            settings.userProfile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: sex)
+            return NutritionTargetCalculator.targets(for: settings)
+        }
+        let male = targets(.male), female = targets(.female), unset = targets(nil)
+        #expect(female.calories < unset.calories && unset.calories < male.calories)
+        #expect(unset.fiber >= 28)
     }
 
     @Test func unknownNutritionPreferenceTokensFreezeAndPark() throws {

@@ -9316,6 +9316,35 @@
         }
       }
     },
+    "1 %@ (%@ g), rough estimate" : {
+      "comment" : "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ (%2$@ g), rough estimate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), estimación aproximada"
+          }
+        }
+      }
+    },
     "1 %@ (%@ g), USDA typical size, estimate" : {
       "localizations" : {
         "en" : {
@@ -12017,19 +12046,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Añade un nombre para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un nombre para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un nombre para guardar."
           }
         }
@@ -12263,19 +12292,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Añade un ingrediente para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un ingrediente para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agrega un ingrediente para guardar."
           }
         }
@@ -19639,19 +19668,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. La receta dice “%@”, así que la cantidad es una estimación."
           }
         }
@@ -19683,19 +19712,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Has pegado “%@”, así que la cantidad es una estimación."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa esta coincidencia. Pegaste “%@”, así que la cantidad es una estimación."
           }
         }
@@ -19749,19 +19778,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Revisa “%@” para guardar."
           }
         }
@@ -36342,19 +36371,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tu receta. Sin contar: %@"
           }
         }
@@ -88851,6 +88880,34 @@
         }
       }
     },
+    "You logged %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You logged %1$@ at %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ a las %2$@."
+          }
+        }
+      }
+    },
     "You marked yourself unwell — this can wait for another day. Rest counts too." : {
       "localizations" : {
         "es" : {
@@ -93955,24 +94012,24 @@
         }
       }
     },
-    "^[%lld ingredient](inflect: true) weighed by a USDA typical size (estimate)" : {
+    "^[%lld ingredient](inflect: true) counted by an estimated amount" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld ingrediente pesado](inflect: true) según un tamaño típico del USDA (estimación)"
+            "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
           }
         }
       }
@@ -107106,19 +107163,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se registró desde una receta guardada. Sin contar: %@"
           }
         }

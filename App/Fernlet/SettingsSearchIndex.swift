@@ -37,6 +37,9 @@ import FernletDomainModel
 nonisolated enum SettingsRoute: Hashable, CaseIterable {
     case appearance
     case goalNutrition
+    /// Reminders: the daily check-in and the gentle reminder cards, on their own page (they used to share
+    /// Goal & nutrition's).
+    case reminders
     case personalCare
     case layoutShortcuts
     case soundsHaptics
@@ -64,6 +67,15 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     /// compiled out of release builds and its search entry withheld there (``SettingsSearchIndex/results(for:languages:)``).
     case household
     case periodSensitive
+}
+
+/// What must hold for a search result to be listed at all. A result that names a setting the person
+/// cannot have would say the thing exists, so the few such entries state what they need.
+nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
+    /// Apple has not placed the person under the intimacy age (`FernletStore.mayNameIntimacyTracking`).
+    case mayNameIntimacy
+    /// The intimacy age gate is open (`FernletStore.isIntimateLoggingAllowed`).
+    case intimacyAge
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -97,6 +109,8 @@ nonisolated struct SettingsSearchEntry: Identifiable {
     let breadcrumb: String
     /// The page the row navigates to.
     let route: SettingsRoute
+    /// What must hold for this row to be listed, or `nil` for every ordinary setting.
+    let requirement: SettingsSearchRequirement?
     /// The localized label the result row renders — the display half of `title`.
     let displayTitle: LocalizedStringResource
     /// The localized context line under the label — the display half of `breadcrumb`.
@@ -108,11 +122,12 @@ nonisolated struct SettingsSearchEntry: Identifiable {
     let synonymTokens: [FernletLanguage: [String]]
 
     init(title: String, display: LocalizedStringResource, keywords: [String],
-         breadcrumb: SettingsSearchBreadcrumb, route: SettingsRoute) {
+         breadcrumb: SettingsSearchBreadcrumb, route: SettingsRoute, requirement: SettingsSearchRequirement? = nil) {
         self.title = title
         self.keywords = keywords
         self.breadcrumb = breadcrumb.token
         self.route = route
+        self.requirement = requirement
         self.displayTitle = display
         self.displayBreadcrumb = breadcrumb.display
         self.searchableTokens = SettingsSearchIndex.tokens(in: ([title] + keywords).joined(separator: " "))
@@ -166,10 +181,15 @@ nonisolated enum SettingsSearchIndex {
     /// - Parameter query: The text typed in the search field.
     /// - Parameter languages: The input languages (English plus the app's language by default), so a
     ///   Spanish interface finds "Modo oscuro" and an English one reads exactly what it always did.
-    static func results(for query: String, languages: InputLanguages = .current) -> [SettingsSearchEntry] {
+    /// - Parameter met: The requirements that hold (`FernletStore.settingsSearchRequirementsMet`). Empty
+    ///   by default, so a caller that says nothing lists no row that needs one.
+    static func results(
+        for query: String, languages: InputLanguages = .current, met: Set<SettingsSearchRequirement> = []
+    ) -> [SettingsSearchEntry] {
         let queryTokens = tokens(in: query)
         guard !queryTokens.isEmpty else { return [] }
         return entries.filter { entry in
+            if let requirement = entry.requirement, !met.contains(requirement) { return false }
             // The hub's Debug row compiles out of release builds; search must not be the back door
             // that puts the development page in a shipping user's hands anyway. Since the 2026-08-21
             // hub restructure (SETT-28) the Connection log pages ride the same DEBUG-only "Advanced"
@@ -337,37 +357,37 @@ nonisolated enum SettingsSearchIndex {
             title: "Daily check-in reminder",
             display: LocalizedStringResource(
                 "settings.search.title.dailyCheckInReminder", defaultValue: "Daily check-in reminder",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["reminder", "daily check-in", "check in", "nudge", "alert", "notify"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Notifications",
             display: LocalizedStringResource(
                 "settings.search.title.notifications", defaultValue: "Notifications",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["notifications", "notification", "alerts", "reminders", "push notifications"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Reminder time",
             display: LocalizedStringResource(
                 "settings.search.title.reminderTime", defaultValue: "Reminder time",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["reminder time", "time", "when", "schedule", "notification time"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Gentle reminders",
             display: LocalizedStringResource(
                 "settings.search.title.gentleReminders", defaultValue: "Gentle reminders",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["gentle reminders", "forgotten", "seasonal", "season", "last year", "home cards", "recipe", "soup"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Water bottle size",
@@ -673,7 +693,8 @@ nonisolated enum SettingsSearchIndex {
                 comment: "Settings search result: the name of a setting a search can find, on the Health page. Short, sentence case, like the row it leads to."),
             keywords: ["intimate", "intimacy", "sexual", "private", "health", "age", "16"],
             breadcrumb: .health,
-            route: .health
+            route: .health,
+            requirement: .intimacyAge
         ),
         SettingsSearchEntry(
             title: "Activity & steps access",
@@ -1222,7 +1243,8 @@ nonisolated enum SettingsSearchIndex {
                 comment: "Settings search result: the name of a setting a search can find, on the Period & sensitive content page. Short, sentence case, like the row it leads to."),
             keywords: ["intimacy", "intimate", "visibility", "hide intimacy", "sensitive"],
             breadcrumb: .periodSensitiveContent,
-            route: .periodSensitive
+            route: .periodSensitive,
+            requirement: .mayNameIntimacy
         ),
         // The Advanced period tracking switch (owner decision, world-ui): every symptom, cervical mucus,
         // ovulation tests, basal temperature and spotting on Log period.
@@ -1278,11 +1300,11 @@ nonisolated extension SettingsSearchBreadcrumb {
         display: LocalizedStringResource(
             "settings.search.breadcrumb.goalNutritionNutritionTargets", defaultValue: "Goal & nutrition › Nutrition targets",
             comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
-    static let goalNutritionReminders = SettingsSearchBreadcrumb(
-        token: "Goal & nutrition › Reminders",
+    static let reminders = SettingsSearchBreadcrumb(
+        token: "Reminders",
         display: LocalizedStringResource(
-            "settings.search.breadcrumb.goalNutritionReminders", defaultValue: "Goal & nutrition › Reminders",
-            comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
+            "settings.search.breadcrumb.reminders", defaultValue: "Reminders",
+            comment: "Settings search: the context line under a result, naming where the setting lives: the Reminders page."))
     static let goalNutritionHydration = SettingsSearchBreadcrumb(
         token: "Goal & nutrition › Hydration",
         display: LocalizedStringResource(

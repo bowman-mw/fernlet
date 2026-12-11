@@ -44,11 +44,13 @@ extension TranslatedRecipeText {
         guard lines.count == 1 + draft.ingredients.count + draft.steps.count else { return draft }
         var translated = draft
         translated.name = lines[0].display
-        translated.ingredients = zip(draft.ingredients, lines.dropFirst()).map { _, line in
-            var read = SharedRecipePageReader.ingredientLine(line.english)
-            read.written = line.original
-            read.isDoubted = line.isToCheck
-            return read
+        translated.ingredients = zip(draft.ingredients, lines.dropFirst()).flatMap { _, line in
+            SharedRecipePageReader.ingredientLines(line.english).map { share in
+                var read = share
+                read.written = line.original
+                read.isDoubted = line.isToCheck || share.isDoubted
+                return read
+            }
         }
         translated.steps = lines.suffix(draft.steps.count).map(\.display)
         translated.translation = .translated(self)
@@ -59,22 +61,28 @@ extension TranslatedRecipeText {
     /// quote, so it is one to check.
     nonisolated private func quoting(_ line: PastedIngredientLine) -> PastedIngredientLine {
         var quoted = line
-        guard let found = self.line(forEnglish: line.original) else {
+        guard let found = self.line(readAs: line.original) else {
             quoted.isDoubted = true
             return quoted
         }
         quoted.written = found.original
-        quoted.isDoubted = found.isToCheck
+        quoted.isDoubted = found.isToCheck || line.isDoubted
         return quoted
     }
 
     nonisolated private func shown(_ english: String) -> String {
-        line(forEnglish: english).map { Self.unnumbered($0.display) } ?? english
+        line(readAs: english).map { Self.unnumbered($0.display) } ?? english
     }
 
     nonisolated private func shownSteps(_ steps: [String]) -> [String] {
-        guard plan.readsInAnotherLanguage, steps.contains(where: { line(forEnglish: $0) == nil }) else { return steps.map(shown) }
-        return (PastedRecipeReader.readLineByLine(english, languages: .englishOnly)?.steps ?? steps).map(shown)
+        guard plan.readsInAnotherLanguage, steps.contains(where: { line(readAs: $0) == nil }) else { return Self.once(steps.map(shown)) }
+        return Self.once((PastedRecipeReader.readLineByLine(english, languages: .englishOnly)?.steps ?? steps).map(shown))
+    }
+
+    /// `steps` without one shown again straight behind itself: two English steps cut where the writer's sentence was
+    /// not ("10 min. Licuar …") both show the whole of it, which is written once.
+    nonisolated static func once(_ steps: [String]) -> [String] {
+        steps.enumerated().filter { $0.offset == 0 || $0.element != steps[$0.offset - 1] }.map(\.element)
     }
 
     /// The name in the app's language. One the model worded itself stands in an English app; in another

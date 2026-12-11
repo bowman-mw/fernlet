@@ -69,7 +69,7 @@ nonisolated enum WorldPlatePainter {
     /// Swaps the painted face for `face`: the mouth and blush always, the eyes only when they are round and bare.
     private static func swap(_ face: WorldPlateFace, on grid: inout WorldCompanionGrid, body: WorldCompanionBody,
                              layout: WorldCompanionFaceLayout, look: WorldCompanionLook) {
-        let changesEyes = look.eyes == .round && look.topper != .glasses
+        let changesEyes = look.eyes == .round && look.topper != .glasses && look.faceWear != .glasses
         let bare = bareColours(body: body, layout: layout, pattern: look.pattern)
         for y in 0..<WorldCompanionGrid.height {
             for x in 0..<WorldCompanionGrid.width {

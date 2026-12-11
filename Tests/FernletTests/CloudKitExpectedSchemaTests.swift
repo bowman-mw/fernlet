@@ -76,7 +76,8 @@ struct CloudKitExpectedSchemaTests {
             derived["CD_\(name)"] = fields
         }
         let listed = expected.recordTypes.filter { $0.value.source == "mirror" }.mapValues { $0.fields.mapValues(\.type) }
-        #expect(derived.count == 7, "the model has \(derived.count) entities; a new one needs a deploy")
+        // 8 since two devices, Step 2 (`BookItemRecord`, 2026-12-04).
+        #expect(derived.count == 8, "the model has \(derived.count) entities; a new one needs a deploy")
         #expect(derived == listed, "Docs/CloudKit-Expected-Schema.json and the Core Data model disagree: \(Self.difference(derived, listed))")
         for (name, type) in expected.recordTypes where type.source == "mirror" {
             #expect(type.entity.map { "CD_\($0)" } == name)

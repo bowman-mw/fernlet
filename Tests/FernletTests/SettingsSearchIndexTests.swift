@@ -122,7 +122,7 @@ struct SettingsSearchIndexTests {
     @Test func prefixMatchingFindsPartialTokens() {
         // "notif" should still reach the notifications/check-in leaves via prefix match.
         let results = SettingsSearchIndex.results(for: "notif")
-        #expect(results.contains { $0.route == .goalNutrition })
+        #expect(results.contains { $0.route == .reminders })
     }
 
     @Test func emptyAndWhitespaceQueriesReturnNothing() {
@@ -169,7 +169,8 @@ struct SettingsSearchIndexTests {
             #if !DEBUG
             if entry.route == .debug { continue }
             #endif
-            let selfHits = SettingsSearchIndex.results(for: entry.title)
+            // Every requirement met: the gated rows (`SettingsSearchRequirement`) are findable too.
+            let selfHits = SettingsSearchIndex.results(for: entry.title, met: Set(SettingsSearchRequirement.allCases))
             #expect(selfHits.contains { $0.id == entry.id },
                     "entry '\(entry.title)' is no longer findable by its own frozen title")
         }

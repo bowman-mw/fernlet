@@ -23,6 +23,7 @@ enum SettingsTileArt {
         switch route {
         case .appearance: WorldSprites.sun
         case .goalNutrition: WorldSprites.target
+        case .reminders: OnboardingArt.bell
         case .personalCare: WorldSprites.tub
         case .layoutShortcuts: WorldSprites.basket
         case .soundsHaptics: WorldStampArt.note

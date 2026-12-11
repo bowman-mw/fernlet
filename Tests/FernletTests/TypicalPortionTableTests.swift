@@ -181,25 +181,31 @@ struct TypicalPortionTableTests {
     }
 
     /// Every category an entry admits is one the shipped catalog files rows under — a typo would admit
-    /// nothing, silently (fix round 1).
+    /// nothing, silently (fix round 1). The survey foods are a file of their own (2026-12-03).
     @Test func everyAdmittedCategoryIsTheCatalogsOwn() throws {
+        let survey = FoodCatalogFileProbe.shippedCatalogURL.deletingLastPathComponent().appendingPathComponent("FoodCatalogSurvey.sqlite")
+        let shipped = try Self.categories(in: FoodCatalogFileProbe.shippedCatalogURL).union(Self.categories(in: survey))
+        try #require(shipped.count > 100, "the shipped catalog's categories must be read")
+        let admitted = Set(TypicalPortionTable.entries.flatMap(\.categories))
+        #expect(admitted.subtracting(shipped).isEmpty, "\(admitted.subtracting(shipped).sorted())")
+        #expect(TypicalPortionTable.entries.allSatisfy { !$0.categories.isEmpty })
+    }
+
+    /// The categories of one shipped catalog file.
+    private static func categories(in file: URL) throws -> Set<String> {
         var handle: OpaquePointer?
-        let path = FoodCatalogFileProbe.shippedCatalogURL.path
-        let opened = sqlite3_open_v2(path, &handle, SQLITE_OPEN_READONLY, nil)
+        let opened = sqlite3_open_v2(file.path, &handle, SQLITE_OPEN_READONLY, nil)
         defer { sqlite3_close(handle) }
         try #require(opened == SQLITE_OK && handle != nil, "the shipped catalog must open")
         var stmt: OpaquePointer?
         let prepared = sqlite3_prepare_v2(handle, "SELECT DISTINCT category FROM food LIMIT 2000;", -1, &stmt, nil)
         defer { sqlite3_finalize(stmt) }
         try #require(prepared == SQLITE_OK)
-        var shipped: Set<String> = []
+        var found: Set<String> = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            if let text = sqliteColumnText(stmt, 0) { shipped.insert(text) }
+            if let text = sqliteColumnText(stmt, 0) { found.insert(text) }
         }
-        try #require(shipped.count > 100, "the shipped catalog's categories must be read")
-        let admitted = Set(TypicalPortionTable.entries.flatMap(\.categories))
-        #expect(admitted.subtracting(shipped).isEmpty, "\(admitted.subtracting(shipped).sorted())")
-        #expect(TypicalPortionTable.entries.allSatisfy { !$0.categories.isEmpty })
+        return found
     }
 
     /// The importer's fallback: "each" by the default count, a stated spoon by its own grams, any

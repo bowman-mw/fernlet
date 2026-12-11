@@ -20,6 +20,8 @@ struct WorldLocationIntro: View {
     let onTurnOn: () -> Void
     /// "Not now" and ✕.
     let onNotNow: () -> Void
+    /// Sprout as this person made it (colour, hair, what it wears); the intro draws it, not the standard look.
+    var appearance: CompanionAppearance = .standard
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -51,7 +53,7 @@ struct WorldLocationIntro: View {
     /// The thriving companion, large, over its own shadow.
     private var companion: some View {
         WorldCompanionSprite(state: .thriving,
-                             look: WorldCompanionLook(appearance: .standard, state: .thriving, asleep: false),
+                             look: WorldCompanionLook(appearance: appearance, state: .thriving, asleep: false),
                              pixelScale: dynamicTypeSize.isAccessibilitySize ? 3 : 4)
             .accessibilityHidden(true)
     }

@@ -414,6 +414,13 @@ struct WidgetCompanionFaceLayout: Equatable, Sendable {
     }
 }
 
+/// What the companion wears on its face, apart from the topper (glasses today). Add a case with each new
+/// face piece; the app's `CompanionFaceAccessory` tokens map onto it.
+enum WidgetCompanionFaceWear: String, CaseIterable, Equatable, Sendable {
+    case none
+    case glasses
+}
+
 /// What sits on the head.
 enum WidgetCompanionTopper: Equatable, Sendable {
     /// Nothing.
@@ -496,6 +503,10 @@ struct WidgetPixelLook: Equatable, Sendable {
     var eyeColor: UInt32 = WidgetCompanionPainter.ink
     /// The body's pattern (G8); plain paints nothing.
     var pattern: WidgetCompanionPattern = .plain
+    /// What is worn on the face, apart from the topper on the head.
+    var faceWear: WidgetCompanionFaceWear = .none
+    /// The face piece's colour; nil when its slot is left on Fern (the glasses' ink).
+    var faceColor: UInt32?
 
     /// The design's leaf and the app's fern, which the sprout keeps when its slot is left on Fern.
     static let leaf: UInt32 = 0x72A364
@@ -686,8 +697,9 @@ enum WidgetCompanionPainter {
             if look.topper == .flower { paintFlower(&grid, top: top, petal: look.topperColor) }
         }
         paintFace(&grid, body: body, layout: layout, state: state, pose: pose, eyes: look.eyes, eyeColor: look.eyeColor)
-        if look.topper == .glasses && !closesEyes(state: state, pose: pose) {
-            paintGlasses(&grid, eyeRow: layout.eye, color: glassesColor(look.topperColor), eyes: look.eyes)
+        if (look.topper == .glasses || look.faceWear == .glasses) && !closesEyes(state: state, pose: pose) {
+            paintGlasses(&grid, eyeRow: layout.eye,
+                         color: glassesColor(look.faceWear == .glasses ? look.faceColor : look.topperColor), eyes: look.eyes)
         }
         if let scarf = look.scarf { paintScarf(&grid, body: body, color: scarf) }
         if let cap = look.cap { paintCap(&grid, body: body, color: cap) }
@@ -1290,6 +1302,9 @@ extension WidgetPixelLook {
         eyes = Self.token(look.eyesRaw, in: WidgetCompanionEyes.allCases) ?? .round
         eyeColor = Self.value(look.eyeColorHex) ?? WidgetCompanionPainter.ink
         pattern = Self.token(look.patternRaw, in: WidgetCompanionPattern.allCases) ?? .plain
+        faceWear = Self.token(look.faceRaw, in: WidgetCompanionFaceWear.allCases) ?? .none
+        let face = Self.value(look.faceColorHex)
+        faceColor = face == Self.leaf ? nil : face
     }
 
     /// The case named by an app token (the painter's cases carry the app's raw values as their names);

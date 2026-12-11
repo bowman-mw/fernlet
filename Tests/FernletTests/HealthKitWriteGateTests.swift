@@ -56,7 +56,7 @@ struct HealthKitWriteGateTests {
             case .workout:
                 _ = try await service.saveWorkout(WriteGateHarness.sampleWorkout)
             case .heightAndWeight:
-                try await service.saveBodyProfileMeasurements(UserNutritionProfile())
+                try await service.saveBodyProfileMeasurements(UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male))
             case .mindfulSession:
                 try await service.saveMindfulSession(start: start, end: end)
             case .intimacy:
@@ -396,7 +396,7 @@ struct HealthKitWriteGateTests {
             ledgerDefaults: harness.ledgerDefaults
         )
 
-        await viewModel.syncBodyProfileMeasurements(UserNutritionProfile())
+        await viewModel.syncBodyProfileMeasurements(UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male))
 
         #expect(harness.controller.writeCount == 0)
         #expect(viewModel.statusMessage.isEmpty)

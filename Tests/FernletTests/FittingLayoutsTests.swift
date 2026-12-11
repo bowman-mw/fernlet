@@ -140,4 +140,107 @@ struct FittingLayoutsTests {
         }
         #expect(blueColumns(of: view) == 0...(200 - 30 - 12 - 40 - 24 - 1))
     }
+
+    /// An icon alone before its words keeps the leading edge when the words go under it.
+    @Test func stackedALoneControlBeforeTheWordsLeads() {
+        let view = WholeWordsLayout(spacing: 12, stackSpacing: 0, stacks: true) {
+            blue.frame(width: 40, height: 10)
+            red.frame(height: 10).keepsWholeWords("Blueberries", font: .body)
+        }
+        #expect(blueColumns(of: view, row: 4) == 0...39)
+        #expect(blueColumns(of: view, row: 14) == nil)
+    }
+
+    /// Words drawn over a second text in another font need room for the wider of the two.
+    @Test func severalTextsKeepTheWidestWordWhole() {
+        func row(_ texts: [(words: String, font: Font)]) -> some View {
+            WholeWordsLayout(spacing: 8, stackSpacing: 4) {
+                red.frame(height: 10).keepsWholeWords(texts)
+                blue.frame(width: 44, height: 44)
+            }
+        }
+        let big = Font.system(size: 30), small = Font.system(size: 10)
+        let word = UIHostingController(rootView: Text(verbatim: "Blueberries").font(big))
+            .sizeThatFits(in: CGSize(width: 1000, height: 1000)).width.rounded(.up)
+        for texts in [[(words: "Blueberries", font: big)], [(words: "1 cup", font: small), (words: "Blueberries", font: big)]] {
+            #expect(height(of: row(texts), at: word + 1 + 8 + 44) == 44)
+            #expect(height(of: row(texts), at: word - 2 + 8 + 44) == 58)
+        }
+        // The same words in the small font fit there.
+        #expect(height(of: row([(words: "Blueberries", font: small)]), at: word - 2 + 8 + 44) == 44)
+    }
+
+    // MARK: WholeWordsStack
+
+    /// An ingredient's name beside its amount, as the recipe page draws them.
+    private func nameAndAmount(_ amount: String, stacks: Bool = false) -> some View {
+        let font = Font.system(size: 15, weight: .bold)
+        return WholeWordsStack(alignment: .firstTextBaseline, spacing: 8, stackSpacing: 2, stacks: stacks) {
+            Text(verbatim: "Roasted Mayonnaise").font(font)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .keepsWholeWords("Roasted Mayonnaise", font: font)
+            Text(verbatim: amount).font(.system(size: 14)).layoutPriority(1)
+        }
+    }
+
+    private func width(of text: String, size: CGFloat, weight: Font.Weight = .regular) -> CGFloat {
+        UIHostingController(rootView: Text(verbatim: text).font(.system(size: size, weight: weight)))
+            .sizeThatFits(in: CGSize(width: 1000, height: 1000)).width.rounded(.up)
+    }
+
+    /// The name wraps between its words beside the amount, and the amount goes under it only where
+    /// "Mayonnaise" would break.
+    @Test func theAmountGoesUnderTheNameWhereAWordWouldBreak() {
+        let amount = width(of: "2 tablespoon (28 g)", size: 14), word = width(of: "Mayonnaise", size: 15, weight: .bold)
+        let twoLines = height(of: Text(verbatim: "A\nA").font(.system(size: 15, weight: .bold)), at: 300)
+        let row = height(of: nameAndAmount("2 tablespoon (28 g)"), at: amount + 8 + word + 2)
+        #expect(abs(row - twoLines) <= 1)
+        let stacked = height(of: nameAndAmount("2 tablespoon (28 g)"), at: amount + 8 + word - 2)
+        let amountLine = height(of: Text(verbatim: "2").font(.system(size: 14)), at: 300)
+        // "Roasted Mayonnaise" takes one line at the whole width.
+        #expect(abs(stacked - (height(of: Text(verbatim: "A").font(.system(size: 15, weight: .bold)), at: 300) + 2 + amountLine)) <= 1)
+    }
+
+    /// Side by side it is the `HStack` it stands for, and stacked the `VStack`.
+    @Test func itDrawsTheStacksItStandsFor() {
+        let pieces = Group {
+            red.frame(maxWidth: .infinity).frame(height: 10)
+            blue.frame(width: 40, height: 10)
+        }
+        #expect(blueColumns(of: WholeWordsStack(spacing: 8) { pieces }) == blueColumns(of: HStack(spacing: 8) { pieces }))
+        #expect(blueColumns(of: WholeWordsStack(spacing: 8, stackSpacing: 0, stacks: true) { pieces }, row: 14)
+                == blueColumns(of: VStack(alignment: .leading, spacing: 0) { pieces }, row: 14))
+    }
+
+    // MARK: EqualColumnGrid
+
+    /// Macro tiles: as many columns as keep every name whole and leave no row short.
+    private func tiles(_ count: Int, columns: Int, words: String) -> some View {
+        EqualColumnGrid(columns: columns, horizontalSpacing: 8, verticalSpacing: 8) {
+            ForEach(0..<count, id: \.self) { _ in
+                red.frame(height: 20).keepsWholeWords(words, font: .system(size: 15))
+            }
+        }
+    }
+
+    @Test func aGridTakesFewerColumnsWhereAWordWouldBreak() {
+        let word = width(of: "Carbohidratos", size: 15)
+        let three = word * 3 + 16 + 3, four = word * 4 + 24 + 4
+        #expect(height(of: tiles(3, columns: 3, words: "Carbohidratos"), at: three) == 20)
+        // Two columns would hold the word, but leave the second row short.
+        #expect(height(of: tiles(3, columns: 3, words: "Carbohidratos"), at: three - 10) == 76)
+        #expect(height(of: tiles(4, columns: 4, words: "Carbohidratos"), at: four) == 20)
+        #expect(height(of: tiles(4, columns: 4, words: "Carbohidratos"), at: four - 10) == 48)
+        // A word too long for any column leaves one.
+        #expect(height(of: tiles(4, columns: 4, words: "Carbohidratos"), at: word - 10) == 104)
+    }
+
+    @Test func aGridWhoseCellsSayNothingKeepsItsColumns() {
+        let cells = EqualColumnGrid(columns: 7, horizontalSpacing: 5, verticalSpacing: 3) {
+            ForEach(0..<30, id: \.self) { _ in Color.red.frame(height: 20) }
+        }
+        #expect(height(of: cells, at: 60) == 112)
+        #expect(height(of: tiles(3, columns: 3, words: ""), at: 30) == 20)
+    }
 }

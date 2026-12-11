@@ -118,7 +118,7 @@ public nonisolated enum ForeignRecipeText {
 
     /// What follows a step's number ("1. Heat", "2) Stir", "3️⃣ Serve"); nil for a line with none.
     static func afterStepNumber(_ text: String) -> String? {
-        guard let range = text.range(of: #"^(?:\d{1,3}[.)]\s+|\d\x{FE0F}?\x{20E3}\s*)"#, options: .regularExpression) else { return nil }
+        guard let range = RecipeLineText.range(of: #"^(?:\d{1,3}[.)]\s+|\d\x{FE0F}?\x{20E3}\s*)"#, in: text, caseless: false) else { return nil }
         return String(text[range.upperBound...])
     }
 
@@ -127,7 +127,7 @@ public nonisolated enum ForeignRecipeText {
         let openers = words.servingOpeners.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
         let nouns = words.servingNouns.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
         let pattern = "^\\W*(?:(?:" + openers + ")\\W*)?(\\d{1,3})\\s*(?:" + nouns + ")\\W*$"
-        guard let range = folded.range(of: pattern, options: .regularExpression),
+        guard let range = RecipeLineText.range(of: pattern, in: folded, caseless: false),
               let count = folded[range].split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }) else { return nil }
         return min(max(count, 1), RecipeWebImporter.maxImportedServings)
     }
@@ -143,14 +143,13 @@ public nonisolated enum ForeignRecipeText {
         // R2: a short fixed table, longest first so "q.b." is read before "q.b".
         for (short, long) in (words?.expansions ?? [:]).sorted(by: { $0.key.count > $1.key.count }) {
             let pattern = "(?i)(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: short) + "(?![\\p{L}\\p{N}])"
-            text = text.replacingOccurrences(of: pattern, with: long, options: .regularExpression)
+            text = RecipeLineText.replacing(pattern, in: text, with: long, caseless: false)
         }
         // "1.000 g" and "1 000 g" are a thousand in every language with a table; "1.250 kg" is not.
         if words != nil {
-            text = text.replacingOccurrences(
-                of: #"(?<![\d.,])(\d{1,3})[.\x{00A0}\x{202F} ](\d{3})(?=\s*(?:g|gr|ml)\b)"#, with: "$1$2", options: .regularExpression)
+            text = RecipeLineText.replacing(#"(?<![\d.,])(\d{1,3})[.\x{00A0}\x{202F} ](\d{3})(?=\s*(?:g|gr|ml)\b)"#, in: text, with: "$1$2", caseless: false)
         }
-        return text.replacingOccurrences(of: #"(?<=\d),(?=\d)"#, with: ".", options: .regularExpression)
+        return RecipeLineText.replacing(#"(?<=\d),(?=\d)"#, in: text, with: ".", caseless: false)
             .trimmingCharacters(in: .whitespaces)
     }
 
@@ -159,23 +158,34 @@ public nonisolated enum ForeignRecipeText {
     /// `text` with its lines put back: at tabs, bullets and double spaces, around the source language's
     /// headings, at a dash, before each new amount in a list, and at a new sentence.
     static func broken(_ text: String, words: RecipeSourceWords?) -> String {
-        var s = text.replacingOccurrences(of: "\u{00A0}", with: " ")
-            .replacingOccurrences(of: RecipePostCaption.trailingTags, with: "", options: .regularExpression)
+        var s = RecipePostCaption.withoutTrailingTags(RecipeLineText.withoutLongGaps(text.replacingOccurrences(of: "\u{00A0}", with: " ")))
         var rules: [(String, String)] = [
             // "PASTA CON LE NOCI 😍 Vi piace?": a title in capitals is a line of its own.
             (#"^\s*((?:[\p{Lu}'’]+\s+){2,}[\p{Lu}'’]{2,})\s+(?=[^\p{L}\d\s]|\p{Lu}\p{Ll})"#, "$1\n"),
-            (#"[ \t]*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
+            // "Auflauf 🥬 Teil 2": a title ends at the emoji after it.
+            (#"^\s*([^\n.!?]{3,80}?\p{Extended_Pictographic}[\x{FE0F}\x{1F3FB}-\x{1F3FF}\p{Extended_Pictographic}]*)\s+(?=\p{Lu}\p{Ll}*\s)"#, "$1\n"),
+            (#"[ \t]*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s*"#, "\n"),
             (#"\t+|[ ]{2,}"#, "\n"),
             (#"(?<![\d¼½¾⅓⅔⅛])\s+[-–—]\s*(?=[\p{L}\d¼½¾⅓⅔⅛(])"#, "\n")
         ]
         rules += headingRules(words)
         // R2: a fixed list of rules.
         for (pattern, template) in rules {
-            s = s.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
+            s = RecipeLineText.replacing(pattern, in: s, with: template, caseless: false)
         }
-        return s.split(whereSeparator: \.isNewline).prefix(maxLines)
+        let lines = s.split(whereSeparator: \.isNewline).prefix(maxLines)
             .flatMap { amountsBroken(String($0), words: words).split(whereSeparator: \.isNewline) }
-            .map { sentencesBroken(String($0), words: words) }.joined(separator: "\n")
+            .map { sentencesBroken(String($0), words: words) }
+        return methodApart(lines, words: words).joined(separator: "\n")
+    }
+
+    /// `lines` with a method that arrived as one paragraph cut into its sentences, as a run-on English one is
+    /// (2026-12-02): the one line after a steps heading.
+    private static func methodApart(_ lines: [String], words: RecipeSourceWords?) -> [String] {
+        guard let words, lines.count >= 2, let last = lines.last else { return lines }
+        let heading = LanguagePack.folded(lines[lines.count - 2]).trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+        guard words.stepHeadings.contains(heading) else { return lines }
+        return lines.dropLast() + RecipeMethodSteps.paragraph(last)
     }
 
     private static func headingRules(_ words: RecipeSourceWords?) -> [(String, String)] {
@@ -186,11 +196,17 @@ public nonisolated enum ForeignRecipeText {
         let serving = "(?:\\s+(?:" + openers + ")\\s+\\d+\\s+(?:" + nouns + "))"
         let before = "(?<![\\p{L}\\p{N}])"
         return [
+            // A second copy in English: "… la sal. ENGLISH 🇺🇸 INGREDIENTS: …".
+            ("\\s+((?:IN\\s+)?ENGLISH(?:\\s+VERSION)?|English\\s+version)\\b", "\n$1"),
+            ("(?<![\\p{L}\\p{N}])(INGREDIENTS|Ingredients|INSTRUCTIONS|Instructions|DIRECTIONS|Directions|METHOD|Method)\\s*:\\s*", "\n$1:\n"),
             // With a colon or its servings, wherever it stands.
-            ("(?i)" + before + "((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))\\s*", "\n$1\n"),
+            // "Tiempo de preparación: 15 min" is a card's line.
+            ("(?i)" + before + "(?<!tiempo de )(?<!tempo di )(?<!temps de )((?:" + headings + ")(?:" + serving + "\\s*:?|\\s*:))(?!" + RecipePostCaption.timeBehind + ")\\s*", "\n$1\n"),
             // Without one, only capitalised and before a bullet or an emoji, never in a sentence
             // ("Mescolare tutti gli ingredienti.").
-            (before + "((?=\\p{Lu})(?i:" + headings + "))\\s*(?=[-–—•▪·*]|\\p{Extended_Pictographic})", "\n$1\n"),
+            (before + "((?=\\p{Lu})(?i:" + headings + "))[ \\t]*(?=[-–—•▪·*\\n]|\\p{Extended_Pictographic})", "\n$1\n"),
+            // A steps heading before its first sentence ("Zubereitung Den Ofen vorheizen …"), never after an article.
+            ("(?<![\\p{L}\\p{N}])(?<!\\b(?:der|die|das|zur|fur|für|la|le|il|del|de|di|da|do)\\s)((?=\\p{Lu})(?i:" + alternatives(words.stepHeadings.filter { !lateStepHeadings.contains($0) }) + "))\\s+(?=\\p{Lu}\\p{Ll}+\\s+\\p{Ll})", "\n$1\n"),
             ("(?i)(?<=\\s)((?:" + parts + ")[ '’]\\p{L}[\\p{L} ]{1,28}:)\\s*", "\n$1\n")
         ]
     }
@@ -208,8 +224,7 @@ public nonisolated enum ForeignRecipeText {
     /// a capital is the food's ("2 cucchiai Olio di oliva").
     private static func sentencesBroken(_ line: String, words: RecipeSourceWords?) -> String {
         guard let words, words.capitalStartsASentence else { return line }
-        let candidate = line.replacingOccurrences(
-            of: #"(?<=\p{Ll}{2})\s+(?=\p{Lu}\p{Ll}*,?\s+\p{Ll}+\s+\p{Ll})"#, with: "\n", options: .regularExpression)
+        let candidate = RecipeLineText.replacing(#"(?<=\p{Ll}{2})\s+(?=\p{Lu}\p{Ll}*,?\s+\p{Ll}+\s+\p{Ll})"#, in: line, with: "\n", caseless: false)
         guard let first = candidate.split(whereSeparator: \.isNewline).first.map(String.init),
               ForeignRecipeLine.amount(of: prepared(first, words: words), words: words) != nil,
               namesAFood(first, words: words) else { return line }
@@ -233,7 +248,7 @@ public nonisolated enum ForeignRecipeText {
         let pattern = "(?<=[\\p{L}):])\\s+(?=" + ForeignRecipeLine.numberPattern + "\\s*\\p{L})"
         let held = RecipeSourceWords.holdingWords.union(words?.rangeWords ?? [])
         return text.split(whereSeparator: \.isNewline).map { line -> String in
-            let pieces = String(line).replacingOccurrences(of: pattern, with: "\n", options: .regularExpression)
+            let pieces = RecipeLineText.replacing(pattern, in: String(line), with: "\n", caseless: false)
                 .split(whereSeparator: \.isNewline).map(String.init)
             var joined: [String] = []
             // R2: bounded by the line's own pieces.

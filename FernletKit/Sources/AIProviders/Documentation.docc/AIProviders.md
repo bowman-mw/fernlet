@@ -104,6 +104,8 @@ cookie for "chocolate chips", a cereal bar for "milk") gets no typical size, and
 out. Such a line is COUNTED AS ESTIMATED (F4b fix round 1): ``ImportedRecipe/estimatedIngredientCount``
 carries how many lines leaned on a typical size, and the saved recipe says so beside its macros, so an
 estimate built partly on curated sizes never reads as one built on the rows' own data.
+Since 2026-12-02 the estimate names a line's food with the same matcher as the pasted recipes, and counts
+no respelled or shortened wording: nobody reviews it.
 
 Two pieces of that guard are deliberately PUBLIC so the app-target product importer can reuse them
 rather than grow a second, drifting copy (2026-08-18): ``RecipeWebImporter/isSafePublicHTTPSURL(_:)``
@@ -179,8 +181,116 @@ show beside the totals Fernlet works out; it never replaces them. A page shared 
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
 the guarded fetch for a bare link from another app.
 
+Which food a line binds is decided by `RecipeFoodMatcher` (2026-12-02), and only a row that IS the food
+is bound: the person's own answer, the hand-picked plain food, a generic row whose name says every word
+whole and whose head noun is the food's, in the state the line says, or a packaged product named by the
+words alone. A misspelt word is corrected to the reference rows' words, and words that do not name the
+food may be left out; such a match, and any packaged one, is a row to check. When nothing qualifies the
+line stays unbound. The amount is weighed by `RecipeLineWeight` on the food's own data (or the same food's
+other USDA row); a count nothing weighs stays a count of "each" and is never servings of 100 g. The
+typed search and the editor's typeahead read none of this.
+
+The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` holds the words of three approved lists
+and the owner's own few, 2,843 of them, 2,753 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
+still overrides, and
+`RecipeAgreedSize` (FernletDomainModel) what one of a thing weighs that the row states no weight for ("1 head
+garlic"), always a row to check. Mussels, clams, wings, ribs, oxtail and a whole chicken bought by weight count the
+owner's share of it that is eaten (`RecipeEdibleShare`), an estimate. Half a pound or more of beans or peas with no word of a can, or of being cooked or
+dried, is the dry row, to check, as soaked ones are at any amount; a can's own size with no can said is the drained can
+(`RecipeDryPulses`). A seasoning blend or a sweetener without calories counts nothing: its line binds no food and
+is not one nothing matched (`RecipeCountsNothing` in FernletDomainModel, the one rule the totals' warning
+reads too). So does a spice no row is of, the third list's 1,463 words, and for every list only in little of it
+(`RecipeCountsNothing.Amount`: two tablespoons, 15 g, a few pieces): more of one, or a packet, is searched like any
+other line, to check; the top of a range decides. Sweeteners count nothing at any amount. Only the food's own words are read,
+never across a sign (`RecipeLinePieces`), and a real food named beside one ("stevia or honey") is never lost
+(`RecipeLineBeside`). The person's own answer and their own food of the same name come before the picks; an answer whose
+row says another state, lean or animal than the line is one to check.
+
+A row of the generic layers binds like any other when it is BARE for the words (`FoodPlainness.bareFloor`), a
+regional food named whole, or one of the owner's picks; the layers' other rows only when nothing else names the
+food, each one to check: `RecipeLayerRule`, one gate with one switch, the owner's decision of 2026-12-03. A kind written behind a comma or in brackets ("milk (2%)", "yogurt (Greek)")
+is put in front and read again (`RecipeLineKinds`, a closed list; a preparation never triggers it); so is any other tail that
+may name a food ("cheese, cottage", `RecipeLineTails`), and when no row says it the plain one is to check. What a line says
+of its food that the name leaves out is read before the match (`RecipeLineRereading`): leftover or cold rice is cooked,
+popcorn kernels are unpopped, "red or green grapes" are grapes, and the bracket of half a pack says how much it is.
+A unit of weight or volume before a food is never part of its name ("250 grams flour" is no gram flour), "whole" before
+wheat is the kind, and a bracket behind a name nothing names is its other name (`RecipeLineNames`). A row the line's own
+words rule out by its numbers answers nothing (`RecipeRowRefusals`): a dry polenta for "cooked polenta", a can for "dried
+borlotti", a full-fat feta for "fat free feta", dairy for "coconut yogurt", and a reference row that states no carbohydrate.
+A size in inches picks the portion of those inches, else the row is to check (`RecipeLineInches`). A short word is
+respelled only by two letters swapped or one doubled, or beside a food word of its line: "smen", "maida" and "pisco" are
+names of their own (`RecipeFoodSpelling`).
+
+What the first round got wrong and said was sure is now one to check or right (2026-12-03). A can's written size on
+a row of drained food is the owner's drained weight in proportion (`RecipeDrainedCan`); a bare cut is of its usual
+animal, a plant food is never meat, fat stated as fat chooses the lean, and stock by the cube is dry. A cup the row
+weighs far from USDA's own, a heaped spoon, a shell or bone weighed as meat, a food left to a choice and a word read
+as another are doubts (`RecipeLineDoubts`). A spoon or cup the row cannot weigh takes the measure of the plain food of
+its kind, or for a thin liquid its volume as water (`RecipeBorrowedWeight`): an estimate, which the row says. When
+nothing names the food, its colour, its origin, its brand or what it is kept in is left out (`RecipeFoodAttempt`'s
+`relaxed`), always one to check. Words for its taste, age, texture or make are left out however many stand together ("sweet
+brown miso paste", `undescribed`), never when a row, the owner's words or a product of other nutrition says they make another
+food.
+
+With AI on, the model decides which lines are ingredients, the name and the steps; amounts, units and
+foods are read in code from the lines it quotes, its own food is only a second wording, and its servings
+are kept only when the text states them (`PastedRecipeGrounding.swift`, 2026-12-02).
+
 A line nothing matched keeps the amount and unit it states on its unbound row, so "Make a recipe for
 it" opens with that amount as the new recipe's Makes.
+
+A text's lines are prepared once for every reader (`RecipeTextPreparation`, 2026-12-03): headings in the
+wordings posts use them, a card's times ("Prep: 15 min", `RecipeTimesCard`) told from a method's heading,
+a note on its own line kept as that line only, an amount alone on its line or after
+its food put with it, a part's name with no colon marked when something confirms it, and a recipe told in
+sentences put back whole (`RecipeNarrative`, which also reads the foods out of them). Preparing a prepared
+text changes nothing.
+
+Nothing is lost on the way (2026-12-03): every line of a text ends as the name, the servings, a heading, an ingredient, a
+step or a note, and only a closed list of lines is left out: macros and a label's figures, requests, credits, tags and
+wishes, and the buttons, votes and scales of a page (`RecipeCardLines`). A line no rule claims is a step in the method and
+a note anywhere else. A note keeps its place among the lines behind a mark of its own (`RecipeLineText.noteMark`), so the
+readers step over it and no note moves a step; a block of notes, equipment or nutrition ends at a heading, a numbered line,
+a food before the steps, or a blank line with an instruction behind it. A line that opens as an instruction
+(`RecipeLineKind.isInstruction(_:)`) is a step whatever amounts stand in it; measured foods that come back behind the method
+open a list again. A reading that finds no ingredient is tried again as told sentences and as a run-on text before nothing
+is said.
+
+A rule that cannot tell leaves a line as it stands (2026-12-03). A label and its amounts are a part only in a list, never
+behind the method, under notes or on a servings line; a card's "Method: Oven" is a note; a bracket behind a count is the
+weight of the lot unless it says each, is a container's label or a hyphened size; a food whose first word is a verb too
+("Cream, to serve") stays in its list; and only the end of a text can be a sign-off. A run-on list is read food first only when its marks say so and none stands
+before an amount (`RunOnFoodFirst`): that it ends on a figure proves nothing. A weight behind a count is the food's own, a
+label in lower case or with a dash heads its list, what stands around a title ("Vegan · 1 pot · 50 minutes", a rating, a byline)
+is no food, and a second amount is added only where it adds. Labels head parts when three lines of one food each are
+written so and none is a food with its amount alone ("Chicken: 2 lbs, sliced thin" is chicken), and a line that holds two
+measured foods is never a request, whatever it opens on. A weight behind a count that says each is of one
+("4 chicken breasts, 150g each"); of "X or Y" the first is taken whole unless its words only say which of the second's food
+is meant ("red or green grapes" is red grapes, "blueberries or chocolate chips" blueberries); a score ("7/10"), a ratio ("per
+1/4 cup"), a cut size ("1\" dice") and a plan of meals ("5 dinners for the week") are no amounts, and macros and credits are
+kept as notes (2026-12-04). How a line is typed is put right
+before anything reads it (`RecipeLineForms`): a food written as a tag, a copied link, dots before an amount, a mark no list
+uses, an emoji that is the food.
+
+A method written as one paragraph of three sentences or more is one step per sentence, in the writer's words
+(`RecipeMethodSteps`, owner 2026-12-03): remarks and one- or two-word sentences stay with the step before them, and a method
+already in steps stays as it is. Two amounts of one food on a line ("1 cup / 240 ml", "2 sticks (226 g) butter", "225 g, 8 oz
+flour") are one amount and its alternate, and a smaller unit of the same system behind the first is added to it
+(`RecipeTwoAmounts`). In a text that lost its line breaks a sentence also ends where the next one clearly begins
+(`RecipeMethodSteps.unmarked(_:)`). What a stretch of the method is called ("Prep Work:") stays in front of its first step,
+and a block of credits or sources is notes, never a name.
+
+An ingredient the recipe itself says how to make out of one food ("80 g amber flakes", "For the amber flakes, crumble a
+milk chocolate bar") is weighed as that food when it has no sure match of its own (`RecipeMadeFoods`, owner 2026-12-03):
+always one to check, the line and the steps as written, never of two foods, never across recipes.
+
+Every line is plain before a pattern sees it (one space between words,
+`RecipeLineText.line(_:)`), one of more than 400 characters is prose, and a match takes a bounded number of
+steps, so no text keeps a reader long. A line that names several foods is several ingredients (`RecipeLineSeveral`), each
+with the part of the line that is its own, which reads the same again. The line parser makes an amount
+plain first (`RecipeLineAmounts`), reads a package that states its size, a counted thing, the juice of a
+fruit and a second amount (`RecipeLineMeasures`, `RecipeCountNoun`), and takes the food's name clean of
+its preparation, notes and brand, with its state beside it (`RecipeLineFoods`).
 
 The importer's line parser, which every reader here uses, names a line's food by its first comma
 segment ("chicken, boneless skinless" names "chicken"). A line that OPENS with a list of descriptors
@@ -210,7 +320,9 @@ caption (Instagram's `og:title`; TikTok's page data in its phone and its desktop
 carousel's or photo post's picture addresses at 1080 wide, and the address of TikTok's spoken-words
 file. It takes a picture or file address only on the site's own file hosts, so a page cannot name a
 third host. ``RecipePostCaption`` puts the lines back into a caption that arrived on one line (the
-phone layout's; a numbered step stays whole, and the run of tags a caption ends with is dropped),
+phone layout's, cut by where each piece stands: `RunOnCaption`, and by which way its list is written,
+`RunOnFoodFirst`; a numbered step stays whole, and the run
+of tags a caption ends with is dropped) and keeps the lines of one that has them (2026-12-03),
 finds a caption's link to the creator's own website, takes the words out of a WEBVTT
 spoken-words file, and, for a caption that lists the ingredients and gives no steps, keeps the
 stretch of that speech that is the method, sentence by sentence
@@ -221,7 +333,8 @@ on-device model writes each one short when the quiet helper can run (``SpokenSte
 sentence at a time), and a step it writes is used only when it passes the check against its own
 sentence (``SpokenStepText/refusal(of:for:context:)``); otherwise the trimmed sentence stands.
 ``SpokenStepText/dishName(caption:spokenWords:helperName:)`` names the dish from a title the caption opens with or from its tags, with no
-model. Comments are never read (neither page carries any) and the video is never
+model; ``SpokenStepText/postName(read:isHelper:lines:steps:caption:spokenWords:)`` settles that name with the
+title the line reader took and the dish a hook names, the one that says more of the recipe first (2026-12-03). Comments are never read (neither page carries any) and the video is never
 fetched. The result goes through ``PastedRecipeReader`` and the pictures reader below, as shared
 text and shared pictures do.
 
@@ -255,8 +368,11 @@ text and shared pictures do.
 A creator's carousel spreads one dish over several slides (a sauce, a herb oil, a slide of steps, the
 plate), and a caption can do the same with part headings: "For the sauce:", a name in decoration
 marks ("~caramelized onions~"), or, among the ingredients, a bare line straight before an amount that
-repeats the dish's own name ("Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese"; any other bare
-line stays an ingredient). Owner picks 2026-11-30:
+repeats the dish's own name ("Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese"). Any other bare
+line is a part's name only when something confirms it (`RecipeBareHeadings`, 2026-12-03): the same name
+under the steps, capitals or no bullet unlike the lines around it, a paragraph of its own, or a word
+recipes head their parts with; a word that is also a food ("Salsa", "Slaw") needs more, and is an
+ingredient when no other part is named. Owner picks 2026-11-30:
 each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
 (`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
 with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
@@ -272,13 +388,17 @@ owns Vision, the parts screen and saving.
    full stop also takes one. A title never joins an ingredient, and two list items never merge.
 2. ``RecipePartsReader`` reads ``RecipeTextBlock``s (one per picture, or one per headed group from
    ``RecipePartsReader/blocks(fromText:languages:)``, which returns nil unless a text has two headed
-   parts that each hold an ingredient line) into a ``RecipePartsReading``. Each block with ingredients
+   parts that each hold an ingredient line, or one behind the dish's own list) into a ``RecipePartsReading``. A method
+   keeps its written order (`RecipeMethodGroups`, 2026-12-03): its steps go to the parts only when every name over them is
+   a part's, in the parts' order, with nothing before the first; else they are the dish's, each name in front of its step. Each block with ingredients
    goes through ``PastedRecipeReader`` on its own (the model when AI is on, else line by line; the
    4,000-character cut is per block). A part's title is its heading, else its first short line with
    no amount; "Makes about 1 litre" is read as the part's Makes and never as servings; a block with
-   steps but no ingredients joins the part before it; a picture with no recipe text is a candidate
-   for the dish's photo. No ingredient line is parsed here: the pasted reader and the web importer's
-   line parser do that.
+   steps but no ingredients joins the part before it, unless they tell the whole dish (2026-12-03).
+   A picture of tips is the notes of the part before it, one that states the servings gives the
+   dish's and is no photo, a cover's one line names a first part with no name of its own, and any
+   other picture with no recipe text is a candidate for the dish's photo. No ingredient line is
+   parsed here: the pasted reader and the web importer's line parser do that.
 3. Links are FUZZY by the owner's rule ("herb oil and dill oil are named differently, but mean the
    same thing"): a line in a later part is compared with each earlier part's title words and its
    ingredients' food words, plurals folded. "90 ml dill oil" links to "Herb oil" when that part
@@ -288,7 +408,8 @@ owns Vision, the parts screen and saving.
    "Roast garlic mayonnaise"), and an amount worded as a batch ("1 batch pizza dough") is a cue
    with which a shared generic head noun is enough, unsure. Without that cue a
    generic noun alone (oil, sauce, dough) never links, and a line that is simply one of the part's
-   own raw ingredients is that food. Each ``RecipePartLink`` says whether it is sure; unsure ones
+   own raw ingredients is that food. Water or a liquid ("pasta water", "reserved liquid") is the pot's
+   and links only to a part its own words name ("poaching liquid"). Each ``RecipePartLink`` says whether it is sure; unsure ones
    are still proposed for the person to confirm.
 
    Words cannot link the same thing under another name ("3 tbsp green sauce" and a part titled
@@ -310,6 +431,11 @@ owns Vision, the parts screen and saving.
    rule links. The model call is a seam, so tests feed a stand-in answer; a line code cannot refute
    ("2 tbsp olive oil" pointed at a chilli oil made with sunflower oil) is kept, unsure, for the
    person to turn off.
+
+   A line that names a food of the catalog by itself then loses such a link (2026-12-03,
+   `RecipePartsReading.droppingHelperLinks(onFoodsOf:)`, called by the app after every parts and dishes
+   reading): on real posts the model tied butter, a cucumber and pasta to a part. A line that names none
+   ("90 ml dill oil", "3 tbsp green sauce") keeps it, and the rules' own links are never touched.
 4. A ``RecipePartsReading`` is plain value types the parts screen edits through its own mutating
    functions: rename a part, join it with the part above, leave it out, switch it between the dish
    and its own recipe, turn a link off or point it at another part. A ``RecipePart``'s role follows

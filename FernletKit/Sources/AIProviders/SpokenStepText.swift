@@ -181,7 +181,7 @@ public nonisolated enum SpokenStepText {
     public static func isStep(_ sentence: String) -> Bool {
         guard actions(in: sentence).isEmpty else { return true }
         guard facts(in: sentence).allSatisfy({ numberWords.contains($0) }) else { return true }
-        return sentence.range(of: goesIn, options: .regularExpression) != nil
+        return RecipeLineText.range(of: goesIn, in: sentence, caseless: false) != nil
     }
 
     // MARK: - The talk taken off the front
@@ -211,12 +211,12 @@ public nonisolated enum SpokenStepText {
         var text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         // R2: at most `maxOpeners` joining words.
         for _ in 0..<maxOpeners {
-            guard let range = text.range(of: opener, options: .regularExpression) else { break }
+            guard let range = RecipeLineText.range(of: opener, in: text, caseless: false) else { break }
             text.removeSubrange(range)
         }
         // R2: a fixed list of patterns.
         for leadIn in leadIns {
-            text = text.replacingOccurrences(of: leadIn.pattern, with: leadIn.template, options: .regularExpression)
+            text = RecipeLineText.replacing(leadIn.pattern, in: text, with: leadIn.template, caseless: false)
         }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = text.first, text.contains(where: \.isLetter) else { return sentence }
@@ -396,21 +396,41 @@ public nonisolated enum SpokenStepText {
     ///   - helperName: The name the on-device model read, or nil when the model did not read the caption.
     public static func dishName(caption: String, spokenWords: String, helperName: String? = nil) -> String? {
         let text = String(caption.prefix(maxCaptionCharacters))
-        let opening = openingLine(of: text)
+        let opening = RecipeLineText.plain(openingLine(of: text))
         let sentences = spokenWords.split(whereSeparator: \.isNewline).map(String.init)
         let ends = Array(sentences.prefix(spokenEnds)) + Array(sentences.suffix(spokenEnds))
         let name = startingTitle(of: opening, echoedIn: text + "\n" + spokenWords) ?? taggedName(tags: tags(in: text), texts: [opening] + ends)
             ?? helperName.flatMap { helped in isNamed(helped, in: text + "\n" + spokenWords) ? helped.trimmingCharacters(in: .whitespacesAndNewlines) : nil }
-            ?? shortTitle(opening)
-        return name.map { String($0.prefix(maxNameCharacters)) }
+            ?? shortTitle(opening).map { shortTitle(RecipePostName.withoutHanging(RecipePostName.withoutTails(opening))) ?? $0 }
+        return name.map(RecipePostName.undoubled).map { String($0.prefix(maxNameCharacters)) }
     }
+
+    /// Whether `name` is how `caption` opens, so it is not a title found further down.
+    public static func opens(_ caption: String, with name: String) -> Bool {
+        let letters = squashed(name).prefix(openingLetters)
+        return !letters.isEmpty && squashed(String(caption.prefix(maxCaptionCharacters))).hasPrefix(letters)
+    }
+
+    /// Whether `name` is a title by its length and its end, or a longer one that is no question, no sentence and no hook
+    /// ("Crispy chicken thighs with lemon orzo and whipped feta on top").
+    public static func isTitleLong(_ name: String) -> Bool {
+        if RecipeNameLine.isTitle(name) { return true }
+        let text = RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutEmoji(name)).trimmingCharacters(in: .whitespaces)
+        guard let last = text.last, !".?!,;:…".contains(last), !name.contains("?"), !RecipeLineText.has(#"[.!?]\s"#, in: text) else { return false }
+        return PastedRecipeReader.wordCount(text) <= mostLongTitleWords && !RecipeNameLine.isSentence(text) && !RecipeNameLine.isAsked(text) && !RecipeNameLine.isGreeting(text) && !RecipeLineText.has(RecipePostName.hookOpening, in: text)
+    }
+
+    /// Most words in a long title.
+    private static let mostLongTitleWords = 16
+
+    /// How many letters of a name are compared with a caption's front.
+    static let openingLetters = 24
 
     /// The caption's first line: up to its first line break, run of spaces or ingredients heading,
     /// without tags.
     static func openingLine(of caption: String) -> String {
-        let cut = caption.replacingOccurrences(
-            of: #"(?is)(?:\n|\s{2,}|\bingredients?\s*:|\bingredientes\s*:).*$"#, with: "", options: .regularExpression)
-        return cut.replacingOccurrences(of: #"#[\p{L}\p{N}_]+"#, with: "", options: .regularExpression)
+        let cut = RecipeLineText.replacing(#"(?is)(?:\n|\s{2,}|\bingredients?\s*:|\bingredientes\s*:).*$"#, in: caption, with: "", caseless: false)
+        return RecipeLineText.replacing(#"#[\p{L}\p{N}_]+"#, in: cut, with: "", caseless: false)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

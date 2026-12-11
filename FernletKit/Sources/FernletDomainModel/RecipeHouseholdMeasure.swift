@@ -60,12 +60,13 @@ public nonisolated struct RecipeHouseholdMeasure: Codable, Equatable, Sendable {
     }
 
     /// Nouns a household label may end in that take a plural ("2 sticks", "2 thighs"), beyond the
-    /// portion reader's count nouns and the recipe units' own spellings. Frozen English matching inputs
-    /// (USDA's portion words), compared with a label's last word; never displayed on their own.
+    /// portion reader's count nouns and the recipe units' own spellings: USDA's portion words, and what
+    /// an agreed size counts by (``RecipeAgreedSize``). Frozen English matching inputs, compared with a
+    /// label's last word; never displayed on their own.
     public static let pluralNouns: Set<String> = [
-        "bar", "breast", "bunch", "can", "container", "cracker", "cube", "drumstick", "fillet", "half",
-        "head", "leaf", "link", "package", "packet", "pat", "patty", "ring", "sheet", "sprig", "strip",
-        "thigh", "wedge", "wing"
+        "bag", "ball", "bar", "block", "bottle", "box", "breast", "bulb", "bunch", "can", "carton", "cob", "container", "cracker", "cube", "drumstick", "ear",
+        "envelope", "fillet", "floret", "half", "head", "heart", "jar", "knob", "leaf", "link", "loaf", "log", "nest", "package", "packet", "pat", "patty", "rasher",
+        "rib", "ring", "scoop", "sheet", "sleeve", "spear", "sprig", "strip", "thigh", "tub", "tube", "wedge", "wheel", "wing"
     ]
 
     /// What one is, before the label's first comma ("cup" of "cup, sliced"; the whole of "medium stalk").

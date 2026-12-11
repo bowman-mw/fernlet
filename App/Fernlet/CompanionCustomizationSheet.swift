@@ -165,6 +165,7 @@ nonisolated enum CustomizeSlotTitle {
     static let pattern = LocalizedStringResource("Pattern", comment: "Customize: the slot for a pattern on the companion's body (freckles, stripes…): its page title and row name")
     static let background = LocalizedStringResource("Backdrop", comment: "Customize: the slot for the little scene behind the companion: its page title and row name (renamed from Background, owner 2026-12-02)")
     static let accessory = LocalizedStringResource("Accessory", comment: "Customize: the accessory slot's page title and row name")
+    static let face = LocalizedStringResource("Face", comment: "Customize: the card on the Accessory page for what the companion wears on its face (glasses…), apart from the head piece")
     static let clothing = LocalizedStringResource("Clothing", comment: "Customize: the clothing slot's page title and row name")
     static let sideItem = LocalizedStringResource("Side item", comment: "Customize: the side-item slot's page title and row name")
 }

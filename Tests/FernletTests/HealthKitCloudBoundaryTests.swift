@@ -36,9 +36,10 @@ struct HealthKitCloudBoundaryTests {
     private static let mixedDayFields: Set<String> = ["sleep", "workouts"]
     /// `FernletDay` fields that are HealthKit's through and through (dropped whole).
     private static let healthKitDayFields: Set<String> = ["healthContext"]
-    /// `FernletDay` fields that are never stored: `loadedSyncKeys` (G9-1) is in-memory sync bookkeeping
-    /// (element keys — ids and frozen tokens, no HealthKit value), left out of `FernletDay.CodingKeys`.
-    private static let inMemoryDayFields: Set<String> = ["loadedSyncKeys"]
+    /// `FernletDay` fields that are never stored: `loadedSync` (G9-1; the day as the row store handed it
+    /// out, which has already been stripped) and `isDecodedCopy` are in-memory sync bookkeeping, left out
+    /// of `FernletDay.CodingKeys`.
+    private static let inMemoryDayFields: Set<String> = ["loadedSync", "isDecodedCopy"]
 
     /// `HealthDailyContext` — every field READ from HealthKit (plus the device-local sleep marker);
     /// the whole context is dropped, so a new field is stripped automatically, but it must be

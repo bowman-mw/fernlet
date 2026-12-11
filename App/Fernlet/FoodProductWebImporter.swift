@@ -329,8 +329,13 @@ enum FoodProductWebImportError: LocalizedError {
 enum FoodProductWebImporter {
     /// The iPhone Safari client name this importer sends so retailer bot-walls serve real markup.
     /// Also the name sent to Instagram and TikTok when a shared post is read (the owner's explicit
-    /// call, 2026-11-30; `RecipePostClient.swift`), which is why it is one constant.
+    /// call, 2026-11-30; `RecipePostClient.swift`), which is why it is one constant. A TikTok video's
+    /// page is asked for under ``desktopSafariUserAgent`` instead.
     nonisolated static let safariUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+    /// The Mac Safari client name, which an iPhone sends with "Request Desktop Website". Sent for a
+    /// TikTok video's page only (the owner's pick, 2026-12-02): TikTok's phone page joins the caption
+    /// into one line and its desktop page keeps the lines.
+    nonisolated static let desktopSafariUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
     /// Normalizes free text into an https product-page URL (prefixing `https://` when the scheme is
     /// missing), or `nil` when it can't be a valid web URL.
