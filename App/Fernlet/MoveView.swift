@@ -1780,7 +1780,7 @@ struct WorkoutSheet: View {
         )
         workout.completedAt = completedAtDate
         workout.loggedAt = completedAtDate
-        if let swimLog {
+        if let swimLog, swimLog.applies(activityType: selectedActivityType, prefilledFrom: prefilledFrom) {
             swimLog.apply(to: &workout, typedDistance: distance)
             store.markGuidedSessionCompleted(swimLog.sessionID)
         }
@@ -2666,7 +2666,7 @@ struct WorkoutSuggestionSheet: View {
             let logged = GuidedWorkoutAvailability.isAlreadyLogged(
                 session, completed: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday)
             PoolSwimCard(title: Text(session.displayedName), swim: swim, isLogged: logged) {
-                swimLog = PoolSwimLogPrefill(session: session, swim: swim, intensity: store.committedGuidedIntensity ?? energy)
+                swimLog = PoolSwimLogPrefill(session: session, swim: swim, intensity: store.poolSwimIntensity)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

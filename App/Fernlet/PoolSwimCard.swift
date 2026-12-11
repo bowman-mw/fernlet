@@ -115,6 +115,12 @@ struct PoolSwimLogPrefill: Identifiable {
         return shown.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
     }
 
+    /// Whether a save is still this swim's: the activity is still Pool Swim and the sheet still holds
+    /// this prefill (not one "Log it again" put in its place). Otherwise the save is an ordinary log.
+    func applies(activityType: WorkoutActivityType?, prefilledFrom: Workout?) -> Bool {
+        activityType == .swimmingPool && prefilledFrom == template
+    }
+
     /// The saved row marked as this swim's: tagged as a plan session's log (so today's plan counts it
     /// done after a relaunch too), off the plan when the swim was, and holding the exact distance while
     /// the Distance field still reads `typedDistance` as filled in.
@@ -131,8 +137,12 @@ extension FernletStore {
     func poolSwim(for session: WorkoutProgram.SessionSuggestion) -> PoolSwimWorkout? {
         guard let minutes = PoolSwimPlanner.minutes(in: session) else { return nil }
         return PoolSwimPlanner.workout(minutes: minutes, poolLength: settings.workoutPoolLength,
-                                       intensity: committedGuidedIntensity ?? .moderate, dayKey: todayKey)
+                                       intensity: poolSwimIntensity, dayKey: todayKey)
     }
+
+    /// The effort a pool swim card is built for and its log is filed at: today's plan's intensity, or
+    /// steady without one. One source, so the card and the log agree.
+    var poolSwimIntensity: WorkoutIntensity { committedGuidedIntensity ?? .moderate }
 
     /// Saves Workout setup's pool length (`FernletSettings.workoutPoolLength`). Writes only on a
     /// change; synced like the rest of the workout settings.

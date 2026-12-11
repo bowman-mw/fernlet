@@ -97,8 +97,7 @@ public nonisolated enum WorkoutTimedSessions {
     public static let stretchLeadInSeconds = 5
 
     /// Words in a label that mark a line the runner should not time (drills, circuits, a mixed session).
-    /// "pool" keeps a pool swim ("Pool swim - 30 min") a card to read, never a countdown run.
-    static let untimedWords = ["drill", "circuit", "mobility", "stretch", "yoga", "pool", "+", "/", "&"]
+    static let untimedWords = ["drill", "circuit", "mobility", "stretch", "yoga", "+", "/", "&"]
     /// Words that name cardio in a line's label — every cardio line the planner writes carries one
     /// ("Easy cardio", "Easy walk", "Conditioning intervals"); a line without one is not timed as cardio.
     static let cardioWords = [
@@ -144,7 +143,8 @@ public nonisolated enum WorkoutTimedSessions {
 
     /// What `descriptor` can be guided as, or nil to keep it an untimed step.
     public static func classify(_ descriptor: String) -> TimedDescriptor? {
-        guard let parts = split(descriptor) else { return nil }
+        // A pool swim's own line ("Pool swim - 30 min") is a card to read, never a countdown run.
+        guard !PoolSwimPlanner.isPoolSwimLine(descriptor), let parts = split(descriptor) else { return nil }
         if let shaped = intervals(in: parts.clause) { return shaped }
         guard let minutes = WorkoutProgram.descriptorMinutes(in: descriptor), minutes <= maximumMinutes else {
             return nil

@@ -175,8 +175,16 @@ extension WorkoutProgram {
     /// The names one past day's logged rows give the rotation (``nextDayIndex(in:recentSessionNames:)``)
     /// and the cardio alternation: every row but one picked off the plan (``Workout/offPlan``), so an
     /// off-plan session never moves the plan on ("Rotation waits", owner's pick 2026-12-02).
+    ///
+    /// A pool or open-water swim logged under any other name — the Log sheet's "Pool Swim", an Apple
+    /// Health import — also gives the pool day's frozen name (``PoolSwimPlanner/sessionTitle``), so a
+    /// swimmer's pool day moves on however the swim was logged. Every other name is matched exactly,
+    /// as before.
     public static func rotationNames(of workouts: [Workout]) -> [String] {
-        workouts.filter { $0.offPlan != true }.map(\.name)
+        workouts.filter { $0.offPlan != true }.flatMap { workout in
+            PoolSwimPlanner.countsAsPoolDay(workout) && workout.name != PoolSwimPlanner.sessionTitle
+                ? [workout.name, PoolSwimPlanner.sessionTitle] : [workout.name]
+        }
     }
 
     /// Marks every session of an off-plan `plan` (``WorkoutKindChoice``) and, when the 48-hour guard

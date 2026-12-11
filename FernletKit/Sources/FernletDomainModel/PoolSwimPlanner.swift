@@ -77,6 +77,12 @@ public nonisolated enum PoolSwimPlanner {
         return WorkoutProgram.descriptorMinutes(in: line)
     }
 
+    /// Whether a logged row is a swim that does a swimmer's pool day: a Pool Swim or an Open Water
+    /// Swim, however it was named or wherever it came from.
+    public static func countsAsPoolDay(_ workout: Workout) -> Bool {
+        workout.activityType == .swimmingPool || workout.activityType == .swimmingOpenWater
+    }
+
     /// Whether a planned session is a pool swim, drawn as the swim card rather than as rows.
     public static func isPoolSwim(_ session: WorkoutProgram.SessionSuggestion) -> Bool {
         minutes(in: session) != nil

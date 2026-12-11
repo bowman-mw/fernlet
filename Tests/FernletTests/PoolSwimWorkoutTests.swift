@@ -229,4 +229,71 @@ struct PoolSwimWorkoutTests {
         prefill.apply(to: &edited, typedDistance: "0.6")
         #expect(edited.distanceMiles == 0.6, "an edited distance is the person's")
     }
+
+    // MARK: - Review fixes (2026-12-11)
+
+    /// A swim logged from the plain Log sheet ("Pool Swim") or imported from Apple Health moves a
+    /// swimmer's rotation past the pool day; other names still match exactly.
+    @Test func aSwimLoggedAnyWayMovesThePoolDayOn() {
+        let split = PoolSwimPlanner.withPoolDays(WorkoutSplitCatalog.sportPrep)
+        func swum(_ name: String, _ type: WorkoutActivityType, health: Bool = false) -> Workout {
+            Workout(name: name, type: .cardio, mode: .activity, activityType: type, exercises: "", rpe: nil, notes: "",
+                    duration: 30, healthKitUUID: health ? UUID() : nil, intensity: .moderate)
+        }
+        let logged = [swum(WorkoutActivityType.swimmingPool.defaultName, .swimmingPool)]
+        let imported = [swum("Swimming", .swimmingPool, health: true)]
+        let openWater = [swum("Lake swim", .swimmingOpenWater)]
+        for day in [logged, imported, openWater] {
+            let names = WorkoutProgram.rotationNames(of: day)
+            #expect(names.contains("Pool swim"))
+            #expect(WorkoutProgram.nextDayIndex(in: split, recentSessionNames: [names]) == 3, "Day 3 follows the pool day")
+        }
+        let run = [Workout(name: "Pool Swim", type: .cardio, mode: .activity, activityType: .running, exercises: "",
+                           rpe: nil, notes: "", duration: 30, intensity: .moderate)]
+        #expect(WorkoutProgram.rotationNames(of: run) == ["Pool Swim"], "only a swim counts as the pool day")
+        let planned = [swum("Pool swim", .swimmingPool)]
+        #expect(WorkoutProgram.rotationNames(of: planned) == ["Pool swim"], "no duplicate for the plan's own name")
+        var offPlan = swum("Pool Swim", .swimmingPool)
+        offPlan.offPlan = true
+        #expect(WorkoutProgram.rotationNames(of: [offPlan]).isEmpty, "an off-plan swim still waits")
+    }
+
+    /// Only the pool swim's own line is kept from the runner: a "Pool run" stays a timed run.
+    @Test func onlyThePoolSwimLineIsUntimed() {
+        #expect(WorkoutTimedSessions.classify("Pool swim - 30 min") == nil)
+        #expect(WorkoutTimedSessions.classify("Pool run - 20 min") == .steady(minutes: 20, pace: .steady))
+        #expect(PoolSwimPlanner.isPoolSwimLine("Pool swim - 30 min"))
+        #expect(!PoolSwimPlanner.isPoolSwimLine("Pool run - 20 min"))
+    }
+
+    /// The swim's distance and plan mark go on a save only while the sheet still logs that swim.
+    @Test func theSwimPrefillAppliesOnlyWhileTheSheetLogsTheSwim() throws {
+        let session = try #require(plan(WorkoutSplitCatalog.ppl3, day: 0, kind: .poolSwim, length: .min30).sessions.first)
+        let prefill = PoolSwimLogPrefill(session: session, swim: swim(30), intensity: .moderate)
+        #expect(prefill.applies(activityType: .swimmingPool, prefilledFrom: prefill.template))
+        #expect(!prefill.applies(activityType: .rowing, prefilledFrom: prefill.template), "switched to another activity")
+        let again = Workout(name: "Pool Swim", type: .cardio, mode: .activity, activityType: .swimmingPool, exercises: "",
+                            rpe: nil, notes: "", duration: 40, intensity: .moderate)
+        #expect(!prefill.applies(activityType: .swimmingPool, prefilledFrom: again), "Log it again refilled the sheet")
+    }
+
+    /// The card and its log read one intensity; the trainer export names a swimmer's pool day.
+    @Test func theCardAndLogShareAnIntensityAndTheExportNamesThePoolDay() {
+        let store = makeTestStore()
+        #expect(store.poolSwimIntensity == .moderate)
+        var settings = store.settings
+        settings.selectedGoal = .sportsPrep
+        settings.workoutProfile.selectedSplitID = WorkoutSplitCatalog.sportPrep.id
+        settings.workoutProfile.sport = "basketball"
+        store.settings = settings
+        var setup = store.buildTrainerExport(options: .coreOnly).trainingSetup
+        #expect(setup?.poolSwimDaysPerRound == nil && setup?.poolLength == nil)
+        settings.workoutProfile.sport = "swimming"
+        settings.workoutPoolLength = .m50
+        store.settings = settings
+        setup = store.buildTrainerExport(options: .coreOnly).trainingSetup
+        #expect(setup?.poolSwimDaysPerRound == 1)
+        #expect(setup?.poolLength == "50 m")
+        #expect(setup?.splitName == WorkoutSplitCatalog.sportPrep.name)
+    }
 }
