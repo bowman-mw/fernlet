@@ -653,6 +653,7 @@ struct HygieneSheet: View {
         let doneIDs = Set(tasks.filter { store.isPersonalCareTaskCompleted($0) }.map(\.id))
         return VStack(alignment: .leading, spacing: 14) {
             CarePinBoard(groups: CareBoardRules.groups(of: tasks), doneIDs: doneIDs, look: look, onToggle: toggle)
+                .environment(\.careTaskCounts, Dictionary(uniqueKeysWithValues: tasks.filter(\.isCounter).map { ($0.id, store.personalCareCount($0)) }))
             VStack(alignment: .leading, spacing: 4) {
                 Text("Fresh board every morning. Nothing carries over.")
                     .fernletWrappingText()
@@ -668,6 +669,11 @@ struct HygieneSheet: View {
     private func toggle(_ task: PersonalCareTask) {
         let wasDone = store.isPersonalCareTaskCompleted(task)
         store.togglePersonalCareTask(task)
+        // A counter's tap counts one more (a stamp landing) until the tap that starts it over.
+        if task.isCounter {
+            FernletFeedback.system.play(store.personalCareCount(task) == 0 ? .tick : .logged)
+            return
+        }
         guard let event = Self.toggleEvent(wasDone: wasDone, isDone: store.isPersonalCareTaskCompleted(task)) else { return }
         FernletFeedback.system.play(event)
     }
@@ -719,6 +725,11 @@ struct HygieneSheet: View {
                     .font(FernletFramedFont.rowTitleBold)
                     .foregroundStyle(WorldPalette.bark)
                 Spacer()
+                if task.isCounter {
+                    Text(verbatim: "\(store.personalCareCount(task))/\(task.targetCount)")
+                        .font(FernletFramedFont.rowTitleBold)
+                        .foregroundStyle(WorldPalette.bark)
+                }
                 CareTickBox(isDone: isDone)
             }
             .padding(.horizontal, 14)

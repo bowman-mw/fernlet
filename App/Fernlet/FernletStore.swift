@@ -4163,12 +4163,21 @@ final class FernletStore {
         diary.togglePersonalCareTask(task)
     }
 
+    /// How many times `task` was done today: a counter's taps, else 0 or 1.
+    func personalCareCount(_ task: PersonalCareTask) -> Int {
+        diary.personalCareCount(task)
+    }
+
+    func setPersonalCareCount(_ task: PersonalCareTask, count: Int) {
+        diary.setPersonalCareCount(task, count: count)
+    }
+
     func setPersonalCareTask(_ task: PersonalCareTask, completed: Bool) {
         diary.setPersonalCareTask(task, completed: completed)
     }
 
-    func addPersonalCareTask(label: String, group: String) {
-        diary.addPersonalCareTask(label: label, group: group)
+    func addPersonalCareTask(label: String, group: String, dailyTarget: Int? = nil) {
+        diary.addPersonalCareTask(label: label, group: group, dailyTarget: dailyTarget)
     }
 
     func removePersonalCareTask(_ task: PersonalCareTask) {

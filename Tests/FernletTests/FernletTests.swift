@@ -101,6 +101,30 @@ struct FernletTests {
         #expect(FernletScoring.hygieneScore(Set(HygieneItem.allCases)) == 1.0)
     }
 
+    /// A counter ("meditate 5×") is one row that counts taps up to its target: done at the target, started
+    /// over by the next tap, and its tap marks never read as tasks of their own.
+    @MainActor
+    @Test func aCareCounterCountsUpToItsTargetInOneRow() throws {
+        let url = temporaryDatabaseURL("personal-care-counter")
+        let store = FernletStore(repository: LocalFernletRepository(fileURL: url), sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults(), photoDocumentsDirectory: uniquePhotoDirectory())
+        let before = store.personalCareTasks.count
+        store.addPersonalCareTask(label: "Meditate", group: "Anytime", dailyTarget: 3)
+        let task = try #require(store.personalCareTasks.first { $0.label == "Meditate" })
+        #expect(task.isCounter && task.targetCount == 3 && store.personalCareTasks.count == before + 1)
+
+        store.togglePersonalCareTask(task)
+        store.togglePersonalCareTask(task)
+        #expect(store.personalCareCount(task) == 2 && !store.isPersonalCareTaskCompleted(task))
+        store.togglePersonalCareTask(task)
+        #expect(store.personalCareCount(task) == 3 && store.isPersonalCareTaskCompleted(task))
+        #expect(store.personalCareProgress().completed == 1)
+        store.togglePersonalCareTask(task)
+        #expect(store.personalCareCount(task) == 0 && !store.isPersonalCareTaskCompleted(task))
+
+        store.addPersonalCareTask(label: "Stretch", group: "Anytime", dailyTarget: 1)
+        #expect(store.personalCareTasks.first { $0.label == "Stretch" }?.isCounter == false, "a target of one is a toggle")
+    }
+
     @MainActor
     @Test func personalCareTasksCanBeCustomizedAndPersisted() throws {
         let url = temporaryDatabaseURL("personal-care-custom")

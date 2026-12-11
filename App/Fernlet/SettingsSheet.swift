@@ -90,6 +90,10 @@ struct SettingsSheet: View {
     @State private var forgetPanelOpen = false
     @State private var newCareTaskName = ""
     @State private var newCareTaskGroup = "Anytime"
+    /// Whether the next task counts several times a day (a counter) rather than being ticked once (a toggle).
+    @State private var newCareTaskIsCounter = false
+    /// How many times a day the next counter asks for.
+    @State private var newCareTaskTarget = 3
     @State private var healthKit = HealthKitAuthorizationViewModel()
     // Daily check-in reminder. The pending notification request IS the persistence (it survives
     // relaunches and matches whatever onboarding scheduled), so these mirror it — loaded once
@@ -1512,8 +1516,10 @@ struct SettingsSheet: View {
             FernletAuditLog.log("settings.personalCare.addRejected", context: ["reason": "atCap"])
             return
         }
-        store.addPersonalCareTask(label: label, group: newCareTaskGroup)
+        store.addPersonalCareTask(label: label, group: newCareTaskGroup,
+                                  dailyTarget: newCareTaskIsCounter ? newCareTaskTarget : nil)
         newCareTaskName = ""
+        newCareTaskIsCounter = false
     }
 
     private var personalCareSettings: some View {
@@ -1552,6 +1558,21 @@ struct SettingsSheet: View {
             // the filter predicate and rides the synced settings blob. The control ticks on a change.
             FernletSegmentedPicker("Time of day", selection: newCareTaskGroupBinding,
                                    options: PersonalCareTask.groupCases) { Text(verbatim: $0.label) }
+            // A toggle is ticked once a day; a counter keeps count up to a number ("meditate 5×") in one row
+            // instead of taking five.
+            FernletSegmentedPicker("How it's logged", selection: $newCareTaskIsCounter,
+                                   options: [false, true]) { $0 ? Text("Counter") : Text("Toggle") }
+                .accessibilityIdentifier("settings.care.kind")
+            if newCareTaskIsCounter {
+                HStack(spacing: 12) {
+                    Text("Times a day")
+                        .font(FernletFramedFont.rowTitle)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 8)
+                    FernletStepper("Times a day", value: $newCareTaskTarget, in: 2...PersonalCareTask.maxDailyTarget, step: 1)
+                        .fixedSize()
+                }
+            }
             Button {
                 addPersonalCareTask()
             } label: {
@@ -1597,6 +1618,11 @@ struct SettingsSheet: View {
             // `displayLabel`: the stored `label` is the frozen English a built-in task was first
             // written with.
             FernletRowLabel(title: Text(task.displayLabel))
+            if task.isCounter {
+                Text("\(task.targetCount)× a day")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(framedLook?.dim ?? Color.slate)
+            }
             Button { confirmRemoveCareTask(task) } label: {
                 RemoveMinusTile()
             }
