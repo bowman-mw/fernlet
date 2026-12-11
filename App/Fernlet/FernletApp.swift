@@ -415,6 +415,8 @@ struct FernletApp: App {
     private func handleForegroundActivation(_ store: FernletStore) {
         refreshOnboardingDecision(store: store)
         store.refreshCurrentDayIfNeeded()
+        // What the other device sent while this one was away (a meal, a web recipe) is loaded now.
+        store.reloadIfStoreChangedOutside()
         store.reconcileGuidedRunFromAppGroup()
         // Same for a cooking Next/Finish made from the Live Activity / Siri while
         // backgrounded — reconcile even if the Food tab isn't the one on screen, so an

@@ -58,7 +58,7 @@ that has loaded mirrored before keeps its history back to that load (a stamp in 
 metadata), up to `localOnlyHistoryCeiling` (90 days), so changes waiting for a returning mirror are
 not pruned out from under it (risk `persistence-icloud-reload#3`). On top of it, ``CoreDataFernletRepository`` implements the app's
 `FernletRepository` contract by splitting state between a single aggregate blob record (settings,
-recipes, derived tables) and the per-row `DayRecord` store — one CloudKit record per day,
+recipes) and the per-row `DayRecord` store — one CloudKit record per day,
 which is what removed the old 370-day cap and lets different-day edits from different devices merge
 per record. One diary structure is deliberately in NEITHER: the Tier-2 behavioral memories (owner
 decision 2026-09-23, "Tier 2 sensitive notes shouldn't be backed up to iCloud at all") live in
@@ -84,6 +84,23 @@ stopping over a row nothing heals. It exposes its `persistenceController` so the
 one-time scrub of HealthKit values out of rows written by older builds (and the HealthKit opt-out
 cleaner) operate on the SAME store it reads, never on `PersistenceController.shared` by
 assumption.
+
+The aggregate record is the one both devices write, so a save there must not write over what this
+device has not seen (two-device losses, 2026-12-03). ``CoreDataFernletRepository`` remembers the record
+the app's copy was made from (``CoreDataFernletRepository/adoptServedSnapshot()``); when the stored one is
+another, a save is a three-way merge (`BlobThreeWayMerge` in LocalPersistence) that lays only what changed
+here over what is stored. A record whose content did not change is not written again, the derived log
+tables are no longer kept in it, and the records of two first launches are joined (the older one kept as
+`primary-joined`). What came from outside is told from this app's own saves by persistent history
+(`PersistenceController.appTransactionAuthor`), so a day row or a saved recipe that arrives without the
+record is noticed too; the same look is taken before every save and when the app comes to the front.
+Two writes made before either device synced are still last-writer-wins on this record, so the
+person's recipes, foods, goals, friends and settings left it for rows of their own:
+`BookItemRepository` keeps one `BookItemRecord` row per item and per device (newest row wins, a
+recipe, food or goal deletion is a permanent tombstone row), `BookItemCodec` turns the five slices
+into items and back, and the record keeps only a copy of them for a device on an older build (owner
+picks 2026-12-03). The entity needs the owner's CloudKit production schema deploy before a shipping
+build syncs it.
 
 Beside the day store sit the sibling per-row repositories — ``CoinLedgerRepository``,
 ``MilestoneLedgerRepository``, ``CustomItemRepository``, and ``SavedRecipeRepository`` — all

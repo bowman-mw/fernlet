@@ -206,8 +206,12 @@ back every day entry, recipe, coin and memory with it. Since 2026-11-19 the app 
 mirror's events and Privacy & Data says iCloud did not accept the changes
 (`MirrorSyncHealth`, audit event `cloudkit.mirror.failed`); before that it was silent.
 
+**Pending since 2026-12-04:** `CD_BookItemRecord` (first row below). Production is complete again
+only once it is promoted with its `recordName` index.
+
 | Record type | Field | Added | Why |
 | --- | --- | --- | --- |
+| `CD_BookItemRecord` (**new record type**) | `CD_entityName` (String), `CD_idString` (String), `CD_idString_ckAsset` (Asset), `CD_deviceKey` (String), `CD_deviceKey_ckAsset` (Asset), `CD_payloadData` (Bytes), `CD_payloadData_ckAsset` (Asset), `CD_updatedAt` (Date) | 2026-12-04 | **PENDING (two devices, Step 2).** The person's recipes, foods, goals, friends and settings, one row per item per device (`BookItemRepository`), plus a tombstone row per deleted recipe, food or goal, so a save on the phone no longer replaces what the iPad changed. The record keeps a copy for older builds, but a build with this entity serves these items from the rows, so **a Production container without this type refuses every export that carries a row, and with it the zone's other changes** (day entries, memories). A mirrored type: it reaches Development through the ritual above (`INITIALIZE_CLOUDKIT_SCHEMA`). Swept by "delete everything", so `recordName` must be **queryable** (added by hand, see above). Promote before shipping the build that writes it. |
 | `HeartDrop` | `tag` (queryable), `payload` (bytes) | 2026-07-25 | Offline away-hearts dead-drop. |
 | `SealedBackupRecord` | `generation` (Int64) | 2026-08-09 | **Promoted to Production 2026-08-11 (owner-confirmed).** Sealed-backup rollback defense (code review finding 14). It is bound into the GCM AAD and required on decode, so **a Production container without this field cannot restore any backup at all** — promote it before shipping. |
 | `SealedBackupRecord` | `formatVersion` (Int64), `keySalt` (bytes) | 2026-08-10 | **Promoted to Production 2026-08-11 (owner-confirmed).** Record format v2 — the per-generation escrow HKDF salt (`Verifiability.md` §6.4). Every new write stamps `formatVersion = 2` plus a 32-byte `keySalt`; **the salt is the only way to re-derive that generation's key, so a Production container that silently drops it makes those backups permanently unopenable.** Both fields must exist in Production **before** the build that writes v2 ships. Reads are unaffected either way: a record lacking both fields decodes as v1. |
