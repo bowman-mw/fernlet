@@ -2,6 +2,7 @@ import AppServices
 import FernletDomainModel
 import FernletFoundation
 import Foundation
+import UserNotifications
 
 /// The store's half of the daily check-in: reading what has been logged and filing the coming days' messages
 /// (``DailyCheckInPlanner``). The pending notifications stay the one record that the check-in is on and at
