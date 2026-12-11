@@ -90,7 +90,8 @@ struct HomeMapSettingsView: View {
             Text(deletion.message)
         }
         .fullScreenCover(isPresented: $isIntroUp) {
-            WorldLocationIntro(onTurnOn: turnOnFromIntro, onNotNow: { isIntroUp = false })
+            WorldLocationIntro(onTurnOn: turnOnFromIntro, onNotNow: { isIntroUp = false },
+                               appearance: store.duressSessionActive ? .standard : store.settings.companionAppearance)
         }
         .accessibilityIdentifier("screen.settings.homeMap")
     }

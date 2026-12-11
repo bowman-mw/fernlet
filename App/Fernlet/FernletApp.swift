@@ -556,6 +556,9 @@ struct FernletApp: App {
                     // and deliberately AFTER the gate push — see
                     // `restoreMeshSessionContextIfNeeded(_:)`.
                     .onAppear {
+                        // Before the push: setup (or the wait to learn whether it is done) holds the
+                        // opt-out radios, so iOS's local-network question is not asked behind the welcome.
+                        store.setOnboardingInProgress(true)
                         pushProximityRunPolicy(store, phase: scenePhase, protectedData: protectedDataAvailableNow)
                         restoreMeshSessionContextIfNeeded(store)
                     }
@@ -698,6 +701,7 @@ struct FernletApp: App {
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
+                .onAppear { store.setOnboardingInProgress(false) }
         case .onboarding(let existingSetup)?:
             OnboardingCoordinator(
                 store: store,

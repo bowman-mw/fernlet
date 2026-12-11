@@ -442,6 +442,12 @@ final class FernletStore {
     /// Whether Home (the map, or the location-off Home) is the front page; Home reports it
     /// (``setHomeFrontmost(_:)``) and the tap rendezvous listens only while it is true.
     @ObservationIgnored var homeIsFrontmost = false
+    /// Whether first-run setup is on screen. The store loads before onboarding, and the opt-out radios
+    /// (recipe shares, tap to connect) default on, so without this the run policy started them behind
+    /// the welcome and iOS asked for local network access before setup began. Setup's last page says
+    /// permissions are asked at first use; this keeps them quiet until it finishes
+    /// (``setOnboardingInProgress(_:)``). The app sets it as soon as the store is ready and clears it once the app shows; it is false by default so a store built without the app (tests) behaves as before.
+    @ObservationIgnored private(set) var onboardingInProgress = false
     /// The tap hand-off's check loop (``runTapHandOff()``), cancelled when a new one starts.
     @ObservationIgnored var tapHandOffTask: Task<Void, Never>?
     /// A road trip's mesh moments on Home and in the hangout (World-RoadTrip-Spec PR 2): the invite waiting for an
@@ -2549,6 +2555,14 @@ final class FernletStore {
         reapplyProximityRunPolicy()
     }
 
+    /// Tells the run policy whether first-run setup (or the wait for it to be decided) is up; false
+    /// only once the app itself shows. Re-runs the policy on a change.
+    func setOnboardingInProgress(_ inProgress: Bool) {
+        guard inProgress != onboardingInProgress else { return }
+        onboardingInProgress = inProgress
+        _ = reapplyProximityRunPolicy()
+    }
+
     /// A STORE edge (P7 item 3): the two nearby opt-out setters and the wipe bracket. Everything
     /// retained is reused; the store's own facts are read live inside the core.
     ///
@@ -2603,9 +2617,9 @@ final class FernletStore {
                     hasCommittedPeer: meshNetworkManager.hasCommittedPeer
                 ),
                 allowNearbyPresence: settings.allowNearbyPresence,
-                allowNearbyRecipeShares: settings.allowNearbyRecipeShares,
+                allowNearbyRecipeShares: settings.allowNearbyRecipeShares && !onboardingInProgress,
                 sessionPhotoReviewBlocksDiscovery: sessionPhotoReviewCoordinator.blocksDiscovery,
-                allowConnectByTapping: settings.allowConnectByTapping,
+                allowConnectByTapping: settings.allowConnectByTapping && !onboardingInProgress,
                 lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
                 homeIsFrontmost: homeIsFrontmost,
                 tapHangoutPending: tapToConnect.isHangoutPending,

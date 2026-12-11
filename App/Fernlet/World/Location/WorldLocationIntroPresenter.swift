@@ -18,7 +18,8 @@ struct WorldLocationIntroPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fullScreenCover(isPresented: $isUp) {
-                WorldLocationIntro(onTurnOn: turnOn, onNotNow: notNow)
+                WorldLocationIntro(onTurnOn: turnOn, onNotNow: notNow,
+                                   appearance: store.duressSessionActive ? .standard : store.settings.companionAppearance)
             }
             .task(id: isDue) {
                 if isDue { isUp = true }
