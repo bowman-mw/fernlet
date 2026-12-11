@@ -171,8 +171,14 @@ struct FoodCatalogMatchRow: View {
 
     /// The amount the serving line names: one whole item's grams, or the row's own serving.
     private var servingText: String {
-        if let oneItem { return "\(RecipeQuantityDisplay.display(oneItem)) \(RecipeUnit.gram.rawValue)" }
+        if let oneItem { return "\(RecipeQuantityDisplay.display(oneItem)) g" }
         return "\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit)"
+    }
+
+    /// The same amount as VoiceOver says it: "220 grams" for one whole item, the row's serving otherwise.
+    private var spokenServing: Text {
+        if let oneItem { return Text("\(RecipeQuantityDisplay.display(oneItem)) grams") }
+        return Text(verbatim: "\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit)")
     }
 
     var body: some View {
@@ -215,7 +221,7 @@ struct FoodCatalogMatchRow: View {
             .foregroundStyle(look?.dim ?? Color.slate)
             .padding(.vertical, 3)
             // "P0g C25g F0g" is a glance format; spoken letter by letter it is noise.
-            .accessibilityLabel(Text("\(servingText), protein \(grams.protein) grams, carbs \(grams.carbs) grams, fat \(grams.fat) grams"))
+            .accessibilityLabel(Text("\(spokenServing), protein \(grams.protein) grams, carbs \(grams.carbs) grams, fat \(grams.fat) grams"))
             // Voice Control says the food's name, which the row's button carries too.
             .accessibilityInputLabels([Text(verbatim: FoodNames.shown(foodItem))])
     }

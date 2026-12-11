@@ -169,13 +169,6 @@ private struct CareBoardStrip: View {
     }
 }
 
-/// One task's note: paper in the group's colour, framed in ink, with a push pin over its top edge, a
-/// ring and the task's name. The ring holds the task's sprite inside a dashed circle until the note is
-/// stamped; then it is the stamp (``CareStamp``).
-///
-/// One `Button`: VoiceOver hears the task's name, "completed" or "not done yet", and "selected" on a
-/// stamped note. At the accessibility text sizes the ring sits before the name and the task's sprite
-/// gives way, so the ring is empty until stamped.
 /// How many times each counter task was done today, by task id (toggles are absent). Set by the sheet that
 /// pins the board, so ``CarePinBoard``'s own signature stays what it was.
 private struct CareTaskCountsKey: EnvironmentKey {
@@ -189,6 +182,13 @@ extension EnvironmentValues {
     }
 }
 
+/// One task's note: paper in the group's colour, framed in ink, with a push pin over its top edge, a
+/// ring and the task's name. The ring holds the task's sprite inside a dashed circle until the note is
+/// stamped; then it is the stamp (``CareStamp``).
+///
+/// One `Button`: VoiceOver hears the task's name, "completed" or "not done yet", and "selected" on a
+/// stamped note. At the accessibility text sizes the ring sits before the name and the task's sprite
+/// gives way, so the ring is empty until stamped.
 struct CareBoardNote: View {
     /// The task this note is for.
     let task: PersonalCareTask
