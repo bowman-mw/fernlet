@@ -39,10 +39,8 @@ import FernletLockUI
 /// return with their own chrome. A non-empty search query swaps the Form for a
 /// ``SettingsSearchIndex`` results list.
 ///
-/// The Reminders row deliberately routes to `.goalNutrition` (where the reminders card lives)
-/// rather than a page of its own: the reminder search entries are pinned to that route by
-/// `SettingsSearchIndexTests`' frozen "notif" fixture, and one destination for one card beats a
-/// duplicated card.
+/// The Reminders row opens its own page (`.reminders`); it used to land on Goal & nutrition, which
+/// read as the same page under two names.
 ///
 /// Key collaborators: ``FernletStore`` (`@Bindable`, all setting mutations), `FernletLockService`
 /// and `StoragePreferencesStore` from the environment, `HealthKitAuthorizationViewModel` for the
@@ -362,6 +360,8 @@ struct SettingsSheet: View {
             settingsDestination(title: "Appearance") { appearanceTab }
         case .goalNutrition:
             settingsDestination(title: "Goal & nutrition") { generalTab }
+        case .reminders:
+            settingsDestination(title: "Reminders") { remindersSection }
         case .personalCare:
             settingsDestination(title: "Personal care tasks") { personalCareSettings }
         case .layoutShortcuts:
@@ -495,7 +495,7 @@ struct SettingsSheet: View {
                     .accessibilityIdentifier("settings.row.appearance")
                 hubTile("Goal & nutrition", value: Text(verbatim: store.settings.selectedGoal.displayName), .goalNutrition)
                     .accessibilityIdentifier("settings.row.goalNutrition")
-                hubTile("Reminders", value: remindersTileValue, .goalNutrition, sprite: OnboardingArt.bell)
+                hubTile("Reminders", value: remindersTileValue, .reminders, sprite: OnboardingArt.bell)
                     .accessibilityIdentifier("settings.row.reminders")
                 hubTile("Personal care tasks", value: personalCareRowSubtitle, .personalCare)
                     .accessibilityIdentifier("settings.row.personalCare")
@@ -699,7 +699,7 @@ struct SettingsSheet: View {
                 .accessibilityIdentifier("settings.row.appearance")
             hubLink("Goal & nutrition", subtitle: Text("Goal, body, targets, hydration, calories"), .goalNutrition)
                 .accessibilityIdentifier("settings.row.goalNutrition")
-            hubLink("Reminders", subtitle: remindersRowSubtitle, .goalNutrition)
+            hubLink("Reminders", subtitle: remindersRowSubtitle, .reminders)
                 .accessibilityIdentifier("settings.row.reminders")
             hubLink("Personal care tasks", subtitle: personalCareRowSubtitle, .personalCare)
                 .accessibilityIdentifier("settings.row.personalCare")
@@ -1174,16 +1174,15 @@ struct SettingsSheet: View {
         }
     }
 
-    /// The Goal & nutrition page: goal, body & preferences, hydration, reminders. The AI/coach/
-    /// body-signal/personal-care sections that used to hide under this heading moved to their own
-    /// homes in the 2026-08-21 restructure (AI & data sources, the trainer screen, Personal care
-    /// tasks). Reminders stays here — the hub's Reminders row routes to this page.
+    /// The Goal & nutrition page: goal, body & preferences, hydration. The AI/coach/body-signal/
+    /// personal-care sections that used to hide under this heading moved to their own homes in the
+    /// 2026-08-21 restructure (AI & data sources, the trainer screen, Personal care tasks), and the
+    /// reminders card to its own Reminders page (``SettingsRoute/reminders``).
     private var generalTab: some View {
         VStack(alignment: .leading, spacing: 14) {
             goalSection
             bodyAndPreferencesSection
             hydrationSection
-            remindersSection
         }
     }
 
