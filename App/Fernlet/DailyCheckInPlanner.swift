@@ -97,9 +97,14 @@ nonisolated struct DailyCheckInLine: Equatable, Sendable {
 
 /// Plans the coming check-ins: which line goes to which day.
 nonisolated enum DailyCheckInPlanner {
-    /// How many days are filed ahead. If Fernlet is not opened for this long the check-ins stop, rather than
-    /// keep nudging someone who has stepped away.
+    /// How many days are filed ahead with words picked from the logs.
     static let windowDays = 21
+    /// How many days the check-in reaches in all: after the planned days, the seven weekday messages carry on
+    /// (`NotificationService.dailyCheckInContent(variant:)`) until this day. iOS cannot start a repeating
+    /// notification on a future date, so the fallback is one-off requests too; 49 of them stays well inside
+    /// iOS's 64 pending notifications, leaving room for workout and cooking cues. Every launch and every
+    /// trip to the background re-plans from today, so the fallback only shows after three weeks away.
+    static let totalDays = 49
     /// The fewest days between two uses of the same line.
     static let repeatGapDays = 14
 

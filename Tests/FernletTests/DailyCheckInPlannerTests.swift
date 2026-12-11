@@ -40,6 +40,11 @@ struct DailyCheckInPlannerTests {
         #expect(picks.contains { $0.line.condition == nil }, "the general lines lost their turn")
     }
 
+    @Test func theWeekdayFallbackFitsBesideTheOtherCues() {
+        #expect(DailyCheckInPlanner.totalDays > DailyCheckInPlanner.windowDays)
+        #expect(DailyCheckInPlanner.totalDays <= 50, "iOS keeps 64 pending notifications; workout and cooking cues need room")
+    }
+
     @Test func theCatalogueHasEnoughVariety() {
         let lines = DailyCheckInCatalog.lines
         #expect(Set(lines.map(\.id)).count == lines.count, "two lines share an id")

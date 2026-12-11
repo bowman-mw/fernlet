@@ -9,7 +9,8 @@ import Foundation
 extension FernletStore {
 
     /// Files the check-in at `hour`:`minute` for the next ``DailyCheckInPlanner/windowDays`` days, each day's
-    /// words picked from what has been logged and kept from repeating within two weeks.
+    /// words picked from what has been logged and kept from repeating within two weeks, then the weekday
+    /// messages up to ``DailyCheckInPlanner/totalDays``.
     ///
     /// A decoy session reads no logs: its check-ins get the general lines only.
     func planDailyCheckIns(hour: Int, minute: Int, now: Date = Date()) async {
@@ -36,13 +37,25 @@ extension FernletStore {
         )
         DailyCheckInPlanner.saveHistory(picks, todayKey: currentTodayKey, previous: history)
 
-        let notes = zip(picks, fireDates).map { pick, date in
+        var notes = zip(picks, fireDates).map { pick, date in
             NotificationService.DailyCheckInNote(
                 dayKey: pick.dayKey,
                 fireDate: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date),
                 title: pick.line.title,
                 body: pick.line.body
             )
+        }
+        // After the planned days, the weekday messages: nothing new has been logged to choose from, so each
+        // weekday keeps its own line. They stay out of the repeat history; the next re-plan replaces them.
+        for offset in DailyCheckInPlanner.windowDays..<DailyCheckInPlanner.totalDays {
+            guard let date = calendar.date(byAdding: .day, value: firstOffset + offset, to: todayFire) else { continue }
+            let words = NotificationService.dailyCheckInContent(variant: calendar.component(.weekday, from: date) - 1)
+            notes.append(NotificationService.DailyCheckInNote(
+                dayKey: FernletDate.dayKey(for: date),
+                fireDate: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date),
+                title: words.title,
+                body: words.body
+            ))
         }
         await NotificationService.scheduleDailyCheckIns(notes)
     }
