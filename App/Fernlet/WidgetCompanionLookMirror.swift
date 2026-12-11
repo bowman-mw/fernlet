@@ -42,6 +42,7 @@ extension WidgetSnapshot.CompanionLook {
         eyeColorHex = appearance.eyeStyle.isLarge ? Self.normalizedHex(appearance.eyeColorHex) : nil
         patternRaw = appearance.pattern == .plain ? nil : appearance.pattern.rawValue
         backgroundRaw = appearance.background == .none ? nil : appearance.background.rawValue
+        glassesWorn = appearance.wearsGlasses ? true : nil
     }
 
     /// The sleep cap as the map draws it: the clothing slot's colour, or the cap's night blue when the

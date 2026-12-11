@@ -87,6 +87,8 @@ struct WidgetSnapshot: Codable, Equatable {
         var eyeColorHex: String? = nil
         var patternRaw: String? = nil
         var backgroundRaw: String? = nil
+        /// Glasses worn alongside the topper, ADDITIVE and optional; nil is none.
+        var glassesWorn: Bool? = nil
 
         /// One worn piece, as the painter draws it: its top-left cell in the companion's body
         /// coordinates, its size, its palette (`#RRGGBB`) and its row-major palette indices (−1 clear).

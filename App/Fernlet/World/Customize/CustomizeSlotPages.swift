@@ -112,7 +112,13 @@ nonisolated struct CustomizeSlotSummary: Equatable, Sendable {
         case .pattern: return CustomizeSlotSummary(slot: slot, value: appearance.pattern.label, isEmpty: appearance.pattern == .plain)
         case .background:
             return CustomizeSlotSummary(slot: slot, value: appearance.background.label, isEmpty: appearance.background == .none)
-        case .accessory: builtIn = (appearance.accessory.label, appearance.accessory == .none)
+        case .accessory:
+            // Hat and glasses are worn together: name both, and the slot is empty only when neither is on.
+            let glasses = CompanionAccessory.glasses.label
+            let label = appearance.wearsGlasses
+                ? (appearance.accessory == .none ? glasses : "\(appearance.accessory.label), \(glasses)")
+                : appearance.accessory.label
+            builtIn = (label, appearance.accessory == .none && !appearance.wearsGlasses)
         case .clothing: builtIn = (appearance.clothing.label, appearance.clothing == .none)
         case .sideItem: builtIn = (appearance.sideItem.label, appearance.sideItem == .none)
         }
@@ -153,8 +159,9 @@ struct CustomizeSlotIcon: View {
                 .frame(width: 11 * scale, height: 11 * scale)
                 .overlay(Circle().strokeBorder(WorldPalette.ink, lineWidth: 2))
         case .accessory:
-            CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: appearance.accessory),
-                               systemImage: CustomizeSlot.accessoryIcon(appearance.accessory), scale: scale)
+            let shown: CompanionAccessory = appearance.accessory == .none && appearance.wearsGlasses ? .glasses : appearance.accessory
+            CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: shown),
+                               systemImage: CustomizeSlot.accessoryIcon(shown), scale: scale)
         case .clothing:
             CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: appearance.clothing),
                                systemImage: CustomizeSlot.clothingIcon(appearance.clothing), scale: scale)
@@ -210,12 +217,20 @@ struct CustomizeSlotPage: View {
                 Label(style.label, systemImage: CustomizeSlot.bodyStyleIcon(style))
             }
         case .accessory:
-            CompanionCustomizationCard(title: slot.title, items: CompanionAccessory.allCases, selection: bindings.value(\.accessory),
+            // The head piece and the glasses are separate: pick a hat (or none), then switch glasses on top.
+            CompanionCustomizationCard(title: slot.title, items: CompanionAccessory.allCases.filter { $0 != .glasses },
+                                       selection: bindings.value(\.accessory),
                                        colorTitle: "Accessory color", color: bindings.color(\.accessoryColor, customHex: \.accessoryCustomColorHex),
-                                       state: store.liveCompanionState, showsColor: appearance.accessory != .none) { accessory in
+                                       state: store.liveCompanionState,
+                                       showsColor: appearance.accessory != .none || appearance.wearsGlasses) { accessory in
                 CustomizePieceLabel(name: accessory.label, sprite: CustomizeSlotArt.sprite(for: accessory),
                                     systemImage: CustomizeSlot.accessoryIcon(accessory))
             }
+            Toggle(isOn: bindings.value(\.wearsGlasses)) {
+                CustomizePieceLabel(name: CompanionAccessory.glasses.label, sprite: CustomizeSlotArt.sprite(for: .glasses),
+                                    systemImage: CustomizeSlot.accessoryIcon(.glasses))
+            }
+            .accessibilityIdentifier("customize.accessory.glasses")
         case .clothing:
             CompanionCustomizationCard(title: slot.title, items: CompanionClothing.allCases, selection: bindings.value(\.clothing),
                                        colorTitle: "Clothing color", color: bindings.color(\.clothingColor, customHex: \.clothingCustomColorHex),

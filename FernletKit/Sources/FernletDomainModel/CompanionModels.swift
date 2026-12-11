@@ -120,6 +120,10 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
     }
     public var unknownAccessoryColorToken: String? = nil
     public var accessoryCustomColorHex: String?
+    /// Whether the companion wears glasses. Its own switch since the face and hat slots became separable:
+    /// the sprout leaf or flower (``accessory``) no longer replaces the glasses. Shares the accessory's
+    /// colour. A blob written before it, with `accessory` on glasses, decodes as glasses worn and no hat.
+    public var wearsGlasses: Bool = false
     public var clothing: CompanionClothing = .none {
         didSet { unknownClothingToken = nil }
     }
@@ -175,6 +179,7 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
         accessory: CompanionAccessory = .sprout,
         accessoryColor: CompanionAssetColor = .fern,
         accessoryCustomColorHex: String? = nil,
+        wearsGlasses: Bool = false,
         clothing: CompanionClothing = .none,
         clothingColor: CompanionAssetColor = .terracotta,
         clothingCustomColorHex: String? = nil,
@@ -195,6 +200,7 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
         self.accessory = accessory
         self.accessoryColor = accessoryColor
         self.accessoryCustomColorHex = accessoryCustomColorHex
+        self.wearsGlasses = wearsGlasses
         self.clothing = clothing
         self.clothingColor = clothingColor
         self.clothingCustomColorHex = clothingCustomColorHex
@@ -234,6 +240,11 @@ public nonisolated struct CompanionAppearance: Codable, Equatable, Sendable {
         accessoryColor = accessoryColorSplit.value
         unknownAccessoryColorToken = accessoryColorSplit.parkedToken
         accessoryCustomColorHex = try container.decodeIfPresent(String.self, forKey: .accessoryCustomColorHex)
+        // Glasses used to be one of the head accessory's choices; they are their own switch now.
+        let legacyGlasses = accessory == .glasses
+        if legacyGlasses { accessory = .none }
+        let storedGlasses = try container.decodeIfPresent(Bool.self, forKey: .wearsGlasses) ?? false
+        wearsGlasses = legacyGlasses || storedGlasses
         let clothingSplit = try container.decodeTolerantEnum(
             CompanionClothing.self, forKey: .clothing, parkedTokenKey: .unknownClothingToken, default: .none)
         clothing = clothingSplit.value

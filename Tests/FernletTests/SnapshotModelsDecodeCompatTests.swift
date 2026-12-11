@@ -13,6 +13,17 @@ import FernletDomainModel
 struct SnapshotModelsDecodeCompatTests {
     // MARK: - CompanionAppearance (the closet enums — settings, last-writer-wins synced)
 
+    /// Glasses used to be one of the head accessory's choices, so a hat and glasses were exclusive. A blob
+    /// written then decodes as glasses worn and no hat; a new one keeps a hat and the glasses together.
+    @Test func legacyGlassesAccessoryBecomesTheGlassesSwitch() throws {
+        let legacy = try decode(CompanionAppearance.self, #"{"accessory": "glasses"}"#)
+        #expect(legacy.accessory == .none && legacy.wearsGlasses)
+        let both = try decode(CompanionAppearance.self, #"{"accessory": "flower", "wearsGlasses": true}"#)
+        #expect(both.accessory == .flower && both.wearsGlasses)
+        let resaved = try decode(CompanionAppearance.self, String(decoding: JSONEncoder().encode(both), as: UTF8.self))
+        #expect(resaved.accessory == .flower && resaved.wearsGlasses)
+    }
+
     @Test func unknownAppearanceTokensFreezeAndParkPerField() throws {
         let appearance = try decode(CompanionAppearance.self, """
         {
