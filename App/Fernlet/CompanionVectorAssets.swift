@@ -149,7 +149,7 @@ struct CompanionView: View {
             CompanionBaseLayers(
                 appearance: appearance,
                 accessory: appearance.accessory.isWorn(state: state, emotion: emotion) ? appearance.accessory : .none,
-                glassesWorn: appearance.wearsGlasses && CompanionAccessory.glasses.isWorn(state: state, emotion: emotion),
+                face: appearance.faceAccessory.isWorn(state: state, emotion: emotion) ? appearance.faceAccessory : .none,
                 state: posedState,
                 colorState: colorState,
                 size: size,
@@ -214,8 +214,9 @@ private struct CompanionBaseLayers: View {
     /// The accessory drawn this frame: the appearance's own, or `.none` while it is taken off
     /// (glasses come off when tired, sick, sleepy or asleep — `CompanionAccessory.isWorn`).
     let accessory: CompanionAccessory
-    /// Whether the glasses are drawn this frame: worn, and not taken off for a tired, sick or sleepy day.
-    let glassesWorn: Bool
+    /// The face piece drawn this frame: the appearance's own, or `.none` while it is taken off (glasses
+    /// come off when tired, sick, sleepy or asleep — `CompanionFaceAccessory.isWorn`).
+    let face: CompanionFaceAccessory
     /// The band the body is posed in (``CompanionView``'s `posedState`).
     let state: CompanionState
     /// The state the `.state` colour slots follow; nil wears the neutral night colour.
@@ -260,7 +261,10 @@ private struct CompanionBaseLayers: View {
             )
             .offset(y: petBounce)
 
-            if glassesWorn {
+            switch face {
+            case .none:
+                EmptyView()
+            case .glasses:
                 CompanionAccessoryView(
                     accessory: .glasses,
                     color: appearance.resolvedAccessoryColor(for: colorState),

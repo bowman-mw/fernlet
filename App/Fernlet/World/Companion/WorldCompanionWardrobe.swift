@@ -32,7 +32,7 @@ extension WorldCompanionLook {
         eyes = WorldCompanionEyes(appearance.eyeStyle)
         eyeColor = Self.value(appearance.eyeColorHex) ?? WorldCompanionPainter.ink
         pattern = WorldCompanionPattern(appearance.pattern)
-        glasses = appearance.wearsGlasses
+        faceWear = WorldCompanionFaceWear(appearance.faceAccessory)
     }
 
     /// The topper's colour for a resolved accessory colour: nil when it is the fern every slot starts
@@ -62,6 +62,16 @@ extension WorldCompanionTopper {
         case .none: self = .none
         case .sprout: self = .sprout
         case .flower: self = .flower
+        case .glasses: self = .glasses
+        }
+    }
+}
+
+extension WorldCompanionFaceWear {
+    /// The pixel face piece for a face accessory.
+    init(_ accessory: CompanionFaceAccessory) {
+        switch accessory {
+        case .none: self = .none
         case .glasses: self = .glasses
         }
     }

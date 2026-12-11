@@ -172,6 +172,17 @@ public nonisolated enum CompanionEmotion: String, CaseIterable, Sendable {
     }
 }
 
+extension CompanionFaceAccessory {
+    /// Whether the companion is wearing this face piece right now: glasses follow ``CompanionAccessory``'s
+    /// rule (off when tired, sick, sleepy or asleep); any other face piece is always worn until it needs its own.
+    public func isWorn(state: CompanionState, emotion: CompanionEmotion?) -> Bool {
+        switch self {
+        case .none: false
+        case .glasses: CompanionAccessory.glasses.isWorn(state: state, emotion: emotion)
+        }
+    }
+}
+
 extension CompanionAccessory {
     /// Whether the companion is wearing this accessory right now.
     ///

@@ -110,7 +110,7 @@ nonisolated enum ClosetStarter: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .sproutLeaf: look.accessory == .sprout
         case .flower: look.accessory == .flower
-        case .glasses: look.wearsGlasses
+        case .glasses: look.faceAccessory == .glasses
         case .scarf: look.clothing == .scarf
         case .sleepCap: look.clothing == .sleepCap
         case .mug: look.sideItem == .mug
@@ -126,7 +126,7 @@ nonisolated enum ClosetStarter: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .sproutLeaf: look.accessory = .sprout
         case .flower: look.accessory = .flower
-        case .glasses: look.wearsGlasses = true
+        case .glasses: look.faceAccessory = .glasses
         case .scarf: look.clothing = .scarf
         case .sleepCap: look.clothing = .sleepCap
         case .mug: look.sideItem = .mug
@@ -143,7 +143,7 @@ nonisolated enum ClosetStarter: String, CaseIterable, Identifiable, Sendable {
         var look = appearance
         switch slot {
         case .hat: look.accessory = .none
-        case .face: look.wearsGlasses = false
+        case .face: look.faceAccessory = .none
         case .body: look.clothing = .none
         case .heldItem: look.sideItem = .none
         }

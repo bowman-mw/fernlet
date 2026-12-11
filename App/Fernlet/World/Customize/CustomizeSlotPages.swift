@@ -81,6 +81,14 @@ nonisolated enum CustomizeSlot: CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// A face accessory's SF Symbol, where no pixel piece is drawn.
+    static func faceAccessoryIcon(_ face: CompanionFaceAccessory) -> String {
+        switch face {
+        case .none: "circle.slash"
+        case .glasses: "eyeglasses"
+        }
+    }
+
     /// The clothing's SF Symbol, where no pixel piece is drawn.
     static func clothingIcon(_ clothing: CompanionClothing) -> String {
         switch clothing {
@@ -113,12 +121,11 @@ nonisolated struct CustomizeSlotSummary: Equatable, Sendable {
         case .background:
             return CustomizeSlotSummary(slot: slot, value: appearance.background.label, isEmpty: appearance.background == .none)
         case .accessory:
-            // Hat and glasses are worn together: name both, and the slot is empty only when neither is on.
-            let glasses = CompanionAccessory.glasses.label
-            let label = appearance.wearsGlasses
-                ? (appearance.accessory == .none ? glasses : "\(appearance.accessory.label), \(glasses)")
-                : appearance.accessory.label
-            builtIn = (label, appearance.accessory == .none && !appearance.wearsGlasses)
+            // The head piece and the face piece are worn together: name both, and the slot is empty only when neither is on.
+            let face = appearance.faceAccessory
+            let label = face == .none ? appearance.accessory.label
+                : appearance.accessory == .none ? face.label : "\(appearance.accessory.label), \(face.label)"
+            builtIn = (label, appearance.accessory == .none && face == .none)
         case .clothing: builtIn = (appearance.clothing.label, appearance.clothing == .none)
         case .sideItem: builtIn = (appearance.sideItem.label, appearance.sideItem == .none)
         }
@@ -159,9 +166,13 @@ struct CustomizeSlotIcon: View {
                 .frame(width: 11 * scale, height: 11 * scale)
                 .overlay(Circle().strokeBorder(WorldPalette.ink, lineWidth: 2))
         case .accessory:
-            let shown: CompanionAccessory = appearance.accessory == .none && appearance.wearsGlasses ? .glasses : appearance.accessory
-            CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: shown),
-                               systemImage: CustomizeSlot.accessoryIcon(shown), scale: scale)
+            if appearance.accessory == .none && appearance.faceAccessory != .none {
+                CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: appearance.faceAccessory),
+                                   systemImage: CustomizeSlot.faceAccessoryIcon(appearance.faceAccessory), scale: scale)
+            } else {
+                CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: appearance.accessory),
+                                   systemImage: CustomizeSlot.accessoryIcon(appearance.accessory), scale: scale)
+            }
         case .clothing:
             CustomizePieceIcon(sprite: CustomizeSlotArt.sprite(for: appearance.clothing),
                                systemImage: CustomizeSlot.clothingIcon(appearance.clothing), scale: scale)
@@ -217,20 +228,21 @@ struct CustomizeSlotPage: View {
                 Label(style.label, systemImage: CustomizeSlot.bodyStyleIcon(style))
             }
         case .accessory:
-            // The head piece and the glasses are separate: pick a hat (or none), then switch glasses on top.
+            // The head piece and the face piece are separate: a hat (or none), and a face accessory on top.
             CompanionCustomizationCard(title: slot.title, items: CompanionAccessory.allCases.filter { $0 != .glasses },
                                        selection: bindings.value(\.accessory),
                                        colorTitle: "Accessory color", color: bindings.color(\.accessoryColor, customHex: \.accessoryCustomColorHex),
                                        state: store.liveCompanionState,
-                                       showsColor: appearance.accessory != .none || appearance.wearsGlasses) { accessory in
+                                       showsColor: appearance.accessory != .none || appearance.faceAccessory != .none) { accessory in
                 CustomizePieceLabel(name: accessory.label, sprite: CustomizeSlotArt.sprite(for: accessory),
                                     systemImage: CustomizeSlot.accessoryIcon(accessory))
             }
-            Toggle(isOn: bindings.value(\.wearsGlasses)) {
-                CustomizePieceLabel(name: CompanionAccessory.glasses.label, sprite: CustomizeSlotArt.sprite(for: .glasses),
-                                    systemImage: CustomizeSlot.accessoryIcon(.glasses))
+            CompanionCustomizationCard(title: CustomizeSlotTitle.face, items: CompanionFaceAccessory.allCases,
+                                       selection: bindings.value(\.faceAccessory), state: store.liveCompanionState,
+                                       showsColor: false) { face in
+                CustomizePieceLabel(name: face.label, sprite: CustomizeSlotArt.sprite(for: face),
+                                    systemImage: CustomizeSlot.faceAccessoryIcon(face))
             }
-            .accessibilityIdentifier("customize.accessory.glasses")
         case .clothing:
             CompanionCustomizationCard(title: slot.title, items: CompanionClothing.allCases, selection: bindings.value(\.clothing),
                                        colorTitle: "Clothing color", color: bindings.color(\.clothingColor, customHex: \.clothingCustomColorHex),

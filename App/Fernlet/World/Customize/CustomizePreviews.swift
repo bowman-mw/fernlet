@@ -126,10 +126,10 @@ struct CustomizePreviewSection: View {
     private func noteText(_ tonight: WorldCompanionNow) -> String {
         let name = CustomizeNightCopy.companionName(store)
         let appearance = store.settings.companionAppearance
-        if showsGlassesLine && appearance.wearsGlasses { return CustomizeNightCopy.glassesLine(name: name) }
+        if showsGlassesLine && appearance.faceAccessory == .glasses { return CustomizeNightCopy.glassesLine(name: name) }
         let moodRests = tonight.pose.asleep && appearance.bodyColor == .state && appearance.bodyCustomColorHex == nil
         return CustomizeNightCopy.note(name: name, bedtime: CustomizeNightCopy.bedtime(WorldCompanionLook.sleepWindow),
-                                       glassesOff: appearance.wearsGlasses, moodRests: moodRests)
+                                       glassesOff: appearance.faceAccessory == .glasses, moodRests: moodRests)
     }
 }
 

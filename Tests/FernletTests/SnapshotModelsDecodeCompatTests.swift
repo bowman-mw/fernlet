@@ -14,14 +14,19 @@ struct SnapshotModelsDecodeCompatTests {
     // MARK: - CompanionAppearance (the closet enums — settings, last-writer-wins synced)
 
     /// Glasses used to be one of the head accessory's choices, so a hat and glasses were exclusive. A blob
-    /// written then decodes as glasses worn and no hat; a new one keeps a hat and the glasses together.
-    @Test func legacyGlassesAccessoryBecomesTheGlassesSwitch() throws {
+    /// written then decodes with glasses on the face and no hat; a new one keeps a hat and a face piece
+    /// together, and a face piece only a newer build knows parks and survives a re-save.
+    @Test func legacyGlassesAccessoryBecomesAFaceAccessory() throws {
         let legacy = try decode(CompanionAppearance.self, #"{"accessory": "glasses"}"#)
-        #expect(legacy.accessory == .none && legacy.wearsGlasses)
-        let both = try decode(CompanionAppearance.self, #"{"accessory": "flower", "wearsGlasses": true}"#)
-        #expect(both.accessory == .flower && both.wearsGlasses)
+        #expect(legacy.accessory == .none && legacy.faceAccessory == .glasses)
+        let both = try decode(CompanionAppearance.self, #"{"accessory": "flower", "faceAccessory": "glasses"}"#)
+        #expect(both.accessory == .flower && both.faceAccessory == .glasses)
         let resaved = try decode(CompanionAppearance.self, String(decoding: JSONEncoder().encode(both), as: UTF8.self))
-        #expect(resaved.accessory == .flower && resaved.wearsGlasses)
+        #expect(resaved.accessory == .flower && resaved.faceAccessory == .glasses)
+        let newer = try decode(CompanionAppearance.self, #"{"accessory": "sprout", "faceAccessory": "monocle"}"#)
+        #expect(newer.faceAccessory == .none && newer.unknownFaceAccessoryToken == "monocle")
+        let kept = try encodeToObject(newer)
+        #expect(kept["faceAccessory"] as? String == "none" && kept["unknownFaceAccessoryToken"] as? String == "monocle")
     }
 
     @Test func unknownAppearanceTokensFreezeAndParkPerField() throws {
