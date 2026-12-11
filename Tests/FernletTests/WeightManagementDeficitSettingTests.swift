@@ -111,7 +111,7 @@ struct WeightManagementDeficitSettingTests {
     /// the carb minimum for it. A real carb-floor case still gets the note.
     @Test func carbRoundingIsNotReportedAsTheCarbMinimum() {
         var twentyPercent = settings(goal: .weightManagement, deficit: 20)
-        twentyPercent.userProfile = UserNutritionProfile()
+        twentyPercent.userProfile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         let targets = NutritionTargetCalculator.targets(for: twentyPercent)
         #expect(targets.calories == 2_125)
         #expect(targets.macroTotals.calories - targets.calories <= NutritionTargetsEditor.carbRoundingAllowanceKilocalories)

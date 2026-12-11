@@ -122,7 +122,7 @@ struct SettingsSearchIndexTests {
     @Test func prefixMatchingFindsPartialTokens() {
         // "notif" should still reach the notifications/check-in leaves via prefix match.
         let results = SettingsSearchIndex.results(for: "notif")
-        #expect(results.contains { $0.route == .goalNutrition })
+        #expect(results.contains { $0.route == .reminders })
     }
 
     @Test func emptyAndWhitespaceQueriesReturnNothing() {

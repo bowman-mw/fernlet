@@ -3039,13 +3039,18 @@ struct HygieneCard: View {
             let sprite = PersonalCareSprites.sprite(forSymbol: task.systemImage)
             let tint = PersonalCareSprites.tint(forSymbol: task.systemImage) ?? (sprite.isMonoInk ? framedLook.text : nil)
             Label {
-                Text(task.displayLabel)
+                Text(verbatim: countedName(task))
             } icon: {
                 WorldInlineSprite(sprite: sprite, tint: tint, relativeTo: .subheadline)
             }
         } else {
-            Label(task.displayLabel, systemImage: task.systemImage)
+            Label(countedName(task), systemImage: task.systemImage)
         }
+    }
+
+    /// A counter's name with how far today has got ("Meditate 2/5"); a toggle's name as it is.
+    private func countedName(_ task: PersonalCareTask) -> String {
+        task.isCounter ? "\(task.displayLabel) \(store.personalCareCount(task))/\(task.targetCount)" : task.displayLabel
     }
 }
 

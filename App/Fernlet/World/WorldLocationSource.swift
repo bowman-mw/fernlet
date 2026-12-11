@@ -279,19 +279,19 @@ final class WorldLocationSource: NSObject {
     /// Whether the readings now are the map's own: updates running for the map on screen, not for a walk.
     var isFollowingMap: Bool { isUpdating && !isWalking }
 
-    @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private let manager: CLLocationManager
     @ObservationIgnored private var isUpdating = false
     @ObservationIgnored private var isMonitoringAlways = false
     @ObservationIgnored private var walkSession: CLBackgroundActivitySession?
     /// The background activity session held while background mapping runs, so updates started from a fence exit or a
     /// visit keep Fernlet running (the phone log of 2026-11-20); nil while the mode is off.
     @ObservationIgnored private var mappingSession: CLBackgroundActivitySession?
+    /// A background-created session can rejoin an existing one. Establish it again when the app next opens.
+    @ObservationIgnored private var mappingSessionStartedInForeground = false
     /// When the running listen is over by the readings' own clock; nil while none runs.
     @ObservationIgnored private var listenUntil: Date?
     /// The last reading handed on while Fernlet was not open (``handsOn(_:after:spacing:)``).
     @ObservationIgnored private var lastHandedOn: WorldFix?
-    /// What the manager was set to before a drive's trace or a ride's follow, put back when it ends.
-    @ObservationIgnored private var beforeTrace: (activity: CLActivityType, pauses: Bool)?
     /// Whether Home's map is the front page (``setMapOnScreen(_:)``); behind, readings come at ``offMapPace``.
     @ObservationIgnored private var mapOnScreen = true
     /// Whether car and bike detection says a drive or a ride is under way.
@@ -396,7 +396,8 @@ final class WorldLocationSource: NSObject {
     @ObservationIgnored private let backgroundMapping: @MainActor () -> Bool
 
     /// A source answering "is background mapping on?" with `backgroundMapping` (the switch when nil).
-    init(backgroundMapping: (@MainActor () -> Bool)? = nil) {
+    init(manager: CLLocationManager = CLLocationManager(), backgroundMapping: (@MainActor () -> Bool)? = nil) {
+        self.manager = manager
         self.backgroundMapping = backgroundMapping ?? { WorldMapPreferences.alwaysLowPower() }
         super.init()
         manager.delegate = self
@@ -549,12 +550,23 @@ final class WorldLocationSource: NSObject {
         return Self.pace(mapOnScreen: inFront, recording: recording)
     }
 
-    /// Sets the manager to ``pace(mapOnScreen:recording:)`` now, touching only what changed.
+    /// Updates the running location request without interrupting a handoff between the map, a listen and a trace.
     private func applyPace() {
         let pace = currentPace
         let filter = Self.managerFilter(for: pace, appOpen: isUpdating)
         if manager.desiredAccuracy != pace.accuracy { manager.desiredAccuracy = pace.accuracy }
         if manager.distanceFilter != filter { manager.distanceFilter = filter }
+        let automatic = isMonitoringAlways && (listening != nil || trace != nil)
+        // Core Location keeps delivering continuous updates when the request starts in the foreground with
+        // background delivery enabled. Prepare it before a drive is detected, while the map is already updating.
+        let foregroundMapping = isMonitoringAlways && isUpdating
+        let backgrounds = Self.declaresBackgroundLocation && (walkSession != nil || automatic || foregroundMapping)
+        if manager.allowsBackgroundLocationUpdates != backgrounds { manager.allowsBackgroundLocationUpdates = backgrounds }
+        if manager.showsBackgroundLocationIndicator != automatic { manager.showsBackgroundLocationIndicator = automatic }
+        let pauses = !backgrounds
+        if manager.pausesLocationUpdatesAutomatically != pauses { manager.pausesLocationUpdatesAutomatically = pauses }
+        let activity = trace.map(Self.activityType(for:)) ?? .other
+        if manager.activityType != activity { manager.activityType = activity }
     }
 
     /// Whether iOS's location prompt is up: asked for, not answered yet (the companion hint waits for it).
@@ -595,8 +607,7 @@ final class WorldLocationSource: NSObject {
         wantsForeground = false
         guard isUpdating, !isWalking else { return }
         isUpdating = false
-        // A walk followed drops to its own pace once Fernlet is no longer open.
-        applyPace()
+        defer { applyPace() }
         diary.flush()
         // A drive's trace (or a ride's or a walk's follow), or a listen, keeps the updates running in the background
         // until it ends.
@@ -630,15 +641,14 @@ final class WorldLocationSource: NSObject {
         // in a car or on a bike picks it up again once the walk is over).
         stopTrace()
         isWalking = true
-        applyPace()
-        startForeground()
         if !isPrecise, Self.declares("NSLocationTemporaryUsageDescriptionDictionary") {
             manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: Self.walkAccuracyPurposeKey)
         }
         if Self.declaresBackgroundLocation {
             walkSession = CLBackgroundActivitySession()
-            manager.allowsBackgroundLocationUpdates = true
         }
+        applyPace()
+        startForeground()
         startWalkWatch()
     }
 
@@ -697,10 +707,8 @@ final class WorldLocationSource: NSObject {
         isWalking = false
         walkWatcher?.cancel()
         walkWatcher = nil
-        applyPace()
         walkSession?.invalidate()
         walkSession = nil
-        if Self.declaresBackgroundLocation { manager.allowsBackgroundLocationUpdates = false }
         stopForeground(leavingFront: false)
     }
 
@@ -711,18 +719,22 @@ final class WorldLocationSource: NSObject {
         permission == .always && backgroundMapping && declaresBackground
     }
 
-    /// Makes background mapping's session when it should be held and is not, and ends it when it should not be. Called
-    /// with CoreLocation's first answer (on a background launch iOS wants an outstanding session re-created at once), when
-    /// Fernlet opens (a new session can only start in the foreground) and when the mode or the permission changes.
+    /// Keeps a session for the opt-in mode. After a background launch, establish it in the foreground too:
+    /// the first attempt can only rejoin a session iOS still holds.
     private func holdMappingSession() {
-        let holds = Self.holdsMappingSession(permission: permission, backgroundMapping: backgroundMapping(),
+        let holds = Self.holdsMappingSession(permission: permission, backgroundMapping: isMonitoringAlways,
                                              declaresBackground: Self.declaresBackgroundLocation)
-        if holds, mappingSession == nil {
-            mappingSession = CLBackgroundActivitySession()
-        } else if !holds, let session = mappingSession {
-            session.invalidate()
+        guard holds else {
+            mappingSession?.invalidate()
             mappingSession = nil
+            mappingSessionStartedInForeground = false
+            return
         }
+        guard mappingSession == nil || (isUpdating && !mappingSessionStartedInForeground) else { return }
+        let previous = mappingSession
+        mappingSession = CLBackgroundActivitySession()
+        mappingSessionStartedInForeground = isUpdating
+        previous?.invalidate()
     }
 
     /// Whether the app's Info.plist has `key` (an undeclared feature is skipped, never crashed into).
@@ -739,19 +751,22 @@ final class WorldLocationSource: NSObject {
     /// Turns the low-power Always mode on or off; on needs the Always permission. Off always takes the leaving
     /// fence down, even when the mode wasn't running (iOS keeps a fence across launches).
     func setLowPowerAlways(_ on: Bool) {
+        guard !on || permission == .always else { return }
+        let changed = on != isMonitoringAlways
+        isMonitoringAlways = on
         if !on { removeLeavingFence() }
         holdMappingSession()
-        guard on != isMonitoringAlways else { return }
-        guard !on || permission == .always else { return }
-        isMonitoringAlways = on
+        guard changed else { return }
         if on {
             manager.startMonitoringVisits()
             manager.startMonitoringSignificantLocationChanges()
         } else {
             manager.stopMonitoringVisits()
             manager.stopMonitoringSignificantLocationChanges()
-            stopTrace()
+            stopTrace(thenFence: false)
         }
+        applyPace()
+        if on, isUpdating { manager.startUpdatingLocation() }
     }
 
     /// Whether a drive is traced with continuous background updates: only with Always, background mapping on
@@ -824,9 +839,7 @@ final class WorldLocationSource: NSObject {
         guard listening != nil else { return }
         endListening(because: .passengerDriving)
         applyPace()
-        guard trace == nil else { return }
-        if walkSession == nil { manager.allowsBackgroundLocationUpdates = false }
-        guard !isUpdating, !isWalking else { return }
+        guard trace == nil, !isUpdating, !isWalking else { return }
         manager.stopUpdatingLocation()
         armFence()
     }
@@ -848,21 +861,15 @@ final class WorldLocationSource: NSObject {
             endPassengerListen()
             return
         }
-        guard Self.tracesDrive(permission: permission, backgroundMapping: backgroundMapping(),
+        guard Self.tracesDrive(permission: permission, backgroundMapping: isMonitoringAlways && backgroundMapping(),
                                declaresBackground: Self.declaresBackgroundLocation, walking: isWalking) else { return }
-        endCoolDown()
         endListening(because: .traceTookOver)
         quietListens = 0
-        if trace != nil { stopTrace(thenFence: false) }
+        finishTrace()
         trace = kind
         diary.note(.traceStarted, detail: WorldTrackerDiary.token(for: kind))
         if kind == .walk { startWalkTicks() } else { walk.reset() }
         applyPace()
-        beforeTrace = (manager.activityType, manager.pausesLocationUpdatesAutomatically)
-        manager.allowsBackgroundLocationUpdates = true
-        manager.activityType = Self.activityType(for: kind)
-        manager.pausesLocationUpdatesAutomatically = false
-        manager.showsBackgroundLocationIndicator = true
         manager.startUpdatingLocation()
     }
 
@@ -899,26 +906,26 @@ final class WorldLocationSource: NSObject {
     }
 
     /// Ends a drive's trace or a ride's follow (only that `kind`'s, when given) and puts back exactly what
-    /// ran before: the map in front or a walk keep their updates (started again), otherwise the updates stop,
+    /// ran before: the map in front or a walk keep their updates, otherwise the updates stop,
     /// background updates go back off and, `thenFence`, the leaving fence is armed where the trace ended. The
     /// low-power mode is never touched. A no-op when nothing (or another kind) is followed.
     private func stopTrace(_ kind: WorldTrace? = nil, thenFence: Bool = true) {
         guard let trace, kind.map({ $0 == trace }) ?? true else { return }
+        finishTrace()
+        applyPace()
+        guard !isUpdating, !isWalking else { return }
+        manager.stopUpdatingLocation()
+        if thenFence { armFence(at: arriving) }
+    }
+
+    /// Retires the trace's state. When another trace takes over, the location request keeps running.
+    private func finishTrace() {
+        guard let trace else { return }
         self.trace = nil
         diary.note(.traceEnded, detail: WorldTrackerDiary.token(for: trace))
         diary.flush()
         endCoolDown()
         endWalkTicks()
-        applyPace()
-        if let beforeTrace {
-            manager.activityType = beforeTrace.activity
-            manager.pausesLocationUpdatesAutomatically = beforeTrace.pauses
-        }
-        beforeTrace = nil
-        manager.showsBackgroundLocationIndicator = false
-        if isUpdating { manager.startUpdatingLocation() } else { manager.stopUpdatingLocation() }
-        if walkSession == nil { manager.allowsBackgroundLocationUpdates = false }
-        if thenFence, !isUpdating, !isWalking { armFence() }
     }
 
     // MARK: The leaving fence (owner 2026-11-09)
@@ -969,12 +976,11 @@ final class WorldLocationSource: NSObject {
         for region in manager.monitoredRegions where region.identifier == Self.fenceIdentifier {
             manager.stopMonitoring(for: region)
         }
+        pendingListen = nil
         guard listening != nil else { return }
         endListening(because: .mappingOff)
         applyPace()
-        guard trace == nil else { return }
-        if walkSession == nil { manager.allowsBackgroundLocationUpdates = false }
-        if !isUpdating, !isWalking { manager.stopUpdatingLocation() }
+        if trace == nil, !isUpdating, !isWalking { manager.stopUpdatingLocation() }
     }
 
     /// The person left the fence (or a car connected, or a hint came): continuous updates for `duration`
@@ -989,11 +995,10 @@ final class WorldLocationSource: NSObject {
             if pendingListen.map({ $0.until < until }) ?? true { pendingListen = (until, reason) }
             return
         }
-        guard listening == nil, trace == nil, !isUpdating, !isWalking, Self.declaresBackgroundLocation,
+        guard isMonitoringAlways, listening == nil, trace == nil, !isUpdating, !isWalking, Self.declaresBackgroundLocation,
               Self.listens(roadTripPassenger: isRoadTripPassenger, driving: rides.isDriving),
               Self.armsFence(permission: permission, backgroundMapping: backgroundMapping(),
                              monitoringAvailable: true) else { return }
-        manager.allowsBackgroundLocationUpdates = true
         diary.note(.listenStarted, detail: reason.rawValue)
         walk.countFromHere()
         listenUntil = Date().addingTimeInterval(duration)
@@ -1021,9 +1026,7 @@ final class WorldLocationSource: NSObject {
         walk.reset()
         quietListens = min(quietListens + 1, Self.maxQuietListens)
         applyPace()
-        guard trace == nil else { return }
-        if walkSession == nil { manager.allowsBackgroundLocationUpdates = false }
-        guard !isUpdating, !isWalking else { return }
+        guard trace == nil, !isUpdating, !isWalking else { return }
         manager.stopUpdatingLocation()
         armFence()
     }
@@ -1232,8 +1235,7 @@ final class WorldLocationSource: NSObject {
     /// Hands a reading on, as plain values: the flight gate weighs it first, and a reading it refuses (in the air,
     /// or maybe climbing out) goes nowhere, not even to ``latest`` (Home keeps the last place on the ground), and
     /// ends any drive or ride once a flight is under way. Then car and bike detection hears it, so the reading
-    /// handed to ``onFix`` carries its in-car answer (round 7), and a drive still on picks its trace up again
-    /// after iOS paused it. A low-power reading (nothing continuous was running) moves the leaving fence to it,
+    /// handed to ``onFix`` carries its in-car answer (round 7). A low-power reading moves the leaving fence to it,
     /// and starts a listen when it was faster than walking (``listens(afterLowPowerSpeed:)``). Internal so tests
     /// can hand readings in; the delegate is the only caller in the app.
     func deliver(_ fix: WorldFix) {
@@ -1282,15 +1284,10 @@ final class WorldLocationSource: NSObject {
         if Self.listens(afterLowPowerSpeed: stamped.speed) { startListening(because: .fastReading) }
     }
 
-    /// iOS paused the updates (the car or the bike has stood still a while): the end hint, so the trace or
-    /// the follow stops; a later reading while the drive or ride lasts (a significant move, or the map in
-    /// front) follows it again.
-    fileprivate func tracePaused() {
-        // A pause is often a parked car or a locked bike: the rides keeper decides first, which may end the
-        // drive or the ride, and the follow with it.
-        rides.tickNow()
-        guard trace != nil else { return }
-        stopTrace()
+    /// A pause queued during a mode change must not strand an active background request.
+    fileprivate func resumeBackgroundUpdatesAfterPause() {
+        guard manager.allowsBackgroundLocationUpdates else { return }
+        manager.startUpdatingLocation()
     }
 
     /// Hands a low-power visit on, as plain values (a visit with no known time is dropped, and so is one that
@@ -1373,7 +1370,7 @@ extension WorldLocationSource: CLLocationManagerDelegate {
     }
 
     nonisolated func locationManagerDidPauseLocationUpdates(_ manager: CLLocationManager) {
-        Task { @MainActor in self.tracePaused() }
+        Task { @MainActor in self.resumeBackgroundUpdatesAfterPause() }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {

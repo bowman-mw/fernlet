@@ -111,7 +111,8 @@ extension WorldPlateDaySnapshot {
         bottles = day.bottleCount
         workouts = day.workouts.filter { $0.healthKitUUID == nil }.count
         sleep = day.sleep
-        care = day.completedPersonalCareTaskIDs.count
+        // A counter's tap marks ("<id>#<n>") are not tasks of their own.
+        care = day.completedPersonalCareTaskIDs.filter { !$0.contains("#") }.count
         mood = store.todayJournals.last { $0.isQuickMood }.map { Mood(id: $0.id, tag: $0.tag) }
         recipes = store.recipes.count + store.savedRecipes.count
     }

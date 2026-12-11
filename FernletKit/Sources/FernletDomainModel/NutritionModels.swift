@@ -21,13 +21,26 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
     public static let weightPoundsRange: ClosedRange<Double> = 40...1500
     public static let heightInchesRange: ClosedRange<Double> = 24...108
 
-    public init(age: Int = 30, weightPounds: Double = 170, heightInches: Double = 68, sex: BiologicalSex = .male, activityLevel: ActivityLevel = .moderate) {
+    /// A weight, height or sex left nil is not given: the profile keeps a stand-in for the target math
+    /// (``standInWeightPounds``, ``standInHeightInches``, and the midpoint of the two sex terms) and the
+    /// editors show "Not set" instead of a value the person never entered (TestFlight review, 2026-12).
+    public init(age: Int = 30, weightPounds: Double? = nil, heightInches: Double? = nil, sex: BiologicalSex? = nil,
+                activityLevel: ActivityLevel = .moderate) {
         self.age = min(max(age, Self.ageRange.lowerBound), Self.ageRange.upperBound)
-        self.weightPounds = Self.clamped(weightPounds, to: Self.weightPoundsRange, default: 170)
-        self.heightInches = Self.clamped(heightInches, to: Self.heightInchesRange, default: 68)
-        self.sex = sex
+        self.weightPounds = Self.clamped(weightPounds ?? Self.standInWeightPounds, to: Self.weightPoundsRange,
+                                         default: Self.standInWeightPounds)
+        self.heightInches = Self.clamped(heightInches ?? Self.standInHeightInches, to: Self.heightInchesRange,
+                                         default: Self.standInHeightInches)
+        self.sex = sex ?? .male
         self.activityLevel = activityLevel
+        isWeightGiven = weightPounds != nil
+        isHeightGiven = heightInches != nil
+        isSexGiven = sex != nil
     }
+
+    /// The weight and height the target math uses while the person has not given theirs.
+    public static let standInWeightPounds: Double = 170
+    public static let standInHeightInches: Double = 68
 
     /// Clamps a body measurement into `range`, mapping a non-finite value to `fallback`.
     private static func clamped(_ value: Double, to range: ClosedRange<Double>, default fallback: Double) -> Double {
@@ -35,17 +48,45 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
         return min(max(value, range.lowerBound), range.upperBound)
     }
     public var age: Int = 30
-    public var weightPounds: Double = 170
-    public var heightInches: Double = 68
+    /// The weight in pounds; a stand-in while ``isWeightGiven`` is false. Setting it marks it given.
+    public var weightPounds: Double = 170 {
+        didSet { isWeightGiven = true }
+    }
+    /// The height in inches; a stand-in while ``isHeightGiven`` is false. Setting it marks it given.
+    public var heightInches: Double = 68 {
+        didSet { isHeightGiven = true }
+    }
+    /// Whether the person (or Apple Health) gave each field. A profile saved before these existed
+    /// decodes all three true: its values were shown and kept, so they count as given.
+    public var isWeightGiven: Bool = true
+    public var isHeightGiven: Bool = true
+    public var isSexGiven: Bool = true
     // Tolerant enum decode + parked-token side channels (EnumDecodeCompat): this struct lives in
     // FernletSettings (a top-level synced-blob field), so a synthesized strict decode of a raw
     // value only a newer build knows would brick the older device into read-only recovery.
     // NOTE: the HealthKit body-profile auto-import assigns `sex` once per launch when Health has
     // it, which clears the park via `didSet` — deliberate, since Health is treated as the local
     // authority for this field on every device (known cases are overwritten the same way).
+    /// The sex for the target math; ``BiologicalSex/male`` as a placeholder while ``isSexGiven`` is false
+    /// (the math reads ``givenSex`` and takes the midpoint then). Setting it marks it given.
     public var sex: BiologicalSex = .male {
-        didSet { unknownSexToken = nil }
+        didSet {
+            unknownSexToken = nil
+            isSexGiven = true
+        }
     }
+
+    /// The sex the person gave, or nil. Setting nil marks it not given and keeps the placeholder.
+    public var givenSex: BiologicalSex? {
+        get { isSexGiven ? sex : nil }
+        set {
+            if let newValue { sex = newValue } else { isSexGiven = false }
+        }
+    }
+    /// The weight in pounds the person gave, or nil.
+    public var givenWeightPounds: Double? { isWeightGiven ? weightPounds : nil }
+    /// The height in inches the person gave, or nil.
+    public var givenHeightInches: Double? { isHeightGiven ? heightInches : nil }
     public var unknownSexToken: String? = nil
     public var activityLevel: ActivityLevel = .moderate {
         didSet { unknownActivityLevelToken = nil }
@@ -73,6 +114,18 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
             ActivityLevel.self, forKey: .activityLevel, parkedTokenKey: .unknownActivityLevelToken, default: .moderate)
         activityLevel = activitySplit.value
         unknownActivityLevelToken = activitySplit.parkedToken
+        isWeightGiven = try c.decodeIfPresent(Bool.self, forKey: .isWeightGiven) ?? true
+        isHeightGiven = try c.decodeIfPresent(Bool.self, forKey: .isHeightGiven) ?? true
+        isSexGiven = try c.decodeIfPresent(Bool.self, forKey: .isSexGiven) ?? true
+    }
+
+    /// Whether the values are the fresh profile's (30 years, the stand-ins, moderate activity), whatever
+    /// the given flags say: a profile saved before the flags existed decodes them true, and still at these
+    /// values it is the same untouched default it always was.
+    public var holdsTheDefaultValues: Bool {
+        let fresh = UserNutritionProfile()
+        return age == fresh.age && weightPounds == fresh.weightPounds && heightInches == fresh.heightInches
+            && sex == fresh.sex && activityLevel == fresh.activityLevel
     }
 
     public var weightKilograms: Double { weightPounds / 2.20462 }
@@ -3943,6 +3996,50 @@ extension FoodItem {
             ?? (readingADrink ? oneDrinkPortion : nil)
     }
 
+    /// The grams ONE whole item of this food weighs, for a generic row stored on its 100 g basis, or nil
+    /// (TestFlight review, 2026-12: a picked burrito logged "1 serving", which was 100 g of it). Read from
+    /// what its source states, in order:
+    /// 1. the portion "each" means (``countPortion(for:readingADrink:)``: a banana's medium, an "item");
+    /// 2. FNDDS's "small/regular" size beside its "large", the size it calls regular (a burrito's 220 g);
+    /// 3. the one portion led by a word of the food's own name ("burrito", "burrito cooked").
+    /// Nil for any other serving (a label's own serving already is one), for a drink (its one-drink
+    /// portion answers), for an energy-dense food (butter's "stick" is 113 g, nobody's default), and for
+    /// a portion outside ``oneItemGramsRange``.
+    public var oneItemGrams: Double? {
+        guard macros.alcohol == 0, RecipeUnit.normalized(servingUnit) == .gram, servingSize == 100,
+              Double(macros.calories) < Self.denseCaloriesPer100Grams else { return nil }
+        let candidate = countPortion(for: .each, readingADrink: false)
+            ?? Self.single(portions.prefix(FoodPortionReader.maxPortionsRead).filter {
+                $0.hasValidGramMeasure && FoodPortionReader.measureWords($0).head.contains(Self.regularSizeWord)
+            })
+            ?? namedItemPortion
+        guard let portion = candidate, portion.amount > 0 else { return nil }
+        let grams = portion.gramWeight / portion.amount
+        return Self.oneItemGramsRange.contains(grams) ? grams : nil
+    }
+
+    /// FNDDS's word for its everyday size ("small/regular"). A frozen matching token.
+    static let regularSizeWord = "regular"
+
+    /// What one whole item may weigh and still be read as one: a cookie to a large burrito or a plated
+    /// dish. A portion outside it is a pack, a pan or a crumb.
+    public static let oneItemGramsRange: ClosedRange<Double> = 10...700
+
+    /// The one portion whose measure leads with a word of the food's name ("burrito" for "Burrito,
+    /// beef and bean, frozen"), or nil when none or several do.
+    private var namedItemPortion: FoodPortion? {
+        let nameWords = Set(FoodItemSearch.normalized(name).split(separator: " ").map(String.init))
+        return Self.single(portions.prefix(FoodPortionReader.maxPortionsRead).filter { portion in
+            guard portion.hasValidGramMeasure, let first = FoodPortionReader.measureWords(portion).head.first else { return false }
+            return nameWords.contains(first) || nameWords.contains(first + "s")
+        })
+    }
+
+    /// The one element of `values`, or nil when there are none or several.
+    private static func single<T>(_ values: [T]) -> T? {
+        values.count == 1 ? values.first : nil
+    }
+
     /// One drink of this food, as "1 each" of it: the 12 fl oz can a beer states, a spirit's 1.5 fl oz
     /// shot, a wine's glass, a mixed drink's "drink" (``FoodPortionReader/oneDrinkPortion(in:)``), for
     /// a food that carries alcohol. Nil for every other food, and for a drink whose source states no
@@ -4239,7 +4336,11 @@ public nonisolated enum NutritionTargetCalculator {
     /// keeps those cuts at ≥ 1.08 × and ≥ 1.02 × RMR). It does bind for a sedentary profile at the
     /// 20% maximum (0.8 × 1.2 = 0.96 × RMR), which is exactly what it is for.
     public static func deficitFloorKilocalories(for profile: UserNutritionProfile) -> Double {
-        let sexFloor = profile.sex == .male ? maleDeficitFloorKilocalories : femaleDeficitFloorKilocalories
+        let sexFloor: Double = switch profile.givenSex {
+        case .male: maleDeficitFloorKilocalories
+        case .female: femaleDeficitFloorKilocalories
+        case nil: (maleDeficitFloorKilocalories + femaleDeficitFloorKilocalories) / 2
+        }
         return max(sexFloor, restingMetabolicRate(for: profile))
     }
 
@@ -4272,7 +4373,7 @@ public nonisolated enum NutritionTargetCalculator {
         let fatCalories = fat * 9
         let remainingCalories = max(calories - proteinCalories - fatCalories, Int(Double(calories) * 0.30))
         let carbs = max(Int((Double(remainingCalories) / 4).rounded()), 50)
-        let fiber = max(Int((Double(calories) / 1_000 * 14).rounded()), profile.sex == .female ? 25 : 30)
+        let fiber = max(Int((Double(calories) / 1_000 * 14).rounded()), fiberFloor(for: profile))
         let saturatedFatLimit = Int((Double(calories) * 0.10 / 9).rounded())
 
         return NutritionTargets(
@@ -4322,8 +4423,23 @@ public nonisolated enum NutritionTargetCalculator {
         return Int((adjusted / 25).rounded() * 25)
     }
 
+    /// The fiber target's floor in grams: 25 for a female profile, 30 for a male one, and 28 (the
+    /// midpoint, rounded up) when sex is not given.
+    static func fiberFloor(for profile: UserNutritionProfile) -> Int {
+        switch profile.givenSex {
+        case .female: 25
+        case .male: 30
+        case nil: 28
+        }
+    }
+
+    /// Mifflin-St Jeor. With sex not given, the sex term is the midpoint of the two (−78).
     private static func restingMetabolicRate(for profile: UserNutritionProfile) -> Double {
-        let sexAdjustment = profile.sex == .male ? 5.0 : -161.0
+        let sexAdjustment: Double = switch profile.givenSex {
+        case .male: 5
+        case .female: -161
+        case nil: -78
+        }
         return (10 * profile.weightKilograms) + (6.25 * profile.heightCentimeters) - (5 * Double(profile.age)) + sexAdjustment
     }
 

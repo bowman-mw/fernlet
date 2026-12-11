@@ -151,11 +151,34 @@ struct FoodCatalogMatchRow: View {
     var onSelect: (() -> Void)?
     @Environment(\.fernletFramedLook) private var look
 
-    /// A custom food typed as 3.4 g shows "3.4"; every whole-gram food reads as before.
+    /// A custom food typed as 3.4 g shows "3.4"; every whole-gram food reads as before. A generic dish
+    /// stored per 100 g shows one whole item of it instead (``FoodItem/oneItemGrams``), the amount a
+    /// pick starts on: a burrito reads 220 g, not 100.
     private var grams: (protein: String, carbs: String, fat: String) {
+        if let item = oneItem {
+            let scaled = foodItem.scaledMacros(by: item / foodItem.servingSize)
+            return ("\(scaled.protein)", "\(scaled.carbs)", "\(scaled.fat)")
+        }
         let exact = foodItem.exactMacros
         return (MacroGramEntry.display(exact.protein), MacroGramEntry.display(exact.carbs),
                 MacroGramEntry.display(exact.fat))
+    }
+
+    /// One whole item's grams, rounded, when the row is shown as one (``grams``).
+    private var oneItem: Double? {
+        foodItem.oneItemGrams.map { RecipeUnit.gram.tidyAmount($0) }
+    }
+
+    /// The amount the serving line names: one whole item's grams, or the row's own serving.
+    private var servingText: String {
+        if let oneItem { return "\(RecipeQuantityDisplay.display(oneItem)) g" }
+        return "\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit)"
+    }
+
+    /// The same amount as VoiceOver says it: "220 grams" for one whole item, the row's serving otherwise.
+    private var spokenServing: Text {
+        if let oneItem { return Text("\(RecipeQuantityDisplay.display(oneItem)) grams") }
+        return Text(verbatim: "\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit)")
     }
 
     var body: some View {
@@ -193,12 +216,12 @@ struct FoodCatalogMatchRow: View {
     }
 
     private var servingLine: some View {
-        Text("\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit) · P\(grams.protein)g C\(grams.carbs)g F\(grams.fat)g")
+        Text("\(servingText) · P\(grams.protein)g C\(grams.carbs)g F\(grams.fat)g")
             .font(FernletFramedFont.rowDetail)
             .foregroundStyle(look?.dim ?? Color.slate)
             .padding(.vertical, 3)
             // "P0g C25g F0g" is a glance format; spoken letter by letter it is noise.
-            .accessibilityLabel(Text("\(RecipeQuantityDisplay.display(foodItem.servingSize)) \(foodItem.servingUnit), protein \(grams.protein) grams, carbs \(grams.carbs) grams, fat \(grams.fat) grams"))
+            .accessibilityLabel(Text("\(spokenServing), protein \(grams.protein) grams, carbs \(grams.carbs) grams, fat \(grams.fat) grams"))
             // Voice Control says the food's name, which the row's button carries too.
             .accessibilityInputLabels([Text(verbatim: FoodNames.shown(foodItem))])
     }

@@ -169,6 +169,19 @@ private struct CareBoardStrip: View {
     }
 }
 
+/// How many times each counter task was done today, by task id (toggles are absent). Set by the sheet that
+/// pins the board, so ``CarePinBoard``'s own signature stays what it was.
+private struct CareTaskCountsKey: EnvironmentKey {
+    static let defaultValue: [String: Int] = [:]
+}
+
+extension EnvironmentValues {
+    var careTaskCounts: [String: Int] {
+        get { self[CareTaskCountsKey.self] }
+        set { self[CareTaskCountsKey.self] = newValue }
+    }
+}
+
 /// One task's note: paper in the group's colour, framed in ink, with a push pin over its top edge, a
 /// ring and the task's name. The ring holds the task's sprite inside a dashed circle until the note is
 /// stamped; then it is the stamp (``CareStamp``).
@@ -188,6 +201,12 @@ struct CareBoardNote: View {
     /// What a tap does.
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.careTaskCounts) private var counts
+
+    /// "2/5" for a counter, nil for a toggle.
+    private var progress: String? {
+        task.isCounter ? "\(counts[task.id] ?? 0)/\(task.targetCount)" : nil
+    }
 
     var body: some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
@@ -210,7 +229,9 @@ struct CareBoardNote: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(isDone ? "completed" : "not done yet")
+        .accessibilityValue(task.isCounter
+                            ? Text("\(counts[task.id] ?? 0) of \(task.targetCount)")
+                            : Text(isDone ? "completed" : "not done yet"))
         .accessibilityAddTraits(isDone ? [.isSelected] : [])
         // `task.id` is the frozen persisted token, which is what an identifier is allowed to be.
         .accessibilityIdentifier("careBoard.note.\(task.id)")
@@ -219,7 +240,7 @@ struct CareBoardNote: View {
     /// The task's name: bold, centred under the ring on up to three lines; beside the ring and unlimited
     /// at the accessibility text sizes.
     private func name(stacked: Bool) -> some View {
-        Text(verbatim: task.displayLabel)
+        Text(verbatim: progress.map { "\(task.displayLabel) \($0)" } ?? task.displayLabel)
             .font(stacked ? FernletFramedFont.rowTitleBold : FernletFramedFont.noteBold)
             .foregroundStyle(look.text)
             .multilineTextAlignment(stacked ? .leading : .center)

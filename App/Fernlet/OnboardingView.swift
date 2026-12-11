@@ -38,22 +38,23 @@ struct ProfileEditor: View {
                 FernletStepper("Age: \(profile.age)", value: $profile.age, in: 13...100, step: 1)
                     .accessibilityInputLabels([Text("Age")])
             }
-            let weight = BodyMeasurementEntry.weightLabel(pounds: profile.weightPounds)
+            let weight = BodyMeasurementEntry.weightLabel(profile)
             measureRow(Text(verbatim: weight)) {
                 FernletStepper("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
                                in: BodyMeasurementEntry.weightRange(), step: 1)
                     .accessibilityLabel(Text(verbatim: weight))
                     .accessibilityInputLabels([Text("Weight")])
             }
-            let height = BodyMeasurementEntry.heightLabel(inches: profile.heightInches)
+            let height = BodyMeasurementEntry.heightLabel(profile)
             measureRow(Text(verbatim: height)) {
                 FernletStepper("Height", value: BodyMeasurementEntry.heightBinding($profile.heightInches),
                                in: BodyMeasurementEntry.heightRange(), step: 1)
                     .accessibilityLabel(Text(verbatim: height))
                     .accessibilityInputLabels([Text("Height")])
             }
-            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.sex, options: BiologicalSex.allCases) {
-                Text($0.label)
+            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.givenSex,
+                            options: BodyMeasurementEntry.sexOptions) {
+                Text(verbatim: BodyMeasurementEntry.sexTitle($0))
             }
             .padding(.vertical, 6)
             FernletDropdown(BodyProfileFieldLabel.activity, selection: $profile.activityLevel,
@@ -100,11 +101,11 @@ struct ProfileEditor: View {
                     // would say moves with every step; the field's own word does not.
                     Stepper("Age: \(profile.age)", value: $profile.age, in: 13...100)
                         .accessibilityInputLabels([Text("Age")])
-                    Stepper(BodyMeasurementEntry.weightLabel(pounds: profile.weightPounds),
+                    Stepper(BodyMeasurementEntry.weightLabel(profile),
                             value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
                             in: BodyMeasurementEntry.weightRange(), step: 1)
                         .accessibilityInputLabels([Text("Weight")])
-                    Stepper(BodyMeasurementEntry.heightLabel(inches: profile.heightInches),
+                    Stepper(BodyMeasurementEntry.heightLabel(profile),
                             value: BodyMeasurementEntry.heightBinding($profile.heightInches),
                             in: BodyMeasurementEntry.heightRange(), step: 1)
                         .accessibilityInputLabels([Text("Height")])
@@ -112,9 +113,9 @@ struct ProfileEditor: View {
                     // surfaces edit one profile and used to name these fields differently
                     // ("Gender" / "Estimated lifestyle activity" here, nothing at all there).
                     LabeledProfilePicker(BodyProfileFieldLabel.sex) {
-                        Picker(BodyProfileFieldLabel.sex, selection: $profile.sex) {
-                            ForEach(BiologicalSex.allCases) { sex in
-                                Text(sex.label).tag(sex)
+                        Picker(BodyProfileFieldLabel.sex, selection: $profile.givenSex) {
+                            ForEach(BodyMeasurementEntry.sexOptions, id: \.self) { sex in
+                                Text(verbatim: BodyMeasurementEntry.sexTitle(sex)).tag(sex)
                             }
                         }
                     }

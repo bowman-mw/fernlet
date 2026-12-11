@@ -809,7 +809,12 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
     /// ``normalized(_:)``, so a label arriving from anywhere is clamped rather than trusted.
     public static let maxLabelLength = 60
 
-    public init(id: String, label: String, systemImage: String, group: String, defaultHygieneRawValue: String? = nil) {
+    /// The most times a day a counter can ask for.
+    public static let maxDailyTarget = 20
+
+    public init(id: String, label: String, systemImage: String, group: String, defaultHygieneRawValue: String? = nil,
+                dailyTarget: Int? = nil) {
+        self.dailyTarget = dailyTarget
         self.id = id
         self.label = label
         self.systemImage = systemImage
@@ -821,6 +826,16 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
     public var systemImage: String
     public var group: String
     public var defaultHygieneRawValue: String?
+    /// How many times a day this task is done when it is a counter ("meditate 5×"); nil is the plain
+    /// done / not-done toggle every task started as. ADDITIVE and optional, so a list written before it
+    /// decodes as toggles. ``normalized(_:)`` keeps it between 2 and ``maxDailyTarget``, else nil.
+    public var dailyTarget: Int?
+
+    /// Whether this task counts up to ``dailyTarget`` rather than being ticked once.
+    public var isCounter: Bool { (dailyTarget ?? 0) >= 2 }
+
+    /// What "done" means in taps: ``dailyTarget`` for a counter, one for a toggle.
+    public var targetCount: Int { isCounter ? min(dailyTarget ?? 1, Self.maxDailyTarget) : 1 }
 
     /// The FROZEN group tokens, in section order — the same three strings, in the same order, this
     /// property has always returned. Kept `[String]` so every existing caller (the checklist's
@@ -886,20 +901,21 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
     /// Mints a user-created task. `group` is a persisted CareGroup token; anything that is not one
     /// of the three is filed under ``CareGroup/anytime`` rather than persisted as-is, so a caller
     /// can never write a group the checklist's own section filter would then fail to match.
-    public static func custom(label: String, group: String) -> PersonalCareTask {
+    public static func custom(label: String, group: String, dailyTarget: Int? = nil) -> PersonalCareTask {
         PersonalCareTask(
             id: "custom-\(UUID().uuidString)",
             label: label,
             systemImage: "checkmark.circle",
             group: (CareGroup(persistedToken: group) ?? .anytime).token,
-            defaultHygieneRawValue: nil
+            defaultHygieneRawValue: nil,
+            dailyTarget: dailyTarget
         )
     }
 
     /// Typed convenience for ``custom(label:group:)`` — the form a picker built from
     /// ``groupCases`` should call, since it cannot then hand over a string that isn't a group.
-    public static func custom(label: String, group: CareGroup) -> PersonalCareTask {
-        custom(label: label, group: group.token)
+    public static func custom(label: String, group: CareGroup, dailyTarget: Int? = nil) -> PersonalCareTask {
+        custom(label: label, group: group.token, dailyTarget: dailyTarget)
     }
 
     /// The validating seam: de-dupes by id, drops empty ids/labels, clamps each label to
@@ -922,6 +938,8 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
             // was stored with, and anything unrecognised is filed under Anytime so it still renders
             // in some section instead of vanishing from every one of them.
             normalizedTask.group = (CareGroup(persistedToken: task.group) ?? .anytime).token
+            // A counter asks for at least two; one is just the toggle.
+            normalizedTask.dailyTarget = task.dailyTarget.flatMap { $0 >= 2 ? min($0, maxDailyTarget) : nil }
             return normalizedTask
         }
         // R3: the list itself is bounded here. Oldest-first (the built-ins lead the array), so a list

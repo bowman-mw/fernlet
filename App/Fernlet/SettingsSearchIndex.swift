@@ -37,6 +37,9 @@ import FernletDomainModel
 nonisolated enum SettingsRoute: Hashable, CaseIterable {
     case appearance
     case goalNutrition
+    /// Reminders: the daily check-in and the gentle reminder cards, on their own page (they used to share
+    /// Goal & nutrition's).
+    case reminders
     case personalCare
     case layoutShortcuts
     case soundsHaptics
@@ -349,37 +352,37 @@ nonisolated enum SettingsSearchIndex {
             title: "Daily check-in reminder",
             display: LocalizedStringResource(
                 "settings.search.title.dailyCheckInReminder", defaultValue: "Daily check-in reminder",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["reminder", "daily check-in", "check in", "nudge", "alert", "notify"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Notifications",
             display: LocalizedStringResource(
                 "settings.search.title.notifications", defaultValue: "Notifications",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["notifications", "notification", "alerts", "reminders", "push notifications"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Reminder time",
             display: LocalizedStringResource(
                 "settings.search.title.reminderTime", defaultValue: "Reminder time",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["reminder time", "time", "when", "schedule", "notification time"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Gentle reminders",
             display: LocalizedStringResource(
                 "settings.search.title.gentleReminders", defaultValue: "Gentle reminders",
-                comment: "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to."),
             keywords: ["gentle reminders", "forgotten", "seasonal", "season", "last year", "home cards", "recipe", "soup"],
-            breadcrumb: .goalNutritionReminders,
-            route: .goalNutrition
+            breadcrumb: .reminders,
+            route: .reminders
         ),
         SettingsSearchEntry(
             title: "Water bottle size",
@@ -1280,11 +1283,11 @@ nonisolated extension SettingsSearchBreadcrumb {
         display: LocalizedStringResource(
             "settings.search.breadcrumb.goalNutritionNutritionTargets", defaultValue: "Goal & nutrition › Nutrition targets",
             comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
-    static let goalNutritionReminders = SettingsSearchBreadcrumb(
-        token: "Goal & nutrition › Reminders",
+    static let reminders = SettingsSearchBreadcrumb(
+        token: "Reminders",
         display: LocalizedStringResource(
-            "settings.search.breadcrumb.goalNutritionReminders", defaultValue: "Goal & nutrition › Reminders",
-            comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
+            "settings.search.breadcrumb.reminders", defaultValue: "Reminders",
+            comment: "Settings search: the context line under a result, naming where the setting lives: the Reminders page."))
     static let goalNutritionHydration = SettingsSearchBreadcrumb(
         token: "Goal & nutrition › Hydration",
         display: LocalizedStringResource(

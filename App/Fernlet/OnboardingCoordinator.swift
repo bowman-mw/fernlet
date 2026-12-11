@@ -1130,13 +1130,18 @@ private struct OnboardingPersonalDetailsScreen: View {
         FernletFramedSection {
             nameRow
             ageRow
+            // Weight, height and sex start "Not set" (TestFlight review, 2026-12): the first −/+ tap
+            // starts from the stand-in, and only then is the value the person's.
             measureRow("Weight", value: BodyMeasurementEntry.weightBinding($profile.weightPounds),
-                       range: BodyMeasurementEntry.weightRange(), text: { OnboardingMeasureText.weight($0, imperial: $1) })
+                       range: BodyMeasurementEntry.weightRange(), isGiven: profile.isWeightGiven,
+                       text: { OnboardingMeasureText.weight($0, imperial: $1) })
             measureRow("Height", value: BodyMeasurementEntry.heightBinding($profile.heightInches),
-                       range: BodyMeasurementEntry.heightRange(), text: { OnboardingMeasureText.height($0, imperial: $1) })
+                       range: BodyMeasurementEntry.heightRange(), isGiven: profile.isHeightGiven,
+                       text: { OnboardingMeasureText.height($0, imperial: $1) })
             // The same words Settings uses for these two fields (``BodyProfileFieldLabel``).
-            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.sex, options: BiologicalSex.allCases) { sex in
-                Text(sex.label)
+            FernletDropdown(BodyProfileFieldLabel.sex, selection: $profile.givenSex,
+                            options: BodyMeasurementEntry.sexOptions) { sex in
+                Text(verbatim: BodyMeasurementEntry.sexTitle(sex))
             }
             FernletDropdown(BodyProfileFieldLabel.activity, selection: $profile.activityLevel, options: ActivityLevel.allCases) { level in
                 Text(level.label)
@@ -1144,11 +1149,11 @@ private struct OnboardingPersonalDetailsScreen: View {
         }
     }
 
-    /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**", then the framed −/+ at the end.
+    /// A measurement row (design `b2-onb-6`): "Weight: **170 lb**" (or "**Not set**"), then the framed −/+ at the end.
     /// Voice Control answers to the field's word ("Weight"), not its value.
     private func measureRow(_ label: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>,
-                            text: @escaping (Double, Bool) -> String) -> some View {
-        let shown = text(value.wrappedValue, BodyMeasurementEntry.usesImperial)
+                            isGiven: Bool, text: @escaping (Double, Bool) -> String) -> some View {
+        let shown = isGiven ? text(value.wrappedValue, BodyMeasurementEntry.usesImperial) : BodyMeasurementEntry.notSet
         return HStack(spacing: 12) {
             HStack(spacing: 0) {
                 Text(label)

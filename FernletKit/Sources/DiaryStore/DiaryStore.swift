@@ -390,6 +390,21 @@ public final class DiaryStore {
         return false
     }
 
+    /// The id a counter's n-th tap of the day is kept under in the day's completed set: `"<task id>#<n>"`.
+    /// Counts ride the same set the toggles do, so day sync and the journal editor need nothing new; a
+    /// counter's plain id joins the set once it reaches its target, so every reader of "done" still works.
+    static func personalCareMarkPrefix(_ task: PersonalCareTask) -> String { task.id + "#" }
+
+    /// How many times `task` was done in `targetDay` (today when nil): the counter's taps, or 0 / 1 for a toggle.
+    public func personalCareCount(_ task: PersonalCareTask, in targetDay: FernletDay? = nil) -> Int {
+        let activeDay = targetDay ?? day
+        let isDone = isPersonalCareTaskCompleted(task, in: activeDay)
+        guard task.isCounter else { return isDone ? 1 : 0 }
+        let prefix = Self.personalCareMarkPrefix(task)
+        let marks = activeDay.completedPersonalCareTaskIDs.filter { $0.hasPrefix(prefix) }.count
+        return min(isDone ? max(marks, task.targetCount) : marks, task.targetCount)
+    }
+
     // MARK: - Day summary / companion thought
 
     /// The most characters a stored day summary keeps (R3) — applied by ``storeDaySummary(_:for:)``
@@ -1462,8 +1477,36 @@ public final class DiaryStore {
     }
 
     /// Flips a personal-care task's completion state for today.
+    ///
+    /// A counter counts one more instead, and once it has reached its target the next tap starts it over
+    /// (the toggle's "tap again to take it back").
     public func togglePersonalCareTask(_ task: PersonalCareTask) {
-        setPersonalCareTask(task, completed: !isPersonalCareTaskCompleted(task))
+        guard task.isCounter else {
+            setPersonalCareTask(task, completed: !isPersonalCareTaskCompleted(task))
+            return
+        }
+        let count = personalCareCount(task)
+        setPersonalCareCount(task, count: count >= task.targetCount ? 0 : count + 1)
+    }
+
+    /// Sets how many times a counter was done today, clamped to 0…its target; reaching the target marks the
+    /// task done, dropping below it takes that back. A toggle treats any count above 0 as done.
+    public func setPersonalCareCount(_ task: PersonalCareTask, count: Int) {
+        guard task.isCounter else {
+            setPersonalCareTask(task, completed: count > 0)
+            return
+        }
+        let clamped = min(max(count, 0), task.targetCount)
+        let prefix = Self.personalCareMarkPrefix(task)
+        batchSnapshotPersistence {
+            day.completedPersonalCareTaskIDs = day.completedPersonalCareTaskIDs.filter { !$0.hasPrefix(prefix) }
+            for tap in 0..<clamped { day.completedPersonalCareTaskIDs.insert("\(prefix)\(tap + 1)") }
+            if clamped >= task.targetCount {
+                day.completedPersonalCareTaskIDs.insert(task.id)
+            } else {
+                day.completedPersonalCareTaskIDs.remove(task.id)
+            }
+        }
     }
 
     /// Sets a task's completion for today, mirroring default tasks into the legacy `hygiene`
@@ -1487,7 +1530,9 @@ public final class DiaryStore {
     /// would then drop — the cap is the domain type's, and a refusal is logged so a caller that got
     /// past the UI's disabled button sees why nothing appeared. The label is clamped by
     /// `normalized(_:)` to `PersonalCareTask.maxLabelLength`.
-    public func addPersonalCareTask(label: String, group: String) {
+    ///
+    /// - Parameter dailyTarget: Two or more makes it a counter ("meditate 5×"); nil is a plain toggle.
+    public func addPersonalCareTask(label: String, group: String, dailyTarget: Int? = nil) {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         guard personalCareTasks.count < PersonalCareTask.maxTasks else {
@@ -1497,7 +1542,7 @@ public final class DiaryStore {
         }
         batchSnapshotPersistence {
             var tasks = personalCareTasks
-            tasks.append(PersonalCareTask.custom(label: trimmed, group: group))
+            tasks.append(PersonalCareTask.custom(label: trimmed, group: group, dailyTarget: dailyTarget))
             settings.personalCareTasks = PersonalCareTask.normalized(tasks)
         }
     }
@@ -1508,6 +1553,8 @@ public final class DiaryStore {
         batchSnapshotPersistence {
             settings.personalCareTasks = PersonalCareTask.normalized(personalCareTasks.filter { $0.id != task.id })
             day.completedPersonalCareTaskIDs.remove(task.id)
+            let prefix = Self.personalCareMarkPrefix(task)
+            day.completedPersonalCareTaskIDs = day.completedPersonalCareTaskIDs.filter { !$0.hasPrefix(prefix) }
             if let item = task.defaultHygieneItem { day.hygiene.remove(item) }
         }
     }

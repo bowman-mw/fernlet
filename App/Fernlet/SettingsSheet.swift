@@ -39,10 +39,8 @@ import FernletLockUI
 /// return with their own chrome. A non-empty search query swaps the Form for a
 /// ``SettingsSearchIndex`` results list.
 ///
-/// The Reminders row deliberately routes to `.goalNutrition` (where the reminders card lives)
-/// rather than a page of its own: the reminder search entries are pinned to that route by
-/// `SettingsSearchIndexTests`' frozen "notif" fixture, and one destination for one card beats a
-/// duplicated card.
+/// The Reminders row opens its own page (`.reminders`); it used to land on Goal & nutrition, which
+/// read as the same page under two names.
 ///
 /// Key collaborators: ``FernletStore`` (`@Bindable`, all setting mutations), `FernletLockService`
 /// and `StoragePreferencesStore` from the environment, `HealthKitAuthorizationViewModel` for the
@@ -90,6 +88,10 @@ struct SettingsSheet: View {
     @State private var forgetPanelOpen = false
     @State private var newCareTaskName = ""
     @State private var newCareTaskGroup = "Anytime"
+    /// Whether the next task counts several times a day (a counter) rather than being ticked once (a toggle).
+    @State private var newCareTaskIsCounter = false
+    /// How many times a day the next counter asks for.
+    @State private var newCareTaskTarget = 3
     @State private var healthKit = HealthKitAuthorizationViewModel()
     // Daily check-in reminder. The pending notification request IS the persistence (it survives
     // relaunches and matches whatever onboarding scheduled), so these mirror it — loaded once
@@ -358,6 +360,8 @@ struct SettingsSheet: View {
             settingsDestination(title: "Appearance") { appearanceTab }
         case .goalNutrition:
             settingsDestination(title: "Goal & nutrition") { generalTab }
+        case .reminders:
+            settingsDestination(title: "Reminders") { remindersSection }
         case .personalCare:
             settingsDestination(title: "Personal care tasks") { personalCareSettings }
         case .layoutShortcuts:
@@ -491,7 +495,7 @@ struct SettingsSheet: View {
                     .accessibilityIdentifier("settings.row.appearance")
                 hubTile("Goal & nutrition", value: Text(verbatim: store.settings.selectedGoal.displayName), .goalNutrition)
                     .accessibilityIdentifier("settings.row.goalNutrition")
-                hubTile("Reminders", value: remindersTileValue, .goalNutrition, sprite: OnboardingArt.bell)
+                hubTile("Reminders", value: remindersTileValue, .reminders, sprite: OnboardingArt.bell)
                     .accessibilityIdentifier("settings.row.reminders")
                 hubTile("Personal care tasks", value: personalCareRowSubtitle, .personalCare)
                     .accessibilityIdentifier("settings.row.personalCare")
@@ -695,7 +699,7 @@ struct SettingsSheet: View {
                 .accessibilityIdentifier("settings.row.appearance")
             hubLink("Goal & nutrition", subtitle: Text("Goal, body, targets, hydration, calories"), .goalNutrition)
                 .accessibilityIdentifier("settings.row.goalNutrition")
-            hubLink("Reminders", subtitle: remindersRowSubtitle, .goalNutrition)
+            hubLink("Reminders", subtitle: remindersRowSubtitle, .reminders)
                 .accessibilityIdentifier("settings.row.reminders")
             hubLink("Personal care tasks", subtitle: personalCareRowSubtitle, .personalCare)
                 .accessibilityIdentifier("settings.row.personalCare")
@@ -1170,16 +1174,15 @@ struct SettingsSheet: View {
         }
     }
 
-    /// The Goal & nutrition page: goal, body & preferences, hydration, reminders. The AI/coach/
-    /// body-signal/personal-care sections that used to hide under this heading moved to their own
-    /// homes in the 2026-08-21 restructure (AI & data sources, the trainer screen, Personal care
-    /// tasks). Reminders stays here — the hub's Reminders row routes to this page.
+    /// The Goal & nutrition page: goal, body & preferences, hydration. The AI/coach/body-signal/
+    /// personal-care sections that used to hide under this heading moved to their own homes in the
+    /// 2026-08-21 restructure (AI & data sources, the trainer screen, Personal care tasks), and the
+    /// reminders card to its own Reminders page (``SettingsRoute/reminders``).
     private var generalTab: some View {
         VStack(alignment: .leading, spacing: 14) {
             goalSection
             bodyAndPreferencesSection
             hydrationSection
-            remindersSection
         }
     }
 
@@ -1265,6 +1268,15 @@ struct SettingsSheet: View {
             // card reads the normal way round.
             hubToggle("On-device AI helper", isOn: aiEnabledBinding)
             FernletRowLabel("Today", value: Text(store.aiStatusPresentation.label))
+            if store.aiStatusPresentation == .gettingReady {
+                // iOS answers "model not ready" until the Apple Intelligence model has downloaded; the row
+                // alone gave no hint what to wait for or check (TestFlight report, 2026-12).
+                Text("iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself.")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(framedLook?.dim ?? Color.slate)
+                    .fernletWrappingText()
+                    .accessibilityIdentifier("settings.ai.gettingReadyNote")
+            }
             hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, you can also tap to look up an unknown scanned barcode on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
                 .disabled(store.settings.aiStatus == .off)
             hubToggle("Weather-aware recovery prompts", detail: Text("On heavy, gloomy days Fernlet can offer a gentle recovery nudge. Uses your approximate location for weather only, never stored or shared."), isOn: weatherPromptsBinding)
@@ -1468,7 +1480,8 @@ struct SettingsSheet: View {
 
     private func scheduleDailyCheckIn(at time: Date) async {
         let components = Calendar.current.dateComponents([.hour, .minute], from: time)
-        await NotificationService.scheduleDailyCheckIn(hour: components.hour ?? 19, minute: components.minute ?? 0)
+        // Planned from what has been logged: a different line each day, none twice inside two weeks.
+        await store.planDailyCheckIns(hour: components.hour ?? 19, minute: components.minute ?? 0)
     }
 
     /// The UI half of the personal-care caps. Both numbers now live on the domain type
@@ -1512,8 +1525,10 @@ struct SettingsSheet: View {
             FernletAuditLog.log("settings.personalCare.addRejected", context: ["reason": "atCap"])
             return
         }
-        store.addPersonalCareTask(label: label, group: newCareTaskGroup)
+        store.addPersonalCareTask(label: label, group: newCareTaskGroup,
+                                  dailyTarget: newCareTaskIsCounter ? newCareTaskTarget : nil)
         newCareTaskName = ""
+        newCareTaskIsCounter = false
     }
 
     private var personalCareSettings: some View {
@@ -1552,6 +1567,21 @@ struct SettingsSheet: View {
             // the filter predicate and rides the synced settings blob. The control ticks on a change.
             FernletSegmentedPicker("Time of day", selection: newCareTaskGroupBinding,
                                    options: PersonalCareTask.groupCases) { Text(verbatim: $0.label) }
+            // A toggle is ticked once a day; a counter keeps count up to a number ("meditate 5×") in one row
+            // instead of taking five.
+            FernletSegmentedPicker("How it's logged", selection: $newCareTaskIsCounter,
+                                   options: [false, true]) { $0 ? Text("Counter") : Text("Toggle") }
+                .accessibilityIdentifier("settings.care.kind")
+            if newCareTaskIsCounter {
+                HStack(spacing: 12) {
+                    Text("Times a day")
+                        .font(FernletFramedFont.rowTitle)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 8)
+                    FernletStepper("Times a day", value: $newCareTaskTarget, in: 2...PersonalCareTask.maxDailyTarget, step: 1)
+                        .fixedSize()
+                }
+            }
             Button {
                 addPersonalCareTask()
             } label: {
@@ -1597,6 +1627,11 @@ struct SettingsSheet: View {
             // `displayLabel`: the stored `label` is the frozen English a built-in task was first
             // written with.
             FernletRowLabel(title: Text(task.displayLabel))
+            if task.isCounter {
+                Text("\(task.targetCount)× a day")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(framedLook?.dim ?? Color.slate)
+            }
             Button { confirmRemoveCareTask(task) } label: {
                 RemoveMinusTile()
             }

@@ -40,7 +40,7 @@ struct WeightManagementDeficitTests {
 
     /// The research note's worked profiles, with the target each should now get.
     private static let workedExamples: [(name: String, profile: UserNutritionProfile, target: Int)] = [
-        ("app default, 10% applies", UserNutritionProfile(), 2_375),
+        ("app default, 10% applies", UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male), 2_375),
         ("F 35y 150 lb light, 10% applies",
          UserNutritionProfile(age: 35, weightPounds: 150, heightInches: 64, sex: .female, activityLevel: .light), 1_675),
         ("F 65y 125 lb sedentary, female floor binds",
@@ -61,8 +61,8 @@ struct WeightManagementDeficitTests {
     }
 
     @Test func theDefaultProfileRunsATenPercentDeficit() {
-        let maintenance = calories(.wellness, UserNutritionProfile())
-        let target = calories(.weightManagement, UserNutritionProfile())
+        let maintenance = calories(.wellness, UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male))
+        let target = calories(.weightManagement, UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male))
         let cut = Double(maintenance - target) / Double(maintenance)
         // Both numbers are rounded to 25 kcal, so the ratio carries up to ~1% of rounding noise.
         #expect(abs(cut - 0.10) < 0.011, "the default profile's cut is \(cut), not ~10%")
@@ -144,7 +144,7 @@ struct WeightManagementDeficitTests {
     }
 
     @Test func otherGoalsAreUntouched() {
-        let profile = UserNutritionProfile()
+        let profile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         let maintenance = calories(.wellness, profile)
         #expect(calories(.mentalHealth, profile) == maintenance)
         #expect(calories(.exploring, profile) == maintenance)
@@ -158,7 +158,7 @@ struct WeightManagementDeficitTests {
         #expect(NutritionTargetCalculator.defaultWeightManagementDeficitPercent == 10)
         #expect(FernletSettings().weightManagementDeficitPercent == nil, "a fresh install has made no choice")
         #expect(NutritionTargetCalculator.weightManagementDeficitPercent(for: FernletSettings()) == 10)
-        let profile = UserNutritionProfile()
+        let profile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         #expect(calories(.weightManagement, profile, deficit: 10) == calories(.weightManagement, profile),
                 "an explicit 10% must be the same plan as no choice")
     }
@@ -172,7 +172,7 @@ struct WeightManagementDeficitTests {
     @Test func eachChoiceMovesTheDefaultProfilesTarget() {
         // Worked by hand from Mifflin–St Jeor × 1.55 (maintenance ≈ 2,644 kcal), rounded to 25 kcal.
         let expected: [Int: Int] = [0: 2_650, 5: 2_500, 10: 2_375, 15: 2_250, 20: 2_125]
-        let profile = UserNutritionProfile()
+        let profile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         for (percent, target) in expected {
             #expect(calories(.weightManagement, profile, deficit: percent) == target,
                     "\(percent)%: \(calories(.weightManagement, profile, deficit: percent)) kcal, expected \(target)")
@@ -228,7 +228,7 @@ struct WeightManagementDeficitTests {
         #expect(normalize(35) == 20)
         #expect(normalize(Int.max) == 20)
         // A value that bypassed the setter (a foreign blob, a future bug) still cannot reach the math.
-        let profile = UserNutritionProfile()
+        let profile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         #expect(calories(.weightManagement, profile, deficit: 90) == calories(.weightManagement, profile, deficit: 20))
         #expect(calories(.weightManagement, profile, deficit: -10) == calories(.wellness, profile))
     }
@@ -270,13 +270,13 @@ struct WeightManagementDeficitTests {
     }
 
     @Test func aPinnedCalorieTargetOutranksTheDeficit() {
-        var pinned = settings(goal: .weightManagement, UserNutritionProfile(), deficit: 20)
+        var pinned = settings(goal: .weightManagement, UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male), deficit: 20)
         pinned.calorieTargetOverride = 2_000
         #expect(NutritionTargetCalculator.targets(for: pinned).calories == 2_000)
     }
 
     @Test func noOtherGoalReadsTheDeficit() {
-        let profile = UserNutritionProfile()
+        let profile = UserNutritionProfile(age: 30, weightPounds: 170, heightInches: 68, sex: .male)
         for goal in GoalType.allCases where goal != .weightManagement {
             #expect(calories(goal, profile, deficit: 20) == calories(goal, profile), "\(goal.rawValue) read the deficit")
         }

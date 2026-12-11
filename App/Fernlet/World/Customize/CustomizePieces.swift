@@ -162,6 +162,13 @@ enum CustomizeSlotArt {
         }
     }
 
+    static func sprite(for face: CompanionFaceAccessory) -> WorldSprite? {
+        switch face {
+        case .none: WorldSprites.xx
+        case .glasses: WorldSprites.face
+        }
+    }
+
     static func sprite(for clothing: CompanionClothing) -> WorldSprite? {
         switch clothing {
         case .none: WorldSprites.xx
