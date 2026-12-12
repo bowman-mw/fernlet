@@ -53,6 +53,15 @@ enum MealPhotoBinder {
         )
     }
 
+    /// Names the model used on the 2026-12-12 test photos whose best catalog hit was another food: "bun" found
+    /// a frosted cinnamon bun, "curry" a curry that brings its own rice beside the rice on the plate, and
+    /// "pizza crust" a whole pepperoni pizza under the sauce and cheese. FROZEN matching input: the model's
+    /// English to the catalog's, never drawn.
+    static let catalogNames: [String: String] = [
+        "bun": "roll white hamburger bun", "buns": "roll white hamburger bun", "curry": "beef curry", "fried potatoes": "fries",
+        "granola": "cereal granola", "pizza crust": "flatbread", "wonton noodles": "noodles"
+    ]
+
     /// One catalog row and what the model said of it.
     private struct BoundFood {
         let item: FoodItem
@@ -64,8 +73,9 @@ enum MealPhotoBinder {
     /// The catalog row for a food's name, by the rule a described meal binds its foods: the best hit, or
     /// none when even that matched on a tag and not on the name.
     private static func match(for name: String, catalog: FoodCatalog) -> (item: FoodItem, score: Int)? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let query = MealDecompositionResolver.componentQuery(
-            ingredient: name.trimmingCharacters(in: .whitespacesAndNewlines), preparation: "none"
+            ingredient: catalogNames[name.lowercased()] ?? name, preparation: "none"
         )
         guard let match = catalog.scoredResults(for: query, limit: 1).first,
               match.score >= FoodItemSearch.minimumBindScore else { return nil }
@@ -100,12 +110,30 @@ enum MealPhotoBinder {
         return max(gramRange.lowerBound, min(guess, most, gramRange.upperBound).rounded())
     }
 
-    /// What one usual serving of `item` weighs, or nil when its data cannot say.
+    /// What one usual serving of `item` weighs, or nil when its data cannot say: the serving its source
+    /// states ("tbsp (1 NLEA serving)"), else two spoons of something eaten by the spoon, else the amount
+    /// "Add an item" starts on.
+    ///
+    /// One small piece is not a serving: "Add an item" starts olives on one olive and cucumber on one slice,
+    /// and two of those would have cut a bowl of either to a bite, so a serving is never under ``smallestServing``.
     static func usualServingGrams(of item: FoodItem) -> Double? {
+        let stated = item.portions.first { $0.unit.localizedCaseInsensitiveContains("serving") && $0.gramWeight > 0 }
+        if let stated { return max(smallestServing, stated.gramWeight) }
+        if spoonedCategories.contains(MealPhotoDrinks.normalizedCategory(item.category)) { return smallestServing }
         let unit = item.preferredRecipeUnit
         let grams = item.gramsEquivalent(quantity: item.defaultRecipeQuantity(for: unit), unit: unit.rawValue)
-        return grams.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        return grams.flatMap { $0.isFinite && $0 > 0 ? max(smallestServing, $0) : nil }
     }
+
+    /// The least a usual serving weighs: two tablespoons, or a small handful.
+    static let smallestServing = 30.0
+
+    /// Catalog categories eaten by the spoon, whose rows carry only a 100 g reference (FROZEN matching input).
+    private static let spoonedCategories: Set<String> = [
+        "butter and animal fats", "cream cheese, sour cream, whipped cream", "fats and oils", "jams, syrups, toppings",
+        "mayonnaise", "mustard and other condiments", "salad dressing & mayonnaise", "salad dressings and vegetable oils",
+        "soy-based condiments", "tomato-based condiments"
+    ]
 
     /// Adds each drink the person typed that the model left out, at one usual serving: a typed drink is
     /// kept whatever the model made of it. One the catalog lacks is named as not found.

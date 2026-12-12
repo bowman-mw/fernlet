@@ -73,8 +73,8 @@ nonisolated enum MealPhotoDrinks {
         }
     }
 
-    /// A category as ``categories`` spells it.
-    private static func normalizedCategory(_ category: String) -> String {
+    /// A category as ``categories`` spells it: lowercase, single spaces, no survey prefix.
+    static func normalizedCategory(_ category: String) -> String {
         let text = category.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let prefix = "survey (fndds) - "
         let bare = text.hasPrefix(prefix) ? String(text.dropFirst(prefix.count)) : text

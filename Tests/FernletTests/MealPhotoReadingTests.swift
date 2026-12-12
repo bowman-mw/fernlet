@@ -34,7 +34,11 @@ struct MealPhotoReadingTests {
     }
 
     private final class FakeHost: MealPhotoRecognitionHost {
-        var settings = FernletSettings()
+        var settings: FernletSettings = {
+            var settings = FernletSettings()
+            settings.aiStatus = .ready
+            return settings
+        }()
         var resolved: [String] = []
         var components = [MealPhotoReadingTests.snapshot("Banana, raw")]
 
@@ -143,6 +147,34 @@ struct MealPhotoReadingTests {
         #expect(MealPhotoBinder.limitedGrams(22.4, of: cheese) == 22)
         #expect(MealPhotoBinder.limitedGrams(-5, of: cheese) == 1)
         #expect(MealPhotoBinder.limitedGrams(.infinity, of: cheese) == 1)
+    }
+
+    /// The answer the limit was made for: a Caesar salad that came back as 150 g of every food. The cheese and
+    /// the dressing stop at a spoonable amount; the chicken keeps its 150 g.
+    @Test func theCaesarSaladIsBroughtDown() throws {
+        let salad = try #require(MealPhotoTestedAnswers.all.first { $0.id == "p05" })
+        let foods = try #require(try draft(salad.answer)).items.map(\.component)
+        func grams(_ word: String) throws -> Double { try #require(foods.first { $0.name.contains(word) }).quantity }
+        #expect(try grams("Dressing") == 60)
+        #expect(try grams("Cheese") == 60)
+        #expect(try grams("Chicken") == 150)
+    }
+
+    /// One olive or one slice is not a serving, so a bowl of them is not cut to two.
+    @Test func smallPiecesAreNotCutToABite() throws {
+        let greek = try #require(MealPhotoTestedAnswers.all.first { $0.id == "p13" })
+        let foods = try #require(try draft(greek.answer)).items.map(\.component)
+        #expect(try #require(foods.first { $0.name.contains("Olives") }).quantity == 60)
+        #expect(try #require(foods.first { $0.name.contains("Cucumber") }).quantity == 60)
+    }
+
+    /// The names that found another food now find their own.
+    @Test func namesTheCatalogMisreadFindTheirFood() throws {
+        for (name, word) in [("bun", "hamburger bun"), ("curry", "curry"), ("granola", "granola"), ("wonton noodles", "Noodles"), ("pizza crust", "flatbread")] {
+            let food = try #require(try draft(Self.answer("meal", [(name, 50)]))).items[0].component.name
+            #expect(food.localizedCaseInsensitiveContains(word), "\(name) found \(food)")
+            #expect(!food.localizedCaseInsensitiveContains("with rice") && !food.localizedCaseInsensitiveContains(" bar"), "\(name) found \(food)")
+        }
     }
 
     /// A small amount raised by hand counts in full: the row scales from 100 g, not from its own rounded zero.
