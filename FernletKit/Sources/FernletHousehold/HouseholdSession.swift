@@ -30,6 +30,9 @@ public protocol HouseholdStoring: Sendable {
 public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     /// `false` when the session was told not to run.
     public var ran = false
+    /// Whether this refresh read the person's own shelf to its end, or the person never had one (no iCloud): what
+    /// was done on this device may be weighed against the rows now. `false` offline.
+    public var ownShelfWasRead = false
     /// Rows taken from shelves.
     public var rowsTaken = 0
     /// Records written to this person's shelf.
@@ -157,6 +160,7 @@ public actor HouseholdSession {
         report.sharesAnotherMembersAccount = sharesAnotherMembersAccount
         let readToTheEnd = fetched.own.state == .readable && !fetched.own.moreComing
             && fetched.others.allSatisfy { !$0.moreComing }
+        report.ownShelfWasRead = readToTheEnd || replica.shelves[replica.me] == nil
         if readToTheEnd { await arrangeReaders(now: now) }
         if mayRun(), fetched.own.state == .readable, !fetched.own.moreComing { await writeOwnDeviceRow(now: now) }
         let sending = replica.sendsOnlyOwnEdits(now: now) ? .editsOnly : sending
@@ -246,6 +250,7 @@ public actor HouseholdSession {
             // time in which the phone that went can still answer it.
             await countersign(now: now)
             await signAgainWhatAFormerPhoneSigned(now: now)
+            await sayRemovalsAgain(now: now)
             let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
             let keysAreDue = sending == .everything || (sending == .dueEchoes && replica.echoIsDue(HouseholdReplica.keysEcho, now: now))
             if keysAreDue || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
@@ -534,6 +539,11 @@ public actor HouseholdSession {
         return keptAll
     }
 
+    /// Keeps one photo under its digest, for a put made in another file.
+    func keepPhoto(_ photo: Data, digest: Data) {
+        keep([digest: photo])
+    }
+
     /// The photo with this digest, if this phone holds it.
     public func photo(digest: Data) -> Data? {
         photoCache[digest] ?? store?.photo(digest: digest)
@@ -569,7 +579,14 @@ extension HouseholdReplica {
         for name in changes.rows.keys where name.hasPrefix(HouseholdReplica.aheadPrefix) {
             if changes.rows[name] ?? nil == nil { aheadSaved.insert(name) } else { aheadSaved.remove(name) }
         }
-        dirtyRows.formUnion(changes.rows.keys.filter { !$0.hasPrefix(HouseholdReplica.aheadPrefix) })
+        // So are the last live rows, from `lastLive`.
+        for name in changes.rows.keys where name.hasPrefix(HouseholdReplica.lastLivePrefix) {
+            let shared = String(name.dropFirst(HouseholdReplica.lastLivePrefix.count))
+            lastLiveSaved[shared] = changes.rows[name] ?? nil == nil ? Data() : nil
+        }
+        dirtyRows.formUnion(changes.rows.keys.filter {
+            !$0.hasPrefix(HouseholdReplica.aheadPrefix) && !$0.hasPrefix(HouseholdReplica.lastLivePrefix)
+        })
         dirtyHoldings.formUnion(changes.holdings.keys)
         if changes.secrets != nil { savedSecrets = nil }
         isDirty = true
