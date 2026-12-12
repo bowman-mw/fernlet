@@ -17,6 +17,9 @@ import FoundationModels
 /// replacement quantity by gram-equivalence. So the model names a food; CODE supplies the actual
 /// `FoodItem` and its macros — the model never emits a food it invented, a number, or a macro.
 ///
+/// The ingredient is named to the model in plain words (``PlainFoodName``, 2026-12-12): the old model
+/// refused a catalog name such as "Egg, whole, raw" every time and answered "eggs" every time.
+///
 /// Routing goes through the shipped `FernletAIGate` (standard tier, user-invoked): the gate caps by
 /// device capability, applies the sleepy/resting budget, and charges exactly one call. A `nil` gate
 /// result (off / resting / incapable) returns `nil` so the caller takes its deterministic path (the
@@ -47,13 +50,19 @@ public enum FoundationIngredientSubstitutionModel {
         )
     }
 
-    /// Runs the substitution model for one ingredient. `resolve` maps a model-proposed food name to local
+    /// The longest answer the model may write (2026-12-12): a handful of names with a short reason each is
+    /// well under it, and one run wrote on for 101 s. Past it the answer cannot be read, the call throws
+    /// and the sheet shows its own search list, as when the model does not run.
+    nonisolated static let maximumResponseTokens = 500
+
+    /// Runs the substitution model for one ingredient, `replaced`. `resolve` maps a model-proposed food name to local
     /// catalog candidates (the caller backs it with `FoodCatalog.candidates(for:)`); the first match for
-    /// each name is bound. Returns the bound suggestions (ordered as the model ranked them), or `nil` when
+    /// each name is bound, and a proposal that is the replaced food itself is dropped. Returns the bound suggestions (ordered as the model ranked them), or `nil` when
     /// AI did not run / produced nothing usable (no name resolved to a real food) — the signal for the
     /// caller to fall back to manual catalog search.
     public static func suggest(
         _ payload: IngredientSubstitutionPayload,
+        replacing replaced: FoodItem,
         gate: FernletAIGate,
         resolve: @Sendable (String) -> [FoodSelectionCandidate]
     ) async throws -> [IngredientSubstitutionSuggestion]? {
@@ -70,9 +79,12 @@ public enum FoundationIngredientSubstitutionModel {
             let session = LanguageModelSession(instructions: instructions)
             do {
                 let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
-                    try await session.respond(to: prompt, generating: FoundationSubstitutionSuggestions.self)
+                    try await session.respond(
+                        to: prompt, generating: FoundationSubstitutionSuggestions.self,
+                        options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+                    )
                 }
-                let bound = response.content.bound(resolve: resolve)
+                let bound = response.content.bound(replacing: replaced, resolve: resolve)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
                     destination: destination,
@@ -112,9 +124,11 @@ public enum FoundationIngredientSubstitutionModel {
     /// candidates and the FIRST match is taken (CODE supplies the food + its macros; the model supplied
     /// only the name). Resolved foods are numbered into a pool and run through `bind`, so the drop /
     /// dedupe / order / cap invariants are shared with the number-binding path. A name that resolves to
-    /// nothing is dropped.
+    /// nothing is dropped, and so is the food being replaced (`replaced`), by its name or by the row a name
+    /// resolves to: "eggs" is no swap for an egg (2026-12-12).
     public nonisolated static func bindNames(
         picks: [(name: String, reason: String?)],
+        replacing replaced: FoodItem? = nil,
         resolve: (String) -> [FoodSelectionCandidate],
         limit: Int = 6
     ) -> [IngredientSubstitutionSuggestion] {
@@ -124,7 +138,8 @@ public enum FoundationIngredientSubstitutionModel {
         var numberPicks: [(candidateNumber: Int, reason: String?)] = []
         for pick in picks {
             let trimmedName = pick.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmedName.isEmpty, let food = resolve(trimmedName).first?.foodItem else { continue }
+            guard !trimmedName.isEmpty, replaced.map({ PlainFoodName.isSameFood(trimmedName, as: $0) }) != true,
+                  let food = resolve(trimmedName).first?.foodItem, food.id != replaced?.id else { continue }
             let number: Int
             if let existing = pool.first(where: { $0.foodItem.id == food.id }) {
                 number = existing.id
@@ -185,10 +200,12 @@ private struct FoundationSubstitutionSuggestions {
     var suggestions: [FoundationSubstitutionPick]
 
     /// Rebinds the model's proposed names to real catalog foods via
-    /// `FoundationIngredientSubstitutionModel.bindNames`; names resolving to nothing are dropped.
-    func bound(resolve: (String) -> [FoodSelectionCandidate]) -> [IngredientSubstitutionSuggestion] {
+    /// `FoundationIngredientSubstitutionModel.bindNames`; names resolving to nothing, or to the food
+    /// being replaced, are dropped.
+    func bound(replacing replaced: FoodItem, resolve: (String) -> [FoodSelectionCandidate]) -> [IngredientSubstitutionSuggestion] {
         FoundationIngredientSubstitutionModel.bindNames(
             picks: suggestions.map { (name: $0.foodName, reason: $0.reason) },
+            replacing: replaced,
             resolve: resolve
         )
     }

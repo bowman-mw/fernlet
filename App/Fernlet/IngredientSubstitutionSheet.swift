@@ -92,7 +92,8 @@ struct IngredientSubstitutionSheet: View {
             searchResults = store.substitutionCandidates(forIngredientNamed: originalFoodItem.name)
             searchedText = originalFoodItem.name
             if let names = FernletStore.substitutionNames(in: recipe, replacing: originalFoodItem) {
-                aiSuggestions = await store.aiSubstitutionSuggestions(recipeName: names.recipe, ingredientName: names.ingredient) ?? []
+                aiSuggestions = await store.aiSubstitutionSuggestions(
+                    recipeName: names.recipe, ingredientName: names.ingredient, replacing: originalFoodItem) ?? []
             }
             isLoadingAI = false
         }

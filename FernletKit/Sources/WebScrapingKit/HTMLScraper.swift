@@ -254,7 +254,7 @@ public enum HTMLScraper {
     public static let noiseElementNames = ["nav", "footer", "header", "aside", "script", "style"]
 
     /// R3: the input cap for the *text* extraction tiers — this type's
-    /// ``cleanedBodyText(from:decodingNumericEntities:characterLimit:)`` and the product importer's visible-text /
+    /// ``cleanedBodyText(from:decodingNumericEntities:characterLimit:keepingLines:)`` and the product importer's visible-text /
     /// serving-size scrapes.
     ///
     /// Those keep `(.*?)` / `(.+?)` patterns whose cost is quadratic in the input length on markup
@@ -304,6 +304,8 @@ public enum HTMLScraper {
     ///   - decodingNumericEntities: forwarded to ``htmlDecoded(_:decodingNumericEntities:)`` —
     ///     the one place the two importers' text pipelines differ. Product passes `false`, recipe `true`.
     ///   - characterLimit: Maximum length of the returned text; the result is truncated to it.
+    ///   - keepingLines: Keeps the page's lines, one per paragraph, list item, table row or heading
+    ///     (``markingLines(in:)``), for a reader that tells a list's lines apart. False gives one line.
     /// - Returns: `nil` when the page reduces to nothing at all.
     ///
     /// **Returning `nil` rather than throwing is the point.** Both importers threw here, but each threw
@@ -323,23 +325,59 @@ public enum HTMLScraper {
     public static func cleanedBodyText(
         from html: String,
         decodingNumericEntities: Bool,
-        characterLimit: Int = 12_000
+        characterLimit: Int = 12_000,
+        keepingLines: Bool = false
     ) -> String? {
         // R5: `prefix` traps on a negative length, and this is a public entry point taking a caller's
         // budget. "No budget" reads the same as "the page reduced to nothing".
         guard characterLimit > 0 else { return nil }
         let source = String(html.prefix(maxTextExtractionCharacters))
         let bodyHTML = firstMatchLastCapture(in: source, pattern: #"(?is)<body\b[^>]*>(.*?)</body>"#) ?? source
-        let withoutNoise = removingElements(noiseElementNames, from: bodyHTML)
+        let scrubbed = removingElements(noiseElementNames, from: bodyHTML)
+        let withoutNoise = keepingLines ? markingLines(in: scrubbed) : scrubbed
         let text = htmlDecoded(
             withoutNoise.replacingOccurrences(of: #"(?is)<[^>]+>"#, with: " ", options: .regularExpression),
             decodingNumericEntities: decodingNumericEntities
         )
-        let normalized = text
-            .components(separatedBy: .whitespacesAndNewlines)
+        let lines = keepingLines ? text.components(separatedBy: "\n") : [text]
+        let normalized = lines
+            .map { $0.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ") }
             .filter { !$0.isEmpty }
-            .joined(separator: " ")
+            .joined(separator: "\n")
         guard normalized.isEmpty == false else { return nil }
         return String(normalized.prefix(characterLimit))
+    }
+
+    /// Tags a line of text starts or ends at wherever they stand.
+    private static let lineTags: Set<String> = ["li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "dl", "dt", "dd", "table"]
+    /// Tags one starts or ends at unless they stand inside a list item or a table row, whose parts are one
+    /// line ("<li><div>2 cups</div><div>flour</div></li>").
+    private static let blockTags: Set<String> = ["br", "p", "div", "section", "article", "blockquote", "header", "main"]
+
+    /// `html` with its source line breaks as spaces and a line break in front of every tag a browser starts
+    /// a new line at. One pass over the tags (M10: linear in page-controlled markup); the tags stay, for the
+    /// caller to flatten.
+    static func markingLines(in html: String) -> String {
+        var marked = ""
+        var isInItem = false
+        let pieces = html.split(separator: "<", omittingEmptySubsequences: false)
+        for (index, piece) in pieces.enumerated() {
+            let source = piece.split(whereSeparator: \.isNewline).joined(separator: " ")
+            guard index > 0 else {
+                marked += source
+                continue
+            }
+            let isClosing = piece.first == "/"
+            let name = piece.drop { $0 == "/" }.prefix { $0.isLetter || $0.isNumber }.lowercased()
+            if lineTags.contains(name) {
+                marked += "\n"
+                // An item left open ends with its list, or at the next heading.
+                isInItem = (name == "li" || name == "tr") && !isClosing
+            } else if !isInItem, blockTags.contains(name) {
+                marked += "\n"
+            }
+            marked += "<" + source
+        }
+        return marked
     }
 }

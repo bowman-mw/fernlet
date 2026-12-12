@@ -83,7 +83,11 @@ already had), not 12,000; a page that still overflows the model's context says s
 (``RecipeWebImportError/pageTooLong``: paste the recipe's text instead), and a call past its time limit
 is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``, which reads the
 system's error through `AIModelFailure`, so iOS 26's and iOS 27's error types give the same
-sentence). The deferred-link
+sentence). The model reads the page as it reads pasted text (2026-12-12): the same schema, with instructions
+of the page's own (menus, comments and other recipes are skipped), and the answer goes through the same
+checks, so a line not on the page is dropped, one the model left out comes back, the servings count only
+when the page states them, and the steps are the page's. Until then such an import was always one serving
+with no steps, its whole nutrition a portion's. The deferred-link
 queue also waits, without spending one of a link's tries, on a model still getting ready and on Apple
 Intelligence turned off (`shared-recipe-queue#0`). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image
@@ -163,7 +167,12 @@ their helpers are extracted.
 
 ### Ingredient substitution
 
+The ingredient goes to the model in a cook's words: ``PlainFoodName`` turns a catalog name round ("Egg,
+whole, raw" is "egg"), because the older on-device model refuses the catalog's. A proposal that is the
+replaced food itself is dropped, and the answer is capped in length (2026-12-12).
+
 - ``FoundationIngredientSubstitutionModel``
+- ``PlainFoodName``
 
 ### Workout adjustment
 

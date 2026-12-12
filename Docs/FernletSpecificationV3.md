@@ -471,7 +471,8 @@ AI tiers:
 >   (`aiAuditLogStore.clear`; see [PrivacyWipeCoverage.md](PrivacyWipeCoverage.md)).
 > - **The Memory Agent diagnostic filter.** `AIContext/MemoryAgent.swift` applies three layers to
 >   every Tier-2 record before it can reach a prompt: a fail-closed destination allowlist (only
->   `companion-thought` payloads receive behavioral context), a recency/confidence filter, and the
+>   `companion-thought` payloads may receive behavioral context, and since 2026-12-12 that prompt
+>   sends none), a recency/confidence filter, and the
 >   diagnostic-language post-classifier (`FernletDomainModel/DiagnosticLanguage.swift`), which the
 >   storage side reuses to screen memories before they are persisted (§8).
 >
