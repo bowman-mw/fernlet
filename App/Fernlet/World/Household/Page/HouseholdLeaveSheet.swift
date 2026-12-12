@@ -63,6 +63,7 @@ struct HouseholdLeaveSheet: View {
             SheetHeader(title: Text(HouseholdPageCopy.leaveTitle(model.householdWord)), onCancel: { dismiss() })
         }
         .fernletSheet()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("household.leaveSheet")
     }
 

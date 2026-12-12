@@ -66,7 +66,7 @@ import UIKit
         #expect(board.tileTag(Fix.oats.id) == nil, "just hers: no tag")
         #expect(board.tileTag(Fix.rice.id)?.line == "You")
         #expect(board.tileTag(Fix.garlic.id)?.line == "Rae" && board.tileTag(Fix.garlic.id)?.spokenLine == "added by Rae")
-        #expect(board.tileTag(Fix.chili.id)?.line == "Rae · 2 versions")
+        #expect(board.tileTag(Fix.chili.id)?.line == "Rae · 2\u{00A0}versions")
         #expect(board.tileTag(Fix.chili.id)?.spokenLine == "added by Rae, 2 versions")
         #expect(HouseholdRecipeBoard().tileTag(Fix.chili.id) == nil)
     }

@@ -148,7 +148,10 @@ enum HouseholdRecipeFixtures {
             PastedIngredientRow(input: ManualRecipeIngredientInput(name: food.name, selectedFoodItemId: food.id, quantity: quantity, unit: unit),
                                 match: .confident, original: food.name)
         })
-        let content = HouseholdRecipeContent(recipe: from, foods: foods)
+        // A page's lines are kept as the amounts they were read into.
+        var original = from
+        if isPage { original.ingredients = rows.map { RecipeIngredient(foodItemId: $0.0.id, quantity: $0.1, unit: $0.2) } }
+        let content = HouseholdRecipeContent(recipe: original, foods: foods)
         let kept = HouseholdKeptOriginal(content)
         return HouseholdVersionDraft(original: key(from, by: rae), source: HouseholdOriginal(key: key(from, by: rae), name: from.name, addedBy: rae, isThere: true),
                                      link: HouseholdVersionLink(original: key(from, by: rae), basedOn: HouseholdTextDigest(full: content), kept: kept),

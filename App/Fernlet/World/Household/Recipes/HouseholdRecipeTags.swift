@@ -23,7 +23,10 @@ nonisolated struct RecipeTileTag: Equatable, Sendable {
 
     /// What the tag says: "Rae", or "Rae · 2 versions".
     var line: String {
-        versions > 0 ? AddressedCopy.plain(HouseholdRecipeCopy.tileVersions(name, count: versions)) : name
+        guard versions > 0 else { return name }
+        // The number stays with its word when the line wraps under a narrow tile.
+        return AddressedCopy.plain(HouseholdRecipeCopy.tileVersions(name, count: versions))
+            .replacingOccurrences(of: "\(versions) ", with: "\(versions)\u{00A0}")
     }
 
     /// The spoken form, the versions with it.

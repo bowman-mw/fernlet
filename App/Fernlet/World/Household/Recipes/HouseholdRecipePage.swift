@@ -183,7 +183,7 @@ struct HouseholdChangesSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        HouseholdJoinSheetBody {
+        HouseholdJoinSheetBody(pinsFooter: true) {
             HouseholdRecipeChip(face: look, text: Text(verbatim: HouseholdRecipeWording.from(original)))
             FernletFramedSection {
                 ForEach(Array(offer.changes.enumerated()), id: \.offset) { _, change in
@@ -208,6 +208,7 @@ struct HouseholdChangesSheet: View {
             SheetHeader(title: Text(HouseholdRecipeCopy.whatChangedTitle(HouseholdRecipeBoard.name(original.addedBy))), onCancel: { dismiss() })
         }
         .fernletSheet()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipe.household.changes")
     }
 

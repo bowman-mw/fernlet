@@ -580,6 +580,9 @@ The household core (2026-12-03): sealed rows that people who live together share
 | --- | --- |
 | `HouseholdRecipeDesk.share(_:)` / `stopSharing(_:)` / `recipeCreated` / `recipeCameIn` / `recipeSaved` / `recipeDeleted` / `foodsCorrected` / `photoChanged` | Write an act down; nothing is published by comparing copies. Carried out after the opening's refresh. |
 | `HouseholdRecipeDesk.refreshFinished()` / `householdChanged()` / `cameToFront()` | When: read, put, send. The book is looked at, and questions are worked out, after a refresh only. |
+| `HouseholdRecipeDesk.bookBeforeAnySave()` / `FernletStore.takeHouseholdWords()` | What every save of the person's starts with: their shared recipes as they see them, into the book. `HouseholdActsOnlyWallTests` proves it for each writer. |
+| `DiaryStore.repointRecipes(_:plans:)` | On leaving: lines and planned dinners follow the copies, in the same save. |
+| `FernletStore.refreshHouseholdRecipeBoard()` / `recipeOnScreen(_:isSaved:)` / `foods(of:)` / `recipesToPlan` / `plannedElsewhere(on:)` | What the recipe screens read (`HouseholdRecipeBoard`); with no household, today's lists. |
 | `HouseholdRecipeDesk.bookBeforeSaving` / `version(of:)` / `newLink(to:)` / `versionSaved(_:link:)` / `offer(ofBook:)` / `originalForVersion` / `recipeToPutBack` / `leavingCopies()` / `othersCopies()` | Values for the store to write into the book, each with the call that says it was written. |
 | `HouseholdSession.carryOut(_:parts:item:now:)` | The only writer of a `recipe` row: weighs an act against the row as it is now. |
 | `HouseholdReplica.lastLiveOwnRow(_:item:)` / `HouseholdSession.put(_:item:body:photo:now:)` | The core's part: what was un-shared comes back with its photo, and a put that keeps the photo. |

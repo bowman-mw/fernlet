@@ -48,7 +48,7 @@ struct HouseholdPutInSheet: View {
     }
 
     var body: some View {
-        HouseholdJoinSheetBody {
+        HouseholdJoinSheetBody(pinsFooter: true) {
             if kind != .more { HouseholdJoinBodyText(text: Text(HouseholdRecipeCopy.putInLine(household))) }
             if !candidates.isEmpty { toPutIn }
             if !alreadyIn.isEmpty { inAlready }
@@ -60,6 +60,7 @@ struct HouseholdPutInSheet: View {
             SheetHeader(title: Text(kind == .more ? HouseholdRecipeCopy.putInMore : HouseholdRecipeCopy.putInTitle), onCancel: { dismiss() })
         }
         .fernletSheet()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("household.putIn")
     }
 

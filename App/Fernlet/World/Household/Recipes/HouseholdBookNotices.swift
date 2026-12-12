@@ -105,7 +105,7 @@ struct HouseholdGoneSheet: View {
     private var chosen: [HouseholdRecipeQuestion] { gone.filter { !unticked.contains($0.id) } }
 
     var body: some View {
-        HouseholdJoinSheetBody {
+        HouseholdJoinSheetBody(pinsFooter: true) {
             HouseholdJoinBodyText(text: Text(HouseholdRecipeCopy.goneSheetLine(household)))
             FernletFramedSection {
                 ForEach(gone) { question in
@@ -127,6 +127,7 @@ struct HouseholdGoneSheet: View {
             SheetHeader(title: Text(HouseholdRecipeCopy.goneSheet), onCancel: { dismiss() })
         }
         .fernletSheet()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipeBook.goneSheet")
     }
 

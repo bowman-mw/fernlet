@@ -191,7 +191,6 @@ struct HouseholdRecipeTestSceneHost: View {
             store = HouseholdRecipeSceneStore.make(wanted)
             scene = wanted
         }
-        .accessibilityIdentifier("household.recipes.testScene")
     }
 
     @ViewBuilder
