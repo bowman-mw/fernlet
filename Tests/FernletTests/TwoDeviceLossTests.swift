@@ -465,7 +465,71 @@ struct TwoDeviceLossTests {
         #expect(days.phone.loadAll()[today]?.bottleCount == 6)
     }
 
+    /// A care counter ("meditate 5×") tapped once on each device counts two (2026-12-11). Each tap is a mark
+    /// of its own (`"<task id>#<token>"`), so the day merge, which keeps every distinct member, adds them up.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aCareCounterTappedOnBothDevicesAddsUp(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        let meditate = try careCounter(in: pair, target: 5)
+        pair.edit(pair.phone) { $0.day.addCareTap(meditate) }
+        pair.edit(pair.ipad) { $0.day.addCareTap(meditate) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).day.careTapCount(of: meditate) == 2)
+        }
+    }
+
+    /// Three taps on each device of a counter of five: together they reach it, and the day reads five.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aCareCounterReachedTogetherReadsFull(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        let meditate = try careCounter(in: pair, target: 5)
+        pair.edit(pair.phone) { snapshot in (0..<3).forEach { _ in snapshot.day.addCareTap(meditate) } }
+        pair.edit(pair.ipad) { snapshot in (0..<3).forEach { _ in snapshot.day.addCareTap(meditate) } }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).day.careTapCount(of: meditate) == 5)
+        }
+    }
+
+    /// Starting a counter over on the phone takes the iPad's taps out too, once the phone has them.
+    @Test(arguments: TwoDeviceCloud.Conflict.allCases)
+    func aCareCounterStartedOverOnOneDeviceStartsOverOnBoth(_ conflict: TwoDeviceCloud.Conflict) throws {
+        let pair = try Pair(conflict, today: today)
+        let meditate = try careCounter(in: pair, target: 3)
+        pair.edit(pair.phone) { $0.day.addCareTap(meditate) }
+        pair.edit(pair.ipad) { $0.day.addCareTap(meditate) }
+        try pair.meet()
+        pair.edit(pair.phone) { $0.day.setCareTapCount(meditate, to: 0) }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let day = device.relaunch(todayKey: today).day
+            #expect(day.careTapCount(of: meditate) == 0)
+            #expect(!day.completedPersonalCareTaskIDs.contains(meditate.id))
+        }
+    }
+
+    /// The marks an older build wrote (`#1`, `#2`) still count, and the new ones count by the prefix an
+    /// older build reads them by; reaching the target still writes the plain done id.
+    @Test func careCounterMarksStayReadableByOlderBuilds() {
+        let meditate = PersonalCareTask.custom(label: "Meditate", group: "Anytime", dailyTarget: 3)
+        var day = FernletDay(date: today)
+        day.completedPersonalCareTaskIDs = [meditate.id + "#1", meditate.id + "#2"]
+        #expect(day.careTapCount(of: meditate) == 2)
+        day.addCareTap(meditate)
+        #expect(day.completedPersonalCareTaskIDs.filter { $0.hasPrefix(meditate.id + "#") }.count == 3)
+        #expect(day.completedPersonalCareTaskIDs.contains(meditate.id))
+    }
+
     // MARK: - Fixtures
+
+    /// A care counter of `target` taps added on the phone and synced to both.
+    private func careCounter(in pair: Pair, target: Int) throws -> PersonalCareTask {
+        let task = PersonalCareTask.custom(label: "Meditate", group: "Anytime", dailyTarget: target)
+        pair.edit(pair.phone) { $0.settings.personalCareTasks.append(task) }
+        try pair.meet()
+        return task
+    }
 
     /// A phone and an iPad that start in step: one recipe ("Toast") and one friend.
     @MainActor
