@@ -219,6 +219,8 @@ struct PrivacyWipeCoverageTests {
         "AmbientReminderMemory.clearAll",
         // The daily check-in's repeat history (2026-12-11): which line went to which day.
         "DailyCheckInPlanner.clearHistory",
+        // The check-ins already scheduled, worded from the deleted logs (owner, 2026-12-11).
+        "NotificationService.cancelDailyCheckIn",
         // Game feel item 10 (2026-12-02): the coin count last shown.
         "CoinArrivalMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.

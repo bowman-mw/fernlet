@@ -217,7 +217,10 @@ struct SettingsSheet: View {
                 hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup,
                 household: store.householdDeleteStays
             ) { includeHealth in
-                deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth)
+                deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth) {
+                    // The wipe cancelled the scheduled check-ins, which are the setting itself.
+                    dailyCheckInEnabled = false
+                }
             }
         }
     }
