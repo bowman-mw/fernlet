@@ -221,6 +221,38 @@ struct TrainerExportBundle: Codable, Equatable {
         var perceivedEffortRPE: Double?
         var notes: String?
         var completedAt: Date
+        /// A row on the rowing machine as the monitor showed it, when one was logged.
+        var rowing: RowingExport?
+    }
+
+    /// A logged row on the rowing machine (``RowingLog``): meters, time to the tenth of a second and
+    /// the /500 m split in seconds — the totals summed from the pieces, and each piece of an
+    /// interval row with the rest between them.
+    struct RowingExport: Codable, Equatable {
+        /// One piece: its time, meters and split.
+        struct Piece: Codable, Equatable {
+            var seconds: Double
+            var meters: Int
+            var splitSecondsPer500m: Double?
+        }
+
+        var meters: Int
+        /// Time spent rowing, rests left out.
+        var workSeconds: Double
+        var averageSplitSecondsPer500m: Double?
+        var restSecondsBetweenPieces: Int?
+        /// Every piece of an interval row; nil for a single piece, which the totals already are.
+        var pieces: [Piece]?
+
+        init(_ log: RowingLog) {
+            meters = log.totalMeters
+            workSeconds = log.workSeconds
+            averageSplitSecondsPer500m = log.averageSplitSeconds
+            restSecondsBetweenPieces = log.restSeconds
+            pieces = log.isIntervals
+                ? log.pieces.prefix(RowingLog.maxPieces).map { Piece(seconds: $0.seconds, meters: $0.meters, splitSecondsPer500m: $0.splitSeconds) }
+                : nil
+        }
     }
 
     /// One workout the user has PLANNED but not yet done.
@@ -613,7 +645,8 @@ extension FernletStore {
                 muscleGroups: w.muscleGroups.isEmpty ? nil : w.muscleGroups.map(\.rawValue).sorted(),
                 exercises: w.exerciseLines.isEmpty ? nil : w.exerciseLines,
                 durationMinutes: w.duration, distanceMiles: w.distanceMiles, activeEnergyKcal: w.activeEnergyKcal,
-                perceivedEffortRPE: w.rpe, notes: w.notes.isEmpty ? nil : w.notes, completedAt: w.completedAt)
+                perceivedEffortRPE: w.rpe, notes: w.notes.isEmpty ? nil : w.notes, completedAt: w.completedAt,
+                rowing: w.rowingLog.map(TrainerExportBundle.RowingExport.init))
         } : []
         let planned: [TrainerExportBundle.PlannedWorkoutExport] = includePlanned ? day.plannedWorkouts.map { p in
             TrainerExportBundle.PlannedWorkoutExport(

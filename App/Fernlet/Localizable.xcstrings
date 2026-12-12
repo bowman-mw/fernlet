@@ -260,6 +260,29 @@
         }
       }
     },
+    "%@ /⁠500 m" : {
+      "comment" : "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /⁠500 m).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%@ CPD" : {
       "comment" : "Silly stat headline: cookies per day",
       "localizations" : {
@@ -5807,6 +5830,58 @@
         }
       }
     },
+    "%lld m" : {
+      "comment" : "A rowing distance in meters (2,000 m).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        }
+      }
+    },
+    "%lld m · %@ · %@ /⁠500 m" : {
+      "comment" : "Summary of a single rowing piece: meters, time, split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%lld meal logs, %lld journal entries, %lld workouts" : {
       "localizations" : {
         "en" : {
@@ -7304,6 +7379,35 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld pieces · %lld m · %@ rowing · %@ /⁠500 m average" : {
+      "comment" : "Summary of an interval row: number of pieces, total meters, time spent rowing (rests left out), average split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld pieces · %2$lld m · %3$@ rowing · %4$@ /⁠500 m average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m de media"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
           }
         }
       }
@@ -8940,6 +9044,35 @@
         }
       }
     },
+    "%lld · %lld m · %@ · %@ /⁠500 m" : {
+      "comment" : "One rowing interval piece: its number, meters, time, split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%lld · page %lld" : {
       "comment" : "Sprout's passport index: the Flights row, how many flights then the Flights page's number (Spanish: 5 · página 7)",
       "localizations" : {
@@ -9654,6 +9787,9 @@
     "20" : {
 
     },
+    "2000" : {
+
+    },
     "20–30 min" : {
       "localizations" : {
         "es" : {
@@ -9677,6 +9813,9 @@
       }
     },
     "250" : {
+
+    },
+    "2:00" : {
 
     },
     "3" : {
@@ -9894,6 +10033,9 @@
 
     },
     "7.5" : {
+
+    },
+    "7:32.4" : {
 
     },
     "8" : {
@@ -12554,6 +12696,28 @@
         }
       }
     },
+    "Add both a time and meters to each piece to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pon un tiempo y unos metros en cada tramo para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
+          }
+        }
+      }
+    },
     "Add meal %@" : {
       "localizations" : {
         "es" : {
@@ -12572,6 +12736,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar comida %@"
+          }
+        }
+      }
+    },
+    "Add meters and split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añadir metros y ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agregar metros y ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agregar metros y ritmo"
           }
         }
       }
@@ -19138,6 +19324,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia el aspecto de tu compañero"
+          }
+        }
+      }
+    },
+    "Change meters and split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
           }
         }
       }
@@ -27561,6 +27769,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada ejercicio tal como se registró, del más reciente al más antiguo."
+          }
+        }
+      }
+    },
+    "Each piece is set by" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
           }
         }
       }
@@ -41458,6 +41688,28 @@
         }
       }
     },
+    "Intervals" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        }
+      }
+    },
     "Intimacy" : {
       "localizations" : {
         "es" : {
@@ -48434,6 +48686,28 @@
         }
       }
     },
+    "Meters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
+          }
+        }
+      }
+    },
     "Method" : {
       "comment" : "Recipe editor: the menu of a step's cooking method (Bake, Simmer…).",
       "localizations" : {
@@ -54456,6 +54730,28 @@
         }
       }
     },
+    "One piece" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        }
+      }
+    },
     "One recipe" : {
       "localizations" : {
         "es" : {
@@ -58526,6 +58822,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagen %lld"
+          }
+        }
+      }
+    },
+    "Piece %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        }
+      }
+    },
+    "Pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
           }
         }
       }
@@ -64960,6 +65300,29 @@
         }
       }
     },
+    "Rest %@ between pieces" : {
+      "comment" : "The rest between rowing interval pieces, as minutes:seconds.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        }
+      }
+    },
     "Rest %lld s next" : {
       "localizations" : {
         "es" : {
@@ -65022,6 +65385,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansa lo que necesites — el temporizador solo es un recordatorio."
+          }
+        }
+      }
+    },
+    "Rest between (m:ss)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
           }
         }
       }
@@ -66162,6 +66547,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rutas guardadas en este iPhone"
+          }
+        }
+      }
+    },
+    "Row" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        }
+      }
+    },
+    "Rowing machine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
           }
         }
       }
@@ -72613,6 +73042,28 @@
         }
       }
     },
+    "Split · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
+          }
+        }
+      }
+    },
     "Spoken cues" : {
       "comment" : "Workout setup sheet, Cues during a workout: the switch that turns on spoken cues — the runner says the next exercise, its weight, and when a rest or a hold ends. Off by default.",
       "localizations" : {
@@ -78151,6 +78602,28 @@
         }
       }
     },
+    "The session isn't in your log any more, so there's nothing to add these to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde añadirlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde agregarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde agregarlos."
+          }
+        }
+      }
+    },
     "The share stopped before anything went out, so nothing was sent to %@." : {
       "comment" : "Why a recipe share did not go out: sharing was stopped (for example the app was locked or left) before sending began. %@ is the person's name.",
       "localizations" : {
@@ -78237,6 +78710,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "El estante se va llenando"
+          }
+        }
+      }
+    },
+    "The split shows once the time and meters are in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
           }
         }
       }
@@ -79895,6 +80390,28 @@
         }
       }
     },
+    "This one couldn't be saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido guardar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo guardar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo guardar"
+          }
+        }
+      }
+    },
     "This one lives in Apple Health" : {
       "localizations" : {
         "es" : {
@@ -81033,6 +81550,50 @@
         }
       }
     },
+    "Time (m:ss.t)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        }
+      }
+    },
+    "Time and meters as the monitor shows them. The split works itself out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        }
+      }
+    },
     "Time for a lighter week?" : {
       "comment" : "Day calendar: the deload suggestion card's title, shown after six hard training weeks in a row",
       "localizations" : {
@@ -81970,6 +82531,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total de hoy"
+          }
+        }
+      }
+    },
+    "Total · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        }
+      }
+    },
+    "Totals add up as the pieces are filled in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman a medida que rellenas los tramos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman conforme llenas los tramos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman conforme llenas los tramos."
           }
         }
       }
@@ -134488,6 +135093,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viaje en carro con %@"
+          }
+        }
+      }
+    },
+    "rowing.pieceKind.time" : {
+      "comment" : "Rowing intervals: each piece lasts a set time (8 × 2:00), as opposed to a set distance.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
           }
         }
       }
