@@ -1249,6 +1249,6 @@ final class InMemoryCloudKitRecordDatabase: CloudKitRecordDatabase {
 
 /// An iCloud account that is always signed in — these tests are about backup policy, not the sign-in
 /// gate, which `CloudKitDataServiceTests` covers.
-struct AlwaysAvailableAccountProvider: CloudKitAccountStatusProviding {
+nonisolated struct AlwaysAvailableAccountProvider: CloudKitAccountStatusProviding {
     func accountStatus() async throws -> CKAccountStatus { .available }
 }

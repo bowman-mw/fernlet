@@ -322,6 +322,7 @@ struct DuressModeCopyTests {
         #expect(DuressModeCopy.detail(.decoy).localizedCaseInsensitiveContains("untouched"))
     }
 
+    @MainActor
     @Test func everyResponseHasAStableAccessibilitySuffix() {
         let suffixes = DuressMode.allCases.map(\.accessibilitySuffix)
         #expect(Set(suffixes).count == DuressMode.allCases.count, "two responses share an identifier")

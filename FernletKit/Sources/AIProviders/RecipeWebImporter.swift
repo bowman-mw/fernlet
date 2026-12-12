@@ -248,14 +248,11 @@ public enum RecipeWebImportError: LocalizedError {
     /// without a model.
     public nonisolated static func forModelError(_ error: Error) -> Error {
         if error is AIModelTimedOut { return RecipeWebImportError.timedOut }
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *),
-           let generation = error as? LanguageModelSession.GenerationError,
-           case .exceededContextWindowSize = generation {
-            return RecipeWebImportError.pageTooLong
+        switch AIModelFailure.reason(for: error) {
+        case .contextOverflow: return RecipeWebImportError.pageTooLong
+        case .timedOut: return RecipeWebImportError.timedOut
+        case .refused, nil: return error
         }
-        #endif
-        return error
     }
 
     /// The error for a gate fallback. A transient daily-budget fallback (clears at midnight) stays
